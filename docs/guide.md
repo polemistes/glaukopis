@@ -7,7 +7,7 @@ producing the finished text in the form it is to be published in.
 
 It has two places, reached from the row at the top of the window: the **projects**,
 one for each piece of writing, and the **library**, which is the same for
-all projects and holds your references, your files, and the **notebook**,
+all projects and holds your references, your files, and **Snippets**,
 where anything that turns up is collected before it has a place in any
 project.
 
@@ -66,7 +66,7 @@ not when a project is opened either, and what you unfold stays so until you
 fold it. The element in view is marked where it is in sight. A click on a
 project opens it, and a click on an element enters it (see *One tree,
 entered anywhere*).
-**Ctrl+Shift+L**, or the button after the house, the library and the notebook at the left
+**Ctrl+Shift+L**, or the button after the house and the library at the left
 of the row at the top of the window, hides it and shows it again; its edge can be dragged to make it
 wider. It stays as you leave it.
 
@@ -854,8 +854,8 @@ them: its font, its line spacing, its alignment, the indent of first lines
 and the space between paragraphs, as they are set in Look, with what you set
 by hand over it. A quotation, a list or another kind of paragraph is drawn
 there as everywhere in the text; how the document sets those, and where
-the lines and the pages break, is shown by the typesetting pane. In a note
-of the notebook, which is of no document, a sheet is drawn as the text
+the lines and the pages break, is shown by the typesetting pane. In a snippet,
+which is of no document, a sheet is drawn as the text
 around it.
 
 A version of Glaukopis from before rich text (0.2.13 and earlier) does not
@@ -1614,174 +1614,174 @@ program; for **Add PDF files…**, see *PDF files*.
 Before anything is added you are shown what was found and what is already
 there. Importing the same a second time adds nothing.
 
-## The notebook
+## Snippets
 
-The notebook is for whatever turns up before it has a place: something read,
+Snippets is for whatever turns up before it has a place: something read,
 a page of the web, a picture taken on a walk, a thought. It stands outside
-all projects, and there is one. What is put in it is a **note**. A note is
-no element and belongs to no document; when something in it proves useful,
+all projects, and there is one. What is put in it is a **snippet**. A snippet
+is no element and belongs to no document; when something in it proves useful,
 it goes into a project as what it then is: text, a quotation with its
-citation, an image, a reference. Through all of it the notebook keeps where
+citation, an image, a reference. Through all of it Snippets keeps where
 each thing came from.
 
-The notebook is in the library: **Notebook**, between **References** and
+Snippets is in the library: **Snippets**, between **References** and
 **Files** in the switch at the top of the library, and **Ctrl+3** from
-anywhere. It opens at the note you had chosen when you left it, and the
+anywhere. It opens at the snippet you had chosen when you left it, and the
 library's button in the row at the top goes back to whichever of the three
 you were in last.
 
 ### The page
 
 The page is made as the library's is. At the left is a narrow column with
-**All notes**, the boxes and the tags (see *Boxes and tags* below). In the
-middle are the notes of what is chosen there. All notes are a list, the
+**All snippets**, the boxes and the tags (see *Boxes and tags* below). In the
+middle are the snippets of what is chosen there. All snippets are a list, the
 newest on top, each by its name, or by how it begins where it has none,
 with the day it was made and small signs for what it holds: an image, a
 file, words taken in. A box is shown as its **surface** or as a list, by the
 choice **Surface** | **List** over it; each box is shown as it was last,
-and as its surface until you choose otherwise. Over the notes is one field
-that finds notes by their words (**Ctrl+F**) in what is chosen at the left,
-and beside it **New note** (**Ctrl+N**) and **Add files…**, which put what
-they make in the box in view, or in the first box where all notes are in
+and as its surface until you choose otherwise. Over the snippets is one field
+that finds snippets by their words (**Ctrl+F**) in what is chosen at the left,
+and beside it **New snippet** (**Ctrl+N**) and **Add files…**, which put what
+they make in the box in view, or in the first box where all snippets are in
 view. The edges between the parts can be dragged.
 
-At the right is the note chosen in the list. Beside a surface, a note is
+At the right is the snippet chosen in the list. Beside a surface, a snippet is
 opened to be written and closed again by the **×** at its head, or by
-**Escape** where the cursor is not in its text. A note has a name, if you
+**Escape** where the cursor is not in its text. A snippet has a name, if you
 give it one, its tags under the name, and a text, written as every text in
 Glaukopis is: the kinds of paragraph, lists, the marks, the kinds of words
 and languages, citations with **@**, images, tables and mathematics, from
 the same tools at its head. What only a document has is not offered: notes
 at the foot, comments, pointers, breaks of the page, the look of a kind.
 
-**Delete** deletes the notes selected, more than one with Shift and Ctrl as
+**Delete** deletes the snippets selected, more than one with Shift and Ctrl as
 in other lists, and says so with **Undo**. **Ctrl+Z** and **Ctrl+Shift+Z**
-undo and redo what was done in the notebook: in a text they are the text's,
-elsewhere on the page the notebook's. The right button on notes opens one,
+undo and redo what was done in Snippets: in a text they are the text's,
+elsewhere on the page those of Snippets. The right button on snippets opens one,
 joins several, moves them to another box, or deletes them.
 
 ### Boxes and tags
 
-A note lies in one **box**. The first box, **Unsorted** until you give it a
+A snippet lies in one **box**. The first box, **Unsorted** until you give it a
 name, is where everything lands; it is always there. Beside each box stands
-how many notes it holds. The **+** over the boxes makes a box, named where
+how many snippets it holds. The **+** over the boxes makes a box, named where
 it stands: **Enter** keeps the name, **Escape** gives it up. A box is renamed
 by two presses or **F2**, put elsewhere among the others by dragging it, and
-deleted from its menu or by **Delete**; where it holds notes you are asked
-first, and they go to the first box, which is never deleted. Notes dragged
+deleted from its menu or by **Delete**; where it holds snippets you are asked
+first, and they go to the first box, which is never deleted. Snippets dragged
 from the list onto a box move to it; **Move to** in the menu of the right
 button does the same.
 
-Notes made outside the notebook, in the window of a note, by the plugin for
+Snippets made from outside, in the window of a snippet, by the plugin for
 Firefox and from a file read in Glaukopis, come into the first box. To have
-them in another, choose **Notes from outside come here** in the menu of
+them in another, choose **Snippets from outside come here** in the menu of
 that box: it has the tray for its mark then, and the menu a tick. Choose it
 again, or delete the box, and they come into the first box as before.
 
-A note has any number of **tags**, written in the field under its name.
+A snippet has any number of **tags**, written in the field under its name.
 What you type offers the tags there are that begin with it or hold it: the
 arrows choose one and **Enter** takes it; **Enter** or a comma with none
 chosen makes a new tag of what you typed. **Backspace** in the empty field
 takes the last tag away, and the **×** of a tag takes that one away.
 
-Under the boxes stand all the tags, with how many notes have each. A press
-on a tag shows only the notes that have it, and a press again lets it go;
-with more than one on, a note must have them all. A new note made while
-tags are on has them. The menu of a tag renames it on every note, which
+Under the boxes stand all the tags, with how many snippets have each. A press
+on a tag shows only the snippets that have it, and a press again lets it go;
+with more than one on, a snippet must have them all. A new snippet made while
+tags are on has them. The menu of a tag renames it on every snippet, which
 makes it one with a tag of the new name if there is one, and you are told
-so first; or removes it from all notes.
+so first; or removes it from all snippets.
 
 ### The surface
 
-A box shown as its surface is a ground on which its notes lie as cards,
-where you put them. It is for looking at notes together: laying those that
+A box shown as its surface is a ground on which its snippets lie as cards,
+where you put them. It is for looking at snippets together: laying those that
 belong together near one another, seeing what is there, and making larger
-notes of several or smaller of one (see *Join and Divide*).
+snippets of several or smaller of one (see *Join and Divide*).
 
 - **The ground** is moved by dragging it, and comes closer and goes farther
   with **Ctrl** and the wheel, with the buttons at its corner, or with
   **Ctrl+=** and **Ctrl+-**; **Ctrl+0** shows all the cards. It comes back
   as you left it.
-- **Not yet placed**, at the left edge, holds the notes of the box that lie
+- **Not yet placed**, at the left edge, holds the snippets of the box that lie
   nowhere yet, the newest on top: everything new lands there. Drag one onto
   the ground and it lies where you let go. A card dragged back onto that
   edge lies nowhere again.
-- **A card** shows the note itself: its name, and what it holds, with its
+- **A card** shows the snippet itself: its name, and what it holds, with its
   pictures as wide as the card. Drag it to move it, and those selected with
   it. Drag its right edge to make it wider or narrower, its lower edge to
-  show more or less of the note, and its lower right corner to do both: a
+  show more or less of the snippet, and its lower right corner to do both: a
   picture grows and shrinks with its card. Two presses on an edge or the
   corner give the card back the usual width, or its own height, as high as
   what it holds. A press selects it, **Ctrl** adds
   another, and a band drawn on the ground with **Shift** takes all it
-  touches. Two presses, or **Enter**, open the note beside the surface to
+  touches. Two presses, or **Enter**, open the snippet beside the surface to
   be written.
-- **A link** goes from one note to another. A card selected, or under the
+- **A link** goes from one snippet to another. A card selected, or under the
   pointer, has a small handle at its lower edge: drag it to another card.
   A link has what an association of a map has: two presses on it write
   its words, and the right button gives it an arrow or a colour, or
   removes it.
-- The right button on the ground makes a **New note here**. Files dropped
-  on the ground are notes that lie where they were dropped.
+- The right button on the ground makes a **New snippet here**. Files dropped
+  on the ground are snippets that lie where they were dropped.
 
 The field that finds, and the tags chosen at the left, hold in the list;
-on a surface every note of the box is shown.
+on a surface every snippet of the box is shown.
 
 ### Join and Divide
 
-**Join** makes one note of several: select them, in the list with Shift
+**Join** makes one snippet of several: select them, in the list with Shift
 or Ctrl, and choose **Join** in the menu of the right button, or press
 **Ctrl+J**. Their texts follow one another in the order the list has them,
 or on a surface as it is read, from the top down and from left to right. The
-note that stands keeps the tags, the links and the sources of all of them.
+snippet that stands keeps the tags, the links and the sources of all of them.
 It says so with **Undo**.
 
-**Divide**, the scissors in the bar of a note, or **Ctrl+Shift+D**, cuts
-the note where the cursor is: what follows it becomes a note of its own.
-With words selected, those words are lifted out into a note of their own.
-The new note lies in the same box with the same tags, and is chosen. Both
+**Divide**, the scissors in the bar of a snippet, or **Ctrl+Shift+D**, cuts
+the snippet where the cursor is: what follows it becomes a snippet of its own.
+With words selected, those words are lifted out into a snippet of their own.
+The new snippet lies in the same box with the same tags, and is chosen. Both
 are undone as one step.
 
 ### What is taken in
 
 Words you write are your own. Whatever comes from elsewhere is **taken in**,
-and the notebook knows which is which, word by word: a paragraph taken whole
+and Snippets knows which is which, word by word: a paragraph taken whole
 has a faint line beside it, and taken words among your own a faint dotted
 line under them.
 
-- **Paste** into a note what you copied in another program: the words are
+- **Paste** into a snippet what you copied in another program: the words are
   taken in. What you copy in Glaukopis itself is pasted as it is.
 - **Paste while no text has the cursor**, anywhere on the page, and what
-  you copied is a new note.
+  you copied is a new snippet.
 - **Add files…**, or drop files on the page, many at once and folders too:
-  each is a note of its own. An image is shown in its note; any other file
+  each is a snippet of its own. An image is shown in its snippet; any other file
   stands there by its name and is opened by two presses, a PDF or an image
   in a view of the window, anything else in the program that opens it; a
   program or a script is kept, and is not opened. An image pasted is taken
   in the same way.
 
-The files of notes are kept with the library's files but are not among
-them: the lists of the library do not show a file that only a note holds,
-and a file a note holds stays for the note though the library removes it. A
-file leaves the computer's store once no note holds it and the library does
+The files of snippets are kept with the library's files but are not among
+them: the lists of the library do not show a file that only a snippet holds,
+and a file a snippet holds stays for the snippet though the library removes it. A
+file leaves the computer's store once no snippet holds it and the library does
 not list it.
 
 ### From Firefox
 
-The plugin for Firefox puts what you find on the web into the notebook
+The plugin for Firefox puts what you find on the web into Snippets
 without your leaving the page, and with it the address and the title of
 the page it came from:
 
-| In Firefox | What becomes a note |
+| In Firefox | What becomes a snippet |
 | --- | --- |
-| The owl's button in the bar, or **Ctrl+Alt+N** | The page: a note named by its title, with the page's text as it reads, since pages disappear. With words selected, the selection instead |
-| The right button on a page or a selection | **Add the page to the notebook**, **Add the selection to the notebook** |
-| The right button on an image | **Add the image to the notebook** |
+| The owl's button in the bar, or **Ctrl+Alt+N** | The page: a snippet named by its title, with the page's text as it reads, since pages disappear. With words selected, the selection instead |
+| The right button on a page or a selection | **Add the page to Snippets**, **Add the selection to Snippets** |
+| The right button on an image | **Add the image to Snippets** |
 | The right button, **Add a part of the page as a picture…**, or **Ctrl+Alt+P** | The part you then mark with the pointer, as a picture. **Escape** gives it up |
 
 The keys are Firefox's to change: `about:addons`, the gear, **Manage
 Extension Shortcuts**. There a key can also be given to **Add the page to
-the notebook**, which takes the page whole though words are selected.
+Snippets**, which takes the page whole though words are selected.
 
 The button shows a tick for a moment when the thing was handed over, and
 an exclamation mark, with the reason when you rest the pointer on it, when
@@ -1803,7 +1803,7 @@ why Firefox must be told where Glaukopis is, by a small file among its own:
    installed anew, set it up again; the settings say where another
    installation is named.
 2. In Firefox, add the plugin. It is a file signed by Mozilla, *Glaukopis
-   Notebook* (`.xpi`), with Glaukopis's packages at
+   Snippets* (`.xpi`), with Glaukopis's packages at
    www.robertemilberge.no/glaukopis; it is not in Mozilla's own collection
    of add-ons. Press its link there in Firefox, which offers to add it or
    fetches the file; with the file, `about:addons`, the gear, **Install
@@ -1818,72 +1818,74 @@ unless it is given leave by hand.
 ### From a file read in Glaukopis
 
 In a PDF or an image shown in Glaukopis, in a side or in the library,
-**To the notebook** in the bar over it (**Ctrl+Shift+J**) makes a note of
+**To Snippets** in the bar over it (**Ctrl+Shift+J**) makes a snippet of
 what you are reading:
 
-- **With words selected**, the words are the note, taken in as one passage,
+- **With words selected**, the words are the snippet, taken in as one passage,
   their lines joined into running text.
 - **With nothing selected**, the pointer marks a part of the page: press
-  and drag over it, and that part is a picture in a note. **Escape** gives
+  and drag over it, and that part is a picture in a snippet. **Escape** gives
   it up.
 
 The source is the reference the file belongs to, with the page as its
 place, as the file numbers it in print; where the file belongs to several
 references you are asked which, once for that file. A file that belongs to
-no reference is itself the source, with the page. A message says the note
+no reference is itself the source, with the page. A message says the snippet
 was added, with **Show**; what you were reading stays as it was.
 
-### A note in a window of its own
+### A snippet in a window of its own
 
-A small window to write a note in, whenever something comes to mind,
+A small window to write a snippet in, whenever something comes to mind,
 whether Glaukopis is open or not. It opens nothing else of Glaukopis, and
 it can be opened as often as you like: each time is a window of its own.
 
 | On | Open it with |
 | --- | --- |
-| Linux | **New note** on Glaukopis in the launcher (the right button on its icon), or the command `glaukopis-note` |
-| Windows | `glaukopis.exe --note` |
-| macOS | `open -n -a Glaukopis --args --note` |
+| Linux | **New snippet** on Glaukopis in the launcher (the right button on its icon), or the command `glaukopis-snippet` |
+| Windows | `glaukopis.exe --snippet` |
+| macOS | `open -n -a Glaukopis --args --snippet` |
+
+The older `glaukopis-note` and `--note` still do the same.
 
 To have it under one key, bind that key to the command in the settings of
 your desktop, as a keyboard shortcut of your own: Glaukopis binds no key
 of the system itself.
 
-The window holds one text, written as the text of a note is: the same
+The window holds one text, written as the text of a snippet is: the same
 keys, the same marks, lists made by typing `- `, `1. ` or `[ ] ` at the
 start of a line, and undo. The row over it has buttons for bold, italic,
 underlined, struck through and code, for the three kinds of list, the
 highlighter with its colours, **Rich text**, and **Add a file…** to
 choose files. A picture or a file can also be pasted, a
 screenshot or what you copied in a file manager, or dropped on the window:
-a picture stands in the note as a picture, any other file by its name. A
+a picture stands in the snippet as a picture, any other file by its name. A
 file larger than 50 MB is not added, and the window says so.
 
-**To the notebook** (**Ctrl+S**), at the right of the row, puts the note
-into the notebook, without a name and with no source, and the window
-closes. Glaukopis need not be running: the note waits, and is in the
-notebook the next time Glaukopis starts; while it runs, the note is there
+**To Snippets** (**Ctrl+S**), at the right of the row, puts the snippet
+into Snippets, without a name and with no source, and the window
+closes. Glaukopis need not be running: the snippet waits, and is in
+Snippets the next time Glaukopis starts; while it runs, the snippet is there
 within a moment, and a message at the foot of its window says so, with
-**Show**. **Clear the note**, beside it, takes away everything written, so
-that the note is empty; undo brings it back. **Escape** closes the window
+**Show**. **Clear the snippet**, beside it, takes away everything written, so
+that the snippet is empty; undo brings it back. **Escape** closes the window
 while nothing is written in it, and does nothing once something is. What
-you write is kept as you write: close the window with a note in it, and
-the note is there again the next time the window opens. Two windows open at
-once each keep their own note.
+you write is kept as you write: close the window with a snippet in it, and
+the snippet is there again the next time the window opens. Two windows open at
+once each keep their own snippet.
 
 ### From other programs
 
-**Import notes…**, the button beside **Add files…** (and in the empty
-notebook, beside **New note**), brings in the notes you kept in another
-program. Its window asks for **A folder…**, for a folder of Markdown or
+**Import notes…**, the button beside **Add files…** (and where there are
+no snippets yet, beside **New snippet**), brings in the notes you kept in
+another program. Its window asks for **A folder…**, for a folder of Markdown or
 text files, an Obsidian vault, what Joplin, Notion, Bear or Google Keep
 (through Takeout) export, or the folder of a notebook of OneNote; or
 **A file…**, for Evernote's `.enex`, one section of OneNote (`.one`) or one
 Markdown file.
 
-Of OneNote, each page is a note, with its lists, its tables, its pictures
+Of OneNote, each page becomes a snippet, with its lists, its tables, its pictures
 and its files. A tag with a box is a point to tick, and the other tags on
-its paragraphs are tags of the note. Handwriting and drawings are not read,
+its paragraphs are tags of the snippet. Handwriting and drawings are not read,
 and what OneNote had thrown away is not brought in.
 
 Before anything is made you are shown what was found: whose notes they are,
@@ -1892,20 +1894,20 @@ and files lie with them, and under **To know** anything you should know
 before reading them. **Import** reads them; the window says how far it has
 come, and **Stop** stops it, with nothing made.
 
-The notes come into a **box of their own**, named after what was imported,
-not yet placed on its surface, each **not looked at**. Each keeps its name,
-when it was made, its tags and its pictures and files; a file that is no
-picture stands at the end of its note, and a list to tick comes as points
-to tick, ticked as they were. A note that says the page it was
-clipped from is taken in from that page, as one passage with the page as
-its source; any other is your own words. Where notes link to one another,
-they are linked in the notebook. A message says how many were imported,
+They come into Snippets as snippets, in a **box of their own**, named after
+what was imported, not yet placed on its surface, each **not looked at**.
+Each keeps its name, when it was made, its tags and its pictures and files;
+a file that is no picture stands at the end of its snippet, and a list to
+tick comes as points to tick, ticked as they were. A note that says the
+page it was clipped from is taken in from that page, as one passage with
+the page as its source; any other is your own words. Where notes link to
+one another, the snippets are linked. A message says how many were imported,
 with **Show**, and what could not be read. All of it is one step of
 **Undo**.
 
 ### Sources
 
-Under the text of a note stand the **sources** of what it holds, each named
+Under the text of a snippet stand the **sources** of what it holds, each named
 once. A source is one of four things:
 
 | Source | What is kept of it | How it comes |
@@ -1918,7 +1920,7 @@ once. A source is one of four things:
 What is taken in and has no source yet says **No source**. Press a source to
 open its window, where it is given or changed: **Web page**, **Reference**
 or **Other**. A source is shared: what you change holds for everything that
-came from it, in every note.
+came from it, in every snippet.
 
 In the same window:
 
@@ -1926,29 +1928,29 @@ In the same window:
   filled in with what the source says, for you to complete or look up; once
   it is saved, the source is that reference, and the window says **In the
   library**.
-- **Taken from it** shows each passage of the note that came from the
+- **Taken from it** shows each passage of the snippet that came from the
   source. A passage keeps how it read when it was taken: one you have
   changed since says so and shows the first reading, and **Bring back**
   puts it back.
 - **My own words** is for what was pasted and was yours all along: the
   words stay, and are no longer something taken in.
 
-### Finding notes
+### Finding snippets
 
 Beside the field that finds is **Filter**, as in the library: it opens a
 small window, and the button shows how many filters are on. What is chosen
 there holds together with the words searched for, the box and the tags, in
-the list; a surface always shows all the notes of its box.
+the list; a surface always shows all the snippets of its box.
 
-- **Holds**: an image, a file, words taken in, a link to another note. A
-  note must hold every one that is ticked.
+- **Holds**: an image, a file, words taken in, a link to another snippet. A
+  snippet must hold every one that is ticked.
 - **Collected**: from a day, to a day. A year (`2026`) or a month
   (`2026-11`) may be written for a day: the first of it in **From**, the last
   in **To**.
-- **From**: a web page, a reference, a file, other, no source. A note may
+- **From**: a web page, a reference, a file, other, no source. A snippet may
   have come from any one that is ticked; **No source** is for what has none,
   your own words among them.
-- **Not looked at**, and whether a note has been **Used in a project** or
+- **Not looked at**, and whether a snippet has been **Used in a project** or
   **Not used**.
 
 **Clear the filters** takes them all away, and so does the button of the
@@ -1959,40 +1961,39 @@ What comes from elsewhere, files added or dropped, a paste outside a text,
 what the plugin for Firefox hands over and what is sent from a file read in
 Glaukopis, is **not looked at** until you choose it in the list or open it
 beside a surface: until then it has a small dot before its name, or at the
-corner of its card. A note you make yourself is looked at from the start.
-Chosen while **Not looked at** is on, a note stays in the list until the
+corner of its card. A snippet you make yourself is looked at from the start.
+Chosen while **Not looked at** is on, a snippet stays in the list until the
 filters change.
 
-The field also finds words in the images of notes, once they have been
-read. **Read the text**, in the menu of the right button on notes, reads the
-text in every image the notes selected hold, one after another, with the
+The field also finds words in the images of snippets, once they have been
+read. **Read the text**, in the menu of the right button on snippets, reads the
+text in every image the snippets selected hold, one after another, with the
 reading of text in the languages of the settings (see *Text in scans and
 images*); a line at the foot of the window says what is being read, and
 **Stop** stops it. In the window of an image's source, under **Text read**,
 stands what was read, with **Read again**. What is read is not put into the
-note. Nothing is read by itself, and nothing where Tesseract is not
+snippet. Nothing is read by itself, and nothing where Tesseract is not
 installed: you are told so.
 
 ### Starting texts
 
-The arrow beside **New note** opens a menu of **starting texts**: a note
+The arrow beside **New snippet** opens a menu of **starting texts**: a snippet
 made from one begins with its lines, the cursor at the end of the first.
 **Starting texts…** at the foot of that menu opens their window: the list
 at the left, the one chosen at the right with its name, its lines and what
 its lines are, text, points of a list or numbered points. **New** makes one,
 **Delete** deletes one, after asking; the two small arrows, or dragging in
-the list, change their order. All of it is undone as the rest of the
-notebook is.
+the list, change their order. All of it is undone as the rest of Snippets is.
 
 ### Into a project
 
-In a project, **Notes** is the third tab of the document pane, after the
-references and the images. It lists the same notes, found by the same kind
+In a project, **Snippets** is the third tab of the document pane, after the
+references and the images. It lists the same snippets, found by the same kind
 of field, each shown as what it holds: your own words, passages with their
-source under them, images, files. **Open the notebook** beside the field
-goes to the page, and two presses on a note open it there.
+source under them, images, files. **Open Snippets** beside the field
+goes to the page, and two presses on a snippet open it there.
 
-Drag a note by its head, or one part of it by itself, into the text. In a
+Drag a snippet by its head, or one part of it by itself, into the text. In a
 text you are writing it lands where you drop it; on an element whose text
 is not being written, in the text or in the diagram, at the end of that
 element's text. **Put into the text**, in the menu of the right button,
@@ -2011,27 +2012,27 @@ cited: a page of the web becomes a **Web page** with its address, title and
 day. A message says what was added, with **Show**. What has no source
 arrives without a citation.
 
-Copying in a note and pasting in a text does the same.
+Copying in a snippet and pasting in a text does the same.
 
-A note that has gone somewhere stays in the notebook. It says under its
+A snippet that has gone somewhere stays in Snippets. It says under its
 sources where it was used, **Used in** with the name of the project, and in
 the pane of that project it has a small tick.
 
-### The notebook as Org
+### Snippets as Org
 
-The notebook is kept as plain text too, as every project is (see *Your
+Snippets are kept as plain text too, as every project is (see *Your
 project as Org*): `notebook.org` in the folder *notebook*, in the folder
 shown under *Settings*, with `pictures/` and `files/` beside it. Each box is
-a headline, and under it each of its notes, the newest first, with its tags
+a headline, and under it each of its snippets, the newest first, with its tags
 at the end of the line and, in a drawer, when it was made and where it was
 used; then its text, a passage taken in as a quotation with its source
 under it, an image as a figure, a file as a link to it, and at its foot its
-links to other notes. It is written anew a few seconds after the notebook
-is saved, and Glaukopis never reads it back.
+links to other snippets. It is written anew a few seconds after the last change,
+and Glaukopis never reads it back.
 
 ## The document pane
 
-The references, the images, the notes of the notebook, the comments, the
+The references, the images, the snippets, the comments, the
 loose citations, the history and the changes to review of a document, and
 the chat of a shared project, share one pane beside the sides, one at a time. **Document**, the button with the pane on it in the bar of a side,
 opens it as it was last, and closes it; the tabs at its head change what it
@@ -2041,9 +2042,9 @@ tooltip. Each has its key as well: **Ctrl+Shift+R**, **Ctrl+Shift+P**,
 **Ctrl+Shift+M**, **Ctrl+Shift+T**, **Ctrl+Shift+H** and **Ctrl+Shift+E**.
 The pane always shows the document of the active side, the element in view
 there with all under it, named in the line over its tabs, with its project
-where two are shown; it turns with the focus. The notes have no key of
+where two are shown; it turns with the focus. The snippets have no key of
 their own; **Ctrl+K** finds them, and they are the same in every project
-(see *The notebook*). The history is of the whole
+(see *Snippets*). The history is of the whole
 project, and so are the chat and the two lists of what goes into a text, the
 references and the images: **Cited** and **Used** are what the project cites
 and shows in figures, wherever in it, and **All** is what the library has.
@@ -2440,8 +2441,8 @@ keeps them, one level up.
 
 The top row holds, over each side, its path and at its right end the
 **×** that closes the side, **Close view**, with the button of **Split view**
-just before it. At the left end of the row stand the house, the library, the
-notebook and the button of the list of projects, in the head of the list while it is
+just before it. At the left end of the row stand the house, the library
+and the button of the list of projects, in the head of the list while it is
 shown; at the right end the keys and the settings. The search through all
 the projects is the field at the top of the list (see *Searching through
 everything*). Under the path, each side
@@ -3021,10 +3022,10 @@ the works cited in each project, and the words that name associations.
 A project that is not open is read for the search, which takes a moment for
 a large one. It is read again only when it has changed.
 
-With **All projects**, the notebook is searched as well, the names and the
-texts of its notes. What is found there stands after the projects, under
-**Notebook**, by the note it is in; choose one, and the note opens on the
-notebook's page.
+With **All projects**, Snippets is searched as well, the names and the
+texts of its snippets. What is found there stands after the projects, under
+**Snippets**, by the snippet it is in; choose one, and the snippet opens on
+the page of Snippets.
 
 ## What goes into the document
 
@@ -3895,8 +3896,8 @@ What follows you from computer to computer:
   same collaborator.
 - The library: the references, the collections, and the files with their
   folders, names and bookmarks. The images of the figures of a project and
-  the files put in notes are among them.
-- The notebook.
+  the files put in snippets are among them.
+- The snippets.
 - Your settings: your name and details, the languages, the colours, the
   kinds you made, the defaults of new documents, how you like to write.
 - What you made your own: reference styles and document types, the words
@@ -3907,7 +3908,7 @@ What stays on each computer:
 - What belongs to its screen: the size and place of the window, the size of
   the interface and of the text, the widths of the panes.
 - Where you left things: the place you were at, the projects opened last,
-  where you left each project and the files beside it, how the notebook and
+  where you left each project and the files beside it, how Snippets and
   the files were looked at.
 - What is installed on it: the font of the editor, Pandoc, Tesseract, the
   languages of spelling and of text read from scans.
@@ -3929,10 +3930,10 @@ runs the server can let it take larger files (see `server.md`).
 **A server that is full.** The server keeps so much for each writer and no
 more. A file there is not room for stays on the device that has it, and the
 settings there say that the server is full, and how many files are not on
-your other devices, for as long as that is so. The files of your notes are
+your other devices, for as long as that is so. The files of your snippets are
 sent before those of the library, and small files before large ones, and a
-tenth of the room is kept for the files of notes, so what waits is the
-large files of the library. Where files of your notes wait all the same,
+tenth of the room is kept for the files of snippets, so what waits is the
+large files of the library. Where files of your snippets wait all the same,
 that is said by itself. Ask whoever keeps the server for more room (see
 `server.md`). When there is room, **Synchronize now** sends what waited.
 
@@ -3986,8 +3987,8 @@ computer keeps of its own.
 
 ## Glaukopis on a phone
 
-Glaukopis has an app for Android phones, Android 8.0 or newer: the
-notebook, and what you collect away from your desk, words, pages, pictures
+Glaukopis has an app for Android phones, Android 8.0 or newer:
+Snippets, and what you collect away from your desk, words, pages, pictures
 and files, which is on your computers the next time you open them. It has no
 projects and no typesetting; those are the computers'.
 
@@ -4000,31 +4001,31 @@ Glaukopis is shown by Android System WebView, a part of Android that is
 updated as an app is. Where a phone has none, or one too old, the app says so
 when it starts, and how to bring it up to date.
 
-### The notes
+### The snippets
 
-On a phone Glaukopis is the notebook alone. It opens at the notes each
+On a phone Glaukopis is Snippets alone. It opens at the snippets each
 time: all of them, the newest on top, or those of the box and the tags you
-chose last. Each row says the note's name, or how it begins where it has
-none, with a dot before it where the note came from outside and has not
+chose last. Each row says the snippet's name, or how it begins where it has
+none, with a dot before it where the snippet came from outside and has not
 been looked at yet. Under it stand the day it was made and, where it took
 something in, where that came from, or **No source**; under that its tags.
 At the right is the first image it holds, small. A press on a row opens the
-note.
+snippet.
 
-The field at the top finds notes by their words, in what is shown; the
+The field at the top finds snippets by their words, in what is shown; the
 **×** in it shows all again. The button beside it, **Filter**, opens a sheet
-from the foot of the screen: under **Boxes**, **All notes** and each box,
-the one shown marked; under **Tags**, each tag with how many notes have it,
-pressed to show only the notes that have it and pressed again to let it go.
-With more than one tag on, a note must have them all. **Done** closes the
+from the foot of the screen: under **Boxes**, **All snippets** and each box,
+the one shown marked; under **Tags**, each tag with how many snippets have it,
+pressed to show only the snippets that have it and pressed again to let it go.
+With more than one tag on, a snippet must have them all. **Done** closes the
 sheet. While a box is shown or a tag is on, the button says so.
 **Settings**, at the right end of the row, opens the settings.
 
-The round **+** at the foot makes a new note and opens it, ready to be
-written in. It lies in the box shown, or, where all notes are shown, in the
-box that receives notes from outside; and it has the tags that are on.
+The round **+** at the foot makes a new snippet and opens it, ready to be
+written in. It lies in the box shown, or, where all snippets are shown, in the
+box that receives snippets from outside; and it has the tags that are on.
 
-A line over the notes is there only where something needs saying: that
+A line over the snippets is there only where something needs saying: that
 what you wrote is kept on the phone and sent when the server can be
 reached, or that something is wrong with the synchronization, or that it
 has stopped on this device. A press on the line opens the settings, where
@@ -4034,24 +4035,24 @@ be sent, there is no line.
 
 The phone's **Back**, the button or the gesture, closes what lies over the
 page first, a sheet or a question, and then goes back where you were: from
-a note or the settings to the notes. At the notes it puts Glaukopis behind
+a snippet or the settings to the snippets. At the snippets it puts Glaukopis behind
 the other apps, as Back does in any app, and it is there as it was when you
-come back to it. The arrow at the head of a note and of the settings does
+come back to it. The arrow at the head of a snippet and of the settings does
 the same.
 
 What is written is kept on the phone as you write it, and before Glaukopis
-goes behind the other apps. Notes that wait for Glaukopis to take them in
+goes behind the other apps. Snippets that wait for Glaukopis to take them in
 are taken in when it starts and whenever it comes to the front again, and
 stand at the top of the list, not yet looked at.
 
-### A note on the phone
+### A snippet on the phone
 
-A note opens when its row in the list is pressed, and a new one with the
+A snippet opens when its row in the list is pressed, and a new one with the
 cursor at the end of its text. The arrow at the top left, or the phone's
-own Back, goes back to the notes; what is written is kept as it is
+own Back, goes back to the snippets; what is written is kept as it is
 written, with nothing to save.
 
-From the top: the note's **name**, in one line, which you may leave empty;
+From the top: the snippet's **name**, in one line, which you may leave empty;
 its **tags**; the **box** it lies in; its text; and under the text the
 **sources** of what it holds, where it holds anything taken in. The whole
 of the space under the name is the text: press anywhere in it to write.
@@ -4061,8 +4062,8 @@ makes a tag of what you typed, a tag offered is taken by a press, and the
 **×** of a tag takes it away.
 
 The button with the name of the box opens the boxes. Press one and the
-note moves there. Under them, give a name and press **New box** to make a
-box and move the note into it at once. Boxes are renamed, put in order and
+snippet moves there. Under them, give a name and press **New box** to make a
+box and move the snippet into it at once. Boxes are renamed, put in order and
 deleted on a computer.
 
 A text on the phone is written as any text in Glaukopis, with fewer tools.
@@ -4079,81 +4080,81 @@ their source says **No source** under the text until you give it one.
 Press a source to give it or change it: **Web page** with its address and
 title, **Reference**, found in the library by its words and chosen with a
 place in it, or **Other**, in your own words; then **Apply**. Under it,
-**Taken from it** shows each passage the note took from that source,
+**Taken from it** shows each passage the snippet took from that source,
 **Bring back** where you have changed it since, and **My own words** where
 it was yours all along. Making a reference of a source is done on a
 computer.
 
 **More**, at the top right, has **Redo**, for what **Undo** took back, and
-**Delete**. A note deleted goes, and the line at the foot of the notes
+**Delete**. A snippet deleted goes, and the line at the foot of the snippets
 says so for a few seconds with **Undo**, which brings it back. Where a
-note you have open is deleted on another of your devices, you are taken
-back to the notes.
+snippet you have open is deleted on another of your devices, you are taken
+back to the snippets.
 
 ### Sharing to Glaukopis from another app
 
 In a browser, a reader or any app that shares, **Share** offers **Glaukopis**
-among the apps it can share with: a page, words, pictures and files go to the
-notebook so. Words selected in another app can go there without Share as
+among the apps it can share with: a page, words, pictures and files go to
+Snippets so. Words selected in another app can go there without Share as
 well: the menu over the selection offers **Glaukopis**, in some apps under
 its **⋮**. Nothing is fetched from a page that is shared: its address and its
 title are kept, and what it holds stays where it is.
 
 ### When something is shared to Glaukopis
 
-What another app shares to Glaukopis comes into the notebook as a note, and
-Glaukopis comes to the front on it. The note lies in the box that receives
-notes from outside, not yet looked at, and the cursor is not in its text, so
+What another app shares to Glaukopis comes into Snippets as a snippet, and
+Glaukopis comes to the front on it. The snippet lies in the box that receives
+snippets from outside, not yet looked at, and the cursor is not in its text, so
 that the keyboard does not come up over what was shared until you press where
 you want to write.
 
-Words shared become a note of those words, as they came: nothing is taken
+Words shared become a snippet of those words, as they came: nothing is taken
 off them, so that where a browser puts quotation marks around the words you
 selected in a page, they are there. Their source says **No source**, since
 the program cannot know where they are from; give one as for any words taken
-in. The note has no name, whatever the other app called what it shared, and
+in. The snippet has no name, whatever the other app called what it shared, and
 the first of its words stand in the list in its place. An address shared
-with nothing else is the one case in which the note is named: by the title
+with nothing else is the one case in which the snippet is named: by the title
 the other app gave, which is the title of the page, and its source is that
-page. Pictures and files shared become a note that holds them, each with
+page. Pictures and files shared become a snippet that holds them, each with
 itself as its source, and the words that came with them stand before them.
 
-**Back**, from a note arrived at so, puts Glaukopis behind the other apps,
+**Back**, from a snippet arrived at so, puts Glaukopis behind the other apps,
 and the app you shared from is in front again; Glaukopis is where it was when
-you next open it. The arrow at the head of the note goes to the notes, or to
-the note you had open before, and Glaukopis stays in front.
+you next open it. The arrow at the head of the snippet goes to the snippets, or to
+the snippet you had open before, and Glaukopis stays in front.
 
-Where nothing could be taken in, no note is made, Glaukopis does not come to
-the front, and Android's small message says so. Where the notebook could not
-be read, what was shared waits and becomes a note when it can.
+Where nothing could be taken in, no snippet is made, Glaukopis does not come to
+the front, and Android's small message says so. Where Snippets could not
+be read, what was shared waits and becomes a snippet when it can.
 
-### The icon's New note
+### The icon's New snippet
 
-Held down, the icon of Glaukopis offers **New note**. It opens a new note
-in the box that receives notes from outside, with the cursor in its text and
-the keyboard up, ready to be written in. **Back** from it goes to the notes,
-as it does from any note you opened yourself, and the note is kept as you
-write it. A note left empty is one more in the list, as one made by the **+**
-of the notes is.
+Held down, the icon of Glaukopis offers **New snippet**. It opens a new snippet
+in the box that receives snippets from outside, with the cursor in its text and
+the keyboard up, ready to be written in. **Back** from it goes to the snippets,
+as it does from any snippet you opened yourself, and the snippet is kept as you
+write it. A snippet left empty is one more in the list, as one made by the **+**
+of the snippets is.
 
-### A picture or a file in a note
+### A picture or a file in a snippet
 
 Two buttons at the right of the row over the keyboard, before **Undo**, put
-things into the note you are writing.
+things into the snippet you are writing.
 
 **Picture or file** opens the system's own choice of files, which takes any
 kind of file and several at once. A picture chosen stands in the text as a
 figure, where the cursor was when you pressed the button, or at the end of
 the text where it had none; a file that is no picture stands at the end of the
-note, by its name. Each has itself as its source,
-as a file dropped into a note on a computer has: its name and, of a
+snippet, by its name. Each has itself as its source,
+as a file dropped into a snippet on a computer has: its name and, of a
 photograph, when and where it was taken, where the file says so.
 
 **Photograph** opens the camera of the phone. Take the photograph and accept
-it there, and it is put into the note as a picture chosen is. The camera is
+it there, and it is put into the snippet as a picture chosen is. The camera is
 the phone's own, and Glaukopis asks for nothing to use it. Where Android ended
 Glaukopis while the camera was in front, which it may on a phone with little
-memory, the photograph is not lost: it is a note of its own, not yet looked
+memory, the photograph is not lost: it is a snippet of its own, not yet looked
 at, in the list when you come back.
 
 A file is taken in as it is, 50 megabytes at the most. While one is being
@@ -4161,7 +4162,7 @@ taken in, the two buttons are dimmed. Where a file is too large, or could not
 be read, it is left out and a message at the foot of the screen says so, once
 for all that were chosen, with the reason for each; the others are taken in. A
 picture of a kind the figures cannot show, as a photograph kept in HEIF is
-where the phone is set so, is a file in the note, as on a computer. What was
+where the phone is set so, is a file in the snippet, as on a computer. What was
 taken in is one step of **Undo** for each file.
 
 ### Sent when Glaukopis is closed
@@ -4178,7 +4179,7 @@ was written on your other devices comes when you open it.
 ### The settings
 
 The settings of the phone are one page, reached by the button for them at the
-top of the notes. **Back** brings you to the notes again. Under the heading
+top of the snippets. **Back** brings you to the snippets again. Under the heading
 **Synchronization**, the page has **Language**, **Colours** and **About**,
 one under another.
 
@@ -4199,7 +4200,7 @@ software and comes without warranty.
 ### Synchronization on the phone
 
 A phone is one of your devices, as a computer is, and what it holds is what
-the others have of your notebook: the notes, with the pictures and files put
+the others have of Snippets: the snippets, with the pictures and files put
 in them, and the references of your library, without their files. It has no
 projects, and the settings of your computers stay on the computers. The
 sentence under **Synchronization** says so.
@@ -4208,7 +4209,7 @@ sentence under **Synchronization** says so.
 **Add a device…** under **Synchronization** in its settings. On the phone,
 enter the address of the server, and a name for the phone: the name the
 phone gives itself, which is its model, is offered, and you may change it.
-Choose **Join with a code**, enter the code, and press **Join**. The notes of
+Choose **Join with a code**, enter the code, and press **Join**. The snippets of
 your computers come to the phone, and what is written on the phone goes to
 them. Where you have no other device yet, keep **Start here** and press
 **Start synchronizing**, and the phone is the first.
@@ -4221,7 +4222,7 @@ within half a minute, and what you write on them comes to the phone without
 your starting it again. While Glaukopis is behind another app, it asks the
 server nothing; it does when you leave it, and when you come back. Without the
 network, or without the server, you write as before, and the line over the
-notes says that what you wrote is **Kept here, and sent when the server is
+snippets says that what you wrote is **Kept here, and sent when the server is
 reached**. Where the synchronization says that something is wrong, the line
 says so, and pressing it opens the settings, which say what. **Synchronize
 now** does it at once, and beside it the settings say when it was last done.
@@ -4239,7 +4240,7 @@ left on the server, and the question says what that means: your projects and
 the files of your library are not on the phone, and what the server keeps of
 them is deleted. It can join again later with a code.
 
-**The pictures and files of old notes** stay on the phone when the notes are
+**The pictures and files of old snippets** stay on the phone when the snippets are
 deleted, where they take room and are seen nowhere. The phone does not clear
 them away, as a computer does. Nothing is lost by it.
 
@@ -4680,7 +4681,7 @@ what is to be done by its name, and does it.
 | --- | --- |
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
 | **Ctrl+K** | What is to be done: anything that has a key, and some that have none, found by its name |
-| **Ctrl+1**, **Ctrl+2**, **Ctrl+3**, **Ctrl+4** | The projects; and the three of the library: its references, the notebook, its files |
+| **Ctrl+1**, **Ctrl+2**, **Ctrl+3**, **Ctrl+4** | The projects; and the three of the library: its references, Snippets, its files |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
 | **Ctrl+D** | Diagram or text |
 | **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a project, to its row in the list of projects |
@@ -4693,8 +4694,8 @@ what is to be done by its name, and does it.
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
 | **Ctrl+PageDown**, **Ctrl+PageUp** | In the tabs of files: the next tab, the one before |
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |
-| **Ctrl+Shift+J** | In a file: to the notebook, the words selected, or a part of the page that you then mark |
-| **Ctrl+J**, **Ctrl+Shift+D** | In the notebook: join the notes selected; divide the note at the cursor, or lift out what is selected |
+| **Ctrl+Shift+J** | In a file: to Snippets, the words selected, or a part of the page that you then mark |
+| **Ctrl+J**, **Ctrl+Shift+D** | In Snippets: join the snippets selected; divide the snippet at the cursor, or lift out what is selected |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another project beside it, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the project. In the tabs of files, the tab shown, and the side with its last |
 | **Ctrl+Shift+D** | Document properties: the details, the document type, the language and the checklist of the document, the element in view unless one is marked as the document |
@@ -4781,8 +4782,8 @@ about you is sent. On Linux, Glaukopis is updated with the system's
 packages, and does not ask.
 
 A project that a later version of Glaukopis has written in, in a way this
-version does not know, is not opened by this one, and neither is the
-notebook: it says that it was written by a later version, and nothing in it
+version does not know, is not opened by this one, and neither is
+Snippets: it says that it was written by a later version, and nothing in it
 is changed. Update Glaukopis to open it.
 
 Pandoc makes the documents: Pandoc 3.1.10 or newer. One that is older is said

@@ -86,7 +86,9 @@ language would use, not a transliteration of the English.
 - **collection** — a named group of references within the library, like a
   folder.
 - **attachment** — a file kept with a reference, usually its PDF.
-- **note** — notes written on a reference, in the library.
+- **note** — a note written on a reference, in the library, and a footnote
+  or endnote of a document. Never a snippet: what was a note in the
+  notebook has been a *snippet* since 2026-11-24.
 - **citation** — a reference cited in the text, with its pages: what the
   style turns into "(Berge 2026, 12)" or a footnote.
 - **locator** — the part of a citation that says where: page, chapter,
@@ -97,6 +99,27 @@ language would use, not a transliteration of the English.
   recognised as such but not yet tied to a reference of the library, and
   offered to be matched with it; *made into citations* when they are. Until
   2026-10-12 the interface called them *found citations*.
+
+## Snippets
+
+- **Snippets** — the place in the library, between *References* and
+  *Files*, for whatever is collected outside all projects. It is named by
+  what it holds, as *References* and *Files* are, with a capital. Until
+  2026-11-24 it was *the notebook*, and no word for the whole is shown now.
+  In Bokmål *Snutter*, with a capital as *Referanser* and *Filer* have.
+- **snippet** — one thing collected: a piece of text or an image, with a
+  name, and as much as is known of where it came from. A snippet is no
+  element and belongs to no document, and a text snippet is no quotation
+  until the writer makes it one. What was a *note* in the notebook is a
+  snippet; the word *note* is a note on a reference or a footnote, never a
+  snippet. In Bokmål *en snutt, snutten, snutter, snuttene*.
+- **box** — where snippets lie: a surface to sort them on, or a list. One
+  box receives what comes from outside. Not the box of a diagram, which is
+  how an element is drawn. In Bokmål *boks*.
+- **stack** — snippets in order, with stacks in it: the shape of a branch
+  of a map and nothing else of one. It goes into a map as elements. A
+  snippet lies in one place, loose in its box or in one stack. In Bokmål
+  *bunke*.
 
 ## Words and marks
 
