@@ -1,4 +1,4 @@
-# Det kjernen sier om notater hentet inn i notatboken fra andre programmer, på bokmål.
+# Det kjernen sier om notater hentet inn i Snutter fra andre programmer, på bokmål.
 # Se locales/README.md.
 
 ## Å se på det som skal leses.

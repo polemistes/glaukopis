@@ -44,7 +44,7 @@ core-sharing-project-full = There is not room for the file: the files of one pro
 ## devices, which it keeps together as what it calls a home.
 
 core-sharing-no-home = The server no longer keeps what these devices synchronize.
-# The texts of a project, the notebook or the library use something this version does not know.
+# The texts of a project, the snippets or the library use something this version does not know.
 core-sharing-later = Something was written on another device by a later version of Glaukopis. Bring this one up to date to synchronize it.
 core-sharing-home-not-admitted = The server no longer lets this device in: it may have been removed from those that are synchronized.
 core-sharing-home-full = The server synchronizes the devices of as many writers as it is set to.
@@ -57,7 +57,7 @@ core-sharing-bad-document = The id of the document is not one the server can use
 core-sharing-many-documents = The server keeps as many documents for these devices as it may.
 core-sharing-not-an-exchange = The server could not read what was sent.
 core-sharing-unreadable-change = A change that was sent could not be read.
-core-sharing-document-too-large = A project, the notebook or the library would be larger than this server keeps.
+core-sharing-document-too-large = A project, the snippets or the library would be larger than this server keeps.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = There is not room for the file: the files that are synchronized may hold { $most } together at the most on this server.
 

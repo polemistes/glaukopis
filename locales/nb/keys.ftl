@@ -17,14 +17,14 @@ keys-place-text = I teksten til et kart
 keys-place-writing = Skriving
 keys-place-library = I biblioteket
 keys-place-files = Blant filene i biblioteket
-keys-place-notebook = I notatblokken
+keys-place-notebook = I Snutter
 
 ## Hva de gjør
 
 keys-projects = Prosjektene
 keys-library = Biblioteket
 keys-files = Filene i biblioteket
-keys-notebook = Notatblokken
+keys-notebook = Snutter
 keys-settings = Innstillinger
 keys-help = Hjelp
 keys-search-everything = Søk gjennom alt
@@ -40,7 +40,7 @@ keys-side-look = Utseende
 keys-look-type = Endre skriften …
 keys-side-references = Referanser
 keys-side-pictures = Bildene i prosjektet
-keys-side-notes = Notatene i notatblokken
+keys-side-notes = Snuttene
 keys-side-comments = Kommentarer
 keys-side-chat = Samtale
 keys-comment = Kommenter det merkede, eller elementet
@@ -117,19 +117,19 @@ keys-library-find = Søk i biblioteket
 keys-library-new = En ny referanse
 keys-library-copy = Kopier referansene som er valgt
 keys-files-find = Søk i filene
-keys-notebook-find = Søk i notatene
-keys-notebook-new = Et nytt notat
+keys-notebook-find = Søk i snuttene
+keys-notebook-new = En ny snutt
 keys-notebook-undo = Angre
 keys-notebook-redo = Gjør om
 keys-notebook-redo-y = Gjør om
-keys-notebook-join = Slå sammen notatene som er valgt
-keys-notebook-divide = Del notatet ved markøren, eller løft ut det som er merket
+keys-notebook-join = Slå sammen snuttene som er valgt
+keys-notebook-divide = Del snutten ved markøren, eller løft ut det som er merket
 keys-notebook-whole = Vis hele flaten
 keys-notebook-closer = Nærmere
 keys-notebook-farther = Lenger unna
 keys-notebook-go = Gå fra det ene kortet til det neste
-keys-notebook-open = Åpne notatet som er valgt
-keys-notebook-note-window-send = I vinduet for et notat: til notatblokken
+keys-notebook-open = Åpne snutten som er valgt
+keys-notebook-note-window-send = I vinduet for en snutt: til Snutter
 keys-list-undo = Angre det som ble gjort med mapper og prosjekter
 keys-list-redo = Gjør om det som ble gjort med mapper og prosjekter
 
@@ -163,7 +163,7 @@ keys-viewer-last = Siste side
 keys-viewer-tab-next = Neste fane
 keys-viewer-tab-previous = Forrige fane
 keys-viewer-bookmark = Merk dette stedet
-keys-viewer-to-notebook = Til notatblokken
+keys-viewer-to-notebook = Til Snutter
 # Utskrift (docs/plans/printing.md, record 0075).
 keys-print = Skriv ut
 # Eksport og utskrift fra linjen på en side (record 0091).
