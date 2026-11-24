@@ -24,6 +24,11 @@
  * another device reshaped and wrote in since comes first, and a copy that is
  * behind is never reshaped apart from it. Until then the notebook is open
  * with those notes read as they were. A phone is always in a home.
+ *
+ * The files of old notes that are neither text nor image, which the rule of
+ * reading lists as waiting for Files, are put there by the first window of a
+ * computer once the notebook is open and the sweep has answered
+ * (`to-files.ts`).
  */
 
 import {
@@ -45,6 +50,7 @@ import { sync } from '$lib/sync/sync.svelte';
 import { holderOfNotebook } from './holder';
 import { Notebook } from './model/notebook.svelte';
 import { orgOfNotebook } from './org';
+import { keepToFiles } from './to-files';
 
 /** How long after a change to the notebook it is looked at which files its snippets hold. */
 const SAY_HELD_AFTER = 1000;
@@ -209,6 +215,8 @@ class TheNotebook {
     else swept(true);
     this.failure = null;
     this.current = notebook;
+    // Once the sweep has answered, which judges the files held alone as they were when the run began.
+    void ready.then(() => keepToFiles(notebook));
     return notebook;
   }
 

@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   notebookSayHeld: vi.fn(async (_files: string[]) => {}),
   notebookReadableWrite: vi.fn(async () => {}),
   notebookKeepBefore: vi.fn(async () => true),
+  notebookToLibrary: vi.fn(async (_hash: string, _origin: string | null) => ({})),
 }));
 
 vi.mock('$lib/api/notebook', () => ({
@@ -25,6 +26,7 @@ vi.mock('$lib/api/notebook', () => ({
   notebookSayHeld: api.notebookSayHeld,
   notebookReadableWrite: api.notebookReadableWrite,
   notebookKeepBefore: api.notebookKeepBefore,
+  notebookToLibrary: api.notebookToLibrary,
   notebookTakeFiles: vi.fn(),
   notebookTakeImage: vi.fn(),
   onNotebookUpdate: vi.fn(async (heard: (update: Uint8Array) => void) => {
@@ -90,6 +92,23 @@ describe('the one notebook of the window', () => {
     expect(theNotebook.current).toBe(notebook);
     expect(api.notebookLoad).toHaveBeenCalledTimes(1);
     expect(theNotebook.holder()!.undoManager).toBe(notebook.undoManager);
+  });
+
+  it('puts the files of old notes that wait in Files once it is open and the sweep has answered', async () => {
+    const { theNotebook, Notebook } = await fresh();
+    const before = new Notebook();
+    before.load(null, []);
+    before.doc.transact(() => before.yToFiles.set(HASH, { name: 'thesis.pdf', extension: 'pdf' }));
+    api.loaded = { state: Y.encodeStateAsUpdate(before.doc), updates: [] };
+    const notebook = await theNotebook.open();
+    await vi.waitFor(() => expect(notebook.toFiles).toEqual([]));
+    expect(api.notebookToLibrary).toHaveBeenCalledWith(HASH, 'thesis.pdf');
+    expect(api.notebookSweep.mock.invocationCallOrder[0]).toBeLessThan(
+      api.notebookToLibrary.mock.invocationCallOrder[0],
+    );
+    // Taken off the list, which is kept: written to the log.
+    await notebook.flush();
+    expect(api.notebookAppend).toHaveBeenCalled();
   });
 
   it('says why it could not be read, and is read again when asked again', async () => {
