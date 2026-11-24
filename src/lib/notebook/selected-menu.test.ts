@@ -60,6 +60,11 @@ describe('the menu of what is selected', () => {
     ]);
     expect(canStack(nb, [a])).toBe(false);
     expect(canJoin(nb, [a, stack])).toBe(false);
+    const text = nb.addTextSnippet({ name: 'Text' });
+    const other = nb.addTextSnippet({ name: 'Other' });
+    const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
+    expect(canJoin(nb, [text, other])).toBe(true);
+    expect(canJoin(nb, [text, image])).toBe(false);
     expect(oneStack(nb, [stack])).toBe(stack);
     expect(oneStack(nb, [stack, a])).toBeNull();
   });

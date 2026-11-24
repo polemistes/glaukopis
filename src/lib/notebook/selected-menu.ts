@@ -3,7 +3,7 @@
  * in the list, on the surface or in a stack opened alone, and of a stack's
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
- * snippets alone; Rename a stack; Read the text of images; Move to a box;
+ * text snippets alone; Rename a stack; Read the text of images; Move to a box;
  * Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
@@ -43,9 +43,9 @@ export function canStack(notebook: Notebook, ids: readonly string[]): boolean {
   return ids.length > 1 || (ids.length === 1 && notebook.stacks.has(ids[0]));
 }
 
-/** Whether these are joined: two or more snippets, and no stack among them. */
+/** Whether these are joined: two or more text snippets, and no image or stack among them. */
 export function canJoin(notebook: Notebook, ids: readonly string[]): boolean {
-  return ids.length > 1 && ids.every((id) => notebook.snippets.has(id));
+  return ids.length > 1 && ids.every((id) => notebook.snippets.get(id)?.kind === 'text');
 }
 
 /** The one stack selected, which is taken apart, opened or renamed; none where that is not what is selected. */
