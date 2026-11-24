@@ -396,7 +396,7 @@ async fn the_files_of_the_library_stop_short_of_what_the_home_may_hold_and_a_pic
             let problem = status.problem.expect("two things are said");
             let said: Vec<&str> = problem.lines().collect();
             assert_eq!(said.len(), 2, "{problem}");
-            assert!(said[0].starts_with("The server is full.") && said[0].contains("of your notes"), "{problem}");
+            assert!(said[0].starts_with("The server is full.") && said[0].contains("of your snippets"), "{problem}");
             assert_eq!(said[1], of_the_library);
         },
     )
