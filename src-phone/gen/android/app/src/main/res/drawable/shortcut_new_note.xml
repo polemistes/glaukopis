@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lucide's "plus" (ISC licence), its two strokes as they are, on the
-     shortcut New note: nothing is drawn by hand. -->
+     shortcut New snippet: nothing is drawn by hand. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

@@ -1,15 +1,15 @@
 {
-  "name": { "message": "Glaukopis Notebook" },
+  "name": { "message": "Glaukopis Snippets" },
   "description": {
-    "message": "Adds pages, selections and images to the notebook of Glaukopis, with where they came from."
+    "message": "Adds pages, selections and images to Snippets in Glaukopis, with where they came from."
   },
-  "actionTitle": { "message": "Add to the notebook" },
-  "commandAdd": { "message": "Add the selection, or the page, to the notebook" },
-  "menuPage": { "message": "Add the page to the notebook" },
-  "menuSelection": { "message": "Add the selection to the notebook" },
-  "menuImage": { "message": "Add the image to the notebook" },
+  "actionTitle": { "message": "Add to Snippets" },
+  "commandAdd": { "message": "Add the selection, or the page, to Snippets" },
+  "menuPage": { "message": "Add the page to Snippets" },
+  "menuSelection": { "message": "Add the selection to Snippets" },
+  "menuImage": { "message": "Add the image to Snippets" },
   "menuRegion": { "message": "Add a part of the page as a picture…" },
-  "signDone": { "message": "Added to the notebook" },
+  "signDone": { "message": "Added to Snippets" },
   "reasonNotSetUp": {
     "message": "Glaukopis is not set up for Firefox: Settings › Firefox in Glaukopis sets it up."
   },

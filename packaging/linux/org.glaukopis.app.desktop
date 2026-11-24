@@ -16,6 +16,6 @@ StartupWMClass=glaukopis
 Actions=new-note;
 
 [Desktop Action new-note]
-Name=New note
-Name[nb]=Nytt notat
+Name=New snippet
+Name[nb]=Ny snutt
 Exec=glaukopis --note

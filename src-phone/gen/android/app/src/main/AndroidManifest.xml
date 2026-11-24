@@ -30,7 +30,7 @@
              It has a task of no affinity, kept out of the recent apps,
              which goes when it ends: in the page's task it would stay
              that task's first intent, and Android takes a second share
-             or New note equal to it in all but its words as asking only
+             or New snippet equal to it in all but its words as asking only
              for the task to be brought to the front, and starts nothing
              (found on the emulator). -->
         <activity
@@ -62,7 +62,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-            <!-- New note, on the icon held down. -->
+            <!-- New snippet, on the icon held down. -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
         <!-- The page, started by the app alone. -->

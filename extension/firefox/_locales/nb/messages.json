@@ -1,15 +1,15 @@
 {
-  "name": { "message": "Glaukopis notatblokk" },
+  "name": { "message": "Glaukopis Snutter" },
   "description": {
-    "message": "Legger sider, utvalg og bilder i notatblokken i Glaukopis, med hvor de kom fra."
+    "message": "Legger sider, utvalg og bilder i Snutter i Glaukopis, med hvor de kom fra."
   },
-  "actionTitle": { "message": "Legg i notatblokken" },
-  "commandAdd": { "message": "Legg utvalget, eller siden, i notatblokken" },
-  "menuPage": { "message": "Legg siden i notatblokken" },
-  "menuSelection": { "message": "Legg utvalget i notatblokken" },
-  "menuImage": { "message": "Legg bildet i notatblokken" },
-  "menuRegion": { "message": "Legg en del av siden i notatblokken som bilde …" },
-  "signDone": { "message": "Lagt i notatblokken" },
+  "actionTitle": { "message": "Legg i Snutter" },
+  "commandAdd": { "message": "Legg utvalget, eller siden, i Snutter" },
+  "menuPage": { "message": "Legg siden i Snutter" },
+  "menuSelection": { "message": "Legg utvalget i Snutter" },
+  "menuImage": { "message": "Legg bildet i Snutter" },
+  "menuRegion": { "message": "Legg en del av siden i Snutter som bilde …" },
+  "signDone": { "message": "Lagt i Snutter" },
   "reasonNotSetUp": {
     "message": "Glaukopis er ikke satt opp for Firefox: Innstillinger › Firefox i Glaukopis setter det opp."
   },
