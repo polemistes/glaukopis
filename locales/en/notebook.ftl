@@ -17,6 +17,8 @@ notebook-unreadable = The snippets could not be read
 notebook-later = The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.
 notebook-nothing-found = No snippets found
 notebook-empty-note = Empty snippet
+# What a stack is called that has no name.
+notebook-stack = Stack
 notebook-holds-picture = An image
 notebook-holds-file = A file
 notebook-holds-passage = Words taken in

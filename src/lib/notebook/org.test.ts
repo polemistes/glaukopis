@@ -139,6 +139,7 @@ describe('the notebook as Org', () => {
       title: 'Notebook',
       firstBox: 'Unsorted',
       emptySnippet: 'Empty note',
+      stack: 'Pile',
       went: (what) => what,
       source: (s: Source | null) => (s?.sort === 'reference' ? `Nagy 1979, ${s.locator}` : '?'),
       key: (reference) => (reference === 'r1' ? 'nagy1979' : null),
@@ -146,6 +147,96 @@ describe('the notebook as Org', () => {
     expect(orgOfNotebook(nb, words).org).toContain(
       '#+END_QUOTE\n— Nagy 1979, 73, [cite:@nagy1979]\n',
     );
+  });
+
+  it('writes a stack as a heading with its snippets a level under it, its stacks the same way down, in their order, and a snippet of a stack nowhere else', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const a = nb.addSnippet({ name: 'Alpha', made: '2026-11-01T10:00:00.000Z' });
+    const b = nb.addSnippet({ name: 'Beta', made: '2026-11-02T10:00:00.000Z' });
+    const c = nb.addSnippet({ name: 'Gamma', made: '2026-11-03T10:00:00.000Z' });
+    const loose = nb.addSnippet({ name: 'Loose', made: '2026-11-04T10:00:00.000Z' });
+    const inner = nb.stack([c])!;
+    nb.renameStack(inner, 'Inner');
+    const outer = nb.stack([b, a])!;
+    nb.renameStack(outer, 'Outer');
+    nb.putInStack([inner], outer);
+    const heading = (id: string, name: string, made: string, stars: string) => [
+      `${stars} ${name}`,
+      ':PROPERTIES:',
+      `:ID:   ${id}`,
+      `:MADE: ${made}`,
+      ':END:',
+    ];
+    const made = '2026-11-05T12:00:00.000Z';
+    expect(orgOfNotebook(nb).org.split('\n')).toEqual([
+      '#+TITLE: Snippets',
+      '',
+      '* Unsorted',
+      '',
+      ...heading(loose, 'Loose', '2026-11-04T10:00:00.000Z', '**'),
+      '',
+      ...heading(outer, 'Outer', made, '**'),
+      '',
+      ...heading(b, 'Beta', '2026-11-02T10:00:00.000Z', '***'),
+      '',
+      ...heading(a, 'Alpha', '2026-11-01T10:00:00.000Z', '***'),
+      '',
+      ...heading(inner, 'Inner', made, '***'),
+      '',
+      ...heading(c, 'Gamma', '2026-11-03T10:00:00.000Z', '****'),
+      '',
+    ]);
+  });
+
+  it('writes the stacks of each box under its heading after its snippets, the newest first, and a stack without a name by what a stack is called', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const box = nb.addBox('Reading');
+    const [a, b, c] = ['One', 'Two', 'Three'].map((name) =>
+      nb.addSnippet({ name, box, made: '2026-11-01T10:00:00.000Z' }),
+    );
+    const older = nb.stack([a])!;
+    vi.setSystemTime(new Date('2026-11-06T12:00:00.000Z'));
+    const newer = nb.stack([b])!;
+    nb.renameStack(older, 'Old: :tag:');
+    const lines = orgOfNotebook(nb).org.split('\n');
+    const at = (text: string) => lines.indexOf(text);
+    expect(at('* Reading')).toBeGreaterThan(0);
+    expect(at('** Three')).toBeGreaterThan(at('* Reading'));
+    expect(at('** Stack')).toBeGreaterThan(at('** Three'));
+    expect(at('** Old: :tag\\:')).toBeGreaterThan(at('** Stack'));
+    // Under its heading and its drawer, a snippet a level down; not at the top as well.
+    expect(at('*** Two')).toBe(at('** Stack') + 6);
+    expect(at('*** One')).toBe(at('** Old: :tag\\:') + 6);
+    expect(lines).not.toContain('** One');
+    expect(lines).not.toContain('** Two');
+    expect(lines.indexOf(`:ID:   ${newer}`)).toBeLessThan(lines.indexOf(`:ID:   ${older}`));
+    expect(lines).toContain(`:ID:   ${c}`);
+  });
+
+  it('writes the links of a stack under its drawer, and of a snippet to a stack by the name of the stack', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const a = nb.addSnippet({ name: 'Alpha', made: '2026-11-01T10:00:00.000Z' });
+    const b = nb.addSnippet({ name: 'Beta', made: '2026-11-02T10:00:00.000Z' });
+    const stack = nb.stack([a])!;
+    nb.renameStack(stack, 'Heap');
+    const link = nb.addLink(stack, b)!;
+    nb.setLinkLabel(link, 'leads to');
+    const lines = orgOfNotebook(nb).org.split('\n');
+    const head = lines.indexOf('** Heap');
+    expect(lines.slice(head, head + 8)).toEqual([
+      '** Heap',
+      ':PROPERTIES:',
+      `:ID:   ${stack}`,
+      ':MADE: 2026-11-05T12:00:00.000Z',
+      ':END:',
+      '',
+      `[[id:${b}][Beta]] leads to`,
+      '',
+    ]);
+    expect(lines).toContain(`[[id:${stack}][Heap]] leads to`);
   });
 
   it('makes a tag what Org’s tags can hold', () => {

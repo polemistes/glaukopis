@@ -149,9 +149,17 @@ export interface SnippetRecord {
   /** The first picture it holds, for the lists. */
   picture: { hash: string; extension: string } | null;
   went: Went[];
-  /** The box it lies in: `FIRST_BOX` where it was given none, or its box is gone. */
+  /**
+   * The box it lies in: `FIRST_BOX` where it was given none, or its box is
+   * gone; where it lies in a stack, the box of the stack at the top of it.
+   */
   box: string;
-  /** Where its card lies on the surface of its box, its top left corner; none where it is not yet put, and stands in the strip. */
+  /**
+   * The stack it lies in, as the rules of reading have it (`stacks.ts`): none
+   * where it lies loose, or the stack it was said to lie in is gone.
+   */
+  in: string | null;
+  /** Where its card lies on the surface of its box, its top left corner; none where it is not yet put, and stands in the strip, and none where it lies in a stack. */
   at: Point | null;
   /** The width of its card, in pixels of the surface; none for the usual (`CARD_WIDTH`). */
   width: number | null;
@@ -161,6 +169,35 @@ export interface SnippetRecord {
   tags: string[];
   /** Whether it has been looked at: a snippet taken in from elsewhere is not, until it is chosen. */
   seen: boolean;
+}
+
+/**
+ * A stack as the interface reads it (`docs/plans/snippets-and-stacks.md`,
+ * stage 2): a name and what lies in it in order, its snippets first and then
+ * the stacks in it, as an element's text stands before its sub-elements.
+ */
+export interface StackRecord {
+  id: string;
+  /** Given by the writer; empty where none is given, and the interface says *Stack*. */
+  name: string;
+  /** When it was made: an ISO date-time. */
+  made: string;
+  /** The box it lies in, the box of the stack at the top of it where it lies in a stack. */
+  box: string;
+  /** Where its column lies on the surface of its box, its top left corner; none where it is not yet put, and stands at the edge, and none where it lies in a stack. */
+  at: Point | null;
+  /** The width of its column, in pixels of the surface; none for the usual (`CARD_WIDTH`). */
+  width: number | null;
+  /** Whether its head was folded on the surface. */
+  folded: boolean;
+  /** The stack it lies in, as the rules of reading have it; none where it lies loose. */
+  in: string | null;
+  /** The snippets that lie directly in it, in their order. */
+  snippets: string[];
+  /** The stacks that lie directly in it, in their order. */
+  stacks: string[];
+  /** The snippets in it at every depth. */
+  count: number;
 }
 
 /** A place on the surface of a box, in its pixels. */

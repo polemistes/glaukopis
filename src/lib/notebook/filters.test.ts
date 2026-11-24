@@ -32,6 +32,7 @@ function snippet(id: string, over: Partial<SnippetRecord> = {}): SnippetRecord {
     picture: null,
     went: [],
     box: 'first',
+    in: null,
     at: null,
     width: null,
     height: null,
