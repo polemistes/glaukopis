@@ -3,7 +3,9 @@
    * What is known of a snippet, as plain lists under it
    * (`docs/plans/snippets-and-stacks.md`, *What is known of a snippet*):
    * *From*, its sources, each as the window of a source shows it and opened
-   * in that window by a press, with a source added there; and *About*, when
+   * in that window by a press, with a source added there, and where a text
+   * reads otherwise than when it was collected, how it read then with *Bring
+   * back*; and *About*, when
    * it was collected, the way it came and the rest of what is known, each a
    * name and a value, nothing explained. Under an image they stand open;
    * under a text they are folded until they are opened.
@@ -13,6 +15,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
+  import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import type { Notebook } from './model/notebook.svelte';
   import type { SnippetRecord, Source } from './model/types';
@@ -35,6 +38,8 @@
   let opened = $state<{ source: Source | null } | null>(null);
 
   const sources = $derived(chipsOf(notebook, snippet));
+  /** Where a text reads otherwise than when it was collected: how it read then. */
+  const changed = $derived(notebook.changedFromFirst(snippet.id) ? snippet.first : null);
   const about = $derived(aboutLines(snippet));
 </script>
 
@@ -83,6 +88,20 @@
         {/if}
       </button>
     {/each}
+    {#if changed !== null}
+      <div class="first" data-first-changed>
+        <p class="said">{t('notebook-source-changed')}</p>
+        <p class="then">{changed}</p>
+        <Button
+          size="sm"
+          variant="ghost"
+          data-bring-back
+          onclick={() => notebook.bringBackFirst(snippet.id)}
+        >
+          {t('notebook-source-bring-back')}
+        </Button>
+      </div>
+    {/if}
   {/if}
 </section>
 
@@ -167,6 +186,24 @@
   }
   .source.wanting {
     color: var(--warn);
+  }
+  .first {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-s);
+    background: var(--paper-sunken);
+    font-size: var(--text-sm);
+  }
+  .said {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .then {
+    margin: 4px 0;
+    font-family: var(--font-text);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    color: var(--ink-2);
   }
   dl {
     display: grid;

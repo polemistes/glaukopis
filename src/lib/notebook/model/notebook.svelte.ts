@@ -52,6 +52,7 @@ import { Saving, type Persistence, type SaveStatus } from '$lib/project/model/sa
 import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
 import { raiseForm } from '$lib/editor/form';
+import { blocksText } from '$lib/project/model/text';
 import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
 import { joinChanges } from './joining';
 import { linksOf, linksTouching, snippetLinkChanges } from './links';
@@ -1593,6 +1594,48 @@ export class Notebook {
     const p = this.passages.get(passage);
     if (!fragment || !p) return false;
     return this.transact(() => bringBack(fragment, passage, p.text));
+  }
+
+  /**
+   * How the text of a snippet reads now, as a first reading is kept: its
+   * words plain, paragraphs by a line break, empty ones left out.
+   */
+  readsNowPlain(id: string): string {
+    const snippet = this.snippets.get(id);
+    if (!snippet) return '';
+    return snippet.pieces
+      .flatMap((p) => (p.kind === 'file' ? [] : p.blocks.map((b) => blocksText([b]))))
+      .filter((line) => line.trim())
+      .join('\n');
+  }
+
+  /**
+   * Whether a text snippet of the new shape reads otherwise now than when it
+   * was collected (`first`), whitespace at the ends apart. Not where it has
+   * no first reading.
+   */
+  changedFromFirst(id: string): boolean {
+    const first = this.snippets.get(id)?.first;
+    if (first === null || first === undefined || !this.isShaped(id)) return false;
+    return this.readsNowPlain(id).trim() !== first.trim();
+  }
+
+  /**
+   * Bring back: the text of a snippet made the paragraphs of its first
+   * reading again. One step of undo; gives whether it had one.
+   */
+  bringBackFirst(id: string): boolean {
+    const first = this.snippets.get(id)?.first;
+    const fragment = this.fragment(id);
+    if (first === null || first === undefined || !fragment || !this.isShaped(id)) return false;
+    this.checkpoint();
+    this.transact(() => {
+      fragment.delete(0, fragment.length);
+      const lines = first.split(/\r?\n/).filter((line) => line.trim());
+      for (const line of lines.length ? lines : ['']) paragraphWith(fragment, line, null);
+    });
+    this.checkpoint();
+    return true;
   }
 
   // =====================================================================

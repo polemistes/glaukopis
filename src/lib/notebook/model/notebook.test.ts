@@ -365,3 +365,32 @@ describe('the notebook saved and loaded', () => {
     expect(nb.closed).toBe(true);
   });
 });
+
+describe('the first reading of a text snippet', () => {
+  it('says whether the text reads otherwise than when it was collected, and brings it back in one step of undo', () => {
+    const nb = new Notebook();
+    const id = nb.addTextSnippet({ name: 'Taken', first: 'Owls hunt.\nThey see well.' });
+    nb.addText(id, 'Owls hunt.\nThey see well.');
+    nb.checkpoint();
+    expect(nb.readsNowPlain(id)).toBe('Owls hunt.\nThey see well.');
+    expect(nb.changedFromFirst(id)).toBe(false);
+    nb.addText(id, 'And more.');
+    nb.checkpoint();
+    expect(nb.changedFromFirst(id)).toBe(true);
+    expect(nb.bringBackFirst(id)).toBe(true);
+    expect(nb.readsNowPlain(id)).toBe('Owls hunt.\nThey see well.');
+    expect(nb.changedFromFirst(id)).toBe(false);
+    nb.undo();
+    expect(nb.readsNowPlain(id)).toBe('Owls hunt.\nThey see well.\nAnd more.');
+  });
+
+  it('has nothing to say of a snippet with no first reading, or of a note of the old shape', () => {
+    const nb = new Notebook();
+    const written = nb.addTextSnippet();
+    nb.addText(written, 'Mine.');
+    expect(nb.changedFromFirst(written)).toBe(false);
+    expect(nb.bringBackFirst(written)).toBe(false);
+    const old = nb.addSnippet();
+    expect(nb.changedFromFirst(old)).toBe(false);
+  });
+});
