@@ -117,17 +117,31 @@ const snippetShown = (app) =>
     const read = window.__glaukopisNotebook?.read();
     return read?.snippets.find((s) => s.id === id) ?? null;`);
 
-/** What the snippet shown holds: its words, whether they are taken in, its pictures, and its sources as their chips say them. */
-const noteShown = (app) =>
-  app.exec(`
+/**
+ * What the snippet shown holds: its words, whether they are taken in, its
+ * pictures, and its sources as the list From under it says them, opened
+ * where it is folded: of each the value of its first line (`words`), and
+ * every line by its name (`lines`).
+ */
+async function noteShown(app) {
+  if (await app.exists('[data-from-fold][aria-expanded="false"]')) {
+    await app.click('[data-from-fold]');
+    await sleep(200);
+  }
+  return app.exec(`
     const text = document.querySelector('[data-note-text] .ProseMirror');
     return {
       words: text?.textContent ?? '',
       paragraphs: text ? text.querySelectorAll('p').length : 0,
       taken: !!text?.querySelector('span.taken[data-passage]'),
       pictures: text ? text.querySelectorAll('.figure, figure').length : 0,
-      sources: Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => ({ words: c.textContent.trim(), detail: c.title ?? '' })),
+      sources: Array.from(document.querySelectorAll('[data-snippet-from] [data-source]')).map((c) => {
+        const lines = {};
+        for (const dt of c.querySelectorAll('dt')) lines[dt.textContent.trim()] = dt.nextElementSibling?.textContent.trim() ?? '';
+        return { words: c.querySelector('dd')?.textContent.trim() ?? c.textContent.trim(), lines };
+      }),
     };`);
+}
 
 let app = await App.launch({ dataDir, keepData: true });
 let structureHash = '';
@@ -257,7 +271,8 @@ try {
     plain.sources.length === 1 && plain.sources[0].words === 'shape.pdf',
     JSON.stringify(plain.sources),
   );
-  check('and the page with it', /\bp\. 1\b/.test(plain.sources[0]?.detail ?? ''), plain.sources[0]?.detail);
+  // The page stands as the place in the file, a page as a locator without a label means.
+  check('and the page with it', /^(p\. )?1$/.test(plain.sources[0]?.lines.Place ?? ''), JSON.stringify(plain.sources[0]?.lines));
   await app.screenshot('notebook-from-file-5-no-reference');
 
   // ---- the reader of the library's files has the button too ----
