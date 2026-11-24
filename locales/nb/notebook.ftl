@@ -65,6 +65,9 @@ notebook-files-not-taken = Noen filer kunne ikke tas inn
 notebook-from-file-added = Lagt i Snutter
 notebook-from-file-not-added = Kunne ikke legges i Snutter
 
+# A picture pasted or dropped into the text of a snippet, which holds text only, made a snippet of its own beside it.
+notebook-picture-beside = Bildet er en egen snutt
+
 ## Kilder
 
 notebook-source-none = Ingen kilde

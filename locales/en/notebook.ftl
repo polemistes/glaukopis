@@ -72,6 +72,9 @@ notebook-files-not-taken = Some files could not be taken in
 notebook-from-file-added = Added to Snippets
 notebook-from-file-not-added = Could not be added to Snippets
 
+# A picture pasted or dropped into the text of a snippet, which holds text only, made a snippet of its own beside it.
+notebook-picture-beside = The picture is a snippet of its own
+
 ## Sources
 
 notebook-source-none = No source

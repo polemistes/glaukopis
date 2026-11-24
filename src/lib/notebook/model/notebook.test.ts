@@ -207,7 +207,7 @@ describe('sources, passages and files', () => {
     nb.madeReference(web, 'R9');
     expect(nb.sources.get(web)!.reference).toBe('R9');
     const passage = nb.addPassage(web, 'words');
-    expect(nb.usesOf(web)).toEqual({ passages: [passage], files: [] });
+    expect(nb.usesOf(web)).toEqual({ passages: [passage], files: [], snippets: [] });
     expect(nb.removeSource(web)).toBe(false);
     nb.setPassageSource(passage, null);
     expect(nb.removeSource(web)).toBe(true);

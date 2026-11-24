@@ -97,9 +97,15 @@ export interface TextHolder {
    * What the holder makes of what is pasted into one of its texts: the
    * text to put in, at once or when it has been made; nothing, where what
    * was pasted goes in as it is. Not there where the holder makes nothing
-   * of any paste.
+   * of any paste. It is told the text pasted into, where that is known.
    */
-  received?(slice: Slice, came: Came): Slice | Promise<Slice> | null;
+  received?(slice: Slice, came: Came, fragment?: Y.XmlFragment): Slice | Promise<Slice> | null;
+  /**
+   * Where a picture put into one of its texts is to be no figure of it:
+   * what is done with it instead, with the text it was put into. Where it
+   * is given, no picture is offered in its texts, nor asked for by a key.
+   */
+  pictureElsewhere?(picture: FigureOf, fragment: Y.XmlFragment, came: 'pasted' | 'dropped'): void;
   /** What more than references and images its texts take of what is dragged within the window. */
   readonly drops?: TextDrops;
   /** Plugins of the holder's own for the editors of its texts: made anew for each editor. */
