@@ -17,9 +17,6 @@ notebook-unreadable = Das Notizbuch konnte nicht gelesen werden
 notebook-later = Das Notizbuch wurde von einer neueren Version von Glaukopis geschrieben. Bringen Sie Glaukopis auf den neuesten Stand, um es zu öffnen.
 notebook-nothing-found = Keine Notizen gefunden
 notebook-empty-note = Leere Notiz
-notebook-holds-picture = Ein Bild
-notebook-holds-file = Eine Datei
-notebook-holds-passage = Übernommene Wörter
 notebook-resize-list = Breite der Liste der Notizen
 notebook-choose = Eine Notiz auswählen, oder eine neue anlegen
 notebook-selected = { $count ->
@@ -156,10 +153,6 @@ notebook-filters-on = { $count ->
     [one] Filter: { $count } aktiv
    *[other] Filter: { $count } aktiv
 }
-notebook-filter-holds = Enthält
-notebook-filter-picture = Ein Bild
-notebook-filter-file = Eine Datei
-notebook-filter-passage = Übernommene Wörter
 notebook-filter-link = Eine Verknüpfung mit einer anderen Notiz
 notebook-filter-collected = Gesammelt
 notebook-filter-from = Von
@@ -262,8 +255,6 @@ notebook-pane-unread = Das Notizbuch konnte nicht gelesen werden
 notebook-pane-empty = Das Notizbuch ist leer
 notebook-pane-nothing-found = Keine Notiz enthält diese Wörter
 notebook-pane-drag = Eine Notiz oder einen Teil davon in den Text ziehen.
-notebook-pane-show-all = Alles zeigen
-notebook-pane-show-less = Weniger zeigen
 notebook-pane-used = In diesem Projekt verwendet
 notebook-pane-put-into-text = In den Text einfügen
 notebook-pane-open-note = Im Notizbuch öffnen

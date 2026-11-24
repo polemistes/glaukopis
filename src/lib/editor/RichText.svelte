@@ -317,7 +317,7 @@
 
   /** Puts what is pasted into the text, as what holds the text takes it: as it is, where the holder makes nothing of it. */
   function put(v: EditorView, slice: Slice, came: Came) {
-    const made = holder.received?.(slice, came) ?? slice;
+    const made = holder.received?.(slice, came, fragment) ?? slice;
     if (made instanceof Promise)
       // What could not be made of it is not lost: it goes in as it was pasted.
       void made.then(
@@ -334,7 +334,7 @@
    */
   function received(v: EditorView, event: ClipboardEvent, slice: Slice): boolean {
     if (!holder.received) return false;
-    const made = holder.received(slice, cameOf(event));
+    const made = holder.received(slice, cameOf(event), fragment);
     if (made === null) return false;
     event.preventDefault();
     if (made instanceof Promise)
@@ -493,7 +493,9 @@
           ? await holder.pictureFromFile(path)
           : await holder.pictureFromBlob(file, file.name || t('editor-pasted-picture'));
         if (!taken || v.isDestroyed) continue;
-        insertFigure(taken)(v.state, v.dispatch);
+        // Where the holder keeps pictures apart from its texts, it is put there.
+        if (holder.pictureElsewhere) holder.pictureElsewhere(taken, fragment, 'pasted');
+        else insertFigure(taken)(v.state, v.dispatch);
       }
     })();
     return true;
@@ -563,7 +565,8 @@
       action: (action: KeyAction, v: EditorView) => untrack(() => onaction?.(action, v) ?? false),
       // Not where the holder's texts cite nothing: `@` is then a sign as any other.
       cite: kind === 'body' && holder.cites !== false ? cite : undefined,
-      picture: kind === 'body' ? picture : undefined,
+      // Not where the holder keeps pictures apart from its texts.
+      picture: kind === 'body' && !holder.pictureElsewhere ? picture : undefined,
       takePicture: (path: string) => holder.pictureFromFile(path),
       point: kind === 'body' ? point : undefined,
       element: untrack(() => element),
@@ -791,7 +794,10 @@
           let where = at?.pos;
           for (const hash of hashes) {
             const known = await pictures.forFigure(hash);
-            if (known && !v.isDestroyed) insertFigure(known, where)(v.state, v.dispatch);
+            if (!known || v.isDestroyed) continue;
+            // Where the holder keeps pictures apart from its texts, it is put there.
+            if (holder.pictureElsewhere) holder.pictureElsewhere(known, fragment, 'dropped');
+            else insertFigure(known, where)(v.state, v.dispatch);
             where = undefined;
           }
           if (!v.isDestroyed) v.focus();

@@ -16,7 +16,6 @@ import { Notebook } from './model/notebook.svelte';
 import type { SnippetRecord, Source } from './model/types';
 
 const HASH = 'a'.repeat(64);
-const PDF = 'b'.repeat(64);
 
 /** A snippet as the notebook reads it, with what is given. */
 function snippet(id: string, over: Partial<SnippetRecord> = {}): SnippetRecord {
@@ -55,23 +54,25 @@ const ctx = (over: Partial<FilterContext> = {}): FilterContext => ({
 const only = (f: Partial<SnippetFilters>): SnippetFilters => ({ ...noFilters, ...f });
 
 describe('how many filters are on', () => {
-  it('counts what is held, the days and where it came from each as one', () => {
+  it('counts the kind, a link, the days and where it came from each as one', () => {
     expect(activeFilters(noFilters)).toBe(0);
-    expect(activeFilters(only({ holds: ['pictures', 'files'] }))).toBe(1);
+    expect(activeFilters(only({ kind: 'image' }))).toBe(1);
+    expect(activeFilters(only({ linked: true }))).toBe(1);
     expect(activeFilters(only({ from: '2026-01-01' }))).toBe(1);
     expect(activeFilters(only({ from: '2026-01-01', to: '2026-02-01' }))).toBe(1);
     expect(activeFilters(only({ came: ['web', 'none'] }))).toBe(1);
     expect(activeFilters(only({ unseen: true, use: 'used' }))).toBe(2);
     expect(
       activeFilters({
-        holds: ['links'],
+        kind: 'text',
+        linked: true,
         from: null,
         to: '2026-01-01',
         came: ['file'],
         unseen: true,
         use: 'unused',
       }),
-    ).toBe(5);
+    ).toBe(6);
   });
 });
 
@@ -115,27 +116,13 @@ describe('what passes', () => {
     expect(applyFilters(snippets, noFilters, ctx())).toBe(snippets);
   });
 
-  it('asks a snippet to hold every one of what is ticked', () => {
-    const both = snippet('a', {
-      holds: { own: false, passages: true, pictures: true, files: false, links: false },
-    });
-    const picture = snippet('b', {
-      holds: { own: false, passages: false, pictures: true, files: false, links: false },
-    });
-    const file = snippet('c', {
-      holds: { own: false, passages: false, pictures: false, files: true, links: false },
-    });
-    const snippets = [both, picture, file];
-    expect(applyFilters(snippets, only({ holds: ['pictures'] }), ctx()).map((n) => n.id)).toEqual([
-      'a',
-      'b',
-    ]);
-    expect(
-      applyFilters(snippets, only({ holds: ['pictures', 'passages'] }), ctx()).map((n) => n.id),
-    ).toEqual(['a']);
-    expect(applyFilters(snippets, only({ holds: ['files'] }), ctx()).map((n) => n.id)).toEqual([
-      'c',
-    ]);
+  it('asks a snippet to be a text or an image', () => {
+    const text = snippet('a');
+    const image = snippet('b', { kind: 'image' });
+    const snippets = [text, image];
+    expect(applyFilters(snippets, only({ kind: 'text' }), ctx()).map((n) => n.id)).toEqual(['a']);
+    expect(applyFilters(snippets, only({ kind: 'image' }), ctx()).map((n) => n.id)).toEqual(['b']);
+    expect(applyFilters(snippets, only({ kind: 'all' }), ctx())).toBe(snippets);
   });
 
   it('takes a link to be one between snippets, not one in the text', () => {
@@ -143,7 +130,7 @@ describe('what passes', () => {
       holds: { own: true, passages: false, pictures: false, files: false, links: true },
     });
     const linked = snippet('b');
-    const f = only({ holds: ['links'] });
+    const f = only({ linked: true });
     const c = ctx({ linked: linkedSnippets([{ from: 'b', to: 'z' }]) });
     expect(passes(linkedInText, f, c)).toBe(false);
     expect(passes(linked, f, c)).toBe(true);
@@ -204,25 +191,21 @@ describe('what passes', () => {
 
   it('holds with the snippets of a notebook as it reads them', () => {
     const nb = new Notebook();
-    const pictured = nb.addSnippet({ seen: false });
-    nb.addFigure(pictured, { hash: HASH, name: 'owl.png', extension: 'png' });
-    nb.holdFile(
+    const pictured = nb.addImageSnippet(
       { hash: HASH, name: 'owl.png', extension: 'png' },
-      nb.addSource({ sort: 'file', name: 'owl.png' }),
+      { seen: false, sources: [nb.addSource({ sort: 'file', name: 'owl.png' })] },
     );
-    const filed = nb.addSnippet();
-    nb.addFile(filed, { hash: PDF, name: 'letter.pdf', extension: 'pdf' });
-    const written = nb.addSnippet();
+    const written = nb.addTextSnippet();
     nb.addText(written, 'Own words');
     const c: FilterContext = {
       sortOf: (id) => nb.sources.get(id)?.sort,
       linked: linkedSnippets(nb.links),
     };
     const ids = (f: SnippetFilters) => applyFilters(nb.list, f, c).map((n) => n.id);
-    expect(ids(only({ holds: ['pictures'] }))).toEqual([pictured]);
-    expect(ids(only({ holds: ['files'] }))).toEqual([filed]);
+    expect(ids(only({ kind: 'image' }))).toEqual([pictured]);
+    expect(ids(only({ kind: 'text' }))).toEqual([written]);
     expect(ids(only({ came: ['file'] }))).toEqual([pictured]);
     expect(ids(only({ unseen: true }))).toEqual([pictured]);
-    expect(ids(only({ came: ['none'] })).sort()).toEqual([filed, written].sort());
+    expect(ids(only({ came: ['none'] }))).toEqual([written]);
   });
 });

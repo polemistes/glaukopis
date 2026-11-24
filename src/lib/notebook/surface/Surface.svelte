@@ -66,6 +66,7 @@
   import Strip from './Strip.svelte';
   import { edgeOf, partSnippets, partStacks, unplacedOf } from './strip';
   import SurfaceCard from './SurfaceCard.svelte';
+  import { aboutOf } from '../whence.svelte';
 
   interface Props {
     notebook: Notebook;
@@ -628,7 +629,7 @@
   /** A new snippet of this box, put at a point of the surface, opened to be written. */
   function newSnippetAt(at: Point) {
     notebook.checkpoint();
-    const id = notebook.addSnippet({ box, at });
+    const id = notebook.addTextSnippet({ box, at, about: aboutOf('written') });
     notebook.checkpoint();
     select([id]);
     onopen(id);

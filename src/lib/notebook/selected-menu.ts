@@ -3,11 +3,12 @@
  * in the list, on the surface or in a stack opened alone, and of a stack's
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
- * snippets alone; Rename a stack; Read the text of images; Move to a box;
- * Delete. What each does is the page's (`Actions`); which are offered, and
+ * text snippets alone; Rename a stack; Make a reference, of the sources of
+ * one snippet; Read the text of images; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
 
+import BookPlus from '@lucide/svelte/icons/book-plus';
 import Box from '@lucide/svelte/icons/box';
 import Combine from '@lucide/svelte/icons/combine';
 import Inbox from '@lucide/svelte/icons/inbox';
@@ -21,6 +22,7 @@ import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Notebook } from './model/notebook.svelte';
+import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
 import { imageReading, imagesOf } from './reading.svelte';
 import { surfaceOrder } from './surface/columns';
@@ -36,6 +38,8 @@ export interface Actions {
   rename: (id: string) => void;
   moveTo: (ids: string[], box: string) => void;
   remove: (ids: string[]) => void;
+  /** Make a reference of the sources of a snippet that are none. */
+  makeReference: (id: string) => void;
 }
 
 /** Whether a stack is made of these: two or more, or one stack (which is then put in a stack of its own). */
@@ -43,9 +47,9 @@ export function canStack(notebook: Notebook, ids: readonly string[]): boolean {
   return ids.length > 1 || (ids.length === 1 && notebook.stacks.has(ids[0]));
 }
 
-/** Whether these are joined: two or more snippets, and no stack among them. */
+/** Whether these are joined: two or more text snippets, and no image or stack among them. */
 export function canJoin(notebook: Notebook, ids: readonly string[]): boolean {
-  return ids.length > 1 && ids.every((id) => notebook.snippets.has(id));
+  return ids.length > 1 && ids.every((id) => notebook.snippets.get(id)?.kind === 'text');
 }
 
 /** The one stack selected, which is taken apart, opened or renamed; none where that is not what is selected. */
@@ -107,6 +111,12 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       icon: Combine,
       shortcut: keysFor('notebook-join'),
       action: () => act.join(ids),
+    });
+  if (ids.length === 1 && notebook.snippets.has(ids[0]) && sourcesToMake(notebook, ids[0]).length)
+    items.push({
+      label: t('notebook-source-make-reference'),
+      icon: BookPlus,
+      action: () => act.makeReference(ids[0]),
     });
   const images = imagesOf(ids.flatMap((id) => notebook.snippet(id) ?? []));
   if (images.length)

@@ -17,9 +17,6 @@ notebook-unreadable = Le carnet n’a pas pu être lu
 notebook-later = Le carnet a été écrit par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour l’ouvrir.
 notebook-nothing-found = Aucune note trouvée
 notebook-empty-note = Note vide
-notebook-holds-picture = Une image
-notebook-holds-file = Un fichier
-notebook-holds-passage = Des mots recueillis
 notebook-resize-list = Largeur de la liste des notes
 notebook-choose = Choisissez une note, ou faites-en une nouvelle
 notebook-selected = { $count } notes sélectionnées
@@ -158,10 +155,6 @@ notebook-filters-on = { $count ->
     [many] Filtre : { $count } actifs
    *[other] Filtre : { $count } actifs
 }
-notebook-filter-holds = Contient
-notebook-filter-picture = Une image
-notebook-filter-file = Un fichier
-notebook-filter-passage = Des mots recueillis
 notebook-filter-link = Un lien vers une autre note
 notebook-filter-collected = Recueillie
 notebook-filter-from = De
@@ -270,8 +263,6 @@ notebook-pane-unread = Le carnet n’a pas pu être lu
 notebook-pane-empty = Le carnet est vide
 notebook-pane-nothing-found = Aucune note ne contient ces mots
 notebook-pane-drag = Faites glisser une note, ou une partie de note, dans le texte.
-notebook-pane-show-all = Tout afficher
-notebook-pane-show-less = Afficher moins
 notebook-pane-used = Utilisées dans ce projet
 notebook-pane-put-into-text = Mettre dans le texte
 notebook-pane-open-note = Ouvrir dans le carnet

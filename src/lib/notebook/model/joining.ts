@@ -4,7 +4,9 @@
  * they are, cloned part by part, so that their kinds, marks, figures and
  * files stay, and with them their sources, which go by passage and by hash;
  * it has the tags of all, every link of the others, and what became of
- * them. A method of `Notebook`, which takes it in (see there).
+ * them. From stage 3 of `docs/plans/snippets-and-stacks.md` only text
+ * snippets are joined, and one of the new shape keeps the sources of all.
+ * A method of `Notebook`, which takes it in (see there).
  */
 
 import * as Y from 'yjs';
@@ -27,7 +29,11 @@ export const joinChanges = {
    * that are there are given.
    */
   join(this: Notebook, ids: string[]): string | null {
-    const snippets = [...new Set(ids)].filter((id) => this.ySnippets.get(id) instanceof Y.Map);
+    // Text snippets only: an image is no text to join (stage 3).
+    const snippets = [...new Set(ids)].filter((id) => {
+      const n = this.ySnippets.get(id);
+      return n instanceof Y.Map && n.get('kind') !== 'image';
+    });
     if (snippets.length < 2) return null;
     const [first, ...others] = snippets;
     const keep = this.ySnippets.get(first)!;
@@ -91,6 +97,17 @@ export const joinChanges = {
           keep.set('went', list);
         }
         (list as Y.Array<unknown>).push(went);
+      }
+
+      // The sources, where the first is of the new shape: of all, in order, each once.
+      if (keep.has('kind')) {
+        const sources: string[] = [];
+        for (const id of snippets)
+          for (const source of this.snippet(id)?.sources ?? [])
+            if (source && !sources.includes(source)) sources.push(source);
+        if (sources.length) keep.set('sources', sources);
+        // Its text reads otherwise than when it was collected: it has no first reading any more.
+        keep.delete('first');
       }
 
       // The name.

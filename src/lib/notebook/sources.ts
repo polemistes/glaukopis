@@ -97,6 +97,52 @@ export function sourceDetail(source: Source | null): string {
   return parts.filter(Boolean).join(' · ');
 }
 
+/** A thing said of a source: its name and its value. */
+export interface SourceLine {
+  name: string;
+  value: string;
+}
+
+/**
+ * A source as the window of a source shows it, each thing said of it a
+ * name and a value: a page its address, title and the day it was read; a
+ * reference in short, with its place; a file its name, its own day, when
+ * and where it was taken, and the page taken from; words as they are.
+ */
+export function sourceLines(source: Source): SourceLine[] {
+  const lines: [string, string | undefined][] = [];
+  switch (source.sort) {
+    case 'web':
+      lines.push(
+        ['notebook-source-url', source.url],
+        ['notebook-source-page-title', source.title],
+        ['notebook-source-read', day(source.read)],
+      );
+      break;
+    case 'reference':
+      lines.push([
+        'notebook-source-reference',
+        referenceLabel(source.reference, source.locator, source.label),
+      ]);
+      break;
+    case 'file':
+      lines.push(
+        ['notebook-source-file-name', source.name],
+        ['notebook-source-file-changed', day(source.time)],
+        ['notebook-source-file-taken', day(source.taken)],
+        ['notebook-source-file-where', source.place ? placeWords(source.place) : ''],
+        ['notebook-source-place', source.locator],
+      );
+      break;
+    case 'words':
+      lines.push(['notebook-source-words', source.words]);
+      break;
+  }
+  return lines
+    .filter((l): l is [string, string] => !!l[1]?.trim())
+    .map(([name, value]) => ({ name: t(name), value: value.trim() }));
+}
+
 /** The day of a time, as BibLaTeX writes dates: `YYYY-MM-DD`. Nothing where it is none. */
 function isoDay(iso: string | undefined): string {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(iso ?? '');

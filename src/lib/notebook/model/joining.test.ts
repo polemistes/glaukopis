@@ -189,4 +189,19 @@ describe('snippets joined', () => {
     expect(nb.join([])).toBeNull();
     expect(nb.snippet(a)).toBeDefined();
   });
+
+  it('text snippets of the new shape keep the sources of all, in order, each once; an image is not joined', () => {
+    const nb = new Notebook();
+    const one = nb.addSource({ sort: 'words', words: 'One' });
+    const two = nb.addSource({ sort: 'words', words: 'Two' });
+    const a = nb.addTextSnippet({ name: 'A', sources: [one], first: 'Then' });
+    const b = nb.addTextSnippet({ name: 'B', sources: [two, one] });
+    const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
+    expect(nb.join([a, image])).toBeNull();
+    expect(nb.snippet(image)).toBeDefined();
+    expect(nb.join([a, image, b])).toBe(a);
+    expect(nb.snippet(a)).toMatchObject({ sources: [one, two], first: null });
+    expect(nb.snippet(b)).toBeUndefined();
+    expect(nb.snippet(image)).toBeDefined();
+  });
 });

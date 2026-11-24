@@ -1,15 +1,18 @@
-// What goes from a snippet into a text (record 0101): three snippets are made on
-// the page of the notebook (words written after New snippet; words pasted from
-// a page of the web, outside any text, whose source is given a title in its
-// window; an image dropped on the page); in a project the tab Snippets of the
-// document pane lists them, newest first, and its field finds one; the
-// writer's own words dragged into the text are there as text; the passage
-// dragged in is paragraphs of the kind Quotation followed by a citation, and
-// the library has a reference of the type Web page with the page's address;
-// the image dragged in is a figure, and the library's files list it; back in
-// the notebook the snippets say they were used in the project, and in the pane
-// they are marked used; the passage copied in its snippet and pasted into the
-// text is a quotation with its citation again; no errors in the page.
+// What goes from a snippet into a text (record 0101, and stage 3 of
+// docs/plans/snippets-and-stacks.md): three snippets are made on the page of
+// Snippets (words written after New snippet; words pasted from a page of the
+// web, outside any text, whose source is given a title in its window; an
+// image dropped on the page); in a project the tab Snippets of the document
+// pane lists them, newest first, a text by its first words and an image by its
+// picture, and its field finds one; the writer's own words dragged into the
+// text are there as text; the words from the page dragged in are text too,
+// no quotation and no reference made; Put in as a quotation, in the menu of
+// their card, makes paragraphs of the kind Quotation followed by a citation,
+// and the library has a reference of the type Web page with the page's
+// address; the image dragged in is a figure, and the library's files list it;
+// back in Snippets the snippets say they were used in the project, and in the
+// pane they are marked used; the words copied in their snippet and pasted
+// into the text are text; no errors in the page.
 //
 // The paste from the page is made as the window makes one after the Rust
 // side has read the clipboard (src/lib/util/paste.ts): a paste event of the
@@ -114,9 +117,13 @@ try {
   const page = '[data-notebook]';
   const pane = '.panel[aria-label="Snippets"]';
   const body = '.text-view .section .body';
+  /** The cards of the pane: the kind of each, and what it shows, its name and its first words. */
   const cards = () =>
-    app.exec(`return Array.from(document.querySelectorAll(arguments[0] + ' article .head .name')).map((n) => n.textContent.trim())`, pane);
-  const card = (words) => app.findByText(`${pane} article .head`, words);
+    app.exec(
+      `return Array.from(document.querySelectorAll(arguments[0] + ' article')).map((a) => ({ kind: a.dataset.kind, words: a.textContent.replace(/\\s+/g, ' ').trim() }))`,
+      pane,
+    );
+  const card = (words) => app.findByText(`${pane} article`, words);
   const words = () => app.exec(`return document.querySelector(arguments[0])?.textContent ?? ''`, body);
   const quotes = () =>
     app.exec(
@@ -155,16 +162,17 @@ try {
   await app.waitForText(page, TAKEN[0], 5000);
   check('words pasted outside a text are a note of their own', true);
 
-  // The source of the words is given a title in its window.
+  // The source of the words is given a title in its window, under From, which is folded under a text.
   try {
-    await app.waitForText('[data-note-sources] [data-source]', 'owls.example', 4000);
-    await app.click('[data-note-sources] [data-source]');
+    if ((await app.attr('[data-from-fold]', 'aria-expanded')) !== 'true') await app.click('[data-from-fold]');
+    await app.waitForText('[data-snippet-from] [data-source]', 'owls.example', 4000);
+    await app.click('[data-snippet-from] [data-source]');
     await app.waitFor('[data-source-dialog]', 4000);
     await app.click('[data-source-title]');
     await app.keys('Owls at night');
     await app.click('[data-source-apply]');
     await app.waitGone('dialog[open]', 4000);
-    await app.waitForText('[data-note-sources] [data-source]', 'Owls at night', 4000);
+    await app.waitForText('[data-snippet-from] [data-source]', 'Owls at night', 4000);
     check('the source of the words is the page, given its title', true);
   } catch (error) {
     passOver('the title of the page given in the window of its source', String(error.message ?? error));
@@ -173,7 +181,7 @@ try {
   // An image dropped on the page: a snippet of its own.
   const where = await middleOf(page);
   await drop([join(desk, 'Owl.png')], where.x, where.y);
-  await until('the note of the image', () => app.exists(`${page} img[src^="blob:"]`), 10000);
+  await until('the snippet of the image', () => app.exists(`${page} img[src^="blob:"]`), 10000);
   check('an image dropped on the page is a note of its own', true);
   await app.screenshot('notebook-out-1-notes');
 
@@ -195,26 +203,24 @@ try {
   await app.documentPane('notes');
   await app.waitFor(`${pane} article`, 8000);
   const listed = await cards();
-  check('the tab Notes lists the three notes', listed.length === 3, listed.join(' | '));
+  check('the tab Snippets lists the three snippets', listed.length === 3, JSON.stringify(listed));
   check(
-    'newest first: the image, the words pasted, the words written',
-    listed[0] === 'Owl.png' && listed[1].startsWith(TAKEN[0]) && listed[2] === OWN,
-    listed.join(' | '),
+    'newest first: the image by its picture, the words pasted and the words written by their first words',
+    listed[0]?.kind === 'image' &&
+      (await app.exists(`${pane} article[data-kind="image"] [data-card-picture]`)) &&
+      listed[1]?.words.includes(TAKEN[0]) &&
+      listed[2]?.words.includes(OWN),
+    JSON.stringify(listed),
   );
-  const source = await app.exec(
-    `return document.querySelector(arguments[0] + ' article .piece.passage .source')?.textContent.trim() ?? ''`,
-    pane,
-  );
-  check('the passage shows its source under it', source === 'Owls at night' || source === 'owls.example', source);
 
   await app.type(`${pane} input[type="search"]`, 'herons');
-  await until('the one note found', async () => (await cards()).length === 1);
-  check('the field finds a note by its words', (await cards())[0] === OWN, (await cards()).join(' | '));
+  await until('the one snippet found', async () => (await cards()).length === 1);
+  check('the field finds a snippet by its words', (await cards())[0]?.words.includes(OWN), JSON.stringify(await cards()));
   await app.exec(
     `const i = document.querySelector(arguments[0] + ' input[type="search"]'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); return true`,
     pane,
   );
-  await until('all the notes again', async () => (await cards()).length === 3);
+  await until('all the snippets again', async () => (await cards()).length === 3);
   await app.screenshot('notebook-out-2-pane');
 
   // ---- the writer's own words dragged into the text ----
@@ -224,12 +230,28 @@ try {
   check('and are no quotation', (await quotes()).length === 0, JSON.stringify(await quotes()));
   await app.screenshot('notebook-out-3-own-words');
 
-  // ---- the passage dragged into the text ----
+  // ---- the words from the page dragged into the text: text as text ----
   await app.drag(await card(TAKEN[0]), `${body} .ProseMirror`);
+  await until('the words from the page in the text', async () => (await words()).includes(TAKEN[1]), 10000);
+  check('the words from the page dragged in are there as text', (await words()).includes(TAKEN[0]), await words());
+  check('and are no quotation', (await quotes()).length === 0, JSON.stringify(await quotes()));
+  check(
+    'and no reference is made of the page',
+    (await invoke('library_list')).entries.every((e) => e.type !== 'online'),
+  );
+
+  // ---- Put in as a quotation, from the menu of the card ----
+  await app.click(`${body} .ProseMirror`);
+  await app.keys(['Control', 'End']);
+  await app.press('Enter');
+  await app.rightClick(await card(TAKEN[0]));
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(150);
+  await app.clickText('.menu [role="menuitem"]', 'Put in as a quotation');
   await until('the quotation in the text', async () => (await quotes()).length === 2, 10000);
   const dropped = await quotes();
   check(
-    'the passage is paragraphs of the kind Quotation',
+    'Put in as a quotation makes paragraphs of the kind Quotation',
     dropped[0]?.text.includes(TAKEN[0]) && dropped[1]?.text.includes(TAKEN[1]),
     JSON.stringify(dropped),
   );
@@ -246,7 +268,7 @@ try {
   await app.screenshot('notebook-out-4-quotation');
 
   // ---- the image dragged into the text ----
-  await app.drag(await card('Owl.png'), `${body} .ProseMirror`);
+  await app.drag(`${pane} article[data-kind="image"]`, `${body} .ProseMirror`);
   await until('the figure in the text', () => app.exists(`${body} figure img[src^="blob:"]`), 10000);
   check('the image dragged in is a figure', true);
   const filed = await until('the image among the library’s files', async () => {
@@ -257,8 +279,8 @@ try {
   await app.screenshot('notebook-out-5-figure');
 
   // ---- the snippets say where they went ----
-  await until('the marks of notes used', async () => (await app.count(`${pane} article .used`)) === 3, 5000).catch(() => {});
-  check('the pane marks the three notes used in this project', (await app.count(`${pane} article .used`)) === 3);
+  await until('the marks of snippets used', async () => (await app.count(`${pane} article .used`)) === 3, 5000).catch(() => {});
+  check('the pane marks the three snippets used in this project', (await app.count(`${pane} article .used`)) === 3);
   await app.go('#/notebook');
   await app.waitFor(page, 8000);
   try {
@@ -266,14 +288,14 @@ try {
     await app.click(row);
     await sleep(400);
   } catch (error) {
-    passOver('the passage chosen by its row', String(error.message ?? error));
+    passOver('the words from the page chosen by their row', String(error.message ?? error));
   }
   await app.waitForText(page, 'Used in', 5000).catch(() => {});
   const said = await app.text(page);
-  check('back in the notebook, the note says it was used in the project', /Used in/.test(said) && said.includes('Birds of the night'), said.slice(0, 300));
+  check('back in Snippets, the snippet says it was used in the project', /Used in/.test(said) && said.includes('Birds of the night'), said.slice(0, 300));
   await app.screenshot('notebook-out-6-used');
 
-  // ---- the passage copied in its snippet and pasted into the text ----
+  // ---- the words copied in their snippet and pasted into the text: text ----
   let copied = false;
   try {
     await app.click(`${page} [data-note-text] .ProseMirror`);
@@ -283,7 +305,7 @@ try {
     await sleep(400);
     copied = (await app.exec(`return getSelection().toString()`)).includes(TAKEN[0]);
   } catch (error) {
-    passOver('the passage copied in its note', String(error.message ?? error));
+    passOver('the words copied in their snippet', String(error.message ?? error));
   }
   await app.openProject('Birds of the night');
   await app.waitFor(body, 8000);
@@ -296,16 +318,14 @@ try {
   await app.press('Enter');
   await app.keys(['Control', 'v']);
   if (copied) {
-    await until('the pasted quotation', async () => (await quotes()).length === before + 2, 10000).catch(() => {});
-    const pasted = (await quotes()).slice(before);
-    check(
-      'the passage pasted is a quotation with its citation',
-      pasted.length === 2 && pasted[0].text.includes(TAKEN[0]) && !pasted[0].cited && pasted[1].cited,
-      JSON.stringify(pasted),
-    );
+    const count = () => app.exec(`return (document.querySelector(arguments[0])?.textContent ?? '').split(arguments[1]).length - 1`, body, TAKEN[0]);
+    const had = await count();
+    await until('the pasted words', async () => (await count()) > had, 10000).catch(() => {});
+    check('the words pasted are there', (await count()) > had, String(await count()));
+    check('as text, no quotation', (await quotes()).length === before, JSON.stringify(await quotes()));
     const again = (await invoke('library_list')).entries.filter((e) => e.type === 'online');
-    check('and its source is not made a reference again', again.length === 1, String(again.length));
-  } else passOver('the paste of the passage', 'nothing was copied in the note');
+    check('and no reference is made again', again.length === 1, String(again.length));
+  } else passOver('the paste of the words', 'nothing was copied in the snippet');
   await app.screenshot('notebook-out-7-pasted');
 
   const errors = await app.pageErrors();

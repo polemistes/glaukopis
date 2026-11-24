@@ -1,13 +1,17 @@
 <script lang="ts">
   /**
    * The snippets of the notebook in the document pane of a project (record
-   * 0101): found by their words, looked at as they are, and dragged into
-   * the text, a whole snippet by its head or a piece of it by itself. Many
-   * snippets are drawn as the list is scrolled to them, never all at once.
+   * 0101): found by their words, each a card of its first words or its
+   * picture, dragged into the text as text, or put in from its menu as
+   * text or as a quotation, with Make a reference of its sources (stage 3
+   * of `docs/plans/snippets-and-stacks.md`). Many snippets are drawn as the
+   * list is scrolled to them, never all at once.
    */
   import { onMount, untrack, type Snippet } from 'svelte';
   import type { EditorView } from 'prosemirror-view';
+  import BookPlus from '@lucide/svelte/icons/book-plus';
   import NotebookIcon from '@lucide/svelte/icons/notebook';
+  import TextQuote from '@lucide/svelte/icons/text-quote';
   import FileInput from '@lucide/svelte/icons/file-input';
   import Search from '@lucide/svelte/icons/search';
   import X from '@lucide/svelte/icons/x';
@@ -19,10 +23,10 @@
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { openContextMenu } from '$lib/ui/menu.svelte';
+  import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import SnippetCard from './SnippetCard.svelte';
   import { theNotebook } from './open.svelte';
-  import { elementOf, piecesIntoText } from './out';
+  import { elementOf, makeReferences, piecesIntoText, sourcesToMake } from './out';
 
   interface Props {
     project: Project;
@@ -91,20 +95,43 @@
     router.go(snippet ? { view: 'notebook', note: snippet } : { view: 'notebook' });
   }
 
+  /**
+   * The menu of a snippet: put into the text that has the cursor, or had it
+   * last, as text or, of a text, as a quotation; a reference made of its
+   * sources that are none; and to the snippet in Snippets.
+   */
   function menu(event: MouseEvent, snippet: string) {
+    const nb = notebook;
+    if (!nb) return;
     const view = text();
-    openContextMenu(event, [
-      ...(view
-        ? [
-            {
-              label: t('notebook-pane-put-into-text'),
-              icon: FileInput,
-              action: () => void piecesIntoText(project, view, null, { snippet, pieces: null }),
-            },
-          ]
-        : []),
-      { label: t('notebook-pane-open-note'), icon: NotebookIcon, action: () => open(snippet) },
-    ]);
+    const isText = nb.snippet(snippet)?.kind === 'text';
+    const items: MenuItem[] = [];
+    if (view) {
+      items.push({
+        label: t('notebook-pane-put-into-text'),
+        icon: FileInput,
+        action: () => void piecesIntoText(project, view, null, { snippet, pieces: null }),
+      });
+      if (isText)
+        items.push({
+          label: t('notebook-pane-put-quotation'),
+          icon: TextQuote,
+          action: () =>
+            void piecesIntoText(project, view, null, { snippet, pieces: null }, 'quotation'),
+        });
+    }
+    if (sourcesToMake(nb, snippet).length)
+      items.push({
+        label: t('notebook-source-make-reference'),
+        icon: BookPlus,
+        action: () => void makeReferences(nb, snippet),
+      });
+    items.push({
+      label: t('notebook-pane-open-note'),
+      icon: NotebookIcon,
+      action: () => open(snippet),
+    });
+    openContextMenu(event, items);
   }
 </script>
 
@@ -137,7 +164,6 @@
           {#each shown as snippet (snippet.id)}
             <div role="listitem">
               <SnippetCard
-                {notebook}
                 {snippet}
                 used={!!projectId && snippet.went.some((w) => w.project === projectId)}
                 onopen={open}

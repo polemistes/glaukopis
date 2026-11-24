@@ -1,8 +1,9 @@
 /**
  * Divide (`docs/plans/the-notebook.md`, stage 2): a snippet divided where the
  * cursor is in its editor, or what is selected in it lifted out, each a new
- * snippet in the same box with the same tags, made now and put beside the old
- * where the old is put. The new snippet is filled from the editor's document
+ * text snippet in the same box with the same tags, sources and what is known
+ * of it, made now and put after the old in its stack where the old lies in
+ * one, else beside the old where the old is put. The new snippet is filled from the editor's document
  * and what it holds is cut from the old through the editor, as an element
  * of a project is divided (`split` in `project/text/MapText.svelte`); the
  * two are one step of undo.
@@ -48,10 +49,12 @@ function divide(notebook: Notebook, snippet: string, text: PMNode, cut: () => vo
   if (!old) return null;
   notebook.checkpoint();
   const made = notebook.transact(() => {
-    const id = notebook.addSnippet({
-      box: old.box,
+    // Of the same text, it came from where the old came from, and is known as the old is.
+    const id = notebook.addTextSnippet({
+      after: snippet,
       tags: old.tags,
-      at: notebook.beside(snippet),
+      sources: old.sources.filter((s): s is string => s !== null),
+      about: old.about,
     });
     notebook.fillFrom(id, text);
     return id;

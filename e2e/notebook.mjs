@@ -1,22 +1,23 @@
-// The page of the notebook (record 0101): its place in the row at the top
-// and Ctrl+3; the empty page with New snippet and Add files; a new snippet written,
+// The page of the notebook (record 0101, and stage 3 of
+// docs/plans/snippets-and-stacks.md): its place in the row at the top and
+// Ctrl+3; the empty page with New snippet and Add files; a new snippet written,
 // its name and its text, there again after going to the library and back; a
-// second snippet; the snippets found by words in the field; words pasted from
-// outside Glaukopis while no text has the focus a new snippet whose words are
-// taken in, with No source; its source given by hand as a web page in the
-// window of a source, the chip saying its title; My own words taking the
-// chip away; an image and a PDF dropped on the page a snippet each, the image
-// shown in its snippet and the PDF by its name, each with its file as its
-// source; the hook that answers for the system's dialog of Add files; a snippet
-// deleted and brought back by Undo in the message; the snippets seen in a
-// second window, and a snippet written there seen in the first; and the snippets
-// there after the application is closed and opened again on the same data
-// folder. Screenshots at each stage in e2e/output/notebook-<n>-<what>.png.
+// second snippet, named by its time, its first words under its name; the
+// snippets found by words in the field; words pasted from outside Glaukopis
+// while no text has the focus a new text snippet, its words carrying no mark,
+// with no source; a source given by hand as a web page under From, which then
+// shows its title; an image dropped on the page an image snippet, shown as its
+// picture with its file under From; the hook that answers for the system's
+// dialog of Add files, with a text file; a snippet deleted and brought back
+// by Undo in the message; the snippets seen in a second window, and a snippet
+// written there seen in the first; and the snippets there after the
+// application is closed and opened again on the same data folder.
+// Screenshots at each stage in e2e/output/notebook-<n>-<what>.png.
 
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { App, root, sleep } from './harness.mjs';
+import { App, sleep } from './harness.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -65,8 +66,7 @@ writeFileSync(
     0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
   ]),
 );
-copyFileSync(join(root, 'e2e', 'fixtures', 'shape.pdf'), join(desk, 'Shape.pdf'));
-copyFileSync(join(root, 'e2e', 'fixtures', 'porson.pdf'), join(desk, 'Porson.pdf'));
+writeFileSync(join(desk, 'Letter.txt'), 'Dear Porson, the edition is late.\n');
 
 // The data folder is the script's, kept between the two runs of the application.
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-'));
@@ -78,19 +78,43 @@ const titles = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`,
   );
+/** What each row of the list says: its name, and under it the first words of a text. */
+const says = (app) =>
+  app.exec(
+    `return Array.from(document.querySelectorAll('${ROWS}')).map((r) => [r.querySelector('.title')?.textContent.trim() ?? '', r.querySelector('[data-snippet-line]')?.textContent.trim() ?? ''].join(' ').trim())`,
+  );
+/** A name made of the time a snippet was collected. */
+const TIME_NAME = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/;
+/** The ids of the snippets of a kind, newest first, as the page's test hook reads them. */
+const ofKind = (app, kind) =>
+  app.exec(
+    `return (window.__glaukopisNotebook?.read()?.snippets ?? []).filter((s) => s.kind === arguments[0]).map((s) => s.id)`,
+    kind,
+  );
+/** Chooses the snippet of this id. */
+async function chooseId(app, id) {
+  await app.click(`${ROWS}[data-note="${id}"]`);
+  await app.waitFor(`[data-note-editor="${id}"]`, 3000);
+  await sleep(300);
+}
+/** Opens From under the snippet chosen, where it is folded. */
+async function openFrom(app) {
+  if ((await app.attr('[data-from-fold]', 'aria-expanded')) !== 'true') await app.click('[data-from-fold]');
+  await sleep(200);
+}
 /** The words of the text of the snippet chosen. */
 const noteText = (app) =>
   app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
-/** The chips of the sources of the snippet chosen: what each says, and which source it is. */
+/** The sources of the snippet chosen, under From: what each says, and which source it is. */
 const chips = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => ({ source: c.dataset.source, words: c.textContent.trim() }))`,
+    `return Array.from(document.querySelectorAll('[data-snippet-from] [data-source]')).map((c) => ({ source: c.dataset.source, words: c.textContent.replace(/\\s+/g, ' ').trim() }))`,
   );
-/** Chooses the snippet whose row says these words. */
+/** Chooses the snippet whose row says these words, its name or its first words. */
 async function chooseNote(app, words) {
   await app.clickText(ROWS, words);
   await app.waitUntil(
-    `return Array.from(document.querySelectorAll('${ROWS}[aria-selected="true"] .title')).some((t) => t.textContent.includes(${JSON.stringify(words)}))`,
+    `return Array.from(document.querySelectorAll('${ROWS}[aria-selected="true"]')).some((t) => t.textContent.includes(${JSON.stringify(words)}))`,
     3000,
     `the note ${words} chosen`,
   );
@@ -197,8 +221,9 @@ try {
   await app.click('[data-new-note]');
   await sleep(400);
   await app.keys('Hermes carries messages.');
-  const two = await until(() => titles(app), (t) => t.length === 2 && t[0] === 'Hermes carries messages.');
-  check('a second note stands first, by how it begins', two.length === 2 && two[0] === 'Hermes carries messages.', two.join(' | '));
+  const two = await until(() => says(app), (t) => t.length === 2 && t[0].includes('Hermes carries messages.'));
+  check('a second note stands first, its first words under its name', two.length === 2 && two[0].includes('Hermes carries messages.'), two.join(' | '));
+  check('and named by the time it was made', TIME_NAME.test((await titles(app))[0] ?? ''), (await titles(app))[0]);
 
   // Found by words.
   await app.click('[data-notebook-search]');
@@ -210,31 +235,28 @@ try {
   const allAgain = await until(() => titles(app), (t) => t.length === 2);
   check('Escape in the field shows all again', allAgain.length === 2, allAgain.join(' | '));
 
-  // Words pasted from outside, while the list has the focus: a new snippet, taken in, with No source.
+  // Words pasted from outside, while the list has the focus: a new text snippet, with no source.
   await chooseNote(app, 'Owls of Athens');
   await toClipboard(app, 'The owl of Minerva spreads its wings only with the falling of the dusk.', () =>
     app.clickText(ROWS, 'Owls of Athens'),
   );
   await app.exec(`document.querySelector('[data-notes]').focus(); return null;`);
   await app.keys(['Control', 'v']);
-  const pasted = await until(() => titles(app), (t) => t.length === 3, 8000);
-  check('words pasted where nothing is written are a new snippet', pasted.length === 3 && pasted[0].startsWith('The owl of Minerva'), pasted.join(' | '));
+  const pasted = await until(() => says(app), (t) => t.length === 3, 8000);
+  check('words pasted where nothing is written are a new snippet', pasted.length === 3 && pasted[0].includes('The owl of Minerva'), pasted.join(' | '));
   const pastedText = await until(() => noteText(app), (t) => t.includes('Minerva'));
   check('and the new note is chosen, with the words in its text', pastedText.includes('falling of the dusk'), pastedText);
   check(
-    'the words are taken in: they carry the mark of a passage',
-    await app.exec(`return !!document.querySelector('[data-note-text] .ProseMirror [data-passage], [data-note-text] .ProseMirror .taken')`),
+    'the words carry no mark: a text snippet is text',
+    !(await app.exec(`return !!document.querySelector('[data-note-text] .ProseMirror [data-passage], [data-note-text] .ProseMirror .taken')`)),
   );
-  let shown = await until(() => chips(app), (c) => c.length === 1);
-  check(
-    'what was taken in has no source, said once',
-    shown.length === 1 && shown[0].source === 'none' && shown[0].words === 'No source',
-    JSON.stringify(shown),
-  );
+  await openFrom(app);
+  let shown = await chips(app);
+  check('what was pasted from no page has no source', shown.length === 0, JSON.stringify(shown));
   await app.screenshot('notebook-4-pasted');
 
   // Its source given by hand: a web page, with its address and its title.
-  await app.click('[data-note-sources] [data-source="none"]');
+  await app.click('[data-snippet-from] [data-source-add]');
   await app.waitFor('[data-source-dialog]', 3000);
   check(
     'the window of a source offers Web page, Reference and Other',
@@ -249,80 +271,61 @@ try {
   await app.screenshot('notebook-5-source');
   await app.click('[data-source-apply]');
   await app.waitGone('dialog[open]', 3000);
-  shown = await until(() => chips(app), (c) => c[0]?.words === 'Philosophy of Right, preface');
+  shown = await until(() => chips(app), (c) => c[0]?.words.includes('Philosophy of Right, preface'));
   check(
-    'given a web page, the chip says its title',
-    shown.length === 1 && shown[0].source !== 'none' && shown[0].words === 'Philosophy of Right, preface',
+    'given a web page, From shows its title',
+    shown.length === 1 && shown[0].words.includes('Philosophy of Right, preface'),
     JSON.stringify(shown),
   );
-
-  // My own words: the words stay, and the chip goes.
-  await app.click('[data-note-sources] [data-source]');
-  await app.waitFor('[data-source-dialog] [data-passage]', 3000);
-  // Read as it is written, not as the driver sees it: the driver passes over a paragraph cut to two lines.
-  const passageWords = await app.exec(`return document.querySelector('[data-source-dialog] [data-passage] .now')?.textContent ?? ''`);
-  check('the window shows the passage taken from it', passageWords.includes('Minerva'), passageWords);
-  await app.click('[data-source-dialog] [data-own-words]');
-  await app.waitGone('dialog[open]', 3000).catch(() => {});
-  await app.waitGone('[data-note-sources]', 3000).catch(() => {});
-  check('My own words takes the chip away', !(await app.exists('[data-note-sources]')));
   check('and the words stay', (await noteText(app)).includes('falling of the dusk'));
-  await app.screenshot('notebook-6-own-words');
 
-  // An image and a PDF dropped on the page: a snippet each, the first chosen.
-  await drop(app, [join(desk, 'Dot.png'), join(desk, 'Shape.pdf')], '[data-notebook]');
-  const dropped = await until(() => titles(app), (t) => t.length === 5, 10000);
-  check('files dropped on the page are a note each', dropped.length === 5 && dropped.includes('Dot.png') && dropped.includes('Shape.pdf'), dropped.join(' | '));
-  await chooseNote(app, 'Dot.png');
-  await app.waitFor('[data-note-text] .figure', 5000).catch(() => {});
-  check('the image is shown in its note', await app.exists('[data-note-text] .figure'));
+  // An image dropped on the page: an image snippet, chosen.
+  await drop(app, [join(desk, 'Dot.png')], '[data-notebook]');
+  const dropped = await until(() => titles(app), (t) => t.length === 4, 10000);
+  const [dot] = await ofKind(app, 'image');
+  check('an image dropped on the page is an image snippet', dropped.length === 4 && !!dot, dropped.join(' | '));
+  await chooseId(app, dot);
+  await app.waitFor('[data-snippet-image] img', 5000).catch(() => {});
+  check('the image snippet is shown as its picture', await app.exists('[data-snippet-image] img'));
   shown = await until(() => chips(app), (c) => c.length === 1);
-  check('with its file as its source', shown.length === 1 && shown[0].words === 'Dot.png', JSON.stringify(shown));
+  check('with its file under From', shown.length === 1 && shown[0].words.includes('Dot.png'), JSON.stringify(shown));
   check(
     'and its row shows a small picture of it',
-    await app.exec(
-      `return !!Array.from(document.querySelectorAll('${ROWS}')).find((r) => r.textContent.includes('Dot.png'))?.querySelector('.thumb')`,
-    ),
+    await app.exec(`return !!document.querySelector('${ROWS}[data-note="' + arguments[0] + '"] .thumb')`, dot),
   );
   await app.screenshot('notebook-7-image');
-  await chooseNote(app, 'Shape.pdf');
-  await app.waitFor('[data-note-text] .held-file', 5000).catch(() => {});
-  const held = await app.exec(`return document.querySelector('[data-note-text] .held-file')?.textContent.trim() ?? ''`);
-  check('the PDF stands in its note by its name', held.includes('Shape.pdf'), held);
-  shown = await until(() => chips(app), (c) => c.length === 1);
-  check('with its file as its source', shown.length === 1 && shown[0].words === 'Shape.pdf', JSON.stringify(shown));
-  await app.click('[data-note-sources] [data-source]');
+  await app.click('[data-snippet-from] [data-source]');
   await app.waitFor('[data-source-dialog]', 3000);
   // The window rises into place, and has no words to be seen before it stands.
-  const fileWords = await until(() => app.text('[data-source-dialog]'), (words) => words.includes('Shape.pdf'), 4000);
+  const fileWords = await until(() => app.text('[data-source-dialog]'), (words) => words.includes('Dot.png'), 4000);
   check(
     'the window of a file says what it says of itself, with no choice of sort',
-    fileWords.includes('Shape.pdf') && !(await app.exists('[data-source-dialog] [role="radio"]')),
+    fileWords.includes('Dot.png') && !(await app.exists('[data-source-dialog] [role="radio"]')),
     fileWords.replace(/\s+/g, ' '),
   );
   await app.press('Escape');
   await app.waitGone('dialog[open]', 3000);
-  await app.screenshot('notebook-8-pdf');
+  await app.screenshot('notebook-8-file-source');
 
-  // The hook that answers for the system's dialog of Add files.
+  // The hook that answers for the system's dialog of Add files: a text file, read into a text snippet.
   const hooked = await app.execAsync(
     `return await window.__glaukopisNotebook.addFiles(arguments[0]);`,
-    [join(desk, 'Porson.pdf')],
+    [join(desk, 'Letter.txt')],
   );
-  const six = await until(() => titles(app), (t) => t.length === 6);
-  check('Add files takes in what its dialog answers', Array.isArray(hooked) && hooked.length === 1 && six.includes('Porson.pdf'), six.join(' | '));
+  const five = await until(() => says(app), (t) => t.length === 5);
+  check('Add files takes in what its dialog answers', Array.isArray(hooked) && hooked.length === 1 && five.some((t) => t.includes('Dear Porson')), five.join(' | '));
 
   // A snippet deleted, and brought back by Undo.
-  await chooseNote(app, 'Porson.pdf');
+  await chooseNote(app, 'Dear Porson');
   await app.exec(`document.querySelector('[data-notes]').focus(); return null;`);
   await app.press('Delete');
-  const five = await until(() => titles(app), (t) => t.length === 5);
-  check('Delete deletes the note chosen', five.length === 5 && !five.includes('Porson.pdf'), five.join(' | '));
+  const four = await until(() => says(app), (t) => t.length === 4);
+  check('Delete deletes the note chosen', four.length === 4 && !four.some((t) => t.includes('Dear Porson')), four.join(' | '));
   await app.waitForText('.toaster .toast', 'Snippet deleted', 3000);
   await app.screenshot('notebook-9-deleted');
   await app.clickText('.toaster .toast .action', 'Undo');
-  const sixAgain = await until(() => titles(app), (t) => t.length === 6);
-  check('Undo in the message brings it back', sixAgain.includes('Porson.pdf'), sixAgain.join(' | '));
+  const fiveAgain = await until(() => says(app), (t) => t.length === 5);
+  check('Undo in the message brings it back', fiveAgain.some((t) => t.includes('Dear Porson')), fiveAgain.join(' | '));
 
   // A second window sees the snippets, and what is written there.
   const first = await app.currentWindow();
@@ -333,15 +336,15 @@ try {
   await app.waitFor('#app > *', 10000);
   await app.go('#/notebook');
   await app.waitFor('[data-notes]', 10000);
-  const seen = await until(() => titles(app), (t) => t.length === 6);
-  check('a second window shows the notes of the first', seen.length === 6 && seen.includes('Owls of Athens'), seen.join(' | '));
+  const seen = await until(() => titles(app), (t) => t.length === 5);
+  check('a second window shows the notes of the first', seen.length === 5 && seen.includes('Owls of Athens'), seen.join(' | '));
   await app.click('[data-new-note]');
   await sleep(400);
   await app.keys('Written in the second window.');
   await sleep(1200);
   await app.switchTo(first);
-  const fromSecond = await until(() => titles(app), (t) => t.includes('Written in the second window.'), 8000);
-  check('a note written in the second window is in the first', fromSecond.includes('Written in the second window.'), fromSecond.join(' | '));
+  const fromSecond = await until(() => says(app), (t) => t.some((r) => r.includes('Written in the second window.')), 8000);
+  check('a note written in the second window is in the first', fromSecond.some((r) => r.includes('Written in the second window.')), fromSecond.join(' | '));
   // The second window is closed from itself, as its own close button would.
   await app.switchTo(second);
   await app.exec(
@@ -368,18 +371,21 @@ try {
   await app.waitFor('#app > *', 15000);
   await app.go('#/notebook');
   await app.waitFor('[data-notes]', 10000);
-  const kept = await until(() => titles(app), (t) => t.length === 7, 8000);
+  const kept = await until(() => says(app), (t) => t.length === 6, 8000);
+  const [keptDot] = await ofKind(app, 'image');
   check(
     'the notes are there after the application is closed and opened again',
-    kept.length === 7 && kept.includes('Owls of Athens') && kept.includes('Dot.png') && kept.includes('Written in the second window.'),
+    kept.length === 6 && kept.some((t) => t.startsWith('Owls of Athens')) && !!keptDot && kept.some((t) => t.includes('Written in the second window.')),
     kept.join(' | '),
   );
   await chooseNote(app, 'Owls of Athens');
   const keptText = await until(() => noteText(app), (t) => t.includes('grey-eyed'));
   check('and a note still holds what was written in it', keptText.includes('the owl is hers'), keptText);
-  await chooseNote(app, 'Dot.png');
-  await app.waitFor('[data-note-text] .figure', 5000).catch(() => {});
-  check('and the picture of a note is still shown', await app.exists('[data-note-text] .figure'));
+  if (keptDot) {
+    await chooseId(app, keptDot);
+    await app.waitFor('[data-snippet-image] img', 5000).catch(() => {});
+  }
+  check('and the picture of an image snippet is still shown', await app.exists('[data-snippet-image] img'));
   await app.screenshot('notebook-11-again');
 
   const errors = await app.pageErrors();

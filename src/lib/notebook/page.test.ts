@@ -3,6 +3,7 @@ import type { ProjectInfo } from '$lib/api/projects';
 import { FIRST_BOX } from './model/boxes';
 import { Notebook } from './model/notebook.svelte';
 import {
+  aboutLines,
   boxInView,
   chipsOf,
   dropBefore,
@@ -261,6 +262,29 @@ describe('the sources of a snippet', () => {
     expect(nb.sources.has(web)).toBe(false);
   });
 
+  it('gives a text snippet of the new shape a source of its own, and one in the place of another, which goes where nothing keeps it', () => {
+    const nb = new Notebook();
+    const id = nb.addTextSnippet({ name: 'Heard' });
+    const words = saveSource(nb, nb.snippet(id)!, null, { sort: 'words', words: 'A broadcast' });
+    expect(nb.snippet(id)!.sources).toEqual([words]);
+    const other = nb.addTextSnippet({ name: 'Also heard', sources: [words] });
+    const web = saveSource(nb, nb.snippet(id)!, nb.sources.get(words)!, {
+      sort: 'web',
+      url: 'https://a.org',
+      title: 'A',
+    });
+    expect(nb.snippet(id)!.sources).toEqual([web]);
+    // The other snippet keeps the words, which stay.
+    expect(nb.sources.has(words)).toBe(true);
+    saveSource(nb, nb.snippet(other)!, nb.sources.get(words)!, {
+      sort: 'web',
+      url: 'https://a.org',
+      title: 'A',
+    });
+    expect(nb.snippet(other)!.sources).toEqual([web]);
+    expect(nb.sources.has(words)).toBe(false);
+  });
+
   it('keeps the place of a reference only where one is given', () => {
     const nb = new Notebook();
     const { snippet } = pasted(nb);
@@ -375,5 +399,29 @@ describe('the tags offered as a tag is typed', () => {
   it('are none where nothing is typed, and no more than so many', () => {
     expect(offeredTags(tags, '  ', [])).toEqual([]);
     expect(offeredTags(tags, 'a', [], 2)).toEqual(['Athena', 'athletes']);
+  });
+});
+
+describe('what is known of a snippet', () => {
+  it('says when it was collected and the way it came, then what else is known, and nothing that is not', () => {
+    const nb = new Notebook();
+    const id = nb.addImageSnippet(
+      { hash: HASH, extension: 'png', name: 'owl.png' },
+      {
+        made: '2026-11-24T10:00:00Z',
+        about: { way: 'camera', device: 'Pixel', writer: 'Ann Smith', caption: 'An owl' },
+      },
+    );
+    const lines = aboutLines(nb.snippet(id)!);
+    expect(lines.map((l) => l.name)).toEqual([
+      'Collected',
+      'Came',
+      'Device',
+      'Collected by',
+      'Caption',
+    ]);
+    expect(lines[1].value).toBe('Camera of a phone');
+    expect(lines[2].value).toBe('Pixel');
+    expect(aboutLines(nb.snippet(nb.addTextSnippet({ made: 'not a time' }))!)).toEqual([]);
   });
 });

@@ -13,10 +13,11 @@ const api = vi.hoisted(() => ({
   notebookTakeImage: vi.fn(),
 }));
 vi.mock('$lib/api/notebook', () => api);
-vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn() }));
+vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));
 
 const { holderOfNotebook } = await import('./holder');
 const { Notebook } = await import('./model/notebook.svelte');
+const { CARD_WIDTH } = await import('./model/places');
 const { notifyError } = await import('$lib/ui/toast.svelte');
 
 const view = (hash: string, name: string, more: Partial<FileView> = {}): FileView => ({
@@ -119,7 +120,7 @@ describe('the notebook as the holder of its texts', () => {
     expect(nb.files.get(SHOWN)!.source).toBeNull();
   });
 
-  it('words pasted from elsewhere are taken in one passage, with the page as its source', () => {
+  it('words pasted from elsewhere into a note of the old shape are taken in one passage, with the page as its source', () => {
     const nb = new Notebook();
     const holder = holderOfNotebook(nb);
     const slice = new Slice(
@@ -188,5 +189,67 @@ describe('the notebook as the holder of its texts', () => {
     expect(passages[0]).toBe('OLD');
     expect(passages[1]).not.toBe('OLD');
     expect(nb.passages.get(passages[1])!.source).toBeNull();
+  });
+
+  it('words pasted from elsewhere into a text snippet carry no mark, and the page is a source of the snippet', () => {
+    const nb = new Notebook();
+    const holder = holderOfNotebook(nb);
+    const id = nb.addTextSnippet({ name: 'Iliad' });
+    const slice = new Slice(
+      doc.create(null, [paragraph.create(null, bodySchema.text('Sing, goddess'))]).content,
+      0,
+      0,
+    );
+    const came = { fromGlaukopis: false, page: 'https://a.org/iliad' };
+    expect(holder.received!(slice, came, nb.fragment(id)!)).toBeNull();
+    expect(nb.passages.size).toBe(0);
+    const source = nb.snippet(id)!.sources[0]!;
+    expect(nb.sources.get(source)).toMatchObject({ sort: 'web', url: 'https://a.org/iliad' });
+    // Again from the page: the same source, once.
+    holder.received!(slice, came, nb.fragment(id)!);
+    expect(nb.snippet(id)!.sources).toEqual([source]);
+  });
+
+  it('a picture among what is pasted into a text snippet is an image snippet beside it, and a file is left out', () => {
+    const nb = new Notebook();
+    const holder = holderOfNotebook(nb);
+    const id = nb.addTextSnippet({ name: 'Owls', at: { x: 10, y: 20 } });
+    const figure = bodySchema.nodes.figure.create({
+      file: HASH,
+      extension: 'png',
+      name: 'owl.png',
+    });
+    const file = bodySchema.nodes.file.create({ hash: SHOWN, name: 'a.pdf', extension: 'pdf' });
+    const slice = new Slice(
+      doc.create(null, [paragraph.create(null, bodySchema.text('An owl')), figure, file]).content,
+      0,
+      0,
+    );
+    const made = holder.received!(slice, { fromGlaukopis: true, page: null }, nb.fragment(id)!);
+    expect((made as Slice).content.childCount).toBe(1);
+    const image = nb.list.find((s) => s.kind === 'image')!;
+    expect(image).toMatchObject({
+      image: { hash: HASH, extension: 'png', name: 'owl.png' },
+      at: { x: 10 + CARD_WIDTH + 24, y: 20 },
+      about: { way: 'pasted' },
+    });
+  });
+
+  it('a picture put into a text snippet lies after it in its stack, with the source of its file, in one step of undo', async () => {
+    const nb = new Notebook();
+    const holder = holderOfNotebook(nb);
+    const id = nb.addTextSnippet({ name: 'Owls' });
+    const next = nb.addTextSnippet({ name: 'Next' });
+    const stack = nb.stack([id, next])!;
+    api.notebookTakeFiles.mockResolvedValue({ files: [taken()], problems: [] });
+    const figure = (await holder.pictureFromFile('/home/me/owl.heic'))!;
+    holder.pictureElsewhere!(figure, nb.fragment(id)!, 'dropped');
+    const image = nb.list.find((s) => s.kind === 'image')!;
+    expect(nb.stacks.get(stack)!.snippets).toEqual([id, image.id, next]);
+    expect(image.sources).toEqual([nb.files.get(SHOWN)!.source]);
+    expect(image.about).toEqual({ way: 'file' });
+    nb.undo();
+    expect(nb.list.some((s) => s.kind === 'image')).toBe(false);
+    expect(nb.stacks.get(stack)!.snippets).toEqual([id, next]);
   });
 });

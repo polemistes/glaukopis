@@ -1618,11 +1618,12 @@ there. Importing the same a second time adds nothing.
 
 Snippets is for whatever turns up before it has a place: something read,
 a page of the web, a picture taken on a walk, a thought. It stands outside
-all projects, and there is one. What is put in it is a **snippet**. A snippet
-is no element and belongs to no document; when something in it proves useful,
-it goes into a project as what it then is: text, a quotation with its
-citation, an image, a reference. Through all of it Snippets keeps where
-each thing came from.
+all projects, and there is one. What is put in it is a **snippet**: a piece
+of text or an image, and nothing else, always with a name. A snippet is no
+element and belongs to no document; when something in it proves useful, it
+goes into a project as text or as an image. A text snippet is no quotation,
+and where it came from is no reference, until you make it one. Through all
+of it Snippets keeps where each thing came from.
 
 Snippets is in the library: **Snippets**, between **References** and
 **Files** in the switch at the top of the library, and **Ctrl+3** from
@@ -1635,9 +1636,11 @@ you were in last.
 The page is made as the library's is. At the left is a narrow column with
 **All snippets**, the boxes and the tags (see *Boxes and tags* below). In the
 middle are the snippets of what is chosen there. All snippets are a list, the
-newest on top, each by its name, or by how it begins where it has none,
-with the day it was made and small signs for what it holds: an image, a
-file, words taken in. A box is shown as its **surface** or as a list, by the
+newest on top, each by its name, and under the name the day it was
+collected and the first words of a text, or the picture of an image small
+beside it. **Sort**, beside the filters, sorts the list **By name** instead,
+the numbers in names as numbers, or **Newest first** again; what a stack
+holds stays in its order. A box is shown as its **surface** or as a list, by the
 choice **Surface** | **List** over it; each box is shown as it was last,
 and as its surface until you choose otherwise. Over the snippets is one field
 that finds snippets by their words (**Ctrl+F**) in what is chosen at the left,
@@ -1647,19 +1650,31 @@ view. The edges between the parts can be dragged.
 
 At the right is the snippet chosen in the list. Beside a surface, a snippet is
 opened to be written and closed again by the **×** at its head, or by
-**Escape** where the cursor is not in its text. A snippet has a name, if you
-give it one, its tags under the name, and a text, written as every text in
+**Escape** where the cursor is not in its text. A snippet has a name, its
+tags under the name, and under them its text or its picture.
+
+Every snippet has a **name**: the one you give it, or, where none is given
+when it is made, the time it was collected, `2026-11-24 14:32:07`, after
+what names begin with (see *The settings of Snippets*). Two made in one
+second are told apart by ` 2`, ` 3` after the time. The name is changed as
+any name is.
+
+A snippet is a **text** or an **image**. A text is written as every text in
 Glaukopis is: the kinds of paragraph, lists, the marks, the kinds of words
-and languages, citations with **@**, images, tables and mathematics, from
-the same tools at its head. What only a document has is not offered: notes
-at the foot, comments, pointers, breaks of the page, the look of a kind.
+and languages, citations with **@**, tables and mathematics, from the same
+tools at its head. What only a document has is not offered, nor an image: a
+picture pasted or dropped into a text snippet becomes an image snippet of
+its own beside it, after it in its stack where it lies in one, else next to
+its card, and a message says so with **Show**. An image snippet is its
+picture, large, under its name, and under the picture the words read in it,
+with **Read text** or **Read again**.
 
 **Delete** deletes the snippets selected, more than one with Shift and Ctrl as
 in other lists, and says so with **Undo**. **Ctrl+Z** and **Ctrl+Shift+Z**
 undo and redo what was done in Snippets: in a text they are the text's,
 elsewhere on the page those of Snippets. The right button on snippets opens one,
-makes a stack of several or joins them, moves them to another box, or deletes
-them.
+makes a stack of several or joins texts, makes a reference of the sources of
+one (see *Sources*), moves them to another box, or deletes them.
 
 ### Boxes and tags
 
@@ -1677,7 +1692,8 @@ Snippets made from outside, in the window of a snippet, by the plugin for
 Firefox and from a file read in Glaukopis, come into the first box. To have
 them in another, choose **Snippets from outside come here** in the menu of
 that box: it has the tray for its mark then, and the menu a tick. Choose it
-again, or delete the box, and they come into the first box as before.
+again, or delete the box, and they come into the first box as before. The
+same is chosen in the settings (see *The settings of Snippets*).
 
 A snippet has any number of **tags**, written in the field under its name.
 What you type offers the tags there are that begin with it or hold it: the
@@ -1691,6 +1707,17 @@ with more than one on, a snippet must have them all. A new snippet made while
 tags are on has them. The menu of a tag renames it on every snippet, which
 makes it one with a tag of the new name if there is one, and you are told
 so first; or removes it from all snippets.
+
+### The settings of Snippets
+
+**Snippets**, in the settings, has two things, kept with the snippets so
+that they are the same on every device that has them:
+
+- **Snippets from outside come into**: the box that receives, as its menu
+  says it.
+- **Names begin with**: what the name of a snippet made without one begins
+  with, before its time; nothing, and the name is the time alone. Under the
+  field stands a name as it would be made now.
 
 ### The surface
 
@@ -1731,18 +1758,20 @@ on a surface every snippet of the box is shown.
 
 ### Join and Divide
 
-**Join** makes one snippet of several: select them, in the list with Shift
-or Ctrl, and choose **Join** in the menu of the right button, or press
+**Join** makes one text snippet of several: select them, in the list with
+Shift or Ctrl, and choose **Join** in the menu of the right button, or press
 **Ctrl+J**. Their texts follow one another in the order the list has them,
 or on a surface as it is read, from the top down and from left to right. The
 snippet that stands keeps the tags, the links and the sources of all of them.
-It says so with **Undo**.
+It says so with **Undo**. Join is for texts: where an image is among those
+selected, it is not offered, and **Stack** is.
 
 **Divide**, the scissors in the bar of a snippet, or **Ctrl+Shift+D**, cuts
 the snippet where the cursor is: what follows it becomes a snippet of its own.
 With words selected, those words are lifted out into a snippet of their own.
-The new snippet lies in the same box with the same tags, and is chosen. Both
-are undone as one step.
+The new snippet lies after the old in its stack, where the old lies in one,
+else beside it, in the same box with the same tags and sources, and is
+chosen. Both are undone as one step.
 
 ### Stacks
 
@@ -1782,13 +1811,13 @@ place in it, onto a part of the path to take them out, or onto a box.
 
 ### What is taken in
 
-Words you write are your own. Whatever comes from elsewhere is **taken in**,
-and Snippets knows which is which, word by word: a paragraph taken whole
-has a faint line beside it, and taken words among your own a faint dotted
-line under them.
+Whatever comes from elsewhere is **taken in** as a snippet of its own, with
+as much as is known of where it came from.
 
-- **Paste** into a snippet what you copied in another program: the words are
-  taken in. What you copy in Glaukopis itself is pasted as it is.
+- **Paste** into a text snippet what you copied in another program: the words
+  go in as text, and the page they came from, where the paste says one, is a
+  source of the snippet. A picture among what is pasted becomes an image
+  snippet beside it.
 - **Paste while no text has the cursor**, anywhere on the page, and what
   you copied is a new snippet.
 - **Add files…**, or drop files on the page, many at once and folders too:
@@ -1945,8 +1974,13 @@ with **Show**, and what could not be read. All of it is one step of
 
 ### Sources
 
-Under the text of a snippet stand the **sources** of what it holds, each named
-once. A source is one of four things:
+Under a snippet stand two lists, **From** and **About**, open under an image
+and folded under a text until the arrow before each opens it. Nothing is
+asked for: they say what was known when the snippet was collected.
+
+**From** has the **sources** of the snippet, nearly always one, none for what
+you wrote yourself, each shown with what is kept of it. A source is one of
+four things:
 
 | Source | What is kept of it | How it comes |
 | --- | --- | --- |
@@ -1955,23 +1989,23 @@ once. A source is one of four things:
 | A reference | The reference of the library, and a place in it, as a citation has | Given by you |
 | Other | Your own words for it: a broadcast and its day, a place, a person | Given by you |
 
-What is taken in and has no source yet says **No source**. Press a source to
-open its window, where it is given or changed: **Web page**, **Reference**
-or **Other**. A source is shared: what you change holds for everything that
-came from it, in every snippet.
+Press a source to open its window, where it is given or changed: **Web
+page**, **Reference** or **Other**; the **+** beside **From** gives the
+snippet a source of your own. A source is shared: what you change holds for
+everything that came from it, in every snippet. In the same window, **Make a
+reference** opens the library's own window for a new reference, filled in
+with what the source says, for you to complete or look up; once it is saved,
+the source is that reference, and the window says **In the library**.
 
-In the same window:
+A text taken in keeps how it read when it was collected. Where you have
+changed it since, **From** says so and shows the first reading, and **Bring
+back** puts it back.
 
-- **Make a reference** opens the library's own window for a new reference,
-  filled in with what the source says, for you to complete or look up; once
-  it is saved, the source is that reference, and the window says **In the
-  library**.
-- **Taken from it** shows each passage of the snippet that came from the
-  source. A passage keeps how it read when it was taken: one you have
-  changed since says so and shows the first reading, and **Bring back**
-  puts it back.
-- **My own words** is for what was pasted and was yours all along: the
-  words stay, and are no longer something taken in.
+**About** says when the snippet was collected, the way it came (written
+here, pasted, a file, from Firefox, the window of a snippet, shared on a
+phone, read in a file, imported), the device it was collected on and who
+collected it, and what else is known of it, as far as each is known. It
+stays in Snippets: nothing of it goes into a project.
 
 ### Finding snippets
 
@@ -1980,8 +2014,7 @@ small window, and the button shows how many filters are on. What is chosen
 there holds together with the words searched for, the box and the tags, in
 the list; a surface always shows all the snippets of its box.
 
-- **Holds**: an image, a file, words taken in, a link to another snippet. A
-  snippet must hold every one that is ticked.
+- **Kind**: **All**, **Text** or **Image**; and **A link to another snippet**.
 - **Collected**: from a day, to a day. A year (`2026`) or a month
   (`2026-11`) may be written for a day: the first of it in **From**, the last
   in **To**.
@@ -2027,30 +2060,35 @@ the list, change their order. All of it is undone as the rest of Snippets is.
 
 In a project, **Snippets** is the third tab of the document pane, after the
 references and the images. It lists the same snippets, found by the same kind
-of field, each shown as what it holds: your own words, passages with their
-source under them, images, files. **Open Snippets** beside the field
-goes to the page, and two presses on a snippet open it there.
+of field, each by its name with some lines of its text, or its picture.
+**Open Snippets** beside the field goes to the page, and two presses on a
+snippet open it there.
 
-Drag a snippet by its head, or one part of it by itself, into the text. In a
-text you are writing it lands where you drop it; on an element whose text
-is not being written, in the text or in the diagram, at the end of that
-element's text. **Put into the text**, in the menu of the right button,
-puts it where the cursor is.
+Drag a snippet into the text. In a text you are writing it lands where you
+drop it; on an element whose text is not being written, in the text or in
+the diagram, at the end of that element's text. **Put into the text**, in
+the menu of the right button, puts it where the cursor is.
 
 | What is dragged | What arrives |
 | --- | --- |
-| Your own words | Text, as it was written |
-| A passage taken | Paragraphs of the kind **Quotation**, with the citation of its source after the last |
-| Taken words within a paragraph of your own | The paragraph as it was, with the citation after the words |
-| An image | A figure. Its file is from then one of the library's images, and says where it came from |
-| A file that is no image | Nothing: a file does not go into a text |
+| A text snippet | Its paragraphs, as they are |
+| An image snippet | A figure. Its file is from then one of the library's images, and says where it came from |
 
-A source that is no reference yet is made one first, so that it can be
-cited: a page of the web becomes a **Web page** with its address, title and
-day. A message says what was added, with **Show**. What has no source
-arrives without a citation.
+Nothing is made a quotation, cited or made a reference by itself: text
+arrives as text. Two commands in the menu of the right button do that when
+you want it:
 
-Copying in a snippet and pasting in a text does the same.
+- **Put in as a quotation** puts a text snippet where the cursor is as
+  paragraphs of the kind **Quotation**, with the citation of its sources
+  after the last. A source that is no reference yet is made one first, so
+  that it can be cited: a page of the web becomes a **Web page** with its
+  address, title and day. A message says what was added, with **Show**. A
+  snippet with no source arrives without a citation.
+- **Make a reference** makes a reference of the library of each source of
+  the snippet that is none yet, said the same way. It is in the menu of a
+  snippet on the page of Snippets too.
+
+Copying in a snippet and pasting in a text pastes text, as dragging does.
 
 A snippet that has gone somewhere stays in Snippets. It says under its
 sources where it was used, **Used in** with the name of the project, and in

@@ -17,9 +17,6 @@ notebook-unreadable = Notatblokka kunne ikkje lesast
 notebook-later = Notatblokka er skriven av ein nyare versjon av Glaukopis. Oppdater Glaukopis for å opne den.
 notebook-nothing-found = Ingen notat funne
 notebook-empty-note = Tomt notat
-notebook-holds-picture = Eit bilete
-notebook-holds-file = Ei fil
-notebook-holds-passage = Ord som er teke inn
 notebook-resize-list = Breidda på lista over notat
 notebook-choose = Vel eit notat, eller lag eit nytt
 notebook-selected = { $count } notat valde
@@ -153,10 +150,6 @@ notebook-filters-on = { $count ->
     [one] Filter: { $count } på
    *[other] Filter: { $count } på
 }
-notebook-filter-holds = Har
-notebook-filter-picture = Eit bilete
-notebook-filter-file = Ei fil
-notebook-filter-passage = Ord som er teke inn
 notebook-filter-link = Ei lenkje til eit anna notat
 notebook-filter-collected = Samla
 notebook-filter-from = Frå
@@ -259,8 +252,6 @@ notebook-pane-unread = Notatblokka kunne ikkje lesast
 notebook-pane-empty = Notatblokka er tom
 notebook-pane-nothing-found = Ingen notat har desse orda
 notebook-pane-drag = Dra eit notat, eller ein del av eit, inn i teksten.
-notebook-pane-show-all = Vis alt
-notebook-pane-show-less = Vis mindre
 notebook-pane-used = Brukt i dette prosjektet
 notebook-pane-put-into-text = Set inn i teksten
 notebook-pane-open-note = Opne i notatblokka

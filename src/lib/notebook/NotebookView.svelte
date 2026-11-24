@@ -32,6 +32,7 @@
   import { open as openDialog } from '@tauri-apps/plugin-dialog';
   import { onMount, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
+  import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import FilePlus from '@lucide/svelte/icons/file-plus';
   import ImportIcon from '@lucide/svelte/icons/import';
@@ -72,6 +73,7 @@
     type SnippetFilters,
   } from './filters';
   import { holderOfNotebook } from './holder';
+  import { makeReferences } from './out';
   import { listRows } from './list-rows';
   import ImportNotesDialog from './ImportNotesDialog.svelte';
   import { FIRST_BOX } from './model/boxes';
@@ -94,6 +96,7 @@
   import StartsDialog from './StartsDialog.svelte';
   import Surface from './surface/Surface.svelte';
   import { takeFiles, takePasted } from './taking';
+  import { aboutOf } from './whence.svelte';
 
   const notebook = $derived(theNotebook.current);
   const holder = $derived(notebook ? holderOfNotebook(notebook) : null);
@@ -156,7 +159,9 @@
   /** Whether the list is flat: searched, filtered or narrowed by tags, each snippet found a row. */
   const flat = $derived(!!query || tagsOn.length > 0 || active > 0);
   const rows = $derived(
-    notebook ? listRows(notebook, shown, { flat, box: inView, open: openInList }) : [],
+    notebook
+      ? listRows(notebook, shown, { flat, box: inView, open: openInList, byName: pageView.byName })
+      : [],
   );
   /** The ids in the order the list has them: of the stack opened alone, what it holds. */
   const listed = $derived(
@@ -305,7 +310,7 @@
     if (!nb) return;
     nb.checkpoint();
     // Made while tags are on, it has them: it is made where they are looked at.
-    const id = nb.addSnippet({ box: intoBox, tags: tagsOn });
+    const id = nb.addTextSnippet({ box: intoBox, tags: tagsOn, about: aboutOf('written') });
     nb.checkpoint();
     query = '';
     choose(id, { fresh: true });
@@ -316,11 +321,31 @@
     const nb = notebook;
     if (!nb) return;
     nb.checkpoint();
-    const id = nb.addSnippetFrom(start, { box: intoBox, tags: tagsOn });
+    const id = nb.addSnippetFrom(start, {
+      box: intoBox,
+      tags: tagsOn,
+      about: aboutOf('written'),
+    });
     nb.checkpoint();
     query = '';
     begun = id;
     choose(id, { fresh: true });
+  }
+
+  /** The menu of how the list is sorted: the newest first, or by name. */
+  function sortMenu(event: MouseEvent) {
+    openMenu(event.currentTarget as HTMLElement, [
+      {
+        label: t('notebook-sort-made'),
+        checked: !pageView.byName,
+        action: () => pageView.setByName(false),
+      },
+      {
+        label: t('notebook-sort-name'),
+        checked: pageView.byName,
+        action: () => pageView.setByName(true),
+      },
+    ]);
   }
 
   /** The menu of the arrow beside New snippet: each starting text, then the window of them. */
@@ -534,6 +559,7 @@
         rename: renameStack,
         moveTo,
         remove,
+        makeReference: (id) => void makeReferences(nb, id),
       }),
     );
   }
@@ -633,7 +659,11 @@
         const first = Date.now();
         return nb.transact(() =>
           Array.from({ length: count }, (_, i) =>
-            nb.addSnippet({ name: `${name} ${i + 1}`, made: new Date(first + i).toISOString() }),
+            nb.addTextSnippet({
+              name: `${name} ${i + 1}`,
+              made: new Date(first + i).toISOString(),
+              about: aboutOf('written'),
+            }),
           ),
         );
       },
@@ -817,6 +847,11 @@
                 onchange={showAs}
               />
             </span>
+          {/if}
+          {#if !openedStack && mode === 'list'}
+            <IconButton label={t('notebook-sort')} data-notebook-sort onclick={sortMenu}>
+              <ArrowDownUp size={15} />
+            </IconButton>
           {/if}
           {#if !openedStack}
             <span class="filter" bind:this={filterButton}>

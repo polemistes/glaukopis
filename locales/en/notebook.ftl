@@ -19,9 +19,6 @@ notebook-nothing-found = No snippets found
 notebook-empty-note = Empty snippet
 # What a stack is called that has no name.
 notebook-stack = Stack
-notebook-holds-picture = An image
-notebook-holds-file = A file
-notebook-holds-passage = Words taken in
 notebook-resize-list = Width of the list of snippets
 notebook-choose = Choose a snippet, or make a new one
 notebook-selected = { $count } snippets selected
@@ -72,6 +69,9 @@ notebook-files-not-taken = Some files could not be taken in
 notebook-from-file-added = Added to Snippets
 notebook-from-file-not-added = Could not be added to Snippets
 
+# A picture pasted or dropped into the text of a snippet, which holds text only, made a snippet of its own beside it.
+notebook-picture-beside = The picture is a snippet of its own
+
 ## Sources
 
 notebook-source-none = No source
@@ -103,6 +103,40 @@ notebook-source-passages = Taken from it
 notebook-source-changed = Changed since it was taken. It read:
 notebook-source-bring-back = Bring back
 notebook-source-own-words = My own words
+
+# The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
+notebook-from = From
+notebook-about = About
+notebook-source-add = Add a source
+# Of a web page: the day it was read.
+notebook-source-read = Read
+notebook-about-made = Collected
+# The way a snippet came: one of notebook-way-….
+notebook-about-way = Came
+# Of a snippet imported from another program: the program.
+notebook-about-program = Program
+notebook-about-device = Device
+notebook-about-writer = Collected by
+# Of a thing shared on a phone: the app it came from.
+notebook-about-app = App
+notebook-about-camera = Camera
+# Of an image: its width and height in pixels.
+notebook-about-pixels = Size
+# Of a photograph: which way the camera was held.
+notebook-about-turned = Turned
+notebook-about-caption = Caption
+notebook-way-written = Written here
+notebook-way-pasted = Pasted
+notebook-way-file = A file
+notebook-way-selection = Selection in Firefox
+notebook-way-area = Part of a page in Firefox
+notebook-way-image = Image in Firefox
+notebook-way-page = Page in Firefox
+notebook-way-window = Window of a snippet
+notebook-way-shared = Shared on a phone
+notebook-way-camera = Camera of a phone
+notebook-way-read = Read in a file
+notebook-way-import = Imported
 
 ## Boxes and tags
 
@@ -175,16 +209,21 @@ notebook-stack-empty = Nothing in this stack
 
 ## Finding, and starting texts
 
+# How the list of snippets is sorted, in a menu at a button beside the filters.
+notebook-sort = Sort
+notebook-sort-made = Newest first
+notebook-sort-name = By name
+
 # The filters of the list, in a window at a button beside the field that finds.
 notebook-filters = Filter
 notebook-filters-on = { $count ->
     [one] Filter: { $count } on
    *[other] Filter: { $count } on
 }
-notebook-filter-holds = Holds
-notebook-filter-picture = An image
-notebook-filter-file = A file
-notebook-filter-passage = Words taken in
+notebook-filter-kind = Kind
+notebook-filter-kind-all = All
+notebook-filter-text = Text
+notebook-filter-image = Image
 notebook-filter-link = A link to another snippet
 notebook-filter-collected = Collected
 notebook-filter-from = From
@@ -287,11 +326,11 @@ notebook-pane-open = Open Snippets
 notebook-pane-unread = The snippets could not be read
 notebook-pane-empty = No snippets yet
 notebook-pane-nothing-found = No snippet holds these words
-notebook-pane-drag = Drag a snippet, or a part of one, into the text.
-notebook-pane-show-all = Show all
-notebook-pane-show-less = Show less
+notebook-pane-drag = Drag a snippet into the text.
 notebook-pane-used = Used in this project
 notebook-pane-put-into-text = Put into the text
+# A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
+notebook-pane-put-quotation = Put in as a quotation
 notebook-pane-open-note = Open in Snippets
 notebook-pane-a-picture = An image
 # A source made a reference of the library, as what was taken from it went into a text.

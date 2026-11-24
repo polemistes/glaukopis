@@ -285,8 +285,9 @@
    * chosen among the images, which the document pane shows, and put in at
    * the cursor from there, where an image from a file is taken in as well.
    * A text in no project, a snippet of the notebook, is part of no document:
-   * it is offered what a snippet holds, a citation, an image from a file, a
-   * table and mathematics, and not what only a document has.
+   * it is offered what a snippet holds, a citation, a table and mathematics,
+   * and not what only a document has; an image from a file only where its
+   * text keeps pictures, which a text snippet does not.
    */
   function insert(event: MouseEvent) {
     const view = s?.view;
@@ -320,18 +321,23 @@
           },
         ]),
         { kind: 'separator' },
-        {
-          label: t('editor-image'),
-          icon: Images,
-          disabled: !body,
-          action: () => {
-            // Where there is no project, there is no pane of images: one is asked for among the files.
-            if (!project) return hooks?.picture?.(view);
-            // The cursor stays where the image is to go.
-            showPictures('library');
-            view.focus();
-          },
-        },
+        // Not where the text keeps no pictures, as a text snippet does not.
+        ...(project || hooks?.picture
+          ? [
+              {
+                label: t('editor-image'),
+                icon: Images,
+                disabled: !body,
+                action: () => {
+                  // Where there is no project, there is no pane of images: one is asked for among the files.
+                  if (!project) return hooks?.picture?.(view);
+                  // The cursor stays where the image is to go.
+                  showPictures('library');
+                  view.focus();
+                },
+              },
+            ]
+          : []),
         {
           label: t('editor-table'),
           icon: Table,

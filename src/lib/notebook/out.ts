@@ -3,19 +3,26 @@
  * pieces of one, dragged into a text, or onto an element whose text is not
  * being written, or put in from the menu; and what is copied in a snippet and
  * pasted into a text. Every way goes through one conversion, over the
- * blocks the pieces of a snippet carry (`project/model/text.ts`):
+ * blocks the pieces of a snippet carry (`project/model/text.ts`).
  *
- * - the writer's own words arrive as they are;
- * - paragraphs taken whole in one passage arrive as paragraphs of the kind
- *   Quotation, with the citation of the passage's source after the last;
- * - taken words within a paragraph of the writer's stay where they are,
- *   with the citation of their source after each unbroken run of them;
- * - a picture arrives as the figure it is, and its file is from then a file
- *   of the library, with where it came from;
- * - a file that is no picture does not go into a text.
+ * From stage 3 of `docs/plans/snippets-and-stacks.md` text arrives as text
+ * (`plainBlocks`): a text snippet is its paragraphs as they are, an image
+ * snippet the figure of its picture, whose file is from then a file of the
+ * library, with where it came from; nothing is made a quotation, nothing is
+ * cited, no reference is made, and a file that is no picture does not go
+ * into a text. Two things the writer may ask for instead, each a command of
+ * a snippet:
  *
- * A source that is no reference of the library is made one first. The snippet
- * says where its pieces went.
+ * - **Put in as a quotation** (`quotedBlocks`): its paragraphs as the kind
+ *   Quotation, with the citation of its sources after the last, each source
+ *   made a reference of the library first. Of a note of the old shape that
+ *   still holds passages, the old conversion (`convertBlocks`): paragraphs
+ *   taken whole in one passage a quotation with the citation of the
+ *   passage's source after the last, taken words within a paragraph of the
+ *   writer's cited after each unbroken run of them.
+ * - **Make a reference** of its sources (`makeReferences`).
+ *
+ * The snippet says where its pieces went.
  */
 
 import { Fragment, Slice, type Node, type Schema } from 'prosemirror-model';
@@ -231,6 +238,50 @@ export function convertBlocks(blocks: Block[], cite: CiteOf, inline = false): Co
   return { blocks: out, became };
 }
 
+/** One block as it arrives as text: taken words lose their mark, and what has an id is given its own. */
+function plain1(b: Block, became: Set<Became>): Block {
+  return converted1(b, () => null, became);
+}
+
+/**
+ * The blocks of what came from snippets as they arrive as text: as they
+ * are, without the mark `taken` and without a citation, nothing made a
+ * quotation.
+ */
+export function plainBlocks(blocks: Block[]): Converted {
+  const became = new Set<Became>();
+  const out = blocks.map((b) => plain1(b, became));
+  // No citation is made of anything taken, and so nothing is a quotation.
+  became.delete('quotation');
+  return { blocks: out, became };
+}
+
+/**
+ * The blocks of a text snippet put in as a quotation: its paragraphs with
+ * words of the kind Quotation, with the citation of the items given after
+ * the last of them; the rest as text. Nothing cited where none is given.
+ */
+export function quotedBlocks(blocks: Block[], items: CiteItem[]): Converted {
+  const became = new Set<Became>();
+  let last = -1;
+  blocks.forEach((b, i) => {
+    if (b.kind === 'paragraph' && hasWords(b) && !isEmpty(b)) last = i;
+  });
+  const out = blocks.map((b, i): Block => {
+    if (i > last || b.kind !== 'paragraph' || isEmpty(b)) return plain1(b, became);
+    const content = inlinesConverted(b.content, () => null, { taken: false });
+    if (i === last && items.length) {
+      spaced(content);
+      content.push({ kind: 'citation', items, mode: 'normal' });
+    }
+    return { ...b, name: 'quote', content };
+  });
+  // Nothing taken is cited by itself: what is a quotation is what was quoted here.
+  if (last < 0) became.delete('quotation');
+  else became.add('quotation');
+  return { blocks: out, became };
+}
+
 // =====================================================================
 // Sources made references
 // =====================================================================
@@ -277,6 +328,48 @@ async function madeReference(notebook: Notebook, source: Source): Promise<string
     notifyError(t('notebook-pane-reference-not-made', { source: sourceLabel(source) }), error);
     return null;
   }
+}
+
+/** The sources of a snippet that can be made a reference of the library: any that is not one, and has not been made one. */
+export function sourcesToMake(notebook: Notebook, snippet: string): Source[] {
+  const found: Source[] = [];
+  for (const id of notebook.snippet(snippet)?.sources ?? []) {
+    const source = id ? notebook.sources.get(id) : undefined;
+    if (source && source.sort !== 'reference' && !source.reference && draftOf(source))
+      found.push(source);
+  }
+  return found;
+}
+
+/** Make a reference: each source of a snippet that is none made a reference of the library, each said. */
+export async function makeReferences(notebook: Notebook, snippet: string): Promise<void> {
+  for (const source of sourcesToMake(notebook, snippet)) await referenceOf(notebook, source);
+}
+
+/**
+ * The citation of a snippet's sources, each made a reference of the library
+ * first, each once; with the place in it where a source is a reference with
+ * one. The references cited are given with it.
+ */
+async function citationOfSources(
+  notebook: Notebook,
+  snippet: SnippetRecord,
+): Promise<{ items: CiteItem[]; cited: string[] }> {
+  const items: CiteItem[] = [];
+  const cited: string[] = [];
+  for (const id of snippet.sources) {
+    const source = id ? notebook.sources.get(id) : undefined;
+    if (!source) continue;
+    const reference = await referenceOf(notebook, source);
+    if (!reference || cited.includes(reference)) continue;
+    cited.push(reference);
+    items.push({
+      id: reference,
+      ...(source.sort === 'reference' && source.locator ? { locator: source.locator } : {}),
+      ...(source.sort === 'reference' && source.label ? { label: source.label } : {}),
+    });
+  }
+  return { items, cited };
 }
 
 /**
@@ -410,18 +503,27 @@ async function arrival(
     pictures: Set<string>,
   ) => Map<string, Set<Became>>,
   leftOut: boolean,
+  quoted: SnippetRecord | null = null,
 ): Promise<Arrival> {
   const passages = passagesIn(blocks);
-  const { cite, cited } = await citationsOf(notebook, passages);
   const held = new Set([...picturesIn(blocks)].filter((h) => heldAlone(notebook, h)));
+  // Put in as a quotation: of a note that holds passages, as the old conversion had it; else of the snippet's sources.
+  let made: { convert: (blocks: Block[]) => Converted; cited: string[] };
+  if (quoted && passages.size) {
+    const { cite, cited } = await citationsOf(notebook, passages);
+    made = { convert: (b) => convertBlocks(b, cite, inline), cited };
+  } else if (quoted) {
+    const { items, cited } = await citationOfSources(notebook, quoted);
+    made = { convert: (b) => quotedBlocks(b, items), cited };
+  } else made = { convert: plainBlocks, cited: [] };
   const failed = await picturesToLibrary(notebook, held);
-  const converted = convertBlocks(withoutPictures(blocks, failed), cite, inline);
+  const converted = made.convert(withoutPictures(blocks, failed));
   const pictures = new Set([...held].filter((h) => !failed.has(h)));
   return {
     blocks: converted.blocks,
-    inline,
+    inline: inline && !converted.became.has('quotation'),
     snippets: whose(converted.became, passages, pictures),
-    cited,
+    cited: made.cited,
     leftOut,
   };
 }
@@ -432,10 +534,14 @@ function piecesOf(snippet: SnippetRecord, indexes: number[] | null): Piece[] {
   return indexes.flatMap((i) => (snippet.pieces[i] ? [snippet.pieces[i]] : []));
 }
 
-/** What arrives of pieces of a snippet dragged or put in. */
+/** How a snippet is put into a text: as text, or as a quotation of its sources. */
+export type PutAs = 'text' | 'quotation';
+
+/** What arrives of pieces of a snippet dragged or put in: as text, or put in as a quotation. */
 export async function arrivalOfPieces(
   notebook: Notebook,
   dragged: SnippetPieces,
+  as: PutAs = 'text',
 ): Promise<Arrival | null> {
   const snippet = notebook.snippet(dragged.snippet);
   if (!snippet) return null;
@@ -453,6 +559,7 @@ export async function arrivalOfPieces(
     inline,
     (became) => new Map(became.size ? [[snippet.id, became]] : []),
     shown.length < pieces.length,
+    as === 'quotation' ? snippet : null,
   );
 }
 
@@ -470,17 +577,18 @@ export function holdsWhatSnippetsHold(slice: Slice, notebook: Notebook | null): 
   return found;
 }
 
-/** The snippets whose texts hold the passages or the pictures, each with what of it arrived. */
+/** The snippets whose texts hold the passages or the pictures, each with what of it arrived: a passage as text, or as a quotation. */
 function snippetsHolding(
   notebook: Notebook,
   passages: Set<string>,
   pictures: Set<string>,
+  passage: Became,
 ): Map<string, Set<Became>> {
   const out = new Map<string, Set<Became>>();
   for (const snippet of notebook.snippets.values()) {
     const became = new Set<Became>();
     for (const met of metOf(snippet.pieces)) {
-      if ('passage' in met && passages.has(met.passage)) became.add('quotation');
+      if ('passage' in met && passages.has(met.passage)) became.add(passage);
       if ('hash' in met && pictures.has(met.hash)) became.add('figure');
     }
     if (became.size) out.set(snippet.id, became);
@@ -509,7 +617,8 @@ export async function arrivalOfSlice(notebook: Notebook, slice: Slice): Promise<
     notebook,
     blocks ?? [],
     inline,
-    (_, passages, pictures) => snippetsHolding(notebook, passages, pictures),
+    (became, passages, pictures) =>
+      snippetsHolding(notebook, passages, pictures, became.has('quotation') ? 'quotation' : 'text'),
     leftOut,
   );
 }
@@ -613,16 +722,17 @@ export function elementOf(project: Project, view: EditorView): string | null {
   return type instanceof Y.XmlFragment ? project.ownerOf(type) : null;
 }
 
-/** Pieces of a snippet dropped on a text being written, or put in from the menu where the cursor is. */
+/** Pieces of a snippet dropped on a text being written, or put in from the menu where the cursor is: as text, or as a quotation. */
 export async function piecesIntoText(
   project: Project,
   view: EditorView,
   at: number | null,
   dragged: SnippetPieces,
+  as: PutAs = 'text',
 ) {
   try {
     const notebook = await theNotebook.open();
-    const what = await arrivalOfPieces(notebook, dragged);
+    const what = await arrivalOfPieces(notebook, dragged, as);
     if (!what) return;
     if (!what.blocks.length || !putInto(project, view, at, what)) {
       sayNothing(what);

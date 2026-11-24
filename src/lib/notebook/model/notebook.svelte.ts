@@ -53,6 +53,7 @@ import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
 import { generateNKeysBetween } from 'fractional-indexing';
 import { raiseForm } from '$lib/editor/form';
+import { blocksText } from '$lib/project/model/text';
 import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
 import { joinChanges } from './joining';
 import { linksOf, linksTouching, snippetLinkChanges } from './links';
@@ -71,6 +72,7 @@ import {
 import { cardWidth, heightOf, placeChanges, pointOf, widthOf } from './places';
 import { isOldShape, oldNotes, reshapeNotes } from './reshape';
 import {
+  placeAfter,
   Placing,
   rawStackOf,
   recordsOf,
@@ -381,6 +383,12 @@ export interface NewShapedSnippet extends NewSnippet {
   name?: string;
   /** What names begin with, in place of the setting. */
   prefix?: string;
+  /**
+   * A snippet it is made from or beside: it lies after that one in its
+   * stack where that one lies in a stack, else beside its card on the
+   * surface; in its box either way, whatever `box` and `at` say.
+   */
+  after?: string;
 }
 
 /** What a text snippet of the new shape is made with. */
@@ -1184,6 +1192,35 @@ export class Notebook {
     return body instanceof Y.XmlFragment ? body : null;
   }
 
+  /** The snippet whose text a part of the document is; none where it is no snippet's text. */
+  snippetOfText(fragment: Y.XmlFragment): string | null {
+    const where = this.#whereIn(fragment as unknown as Y.AbstractType<unknown>);
+    return where?.part === 'body' ? where.snippet : null;
+  }
+
+  /** Whether a snippet is of the new shape, one thing that says its kind (stage 3). */
+  isShaped(id: string): boolean {
+    const n = this.ySnippets.get(id);
+    return n instanceof Y.Map && isShaped(n);
+  }
+
+  /**
+   * Makes the sources of a snippet of the new shape those given, in their
+   * order, each once; none for none. Nothing for a note of the old shape,
+   * whose sources are those of what it holds.
+   */
+  setSources(id: string, sources: readonly string[]) {
+    const n = this.ySnippets.get(id);
+    if (!(n instanceof Y.Map) || !isShaped(n)) return;
+    const given = sourcesIn([...sources]);
+    const now = sourcesIn(n.get('sources'));
+    if (given.length === now.length && given.every((s, i) => s === now[i])) return;
+    this.transact(() => {
+      if (given.length) n.set('sources', given);
+      else n.delete('sources');
+    });
+  }
+
   /**
    * Makes a snippet, with one empty paragraph to write in, and gives its id.
    * When it was made is kept to the thousandth of a second, so that snippets
@@ -1256,10 +1293,17 @@ export class Notebook {
         if (clean) tags.set(clean, true);
       }
       n.set('tags', tags);
-      if (options.box && options.box !== FIRST_BOX && this.yBoxes.has(options.box))
-        n.set('box', options.box);
-      const at = pointOf(options.at);
+      // Made from another, it lies where that one lies: after it in its stack, or beside its card.
+      const after = options.after ? this.snippets.get(options.after) : undefined;
+      const inStack = after ? placeAfter(this, after.id) : null;
+      const box = after ? after.box : options.box;
+      if (box && box !== FIRST_BOX && this.yBoxes.has(box)) n.set('box', box);
+      const at = inStack ? null : after ? this.beside(after.id) : pointOf(options.at);
       if (at) n.set('at', { x: Math.round(at.x), y: Math.round(at.y) });
+      if (inStack) {
+        n.set('in', inStack.in);
+        n.set('order', inStack.order);
+      }
       if (typeof options.width === 'number' && Number.isFinite(options.width))
         n.set('width', cardWidth(options.width));
       if (options.seen === false) n.set('seen', false);
@@ -1506,16 +1550,20 @@ export class Notebook {
   /** Removes a source that nothing uses; gives whether it was removed. */
   removeSource(id: string): boolean {
     const uses = this.usesOf(id);
-    if (uses.passages.length || uses.files.length || !this.ySources.has(id)) return false;
+    if (uses.passages.length || uses.files.length || uses.snippets.length) return false;
+    if (!this.ySources.has(id)) return false;
     this.transact(() => this.ySources.delete(id));
     return true;
   }
 
-  /** What has a source: the passages and the files that came from it. */
-  usesOf(source: string): { passages: string[]; files: string[] } {
+  /** What has a source: the passages and the files that came from it, and the snippets of the new shape that keep it. */
+  usesOf(source: string): { passages: string[]; files: string[]; snippets: string[] } {
     return {
       passages: [...this.passages.values()].filter((p) => p.source === source).map((p) => p.id),
       files: [...this.files.values()].filter((f) => f.source === source).map((f) => f.hash),
+      snippets: [...this.ySnippets]
+        .filter(([, n]) => n instanceof Y.Map && sourcesIn(n.get('sources')).includes(source))
+        .map(([id]) => id),
     };
   }
 
@@ -1614,6 +1662,48 @@ export class Notebook {
     const p = this.passages.get(passage);
     if (!fragment || !p) return false;
     return this.transact(() => bringBack(fragment, passage, p.text));
+  }
+
+  /**
+   * How the text of a snippet reads now, as a first reading is kept: its
+   * words plain, paragraphs by a line break, empty ones left out.
+   */
+  readsNowPlain(id: string): string {
+    const snippet = this.snippets.get(id);
+    if (!snippet) return '';
+    return snippet.pieces
+      .flatMap((p) => (p.kind === 'file' ? [] : p.blocks.map((b) => blocksText([b]))))
+      .filter((line) => line.trim())
+      .join('\n');
+  }
+
+  /**
+   * Whether a text snippet of the new shape reads otherwise now than when it
+   * was collected (`first`), whitespace at the ends apart. Not where it has
+   * no first reading.
+   */
+  changedFromFirst(id: string): boolean {
+    const first = this.snippets.get(id)?.first;
+    if (first === null || first === undefined || !this.isShaped(id)) return false;
+    return this.readsNowPlain(id).trim() !== first.trim();
+  }
+
+  /**
+   * Bring back: the text of a snippet made the paragraphs of its first
+   * reading again. One step of undo; gives whether it had one.
+   */
+  bringBackFirst(id: string): boolean {
+    const first = this.snippets.get(id)?.first;
+    const fragment = this.fragment(id);
+    if (first === null || first === undefined || !fragment || !this.isShaped(id)) return false;
+    this.checkpoint();
+    this.transact(() => {
+      fragment.delete(0, fragment.length);
+      const lines = first.split(/\r?\n/).filter((line) => line.trim());
+      for (const line of lines.length ? lines : ['']) paragraphWith(fragment, line, null);
+    });
+    this.checkpoint();
+    return true;
   }
 
   // =====================================================================

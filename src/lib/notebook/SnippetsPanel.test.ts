@@ -97,23 +97,22 @@ describe('the snippets in the document pane', () => {
     expect(titles()).toEqual([]);
   });
 
-  it('shows a passage with its source under it, and No source where it has none', () => {
+  it('shows a text snippet by its first words and an image snippet by its picture, with its name', () => {
     const { target } = setUp((nb) => {
-      const source = nb.addSource({
-        sort: 'web',
-        url: 'https://a.example',
-        title: 'Page A',
-        read: '',
-      });
-      const snippet = nb.addSnippet();
-      nb.addText(snippet, 'Taken words.', nb.addPassage(source, 'Taken words.'));
-      const other = nb.addSnippet();
-      nb.addText(other, 'From nowhere.', nb.addPassage(null, 'From nowhere.'));
+      const text = nb.addTextSnippet({ name: 'Owls', made: '2026-11-13T10:00:00Z' });
+      nb.addText(text, 'Owls hunt.\nThey see well.');
+      nb.addImageSnippet(
+        { hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' },
+        { name: 'An owl', made: '2026-11-14T10:00:00Z' },
+      );
     });
-    const sources = Array.from(target.querySelectorAll('.piece.passage .source')).map(
-      (s) => s.textContent,
+    const cards = Array.from(target.querySelectorAll<HTMLElement>('article'));
+    expect(cards.map((c) => c.dataset.kind)).toEqual(['image', 'text']);
+    expect(cards[0].querySelector('.name')!.textContent).toBe('An owl');
+    expect(cards[0].querySelector('[data-card-picture]')).not.toBeNull();
+    expect(cards[1].querySelector('[data-card-words]')!.textContent).toBe(
+      'Owls hunt.\nThey see well.',
     );
-    expect(sources.sort()).toEqual(['No source', 'Page A']);
   });
 
   it('marks a snippet used in this project', () => {

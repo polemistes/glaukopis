@@ -17,9 +17,6 @@ notebook-unreadable = Il taccuino non si è potuto leggere
 notebook-later = Il taccuino è stato scritto da una versione più recente di Glaukopis. Aggiorna Glaukopis per aprirlo.
 notebook-nothing-found = Nessuna nota trovata
 notebook-empty-note = Nota vuota
-notebook-holds-picture = Un'immagine
-notebook-holds-file = Un file
-notebook-holds-passage = Parole prese da altrove
 notebook-resize-list = Larghezza dell'elenco delle note
 notebook-choose = Scegli una nota, o creane una nuova
 notebook-selected = { $count ->
@@ -166,10 +163,6 @@ notebook-filters-on = { $count ->
     [many] Filtri: { $count } attivi
    *[other] Filtri: { $count } attivi
 }
-notebook-filter-holds = Contiene
-notebook-filter-picture = Un'immagine
-notebook-filter-file = Un file
-notebook-filter-passage = Parole prese da altrove
 notebook-filter-link = Un collegamento a un'altra nota
 notebook-filter-collected = Raccolta
 notebook-filter-from = Da
@@ -278,8 +271,6 @@ notebook-pane-unread = Il taccuino non si è potuto leggere
 notebook-pane-empty = Il taccuino è vuoto
 notebook-pane-nothing-found = Nessuna nota contiene queste parole
 notebook-pane-drag = Trascina una nota, o una parte di una, nel testo.
-notebook-pane-show-all = Mostra tutto
-notebook-pane-show-less = Mostra meno
 notebook-pane-used = Usata in questo progetto
 notebook-pane-put-into-text = Metti nel testo
 notebook-pane-open-note = Apri nel taccuino
