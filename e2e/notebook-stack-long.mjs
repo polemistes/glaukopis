@@ -43,11 +43,13 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-stack-long-')
  * drawn; gives the milliseconds from before it was done.
  */
 const timed = (app, doIt, ready) =>
+  // The two bodies are written into the script itself: the page's policy
+  // lets no string be made a function there.
   app.execAsync(
     `const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
-     const ready = new Function(arguments[1]);
+     const ready = () => { ${ready} };
      const t0 = performance.now();
-     new Function(arguments[0])();
+     (() => { ${doIt} })();
      const end = t0 + 20000;
      while (!ready()) {
        if (performance.now() > end) throw new Error('not ready after twenty seconds');
@@ -55,8 +57,6 @@ const timed = (app, doIt, ready) =>
      }
      await frame();
      return Math.round(performance.now() - t0);`,
-    doIt,
-    ready,
   );
 
 const app = await App.launch({ dataDir, keepData: true, width: 1360, height: 900 });
