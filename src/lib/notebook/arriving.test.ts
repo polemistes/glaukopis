@@ -92,6 +92,51 @@ describe('what arrives from the plugin', () => {
     stop();
   });
 
+  it('Show goes to the first snippet of what became a stack', async () => {
+    const PNG = 'a'.repeat(64);
+    const view = {
+      hash: PNG,
+      path: `files/${PNG}`,
+      name: 'owl.png',
+      kind: 'picture' as const,
+      size: 10,
+      exists: true,
+      folder: null,
+      origin: null,
+      added: '2026-11-15T10:00:00Z',
+      width: 10,
+      height: 10,
+      alt: '',
+      madeFrom: null,
+      bookmarks: [],
+      references: [],
+    };
+    api.notebookInboxTake.mockResolvedValueOnce([
+      item({
+        kind: 'note',
+        url: '',
+        title: '',
+        text: 'Words',
+        doc: {
+          type: 'doc',
+          content: [
+            { type: 'paragraph', content: [{ type: 'text', text: 'Words' }] },
+            { type: 'figure', attrs: { file: PNG, extension: 'png', name: 'owl.png' } },
+          ],
+        },
+        files: [{ file: view, shown: view, time: null, taken: null, place: null }],
+      }),
+    ]);
+    const stop = watchInbox();
+    await settled();
+    await settled();
+    const [stack] = [...notebook.stacks.values()];
+    expect(stack.snippets.length).toBe(2);
+    shown.show.mock.calls[0][0].action.run();
+    expect(went.go).toHaveBeenCalledWith({ view: 'notebook', note: stack.snippets[0] });
+    stop();
+  });
+
   it('what comes while the window is open is taken when the shell says so', async () => {
     const stop = watchInbox();
     await settled();
