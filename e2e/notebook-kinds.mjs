@@ -236,7 +236,7 @@ try {
     await sleep(300);
     await app.rightClick(row(other));
     let items = await menuItems(app);
-    check('Join is offered for two text snippets', items.includes('Join'), items.join(' | '));
+    check('Join is offered for two text snippets', items.some((m) => m.startsWith('Join')), items.join(' | '));
     await app.press('Escape');
     await sleep(200);
     await app.click(row(text));
@@ -244,7 +244,7 @@ try {
     await sleep(300);
     await app.rightClick(row(image.id));
     items = await menuItems(app);
-    check('and not for a text and an image, where Stack is', !items.includes('Join') && items.includes('Stack'), items.join(' | '));
+    check('and not for a text and an image, where Stack is', !items.some((m) => m.startsWith('Join')) && items.some((m) => m.startsWith('Stack')), items.join(' | '));
     await app.press('Escape');
     await sleep(200);
   } else check('the second text and the image to join', false);
@@ -296,7 +296,8 @@ try {
   await app.documentPane('notes');
   await app.waitFor(`${pane} article`, 8000);
   const cardOf = (id) => `${pane} article[data-note="${id}"]`;
-  check('the card of a text shows its first words', (await app.text(cardOf(text))).includes('Owls hunt'));
+  const cardSays = await app.exec(`return document.querySelector(arguments[0])?.textContent ?? ''`, cardOf(text));
+  check('the card of a text shows its first words', cardSays.includes('Owls hunt'), cardSays);
   if (image) check('the card of an image shows its picture', await app.exists(`${cardOf(image.id)} [data-card-picture]`));
   const quotes = () =>
     app.exec(
