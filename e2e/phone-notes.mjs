@@ -16,7 +16,18 @@
 // and dark set in the phone's settings.json: the words are Bokmål, the root
 // says dark, and the snippets are there. A third start at 320 by 568: the
 // snippets, the filter, a snippet and the settings are each shown, and nothing
-// lies outside the window. No errors in the page.
+// lies outside the window. No errors in the page. A fourth start, at 412 by
+// 915 again: stacks (stage 2 of docs/plans/snippets-and-stacks.md). A stack of
+// three snippets made by the hook `stack` (the phone makes none itself) is a
+// row among the snippets with its name and its count, of the height of any
+// row, and what lies in it is not in the list. Pressed, the stack opens with
+// its name at the top and its snippets in order; a snippet in it is opened;
+// Back leads to the stack and Back again to the list. A loose snippet is put
+// in the stack by More, Put in a stack, and stands last in it, the button
+// beside the box naming the stack; the count is four; opened again from the
+// stack, its button opens the sheet, which marks the stack and has Take out of
+// the stack, and the snippet is loose again, the count three. A search shows
+// the snippets found flat, each saying its stack, and no stack row.
 //
 // What it presses and reads beside the attributes of the plan:
 // `data-phone-empty` (why there are no rows: empty, nothing-found,
@@ -24,7 +35,14 @@
 // `data-phone-filter-box` and `data-phone-filter-tag` (the rows of the
 // filter's sheet), `data-phone-filter-done`, `data-phone-row-title`,
 // `data-phone-row-day`, `data-phone-row-tags`, and `data-on` on the
-// filter's button while a filter is on.
+// filter's button while a filter is on; of the stacks, `data-phone-stack-row`
+// (a stack's row in a list, by its id) with `data-phone-row-count`, and
+// `data-phone-row-stack` (the stack a snippet's row says it lies in),
+// `data-phone-stack` (the place of a stack opened), `data-phone-stack-put` (in
+// More), `data-phone-in-stack` (the stack's button beside the box),
+// `data-phone-stacks`, `data-phone-stack-choice`, `data-phone-stack-take-out`
+// and `data-phone-stack-none` (the sheet of the stacks), and the hooks
+// `stack`, `held` and `lies` of window.__glaukopisPhone.
 // Screenshots in e2e/output/phone-notes-<n>-<what>.png.
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -272,6 +290,192 @@ try {
   await phone.screenshot('phone-notes-11-narrow-settings');
   const errorsNarrow = await phone.pageErrors();
   check('no errors in the page at 320', errorsNarrow.length === 0, errorsNarrow.join(' | '));
+  await phone.close();
+  phone = null;
+
+  // ---- 10. stacks, at a fourth start ----
+  setSettings(dataDir, { language: 'en', theme: 'light' });
+  phone = await App.launch({ args: ['--phone'], width: 412, height: 915, dataDir });
+  await phone.installErrorHook();
+  await phone.waitFor('[data-phone-row]', 15000);
+  const before = (await rows(phone)).length;
+
+  // Three snippets in a stack by the hook, and one loose to be put in by hand.
+  const grey = await hook(phone, 'note', { name: 'Grey owl' });
+  const little = await hook(phone, 'note', { name: 'Little owl' });
+  const barn = await hook(phone, 'note', { name: 'Barn owl' });
+  const stack = await hook(phone, 'stack', [grey, little, barn], 'Owls');
+  const tawny = await hook(phone, 'note', { name: 'Tawny owl' });
+  await phone.waitFor(`[data-phone-stack-row="${stack}"]`, 5000);
+  await until('the loose snippet in the list', async () => (await titles(phone)).includes('Tawny owl'));
+  const listed = await titles(phone);
+  check(
+    'the stack is a row among the snippets, and what lies in it is not',
+    !['Grey owl', 'Little owl', 'Barn owl'].some((name) => listed.includes(name)) &&
+      listed.length === before + 1,
+    listed.join(' | '),
+  );
+  const countOf = (id) =>
+    phone.exec(
+      `return document.querySelector('[data-phone-stack-row="' + arguments[0] + '"] [data-phone-row-count]')?.textContent.trim() ?? null`,
+      id,
+    );
+  const stackRow = await phone.exec(
+    `const r = document.querySelector('[data-phone-stack-row="' + arguments[0] + '"]');
+     return { title: r.querySelector('[data-phone-row-title]').textContent.trim(),
+              height: r.getBoundingClientRect().height,
+              other: document.querySelector('[data-phone-row]').getBoundingClientRect().height };`,
+    stack,
+  );
+  check(
+    'the stack’s row says its name and how many it holds',
+    stackRow.title === 'Owls' && (await countOf(stack)) === '3 snippets',
+    JSON.stringify(stackRow),
+  );
+  check(
+    'the stack’s row is of the height of a snippet’s row',
+    Math.abs(stackRow.height - stackRow.other) < 0.5,
+    `${stackRow.height} and ${stackRow.other}`,
+  );
+  await phone.screenshot('phone-notes-12-stack-row');
+
+  // The stack opened.
+  await phone.click(`[data-phone-stack-row="${stack}"]`);
+  await phone.waitFor(`[data-phone-stack="${stack}"]`, 5000);
+  await sleep(300);
+  const inStack = await titles(phone);
+  check(
+    'the stack opened shows its snippets in order',
+    JSON.stringify(inStack) === JSON.stringify(['Grey owl', 'Little owl', 'Barn owl']),
+    inStack.join(' | '),
+  );
+  check(
+    'its name is at the top',
+    (await phone.exec(`return document.querySelector('[data-phone-bar] h1')?.textContent.trim()`)) === 'Owls',
+  );
+  await phone.screenshot('phone-notes-13-stack-open');
+
+  // A snippet in it opened, and Back out in two steps.
+  const [, second] = await rows(phone);
+  await phone.click(`[data-phone-row="${second.id}"]`);
+  await phone.waitFor(`[data-phone-note="${second.id}"]`, 5000);
+  await sleep(300);
+  check(
+    'a snippet in the stack opens',
+    (await phone.exec(`return document.querySelector('[data-phone-name]')?.value`)) === 'Little owl',
+  );
+  await hook(phone, 'back');
+  await sleep(300);
+  check('Back leads to the stack', await phone.exists(`[data-phone-stack="${stack}"]`));
+  await hook(phone, 'back');
+  await sleep(300);
+  check(
+    'and Back again to the list',
+    (await phone.exists('[data-phone-notes]')) && !(await phone.exists('[data-phone-stack]')),
+  );
+
+  // A loose snippet put in by its menu.
+  await openNote(phone, tawny);
+  await phone.click('[data-phone-more]');
+  await phone.waitFor('[data-phone-stack-put]', 3000);
+  await phone.click('[data-phone-stack-put]');
+  await phone.waitFor('[data-phone-stacks]', 3000);
+  await sleep(400);
+  check(
+    'Put in a stack in More opens the stacks of the box, with the stack among them and no Take out',
+    (await phone.exists(`[data-phone-stack-choice="${stack}"]`)) &&
+      !(await phone.exists('[data-phone-stack-take-out]')),
+  );
+  const sheetSeen = await withinWindow(phone);
+  check(
+    'the sheet of the stacks lies within the window',
+    sheetSeen.wide <= sheetSeen.w && sheetSeen.out.length === 0,
+    JSON.stringify(sheetSeen),
+  );
+  await phone.screenshot('phone-notes-14-stack-sheet');
+  await phone.click(`[data-phone-stack-choice="${stack}"]`);
+  await sleep(400);
+  const held = await hook(phone, 'held', stack);
+  check(
+    'the snippet is last in the stack',
+    held?.snippets.length === 4 && held.snippets.at(-1) === tawny,
+    JSON.stringify(held),
+  );
+  check(
+    'the stack stands beside the box, and the sheet is closed',
+    (await phone.exec(`return document.querySelector('[data-phone-in-stack]')?.textContent.trim()`)) === 'Owls' &&
+      !(await phone.exists('[data-phone-stacks]')),
+  );
+  await phone.screenshot('phone-notes-15-in-stack');
+  await back(phone);
+  const afterPut = await titles(phone);
+  check('Back: the snippet is not in the list now', !afterPut.includes('Tawny owl'), afterPut.join(' | '));
+  check('and the stack says four', (await countOf(stack)) === '4 snippets');
+
+  // Taken out again, from the stack.
+  await phone.click(`[data-phone-stack-row="${stack}"]`);
+  await phone.waitFor(`[data-phone-stack="${stack}"]`, 5000);
+  await sleep(300);
+  const four = await rows(phone);
+  check(
+    'the stack opened shows it last',
+    four.length === 4 && four[3].title === 'Tawny owl',
+    four.map((r) => r.title).join(' | '),
+  );
+  await phone.click(`[data-phone-row="${tawny}"]`);
+  await phone.waitFor(`[data-phone-note="${tawny}"]`, 5000);
+  await sleep(300);
+  await phone.click('[data-phone-in-stack]');
+  await phone.waitFor('[data-phone-stacks]', 3000);
+  await sleep(400);
+  check(
+    'the stack’s button opens the sheet, which marks the stack and has Take out of the stack',
+    (await phone.exec(
+      `return document.querySelector('[data-phone-stack-choice="' + arguments[0] + '"]')?.getAttribute('aria-current')`,
+      stack,
+    )) === 'true' && (await phone.exists('[data-phone-stack-take-out]')),
+  );
+  await phone.screenshot('phone-notes-16-stack-take-out');
+  await phone.click('[data-phone-stack-take-out]');
+  await sleep(400);
+  check(
+    'Take out of the stack: the snippet is loose, and the stack holds three',
+    (await hook(phone, 'lies', tawny)) === null &&
+      (await hook(phone, 'held', stack))?.snippets.length === 3 &&
+      !(await phone.exists('[data-phone-in-stack]')),
+  );
+  await hook(phone, 'back');
+  await sleep(300);
+  check(
+    'Back leads to the stack, which holds three',
+    (await phone.exists(`[data-phone-stack="${stack}"]`)) && (await rows(phone)).length === 3,
+  );
+  await hook(phone, 'back');
+  await sleep(300);
+  check(
+    'and to the list, where the snippet is loose again and the stack says three',
+    (await titles(phone)).includes('Tawny owl') && (await countOf(stack)) === '3 snippets',
+  );
+
+  // A search is flat, and says the stack.
+  await phone.type('[data-phone-find]', 'owl');
+  await until('the search shows no stack row', async () => !(await phone.exists('[data-phone-stack-row]'))).catch(() => {});
+  const flat = await phone.exec(
+    `return [...document.querySelectorAll('[data-phone-row]')].map((r) => ({
+       title: r.querySelector('[data-phone-row-title]')?.textContent.trim() ?? '',
+       stack: r.querySelector('[data-phone-row-stack]')?.textContent.trim() ?? null }));`,
+  );
+  check(
+    'a search shows the snippets found flat, each saying its stack, and no stack row',
+    !(await phone.exists('[data-phone-stack-row]')) &&
+      flat.filter((r) => r.stack === 'Owls').length === 3 &&
+      flat.some((r) => r.title === 'Tawny owl' && r.stack === null),
+    JSON.stringify(flat),
+  );
+  await phone.screenshot('phone-notes-17-stack-search');
+  await phone.click('[data-phone-find-clear]');
+  const errorsStacks = await phone.pageErrors();
+  check('no errors in the page with stacks', errorsStacks.length === 0, errorsStacks.join(' | '));
 } catch (error) {
   check('the script ran to its end', false, error.stack ?? String(error));
   await phone?.screenshot('phone-notes-failed').catch(() => {});

@@ -1,0 +1,38 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const opened = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock('$lib/notebook/open.svelte', () => ({ theNotebook: opened }));
+
+const { phoneHooks } = await import('./hooks');
+const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
+
+let notebook: InstanceType<typeof Notebook>;
+
+beforeEach(() => {
+  notebook = new Notebook();
+  notebook.load(null, []);
+  opened.current = notebook;
+});
+
+describe('the hooks of the phone’s page for stacks', () => {
+  it('make a stack of the snippets given, in their order, and name it', () => {
+    const [a, b, c] = ['One', 'Two', 'Three'].map((name) => phoneHooks.note({ name }));
+    const stack = phoneHooks.stack([c, a, b], 'Numbers');
+    expect(notebook.stacks.get(stack)!.name).toBe('Numbers');
+    expect(phoneHooks.held(stack)).toEqual({ snippets: [c, a, b], stacks: [] });
+  });
+
+  it('say where a snippet lies, and none where it lies loose or is not there', () => {
+    const a = phoneHooks.note({ name: 'One' });
+    const b = phoneHooks.note({ name: 'Two' });
+    const stack = phoneHooks.stack([a]);
+    expect(phoneHooks.lies(a)).toBe(stack);
+    expect(phoneHooks.lies(b)).toBeNull();
+    expect(phoneHooks.lies('nothing')).toBeNull();
+    expect(phoneHooks.held('nothing')).toBeNull();
+  });
+
+  it('make no stack of snippets that are not there', () => {
+    expect(() => phoneHooks.stack(['nothing'])).toThrow();
+  });
+});
