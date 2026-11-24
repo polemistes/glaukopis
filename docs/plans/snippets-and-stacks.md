@@ -267,7 +267,7 @@ The seven other languages offered are translated in a round, each message with i
 
 ## Left out
 
-- **The presentation**: a kind of document in which each element is a page, and a choice for each page of how what is on it stands. It is a matter of documents, not of Snippets, and gets a plan of its own. This plan leaves it what it needs: a stack of stacks that becomes its elements.
+- **The presentation**: a matter of documents, not of Snippets, with a plan of its own, `docs/plans/a-presentation-with-the-looks-there-are.md`, built after this one. This plan leaves it what it needs: a stack of stacks that becomes its elements.
 - **Cutting an area of the screen outside the browser**, which no window of Glaukopis can know the page of.
 - **Cropping on the phone**, beyond what Android's own sharing of a screenshot gives.
 - **Naming, tagging or choosing a box while catching on the phone**: all of it is done afterwards, on the snippet.

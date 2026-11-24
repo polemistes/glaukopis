@@ -2188,3 +2188,37 @@ nothing opened, or opened as now:
 
 - **A thing shared on the phone is kept silently**, and the writer stays
   in the app they were in.
+
+Of the presentation, which the plan for Snippets left to a plan of its own:
+
+> Is it a good idea for you to plan the presentation now, while you have it in memory? I will ask for it to be built after all the rest (and asking a fable session if changes are required based on choices made in building the rest)?
+
+The assistant answered yes, and asked four things. The owner's answers:
+of how what is on a page is placed,
+
+> A choice per page, as you recommend, but this should not be a document type that has a special status apart from the other document types. We should implement a way that presentations can be made within the document type and look system we have, do you not agree? Tell me how you envision this could be done.
+
+of what a presentation is made as,
+
+> If presentations are not a special document type, it should be possible to export it to any output (but with different results, as with all docuemnt types). I guess pdf will be the export that will work best in most cases.
+
+of how it is shown, "In any PDF reader"; and of words for the speaker
+that the audience does not see, "Not now".
+
+- **A presentation is no special kind of document**: it is made within
+  the document types and looks there are.
+- **A choice for each page** of how what is on it stands.
+- **It is made into every kind of document**, with different results, as
+  every type is; the PDF is expected to serve best.
+- **Shown in any PDF reader**; nothing is built for showing it.
+- **No words for the speaker**, for now.
+- **It is built after all of Snippets**, and the plan read again then, by
+  a session that can judge what the building of Snippets changed.
+
+The plan is `docs/plans/a-presentation-with-the-looks-there-are.md`. The
+assistant found that nearly all of it is there already: a look sets the
+page and its columns, a level of heading begins a new page, an element's
+own changes to the page hold for its pages, and a column break is a block
+of every text. The plan adds what is missing for every document, and a
+type and a look that are ready. Its proposals are not confirmed. Nothing
+is built.
