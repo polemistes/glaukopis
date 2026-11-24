@@ -197,6 +197,122 @@ describe('a snippet on the phone', () => {
     expect(find('[data-phone-boxes]')).toBeNull();
   });
 
+  it('puts the snippet in a stack of its box at the end, by the sheet of the stacks from More, and says the stack', async () => {
+    const { notebook, id, find, press } = await setUp();
+    const other = notebook.addSnippet({ name: 'Wings' });
+    const owls = notebook.stack([other, notebook.addSnippet({ name: 'Eyes' })])!;
+    notebook.renameStack(owls, 'Owls');
+    flushSync();
+    expect(find('[data-phone-in-stack]')).toBeNull();
+    await press('[data-phone-more]');
+    await press('[data-phone-stack-put]');
+    // The menu is closed, and the sheet of the stacks is open in its place.
+    expect(find('[data-phone-stack-put]')).toBeNull();
+    expect(find('[data-phone-stacks]')).toBeTruthy();
+    expect(find('[data-phone-stack-take-out]')).toBeNull();
+    expect(find(`[data-phone-stack-choice="${owls}"]`)!.textContent).toContain('Owls');
+    await press(`[data-phone-stack-choice="${owls}"]`);
+    expect(find('[data-phone-stacks]')).toBeNull();
+    const held = notebook.stacks.get(owls)!.snippets;
+    expect(held).toHaveLength(3);
+    expect(held.at(-1)).toBe(id);
+    expect(notebook.snippet(id)!.in).toBe(owls);
+    expect(find('[data-phone-in-stack]')!.textContent).toContain('Owls');
+  });
+
+  it('is put in one step of undo, which takes it out again', async () => {
+    const { notebook, id, press } = await setUp();
+    const stack = notebook.stack([notebook.addSnippet({ name: 'Wings' })])!;
+    notebook.undoManager.clear();
+    flushSync();
+    await press('[data-phone-more]');
+    await press('[data-phone-stack-put]');
+    await press(`[data-phone-stack-choice="${stack}"]`);
+    expect(notebook.snippet(id)!.in).toBe(stack);
+    notebook.undo();
+    flushSync();
+    expect(notebook.snippet(id)!.in).toBeNull();
+    expect(notebook.stacks.get(stack)!.snippets).toHaveLength(1);
+  });
+
+  it('offers the stacks of its own box only, the ones in a stack set in under it, and a stack with no name as a stack', async () => {
+    const { notebook, id, find, press } = await setUp();
+    const ideas = notebook.addBox('Ideas');
+    const here = notebook.addSnippet({ name: 'A' });
+    const inner = notebook.addSnippet({ name: 'B' });
+    const elsewhere = notebook.addSnippet({ name: 'C', box: ideas });
+    const outer = notebook.stack([here])!;
+    notebook.renameStack(outer, 'Outer');
+    const nested = notebook.stack([inner])!;
+    notebook.putInStack([nested], outer);
+    const away = notebook.stack([elsewhere])!;
+    flushSync();
+    await press('[data-phone-more]');
+    await press('[data-phone-stack-put]');
+    const choices = [...document.querySelectorAll<HTMLElement>('[data-phone-stack-choice]')];
+    expect(choices.map((c) => c.dataset.phoneStackChoice)).toEqual([outer, nested]);
+    expect(choices.map((c) => c.textContent!.trim())).toEqual(['Outer', 'Stack']);
+    expect(choices[0].style.getPropertyValue('--depth')).toBe('0');
+    expect(choices[1].style.getPropertyValue('--depth')).toBe('1');
+    expect(find(`[data-phone-stack-choice="${away}"]`)).toBeNull();
+    // The stack set in is chosen as any other, and the snippet takes its box.
+    await press(`[data-phone-stack-choice="${nested}"]`);
+    expect(notebook.snippet(id)!.in).toBe(nested);
+    expect(notebook.snippet(id)!.box).toBe(notebook.snippet(inner)!.box);
+  });
+
+  it('says there are no stacks in its box where there are none', async () => {
+    const { notebook, find, press } = await setUp();
+    const ideas = notebook.addBox('Ideas');
+    notebook.stack([notebook.addSnippet({ name: 'C', box: ideas })]);
+    flushSync();
+    await press('[data-phone-more]');
+    await press('[data-phone-stack-put]');
+    expect(find('[data-phone-stack-none]')!.textContent).toContain('No stacks in this box');
+    expect(find('[data-phone-stacks]')).toBeNull();
+  });
+
+  it('takes the snippet out of its stack, loose in its box, by the sheet opened from the stack’s button', async () => {
+    const { notebook, id, find, press } = await setUp();
+    const stack = notebook.stack([id, notebook.addSnippet({ name: 'Wings' })])!;
+    notebook.renameStack(stack, 'Owls');
+    flushSync();
+    expect(find('[data-phone-in-stack]')!.textContent).toContain('Owls');
+    await press('[data-phone-in-stack]');
+    expect(find(`[data-phone-stack-choice="${stack}"]`)!.getAttribute('aria-current')).toBe('true');
+    expect(find('[data-phone-stack-take-out]')!.textContent).toContain('Take out of the stack');
+    await press('[data-phone-stack-take-out]');
+    expect(find('[data-phone-stacks]')).toBeNull();
+    expect(notebook.snippet(id)!.in).toBeNull();
+    expect(notebook.stacks.get(stack)!.snippets).toHaveLength(1);
+    expect(find('[data-phone-in-stack]')).toBeNull();
+  });
+
+  it('leaves the snippet where it is when the stack it lies in is pressed, and closes the sheet', async () => {
+    const { notebook, id, find, press } = await setUp();
+    const stack = notebook.stack([notebook.addSnippet({ name: 'Wings' }), id])!;
+    flushSync();
+    await press('[data-phone-in-stack]');
+    await press(`[data-phone-stack-choice="${stack}"]`);
+    expect(find('[data-phone-stacks]')).toBeNull();
+    expect(notebook.stacks.get(stack)!.snippets).toHaveLength(2);
+    expect(notebook.snippet(id)!.in).toBe(stack);
+  });
+
+  it('closes the sheet of the stacks at Back, and the snippet stays', async () => {
+    const { notebook, id, find, press } = await setUp();
+    notebook.stack([notebook.addSnippet({ name: 'Wings' })]);
+    flushSync();
+    await press('[data-phone-more]');
+    await press('[data-phone-stack-put]');
+    expect(find('[data-phone-stacks]')).toBeTruthy();
+    places.back();
+    flushSync();
+    await settle();
+    expect(find('[data-phone-stacks]')).toBeNull();
+    expect(places.current).toMatchObject({ at: 'note', snippet: id });
+  });
+
   it('is deleted from More, goes back to the snippets, and comes back by Undo in the line that says it', async () => {
     const { notebook, id, press } = await setUp();
     await press('[data-phone-more]');

@@ -20,8 +20,10 @@
   /**
    * A snippet, on the phone (stage 2 of `docs/plans/an-app-for-android.md`,
    * part D). At the top the row with Back, and More at its right end, which
-   * opens a sheet with Redo and Delete. Under it, scrolled: the name in one
-   * line, the tags, the box (a button that opens the sheet of the boxes),
+   * opens a sheet with Put in a stack, Redo and Delete. Under it, scrolled: the
+   * name in one line, the tags, the box (a button that opens the sheet of the
+   * boxes) and, where the snippet lies in a stack, the stack (a button that
+   * opens the sheet of the stacks of the box),
    * the text, and under the text the sources of what the snippet holds, each
    * opening the sheet of its source. At the foot, and so over the
    * keyboard, the row of tools. A snippet shown is looked at; where it is
@@ -33,6 +35,7 @@
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileIcon from '@lucide/svelte/icons/file';
   import Globe from '@lucide/svelte/icons/globe';
+  import Layers from '@lucide/svelte/icons/layers';
   import MessageSquareQuote from '@lucide/svelte/icons/message-square-quote';
   import Redo2 from '@lucide/svelte/icons/redo-2';
   import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -52,7 +55,9 @@
   import BoxSheet from './BoxSheet.svelte';
   import { places } from './places.svelte';
   import Sheet from './Sheet.svelte';
+  import { stackName } from './rows';
   import SourceSheet from './SourceSheet.svelte';
+  import StackSheet from './StackSheet.svelte';
   import { putTaken, takeFile } from './taking';
   import ToolRow from './ToolRow.svelte';
   import TopBar from './TopBar.svelte';
@@ -71,6 +76,8 @@
   const box = $derived(
     snippet ? (notebook.boxes.find((b) => b.id === snippet.box) ?? notebook.boxes[0]) : null,
   );
+  /** The stack the snippet lies in; none where it lies loose. */
+  const stack = $derived(snippet?.in ? (notebook.stacks.get(snippet.in) ?? null) : null);
 
   let text = $state<ReturnType<typeof RichText>>();
   /** The state of the text, for the row of tools. */
@@ -82,6 +89,7 @@
 
   let moreOpen = $state(false);
   let boxesOpen = $state(false);
+  let stacksOpen = $state(false);
   /** The source whose sheet is open: a chip pressed. */
   let opened = $state<{ source: Source | null } | null>(null);
 
@@ -119,6 +127,7 @@
   async function leave() {
     moreOpen = false;
     boxesOpen = false;
+    stacksOpen = false;
     opened = null;
     await tick();
     const at = places.current;
@@ -159,6 +168,13 @@
       },
       7000,
     );
+  }
+
+  /** Opens the sheet of the stacks, in place of the menu. */
+  async function putInStack() {
+    moreOpen = false;
+    await tick();
+    stacksOpen = true;
   }
 
   function redo() {
@@ -282,10 +298,23 @@
       {/if}
 
       {#if box}
-        <button type="button" class="box" data-phone-box onclick={() => (boxesOpen = true)}>
-          <BoxIcon size={18} />
-          <span class="box-name">{boxName(box)}</span>
-        </button>
+        <div class="where">
+          <button type="button" class="box" data-phone-box onclick={() => (boxesOpen = true)}>
+            <BoxIcon size={18} />
+            <span class="box-name">{boxName(box)}</span>
+          </button>
+          {#if stack}
+            <button
+              type="button"
+              class="box"
+              data-phone-in-stack={stack.id}
+              onclick={() => (stacksOpen = true)}
+            >
+              <Layers size={18} />
+              <span class="box-name">{stackName(stack)}</span>
+            </button>
+          {/if}
+        </div>
       {/if}
 
       {#if fragment}
@@ -344,6 +373,10 @@
   <!-- The sheets lie over the place, from the bottom of the screen. -->
   <Sheet open={moreOpen} title={t('phone-more')} onclose={() => (moreOpen = false)}>
     <div class="more">
+      <button type="button" class="action" data-phone-stack-put onclick={() => void putInStack()}>
+        <Layers size={20} />
+        <span>{t('phone-stack-put')}</span>
+      </button>
       <button
         type="button"
         class="action"
@@ -362,6 +395,7 @@
   </Sheet>
 
   <BoxSheet {notebook} snippet={id} open={boxesOpen} onclose={() => (boxesOpen = false)} />
+  <StackSheet {notebook} snippet={id} open={stacksOpen} onclose={() => (stacksOpen = false)} />
 
   {#if opened}
     <SourceSheet {notebook} snippet={id} source={opened.source} onclose={() => (opened = null)} />
@@ -413,6 +447,14 @@
     color: var(--ink-4);
     font-weight: 400;
   }
+  /* Where the snippet lies: its box and, where it lies in one, its stack. */
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 4px;
+  }
   .box {
     display: inline-flex;
     align-items: center;
@@ -420,7 +462,6 @@
     gap: 8px;
     max-width: 100%;
     min-height: 44px;
-    margin-top: 4px;
     padding: 0 12px 0 10px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-s);
