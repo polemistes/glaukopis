@@ -78,6 +78,19 @@ describe('the snippets, on the phone', () => {
     expect(nb.snippets.size).toBe(1);
     const [snippet] = nb.list;
     expect(places.current).toEqual({ at: 'note', snippet: snippet.id, fresh: true });
+    // A text snippet, named as names are, by the time.
+    expect(snippet.kind).toBe('text');
+    expect(snippet.name).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    expect(snippet.about.way).toBe('written');
+  });
+
+  it('names a new snippet with what names begin with, where the document says it', () => {
+    const nb = new Notebook();
+    nb.setPrefix('Idea');
+    const { q } = setUp(nb);
+    q('[data-phone-new]')!.click();
+    flushSync();
+    expect(nb.list[0].name).toMatch(/^Idea \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
 
   it('says the notebook could not be read, with what the reading said', () => {
@@ -92,18 +105,20 @@ describe('the snippets, on the phone', () => {
 
   it('shows the snippets newest first, finds by a word, and shows all again by the ×', () => {
     const nb = new Notebook();
-    nb.addSnippet({ name: 'Owls', made: '2026-11-20T10:00:00.000Z' });
-    const words = nb.addSnippet({ made: '2026-11-21T10:00:00.000Z' });
+    nb.addTextSnippet({ name: 'Owls', made: '2026-11-20T10:00:00.000Z' });
+    // Given no name, a snippet is named by the time it was made.
+    const words = nb.addTextSnippet({ made: '2026-11-21T10:00:00.000Z' });
     nb.addText(words, 'Grey-eyed Athena');
+    const named = nb.snippet(words)!.name;
     const { q, rows, find } = setUp(nb);
-    expect(rows()).toEqual(['Grey-eyed Athena', 'Owls']);
+    expect(rows()).toEqual([named, 'Owls']);
     find('athena');
-    expect(rows()).toEqual(['Grey-eyed Athena']);
+    expect(rows()).toEqual([named]);
     find('nothing like it');
     expect(q('[data-phone-empty]')!.dataset.phoneEmpty).toBe('nothing-found');
     q('[data-phone-find-clear]')!.click();
     flushSync();
-    expect(rows()).toEqual(['Grey-eyed Athena', 'Owls']);
+    expect(rows()).toEqual([named, 'Owls']);
   });
 
   it('opens a snippet when its row is pressed', () => {
@@ -232,5 +247,113 @@ describe('the snippets, on the phone', () => {
     const { q } = setUp(nb);
     expect(q('[data-phone-empty]')).toBeNull();
     expect(q(`[data-phone-stack-row="${stack}"]`)).not.toBeNull();
+  });
+});
+
+describe('the snippets of two kinds, on the phone', () => {
+  const image = (letter: string) => ({
+    hash: letter.repeat(64),
+    extension: 'png',
+    name: `${letter}.png`,
+  });
+
+  /** Two texts and two images, the stack among them holding one of each. */
+  function mixed() {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const words = nb.addTextSnippet({
+      name: 'Owls',
+      made: '2026-11-20T10:00:00.000Z',
+    });
+    nb.addText(words, 'Grey-eyed Athena and her owl');
+    const plate = nb.addImageSnippet(image('a'), {
+      name: 'The plate',
+      made: '2026-11-21T10:00:00.000Z',
+    });
+    nb.holdFile(image('a'), null);
+    nb.setFileText('a'.repeat(64), 'Words read\nin the plate');
+    const other = nb.addTextSnippet({ name: 'Other', made: '2026-11-22T10:00:00.000Z' });
+    const second = nb.addImageSnippet(image('b'), {
+      name: 'Second plate',
+      made: '2026-11-23T10:00:00.000Z',
+    });
+    const stack = nb.stack([other, second])!;
+    nb.renameStack(stack, 'Pairs');
+    return { nb, words, plate, other, second, stack };
+  }
+
+  const kindRows = (target: ParentNode) =>
+    Array.from(target.querySelectorAll<HTMLElement>('[data-phone-row]')).map((r) => ({
+      title: r.querySelector('[data-phone-row-title]')!.textContent!.trim(),
+      words: r.querySelector('[data-phone-row-words]')!.textContent!.trim(),
+      picture: !!r.querySelector('.thumb'),
+    }));
+
+  it('says under each name a line of what it holds: the first words of a text, and of an image the words read in it, with its picture small at the right', () => {
+    const { nb } = mixed();
+    const { target } = setUp(nb);
+    const rows = kindRows(target);
+    expect(rows).toEqual([
+      { title: 'The plate', words: 'Words read in the plate', picture: true },
+      { title: 'Owls', words: 'Grey-eyed Athena and her owl', picture: false },
+    ]);
+  });
+
+  it('has a line there for a snippet that holds no words, so that every row is of one height', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    nb.addImageSnippet(image('c'), { name: 'Unread' });
+    const { target } = setUp(nb);
+    expect(kindRows(target)).toEqual([{ title: 'Unread', words: '', picture: true }]);
+  });
+
+  it('is narrowed to text or to image by the filter, each pressed on and off, flat and saying the stack', () => {
+    const { nb, other, second } = mixed();
+    const { q, rows } = setUp(nb);
+    q('[data-phone-filter]')!.click();
+    flushSync();
+    q('[data-phone-filter-kind="image"]')!.click();
+    flushSync();
+    expect(q('[data-phone-filter-kind="image"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(rows()).toEqual(['Second plate', 'The plate']);
+    // Flat: the stack is no row, and the one in it says so.
+    expect(q('[data-phone-stack-row]')).toBeNull();
+    expect(q(`[data-phone-row="${second}"] [data-phone-row-stack]`)!.textContent).toContain(
+      'Pairs',
+    );
+    expect(q('[data-phone-filter]')!.hasAttribute('data-on')).toBe(true);
+
+    // The other kind in its place.
+    q('[data-phone-filter-kind="text"]')!.click();
+    flushSync();
+    expect(q('[data-phone-filter-kind="image"]')!.getAttribute('aria-pressed')).toBe('false');
+    expect(rows()).toEqual(['Other', 'Owls']);
+    expect(q(`[data-phone-row="${other}"] [data-phone-row-stack]`)).not.toBeNull();
+
+    // Pressed again, the kind lets go.
+    q('[data-phone-filter-kind="text"]')!.click();
+    flushSync();
+    expect(q('[data-phone-filter-kind="text"]')!.getAttribute('aria-pressed')).toBe('false');
+    expect(rows()).toEqual(['The plate', 'Owls']);
+    expect(q('[data-phone-stack-row]')).not.toBeNull();
+    expect(q('[data-phone-filter]')!.hasAttribute('data-on')).toBe(false);
+  });
+
+  it('says how many filters are on with the kind counted, and goes on with words asked for', () => {
+    const { nb } = mixed();
+    const { q, rows, find } = setUp(nb);
+    q('[data-phone-filter]')!.click();
+    flushSync();
+    q('[data-phone-filter-kind="text"]')!.click();
+    flushSync();
+    expect(q('[data-phone-filter]')!.getAttribute('aria-label')).toBe('Filter: 1 on');
+    find('athena');
+    expect(rows()).toEqual(['Owls']);
+    find('plate');
+    expect(q('[data-phone-empty]')!.dataset.phoneEmpty).toBe('nothing-found');
+    // What was asked for is let go, for the tests after this.
+    find('');
+    q('[data-phone-filter-kind="text"]')!.click();
+    flushSync();
   });
 });

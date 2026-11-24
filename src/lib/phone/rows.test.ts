@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Notebook } from '$lib/notebook/model/notebook.svelte';
-import { holdingOf, keyOf, listOf, phoneRowOf, sourceOf, stackName, stacksOfBox } from './rows';
+import {
+  holdingOf,
+  keyOf,
+  listOf,
+  phoneRowOf,
+  sourceOf,
+  stackName,
+  stacksOfBox,
+  wordsOf,
+} from './rows';
 
 describe('a row of the phone', () => {
   it('says no source where the snippet took in nothing', () => {
@@ -34,6 +43,38 @@ describe('a row of the phone', () => {
     expect(row).toMatchObject({ title: 'Owls', empty: false, source: null });
     expect(row.tags).toEqual(['athena', 'birds']);
     expect(row.day).not.toBe('');
+  });
+});
+
+describe('what a row of the phone says a snippet holds', () => {
+  const image = { hash: 'a'.repeat(64), extension: 'png', name: 'plate.png' };
+
+  it('is how a text begins, under its name', () => {
+    const nb = new Notebook();
+    const id = nb.addTextSnippet({ name: 'Owls' });
+    nb.addText(id, 'Grey-eyed Athena and her owl');
+    expect(wordsOf(nb, nb.snippet(id)!)).toBe('Grey-eyed Athena and her owl');
+    expect(phoneRowOf(nb, nb.snippet(id)!).words).toBe('Grey-eyed Athena and her owl');
+  });
+
+  it('is nothing for a snippet with no name, which is shown by how it begins already', () => {
+    const nb = new Notebook();
+    const id = nb.addSnippet();
+    nb.addText(id, 'Grey-eyed Athena');
+    expect(phoneRowOf(nb, nb.snippet(id)!)).toMatchObject({ title: 'Grey-eyed Athena', words: '' });
+  });
+
+  it('is the words read in an image, in one line, cut where long, and nothing where it has not been read', () => {
+    const nb = new Notebook();
+    const id = nb.addImageSnippet(image, { name: 'Plate' });
+    expect(wordsOf(nb, nb.snippet(id)!)).toBe('');
+    nb.holdFile(image, null);
+    nb.setFileText(image.hash, '  Grey-eyed\n\nAthena  ');
+    expect(wordsOf(nb, nb.snippet(id)!)).toBe('Grey-eyed Athena');
+    nb.setFileText(image.hash, 'word '.repeat(60));
+    const long = wordsOf(nb, nb.snippet(id)!);
+    expect(long.length).toBeLessThanOrEqual(120);
+    expect(long.endsWith('…')).toBe(true);
   });
 });
 
@@ -186,5 +227,23 @@ describe('the stacks of a box, to be chosen among', () => {
     nb.stack([b]);
     expect(stacksOfBox(nb, birds)).toHaveLength(1);
     expect(stacksOfBox(nb, nb.boxes[0].id)).toHaveLength(1);
+  });
+});
+
+describe('the list of the phone, narrowed to a kind', () => {
+  it('is flat, text alone or image alone, each snippet saying the stack it lies in, and no stack among them', () => {
+    const nb = fresh();
+    const image = { hash: 'a'.repeat(64), extension: 'png', name: 'plate.png' };
+    const text = nb.addTextSnippet({ name: 'Owls', made: '2026-11-20T10:00:00.000Z' });
+    const plate = nb.addImageSnippet(image, { name: 'Plate', made: '2026-11-21T10:00:00.000Z' });
+    const stack = nb.stack([text])!;
+    const none = { box: null, tags: [] };
+    expect(listOf(nb, '', none).map(keyOf)).toEqual([stack, plate]);
+    const texts = listOf(nb, '', { ...none, kind: 'text' });
+    expect(texts.map(keyOf)).toEqual([text]);
+    expect(texts[0]).toMatchObject({ kind: 'snippet', within: { id: stack } });
+    expect(listOf(nb, '', { ...none, kind: 'image' }).map(keyOf)).toEqual([plate]);
+    // Kept to the words asked for as well.
+    expect(listOf(nb, 'owls', { ...none, kind: 'image' })).toEqual([]);
   });
 });

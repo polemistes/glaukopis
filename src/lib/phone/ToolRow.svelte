@@ -2,20 +2,21 @@
   /**
    * The row of tools at the foot of a snippet on the phone, and so over the
    * keyboard (stage 2 of `docs/plans/an-app-for-android.md`, part D, and
-   * stage 3): Bold, Italic, List and To do at the left, Picture or file,
+   * stage 3): Bold, Italic, List and To do at the left, Picture,
    * Photograph and Undo at the right, so that the seven stand within 320
    * pixels. A press keeps the cursor in the text and the keyboard up: the
    * button refuses the press its usual effect, as the row of the window of
    * a snippet did under a phone's keyboard in the trial. The four of the text
-   * are there to be pressed while the text has the cursor; Undo while there
-   * is something to undo; Picture or file and Photograph whether the text
-   * has the cursor or not, and not while a file is being taken in.
+   * are there to be pressed while the text has the cursor, and are not there
+   * at all for an image snippet, which has no text; Undo while there is
+   * something to undo; Picture and Photograph whether the text has the
+   * cursor or not, and not while a file is being taken in.
    *
-   * Those two press a hidden field of files: the system's picker, of any
-   * kind of file and several at once, and the phone's camera, which on a
-   * computer is the dialog of files, since nothing there takes a photograph
-   * for a page. The row remembers whether the text had the cursor at the
-   * press, since the picker takes it away, and hands that on with the files.
+   * Those two press a hidden field of files: the system's picker of
+   * pictures, several at once, and the phone's camera, which on a computer
+   * is the dialog of files, since nothing there takes a photograph for a
+   * page. The files are handed on with the tool they came by; what is made
+   * of them, an image snippet each, is the snippet's (`taking.ts`).
    */
   import type { EditorState } from 'prosemirror-state';
   import Bold from '@lucide/svelte/icons/bold';
@@ -23,7 +24,7 @@
   import Italic from '@lucide/svelte/icons/italic';
   import List from '@lucide/svelte/icons/list';
   import ListTodo from '@lucide/svelte/icons/list-todo';
-  import Paperclip from '@lucide/svelte/icons/paperclip';
+  import ImageIcon from '@lucide/svelte/icons/image';
   import Undo2 from '@lucide/svelte/icons/undo-2';
   import { t } from '$lib/i18n';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -37,14 +38,25 @@
     canUndo: boolean;
     /** Whether a file is being taken in: the two that take files are not there to be pressed. */
     taking?: boolean;
+    /** Whether the snippet has a text, whose tools are in the row; an image snippet has not. */
+    text?: boolean;
     /** A tool of the text pressed. */
     onrun: (tool: TextTool) => void;
     onundo: () => void;
-    /** Files chosen or photographed, with whether the text had the cursor when the button was pressed. */
-    ontake: (files: File[], from: FileTool, cursor: boolean) => void;
+    /** Files chosen or photographed. */
+    ontake: (files: File[], from: FileTool) => void;
   }
 
-  let { state, focused, canUndo, taking = false, onrun, onundo, ontake }: Props = $props();
+  let {
+    state,
+    focused,
+    canUndo,
+    taking = false,
+    text = true,
+    onrun,
+    onundo,
+    ontake,
+  }: Props = $props();
 
   const TEXT = [
     { tool: 'bold', label: () => t('editor-bold'), icon: Bold },
@@ -58,15 +70,11 @@
     file: undefined,
     photograph: undefined,
   };
-  /** Whether the text had the cursor when each was pressed. */
-  const cursorAt: Record<FileTool, boolean> = { file: false, photograph: false };
-
   /** The press keeps the cursor where it is, and the keyboard up. */
   const keep = (event: MouseEvent) => event.preventDefault();
 
   /** Presses the field of a tool: the picker or the camera opens. */
   function open(tool: FileTool) {
-    cursorAt[tool] = focused;
     fields[tool]?.click();
   }
 
@@ -75,22 +83,24 @@
     const field = event.currentTarget as HTMLInputElement;
     const files = Array.from(field.files ?? []);
     field.value = '';
-    if (files.length) ontake(files, tool, cursorAt[tool]);
+    if (files.length) ontake(files, tool);
   }
 </script>
 
 <div class="tools" role="toolbar" aria-label={t('notebook-note')} data-phone-tools>
-  {#each TEXT as item (item.tool)}
-    <IconButton
-      label={item.label()}
-      side="top"
-      active={focused && toolOn(state, item.tool)}
-      disabled={!focused}
-      data-phone-tool={item.tool}
-      onmousedown={keep}
-      onclick={() => onrun(item.tool)}><item.icon size={20} /></IconButton
-    >
-  {/each}
+  {#if text}
+    {#each TEXT as item (item.tool)}
+      <IconButton
+        label={item.label()}
+        side="top"
+        active={focused && toolOn(state, item.tool)}
+        disabled={!focused}
+        data-phone-tool={item.tool}
+        onmousedown={keep}
+        onclick={() => onrun(item.tool)}><item.icon size={20} /></IconButton
+      >
+    {/each}
+  {/if}
   <span class="gap"></span>
   <IconButton
     label={t('phone-picture-or-file')}
@@ -98,7 +108,7 @@
     disabled={taking}
     data-phone-tool="file"
     onmousedown={keep}
-    onclick={() => open('file')}><Paperclip size={20} /></IconButton
+    onclick={() => open('file')}><ImageIcon size={20} /></IconButton
   >
   <IconButton
     label={t('phone-photograph')}
@@ -119,6 +129,7 @@
   <input
     bind:this={fields.file}
     type="file"
+    accept="image/*"
     multiple
     hidden
     data-phone-input="file"

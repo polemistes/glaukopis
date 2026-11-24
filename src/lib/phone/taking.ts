@@ -1,26 +1,30 @@
 /**
- * A file the page holds, taken into the notebook and into a snippet on the
- * phone (stage 3 of `docs/plans/an-app-for-android.md`): a picture or a file
- * chosen in the system's picker, a photograph the phone's camera took. On
- * Android the page is given files and no paths, and every call of the page
- * reaches Rust as one string of JSON, through Java: a photograph of 30 MB
- * in one call is a string of 40 MB three times over, and a file of 50 MB
- * ends the app on a phone with little memory. So a file goes in pieces of
- * half a megabyte, each read when it is its turn, and the page never holds
- * more of it than one.
+ * A file the page holds, taken into the notebook and made an image snippet on
+ * the phone (stage 3 of `docs/plans/an-app-for-android.md`, and the second
+ * round of stage 3 of `docs/plans/snippets-and-stacks.md`): a picture chosen
+ * in the system's picker, a photograph the phone's camera took. A snippet is
+ * a text or an image and nothing else, and a phone has no Files: a file that
+ * is no picture is refused, in words. On Android the page is given files and
+ * no paths, and every call of the page reaches Rust as one string of JSON,
+ * through Java: a photograph of 30 MB in one call is a string of 40 MB three
+ * times over, and a file of 50 MB ends the app on a phone with little memory.
+ * So a file goes in pieces of half a megabyte, each read when it is its turn,
+ * and the page never holds more of it than one.
  */
 
-import type { EditorView } from 'prosemirror-view';
 import {
   notebookTakeDropped,
   notebookTakePiece,
   notebookTakeWhole,
   type NotebookFile,
 } from '$lib/api/notebook';
-import { insertFigure } from '$lib/editor/commands';
+import { raiseForm } from '$lib/editor/form';
 import { t } from '$lib/i18n';
-import type { Notebook } from '$lib/notebook/model/notebook.svelte';
-import { figureOf, fileSourceOf, holdTaken } from '$lib/notebook/taking';
+import { SNIPPETS_FORM, type Notebook } from '$lib/notebook/model/notebook.svelte';
+import type { SnippetImage } from '$lib/notebook/model/types';
+import { fileSourceOf, holdTaken } from '$lib/notebook/taking';
+import { aboutOf } from '$lib/notebook/whence.svelte';
+import { describeError } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
@@ -33,8 +37,8 @@ export const MOST = 50 * 1024 * 1024;
 
 /**
  * Takes a file into the notebook, piece by piece under one ticket, and then
- * asks for it whole: what the core says of the file, and of what a figure
- * shows of it. A file with no name is called `file`. An empty file, and one
+ * asks for it whole: what the core says of the file, and of the picture that
+ * shows it. A file with no name is called `file`. An empty file, and one
  * larger than the core takes, are refused with words before anything is
  * sent; where anything fails, what was sent is thrown away and the failure
  * is passed on.
@@ -57,42 +61,163 @@ export async function takeFile(file: File): Promise<NotebookFile> {
   }
 }
 
+/** How a picture is ended, where the system says nothing of its kind of file. */
+const PICTURE_ENDINGS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'jfif',
+  'gif',
+  'webp',
+  'avif',
+  'heic',
+  'heif',
+  'tif',
+  'tiff',
+  'bmp',
+  'svg',
+]);
+
 /**
- * Puts a file taken in into a snippet, with itself as its source, as a file
- * dropped into a snippet on a computer has: held by the notebook, each file one
- * step of undo. A picture is put into the text as a figure, where the cursor
- * is where `atCursor`, else at the end (and at the end of the snippet where the
- * text is not there to put it in); any other file at the end of the snippet.
- * Gives whether it was put: not where the snippet is gone meanwhile.
+ * Whether a file chosen or photographed is a picture, as far as the system
+ * says before any of it is sent: its kind where it gives one, else the ending
+ * of its name. The core decides in the end (it shows a picture by a copy and
+ * shows nothing of a file that is none); this is to refuse what is plainly
+ * no picture without sending it, as a film of 40 MB would be.
  */
-export function putTaken(
+export function seemsPicture(file: File): boolean {
+  if (file.type) return file.type.startsWith('image/');
+  return PICTURE_ENDINGS.has(fileEnding(file.name));
+}
+
+/** What a file is said not to be, in words: a phone has no Files to put it in. */
+function notAPicture(name: string): string {
+  return t('phone-not-a-picture', { name });
+}
+
+/** The image an image snippet is: the picture the core shows of a file, and its name. */
+function imageOf(taken: NotebookFile): SnippetImage {
+  const shown = taken.shown!;
+  const image: SnippetImage = {
+    hash: shown.hash,
+    extension: fileEnding(shown.name),
+    name: shown.name,
+  };
+  if (shown.alt) image.alt = shown.alt;
+  return image;
+}
+
+/**
+ * When a photograph says it was taken, as the notebook keeps a time (*Names*:
+ * a photograph stands at the time it was taken); none where it says nothing,
+ * and the snippet then stands at the time it is collected. The core gives the
+ * time with no zone, which is a time of this phone.
+ */
+function madeOf(taken: NotebookFile): string | undefined {
+  if (!taken.taken) return undefined;
+  const at = new Date(taken.taken);
+  return Number.isNaN(at.getTime()) ? undefined : at.toISOString();
+}
+
+/** What came of the pictures put in: the snippet or the stack to be shown, and the snippets there are. */
+export interface MadeOfPictures {
+  /** The image snippet, or the stack of them where there are several. */
+  unit: string;
+  snippets: string[];
+}
+
+/**
+ * Makes an image snippet of each picture taken in, each with itself as its
+ * source and what is known of how it came (`way`: a photograph, or a picture
+ * chosen); several at once are one stack, named by the time as a snippet is.
+ * They lie where the snippet `beside` lies: in its stack, after it, where it
+ * lies in one, else loose in its box; where there is none, in the box that
+ * receives. A file that shows no picture is left out; none is made where no
+ * picture is left. The snippets are one step of undo, the stack the next.
+ */
+export function makeImages(
   notebook: Notebook,
-  snippet: string,
-  taken: NotebookFile,
-  view: EditorView | null | undefined,
-  atCursor: boolean,
-): boolean {
-  if (!notebook.snippet(snippet)) return false;
+  taken: readonly NotebookFile[],
+  way: 'camera' | 'file',
+  beside: string | null = null,
+): MadeOfPictures | null {
+  const pictures = taken.filter((file) => file.shown);
+  if (!pictures.length) return null;
+  const near = beside ? notebook.snippet(beside) : undefined;
+  const box = near ? near.box : notebook.receiving;
+  // The form is said in a change of its own, before the first snippet of the new shape.
+  raiseForm(notebook.doc, SNIPPETS_FORM);
   notebook.checkpoint();
-  holdTaken(notebook, taken, notebook.addSource(fileSourceOf(taken)));
-  const { shown, file } = taken;
-  if (shown) {
-    const figure = figureOf(shown);
-    const put =
-      !!view &&
-      !view.isDestroyed &&
-      insertFigure(figure, atCursor ? undefined : view.state.doc.content.size)(
-        view.state,
-        view.dispatch,
-      );
-    if (!put) notebook.addFigure(snippet, figure);
-  } else {
-    notebook.addFile(snippet, {
-      hash: file.hash,
-      name: file.name,
-      extension: fileEnding(file.name),
-    });
+  const snippets = notebook.transact(() =>
+    pictures.map((file) => {
+      const source = notebook.addSource(fileSourceOf(file));
+      holdTaken(notebook, file, source);
+      return notebook.addImageSnippet(imageOf(file), {
+        box,
+        made: madeOf(file),
+        sources: [source],
+        about: aboutOf(way),
+      });
+    }),
+  );
+  let unit = snippets[0];
+  if (snippets.length > 1) {
+    const stack = notebook.stack(snippets);
+    if (stack) {
+      notebook.renameStack(stack, notebook.newName(new Date()));
+      unit = stack;
+    }
+  }
+  const lies = near?.in ? notebook.stacks.get(near.in) : undefined;
+  if (near && lies) {
+    // After the snippet it was made beside, before the one that follows it.
+    const next = lies.snippets[lies.snippets.indexOf(near.id) + 1] ?? null;
+    notebook.putInStack([unit], lies.id, next);
   }
   notebook.checkpoint();
-  return true;
+  return { unit, snippets };
+}
+
+/** What came of files chosen or photographed. */
+export interface Added {
+  /** What to show of them: an image snippet, or the stack of several; none where none was made. */
+  unit: string | null;
+  /** How many image snippets were made. */
+  count: number;
+  /** What could not be taken in, a line each, in words. */
+  problems: string[];
+}
+
+/**
+ * Takes files chosen in the picker or photographed in, in their order, and
+ * makes image snippets of the pictures among them (`makeImages`). A file that
+ * is no picture is refused in words, before any of it is sent where the
+ * system says so, else when the core has taken it and says it shows no
+ * picture; a file that cannot be taken is told with the reason. The rest is
+ * taken in all the same.
+ */
+export async function takePictures(
+  notebook: Notebook,
+  files: readonly File[],
+  way: 'camera' | 'file',
+  beside: string | null = null,
+): Promise<Added> {
+  const problems: string[] = [];
+  const taken: NotebookFile[] = [];
+  for (const file of files) {
+    const name = file.name || 'file';
+    if (!seemsPicture(file)) {
+      problems.push(notAPicture(name));
+      continue;
+    }
+    try {
+      const got = await takeFile(file);
+      if (got.shown) taken.push(got);
+      else problems.push(notAPicture(name));
+    } catch (error) {
+      problems.push(describeError(error) ?? name);
+    }
+  }
+  const made = makeImages(notebook, taken, way, beside);
+  return { unit: made?.unit ?? null, count: made?.snippets.length ?? 0, problems };
 }

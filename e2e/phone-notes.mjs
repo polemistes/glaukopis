@@ -1,9 +1,11 @@
 // The phone's page, its frame and its snippets (stage 2 of
 // docs/plans/an-app-for-android.md, part C), through `glaukopis --phone`.
 // The empty notebook says so. New snippet: the snippet is shown with the cursor
-// in its text; words written; Back (the button): the row says how the snippet
-// begins and the day. By the hook: a box, and three snippets more, one with a
-// name, one in the box, one with a tag; the rows say each. Found by a word,
+// in its text; words written; Back (the button): the snippet is a text snippet
+// named by the time it was made (`2026-11-25 14:32:07`), and its row says that
+// name, how it begins on the line under it, and the day. By the hook: a box,
+// and three snippets more, one with a name, one in the box, one with a tag; the
+// rows say each. Found by a word,
 // and the × shows all again. The filter: its button opens the sheet from
 // the bottom; the box chosen shows its snippet alone and the button says it is
 // on; a tag on; All snippets again. The steps, as Android's Back takes them
@@ -27,7 +29,15 @@
 // beside the box naming the stack; the count is four; opened again from the
 // stack, its button opens the sheet, which marks the stack and has Take out of
 // the stack, and the snippet is loose again, the count three. A search shows
-// the snippets found flat, each saying its stack, and no stack row.
+// the snippets found flat, each saying its stack, and no stack row. A fifth
+// start, at 412 by 915 (the second round of stage 3 of
+// docs/plans/snippets-and-stacks.md): the two settings of Snippets. The settings
+// have a section Snippets, with the box that receives, chosen among the boxes,
+// and what names begin with, a field that shows a name as one made now would
+// be; Birds is chosen and `Idea` typed, and Back; the round + makes a text
+// snippet in Birds named `Idea ` and the time; the phone is closed and started
+// again on the same folder, and the settings say Birds and `Idea`, since both
+// were written into the document of the snippets and not kept in the window.
 //
 // What it presses and reads beside the attributes of the plan:
 // `data-phone-empty` (why there are no rows: empty, nothing-found,
@@ -42,7 +52,10 @@
 // More), `data-phone-in-stack` (the stack's button beside the box),
 // `data-phone-stacks`, `data-phone-stack-choice`, `data-phone-stack-take-out`
 // and `data-phone-stack-none` (the sheet of the stacks), and the hooks
-// `stack`, `held` and `lies` of window.__glaukopisPhone.
+// `stack`, `held` and `lies` of window.__glaukopisPhone; of a row, the line of
+// what a snippet holds, `data-phone-row-words`; of the settings,
+// `data-phone-snippets` (the section), `data-phone-receives` (the chooser of
+// the box) and `data-phone-prefix` (the field).
 // Screenshots in e2e/output/phone-notes-<n>-<what>.png.
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -85,11 +98,12 @@ function setSettings(dataDir, change) {
 const hook = (app, name, ...args) =>
   app.exec(`return window.__glaukopisPhone[arguments[0]](...arguments[1]);`, name, args);
 
-/** The rows of the list as they read: title, day, tags. */
+/** The rows of the list as they read: title, the line of what it holds, day, tags. */
 const rows = (app) =>
   app.exec(`return [...document.querySelectorAll('[data-phone-row]')].map((r) => ({
     id: r.dataset.phoneRow,
     title: r.querySelector('[data-phone-row-title]')?.textContent.trim() ?? '',
+    words: r.querySelector('[data-phone-row-words]')?.textContent.trim() ?? '',
     day: r.querySelector('[data-phone-row-day]')?.textContent.trim() ?? '',
     tags: r.querySelector('[data-phone-row-tags]')?.textContent.trim() ?? '',
     unseen: r.hasAttribute('data-unseen'),
@@ -146,21 +160,32 @@ try {
   await phone.click('[data-phone-back]');
   await phone.waitFor('[data-phone-row]', 5000);
   const [made] = await rows(phone);
-  check('Back: the row says how the note begins', made?.title === 'Seen on the way home', made?.title);
+  check(
+    'Back: the row is named by the time the snippet was made',
+    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(made?.title ?? ''),
+    made?.title,
+  );
+  check('and says how the snippet begins on the line under the name', made?.words === 'Seen on the way home', made?.words);
   check('and the day', !!made?.day, made?.day);
 
   // ---- 3. snippets by the hook ----
   const box = await hook(phone, 'box', 'Birds');
   await hook(phone, 'note', { name: 'Owls of Athens' });
-  await hook(phone, 'note', { words: 'Kept in the box', box });
-  await hook(phone, 'note', { words: 'Tagged words', tags: ['athena'] });
+  await hook(phone, 'note', { name: 'Kept in the box', words: 'Kept in the box', box });
+  await hook(phone, 'note', { name: 'Tagged words', words: 'Tagged words', tags: ['athena'] });
   await until('four rows', async () => (await rows(phone)).length === 4);
   const all = await rows(phone);
   check(
-    'the rows say each, newest first: how it begins, the name',
+    'the rows say each, newest first, by name; the one given none by its time',
     JSON.stringify(all.map((r) => r.title)) ===
-      JSON.stringify(['Tagged words', 'Kept in the box', 'Owls of Athens', 'Seen on the way home']),
+      JSON.stringify(['Tagged words', 'Kept in the box', 'Owls of Athens', made.title]),
     all.map((r) => r.title).join(' | '),
+  );
+  check(
+    'and under each name what it holds: its words, and nothing for the one that has none',
+    JSON.stringify(all.map((r) => r.words)) ===
+      JSON.stringify(['Tagged words', 'Kept in the box', '', 'Seen on the way home']),
+    all.map((r) => r.words).join(' | '),
   );
   check('each row says the day', all.every((r) => r.day));
   check('the row of the tagged note says its tag', all[0].tags === 'athena', all[0].tags);
@@ -232,6 +257,7 @@ try {
   await phone.click('[data-phone-to-settings]');
   await phone.waitFor('[data-phone-settings]', 3000).catch(() => {});
   check('the settings’ button goes to the settings', await phone.exists('[data-phone-settings]'));
+  check('and have the section Snippets', await phone.exists('[data-phone-snippets]'));
   await phone.screenshot('phone-notes-6-settings');
   await phone.click('[data-phone-back]');
   await phone.waitFor('[data-phone-notes]', 3000).catch(() => {});
@@ -287,6 +313,18 @@ try {
   await phone.waitFor('[data-phone-settings]', 3000);
   await sleep(400);
   await noneOutside(phone, 'the settings');
+  const snippetSettings = await phone.exec(
+    `const w = window.innerWidth;
+     return ['[data-phone-receives]', '[data-phone-prefix]'].map((q) => {
+       const r = document.querySelector(q)?.getBoundingClientRect();
+       return { q, ok: !!r && r.width > 0 && r.left >= -0.5 && r.right <= w + 0.5 };
+     });`,
+  );
+  check(
+    'at 320, the chooser of the box and the field of the names’ beginning are within the window',
+    snippetSettings.every((x) => x.ok),
+    JSON.stringify(snippetSettings),
+  );
   await phone.screenshot('phone-notes-11-narrow-settings');
   const errorsNarrow = await phone.pageErrors();
   check('no errors in the page at 320', errorsNarrow.length === 0, errorsNarrow.join(' | '));
@@ -479,6 +517,83 @@ try {
   await phone.click('[data-phone-find-clear]');
   const errorsStacks = await phone.pageErrors();
   check('no errors in the page with stacks', errorsStacks.length === 0, errorsStacks.join(' | '));
+  await phone.close();
+  phone = null;
+
+  // ---- 11. the two settings of Snippets, at a fifth start ----
+  phone = await App.launch({ args: ['--phone'], width: 412, height: 915, dataDir });
+  await phone.installErrorHook();
+  await phone.waitFor('[data-phone-row]', 15000);
+  const birds = box;
+  await phone.click('[data-phone-to-settings]');
+  await phone.waitFor('[data-phone-snippets]', 5000);
+  const options = await phone.exec(
+    `return [...document.querySelector('[data-phone-receives]').options].map((o) => ({ value: o.value, text: o.textContent.trim() }));`,
+  );
+  check(
+    'the chooser offers every box, the first as Unsorted, and Birds among them',
+    options.length >= 2 && options[0].text === 'Unsorted' && options.some((o) => o.value === birds && o.text === 'Birds'),
+    JSON.stringify(options),
+  );
+  check(
+    'the box that receives is the first until another is chosen',
+    (await phone.exec(`return document.querySelector('[data-phone-receives]').value`)) === options[0].value,
+  );
+  await phone.exec(
+    `const select = document.querySelector('[data-phone-receives]');
+     select.value = arguments[0];
+     select.dispatchEvent(new Event('change', { bubbles: true }));
+     return true;`,
+    birds,
+  );
+  await phone.type('[data-phone-prefix]', 'Idea');
+  await sleep(400);
+  const example = await phone.exec(
+    `return document.querySelector('[data-phone-prefix]').closest('.field').querySelector('.message')?.textContent.trim() ?? ''`,
+  );
+  check(
+    'the field says what a name would be, as it is typed',
+    /^For example Idea \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(example),
+    example,
+  );
+  await phone.screenshot('phone-notes-18-snippet-settings');
+  await phone.click('[data-phone-back]');
+  await phone.waitFor('[data-phone-notes]', 3000);
+
+  // A new snippet, with all snippets shown: in the box that receives, named by the prefix and the time.
+  await phone.click('[data-phone-new]');
+  await phone.waitFor('[data-phone-note]', 5000);
+  await sleep(400);
+  const fresh = await phone.exec(
+    `return { name: document.querySelector('[data-phone-name]')?.value ?? '',
+              box: document.querySelector('[data-phone-box]')?.textContent.trim() ?? '' };`,
+  );
+  check(
+    'a new snippet is named by what names begin with and the time',
+    /^Idea \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(fresh.name),
+    fresh.name,
+  );
+  check('and lies in the box that receives', fresh.box === 'Birds', fresh.box);
+  await phone.click('[data-phone-back]');
+  await phone.waitFor('[data-phone-row]', 5000);
+  const [newest] = await rows(phone);
+  check('its row says that name', newest.title === fresh.name, newest.title);
+  await phone.close();
+  phone = null;
+
+  // Both were written into the document: a start later, they are as they were set.
+  phone = await App.launch({ args: ['--phone'], width: 412, height: 915, dataDir });
+  await phone.installErrorHook();
+  await phone.waitFor('[data-phone-row]', 15000);
+  await phone.click('[data-phone-to-settings]');
+  await phone.waitFor('[data-phone-snippets]', 5000);
+  const kept = await phone.exec(
+    `const select = document.querySelector('[data-phone-receives]');
+     return { box: select.selectedOptions[0]?.textContent.trim() ?? '', prefix: document.querySelector('[data-phone-prefix]').value };`,
+  );
+  check('a start later, the box that receives is Birds and the names begin with Idea', kept.box === 'Birds' && kept.prefix === 'Idea', JSON.stringify(kept));
+  const errorsSettings = await phone.pageErrors();
+  check('no errors in the page with the settings of Snippets', errorsSettings.length === 0, errorsSettings.join(' | '));
 } catch (error) {
   check('the script ran to its end', false, error.stack ?? String(error));
   await phone?.screenshot('phone-notes-failed').catch(() => {});

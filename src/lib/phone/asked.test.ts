@@ -84,7 +84,10 @@ describe('answering what was asked', () => {
     const here = places.current;
     expect(here).toMatchObject({ at: 'note', fresh: true });
     if (here.at !== 'note') throw new Error('not a snippet');
-    expect(notebook.snippet(here.snippet)).toMatchObject({ box, tags: [] });
+    expect(notebook.snippet(here.snippet)).toMatchObject({ box, tags: [], kind: 'text' });
+    // Named as names are, by the time; and it says it was written here.
+    expect(notebook.snippet(here.snippet)!.name).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    expect(notebook.snippet(here.snippet)!.about.way).toBe('written');
     expect(leave).not.toHaveBeenCalled();
     places.back();
     expect(places.current).toEqual({ at: 'notes' });

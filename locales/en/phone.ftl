@@ -12,8 +12,8 @@ phone-waiting = Kept here, and sent when the server is reached
 phone-problem = Something is wrong with the synchronization
 # The button of the row over the keyboard that opens the phone's camera, and puts the photograph taken into the snippet.
 phone-photograph = Photograph
-# The button of the row over the keyboard that opens the system's picker, and puts the pictures and files chosen into the snippet.
-phone-picture-or-file = Picture or file
+# The button of the row over the keyboard that opens the system's picker of pictures, and makes an image snippet of each picture chosen, beside the snippet. The name of the message stays from when it took files too.
+phone-picture-or-file = Picture
 # Said under the heading that some files could not be taken in, of a file chosen that is larger than a snippet takes; $most is a number of megabytes.
 phone-file-too-large = { $name } is larger than { $most } MB
 # Under the name of a stack in the list: how many snippets it holds, those in the stacks in it too.
@@ -29,3 +29,49 @@ phone-stack-put = Put in a stack
 phone-stack-take-out = Take out of the stack
 # Said in the sheet of the stacks where its box has none.
 phone-stack-none = No stacks in this box
+# Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
+phone-not-a-picture = { $name } is not a picture. Only pictures can be added here.
+# Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
+phone-pictures-added = { $count ->
+    [one] Picture added
+   *[other] { $count } pictures added
+}
+# Over the lines that say where a snippet came from, one for each of its sources.
+phone-from = From
+# Over the lines that say what else is known of a snippet.
+phone-about = About
+# Before the name of a source in the lines under From: what the source is.
+phone-from-web = Web page
+phone-from-reference = Reference
+phone-from-file = File
+phone-from-words = Words
+# Before a value in the lines under About.
+phone-about-collected = Collected
+phone-about-way = How
+phone-about-program = Program
+phone-about-device = Device
+phone-about-writer = Writer
+phone-about-caption = Caption
+# The value of How: the way a snippet came.
+phone-way-written = Written
+phone-way-pasted = Pasted
+phone-way-file = A file
+phone-way-selection = A selection of a page
+phone-way-area = An area of a page
+phone-way-image = An image of a page
+phone-way-page = A page
+phone-way-window = The window of a snippet
+phone-way-shared = Shared from an app
+phone-way-camera = Photographed
+phone-way-read = Read in a file
+phone-way-import = Imported
+# Over the choices in the filter that narrow the snippets to a kind: text or image.
+phone-kind = Kind
+phone-kind-text = Text
+phone-kind-image = Image
+# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+phone-receives = Snippets from outside go to
+# In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
+phone-prefix = Names begin with
+# Under that field, a name as one made now would be; $name is the name.
+phone-prefix-example = For example { $name }

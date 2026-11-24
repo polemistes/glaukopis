@@ -19,33 +19,32 @@
 <script lang="ts">
   /**
    * A snippet, on the phone (stage 2 of `docs/plans/an-app-for-android.md`,
-   * part D). At the top the row with Back, and More at its right end, which
-   * opens a sheet with Put in a stack, Redo and Delete. Under it, scrolled: the
-   * name in one line, the tags, the box (a button that opens the sheet of the
-   * boxes) and, where the snippet lies in a stack, the stack (a button that
-   * opens the sheet of the stacks of the box),
-   * the text, and under the text the sources of what the snippet holds, each
-   * opening the sheet of its source. At the foot, and so over the
-   * keyboard, the row of tools. A snippet shown is looked at; where it is
-   * there no more, deleted here or on another device, the view goes back.
+   * part D; its two kinds are those of the second round of stage 3 of
+   * `docs/plans/snippets-and-stacks.md`). At the top the row with Back, and
+   * More at its right end, which opens a sheet with Put in a stack, Redo and
+   * Delete. Under it, scrolled: the name in one line; of an image snippet its
+   * picture as wide as the screen, and the words read in it where it has
+   * been read (on a computer); the tags, the box (a button that opens the
+   * sheet of the boxes) and, where the snippet lies in a stack, the stack (a
+   * button that opens the sheet of the stacks of the box); of a text snippet
+   * its text; and last two plain lists, *From*, a line for each source, each
+   * opening the sheet of its source, and *About*, what else is known of it,
+   * each a name and a value. At the foot, and so over the keyboard, the row
+   * of tools. A snippet shown is looked at; where it is there no more,
+   * deleted here or on another device, the view goes back.
    */
   import { onMount, tick, untrack } from 'svelte';
-  import BookMarked from '@lucide/svelte/icons/book-marked';
   import BoxIcon from '@lucide/svelte/icons/box';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
-  import FileIcon from '@lucide/svelte/icons/file';
-  import Globe from '@lucide/svelte/icons/globe';
   import Layers from '@lucide/svelte/icons/layers';
-  import MessageSquareQuote from '@lucide/svelte/icons/message-square-quote';
   import Redo2 from '@lucide/svelte/icons/redo-2';
   import Trash2 from '@lucide/svelte/icons/trash-2';
-  import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import type { EditorState } from 'prosemirror-state';
-  import { insertFigure } from '$lib/editor/commands';
   import RichText from '$lib/editor/RichText.svelte';
+  import Thumb from '$lib/files/Thumb.svelte';
   import { t } from '$lib/i18n';
   import type { Source } from '$lib/notebook/model/types';
-  import { boxName, chipsOf, type SourceChip } from '$lib/notebook/page.svelte';
+  import { boxName, chipsOf } from '$lib/notebook/page.svelte';
   import { sourceLabel } from '$lib/notebook/sources';
   import TagsField from '$lib/notebook/TagsField.svelte';
   import { testHook, testing } from '$lib/shell/testing';
@@ -53,12 +52,13 @@
   import { describeError, notifyError, toasts } from '$lib/ui/toast.svelte';
   import { fromBase64 } from '$lib/util/base64';
   import BoxSheet from './BoxSheet.svelte';
+  import { aboutLines, sortName } from './known';
   import { places } from './places.svelte';
   import Sheet from './Sheet.svelte';
   import { stackName } from './rows';
   import SourceSheet from './SourceSheet.svelte';
   import StackSheet from './StackSheet.svelte';
-  import { putTaken, takeFile } from './taking';
+  import { takePictures, type Added } from './taking';
   import ToolRow from './ToolRow.svelte';
   import TopBar from './TopBar.svelte';
   import { toolCommand, type FileTool, type TextTool } from './tools';
@@ -73,6 +73,12 @@
   const snippet = $derived(notebook.snippet(id));
   const fragment = $derived(notebook.fragment(id));
   const chips = $derived(snippet ? chipsOf(notebook, snippet) : []);
+  /** What else is known of it, a line each. */
+  const about = $derived(snippet ? aboutLines(snippet) : []);
+  /** Whether it is an image snippet: its picture is shown, and it has no text to write in. */
+  const image = $derived(snippet?.kind === 'image' ? snippet.image : null);
+  /** The words read in its image, where it has been read (on a computer); none where it has not. */
+  const read = $derived(image ? (notebook.files.get(image.hash)?.text ?? '').trim() : '');
   const box = $derived(
     snippet ? (notebook.boxes.find((b) => b.id === snippet.box) ?? notebook.boxes[0]) : null,
   );
@@ -134,17 +140,6 @@
     if (at.at === 'note' && at.snippet === id) places.up();
   }
 
-  const ICONS = {
-    web: Globe,
-    reference: BookMarked,
-    file: FileIcon,
-    words: MessageSquareQuote,
-  } as const;
-
-  function iconOf(chip: SourceChip) {
-    return chip.source ? ICONS[chip.source.sort] : TriangleAlert;
-  }
-
   /** A tool of the text pressed: done where the cursor is, which stays there. */
   function run(tool: TextTool) {
     const view = text?.getView();
@@ -183,68 +178,68 @@
   }
 
   /**
-   * Files chosen in the picker or photographed, taken into the snippet in their
-   * order, the first where the cursor was and the next after it. What could
-   * not be taken is said once, when all are done, with the reasons, a line
-   * each. After a photograph that was taken in the Android part is told, so
-   * that the file the camera left is removed; not after one that failed, whose
-   * file it finds at the next start.
+   * Pictures chosen in the picker or photographed, made image snippets
+   * beside this one (`takePictures`): in its stack after it where it lies in
+   * one, else loose in its box. A file that is no picture is refused, and what
+   * could not be taken is said once, when all are done, with the reasons, a
+   * line each. What was made is said, with Show to go to it. After a
+   * photograph that was taken in the Android part is told, so that the file
+   * the camera left is removed; not after one that failed, whose file it finds
+   * at the next start.
    */
-  async function takeIn(files: File[], from: FileTool, cursor: boolean): Promise<void> {
+  async function takeIn(files: File[], from: FileTool): Promise<void> {
     if (taking) return;
     taking = true;
-    const problems: string[] = [];
-    let put = 0;
+    let added: Added | null = null;
     try {
-      for (const chosen of files) {
-        try {
-          const taken = await takeFile(chosen);
-          if (putTaken(notebook, id, taken, text?.getView(), cursor)) put++;
-        } catch (error) {
-          problems.push(describeError(error) ?? chosen.name);
-        }
-      }
+      added = await takePictures(notebook, files, from === 'photograph' ? 'camera' : 'file', id);
+    } catch (error) {
+      notifyError(t('notebook-files-not-taken'), error);
     } finally {
       taking = false;
     }
-    if (problems.length)
-      notifyError(t('notebook-files-not-taken'), problems.slice(0, 4).join('\n'));
-    if (from === 'photograph' && put) window.glaukopisAndroid?.photographed?.();
+    if (!added) return;
+    if (added.problems.length)
+      notifyError(t('notebook-files-not-taken'), added.problems.slice(0, 4).join('\n'));
+    const { unit, count } = added;
+    if (unit)
+      toasts.show(
+        {
+          kind: 'info',
+          message: t('phone-pictures-added', { count }),
+          action: { label: t('common-show'), run: () => show(unit) },
+        },
+        7000,
+      );
+    if (from === 'photograph' && count) window.glaukopisAndroid?.photographed?.();
   }
 
-  /** A file put into the snippet in view as Picture or file puts one, for the scripts. */
+  /** Goes to what was made of pictures: the image snippet, or the stack of them. */
+  function show(unit: string) {
+    if (notebook.stacks.has(unit)) places.go({ at: 'stack', stack: unit });
+    else if (notebook.snippet(unit)) places.go({ at: 'note', snippet: unit });
+  }
+
+  /** A picture put beside the snippet in view as Picture puts one, for the scripts. */
   async function file(fileName: string, content64: string): Promise<void> {
     const bytes = fromBase64(content64);
-    await takeIn([new File([bytes.slice()], fileName)], 'file', false);
+    await takeIn([new File([bytes.slice()], fileName)], 'file');
   }
 
-  /**
-   * A picture put into the snippet, as a paste puts one: taken in through the
-   * holder, with no source, and put where the cursor is, or at the end where
-   * the text has no cursor. For the scripts; Picture or file and Photograph
-   * go by `takeIn`, which takes any file and says what it says of itself.
-   */
-  async function picture(pictureName: string, content64: string): Promise<void> {
-    const bytes = fromBase64(content64);
-    const figure = await holder.pictureFromBlob(new Blob([bytes.slice()]), pictureName);
-    const view = text?.getView();
-    if (!figure || !view || view.isDestroyed) return;
-    const at = view.hasFocus() ? undefined : view.state.doc.content.size;
-    insertFigure(figure, at)(view.state, view.dispatch);
-  }
-
-  // The scripts put a picture and a file into the snippet in view through the hooks of the phone's page.
+  // The scripts put a picture or a file beside the snippet in view through the hooks of the phone's page.
   onMount(() => {
     if (!testing) return;
     const hooks = (window as unknown as { __glaukopisPhone?: Record<string, unknown> })
       .__glaukopisPhone;
-    if (hooks) Object.assign(hooks, { picture, file });
-    else testHook('__glaukopisPhone', { picture, file });
+    if (hooks) Object.assign(hooks, { picture: file, file });
+    else testHook('__glaukopisPhone', { picture: file, file });
     return () => {
       const now = (window as unknown as { __glaukopisPhone?: Record<string, unknown> })
         .__glaukopisPhone;
-      if (now?.picture === picture) delete now.picture;
-      if (now?.file === file) delete now.file;
+      if (now?.file === file) {
+        delete now.picture;
+        delete now.file;
+      }
     };
   });
 </script>
@@ -275,10 +270,30 @@
         onkeydown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            text?.focus('start');
+            // An image snippet has no text to go on in: the keyboard goes down.
+            if (text) text.focus('start');
+            else e.currentTarget.blur();
           }
         }}
       />
+
+      {#if image}
+        <!-- The picture as wide as the screen, as high as it then is. -->
+        <div class="picture" data-phone-picture>
+          <Thumb
+            hash={image.hash}
+            extension={image.extension}
+            whole
+            alt={image.alt || snippet?.name || ''}
+          />
+        </div>
+        {#if read}
+          <section class="read" aria-label={t('notebook-text-read')} data-phone-read>
+            <h3 class="overline">{t('notebook-text-read')}</h3>
+            <p class="read-words">{read}</p>
+          </section>
+        {/if}
+      {/if}
 
       {#if snippet}
         <TagsField
@@ -338,23 +353,32 @@
       {/if}
 
       {#if chips.length}
-        <section class="sources" aria-label={t('notebook-sources')} data-phone-sources>
-          <h3 class="overline">{t('notebook-sources')}</h3>
-          <div class="chips">
-            {#each chips as chip (chip.id ?? '')}
-              {@const Icon = iconOf(chip)}
-              <button
-                type="button"
-                class="chip"
-                class:wanting={!chip.source}
-                data-phone-source={chip.id ?? 'none'}
-                onclick={() => (opened = { source: chip.source })}
-              >
-                <Icon size={16} />
-                <span class="chip-words">{sourceLabel(chip.source)}</span>
-              </button>
-            {/each}
-          </div>
+        <section class="known" aria-label={t('phone-from')} data-phone-sources>
+          <h3 class="overline">{t('phone-from')}</h3>
+          {#each chips as chip (chip.id ?? '')}
+            <button
+              type="button"
+              class="line press"
+              class:wanting={!chip.source}
+              data-phone-source={chip.id ?? 'none'}
+              onclick={() => (opened = { source: chip.source })}
+            >
+              <span class="line-name">{sortName(chip.source)}</span>
+              <span class="line-value">{sourceLabel(chip.source)}</span>
+            </button>
+          {/each}
+        </section>
+      {/if}
+
+      {#if about.length}
+        <section class="known" aria-label={t('phone-about')} data-phone-known>
+          <h3 class="overline">{t('phone-about')}</h3>
+          {#each about as line (line.key)}
+            <div class="line" data-phone-known-line={line.key}>
+              <span class="line-name">{line.name}</span>
+              <span class="line-value">{line.value}</span>
+            </div>
+          {/each}
         </section>
       {/if}
     </div>
@@ -363,11 +387,12 @@
   <ToolRow
     state={current}
     {focused}
+    text={!image}
     canUndo={notebook.canUndo}
     {taking}
     onrun={run}
     onundo={() => notebook.undo()}
-    ontake={(files, from, cursor) => void takeIn(files, from, cursor)}
+    ontake={(files, from) => void takeIn(files, from)}
   />
 
   <!-- The sheets lie over the place, from the bottom of the screen. -->
@@ -497,43 +522,67 @@
     font-family: var(--font-editor, var(--font-text));
     font-size: var(--text-size);
   }
-  .sources {
+  /* The picture of an image snippet, and the words read in it. */
+  .picture {
+    margin-top: 8px;
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+  .read {
+    margin-top: 12px;
+  }
+  .read-words {
+    margin: 4px 0 0;
+    font-family: var(--font-editor, var(--font-text));
+    font-size: var(--text-size);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  /* From and About: plain lines of a name and a value, nothing between them. */
+  .known {
     margin-top: 24px;
     padding-top: 8px;
     border-top: 1px solid var(--line);
   }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 6px;
+  .known + .known {
+    margin-top: 12px;
+    border-top: none;
+    padding-top: 0;
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 4px 14px 4px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 22px;
-    background: var(--paper-raised);
-    color: var(--ink-2);
+  .line {
+    display: grid;
+    grid-template-columns: minmax(5.5em, 32%) minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: baseline;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
     font: inherit;
     font-size: var(--text-sm);
     text-align: left;
+  }
+  .line.press {
+    min-height: 44px;
     cursor: pointer;
   }
-  .chip:active {
-    border-color: var(--accent);
+  .line.press:active {
+    background: var(--paper-hover);
   }
-  .chip.wanting {
-    border-color: color-mix(in srgb, var(--warn) 55%, transparent);
-    color: var(--warn);
+  .line-name {
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
   }
-  .chip-words {
+  .line-value {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+  .line.wanting .line-value {
+    color: var(--warn);
   }
   .more {
     display: flex;

@@ -8,6 +8,15 @@ vi.mock(
   // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
   () => import('../../../node_modules/svelte/src/index-client.js'),
 );
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
+
+// The snippets the settings of Snippets are written into, none until a test reads some.
+const opened = vi.hoisted(() => ({ theNotebook: { current: null as unknown } }));
+vi.mock('$lib/notebook/open.svelte', () => opened);
 
 // What the shell says: the version, and where a setting is written.
 const system = vi.hoisted(() => ({
@@ -43,6 +52,7 @@ vi.mock('$lib/api/sync', () => ({
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { default: SettingsPlace } = await import('./SettingsPlace.svelte');
+const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
 const { languages } = await import('$lib/i18n');
 const { settings } = await import('$lib/state/settings.svelte');
 const { sync } = await import('$lib/sync/sync.svelte');
@@ -55,6 +65,7 @@ afterEach(() => {
   languages.current = 'en';
   settings.value.language = 'system';
   settings.value.theme = 'system';
+  opened.theNotebook.current = null;
   vi.clearAllMocks();
 });
 
@@ -204,6 +215,128 @@ describe('the settings of the phone', () => {
       own.radio('Dark').click();
       flushSync();
       expect(settings.value.theme).toBe('dark');
+    });
+  });
+
+  describe('the settings of Snippets', () => {
+    /** The settings, with snippets read, a box among them made to receive where one is given. */
+    async function withSnippets(prefix = '') {
+      const notebook = new Notebook();
+      notebook.load(null, []);
+      const ideas = notebook.addBox('Ideas');
+      notebook.addBox('Later');
+      if (prefix) notebook.setPrefix(prefix);
+      opened.theNotebook.current = notebook;
+      const shown = await setUp();
+      const receives = () =>
+        shown.target.querySelector<HTMLSelectElement>('[data-phone-receives]')!;
+      const field = () => shown.target.querySelector<HTMLInputElement>('[data-phone-prefix]')!;
+      const hint = () => field().closest('.field')!.querySelector('.message')!.textContent;
+      const typeIn = (words: string) => {
+        field().value = words;
+        field().dispatchEvent(new Event('input', { bubbles: true }));
+        flushSync();
+      };
+      return { ...shown, notebook, ideas, receives, field, hint, typeIn };
+    }
+
+    it('are not there while the snippets are not read', async () => {
+      const { target } = await setUp();
+      expect(target.querySelector('[data-phone-snippets]')).toBeNull();
+    });
+
+    it('stand as a section of their own after the synchronization, named Snippets', async () => {
+      const { target } = await withSnippets();
+      const root = target.querySelector('[data-phone-settings]')!;
+      expect(Array.from(root.querySelectorAll('h2')).map((h) => h.textContent)).toEqual([
+        'Synchronization',
+        'Snippets',
+        'Language',
+        'Colours',
+        'About',
+      ]);
+    });
+
+    it('offer every box for the one that receives, the one that does marked, and make the one chosen receive', async () => {
+      const { notebook, ideas, receives } = await withSnippets();
+      expect(Array.from(receives().options).map((o) => o.textContent)).toEqual([
+        'Unsorted',
+        'Ideas',
+        'Later',
+      ]);
+      expect(receives().value).toBe(notebook.receiving);
+      receives().value = ideas;
+      receives().dispatchEvent(new Event('change', { bubbles: true }));
+      flushSync();
+      expect(notebook.receiving).toBe(ideas);
+      expect(receives().value).toBe(ideas);
+    });
+
+    it('make the box that receives one step of undo, which gives it back', async () => {
+      const { notebook, ideas, receives } = await withSnippets();
+      const before = notebook.receiving;
+      notebook.undoManager.clear();
+      receives().value = ideas;
+      receives().dispatchEvent(new Event('change', { bubbles: true }));
+      flushSync();
+      expect(notebook.receiving).toBe(ideas);
+      notebook.undo();
+      flushSync();
+      expect(notebook.receiving).toBe(before);
+    });
+
+    it('follow a box made to receive elsewhere while the settings are shown', async () => {
+      const { notebook, ideas, receives } = await withSnippets();
+      notebook.receiveIn(ideas);
+      flushSync();
+      expect(receives().value).toBe(ideas);
+    });
+
+    it('show what names begin with as the document says it, and what a name then looks like', async () => {
+      const { field, hint } = await withSnippets('Idea');
+      expect(field().value).toBe('Idea');
+      expect(hint()).toMatch(/^For example Idea \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    });
+
+    it('show a name of the time alone where nothing is set', async () => {
+      const { field, hint } = await withSnippets();
+      expect(field().value).toBe('');
+      expect(hint()).toMatch(/^For example \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    });
+
+    it('write what is typed into the document as it is typed, and keep the field’s own words', async () => {
+      const { notebook, field, hint, typeIn } = await withSnippets();
+      typeIn('Owl ');
+      expect(notebook.prefix).toBe('Owl');
+      // The space just typed is still there to go on from.
+      expect(field().value).toBe('Owl ');
+      expect(hint()).toContain('For example Owl 20');
+      typeIn('Owl  notes');
+      expect(notebook.prefix).toBe('Owl notes');
+      typeIn('');
+      expect(notebook.prefix).toBe('');
+      expect(hint()).toMatch(/^For example \d{4}/);
+    });
+
+    it('name the next snippet made by what is typed, and follow a change made elsewhere', async () => {
+      const { notebook, field, typeIn } = await withSnippets();
+      typeIn('Idea');
+      const id = notebook.addTextSnippet();
+      expect(notebook.snippet(id)!.name).toMatch(/^Idea \d{4}-/);
+      notebook.setPrefix('Other');
+      flushSync();
+      expect(field().value).toBe('Other');
+    });
+
+    it('speak Bokmål when the interface does', async () => {
+      const { target } = await withSnippets();
+      languages.current = 'nb';
+      flushSync();
+      expect(target.querySelector('[data-phone-snippets] h2')!.textContent).toBe('Snutter');
+      const labels = Array.from(target.querySelectorAll('[data-phone-snippets] label')).map((l) =>
+        l.textContent!.trim(),
+      );
+      expect(labels).toEqual(['Snutter utenfra havner i', 'Navn begynner med']);
     });
   });
 

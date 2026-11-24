@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { NotebookFile } from '$lib/api/notebook';
 
@@ -17,11 +16,15 @@ vi.mock(
 );
 
 // A file is taken in by the core, which the tests have none of: what it says
-// of the file is made here, and what is done with it in the snippet is the page's.
-const taking = vi.hoisted(() => ({ takeFile: vi.fn() }));
-vi.mock('./taking', async (original) => ({
-  ...(await original<typeof import('./taking')>()),
-  takeFile: taking.takeFile,
+// of the file is made here, and what is made of it in the notebook is the page's.
+const api = vi.hoisted(() => ({
+  notebookTakePiece: vi.fn(),
+  notebookTakeWhole: vi.fn(),
+  notebookTakeDropped: vi.fn(),
+}));
+vi.mock('$lib/api/notebook', async (original) => ({
+  ...(await original<typeof import('$lib/api/notebook')>()),
+  ...api,
 }));
 
 // The scripts' hooks are set, as where the harness asked for them.
@@ -42,6 +45,7 @@ const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
 const { FIRST_BOX } = await import('$lib/notebook/model/boxes');
 const { viewsByDom } = await import('$lib/editor/ui.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
+const { pictures } = await import('$lib/figures/pictures.svelte');
 const { places } = await import('./places.svelte');
 const { default: SnippetView } = await import('./SnippetView.svelte');
 
@@ -60,7 +64,7 @@ const settle = async () => {
 
 async function setUp(fresh = false) {
   const notebook = new Notebook();
-  const id = notebook.addSnippet();
+  const id = notebook.addTextSnippet();
   // As a snippet read from the disk: nothing to undo yet.
   notebook.undoManager.clear();
   // The steps begun anew, as the page begins them when it starts: one snippet gone to from the snippets.
@@ -377,16 +381,33 @@ describe('a snippet on the phone', () => {
     expect(notebook.snippet(id)!.words).toContain('strong');
   });
 
-  it('shows the source of words taken in with none, and opens its sheet', async () => {
-    const { notebook, id, find, press } = await setUp();
-    const passage = notebook.addPassage(null, 'Found words');
-    notebook.addText(id, 'Found words', passage);
+  it('shows the source of a snippet, and opens its sheet', async () => {
+    const notebook = new Notebook();
+    const source = notebook.addSource({
+      sort: 'web',
+      url: 'https://owls.example/athena',
+      title: 'The owl of Athena',
+      read: '2026-11-15T14:03:22Z',
+    });
+    const id = notebook.addTextSnippet({ sources: [source] });
+    notebook.undoManager.clear();
+    places.begin();
+    places.go({ at: 'note', snippet: id });
+    const target = document.createElement('div');
+    document.body.append(target);
+    const view = mount(SnippetView, { target, props: { notebook, id } });
+    done = () => {
+      unmount(view);
+      target.remove();
+    };
     flushSync();
     await settle();
-    expect(find('[data-phone-source="none"]')!.textContent).toContain('No source');
-    await press('[data-phone-source="none"]');
-    expect(find('[data-phone-source-sheet]')).toBeTruthy();
-    expect(find('[data-phone-passage]')).toBeTruthy();
+    const row = target.querySelector<HTMLButtonElement>(`[data-phone-source="${source}"]`)!;
+    expect(row.textContent).toContain('The owl of Athena');
+    row.click();
+    flushSync();
+    await settle();
+    expect(document.querySelector('[data-phone-source-sheet]')).toBeTruthy();
   });
 
   it('is looked at once shown', async () => {
@@ -405,11 +426,13 @@ describe('a snippet on the phone', () => {
   });
 });
 
-describe('a snippet on the phone, with pictures and files taken in', () => {
+describe('a text snippet on the phone, with pictures taken in', () => {
   const photographed = vi.fn();
 
   beforeEach(() => {
-    taking.takeFile.mockReset();
+    api.notebookTakePiece.mockReset().mockResolvedValue(undefined);
+    api.notebookTakeDropped.mockReset().mockResolvedValue(undefined);
+    api.notebookTakeWhole.mockReset();
     photographed.mockReset();
     window.glaukopisAndroid = {
       ground: () => {},
@@ -423,130 +446,127 @@ describe('a snippet on the phone, with pictures and files taken in', () => {
     delete window.glaukopisAndroid;
   });
 
-  it('puts a picture chosen into the text as a figure, with the file as its source', async () => {
-    const { notebook, editor, press, choose } = await setUp();
-    taking.takeFile.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
+  /** The image snippets of the notebook, in the order they are kept. */
+  const images = (notebook: InstanceType<typeof Notebook>) =>
+    [...notebook.snippets.values()].filter((s) => s.kind === 'image');
+
+  it('makes an image snippet of a picture chosen, beside the snippet and not in its text, with the file as its source', async () => {
+    const { notebook, id, editor, press, choose } = await setUp();
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
     await press('[data-phone-tool="file"]');
     await choose('file', [file('plate.png')]);
-    expect(blocks(editor()!)).toContain(`figure:${HASH('a')}`);
-    const held = notebook.files.get(HASH('a'));
-    expect(held?.name).toBe('plate.png');
-    expect(notebook.sources.get(held!.source!)).toMatchObject({
+    // Nothing in the text of the snippet it was chosen in.
+    expect(blocks(editor()!)).toEqual(['paragraph:']);
+    const [image] = images(notebook);
+    expect(image.image).toMatchObject({ hash: HASH('a'), name: 'plate.png' });
+    expect(image.about.way).toBe('file');
+    expect(notebook.sources.get(image.sources[0]!)).toMatchObject({
       sort: 'file',
       name: 'plate.png',
       taken: '2026-11-15T14:03:22',
     });
+    expect(notebook.files.get(HASH('a'))?.name).toBe('plate.png');
+    expect(notebook.snippet(id)!.kind).toBe('text');
   });
 
-  it('puts a file that is no picture at the end of the snippet', async () => {
-    const { notebook, id, editor, press, choose } = await setUp();
-    taking.takeFile.mockResolvedValueOnce(taken('paper.pdf', HASH('b'), false));
+  it('says it, with Show, which goes to the image snippet', async () => {
+    const { notebook, press, choose } = await setUp();
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
     await press('[data-phone-tool="file"]');
-    await choose('file', [file('paper.pdf')]);
-    expect(notebook.fragment(id)!.toString()).toContain('<file');
-    expect(blocks(editor()!).at(-1)).toBe(`file:${HASH('b')}`);
-    expect(notebook.files.get(HASH('b'))?.name).toBe('paper.pdf');
-  });
-
-  it('puts a picture where the cursor was when the button was pressed, and else at the end', async () => {
-    const { find, editor, press, choose } = await setUp(true);
-    const view = editor()!;
-    view.focus();
-    find('[data-phone-text]')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    flushSync();
-    // Two paragraphs, the cursor in the first.
-    view.dispatch(view.state.tr.insertText('one'));
-    const paragraph = view.state.schema.nodes.paragraph;
-    view.dispatch(
-      view.state.tr.insert(
-        view.state.doc.content.size,
-        paragraph.create(null, view.state.schema.text('two')),
-      ),
-    );
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
-    flushSync();
-    taking.takeFile.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
-    await press('[data-phone-tool="file"]');
-    // The picker took the cursor away before the file came.
-    find('[data-phone-text]')!.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     await choose('file', [file('plate.png')]);
-    expect(blocks(view)).toEqual(['paragraph:one', `figure:${HASH('a')}`, 'paragraph:two']);
-
-    // Pressed with no cursor in the text: at the end.
-    taking.takeFile.mockResolvedValueOnce(taken('second.png', HASH('c'), true));
-    await press('[data-phone-tool="photograph"]');
-    await choose('photograph', [file('second.png')]);
-    expect(blocks(view).at(-1)).toBe(`figure:${HASH('c')}`);
-    expect(blocks(view).slice(0, 3)).toEqual([
-      'paragraph:one',
-      `figure:${HASH('a')}`,
-      'paragraph:two',
-    ]);
+    const told = toasts.list.at(-1)!;
+    expect(told.message).toBe('Picture added');
+    expect(told.action!.label).toBe('Show');
+    told.action!.run();
+    expect(places.current).toEqual({ at: 'note', snippet: images(notebook)[0].id });
   });
 
-  it('takes the files in their order, the first where the cursor was and the next after it', async () => {
-    const { editor, press, choose } = await setUp();
-    taking.takeFile
+  it('makes one stack of several pictures chosen, and Show goes to the stack', async () => {
+    const { notebook, press, choose } = await setUp();
+    api.notebookTakeWhole
       .mockResolvedValueOnce(taken('one.png', HASH('d'), true))
       .mockResolvedValueOnce(taken('two.png', HASH('e'), true))
       .mockResolvedValueOnce(taken('three.png', HASH('f'), true));
     await press('[data-phone-tool="file"]');
     await choose('file', [file('one.png'), file('two.png'), file('three.png')]);
-    expect(
-      blocks(editor()!)
-        .filter((b) => b.startsWith('figure'))
-        .map((b) => b.slice(-1)),
-    ).toEqual(['d', 'e', 'f']);
-    expect(taking.takeFile.mock.calls.map(([f]) => (f as File).name)).toEqual([
+    expect(notebook.stacks.size).toBe(1);
+    const stack = [...notebook.stacks.values()][0];
+    expect(stack.snippets.map((id) => notebook.snippet(id)!.image!.hash.slice(-1))).toEqual([
+      'd',
+      'e',
+      'f',
+    ]);
+    expect(api.notebookTakeWhole.mock.calls.map(([, name]) => name)).toEqual([
       'one.png',
       'two.png',
       'three.png',
     ]);
+    const told = toasts.list.at(-1)!;
+    expect(told.message).toBe('3 pictures added');
+    told.action!.run();
+    expect(places.current).toEqual({ at: 'stack', stack: stack.id });
+  });
+
+  it('lies in the stack of the snippet, after it', async () => {
+    const { notebook, id, press, choose } = await setUp();
+    const second = notebook.addTextSnippet();
+    const stack = notebook.stack([id, second])!;
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
+    await press('[data-phone-tool="file"]');
+    await choose('file', [file('plate.png')]);
+    const [image] = images(notebook);
+    expect(notebook.stacks.get(stack)!.snippets).toEqual([id, image.id, second]);
   });
 
   it('tells the Android part after a photograph that was taken in, and not after a picture chosen', async () => {
-    const { press, choose } = await setUp();
-    taking.takeFile.mockResolvedValue(taken('JPEG_1.jpg', HASH('a'), true));
+    const { notebook, press, choose } = await setUp();
+    api.notebookTakeWhole.mockResolvedValue(taken('JPEG_1.jpg', HASH('a'), true));
     await press('[data-phone-tool="file"]');
     await choose('file', [file('plate.png')]);
     expect(photographed).not.toHaveBeenCalled();
     await press('[data-phone-tool="photograph"]');
     await choose('photograph', [file('JPEG_1.jpg')]);
     expect(photographed).toHaveBeenCalledTimes(1);
+    expect(images(notebook).map((s) => s.about.way)).toEqual(['file', 'camera']);
   });
 
   it('does not tell the Android part where the photograph could not be taken in, and says so', async () => {
-    const { notebook, id, press, choose } = await setUp();
-    taking.takeFile.mockRejectedValueOnce(new Error('JPEG_1.jpg is larger than 50 MB'));
+    const { notebook, press, choose } = await setUp();
+    api.notebookTakeWhole.mockRejectedValueOnce(new Error('JPEG_1.jpg is larger than 50 MB'));
     await press('[data-phone-tool="photograph"]');
     await choose('photograph', [file('JPEG_1.jpg')]);
     expect(photographed).not.toHaveBeenCalled();
-    expect(notebook.fragment(id)!.toString()).not.toContain('<figure');
+    expect(images(notebook)).toEqual([]);
     const told = toasts.list.at(-1)!;
     expect(told.kind).toBe('error');
     expect(told.message).toBe('Some files could not be taken in');
     expect(told.detail).toBe('JPEG_1.jpg is larger than 50 MB');
   });
 
-  it('says what could not be taken in once, when all are done, and takes in the rest', async () => {
-    const { editor, press, choose } = await setUp();
-    taking.takeFile
-      .mockRejectedValueOnce(new Error('film.mov is larger than 50 MB'))
-      .mockResolvedValueOnce(taken('plate.png', HASH('a'), true))
-      .mockRejectedValueOnce(new Error('nothing.txt'));
+  it('refuses a file that is no picture in words, sends none of it, and takes in the rest', async () => {
+    const { notebook, press, choose } = await setUp();
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
     await press('[data-phone-tool="file"]');
-    await choose('file', [file('film.mov'), file('plate.png'), file('nothing.txt')]);
-    expect(blocks(editor()!)).toContain(`figure:${HASH('a')}`);
+    await choose('file', [file('paper.pdf'), file('plate.png'), file('nothing.txt')]);
+    expect(images(notebook)).toHaveLength(1);
+    // Only the picture was sent.
+    expect(api.notebookTakeWhole).toHaveBeenCalledTimes(1);
+    expect(api.notebookTakePiece).toHaveBeenCalledTimes(1);
     const errors = toasts.list.filter((m) => m.kind === 'error');
     expect(errors).toHaveLength(1);
     expect(errors[0].message).toBe('Some files could not be taken in');
-    expect(errors[0].detail).toBe('film.mov is larger than 50 MB\nnothing.txt');
+    expect(errors[0].detail).toBe(
+      [
+        'paper.pdf is not a picture. Only pictures can be added here.',
+        'nothing.txt is not a picture. Only pictures can be added here.',
+      ].join('\n'),
+    );
   });
 
   it('has the two buttons not there to be pressed while a file is taken in', async () => {
     const { find, press, choose } = await setUp();
     let free: (value: NotebookFile) => void = () => {};
-    taking.takeFile.mockImplementationOnce(
+    api.notebookTakeWhole.mockImplementationOnce(
       () => new Promise<NotebookFile>((resolve) => (free = resolve)),
     );
     await press('[data-phone-tool="file"]');
@@ -555,6 +575,7 @@ describe('a snippet on the phone, with pictures and files taken in', () => {
       expect(find<HTMLButtonElement>('[data-phone-tool="file"]')!.disabled).toBe(true),
     );
     expect(find<HTMLButtonElement>('[data-phone-tool="photograph"]')!.disabled).toBe(true);
+    await vi.waitFor(() => expect(api.notebookTakeWhole).toHaveBeenCalled());
     free(taken('plate.png', HASH('a'), true));
     await pending;
     await vi.waitFor(() =>
@@ -563,37 +584,40 @@ describe('a snippet on the phone, with pictures and files taken in', () => {
     expect(find<HTMLButtonElement>('[data-phone-tool="photograph"]')!.disabled).toBe(false);
   });
 
-  it('puts nothing and tells nothing where the snippet is gone while the file is taken in', async () => {
+  it('keeps the photograph in the box that receives where the snippet is gone while it is taken in', async () => {
     const { notebook, id, press, choose } = await setUp();
     let free: (value: NotebookFile) => void = () => {};
-    taking.takeFile.mockImplementationOnce(
+    api.notebookTakeWhole.mockImplementationOnce(
       () => new Promise<NotebookFile>((resolve) => (free = resolve)),
     );
     await press('[data-phone-tool="photograph"]');
     const pending = choose('photograph', [file('JPEG_1.jpg')]);
-    await vi.waitFor(() => expect(taking.takeFile).toHaveBeenCalled());
+    await vi.waitFor(() => expect(api.notebookTakeWhole).toHaveBeenCalled());
     notebook.deleteSnippets([id]);
     free(taken('JPEG_1.jpg', HASH('a'), true));
     await pending;
     await settle();
-    expect(notebook.files.has(HASH('a'))).toBe(false);
-    expect(photographed).not.toHaveBeenCalled();
+    // The photograph is taken, and what was taken is kept; the Android part may remove its file.
+    expect(images(notebook)).toHaveLength(1);
+    expect(photographed).toHaveBeenCalledTimes(1);
   });
 
-  it('takes a file in by the hook of the scripts, as the picker does, with no cursor', async () => {
-    const { editor } = await setUp();
-    taking.takeFile.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
+  it('takes a picture in by the hook of the scripts, as the picker does', async () => {
+    const { notebook } = await setUp();
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('plate.png', HASH('a'), true));
     const hooks = (
       window as unknown as {
-        __glaukopisPhone: { file(name: string, content64: string): Promise<void> };
+        __glaukopisPhone: {
+          file(name: string, content64: string): Promise<void>;
+          picture(name: string, content64: string): Promise<void>;
+        };
       }
     ).__glaukopisPhone;
+    expect(hooks.picture).toBe(hooks.file);
     await hooks.file('plate.png', btoa('png bytes'));
     await settle();
-    const [given] = taking.takeFile.mock.calls[0] as [File];
-    expect(given.name).toBe('plate.png');
-    expect(given.size).toBe(9);
-    expect(blocks(editor()!)).toContain(`figure:${HASH('a')}`);
+    expect(api.notebookTakeWhole.mock.calls[0][1]).toBe('plate.png');
+    expect(images(notebook)).toHaveLength(1);
   });
 });
 
@@ -607,7 +631,7 @@ describe('a snippet arrived at from outside', () => {
       photographed: () => {},
     };
     const notebook = new Notebook();
-    const id = notebook.addSnippet();
+    const id = notebook.addTextSnippet();
     notebook.undoManager.clear();
     places.begin();
     places.arrive({ at: 'note', snippet: id });
@@ -627,5 +651,184 @@ describe('a snippet arrived at from outside', () => {
     await settle();
     expect(places.current).toEqual({ at: 'notes' });
     expect(leave).not.toHaveBeenCalled();
+  });
+});
+
+/** A snippet of a notebook, mounted as the page shows it, with the steps begun anew. */
+async function showSnippet(notebook: InstanceType<typeof Notebook>, id: string) {
+  notebook.undoManager.clear();
+  places.begin();
+  places.go({ at: 'note', snippet: id });
+  const target = document.createElement('div');
+  document.body.append(target);
+  const view = mount(SnippetView, { target, props: { notebook, id } });
+  done = () => {
+    unmount(view);
+    target.remove();
+  };
+  flushSync();
+  await settle();
+  const q = <E extends HTMLElement = HTMLElement>(selector: string) =>
+    target.querySelector<E>(selector);
+  return { target, q };
+}
+
+describe('an image snippet on the phone', () => {
+  const image = { hash: HASH('a'), extension: 'png', name: 'plate.png' };
+
+  beforeEach(() => {
+    vi.spyOn(pictures, 'of').mockReturnValue({ url: 'blob:plate', state: 'shown' });
+    api.notebookTakePiece.mockReset().mockResolvedValue(undefined);
+    api.notebookTakeDropped.mockReset().mockResolvedValue(undefined);
+    api.notebookTakeWhole.mockReset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows its picture as wide as the screen, under its name, and has no text to write in', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image, { name: 'The plate' });
+    const { q } = await showSnippet(notebook, id);
+    expect(q<HTMLInputElement>('[data-phone-name]')!.value).toBe('The plate');
+    const picture = q('[data-phone-picture]')!;
+    expect(picture.querySelector('img')!.getAttribute('src')).toBe('blob:plate');
+    expect(picture.querySelector('.thumb')!.classList.contains('whole')).toBe(true);
+    expect(q('[data-phone-text]')).toBeNull();
+    // Under the name, before the tags.
+    const name = q('[data-phone-name]')!;
+    const tags = q('[data-tag-field]')!;
+    expect(name.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(picture.compareDocumentPosition(tags) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('has the tools of a picture only: Picture, Photograph and Undo', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const { target } = await showSnippet(notebook, id);
+    const tools = [...target.querySelectorAll<HTMLElement>('[data-phone-tool]')];
+    expect(tools.map((b) => b.dataset.phoneTool)).toEqual(['file', 'photograph', 'undo']);
+  });
+
+  it('says the words read in its image under it where it has been read, and nothing where it has not', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const { q } = await showSnippet(notebook, id);
+    expect(q('[data-phone-read]')).toBeNull();
+    notebook.holdFile(image, null);
+    notebook.setFileText(HASH('a'), 'Grey-eyed Athena\nand her owl');
+    flushSync();
+    await settle();
+    const words = q('[data-phone-read]')!;
+    expect(words.textContent).toContain('Text read');
+    expect(words.querySelector('.read-words')!.textContent).toBe('Grey-eyed Athena\nand her owl');
+    // Between the picture and the tags.
+    expect(q('[data-phone-picture]')!.nextElementSibling).toBe(words);
+  });
+
+  it('says where it came from and what else is known of it, plainly, each a name and a value', async () => {
+    const notebook = new Notebook();
+    const source = notebook.addSource({
+      sort: 'file',
+      name: 'IMG_0001.jpg',
+      taken: '2026-11-15T14:03:22',
+    });
+    const id = notebook.addImageSnippet(image, {
+      made: '2026-11-15T14:03:22.000Z',
+      sources: [source],
+      about: { way: 'camera', device: 'Pixel 8', writer: 'Ada Lovelace', caption: 'The plate' },
+    });
+    const { q } = await showSnippet(notebook, id);
+    const from = q(`[data-phone-source="${source}"]`)!;
+    expect(from.querySelector('.line-name')!.textContent).toBe('File');
+    expect(from.querySelector('.line-value')!.textContent).toBe('IMG_0001.jpg');
+    const line = (key: string) => q(`[data-phone-known-line="${key}"]`);
+    expect(line('way')!.querySelector('.line-name')!.textContent).toBe('How');
+    expect(line('way')!.querySelector('.line-value')!.textContent).toBe('Photographed');
+    expect(line('device')!.querySelector('.line-value')!.textContent).toBe('Pixel 8');
+    expect(line('writer')!.querySelector('.line-value')!.textContent).toBe('Ada Lovelace');
+    expect(line('caption')!.querySelector('.line-value')!.textContent).toBe('The plate');
+    expect(line('made')!.querySelector('.line-name')!.textContent).toBe('Collected');
+    expect(line('made')!.querySelector('.line-value')!.textContent).toMatch(/2026/);
+    expect(line('program')).toBeNull();
+  });
+
+  it('opens the sheet of a source where its line is pressed', async () => {
+    const notebook = new Notebook();
+    const source = notebook.addSource({ sort: 'file', name: 'IMG_0001.jpg' });
+    const id = notebook.addImageSnippet(image, { sources: [source] });
+    const { q } = await showSnippet(notebook, id);
+    q<HTMLButtonElement>(`[data-phone-source="${source}"]`)!.click();
+    flushSync();
+    await settle();
+    expect(document.querySelector('[data-phone-source-sheet]')).toBeTruthy();
+  });
+
+  it('has a picture chosen made an image snippet beside it, in its stack after it', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const second = notebook.addTextSnippet();
+    const stack = notebook.stack([id, second])!;
+    const { target } = await showSnippet(notebook, id);
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('other.png', HASH('b'), true));
+    const input = target.querySelector<HTMLInputElement>('[data-phone-input="file"]')!;
+    Object.defineProperty(input, 'files', { configurable: true, value: [file('other.png')] });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    await settle();
+    const [, made] = notebook.stacks.get(stack)!.snippets;
+    expect(notebook.snippet(made)!.image!.hash).toBe(HASH('b'));
+    expect(notebook.stacks.get(stack)!.snippets).toEqual([id, made, second]);
+  });
+
+  it('keeps the keyboard down at Enter in its name, and keeps the name written', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const { q } = await showSnippet(notebook, id);
+    const field = q<HTMLInputElement>('[data-phone-name]')!;
+    field.focus();
+    field.value = 'A plate ';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
+    flushSync();
+    expect(notebook.snippet(id)!.name).toBe('A plate');
+    expect(document.activeElement).not.toBe(field);
+  });
+});
+
+describe('what is known of a text snippet on the phone', () => {
+  it('is said under its text as it is under a picture: From, then About', async () => {
+    const notebook = new Notebook();
+    const source = notebook.addSource({
+      sort: 'web',
+      url: 'https://owls.example/athena',
+      title: 'The owl of Athena',
+      read: '2026-11-15T14:03:22Z',
+    });
+    const id = notebook.addTextSnippet({ sources: [source], about: { way: 'selection' } });
+    const { q } = await showSnippet(notebook, id);
+    const from = q(`[data-phone-source="${source}"]`)!;
+    expect(from.querySelector('.line-name')!.textContent).toBe('Web page');
+    expect(from.querySelector('.line-value')!.textContent).toBe('The owl of Athena');
+    expect(q('[data-phone-known-line="way"] .line-value')!.textContent).toBe(
+      'A selection of a page',
+    );
+    const text = q('[data-phone-text]')!;
+    expect(text.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('has no line From where it has no source, and says no more than it knows', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addTextSnippet();
+    const { q } = await showSnippet(notebook, id);
+    expect(q('[data-phone-sources]')).toBeNull();
+    // Only when it was collected: nothing else is known of it.
+    const keys = [...document.querySelectorAll<HTMLElement>('[data-phone-known-line]')].map(
+      (l) => l.dataset.phoneKnownLine,
+    );
+    expect(keys).toEqual(['made']);
   });
 });
