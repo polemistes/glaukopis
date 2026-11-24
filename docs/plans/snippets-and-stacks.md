@@ -1,0 +1,218 @@
+# Snippets and stacks — the build plan
+
+From the owner's words of 2026-11-24 (the last section of `docs/brief.md`: read it first, every quotation and what they settle). This is the plan of the whole: the notebook becomes **Snippets**, a note becomes a **snippet** that is one thing, and snippets are gathered in **stacks** that go into a map as elements. Nothing is built. Each stage is given its detailed part here (the files, the words, the checks) when it is begun, after the code it touches has been read, and its record when it is built, as `docs/plans/the-notebook.md` and `docs/plans/an-app-for-android.md` were. The next free record is 0125.
+
+For whoever builds it: read `CLAUDE.md`, then the brief's sections of 2026-11-15 (the notebook), 2026-11-22 (the app for Android) and 2026-11-24, then records 0101 to 0105, 0109, 0110 and 0121 to 0124 as each stage touches them. Build the stages in their order, one at a time; each leaves an application that works. Commit every step. Where this plan and the code disagree about what stands in the code, the code is right and the plan is mended in the same commit.
+
+## What it is
+
+Snippets is the place for what is collected, where the notebook was: in the library, between References and Files. A **snippet** is one thing collected: a piece of text or an image. It has a name, and it remembers as much as it can of where it came from. Snippets lie in **boxes**, each a surface to sort them on. Snippets that belong together are put in a **stack**: a name and snippets in order, with stacks in it. A stack has the shape of a branch of a map and nothing else of one, and it goes into a map as elements.
+
+Three uses the owner described are what it is judged by:
+
+1. **A book from page images.** Every page of a book is cut out, by the phone's camera or the plugin, read, and made a PDF.
+2. **Sorting towards a project.** Images and texts are sorted on a surface, what is relevant is chosen, the images with text are read, and what is needed is gathered into a structure that goes into a map.
+3. **A presentation.** Snippets are thrown together on pages, each page an element of a map. The kind of document is not this plan's (see *Left out*); what this plan gives it is the stack of stacks that becomes those elements.
+
+All three need the same one thing from Snippets, a gathering in order that becomes elements, and differ in what happens after.
+
+## Decided by the owner
+
+1. **The names**: *Snippets* and *snippet*; in Bokmål *Snutter* and *snutt*.
+2. **A snippet is a piece of text or an image**, and nothing else.
+3. **A file that is neither goes to Files**, not into Snippets.
+4. **Every snippet has a name.** Where the writer gives none, the name is the time stamp, which sorts in the right order. The time is part of what is known of the snippet as well.
+5. **A setting for what such names begin with** (a prefix), beside the box that receives.
+6. **A snippet collects as much as it can of where it came from** when it is collected: from the plugin the page's address and title, the time, who made it; from the phone what the photograph says of itself, which phone and who.
+7. **A text snippet is not a quotation by itself, and its source is not a reference by itself.** "A text snippet is just that, a piece of text, which remembers as much as it can about where it came from. How to use that information must be up to the user from time to time."
+8. **A snippet is not an element** (as a note was not, 2026-11-15), and it is to be seamless to add a text snippet anywhere in a map as an element; an image snippet too, as an element with the snippet's name that holds just the image.
+9. **The stack** (*bunke*): a gathering of snippets that has "much of what elements have, but not what pertains to a map", in which one may lie under another, and which goes into a map as an element. A snippet lies in one place: loose in its box or in one stack.
+10. **The box keeps its name** and stays what it is. One box receives, as now.
+
+## Proposed, and not confirmed
+
+The assistant's, read by the owner in the conversation and not objected to, or chosen in this plan. They are told again when they are built, with the other choices that await the owner.
+
+1. **The place is named by what it holds**, *Snippets*, as *References* and *Files* beside it are. No word for the whole is shown.
+2. **Where an area is cut.** The plugin cuts an area of a page; the window of a snippet cannot see the browser, and an app on a phone cannot see another app. On a phone a picture or a screenshot is shared to the app.
+3. **The whole page is kept**, as a command of the plugin, and arrives as a stack named by the page: its texts and its images in their order.
+4. **The stack takes over from Join** as the way to make a unit, and keeps each snippet as it was. Join stays for text snippets. Divide stays.
+5. **What is known of a snippet stays in Snippets.** Only what the writer puts into a text leaves.
+6. **A PDF is made of a stack of images directly**, with no project and no typesetting: each image a page, the text read laid unseen under it.
+7. **The order of the stages** below.
+
+## What stands in the code today
+
+Read on 2026-11-24, each to be read again by whoever builds on it.
+
+- **The document** (`src/lib/notebook/model/notebook.svelte.ts`): one Yjs document with `notes` by id (each a map: `body`, a text of the editor; `name`; `made`; `went`; `box`; `at`, `width`, `height`; `tags`; `seen`), `sources` (plain records of four sorts: `web`, `reference`, `file`, `words`), `passages` (where words taken in came from and how they read then), `files` (by hash: name, extension, `source`, `taken`, `madeFrom`, the words read in it as `text`), `boxes`, `links`, `starts`. It is kept on disk as a project's is (`crates/core/src/notebook.rs`), under `notebook/` of the data folder.
+- **A note is a sheet of anything.** What it holds is read as **pieces** (`model/pieces.ts`): the writer's own paragraphs, a passage (words with the mark `taken`), a figure, a file (the block `file`). The source hangs on the passage or on the file, not on the note.
+- **The ways out are one conversion** (`out.ts`): a passage arrives as paragraphs of the kind *Quotation* with the citation of its source, and a source that is no reference is made one first (`referenceOf`). This is what decision 7 takes away as the rule. A note dropped on an element whose text is not being written goes to the end of that text (`piecesIntoElement`, called from `project/text/MapText.svelte` and `project/diagram/MapDiagram.svelte`).
+- **A note without a name** is shown by how it begins (`beginsOf`).
+- **The box that receives** is said in the document (`receives` on a box, `model/boxes.ts`), set from the menu of a box (*Notes from outside come here*), so it is the same on every device.
+- **Ways in**: the inbox (`crates/core/src/notebook/inbox.rs`, `src/lib/notebook/inbox.ts`) with six kinds (`page`, `selection`, `image`, `region` from the plugin; `note` from the window; `shared` from the phone); files dropped or added and a paste outside a text (`taking.ts`); words or a marked part of a file read (`from-file.ts`); the import of other programs' notes (`importing.ts`, `crates/core/src/import/notes/`); on the phone `src/lib/phone/taking.ts` and `asked.ts`.
+- **What a file says of itself** (`crates/core/src/notebook/facts.rs`): its time, and of a photograph when and where it was taken. Nothing of the camera or the size.
+- **The plugin** (`extension/firefox/`, version 1.0.3): the selection or the page (Ctrl+Alt+N), a part of the page as a picture (Ctrl+Alt+P), the page whole, an image from its menu. A page comes as its readable text, without its images.
+- **Join and Divide** (`model/joining.ts`, `dividing.ts`). **The surface** (`surface/`), with the strip of notes not yet placed. **The list in the document pane** (`NotesPanel.svelte`, `NoteCard.svelte`).
+- **Elements in a form another project can take** (`project/model/portable.ts`: `PortableElement` with a name, a text as blocks and children; `makePortable` puts them into a project at a place). This is the seam a stack goes through.
+- **The form of the texts** (`editor/form.ts`, record 0111; `FORM` is 2): a document of a later form is not opened by an earlier version, and a device that meets one in its home stops synchronizing and says *Update is needed for synchronization* (record 0120, its addendum of 2026-11-23).
+- **A PDF made searchable** (`crates/core/src/ocr/searchable.rs`): Tesseract's page of text alone laid over each page.
+- **The phone** shows the same document on a page of its own (`src/lib/phone/`), and holds the notes and the files they hold.
+- **The writer's name** is in the settings (first name, last name, organisation, email, ORCID: `state/settings.svelte.ts`). **A device's name** is known where it has joined a home (`Joined.name`, `crates/core/src/sync/kept.rs`).
+- **The words**: `locales/<tag>/notebook.ftl` and the phone's and the plugin's own; nine languages are offered.
+
+## The design, part by part
+
+### A snippet
+
+- **Two kinds, said by the snippet**: `text` and `image`. A text snippet is a text as the texts are (paragraphs of kinds, lists, tables, equations, notes), without figures. An image snippet is one image of the store, by its hash, with the words read in it where it has been read.
+- **A picture put into a text snippet** (pasted, dropped, chosen) is made an image snippet of its own beside it: after it in its stack, or next to its card.
+- **Its sources are the snippet's.** A snippet has the sources it came from, nearly always one, none for what the writer wrote. The records of sources stay as they are, shared by all that came from one place. Passages and the mark `taken` go: a text snippet taken in keeps, of itself, how it read when it was collected, so that it can still say it was changed and bring the first reading back.
+- **It says where it went**, as a note does.
+
+### Names
+
+- **A name is always there.** Where none is given when a snippet is made, it is what the setting says names begin with, a space, and the time: `2026-11-24 14:32:07`, in the time of the device. It is real text from the first moment, changed as any name.
+- **Which time**: of a photograph that says when it was taken, that time; of anything else, when it was collected. So photographs brought in from a camera stand in the order they were taken.
+- **Two of one second**: the second and later get ` 2`, ` 3` after the time. Wherever names are sorted, numbers in them are compared as numbers.
+- **What is made as part of a whole** (a page, an import) is named by what it has (the heading it stood under, the file's name) where it has something, else by the time as above.
+- **The lists** show, under a name, a line of what the snippet holds or its picture, since a time says nothing of the content. They sort by time unless the writer sorts by name.
+- **A stack** is named the same way where it is given no name.
+
+### What is known of a snippet
+
+Collected when it is collected, never asked for, and shown as a plain list under the snippet: *From* (its sources) and *About* (the rest), each a name and a value, nothing explained.
+
+| Of | What |
+| --- | --- |
+| Every snippet | When it was collected; the way it came (written here, pasted, a file, the plugin's selection, area, image or page, the window, shared on a phone, the camera, a file read in Glaukopis, an import and from which program); the device (its name among the writer's devices where it has joined a home, else the computer's own name; of a phone its model); the writer's name as the settings have it, where they have one. Never the email. |
+| A page of the web | Its address, its title and when it was read, as now; and what the page says of itself in its head: the author, when it was published, the site's name, its language, a DOI. For a selection, the address that leads back to the very words. For an image, its own address, what it says it shows, and its caption. |
+| A photograph or image file | Its name and time, when and where it was taken, as now; and the camera's make and model, the size in pixels, which way it was held. |
+| What was shared on a phone | The app it came from, where Android says it. |
+| A file read in Glaukopis | The reference and the page, as now. |
+
+**It stays in Snippets.** Nothing of *About* goes into a project, a document or a shared project. What goes with an image into the library is its origin (the address or the file's name), as now.
+
+### Boxes and stacks
+
+- **A box** is as it is: a surface, or a list, with what is not yet placed at its edge.
+- **A stack** lies in a box, on its surface where it is put. It has a name and what it holds in order: its snippets first, then the stacks in it, as an element's text stands before its sub-elements. A snippet or a stack lies in one place.
+- **Made** from snippets selected (*Stack*, in the menu and by a key), and added to by dragging a card onto it, at the place pointed at. Dropping one loose card on another makes nothing: a stack is never made by accident.
+- **On the surface** it is a column under its name: its cards one under another, the stacks in it set in. Its head folds it. A stack that holds more than a screenful is drawn folded, with how many it holds, and is never drawn card by card there (`CLAUDE.md`, *Many of a thing*).
+- **Opened alone**, from its head or from the column of boxes, where the stacks of a box stand under it: its snippets in order as a list that draws only what is in view, reordered by dragging, each opened as a snippet is. Here stand what is done to the whole: into a project, the reading of text, a PDF.
+- **Taken apart**, its snippets lie loose where it was. **Deleted**, it goes with what it holds, with Undo in the message as for snippets.
+- **Tags** are on snippets, not on stacks. **Links** are drawn between cards, a snippet or a stack.
+- **Join** makes one text snippet of several text snippets, with the sources of all; with an image among those selected it is not offered, and *Stack* is. **Divide** is as it is.
+
+### Into a map
+
+One rule: **dropped among elements it is an element; dropped in a text it is text.**
+
+- **A snippet dropped in the tree of the text view or on the diagram** is a new element where it is dropped, as an element dragged there would stand: its name the snippet's name; its text the snippet's text, or of an image snippet one figure.
+- **A stack dropped there** is an element with its name, the text made of its snippets in order (text as it is, an image as a figure), and each stack in it an element under it, the same way down.
+- **Dropped in a text being written**, a snippet is content at the point, as now, and a stack is its snippets one after another.
+- **Text arrives as text**: no kind *Quotation*, no citation, no reference made. Two things the writer may ask for instead, each a command and never a rule: *Make a reference* of a source (as the window of a source has it), and *Put in as a quotation*, which is what the conversion does today.
+- **An image** becomes a file of the library when it goes into a text, with its origin, as now.
+- **The snippet or the stack stays** and says where it went.
+- It is built on `portable.ts`: a stack is read into `PortableElement`s and put in by `makePortable`, so that what a map takes from Snippets is what it takes from another map.
+
+### Collecting
+
+- **The plugin**: the page's own words about itself, the address back to a selection, an image's address and caption (above). *The same area again*: the area marked last in this tab is cut again with one key, and what is cut so lies in one stack. *The page whole* arrives as a stack: its texts in order with the images the page lets be drawn between them; images it does not let be drawn are left out and counted. Nothing is fetched, as now.
+- **The phone**: *Photograph* goes on until Back, and what was taken in one go lies in one stack; a picture or a screenshot shared is an image snippet, words shared a text snippet; the model of the phone and what the photograph says of itself are kept. A file that is neither is not taken, and the app says so: a phone has no Files.
+- **The window** (`glaukopis --note`): where one writes a text snippet. With pictures in it, it arrives as a stack of its text and its pictures in order.
+- **On the page**: New snippet, a paste, files dropped. A file that is neither text nor image is put in Files, said in a message with **Show**.
+- **From a file read**: as now, a text snippet or an image snippet with the reference and the page.
+- **Import from other programs**: a note of one kind is a snippet; a note of text and pictures a stack named as the note; its other files go to Files, in a folder named as the import.
+
+### A book from a stack
+
+- **Read text** on a stack, or on images selected, reads each image as an image is read today, and keeps the words with it. *Make text of it* puts, after each image, a text snippet of the words read, with the image's sources.
+- **Make a PDF** on a stack: its images in order, each a page of the image's own size; the words read laid unseen under each, by what makes a scanned PDF searchable today; text snippets are passed over, and the message says how many pages were made. The file goes to Files. Where every image has the same source and it is a reference, the file is given to that reference; else the writer gives it one as for any file.
+- **Photographs of pages taken with a phone are measured first**, on a computer, before anything is built for them (the plan of the app says the same): how well they are read as they are, and what straightening would win. What comes of it is told to the owner; a straightening of perspective is not promised here.
+
+### What becomes of what is there
+
+- **A note of one kind** (text alone; or one picture and nothing else) is a snippet of that kind with the same id: its place, tags, links and what became of it are kept.
+- **A note of several** becomes a stack with the note's id and name, where the note lay, holding a snippet for each piece in order; the tags go to each snippet, what became of the note to the stack.
+- **A passage** gives its snippet its source and how it first read. **A file in a note** that is no image becomes a file of the library, and its block goes.
+- **A note without a name** is named by when it was collected.
+- **It is a rule of reading, not a single act**: whenever a note in the old shape is met (from a device not yet updated, from the inbox, from a note kept unsent in the window), it is brought to the new the same way. What it makes has ids worked out from the note's id and the place of the piece, so that two devices that do it apart make the same things, and they come together as one.
+- **The document is of a later form from then**, by the guard that is there, so that no earlier version opens it or takes in its changes, and an earlier device says that an update is needed.
+
+## The stages
+
+Each ends with the checks of `CLAUDE.md` (steps 2 and 3, the scripts of the parts it touched, `languages` where words were added), the guide, the words in English and Bokmål, a record, and `CLAUDE.md` kept true where the map changed.
+
+### Stage 1 — the words
+
+Nothing behaves differently. Everything the writer sees says *Snippets*, *snippet*, *Snutter*, *snutt*: the Fluent files in English and Bokmål, the phone's words and Android's string resources, the plugin's words, the guide, the launcher and the command (`glaukopis --snippet`, on Linux `glaukopis-snippet`; the old ones kept working), the page of packages. In the code the thing collected is a snippet too (types, functions, components, their files); the store keeps the name `notebook` in the code, on disk, in the commands, in the home on the server and in the document's own maps, since renaming those wins nothing and risks what is kept. The scripts in `e2e/` that find things by their words are changed with them. `locales/GLOSSARY.md` gets the words.
+
+Checked by: the scripts `notebook*`, `note-window`, `phone-notes`, `phone-note`, `languages`.
+
+### Stage 2 — stacks
+
+With snippets still as notes are. The document gains `stacks` and, on a snippet and on a stack, the stack it lies in and its order there. Read with care: a stack that is gone leaves its snippets loose and not placed in its box; two stacks each in the other are parted by a rule that every device reads the same. The surface draws a stack as a column, folded where it is long; the list draws it as a group; the column of boxes shows the stacks of a box; a stack is opened alone. Stack, add by dragging, reorder, take apart, delete, name, move to another box with all it holds. Links end at stacks too. The phone lists a stack as a row that opens to what it holds, and moves a snippet into one. The readable copy as Org has a stack as a heading with what it holds under it.
+
+Checked by: tests of the model (order, nesting, the two rules of reading, undo); a new script for stacks on the surface and in the list; a script that holds a stack of a thousand snippets to be opened and scrolled without a wait; `notebook-surface`, `notebook-boxes`, `phone-notes`.
+
+### Stage 3 — one thing each
+
+The model of *A snippet*, *Names* and *What is known of a snippet* above, and *What becomes of what is there*: kinds, sources on the snippet, the first reading, names always, the record of what is known; the rule of reading that brings the old shape to the new; the form raised. The page: a text snippet in the editor, an image snippet shown with its name, its sources, what is known of it and the words read in it; the lists with a line or a picture under the name. The ways in each make snippets of one kind, and a stack where a thing holds several. Files that are neither go to Files. The conversion on the way into a text gives text as text; *Put in as a quotation* and *Make a reference* are commands. Join is for texts. The settings get a section *Snippets* with the box that receives and what names begin with, both kept in the document so that the phone has them, and the phone's settings show the same. The filters ask for text or image, not for what a note holds. The importers, the Org copy, the search through everything and the phone's page follow the model. The core reads the camera, the size and the direction of a photograph.
+
+The risk of the whole plan is here: it changes what is kept. Before the rule of reading is trusted it is run, in tests, over documents made by the code as it is today, of every shape a note can have, twice over and on two documents apart that are then brought together.
+
+Checked by: those tests; `notebook`, `notebook-out`, `notebook-finding`, `notebook-import`, `notebook-plugin`, `notebook-from-file`, `note-window`, `notebook-search`, the `phone-*` scripts; `crates/server/tests/synchronization.rs` with a notebook of the old shape on one device and the new on another.
+
+### Stage 4 — into a map
+
+The rule of *Into a map*: a snippet or a stack dragged from the list in the document pane or from the page of Snippets, dropped in the tree, on the diagram or in a text; the list in the document pane shows boxes, stacks and snippets, and what is dragged is a snippet or a stack whole. What went where is said on the snippet and the stack.
+
+Checked by: tests of the reading of a stack into elements; a new script (a text snippet, an image snippet and a stack of stacks into the tree and onto the diagram, one step of undo each); `notebook-out`, `maps`, `tree-keys`, `ordering`.
+
+### Stage 5 — collecting
+
+The plugin: what the page says of itself, the address back to a selection, the same area again, the page whole as a stack; a new version of it, which the owner signs (`packaging/firefox/README.md`). The phone: the camera that goes on, what is known of the phone and the photograph, and a file that is neither refused in words. The window's words and what it sends.
+
+Checked by: `notebook-plugin`, the plugin's own tests, the trial in a real Firefox as record 0102 has it; `phone-collect` and `e2e/android/collect.mjs`, `share.mjs`.
+
+### Stage 6 — a book from a stack
+
+*Read text* on many, *Make text of it*, *Make a PDF*. First of all the measuring of photographs of pages, whose findings are told before anything is built on them.
+
+Checked by: tests in the core of a PDF made of images (the pages, their sizes, the text found in it); a new script; `ocr`'s scripts as the change reaches them.
+
+### Stage 7 — the other languages, and given out
+
+The seven other languages offered are translated in a round, each message with its comment; the guide is read whole; every script is run as a capped unit before a release, which is the owner's to ask for.
+
+## What may go wrong
+
+- **What is kept is changed.** A fault in the rule of reading loses what the owner has collected. It is tested over real shapes before it is trusted (stage 3), a state of the notebook is kept from before it is first applied, and it is tried on a copy of a real notebook in a folder of its own, never in the owner's data folder.
+- **Devices of two versions on one home.** Without the form raised, an earlier phone would go on writing notes in the old shape into a document the computer has changed. With it raised, the phone stops and says why; and the rule of reading takes what it wrote before it stopped.
+- **Many of a thing.** A stack of a book is hundreds of images. Nothing may draw or measure them one by one where they are not in view, on the surface, in the list or on the phone.
+- **The schema.** The mark `taken` and the block `file` are no longer made. They are left in the schema of the texts until no document can hold them, since an editor takes out of a document, for good, what its schema does not know.
+- **The plugin and the pages.** Many pages do not let their images be drawn; the whole page then comes without them, and says so.
+
+## Left out
+
+- **The presentation**: a kind of document in which each element is a page, and a choice for each page of how what is on it stands. It is a matter of documents, not of Snippets, and gets a plan of its own. This plan leaves it what it needs: a stack of stacks that becomes its elements.
+- **Cutting an area of the screen outside the browser**, which no window of Glaukopis can know the page of.
+- **Cropping on the phone**, beyond what Android's own sharing of a screenshot gives.
+- **The trash for snippets** (the owner's word of 2026-11-23): still to come, and stacks go into it as snippets do.
+- **A straightening of photographed pages**, until it has been measured.
+
+## For the owner
+
+1. **A photograph carries where and with what it was taken inside the file itself.** When an image of the library goes into a shared project or an exported document, the file goes as it is, as far as was read. This is so today for every photograph in the library, not only for snippets, and is not changed by this plan: whether such a file is to be cleaned on its way out is asked apart.
+2. **The plugin is signed again** when stage 5 is done, under the same id, with the name *Glaukopis Snippets*.
+3. **The key for *The same area again***, and the key for *Stack*, are chosen in the building and told.
+4. **What a stack of one page of the web is named** (the page's title) and what its parts are named (a heading, else the time).
+
+## What holds throughout
+
+- A snippet is one thing. A stack is the unit. A box is where they lie.
+- Nothing is given a meaning the program cannot know: a text is not a quotation and a source is not a reference until the writer says so.
+- Where everything came from is kept, and stays in Snippets.
+- The plain interface first, few words, nothing explained that should be obvious.
+- The owner's real data folder is never read or written; every trial has a folder of its own.

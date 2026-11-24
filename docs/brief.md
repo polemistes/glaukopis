@@ -2069,3 +2069,59 @@ Answered when the words were shown:
   notebook is of a later form. Not yet built: for the next stage.
 - **What a picture in a note is**: undecided. A picture in a note is to be
   usable in a document.
+
+## 2026-11-24 — snippets and stacks
+
+Of the notebook, after it had been in use for a week, asked as suggestions
+to be reviewed before anything was done:
+
+> The notebook system is starting to work ok, but there are quite a few details and bigger issues to fix. Here are some suggestions that I want you to review and comment on before we act on them: First the name. Notebook and notes are problematic terms in English, and do not really say what I want this to be. What about snippet and snippets? Snutt og snutter in Norwegian? A snippet is either a piece of text or an image. It is collected through the different collection channels (the firefox plugin, the andoid app or the standalone snippet window), or it is added on the snippet page. The standalone snippet window and the android app should then either make a text snippet of selected text or an image snippet by selecting an area of the browser window. I am not sure if we still want to be able to catch a whole webpage. In that case it must take both the text and the images and store them in separate snippets in a box (maybe we will call the box scrapbook or scratchpad). All snippets should have a name. If the user does not provide a name, let the name be a time stamp. Snippets should collect as much relevant matadata as possible when it is collected. For example, when making a snippet in the firefox plugin, the url of the webpage should of course be collected, but also the title of the page, the time the snippet is made and the name of the user making it. There could be other things that I have not thought of. When making a photo snippet from the phone, make use of the exif information, and it should be recored which phone and which user has made the snippet. Now, what to do with the snippets? Now it is possible to place snippets of a box on a canvas and move them around to find some order in them. But what to do from there? I have insisted earlier that snippets are not elements, and I think that should continue to hold to some degree. But it should be seamless to add a text snippet anywhere in a map as an element. Perhaps also an image snippet, which will result in an element with the snippet's name containing just the image. But the real power of the snippet system would be if we could build more complex collections of snippets before adding these to a map as an element of its own. Such collections would have much of what elements have, but not what pertain to a map, of course, before it is added to a map. I am uncertain about how this should be constructed, and would like you to help me device it. I will describe some use cases that are quite different from each other. I would like to be able to cut out all the pages of a book, either photographing them with my phone or using the firefox plugin. Then I would like to be able to make a document of all these images, ocred, and generate a pdf of the book. Another use would be to sort through images and texts and sort them on a canvas like surface, select what is relevant for my project, ocr the images with text I need, copy the text notes I need into a structured document, like an collection that can become an element, perhaps being able to already here say that a collection is a subelement of another, so we are beginning to see a map, really? A third use is similar to the first, but the document I want to make is a presentation. This is a document type we have not defined yet, I think. Here it would be nice to be able to place images and text boxes on the page in a somewhat freer way than I experience that it is now, but I am not really after a wysiwyg interface here. Just the ability to take the snippets and throw it together on pages that mostly would be their own elements in a map. Please think carefully about how I could achieve these features in the best way, and how to transform the notebook system into a snippets system that can be part of making this simple and user friendly.
+
+The assistant answered that the larger change is that a snippet is one
+thing; that the place can be named by what it holds, as *References* and
+*Files* are; that only the plugin can cut an area of a page; and proposed
+the **stack** (*bunke*) for the collection, a name and snippets in order
+with stacks in it, which becomes an element with its sub-elements when it
+goes into a map, *collection* being the library's word already. It asked
+five things: whether the stack is the idea and the word, with one place
+for a snippet; whether the time is shown as the name or written as it;
+what a file that is neither text nor image is; whether a text snippet may
+hold the writer's own words around a quotation; and whether the box keeps
+its name. The owner:
+
+> 1. yes. 2. I don't understand "written in". The timestamp should be part of the metadata. If the user don't make a name (which would normally be the case for taking a lot of pictures at a time or a lot of screenshots at a time), then give it the time stamp as a name. Make sure it can be sorted in the right order. Perhaps we could add an setting with a standard prefix, in addition to setting the standard box (or will box be stack now? I am not sure what you have thought)? 3. How would other files be used as snippets? I cannot think of any. If they cannot be used as snippets, they should go to Files (I don't think anybody has made a note with a file yet, so it does not matter that much). 4. A text snippet should not be treated automatically as a quotation. The source, normally a webpage, should not automatically be thought of as a reference. A text snippet is a just that, a piece of text, which remembers as much as it can about where it came from. How to use that information must be up to the user from time to time. 5. Yes, I agree. Keep the box. Please make a plan for this that I can give to Opus 5.5 to implement.
+
+What this settles:
+
+- **The names**: *Snippets* and *snippet*; in Bokmål *Snutter* and
+  *snutt*. They take the place of *Notebook* and *notes*, which were "for
+  now" (2026-11-15).
+- **A snippet is a piece of text or an image**, one thing. A file that is
+  neither goes to Files.
+- **Every snippet has a name**: the time stamp where the writer gives
+  none, given as a name, so that it sorts in the right order; and a setting
+  for what such names begin with, beside the box that receives. The time is
+  part of what is known of the snippet too.
+- **A snippet collects as much as it can of where it came from**: the
+  page's address and title, the time, who made it; from a phone what the
+  photograph says of itself, which phone and who.
+- **A text snippet is not a quotation by itself, and its source is not a
+  reference by itself.** What is done with what a snippet remembers is the
+  writer's to say each time. (Record 0101 made a passage a quotation with
+  its citation, and its source a reference first: no longer the rule.)
+- **A snippet is still no element**, "to some degree": it is to be
+  seamless to add a text snippet anywhere in a map as an element, and an
+  image snippet as an element with its name that holds just the image.
+- **The stack** (*bunke*), with one place for a snippet: the collection
+  that has much of what elements have and nothing that pertains to a map,
+  one under another, added to a map as an element.
+- **The box keeps its name**; the box is not the stack.
+- **Three uses to judge it by**: a book cut out page by page, read and
+  made a PDF; sorting on a surface towards a structure for a project; a
+  presentation, a kind of document not yet defined, with pages put together
+  more freely and not as WYSIWYG.
+- **Opus 5.5 builds it**, from a plan.
+
+The plan is `docs/plans/snippets-and-stacks.md`. It says, beside what the
+owner decided, what the assistant proposed and the owner has not confirmed.
+The presentation is left to a plan of its own. Nothing is built.
