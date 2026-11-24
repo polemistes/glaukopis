@@ -20,6 +20,17 @@
  * which has the rules the document is read by); a snippet says which stack
  * it lies in (`in`) and where (`order`).
  *
+ * From stage 3 of `docs/plans/snippets-and-stacks.md` a snippet is one
+ * thing and says which (`kind`, `text` or `image`): a text keeps its `body`,
+ * an image its `image` of the store; each keeps its own `sources`, what is
+ * known of it (`about`), and a text taken in its `first` reading. A map of
+ * `notes` without a kind is a note of the old shape, brought to the new by
+ * the rule of reading (`reshape.ts`) when the notebook is loaded and when one
+ * arrives from elsewhere. Two more parts stand at the top: `settings`, what
+ * is the same on every device (what names begin with, `prefix`), and
+ * `toFiles`, the files of old notes that wait to be put in Files.
+ * `passages` is no longer written for a snippet of the new shape.
+ *
  * What changes boxes, places, tags, links and stacks, and joins snippets,
  * stands in modules of its own beside this, as a project's changes stand in
  * `changing/`, and is taken in below.
