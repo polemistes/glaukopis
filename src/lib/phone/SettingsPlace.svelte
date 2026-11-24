@@ -3,18 +3,50 @@
    * The settings of the phone (stage 2 of `docs/plans/an-app-for-android.md`,
    * part E): the row at the top, with Back, and under it, one under another,
    * the synchronization (the one section of the computers, told that this
-   * device takes the snippets), the language, the colours, and what this is.
-   * Only what a phone can choose is here: the language, and the colours of
-   * the system, light or dark; not *Mellow*, nor *Your own*.
+   * device takes the snippets), the two settings of Snippets, the language,
+   * the colours, and what this is. Only what a phone can choose is here: the
+   * language, and the colours of the system, light or dark; not *Mellow*, nor
+   * *Your own*. The two settings of Snippets, the box that receives what comes
+   * from outside and what names begin with, are written into the document of
+   * the snippets (second round of stage 3 of
+   * `docs/plans/snippets-and-stacks.md`), so that a change here is a change on
+   * every device, as one made on a computer is here.
    */
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { systemInfo, type Theme } from '$lib/api/system';
   import { languages, t } from '$lib/i18n';
+  import { nameFor } from '$lib/notebook/model/names';
+  import { theNotebook } from '$lib/notebook/open.svelte';
+  import { boxName } from '$lib/notebook/page.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import SyncSettings from '$lib/sync/SyncSettings.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
+  import TextField from '$lib/ui/TextField.svelte';
   import TopBar from './TopBar.svelte';
+
+  /** The snippets, once they are read; none while they are not, or where they cannot be. */
+  const notebook = $derived(theNotebook.current);
+
+  /** What names begin with as it is typed: the document keeps it with its spaces made one and its ends trimmed, so the field keeps its own words while they are written. */
+  let prefix = $state(untrack(() => theNotebook.current?.prefix ?? ''));
+  const kept = (words: string) => words.replace(/\s+/g, ' ').trim();
+  $effect(() => {
+    const now = notebook?.prefix ?? '';
+    untrack(() => {
+      if (now !== kept(prefix)) prefix = now;
+    });
+  });
+  /** A name as one made now would be, with what is typed. */
+  const example = $derived(nameFor(new Date(), kept(prefix)));
+
+  /** The box that receives, chosen: one step of undo of its own. */
+  function receiveIn(box: string) {
+    if (!notebook) return;
+    notebook.checkpoint();
+    notebook.receiveIn(box);
+    notebook.checkpoint();
+  }
 
   /** The version of the program, once the shell has said it. */
   let version = $state('');
@@ -50,6 +82,35 @@
   <TopBar title={t('settings-title')} back />
   <div class="body">
     <SyncSettings takes="notes" />
+
+    {#if notebook}
+      <section class="block" data-phone-snippets>
+        <h2>{t('notebook-notes')}</h2>
+        <div class="setting">
+          <label for="phone-receives">{t('phone-receives')}</label>
+          <div class="choose">
+            <select
+              id="phone-receives"
+              value={notebook.receiving}
+              data-phone-receives
+              onchange={(e) => receiveIn(e.currentTarget.value)}
+            >
+              {#each notebook.boxes as box (box.id)}
+                <option value={box.id}>{boxName(box)}</option>
+              {/each}
+            </select>
+            <span class="chevron"><ChevronDown size={14} /></span>
+          </div>
+        </div>
+        <TextField
+          bind:value={prefix}
+          label={t('phone-prefix')}
+          hint={t('phone-prefix-example', { name: example })}
+          data-phone-prefix
+          oninput={(e) => notebook.setPrefix(e.currentTarget.value)}
+        />
+      </section>
+    {/if}
 
     <section class="block">
       <h2>{t('settings-language')}</h2>
@@ -127,6 +188,16 @@
     font-size: var(--text-xl);
     font-weight: 600;
     letter-spacing: -0.005em;
+  }
+  /* A name above what is chosen or typed, as the field of a text has its own. */
+  .setting {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .setting label {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
   }
   .choose {
     position: relative;

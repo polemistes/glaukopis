@@ -69,3 +69,9 @@ phone-way-import = Imported
 phone-kind = Kind
 phone-kind-text = Text
 phone-kind-image = Image
+# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+phone-receives = Snippets from outside go to
+# In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
+phone-prefix = Names begin with
+# Under that field, a name as one made now would be; $name is the name.
+phone-prefix-example = For example { $name }

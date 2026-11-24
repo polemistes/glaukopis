@@ -69,3 +69,9 @@ phone-way-import = Importert
 phone-kind = Type
 phone-kind-text = Tekst
 phone-kind-image = Bilde
+# I innstillingene, under Snutter, navnet på valget av boksen som tar imot det som kommer utenfra, slik en snutt delt fra en annen app gjør.
+phone-receives = Snutter utenfra havner i
+# I innstillingene, under Snutter, navnet på feltet for hva navnene på snutter som ikke får noe navn begynner med.
+phone-prefix = Navn begynner med
+# Under det feltet, et navn slik et som ble laget nå ville blitt; $name er navnet.
+phone-prefix-example = For eksempel { $name }
