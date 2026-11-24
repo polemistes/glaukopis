@@ -35,6 +35,7 @@ All three need the same one thing from Snippets, a gathering in order that becom
 15. **The box that receives and what names begin with are set in the app on the phone too.**
 16. **Several snippets are selected and put on the surface at once**: one by one with Ctrl held, a range with Shift held, "as normal".
 17. **Catching on the phone takes no more presses than is normal, and each way of it is plain.** A text snippet that is done leads back to the list. Many photographs can be taken in a row, with a count of how many have been taken in view.
+18. **A thing shared from another app on the phone is kept silently**: at once, and the writer is left where they were; nothing of Glaukopis opens. (Record 0124 showed the note of a thing shared; no longer.)
 
 ## Proposed, and not confirmed
 
@@ -51,7 +52,6 @@ The assistant's, read by the owner in the conversation and not objected to, or c
 9. **Which images the setting of JPEG or PNG reaches** (*The images Glaukopis makes*, below): what Glaukopis cuts itself, and the copy it makes of an image to show it; never a file that came as a file, which is kept as it came unless the phone's own setting says otherwise. PNG where nothing is set, as today.
 10. **What the phone's setting is** (*Photographs on the phone*, below): off until it is turned on; a longest side and a quality; photographs only; the photograph as it came not kept beside the smaller one.
 11. **One way of photographing, not two** (*Catching on the phone*, below): the camera stays open, counts, and is left by *Done*. It is a camera screen of the app's own, for which the app asks leave to use the camera.
-12. **A thing shared from another app is kept at once**, said in a short message, and the writer is left where they were; nothing of Glaukopis opens.
 
 ## What stands in the code today
 

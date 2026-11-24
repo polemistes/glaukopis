@@ -2180,3 +2180,11 @@ And two details more:
   needs a camera screen of the app's own, and leave to use the camera. In
   the plan as proposed, not confirmed; so is that a thing shared from
   another app is kept at once with nothing opened.
+
+Asked whether a thing shared from another app is to be kept at once with
+nothing opened, or opened as now:
+
+> Keep it silently.
+
+- **A thing shared on the phone is kept silently**, and the writer stays
+  in the app they were in.
