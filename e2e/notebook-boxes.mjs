@@ -44,10 +44,14 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-boxes-'));
 
 // ---- what the script reads of the page ----
 const ROWS = '[data-notes] [role="option"]';
-/** The titles of the rows of the list, as they stand. */
+/**
+ * What the rows of the list say of what each holds, as they stand: the line
+ * of its first words under its name, the snippets here being named by the
+ * time they were made; the name where there is no such line.
+ */
 const titles = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`,
+    `return Array.from(document.querySelectorAll('${ROWS}')).map((r) => (r.querySelector('[data-snippet-line]') ?? r.querySelector('.title'))?.textContent.trim() ?? '')`,
   );
 /** The boxes in the column, in their order: name, count, and whether in view. */
 const boxes = (app) =>
@@ -79,7 +83,7 @@ const boxRow = (app, name) =>
 async function chooseNote(app, words) {
   await app.clickText(ROWS, words);
   await app.waitUntil(
-    `return Array.from(document.querySelectorAll('${ROWS}[aria-selected="true"] .title')).some((t) => t.textContent.includes(${JSON.stringify(words)}))`,
+    `return Array.from(document.querySelectorAll('${ROWS}[aria-selected="true"]')).some((r) => r.textContent.includes(${JSON.stringify(words)}))`,
     3000,
     `the note ${words} chosen`,
   );
@@ -408,7 +412,7 @@ try {
 
   // The snippet opened beside the surface by the route, closed by its ×, and by Escape.
   ids = await app.exec(
-    `const out = {}; for (const r of document.querySelectorAll('${ROWS}')) out[r.querySelector('.title').textContent.trim()] = r.dataset.note; return out;`,
+    `const out = {}; for (const r of document.querySelectorAll('${ROWS}')) out[(r.querySelector('[data-snippet-line]') ?? r.querySelector('.title')).textContent.trim()] = r.dataset.note; return out;`,
   );
   await showBox(app, 'Unsorted');
   check('the first box is shown as its surface', (await shownAs(app)) === 'surface');
