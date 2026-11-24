@@ -14,8 +14,8 @@
    * Those two press a hidden field of files: the system's picker, of any
    * kind of file and several at once, and the phone's camera, which on a
    * computer is the dialog of files, since nothing there takes a photograph
-   * for a page. The row remembers whether the text had the cursor at the
-   * press, since the picker takes it away, and hands that on with the files.
+   * for a page. The files are handed on with the tool they came by; what
+   * is made of them is the snippet's (`taking.ts`).
    */
   import type { EditorState } from 'prosemirror-state';
   import Bold from '@lucide/svelte/icons/bold';
@@ -40,8 +40,8 @@
     /** A tool of the text pressed. */
     onrun: (tool: TextTool) => void;
     onundo: () => void;
-    /** Files chosen or photographed, with whether the text had the cursor when the button was pressed. */
-    ontake: (files: File[], from: FileTool, cursor: boolean) => void;
+    /** Files chosen or photographed. */
+    ontake: (files: File[], from: FileTool) => void;
   }
 
   let { state, focused, canUndo, taking = false, onrun, onundo, ontake }: Props = $props();
@@ -58,15 +58,11 @@
     file: undefined,
     photograph: undefined,
   };
-  /** Whether the text had the cursor when each was pressed. */
-  const cursorAt: Record<FileTool, boolean> = { file: false, photograph: false };
-
   /** The press keeps the cursor where it is, and the keyboard up. */
   const keep = (event: MouseEvent) => event.preventDefault();
 
   /** Presses the field of a tool: the picker or the camera opens. */
   function open(tool: FileTool) {
-    cursorAt[tool] = focused;
     fields[tool]?.click();
   }
 
@@ -75,7 +71,7 @@
     const field = event.currentTarget as HTMLInputElement;
     const files = Array.from(field.files ?? []);
     field.value = '';
-    if (files.length) ontake(files, tool, cursorAt[tool]);
+    if (files.length) ontake(files, tool);
   }
 </script>
 

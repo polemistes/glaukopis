@@ -7,12 +7,14 @@
  * what was asked of the page. `stack` makes a stack of snippets, which the
  * phone itself never makes, and `held` and `lies` say what lies in a stack and
  * in which stack a snippet lies, for the scripts to read what the page
- * changed. A snippet adds `picture` and `file` to the same object, which put
- * a picture and a file into the snippet in view (`SnippetView.svelte`).
+ * changed. A snippet adds `picture` and `file` to the same object (one and the
+ * same), which make an image snippet of a picture beside the snippet in view,
+ * as Picture does, and refuse a file that is no picture (`SnippetView.svelte`).
  */
 
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
 import { theNotebook } from '$lib/notebook/open.svelte';
+import { aboutOf } from '$lib/notebook/whence.svelte';
 import { testHook } from '$lib/shell/testing';
 import { answer, type Asked } from './asked';
 import { places } from './places.svelte';
@@ -47,11 +49,16 @@ export const phoneHooks = {
     const notebook = read();
     return step(notebook, () => notebook.addBox(name));
   },
-  /** Makes a snippet, its words each line a paragraph, and gives its id. */
+  /** Makes a text snippet, its words each line a paragraph, and gives its id; named by the time where no name is given. */
   note(made: MadeSnippet): string {
     const notebook = read();
     return step(notebook, () => {
-      const id = notebook.addSnippet({ name: made.name, box: made.box, tags: made.tags });
+      const id = notebook.addTextSnippet({
+        name: made.name,
+        box: made.box,
+        tags: made.tags,
+        about: aboutOf('written'),
+      });
       if (made.words) notebook.addText(id, made.words);
       return id;
     });

@@ -29,3 +29,10 @@ phone-stack-put = Put in a stack
 phone-stack-take-out = Take out of the stack
 # Said in the sheet of the stacks where its box has none.
 phone-stack-none = No stacks in this box
+# Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
+phone-not-a-picture = { $name } is not a picture. Only pictures can be added here.
+# Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
+phone-pictures-added = { $count ->
+    [one] Picture added
+   *[other] { $count } pictures added
+}

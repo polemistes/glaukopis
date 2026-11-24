@@ -25,6 +25,7 @@
   import { theNotebook } from '$lib/notebook/open.svelte';
   import { boxInView, tagsInView } from '$lib/notebook/page.svelte';
   import { pageView } from '$lib/notebook/page-view.svelte';
+  import { aboutOf } from '$lib/notebook/whence.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
@@ -49,12 +50,20 @@
   /** How many of the filters are on: a box in view, and each tag. */
   const on = $derived((inView === null ? 0 : 1) + tagsOn.length);
 
-  /** A snippet in the box in view, or where all snippets are shown in the box that receives, with the tags that are on; then to it. */
+  /**
+   * A text snippet, named as names are (what names begin with and the time),
+   * in the box in view, or where all snippets are shown in the box that
+   * receives, with the tags that are on; then to it.
+   */
   function newSnippet() {
     const nb = notebook;
     if (!nb) return;
     nb.checkpoint();
-    const id = nb.addSnippet({ box: inView ?? nb.receiving, tags: tagsOn });
+    const id = nb.addTextSnippet({
+      box: inView ?? nb.receiving,
+      tags: tagsOn,
+      about: aboutOf('written'),
+    });
     nb.checkpoint();
     finding.query = '';
     places.go({ at: 'note', snippet: id, fresh: true });

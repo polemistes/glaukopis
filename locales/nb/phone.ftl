@@ -29,3 +29,10 @@ phone-stack-put = Legg i en bunke
 phone-stack-take-out = Ta ut av bunken
 # Sagt i arket med bunkene der boksen ikke har noen.
 phone-stack-none = Ingen bunker i denne boksen
+# Sagt under overskriften om at noen filer ikke kunne tas inn, om en valgt fil som ikke er et bilde: en snutt er en tekst eller et bilde, og en telefon har ingen Filer å legge den i. $name er filens navn.
+phone-not-a-picture = { $name } er ikke et bilde. Bare bilder kan legges til her.
+# Sagt når bilder er lagt ved siden av en snutt, med Vis for å gå til dem; $count er hvor mange.
+phone-pictures-added = { $count ->
+    [one] Bildet er lagt til
+   *[other] { $count } bilder er lagt til
+}

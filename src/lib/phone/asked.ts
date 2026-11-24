@@ -12,6 +12,7 @@
 
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
 import { theNotebook } from '$lib/notebook/open.svelte';
+import { aboutOf } from '$lib/notebook/whence.svelte';
 import { snippetOfThing, takeInbox } from './inbox';
 import { places } from './places.svelte';
 
@@ -46,7 +47,11 @@ export function readAsked(said: unknown): Asked {
   };
 }
 
-/** A new snippet, in the box that receives and with no tag, and the place for it: the writer opened the app by its icon, so Back from it is the snippets. */
+/**
+ * A new text snippet, named as names are (what names begin with and the
+ * time), in the box that receives and with no tag, and the place for it: the
+ * writer opened the app by its icon, so Back from it is the snippets.
+ */
 async function makeSnippet() {
   let notebook: Notebook;
   try {
@@ -56,7 +61,10 @@ async function makeSnippet() {
     return;
   }
   notebook.checkpoint();
-  const snippet = notebook.addSnippet({ box: notebook.receiving });
+  const snippet = notebook.addTextSnippet({
+    box: notebook.receiving,
+    about: aboutOf('written'),
+  });
   notebook.checkpoint();
   places.arrive({ at: 'note', snippet, fresh: true }, false);
   // The editor takes the cursor once the snippet is drawn; Android shows the

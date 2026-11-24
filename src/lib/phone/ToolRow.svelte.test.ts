@@ -151,34 +151,18 @@ describe('the row of tools over the keyboard, with a file taken in', () => {
     expect(camera.hidden).toBe(true);
   });
 
-  it('hands on the files chosen, with where they came from, and empties the field', () => {
+  it('hands on the files chosen, with the tool they came by, and empties the field', () => {
     const { tool, choose, field, ontake } = setUp();
     const files = [plate(), paper()];
     tool('file').click();
     choose('file', files);
     expect(ontake).toHaveBeenCalledTimes(1);
-    expect(ontake).toHaveBeenCalledWith(files, 'file', false);
+    expect(ontake).toHaveBeenCalledWith(files, 'file');
     expect(field('file').value).toBe('');
     const photograph = plate();
     tool('photograph').click();
     choose('photograph', [photograph]);
-    expect(ontake).toHaveBeenLastCalledWith([photograph], 'photograph', false);
-  });
-
-  it('hands on whether the text had the cursor when the button was pressed, and not when the files came', () => {
-    const { tool, choose, set, ontake } = setUp({ focused: true });
-    tool('file').click();
-    // The picker took the cursor away from the text.
-    set('focused', false);
-    const files = [plate()];
-    choose('file', files);
-    expect(ontake).toHaveBeenLastCalledWith(files, 'file', true);
-    // Pressed with no cursor, and the text has it when the files come.
-    tool('photograph').click();
-    set('focused', true);
-    const photograph = plate();
-    choose('photograph', [photograph]);
-    expect(ontake).toHaveBeenLastCalledWith([photograph], 'photograph', false);
+    expect(ontake).toHaveBeenLastCalledWith([photograph], 'photograph');
   });
 
   it('hands on nothing where no file was chosen', () => {

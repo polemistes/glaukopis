@@ -41,7 +41,6 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import type { EditorState } from 'prosemirror-state';
-  import { insertFigure } from '$lib/editor/commands';
   import RichText from '$lib/editor/RichText.svelte';
   import { t } from '$lib/i18n';
   import type { Source } from '$lib/notebook/model/types';
@@ -58,7 +57,7 @@
   import { stackName } from './rows';
   import SourceSheet from './SourceSheet.svelte';
   import StackSheet from './StackSheet.svelte';
-  import { putTaken, takeFile } from './taking';
+  import { takePictures, type Added } from './taking';
   import ToolRow from './ToolRow.svelte';
   import TopBar from './TopBar.svelte';
   import { toolCommand, type FileTool, type TextTool } from './tools';
@@ -183,68 +182,68 @@
   }
 
   /**
-   * Files chosen in the picker or photographed, taken into the snippet in their
-   * order, the first where the cursor was and the next after it. What could
-   * not be taken is said once, when all are done, with the reasons, a line
-   * each. After a photograph that was taken in the Android part is told, so
-   * that the file the camera left is removed; not after one that failed, whose
-   * file it finds at the next start.
+   * Pictures chosen in the picker or photographed, made image snippets
+   * beside this one (`takePictures`): in its stack after it where it lies in
+   * one, else loose in its box. A file that is no picture is refused, and what
+   * could not be taken is said once, when all are done, with the reasons, a
+   * line each. What was made is said, with Show to go to it. After a
+   * photograph that was taken in the Android part is told, so that the file
+   * the camera left is removed; not after one that failed, whose file it finds
+   * at the next start.
    */
-  async function takeIn(files: File[], from: FileTool, cursor: boolean): Promise<void> {
+  async function takeIn(files: File[], from: FileTool): Promise<void> {
     if (taking) return;
     taking = true;
-    const problems: string[] = [];
-    let put = 0;
+    let added: Added | null = null;
     try {
-      for (const chosen of files) {
-        try {
-          const taken = await takeFile(chosen);
-          if (putTaken(notebook, id, taken, text?.getView(), cursor)) put++;
-        } catch (error) {
-          problems.push(describeError(error) ?? chosen.name);
-        }
-      }
+      added = await takePictures(notebook, files, from === 'photograph' ? 'camera' : 'file', id);
+    } catch (error) {
+      notifyError(t('notebook-files-not-taken'), error);
     } finally {
       taking = false;
     }
-    if (problems.length)
-      notifyError(t('notebook-files-not-taken'), problems.slice(0, 4).join('\n'));
-    if (from === 'photograph' && put) window.glaukopisAndroid?.photographed?.();
+    if (!added) return;
+    if (added.problems.length)
+      notifyError(t('notebook-files-not-taken'), added.problems.slice(0, 4).join('\n'));
+    const { unit, count } = added;
+    if (unit)
+      toasts.show(
+        {
+          kind: 'info',
+          message: t('phone-pictures-added', { count }),
+          action: { label: t('common-show'), run: () => show(unit) },
+        },
+        7000,
+      );
+    if (from === 'photograph' && count) window.glaukopisAndroid?.photographed?.();
   }
 
-  /** A file put into the snippet in view as Picture or file puts one, for the scripts. */
+  /** Goes to what was made of pictures: the image snippet, or the stack of them. */
+  function show(unit: string) {
+    if (notebook.stacks.has(unit)) places.go({ at: 'stack', stack: unit });
+    else if (notebook.snippet(unit)) places.go({ at: 'note', snippet: unit });
+  }
+
+  /** A picture put beside the snippet in view as Picture puts one, for the scripts. */
   async function file(fileName: string, content64: string): Promise<void> {
     const bytes = fromBase64(content64);
-    await takeIn([new File([bytes.slice()], fileName)], 'file', false);
+    await takeIn([new File([bytes.slice()], fileName)], 'file');
   }
 
-  /**
-   * A picture put into the snippet, as a paste puts one: taken in through the
-   * holder, with no source, and put where the cursor is, or at the end where
-   * the text has no cursor. For the scripts; Picture or file and Photograph
-   * go by `takeIn`, which takes any file and says what it says of itself.
-   */
-  async function picture(pictureName: string, content64: string): Promise<void> {
-    const bytes = fromBase64(content64);
-    const figure = await holder.pictureFromBlob(new Blob([bytes.slice()]), pictureName);
-    const view = text?.getView();
-    if (!figure || !view || view.isDestroyed) return;
-    const at = view.hasFocus() ? undefined : view.state.doc.content.size;
-    insertFigure(figure, at)(view.state, view.dispatch);
-  }
-
-  // The scripts put a picture and a file into the snippet in view through the hooks of the phone's page.
+  // The scripts put a picture or a file beside the snippet in view through the hooks of the phone's page.
   onMount(() => {
     if (!testing) return;
     const hooks = (window as unknown as { __glaukopisPhone?: Record<string, unknown> })
       .__glaukopisPhone;
-    if (hooks) Object.assign(hooks, { picture, file });
-    else testHook('__glaukopisPhone', { picture, file });
+    if (hooks) Object.assign(hooks, { picture: file, file });
+    else testHook('__glaukopisPhone', { picture: file, file });
     return () => {
       const now = (window as unknown as { __glaukopisPhone?: Record<string, unknown> })
         .__glaukopisPhone;
-      if (now?.picture === picture) delete now.picture;
-      if (now?.file === file) delete now.file;
+      if (now?.file === file) {
+        delete now.picture;
+        delete now.file;
+      }
     };
   });
 </script>
@@ -367,7 +366,7 @@
     {taking}
     onrun={run}
     onundo={() => notebook.undo()}
-    ontake={(files, from, cursor) => void takeIn(files, from, cursor)}
+    ontake={(files, from) => void takeIn(files, from)}
   />
 
   <!-- The sheets lie over the place, from the bottom of the screen. -->

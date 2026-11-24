@@ -78,6 +78,19 @@ describe('the snippets, on the phone', () => {
     expect(nb.snippets.size).toBe(1);
     const [snippet] = nb.list;
     expect(places.current).toEqual({ at: 'note', snippet: snippet.id, fresh: true });
+    // A text snippet, named as names are, by the time.
+    expect(snippet.kind).toBe('text');
+    expect(snippet.name).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    expect(snippet.about.way).toBe('written');
+  });
+
+  it('names a new snippet with what names begin with, where the document says it', () => {
+    const nb = new Notebook();
+    nb.setPrefix('Idea');
+    const { q } = setUp(nb);
+    q('[data-phone-new]')!.click();
+    flushSync();
+    expect(nb.list[0].name).toMatch(/^Idea \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
 
   it('says the notebook could not be read, with what the reading said', () => {

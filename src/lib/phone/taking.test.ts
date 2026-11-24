@@ -13,13 +13,18 @@ vi.mock('$lib/api/notebook', () => ({
   notebookTakeImage: vi.fn(),
 }));
 
-const { MOST, PIECE, putTaken, takeFile } = await import('./taking');
+const { makeImages, MOST, PIECE, seemsPicture, takeFile, takePictures } = await import('./taking');
 const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
 
-/** What the core says of a file taken in, as the store keeps it. */
-function taken(name: string, picture: boolean): NotebookFile {
+/** What the core says of a file taken in, as the store keeps it; `hash` is one letter, repeated, to tell files apart. */
+function taken(
+  name: string,
+  picture: boolean,
+  hash = 'a',
+  when = '2026-11-15T14:03:22',
+): NotebookFile {
   const file = {
-    hash: 'a'.repeat(64),
+    hash: hash.repeat(64),
     name,
     size: 10,
     width: null,
@@ -29,7 +34,7 @@ function taken(name: string, picture: boolean): NotebookFile {
     file,
     shown: picture ? file : null,
     time: null,
-    taken: '2026-11-15T14:03:22',
+    taken: when,
     place: null,
   };
 }
@@ -141,45 +146,261 @@ describe('a file taken in, in pieces', () => {
   });
 });
 
-describe('a file taken in, put into a snippet', () => {
-  it('is held with itself as its source, and a file that is no picture stands at the end of the snippet', () => {
+describe('what is a picture before it is sent', () => {
+  const named = (name: string, type: string) => new File([new Uint8Array(4)], name, { type });
+
+  it('is what the system says is an image', () => {
+    expect(seemsPicture(named('photo.jpg', 'image/jpeg'))).toBe(true);
+    expect(seemsPicture(named('photo.heic', 'image/heic'))).toBe(true);
+    expect(seemsPicture(named('whatever', 'image/png'))).toBe(true);
+  });
+
+  it('is not what the system says is something else, whatever its name ends in', () => {
+    expect(seemsPicture(named('paper.pdf', 'application/pdf'))).toBe(false);
+    expect(seemsPicture(named('film.mov', 'video/quicktime'))).toBe(false);
+    expect(seemsPicture(named('trick.png', 'text/plain'))).toBe(false);
+  });
+
+  it('is by its ending where the system says nothing of its kind', () => {
+    expect(seemsPicture(named('photo.HEIC', ''))).toBe(true);
+    expect(seemsPicture(named('plate.png', ''))).toBe(true);
+    expect(seemsPicture(named('scan.bin', ''))).toBe(false);
+    expect(seemsPicture(named('paper', ''))).toBe(false);
+  });
+});
+
+describe('pictures taken in, made image snippets', () => {
+  it('makes an image snippet of a photograph, named by the time it was taken, with itself as its source', () => {
     const notebook = new Notebook();
-    const snippet = notebook.addSnippet();
-    const file = taken('paper.pdf', false);
-    expect(putTaken(notebook, snippet, file, null, false)).toBe(true);
-    const held = notebook.files.get(file.file.hash);
-    expect(held?.name).toBe('paper.pdf');
-    expect(notebook.sources.get(held!.source!)).toMatchObject({
+    const file = taken('IMG_0001.jpg', true);
+    const made = makeImages(notebook, [file], 'camera');
+    expect(made).not.toBeNull();
+    const snippet = notebook.snippet(made!.unit)!;
+    expect(made!.snippets).toEqual([snippet.id]);
+    expect(snippet.kind).toBe('image');
+    expect(snippet.image).toMatchObject({
+      hash: 'a'.repeat(64),
+      extension: 'jpg',
+      name: 'IMG_0001.jpg',
+    });
+    // Named by the time of the photograph, in the time of this device.
+    expect(snippet.name).toBe('2026-11-15 14:03:22');
+    expect(new Date(snippet.made).getTime()).toBe(new Date('2026-11-15T14:03:22').getTime());
+    expect(snippet.about).toEqual({ way: 'camera' });
+    expect(snippet.sources).toHaveLength(1);
+    expect(notebook.sources.get(snippet.sources[0]!)).toMatchObject({
       sort: 'file',
-      name: 'paper.pdf',
+      name: 'IMG_0001.jpg',
       taken: '2026-11-15T14:03:22',
     });
-    expect(notebook.fragment(snippet)!.toString()).toContain('<file');
+    expect(notebook.files.get(file.file.hash)?.name).toBe('IMG_0001.jpg');
   });
 
-  it('is a figure at the end of the snippet where the text is not there to put it in', () => {
+  it('is a picture chosen where it is not a photograph: the way is file, and the time is the time it is made', () => {
     const notebook = new Notebook();
-    const snippet = notebook.addSnippet();
-    expect(putTaken(notebook, snippet, taken('plate.png', true), undefined, true)).toBe(true);
-    expect(notebook.fragment(snippet)!.toString()).toContain('<figure');
+    const file = { ...taken('plate.png', true), taken: null };
+    const before = Date.now();
+    const made = makeImages(notebook, [file], 'file');
+    const snippet = notebook.snippet(made!.unit)!;
+    expect(snippet.about.way).toBe('file');
+    expect(new Date(snippet.made).getTime()).toBeGreaterThanOrEqual(before);
+    expect(snippet.name).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
   });
 
-  it('is put in one step of undo, and undone with it', () => {
+  it('begins the name with what the setting says names begin with', () => {
     const notebook = new Notebook();
-    const snippet = notebook.addSnippet();
+    notebook.setPrefix('Owl');
+    const made = makeImages(notebook, [taken('IMG_0001.jpg', true)], 'camera');
+    expect(notebook.snippet(made!.unit)!.name).toBe('Owl 2026-11-15 14:03:22');
+  });
+
+  it('numbers the name of the second of one second', () => {
+    const notebook = new Notebook();
+    makeImages(notebook, [taken('a.jpg', true, 'a')], 'camera');
+    const second = makeImages(notebook, [taken('b.jpg', true, 'b')], 'camera');
+    expect(notebook.snippet(second!.unit)!.name).toBe('2026-11-15 14:03:22 2');
+  });
+
+  it('lies in the box that receives where it is made beside none', () => {
+    const notebook = new Notebook();
+    const box = notebook.addBox('Ideas');
+    notebook.receiveIn(box);
+    const made = makeImages(notebook, [taken('a.jpg', true)], 'camera');
+    expect(notebook.snippet(made!.unit)!.box).toBe(box);
+  });
+
+  it('is one stack of several pictures, in the order they were given, named by the time', () => {
+    const notebook = new Notebook();
+    const files = [taken('1.jpg', true, 'a'), taken('2.jpg', true, 'b'), taken('3.jpg', true, 'c')];
+    const made = makeImages(notebook, files, 'file');
+    expect(made!.snippets).toHaveLength(3);
+    expect(notebook.stacks.has(made!.unit)).toBe(true);
+    const stack = notebook.stacks.get(made!.unit)!;
+    expect(stack.snippets).toEqual(made!.snippets);
+    expect(notebook.snippets.get(stack.snippets[0])!.image!.name).toBe('1.jpg');
+    expect(notebook.snippets.get(stack.snippets[2])!.image!.name).toBe('3.jpg');
+    expect(stack.name).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}( \d+)?$/);
+    expect(stack.in).toBeNull();
+  });
+
+  it('is none where no file shows a picture, and one that does not is left out of the rest', () => {
+    const notebook = new Notebook();
+    expect(makeImages(notebook, [taken('paper.pdf', false)], 'file')).toBeNull();
+    expect(notebook.snippets.size).toBe(0);
+    const made = makeImages(
+      notebook,
+      [taken('paper.pdf', false, 'p'), taken('plate.png', true, 'q')],
+      'file',
+    );
+    expect(made!.snippets).toHaveLength(1);
+    expect(notebook.stacks.size).toBe(0);
+    expect(notebook.files.has('p'.repeat(64))).toBe(false);
+  });
+
+  it('lies loose in the box of the snippet it is made beside, not in the box that receives', () => {
+    const notebook = new Notebook();
+    const box = notebook.addBox('Later');
+    const text = notebook.addTextSnippet({ box });
+    const made = makeImages(notebook, [taken('a.jpg', true)], 'camera', text);
+    const image = notebook.snippet(made!.unit)!;
+    expect(image.box).toBe(box);
+    expect(image.in).toBeNull();
+  });
+
+  it('lies in the stack of the snippet it is made beside, after it and before the one that follows it', () => {
+    const notebook = new Notebook();
+    const [first, second] = [notebook.addTextSnippet(), notebook.addTextSnippet()];
+    const stack = notebook.stack([first, second])!;
+    const made = makeImages(notebook, [taken('a.jpg', true)], 'camera', first);
+    expect(notebook.snippet(made!.unit)!.in).toBe(stack);
+    expect(notebook.stacks.get(stack)!.snippets).toEqual([first, made!.unit, second]);
+  });
+
+  it('lies at the end of the stack where it is made beside the last snippet of it', () => {
+    const notebook = new Notebook();
+    const [first, second] = [notebook.addTextSnippet(), notebook.addTextSnippet()];
+    const stack = notebook.stack([first, second])!;
+    const made = makeImages(notebook, [taken('a.jpg', true)], 'camera', second);
+    expect(notebook.stacks.get(stack)!.snippets).toEqual([first, second, made!.unit]);
+  });
+
+  it('is a stack in the stack of the snippet it is made beside, where there are several', () => {
+    const notebook = new Notebook();
+    const text = notebook.addTextSnippet();
+    const outer = notebook.stack([text, notebook.addTextSnippet()])!;
+    const made = makeImages(
+      notebook,
+      [taken('1.jpg', true, 'a'), taken('2.jpg', true, 'b')],
+      'file',
+      text,
+    );
+    expect(notebook.stacks.get(made!.unit)!.in).toBe(outer);
+    expect(notebook.stacks.get(outer)!.stacks).toEqual([made!.unit]);
+  });
+
+  it('lies loose where the snippet it was made beside is gone meanwhile', () => {
+    const notebook = new Notebook();
+    const text = notebook.addTextSnippet();
+    notebook.deleteSnippets([text]);
+    const made = makeImages(notebook, [taken('a.jpg', true)], 'camera', text);
+    expect(notebook.snippet(made!.unit)!.in).toBeNull();
+  });
+
+  it('is undone by one step where it is one picture', () => {
+    const notebook = new Notebook();
     notebook.undoManager.clear();
-    putTaken(notebook, snippet, taken('paper.pdf', false), null, false);
-    expect(notebook.fragment(snippet)!.toString()).toContain('<file');
+    const made = makeImages(notebook, [taken('a.jpg', true)], 'camera');
+    expect(notebook.snippet(made!.unit)).toBeDefined();
     notebook.undo();
-    expect(notebook.fragment(snippet)!.toString()).not.toContain('<file');
+    expect(notebook.snippets.size).toBe(0);
   });
 
-  it('puts nothing where the snippet is gone meanwhile', () => {
+  it('says the form of Snippets first, in a change of its own', () => {
     const notebook = new Notebook();
-    const snippet = notebook.addSnippet();
-    notebook.deleteSnippets([snippet]);
-    const file = taken('paper.pdf', false);
-    expect(putTaken(notebook, snippet, file, null, false)).toBe(false);
-    expect(notebook.files.has(file.file.hash)).toBe(false);
+    const updates: Uint8Array[] = [];
+    notebook.doc.on('update', (update: Uint8Array) => updates.push(update));
+    makeImages(notebook, [taken('a.jpg', true)], 'camera');
+    // The first change is the form, which holds no snippet; the snippet comes after.
+    expect(updates.length).toBeGreaterThan(1);
+    expect(notebook.snippets.size).toBe(1);
+  });
+});
+
+describe('files chosen or photographed, taken in and made snippets', () => {
+  const picture = (name = 'plate.png', type = 'image/png') =>
+    new File([new Uint8Array(100)], name, { type });
+
+  it('sends a picture and makes an image snippet of it, and tells nothing wrong', async () => {
+    const notebook = new Notebook();
+    const added = await takePictures(notebook, [picture()], 'file');
+    expect(added.problems).toEqual([]);
+    expect(added.count).toBe(1);
+    expect(notebook.snippet(added.unit!)!.kind).toBe('image');
+    expect(api.notebookTakePiece).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a file that is no picture in words, before any of it is sent', async () => {
+    const notebook = new Notebook();
+    const paper = new File([new Uint8Array(100)], 'paper.pdf', { type: 'application/pdf' });
+    const added = await takePictures(notebook, [paper], 'file');
+    expect(added).toEqual({
+      unit: null,
+      count: 0,
+      problems: ['paper.pdf is not a picture. Only pictures can be added here.'],
+    });
+    expect(api.notebookTakePiece).not.toHaveBeenCalled();
+    expect(notebook.snippets.size).toBe(0);
+  });
+
+  it('refuses a file of no kind and no ending of a picture before it is sent, and one the core shows nothing of after', async () => {
+    const notebook = new Notebook();
+    const first = await takePictures(notebook, [picture('mystery', '')], 'file');
+    expect(first.problems).toEqual(['mystery is not a picture. Only pictures can be added here.']);
+    expect(api.notebookTakePiece).not.toHaveBeenCalled();
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('thing.png', false));
+    const second = await takePictures(notebook, [picture('thing.png')], 'file');
+    expect(second.problems).toEqual([
+      'thing.png is not a picture. Only pictures can be added here.',
+    ]);
+    expect(second.count).toBe(0);
+    expect(notebook.snippets.size).toBe(0);
+  });
+
+  it('takes in the pictures that are there where another file is refused or fails, and says each', async () => {
+    const notebook = new Notebook();
+    api.notebookTakeWhole
+      .mockResolvedValueOnce(taken('one.png', true, 'a'))
+      .mockRejectedValueOnce(new Error('the store is full'))
+      .mockResolvedValueOnce(taken('three.png', true, 'c'));
+    const paper = new File([new Uint8Array(100)], 'paper.pdf', { type: 'application/pdf' });
+    const added = await takePictures(
+      notebook,
+      [picture('one.png'), paper, picture('two.png'), picture('three.png')],
+      'camera',
+    );
+    expect(added.problems).toEqual([
+      'paper.pdf is not a picture. Only pictures can be added here.',
+      'the store is full',
+    ]);
+    expect(added.count).toBe(2);
+    expect(notebook.stacks.has(added.unit!)).toBe(true);
+    expect(notebook.stacks.get(added.unit!)!.snippets).toHaveLength(2);
+  });
+
+  it('makes the snippets of a photograph with the way camera, and those of a picture with the way file', async () => {
+    const notebook = new Notebook();
+    const photo = await takePictures(notebook, [picture('a.jpg', 'image/jpeg')], 'camera');
+    expect(notebook.snippet(photo.unit!)!.about.way).toBe('camera');
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('b.png', true, 'b'));
+    const chosen = await takePictures(notebook, [picture('b.png')], 'file');
+    expect(notebook.snippet(chosen.unit!)!.about.way).toBe('file');
+  });
+
+  it('makes them beside the snippet it is given', async () => {
+    const notebook = new Notebook();
+    const text = notebook.addTextSnippet();
+    const stack = notebook.stack([text, notebook.addTextSnippet()])!;
+    const added = await takePictures(notebook, [picture()], 'file', text);
+    expect(notebook.snippet(added.unit!)!.in).toBe(stack);
   });
 });
