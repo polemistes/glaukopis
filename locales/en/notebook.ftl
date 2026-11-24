@@ -19,9 +19,6 @@ notebook-nothing-found = No snippets found
 notebook-empty-note = Empty snippet
 # What a stack is called that has no name.
 notebook-stack = Stack
-notebook-holds-picture = An image
-notebook-holds-file = A file
-notebook-holds-passage = Words taken in
 notebook-resize-list = Width of the list of snippets
 notebook-choose = Choose a snippet, or make a new one
 notebook-selected = { $count } snippets selected
@@ -329,11 +326,11 @@ notebook-pane-open = Open Snippets
 notebook-pane-unread = The snippets could not be read
 notebook-pane-empty = No snippets yet
 notebook-pane-nothing-found = No snippet holds these words
-notebook-pane-drag = Drag a snippet, or a part of one, into the text.
-notebook-pane-show-all = Show all
-notebook-pane-show-less = Show less
+notebook-pane-drag = Drag a snippet into the text.
 notebook-pane-used = Used in this project
 notebook-pane-put-into-text = Put into the text
+# A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
+notebook-pane-put-quotation = Put in as a quotation
 notebook-pane-open-note = Open in Snippets
 notebook-pane-a-picture = An image
 # A source made a reference of the library, as what was taken from it went into a text.
