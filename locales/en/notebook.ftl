@@ -212,6 +212,11 @@ notebook-stack-empty = Nothing in this stack
 
 ## Finding, and starting texts
 
+# How the list of snippets is sorted, in a menu at a button beside the filters.
+notebook-sort = Sort
+notebook-sort-made = Newest first
+notebook-sort-name = By name
+
 # The filters of the list, in a window at a button beside the field that finds.
 notebook-filters = Filter
 notebook-filters-on = { $count ->

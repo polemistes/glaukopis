@@ -8,6 +8,7 @@
  * stack it lies in.
  */
 
+import { nameOrder } from './model/names';
 import type { SnippetRecord, StackRecord } from './model/types';
 
 export type ListRow =
@@ -33,20 +34,30 @@ function newestFirst(a: { made: string; id: string }, b: { made: string; id: str
   return a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1;
 }
 
+/** By name, the numbers in names as numbers (`names.ts`); of one name, the newest first. */
+function byName(
+  a: { name: string; made: string; id: string },
+  b: { name: string; made: string; id: string },
+): number {
+  return nameOrder.compare(a.name, b.name) || newestFirst(a, b);
+}
+
 /**
  * The rows of the list. `shown` is what the list shows of the snippets, the
  * newest first. Flat, each is a row. Else the loose ones of them stand with
  * the stacks that lie loose in the box in view (`box`; in every box where it
  * is none), the newest first, each stack that is open (`open`) followed by
- * what it holds.
+ * what it holds. With `byName`, what stands at the top, or in a flat list
+ * every snippet, is sorted by name instead; what a stack holds stands in
+ * its order.
  */
 export function listRows(
   source: RowSource,
   shown: readonly SnippetRecord[],
-  options: { flat: boolean; box: string | null; open: ReadonlySet<string> },
+  options: { flat: boolean; box: string | null; open: ReadonlySet<string>; byName?: boolean },
 ): ListRow[] {
   if (options.flat)
-    return shown.map((snippet) => ({
+    return (options.byName ? [...shown].sort(byName) : shown).map((snippet) => ({
       kind: 'snippet',
       id: snippet.id,
       snippet,
@@ -56,7 +67,7 @@ export function listRows(
   const tops: (SnippetRecord | StackRecord)[] = shown.filter((n) => n.in === null);
   for (const stack of source.stacks.values())
     if (stack.in === null && (options.box === null || stack.box === options.box)) tops.push(stack);
-  tops.sort(newestFirst);
+  tops.sort(options.byName ? byName : newestFirst);
   const rows: ListRow[] = [];
   const seen = new Set<string>();
   const addStack = (stack: StackRecord, depth: number) => {

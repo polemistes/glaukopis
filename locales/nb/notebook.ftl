@@ -198,6 +198,11 @@ notebook-stack-empty = Ingenting i denne bunken
 
 ## Å finne, og starttekster
 
+# How the list of snippets is sorted, in a menu at a button beside the filters.
+notebook-sort = Sorter
+notebook-sort-made = Nyeste først
+notebook-sort-name = Etter navn
+
 notebook-filters = Filtrer
 notebook-filters-on = { $count ->
     [one] Filter: { $count } på

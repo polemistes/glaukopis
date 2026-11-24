@@ -45,6 +45,8 @@ export interface SnippetRow {
   passages: boolean;
   /** The first picture it holds, shown small at the right of the row. */
   picture: { hash: string; extension: string } | null;
+  /** Under its name, what it holds: the first words of a text; empty where it has no name, and they are its title, or holds no words. */
+  line: string;
 }
 
 /** A day, as the list of the library's files says one: `15 Nov 2026`, in the language of the interface. */
@@ -65,7 +67,7 @@ function firstFileName(snippet: SnippetRecord): string {
   return '';
 }
 
-/** A snippet in its row: by its name, else how it begins, else the name of the first file or picture it holds. */
+/** A snippet in its row: by its name, else how it begins, else the name of the first file or picture it holds; under it how it begins, or its picture. */
 export function rowOf(snippet: SnippetRecord): SnippetRow {
   const title = snippet.name || snippet.begins || firstFileName(snippet);
   return {
@@ -76,6 +78,7 @@ export function rowOf(snippet: SnippetRecord): SnippetRow {
     files: snippet.holds.files,
     passages: snippet.holds.passages,
     picture: snippet.picture,
+    line: snippet.name ? snippet.begins : '',
   };
 }
 

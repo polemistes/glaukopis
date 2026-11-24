@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
-   * The snippets of the notebook in a column, newest first (record 0101): each
-   * a row of one height, its name or how it begins, the day it was made and
-   * what it holds, and a small picture of the first picture it holds. Only
+   * The snippets of the notebook in a column, newest first or by name
+   * (record 0101): each a row of one height, its name, and under it the day
+   * it was collected and the first words of a text, or the picture of an
+   * image small at its right. Only
    * the rows in view are drawn (`ui/FixedRows.svelte`), so that thousands
    * stay quick. A press chooses, Shift and Ctrl select more; the arrows,
    * Home and End move; Delete deletes what is selected. What is selected
@@ -18,10 +19,7 @@
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import ImageIcon from '@lucide/svelte/icons/image';
   import Layers from '@lucide/svelte/icons/layers';
-  import Paperclip from '@lucide/svelte/icons/paperclip';
-  import Quote from '@lucide/svelte/icons/quote';
   import Thumb from '$lib/files/Thumb.svelte';
   import { t } from '$lib/i18n';
   import { keyOf } from '$lib/shell/keys.svelte';
@@ -228,14 +226,8 @@
         >
         <span class="under">
           <span class="day">{facts.day}</span>
-          {#if facts.pictures}
-            <span class="mark" title={t('notebook-holds-picture')}><ImageIcon size={12} /></span>
-          {/if}
-          {#if facts.files}
-            <span class="mark" title={t('notebook-holds-file')}><Paperclip size={12} /></span>
-          {/if}
-          {#if facts.passages}
-            <span class="mark" title={t('notebook-holds-passage')}><Quote size={12} /></span>
+          {#if facts.line}
+            <span class="line truncate" data-snippet-line>{facts.line}</span>
           {/if}
           {#if row.inStack}
             <span class="in-stack truncate" data-in-stack
@@ -359,9 +351,9 @@
     flex: none;
     font-variant-numeric: tabular-nums;
   }
-  .mark {
-    display: inline-flex;
-    color: var(--ink-4);
+  .line {
+    min-width: 0;
+    color: var(--ink-2);
   }
   .in-stack {
     display: inline-flex;

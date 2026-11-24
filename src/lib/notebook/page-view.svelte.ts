@@ -2,7 +2,7 @@
  * How the page of the notebook is looked at, kept on this computer as one
  * setting (`notebookView`): the box in view or all snippets, the stack opened
  * alone where one is, the tags that are on, each box as a list or as its surface with where its surface was
- * looked at, and how wide the column of the boxes, the list and the snippet
+ * looked at, whether the list is sorted by name, and how wide the column of the boxes, the list and the snippet
  * beside the surface are, each within the limits of a column.
  */
 import { within, type Limits } from '$lib/library/columns.svelte';
@@ -41,6 +41,10 @@ export const pageView = {
   modeOf(box: string): BoxMode {
     return current().boxes[box]?.list ? 'list' : 'surface';
   },
+  /** Whether the list is sorted by name, and not by when each was collected. */
+  get byName(): boolean {
+    return current().byName;
+  },
   /** Where the surface of a box was looked at; none where it never was. */
   cameraOf(box: string): Camera | null {
     return current().boxes[box]?.camera ?? null;
@@ -54,6 +58,9 @@ export const pageView = {
     const now = current();
     if (stack === now.stack && (box === undefined || box === now.box)) return;
     change(box === undefined ? { stack } : { stack, box });
+  },
+  setByName(byName: boolean) {
+    if (byName !== current().byName) change({ byName });
   },
   setTags(tags: string[]) {
     change({ tags: [...tags] });

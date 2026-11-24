@@ -32,6 +32,7 @@
   import { open as openDialog } from '@tauri-apps/plugin-dialog';
   import { onMount, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
+  import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import FilePlus from '@lucide/svelte/icons/file-plus';
   import ImportIcon from '@lucide/svelte/icons/import';
@@ -157,7 +158,9 @@
   /** Whether the list is flat: searched, filtered or narrowed by tags, each snippet found a row. */
   const flat = $derived(!!query || tagsOn.length > 0 || active > 0);
   const rows = $derived(
-    notebook ? listRows(notebook, shown, { flat, box: inView, open: openInList }) : [],
+    notebook
+      ? listRows(notebook, shown, { flat, box: inView, open: openInList, byName: pageView.byName })
+      : [],
   );
   /** The ids in the order the list has them: of the stack opened alone, what it holds. */
   const listed = $derived(
@@ -326,6 +329,22 @@
     query = '';
     begun = id;
     choose(id, { fresh: true });
+  }
+
+  /** The menu of how the list is sorted: the newest first, or by name. */
+  function sortMenu(event: MouseEvent) {
+    openMenu(event.currentTarget as HTMLElement, [
+      {
+        label: t('notebook-sort-made'),
+        checked: !pageView.byName,
+        action: () => pageView.setByName(false),
+      },
+      {
+        label: t('notebook-sort-name'),
+        checked: pageView.byName,
+        action: () => pageView.setByName(true),
+      },
+    ]);
   }
 
   /** The menu of the arrow beside New snippet: each starting text, then the window of them. */
@@ -826,6 +845,11 @@
                 onchange={showAs}
               />
             </span>
+          {/if}
+          {#if !openedStack && mode === 'list'}
+            <IconButton label={t('notebook-sort')} data-notebook-sort onclick={sortMenu}>
+              <ArrowDownUp size={15} />
+            </IconButton>
           {/if}
           {#if !openedStack}
             <span class="filter" bind:this={filterButton}>

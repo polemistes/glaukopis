@@ -87,6 +87,8 @@ export interface NotebookViewSettings {
   list: number;
   /** How wide the snippet is, where it stands beside the surface. */
   note: number;
+  /** Whether the list is sorted by name, and not by when each was collected, the newest first. */
+  byName: boolean;
 }
 
 export const NOTEBOOK_VIEW: NotebookViewSettings = {
@@ -97,6 +99,7 @@ export const NOTEBOOK_VIEW: NotebookViewSettings = {
   column: 200,
   list: 320,
   note: 460,
+  byName: false,
 };
 
 /** A camera as it was kept, or none where it is not one. */
@@ -138,6 +141,7 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
     column: width(k.column) ?? NOTEBOOK_VIEW.column,
     list: width(k.list, listWidth) ?? NOTEBOOK_VIEW.list,
     note: width(k.note) ?? NOTEBOOK_VIEW.note,
+    byName: k.byName === true,
   };
 }
 

@@ -277,6 +277,7 @@ describe('how the page of the notebook was left, as it was kept', () => {
           column: 240,
           list: 300,
           note: -2,
+          byName: true,
         },
         410,
       ),
@@ -291,6 +292,7 @@ describe('how the page of the notebook was left, as it was kept', () => {
       column: 240,
       list: 300,
       note: NOTEBOOK_VIEW.note,
+      byName: true,
     });
   });
 });
