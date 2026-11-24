@@ -1,7 +1,9 @@
 /**
- * The phone's three places, and their steps (stage 2 of
- * `docs/plans/an-app-for-android.md`, part C): the snippets, a snippet, the
- * settings. The steps are a list kept here: the places gone to, and over
+ * The phone's places, and their steps (stage 2 of
+ * `docs/plans/an-app-for-android.md`, part C): the snippets, a snippet, a
+ * stack opened to what it holds, the settings. A stack opened from a stack
+ * is a step of its own, so that Back leads out of one stack to the one it
+ * lies in, and out of that to the snippets. The steps are a list kept here: the places gone to, and over
  * them what lies over a place (a sheet, a question). Android's Back, which
  * Tauri tells the page as the event `back-button`, takes the last step
  * away: it closes what lies over the place, or goes to the place before;
@@ -22,7 +24,10 @@ import { inTauri } from '$lib/api/backend';
 import { over } from '$lib/ui/over';
 
 export type Place =
-  { at: 'notes' } | { at: 'note'; snippet: string; fresh?: boolean } | { at: 'settings' };
+  | { at: 'notes' }
+  | { at: 'note'; snippet: string; fresh?: boolean }
+  | { at: 'stack'; stack: string }
+  | { at: 'settings' };
 
 /**
  * A step: a place gone to, which leaves the app at Back where it was arrived
@@ -32,9 +37,11 @@ type Step = { place: Place; leaves?: boolean } | { close: () => void };
 
 const SNIPPETS: Place = { at: 'notes' };
 
-/** Whether two places are the same: the same snippet, or the same of the others. */
+/** Whether two places are the same: the same snippet, the same stack, or the same of the others. */
 function samePlace(a: Place, b: Place): boolean {
-  return a.at === b.at && (a.at !== 'note' || (b.at === 'note' && a.snippet === b.snippet));
+  if (a.at === 'note') return b.at === 'note' && a.snippet === b.snippet;
+  if (a.at === 'stack') return b.at === 'stack' && a.stack === b.stack;
+  return a.at === b.at;
 }
 
 /** Whether the page is on Android, where Back is the system's and the app can be put behind. */

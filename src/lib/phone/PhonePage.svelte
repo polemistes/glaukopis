@@ -28,6 +28,7 @@
   import SnippetView from './SnippetView.svelte';
   import { places } from './places.svelte';
   import SettingsPlace from './SettingsPlace.svelte';
+  import StackPlace from './StackPlace.svelte';
   import { interfaceTag } from './starting';
   import TopBar from './TopBar.svelte';
 
@@ -178,6 +179,17 @@
     {#key place.snippet}
       {#if notebook}
         <SnippetView {notebook} id={place.snippet} fresh={place.fresh} />
+      {:else}
+        <section class="waiting">
+          <TopBar back />
+          <div class="centre"><Spinner size={22} /></div>
+        </section>
+      {/if}
+    {/key}
+  {:else if place.at === 'stack'}
+    {#key place.stack}
+      {#if notebook}
+        <StackPlace {notebook} id={place.stack} />
       {:else}
         <section class="waiting">
           <TopBar back />

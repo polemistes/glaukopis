@@ -7,9 +7,11 @@
   /**
    * The snippets, the phone's first place: at the top a row with the field
    * that finds, the filter's button and the settings' button; under it the
-   * line, where something waits or is wrong; then the snippets, newest first,
-   * in the box in view and with the tags that are on; and *New snippet*, a
-   * round button at the foot, over the list.
+   * line, where something waits or is wrong; then the snippets and the stacks
+   * that lie loose, newest first, in the box in view (a stack is opened to
+   * what it holds); where words are asked for or a tag is on, the snippets
+   * found, flat, each saying its stack; and *New snippet*, a round button at
+   * the foot, over the list.
    */
   import ListFilter from '@lucide/svelte/icons/list-filter';
   import NotebookPen from '@lucide/svelte/icons/notebook-pen';
@@ -31,6 +33,7 @@
   import Line from './Line.svelte';
   import SnippetRows from './SnippetRows.svelte';
   import { places } from './places.svelte';
+  import { listOf } from './rows';
   import TopBar from './TopBar.svelte';
 
   let { notebook }: { notebook: Notebook | null } = $props();
@@ -40,8 +43,8 @@
   /** The box in view; none for all snippets. */
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
   const tagsOn = $derived(notebook ? tagsInView(pageView.tags, notebook.tags) : []);
-  const found = $derived(
-    notebook ? notebook.find(finding.query, { box: inView, tags: tagsOn }) : [],
+  const shown = $derived(
+    notebook ? listOf(notebook, finding.query, { box: inView, tags: tagsOn }) : [],
   );
   /** How many of the filters are on: a box in view, and each tag. */
   const on = $derived((inView === null ? 0 : 1) + tagsOn.length);
@@ -124,16 +127,16 @@
         <Spinner size={22} />
       {/if}
     </div>
-  {:else if !notebook.snippets.size}
+  {:else if !notebook.snippets.size && !notebook.stacks.size}
     <div class="centre" data-phone-empty="empty">
       <EmptyState icon={NotebookPen} title={t('notebook-empty')} text={t('notebook-empty.text')} />
     </div>
-  {:else if !found.length}
+  {:else if !shown.length}
     <div class="centre" data-phone-empty="nothing-found">
       <EmptyState icon={SearchX} title={t('notebook-nothing-found')} />
     </div>
   {:else}
-    <SnippetRows {notebook} snippets={found} />
+    <SnippetRows {notebook} items={shown} keep="notes" />
   {/if}
 
   {#if notebook}

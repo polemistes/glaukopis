@@ -16,3 +16,16 @@ phone-photograph = Ta bilde
 phone-picture-or-file = Bilde eller fil
 # Sagt under overskriften om at noen filer ikke kunne tas inn, om en valgt fil som er større enn en snutt tar; $most er et antall megabyte.
 phone-file-too-large = { $name } er større enn { $most } MB
+# Under navnet på en bunke i lista: hvor mange snutter den rommer, også de i bunkene i den.
+phone-stack-count = { $count ->
+    [one] { $count } snutt
+   *[other] { $count } snutter
+}
+# Sagt der en bunke som ikke rommer noe, står.
+phone-stack-empty = Ingenting i denne bunken
+# I menyen til en snutt: åpner arket med bunkene i boksen den ligger i, for å legge den i en. Tittelen på arket også.
+phone-stack-put = Legg i en bunke
+# I arket med bunkene, der snutten ligger i en: tar den ut, løs i boksen sin.
+phone-stack-take-out = Ta ut av bunken
+# Sagt i arket med bunkene der boksen ikke har noen.
+phone-stack-none = Ingen bunker i denne boksen

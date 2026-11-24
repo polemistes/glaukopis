@@ -160,4 +160,77 @@ describe('the snippets, on the phone', () => {
     expect(q('[data-phone-sheet]')).toBeNull();
     expect(places.depth).toBe(before);
   });
+
+  it('shows a stack as a row with its name and count among the snippets, and not what lies in it', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const a = nb.addSnippet({ name: 'Owls', made: '2026-11-20T10:00:00.000Z' });
+    const b = nb.addSnippet({ name: 'Athena', made: '2026-11-21T10:00:00.000Z' });
+    nb.addSnippet({ name: 'Plain', made: '2026-11-22T10:00:00.000Z' });
+    const stack = nb.stack([a, b])!;
+    nb.renameStack(stack, 'Birds');
+    nb.transact(() => nb.yStacks.get(stack)!.set('made', '2026-11-21T12:00:00.000Z'));
+    const { q, rows } = setUp(nb);
+    expect(rows()).toEqual(['Plain']);
+    const row = q(`[data-phone-stack-row="${stack}"]`)!;
+    expect(row.querySelector('[data-phone-row-title]')!.textContent!.trim()).toBe('Birds');
+    expect(row.querySelector('[data-phone-row-count]')!.textContent!.trim()).toBe('2 snippets');
+    // It stands where its time puts it: after Plain, which is newer, and nothing else is older.
+    const order = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-phone-row], [data-phone-stack-row]'),
+    ).map((r) => r.dataset.phoneRow ?? r.dataset.phoneStackRow);
+    expect(order).toEqual([nb.list.find((s) => s.name === 'Plain')!.id, stack]);
+  });
+
+  it('opens a stack when its row is pressed', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const a = nb.addSnippet({ name: 'Owls' });
+    const stack = nb.stack([a])!;
+    const { q } = setUp(nb);
+    q(`[data-phone-stack-row="${stack}"]`)!.click();
+    expect(places.current).toEqual({ at: 'stack', stack });
+  });
+
+  it('says one stack of one snippet is one snippet', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const stack = nb.stack([nb.addSnippet({ name: 'Owls' })])!;
+    const { q } = setUp(nb);
+    expect(q(`[data-phone-stack-row="${stack}"] [data-phone-row-count]`)!.textContent!.trim()).toBe(
+      '1 snippet',
+    );
+  });
+
+  it('is flat where words are asked for: each snippet found says its stack, and no stack is a row', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const a = nb.addSnippet({ name: 'Owls', made: '2026-11-20T10:00:00.000Z' });
+    nb.addText(a, 'grey eyes');
+    const b = nb.addSnippet({ name: 'Plain', made: '2026-11-21T10:00:00.000Z' });
+    nb.addText(b, 'grey sky');
+    const stack = nb.stack([a])!;
+    nb.renameStack(stack, 'Birds');
+    const { q, rows, find } = setUp(nb);
+    find('grey');
+    expect(rows()).toEqual(['Plain', 'Owls']);
+    expect(q('[data-phone-stack-row]')).toBeNull();
+    const says = Array.from(document.querySelectorAll<HTMLElement>('[data-phone-row]')).map(
+      (r) => r.querySelector('[data-phone-row-stack]')?.textContent?.trim() ?? null,
+    );
+    expect(says).toEqual([null, 'Birds']);
+    // What is searched for is kept while the page lives: it is cleared for the next test.
+    q('[data-phone-find-clear]')!.click();
+    flushSync();
+  });
+
+  it('is not said to be empty where only stacks are there', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const stack = nb.stack([nb.addSnippet({ name: 'Owls' })])!;
+    nb.takeOut([nb.stacks.get(stack)!.snippets[0]], null);
+    const { q } = setUp(nb);
+    expect(q('[data-phone-empty]')).toBeNull();
+    expect(q(`[data-phone-stack-row="${stack}"]`)).not.toBeNull();
+  });
 });

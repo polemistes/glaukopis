@@ -16,3 +16,16 @@ phone-photograph = Photograph
 phone-picture-or-file = Picture or file
 # Said under the heading that some files could not be taken in, of a file chosen that is larger than a snippet takes; $most is a number of megabytes.
 phone-file-too-large = { $name } is larger than { $most } MB
+# Under the name of a stack in the list: how many snippets it holds, those in the stacks in it too.
+phone-stack-count = { $count ->
+    [one] { $count } snippet
+   *[other] { $count } snippets
+}
+# Said in the place of a stack that holds nothing.
+phone-stack-empty = Nothing in this stack
+# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+phone-stack-put = Put in a stack
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+phone-stack-take-out = Take out of the stack
+# Said in the sheet of the stacks where its box has none.
+phone-stack-none = No stacks in this box
