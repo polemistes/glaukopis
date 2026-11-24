@@ -27,6 +27,7 @@ function acting() {
     rename: (id) => done.push(`rename ${id}`),
     moveTo: (ids, box) => done.push(`move ${ids.join(' ')} to ${box}`),
     remove: (ids) => done.push(`delete ${ids.join(' ')}`),
+    makeReference: (id) => done.push(`reference ${id}`),
   };
   return { done, act };
 }
@@ -67,6 +68,21 @@ describe('the menu of what is selected', () => {
     expect(canJoin(nb, [text, image])).toBe(false);
     expect(oneStack(nb, [stack])).toBe(stack);
     expect(oneStack(nb, [stack, a])).toBeNull();
+  });
+
+  it('offers Make a reference for one snippet with a source that is no reference yet', () => {
+    const nb = new Notebook();
+    const web = nb.addSource({ sort: 'web', url: 'https://a.example', title: 'A', read: '' });
+    const sourced = nb.addTextSnippet({ name: 'A', sources: [web] });
+    const written = nb.addTextSnippet({ name: 'B' });
+    const { act, done } = acting();
+    const menu = selectedMenu(nb, [sourced], act);
+    expect(offered(menu)).toEqual(['Open', 'Make a reference', 'Move to', 'Delete']);
+    const item = menu.find((i) => 'label' in i && i.label === 'Make a reference');
+    if (item && 'action' in item && item.action) item.action();
+    expect(done).toEqual([`reference ${sourced}`]);
+    expect(offered(selectedMenu(nb, [written], act))).toEqual(['Open', 'Move to', 'Delete']);
+    expect(offered(selectedMenu(nb, [sourced, written], act))).not.toContain('Make a reference');
   });
 
   it('offers a box to move to where something would move: to it, or out of the stack it lies in', () => {

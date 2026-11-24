@@ -168,80 +168,58 @@ describe('what goes from a snippet into a text', () => {
     expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['text']);
   });
 
-  it('a passage of two paragraphs from a page is two quotations and one citation, its reference made once', async () => {
+  it('a text snippet from a page arrives as its paragraphs as they are: nothing quoted, nothing cited, no reference made', async () => {
     const source = nb.addSource({
       sort: 'web',
       url: 'https://owls.example/night',
       title: 'Owls at night',
       read: '2026-11-15T09:00:00Z',
     });
-    const passage = nb.addPassage(source, 'Owls hunt.\nThey see well.');
-    const snippet = nb.addSnippet();
-    nb.addText(snippet, 'Owls hunt.\nThey see well.', passage);
-    api.libraryAdd.mockResolvedValue(saved('r1', 'Owls at night'));
+    const snippet = nb.addTextSnippet({ name: 'Owls', sources: [source], first: 'Owls hunt.' });
+    nb.addText(snippet, 'Owls hunt.\nThey see well.');
     const { p, element, body } = project();
-    // Dropped twice at once: the source is still made a reference once.
-    await Promise.all([
-      out.piecesIntoElement(p, element, { snippet, pieces: null }),
-      out.piecesIntoElement(p, element, { snippet, pieces: [0] }),
-    ]);
-    expect(api.libraryAdd).toHaveBeenCalledTimes(1);
-    expect(api.libraryAdd.mock.calls[0][0]).toMatchObject({
-      type: 'online',
-      fields: { title: 'Owls at night', url: 'https://owls.example/night', urldate: '2026-11-15' },
-    });
-    expect(nb.sources.get(source)!.reference).toBe('r1');
-    expect(library.get('r1')).toBeTruthy();
-    expect(api.show).toHaveBeenCalledTimes(1);
-    expect(shape(body()).slice(0, 2)).toEqual(['quote: Owls hunt.', 'quote: They see well. [r1]']);
-    expect(marksOf(body())).not.toContain('taken');
-    expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['quotation', 'quotation']);
-    // The project keeps a copy of the reference it cites.
-    expect(api.libraryGet).toHaveBeenCalledWith('r1');
+    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    expect(shape(body())).toEqual(['text: Owls hunt.', 'text: They see well.']);
+    expect(api.libraryAdd).not.toHaveBeenCalled();
+    expect(nb.sources.get(source)!.reference).toBeUndefined();
+    expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['text']);
   });
 
-  it('taken words within a paragraph of the writer’s stay, with the citation after them', async () => {
+  it('words taken in a note of the old shape arrive as text too, without their mark, nothing cited', async () => {
     const source = nb.addSource({ sort: 'web', url: 'https://a.example', title: 'A', read: '' });
     const passage = nb.addPassage(source, 'they see well');
     const snippet = nb.addSnippet();
     paragraph(nb, snippet, [
       ['Some say ', null],
       ['they see well', passage],
-      [' in the dark.', null],
     ]);
-    api.libraryAdd.mockResolvedValue(saved('r2', 'A'));
+    nb.addText(snippet, 'Owls hunt.', passage);
     const { p, element, body } = project();
     await out.piecesIntoElement(p, element, { snippet, pieces: null });
-    expect(shape(body())).toEqual(['text: Some say they see well [r2] in the dark.']);
-    expect(new Set(nb.snippet(snippet)!.went.map((w) => w.what))).toEqual(
-      new Set(['text', 'quotation']),
-    );
-  });
-
-  it('a passage with no source is a quotation with no citation', async () => {
-    const passage = nb.addPassage(null, 'Words from somewhere.');
-    const snippet = nb.addSnippet();
-    nb.addText(snippet, 'Words from somewhere.', passage);
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
-    expect(shape(body())).toEqual(['quote: Words from somewhere.']);
+    expect(shape(body())).toEqual(['text: Some say they see well', 'text: Owls hunt.']);
+    expect(marksOf(body())).not.toContain('taken');
     expect(api.libraryAdd).not.toHaveBeenCalled();
+    expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['text']);
   });
 
-  it('a source that is a reference with a place is cited at that place, and nothing is made', async () => {
+  it('an image snippet is the figure of its picture, and its file is put among the library’s with its origin', async () => {
     const source = nb.addSource({
-      sort: 'reference',
-      reference: 'nagy',
-      locator: '73',
-      label: 'line',
+      sort: 'web',
+      url: 'https://owls.example/owl.png',
+      title: '',
+      read: '',
     });
-    const passage = nb.addPassage(source, 'The best of the Achaeans.');
-    const snippet = nb.addSnippet();
-    nb.addText(snippet, 'The best of the Achaeans.', passage);
+    nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, source);
+    const snippet = nb.addImageSnippet(
+      { hash: HASH, name: 'owl.png', extension: 'png', alt: 'An owl' },
+      { sources: [source] },
+    );
+    api.notebookToLibrary.mockResolvedValue({});
     const { p, element, body } = project();
     await out.piecesIntoElement(p, element, { snippet, pieces: null });
-    expect(shape(body())).toEqual(['quote: The best of the Achaeans. [nagy 73 line]']);
-    expect(api.libraryAdd).not.toHaveBeenCalled();
+    expect(api.notebookToLibrary).toHaveBeenCalledWith(HASH, 'https://owls.example/owl.png');
+    expect(body()).toMatchObject([{ kind: 'figure', file: HASH, alt: 'An owl' }]);
+    expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['figure']);
   });
 
   it('a picture is the figure it is, and its file is put among the library’s with its origin', async () => {
@@ -311,17 +289,114 @@ describe('what goes from a snippet into a text', () => {
   });
 });
 
-describe('into a text being written', () => {
-  function editor(text = 'Before after.') {
-    const place = document.body.appendChild(document.createElement('div'));
-    const doc = bodySchema.node('doc', null, [
-      bodySchema.node('paragraph', null, [bodySchema.text(text)]),
+describe('put in as a quotation', () => {
+  it('a text snippet’s paragraphs are quotations, with the citation of its source after the last, the source made a reference once', async () => {
+    const source = nb.addSource({
+      sort: 'web',
+      url: 'https://owls.example/night',
+      title: 'Owls at night',
+      read: '2026-11-15T09:00:00Z',
+    });
+    const snippet = nb.addTextSnippet({ name: 'Owls', sources: [source] });
+    nb.addText(snippet, 'Owls hunt.\nThey see well.');
+    api.libraryAdd.mockResolvedValue(saved('r1', 'Owls at night'));
+    // Asked twice at once: the source is still made a reference once.
+    const [one, two] = await Promise.all([
+      out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation'),
+      out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation'),
     ]);
-    const view = new EditorView(place, { state: EditorState.create({ schema: bodySchema, doc }) });
-    views.push(view);
-    return view;
-  }
+    expect(api.libraryAdd).toHaveBeenCalledTimes(1);
+    expect(api.libraryAdd.mock.calls[0][0]).toMatchObject({
+      type: 'online',
+      fields: { title: 'Owls at night', url: 'https://owls.example/night', urldate: '2026-11-15' },
+    });
+    expect(nb.sources.get(source)!.reference).toBe('r1');
+    expect(library.get('r1')).toBeTruthy();
+    expect(api.show).toHaveBeenCalledTimes(1);
+    for (const what of [one!, two!]) {
+      expect(shape(what.blocks)).toEqual(['quote: Owls hunt.', 'quote: They see well. [r1]']);
+      expect(what.cited).toEqual(['r1']);
+      expect(what.inline).toBe(false);
+      expect([...what.snippets.get(snippet)!]).toEqual(['quotation']);
+    }
+  });
 
+  it('a source that is a reference with a place is cited at that place, and nothing is made; with no source, nothing is cited', async () => {
+    const source = nb.addSource({
+      sort: 'reference',
+      reference: 'nagy',
+      locator: '73',
+      label: 'line',
+    });
+    const snippet = nb.addTextSnippet({ sources: [source] });
+    nb.addText(snippet, 'The best of the Achaeans.');
+    const cited = await out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation');
+    expect(shape(cited!.blocks)).toEqual(['quote: The best of the Achaeans. [nagy 73 line]']);
+    expect(api.libraryAdd).not.toHaveBeenCalled();
+    const bare = nb.addTextSnippet();
+    nb.addText(bare, 'Words from somewhere.');
+    const none = await out.arrivalOfPieces(nb, { snippet: bare, pieces: null }, 'quotation');
+    expect(shape(none!.blocks)).toEqual(['quote: Words from somewhere.']);
+  });
+
+  it('of a note of the old shape that holds passages, is the old conversion: each passage quoted or cited where it stands', async () => {
+    const source = nb.addSource({ sort: 'web', url: 'https://a.example', title: 'A', read: '' });
+    const passage = nb.addPassage(source, 'they see well');
+    const whole = nb.addPassage(source, 'Owls hunt.');
+    const snippet = nb.addSnippet();
+    paragraph(nb, snippet, [
+      ['Some say ', null],
+      ['they see well', passage],
+      [' in the dark.', null],
+    ]);
+    nb.addText(snippet, 'Owls hunt.', whole);
+    api.libraryAdd.mockResolvedValue(saved('r2', 'A'));
+    const what = await out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation');
+    expect(shape(what!.blocks)).toEqual([
+      'text: Some say they see well [r2] in the dark.',
+      'quote: Owls hunt. [r2]',
+    ]);
+  });
+
+  it('stands as paragraphs of its own beside the paragraph it is put in, and the snippet says it went as a quotation', async () => {
+    const snippet = nb.addTextSnippet();
+    nb.addText(snippet, 'Taken.');
+    const { p } = project();
+    const view = editor();
+    await out.piecesIntoText(p, view, 3, { snippet, pieces: null }, 'quotation');
+    const kinds = [] as string[];
+    view.state.doc.forEach((n) => kinds.push(`${n.attrs.kind}: ${n.textContent}`));
+    expect(kinds.sort()).toEqual(['quote: Taken.', 'text: Before after.']);
+    expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['quotation']);
+  });
+});
+
+describe('make a reference', () => {
+  it('makes each source of a snippet that is none a reference, once, and offers nothing once it is', async () => {
+    const web = nb.addSource({ sort: 'web', url: 'https://a.example', title: 'A', read: '' });
+    const ref = nb.addSource({ sort: 'reference', reference: 'nagy' });
+    const snippet = nb.addTextSnippet({ sources: [web, ref] });
+    expect(out.sourcesToMake(nb, snippet).map((s) => s.id)).toEqual([web]);
+    api.libraryAdd.mockResolvedValue(saved('r4', 'A'));
+    await out.makeReferences(nb, snippet);
+    expect(api.libraryAdd).toHaveBeenCalledTimes(1);
+    expect(nb.sources.get(web)!.reference).toBe('r4');
+    expect(out.sourcesToMake(nb, snippet)).toEqual([]);
+  });
+});
+
+/** An editor of a text of one paragraph, as a text of a project being written. */
+function editor(text = 'Before after.') {
+  const place = document.body.appendChild(document.createElement('div'));
+  const doc = bodySchema.node('doc', null, [
+    bodySchema.node('paragraph', null, [bodySchema.text(text)]),
+  ]);
+  const view = new EditorView(place, { state: EditorState.create({ schema: bodySchema, doc }) });
+  views.push(view);
+  return view;
+}
+
+describe('into a text being written', () => {
   it('own words of one paragraph go in at the point, within the paragraph', async () => {
     const snippet = nb.addSnippet();
     paragraph(nb, snippet, [['mine ', null]]);
@@ -332,17 +407,13 @@ describe('into a text being written', () => {
     expect(view.state.doc.textContent).toBe('Before mine after.');
   });
 
-  it('a passage stands as paragraphs of its own beside the paragraph it is dropped in', async () => {
-    const passage = nb.addPassage(null, 'Taken.');
-    const snippet = nb.addSnippet();
-    nb.addText(snippet, 'Taken.', passage);
+  it('a text snippet of one paragraph goes in at the point too', async () => {
+    const snippet = nb.addTextSnippet();
+    nb.addText(snippet, 'theirs ');
     const { p } = project();
     const view = editor();
-    await out.piecesIntoText(p, view, 3, { snippet, pieces: null });
-    expect(view.state.doc.childCount).toBe(2);
-    const kinds = [] as string[];
-    view.state.doc.forEach((n) => kinds.push(`${n.attrs.kind}: ${n.textContent}`));
-    expect(kinds.sort()).toEqual(['quote: Taken.', 'text: Before after.']);
+    await out.piecesIntoText(p, view, 1 + 'Before '.length, { snippet, pieces: null });
+    expect(view.state.doc.textContent).toBe('Before theirs after.');
   });
 
   it('what is pasted holding nothing from a snippet goes in as it is, and costs nothing', () => {
@@ -357,12 +428,11 @@ describe('into a text being written', () => {
     expect(api.libraryAdd).not.toHaveBeenCalled();
   });
 
-  it('a passage copied in a snippet and pasted is a quotation with its citation', async () => {
+  it('words taken in a note of the old shape, copied and pasted, are text without their mark, nothing cited', async () => {
     const source = nb.addSource({ sort: 'web', url: 'https://b.example', title: 'B', read: '' });
     const passage = nb.addPassage(source, 'One.\nTwo.');
     const snippet = nb.addSnippet();
     nb.addText(snippet, 'One.\nTwo.', passage);
-    api.libraryAdd.mockResolvedValue(saved('r3', 'B'));
     const taken = bodySchema.marks.taken.create({ passage });
     const content = bodySchema.node('doc', null, [
       bodySchema.node('paragraph', null, [bodySchema.text('One.', [taken])]),
@@ -370,28 +440,23 @@ describe('into a text being written', () => {
     ]).content;
     const { p } = project();
     const made = await out.receivedFromSnippets(p, new Slice(content, 1, 1))!;
-    expect(made.openStart).toBe(0);
     const lines: string[] = [];
-    made.content.forEach((n) => {
-      const cited =
-        n.lastChild?.type.name === 'citation' ? `[${n.lastChild.attrs.items[0].id}]` : '';
-      lines.push(`${n.attrs.kind}: ${n.textContent}${cited}`);
-    });
-    expect(lines).toEqual(['quote: One.', 'quote: Two. [r3]']);
+    made.content.forEach((n) => lines.push(`${n.attrs.kind}: ${n.textContent}`));
+    expect(lines).toEqual(['text: One.', 'text: Two.']);
     let marked = false;
     made.content.descendants((n) => {
-      if (n.marks.some((m) => m.type.name === 'taken')) marked = true;
+      if (n.marks.some((m) => m.type.name === 'taken') || n.type.name === 'citation') marked = true;
     });
     expect(marked).toBe(false);
-    expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['quotation']);
+    expect(api.libraryAdd).not.toHaveBeenCalled();
+    expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['text']);
   });
 
-  it('a part of a passage pasted within a paragraph goes in at the point, cited', async () => {
-    const source = nb.addSource({ sort: 'reference', reference: 'nagy', locator: '12' });
-    const passage = nb.addPassage(source, 'a long passage');
+  it('a part of a paragraph pasted goes in at the point', async () => {
+    const passage = nb.addPassage(null, 'a long passage');
     const taken = bodySchema.marks.taken.create({ passage });
     const content = bodySchema.node('doc', null, [
-      bodySchema.node('paragraph', null, [bodySchema.text('long', [taken])]),
+      bodySchema.node('paragraph', null, [bodySchema.text('long ', [taken])]),
     ]).content;
     const { p } = project();
     const view = editor();
@@ -399,33 +464,44 @@ describe('into a text being written', () => {
     const made = await out.receivedFromSnippets(p, new Slice(content, 1, 1))!;
     view.dispatch(view.state.tr.replaceSelection(made));
     expect(view.state.doc.childCount).toBe(1);
-    const first = view.state.doc.firstChild!;
-    expect(first.textContent).toBe('Before long after.');
-    let cited = '';
-    first.forEach((n) => {
-      if (n.type.name === 'citation') cited = n.attrs.items[0].locator;
-    });
-    expect(cited).toBe('12');
+    expect(view.state.doc.firstChild!.textContent).toBe('Before long after.');
   });
 });
 
 describe('the conversion', () => {
-  it('cites each unbroken run of taken words, and not the words of a paragraph taken whole', () => {
-    const blocks: Block[] = [
-      {
-        kind: 'paragraph',
-        name: 'text',
-        indent: 0,
-        content: [
-          { kind: 'text', text: 'x', marks: { taken: { passage: 'p1' } } },
-          { kind: 'text', text: 'y', marks: { taken: { passage: 'p1' }, em: true } },
-          { kind: 'text', text: 'z', marks: { taken: { passage: 'p2' } } },
-        ],
-      },
-    ];
+  const blocks: Block[] = [
+    {
+      kind: 'paragraph',
+      name: 'text',
+      indent: 0,
+      content: [
+        { kind: 'text', text: 'x', marks: { taken: { passage: 'p1' } } },
+        { kind: 'text', text: 'y', marks: { taken: { passage: 'p1' }, em: true } },
+        { kind: 'text', text: 'z', marks: { taken: { passage: 'p2' } } },
+      ],
+    },
+    { kind: 'paragraph', name: 'text', indent: 0, content: [] },
+  ];
+
+  it('as text keeps the words and their kinds, without the mark taken, and cites nothing', () => {
+    const plain = out.plainBlocks(blocks);
+    expect(shape(plain.blocks)).toEqual(['text: xyz', 'text: ']);
+    expect(marksOf(plain.blocks)).toEqual(['em']);
+    expect([...plain.became]).toEqual(['text']);
+  });
+
+  it('as a quotation makes the paragraphs with words quotations, the citation after the last', () => {
+    const quoted = out.quotedBlocks(blocks, [{ id: 'r' }, { id: 's', locator: '4' }]);
+    expect(shape(quoted.blocks)).toEqual(['quote: xyz [r;s 4]', 'text: ']);
+    expect(quoted.became.has('quotation')).toBe(true);
+  });
+
+  it('as the old conversion cites each unbroken run of taken words, and not the words of a paragraph taken whole', () => {
     const cite = (p: string) => ({ id: `r-${p}` });
-    expect(shape(out.convertBlocks(blocks, cite).blocks)).toEqual(['text: xy [r-p1]z [r-p2]']);
-    expect(shape(out.convertBlocks(blocks, cite, true).blocks)).toEqual([
+    expect(shape(out.convertBlocks(blocks.slice(0, 1), cite).blocks)).toEqual([
+      'text: xy [r-p1]z [r-p2]',
+    ]);
+    expect(shape(out.convertBlocks(blocks.slice(0, 1), cite, true).blocks)).toEqual([
       'text: xy [r-p1]z [r-p2]',
     ]);
   });

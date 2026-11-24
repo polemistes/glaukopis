@@ -73,6 +73,7 @@
     type SnippetFilters,
   } from './filters';
   import { holderOfNotebook } from './holder';
+  import { makeReferences } from './out';
   import { listRows } from './list-rows';
   import ImportNotesDialog from './ImportNotesDialog.svelte';
   import { FIRST_BOX } from './model/boxes';
@@ -558,6 +559,7 @@
         rename: renameStack,
         moveTo,
         remove,
+        makeReference: (id) => void makeReferences(nb, id),
       }),
     );
   }
