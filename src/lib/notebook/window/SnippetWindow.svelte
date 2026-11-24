@@ -9,7 +9,10 @@
    * sent. Ctrl+S sends; Escape closes the window where the snippet is empty
    * and does nothing where it is not. What is written is kept a moment
    * after each change and before the window closes, and is there when it
-   * is next opened; sent, the window goes.
+   * is next opened; sent, the window goes. In Snippets it is a text snippet,
+   * or where it holds pictures a stack of its texts and its pictures in
+   * their order, and a file that is neither text nor image goes to Files
+   * (`inbox.ts`).
    */
   import { onMount, tick, untrack } from 'svelte';
   import ALargeSmall from '@lucide/svelte/icons/a-large-small';
