@@ -51,6 +51,7 @@ import { LOAD, LOCAL, WINDOW, nowIso, str } from '$lib/project/model/origins';
 import { Saving, type Persistence, type SaveStatus } from '$lib/project/model/saving.svelte';
 import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
+import { generateNKeysBetween } from 'fractional-indexing';
 import { raiseForm } from '$lib/editor/form';
 import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
 import { joinChanges } from './joining';
@@ -883,6 +884,8 @@ export class Notebook {
       if (stack) raw.set(id, stack);
     }
     this.#stackNames = new Set([...raw.values()].map((s) => s.name).filter(Boolean));
+    // A stack named in a change now ended is read: its name is known as a stack's.
+    for (const name of this.#stackNames) this.#naming.delete(name);
     const before = this.#standing;
     const known = this.#rawStacks;
     const standing = standingOf(raw, (box) => this.yBoxes.has(box));
@@ -1293,6 +1296,55 @@ export class Notebook {
     return this.#makeShaped('image', options, (n) => {
       if (kept) n.set('image', { ...kept });
     });
+  }
+
+  /**
+   * Makes an empty stack for what a way in collects as several things at
+   * once (the window's text and its pictures, a note of another program,
+   * several things shared), to be filled in the same change by
+   * `layInStack`; gives its id. Named as given, else as a snippet is named
+   * by its time, before what is made after it in the change, which is
+   * numbered after it. In the box given, the first where none is, not
+   * placed.
+   */
+  addStack(options: { name?: string; made?: string; box?: string; prefix?: string } = {}): string {
+    const id = newId();
+    const made = options.made ?? new Date().toISOString();
+    const name = options.name?.trim() || this.newName(made, options.prefix ?? this.prefix);
+    if (name) this.#naming.add(name);
+    this.transact(() => {
+      const stack = new Y.Map<unknown>();
+      stack.set('made', made);
+      if (name) stack.set('name', name);
+      if (options.box && options.box !== FIRST_BOX && this.yBoxes.has(options.box))
+        stack.set('box', options.box);
+      this.yStacks.set(id, stack);
+    });
+    return id;
+  }
+
+  /**
+   * Lays snippets and stacks made in the same change as a stack made by
+   * `addStack` into it, in the order given: they have no place on the ground
+   * and the stack's box. Not for a stack that holds anything already: what
+   * is laid in is ordered from the start.
+   */
+  layInStack(stack: string, ids: readonly string[]) {
+    const into = this.yStacks.get(stack);
+    if (!into || !ids.length) return;
+    const box = str(into.get('box'));
+    const orders = generateNKeysBetween(null, null, ids.length);
+    this.transact(() =>
+      ids.forEach((id, i) => {
+        const part = this.ySnippets.get(id) ?? this.yStacks.get(id);
+        if (!part || id === stack) return;
+        part.set('in', stack);
+        part.set('order', orders[i]);
+        part.delete('at');
+        if (box) part.set('box', box);
+        else part.delete('box');
+      }),
+    );
   }
 
   /** Sets what the names of snippets made without one begin with, on every device; nothing for none. Kept, and not undone. */
