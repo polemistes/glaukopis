@@ -40,8 +40,10 @@ use crate::tr;
 /// alike). So a project in which nothing of a later form was used is written
 /// as a file every version opens, and one that holds a box of rich text, of
 /// the second form, as a file that a version which would lose the box
-/// refuses, by the guard it has always had (ADR 0111, 0112).
-pub const FORMAT: u32 = 2;
+/// refuses, by the guard it has always had (ADR 0111, 0112). The third form
+/// is the notebook's reshaped into snippets, which no project says: a file
+/// is never written in it, and is read in it as in the second.
+pub const FORMAT: u32 = 3;
 /// What the name of a project file ends in.
 pub const ENDING: &str = "glaukopis";
 

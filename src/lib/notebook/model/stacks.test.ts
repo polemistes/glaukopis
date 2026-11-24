@@ -72,6 +72,7 @@ function raw(partial: Partial<RawStack> & { id: string }): RawStack {
     folded: false,
     in: null,
     order: '',
+    went: [],
     ...partial,
   };
 }

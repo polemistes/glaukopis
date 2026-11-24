@@ -39,7 +39,8 @@ import { FIRST_BOX } from './boxes';
 import { linksTouching } from './links';
 import type { Notebook } from './notebook.svelte';
 import { CARD_GAP, pointOf, widthOf } from './places';
-import type { Point, StackRecord } from './types';
+import type { Point, StackRecord, Went } from './types';
+import { wentsOf } from './went';
 
 /** The room the head of a stack takes in its column on the surface, in pixels, reckoned before anything is measured. */
 export const STACK_HEAD = 40;
@@ -63,6 +64,8 @@ export interface RawStack {
   /** The stack it is said to lie in, which may be gone. */
   in: string | null;
   order: string;
+  /** What became of it. */
+  went: Went[];
 }
 
 /** A stack from what the document holds; none where it is no stack. */
@@ -80,6 +83,7 @@ export function rawStackOf(id: string, value: unknown): RawStack | null {
     folded: value.get('folded') === true,
     in: typeof into === 'string' && into ? into : null,
     order: str(value.get('order')),
+    went: wentsOf(value.get('went')),
   };
 }
 
@@ -253,6 +257,8 @@ function sameStack(a: StackRecord, b: StackRecord, snippets: readonly string[]):
     a.folded === b.folded &&
     a.in === b.in &&
     a.count === b.count &&
+    a.went.length === b.went.length &&
+    a.went.every((w, i) => w.when === b.went[i].when && w.what === b.went[i].what) &&
     same(a.snippets, snippets) &&
     same(a.stacks, b.stacks)
   );
@@ -306,6 +312,7 @@ export function recordsOf(
       snippets: [],
       stacks: kids.get(id) ?? [],
       count: count(id),
+      went: s.went,
     };
     const was = before.get(id);
     if (was && sameStack(was, record, snippets)) continue;

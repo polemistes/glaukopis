@@ -25,9 +25,15 @@ import * as Y from 'yjs';
 
 /**
  * The form of the texts this version writes and reads. The second came with
- * the box of rich text (ADR 0112).
+ * the box of rich text (ADR 0112). The third is the notebook reshaped into
+ * snippets (`docs/plans/snippets-and-stacks.md`, stage 3): no block or mark
+ * came with it, so nothing below names it; the document of Snippets says it
+ * before the first snippet of the new shape is in it
+ * (`notebook/model/notebook.svelte.ts`, `SNIPPETS_FORM`), since what an
+ * earlier version must not do is write notes of the old shape into such a
+ * document, or read its snippets as notes. A project never says it.
  */
-export const FORM = 2;
+export const FORM = 3;
 
 /**
  * The blocks of a text that an earlier form does not know, by their names

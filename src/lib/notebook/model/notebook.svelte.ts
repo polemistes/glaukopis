@@ -40,10 +40,12 @@ import { LOAD, LOCAL, WINDOW, nowIso, str } from '$lib/project/model/origins';
 import { Saving, type Persistence, type SaveStatus } from '$lib/project/model/saving.svelte';
 import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
+import { raiseForm } from '$lib/editor/form';
 import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
 import { joinChanges } from './joining';
 import { linksOf, linksTouching, snippetLinkChanges } from './links';
 import { bringBack, readsNow, unmark } from './marks';
+import { nameFor, Names } from './names';
 import {
   beginsOf,
   holdsNothing,
@@ -67,9 +69,12 @@ import {
 import { startChanges, startsOf } from './starts';
 import { cleanTag, TagCounts, tagChanges, tagsIn } from './tags';
 import type {
+  About,
   BoxRecord,
   HeldFile,
   NewSource,
+  SnippetImage,
+  SnippetKind,
   SnippetRecord,
   Passage,
   Piece,
@@ -79,8 +84,18 @@ import type {
   StackRecord,
   StartRecord,
   TagCount,
+  ToFile,
+  Way,
   Went,
 } from './types';
+import { wentsOf } from './went';
+
+/**
+ * The form of the texts a document of Snippets is of once a snippet of the
+ * new shape is in it (`editor/form.ts`): what an earlier version must not do
+ * is write notes of the old shape into it, or read its snippets as notes.
+ */
+export const SNIPPETS_FORM = 3;
 
 /** Where the notebook is written: as a project is, and its readable copy (`notebook/org.ts`). */
 export interface NotebookPersistence extends Omit<Persistence<NotebookSummary>, 'readable'> {
@@ -109,8 +124,6 @@ type YSnippet = Y.Map<unknown>;
 type StoredPassage = Omit<Passage, 'id'>;
 /** What a file a snippet holds is kept as. */
 type StoredFile = Omit<HeldFile, 'hash'>;
-
-const WENT = new Set<Went['what']>(['text', 'quotation', 'figure', 'reference', 'file']);
 
 /** A record as it is kept: without what is not said. */
 function plain<T extends object>(record: T): T {
@@ -183,17 +196,57 @@ function sameSource(a: Source, b: NewSource): boolean {
   }
 }
 
-function wentOf(value: unknown): Went | null {
+const WAYS = new Set<Way>([
+  'written',
+  'pasted',
+  'file',
+  'selection',
+  'area',
+  'image',
+  'page',
+  'window',
+  'shared',
+  'camera',
+  'read',
+  'import',
+]);
+
+/** The image of an image snippet, as the document holds it; none where it holds none. */
+export function imageOf(value: unknown): SnippetImage | null {
   if (!value || typeof value !== 'object') return null;
   const v = value as Record<string, unknown>;
-  if (!WENT.has(v.what as Went['what']) || typeof v.when !== 'string') return null;
-  return plain({
-    what: v.what as Went['what'],
-    project: str(v.project) || undefined,
-    name: str(v.name) || undefined,
-    element: str(v.element) || undefined,
-    when: v.when,
-  });
+  const hash = str(v.hash);
+  if (!hash) return null;
+  const image: SnippetImage = { hash, extension: str(v.extension), name: str(v.name) };
+  const alt = str(v.alt);
+  if (alt) image.alt = alt;
+  return image;
+}
+
+/** What is known of a snippet, as the document holds it: what it says that is known to this version. */
+export function aboutOf(value: unknown): About {
+  if (!value || typeof value !== 'object') return {};
+  const v = value as Record<string, unknown>;
+  const about: About = {};
+  if (WAYS.has(v.way as Way)) about.way = v.way as Way;
+  for (const key of ['program', 'device', 'writer', 'caption'] as const) {
+    const said = str(v[key]);
+    if (said) about[key] = said;
+  }
+  return about;
+}
+
+/** The sources a snippet of the new shape keeps: a plain list of ids, each once. */
+function sourcesIn(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const id of value) if (typeof id === 'string' && id && !out.includes(id)) out.push(id);
+  return out;
+}
+
+/** Whether a part of the document is a snippet of the new shape: it says its kind (stage 3). */
+export function isShaped(snippet: Y.Map<unknown>): boolean {
+  return snippet.has('kind');
 }
 
 /** A paragraph of text, as the editor writes one, with words, taken in a passage where one is given. */
@@ -205,6 +258,31 @@ function paragraphWith(fragment: Y.XmlFragment, words: string, passage: string |
   el.insert(0, [text]);
   fragment.insert(fragment.length, [el]);
   if (words) text.insert(0, words, passage ? { taken: { passage } } : {});
+}
+
+/** The one piece of an image snippet: its image, as a figure stands in a text. */
+function imagePiece(id: string, image: SnippetImage): Piece {
+  return {
+    kind: 'figure',
+    from: 0,
+    to: 1,
+    blocks: [
+      {
+        kind: 'figure',
+        id,
+        file: image.hash,
+        extension: image.extension,
+        name: image.name,
+        caption: [],
+        alt: image.alt ?? '',
+        width: widthFor(image),
+        numbered: true,
+      },
+    ],
+    hash: image.hash,
+    extension: image.extension,
+    name: image.name,
+  };
 }
 
 /** The hashes of the files a text holds: what each figure shows, and each file. */
@@ -226,6 +304,8 @@ interface Reading {
   pieces: Piece[];
   met: Met[];
   hashes: Set<string>;
+  /** Whether it is of the new shape, whose sources are its own and not those of what it holds. */
+  shaped: boolean;
 }
 
 /** What a snippet is made with, beside its text. */
@@ -240,6 +320,28 @@ export interface NewSnippet {
   width?: number | null;
   /** False for a snippet taken in from elsewhere, which has not been looked at. */
   seen?: boolean;
+}
+
+/** What a snippet of the new shape is made with, beside what every snippet is made with (stage 3). */
+export interface NewShapedSnippet extends NewSnippet {
+  /** Its sources, in their order. */
+  sources?: string[];
+  /** What is known of it: the way it came, and the device and the writer, which the caller knows and the notebook does not. */
+  about?: About;
+  /**
+   * Its name where one is given; else what names begin with (the setting,
+   * where `prefix` is not given) and the time it was collected, numbered
+   * where another has that name.
+   */
+  name?: string;
+  /** What names begin with, in place of the setting. */
+  prefix?: string;
+}
+
+/** What a text snippet of the new shape is made with. */
+export interface NewTextSnippet extends NewShapedSnippet {
+  /** Of a text taken in, its words as they read when it was collected, paragraphs by a line break. */
+  first?: string;
 }
 
 type BoxChanges = typeof boxChanges;
@@ -271,6 +373,10 @@ export class Notebook {
   readonly yLinks: Y.Map<Y.Map<unknown>>;
   readonly yStarts: Y.Map<Y.Map<unknown>>;
   readonly yStacks: Y.Map<Y.Map<unknown>>;
+  /** The settings of Snippets that are the same on every device: what names begin with (`prefix`). */
+  readonly ySettings: Y.Map<unknown>;
+  /** The files of notes of the old shape that are neither text nor image, by hash, waiting to be put in Files. */
+  readonly yToFiles: Y.Map<unknown>;
   readonly undoManager: Y.UndoManager;
   /** Who is in the texts: nobody else is ever there, but the editor asks. */
   readonly awareness: Awareness;
@@ -290,6 +396,10 @@ export class Notebook {
   links = $state.raw<LinkRecord[]>([]);
   /** The starting texts of new snippets, in their order. */
   starts = $state.raw<StartRecord[]>([]);
+  /** What the names of snippets made without one begin with; empty where nothing is set. */
+  prefix = $state('');
+  /** The files of notes of the old shape waiting for a computer to put them in Files, by name. */
+  toFiles = $state.raw<ToFile[]>([]);
   /** Every tag any snippet has, with how many snippets have it, sorted as words are. */
   tags = $state.raw<TagCount[]>([]);
   /** Rises with every change to the notebook, whoever made it. */
@@ -310,6 +420,12 @@ export class Notebook {
   /** The stacks whose snippets came, went or moved since their records were made. */
   #dirty = new Set<string>();
   #tagCounts = new TagCounts();
+  /** The names of the snippets as they were read, for the numbering of a new one. */
+  #names = new Names();
+  /** The names of the stacks as they were read. */
+  #stackNames = new Set<string>();
+  /** Names given to snippets being made that have not been read yet: made in one change with others. */
+  #naming = new Set<string>();
   #closed = false;
 
   constructor(persistence: NotebookPersistence | null = null, told: NotebookTold = {}) {
@@ -321,6 +437,8 @@ export class Notebook {
     this.yBoxes = this.doc.getMap('boxes');
     this.yLinks = this.doc.getMap('links');
     this.yStacks = this.doc.getMap('stacks');
+    this.ySettings = this.doc.getMap('settings');
+    this.yToFiles = this.doc.getMap('toFiles');
     this.awareness = new Awareness(this.doc);
     this.#told = told;
     const readable = persistence?.readable?.bind(persistence);
@@ -381,9 +499,10 @@ export class Notebook {
         const where = this.#whereIn(event.target);
         if (!where) continue;
         touched.add(where.snippet);
+        const keys = where.part === null ? (event as Y.YMapEvent<unknown>).keysChanged : null;
         if (
           where.part === 'body' ||
-          (where.part === null && (event as Y.YMapEvent<unknown>).keysChanged.has('body'))
+          (keys && (keys.has('body') || keys.has('image') || keys.has('kind')))
         )
           texts.add(where.snippet);
       }
@@ -429,6 +548,8 @@ export class Notebook {
       for (const hash of event.keysChanged) this.#readFile(hash);
       this.#metChanged(event.keysChanged, 'hash');
     });
+    this.ySettings.observe(() => this.#readSettings());
+    this.yToFiles.observe(() => this.#readToFiles());
 
     this.doc.on(
       'update',
@@ -525,8 +646,12 @@ export class Notebook {
       else {
         const body = snippet.get('body');
         if (body instanceof Y.XmlFragment) hashesIn(body, files);
+        const image = imageOf(snippet.get('image'));
+        if (image) files.add(image.hash);
       }
     }
+    // The files of old notes that wait to be put in Files are held until they are.
+    for (const hash of this.yToFiles.keys()) if (hash) files.add(hash);
     // A copy made to be shown is held with what it was made from.
     for (const hash of [...files]) {
       const from = this.files.get(hash)?.madeFrom;
@@ -551,9 +676,12 @@ export class Notebook {
     for (const hash of this.yFiles.keys()) this.#readFile(hash);
     this.boxes = boxesOf(this.yBoxes);
     this.receiving = receivingOf(this.yBoxes, this.boxes);
+    this.#readSettings();
+    this.#readToFiles();
     this.snippets.clear();
     this.#readings.clear();
     this.#tagCounts.clear();
+    this.#names.clear();
     this.stacks.clear();
     this.#placing.clear();
     this.#rawStacks = new Map();
@@ -571,6 +699,28 @@ export class Notebook {
     this.links = linksOf(this.yLinks, this.ySnippets, this.yStacks);
   }
 
+  #readSettings() {
+    this.prefix = str(this.ySettings.get('prefix'));
+  }
+
+  #readToFiles() {
+    const list: ToFile[] = [];
+    for (const [hash, value] of this.yToFiles) {
+      if (!hash || !value || typeof value !== 'object') continue;
+      const v = value as Record<string, unknown>;
+      const source = str(v.source);
+      list.push({
+        hash,
+        name: str(v.name),
+        extension: str(v.extension),
+        source: source || null,
+      });
+    }
+    this.toFiles = list.sort(
+      (a, b) => a.name.localeCompare(b.name) || (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0),
+    );
+  }
+
   /**
    * Reads the stacks again, all of them, which are few: where each stands by
    * the rules of reading, and what lies in each. The snippets of a stack that
@@ -583,6 +733,7 @@ export class Notebook {
       const stack = rawStackOf(id, value);
       if (stack) raw.set(id, stack);
     }
+    this.#stackNames = new Set([...raw.values()].map((s) => s.name).filter(Boolean));
     const before = this.#standing;
     const known = this.#rawStacks;
     const standing = standingOf(raw, (box) => this.yBoxes.has(box));
@@ -697,31 +848,40 @@ export class Notebook {
     const before = this.snippets.get(id);
     if (!(n instanceof Y.Map)) {
       if (before) this.#tagCounts.change(before.tags, []);
+      if (before) this.#names.change(before.name, null);
       for (const stack of this.#placing.set(id, null, '')) this.#dirty.add(stack);
       this.snippets.delete(id);
       this.#readings.delete(id);
       return;
     }
-    let read: Pick<SnippetRecord, 'pieces' | 'begins' | 'holds' | 'sources' | 'picture'>;
-    if (!text && before && this.#readings.has(id)) read = before;
+    const shaped = isShaped(n);
+    const kind: SnippetKind = n.get('kind') === 'image' ? 'image' : 'text';
+    let read: Pick<SnippetRecord, 'pieces' | 'begins' | 'holds' | 'sources' | 'picture' | 'image'>;
+    if (!text && before && this.#readings.get(id)?.shaped === shaped) read = before;
     else {
+      const image = kind === 'image' ? imageOf(n.get('image')) : null;
       const body = n.get('body');
-      const fragment = body instanceof Y.XmlFragment ? body : null;
-      const pieces = piecesOf(fragment);
+      const fragment = kind === 'text' && body instanceof Y.XmlFragment ? body : null;
+      const pieces = image ? [imagePiece(id, image)] : piecesOf(fragment);
       const met = metOf(pieces);
       const hashes = new Set<string>();
       if (fragment) hashesIn(fragment, hashes);
-      this.#readings.set(id, { pieces, met, hashes });
+      if (image) hashes.add(image.hash);
+      this.#readings.set(id, { pieces, met, hashes, shaped });
       read = {
         pieces,
         begins: beginsOf(pieces),
         holds: holdsOf(pieces),
         sources: this.#sourcesOf(met),
         picture: pictureOf(pieces),
+        image,
       };
     }
     const went = n.get('went');
     const name = str(n.get('name'));
+    this.#names.change(before?.name ?? null, name);
+    this.#naming.delete(name);
+    const first = n.get('first');
     const box = n.get('box');
     const tags = tagsIn(n);
     this.#tagCounts.change(before?.tags ?? [], tags);
@@ -734,11 +894,16 @@ export class Notebook {
       id,
       name,
       made: str(n.get('made')),
+      kind,
+      image: read.image,
+      first: typeof first === 'string' ? first : null,
+      about: aboutOf(n.get('about')),
       pieces: read.pieces,
       words: this.#wordsOf(id, read.pieces, name),
       begins: read.begins,
       holds: read.holds,
-      sources: read.sources,
+      // Of the new shape its own; of the old, those of what it holds.
+      sources: shaped ? sourcesIn(n.get('sources')) : read.sources,
       picture: read.picture,
       box: standing
         ? standing.box
@@ -750,13 +915,7 @@ export class Notebook {
       width: widthOf(n.get('width')),
       height: heightOf(n.get('height')),
       tags,
-      went:
-        went instanceof Y.Array
-          ? (went.toArray() as unknown[]).flatMap((w) => {
-              const read = wentOf(w);
-              return read ? [read] : [];
-            })
-          : [],
+      went: wentsOf(went),
       seen: n.get('seen') !== false,
     });
   }
@@ -789,7 +948,8 @@ export class Notebook {
       if ((touches || read) && record)
         this.snippets.set(id, {
           ...record,
-          sources: this.#sourcesOf(reading.met),
+          // A snippet of the new shape keeps its sources itself.
+          sources: reading.shaped ? record.sources : this.#sourcesOf(reading.met),
           words: this.#wordsOf(id, reading.pieces, record.name),
         });
     }
@@ -803,6 +963,9 @@ export class Notebook {
   #enterFiles(snippets: Set<string>) {
     const found = new Map<string, { name: string; extension: string }>();
     for (const id of snippets) {
+      const image = imageOf(this.ySnippets.get(id)?.get('image'));
+      if (image && !this.yFiles.has(image.hash))
+        found.set(image.hash, { name: image.name, extension: image.extension });
       const fragment = this.fragment(id);
       if (!fragment) continue;
       const visit = (parent: Y.XmlElement | Y.XmlFragment) => {
@@ -861,9 +1024,11 @@ export class Notebook {
     return this.snippets.get(id);
   }
 
-  /** The text of a snippet, for an editor to write in. */
+  /** The text of a snippet, for an editor to write in; none for an image snippet, which has none. */
   fragment(id: string): Y.XmlFragment | null {
-    const body = this.ySnippets.get(id)?.get('body');
+    const snippet = this.ySnippets.get(id);
+    if (snippet?.get('kind') === 'image') return null;
+    const body = snippet?.get('body');
     return body instanceof Y.XmlFragment ? body : null;
   }
 
@@ -898,6 +1063,103 @@ export class Notebook {
       paragraphWith(body, '', null);
     });
     return id;
+  }
+
+  /**
+   * A name for what is made without one (*Names*): what names begin with
+   * (the setting, where `prefix` is not given), a space, and the time, in the
+   * time of this device; ` 2`, ` 3` after it where a snippet or a stack has
+   * that name already.
+   */
+  newName(time: Date | string, prefix: string = this.prefix): string {
+    const name = nameFor(time, prefix);
+    if (!name) return name;
+    return this.#names.free(name, (n) => this.#stackNames.has(n) || this.#naming.has(n));
+  }
+
+  /**
+   * Makes a snippet of the new shape, of the kind given, with what it is
+   * made with and what `fill` puts into it; gives its id. Always named.
+   * The document says the form of Snippets first, in a change of its own.
+   */
+  #makeShaped(
+    kind: SnippetKind,
+    options: NewShapedSnippet,
+    fill: (snippet: Y.Map<unknown>) => void,
+  ): string {
+    const id = newId();
+    const made = options.made ?? new Date().toISOString();
+    const name = options.name?.trim() || this.newName(made, options.prefix ?? this.prefix);
+    if (name) this.#naming.add(name);
+    raiseForm(this.doc, SNIPPETS_FORM);
+    this.transact(() => {
+      const n = new Y.Map<unknown>();
+      n.set('kind', kind);
+      n.set('made', made);
+      if (name) n.set('name', name);
+      n.set('went', new Y.Array());
+      const tags = new Y.Map<boolean>();
+      for (const tag of options.tags ?? []) {
+        const clean = cleanTag(tag);
+        if (clean) tags.set(clean, true);
+      }
+      n.set('tags', tags);
+      if (options.box && options.box !== FIRST_BOX && this.yBoxes.has(options.box))
+        n.set('box', options.box);
+      const at = pointOf(options.at);
+      if (at) n.set('at', { x: Math.round(at.x), y: Math.round(at.y) });
+      if (typeof options.width === 'number' && Number.isFinite(options.width))
+        n.set('width', cardWidth(options.width));
+      if (options.seen === false) n.set('seen', false);
+      const sources = sourcesIn(options.sources);
+      if (sources.length) n.set('sources', sources);
+      const about = aboutOf(options.about);
+      if (Object.keys(about).length) n.set('about', about);
+      this.ySnippets.set(id, n);
+      fill(n);
+    });
+    return id;
+  }
+
+  /**
+   * Makes a text snippet of the new shape (stage 3), with one empty
+   * paragraph to write in, and gives its id; words are put in after, as into
+   * any snippet (`addText`). Its first reading is kept where one is given.
+   */
+  addTextSnippet(options: NewTextSnippet = {}): string {
+    return this.#makeShaped('text', options, (n) => {
+      if (typeof options.first === 'string' && options.first) n.set('first', options.first);
+      const body = new Y.XmlFragment();
+      n.set('body', body);
+      paragraphWith(body, '', null);
+    });
+  }
+
+  /**
+   * Makes an image snippet of the new shape (stage 3): one image of the
+   * store, which the notebook is to hold (`holdFile`); gives its id.
+   */
+  addImageSnippet(image: SnippetImage, options: NewShapedSnippet = {}): string {
+    const kept = imageOf(image);
+    return this.#makeShaped('image', options, (n) => {
+      if (kept) n.set('image', { ...kept });
+    });
+  }
+
+  /** Sets what the names of snippets made without one begin with, on every device; nothing for none. Kept, and not undone. */
+  setPrefix(prefix: string) {
+    const given = prefix.replace(/\s+/g, ' ').trim();
+    if (given === str(this.ySettings.get('prefix'))) return;
+    this.doc.transact(() => {
+      if (given) this.ySettings.set('prefix', given);
+      else this.ySettings.delete('prefix');
+    }, RECORD);
+  }
+
+  /** A file of an old note has been put in Files: it waits no more. Kept, and not undone. */
+  toFilesDone(hash: string) {
+    if (!this.yToFiles.has(hash)) return;
+    this.doc.transact(() => this.yToFiles.delete(hash), RECORD);
   }
 
   /** Deletes snippets, and their links with them. (Stacks are deleted by `deleteStacks`.) */
