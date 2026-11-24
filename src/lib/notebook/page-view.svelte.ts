@@ -1,7 +1,7 @@
 /**
  * How the page of the notebook is looked at, kept on this computer as one
- * setting (`notebookView`): the box in view or all snippets, the tags that are
- * on, each box as a list or as its surface with where its surface was
+ * setting (`notebookView`): the box in view or all snippets, the stack opened
+ * alone where one is, the tags that are on, each box as a list or as its surface with where its surface was
  * looked at, and how wide the column of the boxes, the list and the snippet
  * beside the surface are, each within the limits of a column.
  */
@@ -29,6 +29,10 @@ export const pageView = {
   get box(): string | null {
     return current().box;
   },
+  /** The stack opened alone, as it was kept; null where none is. */
+  get stack(): string | null {
+    return current().stack;
+  },
   /** The tags that are on, as they were kept. */
   get tags(): string[] {
     return current().tags;
@@ -44,6 +48,12 @@ export const pageView = {
 
   setBox(box: string | null) {
     if (box !== current().box) change({ box });
+  },
+  /** Opens a stack alone, in its box; with none, the stack opened alone is left. */
+  setStack(stack: string | null, box?: string | null) {
+    const now = current();
+    if (stack === now.stack && (box === undefined || box === now.box)) return;
+    change(box === undefined ? { stack } : { stack, box });
   },
   setTags(tags: string[]) {
     change({ tags: [...tags] });

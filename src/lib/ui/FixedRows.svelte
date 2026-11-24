@@ -20,6 +20,8 @@
     row: Snippet<[T, number]>;
     /** How many rows are drawn beyond those in view, on each side. */
     overscan?: number;
+    /** A line drawn before the row at this place (at the end, past the last), where something dragged would go; none for none. */
+    line?: number | null;
     /** The element that scrolls. */
     element?: HTMLDivElement;
   }
@@ -30,6 +32,7 @@
     key,
     row,
     overscan = 6,
+    line = null,
     element = $bindable(),
     ...rest
   }: Props = $props();
@@ -66,11 +69,11 @@
     return Math.max(1, Math.floor(height / rowHeight) - 1);
   }
 
-  /** The place of the row at a height of the window, the row under it, or the end where it is under them all. */
-  export function indexAt(clientY: number): number {
+  /** The place between two rows nearest a height of the window: how many rows stand above it. */
+  export function gapAt(clientY: number): number {
     if (!element) return 0;
     const y = clientY - element.getBoundingClientRect().top + element.scrollTop;
-    return Math.max(0, Math.min(items.length, Math.floor(y / rowHeight)));
+    return Math.max(0, Math.min(items.length, Math.round(y / rowHeight)));
   }
 </script>
 
@@ -81,6 +84,9 @@
         {@render row(item, first + i)}
       {/each}
     </div>
+    {#if line !== null}
+      <div class="line" data-rows-line style:top="{line * rowHeight}px"></div>
+    {/if}
   </div>
 </div>
 
@@ -98,5 +104,16 @@
     left: 0;
     right: 0;
     top: 0;
+  }
+  .line {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 2px;
+    background: var(--accent);
+    pointer-events: none;
+    z-index: 1;
   }
 </style>

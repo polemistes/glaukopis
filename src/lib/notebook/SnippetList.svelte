@@ -39,14 +39,25 @@
     onopen?: (id: string) => void;
     /** Enter or two presses on a stack: opened alone. */
     onopenstack?: (id: string) => void;
-    /** A stack opened or closed where it stands. */
+    /** A stack opened or closed where it stands; none where stacks are not opened where they stand. */
     ontoggle?: (id: string, open: boolean) => void;
+    /** A line before the row at this place, where something dragged would go. */
+    line?: number | null;
     ondelete?: (ids: string[]) => void;
     oncontext?: (event: MouseEvent, ids: string[]) => void;
   }
 
-  let { rows, selection, onpress, onopen, onopenstack, ontoggle, ondelete, oncontext }: Props =
-    $props();
+  let {
+    rows,
+    selection,
+    onpress,
+    onopen,
+    onopenstack,
+    ontoggle,
+    line = null,
+    ondelete,
+    oncontext,
+  }: Props = $props();
 
   const ROW = 60;
   /** How far a row is set in for each stack it lies in. */
@@ -66,6 +77,11 @@
   /** Gives the list the focus, for its keys. */
   export function focus() {
     viewport?.focus({ preventScroll: true });
+  }
+
+  /** The place between two rows nearest a height of the window. */
+  export function gapAt(clientY: number): number {
+    return list?.gapAt(clientY) ?? 0;
   }
 
   /** What is selected, in the order the list has it. */
@@ -153,7 +169,7 @@
   }
 </script>
 
-{#snippet line(row: ListRow)}
+{#snippet drawRow(row: ListRow)}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div
     class="row"
@@ -173,7 +189,7 @@
     ondblclick={() => row.kind === 'stack' && onopenstack?.(row.id)}
     oncontextmenu={(e) => oncontextmenu(e, row.id)}
   >
-    {#if row.kind === 'stack'}
+    {#if row.kind === 'stack' && ontoggle}
       <button
         type="button"
         class="fold"
@@ -189,6 +205,8 @@
       >
         {#if row.open}<ChevronDown size={14} />{:else}<ChevronRight size={14} />{/if}
       </button>
+    {/if}
+    {#if row.kind === 'stack'}
       <span class="sign"><Layers size={16} strokeWidth={1.7} /></span>
       <div class="text">
         <span class="title truncate" class:faint={!row.stack.name}>{stackName(row.stack)}</span>
@@ -240,8 +258,9 @@
   bind:element={viewport}
   items={rows}
   rowHeight={ROW}
+  {line}
   key={(row) => row.id}
-  row={line}
+  row={drawRow}
   role="listbox"
   aria-label={t('notebook-notes')}
   aria-multiselectable="true"

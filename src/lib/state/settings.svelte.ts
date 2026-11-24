@@ -75,6 +75,8 @@ export interface NotebookBoxView {
 export interface NotebookViewSettings {
   /** The box in view; null for all snippets. */
   box: string | null;
+  /** The stack opened alone, where one is (`docs/plans/snippets-and-stacks.md`, stage 2); null where none is. */
+  stack: string | null;
   /** The tags that are on: only the snippets that have them all are shown. */
   tags: string[];
   /** Each box as it was looked at, by its id; a box not here is shown as its surface. */
@@ -89,6 +91,7 @@ export interface NotebookViewSettings {
 
 export const NOTEBOOK_VIEW: NotebookViewSettings = {
   box: null,
+  stack: null,
   tags: [],
   boxes: {},
   column: 200,
@@ -127,6 +130,7 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
     }
   return {
     box: typeof k.box === 'string' && k.box ? k.box : null,
+    stack: typeof k.stack === 'string' && k.stack ? k.stack : null,
     tags: Array.isArray(k.tags)
       ? k.tags.filter((t): t is string => typeof t === 'string' && !!t)
       : [],
