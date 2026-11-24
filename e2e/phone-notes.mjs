@@ -337,6 +337,7 @@ try {
     Math.abs(stackRow.height - stackRow.other) < 0.5,
     `${stackRow.height} and ${stackRow.other}`,
   );
+  await sleep(800);
   await phone.screenshot('phone-notes-12-stack-row');
 
   // The stack opened.
@@ -375,7 +376,9 @@ try {
   );
 
   // A loose snippet put in by its menu.
-  await openNote(phone, tawny);
+  await phone.click(`[data-phone-row="${tawny}"]`);
+  await phone.waitFor(`[data-phone-note="${tawny}"]`, 5000);
+  await sleep(300);
   await phone.click('[data-phone-more]');
   await phone.waitFor('[data-phone-stack-put]', 3000);
   await phone.click('[data-phone-stack-put]');
@@ -407,7 +410,7 @@ try {
       !(await phone.exists('[data-phone-stacks]')),
   );
   await phone.screenshot('phone-notes-15-in-stack');
-  await back(phone);
+  await hook(phone, 'back');
   const afterPut = await titles(phone);
   check('Back: the snippet is not in the list now', !afterPut.includes('Tawny owl'), afterPut.join(' | '));
   check('and the stack says four', (await countOf(stack)) === '4 snippets');
