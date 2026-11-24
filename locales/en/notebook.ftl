@@ -107,6 +107,40 @@ notebook-source-changed = Changed since it was taken. It read:
 notebook-source-bring-back = Bring back
 notebook-source-own-words = My own words
 
+# The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
+notebook-from = From
+notebook-about = About
+notebook-source-add = Add a source
+# Of a web page: the day it was read.
+notebook-source-read = Read
+notebook-about-made = Collected
+# The way a snippet came: one of notebook-way-….
+notebook-about-way = Came
+# Of a snippet imported from another program: the program.
+notebook-about-program = Program
+notebook-about-device = Device
+notebook-about-writer = Collected by
+# Of a thing shared on a phone: the app it came from.
+notebook-about-app = App
+notebook-about-camera = Camera
+# Of an image: its width and height in pixels.
+notebook-about-pixels = Size
+# Of a photograph: which way the camera was held.
+notebook-about-turned = Turned
+notebook-about-caption = Caption
+notebook-way-written = Written here
+notebook-way-pasted = Pasted
+notebook-way-file = A file
+notebook-way-selection = Selection in Firefox
+notebook-way-area = Part of a page in Firefox
+notebook-way-image = Image in Firefox
+notebook-way-page = Page in Firefox
+notebook-way-window = Window of a snippet
+notebook-way-shared = Shared on a phone
+notebook-way-camera = Camera of a phone
+notebook-way-read = Read in a file
+notebook-way-import = Imported
+
 ## Boxes and tags
 
 notebook-all-notes = All snippets

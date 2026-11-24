@@ -24,6 +24,7 @@ import type {
   SourceChange,
   StackRecord,
   TagCount,
+  Way,
   Went,
 } from './model/types';
 
@@ -375,12 +376,94 @@ export function saveSource(
     const made = notebook.addSource(newSourceOf(given, read));
     for (const p of taken.passages) notebook.setPassageSource(p.id, made);
     for (const h of taken.files) setFile(notebook, h, made);
+    // A snippet of the new shape keeps its sources itself: the new one in the place of the old, or after the rest.
+    if (notebook.isShaped(snippet.id)) {
+      const now = snippet.sources.filter((s): s is string => s !== null);
+      const at = from ? now.indexOf(from.id) : -1;
+      notebook.setSources(
+        snippet.id,
+        at < 0 ? [...now, made] : [...now.slice(0, at), made, ...now.slice(at + 1)],
+      );
+    }
     return made;
   });
   // What uses a source is read once the change is made: in the same step of undo.
   if (from && from.id !== id) notebook.removeSource(from.id);
   notebook.undoManager.stopCapturing();
   return id;
+}
+
+// =====================================================================
+// What is known of a snippet
+// =====================================================================
+
+/** The words of the ways a snippet came. */
+const WAY_WORDS: Record<Way, string> = {
+  written: 'notebook-way-written',
+  pasted: 'notebook-way-pasted',
+  file: 'notebook-way-file',
+  selection: 'notebook-way-selection',
+  area: 'notebook-way-area',
+  image: 'notebook-way-image',
+  page: 'notebook-way-page',
+  window: 'notebook-way-window',
+  shared: 'notebook-way-shared',
+  camera: 'notebook-way-camera',
+  read: 'notebook-way-read',
+  import: 'notebook-way-import',
+};
+
+/** What is known of a snippet that is shown, in this order, by its name; the rest is not shown. */
+const ABOUT_WORDS: [string, string][] = [
+  ['way', 'notebook-about-way'],
+  ['program', 'notebook-about-program'],
+  ['device', 'notebook-about-device'],
+  ['writer', 'notebook-about-writer'],
+  ['app', 'notebook-about-app'],
+  ['camera', 'notebook-about-camera'],
+  ['pixels', 'notebook-about-pixels'],
+  ['turned', 'notebook-about-turned'],
+  ['caption', 'notebook-about-caption'],
+];
+
+/** A time, as a day and the time of day, in the language of the interface; nothing where it cannot be read. */
+export function timeOf(iso: string): string {
+  const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(languages.current, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(d);
+}
+
+/** A value of what is known, as it is said: words as they are, a size as its width and height. */
+function aboutValue(key: string, value: unknown): string {
+  if (key === 'way') return WAY_WORDS[value as Way] ? t(WAY_WORDS[value as Way]) : '';
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  if (value && typeof value === 'object') {
+    const v = value as { width?: unknown; height?: unknown };
+    if (typeof v.width === 'number' && typeof v.height === 'number')
+      return `${v.width} × ${v.height}`;
+  }
+  return '';
+}
+
+/**
+ * What is known of a snippet, as the list *About* under it says it, each a
+ * name and a value: when it was collected, the way it came, and what else
+ * is known of it that this version can say. Nothing explained.
+ */
+export function aboutLines(snippet: SnippetRecord): { name: string; value: string }[] {
+  const lines: { name: string; value: string }[] = [];
+  const made = timeOf(snippet.made);
+  if (made) lines.push({ name: t('notebook-about-made'), value: made });
+  const about = snippet.about as Record<string, unknown>;
+  for (const [key, word] of ABOUT_WORDS) {
+    const value = aboutValue(key, about[key]);
+    if (value) lines.push({ name: t(word), value });
+  }
+  return lines;
 }
 
 // =====================================================================

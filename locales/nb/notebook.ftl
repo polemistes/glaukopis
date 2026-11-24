@@ -99,6 +99,40 @@ notebook-source-changed = Endret siden det ble tatt. Det lød:
 notebook-source-bring-back = Hent tilbake
 notebook-source-own-words = Mine egne ord
 
+# The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
+notebook-from = Fra
+notebook-about = Om
+notebook-source-add = Legg til en kilde
+# Of a web page: the day it was read.
+notebook-source-read = Lest
+notebook-about-made = Samlet
+# The way a snippet came: one of notebook-way-….
+notebook-about-way = Kom
+# Of a snippet imported from another program: the program.
+notebook-about-program = Program
+notebook-about-device = Enhet
+notebook-about-writer = Samlet av
+# Of a thing shared on a phone: the app it came from.
+notebook-about-app = App
+notebook-about-camera = Kamera
+# Of an image: its width and height in pixels.
+notebook-about-pixels = Størrelse
+# Of a photograph: which way the camera was held.
+notebook-about-turned = Snudd
+notebook-about-caption = Bildetekst
+notebook-way-written = Skrevet her
+notebook-way-pasted = Limt inn
+notebook-way-file = En fil
+notebook-way-selection = Utvalg i Firefox
+notebook-way-area = Del av en side i Firefox
+notebook-way-image = Bilde i Firefox
+notebook-way-page = Side i Firefox
+notebook-way-window = Vindu for en snutt
+notebook-way-shared = Delt på en telefon
+notebook-way-camera = Kamera på en telefon
+notebook-way-read = Lest i en fil
+notebook-way-import = Importert
+
 ## Bokser og merkelapper
 
 notebook-all-notes = Alle snutter

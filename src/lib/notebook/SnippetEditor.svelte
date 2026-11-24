@@ -7,16 +7,17 @@
    * Divide in its bar, and beside the surface an × that closes it. From
    * stage 4, a snippet begun from a starting text takes the cursor at the end
    * of its first line.
+   *
+   * From stage 3 of `docs/plans/snippets-and-stacks.md` a snippet is a text
+   * or an image: a text in the editor, an image as its picture, large, with
+   * the words read in it (`SnippetImage`), its name above either; under it
+   * the lists *From* and *About* (`SnippetFacts`), open under an image and
+   * folded under a text. An image has no tools of writing, nor Divide.
    */
   import { TextSelection } from 'prosemirror-state';
   import { untrack } from 'svelte';
-  import BookMarked from '@lucide/svelte/icons/book-marked';
-  import FileIcon from '@lucide/svelte/icons/file';
-  import Globe from '@lucide/svelte/icons/globe';
-  import MessageSquareQuote from '@lucide/svelte/icons/message-square-quote';
   import Redo2 from '@lucide/svelte/icons/redo-2';
   import Scissors from '@lucide/svelte/icons/scissors';
-  import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import Undo2 from '@lucide/svelte/icons/undo-2';
   import X from '@lucide/svelte/icons/x';
   import type { TextHolder } from '$lib/editor/holder';
@@ -29,11 +30,10 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import { divideAt, liftOut } from './dividing';
   import type { Notebook } from './model/notebook.svelte';
-  import type { Source } from './model/types';
-  import { chipsOf, wentLines, type SourceChip } from './page.svelte';
-  import SourceDialog from './SourceDialog.svelte';
+  import { wentLines } from './page.svelte';
+  import SnippetFacts from './SnippetFacts.svelte';
+  import SnippetImage from './SnippetImage.svelte';
   import { firstLineEnd } from './starting';
-  import { sourceDetail, sourceLabel } from './sources';
   import TagsField from './TagsField.svelte';
 
   interface Props {
@@ -58,7 +58,6 @@
 
   const snippet = $derived(notebook.snippet(id));
   const fragment = $derived(notebook.fragment(id));
-  const chips = $derived(snippet ? chipsOf(notebook, snippet) : []);
   const went = $derived(snippet ? wentLines(snippet.went, projects.list) : []);
 
   // The name as it is typed: what is written in the notebook is trimmed, so
@@ -74,20 +73,6 @@
 
   /** Whether the text has the cursor: Divide is offered only then. */
   let textFocused = $state(false);
-
-  /** The source whose window is open: a chip pressed. */
-  let opened = $state<{ source: Source | null } | null>(null);
-
-  const ICONS = {
-    web: Globe,
-    reference: BookMarked,
-    file: FileIcon,
-    words: MessageSquareQuote,
-  } as const;
-
-  function iconOf(chip: SourceChip) {
-    return chip.source ? ICONS[chip.source.sort] : TriangleAlert;
-  }
 
   const WENT_WORDS = {
     text: 'notebook-went-text',
@@ -141,42 +126,50 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="note" bind:this={scope} data-note-editor={id} {onkeydown}>
   <div class="bar">
-    <WritingTools project={null} {scope}>
-      {#snippet middle()}
-        <IconButton
-          label={t('common-undo')}
-          shortcut={keysFor('notebook-undo')}
-          size="sm"
-          disabled={!notebook.canUndo}
-          data-undo
-          onclick={() => notebook.undo()}
-        >
-          <Undo2 size={15} />
-        </IconButton>
-        <IconButton
-          label={t('notebook-redo')}
-          shortcut={keysFor('notebook-redo')}
-          size="sm"
-          disabled={!notebook.canRedo}
-          data-redo
-          onclick={() => notebook.redo()}
-        >
-          <Redo2 size={15} />
-        </IconButton>
-        <!-- The text keeps the cursor: Divide acts where it is. -->
-        <IconButton
-          label={t('notebook-divide')}
-          shortcut={keysFor('notebook-divide')}
-          size="sm"
-          disabled={!textFocused}
-          data-divide
-          onmousedown={(e) => e.preventDefault()}
-          onclick={() => divide()}
-        >
-          <Scissors size={15} />
-        </IconButton>
-      {/snippet}
-    </WritingTools>
+    {#snippet history()}
+      <IconButton
+        label={t('common-undo')}
+        shortcut={keysFor('notebook-undo')}
+        size="sm"
+        disabled={!notebook.canUndo}
+        data-undo
+        onclick={() => notebook.undo()}
+      >
+        <Undo2 size={15} />
+      </IconButton>
+      <IconButton
+        label={t('notebook-redo')}
+        shortcut={keysFor('notebook-redo')}
+        size="sm"
+        disabled={!notebook.canRedo}
+        data-redo
+        onclick={() => notebook.redo()}
+      >
+        <Redo2 size={15} />
+      </IconButton>
+    {/snippet}
+    {#if !fragment}
+      <!-- An image: nothing to write, only undo and redo. -->
+      {@render history()}
+    {:else}
+      <WritingTools project={null} {scope}>
+        {#snippet middle()}
+          {@render history()}
+          <!-- The text keeps the cursor: Divide acts where it is. -->
+          <IconButton
+            label={t('notebook-divide')}
+            shortcut={keysFor('notebook-divide')}
+            size="sm"
+            disabled={!textFocused}
+            data-divide
+            onmousedown={(e) => e.preventDefault()}
+            onclick={() => divide()}
+          >
+            <Scissors size={15} />
+          </IconButton>
+        {/snippet}
+      </WritingTools>
+    {/if}
     {#if onclose}
       <span class="end">
         <IconButton label={t('notebook-close-note')} size="sm" data-close-note onclick={onclose}>
@@ -250,26 +243,14 @@
         </div>
       {/if}
 
-      {#if chips.length}
-        <section class="sources" aria-label={t('notebook-sources')} data-note-sources>
-          <h3 class="overline">{t('notebook-sources')}</h3>
-          <div class="chips">
-            {#each chips as chip (chip.id ?? '')}
-              {@const Icon = iconOf(chip)}
-              <button
-                type="button"
-                class="chip"
-                class:wanting={!chip.source}
-                title={sourceDetail(chip.source) || undefined}
-                data-source={chip.id ?? 'none'}
-                onclick={() => (opened = { source: chip.source })}
-              >
-                <Icon size={13} />
-                <span class="truncate">{sourceLabel(chip.source)}</span>
-              </button>
-            {/each}
-          </div>
-        </section>
+      {#if snippet?.image}
+        <SnippetImage {notebook} image={snippet.image} />
+      {/if}
+
+      {#if snippet}
+        {#key snippet.id}
+          <SnippetFacts {notebook} {snippet} folded={snippet.kind === 'text'} />
+        {/key}
       {/if}
 
       {#if went.length}
@@ -296,10 +277,6 @@
     </div>
   </div>
 </div>
-
-{#if opened}
-  <SourceDialog {notebook} snippet={id} source={opened.source} onclose={() => (opened = null)} />
-{/if}
 
 <style>
   .note {
@@ -358,40 +335,6 @@
   }
   .text :global(.prose) {
     min-height: 6em;
-  }
-  .sources {
-    margin-top: 32px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    height: 26px;
-    padding: 0 10px 0 8px;
-    border: 1px solid var(--line-strong);
-    border-radius: 13px;
-    background: var(--paper-raised);
-    color: var(--ink-2);
-    font: inherit;
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
-  .chip:hover {
-    border-color: var(--accent);
-    color: var(--ink);
-  }
-  .chip.wanting {
-    border-color: color-mix(in srgb, var(--warn) 55%, transparent);
-    color: var(--warn);
   }
   .went {
     margin-top: 16px;
