@@ -59,7 +59,7 @@ describe('the notebook as Org', () => {
     const { nb, a, b } = made();
     const { org, pictures, files } = orgOfNotebook(nb);
     expect(org.split('\n')).toEqual([
-      '#+TITLE: Notebook',
+      '#+TITLE: Snippets',
       '',
       '* Unsorted',
       '',

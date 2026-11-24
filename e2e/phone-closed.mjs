@@ -9,14 +9,14 @@
 //
 // In a folder that is in no home, the round ends with 0 and the folder holds
 // nothing new. The phone joins the computer's home, and both settle. The
-// server is ended; a note is written on the phone (the hook `note`); the
+// server is ended; a snippet is written on the phone (the hook `note`); the
 // phone's role is ended. The round ends with 1: the server was not reached.
 // The server is started again on the same folder and port: the round ends
-// with 0, and the note is in the computer's notebook, with the phone's role
+// with 0, and the snippet is in the computer's notebook, with the phone's role
 // never started; the log of the phone's folder says the round had no window.
 // With the phone's role running, the round ends with 1 (the folder is the
 // role's, in another process) and harms nothing: the role's page writes a
-// note after it, which is on the computer. No errors in either page.
+// snippet after it, which is on the computer. No errors in either page.
 // Screenshots in e2e/output/phone-closed-<n>-<what>.png.
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -128,7 +128,7 @@ async function deskNotebook(app) {
   if (await app.exists('[data-notebook]')) return;
   await app.click('[data-place="library"]');
   await app.waitFor('[data-top-row] [data-library-switch]', 8000);
-  await app.clickText('[data-library-switch] [role="radio"]', 'Notebook');
+  await app.clickText('[data-library-switch] [role="radio"]', 'Snippets');
   await app.waitFor('[data-notebook]', 8000);
 }
 
@@ -158,7 +158,7 @@ try {
   check('the phone has joined the computer\'s home', (await invoke(phone, 'sync_status')).on);
   const phoneErrors = await phone.pageErrors();
 
-  // ---- 3. the server ended, a note written, the role ended ----
+  // ---- 3. the server ended, a snippet written, the role ended ----
   await endServer();
   await hook(phone, 'note', { name: 'Written with the server away', words: 'Sent when the app was closed.' });
   await sleep(1500);
@@ -168,7 +168,7 @@ try {
   const away = round(phoneData);
   check('with the server away, the round ends with 1: to be tried again', away.code === 1, `${away.code}: ${away.said.slice(-300)}`);
 
-  // ---- 4. the server back: the round sends the note, with no window ----
+  // ---- 4. the server back: the round sends the snippet, with no window ----
   server = startServer();
   await serverAnswers();
   const back = round(phoneData);

@@ -132,7 +132,7 @@ describe('the window that imports notes', () => {
     expect(box).toBeTruthy();
     expect(onclose).toHaveBeenCalled();
     const toast = toasts.list.at(-1)!;
-    expect(toast.message).toContain('3 notes imported into');
+    expect(toast.message).toContain('3 snippets imported into');
     expect(toast.message).toContain('Vault');
     toast.action!.run();
     expect(onshow).toHaveBeenCalledWith(box.id);

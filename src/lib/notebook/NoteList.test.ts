@@ -83,7 +83,7 @@ describe('the list of notes', () => {
     nb.addNote({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
     const { rows } = setUp(nb);
     const titles = rows().map((r) => r.querySelector('.title')!.textContent);
-    expect(titles).toEqual(['Owls', 'Empty note', 'Grey-eyed Athena.']);
+    expect(titles).toEqual(['Owls', 'Empty snippet', 'Grey-eyed Athena.']);
     expect(rows()[1].querySelector('.title')!.classList.contains('empty')).toBe(true);
     expect(rows()[0].querySelector('.day')!.textContent).toMatch(/2026/);
   });

@@ -1,14 +1,14 @@
 // The phone's page on the emulator (stage 2 of docs/plans/an-app-for-android.md):
-// what only Android tries. The app started clean: the notes. New note, and
+// what only Android tries. The app started clean: the snippets. New snippet, and
 // words typed on Google's keyboard, key by key; whether the keyboard came
 // up by itself is written down. Back: once puts the keyboard away, once
-// more is the notes, with the note's row; a sheet open, Back closes it and
-// nothing else; at the notes, Back puts the app behind the others with its
+// more is the snippets, with the snippet's row; a sheet open, Back closes it and
+// nothing else; at the snippets, Back puts the app behind the others with its
 // process kept. Home and the app again: the engine said it was not in front
-// and that it was again. The app ended from outside and started: the note
+// and that it was again. The app ended from outside and started: the snippet
 // is there. Dark chosen in the settings: the top and the foot of the screen
 // are the page's ground. The system's letters at 1.3: screenshots of the
-// notes and of a note. The page in Bokmål where the system is.
+// snippets and of a snippet. The page in Bokmål where the system is.
 // Run with the new emulator up and the debug app installed:
 //   node e2e/android/page.mjs
 // Screenshots in e2e/output/android-page-<n>-<what>.png.
@@ -63,13 +63,13 @@ let p = await page();
 await until(() => p.evaluate(`!!document.querySelector('[data-phone-notes]')`), 'the notes', 15000);
 check('the app starts at the notes', true);
 
-// ---- New note, typed on the keyboard ----
+// ---- New snippet, typed on the keyboard ----
 let at = await p.middle('[data-phone-new]');
 await tap(at.x, at.y);
 await until(() => p.evaluate(`!!document.querySelector('[data-phone-note]')`), 'the note', 5000);
 await sleep(1500);
 const cameUp = await keyboardUp();
-console.log(`      the keyboard came up by itself in a new note: ${cameUp}`);
+console.log(`      the keyboard came up by itself in a new snippet: ${cameUp}`);
 if (!cameUp) {
   at = await p.middle('[data-phone-text] .ProseMirror');
   await tap(at.x, at.y);

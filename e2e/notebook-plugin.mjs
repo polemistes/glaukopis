@@ -8,12 +8,12 @@
 // (four bytes of length in the machine's byte order, then JSON): hello is
 // answered with the version; a kind it does not know is not-understood; a
 // selection with HTML that holds a link, a script and an image with an
-// onerror is answered ok, the application says Added to the notebook within a
-// few seconds, Show goes to the note, whose text holds the words and the link
+// onerror is answered ok, the application says Added to Snippets within a
+// few seconds, Show goes to the snippet, whose text holds the words and the link
 // made whole and nothing of the script, and whose source is the page; a part
-// of a page with a small PNG is a note with the picture, the page its source;
-// a page is a note named by its title; a box made and, from its menu, made
-// the one where notes from outside come, has the tray for its mark, and a
+// of a page with a small PNG is a snippet with the picture, the page its source;
+// a page is a snippet named by its title; a box made and, from its menu, made
+// the one where snippets from outside come, has the tray for its mark, and a
 // selection handed over then lies in it; the helper ends when its input ends;
 // Remove takes the manifest away; no errors in the page. Screenshots in
 // e2e/output/notebook-plugin-<n>-<what>.png.
@@ -121,7 +121,7 @@ const chips = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => c.textContent.trim())`,
   );
-/** The boxes of the column, as their rows say them: the name, how many notes, whether it is in view and whether it has the tray. */
+/** The boxes of the column, as their rows say them: the name, how many snippets, whether it is in view and whether it has the tray. */
 const boxes = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-box-row]')).filter((r) => r.dataset.boxRow !== 'all').map((r) => ({ name: r.querySelector('.name').textContent.trim(), count: r.querySelector('.count').textContent.trim(), on: r.getAttribute('aria-pressed') === 'true', tray: !!r.querySelector('svg.lucide-inbox') }))`,
@@ -136,7 +136,7 @@ const toastText = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('.toaster .toast')).map((t) => t.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`,
   );
-/** Presses Show in the message that says these words, and waits for the note it goes to. */
+/** Presses Show in the message that says these words, and waits for the snippet it goes to. */
 async function show(app, words) {
   const was = await app.exec('return location.hash');
   await app.exec(
@@ -145,7 +145,7 @@ async function show(app, words) {
      return null;`,
     words,
   );
-  // Another note than the one shown before.
+  // Another snippet than the one shown before.
   await app.waitUntil(
     `return location.hash.startsWith('#/notebook?note=') && location.hash !== ${JSON.stringify(was)}`,
     5000,
@@ -237,8 +237,8 @@ try {
     }),
   );
   check('a selection is answered ok', selected?.ok === true, JSON.stringify(selected));
-  await app.waitForText('.toaster .toast', 'Added to the notebook: The owl of Athena', 10000);
-  check('the application says it was added, by the page’s title, with Show', /Added to the notebook: The owl of Athena.*Show/.test(await toastText(app)), await toastText(app));
+  await app.waitForText('.toaster .toast', 'Added to Snippets: The owl of Athena', 10000);
+  check('the application says it was added, by the page’s title, with Show', /Added to Snippets: The owl of Athena.*Show/.test(await toastText(app)), await toastText(app));
   await app.screenshot('notebook-plugin-3-arrived');
   await show(app, 'The owl of Athena');
   const selectedText = await until(() => noteText(app), (t) => t.includes('little owl'));
@@ -261,7 +261,7 @@ try {
   const plates = { url: 'https://example.org/plates', title: 'Plates of owls' };
   const region = await helper.say(thing('region', plates, { image: DOT.toString('base64') }));
   check('a part of a page is answered ok', region?.ok === true, JSON.stringify(region));
-  await app.waitForText('.toaster .toast', 'Added to the notebook: Plates of owls', 10000);
+  await app.waitForText('.toaster .toast', 'Added to Snippets: Plates of owls', 10000);
   await show(app, 'Plates of owls');
   await app.waitFor('[data-note-text] .figure', 5000).catch(() => {});
   check('the note holds the picture', await app.exists('[data-note-text] .figure'));
@@ -278,7 +278,7 @@ try {
     }),
   );
   check('a page is answered ok', paged?.ok === true, JSON.stringify(paged));
-  await app.waitForText('.toaster .toast', 'Added to the notebook: Owls in Greek coins', 10000);
+  await app.waitForText('.toaster .toast', 'Added to Snippets: Owls in Greek coins', 10000);
   await show(app, 'Owls in Greek coins');
   const pageTitles = await until(() => titles(app), (t) => t.includes('Owls in Greek coins'));
   check('a page is a note named by its title', pageTitles.includes('Owls in Greek coins'), pageTitles.join(' | '));
@@ -287,7 +287,7 @@ try {
   check('there are three notes', (await titles(app)).length === 3, (await titles(app)).join(' | '));
   await app.screenshot('notebook-plugin-6-page');
 
-  // ---- The box where notes from outside come ----
+  // ---- The box where snippets from outside come ----
   await app.click('[data-new-box]');
   await app.waitFor('[data-box-column] [data-naming]', 3000);
   await app.keys('From the web');
@@ -302,7 +302,7 @@ try {
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(200);
   await app.screenshot('notebook-plugin-7-menu-of-a-box');
-  await app.clickText('.menu [role="menuitem"]', 'Notes from outside come here');
+  await app.clickText('.menu [role="menuitem"]', 'Snippets from outside come here');
   column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.tray === true);
   check(
     'made the one where notes from outside come, it has the tray, and the first has not',
@@ -315,7 +315,7 @@ try {
   check(
     'its menu says so with a tick',
     await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Notes from outside come here') && !!m.querySelector('.check svg'))`,
+      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Snippets from outside come here') && !!m.querySelector('.check svg'))`,
     ),
   );
   await app.screenshot('notebook-plugin-8-receiving');
@@ -325,7 +325,7 @@ try {
   const night = { url: 'https://example.org/owls/night', title: 'Owls of the night' };
   const later = await helper.say(thing('selection', night, { text: 'They hunt at night.', html: '' }));
   check('a selection handed over then is answered ok', later?.ok === true, JSON.stringify(later));
-  await app.waitForText('.toaster .toast', 'Added to the notebook: Owls of the night', 10000);
+  await app.waitForText('.toaster .toast', 'Added to Snippets: Owls of the night', 10000);
   await show(app, 'Owls of the night');
   column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.on === true);
   check(

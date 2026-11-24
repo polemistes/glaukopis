@@ -1,10 +1,10 @@
 // The phone's role on a computer (stage 2 of docs/plans/an-app-for-android.md):
-// `glaukopis --phone` with the phone's own page. Before it starts, a note
-// is put into its notebook's inbox as the page of a note left one in stage
+// `glaukopis --phone` with the phone's own page. Before it starts, a snippet
+// is put into its notebook's inbox as the page of a snippet left one in stage
 // 1 (the kind `note`, its words and no document). The role starts with one
-// window, labelled `phone`, no wider than 420, showing the notes; the note
+// window, labelled `phone`, no wider than 420, showing the snippets; the snippet
 // from the inbox is in the list, not looked at, and the inbox is empty.
-// The commands of the projects, of the window of a note, the sweep and the
+// The commands of the projects, of the window of a snippet, the sweep and the
 // readable copy are refused; the synchronization's status says off, and
 // the device's name is given. No errors in the page.
 // Screenshots in e2e/output/phone-role-<n>-<what>.png.
@@ -27,7 +27,7 @@ const tryInvoke = (app, command, args = {}) =>
     args,
   );
 
-// ---- a note left in the inbox, as crates/core/src/notebook/inbox.rs lays one out ----
+// ---- a snippet left in the inbox, as crates/core/src/notebook/inbox.rs lays one out ----
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-phone-'));
 const inbox = join(dataDir, 'notebook', 'inbox');
 const id = `${Date.now()}-a1b2c3d4`;
@@ -42,7 +42,7 @@ try {
   phone = await App.launch({ args: ['--phone'], dataDir, keepData: true, width: 412, height: 915 });
   await phone.installErrorHook();
 
-  // ---- the role starts, at the notes ----
+  // ---- the role starts, at the snippets ----
   await phone.waitFor('[data-phone-notes]', 15000);
   const shown = await phone.execAsync(
     `return { label: window.__TAURI_INTERNALS__.metadata.currentWindow.label, width: window.innerWidth };`,

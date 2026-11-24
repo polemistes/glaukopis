@@ -1,14 +1,14 @@
-// What goes from a note into a text (record 0101): three notes are made on
-// the page of the notebook (words written after New note; words pasted from
+// What goes from a snippet into a text (record 0101): three snippets are made on
+// the page of the notebook (words written after New snippet; words pasted from
 // a page of the web, outside any text, whose source is given a title in its
-// window; an image dropped on the page); in a project the tab Notes of the
+// window; an image dropped on the page); in a project the tab Snippets of the
 // document pane lists them, newest first, and its field finds one; the
 // writer's own words dragged into the text are there as text; the passage
 // dragged in is paragraphs of the kind Quotation followed by a citation, and
 // the library has a reference of the type Web page with the page's address;
 // the image dragged in is a figure, and the library's files list it; back in
-// the notebook the notes say they were used in the project, and in the pane
-// they are marked used; the passage copied in its note and pasted into the
+// the notebook the snippets say they were used in the project, and in the pane
+// they are marked used; the passage copied in its snippet and pasted into the
 // text is a quotation with its citation again; no errors in the page.
 //
 // The paste from the page is made as the window makes one after the Rust
@@ -112,7 +112,7 @@ try {
       selector,
     );
   const page = '[data-notebook]';
-  const pane = '.panel[aria-label="Notes"]';
+  const pane = '.panel[aria-label="Snippets"]';
   const body = '.text-view .section .body';
   const cards = () =>
     app.exec(`return Array.from(document.querySelectorAll(arguments[0] + ' article .head .name')).map((n) => n.textContent.trim())`, pane);
@@ -124,21 +124,21 @@ try {
       body,
     );
 
-  // ---- three notes, made on the page of the notebook ----
+  // ---- three snippets, made on the page of the notebook ----
   await app.go('#/notebook');
   await app.waitFor(page, 8000);
   await sleep(300);
 
-  // Words of the writer's own, written in a new note.
+  // Words of the writer's own, written in a new snippet.
   await app.waitFor('[data-notebook-empty]', 8000);
-  await app.clickText('[data-notebook-empty] button', 'New note');
+  await app.clickText('[data-notebook-empty] button', 'New snippet');
   await app.waitFor(`${page} [data-note-text] .ProseMirror`, 5000);
   await sleep(300);
   await app.keys(OWN);
   await sleep(800);
   check('a note is written on the page', (await app.text(page)).includes(OWN));
 
-  // Words pasted from a page of the web, outside any text: a note of their own, taken in.
+  // Words pasted from a page of the web, outside any text: a snippet of their own, taken in.
   await app.exec(`document.activeElement?.blur?.(); return true`);
   await sleep(200);
   await app.exec(
@@ -170,7 +170,7 @@ try {
     passOver('the title of the page given in the window of its source', String(error.message ?? error));
   }
 
-  // An image dropped on the page: a note of its own.
+  // An image dropped on the page: a snippet of its own.
   const where = await middleOf(page);
   await drop([join(desk, 'Owl.png')], where.x, where.y);
   await until('the note of the image', () => app.exists(`${page} img[src^="blob:"]`), 10000);
@@ -190,7 +190,7 @@ try {
   await app.keys('Opening words. ');
   await sleep(500);
 
-  // The pane is opened at its references, whose key is known, and then at its notes.
+  // The pane is opened at its references, whose key is known, and then at its snippets.
   await app.documentPane('references');
   await app.documentPane('notes');
   await app.waitFor(`${pane} article`, 8000);
@@ -256,7 +256,7 @@ try {
   check('and the library’s files list it', !!filed);
   await app.screenshot('notebook-out-5-figure');
 
-  // ---- the notes say where they went ----
+  // ---- the snippets say where they went ----
   await until('the marks of notes used', async () => (await app.count(`${pane} article .used`)) === 3, 5000).catch(() => {});
   check('the pane marks the three notes used in this project', (await app.count(`${pane} article .used`)) === 3);
   await app.go('#/notebook');
@@ -273,7 +273,7 @@ try {
   check('back in the notebook, the note says it was used in the project', /Used in/.test(said) && said.includes('Birds of the night'), said.slice(0, 300));
   await app.screenshot('notebook-out-6-used');
 
-  // ---- the passage copied in its note and pasted into the text ----
+  // ---- the passage copied in its snippet and pasted into the text ----
   let copied = false;
   try {
     await app.click(`${page} [data-note-text] .ProseMirror`);

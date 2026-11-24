@@ -97,11 +97,11 @@ describe('the window of a note', () => {
   it('is shown with its title, the field and the row, and sends nothing while empty', async () => {
     const { target, button } = await setUp();
     expect(shell.show).toHaveBeenCalled();
-    expect(shell.setTitle).toHaveBeenCalledWith('Note');
+    expect(shell.setTitle).toHaveBeenCalledWith('Snippet');
     expect(target.querySelector('[data-note-window-mark="strong"]')).toBeTruthy();
     expect(target.querySelector('[data-note-window-list="todo"]')).toBeTruthy();
     expect(target.querySelector('[data-note-window-add]')).toBeTruthy();
-    expect(button().textContent).toContain('To the notebook');
+    expect(button().textContent).toContain('To Snippets');
     expect(button().disabled).toBe(true);
   });
 
@@ -137,7 +137,7 @@ describe('the window of a note', () => {
     await settle();
     expect(shell.destroy).not.toHaveBeenCalled();
     const said = target.querySelector('[data-note-window-problem]')!.textContent!;
-    expect(said).toContain('The note could not be written into the notebook');
+    expect(said).toContain('The snippet could not be added to Snippets');
     expect(said).toContain('the disk is full');
   });
 
@@ -150,7 +150,7 @@ describe('the window of a note', () => {
     expect(api.noteWindowSend).toHaveBeenCalledTimes(1);
     expect(target.querySelector('[data-note-window-problem]')).toBeNull();
     expect(target.querySelector('[data-note-window-told]')!.textContent).toContain(
-      'The note is sent to the notebook',
+      'The snippet is sent to Snippets',
     );
     expect(view.state.doc.textContent).toBe('');
     api.noteWindowKeep.mockClear();

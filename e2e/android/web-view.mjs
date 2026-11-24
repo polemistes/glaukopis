@@ -13,7 +13,7 @@
 // and the thing lies in the inbox of the app's folder.
 //
 // On the new device (the default, emulator-5584): the app started, the page
-// of the phone is there, at the notes.
+// of the phone is there, at the snippets.
 //
 // Screenshots in e2e/output/android-web-view-<n>-<what>.png.
 
@@ -65,7 +65,7 @@ if (serial === 'emulator-5586') {
   }
 
   // A share where the web view will not do (stage 3): what was shared is
-  // put into the inbox before the web view is looked at, and becomes a note
+  // put into the inbox before the web view is looked at, and becomes a snippet
   // when the app first runs where it can.
   await shell(`am force-stop ${PACKAGE}`);
   await share({ text: 'Shared on a device too old for the page' });

@@ -11,7 +11,7 @@
 // with the box as it sets it without. The project says the second form of
 // its texts from the first box on, its readable copy has the box as a
 // block of Org, and the box is there when the project is opened again. In
-// a note of the notebook, Insert puts a box in as well. The look is set by
+// a snippet, Insert puts a box in as well. The look is set by
 // hand from the tools in the head (record 0113), which show while the
 // cursor is in the box and leave the head as high as it was: a size, a
 // colour, a font and bold on the words selected, the paragraph centred and
@@ -516,11 +516,11 @@ try {
   const left = await app.exec(`return { words: Array.from(document.querySelectorAll('${PROSE} > p')).map((p) => p.textContent.replace(/\u200b/g, '')).join(' | '), byHand: document.querySelectorAll('${PROSE} [data-size], ${PROSE} [data-colour], ${PROSE} [data-font], ${PROSE} [data-hand]').length, bold: !!document.querySelector('${PROSE} strong') }`);
   check('the words stay, bold stays, and nothing is set by hand outside a sheet', left.words === 'Before. | Dear all, | welcome' && left.byHand === 0 && left.bold, JSON.stringify(left));
 
-  // ---- in a note of the notebook ----
+  // ---- in a snippet ----
   await app.home();
   await app.go('#/notebook');
   await app.waitFor('[data-notebook-empty]', 10000);
-  await app.clickText('[data-notebook-empty] button', 'New note');
+  await app.clickText('[data-notebook-empty] button', 'New snippet');
   await app.waitFor('[data-note-editor] [data-note-text] .ProseMirror', 8000);
   await app.click('[data-note-text] .ProseMirror');
   await app.keys('A note.');
@@ -530,7 +530,7 @@ try {
   await app.clickText('.menu [role="menuitem"]', 'Rich text');
   await app.waitFor('[data-note-text] .rich', 5000);
   await app.keys('In a box, in a note.');
-  check('in a note of the notebook, Insert puts a box in as well', (await shape(app, '[data-note-text] .prose')) === 'A note. | [In a box, in a note.]', await shape(app, '[data-note-text] .prose'));
+  check('in a snippet, Insert puts a box in as well', (await shape(app, '[data-note-text] .prose')) === 'A note. | [In a box, in a note.]', await shape(app, '[data-note-text] .prose'));
   await app.screenshot('rich-text-12-note');
 
   const errors = await app.pageErrors();

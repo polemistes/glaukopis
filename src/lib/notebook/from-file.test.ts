@@ -349,7 +349,7 @@ describe('what is sent is a new note', () => {
   it('said in a message with Show, which goes to the note', () => {
     sayAdded('N1');
     const shown = toast.toasts.show.mock.calls[0][0];
-    expect(shown.message).toBe('Added to the notebook');
+    expect(shown.message).toBe('Added to Snippets');
     expect(shown.action.label).toBe('Show');
     shown.action.run();
     expect(go).toHaveBeenCalledWith({ view: 'notebook', note: 'N1' });

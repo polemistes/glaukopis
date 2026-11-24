@@ -1,5 +1,5 @@
 // A first look at the app on the emulator: what the web view is, whether
-// the page is the note's, and what the page knows of the system's bars.
+// the page is the snippet's, and what the page knows of the system's bars.
 import { page, screenshot, ownFiles } from './device.mjs';
 const p = await page();
 console.log(await p.evaluate(`JSON.stringify({

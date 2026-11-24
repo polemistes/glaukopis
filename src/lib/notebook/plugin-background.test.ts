@@ -96,7 +96,7 @@ describe('the event page', () => {
       browser.menus.create.mock.calls.map((c) => (c as unknown as [{ id: string }])[0].id),
     ).toEqual(['page', 'selection', 'image', 'region']);
     expect((browser.menus.create.mock.calls[0] as unknown as [{ title: string }])[0].title).toBe(
-      'Add the page to the notebook',
+      'Add the page to Snippets',
     );
     await browser.runtime.onStartup.fire();
     await settled();
@@ -121,7 +121,7 @@ describe('the event page', () => {
         html: '<p>Words</p>',
       }),
     ]);
-    expect(lastSign()).toEqual({ text: '✓', title: 'Added to the notebook' });
+    expect(lastSign()).toEqual({ text: '✓', title: 'Added to Snippets' });
   });
 
   it('the key adds what is selected where something is', async () => {

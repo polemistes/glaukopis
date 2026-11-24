@@ -1,25 +1,25 @@
-// A note on the phone (stage 2 of docs/plans/an-app-for-android.md, part D),
-// through `glaukopis --phone` at 412 by 915. A note made by the hook is
+// A snippet on the phone (stage 2 of docs/plans/an-app-for-android.md, part D),
+// through `glaukopis --phone` at 412 by 915. A snippet made by the hook is
 // opened from the list. Its name written, and the row of the list has it.
 // Words written; Bold pressed, words, Bold again: the middle words are bold
 // and the cursor stayed in the text; List, two points; To do, and the point
 // ticked by a press on its box; Undo in the row takes the tick away. A tag
 // added by Enter, by a comma typed, and by a comma that comes in the
 // field's words as a phone's keyboard sends it, and one taken away by its
-// x. The box: its sheet, New box, and the note is in it. A picture, by the
-// hook: it stands in the note, and the row of the list shows it small.
-// Words pasted from outside Glaukopis, into a second note (the picture
+// x. The box: its sheet, New box, and the snippet is in it. A picture, by the
+// hook: it stands in the snippet, and the row of the list shows it small.
+// Words pasted from outside Glaukopis, into a second snippet (the picture
 // pasted into the first has no source either, and would keep the chip):
 // the chip No source; the sheet of the source; a page given, the chip says
-// its title; My own words takes the chip away. More, Delete: the notes,
+// its title; My own words takes the chip away. More, Delete: the snippets,
 // without it, and the line with Undo, which brings it back; More, Redo
-// after an undo. A note deleted while it is shown (by the hook): the view
+// after an undo. A snippet deleted while it is shown (by the hook): the view
 // goes back. Then started once more at 320 by 568 on the same folder: a
-// note shown, nothing lies outside the window and every button of its rows
+// snippet shown, nothing lies outside the window and every button of its rows
 // is within it. No errors in the page.
 //
 // What it presses and reads: of part C, data-phone-notes, data-phone-row,
-// data-phone-back and the hooks box, note and remove of
+// data-phone-back and the hooks box, snippet and remove of
 // window.__glaukopisPhone; of part D, data-phone-note, data-phone-name,
 // data-phone-text, data-phone-tool, data-phone-more, data-phone-box and the
 // hook picture, and beside them data-phone-tools (the row of tools),
@@ -59,11 +59,11 @@ const PNG =
 
 const TEXT = '[data-phone-text] .ProseMirror';
 
-/** Makes a note through the hook of the page, and gives its id. */
+/** Makes a snippet through the hook of the page, and gives its id. */
 const makeNote = (app, made) =>
   app.execAsync(`return window.__glaukopisPhone.note(arguments[0]);`, made);
 
-/** Opens a note from the list. */
+/** Opens a snippet from the list. */
 async function openNote(app, id) {
   await app.waitFor(`[data-phone-row="${id}"]`, 5000);
   await app.click(`[data-phone-row="${id}"]`);
@@ -71,14 +71,14 @@ async function openNote(app, id) {
   await sleep(300);
 }
 
-/** Back to the notes by the button of the row at the top. */
+/** Back to the snippets by the button of the row at the top. */
 async function back(app) {
   await app.click('[data-phone-back]');
   await app.waitFor('[data-phone-notes]', 5000);
   await sleep(200);
 }
 
-/** The paragraphs of the text of the note shown: their kind, whether ticked, and their words. */
+/** The paragraphs of the text of the snippet shown: their kind, whether ticked, and their words. */
 const paragraphs = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll(arguments[0] + ' > p')).map((p) => ({
@@ -88,7 +88,7 @@ const paragraphs = (app) =>
     TEXT,
   );
 
-/** Whether what has the focus is in the text of the note. */
+/** Whether what has the focus is in the text of the snippet. */
 const inText = (app) =>
   app.exec(`return !!document.activeElement?.closest?.(arguments[0]);`, TEXT);
 
@@ -124,7 +124,7 @@ async function pressBox(app, words) {
   await app.cmd('DELETE', '/actions');
 }
 
-/** The tags of the note shown. */
+/** The tags of the snippet shown. */
 const tags = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-tag]')).map((c) => c.dataset.tag);`);
 
@@ -151,7 +151,7 @@ try {
   await phone.installErrorHook();
   await phone.waitFor('[data-phone-notes]', 15000);
 
-  // ---- 1. a note opened from the list, and its name ----
+  // ---- 1. a snippet opened from the list, and its name ----
   const first = await makeNote(phone, { words: 'Seen at the Acropolis' });
   await openNote(phone, first);
   check('a note opens from the list', await phone.exists(`[data-phone-note="${first}"]`));
@@ -326,7 +326,7 @@ try {
   await sleep(300);
   check('Redo brings the tag back', (await tags(phone)).includes('again'));
 
-  // ---- 8. a note deleted while it is shown ----
+  // ---- 8. a snippet deleted while it is shown ----
   await phone.execAsync(`window.__glaukopisPhone.remove(arguments[0]);`, first);
   await phone.waitFor('[data-phone-notes]', 4000).catch(() => {});
   check('a note deleted while it is shown: the view goes back', (await phone.exists('[data-phone-notes]')) && !(await phone.exists('[data-phone-note]')));

@@ -1,5 +1,5 @@
 // The surface of a box of the notebook (`docs/plans/the-notebook.md`, stage
-// 2): three notes made on the page stand in the strip of the surface (Not
+// 2): three snippets made on the page stand in the strip of the surface (Not
 // yet placed), newest on top; one dragged from the strip onto the ground
 // lies there, and still there after going to the library and back; a card
 // dragged elsewhere lies there; a card made wider by its right edge, lower by
@@ -7,15 +7,15 @@
 // cards selected with Ctrl and moved together; a link drawn from the handle
 // of one card to another, given words by two presses on its curve; the
 // wheel with Ctrl zooms and the ground dragged pans (read from the transform
-// of the world); New note here in the menu of the ground puts a card there
-// and opens the note; two presses on a card open the note beside; a card
+// of the world); New snippet here in the menu of the ground puts a card there
+// and opens the snippet; two presses on a card open the snippet beside; a card
 // dragged onto the strip is not put any more; the map of a project still
 // pans, zooms and draws its associations (the first steps of
 // associations.mjs: that script is run whole on its own); and no errors in
 // the page. Written against the page around the surface as it was being
 // built beside it: the box in view chosen in a column at the left (the
 // first box, chosen at the start), and a choice Surface | List over the
-// notes (a radio of a Segmented). Screenshots in
+// snippets (a radio of a Segmented). Screenshots in
 // e2e/output/notebook-surface-<n>-<what>.png.
 
 import { rmSync, mkdtempSync } from 'node:fs';
@@ -44,7 +44,7 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-surface-'));
 
 // ---- what the script reads of the surface ----
 const SURFACE = '[data-surface]';
-/** The names of the notes in the strip, top to bottom. */
+/** The names of the snippets in the strip, top to bottom. */
 const stripNames = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${SURFACE} [data-strip] [data-unplaced]')).map((i) => i.getAttribute('aria-label'))`,
@@ -137,7 +137,7 @@ const rightClickAt = (app, x, y) =>
     y,
   );
 
-/** Makes a note on the page with a name and words, from the button given. */
+/** Makes a snippet on the page with a name and words, from the button given. */
 async function makeNote(app, button, name, words) {
   await app.click(button);
   await app.waitFor('[data-note-editor] [data-note-text] .ProseMirror', 5000);
@@ -153,7 +153,7 @@ async function makeNote(app, button, name, words) {
   await sleep(300);
 }
 
-/** Shows the notes of the box as its surface: the choice Surface | List over the notes. */
+/** Shows the snippets of the box as its surface: the choice Surface | List over the snippets. */
 async function showSurface(app) {
   // The first box, in the column at the left; a box comes up as its surface the first time it is shown.
   await app.click('[data-box-row="first"]');
@@ -171,9 +171,9 @@ try {
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook]', 8000);
 
-  // ---- three notes made on the page, then the surface ----
+  // ---- three snippets made on the page, then the surface ----
   await app.waitFor('[data-notebook-empty]', 8000);
-  await makeNote(app, await app.findByText('[data-notebook-empty] button', 'New note'), 'Owls', 'The owl is hers.');
+  await makeNote(app, await app.findByText('[data-notebook-empty] button', 'New snippet'), 'Owls', 'The owl is hers.');
   await makeNote(app, '[data-new-note]', 'Athens', 'Her city.');
   await makeNote(app, '[data-new-note]', 'Olives', 'Her tree.');
   await showSurface(app);
@@ -239,7 +239,7 @@ try {
   await app.drag(`${SURFACE} [data-card="${athens.id}"] [data-card-edge-bottom]`, { dx: 0, dy: -30 }, { fromX: -80 });
   await sleep(300);
   const lower = await app.exec(`const c = document.querySelector('${SURFACE} [data-card="${athens.id}"]'); return { h: c.getBoundingClientRect().height, sized: c.classList.contains('sized') }`);
-  // A short note: its card can be made no lower than its name and a line.
+  // A short snippet: its card can be made no lower than its name and a line.
   check('a card shows less of its note by its lower edge', lower.sized && lower.h < before - 4, `${before} → ${lower.h}`);
   await app.exec(`document.querySelector('${SURFACE} [data-card="${athens.id}"] [data-card-edge-bottom]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); return null;`);
   await sleep(300);
@@ -299,15 +299,15 @@ try {
   check('the ground dragged pans the surface', w2 && Math.abs(w2.x - w1.x - 80) < 4 && Math.abs(w2.y - w1.y - 50) < 4, `${JSON.stringify(w1)} → ${JSON.stringify(w2)}`);
   k = w2?.k ?? k;
 
-  // ---- New note here ----
+  // ---- New snippet here ----
   const free = await emptyGround(app);
   await rightClickAt(app, free.x, free.y);
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'New note here');
+  await app.clickText('.menu [role="menuitem"]', 'New snippet here');
   await sleep(500);
   const withNew = await until(() => cards(app), (c) => c.length === 4);
-  check('New note here puts a card on the ground', withNew.length === 4, withNew.map((c) => c.name).join(' | '));
+  check('New snippet here puts a card on the ground', withNew.length === 4, withNew.map((c) => c.name).join(' | '));
   check(
     'and opens the note to be written',
     await app.exists('[data-note-editor] [data-note-text] .ProseMirror'),
@@ -316,8 +316,8 @@ try {
   await sleep(400);
   await app.screenshot('notebook-surface-5-new-here');
 
-  // ---- two presses open the note beside ----
-  // The note opened beside it has made the surface narrower: all of it is shown again first.
+  // ---- two presses open the snippet beside ----
+  // The snippet opened beside it has made the surface narrower: all of it is shown again first.
   await app.click(`${SURFACE} .controls button[aria-label="Show all"]`);
   await sleep(500);
   await app.doubleClick(`${SURFACE} [data-card="${athens.id}"]`);

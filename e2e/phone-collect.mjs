@@ -5,7 +5,7 @@
 // the SHA-256 of what it holds): words as Chrome hands a selection over,
 // within straight quotation marks and with the subject `Including link: `;
 // an address alone with a subject; a picture with words beside it and a
-// subject. The role starts: three notes, not looked at, and the inbox empty.
+// subject. The role starts: three snippets, not looked at, and the inbox empty.
 // The first begins as the words do, with their quotation marks, is not
 // named, and its source is No source. The second is named by the subject,
 // its text is the address, and its source says the page. The third holds the
@@ -15,27 +15,27 @@
 // Then, with the page running and `window.glaukopisAndroid` stood in for by
 // the script (an object that counts how often `leave` and `photographed` are
 // asked): a fourth thing laid into the inbox and asked({ arrived: [its
-// name] }): its note is shown, without the cursor in its text; Back (the
-// hook): the notes, and `leave` was asked once. A note opened from the list,
-// a fifth thing arrived: its note is shown; the arrow at its head: the note
-// from before, and `leave` not asked again; the arrow once more: the notes.
-// asked({ note: true }): a new note, with the cursor in its text, in the box
-// that receives. In that note: the seven tools are in the row and within the
+// name] }): its snippet is shown, without the cursor in its text; Back (the
+// hook): the snippets, and `leave` was asked once. A snippet opened from the list,
+// a fifth thing arrived: its snippet is shown; the arrow at its head: the snippet
+// from before, and `leave` not asked again; the arrow once more: the snippets.
+// asked({ note: true }): a new snippet, with the cursor in its text, in the box
+// that receives. In that snippet: the seven tools are in the row and within the
 // window; file('plate.png', ...): a figure in the text, the file its source;
-// file('paper.pdf', ...): a file at the note's end; a file of two megabytes
+// file('paper.pdf', ...): a file at the snippet's end; a file of two megabytes
 // and a half of pseudo-random bytes, which goes in five pieces (counted by
 // taking.test.ts: the page's calls cannot be counted from a script): the
 // store's file is the one the script worked out and notebook/taking holds
 // nothing; a photograph handed to the
 // field of the camera, as the camera hands one: a figure, and the Android
-// part is told once. Back: the notes, and `leave` not asked. The command
+// part is told once. Back: the snippets, and `leave` not asked. The command
 // `notebook_take_files` is refused, as the phone's list holds it. No errors
-// in the page. Then once more at 320 by 568 on the same folder: the note
+// in the page. Then once more at 320 by 568 on the same folder: the snippet
 // opened, the row of seven is within the window.
 //
-// What it presses and reads, beside the attributes of the plan: of the notes,
+// What it presses and reads, beside the attributes of the plan: of the snippets,
 // data-phone-row, data-phone-row-title, data-phone-row-source and
-// data-unseen; of a note, data-phone-note, data-phone-name, data-phone-text,
+// data-unseen; of a snippet, data-phone-note, data-phone-name, data-phone-text,
 // data-phone-box, data-phone-source (a chip under the text, `none` for no
 // source), data-phone-back and data-phone-tools; of the row of tools,
 // data-phone-tool (`file`, `photograph`) and the hidden fields
@@ -179,7 +179,7 @@ function lay({ text = '', subject = '', files = [] }, when) {
   return id;
 }
 
-/** A moment some minutes ago, one after another, so that the notes stand in the order the things were laid. */
+/** A moment some minutes ago, one after another, so that the snippets stand in the order the things were laid. */
 const minutesAgo = (n) => new Date(Date.now() - n * 60_000).toISOString();
 
 const hook = (app, name, ...args) =>
@@ -202,7 +202,7 @@ const rows = (app) =>
     picture: !!r.querySelector('img'),
   }));`);
 
-/** What the note shown holds: its id, name, words, the box it lies in, the chips of its sources, how many figures and which files (by their hashes) stand in its text. */
+/** What the snippet shown holds: its id, name, words, the box it lies in, the chips of its sources, how many figures and which files (by their hashes) stand in its text. */
 const shown = (app) =>
   app.exec(`const note = document.querySelector('[data-phone-note]');
     if (!note) return null;
@@ -216,7 +216,7 @@ const shown = (app) =>
       files: [...note.querySelectorAll('[data-phone-text] .held-file')].map((f) => f.dataset.file ?? ''),
     };`);
 
-/** Whether the cursor is in the text of the note shown. */
+/** Whether the cursor is in the text of the snippet shown. */
 const inText = (app) =>
   app.exec(`return !!document.activeElement?.closest?.('[data-phone-note] [data-phone-text] .ProseMirror');`);
 
@@ -248,17 +248,17 @@ const told = (app) => app.exec(`return { left: window.glaukopisAndroid.left, pho
 /** What is left in the inbox: everything in it, set aside or not. */
 const inInbox = () => (existsSync(inbox) ? readdirSync(inbox) : []);
 
-/** The notes shown in the list, once there are this many. */
+/** The snippets shown in the list, once there are this many. */
 const listOf = (app, count) => until(`${count} rows`, async () => ((await rows(app)).length === count ? rows(app) : null));
 
-/** Opens a note from the list and waits for it. */
+/** Opens a snippet from the list and waits for it. */
 async function openNote(app, id) {
   await app.click(`[data-phone-row="${id}"]`);
   await app.waitFor(`[data-phone-note="${id}"]`, 5000);
   await sleep(300);
 }
 
-/** The arrow at the head of the note. */
+/** The arrow at the head of the snippet. */
 async function arrow(app) {
   await app.click('[data-phone-back]');
   await sleep(300);
@@ -335,7 +335,7 @@ try {
   await standIn(phone);
   const before = (await rows(phone)).length;
 
-  // A thing arrived: its note is shown, without the keyboard.
+  // A thing arrived: its snippet is shown, without the keyboard.
   idOfThing.fourth = lay({ text: 'Shared while the page runs', subject: 'A subject' }, new Date().toISOString());
   await hook(phone, 'asked', { arrived: [idOfThing.fourth] });
   await sleep(500);
@@ -350,7 +350,7 @@ try {
   check('Back: the notes, and the app was asked to leave once', said.left === 1 && (await phone.exists('[data-phone-notes]')), JSON.stringify(said));
   check('the notes hold the one more', (await rows(phone)).length === before + 1, String((await rows(phone)).length));
 
-  // A note opened from the list, a thing arrived over it.
+  // A snippet opened from the list, a thing arrived over it.
   await openNote(phone, onSelection.id);
   idOfThing.fifth = lay({ text: 'Shared over a note', subject: '' }, new Date().toISOString());
   await hook(phone, 'asked', { arrived: [idOfThing.fifth] });
@@ -365,12 +365,12 @@ try {
   await arrow(phone);
   check('the arrow once more: the notes', await phone.exists('[data-phone-notes]'));
 
-  // A new note asked for from outside, and what is put into it.
+  // A new snippet asked for from outside, and what is put into it.
   await hook(phone, 'asked', { note: true });
   await phone.waitFor('[data-phone-note]', 5000);
   await until('the cursor in the new note', () => inText(phone), 5000).catch(() => {});
   note = await shown(phone);
-  check('a new note asked for is shown with the cursor in its text', !!note && (await inText(phone)), JSON.stringify(note));
+  check('a new snippet asked for is shown with the cursor in its text', !!note && (await inText(phone)), JSON.stringify(note));
   check('it lies in the box that receives, and holds nothing', note.box.includes('Unsorted') && note.words.trim() === '' && note.name === '', JSON.stringify(note));
   await phone.screenshot('phone-collect-4-new-note');
 
