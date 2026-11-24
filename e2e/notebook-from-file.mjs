@@ -1,11 +1,11 @@
 // From a file read in Glaukopis to the notebook (docs/plans/the-notebook.md, stage 3): a PDF
 // with text (structure.pdf) is taken into the library and attached to a reference (Lord 1960),
 // and shown in a side of a project; two lines of its first page selected by script and To the
-// notebook pressed in the bar: a message says it was added, with Show, which opens the note in
-// the notebook; the note holds the lines joined into running text, taken in as a passage, and
+// notebook pressed in the bar: a message says it was added, with Show, which opens the snippet in
+// the notebook; the snippet holds the lines joined into running text, taken in as a passage, and
 // its source is the reference with the page; back in the file, with nothing selected, the
 // button lets a part of the page be marked (a crosshair layer over the pages, the button
-// pressed), and a rectangle dragged on the page is a note holding a picture, with the same
+// pressed), and a rectangle dragged on the page is a snippet holding a picture, with the same
 // source; Escape gives a marking up; a PDF with no reference (shape.pdf) gives its own name as
 // the source, and the page with it (p. 1 in the line under the source); the reader of the
 // library's files has the button too; no errors in the page. Screenshots into
@@ -38,7 +38,7 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-from-file-'))
 const structure = join(root, 'e2e/fixtures/structure.pdf');
 const shape = join(root, 'e2e/fixtures/shape.pdf');
 const side = '[data-file-side]';
-const ADDED = 'Added to the notebook';
+const ADDED = 'Added to Snippets';
 
 /** The first page of the file in the side drawn, with its text over it. */
 const pageReady = (app, page = 1) =>
@@ -80,7 +80,7 @@ function joined(a, b) {
   return `${x} ${y}`;
 }
 
-/** Waits until no message says that a note was added, so that the next one is told apart. */
+/** Waits until no message says that a snippet was added, so that the next one is told apart. */
 const quiet = (app) =>
   until('the last message to go', async () =>
     !(await app.exec(
@@ -88,7 +88,7 @@ const quiet = (app) =>
       ADDED,
     )), 9000).catch(() => {});
 
-/** The message that a note was added: its words and whether it has Show. */
+/** The message that a snippet was added: its words and whether it has Show. */
 const told = (app) =>
   until('the message that the note was added', () =>
     app.exec(
@@ -97,7 +97,7 @@ const told = (app) =>
       ADDED,
     ), 10000);
 
-/** Presses Show in the message, and waits for the note in the notebook. */
+/** Presses Show in the message, and waits for the snippet in the notebook. */
 async function showNote(app) {
   const button = await app.exec(
     `const t = Array.from(document.querySelectorAll('.toast')).find((t) => t.querySelector('.message')?.textContent.trim() === arguments[0]);
@@ -110,7 +110,7 @@ async function showNote(app) {
   await sleep(400);
 }
 
-/** What the note shown holds: its words, whether they are taken in, its pictures, and its sources as their chips say them. */
+/** What the snippet shown holds: its words, whether they are taken in, its pictures, and its sources as their chips say them. */
 const noteShown = (app) =>
   app.exec(`
     const text = document.querySelector('[data-note-text] .ProseMirror');
@@ -150,7 +150,7 @@ try {
   await app.click('[data-viewer-pages]');
   await sleep(300);
   fileRoute = await app.exec('return location.hash');
-  check('the bar of the file has To the notebook', await app.exists(`${side} [data-viewer-bar] [data-viewer-notebook]`));
+  check('the bar of the file has To Snippets', await app.exists(`${side} [data-viewer-bar] [data-viewer-notebook]`));
   const order = await app.exec(
     `return Array.from(document.querySelectorAll('${side} [data-viewer-bar] button')).map((b) => b.hasAttribute('data-viewer-places') ? 'places' : b.hasAttribute('data-viewer-notebook') ? 'notebook' : b.hasAttribute('data-viewer-print') ? 'print' : '').filter(Boolean).join(',')`,
   );
@@ -245,7 +245,7 @@ try {
   await app.waitFor(`.file-pane[data-file="${shapeHash}"] [data-action="read-file"]`, 5000);
   await app.click(`.file-pane[data-file="${shapeHash}"] [data-action="read-file"]`);
   await app.waitFor('[data-reader] [data-viewer-notebook]', 10000);
-  check('the file read in the library has To the notebook in its bar', true);
+  check('the file read in the library has To Snippets in its bar', true);
   await app.exec('getSelection().removeAllRanges()');
   await app.click('[data-reader] [data-viewer-notebook]');
   await app.waitFor('[data-reader] [data-mark-part]', 3000).catch(() => {});

@@ -14,7 +14,7 @@ const held = (p) =>
 await start();
 const p = await page();
 await sleep(4000);
-// The phone's page: a new note, whose text has the cursor and the keyboard.
+// The phone's page: a new snippet, whose text has the cursor and the keyboard.
 const fresh = await p.middle('[data-phone-new]');
 await tap(fresh.x, fresh.y);
 await sleep(1500);

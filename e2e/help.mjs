@@ -4,12 +4,12 @@
 // contents and the chapter after it at its foot; Escape closes it, and F1
 // again at the same place opens it where it was left, at that chapter and
 // as far down as it was read; Ctrl+F goes to Find in the guide, where
-// plugin Firefox gives a hit under The notebook, and Enter shows that part
+// plugin Firefox gives a hit under Snippets, and Enter shows that part
 // with the words marked in the text and the first in view; Escape empties
 // the field, and Escape again closes Help; the question mark in the row at
 // the top opens it, lit, and pressing there again closes it; opening the
-// settings closes Help, and F1 closes the settings; in the notebook F1 opens
-// it at The notebook, and in the text of a new project, the cursor in the
+// settings closes Help, and F1 closes the settings; in Snippets F1 opens
+// it at Snippets, and in the text of a new project, the cursor in the
 // text, at The text; F1 closes it again. Then, with the interface in
 // Norwegian, the window's own words are Norwegian (the title, the field,
 // the step to the next chapter). No errors in the page. Screenshots in
@@ -124,7 +124,7 @@ try {
   let now = await shown(app);
   check('F1 on the start screen opens Help at A first project', now?.chapter === 'a-first-project' && now.heading === 'A first project', JSON.stringify(now));
   const chapters = await app.exec(`return Array.from(document.querySelectorAll('[data-help-chapter]')).map((c) => c.textContent.trim())`);
-  check('the contents list the chapters of the guide', chapters[0] === 'A guide to Glaukopis' && chapters.includes('The notebook') && chapters.includes('Keys'), chapters.slice(0, 4).join(' | '));
+  check('the contents list the chapters of the guide', chapters[0] === 'A guide to Glaukopis' && chapters.includes('Snippets') && chapters.includes('Keys'), chapters.slice(0, 4).join(' | '));
   check('the window says Help', (await app.text('dialog[open] header h2')) === 'Help');
   await app.screenshot('help-1-start');
 
@@ -136,7 +136,7 @@ try {
   check('a chapter pressed in the contents is shown', now?.chapter === 'the-library' && now.heading === 'The library', JSON.stringify(now));
   const parts = await app.exec(`return Array.from(document.querySelectorAll('[data-help-part]')).map((p) => p.textContent.trim())`);
   check('its parts stand under it in the contents', parts.includes('The files of the library') && parts.includes('Importing'), parts.join(' | '));
-  check('its foot names the chapter after it', (await app.text('[data-help-next]')).includes('The notebook'));
+  check('its foot names the chapter after it', (await app.text('[data-help-next]')).includes('Snippets'));
   await app.exec(`document.querySelector('[data-help] .page').scrollTop = 700; return null;`);
   await sleep(300);
   const left = (await shown(app)).scroll;
@@ -163,8 +163,8 @@ try {
        chapter: h.querySelector('.chapter-name')?.textContent.trim() ?? h.querySelector('.title').textContent.trim(),
      }))`,
   );
-  const under = hits.findIndex((h) => h.chapter === 'The notebook');
-  check('plugin Firefox gives a hit under The notebook', under >= 0, hits.map((h) => `${h.chapter}: ${h.part}`).join(' | '));
+  const under = hits.findIndex((h) => h.chapter === 'Snippets');
+  check('plugin Firefox gives a hit under Snippets', under >= 0, hits.map((h) => `${h.chapter}: ${h.part}`).join(' | '));
   await app.screenshot('help-3-found');
   for (let i = 0; i < under; i++) await app.press('ArrowDown');
   await sleep(200);
@@ -179,7 +179,7 @@ try {
      return { words: [...new Set(marks.map((m) => m.textContent.toLowerCase()))], inView };`,
   );
   // While the field holds words, the hits stand in the place of the contents: the chapter is told by its heading.
-  check('Enter shows the part in The notebook', now?.heading === 'The notebook', JSON.stringify(now));
+  check('Enter shows the part in Snippets', now?.heading === 'Snippets', JSON.stringify(now));
   check('with the words marked in the text', marked.words.includes('plugin') && marked.words.includes('firefox'), marked.words.join(' '));
   check('and one of them in view', marked.inView);
   await app.screenshot('help-4-marked');
@@ -210,13 +210,13 @@ try {
   await app.keys([F1]);
   check('F1 closes Help', await closed(app));
 
-  // ---- in the notebook ----
+  // ---- in Snippets ----
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook]', 8000);
   await sleep(400);
   await openByKey(app);
   now = await shown(app);
-  check('F1 in the notebook opens Help at The notebook', now?.chapter === 'the-notebook' && now.heading === 'The notebook', JSON.stringify(now));
+  check('F1 in Snippets opens Help at Snippets', now?.chapter === 'snippets' && now.heading === 'Snippets', JSON.stringify(now));
   await app.screenshot('help-5-notebook');
   await app.keys([F1]);
   check('F1 closes it there too', await closed(app));

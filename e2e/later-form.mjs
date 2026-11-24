@@ -125,8 +125,8 @@ try {
   );
   check(
     'a notebook of a later form is not opened, and says why',
-    page.includes('The notebook could not be read') &&
-      page.includes('The notebook was written by a later version of Glaukopis. Update Glaukopis to open it.'),
+    page.includes('The snippets could not be read') &&
+      page.includes('The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.'),
     page.slice(0, 300),
   );
   await app.screenshot('later-form-2-notebook');

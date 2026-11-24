@@ -1,36 +1,36 @@
-# The notebook: what is collected outside all projects, as notes (record 0101).
+# Snippets, which was the notebook: what is collected outside all projects, each thing a snippet (record 0101).
 
 ## The place in the row, and the page
 
-notebook-title = Notebook
-notebook-notes = Notes
-notebook-note = Note
-notebook-search = Search the notes
+notebook-title = Snippets
+notebook-notes = Snippets
+notebook-note = Snippet
+notebook-search = Search the snippets
 notebook-search-clear = Clear the search
-notebook-new-note = New note
+notebook-new-note = New snippet
 notebook-add-files = Add files…
-notebook-add-files-title = Add files to the notebook
-notebook-empty = The notebook is empty
-    .text = Collect here whatever turns up, outside all projects: words, images and files, each a note that keeps where it came from.
-notebook-unreadable = The notebook could not be read
-# Said under notebook-unreadable where a later version of Glaukopis has written in the notebook, in a form of the texts this version does not know.
-notebook-later = The notebook was written by a later version of Glaukopis. Update Glaukopis to open it.
-notebook-nothing-found = No notes found
-notebook-empty-note = Empty note
+notebook-add-files-title = Add files to Snippets
+notebook-empty = No snippets yet
+    .text = Collect here whatever turns up, outside all projects: words, images and files, each a snippet that keeps where it came from.
+notebook-unreadable = The snippets could not be read
+# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
+notebook-later = The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.
+notebook-nothing-found = No snippets found
+notebook-empty-note = Empty snippet
 notebook-holds-picture = An image
 notebook-holds-file = A file
 notebook-holds-passage = Words taken in
-notebook-resize-list = Width of the list of notes
-notebook-choose = Choose a note, or make a new one
-notebook-selected = { $count } notes selected
+notebook-resize-list = Width of the list of snippets
+notebook-choose = Choose a snippet, or make a new one
+notebook-selected = { $count } snippets selected
 notebook-deleted = { $count ->
-    [one] Note deleted
-   *[other] { $count } notes deleted
+    [one] Snippet deleted
+   *[other] { $count } snippets deleted
 }
 notebook-redo = Redo
 notebook-name = Name
 notebook-write = Write, or paste what you have found
-# What became of a note: "Used in ‹project› · quotation".
+# What became of a snippet: "Used in ‹project› · quotation".
 notebook-went = What became of it
 notebook-used-in = Used in
 notebook-went-text = text
@@ -42,33 +42,33 @@ notebook-went-file = file
 notebook-shown-as = Shown as
 notebook-surface = Surface
 notebook-list = List
-notebook-close-note = Close the note
+notebook-close-note = Close the snippet
 notebook-resize-column = Width of the boxes
-notebook-resize-note = Width of the note
-notebook-box-empty = No notes in this box
+notebook-resize-note = Width of the snippet
+notebook-box-empty = No snippets in this box
 # What the plugin for Firefox handed over has arrived.
-notebook-arrived = Added to the notebook
-notebook-arrived-from = Added to the notebook: { $title }
+notebook-arrived = Added to Snippets
+notebook-arrived-from = Added to Snippets: { $title }
 notebook-arrived-many = { $count ->
-    [one] One thing added to the notebook
-   *[other] { $count } things added to the notebook
+    [one] One thing added to Snippets
+   *[other] { $count } things added to Snippets
 }
 
-## A note and its text
+## A snippet and its text
 
-# The first box of the notebook, named so in the copy of the notebook written as Org until it is given a name.
+# The first box of Snippets, named so in the copy of Snippets written as Org until it is given a name.
 notebook-org-first-box = Unsorted
 
-# A file a note holds, as it stands in the note: opened by two presses.
+# A file a snippet holds, as it stands in the snippet: opened by two presses.
 notebook-file-open-named = Open { $name }
 notebook-file-not-here = The file is not on this device
 
-# Files that could not be taken in as notes, said in one message.
+# Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Some files could not be taken in
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to the notebook as a new note.
-notebook-from-file-added = Added to the notebook
-notebook-from-file-not-added = Could not be added to the notebook
+# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
+notebook-from-file-added = Added to Snippets
+notebook-from-file-not-added = Could not be added to Snippets
 
 ## Sources
 
@@ -104,46 +104,46 @@ notebook-source-own-words = My own words
 
 ## Boxes and tags
 
-notebook-all-notes = All notes
+notebook-all-notes = All snippets
 notebook-boxes = Boxes
 # The first box, where everything lands, until it is given a name.
 notebook-box-unsorted = Unsorted
 notebook-box-new = New box
 notebook-box-name = Name of the box
-notebook-box-receives = Notes from outside come here
+notebook-box-receives = Snippets from outside come here
 notebook-box-delete-title = Delete { $name }?
 notebook-box-delete-message = { $count ->
-    [one] The note in it goes to { $first }.
-   *[other] The { $count } notes in it go to { $first }.
+    [one] The snippet in it goes to { $first }.
+   *[other] The { $count } snippets in it go to { $first }.
 }
 notebook-move-to = Move to
 notebook-tags = Tags
 notebook-tag-name = Name of the tag
-notebook-tag-remove = Remove from all notes
-notebook-tag-remove-title = Remove { $tag } from all notes?
+notebook-tag-remove = Remove from all snippets
+notebook-tag-remove-title = Remove { $tag } from all snippets?
 notebook-tag-remove-message = { $count ->
-    [one] One note has it.
-   *[other] { $count } notes have it.
+    [one] One snippet has it.
+   *[other] { $count } snippets have it.
 }
 notebook-tag-merge-title = Rename { $from } to { $to }?
 notebook-tag-merge-message = { $from } and { $to } will be one tag.
 notebook-tags-off = Show all, whatever their tags
-# The field under the name of a note, where a tag is added.
+# The field under the name of a snippet, where a tag is added.
 notebook-tag-add = Add a tag
 notebook-tag-take-away = Remove { $tag }
 notebook-tags-offered = Tags
 notebook-join = Join
-notebook-joined = { $count } notes joined
+notebook-joined = { $count } snippets joined
 notebook-divide = Divide
 
 ## The surface
 
 notebook-surface-of-box = Surface of the box
 notebook-surface-not-placed = Not yet placed
-notebook-surface-empty-note = Empty note
-notebook-surface-new-note-here = New note here
+notebook-surface-empty-note = Empty snippet
+notebook-surface-new-note-here = New snippet here
 notebook-surface-show-all = Show all
-notebook-surface-link-handle = Drag to another note to link them
+notebook-surface-link-handle = Drag to another snippet to link them
 
 ## Finding, and starting texts
 
@@ -157,7 +157,7 @@ notebook-filter-holds = Holds
 notebook-filter-picture = An image
 notebook-filter-file = A file
 notebook-filter-passage = Words taken in
-notebook-filter-link = A link to another note
+notebook-filter-link = A link to another snippet
 notebook-filter-collected = Collected
 notebook-filter-from = From
 notebook-filter-to = To
@@ -173,10 +173,10 @@ notebook-filter-use-all = All
 notebook-filter-used = Used in a project
 notebook-filter-unused = Not used
 notebook-filter-clear = Clear the filters
-notebook-nothing-passes = No note in view passes the filters.
-# A note taken in that has not been looked at: the dot before its name.
+notebook-nothing-passes = No snippet in view passes the filters.
+# A snippet taken in that has not been looked at: the dot before its name.
 notebook-unseen = Not looked at
-# Words read in the images of notes, kept for finding.
+# Words read in the images of snippets, kept for finding.
 notebook-read-text = Read the text
 notebook-read-again = Read again
 notebook-text-read = Text read
@@ -190,8 +190,8 @@ notebook-read-done = { $count ->
    *[other] The text of { $count } images is read
 }
 notebook-read-failed = The text of { $name } could not be read
-# Starting texts: a new note that begins with lines given.
-notebook-new-note-from = New note from a starting text
+# Starting texts: a new snippet that begins with lines given.
+notebook-new-note-from = New snippet from a starting text
 notebook-starts = Starting texts…
 notebook-starts-title = Starting texts
 notebook-start-new = New
@@ -203,10 +203,11 @@ notebook-start-up = Move up
 notebook-start-down = Move down
 notebook-start-none = No starting texts yet.
 notebook-start-delete-title = Delete { $name }?
-notebook-start-delete-message = The notes begun from it stay as they are.
+notebook-start-delete-message = The snippets begun from it stay as they are.
 
 ## Notes from other programs
 
+# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
 notebook-import = Import notes…
 notebook-import-title = Import notes
 notebook-import-folder = A folder…
@@ -241,8 +242,8 @@ notebook-import-do = Import
 notebook-import-reading = Reading { $done } of { $count }: { $name }
 notebook-import-stop = Stop
 notebook-import-done = { $count ->
-    [one] One note imported into { $box }
-   *[other] { $count } notes imported into { $box }
+    [one] One snippet imported into { $box }
+   *[other] { $count } snippets imported into { $box }
 }
 notebook-import-nothing = Nothing was found to import
 notebook-import-problems = { $count ->
@@ -252,33 +253,33 @@ notebook-import-problems = { $count ->
 
 ## The list in the document pane, and what goes into a text
 
-notebook-between = Between the sides and the notes
-notebook-pane-find = Find a note
-notebook-pane-open = Open the notebook
-notebook-pane-unread = The notebook could not be read
-notebook-pane-empty = The notebook is empty
-notebook-pane-nothing-found = No note holds these words
-notebook-pane-drag = Drag a note, or a part of one, into the text.
+notebook-between = Between the sides and the snippets
+notebook-pane-find = Find a snippet
+notebook-pane-open = Open Snippets
+notebook-pane-unread = The snippets could not be read
+notebook-pane-empty = No snippets yet
+notebook-pane-nothing-found = No snippet holds these words
+notebook-pane-drag = Drag a snippet, or a part of one, into the text.
 notebook-pane-show-all = Show all
 notebook-pane-show-less = Show less
 notebook-pane-used = Used in this project
 notebook-pane-put-into-text = Put into the text
-notebook-pane-open-note = Open in the notebook
+notebook-pane-open-note = Open in Snippets
 notebook-pane-a-picture = An image
 # A source made a reference of the library, as what was taken from it went into a text.
 notebook-pane-reference-made = Added to the library: { $title }
 notebook-pane-reference-not-made = { $source } could not be added to the library
 notebook-pane-picture-not-moved = { $name } could not be put among the library's files
 notebook-pane-file-not-into-text = A file does not go into a text
-notebook-pane-not-into-text = The note could not be put into the text
+notebook-pane-not-into-text = The snippet could not be put into the text
 
-## The window of a note of its own (record 0109)
+## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = Write a note
-notebook-note-window-send = To the notebook
+notebook-note-window-placeholder = Write a snippet
+notebook-note-window-send = To Snippets
 notebook-note-window-add-file = Add a file…
-# A button in the row of the window of a note: takes away everything written in the note, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Clear the note
-notebook-note-window-not-sent = The note could not be written into the notebook
-# Said in a window of a note that stays when its note is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = The note is sent to the notebook
+# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
+notebook-note-window-clear = Clear the snippet
+notebook-note-window-not-sent = The snippet could not be added to Snippets
+# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
+notebook-note-window-sent = The snippet is sent to Snippets

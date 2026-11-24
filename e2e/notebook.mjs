@@ -1,15 +1,15 @@
 // The page of the notebook (record 0101): its place in the row at the top
-// and Ctrl+3; the empty page with New note and Add files; a new note written,
+// and Ctrl+3; the empty page with New snippet and Add files; a new snippet written,
 // its name and its text, there again after going to the library and back; a
-// second note; the notes found by words in the field; words pasted from
-// outside Glaukopis while no text has the focus a new note whose words are
+// second snippet; the snippets found by words in the field; words pasted from
+// outside Glaukopis while no text has the focus a new snippet whose words are
 // taken in, with No source; its source given by hand as a web page in the
 // window of a source, the chip saying its title; My own words taking the
-// chip away; an image and a PDF dropped on the page a note each, the image
-// shown in its note and the PDF by its name, each with its file as its
-// source; the hook that answers for the system's dialog of Add files; a note
-// deleted and brought back by Undo in the message; the notes seen in a
-// second window, and a note written there seen in the first; and the notes
+// chip away; an image and a PDF dropped on the page a snippet each, the image
+// shown in its snippet and the PDF by its name, each with its file as its
+// source; the hook that answers for the system's dialog of Add files; a snippet
+// deleted and brought back by Undo in the message; the snippets seen in a
+// second window, and a snippet written there seen in the first; and the snippets
 // there after the application is closed and opened again on the same data
 // folder. Screenshots at each stage in e2e/output/notebook-<n>-<what>.png.
 
@@ -78,15 +78,15 @@ const titles = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`,
   );
-/** The words of the text of the note chosen. */
+/** The words of the text of the snippet chosen. */
 const noteText = (app) =>
   app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
-/** The chips of the sources of the note chosen: what each says, and which source it is. */
+/** The chips of the sources of the snippet chosen: what each says, and which source it is. */
 const chips = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => ({ source: c.dataset.source, words: c.textContent.trim() }))`,
   );
-/** Chooses the note whose row says these words. */
+/** Chooses the snippet whose row says these words. */
 async function chooseNote(app, words) {
   await app.clickText(ROWS, words);
   await app.waitUntil(
@@ -126,8 +126,8 @@ try {
   await app.click('[data-place="library"]');
   await app.waitFor('[data-top-row] [data-library-switch]', 8000);
   const switched = await app.exec(`return Array.from(document.querySelectorAll('[data-library-switch] [role="radio"]')).map((b) => b.textContent.trim())`);
-  check('the switch of the library has Notebook between References and Files', switched.join(' | ') === 'References | Notebook | Files', switched.join(' | '));
-  await app.clickText('[data-library-switch] [role="radio"]', 'Notebook');
+  check('the switch of the library has Snippets between References and Files', switched.join(' | ') === 'References | Snippets | Files', switched.join(' | '));
+  await app.clickText('[data-library-switch] [role="radio"]', 'Snippets');
   await app.waitFor('[data-notebook]', 8000);
   check('which goes to the notebook', (await app.exec('return location.hash')).startsWith('#/notebook'));
   await app.click('[data-place="projects"]');
@@ -136,9 +136,9 @@ try {
   await app.waitFor('[data-notebook]', 8000);
   check('Ctrl+3 goes to the notebook', (await app.exec('return location.hash')).startsWith('#/notebook'));
   check(
-    'the place of the library is lit in the row, and Notebook in its switch',
+    'the place of the library is lit in the row, and Snippets in its switch',
     (await app.exists('[data-place="library"].current')) &&
-      (await app.exec(`return document.querySelector('[data-library-switch] [role="radio"][aria-checked="true"]')?.textContent.trim() ?? ''`)) === 'Notebook',
+      (await app.exec(`return document.querySelector('[data-library-switch] [role="radio"][aria-checked="true"]')?.textContent.trim() ?? ''`)) === 'Snippets',
   );
   // The book goes back to the notebook, which was shown last of the three.
   await app.click('[data-place="projects"]');
@@ -151,21 +151,21 @@ try {
   await app.waitFor('[data-notebook-empty]', 8000);
   const emptyWords = await app.text('[data-notebook-empty]');
   check(
-    'the empty notebook says what it is for and offers New note and Add files',
-    emptyWords.includes('The notebook is empty') && emptyWords.includes('New note') && emptyWords.includes('Add files'),
+    'the empty notebook says what it is for and offers New snippet and Add files',
+    emptyWords.includes('No snippets yet') && emptyWords.includes('New snippet') && emptyWords.includes('Add files'),
     emptyWords.replace(/\s+/g, ' '),
   );
   await app.screenshot('notebook-1-empty');
 
-  // A new note, its name and its text.
-  await app.clickText('[data-notebook-empty] button', 'New note');
+  // A new snippet, its name and its text.
+  await app.clickText('[data-notebook-empty] button', 'New snippet');
   await app.waitFor('[data-note-editor] [data-note-text] .ProseMirror', 5000);
   await app.waitUntil(
     `return !!document.activeElement?.closest?.('[data-note-text]')`,
     3000,
     'the text of the new note to have the cursor',
   );
-  check('a new note has the cursor in its text', true);
+  check('a new snippet has the cursor in its text', true);
   await app.keys('Athena is grey-eyed, and the owl is hers.');
   await app.click('[data-note-name]');
   await app.keys('Owls of Athens');
@@ -179,7 +179,7 @@ try {
   check('the note is listed by its name', firstTitles[0] === 'Owls of Athens', firstTitles.join(' | '));
   await app.screenshot('notebook-2-written');
 
-  // To the library and back: the note is still chosen, and still says what was written.
+  // To the library and back: the snippet is still chosen, and still says what was written.
   await app.keys(['Control', '2']);
   await app.waitFor('.library', 8000);
   await app.keys(['Control', '3']);
@@ -193,7 +193,7 @@ try {
   );
   check('the route names the note', (await app.exec('return location.hash')).includes('note='));
 
-  // A second note, by the button over the list.
+  // A second snippet, by the button over the list.
   await app.click('[data-new-note]');
   await sleep(400);
   await app.keys('Hermes carries messages.');
@@ -210,7 +210,7 @@ try {
   const allAgain = await until(() => titles(app), (t) => t.length === 2);
   check('Escape in the field shows all again', allAgain.length === 2, allAgain.join(' | '));
 
-  // Words pasted from outside, while the list has the focus: a new note, taken in, with No source.
+  // Words pasted from outside, while the list has the focus: a new snippet, taken in, with No source.
   await chooseNote(app, 'Owls of Athens');
   await toClipboard(app, 'The owl of Minerva spreads its wings only with the falling of the dusk.', () =>
     app.clickText(ROWS, 'Owls of Athens'),
@@ -218,7 +218,7 @@ try {
   await app.exec(`document.querySelector('[data-notes]').focus(); return null;`);
   await app.keys(['Control', 'v']);
   const pasted = await until(() => titles(app), (t) => t.length === 3, 8000);
-  check('words pasted where nothing is written are a new note', pasted.length === 3 && pasted[0].startsWith('The owl of Minerva'), pasted.join(' | '));
+  check('words pasted where nothing is written are a new snippet', pasted.length === 3 && pasted[0].startsWith('The owl of Minerva'), pasted.join(' | '));
   const pastedText = await until(() => noteText(app), (t) => t.includes('Minerva'));
   check('and the new note is chosen, with the words in its text', pastedText.includes('falling of the dusk'), pastedText);
   check(
@@ -269,7 +269,7 @@ try {
   check('and the words stay', (await noteText(app)).includes('falling of the dusk'));
   await app.screenshot('notebook-6-own-words');
 
-  // An image and a PDF dropped on the page: a note each, the first chosen.
+  // An image and a PDF dropped on the page: a snippet each, the first chosen.
   await drop(app, [join(desk, 'Dot.png'), join(desk, 'Shape.pdf')], '[data-notebook]');
   const dropped = await until(() => titles(app), (t) => t.length === 5, 10000);
   check('files dropped on the page are a note each', dropped.length === 5 && dropped.includes('Dot.png') && dropped.includes('Shape.pdf'), dropped.join(' | '));
@@ -312,19 +312,19 @@ try {
   const six = await until(() => titles(app), (t) => t.length === 6);
   check('Add files takes in what its dialog answers', Array.isArray(hooked) && hooked.length === 1 && six.includes('Porson.pdf'), six.join(' | '));
 
-  // A note deleted, and brought back by Undo.
+  // A snippet deleted, and brought back by Undo.
   await chooseNote(app, 'Porson.pdf');
   await app.exec(`document.querySelector('[data-notes]').focus(); return null;`);
   await app.press('Delete');
   const five = await until(() => titles(app), (t) => t.length === 5);
   check('Delete deletes the note chosen', five.length === 5 && !five.includes('Porson.pdf'), five.join(' | '));
-  await app.waitForText('.toaster .toast', 'Note deleted', 3000);
+  await app.waitForText('.toaster .toast', 'Snippet deleted', 3000);
   await app.screenshot('notebook-9-deleted');
   await app.clickText('.toaster .toast .action', 'Undo');
   const sixAgain = await until(() => titles(app), (t) => t.length === 6);
   check('Undo in the message brings it back', sixAgain.includes('Porson.pdf'), sixAgain.join(' | '));
 
-  // A second window sees the notes, and what is written there.
+  // A second window sees the snippets, and what is written there.
   const first = await app.currentWindow();
   await app.keys(['Control', 'Shift', 'N']);
   const handles = await app.waitForWindows(2);

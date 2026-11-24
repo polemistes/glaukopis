@@ -6,16 +6,16 @@
 //
 // The server on this machine, reached from the emulator as 10.0.2.2, and
 // the application as a computer under the harness; the emulator joins the
-// home. The network taken away; a note typed; Home; the process ended (am
+// home. The network taken away; a snippet typed; Home; the process ended (am
 // kill). The network given back: within two minutes, without the app being
 // started by anyone (the work run by `cmd jobscheduler run -f` where
-// Android waits longer), the note is in the computer's notebook, and the log
+// Android waits longer), the snippet is in the computer's notebook, and the log
 // of that run in the app's folder says the round had no window. Once more
 // with the page ended by removing its task, as an app swiped out of the
 // recent ones ends. Then the role taking over: a file of 40 MB shared by
 // taps, the network made slow, Home, the process ended, the work run; while
 // the log says that the round is under way, the app is started from the
-// launcher: the notes are shown, no message says that the folder is in use,
+// launcher: the snippets are shown, no message says that the folder is in use,
 // the log says that the role took what the door had opened, and with the
 // network fast again the file reaches the computer.
 // Run with the new emulator up, the debug app installed, the application
@@ -70,7 +70,7 @@ async function withPage(fn) {
   }
 }
 
-/** Words typed into a new note on the emulator, the keyboard's own way. */
+/** Words typed into a new snippet on the emulator, the keyboard's own way. */
 async function typeNote(words) {
   await withPage(async (p) => {
     await until(() => p.evaluate(`!!document.querySelector('[data-phone-notes]')`), 'the notes', 15000);
@@ -100,7 +100,7 @@ async function onTheComputer(desk, words) {
   return String(bytes).includes(words);
 }
 
-/** The note reaches the computer within two minutes, the work run where Android waits. */
+/** The snippet reaches the computer within two minutes, the work run where Android waits. */
 async function arrives(desk, words) {
   const began = Date.now();
   let ran = false;
@@ -127,7 +127,7 @@ try {
   });
   check('the emulator joined the computer\'s home', true);
 
-  // ---- 1. the process ended with a note unsent ----
+  // ---- 1. the process ended with a snippet unsent ----
   await shell('cmd connectivity airplane-mode enable');
   await sleep(3000);
   await typeNote('Sent with the app closed');

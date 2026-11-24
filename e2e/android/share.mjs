@@ -1,29 +1,29 @@
 // What another app hands to Glaukopis on the emulator (stage 3 of
 // docs/plans/an-app-for-android.md, part C): Share and the menu over
 // selected words, read by StartActivity, put into the inbox through the
-// door, and the page arriving on the note.
+// door, and the page arriving on the snippet.
 //
 // With the app not running (its page ended), words are shared with a
-// subject: the app comes to the front on a note that holds them, with no
+// subject: the app comes to the front on a snippet that holds them, with no
 // source and no name; Back: the app is not in front; started from the
-// launcher, it shows the notes, with the note. An address with a subject:
-// the note is named by the subject, and its source is the page. Words as
+// launcher, it shows the snippets, with the snippet. An address with a subject:
+// the snippet is named by the subject, and its source is the page. Words as
 // Chrome hands a selection over ("select" in quotation marks, the subject
-// `Including link: `): a note that holds them with the marks, and has no
+// `Including link: `): a snippet that holds them with the marks, and has no
 // name. With the app behind the others, words shared again: it comes to the
-// front on the new note. With the app behind and its process ended (am
+// front on the new snippet. With the app behind and its process ended (am
 // kill), so that Android makes the page's activity again from what it kept:
-// words shared: the app comes to the front on their note, and the notes
-// hold it once. The words of the selection's menu from the shell: a note.
+// words shared: the app comes to the front on their snippet, and the snippets
+// hold it once. The words of the selection's menu from the shell: a snippet.
 // Then once by taps in Chrome, on a page this script serves from this
 // machine (through adb reverse, so that nothing is fetched from elsewhere):
-// a word selected, the ⋮ of the menu over it, Glaukopis: the note holds the
+// a word selected, the ⋮ of the menu over it, Glaukopis: the snippet holds the
 // word, and whether within quotation marks is written down; Back: Chrome
 // is in front, and its task holds no activity of Glaukopis. A picture
-// shared by taps in the app of files: the note holds it as a figure, has
+// shared by taps in the app of files: the snippet holds it as a figure, has
 // no name, and notebook/sharing of the app's folder is empty; Back: the app
 // of files is in front. A share of nothing: the app does not come to the
-// front. A file larger than 50 MB shared as the picture is: no note, the
+// front. A file larger than 50 MB shared as the picture is: no snippet, the
 // app of files stays in front, and what the screen says is written down.
 // Run with the new emulator up and the debug app installed:
 //   node e2e/android/share.mjs
@@ -59,7 +59,7 @@ function check(name, ok, detail = '') {
 }
 
 let port = 9350;
-/** The note the page shows, as it says it: its id, its words, its name, its sources, its figures. */
+/** The snippet the page shows, as it says it: its id, its words, its name, its sources, its figures. */
 async function shown(most = 20000) {
   return until(async () => {
     const p = await page(port++);
@@ -81,7 +81,7 @@ async function shown(most = 20000) {
   }, 'a note shown', most, 700);
 }
 
-/** The rows of the notes, as the page says them, once the notes are shown. */
+/** The rows of the snippets, as the page says them, once the snippets are shown. */
 async function rows() {
   const p = await page(port++);
   try {
@@ -138,7 +138,7 @@ const before = note.id;
 await shell('input keyevent KEYCODE_HOME');
 await sleep(1500);
 await share({ text: 'Shared with the app behind.' });
-// The note shown before stays shown until the new one is arrived at.
+// The snippet shown before stays shown until the new one is arrived at.
 note = await until(async () => {
   const n = await shown();
   return n.text.includes('Shared with the app behind.') ? n : null;

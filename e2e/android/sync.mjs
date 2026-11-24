@@ -3,8 +3,8 @@
 // from the emulator as 10.0.2.2, and the application as a computer under
 // the harness. The computer starts a home and makes a code; on the emulator,
 // in the settings, the server, the name and the code are written and Join
-// pressed. The name offered was the model the emulator says. A note typed
-// on the emulator is in the computer's notebook; a note written on the
+// pressed. The name offered was the model the emulator says. A snippet typed
+// on the emulator is in the computer's notebook; a snippet written on the
 // computer is in the emulator's list.
 // Run with the new emulator up, the debug app installed, the application
 // and the server built:  node e2e/android/sync.mjs
@@ -69,7 +69,7 @@ try {
   check('the phone joined the home from its settings', true);
   await screenshot('sync-1-joined');
 
-  // ---- a note typed on the emulator reaches the computer ----
+  // ---- a snippet typed on the emulator reaches the computer ----
   await shell('input keyevent 4');
   await sleep(600);
   at = await p.middle('[data-phone-new]');
@@ -90,14 +90,14 @@ try {
   }, 'the phone\'s note on the computer', 60000, 2000).catch(() => false);
   check('a note typed on the emulator is in the computer\'s notebook', heard);
 
-  // ---- a note written on the computer reaches the emulator ----
+  // ---- a snippet written on the computer reaches the emulator ----
   {
     await desk.click('[data-place="library"]');
     await desk.waitFor('[data-top-row] [data-library-switch]', 8000);
-    await desk.clickText('[data-library-switch] [role="radio"]', 'Notebook');
+    await desk.clickText('[data-library-switch] [role="radio"]', 'Snippets');
     await desk.waitFor('[data-notebook]', 8000);
     await desk.waitUntil(`return !!document.querySelector('[data-notebook-empty], [data-new-note]')`, 8000, 'the notebook to be read');
-    if (await desk.exists('[data-notebook-empty]')) await desk.clickText('[data-notebook-empty] button', 'New note');
+    if (await desk.exists('[data-notebook-empty]')) await desk.clickText('[data-notebook-empty] button', 'New snippet');
     else await desk.click('[data-new-note]');
     await desk.waitFor('[data-note-editor] [data-note-text] .ProseMirror', 5000);
     await desk.keys('Written at the desk for the phone');

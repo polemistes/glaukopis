@@ -640,7 +640,7 @@ mod tests {
         told.full.insert("a picture".into(), true);
         let with_notes = told.full();
         assert_eq!(with_notes.len(), 2);
-        assert!(with_notes[0].contains("notes") && with_notes[1] == two[0], "{with_notes:?}");
+        assert!(with_notes[0].contains("snippets") && with_notes[1] == two[0], "{with_notes:?}");
         told.full.clear();
         assert!(told.full().is_empty());
     }

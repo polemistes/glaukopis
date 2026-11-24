@@ -7,7 +7,7 @@
 // list's dot (the screenshot shows the boxes; the script reads that no dot
 // and no sign of a font stands before the words); they are there, ticked as
 // they were, after the project is closed and opened again, in the text as
-// it is shown before it is written in; in a note of the notebook the same,
+// it is shown before it is written in; in a snippet the same,
 // the note there after the application is closed and opened again on the
 // same data folder. Screenshots at each stage in
 // e2e/output/todo-<n>-<what>.png.
@@ -202,11 +202,11 @@ try {
   );
   await app.screenshot('todo-5-reopened');
 
-  // --- In a note of the notebook, the same ---
+  // --- In a snippet, the same ---
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook]', 8000);
   await app.waitFor('[data-notebook-empty]', 8000);
-  await app.clickText('[data-notebook-empty] button', 'New note');
+  await app.clickText('[data-notebook-empty] button', 'New snippet');
   await app.waitFor(NOTE, 5000);
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the note to have the cursor');
   await app.keys('[ ] Feed the owl');

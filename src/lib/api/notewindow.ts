@@ -1,6 +1,6 @@
 /**
  * The window of a note (record 0109): the application in another role,
- * `glaukopis --note`, with one small window to write a note in. Mirrors
+ * `glaukopis --snippet` (or `--note`), with one small window to write a snippet in. Mirrors
  * `src-tauri/src/commands/notewindow.rs`.
  */
 

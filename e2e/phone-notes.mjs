@@ -1,21 +1,21 @@
-// The phone's page, its frame and its notes (stage 2 of
+// The phone's page, its frame and its snippets (stage 2 of
 // docs/plans/an-app-for-android.md, part C), through `glaukopis --phone`.
-// The empty notebook says so. New note: the note is shown with the cursor
-// in its text; words written; Back (the button): the row says how the note
-// begins and the day. By the hook: a box, and three notes more, one with a
+// The empty notebook says so. New snippet: the snippet is shown with the cursor
+// in its text; words written; Back (the button): the row says how the snippet
+// begins and the day. By the hook: a box, and three snippets more, one with a
 // name, one in the box, one with a tag; the rows say each. Found by a word,
 // and the × shows all again. The filter: its button opens the sheet from
-// the bottom; the box chosen shows its note alone and the button says it is
-// on; a tag on; All notes again. The steps, as Android's Back takes them
+// the bottom; the box chosen shows its snippet alone and the button says it is
+// on; a tag on; All snippets again. The steps, as Android's Back takes them
 // (the hook `back`, since a computer has no key for it): with the sheet
-// open, Back closes the sheet and the notes stay; from a note it goes to
-// the notes; a sheet closed by Done and a note opened at once ends in the
-// note, and one step back is the notes; at the notes Back changes nothing.
+// open, Back closes the sheet and the snippets stay; from a snippet it goes to
+// the snippets; a sheet closed by Done and a snippet opened at once ends in the
+// snippet, and one step back is the snippets; at the snippets Back changes nothing.
 // The settings' button goes to the settings, and Back comes back. The
 // line: none while the device is in no home. A second start with Bokmål
 // and dark set in the phone's settings.json: the words are Bokmål, the root
-// says dark, and the notes are there. A third start at 320 by 568: the
-// notes, the filter, a note and the settings are each shown, and nothing
+// says dark, and the snippets are there. A third start at 320 by 568: the
+// snippets, the filter, a snippet and the settings are each shown, and nothing
 // lies outside the window. No errors in the page.
 //
 // What it presses and reads beside the attributes of the plan:
@@ -113,7 +113,7 @@ try {
   check('the line is not there while the device is in no home', !(await phone.exists('[data-phone-line]')));
   await phone.screenshot('phone-notes-1-empty');
 
-  // ---- 2. a new note ----
+  // ---- 2. a new snippet ----
   await phone.click('[data-phone-new]');
   await phone.waitFor('[data-phone-note]', 5000);
   const inText = await until(
@@ -121,7 +121,7 @@ try {
     () => phone.exec(`return !!document.activeElement?.closest('[data-phone-note] .ProseMirror')`),
     5000,
   ).catch(() => false);
-  check('a new note is shown, with the cursor in its text', inText);
+  check('a new snippet is shown, with the cursor in its text', inText);
   await phone.keys('Seen on the way home');
   await sleep(500);
   await phone.screenshot('phone-notes-2-new-note');
@@ -131,7 +131,7 @@ try {
   check('Back: the row says how the note begins', made?.title === 'Seen on the way home', made?.title);
   check('and the day', !!made?.day, made?.day);
 
-  // ---- 3. notes by the hook ----
+  // ---- 3. snippets by the hook ----
   const box = await hook(phone, 'box', 'Birds');
   await hook(phone, 'note', { name: 'Owls of Athens' });
   await hook(phone, 'note', { words: 'Kept in the box', box });
@@ -181,7 +181,7 @@ try {
   check('a tag on shows the notes that have it', JSON.stringify(await titles(phone)) === JSON.stringify(['Tagged words']));
   await phone.click('[data-phone-filter-tag="athena"]');
   await sleep(300);
-  check('All notes, and the tag off: all again', (await rows(phone)).length === 4);
+  check('All snippets, and the tag off: all again', (await rows(phone)).length === 4);
   check('the filter’s button is off again', !(await phone.exists('[data-phone-filter][data-on]')));
 
   // ---- 6. the steps, as Android's Back takes them ----

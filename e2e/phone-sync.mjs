@@ -15,14 +15,14 @@
 // The settings: the language chosen is kept (Norwegian, spoken at once, then
 // English again), and so are the colours (dark, then light), and the page
 // is dark where the colours say so. The computer holds a project, a
-// reference with a file, a file of the library alone and a note; it starts a
+// reference with a file, a file of the library alone and a snippet; it starts a
 // home and makes a code. On the phone: the settings, with the sentence of a
-// device that takes the notes under Synchronization, the keyboard asked for
+// device that takes the snippets under Synchronization, the keyboard asked for
 // an address and for a code in capitals; Join with a code, the server, the
 // name the system offers changed to Phone, the code, Join; the devices are
-// listed, the phone as this device. The note of the computer is in the list
+// listed, the phone as this device. The snippet of the computer is in the list
 // of the phone, and one written on the computer later is there without a new
-// start. A note written on the phone, with a picture put into it by the
+// start. A snippet written on the phone, with a picture put into it by the
 // hook, is on the computer: its words in the computer's notebook, and the
 // picture in its store, byte for byte. The phone's folder holds the
 // reference and none of the computer's projects, files or settings. Add a
@@ -33,16 +33,16 @@
 // where nothing of the settings lies outside the window, and what is pressed
 // is at least 44 pixels high and wide: with the code shown, with the
 // question of renaming open, and later with the section turned off. The
-// line over the notes: the server is ended and a note is written on the
+// line over the snippets: the server is ended and a snippet is written on the
 // phone, and the line says that it is kept here (and the status says that
 // it waits); the server is started again on the same folder and port,
-// Synchronize now is pressed in the settings, the line is gone and the note
+// Synchronize now is pressed in the settings, the line is gone and the snippet
 // is on the computer. Not in front: the page's visibilityState is made
 // hidden and the event sent, and the log of the phone says that nothing is
 // asked at regular times; made visible again, the log says so and a round is
 // made. Last, the computer stops synchronizing; on the phone Stop
 // synchronizing on this device asks the question of the last device that
-// takes the notes (the projects and the files of the library are not on it,
+// takes the snippets (the projects and the files of the library are not on it,
 // and what the server keeps of them is deleted), and confirmed, the section
 // says that the device is not synchronized and the server keeps nothing of
 // the home. No errors in either page.
@@ -145,7 +145,7 @@ function makePng(width, height, [red, green, blue]) {
 // The picture the computer's library holds alone: one dot, as the library takes one in.
 const DOT =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-// The picture put into the note written on the phone.
+// The picture put into the snippet written on the phone.
 const PICTURE = makePng(16, 16, [196, 64, 48]);
 
 /** The files under a folder, with their bytes. */
@@ -202,32 +202,32 @@ const homes = () => (existsSync(join(serverData, 'homes')) ? readdirSync(join(se
 let server = startServer();
 await serverAnswers();
 
-// ---- the notebook of the computer, and the notes of the phone ----
+// ---- the notebook of the computer, and the snippets of the phone ----
 const ROWS = '[data-notes] [role="option"]';
 /** The titles of the rows of the notebook of the computer, as they stand. */
 const titles = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`);
-/** The words of the text of the note chosen on the computer. */
+/** The words of the text of the snippet chosen on the computer. */
 const noteText = (app) =>
   app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
-/** What the rows of the notes of the phone say, one string for them all. */
+/** What the rows of the snippets of the phone say, one string for them all. */
 const phoneRows = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-phone-notes] [data-phone-row]')).map((r) => r.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
-/** What the place of the notes says, the line over it among it. */
+/** What the place of the snippets says, the line over it among it. */
 const notesText = (app) =>
   app.exec(`return (document.querySelector('[data-phone-notes]')?.textContent ?? '').replace(/\\s+/g, ' ')`);
 
-/** The computer's notebook is shown, and a new note written in it. */
+/** The computer's notebook is shown, and a new snippet written in it. */
 async function deskNote(app, name, words) {
   if (!(await app.exists('[data-notebook]'))) {
     await app.click('[data-place="library"]');
     await app.waitFor('[data-top-row] [data-library-switch]', 8000);
-    await app.clickText('[data-library-switch] [role="radio"]', 'Notebook');
+    await app.clickText('[data-library-switch] [role="radio"]', 'Snippets');
     await app.waitFor('[data-notebook]', 8000);
   }
   // The notebook is read before either button is there.
   await app.waitUntil(`return !!document.querySelector('[data-notebook-empty], [data-new-note]')`, 8000, 'the notebook to be read');
-  if (await app.exists('[data-notebook-empty]')) await app.clickText('[data-notebook-empty] button', 'New note');
+  if (await app.exists('[data-notebook-empty]')) await app.clickText('[data-notebook-empty] button', 'New snippet');
   else await app.click('[data-new-note]');
   await app.waitFor('[data-note-editor] [data-note-text] .ProseMirror', 5000);
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the new note to have the cursor');
@@ -270,7 +270,7 @@ const measure = (app, place) =>
 /**
  * The place is within the window, and, where `fingers` is asked, what is
  * pressed in it is for a finger: of the settings, which are part E's; the
- * notes are part C's, and their buttons are looked at in its script.
+ * snippets are part C's, and their buttons are looked at in its script.
  */
 async function fits(app, place, what, { fingers = true } = {}) {
   const m = await measure(app, place);
@@ -278,7 +278,7 @@ async function fits(app, place, what, { fingers = true } = {}) {
   if (fingers) check(`${what}: what is pressed is at least 44 pixels high and wide`, m.small.length === 0, m.small.slice(0, 6).join('; '));
 }
 
-/** To the settings from the notes, and the section of the synchronization shown. */
+/** To the settings from the snippets, and the section of the synchronization shown. */
 async function toSettings(app) {
   await app.waitFor('[data-phone-notes]', 15000);
   await app.click('[data-phone-to-settings]');
@@ -286,13 +286,13 @@ async function toSettings(app) {
   await app.waitFor('[data-synchronization]:not([data-synchronization=""])', 8000);
 }
 
-/** Back to the notes by the arrow of the top row. */
+/** Back to the snippets by the arrow of the top row. */
 async function toNotes(app) {
   await app.click('[data-phone-back]');
   await app.waitFor('[data-phone-notes]', 5000);
 }
 
-/** Opens the note of this id from the list of the notes. */
+/** Opens the snippet of this id from the list of the snippets. */
 async function openNote(app, id) {
   await app.click(`[data-phone-row="${id}"]`);
   await app.waitFor(`[data-phone-note="${id}"] .ProseMirror`, 5000);
@@ -326,7 +326,7 @@ try {
     return { inputmode: s.getAttribute('inputmode'), capitals: s.getAttribute('autocapitalize'), correct: s.getAttribute('autocorrect'), remember: s.getAttribute('autocomplete') };`);
   check('the field of the server asks the keyboard for an address, with no capital, no correction and nothing remembered', asked.inputmode === 'url' && asked.capitals === 'off' && asked.correct === 'off' && asked.remember === 'off', JSON.stringify(asked));
   const aboutNotes = await phone.text('[data-sync-about]');
-  check('under Synchronization is the sentence of a device that takes the notes', aboutNotes.includes('Only the notebook is synchronized.') && !aboutNotes.includes('projects'), aboutNotes);
+  check('under Synchronization is the sentence of a device that takes the notes', aboutNotes.includes('Only the snippets are synchronized.') && !aboutNotes.includes('projects'), aboutNotes);
   const nameLabel = await phone.exec(`return document.querySelector('input[name="sync-name"]').closest('.field')?.querySelector('label')?.textContent.trim() ?? ''`);
   check('the field of the name says device', nameLabel === 'Name of this device', nameLabel);
   const about = await phone.text('[data-phone-about]');
@@ -357,7 +357,7 @@ try {
   await until('the colours to be written to the settings', () => kept().theme === 'light', 5000);
   check('light is kept in the settings of the phone', kept().theme === 'light', String(kept().theme));
 
-  // ---- 2. what the computer holds: a project, a reference with a file, a file of the library alone and a note ----
+  // ---- 2. what the computer holds: a project, a reference with a file, a file of the library alone and a snippet ----
   await invoke(desk, 'project_create', { name: 'A book', id: null, folder: null });
   const reference = await invoke(desk, 'library_add', {
     draft: { key: 'Ibsen1879', type: 'book', fields: { title: 'Et dukkehjem', year: '1879' }, names: {} },
@@ -408,7 +408,7 @@ try {
   const filesHere = filesUnder(join(phoneData, 'library', 'attachments'));
   check('the phone holds no file of the library', filesHere.length === 0, filesHere.join(', '));
 
-  // ---- 5. the note of the computer is in the list of the phone, and one written later without a new start ----
+  // ---- 5. the snippet of the computer is in the list of the phone, and one written later without a new start ----
   await toNotes(phone);
   await until('the note of the computer in the list of the phone', async () => (await phoneRows(phone)).includes('Seen from the desk'), 30000);
   check('the note of the computer is in the list of the phone', true, await phoneRows(phone));
@@ -419,7 +419,7 @@ try {
   check('a note written on the computer later is in the list without a new start', true, await phoneRows(phone));
   await phone.screenshot('phone-sync-6-notes');
 
-  // ---- 6. a note written on the phone, with a picture, is on the computer ----
+  // ---- 6. a snippet written on the phone, with a picture, is on the computer ----
   const noteId = await hook(phone, 'note', { name: 'Seen on the phone', words: 'Written on the phone, with a picture.' });
   await sleep(500);
   await openNote(phone, noteId);
@@ -485,7 +485,7 @@ try {
   await phone.clickText('dialog[open] footer button', 'Cancel');
   await phone.waitGone('dialog[open]', 3000);
 
-  // ---- 9. the line over the notes: the server ended, a note written, the server back ----
+  // ---- 9. the line over the snippets: the server ended, a snippet written, the server back ----
   await toNotes(phone);
   await phone.waitUntil(`return !!window.__glaukopisPhone`, 8000, 'the hooks of the page');
   check('there is no line over the notes while the server is reached and nothing waits', !(await notesText(phone)).includes('Kept here, and sent when the server is reached'));

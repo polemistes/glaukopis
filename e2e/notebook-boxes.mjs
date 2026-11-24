@@ -1,18 +1,18 @@
 // The boxes and the tags of the notebook, Join and Divide (stage 2 of the
 // notebook): the first box, Unsorted, holds what is made; a box made with
-// the + and named in place; a note dragged onto it from the list is there
+// the + and named in place; a snippet dragged onto it from the list is there
 // and no longer in the first; Move to from the menu of the right button; the
 // box renamed by F2, another made and dragged above it, the first deleted
-// from its menu after the question, its notes back in the first; a tag given
-// to a note in the field under its name, offered again on another note as
+// from its menu after the question, its snippets back in the first; a tag given
+// to a snippet in the field under its name, offered again on another snippet as
 // it is typed, standing in the column with its count, a press on it showing
-// only its notes; renamed in place, made one with another after the
-// question, and removed from all notes; two notes joined from the menu are
+// only its snippets; renamed in place, made one with another after the
+// question, and removed from all snippets; two snippets joined from the menu are
 // one with both texts and both tags, and Undo in the message makes them two,
-// and the same by Ctrl+J; a note divided at the cursor by Ctrl+Shift+D is
-// two, and what was selected lifted out by the button Divide is a note of
+// and the same by Ctrl+J; a snippet divided at the cursor by Ctrl+Shift+D is
+// two, and what was selected lifted out by the button Divide is a snippet of
 // its own; a box shown as its surface on a new installation, Surface | List
-// kept for a box across going to the library and back; the note opened
+// kept for a box across going to the library and back; the snippet opened
 // beside the surface by the route and closed by its ×, and by Escape; all of
 // it there after the application is closed and opened again; no errors in
 // the page. Screenshots in e2e/output/notebook-boxes-<n>-<what>.png.
@@ -59,12 +59,12 @@ const tagRows = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-tag-row]')).map((r) => ({ tag: r.dataset.tagRow, count: r.querySelector('.count').textContent.trim(), on: r.getAttribute('aria-pressed') === 'true' }))`,
   );
-/** The tags of the note chosen, as its chips say them. */
+/** The tags of the snippet chosen, as its chips say them. */
 const noteTags = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-note-editor] [data-note-tags] [data-tag]')).map((c) => c.dataset.tag)`,
   );
-/** The words of the text of the note shown. */
+/** The words of the text of the snippet shown. */
 const noteText = (app) =>
   app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
 /** How the box in view is shown: 'surface' or 'list'. */
@@ -75,7 +75,7 @@ const boxRow = (app, name) =>
     `return Array.from(document.querySelectorAll('[data-box-row]')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
     name,
   );
-/** Chooses the note whose row says these words. */
+/** Chooses the snippet whose row says these words. */
 async function chooseNote(app, words) {
   await app.clickText(ROWS, words);
   await app.waitUntil(
@@ -85,9 +85,9 @@ async function chooseNote(app, words) {
   );
   await sleep(300);
 }
-/** Shows a box, or All notes, by its row. */
+/** Shows a box, or All snippets, by its row. */
 async function showBox(app, name) {
-  if (name === 'All notes') await app.click('[data-box-row="all"]');
+  if (name === 'All snippets') await app.click('[data-box-row="all"]');
   else await app.click(await boxRow(app, name));
   await sleep(300);
 }
@@ -123,7 +123,7 @@ async function answerYes(app) {
   await app.waitGone('dialog[open]', 3000).catch(() => {});
   await sleep(300);
 }
-/** Writes a new note by the button over the list: its text, in paragraphs. */
+/** Writes a new snippet by the button over the list: its text, in paragraphs. */
 async function newNote(app, ...paragraphs) {
   await app.click('[data-new-note]');
   await app.waitUntil(
@@ -137,7 +137,7 @@ async function newNote(app, ...paragraphs) {
   }
   await sleep(400);
 }
-/** Gives the note chosen a tag in the field under its name: by typing it, or the one offered first. */
+/** Gives the snippet chosen a tag in the field under its name: by typing it, or the one offered first. */
 async function tag(app, typed, { offered = false } = {}) {
   await app.click('[data-note-editor] [data-tag-field]');
   await app.keys(typed);
@@ -158,17 +158,17 @@ try {
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook-empty]', 8000);
 
-  // The column: All notes, and the first box, Unsorted.
+  // The column: All snippets, and the first box, Unsorted.
   let column = await boxes(app);
   check(
     'the column has the first box, Unsorted, empty',
     column.length === 1 && column[0].name === 'Unsorted' && column[0].count === '0',
     JSON.stringify(column),
   );
-  check('All notes is in view on a new installation', await app.exec(`return document.querySelector('[data-box-row="all"]').getAttribute('aria-pressed') === 'true'`));
+  check('All snippets is in view on a new installation', await app.exec(`return document.querySelector('[data-box-row="all"]').getAttribute('aria-pressed') === 'true'`));
 
-  // Three notes, made in the first box.
-  await app.clickText('[data-notebook-empty] button', 'New note');
+  // Three snippets, made in the first box.
+  await app.clickText('[data-notebook-empty] button', 'New snippet');
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the new note');
   await app.keys('Athena keeps an owl.');
   await sleep(300);
@@ -191,8 +191,8 @@ try {
   check('a box is shown as its surface on a new installation', (await shownAs(app)) === 'surface' && (await app.exists('[data-surface]')));
   await app.screenshot('notebook-boxes-2-box-made');
 
-  // A note dragged onto it from the list of all notes.
-  await showBox(app, 'All notes');
+  // A snippet dragged onto it from the list of all snippets.
+  await showBox(app, 'All snippets');
   await app.waitFor(ROWS, 3000);
   await app.drag(await app.findByText(ROWS, 'Hermes carries'), await boxRow(app, 'Gods'));
   column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'Gods')?.count === '1');
@@ -224,7 +224,7 @@ try {
   );
 
   // Move to, from the menu of the right button.
-  await showBox(app, 'All notes');
+  await showBox(app, 'All snippets');
   await app.rightClick(await app.findByText(ROWS, 'Apollo plays'));
   const noteMenu = await menuItems(app);
   check('the menu of a note offers Open, Move to and Delete', ['Open', 'Move to', 'Delete'].every((w) => noteMenu.some((m) => m.startsWith(w))), noteMenu.join(' | '));
@@ -260,25 +260,25 @@ try {
   check('a box is dragged above another', column.map((b) => b.name).join(',') === 'Unsorted,Heroes,Olympians', column.map((b) => b.name).join(','));
   await app.screenshot('notebook-boxes-4-boxes');
 
-  // The box deleted from its menu, after the question: its notes go back to the first.
+  // The box deleted from its menu, after the question: its snippets go back to the first.
   await app.rightClick(await boxRow(app, 'Olympians'));
   const boxMenu = await menuItems(app);
-  check('the menu of a box offers Rename, Notes from outside come here and Delete', boxMenu.length === 3 && boxMenu[0].startsWith('Rename') && boxMenu[1].startsWith('Notes from outside come here') && boxMenu[2].startsWith('Delete'), boxMenu.join(' | '));
+  check('the menu of a box offers Rename, Snippets from outside come here and Delete', boxMenu.length === 3 && boxMenu[0].startsWith('Rename') && boxMenu[1].startsWith('Snippets from outside come here') && boxMenu[2].startsWith('Delete'), boxMenu.join(' | '));
   await chooseItem(app, null, 'Delete');
   const asked = await question(app);
-  check('deleting a box that holds notes is asked first', asked.includes('Delete Olympians?') && asked.includes('2 notes in it go to Unsorted'), asked.replace(/\s+/g, ' '));
+  check('deleting a box that holds notes is asked first', asked.includes('Delete Olympians?') && asked.includes('2 snippets in it go to Unsorted'), asked.replace(/\s+/g, ' '));
   await app.screenshot('notebook-boxes-5-delete-asked');
   await answerYes(app);
   column = await until(() => boxes(app), (b) => !b.some((x) => x.name === 'Olympians'));
   check('the box is gone, and its notes are back in the first', !column.some((x) => x.name === 'Olympians') && column[0].count === '3', JSON.stringify(column));
   await app.rightClick(await boxRow(app, 'Unsorted'));
   const firstMenu = await menuItems(app);
-  check('the first box is never deleted: its menu does not offer it', firstMenu.length === 2 && firstMenu[0].startsWith('Rename') && firstMenu[1].startsWith('Notes from outside come here'), firstMenu.join(' | '));
+  check('the first box is never deleted: its menu does not offer it', firstMenu.length === 2 && firstMenu[0].startsWith('Rename') && firstMenu[1].startsWith('Snippets from outside come here'), firstMenu.join(' | '));
   await app.press('Escape');
   await sleep(200);
 
   // Tags: given in the field, offered again as typed, in the column with their counts.
-  await showBox(app, 'All notes');
+  await showBox(app, 'All snippets');
   await chooseNote(app, 'Athena keeps');
   await tag(app, 'owls');
   check('a tag given in the field stands under the name', (await noteTags(app)).join(',') === 'owls', (await noteTags(app)).join(','));
@@ -298,7 +298,7 @@ try {
   let tags = await until(() => tagRows(app), (t) => t.length === 2);
   check('the tags stand in the column with their counts', JSON.stringify(tags.map((t) => [t.tag, t.count])) === JSON.stringify([['music', '1'], ['owls', '2']]), JSON.stringify(tags));
 
-  // A press on a tag shows only its notes; a press again, all.
+  // A press on a tag shows only its snippets; a press again, all.
   await app.click('[data-tag-row="owls"]');
   let found = await until(() => titles(app), (t) => t.length === 2);
   check('a press on a tag shows only the notes that have it', found.length === 2 && found.every((t) => /Athena|Hermes/.test(t)), found.join(' | '));
@@ -308,10 +308,10 @@ try {
   found = await until(() => titles(app), (t) => t.length === 3);
   check('a press again shows all', found.length === 3, found.join(' | '));
 
-  // Renamed in place; made one with another, after the question; removed from all notes.
+  // Renamed in place; made one with another, after the question; removed from all snippets.
   await app.rightClick('[data-tag-row="owls"]');
   const tagMenu = await menuItems(app);
-  check('the menu of a tag offers Rename and Remove from all notes', tagMenu.length === 2 && tagMenu[0].startsWith('Rename') && tagMenu[1].startsWith('Remove from all notes'), tagMenu.join(' | '));
+  check('the menu of a tag offers Rename and Remove from all snippets', tagMenu.length === 2 && tagMenu[0].startsWith('Rename') && tagMenu[1].startsWith('Remove from all snippets'), tagMenu.join(' | '));
   await chooseItem(app, null, 'Rename');
   await app.waitFor('[data-box-column] [data-naming]', 3000);
   await app.keys('birds');
@@ -329,15 +329,15 @@ try {
   tags = await until(() => tagRows(app), (t) => t.length === 1);
   check('and they are one', tags.length === 1 && tags[0].tag === 'birds' && tags[0].count === '3', JSON.stringify(tags));
   await app.rightClick('[data-tag-row="birds"]');
-  await chooseItem(app, null, 'Remove from all notes');
+  await chooseItem(app, null, 'Remove from all snippets');
   const removing = await question(app);
-  check('removing a tag from all notes is asked first', removing.includes('Remove birds from all notes?') && removing.includes('3 notes have it'), removing.replace(/\s+/g, ' '));
+  check('removing a tag from all notes is asked first', removing.includes('Remove birds from all snippets?') && removing.includes('3 snippets have it'), removing.replace(/\s+/g, ' '));
   await answerYes(app);
   await until(() => tagRows(app), (t) => t.length === 0);
   check('the tag is removed from all notes, and the tags are no longer shown', !(await app.exists('[data-tag-row]')) && !(await app.exists('.tags-heading')));
   await app.screenshot('notebook-boxes-8-tags-gone');
 
-  // Join, from the menu: one note with both texts and both tags; Undo makes them two.
+  // Join, from the menu: one snippet with both texts and both tags; Undo makes them two.
   await chooseNote(app, 'Athena keeps');
   await tag(app, 'wisdom');
   await chooseNote(app, 'Hermes carries');
@@ -353,12 +353,12 @@ try {
   let joined = await until(() => titles(app), (t) => t.length === 2);
   let text = await until(() => noteText(app), (t) => t.includes('Athena'));
   check(
-    'two notes joined are one, with both texts, the one higher in the list first',
+    'two snippets joined are one, with both texts, the one higher in the list first',
     joined.length === 2 && text.includes('Hermes carries messages.') && text.includes('Athena keeps an owl.') && text.indexOf('Hermes') < text.indexOf('Athena'),
     `${joined.join(' | ')} / ${text}`,
   );
   check('and with both tags', (await noteTags(app)).join(',') === 'messages,wisdom', (await noteTags(app)).join(','));
-  await app.waitForText('.toaster .toast', '2 notes joined', 3000);
+  await app.waitForText('.toaster .toast', '2 snippets joined', 3000);
   await app.screenshot('notebook-boxes-9-joined');
   await app.clickText('.toaster .toast .action', 'Undo');
   const two = await until(() => titles(app), (t) => t.length === 3);
@@ -371,7 +371,7 @@ try {
   await sleep(200);
   await app.keys(['Control', 'j']);
   joined = await until(() => titles(app), (t) => t.length === 2);
-  check('Ctrl+J joins the notes selected', joined.length === 2, joined.join(' | '));
+  check('Ctrl+J joins the snippets selected', joined.length === 2, joined.join(' | '));
   await app.waitForText('.toaster .toast .action', 'Undo', 3000);
   await app.clickText('.toaster .toast .action', 'Undo');
   await until(() => titles(app), (t) => t.length === 3);
@@ -406,7 +406,7 @@ try {
   check('and is no longer in the note it was lifted from', left.trim() === 'Apollo plays', left);
   await app.screenshot('notebook-boxes-11-lifted');
 
-  // The note opened beside the surface by the route, closed by its ×, and by Escape.
+  // The snippet opened beside the surface by the route, closed by its ×, and by Escape.
   ids = await app.exec(
     `const out = {}; for (const r of document.querySelectorAll('${ROWS}')) out[r.querySelector('.title').textContent.trim()] = r.dataset.note; return out;`,
   );
@@ -431,7 +431,7 @@ try {
   await showBox(app, 'Heroes');
   await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
   await sleep(300);
-  await showBox(app, 'All notes');
+  await showBox(app, 'All snippets');
   await sleep(1500);
 
   const errors = await app.pageErrors();
@@ -457,7 +457,7 @@ try {
     column.map((b) => `${b.name}:${b.count}`).join(',') === 'Unsorted:6,Heroes:0',
     JSON.stringify(column),
   );
-  check('All notes is in view, as it was left', await app.exec(`return document.querySelector('[data-box-row="all"]').getAttribute('aria-pressed') === 'true'`));
+  check('All snippets is in view, as it was left', await app.exec(`return document.querySelector('[data-box-row="all"]').getAttribute('aria-pressed') === 'true'`));
   const kept = await until(() => titles(app), (t) => t.length === 6, 8000);
   check(
     'the notes divided and lifted out are there',

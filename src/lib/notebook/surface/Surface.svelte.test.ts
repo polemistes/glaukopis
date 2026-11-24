@@ -138,8 +138,8 @@ describe('the surface of a box', () => {
     const names = Array.from(s.target.querySelectorAll('[data-card]')).map((c) =>
       c.getAttribute('aria-label'),
     );
-    expect(names).toEqual(['Owls', 'Empty note']);
-    expect(s.target.querySelector('[data-card] .empty')?.textContent).toBe('Empty note');
+    expect(names).toEqual(['Owls', 'Empty snippet']);
+    expect(s.target.querySelector('[data-card] .empty')?.textContent).toBe('Empty snippet');
     const strip = s.target.querySelector('[data-strip]')!;
     expect(strip.querySelector('.heading')?.textContent).toBe('Not yet placed');
     expect(
@@ -350,7 +350,7 @@ describe('the surface of a box', () => {
     );
     flushSync();
     const items = menuState.current!.items as { label?: string; action?: () => void }[];
-    expect(items.map((i) => i.label).filter(Boolean)).toEqual(['New note here', 'Show all']);
+    expect(items.map((i) => i.label).filter(Boolean)).toEqual(['New snippet here', 'Show all']);
     items[0].action!();
     flushSync();
     const snippet = s.nb.list[0];

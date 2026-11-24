@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the icon held down offers: a new note (stage 3 of
+<!-- What the icon held down offers: a new snippet (stage 3 of
      docs/plans/an-app-for-android.md), started by StartActivity as
      everything from outside is. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">

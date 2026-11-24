@@ -204,7 +204,7 @@ describe('a snippet on the phone', () => {
     expect(notebook.snippet(id)).toBeUndefined();
     expect(places.current).toEqual({ at: 'notes' });
     const told = toasts.list.at(-1)!;
-    expect(told.message).toBe('Note deleted');
+    expect(told.message).toBe('Snippet deleted');
     expect(told.action!.label).toBe('Undo');
     told.action!.run();
     expect(notebook.snippet(id)).toBeTruthy();

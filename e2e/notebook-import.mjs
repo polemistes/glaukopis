@@ -5,15 +5,15 @@
 // handed to the window through the page's hook, as the system's dialog would hand it; the window
 // shows what was found before anything is made (Markdown or Obsidian, Owls, three notes, one
 // picture or file) and the notebook is still empty; Import makes a box named Owls with the three
-// notes and a message says so, with Show, which brings the box into view with the notes in the
-// strip of its surface, not placed; in the list, the note clipped from a page is taken in as a
-// passage and has that page as its source; the picture is shown in its note; the two notes that
+// snippets and a message says so, with Show, which brings the box into view with the snippets in the
+// strip of its surface, not placed; in the list, the snippet clipped from a page is taken in as a
+// passage and has that page as its source; the picture is shown in its snippet; the two snippets that
 // link are linked (Holds: a link, in the window of the filters, lets those two through and not
 // the third); a list to tick written in Markdown comes as points to tick, ticked as they were;
-// the tags stand in the column; Undo takes the box and its notes away; a file named as a section
+// the tags stand in the column; Undo takes the box and its snippets away; a file named as a section
 // of OneNote that is none is said to be unreadable as one; and, where a real section of OneNote
-// is named by GLAUKOPIS_E2E_ONENOTE (none comes with the code), its pages are imported as notes
-// into a box of their own, and a program held by a page is kept in its note and not started by
+// is named by GLAUKOPIS_E2E_ONENOTE (none comes with the code), its pages are imported as snippets
+// into a box of their own, and a program held by a page is kept in its snippet and not started by
 // two presses; no errors in the page. Screenshots into e2e/output/notebook-import-<n>-<what>.png.
 
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -110,12 +110,12 @@ const boxes = (app) =>
 /** The tags in the column. */
 const tagRows = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-tag-row]')).map((r) => r.dataset.tagRow)`);
-/** The names of the notes in the strip of the surface, not placed. */
+/** The names of the snippets in the strip of the surface, not placed. */
 const stripNames = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-surface] [data-strip] [data-unplaced]')).map((i) => i.getAttribute('aria-label'))`,
   );
-/** What the note shown holds: its words, whether they are taken in, its pictures drawn, and its sources. */
+/** What the snippet shown holds: its words, whether they are taken in, its pictures drawn, and its sources. */
 const noteShown = (app) =>
   app.exec(`
     const text = document.querySelector('[data-note-text] .ProseMirror');
@@ -128,7 +128,7 @@ const noteShown = (app) =>
       ticks: text ? Array.from(text.querySelectorAll('p[data-kind="todo"]')).map((p) => p.hasAttribute('data-done')) : [],
       sources: Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => ({ words: c.textContent.trim(), detail: c.title ?? '' })),
     };`);
-/** Chooses the note whose row says these words. */
+/** Chooses the snippet whose row says these words. */
 async function chooseNote(app, words) {
   await app.clickText(ROWS, words);
   await app.waitUntil(
@@ -139,7 +139,7 @@ async function chooseNote(app, words) {
   await app.waitFor('[data-note-text] .ProseMirror', 5000);
   await sleep(400);
 }
-/** The message that the notes were imported: its words and the label of its button. */
+/** The message that the snippets were imported: its words and the label of its button. */
 const told = (app) =>
   until(
     () =>
@@ -182,7 +182,7 @@ try {
   const message = await told(app);
   check(
     'a message says three notes were imported into Owls, with Show',
-    !!message && /3 notes imported into/.test(message.message) && /Owls/.test(message.message) && message.action === 'Show',
+    !!message && /3 snippets imported into/.test(message.message) && /Owls/.test(message.message) && message.action === 'Show',
     JSON.stringify(message),
   );
   check('nothing is said to have been left unread', !!message && !message.detail, message?.detail);
@@ -190,7 +190,7 @@ try {
   check('a box named Owls holds the three notes', owls && owls.count === '3', JSON.stringify(await boxes(app)));
   await app.screenshot('notebook-import-2-imported');
 
-  // ---- Show: the box in view, the notes not placed on its surface ----
+  // ---- Show: the box in view, the snippets not placed on its surface ----
   const show = await app.exec(
     `const t = Array.from(document.querySelectorAll('.toast')).find((t) => /imported into/.test(t.querySelector('.message')?.textContent ?? ''));
      return t?.querySelector('.action') ?? null;`,
@@ -211,7 +211,7 @@ try {
   const dotted = await app.exec(`return document.querySelectorAll('${ROWS}[data-unseen]').length`);
   check('none of them has been looked at', dotted === 3, String(dotted));
 
-  // ---- the note clipped from a page ----
+  // ---- the snippet clipped from a page ----
   await chooseNote(app, "Athena's owl");
   const athena = await noteShown(app);
   check('the note clipped from a page holds its words', athena.words.includes(CLIPPED), athena.words);
@@ -227,7 +227,7 @@ try {
   check('with its tags', tagsOf.includes('owls') && tagsOf.includes('greek'), tagsOf.join(' | '));
   await app.screenshot('notebook-import-4-clipped');
 
-  // ---- the note with the picture ----
+  // ---- the snippet with the picture ----
   await chooseNote(app, 'Night');
   await until(() => noteShown(app), (n) => n.drawn > 0, 8000);
   const night = await noteShown(app);
@@ -236,13 +236,13 @@ try {
   check('its list to tick comes as points to tick, ticked as they were', JSON.stringify(night.ticks) === '[false,true]', JSON.stringify(night.ticks));
   await app.screenshot('notebook-import-5-picture');
 
-  // ---- the note that links ----
+  // ---- the snippet that links ----
   await chooseNote(app, 'Glaux');
   const glaux = await noteShown(app);
   check('the note that links holds its words', glaux.words.includes('Glaux is the little owl'), glaux.words);
   check('its own words, with no source', !glaux.taken && glaux.sources.every((s) => !/owls\.example/.test(s.detail)), JSON.stringify(glaux.sources));
 
-  // Holds: a link lets through the two notes linked, and not the third.
+  // Holds: a link lets through the two snippets linked, and not the third.
   await app.click('[data-notebook-filter]');
   await app.waitFor('[data-notebook-filters]', 3000);
   await app.click('[data-notebook-filters] [data-holds="links"]');
@@ -333,7 +333,7 @@ try {
     );
     check('a page is a note with its name and what it holds', page.name.length > 0 && (page.words > 0 || page.files.length > 0), JSON.stringify(page));
     await app.screenshot('notebook-import-10-onenote-note');
-    // A file of the page that is a program or a script is kept in the note, and two presses do not start it.
+    // A file of the page that is a program or a script is kept in the snippet, and two presses do not start it.
     const program = page.files.find((name) => /\.(bat|cmd|exe|vbs|vbe|js|wsf|hta|ps1|lnk)\b/i.test(name));
     if (program) {
       const held = await app.exec(

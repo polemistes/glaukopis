@@ -7,8 +7,8 @@
 // editor draws any text. A paragraph centred by hand begins with the rest.
 // Where the text is only shown, before it is pressed, the sheet is drawn
 // the same, with what is set by hand: the size and the colour of words and
-// how a paragraph stands; pressed, nothing moves. In a note of the
-// notebook, which is of no document, a sheet is drawn as the text around it.
+// how a paragraph stands; pressed, nothing moves. In a snippet, which is of no
+// document, a sheet is drawn as the text around it.
 // Screenshots in e2e/output/rich-text-look-<n>-<what>.png.
 
 import { App, sleep } from './harness.mjs';

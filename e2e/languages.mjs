@@ -17,7 +17,7 @@ function check(name, ok, detail = '') {
 // Words that English has and Norwegian has not. A few that Norwegian has
 // as well ("element", "format", "note", "tekst") are not among them.
 const ENGLISH =
-  /\b(the|and|of|with|this|that|your|from|what|which|where|when|there|will|not|add|remove|delete|save|cancel|close|show|hide|new|name|text|maps?|projects?|library|references?|citations?|notes|figures?|tables?|pictures?|images?|settings|search|words|pages?|documents?|preview|export|styles?|untitled|here|before|after|none|write|open|The|And|Of|With|This|That|Your|From|What|Which|Where|When|There|Add|Remove|Delete|Save|Cancel|Close|Show|Hide|New|Name|Text|Maps?|Projects?|Library|References?|Citations?|Notes|Figures?|Tables?|Pictures?|Images?|Settings|Search|Words|Pages?|Documents?|Preview|Export|Styles?|Untitled|Here|Before|After|None|Write|Open)\b/;
+  /\b(the|and|of|with|this|that|your|from|what|which|where|when|there|will|not|add|remove|delete|save|cancel|close|show|hide|new|name|text|maps?|projects?|library|references?|citations?|notes|snippets?|figures?|tables?|pictures?|images?|settings|search|words|pages?|documents?|preview|export|styles?|untitled|here|before|after|none|write|open|The|And|Of|With|This|That|Your|From|What|Which|Where|When|There|Add|Remove|Delete|Save|Cancel|Close|Show|Hide|New|Name|Text|Maps?|Projects?|Library|References?|Citations?|Notes|Figures?|Tables?|Pictures?|Images?|Settings|Search|Words|Pages?|Documents?|Preview|Export|Styles?|Untitled|Here|Before|After|None|Write|Open)\b/;
 
 // What is shown of the writer's own: texts, names, references, and the names
 // of styles, formats and fonts, which are names.
@@ -483,17 +483,17 @@ try {
   await sleep(200);
   await app.keys(['Control', '4']);
   await sleep(500);
-  // The notebook (record 0101): empty, then with a note being written.
+  // Snippets (record 0101): empty, then with a snippet being written.
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook-empty]', 8000);
   await sleep(300);
-  await english('the notebook, empty');
+  await english('Snippets, empty');
   await app.click('[data-notebook-empty] button');
   await app.waitFor('[data-notebook] [data-note-text] .ProseMirror', 5000);
   await sleep(300);
   await app.keys('Ugla ser i skumringen.');
   await sleep(600);
-  await english('a note in the notebook');
+  await english('a snippet in Snippets');
   await app.screenshot('languages-5a-notebook');
   // The search through everything is the field of the list of projects (record 0098): its menu, and what it finds.
   await app.keys(['Control', 'Shift', 'F']);

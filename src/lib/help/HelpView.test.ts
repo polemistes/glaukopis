@@ -92,11 +92,11 @@ function press(el: HTMLElement, key: string, more: KeyboardEventInit = {}) {
 
 describe('the window of Help', () => {
   it('opens at the chapter of the part about where the writer is, with its parts in the contents', async () => {
-    const target = await opened('The notebook');
+    const target = await opened('Snippets');
     expect(target.querySelector('[data-help]')).not.toBeNull();
-    expect(current(target)).toBe('the-notebook');
+    expect(current(target)).toBe('snippets');
     const text = target.querySelector('[data-help-text]')!;
-    expect(text.querySelector('h2')!.textContent).toBe('The notebook');
+    expect(text.querySelector('h2')!.textContent).toBe('Snippets');
     expect(text.querySelectorAll('h2')).toHaveLength(1);
     const parts = [...target.querySelectorAll<HTMLElement>('[data-help-part]')].map(
       (p) => p.textContent,
@@ -141,7 +141,7 @@ describe('the window of Help', () => {
     press(field(target), 'Enter');
     await settle();
     const text = target.querySelector('[data-help-text]')!;
-    expect(text.querySelector('h2')!.textContent).toBe('The notebook');
+    expect(text.querySelector('h2')!.textContent).toBe('Snippets');
     const marks = [...text.querySelectorAll('mark[data-help-mark]')].map((m) => m.textContent);
     expect(marks).toContain('Firefox');
     expect(marks).toContain('plugin');

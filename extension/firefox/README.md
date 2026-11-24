@@ -1,16 +1,16 @@
-# Glaukopis Notebook, the plugin for Firefox
+# Glaukopis Snippets, the plugin for Firefox
 
-The plugin adds what turns up while reading on the web to the notebook of
+The plugin adds what turns up while reading on the web to Snippets in
 Glaukopis, with where it came from: the page's address and title, and when.
 It adds one of four things:
 
 - **The page**: its readable text, as Mozilla's Readability finds it (the
   whole text where it finds no article). The button in the bar where nothing
-  is selected, *Add the page to the notebook* in the menu of the right
+  is selected, *Add the page to Snippets* in the menu of the right
   button, or Ctrl+Alt+N.
 - **What is selected**, with its links. The button in the bar, *Add the
-  selection to the notebook*, or Ctrl+Alt+N where something is selected.
-- **An image**: *Add the image to the notebook* on an image. It is read from
+  selection to Snippets*, or Ctrl+Alt+N where something is selected.
+- **An image**: *Add the image to Snippets* on an image. It is read from
   the page as it is shown, or cut out of a picture of the tab where the page
   does not let it be read. Nothing is fetched.
 - **A part of the page as a picture**: *Add a part of the page as a

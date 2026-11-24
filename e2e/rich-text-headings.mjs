@@ -9,7 +9,7 @@
 // heading no more. The typesetting pane sets it as a block kept with what
 // follows, and not as a heading of the document; the readable copy says it
 // of the paragraph; where the text is only shown it is drawn the same, and
-// pressed, nothing moves. In a note of the notebook, of no document, a
+// pressed, nothing moves. In a snippet, of no document, a
 // heading is bold and larger.
 // Screenshots in e2e/output/rich-text-headings-<n>-<what>.png.
 

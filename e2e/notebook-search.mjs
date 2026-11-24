@@ -1,13 +1,13 @@
 // The notebook in the search through everything, and the notebook written
-// as Org: a note written on the notebook's page with a word no project
-// holds, and a second note after it; the field of the list of projects,
-// searching the texts of all projects, finds the word under Notebook, with
-// the note's name and the words around it, and says it was found in the
-// notebook; pressing the hit opens that note on the notebook's page; a
+// as Org: a snippet written on the notebook's page with a word no project
+// holds, and a second snippet after it; the field of the list of projects,
+// searching the texts of all projects, finds the word under Snippets, with
+// the snippet's name and the words around it, and says it was found in the
+// notebook; pressing the hit opens that snippet on the notebook's page; a
 // project given the same word is found beside it, the line saying one
 // project and the notebook; and, the notebook left and its whole state
 // saved when it has been still for a while, notebook.org in the notebook's
-// folder of the data folder holds the note's heading, its drawer and its
+// folder of the data folder holds the snippet's heading, its drawer and its
 // words. Screenshots in e2e/output/notebook-search-<n>-<what>.png.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ async function until(probe, ok, ms = 6000) {
   return got;
 }
 
-/** A word no project and no other note holds. */
+/** A word no project and no other snippet holds. */
 const WORD = 'glaukopiskos';
 const NOTE_NAME = 'Owls in Aristophanes';
 const NOTE_TEXT = `The little owl, the ${WORD}, is the bird of Athena.`;
@@ -77,11 +77,11 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
 
-  // ---- a note with a word no project holds, and a second note after it ----
+  // ---- a snippet with a word no project holds, and a second snippet after it ----
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook]', 8000);
   await app.waitFor('[data-notebook-empty]', 8000);
-  await app.clickText('[data-notebook-empty] button', 'New note');
+  await app.clickText('[data-notebook-empty] button', 'New snippet');
   await app.waitFor('[data-note-editor] [data-note-text] .ProseMirror', 5000);
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the text of the new note');
   await app.keys(NOTE_TEXT);
@@ -97,12 +97,12 @@ try {
   await sleep(800);
   await app.screenshot('notebook-search-1-notes');
 
-  // ---- the field of the list of projects finds it under Notebook ----
+  // ---- the field of the list of projects finds it under Snippets ----
   await searchFor(app, WORD);
   const found = await until(() => notebookFound(app), (f) => !!f, 15000);
   check(
-    'the search through everything finds the word under Notebook',
-    found?.name === 'Notebook' && found.count === '1' && found.hits.length === 1,
+    'the search through everything finds the word under Snippets',
+    found?.name === 'Snippets' && found.count === '1' && found.hits.length === 1,
     JSON.stringify(found),
   );
   check(
@@ -111,11 +111,11 @@ try {
     found?.hits[0] ?? '',
   );
   check('no project is found, for none holds the word', (await projectsFound(app)).length === 0);
-  const saidFirst = await until(() => everythingSaid(app), (s) => s === 'One found in the notebook');
-  check('the line says it was found in the notebook', saidFirst === 'One found in the notebook', saidFirst);
+  const saidFirst = await until(() => everythingSaid(app), (s) => s === 'One found in Snippets');
+  check('the line says it was found in the notebook', saidFirst === 'One found in Snippets', saidFirst);
   await app.screenshot('notebook-search-2-found');
 
-  // ---- pressing the hit opens the note ----
+  // ---- pressing the hit opens the snippet ----
   await app.click('[data-found-notebook] .hit');
   await app.waitUntil(`return location.hash.startsWith('#/notebook?note=')`, 5000, 'the route of the note');
   const opened = await until(
@@ -167,8 +167,8 @@ try {
        return !!(p && n && (p.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING));`,
     ),
   );
-  const saidBoth = await until(() => everythingSaid(app), (s) => s === '2 found in one project and the notebook');
-  check('the line counts both, and says where', saidBoth === '2 found in one project and the notebook', saidBoth);
+  const saidBoth = await until(() => everythingSaid(app), (s) => s === '2 found in one project and Snippets');
+  check('the line counts both, and says where', saidBoth === '2 found in one project and Snippets', saidBoth);
   await app.screenshot('notebook-search-4-beside');
 
   // With the last project chosen, the notebook is not searched.
@@ -200,7 +200,7 @@ try {
     150000,
   );
   const lines = org.split('\n');
-  check('notebook.org is written into the notebook’s folder', org.startsWith('#+TITLE: Notebook\n'), org.slice(0, 80));
+  check('notebook.org is written into the notebook’s folder', org.startsWith('#+TITLE: Snippets\n'), org.slice(0, 80));
   check('with the first box as a heading', lines.includes('* Unsorted'), lines.filter((l) => l.startsWith('*')).join(' | '));
   check('the note as a heading under it, by its name', lines.includes(`** ${NOTE_NAME}`), lines.filter((l) => l.startsWith('**')).join(' | '));
   const at = lines.indexOf(`** ${NOTE_NAME}`);

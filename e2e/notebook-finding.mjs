@@ -1,16 +1,16 @@
 // Finding in the notebook, and starting texts (stage 4 of the notebook): a
-// file dropped on the page is a note not looked at, with its dot, while a
-// note written is looked at; Filter beside the field, with Not looked at,
+// file dropped on the page is a snippet not looked at, with its dot, while a
+// snippet written is looked at; Filter beside the field, with Not looked at,
 // shows it alone and the button counts one filter on; chosen, it is looked
 // at, its dot gone, and it stays in the list until the filters change; the
-// filters of what a note holds (an image, a file, both: nothing passes, and
+// filters of what a snippet holds (an image, a file, both: nothing passes, and
 // the list offers to clear them) and of where it came from (a file; a file or
 // no source), with the count on the button, a day to come letting nothing
-// through, and Clear; the arrow beside New note offering only Starting texts…
+// through, and Clear; the arrow beside New snippet offering only Starting texts…
 // while there are none; a starting text made in their window, named, its
 // lines written and made points of a list; the menu then offering it, and a
-// note begun from it holding its lines as points, the cursor at the end of
-// the first, and looked at; Read the text in the menu of a note with an
+// snippet begun from it holding its lines as points, the cursor at the end of
+// the first, and looked at; Read the text in the menu of a snippet with an
 // image: where Tesseract is not installed, the message says so, from the
 // menu and from the window of the image's source; where it is, with English
 // and Typst to draw a sign, the words of the sign read, found by the field,
@@ -91,7 +91,7 @@ const titles = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`,
   );
-/** The titles of the rows that have the dot of a note not looked at. */
+/** The titles of the rows that have the dot of a snippet not looked at. */
 const unseen = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${ROWS}[data-unseen]')).map((r) => r.querySelector('.title').textContent.trim())`,
@@ -99,7 +99,7 @@ const unseen = (app) =>
 /** How many filters the button says are on: 0 where it shows no count. */
 const filterCount = (app) =>
   app.exec(`return Number(document.querySelector('[data-filter-count]')?.textContent.trim() ?? 0)`);
-/** The paragraphs of the text of the note shown: their kind and their words. */
+/** The paragraphs of the text of the snippet shown: their kind and their words. */
 const noteParagraphs = (app) =>
   app.exec(
     // The words alone, without what the editor draws into a paragraph: the name on the bracket of a run of points.
@@ -109,7 +109,7 @@ const noteParagraphs = (app) =>
        return [p.getAttribute('data-kind') ?? 'text', words.textContent];
      })`,
   );
-/** Chooses the note whose row says these words. */
+/** Chooses the snippet whose row says these words. */
 async function chooseNote(app, words) {
   await app.clickText(ROWS, words);
   await app.waitUntil(
@@ -171,15 +171,15 @@ try {
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook-empty]', 8000);
 
-  // A note written is looked at from the start.
-  await app.clickText('[data-notebook-empty] button', 'New note');
+  // A snippet written is looked at from the start.
+  await app.clickText('[data-notebook-empty] button', 'New snippet');
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the new note');
   await app.keys('Athena keeps an owl.');
   await sleep(400);
   await until(() => titles(app), (t) => t.length === 1);
   check('a note written is looked at: it has no dot', (await unseen(app)).length === 0, JSON.stringify(await unseen(app)));
 
-  // A file dropped is a note not looked at, with its dot.
+  // A file dropped is a snippet not looked at, with its dot.
   await drop(app, [join(desk, 'Dot.png')], '[data-notebook]');
   let rows = await until(() => titles(app), (t) => t.length === 2, 8000);
   check('a file dropped is a note', rows.includes('Dot.png'), rows.join(' | '));
@@ -216,7 +216,7 @@ try {
   rows = await until(() => titles(app), (t) => t.length === 2);
   check('Clear the filters in the empty list shows all again', rows.length === 2 && (await filterCount(app)) === 0, rows.join(' | '));
 
-  // A PDF dropped too; what a note holds, and where it came from.
+  // A PDF dropped too; what a snippet holds, and where it came from.
   await drop(app, [join(desk, 'Shape.pdf')], '[data-notebook]');
   rows = await until(() => titles(app), (t) => t.length === 3, 8000);
   check('a PDF dropped is a note too', rows.includes('Shape.pdf'), rows.join(' | '));
@@ -260,7 +260,7 @@ try {
   // Starting texts: while there are none, the menu of the arrow holds only Starting texts….
   await app.click('[data-new-note-from]');
   let items = await menuItems(app);
-  check('with no starting text, the arrow beside New note offers only Starting texts…', items.length === 1 && items[0].startsWith('Starting texts'), items.join(' | '));
+  check('with no starting text, the arrow beside New snippet offers only Starting texts…', items.length === 1 && items[0].startsWith('Starting texts'), items.join(' | '));
   await app.clickText('.menu [role="menuitem"]', 'Starting texts');
   await app.waitFor('[data-starts-dialog]', 3000);
   await app.click('[data-starts-dialog] [data-start-new]');
@@ -288,7 +288,7 @@ try {
   await app.waitGone('[data-starts-dialog]', 3000).catch(() => {});
   await sleep(200);
 
-  // A note begun from it: its lines as points of a list, the cursor at the end of the first.
+  // A snippet begun from it: its lines as points of a list, the cursor at the end of the first.
   await app.click('[data-new-note-from]');
   items = await menuItems(app);
   check('the menu offers the starting text, then Starting texts…', items.length === 2 && items[0] === 'Plan' && items[1].startsWith('Starting texts'), items.join(' | '));
@@ -308,7 +308,7 @@ try {
   check('the note begun is looked at: it has no dot', !(await unseen(app)).some((t) => t.startsWith('Ask')), (await unseen(app)).join(' | '));
   await app.screenshot('notebook-finding-6-begun');
 
-  // Read the text, from the menu of a note with an image.
+  // Read the text, from the menu of a snippet with an image.
   if (canRead) {
     await drop(app, [join(desk, 'Sign.png')], '[data-notebook]');
     await until(() => titles(app), (t) => t.includes('Sign.png'), 8000);

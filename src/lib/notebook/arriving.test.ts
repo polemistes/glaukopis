@@ -85,7 +85,7 @@ describe('what arrives from the plugin', () => {
     const id = notebook.list[0].id;
     expect(shown.show).toHaveBeenCalledTimes(1);
     const [toast] = shown.show.mock.calls[0];
-    expect(toast.message).toBe('Added to the notebook: The owl');
+    expect(toast.message).toBe('Added to Snippets: The owl');
     expect(toast.action.label).toBe('Show');
     toast.action.run();
     expect(went.go).toHaveBeenCalledWith({ view: 'notebook', note: id });
@@ -100,7 +100,7 @@ describe('what arrives from the plugin', () => {
     await settled();
     await settled();
     expect(notebook.list.length).toBe(2);
-    expect(shown.show.mock.calls[0][0].message).toBe('2 things added to the notebook');
+    expect(shown.show.mock.calls[0][0].message).toBe('2 things added to Snippets');
     stop();
     expect(api.heard).toBeNull();
   });
@@ -136,8 +136,8 @@ describe('what arrives from the plugin', () => {
 
 describe('what is said of what arrived', () => {
   it('the title of the page where one thing came; the words alone where it has none', () => {
-    expect(arrivedWords([item({ title: ' Owls ' })], 1)).toBe('Added to the notebook: Owls');
-    expect(arrivedWords([item({ title: '' })], 1)).toBe('Added to the notebook');
-    expect(arrivedWords([item(), item()], 2)).toBe('2 things added to the notebook');
+    expect(arrivedWords([item({ title: ' Owls ' })], 1)).toBe('Added to Snippets: Owls');
+    expect(arrivedWords([item({ title: '' })], 1)).toBe('Added to Snippets');
+    expect(arrivedWords([item(), item()], 2)).toBe('2 things added to Snippets');
   });
 });

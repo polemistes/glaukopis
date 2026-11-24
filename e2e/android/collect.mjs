@@ -1,18 +1,18 @@
 // What is collected in the app itself on the emulator (stage 3 of
-// docs/plans/an-app-for-android.md): New note on the icon held down, and in
-// a note Photograph and Picture or file.
+// docs/plans/an-app-for-android.md): New snippet on the icon held down, and in
+// a snippet Photograph and Picture or file.
 //
-// New note asked for as the icon's shortcut asks, with the app not running
-// (its page ended) and with it behind: a new note with the keyboard up;
-// Back twice: the notes. `dumpsys shortcut` names the shortcut. In a note,
+// New snippet asked for as the icon's shortcut asks, with the app not running
+// (its page ended) and with it behind: a new snippet with the keyboard up;
+// Back twice: the snippets. `dumpsys shortcut` names the shortcut. In a snippet,
 // Photograph pressed by a tap: the emulator's camera, the photograph taken
-// and accepted (Shutter, Done): the note holds a figure, its source says
+// and accepted (Shutter, Done): the snippet holds a figure, its source says
 // when it was taken, and the folder wry left the file in is empty. Picture
 // or file: two files chosen in the system's picker by taps (the first held
 // down, the second tapped, Select), one a PDF: a figure and a file in the
-// note. And with the app's process ended while the camera is in front
+// snippet. And with the app's process ended while the camera is in front
 // (am kill): Photograph, the photograph taken, the app back: the
-// photograph is a note of its own in the list, and the folder is empty.
+// photograph is a snippet of its own in the list, and the folder is empty.
 // Run with the new emulator up and the debug app installed:
 //   node e2e/android/collect.mjs
 // Screenshots in e2e/output/android-collect-<n>-<what>.png.
@@ -52,7 +52,7 @@ let port = 9370;
 /**
  * One connection to the page for each process of the app. Where the page
  * begins on the screen is found once by a tap of its own (`middle`), which
- * is made at the notes, where it falls on nothing: in a note it would land
+ * is made at the snippets, where it falls on nothing: in a snippet it would land
  * in the text, or on a figure.
  */
 let connected = null;
@@ -65,7 +65,7 @@ async function withPage(fn) {
   }
   return fn(connected.p);
 }
-/** Where the page begins, found at the notes. */
+/** Where the page begins, found at the snippets. */
 async function measure() {
   await withPage(async (p) => {
     if (connected.measured) return;
@@ -102,14 +102,14 @@ await shell(`pm clear ${PACKAGE}`).catch(() => {});
 await start();
 await notesShown();
 await measure();
-check('the shortcut New note is named by the system', (await shell('dumpsys shortcut')).includes('new_note'));
+check('the shortcut New snippet is named by the system', (await shell('dumpsys shortcut')).includes('new_note'));
 
-// ---- 1. New note, the app not running ----
+// ---- 1. New snippet, the app not running ----
 await endPage();
 await newNote();
 let note = await noteShown();
 await sleep(1500);
-check('New note with the app not running: a new note', !!note.id, JSON.stringify(note));
+check('New snippet with the app not running: a new snippet', !!note.id, JSON.stringify(note));
 check('with the keyboard up', await keyboardUp());
 await screenshot('collect-1-new-note');
 await shell('input keyevent 4');
@@ -119,13 +119,13 @@ await sleep(1200);
 check('Back twice: the notes', (await inFront()) === PACKAGE && (await notesShown()));
 await measure();
 
-// ---- 2. New note, the app behind ----
+// ---- 2. New snippet, the app behind ----
 await shell('input keyevent KEYCODE_HOME');
 await sleep(1200);
 await newNote();
 note = await noteShown();
 await sleep(1500);
-check('New note with the app behind: a new note with the keyboard up', !!note.id && (await keyboardUp()), JSON.stringify(note));
+check('New snippet with the app behind: a new snippet with the keyboard up', !!note.id && (await keyboardUp()), JSON.stringify(note));
 await shell('input keyevent 4');
 await sleep(800);
 
@@ -170,10 +170,10 @@ check('Picture or file: two chosen, a figure and a file in the note', !!note, JS
 await screenshot('collect-3-picture-or-file');
 
 // ---- 5. the process ended while the camera is in front ----
-// Counted at the notes; then a note there is opened, from which the camera
+// Counted at the snippets; then a snippet there is opened, from which the camera
 // is asked. Back puts the keyboard away first where it is up. (Android may
 // have ended the app's process while the picker was in front, so nothing is
-// pressed in the page before the notes are shown.)
+// pressed in the page before the snippets are shown.)
 if (await keyboardUp()) {
   await shell('input keyevent 4');
   await sleep(800);

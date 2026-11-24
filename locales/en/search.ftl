@@ -65,9 +65,9 @@ search-everything-found-notebook = { $count ->
     [one] One found
    *[other] { $count } found
 } { $projects ->
-    [0] in the notebook
-    [one] in one project and the notebook
-   *[other] in { $projects } projects and the notebook
+    [0] in Snippets
+    [one] in one project and Snippets
+   *[other] in { $projects } projects and Snippets
 }
 search-where-details = The details of the document
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.

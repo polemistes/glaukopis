@@ -129,7 +129,7 @@ class MainActivity : TauriActivity() {
 
     /**
      * The keyboard brought up for what the page has given the cursor: Android
-     * shows it by itself only after a touch, and a new note asked for from
+     * shows it by itself only after a touch, and a new snippet asked for from
      * the icon has had none.
      */
     @JavascriptInterface

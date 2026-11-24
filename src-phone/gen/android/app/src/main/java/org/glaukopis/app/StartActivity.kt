@@ -39,7 +39,7 @@ import androidx.core.view.WindowInsetsCompat
  * the package to update.
  *
  * It is also what another app starts (stage 3): Share, the menu over
- * selected words, and *New note* on the icon held down. What was handed
+ * selected words, and *New snippet* on the icon held down. What was handed
  * over is read here, and put into the notebook's inbox through the door
  * before anything else is started, since the leave to read another app's
  * file is sure only while this activity lives; the page is told the name
@@ -62,7 +62,7 @@ class StartActivity : AppCompatActivity() {
   /** Whether this activity is in front. */
   private var resumed = false
 
-  /** What the page is started with: the name of a thing in the inbox, or that a new note is asked for. */
+  /** What the page is started with: the name of a thing in the inbox, or that a new snippet is asked for. */
   private var arrived: String? = null
   private var newNote = false
 
@@ -74,7 +74,7 @@ class StartActivity : AppCompatActivity() {
     if (!again) startedFor(intent)
   }
 
-  /** What another app started this for: a share taken in, or a new note asked for. */
+  /** What another app started this for: a share taken in, or a new snippet asked for. */
   private fun startedFor(intent: Intent) {
     when (intent.action) {
       Intent.ACTION_PROCESS_TEXT -> {
@@ -247,10 +247,10 @@ class StartActivity : AppCompatActivity() {
      */
     const val LEAST_WEB_VIEW = 111
 
-    /** The action of *New note* on the icon held down (`res/xml/shortcuts.xml`). */
+    /** The action of *New snippet* on the icon held down (`res/xml/shortcuts.xml`). */
     const val NEW_NOTE = "org.glaukopis.app.NEW_NOTE"
 
-    /** What the page is started with: the name of a thing in the inbox, and that a new note is asked for. */
+    /** What the page is started with: the name of a thing in the inbox, and that a new snippet is asked for. */
     const val ARRIVED = "org.glaukopis.app.arrived"
     const val NOTE = "org.glaukopis.app.note"
   }

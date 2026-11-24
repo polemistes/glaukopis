@@ -154,7 +154,7 @@ describe('the snippets in the document pane', () => {
 
   it('offers the notebook where it is empty', () => {
     const { target } = setUp(() => {});
-    expect(target.querySelector('.empty h3')?.textContent).toBe('The notebook is empty');
-    expect(target.querySelector('.empty button')?.textContent?.trim()).toBe('Open the notebook');
+    expect(target.querySelector('.empty h3')?.textContent).toBe('No snippets yet');
+    expect(target.querySelector('.empty button')?.textContent?.trim()).toBe('Open Snippets');
   });
 });

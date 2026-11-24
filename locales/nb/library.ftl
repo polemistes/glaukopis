@@ -496,9 +496,9 @@ library-notes-unsaved = Notatet ditt kunne ikke lagres
 
 ## Bryteren øverst i biblioteket.
 
-library-switch = Referanser, notatblokk eller filer
+library-switch = Referanser, Snutter eller Filer
 library-switch-references = Referanser
-library-switch-notebook = Notatblokk
+library-switch-notebook = Snutter
 library-switch-files = Filer
 
 ## The columns of the library, which can be dragged wider or narrower.

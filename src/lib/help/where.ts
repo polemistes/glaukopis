@@ -16,7 +16,7 @@ export const HEADINGS = {
   timeline: 'Timelines',
   library: 'The library',
   files: 'The files of the library',
-  notebook: 'The notebook',
+  notebook: 'Snippets',
   file: 'A file in a view',
 } as const;
 

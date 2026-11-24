@@ -117,7 +117,7 @@ describe('the column of boxes and tags', () => {
       { id: homer, name: 'Homer', count: '2', on: true },
       { id: plato, name: 'Plato', count: '0', on: false },
     ]);
-    expect(rows('box')[0]).toMatchObject({ id: 'all', name: 'All notes', count: '3' });
+    expect(rows('box')[0]).toMatchObject({ id: 'all', name: 'All snippets', count: '3' });
   });
 
   it('makes a box named in place: Enter keeps it and shows it, Escape gives it up', async () => {
@@ -135,7 +135,7 @@ describe('the column of boxes and tags', () => {
     await type('Homer', 'Enter');
     expect(nb.boxes.map((b) => b.name)).toEqual(['', 'Homer']);
     expect(state.box).toBe(nb.boxes[1].id);
-    expect(rows('box').map((r) => r.name)).toEqual(['All notes', 'Unsorted', 'Homer']);
+    expect(rows('box').map((r) => r.name)).toEqual(['All snippets', 'Unsorted', 'Homer']);
   });
 
   it('renames a box by F2 in place, and the first box back to Unsorted given nothing', async () => {
@@ -175,7 +175,7 @@ describe('the column of boxes and tags', () => {
     expect(asked.questions).toHaveLength(1);
     expect(asked.questions[0]).toMatchObject({
       title: 'Delete Full?',
-      message: 'The note in it goes to Unsorted.',
+      message: 'The snippet in it goes to Unsorted.',
     });
     expect(nb.boxes).toHaveLength(1);
     expect(nb.snippet(snippet)!.box).toBe(FIRST_BOX);
@@ -191,7 +191,7 @@ describe('the column of boxes and tags', () => {
     /** The item of the menu of a box that makes it the one that receives. */
     const offered = (id: string) => {
       row('box', id).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
-      return (menu.items as Offered[]).find((i) => i.label === 'Notes from outside come here')!;
+      return (menu.items as Offered[]).find((i) => i.label === 'Snippets from outside come here')!;
     };
     expect([tray(FIRST_BOX), tray(homer)]).toEqual([true, false]);
     expect(offered(FIRST_BOX).checked).toBe(true);

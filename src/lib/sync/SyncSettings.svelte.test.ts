@@ -129,17 +129,17 @@ describe('the synchronization in the settings', () => {
     const computer = await setUp();
     expect(computer.about()).toBe(t('sync-about'));
     expect(computer.about()).toBe(
-      'Projects, the library, the notebook and your settings will be synchronized between devices.',
+      'Projects, the library, the snippets and your settings will be synchronized between devices.',
     );
     done();
     done = () => {};
     const phone = await setUp({ takes: 'notes' });
     expect(phone.about()).toBe(t('sync-about-notes'));
-    expect(phone.about()).toBe('Only the notebook is synchronized.');
+    expect(phone.about()).toBe('Only the snippets are synchronized.');
     expect(phone.about()).not.toContain('projects');
     languages.current = 'nb';
     flushSync();
-    expect(phone.about()).toBe('Bare notatblokken blir synkronisert.');
+    expect(phone.about()).toBe('Bare snuttene blir synkronisert.');
   });
 
   it('says the same as without a prop where takes is "everything"', async () => {

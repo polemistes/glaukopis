@@ -19,7 +19,7 @@ describe('where Help opens', () => {
     expect(headingFor({ view: 'home' }, undefined)).toBe('A first project');
     expect(headingFor({ view: 'library' }, undefined)).toBe('The library');
     expect(headingFor({ view: 'files' }, undefined)).toBe('The files of the library');
-    expect(headingFor({ view: 'notebook' }, map('text'))).toBe('The notebook');
+    expect(headingFor({ view: 'notebook' }, map('text'))).toBe('Snippets');
   });
 
   it('opens in a project at the part about what the side that has the focus shows', () => {

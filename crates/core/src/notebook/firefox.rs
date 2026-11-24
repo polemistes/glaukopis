@@ -46,7 +46,7 @@ pub const SYSTEM_HOSTS_DIR_VARIABLE: &str = "GLAUKOPIS_FIREFOX_SYSTEM_HOSTS_DIR"
 const SYSTEM_DIRS: [&str; 2] = ["/usr/lib/mozilla/native-messaging-hosts", "/usr/lib64/mozilla/native-messaging-hosts"];
 
 /// What is shown of the helper, by Firefox's own question in a Snap: one plain English line.
-const DESCRIPTION: &str = "Glaukopis: takes what the Glaukopis plugin collects into the notebook";
+const DESCRIPTION: &str = "Glaukopis: takes what the Glaukopis plugin collects into Snippets";
 /// The key of the registry on Windows.
 const REGISTRY_KEY: &str = r"HKCU\SOFTWARE\Mozilla\NativeMessagingHosts\org.glaukopis.notebook";
 
