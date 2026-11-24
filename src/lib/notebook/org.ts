@@ -7,10 +7,18 @@
  * A heading for each box, in its order; under it one for each of its
  * snippets that lie loose, the newest first, with its tags as Org's tags and
  * a drawer of properties (its id, when it was made, what became of it); then
- * its pieces: the writer's own as the text of an element is written, a
- * passage as a quotation with its source under it, a picture as a figure, a
- * file as a link to it; and at its foot its links to other snippets, as Org's
- * links to an id. After them one for each stack that lies loose in the box,
+ * what it holds: a text snippet its text as the text of an element is
+ * written, an image snippet its picture as a figure with the words read in it
+ * under it where there are any; then its sources, a line each, as a quotation
+ * has its source under it; and at its foot its links to other snippets, as
+ * Org's links to an id. (A note of the old shape that has not yet been
+ * brought to the new, which a device not yet updated may still write, is
+ * written as it was: its pieces, a passage as a quotation with its source
+ * under it, a file as a link to it.) What is known of a snippet (`about`: the
+ * way it came, the device, the writer's name) stays in Snippets and is not
+ * written here, as nothing of it goes into a project (the plan, *It stays in
+ * Snippets*); this copy is for reading what was collected, not for the record
+ * of how. After them one for each stack that lies loose in the box,
  * the newest first, with a drawer of its id and when it was made and its
  * links; under it, a level down, its snippets as they are written above, in
  * their order, and then its stacks the same way, each a level down again
@@ -22,6 +30,7 @@ import { library } from '$lib/state/library.svelte';
 import { t } from '$lib/i18n';
 import { headlineSign } from '$lib/org/escape';
 import { writeBlocks } from '$lib/org/write';
+import type { Block, Inline } from '$lib/project/model/text';
 import { FIRST_BOX } from './model/boxes';
 import type { Notebook } from './model/notebook.svelte';
 import { eachBlock, firstFileName } from './model/pieces';
@@ -139,16 +148,39 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
       return `[[id:${inLink(other)}][${inLink(calledAt(other))}]]${label ? ` ${label}` : ''}`;
     });
 
-  /** The line under a quotation: its source, with the address or the key of the reference where it has one. */
-  const sourceLine = (passage: string): string => {
-    const p = notebook.passages.get(passage);
-    const source = p?.source ? (notebook.sources.get(p.source) ?? null) : null;
+  /** The line of a source: its name, with the address or the key of the reference where it has one. */
+  const sourceLineOf = (id: string | null): string => {
+    const source = id ? (notebook.sources.get(id) ?? null) : null;
     const parts = [oneLine(words.source(source))];
     if (source?.sort === 'web' && source.url.trim()) parts.push(source.url.trim());
     const reference = source?.sort === 'reference' ? source.reference : source?.reference;
     const key = reference ? words.key(reference) : null;
     if (key) parts.push(`[cite:@${key}]`);
     return `— ${parts.filter(Boolean).join(', ')}`;
+  };
+
+  /** The line under a quotation: the source of its passage. */
+  const sourceLine = (passage: string): string =>
+    sourceLineOf(notebook.passages.get(passage)?.source ?? null);
+
+  /** The words read in a picture, which the notebook keeps with its file, as paragraphs of lines; none where nothing was read. */
+  const readIn = (hash: string): string[] => {
+    const text = notebook.files.get(hash)?.text?.trim();
+    if (!text) return [];
+    const paragraphs: Block[] = text
+      .split(/\n\s*\n/)
+      .map((p) => p.split('\n').filter((line) => line.trim()))
+      .filter((lines) => lines.length)
+      .map((lines) => ({
+        kind: 'paragraph',
+        name: 'text',
+        indent: 0,
+        content: lines.flatMap((line, i): Inline[] => [
+          ...(i ? [{ kind: 'break' } as const] : []),
+          { kind: 'text', text: line.trim(), marks: {} },
+        ]),
+      }));
+    return linesOf(writeBlocks(paragraphs));
   };
 
   const pieceLines = (piece: Piece): string[] => {
@@ -162,8 +194,10 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
           '#+END_QUOTE',
           sourceLine(piece.passage),
         ];
-      case 'figure':
-        return linesOf(writeBlocks(piece.blocks));
+      case 'figure': {
+        const read = readIn(piece.hash);
+        return [...linesOf(writeBlocks(piece.blocks)), ...(read.length ? ['', ...read] : [])];
+      }
       case 'file': {
         const name = fileNamed(piece.hash, piece.name);
         return [`[[file:${inLink(`files/${name}`)}][${inLink(name)}]]`];
@@ -194,6 +228,14 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
           if (b.kind === 'figure' && b.file) pictures.add(b.file);
         });
     }
+    // Its sources, a line each, except those a quotation of its pieces has said already.
+    const said = new Set<string | null>(
+      snippet.pieces.flatMap((p) =>
+        p.kind === 'passage' ? [notebook.passages.get(p.passage)?.source ?? null] : [],
+      ),
+    );
+    const sources = [...new Set(snippet.sources)].filter((id) => id !== null && !said.has(id));
+    if (sources.length) out.push('', ...sources.map(sourceLineOf));
     const links = linkLines(snippet.id);
     if (links.length) out.push('', ...links);
     return out;
@@ -206,6 +248,7 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
       ...drawer([
         ['ID', stack.id],
         ['MADE', stack.made],
+        ...stack.went.map((w, i): [string, string] => [i ? 'WENT+' : 'WENT', wentText(w)]),
       ]),
     ];
     const links = linkLines(stack.id);

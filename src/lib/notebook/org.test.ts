@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as Y from 'yjs';
 import { languages } from '$lib/i18n';
 import { Notebook, type NotebookPersistence } from './model/notebook.svelte';
 import type { Source } from './model/types';
@@ -237,6 +238,127 @@ describe('the notebook as Org', () => {
       '',
     ]);
     expect(lines).toContain(`[[id:${stack}][Heap]] leads to`);
+  });
+
+  it('writes an image snippet as its picture with the words read in it under it, and a text snippet as its text, each with its sources under it and nothing of what is known of it', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const web = nb.addSource({
+      sort: 'web',
+      url: 'https://example.org/kerameikos',
+      title: 'The potters’ quarter',
+      read: '2026-11-01T09:00:00.000Z',
+    });
+    const file = nb.addSource({ sort: 'file', name: 'sign.jpg' });
+    const sign = nb.addImageSnippet(
+      { hash: HASH, extension: 'png', name: 'sign.png', alt: 'A sign' },
+      {
+        name: 'Sign',
+        made: '2026-11-02T10:00:00.000Z',
+        sources: [web],
+        about: { way: 'image', device: 'Laptop', writer: 'Ada Lovelace' },
+      },
+    );
+    nb.holdFile({ hash: HASH, name: 'sign.png', extension: 'png' }, web);
+    nb.setFileText(HASH, 'KERAMEIKOS\nthe potters’ quarter\n\nSecond * paragraph');
+    const text = nb.addTextSnippet({
+      name: 'On wrath',
+      made: '2026-11-01T10:00:00.000Z',
+      sources: [file, web],
+      about: { way: 'pasted' },
+    });
+    nb.addText(text, 'The first word is wrath.');
+    const words: OrgWords = {
+      title: 'Snippets',
+      firstBox: 'Unsorted',
+      emptySnippet: 'Empty',
+      stack: 'Stack',
+      went: (what) => what,
+      source: (s: Source | null) =>
+        s?.sort === 'web' ? s.title : s?.sort === 'file' ? s.name : '?',
+      key: () => null,
+    };
+    const { org, pictures, files } = orgOfNotebook(nb, words);
+    const lines = org.split('\n');
+    expect(lines.slice(lines.indexOf('** Sign'))).toEqual([
+      '** Sign',
+      ':PROPERTIES:',
+      `:ID:   ${sign}`,
+      ':MADE: 2026-11-02T10:00:00.000Z',
+      ':END:',
+      '',
+      `#+NAME: fig:${sign}`,
+      '#+ATTR_GLAUKOPIS: :width 100 :alt "A sign" :file-name sign.png',
+      `[[file:pictures/${HASH}.png]]`,
+      '',
+      'KERAMEIKOS \\\\',
+      'the potters’ quarter',
+      '',
+      'Second * paragraph',
+      '',
+      '— The potters’ quarter, https://example.org/kerameikos',
+      '',
+      '** On wrath',
+      ':PROPERTIES:',
+      `:ID:   ${text}`,
+      ':MADE: 2026-11-01T10:00:00.000Z',
+      ':END:',
+      '',
+      'The first word is wrath.',
+      '',
+      '— sign.jpg',
+      '— The potters’ quarter, https://example.org/kerameikos',
+      '',
+    ]);
+    expect(pictures).toEqual([HASH]);
+    expect(files).toEqual([]);
+    // What is known of a snippet stays in Snippets.
+    for (const kept of ['Laptop', 'Ada Lovelace', 'pasted', 'ABOUT', 'WAY'])
+      expect(org).not.toContain(kept);
+  });
+
+  it('writes an image snippet with nothing read in it as its picture alone', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const owl = nb.addImageSnippet(
+      { hash: HASH, extension: 'png', name: 'owl.png' },
+      { name: 'Owl', made: '2026-11-02T10:00:00.000Z' },
+    );
+    nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, null);
+    const lines = orgOfNotebook(nb).org.split('\n');
+    expect(lines.slice(lines.indexOf('** Owl'))).toEqual([
+      '** Owl',
+      ':PROPERTIES:',
+      `:ID:   ${owl}`,
+      ':MADE: 2026-11-02T10:00:00.000Z',
+      ':END:',
+      '',
+      `#+NAME: fig:${owl}`,
+      '#+ATTR_GLAUKOPIS: :width 100 :file-name owl.png',
+      `[[file:pictures/${HASH}.png]]`,
+      '',
+    ]);
+  });
+
+  it('writes what became of a stack in its drawer, as of a snippet', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const a = nb.addTextSnippet({ name: 'Alpha', made: '2026-11-01T10:00:00.000Z' });
+    const stack = nb.stack([a])!;
+    nb.renameStack(stack, 'Heap');
+    const went = new Y.Array<unknown>();
+    went.push([{ what: 'text', name: 'Chapter', when: '2026-11-05T12:00:00Z' }]);
+    nb.doc.getMap<Y.Map<unknown>>('stacks').get(stack)!.set('went', went);
+    const lines = orgOfNotebook(nb).org.split('\n');
+    const head = lines.indexOf('** Heap');
+    expect(lines.slice(head, head + 6)).toEqual([
+      '** Heap',
+      ':PROPERTIES:',
+      `:ID:   ${stack}`,
+      ':MADE: 2026-11-05T12:00:00.000Z',
+      ':WENT: text · Chapter · 2026-11-05T12:00:00Z',
+      ':END:',
+    ]);
   });
 
   it('makes a tag what Org’s tags can hold', () => {
