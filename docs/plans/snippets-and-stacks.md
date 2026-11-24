@@ -215,6 +215,36 @@ Nothing behaves differently. Everything the writer sees says *Snippets*, *snippe
 
 Checked by: the scripts `notebook*`, `note-window`, `phone-notes`, `phone-note`, `languages`.
 
+#### Stage 1, in detail
+
+Read on 2026-11-24 before it was begun. Two parts, built side by side, which touch different lines.
+
+**The words** (everything the writer reads):
+
+| English | Bokmål |
+| --- | --- |
+| Snippets (the place, named as *References* and *Files* are, with a capital) | Snutter |
+| a snippet, the snippet, snippets | en snutt, snutten, snutter, snuttene |
+| New snippet | Ny snutt |
+| the window of a snippet | vinduet for en snutt |
+| Glaukopis Snippets (the plugin) | Glaukopis Snutter |
+
+- **Which "note" is meant.** English *note* is also a footnote or endnote of a document (`document.ftl`, `style.ftl`, `editor.ftl`, `found.ftl`, the Look panel) and a note written on a reference in the library (`fields.ftl`, `library.ftl`, the glossary's **note**): those stay as they are. Bokmål tells them apart: what says *notat*, *notater* or *notatbok* is the notebook's, what says *note* or *fotnote* is not. Go by the Bokmål.
+- **The notes of other programs** are theirs: the import from OneNote, Keep and the like still says that it reads *notes*, and what it makes are snippets.
+- **The places**: `locales/en` and `locales/nb` (`notebook.ftl`, `phone.ftl`, `core-notebook.ftl`, `core-notes.ftl`, and every other file where the notebook is named: `shell.ftl`, `keys.ftl`, `library.ftl`, `search.ftl`, `sync.ftl`, `viewer.ftl`, `text.ftl` and the rest, found by grep); Android's string resources (`src-phone/gen/android/app/src/main/res/values*/`); the plugin's `_locales/en` and `_locales/nb` (its source only: the signed file in `packaging/firefox` is not changed until stage 5 signs a new one); the desktop file's action and the metainfo (`packaging/linux/`); the page of packages (`packaging/web/`); `README.md`; the guide, in its own voice; `locales/GLOSSARY.md` (**snippet**, **stack**, **box**, with the warning that *note* is a footnote or a note on a reference and nothing else now); `.claude/briefs/words.md`.
+- **Message names stay**, so that the other languages keep their translations until stage 8 (`notebook-new-note` says *New snippet*). Every message whose English changes is listed, by name, in `docs/plans/snippets-changed.md`, which stage 8 hands to the translators.
+- **The other languages are not touched.** They say *notebook* in their words until stage 8.
+- **The scripts in `e2e/`** that find a button or read a message by its English words are changed with the words, and their comments where they name the thing.
+
+**The names in the code** (the interface and the command):
+
+- **What is renamed**: in `src/lib/` (the notebook's folder, the phone's, and every user of them), the types, functions, variables, components and their files that name the thing collected: `Note` → `Snippet`, `NoteEditor` → `SnippetEditor`, `NoteList` → `SnippetList`, `NoteCard` → `SnippetCard`, `NotesPanel` → `SnippetsPanel`, `window/NoteWindow` → `window/SnippetWindow`, `phone/NoteView` → `SnippetView`, `NotesPlace` → `SnippetsPlace`, `NoteRows` → `SnippetRows`, `addNote` → `addSnippet`, and so on, with their tests and comments.
+- **What keeps its name**: the store, as the plan says (`src/lib/notebook/` and `notebook.svelte.ts`, `NotebookView`, the route `notebook`, the commands, `crates/core/src/notebook*`); everything kept or sent (the Yjs maps and their keys, `notes` among them; the inbox's kinds, `note` among them; the files on disk; the settings' keys); the message names; the test hooks (`window.__glaukopisNotebook`, `__glaukopisNoteWindow`), which the scripts call; and **the Rust** apart from the command, since stage 3 rewrites the model there and renames as it goes.
+- **The command**: `glaukopis --snippet` starts the window of a snippet, and `--note` still does (`notebook::note_window::asked`, with a test of both); on Linux `glaukopis-snippet`, with `glaukopis-note` kept beside it, in both `PKGBUILD`s and in the deb and rpm lists of `src-tauri/tauri.conf.json`; the desktop file's action is `new-snippet` and starts `--snippet`. `e2e/note-window.mjs` starts the window by `--snippet`.
+- **`CLAUDE.md`**: the map names the new files.
+
+Each part runs `pnpm check` and `pnpm test`; the command's part `cargo test -p glaukopis-core` and clippy as well. The scripts are run once the two are merged.
+
 ### Stage 2 — stacks
 
 With snippets still as notes are. Selecting with Ctrl and Shift wherever snippets stand, and several put on the surface at once. The document gains `stacks` and, on a snippet and on a stack, the stack it lies in and its order there. Read with care: a stack that is gone leaves its snippets loose and not placed in its box; two stacks each in the other are parted by a rule that every device reads the same. The surface draws a stack as a column, folded where it is long; the list draws it as a group; the column of boxes shows the stacks of a box; a stack is opened alone. Stack, add by dragging, reorder, take apart, delete, name, move to another box with all it holds. Links end at stacks too. The phone lists a stack as a row that opens to what it holds, and moves a snippet into one. The readable copy as Org has a stack as a heading with what it holds under it.
