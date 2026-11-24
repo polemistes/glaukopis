@@ -113,6 +113,7 @@
         notebook,
         notes,
         found.name.trim() || t('notebook-import-kind', { kind: found.kind }),
+        found.kind,
       );
       // Said while the window is still there to say it, then closed.
       say(made, notes.problems);

@@ -1,29 +1,31 @@
 /**
- * Notes brought in from other programs, made snippets of the notebook
- * (`docs/plans/the-notebook.md`, stage 5): what the core read of a folder
- * or a file of notes (`notesRead`) becomes a box of its own with a snippet
- * for each note that holds anything, all in one step of undo.
+ * Notes brought in from other programs, made snippets of one kind each
+ * (`docs/plans/snippets-and-stacks.md`, stage 3): what the core read of a
+ * folder or a file of notes (`notesRead`) becomes a box of its own, with a
+ * snippet for each note of one kind and a stack for each note of text and
+ * pictures, all in one step of undo.
  *
- * Each snippet keeps the name of its note, when it was made, and its tags;
- * its text is written as the editors write one, without an editor
- * (`blockElements`). A note that says where it was clipped from is taken in
- * from that page as one passage, every word of its paragraphs marked; any
- * other is the writer's own. The files read with a note are held by the
- * notebook, with the page as their source where there is one; those that
- * are no picture of its text stand at its end. A note that links to another
- * read with it is linked to it in the notebook.
+ * Each keeps the name of its note, when it was made, and its tags (on each
+ * snippet); a text is written as the editors write one, without an editor
+ * (`blockElements`). A note that says where it was clipped from has that
+ * page as its source, and its text keeps how its words first read; any
+ * other is the writer's own. What is known of each says it came by import,
+ * and from which program. The pictures read with a note are held by the
+ * notebook, with the page as their source where there is one; its other
+ * files go to Files, in a folder named as the import. A note that links to
+ * another read with it is linked to what that became.
  */
 
-import * as Y from 'yjs';
-import type { NotebookFile, ReadNote, ReadNotes } from '$lib/api/notebook';
+import type { NotebookFile, NotesKind, ReadNote, ReadNotes } from '$lib/api/notebook';
 import { blockElements, sayFormOf } from '$lib/project/model/blocks';
-import { inlineText, type Block } from '$lib/project/model/text';
-import { fileEnding } from '$lib/util/file-name';
+import { inlineText, type Block, type FigureBlock } from '$lib/project/model/text';
+import { aboutOfFile, forFiles, putInFiles, type ForFiles } from './collecting';
 import { cleanBoxName } from './model/boxes';
-import { readsNow } from './model/marks';
 import type { Notebook } from './model/notebook.svelte';
 import { eachBlock } from './model/pieces';
-import { holdTaken } from './taking';
+import type { About } from './model/types';
+import { figureOf, holdTaken } from './taking';
+import { aboutOf } from './whence.svelte';
 
 /** A name for a new box that no box has yet: the name, else the name with a number after it. */
 export function freeBoxName(taken: readonly string[], name: string): string {
@@ -65,72 +67,225 @@ function madeOf(made: string | null, fallback: string): string {
   return Number.isNaN(time.getTime()) ? fallback : time.toISOString();
 }
 
+/** The name of each program whose notes are read, as what is known of a snippet says it. */
+const PROGRAMS: Record<NotesKind, string> = {
+  markdown: 'Markdown',
+  obsidian: 'Obsidian',
+  joplin: 'Joplin',
+  notion: 'Notion',
+  bear: 'Bear',
+  evernote: 'Evernote',
+  keep: 'Google Keep',
+  onenote: 'OneNote',
+};
+
+/** A part of a note read, as a snippet of one kind is made of it: a run of its text, or a picture. */
+type NotePart =
+  | { kind: 'text'; blocks: Block[] }
+  | { kind: 'picture'; figure: FigureBlock; taken: NotebookFile | null };
+
 /**
- * Marks every word of the paragraphs of a text as taken in a passage: the
- * runs of words that stand in a paragraph itself, not what is said of a
- * figure or a table, nor a note within a paragraph.
+ * A note read, parted into what snippets of one kind are made of, in its
+ * order: each run of text between pictures (with no words or anything
+ * that stands by itself, none), each picture of its text, the pictures of a
+ * row among them; and after them the pictures among the files that are no
+ * picture of its text. Its other files are given apart, for Files.
  */
-function markTaken(parent: Y.XmlFragment | Y.XmlElement, passage: string) {
-  for (const child of parent.toArray()) {
-    if (!(child instanceof Y.XmlElement)) continue;
-    if (child.nodeName === 'paragraph') {
-      for (const run of child.toArray())
-        if (run instanceof Y.XmlText && run.length)
-          run.format(0, run.length, { taken: { passage } });
-    } else if (child.nodeName !== 'figure') markTaken(child, passage);
+function partsOfNote(note: ReadNote): { parts: NotePart[]; files: NotebookFile[] } {
+  const byHash = new Map<string, NotebookFile>();
+  for (const h of note.held) {
+    byHash.set(h.file.hash, h);
+    if (h.shown) byHash.set(h.shown.hash, h);
   }
+  const parts: NotePart[] = [];
+  let run: Block[] = [];
+  const endRun = () => {
+    if (holdsText(run)) parts.push({ kind: 'text', blocks: run });
+    run = [];
+  };
+  const picture = (figure: FigureBlock) => {
+    endRun();
+    if (figure.file)
+      parts.push({ kind: 'picture', figure, taken: byHash.get(figure.file) ?? null });
+  };
+  for (const block of note.blocks) {
+    if (block.kind === 'figure') picture(block);
+    else if (block.kind === 'row')
+      for (const item of block.items) {
+        if (item.kind === 'figure') picture(item);
+        else run.push(item);
+      }
+    else run.push(block);
+  }
+  endRun();
+  const files: NotebookFile[] = [];
+  for (const hash of note.attachments) {
+    const taken = byHash.get(hash);
+    if (!taken) continue;
+    if (taken.shown) {
+      const shown = figureOf(taken.shown);
+      parts.push({
+        kind: 'picture',
+        figure: {
+          kind: 'figure',
+          id: '',
+          file: shown.hash,
+          extension: shown.extension,
+          name: shown.name,
+          caption: [],
+          alt: shown.alt ?? '',
+          width: 100,
+          numbered: true,
+        },
+        taken,
+      });
+    } else files.push(taken);
+  }
+  return { parts, files };
 }
 
-/** Writes what was read of a note into the text of its snippet, in place of the empty paragraph it was made with. */
-function writeText(notebook: Notebook, id: string, note: ReadNote, source: () => string | null) {
+/** The words of the paragraphs of a text read, plain: a paragraph to a line, those that hold none left out. */
+function wordsOfBlocks(blocks: Block[]): string {
+  const lines: string[] = [];
+  eachBlock(blocks, (b) => {
+    if (b.kind !== 'paragraph') return;
+    const words = inlineText(b.content).trim();
+    if (words) lines.push(words);
+  });
+  return lines.join('\n');
+}
+
+/** Writes what was read of a run of a note into the text of its snippet, in place of the empty paragraph it was made with. */
+function writeText(notebook: Notebook, id: string, blocks: Block[]) {
   const fragment = notebook.fragment(id);
   if (!fragment) return;
-  const elements = blockElements(note.blocks);
+  const elements = blockElements(blocks);
   if (!elements.length) return;
   sayFormOf(fragment, elements);
   fragment.delete(0, fragment.length);
   fragment.insert(0, elements);
-  const from = note.source ? source() : null;
-  if (!from || !holdsWords(note.blocks)) return;
-  // The passage keeps the words as they read in the text once marked.
-  const passage = notebook.addPassage(from, '');
-  markTaken(fragment, passage);
-  const kept = notebook.yPassages.get(passage);
-  if (kept) notebook.yPassages.set(passage, { ...kept, text: readsNow(fragment, passage) });
 }
 
-/** Holds the files read with a note, and puts those that are no picture of its text at the end of its snippet. */
-function writeFiles(notebook: Notebook, id: string, note: ReadNote, source: string | null) {
-  for (const taken of note.held) holdTaken(notebook, taken, source);
-  const byHash = new Map<string, NotebookFile>(note.held.map((h) => [h.file.hash, h]));
-  for (const hash of note.attachments) {
-    const file = byHash.get(hash)?.file;
-    if (file) notebook.addFile(id, { hash, name: file.name, extension: fileEnding(file.name) });
+/** What every snippet made of one note is made with. */
+interface OfNote {
+  notebook: Notebook;
+  note: ReadNote;
+  box: string;
+  made: string;
+  program: string;
+  /** The page it was clipped from, where it was. */
+  source: string | null;
+}
+
+/** A snippet of one part of a note: named as given, else by the time. */
+function snippetOfPart(of: OfNote, part: NotePart, name: string): string {
+  const { notebook, note } = of;
+  const lying = {
+    made: of.made,
+    box: of.box,
+    tags: note.tags,
+    seen: false,
+    sources: of.source ? [of.source] : [],
+    ...(name.trim() ? { name } : {}),
+  };
+  const about = (more: Omit<About, 'way' | 'program'> = {}) =>
+    aboutOf('import', { program: of.program, ...more });
+  if (part.kind === 'text') {
+    // Clipped from a page, it keeps how its words first read.
+    const first = of.source ? wordsOfBlocks(part.blocks) : '';
+    const id = notebook.addTextSnippet({
+      ...lying,
+      ...(first ? { first } : {}),
+      about: about(),
+    });
+    writeText(notebook, id, part.blocks);
+    return id;
   }
+  const { figure, taken } = part;
+  const caption = inlineText(figure.caption).trim();
+  return notebook.addImageSnippet(
+    {
+      hash: figure.file,
+      extension: figure.extension,
+      name: figure.name,
+      ...(figure.alt.trim() ? { alt: figure.alt.trim() } : {}),
+    },
+    {
+      ...lying,
+      about: about({
+        ...(taken ? aboutOfFile(taken) : {}),
+        ...(caption ? { caption } : {}),
+      }),
+    },
+  );
+}
+
+/** A note read, with what it is parted into. */
+interface Parted {
+  note: ReadNote;
+  parts: NotePart[];
+  /** Its files that are no picture, for Files. */
+  files: NotebookFile[];
+}
+
+/** Whether a note read becomes anything in Snippets: a part, or a name where it holds nothing else at all. */
+function makesAnything({ note, parts, files }: Parted): boolean {
+  return parts.length > 0 || (!!note.name.trim() && !files.length);
 }
 
 /**
- * Makes snippets of what was read, in a box of their own named after what was
- * imported, not yet placed on its surface, each not yet looked at; all in
- * one step of undo. Gives the box and the ids of the snippets, in the order
- * read; nothing where no note read holds anything.
+ * Makes what a note read becomes: a snippet where it is of one kind (a text,
+ * or one picture and nothing else), named as the note; a stack named as the
+ * note where it holds several, of a snippet for each part in its order,
+ * each named by the time; a text snippet with its name alone where it holds
+ * nothing but a name. The pictures it holds are held. Gives the id of what
+ * was made.
+ */
+function madeOfNote(of: OfNote, { note, parts, files }: Parted): string {
+  const { notebook } = of;
+  // The pictures held are held, with the page as their source where it was clipped from one.
+  for (const taken of note.held) if (!files.includes(taken)) holdTaken(notebook, taken, of.source);
+  if (!parts.length) return snippetOfPart(of, { kind: 'text', blocks: [] }, note.name);
+  if (parts.length === 1) return snippetOfPart(of, parts[0], note.name);
+  const stack = notebook.addStack({ name: note.name, made: of.made, box: of.box });
+  const made = parts.map((part) => snippetOfPart(of, part, ''));
+  notebook.layInStack(stack, made);
+  return stack;
+}
+
+/**
+ * Makes snippets of what was read, in a box of their own named after what
+ * was imported, not yet placed on its surface, each not yet looked at; all
+ * in one step of undo (`madeOfNote`). Each says it came by import, and from
+ * which program. The files that are neither text nor image are put in
+ * Files, in a folder named as the box (`others`, after). Gives the box and
+ * what was made of each note, a snippet or a stack, in the order read;
+ * nothing where no note read becomes anything in Snippets.
  */
 export function snippetsOfRead(
   notebook: Notebook,
   read: ReadNotes,
   name: string,
+  kind: NotesKind = 'markdown',
+  others: (files: ForFiles[], folder: string) => unknown = putInFiles,
 ): { box: string; snippets: string[] } | null {
-  const made = read.notes.filter(holdsAnything);
-  if (!made.length) return null;
+  const parted: Parted[] = read.notes
+    .filter(holdsAnything)
+    .map((note) => ({ note, ...partsOfNote(note) }));
+  const forFilesAll = parted.flatMap((p) => p.files.map(forFiles));
+  const making = parted.filter(makesAnything);
+  const boxName = freeBoxName(
+    notebook.boxes.map((b) => b.name),
+    name,
+  );
+  if (!making.length) {
+    if (forFilesAll.length) void others(forFilesAll, boxName);
+    return null;
+  }
   const now = Date.now();
   notebook.checkpoint();
   const out = notebook.transact(() => {
-    const box = notebook.addBox(
-      freeBoxName(
-        notebook.boxes.map((b) => b.name),
-        name,
-      ),
-    );
+    const box = notebook.addBox(boxName);
     // The notebook knows a source it was given only once the step is made:
     // within it, notes clipped from one page are given its source here.
     const pages = new Map<string, string>();
@@ -145,28 +300,27 @@ export function snippetsOfRead(
       return id;
     };
     const ids = new Map<string, string>();
-    const snippets = made.map((note, i) => {
+    const made = making.map((one, i) => {
       // Of notes that say no time, each is a thousandth of a second after the one before.
-      const when = madeOf(note.made, new Date(now + i).toISOString());
-      const id = notebook.addSnippet({
-        name: note.name,
-        made: when,
-        box,
-        tags: note.tags,
-        seen: false,
-      });
-      if (note.key) ids.set(note.key, id);
-      let source: string | null | undefined;
-      const sourced = () => (source === undefined ? (source = sourceOf(note, when)) : source);
-      writeText(notebook, id, note, sourced);
-      writeFiles(notebook, id, note, note.held.length ? sourced() : null);
-      return id;
+      const when = madeOf(one.note.made, new Date(now + i).toISOString());
+      const id = madeOfNote(
+        {
+          notebook,
+          note: one.note,
+          box,
+          made: when,
+          program: PROGRAMS[kind],
+          source: sourceOf(one.note, when),
+        },
+        one,
+      );
+      if (one.note.key) ids.set(one.note.key, id);
+      return { note: one.note, id };
     });
     // One link for a pair, whichever way each names the other.
     const linked = new Set<string>();
-    made.forEach((note, i) => {
+    for (const { note, id: from } of made) {
       for (const key of note.links) {
-        const from = snippets[i];
         const to = ids.get(key);
         if (!to || to === from) continue;
         const pair = from < to ? `${from} ${to}` : `${to} ${from}`;
@@ -174,9 +328,10 @@ export function snippetsOfRead(
         linked.add(pair);
         notebook.addLink(from, to);
       }
-    });
-    return { box, snippets };
+    }
+    return { box, snippets: made.map((m) => m.id) };
   });
   notebook.checkpoint();
+  if (forFilesAll.length) void others(forFilesAll, boxName);
   return out;
 }
