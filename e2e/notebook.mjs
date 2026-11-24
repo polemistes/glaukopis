@@ -192,6 +192,8 @@ try {
   check('a new snippet has the cursor in its text', true);
   await app.keys('Athena is grey-eyed, and the owl is hers.');
   await app.click('[data-note-name]');
+  // The name there, the time it was made, is replaced, not added to.
+  await app.keys(['Control', 'a']);
   await app.keys('Owls of Athens');
   await app.press('Enter');
   await sleep(300);
