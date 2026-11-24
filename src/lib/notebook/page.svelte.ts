@@ -87,10 +87,56 @@ export interface Modifiers {
   metaKey: boolean;
 }
 
+/** How a press selects: one alone, one added or taken away, or all from the one pressed last. */
+export type SelectionHow = 'one' | 'toggle' | 'range';
+
+/** How a press with the keys held selects: Shift takes a range, Ctrl (Cmd on a Mac) adds or takes away, else one. */
+export function selectionHow(mods: Modifiers): SelectionHow {
+  return mods.shiftKey ? 'range' : mods.ctrlKey || mods.metaKey ? 'toggle' : 'one';
+}
+
+/** The ids in `order` from the one at one place to the one at another, whichever way, ending with the second. */
+function rangeOf(order: readonly string[], from: number, to: number): string[] {
+  const [lo, hi] = from < to ? [from, to] : [to, from];
+  const ids = order.slice(lo, hi + 1);
+  return from < to ? ids : ids.reverse();
+}
+
+/**
+ * What is selected once a snippet or a stack is pressed, the same wherever
+ * they stand (the list, the surface, the edge of the surface), as the
+ * library's list selects: `one` selects the one pressed alone; `toggle` adds
+ * it, or takes it away where it is selected; `range` selects every one from
+ * the one pressed last (`last`) to this one in the order they stand
+ * (`order`: on the surface as they are read, in a list as it is listed),
+ * ending with this one, and replaces what was selected. Where a range cannot
+ * be taken, as no `last`, or one that is not in `order`, the one pressed is
+ * selected alone.
+ */
+export function selectionAfter(
+  selected: readonly string[],
+  order: readonly string[],
+  pressed: string,
+  last: string | null,
+  how: SelectionHow,
+): string[] {
+  if (how === 'toggle')
+    return selected.includes(pressed)
+      ? selected.filter((x) => x !== pressed)
+      : [...selected, pressed];
+  if (how === 'range' && last !== null) {
+    const from = order.indexOf(last);
+    const to = order.indexOf(pressed);
+    if (from >= 0 && to >= 0) return rangeOf(order, from, to);
+  }
+  return [pressed];
+}
+
 /**
  * The snippets selected, in the order they were selected, as the library's
  * list selects: a press chooses one, Ctrl adds or takes away, Shift takes
- * the range from where the last press was.
+ * the range from where the last press was (`selectionAfter`). Stacks are
+ * selected as snippets are, and stand among them in the order.
  */
 export class SnippetSelection {
   ids = $state<string[]>([]);
@@ -123,29 +169,14 @@ export class SnippetSelection {
     this.anchor = ids[ids.length - 1] ?? null;
   }
 
-  /** The snippets in `order` from one to another, ending with the second. */
-  #range(order: string[], from: number, to: number): string[] {
-    const [lo, hi] = from < to ? [from, to] : [to, from];
-    const ids = order.slice(lo, hi + 1);
-    return from < to ? ids : ids.reverse();
-  }
-
   /** A snippet pressed, with the keys held. */
   press(id: string, mods: Modifiers, order: string[]) {
-    if (mods.shiftKey && this.anchor) {
-      const a = order.indexOf(this.anchor);
-      const b = order.indexOf(id);
-      if (a >= 0 && b >= 0) {
-        this.ids = this.#range(order, a, b);
-        return;
-      }
-    }
-    if (mods.ctrlKey || mods.metaKey) {
-      this.ids = this.has(id) ? this.ids.filter((x) => x !== id) : [...this.ids, id];
-      this.anchor = id;
-      return;
-    }
-    this.only(id);
+    let how = selectionHow(mods);
+    if (how === 'range' && (!this.anchor || !order.includes(this.anchor) || !order.includes(id)))
+      how = mods.ctrlKey || mods.metaKey ? 'toggle' : 'one';
+    this.ids = selectionAfter(this.ids, order, id, this.anchor, how);
+    // A range goes on from where it began; anything else begins afresh at the press.
+    if (how !== 'range') this.anchor = id;
   }
 
   /**
@@ -181,7 +212,7 @@ export class SnippetSelection {
     }
     if (shift && this.anchor) {
       const a = order.indexOf(this.anchor);
-      this.ids = this.#range(order, a >= 0 ? a : next, next);
+      this.ids = rangeOf(order, a >= 0 ? a : next, next);
     } else this.only(order[next]);
     return order[next];
   }
