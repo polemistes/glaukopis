@@ -54,6 +54,7 @@
     "linux": {
       "deb": {
         "files": {
+          "/usr/bin/glaukopis-snippet": "../packaging/linux/glaukopis-snippet",
           "/usr/bin/glaukopis-note": "../packaging/linux/glaukopis-note",
           "/usr/lib/mozilla/native-messaging-hosts/org.glaukopis.notebook.json": "../packaging/linux/org.glaukopis.notebook.json"
         },
@@ -61,6 +62,7 @@
       },
       "rpm": {
         "files": {
+          "/usr/bin/glaukopis-snippet": "../packaging/linux/glaukopis-snippet",
           "/usr/bin/glaukopis-note": "../packaging/linux/glaukopis-note",
           "/usr/lib/mozilla/native-messaging-hosts/org.glaukopis.notebook.json": "../packaging/linux/org.glaukopis.notebook.json",
           "/usr/lib64/mozilla/native-messaging-hosts/org.glaukopis.notebook.json": "../packaging/linux/org.glaukopis.notebook.json"

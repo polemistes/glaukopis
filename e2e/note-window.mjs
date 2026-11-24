@@ -1,5 +1,5 @@
 // A note written in a window of its own (record 0109): the program is
-// launched with --note in a data folder of the run, with the application not
+// launched with --snippet in a data folder of the run, with the application not
 // running. The window opens with its title, the row over the field, and To
 // the notebook pressed by nothing while it is empty; a list is typed with
 // "- ", a word made bold by Ctrl+B, a picture and a file added through the
@@ -47,9 +47,9 @@ const DOT = Buffer.from([
 
 const FIELD = '[data-note-window-field] .ProseMirror';
 const SEND = '[data-note-window-send]';
-const WINDOW = { args: ['--note'], width: 480, height: 320 };
+const WINDOW = { args: ['--snippet'], width: 480, height: 320 };
 
-/** The window of a note, launched in `dataDir` as the system would start glaukopis --note. */
+/** The window of a note, launched in `dataDir` as the system would start glaukopis --snippet. */
 async function noteWindow(dataDir, more = {}) {
   const win = await App.launch({ dataDir, keepData: true, ...WINDOW, ...more });
   await win.installErrorHook();

@@ -106,7 +106,7 @@ export class App {
   /**
    * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[] }} options
    *
-   * `args` are given to the program, as `--note` for the window of a note (record 0109).
+   * `args` are given to the program, as `--snippet` for the window of a snippet (record 0109).
    */
   static async launch(options = {}) {
     const app = new App();
