@@ -251,6 +251,62 @@ With snippets still as notes are. Selecting with Ctrl and Shift wherever snippet
 
 Checked by: tests of the model (order, nesting, the two rules of reading, undo); a new script for stacks on the surface and in the list; a script that holds a stack of a thousand snippets to be opened and scrolled without a wait; `notebook-surface`, `notebook-boxes`, `phone-notes`.
 
+#### Stage 2, in detail
+
+Read on 2026-11-24 (`model/notebook.svelte.ts`, `boxes.ts`, `places.ts`, `links.ts`, `types.ts`, `page.svelte.ts`, the keys). Names below are those of the code after stage 1.
+
+**What is kept.** The form is not raised in this stage: an earlier device that meets a stack sees its snippets as loose and not placed in the right box, and loses nothing.
+
+- **`stacks`**, a seventh map at the top of the document, by id, each a map: `name` (empty where none is given: the interface then shows *Stack*, until stage 3 names it by the time), `made`, `box` (none for the first, as a snippet's), `at` and `width` on the surface as a card's (`at` none where it is not yet placed and stands at the edge), `folded` (true where its head was folded on the surface), and where it lies in another stack, `in` (that stack's id) and `order`.
+- **On a snippet**, where it lies in a stack: `in` and `order`. `order` is a key of `fractional-indexing`, as a box's, among all that lie directly in that stack, snippets and stacks alike; the snippets are read first and then the stacks, each in its order, ties by id. A snippet in a stack has no `at` (it is taken away when it goes in) and keeps `box` equal to its stack's, written whenever the stack moves, so that an earlier device shows it in the right box.
+- **The rules of reading**, the same on every device, in `model/stacks.ts`:
+  1. An `in` that names no stack there is read as none: what lay in a stack that is gone lies loose in its box, not placed.
+  2. A ring of stacks, each in the next (made in two windows at once), is broken at the stack of the smallest id in it, which is read as lying loose.
+  3. The box of whatever lies in a stack is the box of the stack at the top of it.
+- **The reading**: `notebook.stacks`, a reactive map of `StackRecord` (`id`, `name`, `made`, `box`, `at`, `width`, `folded`, `in`, `snippets` and `stacks`: the ids of what lies directly in it, in their order; `count`: the snippets in it at every depth); and on `SnippetRecord`, `in` (the stack read, or none). Read again only for the stacks touched, as snippets are.
+
+**The changes**, methods of `Notebook` in `model/stacks.ts`, each one step of undo:
+
+| Method | What it does |
+| --- | --- |
+| `stack(ids)` | Makes a stack of the snippets and stacks given, in the order given (the caller gives the order as `joinOrder` does today: on a surface as read, in a list as listed); placed where the first of them lay on the surface, or in the stack the first lay in at its place, or not placed; gives its id. |
+| `putInStack(ids, stack, before)` | Puts snippets and stacks into a stack before the one given, or at its end; a stack is never put into itself or into one under it. |
+| `takeOut(ids, at)` | Takes them out of their stack, loose in its box: placed at `at`, one under another in their order, or not placed where `at` is none. |
+| `takeApart(stack)` | What lay directly in it lies where it was: in its stack, at its place, or on the surface where it lay, one under another, or not placed; the stack goes. |
+| `deleteStacks(ids)` | Deletes them with all they hold, and the links that end at any of it. |
+| `renameStack`, `foldStack` | As named. |
+| `moveToBox(ids, box)` | (Today a snippet's box is set where it is changed; this takes stacks too, with all they hold, and takes them out of a stack they lie in.) Not placed in the new box. |
+
+`deleteBox` sends the stacks of the box to the first box as it sends snippets. **Links** end at a snippet or a stack: `linksOf` reads a link whose ends are either, and `linksTouching` takes stack ids.
+
+**Selecting**, the same in the list, on the surface and at the edge of the surface: a press selects one; Ctrl and a press adds one or takes it away; Shift and a press selects every one from the one pressed last to this, in the order they stand (on the surface as read, as Join reads them). A pure function for it beside `joinOrder` in `page.svelte.ts`, tested. Stacks are selected as snippets are.
+
+**On the surface** (`surface/`):
+
+- **A stack is a column**: its head (its name, how many it holds, the fold, its menu), then its snippets as cards one under another at the stack's width, then the stacks in it set in by a step. Its head drags it whole.
+- **Folded** where its head was folded, and always where it holds more than 24 snippets at every depth: then the head alone, with the count, which opens it alone. Never a card drawn for each of a long stack.
+- **Dropped on a stack's column**, cards go into it at the place between two cards pointed at, shown by a line there while dragging. Dropped on a loose card, nothing: they lie where they are let go.
+- **At the edge**, stacks not placed stand among the snippets as a row with their name and count. Any of those selected dragged onto the ground takes all of them, laid one under another in the order they stood, from where they are let go; dragged onto a stack, they go into it in that order.
+- **A card dragged out of a column** onto the ground is taken out of the stack, there.
+
+**In the list** (`SnippetList`): a stack is a row with its name and count that opens and closes where it stands, its snippets and stacks under it set in. Where a search or tags are on, the list is flat as now, each snippet saying the stack it lies in on its line.
+
+**The column of boxes** (`BoxColumn`): under a box, its stacks that lie loose in it, by name; pressed, a stack is opened alone. Dropped on a box, snippets and stacks are moved to it.
+
+**A stack opened alone**: in the page's main part, where the surface or the list is, with a path at its top (the box, then each stack it lies in, each pressed to go there) and its name, changed in place. What it holds stands as one list in its order, snippets as their rows and stacks as rows that open them alone, drawn only where they are in view (a list of its own in `ui/`, as there is none yet, with the rows of one height, so that nothing is measured: `CLAUDE.md`, *Many of a thing*); reordered and taken out by dragging, a snippet opened as from the list. Back, the path or Escape leave it.
+
+**The menu and the keys** (in `NotebookView`'s menu of what is selected, and of a stack's head): **Stack** (*Lag bunke*), Ctrl+G, where two or more are selected or one stack; **Take apart** (*Løs opp*), Ctrl+Shift+G, on a stack; **Open** on a stack; **Rename**; **Move to** a box; **Delete**, with Undo in the message as snippets have it. Join stays as it is, for snippets alone.
+
+**On the phone** (`phone/`): a stack is a row in the list of a box, with its name and count, that opens to what it holds as a list in the phone's own way, Back leading out; a snippet's menu has **Put in a stack**, a sheet of the stacks of its box. Nothing is placed or dragged on the phone.
+
+**The readable copy** (`notebook/org.ts`): a stack is a heading with its snippets as headings under it, a level down, and its stacks the same way, in their order.
+
+**The words** (English and Bokmål, in `notebook.ftl` and `phone.ftl`): *Stack* / *Bunke* (the name of one without a name), *Stack* / *Lag bunke* (the command), *Take apart* / *Løs opp*, *Put in a stack*, *{ $count } snippets* where they are not there yet, *Stack deleted* with Undo. Few.
+
+**Who builds it**: the model, its tests, the links and the Org copy first (Sonnet, from this section), since the rest builds on its methods; then the page (Opus: the surface, the edge, the list, the column, a stack opened alone, the list of rows in view, selecting) and the phone (Sonnet) side by side. The main thread reads each diff, merges, builds, writes the scripts' runs and the record (0126; stage 1's is 0125).
+
+**The scripts**: `notebook-stacks.mjs` (a stack made by Ctrl+G from cards selected with Ctrl and with Shift, in the list and on the surface; added to by dragging between two cards; reordered, taken apart, deleted and undone; moved to another box; three from the edge put on the surface at once); `notebook-stack-long.mjs` (a stack of a thousand snippets made through the test hook, opened alone, scrolled to its end; the time of each told and held under a second; the surface draws it folded); `phone-notes` gains a stack opened and a snippet put in one.
+
 ### Stage 3 — one thing each
 
 The model of *A snippet*, *Names* and *What is known of a snippet* above, and *What becomes of what is there*: kinds, sources on the snippet, the first reading, names always, the record of what is known; the rule of reading that brings the old shape to the new; the form raised. The page: a text snippet in the editor, an image snippet shown with its name, its sources, what is known of it and the words read in it; the lists with a line or a picture under the name. The ways in each make snippets of one kind, and a stack where a thing holds several. Files that are neither go to Files. The conversion on the way into a text gives text as text; *Put in as a quotation* and *Make a reference* are commands. Join is for texts. The settings get a section *Snippets* with the box that receives and what names begin with, both kept in the document so that every device has them, and the settings of the app on the phone have both too, set there as on a computer (*The settings of Snippets, on every device*). The filters ask for text or image, not for what a note holds. The importers, the Org copy, the search through everything and the phone's page follow the model. The core reads the camera, the size and the direction of a photograph.
