@@ -31,6 +31,8 @@ All three need the same one thing from Snippets, a gathering in order that becom
 11. **How well photographs from a phone are read is no concern now, and images are not straightened.** Nothing is measured or built for either.
 12. **A function takes out of an image what the file says of itself** (Exif and the like), and it is used by itself when a document is anonymized. A library is added for it if one is needed.
 13. **A setting says whether the images Glaukopis captures are JPEG or PNG, with the quality.**
+14. **The app on the phone has a setting for converting photographs for snippets.**
+15. **The box that receives and what names begin with are set in the app on the phone too.**
 
 ## Proposed, and not confirmed
 
@@ -44,7 +46,8 @@ The assistant's, read by the owner in the conversation and not objected to, or c
 6. **A PDF is made of a stack of images directly**, with no project and no typesetting: each image a page, the text read laid unseen under it.
 7. **The order of the stages** below.
 8. **What takes the details out of an image keeps how it looks**, and of a JPEG the picture itself to the byte; the command keeps a new file and leaves the old.
-9. **Which images the setting of JPEG or PNG reaches** (*The images Glaukopis makes*, below): what Glaukopis cuts itself, and the copy it makes of an image to show it; never a file that came as a file, from a computer or a phone, which is kept as it came. PNG where nothing is set, as today.
+9. **Which images the setting of JPEG or PNG reaches** (*The images Glaukopis makes*, below): what Glaukopis cuts itself, and the copy it makes of an image to show it; never a file that came as a file, which is kept as it came unless the phone's own setting says otherwise. PNG where nothing is set, as today.
+10. **What the phone's setting is** (*Photographs on the phone*, below): off until it is turned on; a longest side and a quality; photographs only; the photograph as it came not kept beside the smaller one.
 
 ## What stands in the code today
 
@@ -137,7 +140,23 @@ One rule: **dropped among elements it is an element; dropped in a text it is tex
 - **One place does it**: the application, as it takes a cut into the store. The plugin and the reading of a file go on handing over what they cut without loss, and need no setting of their own.
 - **A cut already kept is not changed** when the setting is.
 - **The copy made to be shown.** An image the web view cannot show (a HEIC, a TIFF) is given a copy to be shown, a PNG today, kept beside the original; of a photograph that copy is several times the size of the photograph. It is an image Glaukopis makes, and follows the setting.
-- **A file that came as a file is kept as it came**: an image added or dropped on a computer, a picture shared to the phone, a photograph taken from the app with the phone's camera. It is the original; a JPEG pressed again loses each time and cannot be had back; and what it says of itself is read from it.
+- **A file that came as a file is kept as it came**: an image added or dropped on a computer, and on the phone whatever its own setting does not reach. It is the original; a JPEG pressed again loses each time and cannot be had back; and what it says of itself is read from it.
+
+### Photographs on the phone
+
+A photograph from a phone is several megabytes, a book of them a gigabyte or more, and all of it is sent through the writer's home on the server.
+
+- **A setting of the app**, in its settings, kept on the phone: photographs are kept **as they are**, which is how it stands until it is changed, or **made smaller**: a JPEG of a longest side and a quality the writer sets (3000 pixels and 85 where they are not set).
+- **What it reaches**: a photograph taken with the camera from the app, and a photograph chosen or shared (a JPEG, a HEIC and their like). An image that is no photograph, as a screenshot in PNG, is kept as it came: made a JPEG, its letters would blur.
+- **When**: on the phone, before the file goes into the store, so that the large one is never sent. What the photograph says of itself is read first and kept in *About*; the smaller one is turned as the photograph was to be.
+- **The photograph as it came is not kept by Glaukopis** once a smaller one is made: that is the point of it. Said in the settings in few words.
+- **One never made larger**: a photograph that is smaller than the setting already is kept as it came. Where the phone cannot read an image, it is kept as it came too.
+
+### The settings of Snippets, on every device
+
+- **The box that receives** and **what names begin with** are kept with the snippets themselves, so they are the same on every device, and each is set on a computer (*Settings › Snippets*) and in the app on the phone (its settings): changed in one place, changed in all.
+- **JPEG or PNG for what Glaukopis cuts** is a setting of the writer's computers, where the cutting is done.
+- **Photographs made smaller** is a setting of the phone, where they are taken.
 
 ### A book from a stack
 
@@ -182,7 +201,7 @@ Checked by: tests of the model (order, nesting, the two rules of reading, undo);
 
 ### Stage 3 — one thing each
 
-The model of *A snippet*, *Names* and *What is known of a snippet* above, and *What becomes of what is there*: kinds, sources on the snippet, the first reading, names always, the record of what is known; the rule of reading that brings the old shape to the new; the form raised. The page: a text snippet in the editor, an image snippet shown with its name, its sources, what is known of it and the words read in it; the lists with a line or a picture under the name. The ways in each make snippets of one kind, and a stack where a thing holds several. Files that are neither go to Files. The conversion on the way into a text gives text as text; *Put in as a quotation* and *Make a reference* are commands. Join is for texts. The settings get a section *Snippets* with the box that receives and what names begin with, both kept in the document so that the phone has them, and the phone's settings show the same. The filters ask for text or image, not for what a note holds. The importers, the Org copy, the search through everything and the phone's page follow the model. The core reads the camera, the size and the direction of a photograph.
+The model of *A snippet*, *Names* and *What is known of a snippet* above, and *What becomes of what is there*: kinds, sources on the snippet, the first reading, names always, the record of what is known; the rule of reading that brings the old shape to the new; the form raised. The page: a text snippet in the editor, an image snippet shown with its name, its sources, what is known of it and the words read in it; the lists with a line or a picture under the name. The ways in each make snippets of one kind, and a stack where a thing holds several. Files that are neither go to Files. The conversion on the way into a text gives text as text; *Put in as a quotation* and *Make a reference* are commands. Join is for texts. The settings get a section *Snippets* with the box that receives and what names begin with, both kept in the document so that every device has them, and the settings of the app on the phone have both too, set there as on a computer (*The settings of Snippets, on every device*). The filters ask for text or image, not for what a note holds. The importers, the Org copy, the search through everything and the phone's page follow the model. The core reads the camera, the size and the direction of a photograph.
 
 The risk of the whole plan is here: it changes what is kept. Before the rule of reading is trusted it is run, in tests, over documents made by the code as it is today, of every shape a note can have, twice over and on two documents apart that are then brought together.
 
@@ -196,9 +215,9 @@ Checked by: tests of the reading of a stack into elements; a new script (a text 
 
 ### Stage 5 — collecting
 
-The plugin: what the page says of itself, the address back to a selection, the same area again, the page whole as a stack; a new version of it, which the owner signs (`packaging/firefox/README.md`). The setting of *The images Glaukopis makes*, and the one place that follows it. The phone: the camera that goes on, what is known of the phone and the photograph, and a file that is neither refused in words. The window's words and what it sends.
+The plugin: what the page says of itself, the address back to a selection, the same area again, the page whole as a stack; a new version of it, which the owner signs (`packaging/firefox/README.md`). The setting of *The images Glaukopis makes*, and the one place that follows it. The phone: the camera that goes on, what is known of the phone and the photograph, a file that is neither refused in words, and the setting of *Photographs on the phone*. The window's words and what it sends.
 
-Checked by: `notebook-plugin`, the plugin's own tests, the trial in a real Firefox as record 0102 has it; `phone-collect` and `e2e/android/collect.mjs`, `share.mjs`.
+Checked by: `notebook-plugin`, the plugin's own tests, the trial in a real Firefox as record 0102 has it; `phone-collect` and `e2e/android/collect.mjs`, `share.mjs`; tests of the smaller photograph (its size, its quality, how it is turned, that what it said of itself is kept with the snippet, that a PNG and a small photograph are left as they came).
 
 ### Stage 6 — a book from a stack
 
@@ -232,7 +251,6 @@ The seven other languages offered are translated in a round, each message with i
 - **The trash for snippets** (the owner's word of 2026-11-23): still to come, and stacks go into it as snippets do.
 - **Straightening photographed pages, and anything for how well a phone's photographs are read** (decision 11).
 - **Images in a shared project**, which go to the others as they are: only a document anonymized is cleaned.
-- **Smaller photographs from the phone.** A book of three hundred photographs is a gigabyte or more, all of it sent through the writer's home on the server. A choice on the phone to keep photographs taken in the app at a smaller size would answer that; it is not built while photographs from a phone are no concern (decision 11), and is the owner's to ask for.
 
 ## For the owner
 

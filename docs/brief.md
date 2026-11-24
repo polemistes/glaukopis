@@ -2152,3 +2152,14 @@ And then:
   originals, and that the setting reaches what Glaukopis cuts itself and
   the copy it makes of an image to show it. In the plan as proposed, not
   confirmed.
+
+And of the phone:
+
+> Please make a setting in the phone app about converting photos for snippets. Make sure the prefix and box settings are also available in the phone app.
+
+- **The app on the phone has a setting for converting photographs for
+  snippets.** The plan makes it a choice between photographs as they are
+  and photographs made smaller, with a longest side and a quality, for
+  photographs only; proposed, not confirmed.
+- **What names begin with and the box that receives are set in the app on
+  the phone too**, the same on every device.
