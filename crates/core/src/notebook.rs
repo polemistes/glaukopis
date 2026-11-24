@@ -7,6 +7,7 @@
 //! notebook/updates.log    changes since, each in a record (see `history`)
 //! notebook/history/       earlier states, thinned as they age
 //! notebook/notebook.json  how many notes there are, the files they hold, when it was saved
+//! notebook/before-snippets/  the folder as it was before its notes were reshaped into snippets
 //! ```
 //!
 //! It is not a project: it is in no list, nobody is told of projects when it
@@ -50,6 +51,19 @@ pub use facts::{Facts, Place, facts, facts_of};
 
 /// What is said of the notebook when its state is saved.
 const INFO: &str = "notebook.json";
+
+/// The folder, in the notebook's own, that keeps the notebook as it was on
+/// disk before its notes of the old shape were first brought to the shape
+/// of snippets (`docs/plans/snippets-and-stacks.md`, stage 3, rule 8).
+pub const BEFORE_SNIPPETS: &str = "before-snippets";
+/// Where that folder is copied to before it is whole.
+const BEFORE_SNIPPETS_UNFINISHED: &str = "before-snippets.unfinished";
+/// What of the notebook's folder is not kept with it: the kept folder
+/// itself, and the readable copy's pictures and files, which are the store's
+/// files over again and are not touched by the reshaping (`readable`), and
+/// the pieces of files on their way into the store (`pieces`).
+const NOT_KEPT_BEFORE: [&str; 5] =
+    [BEFORE_SNIPPETS, BEFORE_SNIPPETS_UNFINISHED, readable::PICTURES, readable::FILES, pieces::FOLDER];
 
 /// The notebook's document where it is kept.
 #[derive(Debug)]
@@ -171,6 +185,32 @@ impl Notebook {
         write_atomic(&path, serde_json::to_string_pretty(&info)?.as_bytes())
     }
 
+    /// Keeps the notebook's folder as it is on disk in `before-snippets/` of
+    /// it, once: where that is there already, nothing is done, and where the
+    /// folder is not there, nothing was ever kept to be lost. It is copied
+    /// under another name and given its own when it is whole, every file on
+    /// the disk first, so that a copy cut off is never taken for a whole one;
+    /// one cut off before is taken away first. No change is added or state
+    /// saved while it is copied. Gives whether it was kept now.
+    pub fn keep_before_snippets(&self) -> Result<bool> {
+        let _writing = self.hold();
+        let kept = self.dir.join(BEFORE_SNIPPETS);
+        if kept.exists() || !self.dir.is_dir() {
+            return Ok(false);
+        }
+        let unfinished = self.dir.join(BEFORE_SNIPPETS_UNFINISHED);
+        if unfinished.exists() {
+            fs::remove_dir_all(&unfinished).context(|| tr!("io-removing", path = &unfinished))?;
+        }
+        copy_folder(&self.dir, &unfinished, &NOT_KEPT_BEFORE)?;
+        fs::rename(&unfinished, &kept).context(|| tr!("io-replacing", path = &kept))?;
+        #[cfg(unix)]
+        if let Ok(dir) = fs::File::open(&self.dir) {
+            let _ = dir.sync_all();
+        }
+        Ok(true)
+    }
+
     /// The files the notes held, by their hashes, when the notebook was last
     /// saved or it was last said (`say_held`); none where neither was done,
     /// or what was said cannot be read.
@@ -178,6 +218,30 @@ impl Notebook {
         let Ok(text) = fs::read_to_string(self.dir.join(INFO)) else { return Vec::new() };
         serde_json::from_str::<Info>(&text).map(|info| info.files).unwrap_or_default()
     }
+}
+
+/// Copies a folder and everything in it to `to`, which is made, every file
+/// on the disk before this returns; of the folder's own entries, those named
+/// in `leaving` are left out. A link is copied as what it points to.
+fn copy_folder(from: &Path, to: &Path, leaving: &[&str]) -> Result<()> {
+    fs::create_dir_all(to).context(|| tr!("io-creating", path = to))?;
+    for entry in fs::read_dir(from).context(|| tr!("io-reading", path = from))? {
+        let entry = entry.context(|| tr!("io-reading", path = from))?;
+        let name = entry.file_name();
+        if name.to_str().is_some_and(|n| leaving.contains(&n)) {
+            continue;
+        }
+        let source = entry.path();
+        let target = to.join(&name);
+        let meta = fs::metadata(&source).context(|| tr!("io-reading", path = &source))?;
+        if meta.is_dir() {
+            copy_folder(&source, &target, &[])?;
+        } else {
+            fs::copy(&source, &target).context(|| tr!("io-copying", path = &source))?;
+            fs::File::open(&target).and_then(|file| file.sync_all()).context(|| tr!("io-flushing", path = &target))?;
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -234,6 +298,47 @@ mod tests {
         assert_eq!(fs::read(entry.path()).unwrap(), b"1");
         notebook.save_state(b"3", &Summary::default()).unwrap();
         assert_eq!(kept(&notebook), 1, "not twice within the interval");
+    }
+
+    #[test]
+    fn the_folder_is_kept_as_it_was_before_snippets_once_and_without_the_copies_of_the_store() {
+        let (_tmp, notebook) = notebook();
+        assert!(!notebook.keep_before_snippets().unwrap(), "nothing to keep where nothing was written");
+        assert!(!notebook.dir().exists(), "and nothing is made");
+
+        notebook.save_state(b"STATE", &Summary { notes: 1, files: vec![] }).unwrap();
+        notebook.append(b"one", 1).unwrap();
+        let dir = notebook.dir().to_owned();
+        fs::create_dir_all(dir.join("inbox/1")).unwrap();
+        fs::write(dir.join("inbox/1/item.json"), b"{}").unwrap();
+        fs::write(dir.join(readable::ORG), b"* Note").unwrap();
+        fs::create_dir_all(dir.join(readable::PICTURES)).unwrap();
+        fs::write(dir.join(readable::PICTURES).join("a.png"), b"picture").unwrap();
+        fs::create_dir_all(dir.join(readable::FILES)).unwrap();
+        fs::write(dir.join(readable::FILES).join("thesis.pdf"), b"file").unwrap();
+        fs::create_dir_all(dir.join(pieces::FOLDER)).unwrap();
+        fs::write(dir.join(pieces::FOLDER).join("t"), b"piece").unwrap();
+        // A copy cut off before is not taken for a whole one.
+        fs::create_dir_all(dir.join(BEFORE_SNIPPETS_UNFINISHED)).unwrap();
+        fs::write(dir.join(BEFORE_SNIPPETS_UNFINISHED).join("half"), b"half").unwrap();
+
+        assert!(notebook.keep_before_snippets().unwrap());
+        let kept = dir.join(BEFORE_SNIPPETS);
+        assert_eq!(fs::read(kept.join(STATE)).unwrap(), b"STATE");
+        assert_eq!(Notebook::at(&kept).load().unwrap(), notebook.load().unwrap(), "the document as it was");
+        assert!(kept.join(INFO).exists());
+        assert_eq!(fs::read(kept.join("inbox/1/item.json")).unwrap(), b"{}");
+        assert_eq!(fs::read(kept.join(readable::ORG)).unwrap(), b"* Note");
+        for left in [readable::PICTURES, readable::FILES, pieces::FOLDER, BEFORE_SNIPPETS, BEFORE_SNIPPETS_UNFINISHED] {
+            assert!(!kept.join(left).exists(), "{left} is not kept");
+        }
+        assert!(!dir.join(BEFORE_SNIPPETS_UNFINISHED).exists(), "the half copy is gone");
+
+        // Once: what is written after is not kept over it.
+        notebook.append(b"two", 2).unwrap();
+        assert!(!notebook.keep_before_snippets().unwrap());
+        assert_eq!(Notebook::at(&kept).load().unwrap().updates, vec![b"one".to_vec()]);
+        assert_eq!(notebook.load().unwrap().updates, vec![b"one".to_vec(), b"two".to_vec()]);
     }
 
     #[test]

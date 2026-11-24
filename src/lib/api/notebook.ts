@@ -93,6 +93,14 @@ export const notebookSaveState = (document: Uint8Array, summary: NotebookSummary
   call<void>('notebook_save_state', withHead({ summary }, document));
 
 /**
+ * Keeps the notebook's folder as it is on disk in `notebook/before-snippets/`,
+ * once, before its notes of the old shape are first brought to the shape of
+ * snippets; gives whether it was kept now (not where it was kept before, or
+ * nothing was ever written). Fails where it could not be kept.
+ */
+export const notebookKeepBefore = () => call<boolean>('notebook_keep_before');
+
+/**
  * Writes the readable copy of the notebook into its folder: `notebook.org`,
  * with the pictures its notes show (by their hashes) in `pictures/` and
  * the files they hold in `files/`, each by the name given. A copy to be

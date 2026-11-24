@@ -200,6 +200,7 @@ pub fn run() {
             commands::notebook::notebook_load,
             commands::notebook::notebook_append,
             commands::notebook::notebook_save_state,
+            commands::notebook::notebook_keep_before,
             commands::notebook::notebook_take_files,
             commands::notebook::notebook_take_image,
             commands::notebook::notebook_file,

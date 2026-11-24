@@ -661,22 +661,25 @@ export class Notebook {
     for (const id of ids) this.#waiting.add(id);
     const keep = this.#told.keepBefore;
     if (!keep) return Promise.resolve();
-    this.#keeping ??= keep().then(
-      () => {
-        this.#kept = true;
-        this.#keeping = null;
-        const waiting = [...this.#waiting];
-        this.#waiting.clear();
-        if (!this.#closed) this.#reshape(waiting);
-      },
-      (error) => {
-        this.#keeping = null;
-        console.error(
-          'the notes of the old shape are left as they are: the folder of the notebook could not be kept as it was before',
-          error,
-        );
-      },
-    );
+    // Asked within the promise, so that what fails at once fails as what fails later.
+    this.#keeping ??= Promise.resolve()
+      .then(() => keep())
+      .then(
+        () => {
+          this.#kept = true;
+          this.#keeping = null;
+          const waiting = [...this.#waiting];
+          this.#waiting.clear();
+          if (!this.#closed) this.#reshape(waiting);
+        },
+        (error) => {
+          this.#keeping = null;
+          console.error(
+            'the notes of the old shape are left as they are: the folder of the notebook could not be kept as it was before',
+            error,
+          );
+        },
+      );
     return this.#keeping;
   }
 

@@ -7,11 +7,22 @@
  * yet written is. A moment after its whole state is saved, its readable
  * copy is written into its folder as Org (`org.ts`). Which files its snippets
  * hold is said to the core as that changes (`sayHeld`).
+ *
+ * Before notes of the old shape are first brought to the shape of snippets
+ * (`model/reshape.ts`), the core keeps the notebook's folder as it is on
+ * disk (`notebookKeepBefore`), and the notebook is given to whoever asked for
+ * it once they are. Where the folder cannot be kept, nothing is reshaped:
+ * the notebook is opened as it is, the notes of the old shape read as they
+ * were, and it is tried again when it is next opened, or when a note of the
+ * old shape next arrives. Reshaping without it would change what the writer
+ * has collected with nothing kept to go back to; not opening the notebook
+ * would keep the writer from all of it for a fault of the disk.
  */
 
 import {
   notebookAppend,
   notebookHold,
+  notebookKeepBefore,
   notebookLoad,
   notebookReadableWrite,
   notebookSaveState,
@@ -142,6 +153,8 @@ class TheNotebook {
         throw new LaterForm(t('notebook-later'));
       notebook = this.#made(said);
       notebook.load(loaded.state, loaded.updates);
+      // Brought to the shape of snippets once the folder from before is kept, or left as it is.
+      await notebook.reshaped;
     } catch (error) {
       // Asked again, it listens again.
       unlisten();
@@ -207,6 +220,7 @@ class TheNotebook {
             console.warn('the files a snippet holds could not be said to the store', error),
           );
         },
+        keepBefore: () => notebookKeepBefore(),
       },
     );
   }
