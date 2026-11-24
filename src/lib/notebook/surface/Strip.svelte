@@ -2,10 +2,12 @@
   /**
    * The strip at the left edge of a surface: the snippets of the box that are
    * not yet put anywhere, the newest on top, each a small card with its name
-   * or how it begins and its first picture. A snippet is dragged from here
-   * onto the ground with the application's own dragging
-   * (`ui/drag.svelte.ts`); a card let go over the strip is taken off the
-   * ground, which the surface sees for itself.
+   * or how it begins and its first picture. What is pressed here is selected
+   * as cards are, with Ctrl and Shift (the surface says how); any of those
+   * selected dragged from here takes all of them, in the order they stand,
+   * with the application's own dragging (`ui/drag.svelte.ts`); a card let go
+   * over the strip is taken off the ground, which the surface sees for
+   * itself.
    */
   import Thumb from '$lib/files/Thumb.svelte';
   import { t } from '$lib/i18n';
@@ -25,7 +27,10 @@
     domPrefix: string;
     /** The strip itself, for the surface to know where it is. */
     element?: HTMLElement;
-    onpress: (event: PointerEvent, id: string) => void;
+    /** A press, to be selected as the surface selects; gives whether the one pressed is selected after it. */
+    onpress: (event: PointerEvent, id: string) => boolean;
+    /** A press without a key, not a drag: the one pressed alone is selected. */
+    onalone: (id: string) => void;
     onopen: (id: string) => void;
   }
 
@@ -38,6 +43,7 @@
     domPrefix,
     element = $bindable(),
     onpress,
+    onalone,
     onopen,
   }: Props = $props();
 
@@ -54,12 +60,17 @@
   function press(event: PointerEvent, snippet: SnippetRecord) {
     if (event.button !== 0) return;
     event.stopPropagation();
-    onpress(event, snippet.id);
-    startDrag(event, () => ({
-      kind: SNIPPET_UNPLACED,
-      data: { notebook, snippet: snippet.id } satisfies UnplacedPayload,
-      label: titleOf(snippet),
-    }));
+    if (!onpress(event, snippet.id)) return;
+    startDrag(event, () => {
+      // What is selected when the drag begins, in the order it stands here.
+      const ids = snippets.filter((n) => selection.includes(n.id)).map((n) => n.id);
+      if (!ids.includes(snippet.id)) return null;
+      return {
+        kind: SNIPPET_UNPLACED,
+        data: { notebook, ids } satisfies UnplacedPayload,
+        label: ids.length === 1 ? titleOf(snippet) : t('notebook-selected', { count: ids.length }),
+      };
+    });
   }
 </script>
 
@@ -78,6 +89,9 @@
         aria-label={title}
         data-unplaced={snippet.id}
         onpointerdown={(e) => press(e, snippet)}
+        onclick={(e) => {
+          if (!e.shiftKey && !e.ctrlKey && !e.metaKey) onalone(snippet.id);
+        }}
         ondblclick={(e) => {
           e.stopPropagation();
           onopen(snippet.id);

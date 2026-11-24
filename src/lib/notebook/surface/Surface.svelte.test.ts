@@ -374,4 +374,33 @@ describe('the surface of a box', () => {
     s.card(a)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     expect(s.context[1].sort()).toEqual([a, b].sort());
   });
+
+  it('selects with Shift every card from the one pressed last, as they are read, the strip after them', () => {
+    let a = '';
+    let b = '';
+    let c = '';
+    let d = '';
+    const s = setUp((nb) => {
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      c = nb.addSnippet({ name: 'C', at: { x: 0, y: 300 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 400, y: 0 } });
+      d = nb.addSnippet({ name: 'D' });
+    });
+    pointer(s.card(a)!, 'pointerdown', 510, 410);
+    pointer(s.card(a)!, 'pointerup', 510, 410);
+    pointer(s.card(c)!, 'pointerdown', 510, 710, { shiftKey: true });
+    pointer(s.card(c)!, 'pointerup', 510, 710, { shiftKey: true });
+    expect(s.selection()).toEqual([a, b, c]);
+    // In the strip too, from the same place.
+    const item = s.target.querySelector<HTMLElement>(`[data-unplaced="${d}"]`)!;
+    pointer(item, 'pointerdown', 20, 20, { shiftKey: true });
+    pointer(item, 'pointerup', 20, 20, { shiftKey: true });
+    expect(s.selection()).toEqual([a, b, c, d]);
+    // Ctrl takes one away, and a press without a key selects one alone.
+    pointer(item, 'pointerdown', 20, 20, { ctrlKey: true });
+    expect(s.selection()).toEqual([a, b, c]);
+    pointer(s.card(b)!, 'pointerdown', 910, 410);
+    pointer(s.card(b)!, 'pointerup', 910, 410);
+    expect(s.selection()).toEqual([b]);
+  });
 });

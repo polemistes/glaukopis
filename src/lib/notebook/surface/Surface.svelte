@@ -22,6 +22,7 @@
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
   import type { Notebook } from '../model/notebook.svelte';
+  import { readingOrder, selectionAfter, selectionHow } from '../page.svelte';
   import { CARD_WIDTH, cardHeight, cardWidth } from '../model/places';
   import type { SnippetRecord, Point } from '../model/types';
   import { takeFiles } from '../taking';
@@ -105,6 +106,10 @@
   const placed = $derived(parted.placed);
   const unplaced = $derived(parted.unplaced);
   const selected = $derived(new Set(selection));
+  /** The order cards stand in, for a range taken with Shift: on the ground as they are read, then the strip. */
+  const order = $derived([...readingOrder(placed), ...unplaced.map((n) => n.id)]);
+  /** Where a range taken with Shift begins: the card pressed last without Shift. */
+  let anchor: string | null = null;
   const movingIds = $derived(new Set(moving?.ids ?? []));
 
   /** Where a card is shown: where it lies, or where it is being moved to. */
@@ -194,6 +199,27 @@
     selectedLink = null;
   }
 
+  /**
+   * A press on a card or in the strip selects as a press does wherever
+   * snippets stand: alone, with Ctrl one more or one less, with Shift all
+   * from the one pressed last. A press without a key on one already
+   * selected keeps what is selected, to be dragged together. Gives whether
+   * the one pressed is selected after it.
+   */
+  function pressSelect(event: PointerEvent, id: string): boolean {
+    const how = selectionHow(event);
+    if (how === 'one') {
+      if (!selected.has(id)) select([id]);
+      anchor = id;
+      return true;
+    }
+    const next = selectionAfter(selection, order, id, anchor, how);
+    // A range goes on from where it began; anything else begins afresh at the press.
+    if (how !== 'range' || anchor === null || !order.includes(anchor)) anchor = id;
+    select(next);
+    return next.includes(id);
+  }
+
   function overStrip(clientX: number, clientY: number): boolean {
     const r = strip?.getBoundingClientRect();
     return (
@@ -209,16 +235,8 @@
     event.stopPropagation();
     focus();
     selectedLink = null;
-    const toggled = event.ctrlKey || event.metaKey;
-    if (toggled) {
-      if (selected.has(id)) {
-        select(selection.filter((s) => s !== id));
-        return;
-      }
-      select([...selection, id]);
-    } else if (!selected.has(id)) {
-      select([id]);
-    }
+    const plain = selectionHow(event) === 'one';
+    if (!pressSelect(event, id)) return;
     const ids = placed.filter((n) => n.id === id || selection.includes(n.id)).map((n) => n.id);
     const start = { x: event.clientX, y: event.clientY };
     const el = event.currentTarget as HTMLElement;
@@ -238,7 +256,7 @@
       const m = moving;
       moving = null;
       if (!moved || !m) {
-        if (!toggled) select([id]);
+        if (plain) select([id]);
         return;
       }
       notebook.checkpoint();
@@ -461,12 +479,11 @@
       void filesDropped(event.payload.data as string[], at);
       return;
     }
-    const id = unplacedOf(event.payload, notebook);
-    if (!id || overStrip(event.x, event.y)) return;
-    notebook.checkpoint();
-    notebook.place([{ id, at: letGoAt(at) }]);
-    notebook.checkpoint();
-    select([id]);
+    const ids = unplacedOf(event.payload, notebook);
+    if (!ids || overStrip(event.x, event.y)) return;
+    // Laid one under another in the order they stood, from where they were let go: one step of undo.
+    notebook.takeOut(ids, letGoAt(at));
+    select(ids);
     focus();
   }
 
@@ -625,10 +642,9 @@
       onpress={(event, id) => {
         focus();
         selectedLink = null;
-        if (event.ctrlKey || event.metaKey)
-          select(selected.has(id) ? selection.filter((s) => s !== id) : [...selection, id]);
-        else select([id]);
+        return pressSelect(event, id);
       }}
+      onalone={(id) => select([id])}
       {onopen}
     />
   {/if}
