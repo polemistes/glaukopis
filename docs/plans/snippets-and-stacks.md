@@ -29,7 +29,8 @@ All three need the same one thing from Snippets, a gathering in order that becom
 9. **The stack** (*bunke*): a gathering of snippets that has "much of what elements have, but not what pertains to a map", in which one may lie under another, and which goes into a map as an element. A snippet lies in one place: loose in its box or in one stack.
 10. **The box keeps its name** and stays what it is. One box receives, as now.
 11. **How well photographs from a phone are read is no concern now, and images are not straightened.** Nothing is measured or built for either.
-12. **A function takes out of an image what the file says of itself** (Exif and the like), and it is used by itself when a document is anonymized.
+12. **A function takes out of an image what the file says of itself** (Exif and the like), and it is used by itself when a document is anonymized. A library is added for it if one is needed.
+13. **A setting says whether the images Glaukopis captures are JPEG or PNG, with the quality.**
 
 ## Proposed, and not confirmed
 
@@ -43,6 +44,7 @@ The assistant's, read by the owner in the conversation and not objected to, or c
 6. **A PDF is made of a stack of images directly**, with no project and no typesetting: each image a page, the text read laid unseen under it.
 7. **The order of the stages** below.
 8. **What takes the details out of an image keeps how it looks**, and of a JPEG the picture itself to the byte; the command keeps a new file and leaves the old.
+9. **Which images the setting of JPEG or PNG reaches** (*The images Glaukopis makes*, below): what Glaukopis cuts itself, and the copy it makes of an image to show it; never a file that came as a file, from a computer or a phone, which is kept as it came. PNG where nothing is set, as today.
 
 ## What stands in the code today
 
@@ -128,6 +130,15 @@ One rule: **dropped among elements it is an element; dropped in a text it is tex
 - **From a file read**: as now, a text snippet or an image snippet with the reference and the page.
 - **Import from other programs**: a note of one kind is a snippet; a note of text and pictures a stack named as the note; its other files go to Files, in a folder named as the import.
 
+### The images Glaukopis makes
+
+- **What it makes**: an area of a page cut by the plugin, an image of a page drawn by the plugin, the images of a page taken whole, a part marked in a PDF or an image read in Glaukopis. Each is a PNG today. They have no original: what Glaukopis keeps is all there is, so its kind is the writer's to set.
+- **The setting**, in *Settings › Snippets*, following the writer to every computer: **PNG** or **JPEG**, and for JPEG the **quality**, 1 to 100, 90 where it is not set. PNG has no quality: it loses nothing. PNG is what is made until the writer says otherwise.
+- **One place does it**: the application, as it takes a cut into the store. The plugin and the reading of a file go on handing over what they cut without loss, and need no setting of their own.
+- **A cut already kept is not changed** when the setting is.
+- **The copy made to be shown.** An image the web view cannot show (a HEIC, a TIFF) is given a copy to be shown, a PNG today, kept beside the original; of a photograph that copy is several times the size of the photograph. It is an image Glaukopis makes, and follows the setting.
+- **A file that came as a file is kept as it came**: an image added or dropped on a computer, a picture shared to the phone, a photograph taken from the app with the phone's camera. It is the original; a JPEG pressed again loses each time and cannot be had back; and what it says of itself is read from it.
+
 ### A book from a stack
 
 - **Read text** on a stack, or on images selected, reads each image as an image is read today, and keeps the words with it. *Make text of it* puts, after each image, a text snippet of the words read, with the image's sources.
@@ -142,7 +153,7 @@ A photograph carries, inside the file, where and when it was taken and with what
 - **Used by itself when a document is anonymized**: where *Anonymize the front page* is on in Look (the format's `title.anonymous`, which already leaves the contributors out), every image of the document goes into it as such a copy, in every kind of document made (the PDF by Typst and by LaTeX, Word, Writer, EPUB, HTML, and what goes through Pandoc), in the preview as in the export. The copies are made where the document is made; the store is not touched.
 - **A command on an image**, in Files and on an image snippet, does the same for one image, kept as a new file as the image editor keeps what it changes.
 - What Snippets knows of a snippet (*About*) is its own record and stays; it was never in any document.
-- It is done without a new dependency where it can be; a new one is asked of the owner first.
+- A library is added for it where one is needed (the owner's word).
 
 ### What becomes of what is there
 
@@ -185,7 +196,7 @@ Checked by: tests of the reading of a stack into elements; a new script (a text 
 
 ### Stage 5 — collecting
 
-The plugin: what the page says of itself, the address back to a selection, the same area again, the page whole as a stack; a new version of it, which the owner signs (`packaging/firefox/README.md`). The phone: the camera that goes on, what is known of the phone and the photograph, and a file that is neither refused in words. The window's words and what it sends.
+The plugin: what the page says of itself, the address back to a selection, the same area again, the page whole as a stack; a new version of it, which the owner signs (`packaging/firefox/README.md`). The setting of *The images Glaukopis makes*, and the one place that follows it. The phone: the camera that goes on, what is known of the phone and the photograph, and a file that is neither refused in words. The window's words and what it sends.
 
 Checked by: `notebook-plugin`, the plugin's own tests, the trial in a real Firefox as record 0102 has it; `phone-collect` and `e2e/android/collect.mjs`, `share.mjs`.
 
@@ -221,6 +232,7 @@ The seven other languages offered are translated in a round, each message with i
 - **The trash for snippets** (the owner's word of 2026-11-23): still to come, and stacks go into it as snippets do.
 - **Straightening photographed pages, and anything for how well a phone's photographs are read** (decision 11).
 - **Images in a shared project**, which go to the others as they are: only a document anonymized is cleaned.
+- **Smaller photographs from the phone.** A book of three hundred photographs is a gigabyte or more, all of it sent through the writer's home on the server. A choice on the phone to keep photographs taken in the app at a smaller size would answer that; it is not built while photographs from a phone are no concern (decision 11), and is the owner's to ask for.
 
 ## For the owner
 

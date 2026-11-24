@@ -2138,3 +2138,17 @@ carries its place and its camera inside the file into every document:
   itself when a document is anonymized. The plan takes that to be where
   *Anonymize the front page* is on in Look, and adds a command for one
   image; both are a stage of their own.
+
+And then:
+
+> If a library is needed, add it. We should have a setting for choosing jpg or png, with quality settings, for the images captured by Glaukopis. What do you think about images sent from the phone, added from image files?
+
+- **A library may be added** for taking the details out of images, where
+  one is needed.
+- **A setting chooses JPEG or PNG, with the quality, for the images
+  Glaukopis captures.**
+- Asked what it thinks of images sent from the phone and added from
+  files, the assistant answered that they are kept as they came, being the
+  originals, and that the setting reaches what Glaukopis cuts itself and
+  the copy it makes of an image to show it. In the plan as proposed, not
+  confirmed.
