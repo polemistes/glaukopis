@@ -1,6 +1,11 @@
 <script lang="ts" module>
-  /** What is searched for, kept while the page lives: a snippet opened and left finds the list as it was. */
-  const finding = $state({ query: '' });
+  import type { SnippetKind } from '$lib/notebook/model/types';
+
+  /**
+   * What is searched for and the kind asked for, kept while the page lives: a
+   * snippet opened and left finds the list as it was.
+   */
+  const finding = $state<{ query: string; kind: SnippetKind | null }>({ query: '', kind: null });
 </script>
 
 <script lang="ts">
@@ -9,9 +14,9 @@
    * that finds, the filter's button and the settings' button; under it the
    * line, where something waits or is wrong; then the snippets and the stacks
    * that lie loose, newest first, in the box in view (a stack is opened to
-   * what it holds); where words are asked for or a tag is on, the snippets
-   * found, flat, each saying its stack; and *New snippet*, a round button at
-   * the foot, over the list.
+   * what it holds); where words are asked for, a tag is on or a kind is
+   * asked for, the snippets found, flat, each saying its stack; and *New
+   * snippet*, a round button at the foot, over the list.
    */
   import ListFilter from '@lucide/svelte/icons/list-filter';
   import NotebookPen from '@lucide/svelte/icons/notebook-pen';
@@ -45,10 +50,12 @@
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
   const tagsOn = $derived(notebook ? tagsInView(pageView.tags, notebook.tags) : []);
   const shown = $derived(
-    notebook ? listOf(notebook, finding.query, { box: inView, tags: tagsOn }) : [],
+    notebook
+      ? listOf(notebook, finding.query, { box: inView, tags: tagsOn, kind: finding.kind })
+      : [],
   );
-  /** How many of the filters are on: a box in view, and each tag. */
-  const on = $derived((inView === null ? 0 : 1) + tagsOn.length);
+  /** How many of the filters are on: a box in view, each tag, and a kind. */
+  const on = $derived((inView === null ? 0 : 1) + tagsOn.length + (finding.kind === null ? 0 : 1));
 
   /**
    * A text snippet, named as names are (what names begin with and the time),
@@ -158,7 +165,13 @@
     >
       <Plus size={26} />
     </button>
-    <FilterSheet {notebook} open={filtering} onclose={() => (filtering = false)} />
+    <FilterSheet
+      {notebook}
+      open={filtering}
+      kind={finding.kind}
+      onkind={(kind) => (finding.kind = kind)}
+      onclose={() => (filtering = false)}
+    />
   {/if}
 </section>
 

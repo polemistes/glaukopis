@@ -65,3 +65,7 @@ phone-way-shared = Delt fra en app
 phone-way-camera = Tatt med kamera
 phone-way-read = Lest i en fil
 phone-way-import = Importert
+# Over valgene i filteret som snevrer snuttene inn til en slags: tekst eller bilde.
+phone-kind = Type
+phone-kind-text = Tekst
+phone-kind-image = Bilde

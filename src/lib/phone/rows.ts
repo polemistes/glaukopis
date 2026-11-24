@@ -1,21 +1,25 @@
 /**
  * What a row of the phone's list says of a snippet, beyond what a row of the
- * computer's list says (`rowOf`): the source of what it took in, in a line,
- * and its tags. A row on a phone is pressed to open its snippet, and says more
- * than one on a computer, where the snippet is shown beside the list. A stack
- * is a row too, which opens to what it holds (stage 2 of
- * `docs/plans/snippets-and-stacks.md`): what is in a list, and of what it is
- * made, is here as well.
+ * computer's list says (`rowOf`): a line of what it holds, since a name that
+ * is a time says nothing of that (of a text its first words, of an image the
+ * first words read in it where it has been read; its picture is shown small
+ * at the right), the source it came from, in a line, and its tags. A row on a
+ * phone is pressed to open its snippet, and says more than one on a computer,
+ * where the snippet is shown beside the list. A stack is a row too, which
+ * opens to what it holds (stage 2 of `docs/plans/snippets-and-stacks.md`):
+ * what is in a list, and of what it is made, is here as well.
  */
 
 import { t } from '$lib/i18n';
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
-import type { SnippetRecord, StackRecord } from '$lib/notebook/model/types';
+import type { SnippetKind, SnippetRecord, StackRecord } from '$lib/notebook/model/types';
 import { chipsOf, rowOf, type SnippetRow } from '$lib/notebook/page.svelte';
 import { sourceLabel } from '$lib/notebook/sources';
 
 /** A snippet in its row on the phone. */
 export interface PhoneRow extends SnippetRow {
+  /** What it holds, in a line: of a text how it begins, of an image the first words read in it; empty where it holds none, or where the title already says how it begins. */
+  words: string;
   /** The source of the first of what it took in, in a line; *No source* where that has none; none where it took in nothing. */
   source: string | null;
   /** Its tags, as words are sorted. */
@@ -28,9 +32,31 @@ export function sourceOf(notebook: Notebook, snippet: SnippetRecord): string | n
   return first ? sourceLabel(first.source) : null;
 }
 
+/** How many signs of the words read in an image a row says. */
+const READ = 120;
+
+/**
+ * What a snippet holds, in a line: of a text how it begins (the notebook has
+ * read it so), of an image the first words read in it, where it has been read
+ * on a computer. Empty for a snippet that has no name, which is shown by how it
+ * begins already: the same words are not said twice.
+ */
+export function wordsOf(notebook: Notebook, snippet: SnippetRecord): string {
+  if (!snippet.name) return '';
+  if (snippet.kind !== 'image') return snippet.begins;
+  const read = snippet.image ? (notebook.files.get(snippet.image.hash)?.text ?? '') : '';
+  const words = read.replace(/\s+/g, ' ').trim();
+  return words.length <= READ ? words : `${words.slice(0, READ - 1).trimEnd()}…`;
+}
+
 /** A snippet in its row on the phone. */
 export function phoneRowOf(notebook: Notebook, snippet: SnippetRecord): PhoneRow {
-  return { ...rowOf(snippet), source: sourceOf(notebook, snippet), tags: snippet.tags };
+  return {
+    ...rowOf(snippet),
+    words: wordsOf(notebook, snippet),
+    source: sourceOf(notebook, snippet),
+    tags: snippet.tags,
+  };
 }
 
 // =====================================================================
@@ -65,17 +91,21 @@ function newer(a: { made: string; id: string }, b: { made: string; id: string })
  * The snippets and stacks in view, as the list shows them. With no words
  * asked for and no tag on, the loose snippets and the loose stacks of the
  * box in view (of every box where none is), the newest first, as they are
- * made; what lies in a stack is shown by opening it. With words or a tag the
- * list is flat, as a search is: every snippet found, each saying the stack it
- * lies in, and no stacks, which have neither words nor tags to be found by.
+ * made; what lies in a stack is shown by opening it. With words, a tag or a
+ * kind the list is flat, as a search is: every snippet found, each saying the
+ * stack it lies in, and no stacks, which have neither words nor tags nor a
+ * kind of their own to be found by.
  */
 export function listOf(
   notebook: Notebook,
   query: string,
-  within: { box: string | null; tags: string[] },
+  within: { box: string | null; tags: string[]; kind?: SnippetKind | null },
 ): Item[] {
-  const flat = query.trim() !== '' || within.tags.length > 0;
-  const found = notebook.find(query, within);
+  const kind = within.kind ?? null;
+  const flat = query.trim() !== '' || within.tags.length > 0 || kind !== null;
+  const found = notebook
+    .find(query, within)
+    .filter((snippet) => kind === null || snippet.kind === kind);
   if (flat)
     return found.map((snippet) => ({
       kind: 'snippet',

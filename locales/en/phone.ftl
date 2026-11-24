@@ -65,3 +65,7 @@ phone-way-shared = Shared from an app
 phone-way-camera = Photographed
 phone-way-read = Read in a file
 phone-way-import = Imported
+# Over the choices in the filter that narrow the snippets to a kind: text or image.
+phone-kind = Kind
+phone-kind-text = Text
+phone-kind-image = Image

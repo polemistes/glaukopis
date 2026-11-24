@@ -1,25 +1,48 @@
 <script lang="ts">
   /**
    * What the snippets on the phone are narrowed to, in a sheet from the bottom:
-   * all snippets or one box, the one in view marked; and the tags, each with
-   * how many snippets have it, pressed on and off. Kept on the device as the
-   * computer's page keeps them (`page-view.svelte.ts`). Of the computer's
-   * other filters none is here.
+   * all snippets or one box, the one in view marked; the kind, text or image,
+   * pressed on and off; and the tags, each with how many snippets have it,
+   * pressed on and off. The box and the tags are kept on the device as the
+   * computer's page keeps them (`page-view.svelte.ts`); the kind is kept by
+   * the list, for as long as the page lives. Of the computer's other filters
+   * none is here.
    */
   import Box from '@lucide/svelte/icons/box';
   import Check from '@lucide/svelte/icons/check';
+  import ImageIcon from '@lucide/svelte/icons/image';
   import Inbox from '@lucide/svelte/icons/inbox';
   import Layers from '@lucide/svelte/icons/layers';
   import Tag from '@lucide/svelte/icons/tag';
+  import TextIcon from '@lucide/svelte/icons/type';
   import { languages, t } from '$lib/i18n';
   import type { Notebook } from '$lib/notebook/model/notebook.svelte';
+  import type { SnippetKind } from '$lib/notebook/model/types';
   import { boxInView, boxName, tagsInView, toggledTag } from '$lib/notebook/page.svelte';
   import { pageView } from '$lib/notebook/page-view.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Sheet from './Sheet.svelte';
 
-  let { notebook, open, onclose }: { notebook: Notebook; open: boolean; onclose: () => void } =
-    $props();
+  let {
+    notebook,
+    open,
+    kind,
+    onkind,
+    onclose,
+  }: {
+    notebook: Notebook;
+    open: boolean;
+    /** The kind the snippets are narrowed to; none for both. */
+    kind: SnippetKind | null;
+    /** A kind pressed: the one chosen, or none where the one that was on is pressed again. */
+    onkind: (kind: SnippetKind | null) => void;
+    onclose: () => void;
+  } = $props();
+
+  const KINDS = [
+    { kind: 'text', label: () => t('phone-kind-text'), icon: TextIcon },
+    { kind: 'image', label: () => t('phone-kind-image'), icon: ImageIcon },
+  ] as const;
 
   const inView = $derived(boxInView(pageView.box, notebook.boxes));
   const tagsOn = $derived(tagsInView(pageView.tags, notebook.tags));
@@ -54,6 +77,22 @@
         <Icon size={18} strokeWidth={1.6} />
         <span class="name">{boxName(b)}</span>
         {#if inView === b.id}<Check size={18} />{/if}
+      </button>
+    {/each}
+
+    <h3 class="overline">{t('phone-kind')}</h3>
+    {#each KINDS as item (item.kind)}
+      <button
+        type="button"
+        class="item"
+        class:on={kind === item.kind}
+        aria-pressed={kind === item.kind}
+        data-phone-filter-kind={item.kind}
+        onclick={() => onkind(kind === item.kind ? null : item.kind)}
+      >
+        <item.icon size={18} strokeWidth={1.6} />
+        <span class="name">{item.label()}</span>
+        {#if kind === item.kind}<Check size={18} />{/if}
       </button>
     {/each}
 
