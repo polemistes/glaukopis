@@ -33,6 +33,8 @@ All three need the same one thing from Snippets, a gathering in order that becom
 13. **A setting says whether the images Glaukopis captures are JPEG or PNG, with the quality.**
 14. **The app on the phone has a setting for converting photographs for snippets.**
 15. **The box that receives and what names begin with are set in the app on the phone too.**
+16. **Several snippets are selected and put on the surface at once**: one by one with Ctrl held, a range with Shift held, "as normal".
+17. **Catching on the phone takes no more presses than is normal, and each way of it is plain.** A text snippet that is done leads back to the list. Many photographs can be taken in a row, with a count of how many have been taken in view.
 
 ## Proposed, and not confirmed
 
@@ -48,6 +50,8 @@ The assistant's, read by the owner in the conversation and not objected to, or c
 8. **What takes the details out of an image keeps how it looks**, and of a JPEG the picture itself to the byte; the command keeps a new file and leaves the old.
 9. **Which images the setting of JPEG or PNG reaches** (*The images Glaukopis makes*, below): what Glaukopis cuts itself, and the copy it makes of an image to show it; never a file that came as a file, which is kept as it came unless the phone's own setting says otherwise. PNG where nothing is set, as today.
 10. **What the phone's setting is** (*Photographs on the phone*, below): off until it is turned on; a longest side and a quality; photographs only; the photograph as it came not kept beside the smaller one.
+11. **One way of photographing, not two** (*Catching on the phone*, below): the camera stays open, counts, and is left by *Done*. It is a camera screen of the app's own, for which the app asks leave to use the camera.
+12. **A thing shared from another app is kept at once**, said in a short message, and the writer is left where they were; nothing of Glaukopis opens.
 
 ## What stands in the code today
 
@@ -106,6 +110,7 @@ Collected when it is collected, never asked for, and shown as a plain list under
 - **A box** is as it is: a surface, or a list, with what is not yet placed at its edge.
 - **A stack** lies in a box, on its surface where it is put. It has a name and what it holds in order: its snippets first, then the stacks in it, as an element's text stands before its sub-elements. A snippet or a stack lies in one place.
 - **Made** from snippets selected (*Stack*, in the menu and by a key), and added to by dragging a card onto it, at the place pointed at. Dropping one loose card on another makes nothing: a stack is never made by accident.
+- **Selecting is the same wherever snippets stand**: a press selects one, with Ctrl held it adds one or takes it away, with Shift held it selects from the one pressed last to this one. So also among those not yet placed at the edge of a surface, where today Ctrl alone works and one card is dragged at a time: any of those selected dragged takes all of them, and they are laid on the ground where they are let go, one under another in the order they stood, or go into a stack in that order. One step of undo.
 - **On the surface** it is a column under its name: its cards one under another, the stacks in it set in. Its head folds it. A stack that holds more than a screenful is drawn folded, with how many it holds, and is never drawn card by card there (`CLAUDE.md`, *Many of a thing*).
 - **Opened alone**, from its head or from the column of boxes, where the stacks of a box stand under it: its snippets in order as a list that draws only what is in view, reordered by dragging, each opened as a snippet is. Here stand what is done to the whole: into a project, the reading of text, a PDF.
 - **Taken apart**, its snippets lie loose where it was. **Deleted**, it goes with what it holds, with Undo in the message as for snippets.
@@ -127,7 +132,7 @@ One rule: **dropped among elements it is an element; dropped in a text it is tex
 ### Collecting
 
 - **The plugin**: the page's own words about itself, the address back to a selection, an image's address and caption (above). *The same area again*: the area marked last in this tab is cut again with one key, and what is cut so lies in one stack. *The page whole* arrives as a stack: its texts in order with the images the page lets be drawn between them; images it does not let be drawn are left out and counted. Nothing is fetched, as now.
-- **The phone**: *Photograph* goes on until Back, and what was taken in one go lies in one stack; a picture or a screenshot shared is an image snippet, words shared a text snippet; the model of the phone and what the photograph says of itself are kept. A file that is neither is not taken, and the app says so: a phone has no Files.
+- **The phone**: see *Catching on the phone* below. What was photographed in one go lies in one stack; a picture or a screenshot shared is an image snippet, words shared a text snippet; the model of the phone and what the photograph says of itself are kept. A file that is neither is not taken, and the app says so: a phone has no Files.
 - **The window** (`glaukopis --note`): where one writes a text snippet. With pictures in it, it arrives as a stack of its text and its pictures in order.
 - **On the page**: New snippet, a paste, files dropped. A file that is neither text nor image is put in Files, said in a message with **Show**.
 - **From a file read**: as now, a text snippet or an image snippet with the reference and the page.
@@ -151,6 +156,23 @@ A photograph from a phone is several megabytes, a book of them a gigabyte or mor
 - **When**: on the phone, before the file goes into the store, so that the large one is never sent. What the photograph says of itself is read first and kept in *About*; the smaller one is turned as the photograph was to be.
 - **The photograph as it came is not kept by Glaukopis** once a smaller one is made: that is the point of it. Said in the settings in few words.
 - **One never made larger**: a photograph that is smaller than the setting already is kept as it came. Where the phone cannot read an image, it is kept as it came too.
+
+### Catching on the phone
+
+Each way of catching begins with one press in the list of snippets, where the ways stand in a row at the bottom, and ends in the list, with what was caught at its top. Nothing is asked on the way: no name, no box, no question whether to keep. What is caught lies in the box that receives, named as the names are.
+
+| Way | Presses | What happens |
+| --- | --- | --- |
+| **Write** | One to begin, one to end | An empty text snippet with the keyboard up. **Done** leads back to the list; so does Back. What is written is kept as it is written, so there is nothing to send. One left empty is not kept. |
+| **Photograph** | One to begin, one for each photograph, one to end | The camera opens at once and stays open. Each press of the shutter takes a photograph and the camera is ready for the next. A **count** of those taken stands in view, beside the last one small, which is pressed to be looked at and deleted. **Done** leads back to the list; so does Back, and both keep what was taken. One photograph is an image snippet; several are one stack. |
+| **Picture** | One to begin, then the system's own choosing | Pictures already on the phone, one or several chosen at once; several are one stack. |
+| **Shared from another app** | None after Glaukopis is chosen | Kept at once, said in a short message; the writer stays in the app they were in. |
+| ***New snippet* on the icon** | As *Write* | Done or Back leaves the app, since it was entered from outside. |
+
+- **One way of photographing.** A choice between one photograph and many, made before the camera opens, costs everybody a press and is chosen wrongly half the time. With one way, a single photograph is three presses (Photograph, the shutter, Done), which is what the system's camera asks today (Photograph, the shutter, its own confirming), and each further photograph is one.
+- **A camera screen of the app's own.** Today *Photograph* hands over to the system's camera, which takes one photograph, asks whether it is to be kept, and can show no count and no Done. The app's own screen shows what the camera sees, the shutter, the count and Done. The app then asks leave to use the camera, once, as Android has it; today it asks for none.
+- **How it is built**: tried first with the camera the web view gives, which adds nothing to the app; where its photographs are smaller than the phone's camera makes them, or it fails on a phone the app is to run on, in the Android part with Android's own camera library, a dependency for Android alone, where the volume keys can be the shutter as well.
+- **A snippet opened from the list** is as now: its own place, left by Back.
 
 ### The settings of Snippets, on every device
 
@@ -195,7 +217,7 @@ Checked by: the scripts `notebook*`, `note-window`, `phone-notes`, `phone-note`,
 
 ### Stage 2 — stacks
 
-With snippets still as notes are. The document gains `stacks` and, on a snippet and on a stack, the stack it lies in and its order there. Read with care: a stack that is gone leaves its snippets loose and not placed in its box; two stacks each in the other are parted by a rule that every device reads the same. The surface draws a stack as a column, folded where it is long; the list draws it as a group; the column of boxes shows the stacks of a box; a stack is opened alone. Stack, add by dragging, reorder, take apart, delete, name, move to another box with all it holds. Links end at stacks too. The phone lists a stack as a row that opens to what it holds, and moves a snippet into one. The readable copy as Org has a stack as a heading with what it holds under it.
+With snippets still as notes are. Selecting with Ctrl and Shift wherever snippets stand, and several put on the surface at once. The document gains `stacks` and, on a snippet and on a stack, the stack it lies in and its order there. Read with care: a stack that is gone leaves its snippets loose and not placed in its box; two stacks each in the other are parted by a rule that every device reads the same. The surface draws a stack as a column, folded where it is long; the list draws it as a group; the column of boxes shows the stacks of a box; a stack is opened alone. Stack, add by dragging, reorder, take apart, delete, name, move to another box with all it holds. Links end at stacks too. The phone lists a stack as a row that opens to what it holds, and moves a snippet into one. The readable copy as Org has a stack as a heading with what it holds under it.
 
 Checked by: tests of the model (order, nesting, the two rules of reading, undo); a new script for stacks on the surface and in the list; a script that holds a stack of a thousand snippets to be opened and scrolled without a wait; `notebook-surface`, `notebook-boxes`, `phone-notes`.
 
@@ -215,7 +237,7 @@ Checked by: tests of the reading of a stack into elements; a new script (a text 
 
 ### Stage 5 — collecting
 
-The plugin: what the page says of itself, the address back to a selection, the same area again, the page whole as a stack; a new version of it, which the owner signs (`packaging/firefox/README.md`). The setting of *The images Glaukopis makes*, and the one place that follows it. The phone: the camera that goes on, what is known of the phone and the photograph, a file that is neither refused in words, and the setting of *Photographs on the phone*. The window's words and what it sends.
+The plugin: what the page says of itself, the address back to a selection, the same area again, the page whole as a stack; a new version of it, which the owner signs (`packaging/firefox/README.md`). The setting of *The images Glaukopis makes*, and the one place that follows it. The phone: *Catching on the phone* whole (the row of ways in the list, Write with Done, the camera screen with its count, several pictures chosen, a thing shared kept at once), what is known of the phone and the photograph, a file that is neither refused in words, and the setting of *Photographs on the phone*. The presses of each way are counted by the scripts, so that none grows. The window's words and what it sends.
 
 Checked by: `notebook-plugin`, the plugin's own tests, the trial in a real Firefox as record 0102 has it; `phone-collect` and `e2e/android/collect.mjs`, `share.mjs`; tests of the smaller photograph (its size, its quality, how it is turned, that what it said of itself is kept with the snippet, that a PNG and a small photograph are left as they came).
 
@@ -248,6 +270,7 @@ The seven other languages offered are translated in a round, each message with i
 - **The presentation**: a kind of document in which each element is a page, and a choice for each page of how what is on it stands. It is a matter of documents, not of Snippets, and gets a plan of its own. This plan leaves it what it needs: a stack of stacks that becomes its elements.
 - **Cutting an area of the screen outside the browser**, which no window of Glaukopis can know the page of.
 - **Cropping on the phone**, beyond what Android's own sharing of a screenshot gives.
+- **Naming, tagging or choosing a box while catching on the phone**: all of it is done afterwards, on the snippet.
 - **The trash for snippets** (the owner's word of 2026-11-23): still to come, and stacks go into it as snippets do.
 - **Straightening photographed pages, and anything for how well a phone's photographs are read** (decision 11).
 - **Images in a shared project**, which go to the others as they are: only a document anonymized is cleaned.

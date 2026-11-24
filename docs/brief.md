@@ -2163,3 +2163,20 @@ And of the phone:
   photographs only; proposed, not confirmed.
 - **What names begin with and the box that receives are set in the app on
   the phone too**, the same on every device.
+
+And two details more:
+
+> Just two more details. As it is now, it is not possible to add more than one note from a box onto the serface at once. It should be possible to select one by one by holding ctrl or a range by holding shift, as normal. Make sure the operation of catching snippets on the phone is stream lined so each form of catching is intutive and reqires no more key presses than normal. Like, when adding a text snippet and pressing apply or send or whatever it will be called, we go back to the snippet list, and with photos there should be two modes, one for many photos in a row, and one for taking one photo. Or perhaps just one mode, with a button saying that one is finished, but there must be an indicator of how many photos has been taken. What do you think?
+
+- **Several snippets are selected and put on the surface at once**, one by
+  one with Ctrl and a range with Shift, as is normal.
+- **Catching on the phone is streamlined**: each way plain, and no more
+  presses than is normal. A text snippet that is done leads back to the
+  list. Photographs can be taken many in a row, with a count of those
+  taken in view.
+- Asked whether two ways of photographing or one, the assistant answered
+  one: the camera stays open, counts, and is left by *Done*, which costs a
+  single photograph no press more than the system's camera does today. It
+  needs a camera screen of the app's own, and leave to use the camera. In
+  the plan as proposed, not confirmed; so is that a thing shared from
+  another app is kept at once with nothing opened.
