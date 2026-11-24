@@ -6,7 +6,8 @@
  * everything lands, has the fixed id `first`: it is always there, whether
  * or not the document holds a record of it, stands first, cannot be
  * deleted, and is named by the interface until it is given a name. A snippet
- * keeps its box under `box`, and none for the first.
+ * keeps its box under `box`, and none for the first; a stack does the same
+ * (`stacks.ts`).
  *
  * One box receives what is made outside the notebook's page (a snippet
  * written in a window of its own, what the plugin for Firefox hands over,
@@ -143,14 +144,18 @@ export const boxChanges = {
     });
   },
 
-  /** Deletes a box, not the first: its snippets go to the first, and are not put anywhere there. */
+  /**
+   * Deletes a box, not the first: its snippets and its stacks go to the
+   * first, and are not put anywhere there. What lies in a stack has the box
+   * of the stack written on it (`stacks.ts`), and goes with it.
+   */
   deleteBox(this: Notebook, id: string) {
     if (id === FIRST_BOX || !this.yBoxes.has(id)) return;
     this.transact(() => {
-      for (const n of this.ySnippets.values())
-        if (n.get('box') === id) {
-          n.delete('box');
-          n.delete('at');
+      for (const part of [...this.ySnippets.values(), ...this.yStacks.values()])
+        if (part.get('box') === id) {
+          part.delete('box');
+          part.delete('at');
         }
       this.yBoxes.delete(id);
     });
@@ -174,24 +179,5 @@ export const boxChanges = {
   /** The snippets of a box, the newest first. */
   snippetsIn(this: Notebook, box: string): SnippetRecord[] {
     return this.list.filter((n) => n.box === box);
-  },
-
-  /** Moves snippets to a box: one that was in another is not put anywhere in this one. */
-  moveToBox(this: Notebook, ids: string[], box: string) {
-    if (box !== FIRST_BOX && !this.yBoxes.has(box)) return;
-    const moving = ids.filter((id) => {
-      const record = this.snippets.get(id);
-      return record && record.box !== box;
-    });
-    if (!moving.length) return;
-    this.transact(() => {
-      for (const id of moving) {
-        const n = this.ySnippets.get(id);
-        if (!n) continue;
-        if (box === FIRST_BOX) n.delete('box');
-        else n.set('box', box);
-        n.delete('at');
-      }
-    });
   },
 };

@@ -12,13 +12,16 @@
  * by id, where words taken in came from and how they read when they were
  * taken; `files`, by the hash of a file a snippet holds, what it is called and
  * where it came from; `boxes`, by id, what snippets lie in (`boxes.ts`); and
- * `links`, by id, between snippets, as a project's (`links.ts`). From stage 4
- * a seventh: `starts`, the starting texts of new snippets (`starts.ts`); a
- * snippet taken in from elsewhere says it has not been looked at (`seen`),
- * and a file what was read in it (`text`).
+ * `links`, by id, between snippets and stacks, as a project's (`links.ts`).
+ * From stage 4 a seventh: `starts`, the starting texts of new snippets
+ * (`starts.ts`); a snippet taken in from elsewhere says it has not been
+ * looked at (`seen`), and a file what was read in it (`text`). And
+ * `stacks`, by id, in which snippets and stacks lie in order (`stacks.ts`,
+ * which has the rules the document is read by); a snippet says which stack
+ * it lies in (`in`) and where (`order`).
  *
- * What changes boxes, places, tags and links, and joins snippets, stands in
- * modules of its own beside this, as a project's changes stand in
+ * What changes boxes, places, tags, links and stacks, and joins snippets,
+ * stands in modules of its own beside this, as a project's changes stand in
  * `changing/`, and is taken in below.
  *
  * Nothing outside this writes to the document, except the editors, which
@@ -52,6 +55,15 @@ import {
   type Met,
 } from './pieces';
 import { cardWidth, heightOf, placeChanges, pointOf, widthOf } from './places';
+import {
+  Placing,
+  rawStackOf,
+  recordsOf,
+  stackChanges,
+  standingOf,
+  type RawStack,
+  type Standing,
+} from './stacks';
 import { startChanges, startsOf } from './starts';
 import { cleanTag, TagCounts, tagChanges, tagsIn } from './tags';
 import type {
@@ -64,6 +76,7 @@ import type {
   Point,
   Source,
   SourceChange,
+  StackRecord,
   StartRecord,
   TagCount,
   Went,
@@ -235,10 +248,18 @@ type TagChanges = typeof tagChanges;
 type SnippetLinkChanges = typeof snippetLinkChanges;
 type JoinChanges = typeof joinChanges;
 type StartChanges = typeof startChanges;
+type StackChanges = typeof stackChanges;
 
-/** What changes boxes, places, tags and links, and joins snippets, in modules beside this: its methods, which it takes in below. */
+/** What changes boxes, places, tags, links and stacks, and joins snippets, in modules beside this: its methods, which it takes in below. */
 export interface Notebook
-  extends BoxChanges, PlaceChanges, TagChanges, SnippetLinkChanges, JoinChanges, StartChanges {}
+  extends
+    BoxChanges,
+    PlaceChanges,
+    TagChanges,
+    SnippetLinkChanges,
+    JoinChanges,
+    StartChanges,
+    StackChanges {}
 
 export class Notebook {
   readonly doc: Y.Doc;
@@ -249,6 +270,7 @@ export class Notebook {
   readonly yBoxes: Y.Map<Y.Map<unknown>>;
   readonly yLinks: Y.Map<Y.Map<unknown>>;
   readonly yStarts: Y.Map<Y.Map<unknown>>;
+  readonly yStacks: Y.Map<Y.Map<unknown>>;
   readonly undoManager: Y.UndoManager;
   /** Who is in the texts: nobody else is ever there, but the editor asks. */
   readonly awareness: Awareness;
@@ -258,6 +280,8 @@ export class Notebook {
   readonly sources = new SvelteMap<string, Source>();
   readonly passages = new SvelteMap<string, Passage>();
   readonly files = new SvelteMap<string, HeldFile>();
+  /** The stacks, as the rules of reading have them (`stacks.ts`), by their ids. */
+  readonly stacks = new SvelteMap<string, StackRecord>();
   /** The boxes: the first, then the rest in their order. */
   boxes = $state.raw<BoxRecord[]>([{ id: FIRST_BOX, name: '', order: '' }]);
   /** The box that receives what is made outside the notebook's page (`boxes.ts`). */
@@ -279,6 +303,12 @@ export class Notebook {
   readonly #told: NotebookTold;
   /** For each snippet, what was read of it beside its record. */
   #readings = new Map<string, Reading>();
+  /** The stacks as the document says, where each stands by the rules of reading, and which snippets lie in each (`stacks.ts`). */
+  #rawStacks = new Map<string, RawStack>();
+  #standing = new Map<string, Standing>();
+  #placing = new Placing();
+  /** The stacks whose snippets came, went or moved since their records were made. */
+  #dirty = new Set<string>();
   #tagCounts = new TagCounts();
   #closed = false;
 
@@ -290,6 +320,7 @@ export class Notebook {
     this.yFiles = this.doc.getMap('files');
     this.yBoxes = this.doc.getMap('boxes');
     this.yLinks = this.doc.getMap('links');
+    this.yStacks = this.doc.getMap('stacks');
     this.awareness = new Awareness(this.doc);
     this.#told = told;
     const readable = persistence?.readable?.bind(persistence);
@@ -312,7 +343,15 @@ export class Notebook {
     );
 
     this.undoManager = new Y.UndoManager(
-      [this.ySnippets, this.ySources, this.yPassages, this.yFiles, this.yBoxes, this.yLinks],
+      [
+        this.ySnippets,
+        this.ySources,
+        this.yPassages,
+        this.yFiles,
+        this.yBoxes,
+        this.yLinks,
+        this.yStacks,
+      ],
       { trackedOrigins: new Set<unknown>([LOCAL, ySyncPluginKey]), captureTimeout: 600 },
     );
     const stacks = () => {
@@ -349,6 +388,7 @@ export class Notebook {
           texts.add(where.snippet);
       }
       for (const id of touched) this.#readSnippet(id, texts.has(id));
+      this.#publishDirty();
       this.#tagsRead();
       if (comeOrGone) this.#readLinks();
       if (local) this.#enterFiles(texts);
@@ -362,12 +402,15 @@ export class Notebook {
         if (event.target === this.yBoxes)
           for (const key of (event as Y.YMapEvent<unknown>).keysChanged) changed.add(key);
       if (!changed.size) return;
+      // A stack in a box that came or went has the box it stands in now.
+      this.#readStacks();
       for (const [id, n] of this.ySnippets) {
         const box = n.get('box');
         if (typeof box === 'string' && changed.has(box)) this.#readSnippet(id, false);
       }
     });
     this.yLinks.observeDeep(() => this.#readLinks());
+    this.yStacks.observeDeep(() => this.#readStacks());
     this.yStarts = this.doc.getMap('starts');
     this.undoManager.addToScope(this.yStarts);
     this.yStarts.observeDeep(() => (this.starts = startsOf(this.yStarts)));
@@ -511,14 +554,72 @@ export class Notebook {
     this.snippets.clear();
     this.#readings.clear();
     this.#tagCounts.clear();
+    this.stacks.clear();
+    this.#placing.clear();
+    this.#rawStacks = new Map();
+    this.#standing = new Map();
+    this.#readStacks();
     for (const id of this.ySnippets.keys()) this.#readSnippet(id);
+    this.#dirty.clear();
+    this.#publishStacks(null);
     this.#tagsRead();
     this.#readLinks();
     this.starts = startsOf(this.yStarts);
   }
 
   #readLinks() {
-    this.links = linksOf(this.yLinks, this.ySnippets);
+    this.links = linksOf(this.yLinks, this.ySnippets, this.yStacks);
+  }
+
+  /**
+   * Reads the stacks again, all of them, which are few: where each stands by
+   * the rules of reading, and what lies in each. The snippets of a stack that
+   * came, went or has another box are read again (not all snippets: those
+   * the stack holds); a link to a stack that came or went is read again.
+   */
+  #readStacks() {
+    const raw = new Map<string, RawStack>();
+    for (const [id, value] of this.yStacks) {
+      const stack = rawStackOf(id, value);
+      if (stack) raw.set(id, stack);
+    }
+    const before = this.#standing;
+    const known = this.#rawStacks;
+    const standing = standingOf(raw, (box) => this.yBoxes.has(box));
+    this.#rawStacks = raw;
+    this.#standing = standing;
+    for (const id of new Set([...before.keys(), ...standing.keys()]))
+      if (before.get(id)?.box !== standing.get(id)?.box)
+        for (const snippet of this.#placing.among(id)) this.#readSnippet(snippet, false);
+    this.#dirty.clear();
+    this.#publishStacks(null);
+    if (raw.size !== known.size || [...raw.keys()].some((id) => !known.has(id))) this.#readLinks();
+  }
+
+  /** Makes the records of the stacks asked for (all, with none asked for), where they say otherwise than before; those that are gone are taken away. */
+  #publishStacks(only: Iterable<string> | null) {
+    if (only === null)
+      for (const id of [...this.stacks.keys()])
+        if (!this.#rawStacks.has(id)) this.stacks.delete(id);
+    const ids = only === null ? null : [...only];
+    if (ids) for (const id of ids) if (!this.#rawStacks.has(id)) this.stacks.delete(id);
+    const made = recordsOf(this.#rawStacks, this.#standing, this.#placing, ids, this.stacks);
+    for (const [id, record] of made) this.stacks.set(id, record);
+  }
+
+  /** The records of the stacks whose snippets came, went or moved, and of every stack they lie in. */
+  #publishDirty() {
+    if (!this.#dirty.size) return;
+    const ids = new Set<string>();
+    for (const id of this.#dirty)
+      for (
+        let at: string | null = id;
+        at !== null && !ids.has(at);
+        at = this.#standing.get(at)?.in ?? null
+      )
+        ids.add(at);
+    this.#dirty.clear();
+    this.#publishStacks(ids);
   }
 
   /** The list of tags made anew, where the tags of a snippet changed. */
@@ -596,6 +697,7 @@ export class Notebook {
     const before = this.snippets.get(id);
     if (!(n instanceof Y.Map)) {
       if (before) this.#tagCounts.change(before.tags, []);
+      for (const stack of this.#placing.set(id, null, '')) this.#dirty.add(stack);
       this.snippets.delete(id);
       this.#readings.delete(id);
       return;
@@ -623,6 +725,11 @@ export class Notebook {
     const box = n.get('box');
     const tags = tagsIn(n);
     this.#tagCounts.change(before?.tags ?? [], tags);
+    // Where it lies in a stack, if that is a stack there is: in its box, and with no place of its own on the ground.
+    const saidIn = n.get('in');
+    const stack = typeof saidIn === 'string' && saidIn ? saidIn : null;
+    for (const dirty of this.#placing.set(id, stack, str(n.get('order')))) this.#dirty.add(dirty);
+    const standing = stack === null ? undefined : this.#standing.get(stack);
     this.snippets.set(id, {
       id,
       name,
@@ -633,8 +740,13 @@ export class Notebook {
       holds: read.holds,
       sources: read.sources,
       picture: read.picture,
-      box: typeof box === 'string' && this.yBoxes.has(box) ? box : FIRST_BOX,
-      at: pointOf(n.get('at')),
+      box: standing
+        ? standing.box
+        : typeof box === 'string' && this.yBoxes.has(box)
+          ? box
+          : FIRST_BOX,
+      in: standing ? stack : null,
+      at: standing ? null : pointOf(n.get('at')),
       width: widthOf(n.get('width')),
       height: heightOf(n.get('height')),
       tags,
@@ -788,7 +900,7 @@ export class Notebook {
     return id;
   }
 
-  /** Deletes snippets, and their links with them. */
+  /** Deletes snippets, and their links with them. (Stacks are deleted by `deleteStacks`.) */
   deleteSnippets(ids: string[]) {
     this.transact(() => {
       for (const link of linksTouching(this.yLinks, new Set(ids))) this.yLinks.delete(link);
@@ -1071,4 +1183,5 @@ Object.assign(
   snippetLinkChanges,
   joinChanges,
   startChanges,
+  stackChanges,
 );
