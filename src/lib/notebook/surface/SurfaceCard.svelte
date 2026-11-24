@@ -8,11 +8,14 @@
    * under that it is cut with a fade. Its right edge makes it wider or
    * narrower, its lower edge shows more or less of the snippet, the corner
    * between them does both, and two presses on any of them give back the
-   * usual; the handle at its foot draws a link. What a press means is the
-   * surface's (`Surface.svelte`).
+   * usual; the handle at its foot draws a link. In a stack's column it is
+   * as wide as the column, and only its lower edge is dragged. Its height is
+   * measured with the others of the surface, together (`measuring`). What a
+   * press means is the surface's (`Surface.svelte`).
    */
   import { t } from '$lib/i18n';
   import type { Notebook } from '../model/notebook.svelte';
+  import type { Measuring } from '$lib/project/diagram/measuring';
   import type { SnippetRecord, Point } from '../model/types';
   import SnippetPieces from '../SnippetPieces.svelte';
   import type { CardEdge } from './geometry';
@@ -30,9 +33,11 @@
     target: boolean;
     /** It is being moved. */
     moving: boolean;
+    /** It stands in a stack's column, as wide as the column. */
+    inColumn?: boolean;
     domId: string;
-    /** Its height, measured as it is drawn. */
-    onsize: (id: string, height: number) => void;
+    /** What measures the cards of the surface together, once they are drawn. */
+    measuring: Measuring;
     onpress: (event: PointerEvent, id: string) => void;
     onopen: (id: string) => void;
     /** An edge or the corner pressed, to be dragged. */
@@ -51,8 +56,9 @@
     selected,
     target,
     moving,
+    inColumn = false,
     domId,
-    onsize,
+    measuring,
     onpress,
     onopen,
     onresize,
@@ -68,25 +74,28 @@
 
   const empty = $derived(!snippet.name && !snippet.pieces.length);
 
-  // Its height told whenever it changes, pictures that arrive too; and
-  // whether what it holds is cut.
+  // Its height told with the others whenever it changes, pictures that arrive too.
   $effect(() => {
-    if (!card || !frame || !inner) return;
-    const [c, f, i] = [card, frame, inner];
-    const id = snippet.id;
+    if (!card) return;
+    return measuring.watch(snippet.id, card);
+  });
+
+  // Whether what it holds is cut, which is its own and tells nothing.
+  $effect(() => {
+    if (!frame || !inner) return;
+    const [f, i] = [frame, inner];
     const measure = () => {
-      onsize(id, c.offsetHeight);
       cut = i.offsetHeight > f.clientHeight + 1;
     };
-    // Measured in the next frame, not within the watcher's own call: what is
-    // told may change what is drawn, and a change of size seen there again
-    // would be a loop to the browser.
+    // Read in the next frame, not within the watcher's own call: what is read
+    // may change what is drawn, and a change of size seen there again would
+    // be a loop to the browser.
     let frameAsked = 0;
     const watch = new ResizeObserver(() => {
       cancelAnimationFrame(frameAsked);
       frameAsked = requestAnimationFrame(measure);
     });
-    watch.observe(c);
+    watch.observe(f);
     watch.observe(i);
     measure();
     return () => {
@@ -94,6 +103,17 @@
       watch.disconnect();
     };
   });
+
+  /** The edges dragged: in a column, only the lower one. */
+  const edges = $derived(
+    inColumn
+      ? ([['bottom', 'edge-bottom']] as const)
+      : ([
+          ['right', 'edge'],
+          ['bottom', 'edge-bottom'],
+          ['corner', 'corner'],
+        ] as const),
+  );
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
@@ -104,6 +124,7 @@
   class:selected
   class:target
   class:moving
+  class:in-column={inColumn}
   class:sized={height !== null}
   role="option"
   aria-selected={selected}
@@ -131,7 +152,7 @@
       {/if}
     </div>
   </div>
-  {#each [['right', 'edge'], ['bottom', 'edge-bottom'], ['corner', 'corner']] as const as [edge, name] (edge)}
+  {#each edges as [edge, name] (edge)}
     <span
       class={name}
       role="presentation"
@@ -178,6 +199,9 @@
   }
   .card:hover {
     border-color: var(--line-strong);
+  }
+  .card.in-column {
+    box-shadow: none;
   }
   /* A snippet taken in and not yet looked at: a dot at the corner of its card. */
   .unseen {

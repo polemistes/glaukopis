@@ -4,6 +4,7 @@
  * for the menu of an association (`project/associations.ts`).
  */
 
+import { t } from '$lib/i18n';
 import type { LinkHolder } from '$lib/project/associations';
 import { associationDrawn, type DrawnAssociation } from '$lib/project/diagram/lines';
 import { associationCurve, edgePoint } from '$lib/project/diagram/layout';
@@ -12,13 +13,23 @@ import type { Notebook } from '../model/notebook.svelte';
 import type { Point } from '../model/types';
 import type { CardBox } from './geometry';
 
-/** The links of which both ends are cards of the surface, drawn between their boxes. */
-export function linksDrawn(links: LinkRecord[], boxes: Map<string, CardBox>): DrawnAssociation[] {
+/**
+ * The links of which both ends are on the surface, drawn between their
+ * boxes: a card's, or a stack's column. An end that is not drawn itself, as
+ * what lies in a folded stack, is drawn at what it lies in that is
+ * (`drawnAs`); a link of which both ends are drawn as one is not drawn.
+ */
+export function linksDrawn(
+  links: LinkRecord[],
+  boxes: Map<string, CardBox>,
+  drawnAs: (id: string) => string | null = () => null,
+): DrawnAssociation[] {
   const out: DrawnAssociation[] = [];
+  const boxOf = (id: string) => boxes.get(id) ?? boxes.get(drawnAs(id) ?? '');
   for (const link of links) {
-    const a = boxes.get(link.from);
-    const b = boxes.get(link.to);
-    if (a && b) out.push(associationDrawn(link, a, b));
+    const a = boxOf(link.from);
+    const b = boxOf(link.to);
+    if (a && b && a !== b) out.push(associationDrawn(link, a, b));
   }
   return out;
 }
@@ -30,10 +41,12 @@ export function linkBeingDrawn(from: CardBox, pointer: Point, over: CardBox | nu
   return `M ${start.x} ${start.y} L ${pointer.x} ${pointer.y}`;
 }
 
-/** What a snippet is called where a link names its ends: its name, or how it begins. */
+/** What a snippet or a stack is called where a link names its ends: its name, or how it begins. */
 export function snippetCalled(notebook: Notebook, id: string): string {
   const snippet = notebook.snippets.get(id);
-  return snippet ? snippet.name || snippet.begins : '';
+  if (snippet) return snippet.name || snippet.begins;
+  const stack = notebook.stacks.get(id);
+  return stack ? stack.name || t('notebook-stack') : '';
 }
 
 const holders = new WeakMap<Notebook, LinkHolder>();

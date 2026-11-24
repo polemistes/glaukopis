@@ -147,6 +147,32 @@ notebook-surface-new-note-here = New snippet here
 notebook-surface-show-all = Show all
 notebook-surface-link-handle = Drag to another snippet to link them
 
+## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
+
+# The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
+notebook-make-stack = Stack
+notebook-take-apart = Take apart
+notebook-stack-fold = Fold
+notebook-stack-unfold = Unfold
+notebook-stack-menu = Menu
+notebook-stack-count = { $count ->
+    [one] One snippet
+   *[other] { $count } snippets
+}
+notebook-stack-deleted = { $count ->
+    [one] Stack deleted
+   *[other] { $count } stacks deleted
+}
+# Snippets and stacks deleted together.
+notebook-deleted-together = { $count } snippets and stacks deleted
+# A snippet in a list that is searched or filtered, which lies in a stack.
+notebook-in-stack = In { $name }
+# A stack opened alone: the way back, and where it lies.
+notebook-stack-back = Back
+notebook-stack-path = Where the stack lies
+notebook-stack-name = Name of the stack
+notebook-stack-empty = Nothing in this stack
+
 ## Finding, and starting texts
 
 # The filters of the list, in a window at a button beside the field that finds.

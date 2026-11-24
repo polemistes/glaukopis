@@ -267,6 +267,7 @@ describe('how the page of the notebook was left, as it was kept', () => {
       notebookViewOf(
         {
           box: 'b1',
+          stack: 's1',
           tags: ['owls', 3, ''],
           boxes: {
             b1: { list: true, camera: { cx: 10, cy: -4, k: 1.5 } },
@@ -281,6 +282,7 @@ describe('how the page of the notebook was left, as it was kept', () => {
       ),
     ).toEqual({
       box: 'b1',
+      stack: 's1',
       tags: ['owls'],
       boxes: {
         b1: { list: true, camera: { cx: 10, cy: -4, k: 1.5 } },

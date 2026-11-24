@@ -3,68 +3,75 @@
    * The snippets of the notebook in a column, newest first (record 0101): each
    * a row of one height, its name or how it begins, the day it was made and
    * what it holds, and a small picture of the first picture it holds. Only
-   * the rows in view are drawn, as in the library's list, so that thousands
+   * the rows in view are drawn (`ui/FixedRows.svelte`), so that thousands
    * stay quick. A press chooses, Shift and Ctrl select more; the arrows,
    * Home and End move; Delete deletes what is selected. What is selected
    * is dragged by its rows, onto a box (stage 2). A snippet taken in and not
    * yet looked at has a dot before its name (stage 4).
+   *
+   * Stacks (`docs/plans/snippets-and-stacks.md`, stage 2) stand among the
+   * snippets as rows with their names and counts (`list-rows.ts`), opened
+   * and closed where they stand by the arrow before them or the arrow keys,
+   * what they hold under them set in; selected as snippets are, and opened
+   * alone by two presses or Enter. In a list searched or filtered, a
+   * snippet that lies in a stack says which.
    */
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import ImageIcon from '@lucide/svelte/icons/image';
+  import Layers from '@lucide/svelte/icons/layers';
   import Paperclip from '@lucide/svelte/icons/paperclip';
   import Quote from '@lucide/svelte/icons/quote';
   import Thumb from '$lib/files/Thumb.svelte';
   import { t } from '$lib/i18n';
   import { keyOf } from '$lib/shell/keys.svelte';
   import { startDrag } from '$lib/ui/drag.svelte';
-  import type { SnippetRecord } from './model/types';
-  import { SNIPPETS_DRAGGED, rowOf, type SnippetSelection } from './page.svelte';
+  import FixedRows from '$lib/ui/FixedRows.svelte';
+  import type { ListRow } from './list-rows';
+  import { SNIPPETS_DRAGGED, rowOf, stackName, type SnippetSelection } from './page.svelte';
 
   interface Props {
-    snippets: SnippetRecord[];
+    rows: ListRow[];
     selection: SnippetSelection;
     /** A snippet pressed: the writer chose it. */
     onpress?: (id: string) => void;
     /** Enter on the snippet chosen: to its text. */
     onopen?: (id: string) => void;
+    /** Enter or two presses on a stack: opened alone. */
+    onopenstack?: (id: string) => void;
+    /** A stack opened or closed where it stands; none where stacks are not opened where they stand. */
+    ontoggle?: (id: string, open: boolean) => void;
+    /** A line before the row at this place, where something dragged would go. */
+    line?: number | null;
     ondelete?: (ids: string[]) => void;
     oncontext?: (event: MouseEvent, ids: string[]) => void;
   }
 
-  let { snippets, selection, onpress, onopen, ondelete, oncontext }: Props = $props();
+  let {
+    rows,
+    selection,
+    onpress,
+    onopen,
+    onopenstack,
+    ontoggle,
+    line = null,
+    ondelete,
+    oncontext,
+  }: Props = $props();
 
   const ROW = 60;
-  const OVERSCAN = 6;
+  /** How far a row is set in for each stack it lies in. */
+  const STEP = 18;
 
+  let list = $state<ReturnType<typeof FixedRows<ListRow>>>();
   let viewport = $state<HTMLDivElement>();
-  let scrollTop = $state(0);
-  let height = $state(600);
 
-  const order = $derived(snippets.map((n) => n.id));
-  const first = $derived(Math.max(0, Math.floor(scrollTop / ROW) - OVERSCAN));
-  const last = $derived(
-    Math.min(snippets.length, Math.ceil((scrollTop + height) / ROW) + OVERSCAN),
-  );
-  const visible = $derived(snippets.slice(first, last));
+  const order = $derived(rows.map((r) => r.id));
   const selected = $derived(new Set(selection.ids));
 
-  $effect(() => {
-    if (!viewport) return;
-    const observer = new ResizeObserver(() => (height = viewport!.clientHeight || 600));
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  });
-
-  function reveal(index: number) {
-    if (!viewport || index < 0) return;
-    const top = index * ROW;
-    if (top < viewport.scrollTop) viewport.scrollTop = top;
-    else if (top + ROW > viewport.scrollTop + viewport.clientHeight)
-      viewport.scrollTop = top + ROW - viewport.clientHeight;
-  }
-
-  /** Brings a snippet into view. */
+  /** Brings a snippet or a stack into view. */
   export function scrollTo(id: string) {
-    reveal(order.indexOf(id));
+    list?.reveal(order.indexOf(id));
   }
 
   /** Gives the list the focus, for its keys. */
@@ -72,22 +79,36 @@
     viewport?.focus({ preventScroll: true });
   }
 
-  /** A snippet of several selected, pressed alone: chosen alone once the press is a click, not a drag. */
+  /** The place between two rows nearest a height of the window. */
+  export function gapAt(clientY: number): number {
+    return list?.gapAt(clientY) ?? 0;
+  }
+
+  /** What is selected, in the order the list has it. */
+  function selectedInOrder(): string[] {
+    return order.filter((x) => selection.has(x));
+  }
+
+  /** One of several selected, pressed alone: chosen alone once the press is a click, not a drag. */
   let pressedAlone: string | null = null;
 
-  function onpointerdown(event: PointerEvent, id: string) {
+  function titleOf(row: ListRow): string {
+    if (row.kind === 'stack') return stackName(row.stack);
+    return rowOf(row.snippet).title || t('notebook-empty-note');
+  }
+
+  function onpointerdown(event: PointerEvent, row: ListRow) {
     if (event.button !== 0) return;
     viewport?.focus({ preventScroll: true });
+    const id = row.id;
     const plain = !event.shiftKey && !event.ctrlKey && !event.metaKey;
     pressedAlone = plain && selection.has(id) && selection.ids.length > 1 ? id : null;
     if (!pressedAlone) selection.press(id, event, order);
     startDrag(event, () => {
-      const ids = order.filter((x) => selection.has(x));
+      const ids = selectedInOrder();
       if (!ids.length) return null;
-      const one = ids.length === 1 ? snippets.find((n) => n.id === ids[0]) : undefined;
-      const label = one
-        ? rowOf(one).title || t('notebook-empty-note')
-        : t('notebook-selected', { count: ids.length });
+      const one = ids.length === 1 ? rows.find((r) => r.id === ids[0]) : undefined;
+      const label = one ? titleOf(one) : t('notebook-selected', { count: ids.length });
       return { kind: SNIPPETS_DRAGGED, data: ids, label };
     });
   }
@@ -102,14 +123,11 @@
     if (!oncontext) return;
     event.preventDefault();
     if (!selection.has(id)) selection.only(id);
-    oncontext(
-      event,
-      order.filter((x) => selection.has(x)),
-    );
+    oncontext(event, selectedInOrder());
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (!snippets.length) return;
+    if (!rows.length) return;
     // Ctrl+A by its letter, which is found on a Greek or a Russian keyboard too.
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && keyOf(event) === 'a') {
       selection.set(order);
@@ -117,13 +135,24 @@
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const focused = selection.focused ? rows.find((r) => r.id === selection.focused) : undefined;
     switch (event.key) {
       case 'Enter':
-        if (selection.single) onopen?.(selection.single);
+        if (selection.single && focused?.kind === 'stack') onopenstack?.(selection.single);
+        else if (selection.single) onopen?.(selection.single);
         event.preventDefault();
         return;
+      case 'ArrowRight':
+      case 'ArrowLeft':
+        // A stack opens and closes where it stands.
+        if (focused?.kind === 'stack' && !event.shiftKey) {
+          const open = event.key === 'ArrowRight';
+          if (focused.open !== open) ontoggle?.(focused.id, open);
+          event.preventDefault();
+        }
+        return;
       case 'Delete':
-        if (selection.ids.length) ondelete?.(order.filter((x) => selection.has(x)));
+        if (selection.ids.length) ondelete?.(selectedInOrder());
         event.preventDefault();
         return;
       case 'Escape':
@@ -133,90 +162,114 @@
         }
         return;
     }
-    const page = Math.max(1, Math.floor(height / ROW) - 1);
-    const moved = selection.key(event.key, event.shiftKey, order, page);
+    const moved = selection.key(event.key, event.shiftKey, order, list?.pageSize() ?? 10);
     if (moved === null) return;
     event.preventDefault();
-    reveal(order.indexOf(moved));
+    list?.reveal(order.indexOf(moved));
   }
 </script>
 
-<div
-  bind:this={viewport}
-  class="list"
+{#snippet drawRow(row: ListRow)}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <div
+    class="row"
+    class:selected={selected.has(row.id)}
+    class:stack={row.kind === 'stack'}
+    role="option"
+    tabindex="-1"
+    aria-selected={selected.has(row.id)}
+    data-note={row.kind === 'snippet' ? row.id : undefined}
+    data-stack-row={row.kind === 'stack' ? row.id : undefined}
+    data-depth={row.depth}
+    data-unseen={row.kind === 'snippet' && !row.snippet.seen ? '' : undefined}
+    style:height="{ROW}px"
+    style:padding-left="{14 + row.depth * STEP}px"
+    onpointerdown={(e) => onpointerdown(e, row)}
+    onclick={() => onclick(row.id)}
+    ondblclick={() => row.kind === 'stack' && onopenstack?.(row.id)}
+    oncontextmenu={(e) => oncontextmenu(e, row.id)}
+  >
+    {#if row.kind === 'stack' && ontoggle}
+      <button
+        type="button"
+        class="fold"
+        tabindex="-1"
+        aria-label={row.open ? t('notebook-stack-fold') : t('notebook-stack-unfold')}
+        data-stack-toggle
+        onpointerdown={(e) => e.stopPropagation()}
+        onclick={(e) => {
+          e.stopPropagation();
+          ontoggle?.(row.id, !row.open);
+        }}
+        ondblclick={(e) => e.stopPropagation()}
+      >
+        {#if row.open}<ChevronDown size={14} />{:else}<ChevronRight size={14} />{/if}
+      </button>
+    {/if}
+    {#if row.kind === 'stack'}
+      <span class="sign"><Layers size={16} strokeWidth={1.7} /></span>
+      <div class="text">
+        <span class="title truncate" class:faint={!row.stack.name}>{stackName(row.stack)}</span>
+        <span class="under">
+          <span class="day" data-stack-count
+            >{t('notebook-stack-count', { count: row.stack.count })}</span
+          >
+        </span>
+      </div>
+    {:else}
+      {@const snippet = row.snippet}
+      {@const facts = rowOf(snippet)}
+      {#if !snippet.seen}
+        <span class="unseen" title={t('notebook-unseen')}></span>
+      {/if}
+      <div class="text">
+        <span class="title truncate" class:empty={facts.empty}
+          >{facts.empty ? t('notebook-empty-note') : facts.title}</span
+        >
+        <span class="under">
+          <span class="day">{facts.day}</span>
+          {#if facts.pictures}
+            <span class="mark" title={t('notebook-holds-picture')}><ImageIcon size={12} /></span>
+          {/if}
+          {#if facts.files}
+            <span class="mark" title={t('notebook-holds-file')}><Paperclip size={12} /></span>
+          {/if}
+          {#if facts.passages}
+            <span class="mark" title={t('notebook-holds-passage')}><Quote size={12} /></span>
+          {/if}
+          {#if row.inStack}
+            <span class="in-stack truncate" data-in-stack
+              ><Layers size={11} />{t('notebook-in-stack', { name: stackName(row.inStack) })}</span
+            >
+          {/if}
+        </span>
+      </div>
+      {#if facts.picture}
+        <div class="thumb">
+          <Thumb hash={facts.picture.hash} extension={facts.picture.extension} small />
+        </div>
+      {/if}
+    {/if}
+  </div>
+{/snippet}
+
+<FixedRows
+  bind:this={list}
+  bind:element={viewport}
+  items={rows}
+  rowHeight={ROW}
+  {line}
+  key={(row) => row.id}
+  row={drawRow}
   role="listbox"
   aria-label={t('notebook-notes')}
   aria-multiselectable="true"
-  tabindex="0"
+  tabindex={0}
   data-notes
-  onscroll={() => (scrollTop = viewport!.scrollTop)}
   {onkeydown}
->
-  <div class="sizer" style:height="{snippets.length * ROW}px">
-    <div class="window" style:transform="translateY({first * ROW}px)">
-      {#each visible as snippet (snippet.id)}
-        {@const row = rowOf(snippet)}
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div
-          class="row"
-          class:selected={selected.has(snippet.id)}
-          role="option"
-          tabindex="-1"
-          aria-selected={selected.has(snippet.id)}
-          data-note={snippet.id}
-          data-unseen={snippet.seen ? undefined : ''}
-          style:height="{ROW}px"
-          onpointerdown={(e) => onpointerdown(e, snippet.id)}
-          onclick={() => onclick(snippet.id)}
-          oncontextmenu={(e) => oncontextmenu(e, snippet.id)}
-        >
-          {#if !snippet.seen}
-            <span class="unseen" title={t('notebook-unseen')}></span>
-          {/if}
-          <div class="text">
-            <span class="title truncate" class:empty={row.empty}
-              >{row.empty ? t('notebook-empty-note') : row.title}</span
-            >
-            <span class="under">
-              <span class="day">{row.day}</span>
-              {#if row.pictures}
-                <span class="mark" title={t('notebook-holds-picture')}><ImageIcon size={12} /></span
-                >
-              {/if}
-              {#if row.files}
-                <span class="mark" title={t('notebook-holds-file')}><Paperclip size={12} /></span>
-              {/if}
-              {#if row.passages}
-                <span class="mark" title={t('notebook-holds-passage')}><Quote size={12} /></span>
-              {/if}
-            </span>
-          </div>
-          {#if row.picture}
-            <div class="thumb">
-              <Thumb hash={row.picture.hash} extension={row.picture.extension} small />
-            </div>
-          {/if}
-        </div>
-      {/each}
-    </div>
-  </div>
-</div>
+/>
 
 <style>
-  .list {
-    height: 100%;
-    overflow-y: auto;
-    outline: none;
-  }
-  .sizer {
-    position: relative;
-  }
-  .window {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-  }
   .row {
     position: relative;
     display: flex;
@@ -233,8 +286,11 @@
     background: var(--accent-soft);
     border-bottom-color: transparent;
   }
-  .list:focus-visible .row.selected {
+  :global(.rows:focus-visible) .row.selected {
     box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .row.stack {
+    gap: 6px;
   }
   /* A snippet taken in and not yet looked at: a dot before its name. */
   .unseen {
@@ -246,6 +302,31 @@
     margin-top: -4px;
     border-radius: 50%;
     background: var(--accent);
+  }
+  .fold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-left: -6px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .fold:hover {
+    background: var(--paper-hover);
+    color: var(--ink);
+  }
+  .sign {
+    display: inline-flex;
+    flex: none;
+    color: var(--ink-3);
+    margin-right: 4px;
   }
   .text {
     flex: 1;
@@ -263,19 +344,31 @@
     font-style: italic;
     color: var(--ink-4);
   }
+  .title.faint {
+    color: var(--ink-3);
+  }
   .under {
     display: flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
     font-size: var(--text-xs);
     color: var(--ink-3);
   }
   .day {
+    flex: none;
     font-variant-numeric: tabular-nums;
   }
   .mark {
     display: inline-flex;
     color: var(--ink-4);
+  }
+  .in-stack {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    color: var(--ink-3);
   }
   .thumb {
     flex: none;

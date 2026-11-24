@@ -12,11 +12,18 @@
    * Snippets dragged onto a box move to it. A tag pressed is
    * on, pressed again off; its menu renames it, which makes it one with a
    * tag of the new name, or removes it from all snippets.
+   *
+   * Under each box stand its stacks that lie loose in it, by name
+   * (`docs/plans/snippets-and-stacks.md`, stage 2); pressed, a stack is
+   * opened alone, and what is dragged onto one goes into it, at its end.
+   * Snippets and stacks dragged onto a box, from the list or the strip of a
+   * surface, are moved to it.
    */
   import { tick } from 'svelte';
   import Box from '@lucide/svelte/icons/box';
   import Inbox from '@lucide/svelte/icons/inbox';
   import Layers from '@lucide/svelte/icons/layers';
+  import Layers2 from '@lucide/svelte/icons/layers-2';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Plus from '@lucide/svelte/icons/plus';
   import Tag from '@lucide/svelte/icons/tag';
@@ -29,8 +36,16 @@
   import { FIRST_BOX } from './model/boxes';
   import type { Notebook } from './model/notebook.svelte';
   import { cleanTag } from './model/tags';
-  import type { BoxRecord } from './model/types';
-  import { boxName, dropBefore, SNIPPETS_DRAGGED, renamedTag, toggledTag } from './page.svelte';
+  import type { BoxRecord, StackRecord } from './model/types';
+  import {
+    boxName,
+    dropBefore,
+    SNIPPETS_DRAGGED,
+    renamedTag,
+    stackName,
+    toggledTag,
+  } from './page.svelte';
+  import { unplacedOf } from './surface/strip';
 
   /** What a box is dragged as, among the others: its id. */
   const BOX_DRAGGED = 'notebook-box';
@@ -47,9 +62,23 @@
     onmoveto: (ids: string[], box: string) => void;
     /** A box deleted. */
     ondeleted?: (box: string) => void;
+    /** The stack opened alone; none where none is. */
+    stack?: string | null;
+    /** A stack pressed: opened alone. */
+    onopenstack?: (id: string) => void;
   }
 
-  let { notebook, box, tags, onchoose, ontags, onmoveto, ondeleted }: Props = $props();
+  let {
+    notebook,
+    box,
+    tags,
+    onchoose,
+    ontags,
+    onmoveto,
+    ondeleted,
+    stack = null,
+    onopenstack,
+  }: Props = $props();
 
   /** The box or the tag being named in place: a box by its id, or 'new'. */
   let naming = $state<
@@ -67,6 +96,36 @@
     return out;
   });
   const order = $derived(notebook.boxes.map((b) => b.id));
+  /** The stacks that lie loose in each box, by name, numbers in names as numbers. */
+  const stacksOf = $derived.by(() => {
+    const out = new Map<string, StackRecord[]>();
+    for (const s of notebook.stacks.values()) {
+      if (s.in !== null) continue;
+      const list = out.get(s.box);
+      if (list) list.push(s);
+      else out.set(s.box, [s]);
+    }
+    const collator = new Intl.Collator(languages.current, { numeric: true });
+    for (const list of out.values())
+      list.sort((a, b) => collator.compare(stackName(a), stackName(b)) || (a.id < b.id ? -1 : 1));
+    return out;
+  });
+  /** The stack at the top of the one opened alone, which is marked among the stacks of its box. */
+  const openTop = $derived.by(() => {
+    let at = stack ? notebook.stacks.get(stack) : undefined;
+    const seen = new Set<string>();
+    while (at?.in && !seen.has(at.id)) {
+      seen.add(at.id);
+      at = notebook.stacks.get(at.in);
+    }
+    return at?.id ?? null;
+  });
+
+  /** What is dragged that a box or a stack takes: snippets and stacks from the list, or from the strip of a surface. */
+  function draggedIds(payload: DropEvent['payload']): string[] | null {
+    if (payload.kind === SNIPPETS_DRAGGED) return payload.data as string[];
+    return unplacedOf(payload, notebook);
+  }
 
   const number = (n: number) => n.toLocaleString(languages.current);
 
@@ -236,8 +295,9 @@
 
   function dropOnBox(event: DropEvent, b: BoxRecord) {
     line = null;
-    if (event.payload.kind === SNIPPETS_DRAGGED) {
-      onmoveto(event.payload.data as string[], b.id);
+    const ids = draggedIds(event.payload);
+    if (ids) {
+      onmoveto(ids, b.id);
       return;
     }
     if (event.payload.kind !== BOX_DRAGGED) return;
@@ -308,8 +368,7 @@
         aria-pressed={box === b.id}
         data-box-row={b.id}
         use:dropTarget={{
-          accepts: (p) =>
-            p.kind === SNIPPETS_DRAGGED || (p.kind === BOX_DRAGGED && p.data !== b.id),
+          accepts: (p) => !!draggedIds(p) || (p.kind === BOX_DRAGGED && p.data !== b.id),
           onover: (e) => overBox(e, b),
           ondrop: (e) => dropOnBox(e, b),
         }}
@@ -330,6 +389,27 @@
         <span class="count">{number(counts.get(b.id) ?? 0)}</span>
       </div>
     {/if}
+    {#each stacksOf.get(b.id) ?? [] as s (s.id)}
+      <button
+        type="button"
+        class="item stack"
+        class:selected={openTop === s.id}
+        aria-pressed={openTop === s.id}
+        data-box-stack={s.id}
+        use:dropTarget={{
+          accepts: (p) => {
+            const ids = draggedIds(p);
+            return !!ids && !ids.includes(s.id);
+          },
+          ondrop: (e) => notebook.putInStack(draggedIds(e.payload) ?? [], s.id),
+        }}
+        onclick={() => onopenstack?.(s.id)}
+      >
+        <Layers2 size={14} strokeWidth={1.6} />
+        <span class="name truncate" class:faint={!s.name}>{stackName(s)}</span>
+        <span class="count">{number(s.count)}</span>
+      </button>
+    {/each}
   {/each}
   {#if naming?.what === 'box' && naming.id === 'new'}
     {@render nameField(t('notebook-box-name'), Box)}
@@ -413,6 +493,15 @@
   .name {
     flex: 1;
     min-width: 0;
+  }
+  /* The stacks of a box, under it. */
+  .item.stack {
+    height: 26px;
+    padding-left: 30px;
+    font-size: var(--text-sm);
+  }
+  .name.faint {
+    color: var(--ink-3);
   }
   .count {
     font-size: var(--text-xs);

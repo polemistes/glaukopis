@@ -21,13 +21,18 @@
    * From stage 5: Import snippets…, beside Add files, and its window
    * (`ImportNotesDialog`), which makes the snippets of another program in a box
    * of their own.
+   *
+   * Stacks (`docs/plans/snippets-and-stacks.md`, stage 2): on the surface,
+   * in the list and under the boxes; a stack opened alone stands in the
+   * middle where the surface or the list is (`StackView`), with the snippet
+   * chosen in it at the right as the list has it, and is kept with the rest
+   * of how the page is looked at. The menu of what is selected makes a stack
+   * of it, takes one apart, opens, renames, moves and deletes it.
    */
   import { open as openDialog } from '@tauri-apps/plugin-dialog';
   import { onMount, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import Box from '@lucide/svelte/icons/box';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
-  import Combine from '@lucide/svelte/icons/combine';
   import FilePlus from '@lucide/svelte/icons/file-plus';
   import ImportIcon from '@lucide/svelte/icons/import';
   import Inbox from '@lucide/svelte/icons/inbox';
@@ -35,12 +40,9 @@
   import List from '@lucide/svelte/icons/list';
   import ListFilter from '@lucide/svelte/icons/list-filter';
   import NotebookPen from '@lucide/svelte/icons/notebook-pen';
-  import PanelRightOpen from '@lucide/svelte/icons/panel-right-open';
   import Plus from '@lucide/svelte/icons/plus';
-  import ScanText from '@lucide/svelte/icons/scan-text';
   import Search from '@lucide/svelte/icons/search';
   import SearchX from '@lucide/svelte/icons/search-x';
-  import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
   import EditorHost from '$lib/editor/EditorHost.svelte';
   import { t } from '$lib/i18n';
@@ -70,24 +72,25 @@
     type SnippetFilters,
   } from './filters';
   import { holderOfNotebook } from './holder';
+  import { listRows } from './list-rows';
   import ImportNotesDialog from './ImportNotesDialog.svelte';
   import { FIRST_BOX } from './model/boxes';
   import type { Notebook } from './model/notebook.svelte';
   import SnippetEditor from './SnippetEditor.svelte';
   import SnippetList from './SnippetList.svelte';
   import { theNotebook } from './open.svelte';
-  import {
-    boxInView,
-    boxName,
-    inListOrder,
-    neighbourOf,
-    SnippetSelection,
-    readingOrder,
-    tagsInView,
-  } from './page.svelte';
+  import { boxInView, inListOrder, neighbourOf, SnippetSelection, tagsInView } from './page.svelte';
   import { pageView, type BoxMode } from './page-view.svelte';
+  import {
+    canJoin,
+    canStack,
+    deletedMessage,
+    oneStack,
+    selectedMenu,
+    surfaceReadOrder,
+  } from './selected-menu';
   import ReadingLine from './ReadingLine.svelte';
-  import { imageReading, imagesOf } from './reading.svelte';
+  import StackView from './StackView.svelte';
   import StartsDialog from './StartsDialog.svelte';
   import Surface from './surface/Surface.svelte';
   import { takeFiles, takePasted } from './taking';
@@ -98,7 +101,13 @@
   let query = $state('');
   const selection = new SnippetSelection();
   let searchField = $state<HTMLInputElement>();
-  let list = $state<ReturnType<typeof SnippetList>>();
+  /** The list in the middle: of the box or all snippets, or of the stack opened alone. */
+  let list = $state<{ scrollTo: (id: string) => void; focus: () => void }>();
+  let stackView = $state<ReturnType<typeof StackView>>();
+  /** The list in the middle as it is now: the stack's opened alone, else the box's. */
+  function middleList(): { scrollTo: (id: string) => void; focus: () => void } | undefined {
+    return openedStack ? stackView : list;
+  }
   let editor = $state<ReturnType<typeof SnippetEditor>>();
   /** The snippet just made, whose text takes the cursor when it is shown. */
   let fresh = $state<string | null>(null);
@@ -126,7 +135,12 @@
   /** The box in view; none for all snippets, which are shown as a list only. */
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
   const tagsOn = $derived(notebook ? tagsInView(pageView.tags, notebook.tags) : []);
-  const mode = $derived<BoxMode>(inView === null ? 'list' : pageView.modeOf(inView));
+  /** The stack opened alone, where it is still there; none where none is. */
+  const openedStack = $derived(
+    notebook && pageView.stack ? (notebook.stacks.get(pageView.stack) ?? null) : null,
+  );
+  /** How the middle is shown: a stack opened alone is a list, with the snippet chosen in it beside. */
+  const mode = $derived<BoxMode>(openedStack || inView === null ? 'list' : pageView.modeOf(inView));
 
   const all = $derived(notebook?.list ?? []);
   const filterContext = $derived<FilterContext>({
@@ -137,6 +151,17 @@
   const active = $derived(activeFilters(filters));
   const found = $derived(notebook ? notebook.find(query, { box: inView, tags: tagsOn }) : []);
   const shown = $derived(applyFilters(found, filters, filterContext));
+  /** The stacks opened in the list, where they stand. */
+  const openInList = new SvelteSet<string>();
+  /** Whether the list is flat: searched, filtered or narrowed by tags, each snippet found a row. */
+  const flat = $derived(!!query || tagsOn.length > 0 || active > 0);
+  const rows = $derived(
+    notebook ? listRows(notebook, shown, { flat, box: inView, open: openInList }) : [],
+  );
+  /** The ids in the order the list has them: of the stack opened alone, what it holds. */
+  const listed = $derived(
+    openedStack ? [...openedStack.snippets, ...openedStack.stacks] : rows.map((r) => r.id),
+  );
   const chosen = $derived(
     selection.single && notebook?.snippet(selection.single) ? selection.single : null,
   );
@@ -224,8 +249,8 @@
   // What is selected must be there: deleted here, or in another window.
   $effect(() => {
     if (!notebook) return;
-    const snippets = notebook.snippets;
-    selection.keep((id) => snippets.has(id));
+    const { snippets, stacks } = notebook;
+    selection.keep((id) => snippets.has(id) || stacks.has(id));
   });
 
   // The snippet opened beside the surface must be there, in the box in view.
@@ -237,9 +262,11 @@
 
   /** Shows a box, or all snippets: what is selected outside it is let go. */
   function showBox(box: string | null) {
+    pageView.setStack(null);
     pageView.setBox(box);
     const nb = notebook;
-    if (box !== null && nb) selection.keep((id) => nb.snippet(id)?.box === box);
+    if (box !== null && nb)
+      selection.keep((id) => (nb.snippet(id)?.box ?? nb.stacks.get(id)?.box) === box);
   }
 
   /** Shows the box in view as its surface or as a list. */
@@ -247,7 +274,7 @@
     if (inView === null) return;
     pageView.setMode(inView, next);
     if (next === 'surface') opened = null;
-    else void tick().then(() => chosen && list?.scrollTo(chosen));
+    else void tick().then(() => chosen && middleList()?.scrollTo(chosen));
   }
 
   /**
@@ -259,14 +286,18 @@
     const nb = notebook;
     const snippet = nb?.snippet(id);
     if (!nb || !snippet) return;
+    // Out of the stack opened alone, it is chosen where it lies.
+    if (openedStack && !liesIn(snippet.id, openedStack.id)) showBox(inView);
     if (inView !== null && snippet.box !== inView) showBox(snippet.box);
     if (tagsOn.some((tag) => !snippet.tags.includes(tag))) pageView.setTags([]);
     if (query && !nb.find(query).some((n) => n.id === id)) query = '';
     if (active && !passes(snippet, filters, filterContext)) filters = { ...noFilters };
     fresh = options.fresh ? id : null;
+    // In the list, the stacks it lies in are opened where they stand, so that it is seen.
+    for (let up = snippet.in; up !== null; up = nb.stacks.get(up)?.in ?? null) openInList.add(up);
     selection.only(id);
     if (mode === 'surface') opened = id;
-    void tick().then(() => list?.scrollTo(id));
+    void tick().then(() => middleList()?.scrollTo(id));
   }
 
   function newSnippet() {
@@ -327,30 +358,31 @@
   function remove(ids: string[]) {
     const nb = notebook;
     if (!nb || !ids.length) return;
-    const next =
-      mode === 'list'
-        ? neighbourOf(
-            shown.map((n) => n.id),
-            ids,
-          )
-        : null;
-    nb.checkpoint();
-    nb.deleteSnippets(ids);
-    nb.checkpoint();
+    const next = mode === 'list' ? neighbourOf(listed, ids) : null;
+    const message = deletedMessage(nb, ids);
+    // The stack opened alone goes with it, where it is deleted or lies in one deleted: to its box.
+    const open = openedStack?.id;
+    if (open && ids.some((id) => id === open || liesIn(open, id))) showBox(inView);
+    if (ids.some((id) => nb.stacks.has(id))) nb.deleteStacks(ids);
+    else {
+      nb.checkpoint();
+      nb.deleteSnippets(ids);
+      nb.checkpoint();
+    }
     selection.only(next);
-    if (mode === 'list') list?.focus();
+    if (mode === 'list') middleList()?.focus();
     toasts.show(
       {
         kind: 'info',
-        message: t('notebook-deleted', { count: ids.length }),
+        message,
         action: {
           label: t('common-undo'),
           run: () => {
             nb.undo();
-            const back = ids.filter((id) => nb.snippet(id));
+            const back = ids.filter((id) => nb.snippet(id) || nb.stacks.has(id));
             if (back.length) {
               selection.set(back);
-              void tick().then(() => list?.scrollTo(back[0]));
+              void tick().then(() => middleList()?.scrollTo(back[0]));
             }
           },
         },
@@ -374,14 +406,40 @@
 
   /** The snippets in the order they are joined in: on a surface as they are read, in a list as it has them. */
   function joinOrder(ids: string[], on: BoxMode): string[] {
-    if (on === 'list')
-      return inListOrder(
-        shown.map((n) => n.id),
-        ids,
-      );
-    // The surface shows every snippet of its box, whatever is searched for: read among them all.
-    const wanted = new Set(ids);
-    return readingOrder(all.filter((n) => wanted.has(n.id)));
+    if (on === 'list' || !notebook || inView === null) return inListOrder(listed, ids);
+    // The surface shows everything of its box, whatever is searched for: read among it all.
+    return inListOrder(surfaceReadOrder(notebook, inView), ids);
+  }
+
+  /** Makes one stack of snippets and stacks, in the order they are read where they stand; it is selected. */
+  function makeStack(ids: string[], on: BoxMode) {
+    const nb = notebook;
+    if (!nb || !canStack(nb, ids)) return;
+    const made = nb.stack(joinOrder(ids, on));
+    if (!made) return;
+    selection.only(made);
+    if (on === 'surface') opened = null;
+    void tick().then(() => middleList()?.scrollTo(made));
+  }
+
+  /** Takes a stack apart: what lay in it lies where it was, and is selected. */
+  function takeApart(id: string) {
+    const nb = notebook;
+    const stack = nb?.stacks.get(id);
+    if (!nb || !stack) return;
+    const lying = [...stack.snippets, ...stack.stacks];
+    if (openedStack?.id === id) {
+      if (stack.in) openStack(stack.in);
+      else showBox(inView);
+    }
+    nb.takeApart(id);
+    selection.set(lying.filter((x) => nb.snippets.has(x) || nb.stacks.has(x)));
+  }
+
+  /** A stack's name written in place: opened alone, with the field of its name. */
+  function renameStack(id: string) {
+    if (openedStack?.id !== id) openStack(id);
+    void tick().then(() => stackView?.rename());
   }
 
   /** Joins snippets into one, which is chosen; said with Undo. */
@@ -393,7 +451,7 @@
     if (!kept) return;
     selection.only(kept);
     if (on === 'surface') opened = kept;
-    void tick().then(() => list?.scrollTo(kept));
+    void tick().then(() => middleList()?.scrollTo(kept));
     toasts.show(
       {
         kind: 'info',
@@ -418,7 +476,7 @@
   function divided(id: string) {
     selection.only(id);
     if (mode === 'surface') opened = id;
-    void tick().then(() => list?.scrollTo(id));
+    void tick().then(() => middleList()?.scrollTo(id));
   }
 
   /** Opens a snippet: in the list, its text; beside the surface, the snippet itself. */
@@ -433,58 +491,51 @@
     void tick().then(() => editor?.focusText());
   }
 
+  /** Whether a snippet or a stack lies in a stack, at any depth. */
+  function liesIn(id: string, stack: string): boolean {
+    const nb = notebook;
+    if (!nb) return false;
+    const seen = new Set<string>();
+    let up = nb.snippet(id)?.in ?? nb.stacks.get(id)?.in ?? null;
+    while (up !== null && !seen.has(up)) {
+      if (up === stack) return true;
+      seen.add(up);
+      up = nb.stacks.get(up)?.in ?? null;
+    }
+    return false;
+  }
+
+  /** Opens a stack alone, in the middle of the page, in its box; what was selected is let go. */
+  function openStack(id: string) {
+    const stack = notebook?.stacks.get(id);
+    if (!stack) return;
+    opened = null;
+    selection.set([]);
+    pageView.setStack(id, inView === null ? null : stack.box);
+    void tick().then(() => middleList()?.focus());
+  }
+
   function closeSnippet() {
     opened = null;
   }
 
-  /** The menu of the right button on snippets, in the list or on the surface. */
+  /** The menu of the right button on snippets and stacks, in the list, on the surface or in a stack opened alone. */
   function context(event: MouseEvent, ids: string[], on: BoxMode) {
     const nb = notebook;
     if (!nb || !ids.length) return;
-    const items: MenuItem[] = [];
-    if (ids.length === 1)
-      items.push({
-        label: t('common-open'),
-        icon: PanelRightOpen,
-        action: () => openSnippet(ids[0]),
-      });
-    else
-      items.push({
-        label: t('notebook-join'),
-        icon: Combine,
-        shortcut: keysFor('notebook-join'),
-        action: () => joinSnippets(ids, on),
-      });
-    const images = imagesOf(ids.flatMap((id) => nb.snippet(id) ?? []));
-    if (images.length)
-      items.push({
-        label: t('notebook-read-text'),
-        icon: ScanText,
-        disabled: imageReading.busy,
-        action: () => void imageReading.read(nb, images),
-      });
-    items.push(
-      {
-        kind: 'submenu',
-        label: t('notebook-move-to'),
-        icon: Box,
-        items: nb.boxes.map((b) => ({
-          label: boxName(b),
-          icon: b.id === nb.receiving ? Inbox : Box,
-          disabled: ids.every((id) => nb.snippet(id)?.box === b.id),
-          action: () => moveTo(ids, b.id),
-        })),
-      },
-      { kind: 'separator' },
-      {
-        label: t('common-delete'),
-        icon: Trash2,
-        danger: true,
-        shortcut: 'Del',
-        action: () => remove(ids),
-      },
+    openContextMenu(
+      event,
+      selectedMenu(nb, ids, {
+        open: openSnippet,
+        openStack,
+        stack: (chosenIds) => makeStack(chosenIds, on),
+        takeApart,
+        join: (chosenIds) => joinSnippets(chosenIds, on),
+        rename: renameStack,
+        moveTo,
+        remove,
+      }),
     );
-    openContextMenu(event, items);
   }
 
   /** Whether something takes a paste itself: a field or a text, or what is in a dialog. */
@@ -535,8 +586,12 @@
   onMount(() =>
     shortcuts.bind({
       'notebook-find': () => {
-        searchField?.focus();
-        searchField?.select();
+        // The field is over the box, not over a stack opened alone: to the box first.
+        if (openedStack) showBox(inView);
+        void tick().then(() => {
+          searchField?.focus();
+          searchField?.select();
+        });
       },
       'notebook-new': () => newSnippet(),
       'notebook-undo': () => notebook?.undo(),
@@ -544,7 +599,18 @@
       'notebook-redo-y': () => notebook?.redo(),
       'notebook-join': {
         run: () => joinSnippets([...selection.ids], mode),
-        when: () => selection.ids.length > 1,
+        when: () => !!notebook && canJoin(notebook, selection.ids),
+      },
+      'notebook-stack': {
+        run: () => makeStack([...selection.ids], mode),
+        when: () => !!notebook && canStack(notebook, selection.ids),
+      },
+      'notebook-take-apart': {
+        run: () => {
+          const id = notebook ? oneStack(notebook, selection.ids) : null;
+          if (id) takeApart(id);
+        },
+        when: () => !!notebook && !!oneStack(notebook, selection.ids),
       },
       'notebook-divide': {
         run: () => editor?.divide(),
@@ -668,6 +734,8 @@
         ontags={(tags) => pageView.setTags(tags)}
         onmoveto={moveTo}
         ondeleted={(box) => pageView.forget(box)}
+        stack={openedStack?.id ?? null}
+        onopenstack={openStack}
       />
     </nav>
     <Divider
@@ -701,7 +769,7 @@
       {:else}
         <header>
           {@render adding(notebook)}
-          {#if inView !== null}
+          {#if inView !== null && !openedStack}
             <span class="shown-as" data-shown-as-choice>
               <Segmented
                 value={mode}
@@ -720,54 +788,71 @@
               />
             </span>
           {/if}
-          <span class="filter" bind:this={filterButton}>
-            <IconButton
-              label={active ? t('notebook-filters-on', { count: active }) : t('notebook-filters')}
-              active={active > 0 || filtering}
-              aria-expanded={filtering}
-              data-notebook-filter
-              onclick={() => (filtering = !filtering)}
-            >
-              <ListFilter size={15} />
-            </IconButton>
-            {#if active}<span class="badge" aria-hidden="true" data-filter-count>{active}</span
-              >{/if}
-          </span>
-          <div class="search">
-            <Search size={14} />
-            <input
-              bind:this={searchField}
-              bind:value={query}
-              type="search"
-              placeholder={t('notebook-search')}
-              aria-label={t('notebook-search')}
-              spellcheck="false"
-              data-notebook-search
-              onkeydown={(e) => {
-                if (e.key === 'Escape' && query) {
-                  query = '';
-                  e.stopPropagation();
-                } else if (e.key === 'ArrowDown' && shown.length && mode === 'list') {
-                  e.preventDefault();
-                  if (!selection.ids.length) selection.only(shown[0].id);
-                  list?.focus();
-                }
-              }}
-            />
-            {#if query}
-              <button
-                type="button"
-                class="clear"
-                aria-label={t('notebook-search-clear')}
-                onclick={() => (query = '')}
+          {#if !openedStack}
+            <span class="filter" bind:this={filterButton}>
+              <IconButton
+                label={active ? t('notebook-filters-on', { count: active }) : t('notebook-filters')}
+                active={active > 0 || filtering}
+                aria-expanded={filtering}
+                data-notebook-filter
+                onclick={() => (filtering = !filtering)}
               >
-                <X size={13} />
-              </button>
-            {/if}
-          </div>
+                <ListFilter size={15} />
+              </IconButton>
+              {#if active}<span class="badge" aria-hidden="true" data-filter-count>{active}</span
+                >{/if}
+            </span>
+            <div class="search">
+              <Search size={14} />
+              <input
+                bind:this={searchField}
+                bind:value={query}
+                type="search"
+                placeholder={t('notebook-search')}
+                aria-label={t('notebook-search')}
+                spellcheck="false"
+                data-notebook-search
+                onkeydown={(e) => {
+                  if (e.key === 'Escape' && query) {
+                    query = '';
+                    e.stopPropagation();
+                  } else if (e.key === 'ArrowDown' && rows.length && mode === 'list') {
+                    e.preventDefault();
+                    if (!selection.ids.length) selection.only(rows[0].id);
+                    middleList()?.focus();
+                  }
+                }}
+              />
+              {#if query}
+                <button
+                  type="button"
+                  class="clear"
+                  aria-label={t('notebook-search-clear')}
+                  onclick={() => (query = '')}
+                >
+                  <X size={13} />
+                </button>
+              {/if}
+            </div>
+          {/if}
         </header>
         <div class="body">
-          {#if mode === 'surface' && inView !== null}
+          {#if openedStack}
+            {#key openedStack.id}
+              <StackView
+                bind:this={stackView}
+                {notebook}
+                stack={openedStack}
+                {selection}
+                onpress={(id) => selection.single === id && looked(id)}
+                onopen={() => editor?.focusText()}
+                onopenstack={openStack}
+                onbox={() => showBox(inView)}
+                ondelete={remove}
+                oncontext={(event, ids) => context(event, ids, 'list')}
+              />
+            {/key}
+          {:else if mode === 'surface' && inView !== null}
             {#key inView}
               {@const box = inView}
               <Surface
@@ -777,15 +862,18 @@
                 camera={pageView.cameraOf(box)}
                 oncamera={(camera) => pageView.setCamera(box, camera)}
                 onopen={openSnippet}
+                onopenstack={openStack}
                 ondelete={remove}
                 oncontext={(event, ids) => context(event, ids, 'surface')}
               />
             {/key}
-          {:else if shown.length}
+          {:else if rows.length}
             <SnippetList
               bind:this={list}
-              snippets={shown}
+              {rows}
               {selection}
+              onopenstack={openStack}
+              ontoggle={(id, open) => (open ? openInList.add(id) : openInList.delete(id))}
               onpress={(id) => selection.single === id && looked(id)}
               onopen={() => editor?.focusText()}
               ondelete={remove}

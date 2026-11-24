@@ -259,6 +259,15 @@ const ENTRIES = [
   // Stage 2: J joins the snippets selected; D divides the snippet at the cursor, in its text.
   { id: 'notebook-join', keys: 'Ctrl+J', place: 'notebook', bound: true, notInFields: true },
   { id: 'notebook-divide', keys: 'Ctrl+Shift+D', place: 'notebook', bound: true },
+  // Stacks (docs/plans/snippets-and-stacks.md, stage 2): G gathers what is selected into a stack, Shift takes one apart.
+  { id: 'notebook-stack', keys: 'Ctrl+G', place: 'notebook', bound: true, notInFields: true },
+  {
+    id: 'notebook-take-apart',
+    keys: 'Ctrl+Shift+G',
+    place: 'notebook',
+    bound: true,
+    notInFields: true,
+  },
   // The surface of a box, done by the surface itself, as the diagram's are.
   { id: 'notebook-whole', keys: 'Ctrl+0', place: 'notebook' },
   { id: 'notebook-closer', keys: 'Ctrl+=', place: 'notebook' },

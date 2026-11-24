@@ -51,7 +51,7 @@ afterEach(() => {
 function setUp(notebook: InstanceType<typeof Notebook>, inView: string | null = null) {
   const target = document.createElement('div');
   document.body.append(target);
-  const state = $state({ box: inView, tags: [] as string[] });
+  const state = $state({ box: inView, tags: [] as string[], stack: null as string | null });
   const moved: [string[], string][] = [];
   const deleted: string[] = [];
   const column = mount(BoxColumn, {
@@ -68,6 +68,10 @@ function setUp(notebook: InstanceType<typeof Notebook>, inView: string | null = 
       ontags: (tags: string[]) => (state.tags = tags),
       onmoveto: (ids: string[], box: string) => moved.push([ids, box]),
       ondeleted: (box: string) => deleted.push(box),
+      get stack() {
+        return state.stack;
+      },
+      onopenstack: (id: string) => (state.stack = id),
     },
   });
   flushSync();
@@ -255,5 +259,40 @@ describe('the column of boxes and tags', () => {
     expect(nb.snippet(b)!.tags).toEqual(['owls']);
     expect(nb.tags).toEqual([{ tag: 'owls', count: 2 }]);
     expect(state.tags).toEqual(['owls']);
+  });
+
+  it('shows under each box its loose stacks by name, numbers as numbers, and opens one alone when it is pressed', () => {
+    const nb = new Notebook();
+    const homer = nb.addBox('Homer');
+    const ten = nb.stack([nb.addSnippet({ box: homer }), nb.addSnippet({ box: homer })])!;
+    nb.renameStack(ten, 'Book 10');
+    const two = nb.stack([nb.addSnippet({ box: homer })])!;
+    nb.renameStack(two, 'Book 2');
+    // A stack in a stack is not shown under the box: it is opened from the one it lies in.
+    const inner = nb.stack([nb.addSnippet({ box: homer })])!;
+    nb.putInStack([inner], two);
+    const { target, state } = setUp(nb);
+    const stacks = () =>
+      Array.from(target.querySelectorAll<HTMLElement>('[data-box-stack]')).map((r) => ({
+        id: r.dataset.boxStack,
+        name: r.querySelector('.name')!.textContent!.trim(),
+        count: r.querySelector('.count')!.textContent!.trim(),
+        on: r.classList.contains('selected'),
+      }));
+    expect(stacks()).toEqual([
+      { id: two, name: 'Book 2', count: '2', on: false },
+      { id: ten, name: 'Book 10', count: '2', on: false },
+    ]);
+    // They stand right under their box.
+    const homerRow = target.querySelector(`[data-box-row="${homer}"]`)!;
+    expect(homerRow.nextElementSibling?.getAttribute('data-box-stack')).toBe(two);
+    target.querySelector<HTMLElement>(`[data-box-stack="${ten}"]`)!.click();
+    flushSync();
+    expect(state.stack).toBe(ten);
+    expect(stacks().find((r) => r.id === ten)!.on).toBe(true);
+    // The stack opened alone lies in one of the box: that one is marked.
+    state.stack = inner;
+    flushSync();
+    expect(stacks().find((r) => r.id === two)!.on).toBe(true);
   });
 });
