@@ -9,11 +9,18 @@ vi.mock(
   () => import('../../../node_modules/svelte/src/index-client.js'),
 );
 // A small picture of the store is asked of the Rust side: here it is none.
+vi.mock(
+  'svelte/reactivity',
+  // @ts-expect-error: the same.
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+);
 vi.mock('$lib/figures/pictures.svelte', () => ({
   pictures: { of: () => ({ url: null, state: 'absent' }) },
 }));
 
 const { flushSync, mount, unmount } = await import('svelte');
+const { SvelteSet } = await import('svelte/reactivity');
+const { listRows } = await import('./list-rows');
 const { Notebook } = await import('./model/notebook.svelte');
 const { SnippetSelection } = await import('./page.svelte');
 const { default: SnippetList } = await import('./SnippetList.svelte');
@@ -38,21 +45,25 @@ afterEach(() => {
   done = () => {};
 });
 
-function setUp(notebook: InstanceType<typeof Notebook>, height = 600) {
+function setUp(notebook: InstanceType<typeof Notebook>, height = 600, flat = false) {
   const target = document.createElement('div');
   document.body.append(target);
   const selection = new SnippetSelection();
   const deleted: string[][] = [];
   const opened: string[] = [];
+  const openedAlone: string[] = [];
+  const open = new SvelteSet<string>();
   const list = mount(SnippetList, {
     target,
     props: {
-      get snippets() {
-        return notebook.list;
+      get rows() {
+        return listRows(notebook, notebook.list, { flat, box: null, open });
       },
       selection,
       ondelete: (ids: string[]) => deleted.push(ids),
       onopen: (id: string) => opened.push(id),
+      onopenstack: (id: string) => openedAlone.push(id),
+      ontoggle: (id: string, now: boolean) => (now ? open.add(id) : open.delete(id)),
     },
   });
   const box = target.querySelector<HTMLElement>('[data-notes]')!;
@@ -71,7 +82,8 @@ function setUp(notebook: InstanceType<typeof Notebook>, height = 600) {
     row.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, ...init }));
     flushSync();
   };
-  return { target, selection, rows, key, press, deleted, opened };
+  const stackRows = () => Array.from(target.querySelectorAll<HTMLElement>('[data-stack-row]'));
+  return { target, selection, rows, stackRows, key, press, deleted, opened, openedAlone };
 }
 
 describe('the list of snippets', () => {
@@ -125,5 +137,51 @@ describe('the list of snippets', () => {
     const { rows } = setUp(nb, 300);
     expect(rows().length).toBeGreaterThan(4);
     expect(rows().length).toBeLessThan(30);
+  });
+
+  it('shows a stack as a row with its name and count, opened and closed where it stands, what it holds set in', () => {
+    const nb = new Notebook();
+    const a = nb.addSnippet({ name: 'A', made: '2026-11-11T10:00:00Z' });
+    const b = nb.addSnippet({ name: 'B', made: '2026-11-12T10:00:00Z' });
+    const loose = nb.addSnippet({ name: 'Loose', made: '2026-11-13T10:00:00Z' });
+    const stack = nb.stack([a, b])!;
+    nb.renameStack(stack, 'Owls');
+    const s = setUp(nb);
+    // The stack is the newest, made last: on top, closed; the snippets in it are not rows.
+    expect(s.stackRows().map((r) => r.querySelector('.title')!.textContent)).toEqual(['Owls']);
+    expect(s.stackRows()[0].querySelector('[data-stack-count]')!.textContent).toBe('2 snippets');
+    expect(s.rows().map((r) => r.dataset.note)).toEqual([loose]);
+    s.stackRows()[0].querySelector<HTMLElement>('[data-stack-toggle]')!.click();
+    flushSync();
+    expect(s.rows().map((r) => r.dataset.note)).toEqual([a, b, loose]);
+    expect(s.rows()[0].dataset.depth).toBe('1');
+    // Selected as a snippet is, closed by the arrow left, opened alone by Enter.
+    s.press(s.stackRows()[0]);
+    expect(s.selection.ids).toEqual([stack]);
+    s.key('ArrowLeft');
+    expect(s.rows().map((r) => r.dataset.note)).toEqual([loose]);
+    s.key('ArrowRight');
+    expect(s.rows()).toHaveLength(3);
+    s.press(s.rows()[1], { shiftKey: true });
+    expect(s.selection.ids).toEqual([stack, a, b]);
+    s.press(s.stackRows()[0]);
+    s.stackRows()[0].click();
+    flushSync();
+    s.key('Enter');
+    expect(s.openedAlone).toEqual([stack]);
+    expect(s.opened).toEqual([]);
+  });
+
+  it('is flat where it is searched or filtered, each snippet saying the stack it lies in', () => {
+    const nb = new Notebook();
+    const a = nb.addSnippet({ name: 'A', made: '2026-11-11T10:00:00Z' });
+    nb.addSnippet({ name: 'Loose', made: '2026-11-13T10:00:00Z' });
+    const stack = nb.stack([a])!;
+    nb.renameStack(stack, 'Owls');
+    const s = setUp(nb, 600, true);
+    expect(s.stackRows()).toHaveLength(0);
+    expect(s.rows()).toHaveLength(2);
+    const inStack = s.rows().map((r) => r.querySelector('[data-in-stack]')?.textContent ?? '');
+    expect(inStack).toEqual(['', 'In Owls']);
   });
 });

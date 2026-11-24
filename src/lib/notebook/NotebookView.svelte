@@ -70,6 +70,7 @@
     type SnippetFilters,
   } from './filters';
   import { holderOfNotebook } from './holder';
+  import { listRows } from './list-rows';
   import ImportNotesDialog from './ImportNotesDialog.svelte';
   import { FIRST_BOX } from './model/boxes';
   import type { Notebook } from './model/notebook.svelte';
@@ -137,6 +138,15 @@
   const active = $derived(activeFilters(filters));
   const found = $derived(notebook ? notebook.find(query, { box: inView, tags: tagsOn }) : []);
   const shown = $derived(applyFilters(found, filters, filterContext));
+  /** The stacks opened in the list, where they stand. */
+  const openInList = new SvelteSet<string>();
+  /** Whether the list is flat: searched, filtered or narrowed by tags, each snippet found a row. */
+  const flat = $derived(!!query || tagsOn.length > 0 || active > 0);
+  const rows = $derived(
+    notebook ? listRows(notebook, shown, { flat, box: inView, open: openInList }) : [],
+  );
+  /** The ids in the order the list has them. */
+  const listed = $derived(rows.map((r) => r.id));
   const chosen = $derived(
     selection.single && notebook?.snippet(selection.single) ? selection.single : null,
   );
@@ -224,8 +234,8 @@
   // What is selected must be there: deleted here, or in another window.
   $effect(() => {
     if (!notebook) return;
-    const snippets = notebook.snippets;
-    selection.keep((id) => snippets.has(id));
+    const { snippets, stacks } = notebook;
+    selection.keep((id) => snippets.has(id) || stacks.has(id));
   });
 
   // The snippet opened beside the surface must be there, in the box in view.
@@ -239,7 +249,8 @@
   function showBox(box: string | null) {
     pageView.setBox(box);
     const nb = notebook;
-    if (box !== null && nb) selection.keep((id) => nb.snippet(id)?.box === box);
+    if (box !== null && nb)
+      selection.keep((id) => (nb.snippet(id)?.box ?? nb.stacks.get(id)?.box) === box);
   }
 
   /** Shows the box in view as its surface or as a list. */
@@ -264,6 +275,8 @@
     if (query && !nb.find(query).some((n) => n.id === id)) query = '';
     if (active && !passes(snippet, filters, filterContext)) filters = { ...noFilters };
     fresh = options.fresh ? id : null;
+    // In the list, the stacks it lies in are opened where they stand, so that it is seen.
+    for (let up = snippet.in; up !== null; up = nb.stacks.get(up)?.in ?? null) openInList.add(up);
     selection.only(id);
     if (mode === 'surface') opened = id;
     void tick().then(() => list?.scrollTo(id));
@@ -327,13 +340,7 @@
   function remove(ids: string[]) {
     const nb = notebook;
     if (!nb || !ids.length) return;
-    const next =
-      mode === 'list'
-        ? neighbourOf(
-            shown.map((n) => n.id),
-            ids,
-          )
-        : null;
+    const next = mode === 'list' ? neighbourOf(listed, ids) : null;
     nb.checkpoint();
     nb.deleteSnippets(ids);
     nb.checkpoint();
@@ -374,11 +381,7 @@
 
   /** The snippets in the order they are joined in: on a surface as they are read, in a list as it has them. */
   function joinOrder(ids: string[], on: BoxMode): string[] {
-    if (on === 'list')
-      return inListOrder(
-        shown.map((n) => n.id),
-        ids,
-      );
+    if (on === 'list') return inListOrder(listed, ids);
     // The surface shows every snippet of its box, whatever is searched for: read among them all.
     const wanted = new Set(ids);
     return readingOrder(all.filter((n) => wanted.has(n.id)));
@@ -752,9 +755,9 @@
                 if (e.key === 'Escape' && query) {
                   query = '';
                   e.stopPropagation();
-                } else if (e.key === 'ArrowDown' && shown.length && mode === 'list') {
+                } else if (e.key === 'ArrowDown' && rows.length && mode === 'list') {
                   e.preventDefault();
-                  if (!selection.ids.length) selection.only(shown[0].id);
+                  if (!selection.ids.length) selection.only(rows[0].id);
                   list?.focus();
                 }
               }}
@@ -787,11 +790,13 @@
                 oncontext={(event, ids) => context(event, ids, 'surface')}
               />
             {/key}
-          {:else if shown.length}
+          {:else if rows.length}
             <SnippetList
               bind:this={list}
-              snippets={shown}
+              {rows}
               {selection}
+              onopenstack={openStack}
+              ontoggle={(id, open) => (open ? openInList.add(id) : openInList.delete(id))}
               onpress={(id) => selection.single === id && looked(id)}
               onopen={() => editor?.focusText()}
               ondelete={remove}

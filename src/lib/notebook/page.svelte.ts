@@ -22,6 +22,7 @@ import type {
   Point,
   Source,
   SourceChange,
+  StackRecord,
   TagCount,
   Went,
 } from './model/types';
@@ -426,6 +427,11 @@ export function wentLines(went: Went[], projects: ProjectInfo[]): WentLine[] {
 
 /** What snippets are dragged as, from the list onto a box: their ids, in the order they stand. */
 export const SNIPPETS_DRAGGED = 'notebook-notes';
+
+/** What a stack is called: its name, or Stack where it has none. Reactive, as `t` is. */
+export function stackName(stack: Pick<StackRecord, 'name'>): string {
+  return stack.name || t('notebook-stack');
+}
 
 /** What a box is called: its name, or for the first while it has none, Unsorted. Reactive, as `t` is. */
 export function boxName(box: Pick<BoxRecord, 'id' | 'name'>): string {
