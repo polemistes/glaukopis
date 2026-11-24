@@ -631,15 +631,23 @@ export const stackChanges = {
     });
   },
 
-  /** Deletes stacks, with all that lies in them at every depth, and the links that end at any of it. */
+  /**
+   * Deletes stacks, with all that lies in them at every depth, and the links
+   * that end at any of it. Snippets given with them are deleted in the same
+   * step, so that what is selected is deleted and undone as one.
+   */
   deleteStacks(this: Notebook, ids: readonly string[]) {
-    const given = [...new Set(ids)].filter((id) => this.stacks.has(id));
+    const given = [...new Set(ids)].filter((id) => isThere(this, id));
     if (!given.length) return;
-    const held = holding(this, given);
+    const held = holding(
+      this,
+      given.filter((id) => this.stacks.has(id)),
+    );
+    const snippets = new Set([...held.snippets, ...given.filter((id) => this.snippets.has(id))]);
     oneStep(this, () => {
-      for (const link of linksTouching(this.yLinks, new Set([...held.stacks, ...held.snippets])))
+      for (const link of linksTouching(this.yLinks, new Set([...held.stacks, ...snippets])))
         this.yLinks.delete(link);
-      for (const id of held.snippets) this.ySnippets.delete(id);
+      for (const id of snippets) this.ySnippets.delete(id);
       for (const id of held.stacks) this.yStacks.delete(id);
     });
   },

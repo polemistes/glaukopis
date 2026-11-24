@@ -651,14 +651,21 @@ describe('deleting stacks', () => {
     expect(nb.stacks.get(stack)).toMatchObject({ snippets: [a, b], stacks: [inner], count: 3 });
   });
 
-  it('leaves what is not a stack, and what is not there, alone', () => {
+  it('deletes snippets given with them in the same step, and leaves what is not there alone', () => {
     const nb = fresh();
-    const [a, b] = snippetsIn(nb, 2);
+    const [a, b, c] = snippetsIn(nb, 3);
     const stack = nb.stack([a])!;
-    nb.deleteStacks([b, 'gone']);
-    expect(nb.snippets.size).toBe(2);
-    nb.deleteStacks([stack, stack]);
-    expect([...nb.snippets.keys()]).toEqual([b]);
+    const link = nb.addLink(b, c)!;
+    nb.deleteStacks(['gone']);
+    expect(nb.snippets.size).toBe(3);
+    nb.deleteStacks([stack, stack, b, 'gone']);
+    expect([...nb.snippets.keys()]).toEqual([c]);
+    expect(nb.stacks.size).toBe(0);
+    expect(nb.links).toEqual([]);
+    nb.undo();
+    expect(nb.snippets.size).toBe(3);
+    expect(nb.stacks.size).toBe(1);
+    expect(nb.links.map((l) => l.id)).toEqual([link]);
   });
 
   it('is told of a snippet deleted from a stack by the stack', () => {
