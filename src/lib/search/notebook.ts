@@ -6,7 +6,9 @@
  * search's worker reads it; never with the class `Notebook`, which is the
  * window's. Each snippet's name and its text are searched, paragraph by
  * paragraph, with the matcher and the options the texts of projects are
- * searched with.
+ * searched with; of an image snippet (`docs/plans/snippets-and-stacks.md`,
+ * stage 3), which has no text, its name and the words read in its image,
+ * which the notebook keeps with the file.
  */
 
 import * as Y from 'yjs';
@@ -22,6 +24,8 @@ interface SnippetRead {
   name: string;
   /** How it is called: its name, how it begins, or the name of the first file or picture it holds. */
   called: string;
+  /** Text or image; a note of the old shape that has not yet been brought to the new is read as text. */
+  kind: 'text' | 'image';
   /** When it was collected. */
   made: string;
   title: Passage;
@@ -40,6 +44,8 @@ export interface SnippetFound {
   snippet: string;
   /** How the snippet is called, as its row in the notebook's list: its name, how it begins, or the name of the first file or picture it holds; empty where it has none. */
   called: string;
+  /** The kind of the snippet it is in: what is found in an image is the words read in it, or its name. */
+  kind: 'text' | 'image';
   part: 'name' | 'text';
   passage: number;
   start: number;
@@ -90,21 +96,27 @@ export function readNotebook(state: Uint8Array | null, updates: Uint8Array[]): N
   const files = doc.getMap<unknown>('files');
   for (const [id, n] of doc.getMap<unknown>('notes')) {
     if (!(n instanceof Y.Map)) continue;
+    const kind = n.get('kind') === 'image' ? 'image' : 'text';
     const body = n.get('body');
-    const pieces = piecesOf(body instanceof Y.XmlFragment ? body : null);
+    // An image snippet has no text, but its image.
+    const image = kind === 'image' ? imageIn(n.get('image')) : null;
+    const pieces = kind === 'image' ? [] : piecesOf(body instanceof Y.XmlFragment ? body : null);
     const name = str(n.get('name')).trim();
-    // A file is found by its name; an image also by the words read in it, kept with the file.
-    const blocks = pieces.flatMap((p) =>
-      p.kind === 'file'
-        ? [nameParagraph(p.name)]
-        : p.kind === 'figure'
-          ? [...p.blocks, ...readIn(files.get(p.hash)).map(nameParagraph)]
-          : p.blocks,
-    );
+    // An image is found by its name and by the words read in it, kept with the file; so is a file a note of the old shape holds, by its name.
+    const blocks = image
+      ? readIn(files.get(image.hash)).map(nameParagraph)
+      : pieces.flatMap((p) =>
+          p.kind === 'file'
+            ? [nameParagraph(p.name)]
+            : p.kind === 'figure'
+              ? [...p.blocks, ...readIn(files.get(p.hash)).map(nameParagraph)]
+              : p.blocks,
+        );
     snippets.push({
       id,
       name,
-      called: name || beginsOf(pieces) || firstFileName(pieces),
+      called: name || image?.name || beginsOf(pieces) || firstFileName(pieces),
+      kind,
       made: str(n.get('made')),
       title: linePassage(name),
       body: bodyPassages(blocks),
@@ -114,6 +126,13 @@ export function readNotebook(state: Uint8Array | null, updates: Uint8Array[]): N
   // The newest first, as the notebook lists them.
   snippets.sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1));
   return { snippets, unapplied };
+}
+
+/** The image of an image snippet, as the document keeps it: the file's hash and its name as it came; none where it holds none. */
+function imageIn(value: unknown): { hash: string; name: string } | null {
+  if (!value || typeof value !== 'object') return null;
+  const { hash, name } = value as { hash?: unknown; name?: unknown };
+  return typeof hash === 'string' && hash ? { hash, name: str(name) } : null;
 }
 
 /** The words read in an image, line by line, from what the notebook keeps of the file; none where nothing was read. */
@@ -153,7 +172,7 @@ export function searchNotebook(
     out.found.push({ ...found, before, text: middle, after });
   };
   for (const snippet of notebook.snippets) {
-    const base = { snippet: snippet.id, called: snippet.called };
+    const base = { snippet: snippet.id, called: snippet.called, kind: snippet.kind };
     for (const hit of matcher.find(snippet.title.text))
       put(
         { ...base, part: 'name', passage: 0, start: hit.start, end: hit.end },

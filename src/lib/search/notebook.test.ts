@@ -47,6 +47,50 @@ describe('the notebook in the search through everything', () => {
     expect(found(searchNotebook(read, 'agora', options())).count).toBe(0);
   });
 
+  it('finds an image snippet by its name and the words read in it, and says that what it found is in an image', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const sign = nb.addImageSnippet(
+      { hash: HASH, name: 'sign.png', extension: 'png' },
+      { name: 'Sign at the Kerameikos', made: '2026-11-05T10:00:00.000Z' },
+    );
+    nb.holdFile({ hash: HASH, name: 'sign.png', extension: 'png' }, null);
+    nb.setFileText(HASH, 'KERAMEIKOS\nthe potters\u2019 quarter');
+    const plain = nb.addTextSnippet({
+      name: 'Notes on the Kerameikos',
+      made: '2026-11-04T10:00:00.000Z',
+    });
+    nb.addText(plain, 'The quarter of the potters.');
+    const read = readNotebook(Y.encodeStateAsUpdate(nb.doc), []);
+    expect(read.snippets.map((n) => [n.id, n.kind, n.called])).toEqual([
+      [sign, 'image', 'Sign at the Kerameikos'],
+      [plain, 'text', 'Notes on the Kerameikos'],
+    ]);
+    // By its name, and by what was read in it, one hit for each place.
+    const result = found(searchNotebook(read, 'kerameikos', options()));
+    expect(result.found.map((f) => [f.snippet, f.kind, f.part, f.text])).toEqual([
+      [sign, 'image', 'name', 'Kerameikos'],
+      [sign, 'image', 'text', 'KERAMEIKOS'],
+      [plain, 'text', 'name', 'Kerameikos'],
+    ]);
+    const words = found(searchNotebook(read, 'potters', options()));
+    expect(words.found.map((f) => [f.snippet, f.kind, f.before, f.after])).toEqual([
+      [sign, 'image', 'the ', '\u2019 quarter'],
+      [plain, 'text', 'The quarter of the ', '.'],
+    ]);
+    // Nothing read, and the name says nothing of it: not found.
+    expect(found(searchNotebook(read, 'agora', options())).count).toBe(0);
+  });
+
+  it('calls an image snippet that has lost its name by the name of its image', () => {
+    const nb = new Notebook();
+    nb.load(null, []);
+    const owl = nb.addImageSnippet({ hash: HASH, name: 'owl.png', extension: 'png' });
+    nb.setName(owl, '');
+    const read = readNotebook(Y.encodeStateAsUpdate(nb.doc), []);
+    expect(read.snippets[0]).toMatchObject({ id: owl, kind: 'image', called: 'owl.png' });
+  });
+
   it('reads the notebook as the disk keeps it: each snippet with how it is called, the newest first', () => {
     const { nb, named, taken, filed } = made();
     const read = readNotebook(Y.encodeStateAsUpdate(nb.doc), []);

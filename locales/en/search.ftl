@@ -75,6 +75,8 @@ search-where-association = The association { $ends }
 search-where-note = What you think of { $work }
 # Said before what was found in a note.
 search-in-note = note
+# Said before what was found in an image: its name, or the words read in it.
+search-in-image = image
 search-untitled = Untitled
 search-could-not-read = { $name } could not be read.
 search-read-in-part = { $name } was read only in part, and is searched without { $count ->

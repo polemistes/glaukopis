@@ -12,7 +12,8 @@
    * words around it. Choosing one opens the project at it, beside the list,
    * which stays as it is, so that one is gone through after another.
    * What was found in the notebook stands after the projects, by the snippet
-   * it is in, and opens the snippet.
+   * it is in, and opens the snippet; what is found in an image, its name or
+   * the words read in it, says that it is an image.
    */
   import CaseSensitive from '@lucide/svelte/icons/case-sensitive';
   import Regex from '@lucide/svelte/icons/regex';
@@ -234,7 +235,10 @@
               }}
             >
               {#if where !== null}<span class="where truncate">{where}</span>{/if}
-              <span class="words serif">{found.before}<mark>{found.text}</mark>{found.after}</span>
+              <span class="words serif"
+                >{#if found.kind === 'image'}<span class="in-note">{t('search-in-image')}</span
+                  >{/if}{found.before}<mark>{found.text}</mark>{found.after}</span
+              >
             </button>
           </li>
         {/each}

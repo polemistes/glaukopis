@@ -75,6 +75,8 @@ search-where-association = Assosiasjonen { $ends }
 search-where-note = Det du tenker om { $work }
 # Står foran det som ble funnet i en note.
 search-in-note = note
+# Står foran det som ble funnet i et bilde: navnet, eller ordene som er lest i det.
+search-in-image = bilde
 search-untitled = Uten navn
 search-could-not-read = { $name } kunne ikke leses.
 search-read-in-part = { $name } ble bare delvis lest, og søkes uten { $count ->
