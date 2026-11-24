@@ -9,10 +9,13 @@
 // answered with the version; a kind it does not know is not-understood; a
 // selection with HTML that holds a link, a script and an image with an
 // onerror is answered ok, the application says Added to Snippets within a
-// few seconds, Show goes to the snippet, whose text holds the words and the link
-// made whole and nothing of the script, and whose source is the page; a part
-// of a page with a small PNG is a snippet with the picture, the page its source;
-// a page is a snippet named by its title; a box made and, from its menu, made
+// few seconds, Show goes to the snippet, a text snippet whose text holds the
+// words and the link made whole and nothing of the script, which keeps how
+// its words first read, says it came as a selection, and whose source is the
+// page; a part of a page with a small PNG is an image snippet cut as an area,
+// the page its source; a page is a text snippet named by its title (what the
+// document holds is read by the page's test hook, `__glaukopisNotebook.read`);
+// a box made and, from its menu, made
 // the one where snippets from outside come, has the tray for its mark, and a
 // selection handed over then lies in it; the helper ends when its input ends;
 // Remove takes the manifest away; no errors in the page. Screenshots in
@@ -28,6 +31,15 @@ const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok });
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+}
+
+/** What the document of Snippets holds, as the page reads it (its test hook). */
+const held = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
+
+/** The snippet of the document whose words hold `words`, as the page reads it; none where there is none. */
+async function snippetWith(app, words) {
+  const read = await until(() => held(app), (r) => !!r?.snippets.some((s) => s.words.includes(words)));
+  return read?.snippets.find((s) => s.words.includes(words)) ?? null;
 }
 
 /** Waits, at most `ms`, until `probe` gives what `ok` takes; gives the last it gave. */
@@ -252,7 +264,16 @@ try {
       !(await app.exists('[data-note-text] .ProseMirror img')) &&
       !selectedText.includes('Stolen'),
   );
-  check('its words are taken in', await app.exists('[data-note-text] .ProseMirror .taken'));
+  check('no word of it is marked as taken', !(await app.exists('[data-note-text] .ProseMirror .taken')));
+  const selection = await snippetWith(app, 'little owl');
+  check(
+    'it is a text snippet that came as a selection and keeps how its words first read, with one source',
+    selection?.kind === 'text' &&
+      selection.about?.way === 'selection' &&
+      selection.first === 'The little owl was hers.\nRead more.' &&
+      selection.sources.length === 1,
+    JSON.stringify(selection),
+  );
   const selectedChips = await until(() => chips(app), (c) => c.some((w) => w.includes('The owl of Athena')));
   check('its source is the page', selectedChips.some((c) => c.includes('The owl of Athena')), selectedChips.join(' | '));
   await app.screenshot('notebook-plugin-4-selection');
@@ -263,8 +284,16 @@ try {
   check('a part of a page is answered ok', region?.ok === true, JSON.stringify(region));
   await app.waitForText('.toaster .toast', 'Added to Snippets: Plates of owls', 10000);
   await show(app, 'Plates of owls');
-  await app.waitFor('[data-note-text] .figure', 5000).catch(() => {});
-  check('the note holds the picture', await app.exists('[data-note-text] .figure'));
+  const pictured = await until(
+    () => held(app),
+    (r) => !!r?.snippets.some((x) => x.kind === 'image'),
+  );
+  const area = pictured?.snippets.find((x) => x.kind === 'image') ?? null;
+  check(
+    'it is an image snippet of the picture, cut as an area, with one source',
+    area?.about?.way === 'area' && !!area.image?.hash && area.sources.length === 1,
+    JSON.stringify(area),
+  );
   const regionChips = await until(() => chips(app), (c) => c.some((w) => w.includes('Plates of owls')));
   check('its source is the page', regionChips.some((c) => c.includes('Plates of owls')), regionChips.join(' | '));
   await app.screenshot('notebook-plugin-5-region');
@@ -282,6 +311,12 @@ try {
   await show(app, 'Owls in Greek coins');
   const pageTitles = await until(() => titles(app), (t) => t.includes('Owls in Greek coins'));
   check('a page is a note named by its title', pageTitles.includes('Owls in Greek coins'), pageTitles.join(' | '));
+  const page = await snippetWith(app, 'tetradrachm');
+  check(
+    'a text snippet that came as a page',
+    page?.kind === 'text' && page.about?.way === 'page' && page.name === 'Owls in Greek coins',
+    JSON.stringify(page),
+  );
   const pageText = await until(() => noteText(app), (t) => t.includes('tetradrachm'));
   check('it holds the page’s text', pageText.includes('It was struck for centuries.'), pageText);
   check('there are three notes', (await titles(app)).length === 3, (await titles(app)).join(' | '));

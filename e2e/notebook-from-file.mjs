@@ -2,11 +2,12 @@
 // with text (structure.pdf) is taken into the library and attached to a reference (Lord 1960),
 // and shown in a side of a project; two lines of its first page selected by script and To the
 // notebook pressed in the bar: a message says it was added, with Show, which opens the snippet in
-// the notebook; the snippet holds the lines joined into running text, taken in as a passage, and
-// its source is the reference with the page; back in the file, with nothing selected, the
-// button lets a part of the page be marked (a crosshair layer over the pages, the button
-// pressed), and a rectangle dragged on the page is a snippet holding a picture, with the same
-// source; Escape gives a marking up; a PDF with no reference (shape.pdf) gives its own name as
+// the notebook; the snippet is a text snippet of the lines joined into running text, which keeps
+// how they first read, came as read in Glaukopis, and has the reference with the page as its
+// source (what the document holds is read by the page's test hook, `__glaukopisNotebook.read`);
+// back in the file, with nothing selected, the button lets a part of the page be marked (a
+// crosshair layer over the pages, the button pressed), and a rectangle dragged on the page is an
+// image snippet, with the same source; Escape gives a marking up; a PDF with no reference (shape.pdf) gives its own name as
 // the source, and the page with it (p. 1 in the line under the source); the reader of the
 // library's files has the button too; no errors in the page. Screenshots into
 // e2e/output/notebook-from-file-<n>-<what>.png.
@@ -106,9 +107,15 @@ async function showNote(app) {
   );
   await app.click(button);
   await until('the notebook, at the note', async () => (await app.exec('return location.hash')).startsWith('#/notebook?note='), 8000);
-  await app.waitFor('[data-note-text] .ProseMirror', 8000);
-  await sleep(400);
+  await sleep(600);
 }
+
+/** The snippet the place names, as the document holds it (the page's test hook); none where it is not there. */
+const snippetShown = (app) =>
+  app.exec(`
+    const id = new URLSearchParams(location.hash.split('?')[1] ?? '').get('note');
+    const read = window.__glaukopisNotebook?.read();
+    return read?.snippets.find((s) => s.id === id) ?? null;`);
 
 /** What the snippet shown holds: its words, whether they are taken in, its pictures, and its sources as their chips say them. */
 const noteShown = (app) =>
@@ -169,9 +176,19 @@ try {
   );
   check('no part of the page is being marked', !(await app.exists('[data-mark-part]')));
   await showNote(app);
+  await app.waitFor('[data-note-text] .ProseMirror', 8000);
   const words = await noteShown(app);
+  const wordsSnippet = await snippetShown(app);
   check('the note holds the two lines as running text, in one paragraph', words.words.trim() === expected && words.paragraphs === 1, `${JSON.stringify(words.words)} / ${JSON.stringify(expected)}`);
-  check('the words are taken in as a passage', words.taken);
+  check('no word is marked as taken in', !words.taken);
+  check(
+    'it is a text snippet that came as read in Glaukopis, which keeps how its words first read, with one source',
+    wordsSnippet?.kind === 'text' &&
+      wordsSnippet.about?.way === 'read' &&
+      wordsSnippet.first?.trim() === expected &&
+      wordsSnippet.sources.length === 1,
+    JSON.stringify(wordsSnippet),
+  );
   check(
     'whose source is the reference, with the page',
     words.sources.length === 1 && /^Lord 1960, \S+/.test(words.sources[0].words),
@@ -208,14 +225,18 @@ try {
   check('a part marked is sent, and the message says so', true);
   check('the marking ends', !(await app.exists('[data-mark-part]')));
   await showNote(app);
-  const picture = await noteShown(app);
-  check('the note holds a picture, and no words taken in', picture.pictures === 1 && !picture.taken, JSON.stringify(picture));
+  const picture = await snippetShown(app);
+  check(
+    'it is an image snippet, which came as read in Glaukopis',
+    picture?.kind === 'image' && !!picture.image?.hash && picture.about?.way === 'read',
+    JSON.stringify(picture),
+  );
   check(
     'with the same source: the reference and the page',
-    picture.sources.length === 1 && picture.sources[0].words === words.sources[0]?.words,
-    JSON.stringify(picture.sources),
+    picture?.sources.length === 1 && picture.sources[0] === wordsSnippet?.sources[0],
+    JSON.stringify([picture?.sources, wordsSnippet?.sources]),
   );
-  await app.waitFor('[data-note-text] img[src^="blob:"], [data-note-text] img', 8000).catch(() => {});
+  await sleep(600);
   await app.screenshot('notebook-from-file-4-picture');
 
   // ---- a file of no reference: its own name, and the page ----
@@ -229,6 +250,7 @@ try {
   await app.click(`${side} [data-viewer-notebook]`);
   await told(app);
   await showNote(app);
+  await app.waitFor('[data-note-text] .ProseMirror', 8000);
   const plain = await noteShown(app);
   check(
     'a file of no reference gives its own name as the source',

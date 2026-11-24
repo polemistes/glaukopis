@@ -8,8 +8,12 @@
 // and both files beside it. Opened again, words written and the window
 // closed by its × are kept, and are there when it is opened once more;
 // emptied, Escape closes it and nothing is kept. The application started in
-// the same folder then has the snippet in its notebook, with the list, the bold
-// word, the picture and the file, and no source; while the application runs,
+// the same folder then has it in Snippets as a stack of its text and its
+// picture, in that order (read by the page's test hook,
+// `__glaukopisNotebook.read`): Show goes to the text, with the list, the bold
+// word and the box of rich text; neither has a source, and both came by the
+// window; the file, which is neither text nor image, is put in Files, said in
+// a message; while the application runs,
 // a snippet sent from another window of a snippet is in its notebook within a few
 // seconds. With the settings in Norwegian the window's words are Norwegian.
 // No errors in the pages. Screenshots in e2e/output/note-window-<n>-<what>.png.
@@ -286,6 +290,8 @@ try {
   await app.waitFor('#app > *', 15000);
   await app.waitForText('.toaster .toast', 'Added to Snippets', 15000);
   check('the application says a note was added, with Show', /Added to Snippets.*Show/.test(await app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((t) => t.textContent.replace(/\\s+/g, ' ')).join(' | ')`)));
+  const putInFiles = await app.waitForText('.toaster .toast', 'Put in Files', 10000).then(() => true, () => false);
+  check('the file, neither text nor image, is put in Files, and that is said', putInFiles);
   await app.exec(
     `const toast = Array.from(document.querySelectorAll('.toaster .toast')).find((t) => t.textContent.includes('Added to Snippets'));
      toast.querySelector('.action').click();
@@ -302,10 +308,30 @@ try {
   );
   check('the bold word is bold', (await app.exec(`return document.querySelector('[data-note-text] .ProseMirror strong')?.textContent ?? ''`)) === 'bold');
   check('the box of rich text is a box in the notebook too', (await app.exec(`return document.querySelector('[data-note-text] .ProseMirror .rich')?.textContent ?? ''`)).includes('In a box'));
-  await app.waitFor('[data-note-text] .figure img[src]', 5000).catch(() => {});
-  check('the picture is there', await app.exists('[data-note-text] .figure img[src]'));
-  check('the file is there by its name', (await app.exec(`return document.querySelector('[data-note-text] .held-file')?.textContent ?? ''`)).includes('letter.pdf'));
-  check('the note has no source', !(await app.exists('[data-note-sources] [data-source]:not([data-source="none"])')));
+  check('the picture is not in the text', !(await app.exists('[data-note-text] .figure')) && !(await app.exists('[data-note-text] .held-file')));
+  const read = await until(
+    () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),
+    (r) => !!r?.stacks.length,
+  );
+  const stack = read?.stacks[0];
+  const parts = (stack?.snippets ?? []).map((id) => read.snippets.find((x) => x.id === id));
+  check(
+    'it is a stack of its text and its picture, in that order',
+    read?.stacks.length === 1 && parts.length === 2 && parts[0]?.kind === 'text' && parts[1]?.kind === 'image',
+    JSON.stringify(read?.stacks ?? null),
+  );
+  check(
+    'named by its time, its parts after it',
+    /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(stack?.name ?? '') && parts.every((p) => p?.name.startsWith(stack.name) && p.name !== stack.name),
+    JSON.stringify([stack?.name, ...parts.map((p) => p?.name)]),
+  );
+  check(
+    'neither has a source, and both came by the window',
+    parts.every((p) => p && p.sources.length === 0 && p.about?.way === 'window'),
+    JSON.stringify(parts.map((p) => [p?.sources, p?.about])),
+  );
+  const shownNote = await app.exec(`return new URLSearchParams(location.hash.split('?')[1] ?? '').get('note')`);
+  check('Show went to the text of the stack', shownNote === parts[0]?.id, `${shownNote} / ${parts[0]?.id}`);
   check('the inbox is empty, the note taken', inboxOf(dataDir).length === 0);
   await app.screenshot('note-window-4-in-the-notebook');
 
