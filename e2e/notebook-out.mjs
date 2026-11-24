@@ -315,11 +315,12 @@ try {
   await app.keys(['Control', 'End']);
   // Counted before the new paragraph, which is of the kind of the one it was made from.
   const before = (await quotes()).length;
+  // How often the words stand in the text, counted before the paste: after it, the paste may already be in.
+  const count = () => app.exec(`return (document.querySelector(arguments[0])?.textContent ?? '').split(arguments[1]).length - 1`, body, TAKEN[0]);
+  const had = await count();
   await app.press('Enter');
   await app.keys(['Control', 'v']);
   if (copied) {
-    const count = () => app.exec(`return (document.querySelector(arguments[0])?.textContent ?? '').split(arguments[1]).length - 1`, body, TAKEN[0]);
-    const had = await count();
     await until('the pasted words', async () => (await count()) > had, 10000).catch(() => {});
     check('the words pasted are there', (await count()) > had, String(await count()));
     check('as text, no quotation', (await quotes()).length === before, JSON.stringify(await quotes()));
