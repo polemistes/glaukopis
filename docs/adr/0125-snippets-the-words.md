@@ -20,4 +20,6 @@ The plan's detailed part, the merge and every run of the application (the main t
 
 ## What was tried
 
-See the commit that merges the two parts: the checks of the interface and of the core, and the scripts of the notebook, the window of a snippet, the phone and the languages.
+- Beside the code: `pnpm check` clean over 1365 files; `pnpm test` 2525 in 278 files; `cargo test --workspace` (two tests of the synchronization looked for the old words of the server being full); clippy clean; the test of the command takes `--snippet` and `--note`.
+- The running application: `notebook` 41, `notebook-boxes` 56, `notebook-finding` 37, `notebook-from-file` 24, `notebook-import` 28, `notebook-out` 22, `notebook-plugin` 36, `notebook-search` 18, `notebook-surface` 30, `notes` 18, `notes-placed` 6, `note-window` 55 (started by `--snippet`), `phone-notes` 36, `phone-note` 29, `languages` 17, `help` 5.
+- Left for the release that has Snippets: the page of packages (`packaging/web/`), which tells of 0.3.0, whose app and plugin still say Notebook.
