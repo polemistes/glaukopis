@@ -129,10 +129,16 @@ const titles = (app) =>
   );
 const noteText = (app) =>
   app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
-const chips = (app) =>
-  app.exec(
-    `return Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => c.textContent.trim())`,
+/** The sources of the snippet shown, as the list From under it says them, opened where it is folded. */
+async function chips(app) {
+  if (await app.exists('[data-from-fold][aria-expanded="false"]')) {
+    await app.click('[data-from-fold]');
+    await sleep(200);
+  }
+  return app.exec(
+    `return Array.from(document.querySelectorAll('[data-snippet-from] [data-source]')).map((c) => c.textContent.replace(/\\s+/g, ' ').trim())`,
   );
+}
 /** The boxes of the column, as their rows say them: the name, how many snippets, whether it is in view and whether it has the tray. */
 const boxes = (app) =>
   app.exec(
@@ -163,7 +169,8 @@ async function show(app, words) {
     5000,
     'the note shown',
   );
-  await app.waitFor('[data-note-text] .ProseMirror', 5000);
+  // A text snippet or an image snippet, which has no text to write in.
+  await app.waitFor('[data-note-editor]', 5000);
   await sleep(400);
 }
 /** Opens the settings at the section of Firefox. */
