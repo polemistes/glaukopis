@@ -1,18 +1,18 @@
 /**
  * The filters of the notebook's list (`docs/plans/the-notebook.md`,
  * "Finding"), beside the words searched for, the box and the tags, as the
- * library has its own beside its search: what a snippet holds, when it was
- * collected, where it came from, whether it has been looked at, whether it
+ * library has its own beside its search: whether a snippet is a text or an
+ * image, whether it has a link to another, when it was collected, where it came from, whether it has been looked at, whether it
  * has been used. What is chosen, how many filters are on, and what passes;
  * not kept across runs.
  */
 
 import type { LinkRecord } from '$lib/project/model/types';
-import type { SnippetRecord, Source } from './model/types';
+import type { SnippetKind, SnippetRecord, Source } from './model/types';
 
-/** What a snippet may be asked to hold: an image, a file, words taken in, a link to another snippet. */
-export type Held = 'pictures' | 'files' | 'passages' | 'links';
-export const HELD: readonly Held[] = ['pictures', 'files', 'passages', 'links'];
+/** What a snippet may be asked to be: any, a text or an image (stage 3 of `docs/plans/snippets-and-stacks.md`). */
+export type KindAsked = 'all' | SnippetKind;
+export const KINDS: readonly KindAsked[] = ['all', 'text', 'image'];
 
 /** Where a snippet may have come from: the sorts of its sources, or none. */
 export type Came = Source['sort'] | 'none';
@@ -22,8 +22,10 @@ export const CAME: readonly Came[] = ['web', 'reference', 'file', 'words', 'none
 export type Use = 'all' | 'used' | 'unused';
 
 export interface SnippetFilters {
-  /** What a snippet must hold, every one of them; none asks nothing. */
-  holds: Held[];
+  /** What a snippet must be: a text, an image, or either. */
+  kind: KindAsked;
+  /** Only the snippets with a link to another snippet or a stack. */
+  linked: boolean;
   /** The first and the last day it may have been collected, as `2026-11-16`; none for no bound. */
   from: string | null;
   to: string | null;
@@ -35,7 +37,8 @@ export interface SnippetFilters {
 }
 
 export const noFilters: SnippetFilters = {
-  holds: [],
+  kind: 'all',
+  linked: false,
   from: null,
   to: null,
   came: [],
@@ -43,10 +46,11 @@ export const noFilters: SnippetFilters = {
   use: 'all',
 };
 
-/** How many of the filters are on: what is held counts as one, the days as one, where it came from as one. */
+/** How many of the filters are on: the days count as one, where it came from as one. */
 export function activeFilters(f: SnippetFilters): number {
   return (
-    (f.holds.length ? 1 : 0) +
+    (f.kind !== 'all' ? 1 : 0) +
+    (f.linked ? 1 : 0) +
     (f.from || f.to ? 1 : 0) +
     (f.came.length ? 1 : 0) +
     (f.unseen ? 1 : 0) +
@@ -131,9 +135,8 @@ export function cameFrom(snippet: SnippetRecord, sortOf: FilterContext['sortOf']
 
 /** Whether a snippet passes every filter that is on. */
 export function passes(snippet: SnippetRecord, f: SnippetFilters, ctx: FilterContext): boolean {
-  for (const held of f.holds) {
-    if (held === 'links' ? !ctx.linked.has(snippet.id) : !snippet.holds[held]) return false;
-  }
+  if (f.kind !== 'all' && snippet.kind !== f.kind) return false;
+  if (f.linked && !ctx.linked.has(snippet.id)) return false;
   if (f.from || f.to) {
     const day = dayKey(snippet.made);
     if (!day) return false;

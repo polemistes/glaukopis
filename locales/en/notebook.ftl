@@ -223,10 +223,10 @@ notebook-filters-on = { $count ->
     [one] Filter: { $count } on
    *[other] Filter: { $count } on
 }
-notebook-filter-holds = Holds
-notebook-filter-picture = An image
-notebook-filter-file = A file
-notebook-filter-passage = Words taken in
+notebook-filter-kind = Kind
+notebook-filter-kind-all = All
+notebook-filter-text = Text
+notebook-filter-image = Image
 notebook-filter-link = A link to another snippet
 notebook-filter-collected = Collected
 notebook-filter-from = From

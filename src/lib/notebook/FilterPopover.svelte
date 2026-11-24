@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * The filters of the notebook's list, in a window at their button, as the
-   * library has its own (`library/FilterPopover.svelte`): what a snippet holds,
-   * when it was collected, where it came from, whether it has been looked
+   * library has its own (`library/FilterPopover.svelte`): whether a snippet is
+   * a text or an image, whether it has a link, when it was collected, where it came from, whether it has been looked
    * at, whether it has been used. What is chosen holds at once; Clear takes
    * it all away, Done closes the window.
    */
@@ -14,11 +14,11 @@
     activeFilters,
     CAME,
     daySpan,
-    HELD,
+    KINDS,
     noFilters,
     parseDay,
     type Came,
-    type Held,
+    type KindAsked,
     type SnippetFilters,
     type Use,
   } from './filters';
@@ -38,11 +38,10 @@
   const active = $derived(activeFilters(filters));
   const span = $derived(daySpan(snippets));
 
-  const HELD_WORDS: Record<Held, string> = {
-    pictures: 'notebook-filter-picture',
-    files: 'notebook-filter-file',
-    passages: 'notebook-filter-passage',
-    links: 'notebook-filter-link',
+  const KIND_WORDS: Record<KindAsked, string> = {
+    all: 'notebook-filter-kind-all',
+    text: 'notebook-filter-text',
+    image: 'notebook-filter-image',
   };
   const CAME_WORDS: Record<Came, string> = {
     web: 'notebook-filter-web',
@@ -90,22 +89,30 @@
 >
   <div class="filters" data-notebook-filters>
     <section>
-      <div class="overline">{t('notebook-filter-holds')}</div>
-      {#each HELD as held (held)}
-        <label class="check">
-          <input
-            type="checkbox"
-            data-holds={held}
-            checked={filters.holds.includes(held)}
-            onchange={(e) =>
-              (filters = {
-                ...filters,
-                holds: toggle(filters.holds, held, e.currentTarget.checked),
-              })}
-          />
-          <span class="truncate">{t(HELD_WORDS[held])}</span>
-        </label>
-      {/each}
+      <div class="overline">{t('notebook-filter-kind')}</div>
+      <div class="group" role="radiogroup" aria-label={t('notebook-filter-kind')}>
+        {#each KINDS as kind (kind)}
+          <label class="check">
+            <input
+              type="radio"
+              name="notebook-filter-kind"
+              data-kind={kind}
+              checked={filters.kind === kind}
+              onchange={() => (filters = { ...filters, kind })}
+            />
+            <span class="truncate">{t(KIND_WORDS[kind])}</span>
+          </label>
+        {/each}
+      </div>
+      <label class="check">
+        <input
+          type="checkbox"
+          data-linked
+          checked={filters.linked}
+          onchange={(e) => (filters = { ...filters, linked: e.currentTarget.checked })}
+        />
+        <span class="truncate">{t('notebook-filter-link')}</span>
+      </label>
     </section>
 
     <section>

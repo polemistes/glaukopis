@@ -150,10 +150,6 @@ notebook-filters = 絞り込み
 notebook-filters-on = { $count ->
    *[other] 絞り込み（{ $count }）
 }
-notebook-filter-holds = 含むもの
-notebook-filter-picture = 画像
-notebook-filter-file = ファイル
-notebook-filter-passage = 取り込んだ言葉
 notebook-filter-link = ほかのノートへのリンク
 notebook-filter-collected = 集めた日
 notebook-filter-from = 開始

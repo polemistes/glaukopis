@@ -153,10 +153,6 @@ notebook-filters-on = { $count ->
     [one] Filter: ett är på
    *[other] Filter: { $count } är på
 }
-notebook-filter-holds = Innehåller
-notebook-filter-picture = En bild
-notebook-filter-file = En fil
-notebook-filter-passage = Ord som tagits in
 notebook-filter-link = En länk till en annan anteckning
 notebook-filter-collected = Samlad
 notebook-filter-from = Från

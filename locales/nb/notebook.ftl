@@ -208,10 +208,10 @@ notebook-filters-on = { $count ->
     [one] Filter: { $count } på
    *[other] Filter: { $count } på
 }
-notebook-filter-holds = Har
-notebook-filter-picture = Et bilde
-notebook-filter-file = En fil
-notebook-filter-passage = Ord som er tatt inn
+notebook-filter-kind = Type
+notebook-filter-kind-all = Alle
+notebook-filter-text = Tekst
+notebook-filter-image = Bilde
 notebook-filter-link = En lenke til en annen snutt
 notebook-filter-collected = Samlet
 notebook-filter-from = Fra

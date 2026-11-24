@@ -158,10 +158,6 @@ notebook-filters-on = { $count ->
     [many] Filtre : { $count } actifs
    *[other] Filtre : { $count } actifs
 }
-notebook-filter-holds = Contient
-notebook-filter-picture = Une image
-notebook-filter-file = Un fichier
-notebook-filter-passage = Des mots recueillis
 notebook-filter-link = Un lien vers une autre note
 notebook-filter-collected = Recueillie
 notebook-filter-from = De

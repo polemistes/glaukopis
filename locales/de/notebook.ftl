@@ -156,10 +156,6 @@ notebook-filters-on = { $count ->
     [one] Filter: { $count } aktiv
    *[other] Filter: { $count } aktiv
 }
-notebook-filter-holds = Enthält
-notebook-filter-picture = Ein Bild
-notebook-filter-file = Eine Datei
-notebook-filter-passage = Übernommene Wörter
 notebook-filter-link = Eine Verknüpfung mit einer anderen Notiz
 notebook-filter-collected = Gesammelt
 notebook-filter-from = Von
