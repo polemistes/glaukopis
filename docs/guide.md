@@ -1658,7 +1658,8 @@ at the foot, comments, pointers, breaks of the page, the look of a kind.
 in other lists, and says so with **Undo**. **Ctrl+Z** and **Ctrl+Shift+Z**
 undo and redo what was done in Snippets: in a text they are the text's,
 elsewhere on the page those of Snippets. The right button on snippets opens one,
-joins several, moves them to another box, or deletes them.
+makes a stack of several or joins them, moves them to another box, or deletes
+them.
 
 ### Boxes and tags
 
@@ -1704,7 +1705,8 @@ snippets of several or smaller of one (see *Join and Divide*).
   as you left it.
 - **Not yet placed**, at the left edge, holds the snippets of the box that lie
   nowhere yet, the newest on top: everything new lands there. Drag one onto
-  the ground and it lies where you let go. A card dragged back onto that
+  the ground and it lies where you let go; drag one of several selected
+  there and they all lie one under another. A card dragged back onto that
   edge lies nowhere again.
 - **A card** shows the snippet itself: its name, and what it holds, with its
   pictures as wide as the card. Drag it to move it, and those selected with
@@ -1713,8 +1715,8 @@ snippets of several or smaller of one (see *Join and Divide*).
   picture grows and shrinks with its card. Two presses on an edge or the
   corner give the card back the usual width, or its own height, as high as
   what it holds. A press selects it, **Ctrl** adds
-  another, and a band drawn on the ground with **Shift** takes all it
-  touches. Two presses, or **Enter**, open the snippet beside the surface to
+  another, **Shift** takes all from the one pressed last, and a band drawn on
+  the ground with **Shift** takes all it touches. Two presses, or **Enter**, open the snippet beside the surface to
   be written.
 - **A link** goes from one snippet to another. A card selected, or under the
   pointer, has a small handle at its lower edge: drag it to another card.
@@ -1741,6 +1743,42 @@ the snippet where the cursor is: what follows it becomes a snippet of its own.
 With words selected, those words are lifted out into a snippet of their own.
 The new snippet lies in the same box with the same tags, and is chosen. Both
 are undone as one step.
+
+### Stacks
+
+Snippets that belong together are put in a **stack**: a name, and the
+snippets in an order, with stacks in it if you like. A snippet lies in one
+place, loose in its box or in one stack.
+
+Select the snippets, with **Ctrl** and **Shift** as in other lists, on a
+surface and at its edge too, and choose **Stack** in the menu of the right
+button, or press **Ctrl+G**. They stand in the stack in the order they
+stood: in a list as listed, on a surface as it is read, from the top down
+and from left to right. A stack has no name until you give it one, and is
+called **Stack** till then. **Take apart** (**Ctrl+Shift+G**) leaves what it
+held where it was. **Delete** deletes a stack with all it holds, and says so
+with **Undo**. **Move to** moves a stack to another box with all it holds.
+
+- **On a surface** a stack is a column: its head, with its name and how many
+  snippets it holds, then its snippets one under another, then the stacks in
+  it, set in. Drag the head to move the whole stack, and its right edge to
+  make it wider. The arrow on the head folds it to the head alone; a stack
+  of more than 24 snippets is always shown so. Drag a card onto a column and
+  it goes in where the line shows; drag one out of a column onto the ground
+  and it lies there, out of the stack. A card dropped on another card makes
+  no stack. Stacks not yet placed stand at the left edge with the snippets.
+- **In the list** a stack is a row with its name and how many it holds: the
+  arrow before it, or the arrow keys, open and close it where it stands.
+  Where the list is searched or filtered, every snippet found stands in it,
+  with the stack it lies in on its line.
+- **Under each box**, in the column at the left, stand its stacks by name.
+
+**Open** in the menu, two presses on a stack, or **Enter**, open it alone,
+where the surface or the list is. At its top are the way back and the path
+to it, its box and each stack it lies in; its name is written there in
+place. Under that is what it holds, in its order: drag snippets to another
+place in it, onto a part of the path to take them out, or onto a box.
+**Back**, a part of the path or **Escape** leave it.
 
 ### What is taken in
 
