@@ -20,7 +20,7 @@ use glaukopis_core::library::{FileView, Library, attachments, files};
 #[cfg(desktop)]
 use glaukopis_core::notebook::firefox;
 use glaukopis_core::notebook::inbox::{self, Stamp};
-use glaukopis_core::notebook::{self, Place, Summary};
+use glaukopis_core::notebook::{self, Facts, Summary};
 
 use super::projects::{put_part, with_head};
 use super::viewer::blocking;
@@ -36,12 +36,13 @@ pub struct NotebookFile {
     /// Of an image, the file a figure shows of it: itself, or a copy made to
     /// be shown. None for a file that is no image a figure can show.
     pub shown: Option<FileView>,
-    /// When the file was last changed, as the library writes times; none for what was pasted.
-    pub time: Option<String>,
-    /// Of a photograph, when it was taken, as it says itself, of no time zone.
-    pub taken: Option<String>,
-    /// Of a photograph, where it was taken.
-    pub place: Option<Place>,
+    /// What it says of itself: when the file was last changed, as the
+    /// library writes times (none for what was pasted or handed over); of a
+    /// photograph when it was taken, as it says itself, of no time zone, and
+    /// where, with what camera and which way it was held; of an image its
+    /// size in pixels.
+    #[serde(flatten)]
+    pub facts: Facts,
 }
 
 /// Files taken into the notebook, and what could not be, a line each.
@@ -73,6 +74,15 @@ fn shown(library: &mut Library, hash: &str) -> Option<FileView> {
         tracing::warn!(%error, hash, "what a figure shows of a file of the notebook could not be made");
         None
     })
+}
+
+/// What a picture taken in from what the page or the inbox held says of
+/// itself, read from the copy the store keeps: its size, and what its Exif
+/// says where it kept any. Of its time nothing: the copy's is when it was
+/// made.
+fn kept_facts(dir: &std::path::Path, file: &FileView) -> Facts {
+    let Ok(path) = attachments::absolute(dir, &file.path) else { return Facts::default() };
+    Facts { time: None, ..notebook::facts_of(&path, &file.name) }
 }
 
 /// The notebook as it is on disk, as bytes: its state, empty where there is
@@ -165,7 +175,7 @@ pub async fn notebook_take_files(app: AppHandle, paths: Vec<String>) -> CommandR
             let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
             let Some(file) = library.file_view(hash) else { continue };
             let shown = shown(&mut library, hash);
-            out.push(NotebookFile { file, shown, time: facts.time, taken: facts.taken, place: facts.place });
+            out.push(NotebookFile { file, shown, facts });
         }
         Ok(TakenFiles { files: out, problems })
     })
@@ -182,7 +192,8 @@ pub fn notebook_take_image(state: State<'_, AppState>, name: String, content: St
     let mut library = state.library();
     let file = library.notebook_take_image(&name, &bytes)?;
     let shown = shown(&mut library, &file.hash);
-    Ok(NotebookFile { file, shown, time: None, taken: None, place: None })
+    let facts = kept_facts(library.dir(), &file);
+    Ok(NotebookFile { file, shown, facts })
 }
 
 /// Puts a piece of a file the page holds at the end of what was sent before
@@ -232,7 +243,7 @@ fn take_whole(state: &AppState, ticket: &str, name: &str) -> glaukopis_core::Res
         let hash = attachments::hash_of_path(&stored).ok_or_else(not_found)?;
         let file = library.file_view(hash).ok_or_else(not_found)?;
         let shown = shown(&mut library, hash);
-        Ok(NotebookFile { file, shown, time: None, taken: facts.taken, place: facts.place })
+        Ok(NotebookFile { file, shown, facts: Facts { time: None, ..facts } })
     })();
     if let Err(error) = state.pieces.drop(ticket) {
         tracing::warn!(%error, "the pieces of a file taken in could not be removed");
@@ -380,7 +391,8 @@ fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
             let mut library = state.library();
             let file = library.notebook_take_image(name, &bytes)?;
             let shown = shown(&mut library, &file.hash);
-            Some(NotebookFile { file, shown, time: None, taken: None, place: None })
+            let facts = kept_facts(library.dir(), &file);
+            Some(NotebookFile { file, shown, facts })
         }
         None => None,
     };
@@ -428,8 +440,8 @@ fn held(state: &AppState, id: &str, held: &[inbox::HeldFile], time_said: bool) -
         let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
         let Some(file) = library.file_view(hash) else { continue };
         let shown = shown(&mut library, hash);
-        let time = if time_said { facts.time } else { None };
-        out.push(NotebookFile { file, shown, time, taken: facts.taken, place: facts.place });
+        let time = if time_said { facts.time.clone() } else { None };
+        out.push(NotebookFile { file, shown, facts: Facts { time, ..facts } });
     }
     out
 }
@@ -766,9 +778,9 @@ mod tests {
         assert_eq!(thing.files[1].file.hash, hashes[1]);
         // The photograph says when it was taken, and has what a figure shows of it; no file says a time of its own.
         assert!(thing.files[0].shown.is_some());
-        assert_eq!(thing.files[0].taken.as_deref(), Some("2026-11-15T14:03:22"));
-        assert!(thing.files[1].shown.is_none() && thing.files[1].taken.is_none());
-        assert!(thing.files.iter().all(|f| f.time.is_none() && f.place.is_none()));
+        assert_eq!(thing.files[0].facts.taken.as_deref(), Some("2026-11-15T14:03:22"));
+        assert!(thing.files[1].shown.is_none() && thing.files[1].facts.taken.is_none());
+        assert!(thing.files.iter().all(|f| f.facts.time.is_none() && f.facts.place.is_none()));
         // Held by the notebook alone: in the store, and in none of the library's lists.
         for hash in &hashes {
             assert!(state.library().file_view(hash).is_some());
@@ -800,8 +812,12 @@ mod tests {
         assert_eq!(taken.file.name, "IMG_0002.jpg");
         assert_eq!(taken.file.hash, glaukopis_core::library::attachments::hash_bytes(&photograph));
         assert!(taken.shown.is_some());
-        assert_eq!(taken.taken.as_deref(), Some("2026-11-15T14:03:22"), "read where it lay, as the copy would not say");
-        assert!(taken.time.is_none() && taken.place.is_none());
+        assert_eq!(
+            taken.facts.taken.as_deref(),
+            Some("2026-11-15T14:03:22"),
+            "read where it lay, as the copy would not say"
+        );
+        assert!(taken.facts.time.is_none() && taken.facts.place.is_none());
         assert!(state.library().file_view(&taken.file.hash).is_some());
         assert!(state.library().file_views().iter().all(|f| f.hash != taken.file.hash), "the notebook's alone");
         let leftovers = std::fs::read_dir(tmp.path().join("data").join("notebook").join("taking")).unwrap().count();

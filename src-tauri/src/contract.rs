@@ -591,17 +591,23 @@ fn what_is_sent_is_what_the_interface_declares() {
     let notebook_file = crate::commands::notebook::NotebookFile {
         file: taken_in.files[0].clone(),
         shown: Some(taken_in.files[0].clone()),
-        time: Some("2026-11-15T13:03:22Z".into()),
-        taken: Some("2026-11-15T14:03:22".into()),
-        place: Some(glaukopis_core::notebook::Place { lat: 59.9, lon: 10.75 }),
+        facts: glaukopis_core::notebook::Facts {
+            time: Some("2026-11-15T13:03:22Z".into()),
+            taken: Some("2026-11-15T14:03:22".into()),
+            place: Some(glaukopis_core::notebook::Place { lat: 59.9, lon: 10.75 }),
+            camera: Some(glaukopis_core::notebook::Camera {
+                make: Some("Samsung".into()),
+                model: Some("SM-S908B".into()),
+            }),
+            pixels: Some(glaukopis_core::notebook::Pixels { width: 4000, height: 3000 }),
+            turned: Some(6),
+        },
     };
     let taken_files = crate::commands::notebook::TakenFiles {
         files: vec![crate::commands::notebook::NotebookFile {
             file: taken_in.files[0].clone(),
             shown: None,
-            time: None,
-            taken: None,
-            place: None,
+            facts: Default::default(),
         }],
         problems: vec!["a.pdf: not there".into()],
     };
@@ -623,9 +629,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             image: Some(crate::commands::notebook::NotebookFile {
                 file: taken_in.files[0].clone(),
                 shown: Some(taken_in.files[0].clone()),
-                time: None,
-                taken: None,
-                place: None,
+                facts: Default::default(),
             }),
             doc: Value::Null,
             files: Vec::new(),
@@ -658,9 +662,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             files: vec![crate::commands::notebook::NotebookFile {
                 file: taken_in.files[0].clone(),
                 shown: Some(taken_in.files[0].clone()),
-                time: None,
-                taken: None,
-                place: None,
+                facts: Default::default(),
             }],
         },
         // What another app handed over on a phone: words, a subject, and a photograph that says when it was taken.
@@ -678,9 +680,10 @@ fn what_is_sent_is_what_the_interface_declares() {
             files: vec![crate::commands::notebook::NotebookFile {
                 file: taken_in.files[0].clone(),
                 shown: Some(taken_in.files[0].clone()),
-                time: None,
-                taken: Some("2026-11-15T14:03:22".into()),
-                place: None,
+                facts: glaukopis_core::notebook::Facts {
+                    taken: Some("2026-11-15T14:03:22".into()),
+                    ..Default::default()
+                },
             }],
         },
     ];
@@ -763,11 +766,13 @@ fn what_is_sent_is_what_the_interface_declares() {
                     HeldFile {
                         file: picture.clone(),
                         shown: Some(picture.clone()),
-                        time: Some("2026-11-15T13:03:22Z".into()),
-                        taken: None,
-                        place: None,
+                        facts: glaukopis_core::notebook::Facts {
+                            time: Some("2026-11-15T13:03:22Z".into()),
+                            pixels: Some(glaukopis_core::notebook::Pixels { width: 1, height: 1 }),
+                            ..Default::default()
+                        },
                     },
-                    HeldFile { file: picture.clone(), shown: None, time: None, taken: None, place: None },
+                    HeldFile { file: picture.clone(), shown: None, facts: Default::default() },
                 ],
                 attachments: vec![picture.hash.clone()],
                 links: vec!["Notes/Second.md".into()],

@@ -13,7 +13,7 @@ use serde::Serialize;
 
 use crate::library::figures::Image;
 use crate::library::{FileView, Library, attachments, files};
-use crate::notebook::{self, Facts, Place};
+use crate::notebook::{self, Facts};
 use crate::tr;
 
 /// A file taken into the store for a note, and what it says of itself: as
@@ -26,13 +26,12 @@ pub struct HeldFile {
     /// Of an image, the file a figure shows of it: itself, or a copy made
     /// to be shown. None for a file that is no image a figure can show.
     pub shown: Option<FileView>,
-    /// When the file was last changed, as the library writes times; none
-    /// for what was held within another file.
-    pub time: Option<String>,
-    /// Of a photograph, when it was taken, as it says itself.
-    pub taken: Option<String>,
-    /// Of a photograph, where it was taken.
-    pub place: Option<Place>,
+    /// What it says of itself: when the file was last changed, as the
+    /// library writes times (none for what was held within another file);
+    /// of a photograph when and where it was taken, with what, and which way
+    /// it was held; of an image its size.
+    #[serde(flatten)]
+    pub facts: Facts,
 }
 
 /// What takes the files of a reading into the store.
@@ -101,7 +100,7 @@ impl<'a> Taker<'a> {
             tracing::warn!(%error, hash = file.hash, "what a figure shows of a file of a note brought in could not be made");
             None
         });
-        Ok(HeldFile { file, shown, time: facts.time, taken: facts.taken, place: facts.place })
+        Ok(HeldFile { file, shown, facts })
     }
 }
 

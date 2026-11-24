@@ -64,6 +64,33 @@ describe('a snippet of the new shape', () => {
     expect(nb.summary().files).toEqual([HASH]);
   });
 
+  it('keeps what a photograph says of its camera, its size and which way it was held, and nothing that is none of them', () => {
+    const nb = fresh();
+    const id = nb.addImageSnippet(OWL, {
+      about: {
+        way: 'file',
+        camera: { make: 'Samsung', model: 'SM-S908B' },
+        pixels: { width: 4000, height: 3000 },
+        turned: 6,
+      },
+    });
+    expect(nb.snippet(id)!.about).toEqual({
+      way: 'file',
+      camera: { make: 'Samsung', model: 'SM-S908B' },
+      pixels: { width: 4000, height: 3000 },
+      turned: 6,
+    });
+    const odd = nb.addImageSnippet(OWL, {
+      about: {
+        way: 'file',
+        camera: {},
+        pixels: { width: 0, height: 3 },
+        turned: 9,
+      },
+    });
+    expect(nb.snippet(odd)!.about).toEqual({ way: 'file' });
+  });
+
   it('enters an image it shows that the notebook does not know of', () => {
     const nb = fresh();
     nb.addImageSnippet(OWL);

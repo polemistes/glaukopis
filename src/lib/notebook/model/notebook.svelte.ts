@@ -251,6 +251,9 @@ export function imageOf(value: unknown): SnippetImage | null {
   return image;
 }
 
+/** Whether a value is a whole number above nought: a count of pixels. */
+const isCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0;
+
 /** What is known of a snippet, as the document holds it: what it says that is known to this version. */
 export function aboutOf(value: unknown): About {
   if (!value || typeof value !== 'object') return {};
@@ -261,6 +264,19 @@ export function aboutOf(value: unknown): About {
     const said = str(v[key]);
     if (said) about[key] = said;
   }
+  if (v.camera && typeof v.camera === 'object') {
+    const c = v.camera as Record<string, unknown>;
+    const camera: NonNullable<About['camera']> = {};
+    if (str(c.make)) camera.make = str(c.make);
+    if (str(c.model)) camera.model = str(c.model);
+    if (camera.make || camera.model) about.camera = camera;
+  }
+  if (v.pixels && typeof v.pixels === 'object') {
+    const { width, height } = v.pixels as Record<string, unknown>;
+    if (isCount(width) && isCount(height)) about.pixels = { width, height };
+  }
+  if (typeof v.turned === 'number' && Number.isInteger(v.turned) && v.turned >= 1 && v.turned <= 8)
+    about.turned = v.turned;
   return about;
 }
 

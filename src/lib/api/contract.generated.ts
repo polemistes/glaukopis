@@ -5787,6 +5787,10 @@ export const pasted: clipboard.Pasted = {
 };
 
 export const notebookFile: notebook.NotebookFile = {
+  "camera": {
+    "make": "Samsung",
+    "model": "SM-S908B"
+  },
   "file": {
     "added": "2026-01-01T00:00:00Z",
     "alt": "",
@@ -5803,6 +5807,10 @@ export const notebookFile: notebook.NotebookFile = {
     "references": [],
     "size": 70,
     "width": 1
+  },
+  "pixels": {
+    "height": 3000,
+    "width": 4000
   },
   "place": {
     "lat": 59.9,
@@ -5826,12 +5834,14 @@ export const notebookFile: notebook.NotebookFile = {
     "width": 1
   },
   "taken": "2026-01-01T00:00:00Z",
-  "time": "2026-01-01T00:00:00Z"
+  "time": "2026-01-01T00:00:00Z",
+  "turned": 6
 };
 
 export const takenFiles: notebook.TakenFiles = {
   "files": [
     {
+      "camera": null,
       "file": {
         "added": "2026-01-01T00:00:00Z",
         "alt": "",
@@ -5849,10 +5859,12 @@ export const takenFiles: notebook.TakenFiles = {
         "size": 70,
         "width": 1
       },
+      "pixels": null,
       "place": null,
       "shown": null,
       "taken": null,
-      "time": null
+      "time": null,
+      "turned": null
     }
   ],
   "problems": [
@@ -5872,6 +5884,7 @@ export const inboxItems: notebook.InboxItem[] = [
     "html": "",
     "id": "1763208000000-abcdefgh",
     "image": {
+      "camera": null,
       "file": {
         "added": "2026-01-01T00:00:00Z",
         "alt": "",
@@ -5889,6 +5902,7 @@ export const inboxItems: notebook.InboxItem[] = [
         "size": 70,
         "width": 1
       },
+      "pixels": null,
       "place": null,
       "shown": {
         "added": "2026-01-01T00:00:00Z",
@@ -5908,7 +5922,8 @@ export const inboxItems: notebook.InboxItem[] = [
         "width": 1
       },
       "taken": null,
-      "time": null
+      "time": null,
+      "turned": null
     },
     "kind": "region",
     "text": "",
@@ -5960,6 +5975,7 @@ export const inboxItems: notebook.InboxItem[] = [
     },
     "files": [
       {
+        "camera": null,
         "file": {
           "added": "2026-01-01T00:00:00Z",
           "alt": "",
@@ -5977,6 +5993,7 @@ export const inboxItems: notebook.InboxItem[] = [
           "size": 70,
           "width": 1
         },
+        "pixels": null,
         "place": null,
         "shown": {
           "added": "2026-01-01T00:00:00Z",
@@ -5996,7 +6013,8 @@ export const inboxItems: notebook.InboxItem[] = [
           "width": 1
         },
         "taken": null,
-        "time": null
+        "time": null,
+        "turned": null
       }
     ],
     "html": "",
@@ -6013,6 +6031,7 @@ export const inboxItems: notebook.InboxItem[] = [
     "doc": null,
     "files": [
       {
+        "camera": null,
         "file": {
           "added": "2026-01-01T00:00:00Z",
           "alt": "",
@@ -6030,6 +6049,7 @@ export const inboxItems: notebook.InboxItem[] = [
           "size": 70,
           "width": 1
         },
+        "pixels": null,
         "place": null,
         "shown": {
           "added": "2026-01-01T00:00:00Z",
@@ -6049,7 +6069,8 @@ export const inboxItems: notebook.InboxItem[] = [
           "width": 1
         },
         "taken": "2026-01-01T00:00:00Z",
-        "time": null
+        "time": null,
+        "turned": null
       }
     ],
     "html": "",
@@ -6198,6 +6219,7 @@ export const readNotes: notebook.ReadNotes = {
       ],
       "held": [
         {
+          "camera": null,
           "file": {
             "added": "2026-01-01T00:00:00Z",
             "alt": "",
@@ -6213,6 +6235,10 @@ export const readNotes: notebook.ReadNotes = {
             "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
             "references": [],
             "size": 70,
+            "width": 1
+          },
+          "pixels": {
+            "height": 1,
             "width": 1
           },
           "place": null,
@@ -6234,9 +6260,11 @@ export const readNotes: notebook.ReadNotes = {
             "width": 1
           },
           "taken": null,
-          "time": "2026-01-01T00:00:00Z"
+          "time": "2026-01-01T00:00:00Z",
+          "turned": null
         },
         {
+          "camera": null,
           "file": {
             "added": "2026-01-01T00:00:00Z",
             "alt": "",
@@ -6254,10 +6282,12 @@ export const readNotes: notebook.ReadNotes = {
             "size": 70,
             "width": 1
           },
+          "pixels": null,
           "place": null,
           "shown": null,
           "taken": null,
-          "time": null
+          "time": null,
+          "turned": null
         }
       ],
       "key": "Inbox/First.md",

@@ -47,7 +47,7 @@ pub mod pieces;
 pub mod readable;
 pub mod shared;
 
-pub use facts::{Facts, Place, facts, facts_of};
+pub use facts::{Camera, Facts, Pixels, Place, facts, facts_of};
 
 /// What is said of the notebook when its state is saved.
 const INFO: &str = "notebook.json";
