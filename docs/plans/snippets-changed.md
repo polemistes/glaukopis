@@ -113,4 +113,9 @@ Stage 1 of `docs/plans/snippets-and-stacks.md` changed the words *notebook* and 
 
 - `viewer-to-notebook`
 
-In all 78 messages.
+In all 78 messages in stage 1.
+
+## Changed in later stages
+
+- `phone-picture-or-file` (stage 3: *Picture or file* became *Picture*, since a phone takes pictures alone)
+
