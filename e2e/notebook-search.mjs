@@ -50,6 +50,11 @@ const titles = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`,
   );
+/** The line under the name of each row of the notebook's list: the first words of a text. */
+const rowLines = (app) =>
+  app.exec(
+    `return Array.from(document.querySelectorAll('${ROWS}')).map((r) => r.querySelector('[data-snippet-line]')?.textContent.trim() ?? '')`,
+  );
 /** What the search through everything found: the projects, each by its name with its hits. */
 const projectsFound = (app) =>
   app.exec(
@@ -113,14 +118,18 @@ try {
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the text of the new note');
   await app.keys(NOTE_TEXT);
   await app.click('[data-note-name]');
+  // The name there, the time it was made, is replaced, not added to.
+  await app.keys(['Control', 'a']);
   await app.keys(NOTE_NAME);
   await app.press('Enter');
   await sleep(300);
   await app.click('[data-new-note]');
   await sleep(400);
   await app.keys('Hermes carries messages.');
-  const listed = await until(() => titles(app), (t) => t.length === 2 && t[0] === 'Hermes carries messages.');
-  check('two notes are written, the second chosen', listed.length === 2 && listed[1] === NOTE_NAME, listed.join(' | '));
+  // The second is named by the time it was made: found by the words under its name.
+  const under = await until(() => rowLines(app), (l) => l.length === 2 && l[0] === 'Hermes carries messages.');
+  const listed = await titles(app);
+  check('two notes are written, the second chosen', under[0] === 'Hermes carries messages.' && listed[1] === NOTE_NAME, `${listed.join(' | ')} / ${under.join(' | ')}`);
   await sleep(800);
   await app.screenshot('notebook-search-1-notes');
 
@@ -172,7 +181,8 @@ try {
   );
   check('it is a snippet of the kind image, with a name', !!image && image.name.trim().length > 0, JSON.stringify(image));
   await searchFor(app, image?.name ?? 'Dot.png');
-  const byName = await until(() => notebookFound(app), (f) => !!f && f.hits.length > 0, 15000);
+  // Until the hits are those of the name: the list of the search before stands until the new one is made.
+  const byName = await until(() => notebookFound(app), (f) => !!f && f.hits.some((h) => h.includes(image?.name ?? 'Dot.png')), 15000);
   check('the search finds the image snippet by its name, under Snippets', byName?.name === 'Snippets' && byName.hits.some((h) => h.includes(image?.name ?? 'Dot.png')), JSON.stringify(byName));
   const kinds = await until(() => kindsSaid(app), (k) => k.length > 0, 5000);
   check('and says before it that it is an image', kinds.length > 0 && kinds.every((k) => k === 'image'), kinds.join(' | '));
