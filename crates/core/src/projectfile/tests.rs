@@ -245,8 +245,8 @@ fn what_is_no_project_file_is_refused() {
     };
     assert_eq!(kind_of(zip_of(&[("other.txt", b"x")])), "This is not a project file of Glaukopis.");
     assert_eq!(
-        kind_of(zip_of(&[("manifest.json", br#"{"format": 3, "name": "Later"}"#), ("document.bin", b"x")])),
-        "This project file was written by a later version of Glaukopis (form 3). Update Glaukopis to open it."
+        kind_of(zip_of(&[("manifest.json", br#"{"format": 4, "name": "Later"}"#), ("document.bin", b"x")])),
+        "This project file was written by a later version of Glaukopis (form 4). Update Glaukopis to open it."
     );
     assert_eq!(
         kind_of(zip_of(&[("manifest.json", br#"{"format": 1, "name": "Empty"}"#)])),

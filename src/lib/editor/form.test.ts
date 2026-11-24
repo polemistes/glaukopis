@@ -117,9 +117,10 @@ describe('the form of the texts', () => {
     expect(formInUpdate(new Uint8Array())).toBe(0);
   });
 
-  it('is the second in this version, which has the box of rich text', () => {
-    // Raised with what is added to `schema.ts` that an earlier version does not know; see ADR 0111.
-    expect(FORM).toBe(2);
+  it('is the third in this version, in which the notebook is reshaped into snippets', () => {
+    // Raised with what is added to `schema.ts` that an earlier version does not know, and with
+    // the snippets of the new shape, which no block or mark needs; see ADR 0111.
+    expect(FORM).toBe(3);
   });
 
   it('is said by the document before a box is put into one of its texts in the editor', () => {

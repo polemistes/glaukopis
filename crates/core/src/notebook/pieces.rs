@@ -26,6 +26,9 @@ use super::inbox::{MAX_FILE, file_too_large};
 /// The most signs of a ticket.
 const MOST_TICKET: usize = 64;
 
+/// The folder of the notebook's that the pieces are kept in.
+pub const FOLDER: &str = "taking";
+
 /// The files being taken in, in the folder they are kept in.
 #[derive(Debug)]
 pub struct Pieces {
@@ -36,7 +39,7 @@ impl Pieces {
     /// The pieces of this data folder: `notebook/taking`, which is made when
     /// a first piece is put.
     pub fn new(data: &DataDir) -> Self {
-        Self::at(data.notebook().join("taking"))
+        Self::at(data.notebook().join(FOLDER))
     }
 
     /// The pieces kept in `dir`.

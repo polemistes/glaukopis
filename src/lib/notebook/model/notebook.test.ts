@@ -349,7 +349,9 @@ describe('the notebook saved and loaded', () => {
     const append = vi.fn(async () => {});
     const nb = new Notebook({ append, saveState: async () => {} });
     const other = new Notebook();
-    const id = other.addSnippet({ name: 'Elsewhere' });
+    // A window of this version writes snippets of the new shape: a note of the old shape heard
+    // from elsewhere is brought to the new here, and that is written (`reshape.test.ts`).
+    const id = other.addTextSnippet({ name: 'Elsewhere' });
     nb.applyFromWindow(Y.encodeStateAsUpdate(other.doc));
     expect(nb.snippet(id)!.name).toBe('Elsewhere');
     await nb.flush();

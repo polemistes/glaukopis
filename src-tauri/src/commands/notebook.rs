@@ -134,6 +134,15 @@ pub fn notebook_save_state(state: State<'_, AppState>, request: Request<'_>) -> 
     Ok(state.notebook.save_state(&document, &head.summary)?)
 }
 
+/// Keeps the notebook's folder as it is on disk, once, before its notes of
+/// the old shape are first brought to the shape of snippets
+/// (`Notebook::keep_before_snippets`); gives whether it was kept now. It
+/// copies the whole document, and so waits for no worker of the runtime.
+#[tauri::command]
+pub async fn notebook_keep_before(app: AppHandle) -> CommandResult<bool> {
+    blocking(move || Ok(app.state::<AppState>().notebook.keep_before_snippets()?)).await
+}
+
 /// Takes files of this computer into the notebook, and every file in the
 /// folders among them: each is copied into the store with the library
 /// free, and entered after as a file the notebook holds, with what it says

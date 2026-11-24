@@ -131,22 +131,105 @@ export interface Holds {
   links: boolean;
 }
 
+/**
+ * The two kinds of snippet (`docs/plans/snippets-and-stacks.md`, stage 3): a
+ * piece of text, written in the editor of the texts, and an image of the
+ * store.
+ */
+export type SnippetKind = 'text' | 'image';
+
+/** The image an image snippet is: a file of the store, by its hash, and its name as it came. */
+export interface SnippetImage {
+  hash: string;
+  extension: string;
+  name: string;
+  /** What the writer said the image shows, where a figure it was once said so. */
+  alt?: string;
+}
+
+/** The way a snippet came. */
+export type Way =
+  | 'written'
+  | 'pasted'
+  | 'file'
+  | 'selection'
+  | 'area'
+  | 'image'
+  | 'page'
+  | 'window'
+  | 'shared'
+  | 'camera'
+  | 'read'
+  | 'import';
+
+/**
+ * What is known of a snippet, collected when it was collected and never
+ * asked for: a plain record, of which every part may be missing.
+ */
+export interface About {
+  way?: Way;
+  /** Of an import, the program its notes were written in. */
+  program?: string;
+  /** The device it was collected on, by its name. */
+  device?: string;
+  /** The writer's name, as the settings have it. Never the email. */
+  writer?: string;
+  /** Of an image that stood in a figure, or on a page, what was said under it. */
+  caption?: string;
+}
+
+/**
+ * A file of a note of the old shape that is neither text nor image, waiting
+ * for a computer to put it in Files (the document's `toFiles`).
+ */
+export interface ToFile {
+  hash: string;
+  name: string;
+  extension: string;
+  /** Its source, where it had one. */
+  source: string | null;
+}
+
 /** A snippet as the interface reads it. */
 export interface SnippetRecord {
   id: string;
-  /** Given by the writer; empty where none is. */
+  /**
+   * Of the new shape always given (*Names*); of a note of the old shape,
+   * which the rule of reading has not yet brought to the new, empty where
+   * none was given.
+   */
   name: string;
-  /** When it was collected: an ISO date-time. */
+  /** When it was collected: an ISO date-time; of a photograph that says when it was taken, that time. */
   made: string;
+  /** Text or image. A note of the old shape not yet reshaped is read as text. */
+  kind: SnippetKind;
+  /** Of an image snippet, its image; none for a text. */
+  image: SnippetImage | null;
+  /**
+   * Of a text snippet taken in, its words as they read when it was
+   * collected, paragraphs by a line break; none where it has no first reading.
+   */
+  first: string | null;
+  /** What is known of it. */
+  about: About;
+  /**
+   * What it holds, as `pieces.ts` reads it: of a text snippet its runs, as
+   * of a note; of an image snippet one figure, its image.
+   */
   pieces: Piece[];
   /** Its words for finding: its name and its text, in lower case. */
   words: string;
   /** How it begins: its first words, for the lists, where it has no name. */
   begins: string;
   holds: Holds;
-  /** The sources of what it holds, in the order met, each once; null among them where something taken in has no source. */
+  /**
+   * Its sources. Of the new shape, the snippet's own, as it keeps them, in
+   * their order. Of a note of the old shape, the sources of what it holds,
+   * in the order met, each once; null among them where something taken in
+   * has no source.
+   */
   sources: (string | null)[];
-  /** The first picture it holds, for the lists. */
+  /** The first picture it holds, for the lists: of an image snippet, its image. */
   picture: { hash: string; extension: string } | null;
   went: Went[];
   /**
@@ -198,6 +281,8 @@ export interface StackRecord {
   stacks: string[];
   /** The snippets in it at every depth. */
   count: number;
+  /** What became of it: of a stack a note of several things became, what became of the note. */
+  went: Went[];
 }
 
 /** A place on the surface of a box, in its pixels. */

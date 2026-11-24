@@ -47,8 +47,10 @@ pub fn notebook_refused(data: &DataDir) -> bool {
 /// The form of the texts this version of the application writes and reads
 /// (record 0111), as the interface says it in `src/lib/editor/form.ts`; a
 /// test holds the two to be the same. The server is told it with every
-/// exchange, and sends nothing of a project in a later form.
-pub const FORM: u32 = 2;
+/// exchange, and sends nothing of a project in a later form. The third is
+/// the notebook reshaped into snippets: a device of an earlier version stops
+/// when it meets the notebook of a device that has reshaped it.
+pub const FORM: u32 = 3;
 
 /// What the system calls this device: offered as its name among the
 /// writer's devices, which the writer may change before it is sent

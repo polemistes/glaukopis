@@ -7,11 +7,29 @@
  * yet written is. A moment after its whole state is saved, its readable
  * copy is written into its folder as Org (`org.ts`). Which files its snippets
  * hold is said to the core as that changes (`sayHeld`).
+ *
+ * Before notes of the old shape are first brought to the shape of snippets
+ * (`model/reshape.ts`), the core keeps the notebook's folder as it is on
+ * disk (`notebookKeepBefore`), and the notebook is given to whoever asked for
+ * it once they are. Where the folder cannot be kept, nothing is reshaped:
+ * the notebook is opened as it is, the notes of the old shape read as they
+ * were, and it is tried again when it is next opened, or when a note of the
+ * old shape next arrives. Reshaping without it would change what the writer
+ * has collected with nothing kept to go back to; not opening the notebook
+ * would keep the writer from all of it for a fault of the disk.
+ *
+ * Where the device is in a home of synchronization, the notes of the old
+ * shape it read are brought to the new only once a round since the
+ * application started has reached the server (`sync.roundReached`): what
+ * another device reshaped and wrote in since comes first, and a copy that is
+ * behind is never reshaped apart from it. Until then the notebook is open
+ * with those notes read as they were. A phone is always in a home.
  */
 
 import {
   notebookAppend,
   notebookHold,
+  notebookKeepBefore,
   notebookLoad,
   notebookReadableWrite,
   notebookSaveState,
@@ -23,6 +41,7 @@ import { FORM, formOfStored, LaterForm } from '$lib/editor/form';
 import type { TextHolder } from '$lib/editor/holder';
 import { t } from '$lib/i18n';
 import { beforeClose } from '$lib/state/closing';
+import { sync } from '$lib/sync/sync.svelte';
 import { holderOfNotebook } from './holder';
 import { Notebook } from './model/notebook.svelte';
 import { orgOfNotebook } from './org';
@@ -136,12 +155,20 @@ class TheNotebook {
     const said: Said = { files: null };
     let notebook: Notebook;
     try {
+      // Whether a round of the synchronization is to come before notes of the old shape are reshaped.
+      await sync
+        .follow()
+        .catch((error) =>
+          console.warn('the status of the synchronization is not known to the notebook', error),
+        );
       const loaded = await notebookLoad();
       // A notebook of a later form of the texts is not opened, as a project is not (ADR 0111).
       if (formOfStored(loaded.state, loaded.updates) > FORM)
         throw new LaterForm(t('notebook-later'));
       notebook = this.#made(said);
       notebook.load(loaded.state, loaded.updates);
+      // Brought to the shape of snippets once the folder from before is kept, or left as it is.
+      await notebook.reshaped;
     } catch (error) {
       // Asked again, it listens again.
       unlisten();
@@ -207,6 +234,8 @@ class TheNotebook {
             console.warn('the files a snippet holds could not be said to the store', error),
           );
         },
+        keepBefore: () => notebookKeepBefore(),
+        synchronized: () => (sync.roundReached ? null : sync.untilRoundReached()),
       },
     );
   }
