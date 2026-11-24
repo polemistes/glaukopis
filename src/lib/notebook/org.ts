@@ -5,12 +5,17 @@
  * back, as a project's readable copy is (`org/folder.ts`).
  *
  * A heading for each box, in its order; under it one for each of its
- * snippets, the newest first, with its tags as Org's tags and a drawer of
- * properties (its id, when it was made, what became of it); then its
- * pieces: the writer's own as the text of an element is written, a passage
- * as a quotation with its source under it, a picture as a figure, a file as
- * a link to it; and at its foot its links to other snippets, as Org's links to
- * an id.
+ * snippets that lie loose, the newest first, with its tags as Org's tags and
+ * a drawer of properties (its id, when it was made, what became of it); then
+ * its pieces: the writer's own as the text of an element is written, a
+ * passage as a quotation with its source under it, a picture as a figure, a
+ * file as a link to it; and at its foot its links to other snippets, as Org's
+ * links to an id. After them one for each stack that lies loose in the box,
+ * the newest first, with a drawer of its id and when it was made and its
+ * links; under it, a level down, its snippets as they are written above, in
+ * their order, and then its stacks the same way, each a level down again
+ * (what is read as a branch of a map is a branch here). A snippet that lies in
+ * a stack is written there and nowhere else.
  */
 
 import { library } from '$lib/state/library.svelte';
@@ -20,7 +25,7 @@ import { writeBlocks } from '$lib/org/write';
 import { FIRST_BOX } from './model/boxes';
 import type { Notebook } from './model/notebook.svelte';
 import { eachBlock, firstFileName } from './model/pieces';
-import type { SnippetRecord, Piece, Source, Went } from './model/types';
+import type { SnippetRecord, Piece, Source, StackRecord, Went } from './model/types';
 import { sourceLabel } from './sources';
 
 /** The notebook as Org, and what goes beside it. */
@@ -37,6 +42,8 @@ export interface OrgWords {
   title: string;
   firstBox: string;
   emptySnippet: string;
+  /** What a stack is called that has no name. */
+  stack: string;
   went: (what: Went['what']) => string;
   source: (source: Source | null) => string;
   /** The key of a reference of the library, where it is known. */
@@ -48,6 +55,7 @@ function interfaceWords(): OrgWords {
     title: t('notebook-title'),
     firstBox: t('notebook-org-first-box'),
     emptySnippet: t('notebook-empty-note'),
+    stack: t('notebook-stack'),
     went: (what) => t(`notebook-went-${what}`),
     source: sourceLabel,
     key: (reference) => library.get(reference)?.key || null,
@@ -105,6 +113,31 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
   const called = (snippet: SnippetRecord | undefined) =>
     oneLine(snippet?.name || snippet?.begins || (snippet ? firstFileName(snippet.pieces) : '')) ||
     words.emptySnippet;
+  /** How a stack is called: its name, else what a stack is called that has none. */
+  const stackCalled = (stack: StackRecord) => oneLine(stack.name) || words.stack;
+  /** How the end of a link is called, a snippet or a stack. */
+  const calledAt = (id: string) => {
+    const stack = notebook.stacks.get(id);
+    return stack ? stackCalled(stack) : called(notebook.snippet(id));
+  };
+
+  /** A drawer of properties, its keys lined up. */
+  const drawer = (said: [string, string][]): string[] => {
+    const width = Math.max(...said.map(([k]) => k.length)) + 3;
+    return [
+      ':PROPERTIES:',
+      ...said.map(([k, v]) => `${`:${k}:`.padEnd(width)}${v}`.trimEnd()),
+      ':END:',
+    ];
+  };
+
+  /** The links of a snippet or a stack to others, as Org's links to an id, one to a line. */
+  const linkLines = (id: string): string[] =>
+    notebook.linksAt(id).map((link) => {
+      const other = link.from === id ? link.to : link.from;
+      const label = oneLine(link.label);
+      return `[[id:${inLink(other)}][${inLink(calledAt(other))}]]${label ? ` ${label}` : ''}`;
+    });
 
   /** The line under a quotation: its source, with the address or the key of the reference where it has one. */
   const sourceLine = (passage: string): string => {
@@ -141,20 +174,17 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
   const wentText = (w: Went) =>
     [words.went(w.what), oneLine(w.name ?? ''), w.when].filter(Boolean).join(' · ');
 
-  const snippetLines = (snippet: SnippetRecord): string[] => {
+  /** A snippet as a heading of the level given, with its drawer and its pieces. */
+  const snippetLines = (snippet: SnippetRecord, level: number): string[] => {
     const tags = [...new Set(snippet.tags.map(orgTag).filter(Boolean))];
-    const head = `** ${headingWords(called(snippet))}${tags.length ? ` :${tags.join(':')}:` : ''}`;
-    const said: [string, string][] = [
-      ['ID', snippet.id],
-      ['MADE', snippet.made],
-      ...snippet.went.map((w, i): [string, string] => [i ? 'WENT+' : 'WENT', wentText(w)]),
-    ];
-    const width = Math.max(...said.map(([k]) => k.length)) + 3;
+    const head = `${'*'.repeat(level)} ${headingWords(called(snippet))}${tags.length ? ` :${tags.join(':')}:` : ''}`;
     const out = [
       head,
-      ':PROPERTIES:',
-      ...said.map(([k, v]) => `${`:${k}:`.padEnd(width)}${v}`.trimEnd()),
-      ':END:',
+      ...drawer([
+        ['ID', snippet.id],
+        ['MADE', snippet.made],
+        ...snippet.went.map((w, i): [string, string] => [i ? 'WENT+' : 'WENT', wentText(w)]),
+      ]),
     ];
     for (const piece of snippet.pieces) {
       const lines = pieceLines(piece);
@@ -164,16 +194,29 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
           if (b.kind === 'figure' && b.file) pictures.add(b.file);
         });
     }
-    const links = notebook.linksAt(snippet.id);
-    if (links.length) {
-      out.push('');
-      for (const link of links) {
-        const other = link.from === snippet.id ? link.to : link.from;
-        const label = oneLine(link.label);
-        out.push(
-          `[[id:${inLink(other)}][${inLink(called(notebook.snippet(other)))}]]${label ? ` ${label}` : ''}`,
-        );
-      }
+    const links = linkLines(snippet.id);
+    if (links.length) out.push('', ...links);
+    return out;
+  };
+
+  /** A stack as a heading of the level given, with its drawer and its links; under it its snippets and then its stacks, a level down. */
+  const stackLines = (stack: StackRecord, level: number): string[] => {
+    const out = [
+      `${'*'.repeat(level)} ${headingWords(stackCalled(stack))}`,
+      ...drawer([
+        ['ID', stack.id],
+        ['MADE', stack.made],
+      ]),
+    ];
+    const links = linkLines(stack.id);
+    if (links.length) out.push('', ...links);
+    for (const id of stack.snippets) {
+      const snippet = notebook.snippet(id);
+      if (snippet) out.push('', ...snippetLines(snippet, level + 1));
+    }
+    for (const id of stack.stacks) {
+      const inner = notebook.stacks.get(id);
+      if (inner) out.push('', ...stackLines(inner, level + 1));
     }
     return out;
   };
@@ -182,7 +225,9 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
   for (const box of notebook.boxes) {
     const name = box.name || (box.id === FIRST_BOX ? words.firstBox : '');
     out.push('', `* ${headingWords(name)}`.trimEnd());
-    for (const snippet of notebook.snippetsIn(box.id)) out.push('', ...snippetLines(snippet));
+    for (const snippet of notebook.snippetsIn(box.id))
+      if (snippet.in === null) out.push('', ...snippetLines(snippet, 2));
+    for (const stack of notebook.stacksIn(box.id)) out.push('', ...stackLines(stack, 2));
   }
   return {
     org: `${out.join('\n')}\n`,

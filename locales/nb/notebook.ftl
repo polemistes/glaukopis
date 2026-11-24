@@ -17,6 +17,7 @@ notebook-unreadable = Snuttene kunne ikke leses
 notebook-later = Snuttene er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne dem.
 notebook-nothing-found = Fant ingen snutter
 notebook-empty-note = Tom snutt
+notebook-stack = Bunke
 notebook-holds-picture = Et bilde
 notebook-holds-file = En fil
 notebook-holds-passage = Ord som er tatt inn
