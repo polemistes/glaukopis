@@ -1,5 +1,5 @@
 /**
- * The files the notes of the notebook hold, as the interface asks for
+ * The files the snippets of the notebook hold, as the interface asks for
  * them: a file of the store by its hash, whether the library lists it or
  * not, and how one is opened (record 0101).
  */
@@ -28,7 +28,7 @@ export function heldFile(hash: string): Promise<FileView | null> {
 }
 
 /**
- * Opens a file a note holds: a PDF or an image in a view of the window,
+ * Opens a file a snippet holds: a PDF or an image in a view of the window,
  * anything else in the program the system opens it with.
  */
 export async function openHeldFile(hash: string) {

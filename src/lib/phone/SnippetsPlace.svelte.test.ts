@@ -21,7 +21,7 @@ const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
 const { settings } = await import('$lib/state/settings.svelte');
 const { NOTEBOOK_VIEW } = await import('$lib/state/settings.svelte');
 const { places } = await import('./places.svelte');
-const { default: NotesPlace } = await import('./NotesPlace.svelte');
+const { default: SnippetsPlace } = await import('./SnippetsPlace.svelte');
 
 let done = () => {};
 
@@ -47,7 +47,7 @@ afterEach(() => {
 function setUp(notebook: InstanceType<typeof Notebook> | null) {
   const target = document.createElement('div');
   document.body.append(target);
-  const place = mount(NotesPlace, { target, props: { notebook } });
+  const place = mount(SnippetsPlace, { target, props: { notebook } });
   flushSync();
   done = () => {
     unmount(place);
@@ -68,16 +68,16 @@ function setUp(notebook: InstanceType<typeof Notebook> | null) {
   return { target, q, rows, find };
 }
 
-describe('the notes, on the phone', () => {
-  it('says the notebook is empty, and makes a note that is opened, fresh', () => {
+describe('the snippets, on the phone', () => {
+  it('says the notebook is empty, and makes a snippet that is opened, fresh', () => {
     const nb = new Notebook();
     const { q } = setUp(nb);
     expect(q('[data-phone-empty]')!.dataset.phoneEmpty).toBe('empty');
     q('[data-phone-new]')!.click();
     flushSync();
-    expect(nb.notes.size).toBe(1);
-    const [note] = nb.list;
-    expect(places.current).toEqual({ at: 'note', note: note.id, fresh: true });
+    expect(nb.snippets.size).toBe(1);
+    const [snippet] = nb.list;
+    expect(places.current).toEqual({ at: 'note', snippet: snippet.id, fresh: true });
   });
 
   it('says the notebook could not be read, with what the reading said', () => {
@@ -90,10 +90,10 @@ describe('the notes, on the phone', () => {
     opened.theNotebook.failure = null;
   });
 
-  it('shows the notes newest first, finds by a word, and shows all again by the ×', () => {
+  it('shows the snippets newest first, finds by a word, and shows all again by the ×', () => {
     const nb = new Notebook();
-    nb.addNote({ name: 'Owls', made: '2026-11-20T10:00:00.000Z' });
-    const words = nb.addNote({ made: '2026-11-21T10:00:00.000Z' });
+    nb.addSnippet({ name: 'Owls', made: '2026-11-20T10:00:00.000Z' });
+    const words = nb.addSnippet({ made: '2026-11-21T10:00:00.000Z' });
     nb.addText(words, 'Grey-eyed Athena');
     const { q, rows, find } = setUp(nb);
     expect(rows()).toEqual(['Grey-eyed Athena', 'Owls']);
@@ -106,20 +106,20 @@ describe('the notes, on the phone', () => {
     expect(rows()).toEqual(['Grey-eyed Athena', 'Owls']);
   });
 
-  it('opens a note when its row is pressed', () => {
+  it('opens a snippet when its row is pressed', () => {
     const nb = new Notebook();
-    const id = nb.addNote({ name: 'Owls' });
+    const id = nb.addSnippet({ name: 'Owls' });
     const { q } = setUp(nb);
     q(`[data-phone-row="${id}"]`)!.click();
-    expect(places.current).toEqual({ at: 'note', note: id });
+    expect(places.current).toEqual({ at: 'note', snippet: id });
   });
 
-  it('is narrowed by the filter: a box, a tag, and all notes again; Back closes the sheet', () => {
+  it('is narrowed by the filter: a box, a tag, and all snippets again; Back closes the sheet', () => {
     const nb = new Notebook();
     const box = nb.addBox('Birds');
-    nb.addNote({ name: 'In the box', box, made: '2026-11-20T10:00:00.000Z' });
-    nb.addNote({ name: 'Tagged', tags: ['athena'], made: '2026-11-21T10:00:00.000Z' });
-    nb.addNote({ name: 'Plain', made: '2026-11-22T10:00:00.000Z' });
+    nb.addSnippet({ name: 'In the box', box, made: '2026-11-20T10:00:00.000Z' });
+    nb.addSnippet({ name: 'Tagged', tags: ['athena'], made: '2026-11-21T10:00:00.000Z' });
+    nb.addSnippet({ name: 'Plain', made: '2026-11-22T10:00:00.000Z' });
     const { q, rows } = setUp(nb);
     expect(q('[data-phone-filter]')!.hasAttribute('data-on')).toBe(false);
 
@@ -136,7 +136,7 @@ describe('the notes, on the phone', () => {
     flushSync();
     expect(rows()).toEqual(['Tagged']);
 
-    // A new note is made with the tags that are on, in the box that receives.
+    // A new snippet is made with the tags that are on, in the box that receives.
     places.back();
     flushSync();
     expect(q('[data-phone-sheet]')).toBeNull();
@@ -149,7 +149,7 @@ describe('the notes, on the phone', () => {
 
   it('closes the filter by Done, and one step less is left', () => {
     const nb = new Notebook();
-    nb.addNote({ name: 'Owls' });
+    nb.addSnippet({ name: 'Owls' });
     const { q } = setUp(nb);
     const before = places.depth;
     q('[data-phone-filter]')!.click();

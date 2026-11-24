@@ -76,7 +76,7 @@ describe('what arrives from the plugin', () => {
     stop();
   });
 
-  it('what lies there at the start is made notes, said, and shown when asked', async () => {
+  it('what lies there at the start is made snippets, said, and shown when asked', async () => {
     api.notebookInboxTake.mockResolvedValueOnce([item()]);
     const stop = watchInbox();
     await settled();

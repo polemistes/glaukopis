@@ -1,11 +1,11 @@
 /**
- * The starting texts of new notes (`docs/plans/the-notebook.md`, stage 4):
+ * The starting texts of new snippets (`docs/plans/the-notebook.md`, stage 4):
  * the notebook's own, kept in its document under `starts`, by id, each a
  * map of its `name`, its `text` (lines, each a paragraph), the kind of
  * paragraph its lines are (`begins`: an id of the editor's catalogue, none
  * for text) and an `order` that sorts among them, made as the boxes are
  * ordered. Made, changed, reordered and deleted as everything else is,
- * undone with it. A note begun from one holds its lines, each a paragraph
+ * undone with it. A snippet begun from one holds its lines, each a paragraph
  * of its kind, and an empty one where it has none.
  *
  * These are methods of `Notebook`, which takes them in (see there).
@@ -16,7 +16,7 @@ import * as Y from 'yjs';
 import { fillBody } from '$lib/project/model/text';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
-import type { NewNote, Notebook } from './notebook.svelte';
+import type { NewSnippet, Notebook } from './notebook.svelte';
 import type { StartRecord } from './types';
 
 /** The starting texts the document holds, in their order. */
@@ -123,14 +123,14 @@ export const startChanges = {
   },
 
   /**
-   * Makes a note that begins with a starting text, and gives its id; a
-   * plain note, where the starting text is not there. One step with the
-   * making of the note.
+   * Makes a snippet that begins with a starting text, and gives its id; a
+   * plain snippet, where the starting text is not there. One step with the
+   * making of the snippet.
    */
-  addNoteFrom(this: Notebook, start: string, options: NewNote = {}): string {
+  addSnippetFrom(this: Notebook, start: string, options: NewSnippet = {}): string {
     const s = startsOf(this.yStarts).find((x) => x.id === start);
     return this.transact(() => {
-      const id = this.addNote(options);
+      const id = this.addSnippet(options);
       const fragment = this.fragment(id);
       if (s && fragment && s.text.trim()) fillBody(fragment, s.text, s.begins);
       else if (s && fragment && s.begins) fillBody(fragment, '', s.begins);

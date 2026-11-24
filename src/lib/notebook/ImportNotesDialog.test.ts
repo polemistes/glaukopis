@@ -122,12 +122,12 @@ describe('the window that imports notes', () => {
       'Two notes are empty.',
     );
     expect(api.notesRead).not.toHaveBeenCalled();
-    expect(notebook.notes.size).toBe(0);
+    expect(notebook.snippets.size).toBe(0);
 
     button(target, 'do')!.click();
     await settle();
     expect(api.notesRead).toHaveBeenCalledWith('/notes/Vault', expect.any(String));
-    expect(notebook.notes.size).toBe(3);
+    expect(notebook.snippets.size).toBe(3);
     const box = notebook.boxes.find((b) => b.name === 'Vault')!;
     expect(box).toBeTruthy();
     expect(onclose).toHaveBeenCalled();
@@ -158,7 +158,7 @@ describe('the window that imports notes', () => {
     expect(api.notesReadStop).toHaveBeenCalledWith(ticket);
     fail({ kind: 'stopped', message: 'stopped' });
     await settle();
-    expect(notebook.notes.size).toBe(0);
+    expect(notebook.snippets.size).toBe(0);
     expect(notebook.boxes).toHaveLength(1);
     expect(onclose).not.toHaveBeenCalled();
     expect(target.querySelector('[data-import-reading]')).toBeNull();
@@ -195,7 +195,7 @@ describe('the window that imports notes', () => {
     expect(target.querySelector('[data-import-error]')!.textContent).toContain(
       'The vault went away',
     );
-    expect(notebook.notes.size).toBe(0);
+    expect(notebook.snippets.size).toBe(0);
     expect(onclose).not.toHaveBeenCalled();
   });
 

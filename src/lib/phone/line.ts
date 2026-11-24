@@ -1,5 +1,5 @@
 /**
- * The line over the notes (stage 2 of `docs/plans/an-app-for-android.md`):
+ * The line over the snippets (stage 2 of `docs/plans/an-app-for-android.md`):
  * there only where something waits or is wrong. Where the device is in no
  * home, and where the server is merely not reached with nothing waiting,
  * there is none. Pressed, it goes to the settings, where the section of the

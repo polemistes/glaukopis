@@ -3,7 +3,7 @@
 Glaukopis is a desktop application for writing. A project is one tree of
 elements, read as a diagram, as text and as the finished document, with a
 library of references, files and pictures beside it, and a notebook, outside
-all projects, where anything that turns up is collected as notes. It is made with Tauri 2
+all projects, where anything that turns up is collected as snippets. It is made with Tauri 2
 on the system's web view, a Rust core with no Tauri in it, Svelte 5 with
 runes, TypeScript, ProseMirror for the text and Yjs for the project. Pandoc,
 Typst and Tesseract are used as installed programs. GPL-3.0-or-later.
@@ -54,8 +54,8 @@ library's place, between its references and its files
 | `document/` | What a document is: about this document, its template, composition, checklist. `documents/`: documents brought in from files. |
 | `preview/` | The typesetting pane: pages, zoom, export, the CSL styles and their editor. `print/`: printing through the system dialog, and the document of a side printed and exported with the pane closed. |
 | `library/` | The reference library: pane, collections, filters, lookup, citing. `files/`: the files of the library in their own view. `viewer/`: a file (PDF or image) shown in a side, its tabs and bookmarks, the image editor, and To the notebook. |
-| `notebook/` | The notebook (records 0101 to 0105; the plan `docs/plans/the-notebook.md`; what it is to become, Snippets and stacks, is the plan `docs/plans/snippets-and-stacks.md`, of which nothing is built). `model/`: its Yjs document (notes, sources, passages, files, boxes, tags, links, starting texts), read note by note into pieces. `open.svelte.ts`: the one notebook of the window. `holder.ts`: the notebook as what holds the texts of its notes. The page (`NotebookView.svelte`, `BoxColumn`, `NoteList`, `NoteEditor`, `SourceDialog`, `FilterPopover`, `surface/`), the list in the document pane (`NotesPanel`, `NoteCard`), the ways into a text (`out.ts`), taking in (`taking.ts`, `inbox.ts` for the plugin, `from-file.ts`), `org.ts`, the import of other programs' notes. `window/`: a note written in a window of its own (record 0109): the page of `glaukopis --note`, the text's editor with a holder of its own, mounted by `src/main.ts` in place of `App.svelte` where the window's label is `note`. |
-| `phone/` | The page of the phone (records 0121 to 0124; the plan `docs/plans/an-app-for-android.md`), mounted by `src/main.ts` where the window is labelled `phone`: `mount.ts`, `PhonePage.svelte`, the places and their own steps (`places.svelte.ts`, which answers Android's Back through Tauri's event; a place arrived at from outside leaves the app by Back), the notes (`NotesPlace`, `NoteRows`, `FilterSheet`, `Line`), a note (`NoteView`, `ToolRow`, with *Photograph* and *Picture or file*, a file sent in pieces by `taking.ts`), what the Android part asks of the page (`asked.ts`: the note of a thing shared, a new note from the icon), the settings (`SettingsPlace`); `hover.test.ts` holds every file it draws to showing nothing under a pointer where there is none. Scripts `e2e/phone-*.mjs` through `glaukopis --phone`, and `e2e/android/` on the emulator. |
+| `notebook/` | The notebook (records 0101 to 0105; the plan `docs/plans/the-notebook.md`; what it is to become, Snippets and stacks, is the plan `docs/plans/snippets-and-stacks.md`, of which nothing is built). `model/`: its Yjs document (snippets, sources, passages, files, boxes, tags, links, starting texts), read snippet by snippet into pieces. `open.svelte.ts`: the one notebook of the window. `holder.ts`: the notebook as what holds the texts of its snippets. The page (`NotebookView.svelte`, `BoxColumn`, `SnippetList`, `SnippetEditor`, `SourceDialog`, `FilterPopover`, `surface/`), the list in the document pane (`SnippetsPanel`, `SnippetCard`), the ways into a text (`out.ts`), taking in (`taking.ts`, `inbox.ts` for the plugin, `from-file.ts`), `org.ts`, the import of other programs' notes (`importing.ts`, `ImportNotesDialog`, which say notes where they mean theirs). `window/`: a snippet written in a window of its own (record 0109): the page of `glaukopis --snippet` (`--note` still starts it), `SnippetWindow.svelte`, the text's editor with a holder of its own, mounted by `src/main.ts` in place of `App.svelte` where the window's label is `note`. In the interface's code the thing collected is a snippet (stage 1 of the plan); what is stored or sent keeps `note`: the document's map `notes`, the inbox's kind `note`, the window's label, the commands (`api/`), the route's `note`, the settings' keys. |
+| `phone/` | The page of the phone (records 0121 to 0124; the plan `docs/plans/an-app-for-android.md`), mounted by `src/main.ts` where the window is labelled `phone`: `mount.ts`, `PhonePage.svelte`, the places and their own steps (`places.svelte.ts`, which answers Android's Back through Tauri's event; a place arrived at from outside leaves the app by Back), the snippets (`SnippetsPlace`, `SnippetRows`, `FilterSheet`, `Line`), a snippet (`SnippetView`, `ToolRow`, with *Photograph* and *Picture or file*, a file sent in pieces by `taking.ts`), what the Android part asks of the page (`asked.ts`: the snippet of a thing shared, a new snippet from the icon), the settings (`SettingsPlace`); `hover.test.ts` holds every file it draws to showing nothing under a pointer where there is none. Scripts `e2e/phone-*.mjs` through `glaukopis --phone`, and `e2e/android/` on the emulator. |
 | `sync/` | Synchronization between the writer's computers (record 0120), of which the work is the core's (`crates/core/src/sync/`): what the window knows of it (`sync.svelte.ts`), the section in the settings (`SyncSettings.svelte`), and what is told when a project was written in on two computers apart (`apart.svelte.ts`, `ApartHost.svelte`, which asks the review to open from the moment kept through `review/asked.svelte.ts`). `settings.test.ts` holds every setting of the interface to be in one of the core's two lists: those that follow the writer, and those that stay on the computer. |
 | `help/` | Help, not offered for now (the switch `HELP_OFFERED` in `help-ui.svelte.ts`, off on the owner's word of 2026-11-16; everything kept and tested): `docs/guide.md` in a window over the view (F1, the question mark in the row), read by a Markdown reader of its own (`markdown.ts`, a test holds it to the whole guide), in chapters and found in (`guide.ts`), opened at the part about where one is (`where.ts`). |
 | `figures/`, `tables/`, `timeline/`, `comments/`, `review/`, `history/`, `sharing/`, `chat/`, `search/`, `found/`, `spelling/`, `ocr/`, `org/`, `mindmaps/`, `words/`, `languages/`, `settings/` | Figures and mathematics; tables; timelines; comments; reviewing changes; the full history (in a worker); working together; the chat of a shared project; search (in a worker); citations found in documents brought in; spelling; text read from scans; every project kept as Org; mind maps of other programs; the words of the interface as a project of their own; language packages; the settings window. |
@@ -94,8 +94,8 @@ The window and the commands, one file per area in `commands/`, each a thin
 call into the core. `contract.rs` is the test that writes
 `src/lib/api/contract.generated.ts`. The application is built in its roles,
 a file each: `application.rs`, itself on a computer (`run`, its windows and
-every command); `note_window.rs`, the window of a note alone (`glaukopis
---note`, with the few commands of `commands/notewindow.rs`); `phone.rs`, the
+every command); `note_window.rs`, the window of a snippet alone (`glaukopis
+--snippet`, and `--note` as before, with the few commands of `commands/notewindow.rs`); `phone.rs`, the
 phone (below); and `starting.rs`, what every role starts with (the data
 folder opened and claimed, the language, what is told to the windows, what
 is said where starting fails, the compositor of WebKitGTK on Linux).
@@ -122,7 +122,7 @@ computer, for trying it, never in the application's own data folder;
 stands behind `cfg(desktop)`. On Android a body of bytes arrives as JSON, and `with_head` (`commands/projects.rs`) takes both forms. The launcher starts `StartActivity`,
 which looks at the web view before anything of Glaukopis loads (its words
 are Android's string resources), and then `MainActivity`, the page. Share,
-the menu over selected words and *New note* on the icon start it too: it
+the menu over selected words and *New snippet* on the icon start it too: it
 reads what was handed over and puts it through the door (`Door.kt`,
 `Sharing.kt`) before the page; `Round.kt` is the round of WorkManager. Its dependencies are those of
 `src-tauri/Cargo.toml` without what is a computer's: keep them the same. The
@@ -158,7 +158,7 @@ which starts it where it takes `src-tauri` for the application.
   `env.sh`; the owl set for a launcher, `make-icon.py`; `out/`, not in git,
   for an app built to be tried), `arch/` (PKGBUILD, and `release/` for the tagged one),
   `macos/` (Tesseract built from its sources for the oldest macOS, for the installers),
-  `linux/` (the desktop file, the command `glaukopis-note`, and the file that
+  `linux/` (the desktop file, the commands `glaukopis-snippet` and `glaukopis-note`, and the file that
   tells Firefox of the helper, which the packages put in the system's
   place), `server/`, `web/`, `release-x.y.z/` (the website folder of a
   release, uploaded by the owner by hand), `languages/`, `firefox/` (the

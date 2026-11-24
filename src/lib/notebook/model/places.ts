@@ -1,6 +1,6 @@
 /**
- * Where the cards of notes lie on the surface of their box, and how large
- * they are (`docs/plans/the-notebook.md`, stage 2). A note keeps `at`, the
+ * Where the cards of snippets lie on the surface of their box, and how large
+ * they are (`docs/plans/the-notebook.md`, stage 2). A snippet keeps `at`, the
  * top left corner of its card in pixels of the surface, and none where it is
  * not yet put and stands in the strip; `width`, none for the usual; and
  * `height`, the most its card is high, none where the card is as high as
@@ -55,7 +55,7 @@ export const placeChanges = {
   /** Puts cards where they are to lie, all in one step of undo; places are made whole numbers. */
   place(this: Notebook, moves: { id: string; at: Point }[]) {
     const changes = moves.flatMap(({ id, at }) => {
-      const n = this.yNotes.get(id);
+      const n = this.ySnippets.get(id);
       if (!n || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return [];
       const to = { x: Math.round(at.x), y: Math.round(at.y) };
       const now = pointOf(n.get('at'));
@@ -69,19 +69,19 @@ export const placeChanges = {
 
   /** Takes cards off the surface: they stand in the strip again. */
   unplace(this: Notebook, ids: string[]) {
-    const notes = ids.flatMap((id) => {
-      const n = this.yNotes.get(id);
+    const snippets = ids.flatMap((id) => {
+      const n = this.ySnippets.get(id);
       return n && n.has('at') ? [n] : [];
     });
-    if (!notes.length) return;
+    if (!snippets.length) return;
     this.transact(() => {
-      for (const n of notes) n.delete('at');
+      for (const n of snippets) n.delete('at');
     });
   },
 
   /** Makes a card as wide as given, kept between the narrowest and the widest; with none, the usual. */
   setWidth(this: Notebook, id: string, width: number | null) {
-    const n = this.yNotes.get(id);
+    const n = this.ySnippets.get(id);
     if (!n) return;
     const to = width === null || !Number.isFinite(width) ? null : cardWidth(width);
     if (to === widthOf(n.get('width')) && (to !== null || !n.has('width'))) return;
@@ -93,11 +93,11 @@ export const placeChanges = {
 
   /**
    * Makes a card at most as high as given, kept between the lowest and the
-   * highest: it shows the note down to there, and is lower where the note
+   * highest: it shows the snippet down to there, and is lower where the snippet
    * is shorter. With none, it is as high as what it holds, up to the usual.
    */
   setHeight(this: Notebook, id: string, height: number | null) {
-    const n = this.yNotes.get(id);
+    const n = this.ySnippets.get(id);
     if (!n) return;
     const to = height === null || !Number.isFinite(height) ? null : cardHeight(height);
     if (to === heightOf(n.get('height')) && (to !== null || !n.has('height'))) return;
@@ -107,9 +107,9 @@ export const placeChanges = {
     });
   },
 
-  /** Where a note cut from this one is put: to the right of its card, at the same height; none where it is not put itself. */
+  /** Where a snippet cut from this one is put: to the right of its card, at the same height; none where it is not put itself. */
   beside(this: Notebook, id: string): Point | null {
-    const record = this.notes.get(id);
+    const record = this.snippets.get(id);
     if (!record?.at) return null;
     return { x: record.at.x + (record.width ?? CARD_WIDTH) + CARD_GAP, y: record.at.y };
   },

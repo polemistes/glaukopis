@@ -4,7 +4,7 @@
    * library's import from Zotero is: a folder or a file of notes of another
    * program is chosen with the system's dialog, or handed in by the page;
    * what was found there is shown before anything is made; Import reads it,
-   * with the count said here and Stop, and the notes are made in a box of
+   * with the count said here and Stop, and the snippets are made in a box of
    * their own (`importing.ts`). Then the window closes and a message says
    * what was done, with Show. Stopped, nothing is made and the window stays;
    * what fails is said here, with the choice offered again.
@@ -28,7 +28,7 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notify, toasts } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
-  import { notesOfRead } from './importing';
+  import { snippetsOfRead } from './importing';
   import type { Notebook } from './model/notebook.svelte';
   import { boxName } from './page.svelte';
 
@@ -37,7 +37,7 @@
     /** A folder or a file chosen before the window opened, to be looked at at once. */
     path?: string | null;
     onclose: () => void;
-    /** Brings a box into view: the box the notes were made in, asked for from the message. */
+    /** Brings a box into view: the box the snippets were made in, asked for from the message. */
     onshow: (box: string) => void;
   }
 
@@ -109,7 +109,7 @@
     });
     try {
       const notes = await notesRead(where, mine);
-      const made = notesOfRead(
+      const made = snippetsOfRead(
         notebook,
         notes,
         found.name.trim() || t('notebook-import-kind', { kind: found.kind }),
@@ -132,8 +132,8 @@
     if (ticket) void notesReadStop(ticket).catch(() => {});
   }
 
-  /** Says what was done: how many notes, into which box, with Show; and what could not be read. */
-  function say(made: ReturnType<typeof notesOfRead>, problems: string[]) {
+  /** Says what was done: how many snippets, into which box, with Show; and what could not be read. */
+  function say(made: ReturnType<typeof snippetsOfRead>, problems: string[]) {
     const unread = problems.length
       ? t('notebook-import-problems', {
           count: problems.length,
@@ -150,7 +150,7 @@
       {
         kind: 'ok',
         message: t('notebook-import-done', {
-          count: made.notes.length,
+          count: made.snippets.length,
           box: box ? boxName(box) : '',
         }),
         detail: unread,

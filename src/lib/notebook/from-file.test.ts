@@ -20,8 +20,8 @@ vi.mock('./open.svelte', () => ({
 const {
   joinLines,
   markedRect,
-  noteOfPicture,
-  noteOfWords,
+  snippetOfPicture,
+  snippetOfWords,
   pagesOf,
   pictureName,
   placeOf,
@@ -277,7 +277,7 @@ const view = (hash: string, name: string): FileView => ({
   references: [],
 });
 
-describe('what is sent is a new note', () => {
+describe('what is sent is a new snippet', () => {
   beforeEach(() => {
     opened.notebook = new Notebook();
     api.notebookTakeImage.mockReset();
@@ -286,15 +286,15 @@ describe('what is sent is a new note', () => {
 
   it('of the words, taken in as one passage with their source, in the first box', async () => {
     const nb = opened.notebook as InstanceType<typeof Notebook>;
-    const id = await noteOfWords('First paragraph.\n\nSecond one.', {
+    const id = await snippetOfWords('First paragraph.\n\nSecond one.', {
       sort: 'reference',
       reference: 'R1',
       locator: '233–234',
     });
-    const note = nb.note(id)!;
-    expect(note.box).toBe(nb.list[0].box);
-    expect(note.pieces).toHaveLength(1);
-    expect(note.pieces[0].kind).toBe('passage');
+    const snippet = nb.snippet(id)!;
+    expect(snippet.box).toBe(nb.list[0].box);
+    expect(snippet.pieces).toHaveLength(1);
+    expect(snippet.pieces[0].kind).toBe('passage');
     const passage = [...nb.passages.values()][0];
     expect(passage.text).toBe('First paragraph.\nSecond one.');
     expect(nb.sources.get(passage.source!)).toMatchObject({
@@ -309,18 +309,18 @@ describe('what is sent is a new note', () => {
     // The notebook holds no file for words.
     expect(nb.files.size).toBe(0);
     // What is sent from a file has not been looked at.
-    expect(note.seen).toBe(false);
+    expect(snippet.seen).toBe(false);
     // One step of undo.
     nb.undo();
-    expect(nb.note(id)).toBeUndefined();
+    expect(nb.snippet(id)).toBeUndefined();
   });
 
   it('in the box that receives, where one is made that', async () => {
     const nb = opened.notebook as InstanceType<typeof Notebook>;
     const box = nb.addBox('From outside');
     nb.receiveIn(box);
-    const id = await noteOfWords('Words.', { sort: 'reference', reference: 'R1', locator: '1' });
-    expect(nb.note(id)!.box).toBe(box);
+    const id = await snippetOfWords('Words.', { sort: 'reference', reference: 'R1', locator: '1' });
+    expect(nb.snippet(id)!.box).toBe(box);
   });
 
   it('of the picture of a part, held with its source and shown as a figure', async () => {
@@ -328,15 +328,15 @@ describe('what is sent is a new note', () => {
     const part = view('e'.repeat(64), 'structure 3.png');
     const taken: NotebookFile = { file: part, shown: part, time: null, taken: null, place: null };
     api.notebookTakeImage.mockResolvedValue(taken);
-    const id = await noteOfPicture('structure 3.png', new Uint8Array([1, 2, 3]), {
+    const id = await snippetOfPicture('structure 3.png', new Uint8Array([1, 2, 3]), {
       sort: 'file',
       name: 'structure.pdf',
       locator: '3',
     });
     expect(api.notebookTakeImage).toHaveBeenCalledWith('structure 3.png', 'AQID');
-    const note = nb.note(id)!;
-    expect(note.pieces.map((p) => p.kind)).toEqual(['figure']);
-    expect(note.picture?.hash).toBe(part.hash);
+    const snippet = nb.snippet(id)!;
+    expect(snippet.pieces.map((p) => p.kind)).toEqual(['figure']);
+    expect(snippet.picture?.hash).toBe(part.hash);
     // The picture of the part is held, and nothing else: not the file it was taken from.
     expect([...nb.files.keys()]).toEqual([part.hash]);
     expect(nb.sources.get(nb.files.get(part.hash)!.source!)).toMatchObject({
@@ -346,7 +346,7 @@ describe('what is sent is a new note', () => {
     });
   });
 
-  it('said in a message with Show, which goes to the note', () => {
+  it('said in a message with Show, which goes to the snippet', () => {
     sayAdded('N1');
     const shown = toast.toasts.show.mock.calls[0][0];
     expect(shown.message).toBe('Added to the notebook');

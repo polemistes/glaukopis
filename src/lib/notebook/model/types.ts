@@ -1,7 +1,7 @@
 /**
- * What the notebook is made of, as the interface reads it: its notes, the
- * sources of what was taken in, the passages taken, the files its notes
- * hold, and the boxes the notes lie in (record 0101;
+ * What the notebook is made of, as the interface reads it: its snippets, the
+ * sources of what was taken in, the passages taken, the files its snippets
+ * hold, and the boxes the snippets lie in (record 0101;
  * `docs/plans/the-notebook.md`).
  */
 
@@ -77,7 +77,7 @@ export interface Passage {
   taken: string;
 }
 
-/** A file a note holds, by its hash. */
+/** A file a snippet holds, by its hash. */
 export interface HeldFile {
   hash: string;
   name: string;
@@ -93,7 +93,7 @@ export interface HeldFile {
   text?: string;
 }
 
-/** What became of a piece of a note. */
+/** What became of a piece of a snippet. */
 export interface Went {
   what: 'text' | 'quotation' | 'figure' | 'reference' | 'file';
   /** The project it went into, and what it was called then. */
@@ -104,7 +104,7 @@ export interface Went {
 }
 
 /**
- * A piece of a note: what is dragged and what goes somewhere. `from` and
+ * A piece of a snippet: what is dragged and what goes somewhere. `from` and
  * `to` are the places among the parts at the top of its text, `[from, to)`.
  */
 export type Piece =
@@ -121,7 +121,7 @@ export type Piece =
     }
   | { kind: 'file'; from: number; to: number; hash: string; name: string; extension: string };
 
-/** What a note holds, for the filters. */
+/** What a snippet holds, for the filters. */
 export interface Holds {
   /** Words of the writer's own, or anything else that was not taken in. */
   own: boolean;
@@ -131,8 +131,8 @@ export interface Holds {
   links: boolean;
 }
 
-/** A note as the interface reads it. */
-export interface NoteRecord {
+/** A snippet as the interface reads it. */
+export interface SnippetRecord {
   id: string;
   /** Given by the writer; empty where none is. */
   name: string;
@@ -159,7 +159,7 @@ export interface NoteRecord {
   height: number | null;
   /** Its tags, sorted as words are sorted. */
   tags: string[];
-  /** Whether it has been looked at: a note taken in from elsewhere is not, until it is chosen. */
+  /** Whether it has been looked at: a snippet taken in from elsewhere is not, until it is chosen. */
   seen: boolean;
 }
 
@@ -169,7 +169,7 @@ export interface Point {
   y: number;
 }
 
-/** A box of the notebook, which notes lie in. */
+/** A box of the notebook, which snippets lie in. */
 export interface BoxRecord {
   id: string;
   /** Given by the writer; empty for the first box while it has none, which the interface names. */
@@ -178,13 +178,13 @@ export interface BoxRecord {
   order: string;
 }
 
-/** A tag, with how many notes have it. */
+/** A tag, with how many snippets have it. */
 export interface TagCount {
   tag: string;
   count: number;
 }
 
-/** A starting text of a new note: its name, its lines, and the kind of paragraph they are. */
+/** A starting text of a new snippet: its name, its lines, and the kind of paragraph they are. */
 export interface StartRecord {
   id: string;
   name: string;

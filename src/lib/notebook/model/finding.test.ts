@@ -13,41 +13,41 @@ function readAgain(nb: Notebook): Notebook {
 }
 
 describe('looked at, or not', () => {
-  it('counts a note as looked at where nothing is said, as every note made before was', () => {
+  it('counts a snippet as looked at where nothing is said, as every snippet made before was', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
-    expect(nb.note(id)!.seen).toBe(true);
-    expect(nb.yNotes.get(id)!.has('seen')).toBe(false);
+    const id = nb.addSnippet();
+    expect(nb.snippet(id)!.seen).toBe(true);
+    expect(nb.ySnippets.get(id)!.has('seen')).toBe(false);
   });
 
-  it('makes a note taken in not looked at, until it is looked at', () => {
+  it('makes a snippet taken in not looked at, until it is looked at', () => {
     const nb = new Notebook();
-    const id = nb.addNote({ seen: false });
-    expect(nb.note(id)!.seen).toBe(false);
-    expect(readAgain(nb).note(id)!.seen).toBe(false);
+    const id = nb.addSnippet({ seen: false });
+    expect(nb.snippet(id)!.seen).toBe(false);
+    expect(readAgain(nb).snippet(id)!.seen).toBe(false);
     nb.lookedAt(id);
-    expect(nb.note(id)!.seen).toBe(true);
-    expect(readAgain(nb).note(id)!.seen).toBe(true);
+    expect(nb.snippet(id)!.seen).toBe(true);
+    expect(readAgain(nb).snippet(id)!.seen).toBe(true);
   });
 
-  it('keeps that a note was looked at outside undo', () => {
+  it('keeps that a snippet was looked at outside undo', () => {
     const nb = new Notebook();
     nb.checkpoint();
-    const id = nb.addNote({ seen: false });
+    const id = nb.addSnippet({ seen: false });
     nb.checkpoint();
     nb.addText(id, 'Words');
     nb.checkpoint();
     nb.lookedAt(id);
     expect(nb.canUndo).toBe(true);
     nb.undo();
-    // What was written is undone; that the note was looked at is not.
-    expect(nb.note(id)!.words).not.toContain('words');
-    expect(nb.note(id)!.seen).toBe(true);
+    // What was written is undone; that the snippet was looked at is not.
+    expect(nb.snippet(id)!.words).not.toContain('words');
+    expect(nb.snippet(id)!.seen).toBe(true);
   });
 
-  it('does nothing to a note looked at already, or not there', () => {
+  it('does nothing to a snippet looked at already, or not there', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     const before = nb.revision;
     nb.lookedAt(id);
     nb.lookedAt('gone');
@@ -57,12 +57,12 @@ describe('looked at, or not', () => {
 
 describe('words read from images', () => {
   function pictured(nb: Notebook, hash = HASH): string {
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     nb.addFigure(id, { hash, name: 'sign.png', extension: 'png' });
     return id;
   }
 
-  it('keeps what was read with the record of the file, and finds the note by it', () => {
+  it('keeps what was read with the record of the file, and finds the snippet by it', () => {
     const nb = new Notebook();
     const id = pictured(nb);
     expect(nb.find('Pnyx')).toEqual([]);
@@ -86,15 +86,15 @@ describe('words read from images', () => {
     expect(nb.find('kerameikos').map((n) => n.id)).toEqual([id]);
   });
 
-  it('does not put what was read into the text of the note', () => {
+  it('does not put what was read into the text of the snippet', () => {
     const nb = new Notebook();
     const id = pictured(nb);
     nb.setFileText(HASH, 'Agora');
     expect(nb.fragment(id)!.toString()).not.toContain('Agora');
-    expect(nb.note(id)!.begins).toBe('');
+    expect(nb.snippet(id)!.begins).toBe('');
   });
 
-  it('finds every note that holds the image, and none that does not', () => {
+  it('finds every snippet that holds the image, and none that does not', () => {
     const nb = new Notebook();
     const one = pictured(nb);
     const two = pictured(nb);

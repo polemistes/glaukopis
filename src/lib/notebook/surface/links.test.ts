@@ -3,7 +3,7 @@ import { associationMenu } from '$lib/project/associations';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { Notebook } from '../model/notebook.svelte';
 import { cardBox } from './geometry';
-import { linkBeingDrawn, linksDrawn, notebookLinkHolder, noteCalled } from './links';
+import { linkBeingDrawn, linksDrawn, notebookLinkHolder, snippetCalled } from './links';
 
 /** The item of a menu, or of a submenu in it, whose words begin so. */
 function item(items: MenuItem[], begins: string): MenuItem & { action?: () => void } {
@@ -50,21 +50,21 @@ describe('the links of a surface', () => {
 });
 
 describe('the notebook as what holds the links', () => {
-  it('names an end by the name of its note, or how it begins', () => {
+  it('names an end by the name of its snippet, or how it begins', () => {
     const nb = new Notebook();
-    const a = nb.addNote({ name: 'Owls' });
-    const b = nb.addNote();
+    const a = nb.addSnippet({ name: 'Owls' });
+    const b = nb.addSnippet();
     nb.addText(b, 'The grey-eyed goddess');
-    expect(noteCalled(nb, a)).toBe('Owls');
-    expect(noteCalled(nb, b)).toMatch(/^The grey-eyed goddess/);
-    expect(noteCalled(nb, 'gone')).toBe('');
+    expect(snippetCalled(nb, a)).toBe('Owls');
+    expect(snippetCalled(nb, b)).toMatch(/^The grey-eyed goddess/);
+    expect(snippetCalled(nb, 'gone')).toBe('');
     expect(notebookLinkHolder(nb)).toBe(notebookLinkHolder(nb));
   });
 
   it('answers the menu of an association, each change one step of undo', () => {
     const nb = new Notebook();
-    const a = nb.addNote({ name: 'Owls' });
-    const b = nb.addNote({ name: 'Athens' });
+    const a = nb.addSnippet({ name: 'Owls' });
+    const b = nb.addSnippet({ name: 'Athens' });
     nb.checkpoint();
     const id = nb.addLink(a, b)!;
     nb.checkpoint();

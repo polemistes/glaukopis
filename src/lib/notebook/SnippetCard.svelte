@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * A note in the list of the document pane (record 0101): its head, with
+   * A snippet in the list of the document pane (record 0101): its head, with
    * its name or how it begins and its day, and its pieces, each drawn as the
-   * text draws it (`NotePieces.svelte`). The head drags the whole note; a
-   * piece drags itself. A long note is shown to a height, and whole when
+   * text draws it (`SnippetPieces.svelte`). The head drags the whole snippet; a
+   * piece drags itself. A long snippet is shown to a height, and whole when
    * asked.
    */
   import Check from '@lucide/svelte/icons/check';
@@ -13,24 +13,24 @@
   import { tooltip } from '$lib/ui/tooltip';
   import type { Notebook } from './model/notebook.svelte';
   import { beginsOf } from './model/pieces';
-  import NotePieces from './NotePieces.svelte';
-  import type { NoteRecord, Piece } from './model/types';
-  import { NOTE_PIECES } from './out';
+  import SnippetPieces from './SnippetPieces.svelte';
+  import type { SnippetRecord, Piece } from './model/types';
+  import { SNIPPET_PIECES } from './out';
 
   interface Props {
     notebook: Notebook;
-    note: NoteRecord;
+    snippet: SnippetRecord;
     /** Whether something of it has gone into the project. */
     used: boolean;
-    /** Goes to the note in the notebook. */
-    onopen: (note: string) => void;
-    /** The menu of the note. */
-    onmenu: (event: MouseEvent, note: string) => void;
+    /** Goes to the snippet in the notebook. */
+    onopen: (snippet: string) => void;
+    /** The menu of the snippet. */
+    onmenu: (event: MouseEvent, snippet: string) => void;
   }
 
-  let { notebook, note, used, onopen, onmenu }: Props = $props();
+  let { notebook, snippet, used, onopen, onmenu }: Props = $props();
 
-  /** The height a note is shown to, in the size of its words: some twelve lines of its text. */
+  /** The height a snippet is shown to, in the size of its words: some twelve lines of its text. */
   const LINES = 18.5;
 
   let whole = $state(false);
@@ -45,14 +45,14 @@
   }
 
   const title = $derived(
-    note.name ||
-      note.begins ||
-      note.pieces.map(pieceLabel).find(Boolean) ||
+    snippet.name ||
+      snippet.begins ||
+      snippet.pieces.map(pieceLabel).find(Boolean) ||
       t('notebook-pane-a-picture'),
   );
 
   const day = $derived.by(() => {
-    const d = new Date(note.made);
+    const d = new Date(snippet.made);
     return Number.isNaN(d.getTime())
       ? ''
       : new Intl.DateTimeFormat(languages.current, {
@@ -62,7 +62,7 @@
         }).format(d);
   });
 
-  // Whether the note is longer than the height it is shown to: measured
+  // Whether the snippet is longer than the height it is shown to: measured
   // whenever what it holds changes its height, pictures that arrive too.
   $effect(() => {
     if (!inner || !frame) return;
@@ -76,22 +76,22 @@
     return () => watch.disconnect();
   });
 
-  function dragNote(event: PointerEvent) {
+  function dragSnippet(event: PointerEvent) {
     startDrag(event, () => ({
-      kind: NOTE_PIECES,
-      data: { note: note.id, pieces: null },
+      kind: SNIPPET_PIECES,
+      data: { snippet: snippet.id, pieces: null },
       label: title,
     }));
   }
 
   function dragPiece(event: PointerEvent, index: number) {
-    // The piece, not the whole note.
+    // The piece, not the whole snippet.
     event.stopPropagation();
-    const piece = note.pieces[index];
+    const piece = snippet.pieces[index];
     if (!piece) return;
     startDrag(event, () => ({
-      kind: NOTE_PIECES,
-      data: { note: note.id, pieces: [index] },
+      kind: SNIPPET_PIECES,
+      data: { snippet: snippet.id, pieces: [index] },
       label: pieceLabel(piece) || title,
     }));
   }
@@ -105,15 +105,15 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <article
   class="card"
-  data-note={note.id}
+  data-note={snippet.id}
   aria-label={title}
   onmousedown={keepCursor}
-  ondblclick={() => onopen(note.id)}
-  oncontextmenu={(e) => onmenu(e, note.id)}
+  ondblclick={() => onopen(snippet.id)}
+  oncontextmenu={(e) => onmenu(e, snippet.id)}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="head" onpointerdown={dragNote}>
-    <span class="name truncate" class:unnamed={!note.name}>{title}</span>
+  <div class="head" onpointerdown={dragSnippet}>
+    <span class="name truncate" class:unnamed={!snippet.name}>{title}</span>
     {#if used}
       <span
         class="used"
@@ -129,7 +129,7 @@
 
   <div bind:this={frame} class="frame" class:whole>
     <div bind:this={inner}>
-      <NotePieces {notebook} {note} onpiecedown={dragPiece} />
+      <SnippetPieces {notebook} {snippet} onpiecedown={dragPiece} />
     </div>
   </div>
 

@@ -3,7 +3,7 @@
    * The settings of the phone (stage 2 of `docs/plans/an-app-for-android.md`,
    * part E): the row at the top, with Back, and under it, one under another,
    * the synchronization (the one section of the computers, told that this
-   * device takes the notes), the language, the colours, and what this is.
+   * device takes the snippets), the language, the colours, and what this is.
    * Only what a phone can choose is here: the language, and the colours of
    * the system, light or dark; not *Mellow*, nor *Your own*.
    */

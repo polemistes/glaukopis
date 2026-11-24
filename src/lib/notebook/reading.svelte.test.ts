@@ -53,9 +53,9 @@ const backendError = (kind: string) => ({ kind, message: kind });
 
 function withImages() {
   const nb = new Notebook();
-  const one = nb.addNote();
+  const one = nb.addSnippet();
   nb.addFigure(one, { hash: HASH, name: 'sign.png', extension: 'png' });
-  const two = nb.addNote();
+  const two = nb.addSnippet();
   nb.addFigure(two, { hash: OTHER, name: 'board.jpg', extension: 'jpg' });
   nb.addFigure(two, { hash: HASH, name: 'sign.png', extension: 'png' });
   nb.addFigure(two, { hash: DRAWING, name: 'plan.svg', extension: 'svg' });
@@ -67,10 +67,10 @@ beforeEach(() => {
   api.tools = { tesseract: '5.5.0', ocrLanguages: ['eng', 'nor'] };
 });
 
-describe('the images of notes', () => {
+describe('the images of snippets', () => {
   it('are those a reading can read, each once, in the order they stand', () => {
     const { nb, one, two } = withImages();
-    expect(imagesOf([nb.note(one)!, nb.note(two)!])).toEqual([
+    expect(imagesOf([nb.snippet(one)!, nb.snippet(two)!])).toEqual([
       { hash: HASH, name: 'sign.png' },
       { hash: OTHER, name: 'board.jpg' },
     ]);
@@ -83,7 +83,7 @@ describe('reading the text of images', () => {
     api.ocrPicture.mockImplementation((hash: string) =>
       Promise.resolve(hash === HASH ? imported('To the', 'Pnyx') : imported('Agora')),
     );
-    const images = imagesOf([nb.note(one)!, nb.note(two)!]);
+    const images = imagesOf([nb.snippet(one)!, nb.snippet(two)!]);
     expect(await imageReading.read(nb, images)).toBe(2);
     expect(api.ocrPicture).toHaveBeenCalledTimes(2);
     expect(api.ocrPicture.mock.calls[0][1]).toEqual(
@@ -114,7 +114,7 @@ describe('reading the text of images', () => {
         ],
       ],
     });
-    expect(await imageReading.read(nb, imagesOf([nb.note(one)!]))).toBe(1);
+    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!]))).toBe(1);
     expect(api.ocrTry).toHaveBeenCalledWith(
       `files/${HASH}.png`,
       true,
@@ -128,7 +128,7 @@ describe('reading the text of images', () => {
   it('says that Tesseract is not installed, and reads nothing', async () => {
     const { nb, one } = withImages();
     api.tools = { tesseract: null, ocrLanguages: [] };
-    expect(await imageReading.read(nb, imagesOf([nb.note(one)!]))).toBe(0);
+    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!]))).toBe(0);
     expect(notifyError).toHaveBeenCalledWith(
       expect.stringContaining('Tesseract, which reads text in images, is not installed'),
     );
@@ -139,7 +139,7 @@ describe('reading the text of images', () => {
   it('says that Tesseract has no language, and reads nothing', async () => {
     const { nb, one } = withImages();
     api.tools = { tesseract: '5.5.0', ocrLanguages: [] };
-    expect(await imageReading.read(nb, imagesOf([nb.note(one)!]))).toBe(0);
+    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!]))).toBe(0);
     expect(notifyError).toHaveBeenCalledWith(
       expect.stringContaining('Tesseract has no data for any language'),
     );
@@ -150,7 +150,7 @@ describe('reading the text of images', () => {
     const { nb, one, two } = withImages();
     let release: (value: unknown) => void = () => {};
     api.ocrPicture.mockImplementationOnce(() => new Promise((r) => (release = r)));
-    const reading = imageReading.read(nb, imagesOf([nb.note(one)!, nb.note(two)!]));
+    const reading = imageReading.read(nb, imagesOf([nb.snippet(one)!, nb.snippet(two)!]));
     await vi.waitFor(() => expect(imageReading.now).not.toBeNull());
     expect(imageReading.now).toEqual({ name: 'sign.png', done: 0, count: 2 });
     imageReading.stop();
@@ -167,7 +167,7 @@ describe('reading the text of images', () => {
     api.ocrPicture
       .mockRejectedValueOnce(backendError('failed'))
       .mockResolvedValueOnce(imported('Agora'));
-    expect(await imageReading.read(nb, imagesOf([nb.note(one)!, nb.note(two)!]))).toBe(1);
+    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!, nb.snippet(two)!]))).toBe(1);
     expect(notifyError).toHaveBeenCalledWith(
       'The text of sign.png could not be read',
       expect.anything(),

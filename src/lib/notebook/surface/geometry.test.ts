@@ -140,7 +140,7 @@ describe('the nearest card in a direction', () => {
   });
 });
 
-describe('where notes lie', () => {
+describe('where snippets lie', () => {
   it('made of files dropped: one under the other from where they were dropped', () => {
     expect(stacked({ x: 10.4, y: 20 }, 3)).toEqual([
       { x: 10, y: 20 },

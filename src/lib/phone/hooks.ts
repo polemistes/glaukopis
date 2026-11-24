@@ -4,9 +4,9 @@
  * (`shell/testing.ts`). Each acts through the model, as the page does, and
  * each is one step of undo. `back` is what Android's Back does, which a
  * computer has no key for; `asked` answers as if the Android part had said
- * what was asked of the page. A note adds `picture` and `file` to the same
- * object, which put a picture and a file into the note in view
- * (`NoteView.svelte`).
+ * what was asked of the page. A snippet adds `picture` and `file` to the same
+ * object, which put a picture and a file into the snippet in view
+ * (`SnippetView.svelte`).
  */
 
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
@@ -15,8 +15,8 @@ import { testHook } from '$lib/shell/testing';
 import { answer, type Asked } from './asked';
 import { places } from './places.svelte';
 
-/** What a note is made with by the hook. */
-export interface MadeNote {
+/** What a snippet is made with by the hook. */
+export interface MadeSnippet {
   name?: string;
   words?: string;
   box?: string;
@@ -45,25 +45,25 @@ export const phoneHooks = {
     const notebook = read();
     return step(notebook, () => notebook.addBox(name));
   },
-  /** Makes a note, its words each line a paragraph, and gives its id. */
-  note(made: MadeNote): string {
+  /** Makes a snippet, its words each line a paragraph, and gives its id. */
+  note(made: MadeSnippet): string {
     const notebook = read();
     return step(notebook, () => {
-      const id = notebook.addNote({ name: made.name, box: made.box, tags: made.tags });
+      const id = notebook.addSnippet({ name: made.name, box: made.box, tags: made.tags });
       if (made.words) notebook.addText(id, made.words);
       return id;
     });
   },
-  /** Deletes a note. */
-  remove(note: string): void {
+  /** Deletes a snippet. */
+  remove(snippet: string): void {
     const notebook = read();
-    step(notebook, () => notebook.deleteNotes([note]));
+    step(notebook, () => notebook.deleteSnippets([snippet]));
   },
   /** Android's Back. */
   back(): void {
     places.back();
   },
-  /** Answers what the Android part would say was asked: the things arrived, and whether a new note is asked for. */
+  /** Answers what the Android part would say was asked: the things arrived, and whether a new snippet is asked for. */
   asked(asked: Partial<Asked>): Promise<void> {
     return answer({ arrived: asked.arrived ?? [], note: asked.note ?? false });
   },

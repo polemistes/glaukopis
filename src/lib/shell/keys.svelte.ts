@@ -89,7 +89,7 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
   writing: ['everywhere', 'project', 'review', 'tree', 'text', 'writing', 'notebook'],
   library: ['everywhere', 'library'],
   files: ['everywhere', 'files'],
-  // A note is written in the editor of the texts: its keys hold in the notebook too.
+  // A snippet is written in the editor of the texts: its keys hold in the notebook too.
   notebook: ['everywhere', 'writing', 'notebook'],
   // The typesetting pane's keys hold while it has the focus or the pointer, not the diagram's.
   preview: ['everywhere', 'project', 'preview', 'viewer'],
@@ -250,13 +250,13 @@ const ENTRIES = [
   // Among the files of the library.
   { id: 'files-find', keys: 'Ctrl+F', place: 'files', bound: true },
 
-  // In the notebook (record 0101): what is done to the notes is undone there.
+  // In the notebook (record 0101): what is done to the snippets is undone there.
   { id: 'notebook-find', keys: 'Ctrl+F', place: 'notebook', bound: true },
   { id: 'notebook-new', keys: 'Ctrl+N', place: 'notebook', bound: true },
   { id: 'notebook-undo', keys: 'Ctrl+Z', place: 'notebook', bound: true, notInFields: true },
   { id: 'notebook-redo', keys: 'Ctrl+Shift+Z', place: 'notebook', bound: true, notInFields: true },
   { id: 'notebook-redo-y', keys: 'Ctrl+Y', place: 'notebook', bound: true, notInFields: true },
-  // Stage 2: J joins the notes selected; D divides the note at the cursor, in its text.
+  // Stage 2: J joins the snippets selected; D divides the snippet at the cursor, in its text.
   { id: 'notebook-join', keys: 'Ctrl+J', place: 'notebook', bound: true, notInFields: true },
   { id: 'notebook-divide', keys: 'Ctrl+Shift+D', place: 'notebook', bound: true },
   // The surface of a box, done by the surface itself, as the diagram's are.
@@ -265,7 +265,7 @@ const ENTRIES = [
   { id: 'notebook-farther', keys: 'Ctrl+-', place: 'notebook' },
   { id: 'notebook-go', keys: '↑↓←→', place: 'notebook' },
   { id: 'notebook-open', keys: 'Enter', place: 'notebook' },
-  // In the window of a note of its own (record 0109), done by the window: S sends, as it saves elsewhere.
+  // In the window of a snippet of its own (record 0109), done by the window: S sends, as it saves elsewhere.
   { id: 'notebook-note-window-send', keys: 'Ctrl+S', place: 'notebook' },
 
   // The settings in plain words, stage 2: the zoom of the typesetting pane, while it has the focus or the pointer.

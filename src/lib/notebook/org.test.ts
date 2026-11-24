@@ -16,15 +16,15 @@ afterEach(() => vi.useRealTimers());
 
 /**
  * A small notebook of each thing: a box of its own beside the first; a
- * named note with tags, words of the writer's own, a passage from a page of
- * the web, and what became of it; a note of a picture and a file; and a
+ * named snippet with tags, words of the writer's own, a passage from a page of
+ * the web, and what became of it; a snippet of a picture and a file; and a
  * link between the two.
  */
 function made() {
   const nb = new Notebook();
   nb.load(null, []);
   const box = nb.addBox('Reading');
-  const a = nb.addNote({
+  const a = nb.addSnippet({
     name: 'On wrath',
     made: '2026-11-01T10:00:00.000Z',
     tags: ['Homer', 'epic poetry'],
@@ -39,7 +39,7 @@ function made() {
   const passage = nb.addPassage(web, 'Sing, goddess, the wrath');
   nb.addText(a, 'Sing, goddess, the wrath', passage);
   nb.went(a, { what: 'quotation', project: 'p1', name: 'The poem' });
-  const b = nb.addNote({ made: '2026-11-02T10:00:00.000Z', box });
+  const b = nb.addSnippet({ made: '2026-11-02T10:00:00.000Z', box });
   nb.addFigure(b, { hash: HASH, name: 'owl.png', extension: 'png' });
   nb.addFile(b, { hash: OTHER, name: 'notes.pdf', extension: 'pdf' });
   const link = nb.addLink(a, b)!;
@@ -47,15 +47,15 @@ function made() {
   return { nb, a, b, box };
 }
 
-/** The id of the first figure of a note, which is made anew each time. */
-function figureId(nb: Notebook, note: string): string {
-  const piece = nb.note(note)!.pieces.find((p) => p.kind === 'figure');
+/** The id of the first figure of a snippet, which is made anew each time. */
+function figureId(nb: Notebook, snippet: string): string {
+  const piece = nb.snippet(snippet)!.pieces.find((p) => p.kind === 'figure');
   const block = piece && piece.kind === 'figure' ? piece.blocks[0] : null;
   return block?.kind === 'figure' ? (block.id ?? '') : '';
 }
 
 describe('the notebook as Org', () => {
-  it('is a heading for each box, under it one for each note, with its pieces and its links', () => {
+  it('is a heading for each box, under it one for each snippet, with its pieces and its links', () => {
     const { nb, a, b } = made();
     const { org, pictures, files } = orgOfNotebook(nb);
     expect(org.split('\n')).toEqual([
@@ -100,9 +100,9 @@ describe('the notebook as Org', () => {
     expect(files).toEqual([{ hash: OTHER, name: 'notes.pdf' }]);
   });
 
-  it('writes the notes of a box the newest first, and each thing it became once more under WENT+', () => {
+  it('writes the snippets of a box the newest first, and each thing it became once more under WENT+', () => {
     const { nb, a } = made();
-    const later = nb.addNote({ name: 'Later', made: '2026-11-03T10:00:00.000Z' });
+    const later = nb.addSnippet({ name: 'Later', made: '2026-11-03T10:00:00.000Z' });
     nb.went(a, { what: 'text', name: 'Another' });
     const lines = orgOfNotebook(nb).org.split('\n');
     expect(lines.indexOf('** Later')).toBeLessThan(
@@ -116,10 +116,10 @@ describe('the notebook as Org', () => {
     const nb = new Notebook();
     nb.load(null, []);
     nb.renameBox('first', 'Inbox');
-    const n = nb.addNote({ name: 'TODO list :x:', made: '2026-11-01T10:00:00.000Z' });
+    const n = nb.addSnippet({ name: 'TODO list :x:', made: '2026-11-01T10:00:00.000Z' });
     nb.addFile(n, { hash: HASH, name: 'notes.pdf', extension: 'pdf' });
     nb.addFile(n, { hash: OTHER, name: 'notes.pdf', extension: 'pdf' });
-    const m = nb.addNote({ made: '2026-11-02T10:00:00.000Z' });
+    const m = nb.addSnippet({ made: '2026-11-02T10:00:00.000Z' });
     nb.addFile(m, { hash: 'c'.repeat(64), name: '../../away', extension: '' });
     const { org, files } = orgOfNotebook(nb);
     const lines = org.split('\n');
@@ -132,13 +132,13 @@ describe('the notebook as Org', () => {
   it('names the source of a passage taken from a reference by its key, where the library knows it', () => {
     const nb = new Notebook();
     nb.load(null, []);
-    const n = nb.addNote({ name: 'Nagy', made: '2026-11-01T10:00:00.000Z' });
+    const n = nb.addSnippet({ name: 'Nagy', made: '2026-11-01T10:00:00.000Z' });
     const source = nb.addSource({ sort: 'reference', reference: 'r1', locator: '73' });
     nb.addText(n, 'The best of the Achaeans', nb.addPassage(source, 'The best of the Achaeans'));
     const words: OrgWords = {
       title: 'Notebook',
       firstBox: 'Unsorted',
-      emptyNote: 'Empty note',
+      emptySnippet: 'Empty note',
       went: (what) => what,
       source: (s: Source | null) => (s?.sort === 'reference' ? `Nagy 1979, ${s.locator}` : '?'),
       key: (reference) => (reference === 'r1' ? 'nagy1979' : null),
@@ -167,15 +167,15 @@ describe('the notebook as Org', () => {
     };
     const nb = new Notebook(persistence);
     nb.load(null, []);
-    nb.addNote({ name: 'One' });
+    nb.addSnippet({ name: 'One' });
     await nb.snapshot();
-    nb.addNote({ name: 'Two' });
+    nb.addSnippet({ name: 'Two' });
     await nb.snapshot();
     await vi.advanceTimersByTimeAsync(10);
     expect(written).toEqual([nb]);
     fail = true;
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    nb.addNote({ name: 'Three' });
+    nb.addSnippet({ name: 'Three' });
     await nb.snapshot();
     await vi.advanceTimersByTimeAsync(6000);
     expect(warn).toHaveBeenCalledWith(
@@ -186,7 +186,7 @@ describe('the notebook as Org', () => {
     warn.mockRestore();
     // What waits is written at once when the notebook is closed.
     fail = false;
-    nb.addNote({ name: 'Four' });
+    nb.addSnippet({ name: 'Four' });
     await nb.close();
     expect(written).toHaveLength(2);
   });

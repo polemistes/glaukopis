@@ -1,11 +1,11 @@
 <script lang="ts">
   /**
-   * The window of a source (record 0101): for one source of what a note
+   * The window of a source (record 0101): for one source of what a snippet
    * holds, or for what it took in and has no source. What it is, given or
    * changed: a page of the web, a reference of the library with a place in
    * it, or words of the writer's; a file says what it says of itself. It is
    * made a reference of the library here; and the passages taken from it in
-   * the note are shown as they read now, brought back where they have been
+   * the snippet are shown as they read now, brought back where they have been
    * changed, or made the writer's own words. All of it is undone by the
    * notebook's undo. Of a file that is an image, the words read in it, and
    * Read the text, or Read again (stage 4; `reading.svelte.ts`), which is
@@ -31,21 +31,21 @@
 
   interface Props {
     notebook: Notebook;
-    /** The note whose source it is. */
-    note: string;
-    /** The source; none, for what the note took in and has no source. */
+    /** The snippet whose source it is. */
+    snippet: string;
+    /** The source; none, for what the snippet took in and has no source. */
     source: Source | null;
     onclose: () => void;
   }
 
-  let { notebook, note, source, onclose }: Props = $props();
+  let { notebook, snippet, source, onclose }: Props = $props();
 
   type Sort = GivenSource['sort'];
 
   /** The source the window is for: none until what had none is given one. */
   let currentId = $state<string | null>(untrack(() => source?.id ?? null));
   const current = $derived(currentId ? (notebook.sources.get(currentId) ?? null) : null);
-  const record = $derived(notebook.note(note));
+  const record = $derived(notebook.snippet(snippet));
   const isFile = $derived(current?.sort === 'file');
 
   const start = untrack(() => source);
@@ -73,7 +73,7 @@
   });
   const ready = $derived(givesAnything(given));
 
-  /** What in the note came from this source, as it reads now. */
+  /** What in the snippet came from this source, as it reads now. */
   const taken = $derived.by(() => {
     void notebook.revision;
     if (!record) return { passages: [], files: [] };
@@ -83,8 +83,8 @@
       passages: found.passages.map((p) => ({
         id: p.id,
         then: p.text,
-        now: notebook.readsNow(note, p.id),
-        changed: notebook.changedSince(note, p.id),
+        now: notebook.readsNow(snippet, p.id),
+        changed: notebook.changedSince(snippet, p.id),
       })),
     };
   });
@@ -97,7 +97,7 @@
     else if (held) onclose();
   });
 
-  /** The images in the note that came from this source, where it is a file: their words read, to be read or read again. */
+  /** The images in the snippet that came from this source, where it is a file: their words read, to be read or read again. */
   const images = $derived.by(() => {
     if (!record || !isFile) return [];
     const files = new Set(taken.files);
@@ -151,7 +151,7 @@
     });
   }
 
-  /** Does something to the note as a step of undo of its own. */
+  /** Does something to the snippet as a step of undo of its own. */
   function step(change: () => void) {
     notebook.undoManager.stopCapturing();
     change();
@@ -308,7 +308,7 @@
                   size="sm"
                   variant="ghost"
                   data-bring-back
-                  onclick={() => step(() => notebook.bringBack(note, p.id))}
+                  onclick={() => step(() => notebook.bringBack(snippet, p.id))}
                 >
                   {t('notebook-source-bring-back')}
                 </Button>
@@ -317,7 +317,7 @@
                 size="sm"
                 variant="ghost"
                 data-own-words
-                onclick={() => step(() => notebook.ownWords(note, p.id))}
+                onclick={() => step(() => notebook.ownWords(snippet, p.id))}
               >
                 {t('notebook-source-own-words')}
               </Button>

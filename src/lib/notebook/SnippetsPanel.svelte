@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * The notes of the notebook in the document pane of a project (record
+   * The snippets of the notebook in the document pane of a project (record
    * 0101): found by their words, looked at as they are, and dragged into
-   * the text, a whole note by its head or a piece of it by itself. Many
-   * notes are drawn as the list is scrolled to them, never all at once.
+   * the text, a whole snippet by its head or a piece of it by itself. Many
+   * snippets are drawn as the list is scrolled to them, never all at once.
    */
   import { onMount, untrack, type Snippet } from 'svelte';
   import type { EditorView } from 'prosemirror-view';
@@ -20,7 +20,7 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
-  import NoteCard from './NoteCard.svelte';
+  import SnippetCard from './SnippetCard.svelte';
   import { theNotebook } from './open.svelte';
   import { elementOf, piecesIntoText } from './out';
 
@@ -40,7 +40,7 @@
   let drawn = $state(BATCH);
   let list = $state<HTMLDivElement>();
   let end = $state<HTMLDivElement>();
-  /** The text of the project that had the cursor last: where a note is put when that is asked for. */
+  /** The text of the project that had the cursor last: where a snippet is put when that is asked for. */
   let written: EditorView | null = null;
 
   onMount(() => {
@@ -80,18 +80,18 @@
     if (s?.kind === 'body' && elementOf(project, s.view)) written = s.view;
   });
 
-  /** The text of the project a note is put into when that is asked for: the one that has the cursor, or had it last. */
+  /** The text of the project a snippet is put into when that is asked for: the one that has the cursor, or had it last. */
   function text(): EditorView | null {
     const s = editorUi.selection;
     if (s?.kind === 'body' && elementOf(project, s.view)) return s.view;
     return written && !written.isDestroyed && written.dom.isConnected ? written : null;
   }
 
-  function open(note?: string) {
-    router.go(note ? { view: 'notebook', note } : { view: 'notebook' });
+  function open(snippet?: string) {
+    router.go(snippet ? { view: 'notebook', note: snippet } : { view: 'notebook' });
   }
 
-  function menu(event: MouseEvent, note: string) {
+  function menu(event: MouseEvent, snippet: string) {
     const view = text();
     openContextMenu(event, [
       ...(view
@@ -99,11 +99,11 @@
             {
               label: t('notebook-pane-put-into-text'),
               icon: FileInput,
-              action: () => void piecesIntoText(project, view, null, { note, pieces: null }),
+              action: () => void piecesIntoText(project, view, null, { snippet, pieces: null }),
             },
           ]
         : []),
-      { label: t('notebook-pane-open-note'), icon: NotebookIcon, action: () => open(note) },
+      { label: t('notebook-pane-open-note'), icon: NotebookIcon, action: () => open(snippet) },
     ]);
   }
 </script>
@@ -134,12 +134,12 @@
     {#if notebook}
       {#if shown.length}
         <div bind:this={list} class="list" role="list" aria-label={t('notebook-notes')}>
-          {#each shown as note (note.id)}
+          {#each shown as snippet (snippet.id)}
             <div role="listitem">
-              <NoteCard
+              <SnippetCard
                 {notebook}
-                {note}
-                used={!!projectId && note.went.some((w) => w.project === projectId)}
+                {snippet}
+                used={!!projectId && snippet.went.some((w) => w.project === projectId)}
                 onopen={open}
                 onmenu={menu}
               />

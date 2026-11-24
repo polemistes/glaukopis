@@ -1,5 +1,5 @@
 /**
- * A file the page holds, taken into the notebook and into a note on the
+ * A file the page holds, taken into the notebook and into a snippet on the
  * phone (stage 3 of `docs/plans/an-app-for-android.md`): a picture or a file
  * chosen in the system's picker, a photograph the phone's camera took. On
  * Android the page is given files and no paths, and every call of the page
@@ -58,21 +58,21 @@ export async function takeFile(file: File): Promise<NotebookFile> {
 }
 
 /**
- * Puts a file taken in into a note, with itself as its source, as a file
- * dropped into a note on a computer has: held by the notebook, each file one
+ * Puts a file taken in into a snippet, with itself as its source, as a file
+ * dropped into a snippet on a computer has: held by the notebook, each file one
  * step of undo. A picture is put into the text as a figure, where the cursor
- * is where `atCursor`, else at the end (and at the end of the note where the
- * text is not there to put it in); any other file at the end of the note.
- * Gives whether it was put: not where the note is gone meanwhile.
+ * is where `atCursor`, else at the end (and at the end of the snippet where the
+ * text is not there to put it in); any other file at the end of the snippet.
+ * Gives whether it was put: not where the snippet is gone meanwhile.
  */
 export function putTaken(
   notebook: Notebook,
-  note: string,
+  snippet: string,
   taken: NotebookFile,
   view: EditorView | null | undefined,
   atCursor: boolean,
 ): boolean {
-  if (!notebook.note(note)) return false;
+  if (!notebook.snippet(snippet)) return false;
   notebook.checkpoint();
   holdTaken(notebook, taken, notebook.addSource(fileSourceOf(taken)));
   const { shown, file } = taken;
@@ -85,9 +85,13 @@ export function putTaken(
         view.state,
         view.dispatch,
       );
-    if (!put) notebook.addFigure(note, figure);
+    if (!put) notebook.addFigure(snippet, figure);
   } else {
-    notebook.addFile(note, { hash: file.hash, name: file.name, extension: fileEnding(file.name) });
+    notebook.addFile(snippet, {
+      hash: file.hash,
+      name: file.name,
+      extension: fileEnding(file.name),
+    });
   }
   notebook.checkpoint();
   return true;

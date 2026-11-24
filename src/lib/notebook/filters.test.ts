@@ -5,21 +5,21 @@ import {
   cameFrom,
   dayKey,
   daySpan,
-  linkedNotes,
+  linkedSnippets,
   noFilters,
   parseDay,
   passes,
   type FilterContext,
-  type NoteFilters,
+  type SnippetFilters,
 } from './filters';
 import { Notebook } from './model/notebook.svelte';
-import type { NoteRecord, Source } from './model/types';
+import type { SnippetRecord, Source } from './model/types';
 
 const HASH = 'a'.repeat(64);
 const PDF = 'b'.repeat(64);
 
-/** A note as the notebook reads it, with what is given. */
-function note(id: string, over: Partial<NoteRecord> = {}): NoteRecord {
+/** A snippet as the notebook reads it, with what is given. */
+function snippet(id: string, over: Partial<SnippetRecord> = {}): SnippetRecord {
   return {
     id,
     name: '',
@@ -47,7 +47,7 @@ const ctx = (over: Partial<FilterContext> = {}): FilterContext => ({
   linked: new Set(),
   ...over,
 });
-const only = (f: Partial<NoteFilters>): NoteFilters => ({ ...noFilters, ...f });
+const only = (f: Partial<SnippetFilters>): SnippetFilters => ({ ...noFilters, ...f });
 
 describe('how many filters are on', () => {
   it('counts what is held, the days and where it came from each as one', () => {
@@ -89,15 +89,15 @@ describe('days', () => {
     expect(parseDay('26')).toBeNull();
   });
 
-  it('gives the day of a time on this computer, and the first and last of notes', () => {
+  it('gives the day of a time on this computer, and the first and last of snippets', () => {
     const at = new Date(2026, 10, 16, 23, 30).toISOString();
     expect(dayKey(at)).toBe('2026-11-16');
     expect(dayKey('')).toBe('');
     expect(
       daySpan([
-        note('a', { made: new Date(2026, 3, 2, 12).toISOString() }),
-        note('b', { made: new Date(2025, 0, 9, 12).toISOString() }),
-        note('c', { made: new Date(2026, 10, 1, 12).toISOString() }),
+        snippet('a', { made: new Date(2026, 3, 2, 12).toISOString() }),
+        snippet('b', { made: new Date(2025, 0, 9, 12).toISOString() }),
+        snippet('c', { made: new Date(2026, 10, 1, 12).toISOString() }),
       ]),
     ).toEqual(['2025-01-09', '2026-11-01']);
     expect(daySpan([])).toBeNull();
@@ -106,75 +106,79 @@ describe('days', () => {
 
 describe('what passes', () => {
   it('passes everything with no filter on', () => {
-    const notes = [note('a'), note('b', { seen: false })];
-    expect(applyFilters(notes, noFilters, ctx())).toBe(notes);
+    const snippets = [snippet('a'), snippet('b', { seen: false })];
+    expect(applyFilters(snippets, noFilters, ctx())).toBe(snippets);
   });
 
-  it('asks a note to hold every one of what is ticked', () => {
-    const both = note('a', {
+  it('asks a snippet to hold every one of what is ticked', () => {
+    const both = snippet('a', {
       holds: { own: false, passages: true, pictures: true, files: false, links: false },
     });
-    const picture = note('b', {
+    const picture = snippet('b', {
       holds: { own: false, passages: false, pictures: true, files: false, links: false },
     });
-    const file = note('c', {
+    const file = snippet('c', {
       holds: { own: false, passages: false, pictures: false, files: true, links: false },
     });
-    const notes = [both, picture, file];
-    expect(applyFilters(notes, only({ holds: ['pictures'] }), ctx()).map((n) => n.id)).toEqual([
+    const snippets = [both, picture, file];
+    expect(applyFilters(snippets, only({ holds: ['pictures'] }), ctx()).map((n) => n.id)).toEqual([
       'a',
       'b',
     ]);
     expect(
-      applyFilters(notes, only({ holds: ['pictures', 'passages'] }), ctx()).map((n) => n.id),
+      applyFilters(snippets, only({ holds: ['pictures', 'passages'] }), ctx()).map((n) => n.id),
     ).toEqual(['a']);
-    expect(applyFilters(notes, only({ holds: ['files'] }), ctx()).map((n) => n.id)).toEqual(['c']);
+    expect(applyFilters(snippets, only({ holds: ['files'] }), ctx()).map((n) => n.id)).toEqual([
+      'c',
+    ]);
   });
 
-  it('takes a link to be one between notes, not one in the text', () => {
-    const linkedInText = note('a', {
+  it('takes a link to be one between snippets, not one in the text', () => {
+    const linkedInText = snippet('a', {
       holds: { own: true, passages: false, pictures: false, files: false, links: true },
     });
-    const linked = note('b');
+    const linked = snippet('b');
     const f = only({ holds: ['links'] });
-    const c = ctx({ linked: linkedNotes([{ from: 'b', to: 'z' }]) });
+    const c = ctx({ linked: linkedSnippets([{ from: 'b', to: 'z' }]) });
     expect(passes(linkedInText, f, c)).toBe(false);
     expect(passes(linked, f, c)).toBe(true);
-    expect([...linkedNotes([{ from: 'x', to: 'y' }])].sort()).toEqual(['x', 'y']);
+    expect([...linkedSnippets([{ from: 'x', to: 'y' }])].sort()).toEqual(['x', 'y']);
   });
 
   it('lets through the days asked for, both ends with them', () => {
-    const at = (d: number) => note(`n${d}`, { made: new Date(2026, 10, d, 9).toISOString() });
-    const notes = [at(1), at(10), at(20), note('none', { made: '' })];
+    const at = (d: number) => snippet(`n${d}`, { made: new Date(2026, 10, d, 9).toISOString() });
+    const snippets = [at(1), at(10), at(20), snippet('none', { made: '' })];
     const f = only({ from: '2026-11-10', to: '2026-11-20' });
-    expect(applyFilters(notes, f, ctx()).map((n) => n.id)).toEqual(['n10', 'n20']);
-    expect(applyFilters(notes, only({ to: '2026-11-09' }), ctx()).map((n) => n.id)).toEqual(['n1']);
+    expect(applyFilters(snippets, f, ctx()).map((n) => n.id)).toEqual(['n10', 'n20']);
+    expect(applyFilters(snippets, only({ to: '2026-11-09' }), ctx()).map((n) => n.id)).toEqual([
+      'n1',
+    ]);
   });
 
-  it('asks where a note came from any one of what is ticked', () => {
-    const web = note('web', { sources: ['w'] });
-    const ref = note('ref', { sources: ['r', 'w'] });
-    const file = note('file', { sources: ['f'] });
-    const other = note('other', { sources: ['o'] });
-    const unsourced = note('unsourced', { sources: [null] });
-    const own = note('own', { sources: [] });
-    const notes = [web, ref, file, other, unsourced, own];
-    const ids = (f: NoteFilters) => applyFilters(notes, f, ctx()).map((n) => n.id);
+  it('asks where a snippet came from any one of what is ticked', () => {
+    const web = snippet('web', { sources: ['w'] });
+    const ref = snippet('ref', { sources: ['r', 'w'] });
+    const file = snippet('file', { sources: ['f'] });
+    const other = snippet('other', { sources: ['o'] });
+    const unsourced = snippet('unsourced', { sources: [null] });
+    const own = snippet('own', { sources: [] });
+    const snippets = [web, ref, file, other, unsourced, own];
+    const ids = (f: SnippetFilters) => applyFilters(snippets, f, ctx()).map((n) => n.id);
     expect(ids(only({ came: ['web'] }))).toEqual(['web', 'ref']);
     expect(ids(only({ came: ['reference', 'file'] }))).toEqual(['ref', 'file']);
     expect(ids(only({ came: ['words'] }))).toEqual(['other']);
     expect(ids(only({ came: ['none'] }))).toEqual(['unsourced', 'own']);
-    expect([...cameFrom(note('mixed', { sources: ['w', null] }), ctx().sortOf)]).toEqual([
+    expect([...cameFrom(snippet('mixed', { sources: ['w', null] }), ctx().sortOf)]).toEqual([
       'web',
       'none',
     ]);
     // A source that is gone is none.
-    expect([...cameFrom(note('gone', { sources: ['x'] }), ctx().sortOf)]).toEqual(['none']);
+    expect([...cameFrom(snippet('gone', { sources: ['x'] }), ctx().sortOf)]).toEqual(['none']);
   });
 
-  it('shows the notes not looked at, and keeps those looked at since the filters changed', () => {
-    const seen = note('seen');
-    const fresh = note('fresh', { seen: false });
+  it('shows the snippets not looked at, and keeps those looked at since the filters changed', () => {
+    const seen = snippet('seen');
+    const fresh = snippet('fresh', { seen: false });
     const f = only({ unseen: true });
     expect(applyFilters([seen, fresh], f, ctx()).map((n) => n.id)).toEqual(['fresh']);
     expect(
@@ -182,9 +186,9 @@ describe('what passes', () => {
     ).toEqual(['seen', 'fresh']);
   });
 
-  it('tells used notes from those not used', () => {
-    const used = note('used', { went: [{ what: 'text', when: '2026-11-11T00:00:00Z' }] });
-    const unused = note('unused');
+  it('tells used snippets from those not used', () => {
+    const used = snippet('used', { went: [{ what: 'text', when: '2026-11-11T00:00:00Z' }] });
+    const unused = snippet('unused');
     expect(applyFilters([used, unused], only({ use: 'used' }), ctx()).map((n) => n.id)).toEqual([
       'used',
     ]);
@@ -193,23 +197,23 @@ describe('what passes', () => {
     ]);
   });
 
-  it('holds with the notes of a notebook as it reads them', () => {
+  it('holds with the snippets of a notebook as it reads them', () => {
     const nb = new Notebook();
-    const pictured = nb.addNote({ seen: false });
+    const pictured = nb.addSnippet({ seen: false });
     nb.addFigure(pictured, { hash: HASH, name: 'owl.png', extension: 'png' });
     nb.holdFile(
       { hash: HASH, name: 'owl.png', extension: 'png' },
       nb.addSource({ sort: 'file', name: 'owl.png' }),
     );
-    const filed = nb.addNote();
+    const filed = nb.addSnippet();
     nb.addFile(filed, { hash: PDF, name: 'letter.pdf', extension: 'pdf' });
-    const written = nb.addNote();
+    const written = nb.addSnippet();
     nb.addText(written, 'Own words');
     const c: FilterContext = {
       sortOf: (id) => nb.sources.get(id)?.sort,
-      linked: linkedNotes(nb.links),
+      linked: linkedSnippets(nb.links),
     };
-    const ids = (f: NoteFilters) => applyFilters(nb.list, f, c).map((n) => n.id);
+    const ids = (f: SnippetFilters) => applyFilters(nb.list, f, c).map((n) => n.id);
     expect(ids(only({ holds: ['pictures'] }))).toEqual([pictured]);
     expect(ids(only({ holds: ['files'] }))).toEqual([filed]);
     expect(ids(only({ came: ['file'] }))).toEqual([pictured]);

@@ -1,5 +1,5 @@
 /**
- * How a file a note holds appears in its text: the node `file` of the
+ * How a file a snippet holds appears in its text: the node `file` of the
  * schema, drawn by `HeldFile.svelte`. Enter on it, selected, opens it.
  */
 

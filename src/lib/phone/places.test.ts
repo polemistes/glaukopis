@@ -25,19 +25,19 @@ afterEach(() => {
 });
 
 describe('the places of the phone', () => {
-  it('begin at the notes, and tell dialogs to make steps', () => {
+  it('begin at the snippets, and tell dialogs to make steps', () => {
     expect(places.current).toEqual({ at: 'notes' });
     expect(places.depth).toBe(1);
     expect(over.opened).toBeTypeOf('function');
   });
 
   it('go, and Back goes back', () => {
-    places.go({ at: 'note', note: 'n1' });
-    expect(places.current).toEqual({ at: 'note', note: 'n1' });
+    places.go({ at: 'note', snippet: 'n1' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'n1' });
     places.go({ at: 'settings' });
     expect(places.current).toEqual({ at: 'settings' });
     places.back();
-    expect(places.current).toEqual({ at: 'note', note: 'n1' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'n1' });
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
     expect(leave).not.toHaveBeenCalled();
@@ -52,11 +52,11 @@ describe('the places of the phone', () => {
   });
 
   it('close a sheet at Back, and the place stays', () => {
-    places.go({ at: 'note', note: 'n1' });
+    places.go({ at: 'note', snippet: 'n1' });
     const sheet = opened();
     places.back();
     expect(sheet.open).toBe(false);
-    expect(places.current).toEqual({ at: 'note', note: 'n1' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'n1' });
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
   });
@@ -76,15 +76,15 @@ describe('the places of the phone', () => {
   it('end at the place gone to when a sheet is closed and a place gone to at once', () => {
     const sheet = opened();
     sheet.closed();
-    places.go({ at: 'note', note: 'n2' });
-    expect(places.current).toEqual({ at: 'note', note: 'n2' });
+    places.go({ at: 'note', snippet: 'n2' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'n2' });
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
     // The other way round: the place first, the sheet's step taken out after.
     const other = opened();
-    places.go({ at: 'note', note: 'n3' });
+    places.go({ at: 'note', snippet: 'n3' });
     other.closed();
-    expect(places.current).toEqual({ at: 'note', note: 'n3' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'n3' });
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
     expect(places.depth).toBe(1);
@@ -102,7 +102,7 @@ describe('the places of the phone', () => {
     expect(leave).not.toHaveBeenCalled();
   });
 
-  it('ask to leave at Back at the notes, and change nothing else', () => {
+  it('ask to leave at Back at the snippets, and change nothing else', () => {
     places.back();
     expect(leave).toHaveBeenCalledTimes(1);
     expect(places.current).toEqual({ at: 'notes' });
@@ -110,30 +110,30 @@ describe('the places of the phone', () => {
   });
 
   it('show a place arrived at', () => {
-    places.arrive({ at: 'note', note: 'shared' });
-    expect(places.current).toEqual({ at: 'note', note: 'shared' });
+    places.arrive({ at: 'note', snippet: 'shared' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'shared' });
     expect(places.depth).toBe(2);
   });
 
   it('show the place under one arrived at, and ask to leave once, at Back from it', () => {
-    places.arrive({ at: 'note', note: 'shared' });
+    places.arrive({ at: 'note', snippet: 'shared' });
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
     expect(leave).toHaveBeenCalledTimes(1);
-    // The notes are the place now, and Back from them leaves as it always did.
+    // The snippets are the place now, and Back from them leaves as it always did.
     places.back();
     expect(leave).toHaveBeenCalledTimes(2);
   });
 
   it('show the place under one arrived at at the arrow, and not ask to leave', () => {
-    places.go({ at: 'note', note: 'before' });
-    places.arrive({ at: 'note', note: 'shared' });
+    places.go({ at: 'note', snippet: 'before' });
+    places.arrive({ at: 'note', snippet: 'shared' });
     places.up();
-    expect(places.current).toEqual({ at: 'note', note: 'before' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'before' });
     expect(leave).not.toHaveBeenCalled();
     places.up();
     expect(places.current).toEqual({ at: 'notes' });
-    // At the notes the arrow does nothing, and never leaves the app.
+    // At the snippets the arrow does nothing, and never leaves the app.
     places.up();
     expect(places.current).toEqual({ at: 'notes' });
     expect(places.depth).toBe(1);
@@ -141,10 +141,10 @@ describe('the places of the phone', () => {
   });
 
   it('go on from a place gone to by hand, which Back shows before it leaves the app', () => {
-    places.go({ at: 'note', note: 'before' });
-    places.arrive({ at: 'note', note: 'shared' });
+    places.go({ at: 'note', snippet: 'before' });
+    places.arrive({ at: 'note', snippet: 'shared' });
     places.back();
-    expect(places.current).toEqual({ at: 'note', note: 'before' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'before' });
     expect(leave).toHaveBeenCalledTimes(1);
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
@@ -152,22 +152,22 @@ describe('the places of the phone', () => {
   });
 
   it('close a sheet that lies over the place when a place is arrived at', () => {
-    places.go({ at: 'note', note: 'before' });
+    places.go({ at: 'note', snippet: 'before' });
     const first = opened();
     const second = opened();
-    places.arrive({ at: 'note', note: 'shared' });
+    places.arrive({ at: 'note', snippet: 'shared' });
     expect(first.open).toBe(false);
     expect(second.open).toBe(false);
-    expect(places.current).toEqual({ at: 'note', note: 'shared' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'shared' });
     expect(places.depth).toBe(3);
     places.up();
-    expect(places.current).toEqual({ at: 'note', note: 'before' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'before' });
   });
 
   it('leave one step where a place is arrived at twice, and Back then shows the place from before', () => {
-    places.arrive({ at: 'note', note: 'first' });
-    places.arrive({ at: 'note', note: 'second' });
-    expect(places.current).toEqual({ at: 'note', note: 'second' });
+    places.arrive({ at: 'note', snippet: 'first' });
+    places.arrive({ at: 'note', snippet: 'second' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'second' });
     expect(places.depth).toBe(2);
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
@@ -175,19 +175,19 @@ describe('the places of the phone', () => {
   });
 
   it('leave a place arrived at with leaves false as any place is left', () => {
-    places.arrive({ at: 'note', note: 'new', fresh: true }, false);
-    expect(places.current).toEqual({ at: 'note', note: 'new', fresh: true });
+    places.arrive({ at: 'note', snippet: 'new', fresh: true }, false);
+    expect(places.current).toEqual({ at: 'note', snippet: 'new', fresh: true });
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
     expect(leave).not.toHaveBeenCalled();
   });
 
   it('close a sheet opened over a place arrived at at Back, and the place stays', () => {
-    places.arrive({ at: 'note', note: 'shared' });
+    places.arrive({ at: 'note', snippet: 'shared' });
     const sheet = opened();
     places.back();
     expect(sheet.open).toBe(false);
-    expect(places.current).toEqual({ at: 'note', note: 'shared' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'shared' });
     expect(leave).not.toHaveBeenCalled();
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
@@ -195,11 +195,11 @@ describe('the places of the phone', () => {
   });
 
   it('close a sheet at the arrow, as Back does, and the place stays', () => {
-    places.arrive({ at: 'note', note: 'shared' });
+    places.arrive({ at: 'note', snippet: 'shared' });
     const sheet = opened();
     places.up();
     expect(sheet.open).toBe(false);
-    expect(places.current).toEqual({ at: 'note', note: 'shared' });
+    expect(places.current).toEqual({ at: 'note', snippet: 'shared' });
     expect(leave).not.toHaveBeenCalled();
   });
 

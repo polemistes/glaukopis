@@ -73,17 +73,17 @@ export interface NotebookBoxView {
 
 /** How the page of the notebook was left (stage 2): what was in view, how each box was looked at, the widths. */
 export interface NotebookViewSettings {
-  /** The box in view; null for all notes. */
+  /** The box in view; null for all snippets. */
   box: string | null;
-  /** The tags that are on: only the notes that have them all are shown. */
+  /** The tags that are on: only the snippets that have them all are shown. */
   tags: string[];
   /** Each box as it was looked at, by its id; a box not here is shown as its surface. */
   boxes: Record<string, NotebookBoxView>;
   /** How wide the column of the boxes and the tags is, in pixels. */
   column: number;
-  /** How wide the list of notes is, where a note stands beside it. */
+  /** How wide the list of snippets is, where a snippet stands beside it. */
   list: number;
-  /** How wide the note is, where it stands beside the surface. */
+  /** How wide the snippet is, where it stands beside the surface. */
   note: number;
 }
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The source of what a note holds, on the phone (stage 2 of
+   * The source of what a snippet holds, on the phone (stage 2 of
    * `docs/plans/an-app-for-android.md`, part D): what the window of a
    * source does on a computer (`notebook/SourceDialog.svelte`), in a sheet
    * from the bottom, with three things left out: making it a reference of
@@ -8,7 +8,7 @@
    * library. What it is, given or changed: a page of the web, a reference
    * of the library found by its words and chosen with a place in it, or
    * words of the writer's; a file says what it says of itself. Applied, it
-   * is saved in one step of undo. The passages taken from it in the note
+   * is saved in one step of undo. The passages taken from it in the snippet
    * are shown as they read now, brought back where they have been changed,
    * or made the writer's own words, each a step of undo of its own.
    */
@@ -34,14 +34,14 @@
 
   interface Props {
     notebook: Notebook;
-    /** The note whose source it is. */
-    note: string;
-    /** The source; none, for what the note took in and has no source. */
+    /** The snippet whose source it is. */
+    snippet: string;
+    /** The source; none, for what the snippet took in and has no source. */
     source: Source | null;
     onclose: () => void;
   }
 
-  let { notebook, note, source, onclose }: Props = $props();
+  let { notebook, snippet, source, onclose }: Props = $props();
 
   type Sort = GivenSource['sort'];
 
@@ -53,7 +53,7 @@
   /** The source the sheet is for: none until what had none is given one. */
   let currentId = $state<string | null>(untrack(() => source?.id ?? null));
   const current = $derived(currentId ? (notebook.sources.get(currentId) ?? null) : null);
-  const record = $derived(notebook.note(note));
+  const record = $derived(notebook.snippet(snippet));
   const isFile = $derived(current?.sort === 'file');
 
   const start = untrack(() => source);
@@ -89,7 +89,7 @@
     return chosen && !found.some((e) => e.id === chosen.id) ? [chosen, ...found] : found;
   });
 
-  /** What in the note came from this source, as it reads now. */
+  /** What in the snippet came from this source, as it reads now. */
   const taken = $derived.by(() => {
     void notebook.revision;
     if (!record) return { passages: [], files: [] };
@@ -99,8 +99,8 @@
       passages: found.passages.map((p) => ({
         id: p.id,
         then: p.text,
-        now: notebook.readsNow(note, p.id),
-        changed: notebook.changedSince(note, p.id),
+        now: notebook.readsNow(snippet, p.id),
+        changed: notebook.changedSince(snippet, p.id),
       })),
     };
   });
@@ -119,7 +119,7 @@
     onclose();
   }
 
-  /** Does something to the note as a step of undo of its own. */
+  /** Does something to the snippet as a step of undo of its own. */
   function step(change: () => void) {
     notebook.undoManager.stopCapturing();
     change();
@@ -245,7 +245,7 @@
                 <Button
                   variant="ghost"
                   data-phone-bring-back
-                  onclick={() => step(() => notebook.bringBack(note, p.id))}
+                  onclick={() => step(() => notebook.bringBack(snippet, p.id))}
                 >
                   {t('notebook-source-bring-back')}
                 </Button>
@@ -253,7 +253,7 @@
               <Button
                 variant="ghost"
                 data-phone-own-words
-                onclick={() => step(() => notebook.ownWords(note, p.id))}
+                onclick={() => step(() => notebook.ownWords(snippet, p.id))}
               >
                 {t('notebook-source-own-words')}
               </Button>

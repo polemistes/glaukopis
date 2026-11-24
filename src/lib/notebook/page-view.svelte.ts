@@ -1,8 +1,8 @@
 /**
  * How the page of the notebook is looked at, kept on this computer as one
- * setting (`notebookView`): the box in view or all notes, the tags that are
+ * setting (`notebookView`): the box in view or all snippets, the tags that are
  * on, each box as a list or as its surface with where its surface was
- * looked at, and how wide the column of the boxes, the list and the note
+ * looked at, and how wide the column of the boxes, the list and the snippet
  * beside the surface are, each within the limits of a column.
  */
 import { within, type Limits } from '$lib/library/columns.svelte';
@@ -11,7 +11,7 @@ import type { Camera } from '$lib/ui/camera';
 
 export const COLUMN: Limits = { width: 200, min: 150, max: 400 };
 export const LIST: Limits = { width: 320, min: 220, max: 640 };
-export const NOTE: Limits = { width: 460, min: 320, max: 900 };
+export const SNIPPET: Limits = { width: 460, min: 320, max: 900 };
 
 /** How a box is shown. */
 export type BoxMode = 'surface' | 'list';
@@ -25,7 +25,7 @@ function change(c: Partial<NotebookViewSettings>) {
 }
 
 export const pageView = {
-  /** The box in view as it was kept; null for all notes. */
+  /** The box in view as it was kept; null for all snippets. */
   get box(): string | null {
     return current().box;
   },
@@ -75,8 +75,8 @@ export const pageView = {
   get list(): number {
     return within(current().list, 0, LIST);
   },
-  get note(): number {
-    return within(current().note, 0, NOTE);
+  get snippet(): number {
+    return within(current().note, 0, SNIPPET);
   },
   /** The column of the boxes after a drag: rightwards widens it. */
   moveColumn(dx: number) {
@@ -86,9 +86,9 @@ export const pageView = {
   moveList(dx: number) {
     change({ list: within(this.list, dx, LIST) });
   },
-  /** The note beside the surface after a drag: leftwards widens it. */
-  moveNote(dx: number) {
-    change({ note: within(this.note, -dx, NOTE) });
+  /** The snippet beside the surface after a drag: leftwards widens it. */
+  moveSnippet(dx: number) {
+    change({ note: within(this.snippet, -dx, SNIPPET) });
   },
   resetColumn() {
     change({ column: COLUMN.width });
@@ -96,7 +96,7 @@ export const pageView = {
   resetList() {
     change({ list: LIST.width });
   },
-  resetNote() {
-    change({ note: NOTE.width });
+  resetSnippet() {
+    change({ note: SNIPPET.width });
   },
 };

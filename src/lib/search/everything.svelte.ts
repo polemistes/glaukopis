@@ -13,7 +13,7 @@
  * Where all projects are searched, the notebook is searched after them
  * (`notebook.ts`): as this window holds it, where it is open here, so that
  * what was just written is found, and as the disk keeps it where it is not.
- * What is found in it opens the note.
+ * What is found in it opens the snippet.
  */
 
 import * as Y from 'yjs';
@@ -32,7 +32,7 @@ import { router } from '$lib/state/router.svelte';
 import { Engine } from './engine';
 import type { Found, ProjectFound, ReadDocument } from './everything';
 import { NO_OPTIONS, type SearchOptions } from './matching';
-import type { NoteFound, NotebookFound } from './notebook';
+import type { SnippetFound, NotebookFound } from './notebook';
 
 export type Scope = 'last' | 'all';
 
@@ -379,9 +379,9 @@ class Everything {
     });
   }
 
-  /** Opens the note something was found in. */
-  goNote(found: NoteFound) {
-    router.go({ view: 'notebook', note: found.note });
+  /** Opens the snippet something was found in. */
+  goSnippet(found: SnippetFound) {
+    router.go({ view: 'notebook', note: found.snippet });
   }
 }
 

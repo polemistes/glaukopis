@@ -1,7 +1,7 @@
 /**
  * What the Android part of the app asked of the page (stage 3 of
- * `docs/plans/an-app-for-android.md`): that the note made of what another
- * app shared is shown, and that a new note is made, as the icon's *New note*
+ * `docs/plans/an-app-for-android.md`): that the snippet made of what another
+ * app shared is shown, and that a new snippet is made, as the icon's *New snippet*
  * asks for. The Android part keeps what it was started or brought to the
  * front for until the page asks (`window.glaukopisAndroid.asked()`), and
  * sends the event `glaukopis-asked` to the window where the page runs while
@@ -12,12 +12,13 @@
 
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
 import { theNotebook } from '$lib/notebook/open.svelte';
-import { noteOfThing, takeInbox } from './inbox';
+import { snippetOfThing, takeInbox } from './inbox';
 import { places } from './places.svelte';
 
-/** What was asked: the names of the things in the inbox that another app shared, and whether a new note is asked for. */
+/** What was asked: the names of the things in the inbox that another app shared, and whether a new snippet is asked for. */
 export interface Asked {
   arrived: string[];
+  /** Whether a new snippet is asked for: the Android part says so in its JSON as `note`, which stays. */
   note: boolean;
 }
 
@@ -45,46 +46,47 @@ export function readAsked(said: unknown): Asked {
   };
 }
 
-/** A new note, in the box that receives and with no tag, and the place for it: the writer opened the app by its icon, so Back from it is the notes. */
-async function makeNote() {
+/** A new snippet, in the box that receives and with no tag, and the place for it: the writer opened the app by its icon, so Back from it is the snippets. */
+async function makeSnippet() {
   let notebook: Notebook;
   try {
     notebook = await theNotebook.open();
   } catch (error) {
-    console.warn('A new note was asked for, and the notebook could not be read', error);
+    console.warn('A new snippet was asked for, and the notebook could not be read', error);
     return;
   }
   notebook.checkpoint();
-  const note = notebook.addNote({ box: notebook.receiving });
+  const snippet = notebook.addSnippet({ box: notebook.receiving });
   notebook.checkpoint();
-  places.arrive({ at: 'note', note, fresh: true }, false);
-  // The editor takes the cursor once the note is drawn; Android shows the
+  places.arrive({ at: 'note', snippet, fresh: true }, false);
+  // The editor takes the cursor once the snippet is drawn; Android shows the
   // keyboard by itself only after a touch, and the icon was the last one.
   setTimeout(() => window.glaukopisAndroid?.keyboard?.(), KEYBOARD_AFTER);
 }
 
-/** How long after a new note is shown the keyboard is asked for: the editor has the cursor by then. */
+/** How long after a new snippet is shown the keyboard is asked for: the editor has the cursor by then. */
 const KEYBOARD_AFTER = 300;
 
 /**
- * The note of what another app shared, shown: the last of the things
- * arrived of which a note was made in this run, where that note is there.
+ * The snippet of what another app shared, shown: the last of the things
+ * arrived of which a snippet was made in this run, where that snippet is there.
  * Not `fresh`: the keyboard does not come up over what was shared until the
- * writer presses where they want to write. Where no note was made, the
+ * writer presses where they want to write. Where no snippet was made, the
  * notebook could not be read and the thing waits, or the thing held nothing:
  * the app stays where it was.
  */
 function showArrived(arrived: string[]) {
-  const made = arrived.map(noteOfThing).filter((note) => note !== undefined);
-  const note = made.at(-1);
-  if (note !== undefined && theNotebook.current?.note(note)) places.arrive({ at: 'note', note });
+  const made = arrived.map(snippetOfThing).filter((snippet) => snippet !== undefined);
+  const snippet = made.at(-1);
+  if (snippet !== undefined && theNotebook.current?.snippet(snippet))
+    places.arrive({ at: 'note', snippet });
 }
 
 async function answerNow(asked: Asked) {
   try {
     // Whatever was asked, what lies in the inbox is taken in first.
     await takeInbox();
-    if (asked.note) await makeNote();
+    if (asked.note) await makeSnippet();
     if (asked.arrived.length) showArrived(asked.arrived);
   } catch (error) {
     console.warn('What the app was asked for could not be done', error);

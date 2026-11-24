@@ -9,7 +9,7 @@ import {
   givesAnything,
   inListOrder,
   neighbourOf,
-  NoteSelection,
+  SnippetSelection,
   offeredTags,
   readingOrder,
   renamedTag,
@@ -28,22 +28,22 @@ const none = { shiftKey: false, ctrlKey: false, metaKey: false };
 const shift = { ...none, shiftKey: true };
 const ctrl = { ...none, ctrlKey: true };
 
-describe('a row of the list of notes', () => {
-  it('says a note by its name, else by how it begins, else as empty, with the day and what it holds', () => {
+describe('a row of the list of snippets', () => {
+  it('says a snippet by its name, else by how it begins, else as empty, with the day and what it holds', () => {
     const nb = new Notebook();
-    const named = nb.addNote({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
-    const words = nb.addNote({ made: '2026-11-14T10:00:00Z' });
+    const named = nb.addSnippet({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
+    const words = nb.addSnippet({ made: '2026-11-14T10:00:00Z' });
     nb.addText(words, 'Athena is grey-eyed.');
-    const empty = nb.addNote();
-    const pictured = nb.addNote();
+    const empty = nb.addSnippet();
+    const pictured = nb.addSnippet();
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, null);
     nb.addFigure(pictured, { hash: HASH, name: 'owl.png', extension: 'png' });
 
-    expect(rowOf(nb.note(named)!)).toMatchObject({ title: 'Owls', empty: false });
-    expect(rowOf(nb.note(named)!).day).toMatch(/2026/);
-    expect(rowOf(nb.note(words)!).title).toBe('Athena is grey-eyed.');
-    expect(rowOf(nb.note(empty)!)).toMatchObject({ title: '', empty: true });
-    expect(rowOf(nb.note(pictured)!)).toMatchObject({
+    expect(rowOf(nb.snippet(named)!)).toMatchObject({ title: 'Owls', empty: false });
+    expect(rowOf(nb.snippet(named)!).day).toMatch(/2026/);
+    expect(rowOf(nb.snippet(words)!).title).toBe('Athena is grey-eyed.');
+    expect(rowOf(nb.snippet(empty)!)).toMatchObject({ title: '', empty: true });
+    expect(rowOf(nb.snippet(pictured)!)).toMatchObject({
       // Nothing but a picture: said by its name.
       title: 'owl.png',
       empty: false,
@@ -55,11 +55,11 @@ describe('a row of the list of notes', () => {
   });
 });
 
-describe('the selection of notes', () => {
+describe('the selection of snippets', () => {
   const order = ['a', 'b', 'c', 'd', 'e'];
 
   it('chooses one by a press, adds with Ctrl and takes a range with Shift', () => {
-    const s = new NoteSelection();
+    const s = new SnippetSelection();
     s.press('b', none, order);
     expect(s.ids).toEqual(['b']);
     expect(s.single).toBe('b');
@@ -75,7 +75,7 @@ describe('the selection of notes', () => {
   });
 
   it('moves by the arrows, Home and End, and takes a range with Shift', () => {
-    const s = new NoteSelection();
+    const s = new SnippetSelection();
     expect(s.key('ArrowDown', false, order)).toBe('a');
     expect(s.key('ArrowDown', false, order)).toBe('b');
     expect(s.key('ArrowDown', true, order)).toBe('c');
@@ -85,18 +85,18 @@ describe('the selection of notes', () => {
     expect(s.key('Home', false, order)).toBe('a');
     expect(s.key('ArrowUp', false, order)).toBe('a');
     expect(s.key('x', false, order)).toBeNull();
-    expect(new NoteSelection().key('ArrowDown', false, [])).toBeNull();
+    expect(new SnippetSelection().key('ArrowDown', false, [])).toBeNull();
   });
 
   it('keeps only what is there', () => {
-    const s = new NoteSelection();
+    const s = new SnippetSelection();
     s.set(['a', 'b', 'c']);
     s.keep((id) => id !== 'c');
     expect(s.ids).toEqual(['a', 'b']);
     expect(s.anchor).toBe('b');
   });
 
-  it('chooses the note after those deleted, else the one before', () => {
+  it('chooses the snippet after those deleted, else the one before', () => {
     expect(neighbourOf(order, ['b', 'c'])).toBe('d');
     expect(neighbourOf(order, ['d', 'e'])).toBe('c');
     expect(neighbourOf(order, order)).toBeNull();
@@ -104,31 +104,31 @@ describe('the selection of notes', () => {
   });
 });
 
-describe('the sources of a note', () => {
-  /** A note with words pasted from nowhere known. */
+describe('the sources of a snippet', () => {
+  /** A snippet with words pasted from nowhere known. */
   function pasted(nb: Notebook, words = 'Grey-eyed Athena') {
-    const note = nb.addNote();
+    const snippet = nb.addSnippet();
     const passage = nb.addPassage(null, words);
-    nb.addText(note, words, passage);
-    return { note, passage };
+    nb.addText(snippet, words, passage);
+    return { snippet, passage };
   }
 
   it('says what was taken in with no source once, as wanting', () => {
     const nb = new Notebook();
-    const { note } = pasted(nb);
-    expect(chipsOf(nb, nb.note(note)!)).toEqual([{ id: null, source: null }]);
-    const own = nb.addNote();
+    const { snippet } = pasted(nb);
+    expect(chipsOf(nb, nb.snippet(snippet)!)).toEqual([{ id: null, source: null }]);
+    const own = nb.addSnippet();
     nb.addText(own, 'My own words.');
-    expect(chipsOf(nb, nb.note(own)!)).toEqual([]);
+    expect(chipsOf(nb, nb.snippet(own)!)).toEqual([]);
   });
 
   it('gives what had no source the source given, passages and files alike', () => {
     const nb = new Notebook();
-    const { note, passage } = pasted(nb);
+    const { snippet, passage } = pasted(nb);
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, null);
     nb.holdFile({ hash: SHOWN, name: 'owl.png', extension: 'png', madeFrom: HASH }, null);
-    nb.addFigure(note, { hash: SHOWN, name: 'owl.png', extension: 'png' });
-    const record = () => nb.note(note)!;
+    nb.addFigure(snippet, { hash: SHOWN, name: 'owl.png', extension: 'png' });
+    const record = () => nb.snippet(snippet)!;
     expect(takenFrom(nb, record(), null)).toEqual({
       passages: [expect.objectContaining({ id: passage })],
       files: [SHOWN],
@@ -159,7 +159,7 @@ describe('the sources of a note', () => {
     expect(nb.sources.has(id)).toBe(false);
   });
 
-  it('changes a source that is there for every note, and puts a new one in its place for this note where its sort is another', () => {
+  it('changes a source that is there for every snippet, and puts a new one in its place for this snippet where its sort is another', () => {
     const nb = new Notebook();
     const web = nb.addSource({ sort: 'web', url: 'https://a.org', title: 'A', read: '2026-11-01' });
     const first = pasted(nb, 'One');
@@ -167,7 +167,7 @@ describe('the sources of a note', () => {
     nb.setPassageSource(first.passage, web);
     nb.setPassageSource(second.passage, web);
 
-    const same = saveSource(nb, nb.note(first.note)!, nb.sources.get(web)!, {
+    const same = saveSource(nb, nb.snippet(first.snippet)!, nb.sources.get(web)!, {
       sort: 'web',
       url: 'https://a.org',
       title: 'Another title',
@@ -176,18 +176,18 @@ describe('the sources of a note', () => {
     expect(nb.sources.get(web)).toMatchObject({ title: 'Another title', read: '2026-11-01' });
     expect(nb.passages.get(second.passage)!.source).toBe(web);
 
-    const words = saveSource(nb, nb.note(first.note)!, nb.sources.get(web)!, {
+    const words = saveSource(nb, nb.snippet(first.snippet)!, nb.sources.get(web)!, {
       sort: 'words',
       words: 'A broadcast, 3 May',
     });
     expect(words).not.toBe(web);
     expect(nb.passages.get(first.passage)!.source).toBe(words);
-    // The other note keeps the page, which is still used.
+    // The other snippet keeps the page, which is still used.
     expect(nb.passages.get(second.passage)!.source).toBe(web);
     expect(nb.sources.has(web)).toBe(true);
 
-    // Given the second note too, the page is used by nothing, and goes.
-    const again = saveSource(nb, nb.note(second.note)!, nb.sources.get(web)!, {
+    // Given the second snippet too, the page is used by nothing, and goes.
+    const again = saveSource(nb, nb.snippet(second.snippet)!, nb.sources.get(web)!, {
       sort: 'words',
       words: 'A broadcast, 3 May',
     });
@@ -197,15 +197,15 @@ describe('the sources of a note', () => {
 
   it('keeps the place of a reference only where one is given', () => {
     const nb = new Notebook();
-    const { note } = pasted(nb);
-    const id = saveSource(nb, nb.note(note)!, null, {
+    const { snippet } = pasted(nb);
+    const id = saveSource(nb, nb.snippet(snippet)!, null, {
       sort: 'reference',
       reference: 'ref1',
       locator: '45',
       label: 'page',
     });
     expect(nb.sources.get(id)).toMatchObject({ reference: 'ref1', locator: '45', label: 'page' });
-    saveSource(nb, nb.note(note)!, nb.sources.get(id)!, {
+    saveSource(nb, nb.snippet(snippet)!, nb.sources.get(id)!, {
       sort: 'reference',
       reference: 'ref1',
       locator: '',
@@ -216,7 +216,7 @@ describe('the sources of a note', () => {
   });
 });
 
-describe('what became of a note', () => {
+describe('what became of a snippet', () => {
   const projects = [{ id: 'p1', name: 'The book' }] as ProjectInfo[];
 
   it('says each project and kind once, by the name the project has now, and whether it is still there', () => {
@@ -243,13 +243,13 @@ describe('what is in view', () => {
     { id: 'b1', name: 'Homer', order: 'a0' },
   ];
 
-  it('is the box kept while it is there, the first once it is gone, and none for all notes', () => {
+  it('is the box kept while it is there, the first once it is gone, and none for all snippets', () => {
     expect(boxInView('b1', boxes)).toBe('b1');
     expect(boxInView('gone', boxes)).toBe(FIRST_BOX);
     expect(boxInView(null, boxes)).toBeNull();
   });
 
-  it('has the tags that are on while some note has them', () => {
+  it('has the tags that are on while some snippet has them', () => {
     const tags = [
       { tag: 'owls', count: 2 },
       { tag: 'Athena', count: 1 },
@@ -278,7 +278,7 @@ describe('what is in view', () => {
 
 describe('the order of joining', () => {
   it('reads cards top to bottom, then left to right, a line holding the cards near its first, then the strip', () => {
-    const notes = [
+    const snippets = [
       { id: 'strip1', at: null },
       { id: 'right', at: { x: 400, y: 110 } },
       { id: 'below', at: { x: 0, y: 400 } },
@@ -286,7 +286,7 @@ describe('the order of joining', () => {
       { id: 'top', at: { x: 900, y: 0 } },
       { id: 'strip2', at: null },
     ];
-    expect(readingOrder(notes)).toEqual(['top', 'left', 'right', 'below', 'strip1', 'strip2']);
+    expect(readingOrder(snippets)).toEqual(['top', 'left', 'right', 'below', 'strip1', 'strip2']);
   });
 
   it('in a list is the order of the list, top first', () => {
@@ -300,7 +300,7 @@ describe('the tags offered as a tag is typed', () => {
     count: 1,
   }));
 
-  it('are those that begin with what is typed, then those that hold it, not those the note has', () => {
+  it('are those that begin with what is typed, then those that hold it, not those the snippet has', () => {
     expect(offeredTags(tags, 'ath', [])).toEqual(['Athena', 'athletes', 'Pallas Athena']);
     expect(offeredTags(tags, 'ATH', ['Athena'])).toEqual(['athletes', 'Pallas Athena']);
     expect(offeredTags(tags, '#ow', [])).toEqual(['owls']);

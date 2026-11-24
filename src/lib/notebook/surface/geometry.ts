@@ -15,7 +15,7 @@ export const USUAL_HEIGHT = 120;
 /** How far round the view cards are drawn too, in pixels of the screen. */
 export const AROUND = 240;
 /**
- * Where a note let go on the ground lies, from the point it was let go at:
+ * Where a snippet let go on the ground lies, from the point it was let go at:
  * its card's top left corner a little up and to the left, so that the
  * pointer is over its head.
  */
@@ -175,7 +175,7 @@ export function nearestTo(point: Point, boxes: CardBox[]): string | null {
 }
 
 /**
- * Where notes made of files dropped at a point lie: the first with its top
+ * Where snippets made of files dropped at a point lie: the first with its top
  * left corner there, each of the others under the one before, as high as
  * a card is reckoned before it is measured.
  */
@@ -186,7 +186,7 @@ export function stacked(at: Point, count: number, height = USUAL_HEIGHT): Point[
   }));
 }
 
-/** Where a note let go at a point of the surface lies: its top left corner. */
+/** Where a snippet let go at a point of the surface lies: its top left corner. */
 export function letGoAt(point: Point): Point {
   return { x: Math.round(point.x - LET_GO.x), y: Math.round(point.y - LET_GO.y) };
 }

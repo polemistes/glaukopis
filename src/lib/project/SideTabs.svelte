@@ -48,7 +48,7 @@
       icon: Images,
       shortcut: keysFor('side-pictures'),
     },
-    // The notes of the notebook (record 0101): no key of their own, the palette finds them.
+    // The snippets of the notebook (record 0101): no key of their own, the palette finds them.
     {
       kind: 'notes' as const,
       label: t('notebook-notes'),

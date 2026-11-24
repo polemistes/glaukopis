@@ -1,5 +1,5 @@
 /**
- * The faint line beside a paragraph of a note that was taken whole: every
+ * The faint line beside a paragraph of a snippet that was taken whole: every
  * letter of it carries the mark `taken`, and it has letters. The paragraph
  * is given the class `taken-whole`, by which the style sheet draws the line
  * (`src/app.css`; record 0101). Read anew when the text changes.

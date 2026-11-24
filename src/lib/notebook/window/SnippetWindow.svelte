@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * The window of a note (record 0109): one text, the text's own editor
-   * over the body schema as the notebook's notes have it, with its marks,
+   * The window of a snippet (record 0109): one text, the text's own editor
+   * over the body schema as the notebook's snippets have it, with its marks,
    * its lists, its keys and its undo; over it one row, the buttons of the
    * marks and of the lists and *Add a file…* at the left and *To the
    * notebook* at the right. Pictures and files come in pasted, dropped on
-   * the window, or chosen; each is copied beside the note until it is
-   * sent. Ctrl+S sends; Escape closes the window where the note is empty
+   * the window, or chosen; each is copied beside the snippet until it is
+   * sent. Ctrl+S sends; Escape closes the window where the snippet is empty
    * and does nothing where it is not. What is written is kept a moment
    * after each change and before the window closes, and is there when it
    * is next opened; sent, the window goes.
@@ -62,8 +62,8 @@
   import { describeError } from '$lib/ui/toast.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { pastedFiles, pastedPaths } from '$lib/util/paste';
-  import { addBlob, addPaths, figureOfAdded, noteHolder } from './holder';
-  import { isEmptyNote, noteTextOf } from './text';
+  import { addBlob, addPaths, figureOfAdded, snippetHolder } from './holder';
+  import { isEmptySnippet, snippetTextOf } from './text';
 
   let { unsent }: { unsent: NoteText | null } = $props();
 
@@ -72,7 +72,7 @@
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment('text');
 
-  /** The note not sent before, as the field shows it: as it was, else its words line by line. */
+  /** The snippet not sent before, as the field shows it: as it was, else its words line by line. */
   function shownOf(text: NoteText): Node | null {
     try {
       const node = Node.fromJSON(bodySchema, text.doc);
@@ -88,13 +88,13 @@
       );
     }
   }
-  /** The note not sent before, as the window was opened with it: shown once, at the start. */
+  /** The snippet not sent before, as the window was opened with it: shown once, at the start. */
   const opened = untrack(() => unsent);
   // Before the history begins: what was there is not undone.
   const before = opened ? shownOf(opened) : null;
   if (before) prosemirrorToYXmlFragment(before, fragment);
   const holder: TextHolder = {
-    ...noteHolder(doc, fragment),
+    ...snippetHolder(doc, fragment),
     // Files dragged in from the desktop, dropped on the text: where they are dropped.
     drops: {
       accepts: ['files'],
@@ -105,19 +105,19 @@
   let editor = $state<RichText>();
   /** The state of the editor, for the buttons of the row. */
   let current = $state.raw<EditorState | null>(null);
-  let empty = $state(!opened || isEmptyNote(opened));
-  /** What went wrong when the note was last sent. */
+  let empty = $state(!opened || isEmptySnippet(opened));
+  /** What went wrong when the snippet was last sent. */
   let problem = $state<string | null>(null);
   let sending = $state(false);
-  /** Whether the window says that a note was sent: where it stayed, until the next is begun. */
+  /** Whether the window says that a snippet was sent: where it stayed, until the next is begun. */
   let told = $state(false);
 
   const view = (): EditorView | undefined => editor?.getView();
 
-  /** The note as it stands now; nothing where the editor is not there. */
+  /** The snippet as it stands now; nothing where the editor is not there. */
   function textNow(): NoteText | null {
     const v = view();
-    return v ? noteTextOf(v.state.doc) : null;
+    return v ? snippetTextOf(v.state.doc) : null;
   }
 
   // ---- keeping what is written, and sending it ----
@@ -136,7 +136,7 @@
     const text = textNow();
     if (sent || !text) return queue.then(() => {});
     const done = queue.then(() => noteWindowKeep(text));
-    queue = done.catch((error) => console.warn('the note was not kept', error));
+    queue = done.catch((error) => console.warn('the snippet was not kept', error));
     return done;
   }
 
@@ -148,17 +148,17 @@
     current = state;
     if (state.doc === lastDoc) return;
     lastDoc = state.doc;
-    empty = isEmptyNote(noteTextOf(state.doc));
+    empty = isEmptySnippet(snippetTextOf(state.doc));
     problem = null;
     told = false;
     clearTimeout(timer);
     timer = setTimeout(() => void keepNow().catch(() => {}), KEEP_AFTER);
   }
 
-  /** Writes the note into the notebook's inbox, and the window goes; where it cannot, it stays and says why. */
+  /** Writes the snippet into the notebook's inbox, and the window goes; where it cannot, it stays and says why. */
   async function send() {
     const text = textNow();
-    if (!text || isEmptyNote(text) || sending) return;
+    if (!text || isEmptySnippet(text) || sending) return;
     sending = true;
     clearTimeout(timer);
     try {
@@ -173,7 +173,7 @@
     }
   }
 
-  /** The window goes, with its note sent; whether it did. The one window of a phone cannot. */
+  /** The window goes, with its snippet sent; whether it did. The one window of a phone cannot. */
   const gone = (): Promise<boolean> =>
     getCurrentWindow()
       .destroy()
@@ -183,9 +183,9 @@
       );
 
   /**
-   * A window that stays when its note is sent begins a new note: the field
-   * is emptied and says that the note was sent, and what is written next
-   * is kept as a note of its own. Without this the words sent stayed in
+   * A window that stays when its snippet is sent begins a new snippet: the field
+   * is emptied and says that the snippet was sent, and what is written next
+   * is kept as a snippet of its own. Without this the words sent stayed in
    * the field as if they were not, and nothing written after them was kept.
    */
   function again() {
@@ -202,14 +202,14 @@
 
   // ---- pictures and files ----
 
-  /** Puts a file of the note where it was dropped, or where the cursor is: a picture as a figure, any other file by its name. */
+  /** Puts a file of the snippet where it was dropped, or where the cursor is: a picture as a figure, any other file by its name. */
   function putFile(v: EditorView, file: Added, at?: number) {
     const figure = figureOfAdded(file);
     if (figure) insertFigure(figure, at)(v.state, v.dispatch);
     else insertFile(file, at)(v.state, v.dispatch);
   }
 
-  /** A file the note holds, where the cursor is, or at `at`, as the notebook shows one: a block of its own. */
+  /** A file the snippet holds, where the cursor is, or at `at`, as the notebook shows one: a block of its own. */
   function insertFile(file: Added, at?: number): Command {
     return (state, dispatch) => {
       const type = state.schema.nodes.file;
@@ -230,7 +230,7 @@
     };
   }
 
-  /** Adds files of this computer to the note, and puts them in it. */
+  /** Adds files of this computer to the snippet, and puts them in it. */
   async function addAndPut(paths: string[], at?: number) {
     const added = await addPaths(paths);
     const v = view();
@@ -360,7 +360,7 @@
   /** The buttons of the row keep the cursor in the text. */
   const keep = (event: MouseEvent) => event.preventDefault();
 
-  /** Takes away everything that is written, in one step, which undo takes back: the note is as when the window was opened empty. */
+  /** Takes away everything that is written, in one step, which undo takes back: the snippet is as when the window was opened empty. */
   const clear: Command = (state, dispatch) => {
     if (dispatch) {
       const tr = state.tr.replaceWith(
@@ -373,8 +373,8 @@
     return true;
   };
 
-  /** Clears the note as a step of its own: undo brings back what was cleared, and nothing done just before it is undone with it. */
-  function clearNote() {
+  /** Clears the snippet as a step of its own: undo brings back what was cleared, and nothing done just before it is undone with it. */
+  function clearSnippet() {
     holder.undoManager.stopCapturing();
     run(clear);
     holder.undoManager.stopCapturing();
@@ -382,7 +382,7 @@
 
   // ---- the window ----
 
-  // Its title is the word for a note, in the language of the settings.
+  // Its title is the word for a snippet, in the language of the settings.
   $effect(() => {
     const title = t('notebook-note');
     document.title = title;
@@ -471,14 +471,14 @@
       onclick={() => void chooseFiles()}><Paperclip size={14} /></IconButton
     >
     <span class="gap"></span>
-    <!-- Clears the note: everything written is taken away, and undo brings it back. -->
+    <!-- Clears the snippet: everything written is taken away, and undo brings it back. -->
     <IconButton
       label={t('notebook-note-window-clear')}
       size="sm"
       disabled={empty}
       data-note-window-clear
       onmousedown={keep}
-      onclick={clearNote}><Eraser size={14} /></IconButton
+      onclick={clearSnippet}><Eraser size={14} /></IconButton
     >
     <span
       use:tooltip={{

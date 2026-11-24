@@ -1,10 +1,10 @@
 /**
- * The text of a note written in a window of its own (record 0109), on both
+ * The text of a snippet written in a window of its own (record 0109), on both
  * sides of the notebook's inbox: as the window hands it over
- * (`noteTextOf`), and as the application reads it again, with care
- * (`readNoteDoc`), since what comes through the inbox is a file that
- * anything could have written. The note is a text of the body schema, as
- * the notes of the notebook are; what is read of it is what the window
+ * (`snippetTextOf`), and as the application reads it again, with care
+ * (`readSnippetDoc`), since what comes through the inbox is a file that
+ * anything could have written. The snippet is a text of the body schema, as
+ * the snippets of the notebook are; what is read of it is what the window
  * makes: paragraphs of every kind with the lists among them, line breaks,
  * the marks of words, links, pictures and files, and boxes of rich text
  * around any of them. A citation, a note, a formula, a cross-reference, a
@@ -17,10 +17,10 @@ import type { NoteText } from '$lib/api/notewindow';
 import { bodySchema, safeHref } from '$lib/editor/schema';
 import { fileEnding } from '$lib/util/file-name';
 
-/** The nodes the window makes, and so the nodes read of a note. */
+/** The nodes the window makes, and so the nodes read of a snippet. */
 const NODES = new Set(['doc', 'paragraph', 'text', 'hard_break', 'figure', 'row', 'file', 'rich']);
 
-/** The marks of words the window makes, and so the marks read of a note. */
+/** The marks of words the window makes, and so the marks read of a snippet. */
 const MARKS = new Set([
   'em',
   'strong',
@@ -33,19 +33,19 @@ const MARKS = new Set([
   'kind',
   'lang',
   'link',
-  // The ground of words: what was marked where the note was taken.
+  // The ground of words: what was marked where the snippet was taken.
   'ground',
 ]);
 
-/** The endings of the files a note shows as pictures: those a figure shows as they are. */
+/** The endings of the files a snippet shows as pictures: those a figure shows as they are. */
 const PICTURES = new Set(['png', 'jpg', 'jpeg', 'svg']);
 
-/** Whether a file of a note stands in it as a picture, by the ending of its name. */
+/** Whether a file of a snippet stands in it as a picture, by the ending of its name. */
 export function isPictureEnding(extension: string): boolean {
   return PICTURES.has(extension.toLowerCase());
 }
 
-/** How deep the text of a note is read: deeper is no text the window made. */
+/** How deep the text of a snippet is read: deeper is no text the window made. */
 const DEEPEST = 32;
 
 /** The words of a text as plain text: paragraphs parted by line breaks, and lines within them so; none at its ends. */
@@ -55,8 +55,8 @@ function wordsOf(doc: Node): string {
     .replace(/^\n+|\n+$/g, '');
 }
 
-/** The text of a note as the window hands it over: the document, its words, and the files it holds, each once. */
-export function noteTextOf(doc: Node): NoteText {
+/** The text of a snippet as the window hands it over: the document, its words, and the files it holds, each once. */
+export function snippetTextOf(doc: Node): NoteText {
   const files = new Map<string, string>();
   doc.descendants((node) => {
     if (node.type.name === 'figure' && node.attrs.file)
@@ -72,8 +72,8 @@ export function noteTextOf(doc: Node): NoteText {
   };
 }
 
-/** Whether a note holds nothing: no words, and no file. */
-export function isEmptyNote(text: Pick<NoteText, 'words' | 'files'>): boolean {
+/** Whether a snippet holds nothing: no words, and no file. */
+export function isEmptySnippet(text: Pick<NoteText, 'words' | 'files'>): boolean {
   return !text.words.trim() && !text.files.length;
 }
 
@@ -94,7 +94,7 @@ function keptMarks(marks: unknown): Json[] {
 }
 
 /**
- * A node of the JSON of a note as it is read: of a kind the window makes,
+ * A node of the JSON of a snippet as it is read: of a kind the window makes,
  * a picture or a file pointing to what was taken into the store, and
  * nothing else of it; none where nothing is left.
  */
@@ -136,13 +136,16 @@ function kept(
 }
 
 /**
- * The text of a note that came through the inbox, read with care: only
+ * The text of a snippet that came through the inbox, read with care: only
  * what the window makes, its pictures and files pointing to what was taken
- * into the store (by the hash the note names each by; a picture to what a
+ * into the store (by the hash the snippet names each by; a picture to what a
  * figure shows of it). None where it is no text of the body schema, or
  * nothing is left of it: the words, line by line, are what is had then.
  */
-export function readNoteDoc(json: unknown, files: ReadonlyMap<string, NotebookFile>): Node | null {
+export function readSnippetDoc(
+  json: unknown,
+  files: ReadonlyMap<string, NotebookFile>,
+): Node | null {
   const doc = kept(json, files, 0);
   if (!doc || doc.type !== 'doc') return null;
   try {

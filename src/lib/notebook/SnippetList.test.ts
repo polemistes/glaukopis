@@ -15,8 +15,8 @@ vi.mock('$lib/figures/pictures.svelte', () => ({
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { Notebook } = await import('./model/notebook.svelte');
-const { NoteSelection } = await import('./page.svelte');
-const { default: NoteList } = await import('./NoteList.svelte');
+const { SnippetSelection } = await import('./page.svelte');
+const { default: SnippetList } = await import('./SnippetList.svelte');
 
 /** jsdom measures nothing: the list is as high as it says, and told so once. */
 class Resizes {
@@ -41,13 +41,13 @@ afterEach(() => {
 function setUp(notebook: InstanceType<typeof Notebook>, height = 600) {
   const target = document.createElement('div');
   document.body.append(target);
-  const selection = new NoteSelection();
+  const selection = new SnippetSelection();
   const deleted: string[][] = [];
   const opened: string[] = [];
-  const list = mount(NoteList, {
+  const list = mount(SnippetList, {
     target,
     props: {
-      get notes() {
+      get snippets() {
         return notebook.list;
       },
       selection,
@@ -74,13 +74,13 @@ function setUp(notebook: InstanceType<typeof Notebook>, height = 600) {
   return { target, selection, rows, key, press, deleted, opened };
 }
 
-describe('the list of notes', () => {
-  it('shows each note by its name, else how it begins, else as an empty note, newest first', () => {
+describe('the list of snippets', () => {
+  it('shows each snippet by its name, else how it begins, else as an empty snippet, newest first', () => {
     const nb = new Notebook();
-    const words = nb.addNote({ made: '2026-11-13T10:00:00Z' });
+    const words = nb.addSnippet({ made: '2026-11-13T10:00:00Z' });
     nb.addText(words, 'Grey-eyed Athena.');
-    nb.addNote({ made: '2026-11-14T10:00:00Z' });
-    nb.addNote({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
+    nb.addSnippet({ made: '2026-11-14T10:00:00Z' });
+    nb.addSnippet({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
     const { rows } = setUp(nb);
     const titles = rows().map((r) => r.querySelector('.title')!.textContent);
     expect(titles).toEqual(['Owls', 'Empty note', 'Grey-eyed Athena.']);
@@ -91,7 +91,7 @@ describe('the list of notes', () => {
   it('chooses by a press and the keys, selects more with Ctrl and Shift, and deletes what is selected', () => {
     const nb = new Notebook();
     const ids = [1, 2, 3, 4].map((n) =>
-      nb.addNote({ name: `Note ${n}`, made: `2026-11-1${n}T10:00:00Z` }),
+      nb.addSnippet({ name: `Note ${n}`, made: `2026-11-1${n}T10:00:00Z` }),
     );
     const newest = [...ids].reverse();
     const { rows, press, key, selection, deleted, opened, target } = setUp(nb);
@@ -117,7 +117,10 @@ describe('the list of notes', () => {
     const nb = new Notebook();
     nb.transact(() => {
       for (let i = 0; i < 2000; i++)
-        nb.addNote({ name: `Note ${i}`, made: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString() });
+        nb.addSnippet({
+          name: `Note ${i}`,
+          made: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
+        });
     });
     const { rows } = setUp(nb, 300);
     expect(rows().length).toBeGreaterThan(4);

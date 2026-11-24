@@ -1,7 +1,7 @@
 /**
- * The window of a note as the holder of its one text (record 0109): what
+ * The window of a snippet as the holder of its one text (record 0109): what
  * an editor asks of whatever holds its text (`editor/holder.ts`), answered
- * for a note that is not yet in the notebook, a third beside the project's
+ * for a snippet that is not yet in the notebook, a third beside the project's
  * (`project/holder.ts`) and the notebook's (`notebook/holder.ts`). The text
  * is a Yjs document of its own, kept by the window until it is sent. It
  * belongs to no element and to no document, cites nothing, has no
@@ -28,7 +28,7 @@ const NO_REFS: ReadonlyMap<string, RefRecord> = new Map();
 const NO_WORDS: ReadonlySet<string> = new Set();
 const NO_THREADS: readonly Thread[] = [];
 
-/** What a figure shows of a file added to the note, where it is a picture it shows as it is. */
+/** What a figure shows of a file added to the snippet, where it is a picture it shows as it is. */
 export function figureOfAdded(file: Added): FigureOf | null {
   if (!isPictureEnding(file.extension)) return null;
   return { hash: file.hash, extension: file.extension, name: file.name, width: file.width };
@@ -39,7 +39,7 @@ export function sayNotAdded(problems: string[]) {
   if (problems.length) notifyError(t('notebook-files-not-taken'), problems.slice(0, 4).join('\n'));
 }
 
-/** Adds files of this computer to the note; what could not be added is said. */
+/** Adds files of this computer to the snippet; what could not be added is said. */
 export async function addPaths(paths: string[]): Promise<Added[]> {
   if (!paths.length) return [];
   try {
@@ -52,7 +52,7 @@ export async function addPaths(paths: string[]): Promise<Added[]> {
   }
 }
 
-/** Adds a file the window holds to the note: a picture pasted. Nothing where it could not be, which is said. */
+/** Adds a file the window holds to the snippet: a picture pasted. Nothing where it could not be, which is said. */
 export async function addBlob(blob: Blob, name: string): Promise<Added | null> {
   try {
     const content = toBase64(new Uint8Array(await blob.arrayBuffer()));
@@ -64,7 +64,7 @@ export async function addBlob(blob: Blob, name: string): Promise<Added | null> {
 }
 
 /** The holder of the one text of the window, kept in `fragment` of `doc`. */
-export function noteHolder(doc: Y.Doc, fragment: Y.XmlFragment): TextHolder {
+export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment): TextHolder {
   // What the editor writes is undone; what was there when the window opened is not.
   const undoManager = new Y.UndoManager(fragment, {
     trackedOrigins: new Set<unknown>([ySyncPluginKey]),
@@ -95,7 +95,7 @@ export function noteHolder(doc: Y.Doc, fragment: Y.XmlFragment): TextHolder {
     depthOf: () => 0,
     threadsOf: () => NO_THREADS,
     // Nothing is cited here, and so nothing is copied as a style writes it.
-    citationWritten: () => Promise.reject(new Error('a note of its own window cites nothing')),
+    citationWritten: () => Promise.reject(new Error('a snippet of its own window cites nothing')),
     cites: false,
     pictureFromFile: async (path) => pictured((await addPaths([path]))[0] ?? null),
     pictureFromBlob: async (blob, name) => pictured(await addBlob(blob, name)),

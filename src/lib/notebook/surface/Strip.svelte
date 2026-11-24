@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * The strip at the left edge of a surface: the notes of the box that are
+   * The strip at the left edge of a surface: the snippets of the box that are
    * not yet put anywhere, the newest on top, each a small card with its name
-   * or how it begins and its first picture. A note is dragged from here
+   * or how it begins and its first picture. A snippet is dragged from here
    * onto the ground with the application's own dragging
    * (`ui/drag.svelte.ts`); a card let go over the strip is taken off the
    * ground, which the surface sees for itself.
@@ -11,12 +11,12 @@
   import { t } from '$lib/i18n';
   import { startDrag } from '$lib/ui/drag.svelte';
   import type { Notebook } from '../model/notebook.svelte';
-  import type { NoteRecord } from '../model/types';
-  import { NOTE_UNPLACED, type UnplacedPayload } from './strip';
+  import type { SnippetRecord } from '../model/types';
+  import { SNIPPET_UNPLACED, type UnplacedPayload } from './strip';
 
   interface Props {
     notebook: Notebook;
-    notes: NoteRecord[];
+    snippets: SnippetRecord[];
     selection: string[];
     /** A card of the ground is being moved over the strip, and would be taken off. */
     taking: boolean;
@@ -31,7 +31,7 @@
 
   let {
     notebook,
-    notes,
+    snippets,
     selection,
     taking,
     offered = false,
@@ -43,22 +43,22 @@
 
   const selected = $derived(new Set(selection));
 
-  function titleOf(note: NoteRecord): string {
+  function titleOf(snippet: SnippetRecord): string {
     return (
-      note.name ||
-      note.begins ||
-      (note.picture ? t('notebook-pane-a-picture') : t('notebook-surface-empty-note'))
+      snippet.name ||
+      snippet.begins ||
+      (snippet.picture ? t('notebook-pane-a-picture') : t('notebook-surface-empty-note'))
     );
   }
 
-  function press(event: PointerEvent, note: NoteRecord) {
+  function press(event: PointerEvent, snippet: SnippetRecord) {
     if (event.button !== 0) return;
     event.stopPropagation();
-    onpress(event, note.id);
+    onpress(event, snippet.id);
     startDrag(event, () => ({
-      kind: NOTE_UNPLACED,
-      data: { notebook, note: note.id } satisfies UnplacedPayload,
-      label: titleOf(note),
+      kind: SNIPPET_UNPLACED,
+      data: { notebook, snippet: snippet.id } satisfies UnplacedPayload,
+      label: titleOf(snippet),
     }));
   }
 </script>
@@ -66,29 +66,29 @@
 <div bind:this={element} class="strip" class:taking class:offered data-strip>
   <div class="heading">{t('notebook-surface-not-placed')}</div>
   <div class="column">
-    {#each notes as note (note.id)}
-      {@const title = titleOf(note)}
+    {#each snippets as snippet (snippet.id)}
+      {@const title = titleOf(snippet)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
       <div
-        id={domPrefix + note.id}
+        id={domPrefix + snippet.id}
         class="item"
-        class:selected={selected.has(note.id)}
+        class:selected={selected.has(snippet.id)}
         role="option"
-        aria-selected={selected.has(note.id)}
+        aria-selected={selected.has(snippet.id)}
         aria-label={title}
-        data-unplaced={note.id}
-        onpointerdown={(e) => press(e, note)}
+        data-unplaced={snippet.id}
+        onpointerdown={(e) => press(e, snippet)}
         ondblclick={(e) => {
           e.stopPropagation();
-          onopen(note.id);
+          onopen(snippet.id);
         }}
       >
-        {#if note.picture}
+        {#if snippet.picture}
           <div class="picture">
-            <Thumb hash={note.picture.hash} extension={note.picture.extension} small />
+            <Thumb hash={snippet.picture.hash} extension={snippet.picture.extension} small />
           </div>
         {/if}
-        <span class="title" class:faint={!note.name && !note.begins}>{title}</span>
+        <span class="title" class:faint={!snippet.name && !snippet.begins}>{title}</span>
       </div>
     {/each}
   </div>

@@ -28,8 +28,8 @@ describe('the boxes of the notebook', () => {
   it('the first box is always there, first, with no name until it is given one', () => {
     const nb = new Notebook();
     expect(nb.boxes).toEqual([{ id: FIRST_BOX, name: '', order: '' }]);
-    const id = nb.addNote();
-    expect(nb.note(id)!.box).toBe(FIRST_BOX);
+    const id = nb.addSnippet();
+    expect(nb.snippet(id)!.box).toBe(FIRST_BOX);
     nb.renameBox(FIRST_BOX, '  In  tray ');
     nb.checkpoint();
     expect(nb.boxes[0]).toEqual({ id: FIRST_BOX, name: 'In tray', order: '' });
@@ -99,36 +99,36 @@ describe('the boxes of the notebook', () => {
     expect(a.boxes.map((x) => x.id)).toEqual([FIRST_BOX, first, second]);
   });
 
-  it('a note is moved to a box and is not yet put there; a box deleted gives its notes to the first', () => {
+  it('a snippet is moved to a box and is not yet put there; a box deleted gives its snippets to the first', () => {
     const nb = new Notebook();
     const box = nb.addBox('Owls');
-    const n1 = nb.addNote({ made: '2026-11-15T10:00:00.000Z' });
-    const n2 = nb.addNote({ made: '2026-11-15T11:00:00.000Z', box, at: { x: 10.4, y: 20.6 } });
-    expect(nb.note(n2)).toMatchObject({ box, at: { x: 10, y: 21 } });
+    const n1 = nb.addSnippet({ made: '2026-11-15T10:00:00.000Z' });
+    const n2 = nb.addSnippet({ made: '2026-11-15T11:00:00.000Z', box, at: { x: 10.4, y: 20.6 } });
+    expect(nb.snippet(n2)).toMatchObject({ box, at: { x: 10, y: 21 } });
     nb.place([{ id: n1, at: { x: 5, y: 5 } }]);
     nb.checkpoint();
     nb.moveToBox([n1], box);
     nb.checkpoint();
-    expect(nb.note(n1)).toMatchObject({ box, at: null });
-    expect(nb.notesIn(box).map((n) => n.id)).toEqual([n2, n1]);
-    expect(nb.notesIn(FIRST_BOX)).toEqual([]);
+    expect(nb.snippet(n1)).toMatchObject({ box, at: null });
+    expect(nb.snippetsIn(box).map((n) => n.id)).toEqual([n2, n1]);
+    expect(nb.snippetsIn(FIRST_BOX)).toEqual([]);
     // Moved to the box it is in, it stays where it lies.
     nb.moveToBox([n2], box);
-    expect(nb.note(n2)!.at).toEqual({ x: 10, y: 21 });
+    expect(nb.snippet(n2)!.at).toEqual({ x: 10, y: 21 });
     // Not to a box that is not there.
     nb.moveToBox([n2], 'nowhere');
-    expect(nb.note(n2)!.box).toBe(box);
+    expect(nb.snippet(n2)!.box).toBe(box);
 
     nb.deleteBox(box);
     expect(nb.boxes.length).toBe(1);
-    expect(nb.note(n1)).toMatchObject({ box: FIRST_BOX, at: null });
-    expect(nb.note(n2)).toMatchObject({ box: FIRST_BOX, at: null });
-    expect(nb.notesIn(FIRST_BOX).map((n) => n.id)).toEqual([n2, n1]);
+    expect(nb.snippet(n1)).toMatchObject({ box: FIRST_BOX, at: null });
+    expect(nb.snippet(n2)).toMatchObject({ box: FIRST_BOX, at: null });
+    expect(nb.snippetsIn(FIRST_BOX).map((n) => n.id)).toEqual([n2, n1]);
     nb.undo();
     expect(nb.boxes.map((x) => x.id)).toEqual([FIRST_BOX, box]);
-    expect(nb.note(n2)).toMatchObject({ box, at: { x: 10, y: 21 } });
+    expect(nb.snippet(n2)).toMatchObject({ box, at: { x: 10, y: 21 } });
     nb.undo();
-    expect(nb.note(n1)).toMatchObject({ box: FIRST_BOX, at: { x: 5, y: 5 } });
+    expect(nb.snippet(n1)).toMatchObject({ box: FIRST_BOX, at: { x: 5, y: 5 } });
   });
 
   it('the first box receives what is made outside the page until another is made the one; deleted, the first does again', () => {
@@ -183,26 +183,26 @@ describe('the boxes of the notebook', () => {
     expect(b.yBoxes.get(athena)!.has('receives')).toBe(false);
   });
 
-  it('two copies see each other’s boxes, and a note in a box deleted in the other lies in the first', () => {
+  it('two copies see each other’s boxes, and a snippet in a box deleted in the other lies in the first', () => {
     const { a, b, sync } = two();
     const box = a.addBox('Shared');
-    const id = a.addNote({ box });
+    const id = a.addSnippet({ box });
     sync();
     expect(b.boxes.map((x) => x.name)).toEqual(['', 'Shared']);
-    expect(b.note(id)!.box).toBe(box);
+    expect(b.snippet(id)!.box).toBe(box);
     b.renameBox(box, 'Shared too');
     b.renameBox(FIRST_BOX, 'Inbox');
     sync();
     expect(a.boxes.map((x) => x.name)).toEqual(['Inbox', 'Shared too']);
-    // A box deleted in one copy while a note was moved into it in the other.
-    const late = b.addNote();
+    // A box deleted in one copy while a snippet was moved into it in the other.
+    const late = b.addSnippet();
     sync();
     a.yBoxes.delete(box);
     b.moveToBox([late], box);
     sync();
     expect(a.boxes.length).toBe(1);
-    expect(a.note(late)!.box).toBe(FIRST_BOX);
-    expect(b.note(late)!.box).toBe(FIRST_BOX);
+    expect(a.snippet(late)!.box).toBe(FIRST_BOX);
+    expect(b.snippet(late)!.box).toBe(FIRST_BOX);
     expect(names(a)).toEqual([['first']]);
   });
 });
@@ -210,57 +210,57 @@ describe('the boxes of the notebook', () => {
 describe('the places and widths of cards', () => {
   it('cards are put, taken off and made wider, in whole numbers and within bounds', () => {
     const nb = new Notebook();
-    const a = nb.addNote();
-    const b = nb.addNote();
+    const a = nb.addSnippet();
+    const b = nb.addSnippet();
     nb.checkpoint();
-    expect(nb.note(a)).toMatchObject({ at: null, width: null });
+    expect(nb.snippet(a)).toMatchObject({ at: null, width: null });
     nb.place([
       { id: a, at: { x: 10.2, y: -3.7 } },
       { id: b, at: { x: 400, y: 0 } },
       { id: 'gone', at: { x: 1, y: 1 } },
     ]);
     nb.checkpoint();
-    expect(nb.note(a)!.at).toEqual({ x: 10, y: -4 });
-    expect(nb.note(b)!.at).toEqual({ x: 400, y: 0 });
+    expect(nb.snippet(a)!.at).toEqual({ x: 10, y: -4 });
+    expect(nb.snippet(b)!.at).toEqual({ x: 400, y: 0 });
     // All moved at once are one step of undo.
     nb.undo();
-    expect(nb.note(a)!.at).toBeNull();
-    expect(nb.note(b)!.at).toBeNull();
+    expect(nb.snippet(a)!.at).toBeNull();
+    expect(nb.snippet(b)!.at).toBeNull();
     nb.redo();
 
     nb.setWidth(a, 333.6);
     nb.checkpoint();
-    expect(nb.note(a)!.width).toBe(334);
+    expect(nb.snippet(a)!.width).toBe(334);
     nb.setWidth(a, 10);
-    expect(nb.note(a)!.width).toBe(MIN_CARD_WIDTH);
+    expect(nb.snippet(a)!.width).toBe(MIN_CARD_WIDTH);
     nb.setWidth(a, 10_000);
-    expect(nb.note(a)!.width).toBe(MAX_CARD_WIDTH);
+    expect(nb.snippet(a)!.width).toBe(MAX_CARD_WIDTH);
     nb.setWidth(a, null);
-    expect(nb.note(a)!.width).toBeNull();
+    expect(nb.snippet(a)!.width).toBeNull();
     expect(CARD_WIDTH).toBe(280);
 
     // A card has a height of its own only where it was given one.
-    expect(nb.note(a)!.height).toBeNull();
+    expect(nb.snippet(a)!.height).toBeNull();
     nb.setHeight(a, 211.4);
     nb.checkpoint();
-    expect(nb.note(a)!.height).toBe(211);
+    expect(nb.snippet(a)!.height).toBe(211);
     nb.setHeight(a, 1);
-    expect(nb.note(a)!.height).toBe(MIN_CARD_HEIGHT);
+    expect(nb.snippet(a)!.height).toBe(MIN_CARD_HEIGHT);
     nb.setHeight(a, 100_000);
-    expect(nb.note(a)!.height).toBe(MAX_CARD_HEIGHT);
+    expect(nb.snippet(a)!.height).toBe(MAX_CARD_HEIGHT);
     nb.setHeight(a, null);
-    expect(nb.note(a)!.height).toBeNull();
+    expect(nb.snippet(a)!.height).toBeNull();
 
     nb.unplace([a]);
     nb.checkpoint();
-    expect(nb.note(a)!.at).toBeNull();
+    expect(nb.snippet(a)!.at).toBeNull();
     nb.undo();
-    expect(nb.note(a)!.at).toEqual({ x: 10, y: -4 });
+    expect(nb.snippet(a)!.at).toEqual({ x: 10, y: -4 });
   });
 
-  it('a note cut from another is put to the right of its card', () => {
+  it('a snippet cut from another is put to the right of its card', () => {
     const nb = new Notebook();
-    const a = nb.addNote();
+    const a = nb.addSnippet();
     expect(nb.beside(a)).toBeNull();
     nb.place([{ id: a, at: { x: 100, y: 50 } }]);
     expect(nb.beside(a)).toEqual({ x: 100 + CARD_WIDTH + 24, y: 50 });
@@ -268,30 +268,30 @@ describe('the places and widths of cards', () => {
     expect(nb.beside(a)).toEqual({ x: 524, y: 50 });
   });
 
-  it('a change to a note’s box, place or width does not read its text again', () => {
+  it('a change to a snippet’s box, place or width does not read its text again', () => {
     const nb = new Notebook();
     const box = nb.addBox('Box');
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     nb.addText(id, 'Some words');
-    const pieces = nb.note(id)!.pieces;
+    const pieces = nb.snippet(id)!.pieces;
     nb.place([{ id, at: { x: 1, y: 2 } }]);
     nb.setWidth(id, 300);
     nb.moveToBox([id], box);
     nb.setName(id, 'Named');
-    expect(nb.note(id)!.pieces).toBe(pieces);
-    expect(nb.note(id)!.words).toContain('named');
+    expect(nb.snippet(id)!.pieces).toBe(pieces);
+    expect(nb.snippet(id)!.words).toContain('named');
     nb.addText(id, 'More');
-    expect(nb.note(id)!.pieces).not.toBe(pieces);
+    expect(nb.snippet(id)!.pieces).not.toBe(pieces);
   });
 });
 
-describe('finding notes', () => {
+describe('finding snippets', () => {
   it('by words, within a box, having every tag given', () => {
     const nb = new Notebook();
     const box = nb.addBox('Owls');
-    const a = nb.addNote({ made: '2026-11-15T10:00:00.000Z', box, tags: ['bird', 'Athena'] });
-    const b = nb.addNote({ made: '2026-11-15T11:00:00.000Z', tags: ['bird'] });
-    const c = nb.addNote({ made: '2026-11-15T12:00:00.000Z', box });
+    const a = nb.addSnippet({ made: '2026-11-15T10:00:00.000Z', box, tags: ['bird', 'Athena'] });
+    const b = nb.addSnippet({ made: '2026-11-15T11:00:00.000Z', tags: ['bird'] });
+    const c = nb.addSnippet({ made: '2026-11-15T12:00:00.000Z', box });
     nb.addText(a, 'The owl of Athena');
     nb.addText(b, 'An owl in the night');
     nb.addText(c, 'Grey eyes');

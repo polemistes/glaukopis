@@ -30,20 +30,20 @@ export function linkBeingDrawn(from: CardBox, pointer: Point, over: CardBox | nu
   return `M ${start.x} ${start.y} L ${pointer.x} ${pointer.y}`;
 }
 
-/** What a note is called where a link names its ends: its name, or how it begins. */
-export function noteCalled(notebook: Notebook, id: string): string {
-  const note = notebook.notes.get(id);
-  return note ? note.name || note.begins : '';
+/** What a snippet is called where a link names its ends: its name, or how it begins. */
+export function snippetCalled(notebook: Notebook, id: string): string {
+  const snippet = notebook.snippets.get(id);
+  return snippet ? snippet.name || snippet.begins : '';
 }
 
 const holders = new WeakMap<Notebook, LinkHolder>();
 
-/** The notebook as what holds the links between its notes: one for each notebook. */
+/** The notebook as what holds the links between its snippets: one for each notebook. */
 export function notebookLinkHolder(notebook: Notebook): LinkHolder {
   let holder = holders.get(notebook);
   if (!holder) {
     holder = {
-      nameOf: (id) => noteCalled(notebook, id),
+      nameOf: (id) => snippetCalled(notebook, id),
       setArrow: (link, arrow) => notebook.setLinkArrow(link, arrow),
       setColour: (link, colour) => notebook.setLinkColour(link, colour),
       remove: (link) => notebook.removeLink(link),

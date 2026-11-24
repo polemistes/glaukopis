@@ -1,17 +1,17 @@
 /**
  * The phone's three places, and their steps (stage 2 of
- * `docs/plans/an-app-for-android.md`, part C): the notes, a note, the
+ * `docs/plans/an-app-for-android.md`, part C): the snippets, a snippet, the
  * settings. The steps are a list kept here: the places gone to, and over
  * them what lies over a place (a sheet, a question). Android's Back, which
  * Tauri tells the page as the event `back-button`, takes the last step
  * away: it closes what lies over the place, or goes to the place before;
- * at the notes with nothing over them it puts the app behind the others.
+ * at the snippets with nothing over them it puts the app behind the others.
  * The web view's history is not used: on Android it does not count, and
  * Back with it left the app (the trial of 2026-11-23). Every change happens
  * at once. The place is not kept from one start to the next.
  *
  * A place can also be arrived at from outside the page (stage 3: what
- * another app shared, a new note asked for from the icon). Back from it
+ * another app shared, a new snippet asked for from the icon). Back from it
  * then leaves the app, so that the app the writer came from is in front
  * again; the arrow at the head of the place goes to the place before
  * without leaving (`up`).
@@ -22,7 +22,7 @@ import { inTauri } from '$lib/api/backend';
 import { over } from '$lib/ui/over';
 
 export type Place =
-  { at: 'notes' } | { at: 'note'; note: string; fresh?: boolean } | { at: 'settings' };
+  { at: 'notes' } | { at: 'note'; snippet: string; fresh?: boolean } | { at: 'settings' };
 
 /**
  * A step: a place gone to, which leaves the app at Back where it was arrived
@@ -30,11 +30,11 @@ export type Place =
  */
 type Step = { place: Place; leaves?: boolean } | { close: () => void };
 
-const NOTES: Place = { at: 'notes' };
+const SNIPPETS: Place = { at: 'notes' };
 
-/** Whether two places are the same: the same note, or the same of the others. */
+/** Whether two places are the same: the same snippet, or the same of the others. */
 function samePlace(a: Place, b: Place): boolean {
-  return a.at === b.at && (a.at !== 'note' || (b.at === 'note' && a.note === b.note));
+  return a.at === b.at && (a.at !== 'note' || (b.at === 'note' && a.snippet === b.snippet));
 }
 
 /** Whether the page is on Android, where Back is the system's and the app can be put behind. */
@@ -47,14 +47,14 @@ function onAndroid(): boolean {
 
 class Places {
   /** The place shown. */
-  current = $state.raw<Place>(NOTES);
+  current = $state.raw<Place>(SNIPPETS);
 
-  #steps: Step[] = [{ place: NOTES }];
+  #steps: Step[] = [{ place: SNIPPETS }];
   #listening = false;
 
-  /** Begins: the notes, Back listened to on Android, and dialogs told to make steps. */
+  /** Begins: the snippets, Back listened to on Android, and dialogs told to make steps. */
   begin(): void {
-    this.#steps = [{ place: NOTES }];
+    this.#steps = [{ place: SNIPPETS }];
     this.#shown();
     over.opened = (close) => this.step(close);
     if (this.#listening || !inTauri || !onAndroid()) return;
@@ -92,7 +92,7 @@ class Places {
   /**
    * Back: closes what lies over the place, or goes to the place before; from
    * a place arrived at from outside it also puts the app behind the others;
-   * at the notes, it leaves the app.
+   * at the snippets, it leaves the app.
    */
   back(): void {
     if (this.#closed()) return;
@@ -108,7 +108,7 @@ class Places {
   /**
    * The arrow at the head of a place: closes what lies over the place, as
    * Back does, or goes to the place before, whether the place was arrived at
-   * from outside or not; at the notes, nothing. It never leaves the app.
+   * from outside or not; at the snippets, nothing. It never leaves the app.
    */
   up(): void {
     if (this.#closed()) return;
@@ -152,8 +152,8 @@ class Places {
         return;
       }
     }
-    this.#steps = [{ place: NOTES }];
-    this.current = NOTES;
+    this.#steps = [{ place: SNIPPETS }];
+    this.current = SNIPPETS;
   }
 }
 

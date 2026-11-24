@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 
-/** How many times the text of a note has been read. */
+/** How many times the text of a snippet has been read. */
 const counted = vi.hoisted(() => ({ readings: 0 }));
 vi.mock('./pieces', async (original) => {
   const pieces = await original<typeof import('./pieces')>();
@@ -52,13 +52,13 @@ describe('a tag cleaned', () => {
   });
 });
 
-describe('the tags of notes', () => {
+describe('the tags of snippets', () => {
   it('are given and taken away, each one step of undo, and counted', () => {
     const nb = new Notebook();
-    const a = nb.addNote();
-    const b = nb.addNote({ tags: [' #owl ', 'owl', ''] });
+    const a = nb.addSnippet();
+    const b = nb.addSnippet({ tags: [' #owl ', 'owl', ''] });
     nb.checkpoint();
-    expect(nb.note(b)!.tags).toEqual(['owl']);
+    expect(nb.snippet(b)!.tags).toEqual(['owl']);
     expect(nb.tags).toEqual([{ tag: 'owl', count: 1 }]);
 
     nb.addTag([a, b], 'Homer');
@@ -66,8 +66,8 @@ describe('the tags of notes', () => {
     nb.addTag([a], 'homer');
     nb.checkpoint();
     nb.addTag([a], '  ');
-    expect(nb.note(a)!.tags).toEqual(['Homer', 'homer']);
-    expect(nb.note(b)!.tags).toEqual(['Homer', 'owl']);
+    expect(nb.snippet(a)!.tags).toEqual(['Homer', 'homer']);
+    expect(nb.snippet(b)!.tags).toEqual(['Homer', 'owl']);
     expect(nb.tags).toEqual([
       { tag: 'Homer', count: 2 },
       { tag: 'homer', count: 1 },
@@ -83,22 +83,22 @@ describe('the tags of notes', () => {
     nb.undo();
     expect(nb.tags[0]).toEqual({ tag: 'Homer', count: 2 });
     nb.undo();
-    expect(nb.note(a)!.tags).toEqual(['Homer']);
+    expect(nb.snippet(a)!.tags).toEqual(['Homer']);
     nb.undo();
     expect(nb.tags).toEqual([{ tag: 'owl', count: 1 }]);
   });
 
-  it('a tag renamed everywhere is made one with one of that name; a tag deleted is gone from every note', () => {
+  it('a tag renamed everywhere is made one with one of that name; a tag deleted is gone from every snippet', () => {
     const nb = new Notebook();
-    const a = nb.addNote({ tags: ['Homer', 'epic'] });
-    const b = nb.addNote({ tags: ['Homeros', 'epic'] });
-    const c = nb.addNote({ tags: ['Homer', 'Homeros'] });
+    const a = nb.addSnippet({ tags: ['Homer', 'epic'] });
+    const b = nb.addSnippet({ tags: ['Homeros', 'epic'] });
+    const c = nb.addSnippet({ tags: ['Homer', 'Homeros'] });
     nb.checkpoint();
     nb.renameTag('Homeros', ' Homer ');
     nb.checkpoint();
-    expect(nb.note(a)!.tags).toEqual(['epic', 'Homer']);
-    expect(nb.note(b)!.tags).toEqual(['epic', 'Homer']);
-    expect(nb.note(c)!.tags).toEqual(['Homer']);
+    expect(nb.snippet(a)!.tags).toEqual(['epic', 'Homer']);
+    expect(nb.snippet(b)!.tags).toEqual(['epic', 'Homer']);
+    expect(nb.snippet(c)!.tags).toEqual(['Homer']);
     expect(nb.tags).toEqual([
       { tag: 'epic', count: 2 },
       { tag: 'Homer', count: 3 },
@@ -107,7 +107,7 @@ describe('the tags of notes', () => {
     nb.renameTag('Homer', '#');
     expect(nb.tags.length).toBe(2);
     nb.undo();
-    expect(nb.note(c)!.tags).toEqual(['Homer', 'Homeros']);
+    expect(nb.snippet(c)!.tags).toEqual(['Homer', 'Homeros']);
     expect(nb.tags).toEqual([
       { tag: 'epic', count: 2 },
       { tag: 'Homer', count: 2 },
@@ -121,22 +121,22 @@ describe('the tags of notes', () => {
     expect(nb.tags.map((t) => t.tag)).toEqual(['epic', 'Homer', 'Homeros']);
   });
 
-  it('a note deleted takes its tags out of the count', () => {
+  it('a snippet deleted takes its tags out of the count', () => {
     const nb = new Notebook();
-    const a = nb.addNote({ tags: ['one', 'two'] });
-    nb.addNote({ tags: ['two'] });
-    nb.deleteNotes([a]);
+    const a = nb.addSnippet({ tags: ['one', 'two'] });
+    nb.addSnippet({ tags: ['two'] });
+    nb.deleteSnippets([a]);
     expect(nb.tags).toEqual([{ tag: 'two', count: 1 }]);
   });
 
   it('two copies see each other’s tags', () => {
     const { a, b, sync } = two();
-    const id = a.addNote();
+    const id = a.addSnippet();
     sync();
     a.addTag([id], 'from a');
     b.addTag([id], 'from b');
     sync();
-    expect(a.note(id)!.tags).toEqual(['from a', 'from b']);
+    expect(a.snippet(id)!.tags).toEqual(['from a', 'from b']);
     expect(b.tags.map((t) => t.tag)).toEqual(['from a', 'from b']);
     b.renameTag('from a', 'from b');
     sync();
@@ -145,8 +145,8 @@ describe('the tags of notes', () => {
 
   it('a loaded notebook counts its tags', () => {
     const nb = new Notebook();
-    nb.addNote({ tags: ['x'] });
-    nb.addNote({ tags: ['x', 'y'] });
+    nb.addSnippet({ tags: ['x'] });
+    nb.addSnippet({ tags: ['x', 'y'] });
     const again = new Notebook();
     again.load(Y.encodeStateAsUpdate(nb.doc), []);
     expect(again.tags).toEqual([
@@ -155,12 +155,12 @@ describe('the tags of notes', () => {
     ]);
   });
 
-  it('with a thousand notes, the list of tags is kept up without reading the texts again', () => {
+  it('with a thousand snippets, the list of tags is kept up without reading the texts again', () => {
     const nb = new Notebook();
     const ids: string[] = [];
     nb.transact(() => {
       for (let i = 0; i < 1000; i++) {
-        const id = nb.addNote({ tags: [`tag ${i % 50}`, 'all'] });
+        const id = nb.addSnippet({ tags: [`tag ${i % 50}`, 'all'] });
         nb.addText(id, `Note number ${i}, with some words in it`);
         ids.push(id);
       }
@@ -181,7 +181,7 @@ describe('the tags of notes', () => {
     // No text was read for any of this.
     expect(counted.readings).toBe(0);
 
-    // Writing in one note reads that note, and leaves the list as it was.
+    // Writing in one snippet reads that snippet, and leaves the list as it was.
     const before = nb.tags;
     nb.addText(ids[2], 'More words');
     expect(counted.readings).toBe(1);

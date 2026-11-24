@@ -1,5 +1,6 @@
 //! A note written in a window of its own (record 0109): the application in
-//! another role, started with `--note`, opens one small window to write
+//! another role, started with `--snippet` (or `--note`, as it was first
+//! called, which is still taken), opens one small window to write
 //! in, and what is sent from it is written into the notebook's inbox
 //! (`inbox`) as a thing of the kind `note`, which the application takes
 //! in as it takes what the plugin for Firefox hands over. It works whether
@@ -42,8 +43,11 @@ use crate::library::attachments::{hash_bytes, hash_file};
 use crate::paths::{self, DataDir};
 use crate::tr;
 
-/// The argument by which the application is the window of a note.
-pub const FLAG: &str = "--note";
+/// The argument by which the application is the window of a snippet.
+pub const FLAG: &str = "--snippet";
+/// What the argument was called before the notes were snippets: still taken, so that what starts the
+/// window by it (a launcher, a script, the writer's own habit) goes on working.
+pub const FLAG_NOTE: &str = "--note";
 
 /// The folder of the notes not yet sent, in the notebook's folder.
 const UNSENT: &str = "unsent-notes";
@@ -56,11 +60,11 @@ const TEXT: &str = "note.json";
 /// told how wide they are: those a figure shows as they are.
 const PICTURES: &[&str] = &["png", "jpg", "jpeg"];
 
-/// Whether the application is asked to be the window of a note: `--note`
-/// among its arguments, wherever it stands (macOS's `open --args` may put
-/// something of its own before it).
+/// Whether the application is asked to be the window of a snippet: `--snippet`
+/// or `--note` among its arguments, wherever it stands (macOS's `open --args`
+/// may put something of its own before it).
 pub fn asked(args: &[OsString]) -> bool {
-    args.iter().skip(1).any(|a| a == FLAG)
+    args.iter().skip(1).any(|a| a == FLAG || a == FLAG_NOTE)
 }
 
 /// The data folder as the application finds it at its start
@@ -438,11 +442,15 @@ mod tests {
     #[test]
     fn the_role_is_taken_for_the_flag_wherever_it_stands() {
         let args = |list: &[&str]| list.iter().map(OsString::from).collect::<Vec<_>>();
-        assert!(asked(&args(&["glaukopis", "--note"])));
+        assert!(asked(&args(&["glaukopis", "--snippet"])));
+        assert!(asked(&args(&["glaukopis", "-psn_0_12345", "--snippet"])));
+        assert!(asked(&args(&["glaukopis", "--note"])), "the old name of the argument is still taken");
         assert!(asked(&args(&["glaukopis", "-psn_0_12345", "--note"])));
         assert!(!asked(&args(&["glaukopis"])));
+        assert!(!asked(&args(&["--snippet"])), "the program's own name is no argument");
         assert!(!asked(&args(&["--note"])), "the program's own name is no argument");
         assert!(!asked(&args(&["glaukopis", "--notes"])));
+        assert!(!asked(&args(&["glaukopis", "--snippets"])));
         assert!(!asked(&args(&["glaukopis", "/tmp/org.glaukopis.notebook.json", "notebook@glaukopis"])));
     }
 

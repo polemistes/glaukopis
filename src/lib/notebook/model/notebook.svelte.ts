@@ -10,19 +10,19 @@
  * where its card lies on the surface of the box (`at`) and how wide it is
  * (`width`), and its `tags`; `sources`, by id, plain records; `passages`,
  * by id, where words taken in came from and how they read when they were
- * taken; `files`, by the hash of a file a note holds, what it is called and
- * where it came from; `boxes`, by id, what notes lie in (`boxes.ts`); and
- * `links`, by id, between notes, as a project's (`links.ts`). From stage 4
- * a seventh: `starts`, the starting texts of new notes (`starts.ts`); a
- * note taken in from elsewhere says it has not been looked at (`seen`),
+ * taken; `files`, by the hash of a file a snippet holds, what it is called and
+ * where it came from; `boxes`, by id, what snippets lie in (`boxes.ts`); and
+ * `links`, by id, between snippets, as a project's (`links.ts`). From stage 4
+ * a seventh: `starts`, the starting texts of new snippets (`starts.ts`); a
+ * snippet taken in from elsewhere says it has not been looked at (`seen`),
  * and a file what was read in it (`text`).
  *
- * What changes boxes, places, tags and links, and joins notes, stands in
+ * What changes boxes, places, tags and links, and joins snippets, stands in
  * modules of its own beside this, as a project's changes stand in
  * `changing/`, and is taken in below.
  *
  * Nothing outside this writes to the document, except the editors, which
- * write the text of notes through y-prosemirror.
+ * write the text of snippets through y-prosemirror.
  */
 
 import type { Node as PMNode } from 'prosemirror-model';
@@ -39,7 +39,7 @@ import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
 import { boxChanges, boxesOf, FIRST_BOX, receivingOf } from './boxes';
 import { joinChanges } from './joining';
-import { linksOf, linksTouching, noteLinkChanges } from './links';
+import { linksOf, linksTouching, snippetLinkChanges } from './links';
 import { bringBack, readsNow, unmark } from './marks';
 import {
   beginsOf,
@@ -58,7 +58,7 @@ import type {
   BoxRecord,
   HeldFile,
   NewSource,
-  NoteRecord,
+  SnippetRecord,
   Passage,
   Piece,
   Point,
@@ -78,23 +78,23 @@ export interface NotebookPersistence extends Omit<Persistence<NotebookSummary>, 
   readable?(notebook: Notebook): Promise<void>;
 }
 
-/** What the notebook tells of itself as it is changed: that its notes hold files the store is to keep. */
+/** What the notebook tells of itself as it is changed: that its snippets hold files the store is to keep. */
 export interface NotebookTold {
   hold?(hashes: string[]): void;
 }
 
 /**
  * Origin of what the notebook records of itself, which is saved and not
- * undone: what became of a piece, and a file a note was found to hold.
+ * undone: what became of a piece, and a file a snippet was found to hold.
  */
 const RECORD = 'record';
 
-/** A note as the document holds it. */
-type YNote = Y.Map<unknown>;
+/** A snippet as the document holds it. */
+type YSnippet = Y.Map<unknown>;
 
 /** What a passage is kept as. */
 type StoredPassage = Omit<Passage, 'id'>;
-/** What a file a note holds is kept as. */
+/** What a file a snippet holds is kept as. */
 type StoredFile = Omit<HeldFile, 'hash'>;
 
 const WENT = new Set<Went['what']>(['text', 'quotation', 'figure', 'reference', 'file']);
@@ -208,15 +208,15 @@ function hashesIn(parent: Y.XmlElement | Y.XmlFragment, into: Set<string>) {
   }
 }
 
-/** What is kept of a note as it was last read, beside its record. */
+/** What is kept of a snippet as it was last read, beside its record. */
 interface Reading {
   pieces: Piece[];
   met: Met[];
   hashes: Set<string>;
 }
 
-/** What a note is made with, beside its text. */
-export interface NewNote {
+/** What a snippet is made with, beside its text. */
+export interface NewSnippet {
   name?: string;
   /** When it was collected; now, to the thousandth of a second, where none is given. */
   made?: string;
@@ -225,24 +225,24 @@ export interface NewNote {
   tags?: string[];
   at?: Point | null;
   width?: number | null;
-  /** False for a note taken in from elsewhere, which has not been looked at. */
+  /** False for a snippet taken in from elsewhere, which has not been looked at. */
   seen?: boolean;
 }
 
 type BoxChanges = typeof boxChanges;
 type PlaceChanges = typeof placeChanges;
 type TagChanges = typeof tagChanges;
-type NoteLinkChanges = typeof noteLinkChanges;
+type SnippetLinkChanges = typeof snippetLinkChanges;
 type JoinChanges = typeof joinChanges;
 type StartChanges = typeof startChanges;
 
-/** What changes boxes, places, tags and links, and joins notes, in modules beside this: its methods, which it takes in below. */
+/** What changes boxes, places, tags and links, and joins snippets, in modules beside this: its methods, which it takes in below. */
 export interface Notebook
-  extends BoxChanges, PlaceChanges, TagChanges, NoteLinkChanges, JoinChanges, StartChanges {}
+  extends BoxChanges, PlaceChanges, TagChanges, SnippetLinkChanges, JoinChanges, StartChanges {}
 
 export class Notebook {
   readonly doc: Y.Doc;
-  readonly yNotes: Y.Map<YNote>;
+  readonly ySnippets: Y.Map<YSnippet>;
   readonly ySources: Y.Map<unknown>;
   readonly yPassages: Y.Map<StoredPassage>;
   readonly yFiles: Y.Map<StoredFile>;
@@ -254,7 +254,7 @@ export class Notebook {
   readonly awareness: Awareness;
 
   // ---- what the interface reads ----
-  readonly notes = new SvelteMap<string, NoteRecord>();
+  readonly snippets = new SvelteMap<string, SnippetRecord>();
   readonly sources = new SvelteMap<string, Source>();
   readonly passages = new SvelteMap<string, Passage>();
   readonly files = new SvelteMap<string, HeldFile>();
@@ -262,11 +262,11 @@ export class Notebook {
   boxes = $state.raw<BoxRecord[]>([{ id: FIRST_BOX, name: '', order: '' }]);
   /** The box that receives what is made outside the notebook's page (`boxes.ts`). */
   receiving = $state<string>(FIRST_BOX);
-  /** The links between notes that are there, by their ids. */
+  /** The links between snippets that are there, by their ids. */
   links = $state.raw<LinkRecord[]>([]);
-  /** The starting texts of new notes, in their order. */
+  /** The starting texts of new snippets, in their order. */
   starts = $state.raw<StartRecord[]>([]);
-  /** Every tag any note has, with how many notes have it, sorted as words are. */
+  /** Every tag any snippet has, with how many snippets have it, sorted as words are. */
   tags = $state.raw<TagCount[]>([]);
   /** Rises with every change to the notebook, whoever made it. */
   revision = $state(0);
@@ -277,14 +277,14 @@ export class Notebook {
   /** The readable copy in the notebook's folder, where it has one: see `org/folder.ts`. */
   readonly #copy: Copying | null;
   readonly #told: NotebookTold;
-  /** For each note, what was read of it beside its record. */
+  /** For each snippet, what was read of it beside its record. */
   #readings = new Map<string, Reading>();
   #tagCounts = new TagCounts();
   #closed = false;
 
   constructor(persistence: NotebookPersistence | null = null, told: NotebookTold = {}) {
     this.doc = new Y.Doc();
-    this.yNotes = this.doc.getMap('notes');
+    this.ySnippets = this.doc.getMap('notes');
     this.ySources = this.doc.getMap('sources');
     this.yPassages = this.doc.getMap('passages');
     this.yFiles = this.doc.getMap('files');
@@ -312,7 +312,7 @@ export class Notebook {
     );
 
     this.undoManager = new Y.UndoManager(
-      [this.yNotes, this.ySources, this.yPassages, this.yFiles, this.yBoxes, this.yLinks],
+      [this.ySnippets, this.ySources, this.yPassages, this.yFiles, this.yBoxes, this.yLinks],
       { trackedOrigins: new Set<unknown>([LOCAL, ySyncPluginKey]), captureTimeout: 600 },
     );
     const stacks = () => {
@@ -323,15 +323,15 @@ export class Notebook {
     this.undoManager.on('stack-item-popped', stacks);
     this.undoManager.on('stack-cleared', stacks);
 
-    this.yNotes.observeDeep((events) => {
+    this.ySnippets.observeDeep((events) => {
       const touched = new Set<string>();
-      /** The notes whose text changed, or that came or went: read whole; the rest only for what stands beside their text. */
+      /** The snippets whose text changed, or that came or went: read whole; the rest only for what stands beside their text. */
       const texts = new Set<string>();
       let comeOrGone = false;
       let local = false;
       for (const event of events) {
         local ||= event.transaction.local && event.transaction.origin !== WINDOW;
-        if (event.target === this.yNotes) {
+        if (event.target === this.ySnippets) {
           comeOrGone = true;
           for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
             touched.add(key);
@@ -341,14 +341,14 @@ export class Notebook {
         }
         const where = this.#whereIn(event.target);
         if (!where) continue;
-        touched.add(where.note);
+        touched.add(where.snippet);
         if (
           where.part === 'body' ||
           (where.part === null && (event as Y.YMapEvent<unknown>).keysChanged.has('body'))
         )
-          texts.add(where.note);
+          texts.add(where.snippet);
       }
-      for (const id of touched) this.#readNote(id, texts.has(id));
+      for (const id of touched) this.#readSnippet(id, texts.has(id));
       this.#tagsRead();
       if (comeOrGone) this.#readLinks();
       if (local) this.#enterFiles(texts);
@@ -356,15 +356,15 @@ export class Notebook {
     this.yBoxes.observeDeep((events) => {
       this.boxes = boxesOf(this.yBoxes);
       this.receiving = receivingOf(this.yBoxes, this.boxes);
-      // A box come or gone: the notes said to lie in it lie in it, or in the first.
+      // A box come or gone: the snippets said to lie in it lie in it, or in the first.
       const changed = new Set<string>();
       for (const event of events)
         if (event.target === this.yBoxes)
           for (const key of (event as Y.YMapEvent<unknown>).keysChanged) changed.add(key);
       if (!changed.size) return;
-      for (const [id, n] of this.yNotes) {
+      for (const [id, n] of this.ySnippets) {
         const box = n.get('box');
-        if (typeof box === 'string' && changed.has(box)) this.#readNote(id, false);
+        if (typeof box === 'string' && changed.has(box)) this.#readSnippet(id, false);
       }
     });
     this.yLinks.observeDeep(() => this.#readLinks());
@@ -439,9 +439,9 @@ export class Notebook {
       }
     }, LOAD);
     this.#readAll();
-    // A file a note holds that the notebook does not know of, as where it
+    // A file a snippet holds that the notebook does not know of, as where it
     // was left unwritten, is known from now on.
-    this.#enterFiles(new Set(this.yNotes.keys()));
+    this.#enterFiles(new Set(this.ySnippets.keys()));
     this.undoManager.clear();
     this.#saving.loaded(updates);
   }
@@ -473,14 +473,14 @@ export class Notebook {
     this.doc.destroy();
   }
 
-  /** What is told of the notebook when it is saved: how many notes, and the files they hold now. */
+  /** What is told of the notebook when it is saved: how many snippets, and the files they hold now. */
   summary(): NotebookSummary {
     const files = new Set<string>();
-    for (const [id, note] of this.yNotes) {
+    for (const [id, snippet] of this.ySnippets) {
       const reading = this.#readings.get(id);
       if (reading) for (const h of reading.hashes) files.add(h);
       else {
-        const body = note.get('body');
+        const body = snippet.get('body');
         if (body instanceof Y.XmlFragment) hashesIn(body, files);
       }
     }
@@ -489,7 +489,7 @@ export class Notebook {
       const from = this.files.get(hash)?.madeFrom;
       if (from) files.add(from);
     }
-    return { notes: this.yNotes.size, files: [...files].sort() };
+    return { notes: this.ySnippets.size, files: [...files].sort() };
   }
 
   // =====================================================================
@@ -508,20 +508,20 @@ export class Notebook {
     for (const hash of this.yFiles.keys()) this.#readFile(hash);
     this.boxes = boxesOf(this.yBoxes);
     this.receiving = receivingOf(this.yBoxes, this.boxes);
-    this.notes.clear();
+    this.snippets.clear();
     this.#readings.clear();
     this.#tagCounts.clear();
-    for (const id of this.yNotes.keys()) this.#readNote(id);
+    for (const id of this.ySnippets.keys()) this.#readSnippet(id);
     this.#tagsRead();
     this.#readLinks();
     this.starts = startsOf(this.yStarts);
   }
 
   #readLinks() {
-    this.links = linksOf(this.yLinks, this.yNotes);
+    this.links = linksOf(this.yLinks, this.ySnippets);
   }
 
-  /** The list of tags made anew, where the tags of a note changed. */
+  /** The list of tags made anew, where the tags of a snippet changed. */
   #tagsRead() {
     const list = this.#tagCounts.takeList();
     if (list) this.tags = list;
@@ -555,18 +555,18 @@ export class Notebook {
   }
 
   /**
-   * The note a part of the document stands in, found by going up from it,
-   * and the part of the note it is or stands in (`body`, `tags`, `went`):
-   * none where it is the note itself.
+   * The snippet a part of the document stands in, found by going up from it,
+   * and the part of the snippet it is or stands in (`body`, `tags`, `went`):
+   * none where it is the snippet itself.
    */
-  #whereIn(type: Y.AbstractType<unknown>): { note: string; part: string | null } | null {
+  #whereIn(type: Y.AbstractType<unknown>): { snippet: string; part: string | null } | null {
     let at: Y.AbstractType<unknown> = type;
     let part: string | null = null;
     while (at._item) {
       const parent = at._item.parent as Y.AbstractType<unknown>;
-      if (parent === this.yNotes) {
-        const note = at._item.parentSub;
-        return note ? { note, part } : null;
+      if (parent === this.ySnippets) {
+        const snippet = at._item.parentSub;
+        return snippet ? { snippet, part } : null;
       }
       part = at._item.parentSub;
       at = parent;
@@ -574,7 +574,7 @@ export class Notebook {
     return null;
   }
 
-  /** The sources of what a note holds, in the order met. */
+  /** The sources of what a snippet holds, in the order met. */
   #sourcesOf(met: Met[]): (string | null)[] {
     const out: (string | null)[] = [];
     for (const m of met) {
@@ -588,19 +588,19 @@ export class Notebook {
   }
 
   /**
-   * Reads a note into its record. With `text` false, where it was read
+   * Reads a snippet into its record. With `text` false, where it was read
    * before, its text is not read again: only what stands beside it.
    */
-  #readNote(id: string, text = true) {
-    const n = this.yNotes.get(id);
-    const before = this.notes.get(id);
+  #readSnippet(id: string, text = true) {
+    const n = this.ySnippets.get(id);
+    const before = this.snippets.get(id);
     if (!(n instanceof Y.Map)) {
       if (before) this.#tagCounts.change(before.tags, []);
-      this.notes.delete(id);
+      this.snippets.delete(id);
       this.#readings.delete(id);
       return;
     }
-    let read: Pick<NoteRecord, 'pieces' | 'begins' | 'holds' | 'sources' | 'picture'>;
+    let read: Pick<SnippetRecord, 'pieces' | 'begins' | 'holds' | 'sources' | 'picture'>;
     if (!text && before && this.#readings.has(id)) read = before;
     else {
       const body = n.get('body');
@@ -623,7 +623,7 @@ export class Notebook {
     const box = n.get('box');
     const tags = tagsIn(n);
     this.#tagCounts.change(before?.tags ?? [], tags);
-    this.notes.set(id, {
+    this.snippets.set(id, {
       id,
       name,
       made: str(n.get('made')),
@@ -649,7 +649,7 @@ export class Notebook {
     });
   }
 
-  /** A note's words for finding: its name, its text, and what was read in the images it holds. */
+  /** A snippet's words for finding: its name, its text, and what was read in the images it holds. */
   #wordsOf(id: string, pieces: Piece[], name: string): string {
     const words = wordsOf(pieces, name);
     const read: string[] = [];
@@ -661,7 +661,7 @@ export class Notebook {
   }
 
   /**
-   * Passages or files were changed: the notes that hold them say their
+   * Passages or files were changed: the snippets that hold them say their
    * sources anew, and the words read in their images, their text not read
    * again.
    */
@@ -673,9 +673,9 @@ export class Notebook {
           : 'hash' in m && keys.has(m.hash),
       );
       const read = what === 'hash' && [...reading.hashes].some((h) => keys.has(h));
-      const record = this.notes.get(id);
+      const record = this.snippets.get(id);
       if ((touches || read) && record)
-        this.notes.set(id, {
+        this.snippets.set(id, {
           ...record,
           sources: this.#sourcesOf(reading.met),
           words: this.#wordsOf(id, reading.pieces, record.name),
@@ -684,13 +684,13 @@ export class Notebook {
   }
 
   /**
-   * The files notes hold that the notebook does not know of, as an image of
-   * the library dropped into a note: entered with no source, and told, so
+   * The files snippets hold that the notebook does not know of, as an image of
+   * the library dropped into a snippet: entered with no source, and told, so
    * that the store keeps them.
    */
-  #enterFiles(notes: Set<string>) {
+  #enterFiles(snippets: Set<string>) {
     const found = new Map<string, { name: string; extension: string }>();
-    for (const id of notes) {
+    for (const id of snippets) {
       const fragment = this.fragment(id);
       if (!fragment) continue;
       const visit = (parent: Y.XmlElement | Y.XmlFragment) => {
@@ -719,22 +719,22 @@ export class Notebook {
   }
 
   // =====================================================================
-  // Notes
+  // Snippets
   // =====================================================================
 
-  /** The notes, the newest first. */
-  get list(): NoteRecord[] {
-    return [...this.notes.values()].sort((a, b) =>
+  /** The snippets, the newest first. */
+  get list(): SnippetRecord[] {
+    return [...this.snippets.values()].sort((a, b) =>
       a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1,
     );
   }
 
   /**
-   * The notes whose words hold every word of what is asked, the newest
+   * The snippets whose words hold every word of what is asked, the newest
    * first; all of them where nothing is. Within a box where one is given,
    * and having every tag given.
    */
-  find(query: string, within: { box?: string | null; tags?: string[] } = {}): NoteRecord[] {
+  find(query: string, within: { box?: string | null; tags?: string[] } = {}): SnippetRecord[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const { box = null, tags = [] } = within;
     return this.list.filter(
@@ -745,22 +745,22 @@ export class Notebook {
     );
   }
 
-  note(id: string): NoteRecord | undefined {
-    return this.notes.get(id);
+  snippet(id: string): SnippetRecord | undefined {
+    return this.snippets.get(id);
   }
 
-  /** The text of a note, for an editor to write in. */
+  /** The text of a snippet, for an editor to write in. */
   fragment(id: string): Y.XmlFragment | null {
-    const body = this.yNotes.get(id)?.get('body');
+    const body = this.ySnippets.get(id)?.get('body');
     return body instanceof Y.XmlFragment ? body : null;
   }
 
   /**
-   * Makes a note, with one empty paragraph to write in, and gives its id.
-   * When it was made is kept to the thousandth of a second, so that notes
+   * Makes a snippet, with one empty paragraph to write in, and gives its id.
+   * When it was made is kept to the thousandth of a second, so that snippets
    * made one right after another stand in the order they were made.
    */
-  addNote(options: NewNote = {}): string {
+  addSnippet(options: NewSnippet = {}): string {
     const id = newId();
     this.transact(() => {
       const n = new Y.Map<unknown>();
@@ -782,24 +782,24 @@ export class Notebook {
       if (typeof options.width === 'number' && Number.isFinite(options.width))
         n.set('width', cardWidth(options.width));
       if (options.seen === false) n.set('seen', false);
-      this.yNotes.set(id, n);
+      this.ySnippets.set(id, n);
       paragraphWith(body, '', null);
     });
     return id;
   }
 
-  /** Deletes notes, and their links with them. */
-  deleteNotes(ids: string[]) {
+  /** Deletes snippets, and their links with them. */
+  deleteSnippets(ids: string[]) {
     this.transact(() => {
       for (const link of linksTouching(this.yLinks, new Set(ids))) this.yLinks.delete(link);
-      for (const id of ids) this.yNotes.delete(id);
+      for (const id of ids) this.ySnippets.delete(id);
     });
   }
 
   /**
-   * Makes the text of a note that is still empty what a document of the
-   * editor of the texts holds, as a note divided from another is filled.
-   * Gives whether it was filled: not where the note is not there, or holds
+   * Makes the text of a snippet that is still empty what a document of the
+   * editor of the texts holds, as a snippet divided from another is filled.
+   * Gives whether it was filled: not where the snippet is not there, or holds
    * something already.
    */
   fillFrom(id: string, doc: PMNode): boolean {
@@ -809,9 +809,9 @@ export class Notebook {
     return true;
   }
 
-  /** Names a note; with nothing, it has no name, and is shown by how it begins. */
+  /** Names a snippet; with nothing, it has no name, and is shown by how it begins. */
   setName(id: string, name: string) {
-    const n = this.yNotes.get(id);
+    const n = this.ySnippets.get(id);
     if (!n) return;
     const given = name.trim();
     if (given === str(n.get('name'))) return;
@@ -821,30 +821,30 @@ export class Notebook {
     });
   }
 
-  /** The text of a note to put something into: one that holds nothing but empty paragraphs is emptied first. */
-  #into(note: string): Y.XmlFragment | null {
-    const fragment = this.fragment(note);
+  /** The text of a snippet to put something into: one that holds nothing but empty paragraphs is emptied first. */
+  #into(snippet: string): Y.XmlFragment | null {
+    const fragment = this.fragment(snippet);
     if (fragment && fragment.length && holdsNothing(fragment)) fragment.delete(0, fragment.length);
     return fragment;
   }
 
-  /** Puts words at the end of a note: each line a paragraph of text, taken in a passage where one is given. */
-  addText(note: string, text: string, passage: string | null = null) {
+  /** Puts words at the end of a snippet: each line a paragraph of text, taken in a passage where one is given. */
+  addText(snippet: string, text: string, passage: string | null = null) {
     this.transact(() => {
-      const fragment = this.#into(note);
+      const fragment = this.#into(snippet);
       if (!fragment) return;
       for (const line of text.split(/\r?\n/).filter((l) => l.trim()))
         paragraphWith(fragment, line, passage);
     });
   }
 
-  /** Puts a figure of a picture at the end of a note, as the editor makes one. */
+  /** Puts a figure of a picture at the end of a snippet, as the editor makes one. */
   addFigure(
-    note: string,
+    snippet: string,
     file: { hash: string; name: string; extension: string; width?: number | null; alt?: string },
   ) {
     this.transact(() => {
-      const fragment = this.#into(note);
+      const fragment = this.#into(snippet);
       if (!fragment) return;
       const el = new Y.XmlElement('figure');
       const attrs: Record<string, unknown> = {
@@ -864,10 +864,10 @@ export class Notebook {
     });
   }
 
-  /** Puts a file that is no picture at the end of a note. */
-  addFile(note: string, file: { hash: string; name: string; extension: string }) {
+  /** Puts a file that is no picture at the end of a snippet. */
+  addFile(snippet: string, file: { hash: string; name: string; extension: string }) {
     this.transact(() => {
-      const fragment = this.#into(note);
+      const fragment = this.#into(snippet);
       if (!fragment) return;
       const el = new Y.XmlElement('file');
       el.setAttribute('hash', file.hash);
@@ -877,16 +877,16 @@ export class Notebook {
     });
   }
 
-  /** A note has been looked at: kept, and not undone. */
+  /** A snippet has been looked at: kept, and not undone. */
   lookedAt(id: string) {
-    const n = this.yNotes.get(id);
+    const n = this.ySnippets.get(id);
     if (n?.get('seen') !== false) return;
     this.doc.transact(() => n.delete('seen'), RECORD);
   }
 
-  /** Records what became of a piece of a note: kept, and not undone. */
-  went(note: string, went: Omit<Went, 'when'>) {
-    const n = this.yNotes.get(note);
+  /** Records what became of a piece of a snippet: kept, and not undone. */
+  went(snippet: string, went: Omit<Went, 'when'>) {
+    const n = this.ySnippets.get(snippet);
     if (!n) return;
     this.doc.transact(() => {
       let list = n.get('went');
@@ -944,13 +944,13 @@ export class Notebook {
     };
   }
 
-  /** The notes that hold something from a source, the newest first. */
-  notesOf(source: string): string[] {
+  /** The snippets that hold something from a source, the newest first. */
+  snippetsOf(source: string): string[] {
     return this.list.filter((n) => n.sources.includes(source)).map((n) => n.id);
   }
 
-  /** The notes that hold something whose source is, or has been made, a reference of the library, the newest first. */
-  notesFrom(reference: string): string[] {
+  /** The snippets that hold something whose source is, or has been made, a reference of the library, the newest first. */
+  snippetsFrom(reference: string): string[] {
     const sources = new Set(
       [...this.sources.values()].filter((s) => s.reference === reference).map((s) => s.id),
     );
@@ -1007,7 +1007,7 @@ export class Notebook {
     this.transact(() => this.yFiles.set(hash, plain({ ...f, source })));
   }
 
-  /** Keeps what was read in an image a note holds, in the place of what was read before: kept, and not undone. */
+  /** Keeps what was read in an image a snippet holds, in the place of what was read before: kept, and not undone. */
   setFileText(hash: string, text: string) {
     const f = this.yFiles.get(hash);
     if (!f || typeof f !== 'object' || f.text === text) return;
@@ -1015,27 +1015,27 @@ export class Notebook {
   }
 
   /** The words of a passage stay, and their mark goes: the passage was no taking. One step of undo. */
-  ownWords(note: string, passage: string) {
-    const fragment = this.fragment(note);
+  ownWords(snippet: string, passage: string) {
+    const fragment = this.fragment(snippet);
     if (fragment) this.transact(() => unmark(fragment, passage));
   }
 
-  /** How the words of a passage read now in a note: runs joined as the text has them, paragraphs by a line break. */
-  readsNow(note: string, passage: string): string {
-    const fragment = this.fragment(note);
+  /** How the words of a passage read now in a snippet: runs joined as the text has them, paragraphs by a line break. */
+  readsNow(snippet: string, passage: string): string {
+    const fragment = this.fragment(snippet);
     return fragment ? readsNow(fragment, passage) : '';
   }
 
-  /** Whether the words of a passage in a note read otherwise than when they were taken, whitespace at the ends apart. */
-  changedSince(note: string, passage: string): boolean {
+  /** Whether the words of a passage in a snippet read otherwise than when they were taken, whitespace at the ends apart. */
+  changedSince(snippet: string, passage: string): boolean {
     const p = this.passages.get(passage);
     if (!p) return false;
-    return this.readsNow(note, passage).trim() !== p.text.trim();
+    return this.readsNow(snippet, passage).trim() !== p.text.trim();
   }
 
-  /** The words of a passage in a note read again as when they were taken. One step of undo; gives whether there were any. */
-  bringBack(note: string, passage: string): boolean {
-    const fragment = this.fragment(note);
+  /** The words of a passage in a snippet read again as when they were taken. One step of undo; gives whether there were any. */
+  bringBack(snippet: string, passage: string): boolean {
+    const fragment = this.fragment(snippet);
     const p = this.passages.get(passage);
     if (!fragment || !p) return false;
     return this.transact(() => bringBack(fragment, passage, p.text));
@@ -1068,7 +1068,7 @@ Object.assign(
   boxChanges,
   placeChanges,
   tagChanges,
-  noteLinkChanges,
+  snippetLinkChanges,
   joinChanges,
   startChanges,
 );

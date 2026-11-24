@@ -13,7 +13,7 @@ const status = (change: Partial<SyncStatus>): SyncStatus => ({
   ...change,
 });
 
-describe('the line over the notes', () => {
+describe('the line over the snippets', () => {
   it('is not there before the status is known, nor where the device is in no home', () => {
     expect(lineOf(null)).toBeNull();
     expect(lineOf(status({ on: false, state: 'off', server: null }))).toBeNull();

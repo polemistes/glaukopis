@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * What the notes on the phone are narrowed to, in a sheet from the bottom:
-   * all notes or one box, the one in view marked; and the tags, each with
-   * how many notes have it, pressed on and off. Kept on the device as the
+   * What the snippets on the phone are narrowed to, in a sheet from the bottom:
+   * all snippets or one box, the one in view marked; and the tags, each with
+   * how many snippets have it, pressed on and off. Kept on the device as the
    * computer's page keeps them (`page-view.svelte.ts`). Of the computer's
    * other filters none is here.
    */

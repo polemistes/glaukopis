@@ -1,9 +1,9 @@
 /**
  * The logic of the page of the notebook (record 0101), apart from its
- * markup: which notes are selected, what a row of the list says of a note,
- * the sources of what a note holds and how one is given or changed, what
- * became of a note, a line to each project and kind; and from stage 2 what
- * is in view (a box or all notes, the tags that are on), the order notes
+ * markup: which snippets are selected, what a row of the list says of a snippet,
+ * the sources of what a snippet holds and how one is given or changed, what
+ * became of a snippet, a line to each project and kind; and from stage 2 what
+ * is in view (a box or all snippets, the tags that are on), the order snippets
  * are joined in, and the tags offered as a tag is typed.
  */
 
@@ -17,7 +17,7 @@ import { cleanTag } from './model/tags';
 import type {
   BoxRecord,
   NewSource,
-  NoteRecord,
+  SnippetRecord,
   Passage,
   Point,
   Source,
@@ -30,8 +30,8 @@ import type {
 // The rows of the list
 // =====================================================================
 
-/** What a row of the list says of a note. */
-export interface NoteRow {
+/** What a row of the list says of a snippet. */
+export interface SnippetRow {
   /** Its name, or how it begins; empty where it has neither. */
   title: string;
   /** Whether it has neither a name nor words. */
@@ -56,24 +56,24 @@ export function dayOf(iso: string): string {
   }).format(d);
 }
 
-/** The name of the first file or picture a note holds. */
-function firstFileName(note: NoteRecord): string {
-  for (const piece of note.pieces)
+/** The name of the first file or picture a snippet holds. */
+function firstFileName(snippet: SnippetRecord): string {
+  for (const piece of snippet.pieces)
     if ((piece.kind === 'file' || piece.kind === 'figure') && piece.name) return piece.name;
   return '';
 }
 
-/** A note in its row: by its name, else how it begins, else the name of the first file or picture it holds. */
-export function rowOf(note: NoteRecord): NoteRow {
-  const title = note.name || note.begins || firstFileName(note);
+/** A snippet in its row: by its name, else how it begins, else the name of the first file or picture it holds. */
+export function rowOf(snippet: SnippetRecord): SnippetRow {
+  const title = snippet.name || snippet.begins || firstFileName(snippet);
   return {
     title,
     empty: !title,
-    day: dayOf(note.made),
-    pictures: note.holds.pictures,
-    files: note.holds.files,
-    passages: note.holds.passages,
-    picture: note.picture,
+    day: dayOf(snippet.made),
+    pictures: snippet.holds.pictures,
+    files: snippet.holds.files,
+    passages: snippet.holds.passages,
+    picture: snippet.picture,
   };
 }
 
@@ -88,21 +88,21 @@ export interface Modifiers {
 }
 
 /**
- * The notes selected, in the order they were selected, as the library's
+ * The snippets selected, in the order they were selected, as the library's
  * list selects: a press chooses one, Ctrl adds or takes away, Shift takes
  * the range from where the last press was.
  */
-export class NoteSelection {
+export class SnippetSelection {
   ids = $state<string[]>([]);
   /** Where a range selected with Shift begins. */
   anchor: string | null = null;
 
-  /** The one note chosen; none where none or several are selected. */
+  /** The one snippet chosen; none where none or several are selected. */
   get single(): string | null {
     return this.ids.length === 1 ? this.ids[0] : null;
   }
 
-  /** The note selected last, which the keys move from. */
+  /** The snippet selected last, which the keys move from. */
   get focused(): string | null {
     return this.ids.length ? this.ids[this.ids.length - 1] : null;
   }
@@ -111,26 +111,26 @@ export class NoteSelection {
     return this.ids.includes(id);
   }
 
-  /** Selects one note alone. */
+  /** Selects one snippet alone. */
   only(id: string | null) {
     this.ids = id ? [id] : [];
     this.anchor = id;
   }
 
-  /** Selects these notes. */
+  /** Selects these snippets. */
   set(ids: string[]) {
     this.ids = [...ids];
     this.anchor = ids[ids.length - 1] ?? null;
   }
 
-  /** The notes in `order` from one to another, ending with the second. */
+  /** The snippets in `order` from one to another, ending with the second. */
   #range(order: string[], from: number, to: number): string[] {
     const [lo, hi] = from < to ? [from, to] : [to, from];
     const ids = order.slice(lo, hi + 1);
     return from < to ? ids : ids.reverse();
   }
 
-  /** A note pressed, with the keys held. */
+  /** A snippet pressed, with the keys held. */
   press(id: string, mods: Modifiers, order: string[]) {
     if (mods.shiftKey && this.anchor) {
       const a = order.indexOf(this.anchor);
@@ -150,7 +150,7 @@ export class NoteSelection {
 
   /**
    * A key pressed while the list has the focus: the arrows, Page Up and
-   * Down, Home and End move the choice, with Shift the range. Gives the note
+   * Down, Home and End move the choice, with Shift the range. Gives the snippet
    * moved to; none where the key moves nothing.
    */
   key(key: string, shift: boolean, order: string[], page = 10): string | null {
@@ -194,7 +194,7 @@ export class NoteSelection {
   }
 }
 
-/** The note to choose once these are deleted: the one after the last of them in the list, else the one before the first. */
+/** The snippet to choose once these are deleted: the one after the last of them in the list, else the one before the first. */
 export function neighbourOf(order: string[], removed: string[]): string | null {
   const gone = new Set(removed);
   const places = order.flatMap((id, i) => (gone.has(id) ? [i] : []));
@@ -210,20 +210,20 @@ export function neighbourOf(order: string[], removed: string[]): string | null {
 }
 
 // =====================================================================
-// The sources of a note
+// The sources of a snippet
 // =====================================================================
 
-/** A source of what a note holds, as a chip under its text: none, for what was taken in and has no source. */
+/** A source of what a snippet holds, as a chip under its text: none, for what was taken in and has no source. */
 export interface SourceChip {
   id: string | null;
   source: Source | null;
 }
 
-/** The sources of what a note holds, each once, in the order met. */
-export function chipsOf(notebook: Notebook, note: NoteRecord): SourceChip[] {
+/** The sources of what a snippet holds, each once, in the order met. */
+export function chipsOf(notebook: Notebook, snippet: SnippetRecord): SourceChip[] {
   const out: SourceChip[] = [];
   const seen = new Set<string | null>();
-  for (const id of note.sources) {
+  for (const id of snippet.sources) {
     const source = id ? (notebook.sources.get(id) ?? null) : null;
     const key = source ? source.id : null;
     if (seen.has(key)) continue;
@@ -233,15 +233,15 @@ export function chipsOf(notebook: Notebook, note: NoteRecord): SourceChip[] {
   return out;
 }
 
-/** What in a note has a source, or has none: its passages, and the files it holds by their hashes. */
+/** What in a snippet has a source, or has none: its passages, and the files it holds by their hashes. */
 export function takenFrom(
   notebook: Notebook,
-  note: NoteRecord,
+  snippet: SnippetRecord,
   source: string | null,
 ): { passages: Passage[]; files: string[] } {
   const passages: Passage[] = [];
   const files: string[] = [];
-  for (const m of metOf(note.pieces)) {
+  for (const m of metOf(snippet.pieces)) {
     if ('passage' in m) {
       const p = notebook.passages.get(m.passage);
       if (p && p.source === source) passages.push(p);
@@ -250,7 +250,7 @@ export function takenFrom(
   return { passages, files };
 }
 
-/** When the first of what a note took in was taken: the day a page given by hand was read. */
+/** When the first of what a snippet took in was taken: the day a page given by hand was read. */
 function firstTaken(notebook: Notebook, taken: { passages: Passage[]; files: string[] }): string {
   const times = [
     ...taken.passages.map((p) => p.taken),
@@ -320,15 +320,15 @@ function setFile(notebook: Notebook, hash: string, source: string | null) {
 
 /**
  * Saves what the window of a source says, in one step of undo, and gives
- * the source. For what had none in the note, the source is made and given
- * to every passage and file of the note that has none. A source that is
- * there is changed, for everything that came from it in any note; where
+ * the source. For what had none in the snippet, the source is made and given
+ * to every passage and file of the snippet that has none. A source that is
+ * there is changed, for everything that came from it in any snippet; where
  * its sort is another, a new source takes its place for the pieces of this
- * note, and the old one goes where nothing uses it any more.
+ * snippet, and the old one goes where nothing uses it any more.
  */
 export function saveSource(
   notebook: Notebook,
-  note: NoteRecord,
+  snippet: SnippetRecord,
   from: Source | null,
   given: GivenSource,
 ): string {
@@ -338,7 +338,7 @@ export function saveSource(
       notebook.changeSource(from.id, changeOf(given));
       return from.id;
     }
-    const taken = takenFrom(notebook, note, from?.id ?? null);
+    const taken = takenFrom(notebook, snippet, from?.id ?? null);
     const read = (from?.sort === 'web' && from.read) || firstTaken(notebook, taken) || nowIso();
     const made = notebook.addSource(newSourceOf(given, read));
     for (const p of taken.passages) notebook.setPassageSource(p.id, made);
@@ -352,10 +352,10 @@ export function saveSource(
 }
 
 // =====================================================================
-// What became of a note
+// What became of a snippet
 // =====================================================================
 
-/** A line of what became of a note: what it went into a project as. */
+/** A line of what became of a snippet: what it went into a project as. */
 export interface WentLine {
   what: Went['what'];
   /** The project, where it is known. */
@@ -368,7 +368,7 @@ export interface WentLine {
   element?: string;
 }
 
-/** What became of a note: one line to each project and kind, in the order they first went. */
+/** What became of a snippet: one line to each project and kind, in the order they first went. */
 export function wentLines(went: Went[], projects: ProjectInfo[]): WentLine[] {
   const lines = new Map<string, WentLine>();
   for (const w of went) {
@@ -390,24 +390,24 @@ export function wentLines(went: Went[], projects: ProjectInfo[]): WentLine[] {
 }
 
 // =====================================================================
-// What is in view: a box or all notes, and the tags that are on
+// What is in view: a box or all snippets, and the tags that are on
 // =====================================================================
 
-/** What notes are dragged as, from the list onto a box: their ids, in the order they stand. */
-export const NOTES_DRAGGED = 'notebook-notes';
+/** What snippets are dragged as, from the list onto a box: their ids, in the order they stand. */
+export const SNIPPETS_DRAGGED = 'notebook-notes';
 
 /** What a box is called: its name, or for the first while it has none, Unsorted. Reactive, as `t` is. */
 export function boxName(box: Pick<BoxRecord, 'id' | 'name'>): string {
   return box.name || (box.id === FIRST_BOX ? t('notebook-box-unsorted') : '');
 }
 
-/** The box in view: the one kept, where it is still there; the first where it is gone; none for all notes. */
+/** The box in view: the one kept, where it is still there; the first where it is gone; none for all snippets. */
 export function boxInView(kept: string | null, boxes: readonly BoxRecord[]): string | null {
   if (kept === null) return null;
   return boxes.some((b) => b.id === kept) ? kept : FIRST_BOX;
 }
 
-/** The tags that are on and that some note still has. */
+/** The tags that are on and that some snippet still has. */
 export function tagsInView(on: readonly string[], tags: readonly TagCount[]): string[] {
   return on.filter((tag) => tags.some((t) => t.tag === tag));
 }
@@ -448,14 +448,14 @@ export function dropBefore(
 export const SAME_LINE = 40;
 
 /**
- * Notes on a surface in the order they are read: by their places, top to
+ * Snippets on a surface in the order they are read: by their places, top to
  * bottom, then left to right, cards whose tops are within `SAME_LINE` of
- * the first card of a line standing in that line; after them the notes not
+ * the first card of a line standing in that line; after them the snippets not
  * yet put, as the strip has them (in the order given).
  */
-export function readingOrder(notes: readonly Pick<NoteRecord, 'id' | 'at'>[]): string[] {
-  const put = notes
-    .filter((n): n is Pick<NoteRecord, 'id'> & { at: Point } => !!n.at)
+export function readingOrder(snippets: readonly Pick<SnippetRecord, 'id' | 'at'>[]): string[] {
+  const put = snippets
+    .filter((n): n is Pick<SnippetRecord, 'id'> & { at: Point } => !!n.at)
     .sort((a, b) => a.at.y - b.at.y || a.at.x - b.at.x);
   const lines: (typeof put)[] = [];
   for (const n of put) {
@@ -464,24 +464,24 @@ export function readingOrder(notes: readonly Pick<NoteRecord, 'id' | 'at'>[]): s
     else lines.push([n]);
   }
   const read = lines.flatMap((line) => line.sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y));
-  return [...read.map((n) => n.id), ...notes.filter((n) => !n.at).map((n) => n.id)];
+  return [...read.map((n) => n.id), ...snippets.filter((n) => !n.at).map((n) => n.id)];
 }
 
-/** Notes in the order they stand in a list, top first: those of `ids` that are in it. */
+/** Snippets in the order they stand in a list, top first: those of `ids` that are in it. */
 export function inListOrder(order: readonly string[], ids: readonly string[]): string[] {
   const wanted = new Set(ids);
   return order.filter((id) => wanted.has(id));
 }
 
 // =====================================================================
-// The field of the tags of a note
+// The field of the tags of a snippet
 // =====================================================================
 
 /** How many tags the field offers at most. */
 export const OFFERED = 8;
 
 /**
- * The tags offered as a tag is typed: those there are, and the note has
+ * The tags offered as a tag is typed: those there are, and the snippet has
  * not, that begin with what is typed, then those that hold it, each as
  * words are sorted; none where nothing is typed. Case is not minded.
  */

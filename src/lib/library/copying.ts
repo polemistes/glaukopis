@@ -97,7 +97,7 @@ export function copyReferences(ids: string[]): Promise<boolean> {
  * document's language, alone: as the first citation of a document is
  * written, a note where the style makes one. The document is that of the
  * element the citation stands in; the works are the library's, or what the
- * project carries of them. With no project, as in a note of the notebook,
+ * project carries of them. With no project, as in a snippet of the notebook,
  * it is written as the writer's usual reference style writes it, in the
  * language new texts are given, of the library's works.
  */

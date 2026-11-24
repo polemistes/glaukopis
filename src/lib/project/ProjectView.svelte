@@ -105,7 +105,7 @@
   import { PROJECT } from './model/types';
   import { closesHere } from './elsewhere';
   import PicturePanel from './PicturePanel.svelte';
-  import NotesPanel from '$lib/notebook/NotesPanel.svelte';
+  import SnippetsPanel from '$lib/notebook/SnippetsPanel.svelte';
   import ReferencePanel from './ReferencePanel.svelte';
   import SideBySideButton from './SideBySideButton.svelte';
   import SideTabs from './SideTabs.svelte';
@@ -1375,7 +1375,7 @@
             onenter={(id) => activeApi?.show(id)}
           />
         {:else if kind === 'notes'}
-          <NotesPanel {project} head={tabs} onclose={() => documentPane.close()} />
+          <SnippetsPanel {project} head={tabs} onclose={() => documentPane.close()} />
         {:else}
           <ReferencePanel
             {project}

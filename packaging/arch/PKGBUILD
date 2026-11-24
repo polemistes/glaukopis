@@ -103,7 +103,9 @@ package_glaukopis() {
 
   cd "$srcdir/$pkgbase-$pkgver"
   install -Dm755 "$srcdir/target/release/glaukopis" "$pkgdir/usr/bin/glaukopis"
-  # A note written in a window of its own (record 0109): the same program, as glaukopis --note.
+  # A snippet written in a window of its own (record 0109): the same program, as glaukopis --snippet;
+  # glaukopis-note, as it was first called, is kept beside it and starts it by --note.
+  install -Dm755 packaging/linux/glaukopis-snippet "$pkgdir/usr/bin/glaukopis-snippet"
   install -Dm755 packaging/linux/glaukopis-note "$pkgdir/usr/bin/glaukopis-note"
   # What tells Firefox of the helper of the notebook's plugin, for everyone on
   # the computer: nobody who installs the package sets anything up (0102).

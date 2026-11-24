@@ -5,7 +5,7 @@
 
   const holders = new WeakMap<Notebook, TextHolder>();
 
-  /** The notebook as what holds the text of a note on the phone, with citing off: one for each notebook. */
+  /** The notebook as what holds the text of a snippet on the phone, with citing off: one for each notebook. */
   function holderFor(notebook: Notebook): TextHolder {
     let holder = holders.get(notebook);
     if (!holder) {
@@ -18,13 +18,13 @@
 
 <script lang="ts">
   /**
-   * A note, on the phone (stage 2 of `docs/plans/an-app-for-android.md`,
+   * A snippet, on the phone (stage 2 of `docs/plans/an-app-for-android.md`,
    * part D). At the top the row with Back, and More at its right end, which
    * opens a sheet with Redo and Delete. Under it, scrolled: the name in one
    * line, the tags, the box (a button that opens the sheet of the boxes),
-   * the text, and under the text the sources of what the note holds, each
+   * the text, and under the text the sources of what the snippet holds, each
    * opening the sheet of its source. At the foot, and so over the
-   * keyboard, the row of tools. A note shown is looked at; where it is
+   * keyboard, the row of tools. A snippet shown is looked at; where it is
    * there no more, deleted here or on another device, the view goes back.
    */
   import { onMount, tick, untrack } from 'svelte';
@@ -65,11 +65,11 @@
   }: { notebook: Notebook; id: string; fresh?: boolean } = $props();
 
   const holder = $derived(holderFor(notebook));
-  const note = $derived(notebook.note(id));
+  const snippet = $derived(notebook.snippet(id));
   const fragment = $derived(notebook.fragment(id));
-  const chips = $derived(note ? chipsOf(notebook, note) : []);
+  const chips = $derived(snippet ? chipsOf(notebook, snippet) : []);
   const box = $derived(
-    note ? (notebook.boxes.find((b) => b.id === note.box) ?? notebook.boxes[0]) : null,
+    snippet ? (notebook.boxes.find((b) => b.id === snippet.box) ?? notebook.boxes[0]) : null,
   );
 
   let text = $state<ReturnType<typeof RichText>>();
@@ -88,26 +88,26 @@
   // The name as it is typed: what is written in the notebook is trimmed, so
   // the field keeps its own words while they are written, and takes the
   // name anew where it is changed otherwise, as by undo or another device.
-  let name = $state(untrack(() => notebook.note(id)?.name ?? ''));
+  let name = $state(untrack(() => notebook.snippet(id)?.name ?? ''));
   $effect(() => {
-    const now = note?.name ?? '';
+    const now = snippet?.name ?? '';
     untrack(() => {
       if (now !== name.trim()) name = now;
     });
   });
 
-  // A note shown is looked at.
+  // A snippet shown is looked at.
   $effect(() => {
-    if (note && !note.seen) untrack(() => notebook.lookedAt(id));
+    if (snippet && !snippet.seen) untrack(() => notebook.lookedAt(id));
   });
 
-  // Where the note is there no more, the view goes back: once, and with
+  // Where the snippet is there no more, the view goes back: once, and with
   // nothing of its own lying over it, so that the arrow leaves the place.
-  // It goes up and does not go back: a note arrived at from outside, and
-  // deleted, shows the notes, and the app stays where it is.
+  // It goes up and does not go back: a snippet arrived at from outside, and
+  // deleted, shows the snippets, and the app stays where it is.
   let present = false;
   $effect(() => {
-    if (note) {
+    if (snippet) {
       present = true;
       return;
     }
@@ -122,7 +122,7 @@
     opened = null;
     await tick();
     const at = places.current;
-    if (at.at === 'note' && at.note === id) places.up();
+    if (at.at === 'note' && at.snippet === id) places.up();
   }
 
   const ICONS = {
@@ -144,12 +144,12 @@
     view.focus();
   }
 
-  /** Deletes the note, as a step of undo of its own, and says so with Undo; the view goes back as the note goes. */
+  /** Deletes the snippet, as a step of undo of its own, and says so with Undo; the view goes back as the snippet goes. */
   async function remove() {
     moreOpen = false;
     await tick();
     notebook.checkpoint();
-    notebook.deleteNotes([id]);
+    notebook.deleteSnippets([id]);
     notebook.checkpoint();
     toasts.show(
       {
@@ -167,7 +167,7 @@
   }
 
   /**
-   * Files chosen in the picker or photographed, taken into the note in their
+   * Files chosen in the picker or photographed, taken into the snippet in their
    * order, the first where the cursor was and the next after it. What could
    * not be taken is said once, when all are done, with the reasons, a line
    * each. After a photograph that was taken in the Android part is told, so
@@ -196,14 +196,14 @@
     if (from === 'photograph' && put) window.glaukopisAndroid?.photographed?.();
   }
 
-  /** A file put into the note in view as Picture or file puts one, for the scripts. */
+  /** A file put into the snippet in view as Picture or file puts one, for the scripts. */
   async function file(fileName: string, content64: string): Promise<void> {
     const bytes = fromBase64(content64);
     await takeIn([new File([bytes.slice()], fileName)], 'file', false);
   }
 
   /**
-   * A picture put into the note, as a paste puts one: taken in through the
+   * A picture put into the snippet, as a paste puts one: taken in through the
    * holder, with no source, and put where the cursor is, or at the end where
    * the text has no cursor. For the scripts; Picture or file and Photograph
    * go by `takeIn`, which takes any file and says what it says of itself.
@@ -217,7 +217,7 @@
     insertFigure(figure, at)(view.state, view.dispatch);
   }
 
-  // The scripts put a picture and a file into the note in view through the hooks of the phone's page.
+  // The scripts put a picture and a file into the snippet in view through the hooks of the phone's page.
   onMount(() => {
     if (!testing) return;
     const hooks = (window as unknown as { __glaukopisPhone?: Record<string, unknown> })
@@ -264,9 +264,9 @@
         }}
       />
 
-      {#if note}
+      {#if snippet}
         <TagsField
-          tags={note.tags}
+          tags={snippet.tags}
           all={notebook.tags}
           onadd={(tag) => {
             notebook.checkpoint();
@@ -361,10 +361,10 @@
     </div>
   </Sheet>
 
-  <BoxSheet {notebook} note={id} open={boxesOpen} onclose={() => (boxesOpen = false)} />
+  <BoxSheet {notebook} snippet={id} open={boxesOpen} onclose={() => (boxesOpen = false)} />
 
   {#if opened}
-    <SourceSheet {notebook} note={id} source={opened.source} onclose={() => (opened = null)} />
+    <SourceSheet {notebook} snippet={id} source={opened.source} onclose={() => (opened = null)} />
   {/if}
 </section>
 

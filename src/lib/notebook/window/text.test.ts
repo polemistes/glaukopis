@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile } from '$lib/api/notebook';
 import { bodySchema } from '$lib/editor/schema';
-import { isEmptyNote, isPictureEnding, noteTextOf, readNoteDoc } from './text';
+import { isEmptySnippet, isPictureEnding, snippetTextOf, readSnippetDoc } from './text';
 
 const PNG = 'a'.repeat(64);
 const PDF = 'b'.repeat(64);
@@ -35,7 +35,7 @@ const taken = (hash: string, name: string, shown: boolean): NotebookFile => ({
 
 const s = bodySchema;
 
-describe('the text of a note as the window hands it over', () => {
+describe('the text of a snippet as the window hands it over', () => {
   it('has the document, its words line by line, and each file it holds once', () => {
     const doc = s.node('doc', null, [
       s.node('paragraph', { kind: 'item' }, [s.text('One')]),
@@ -44,20 +44,20 @@ describe('the text of a note as the window hands it over', () => {
       s.node('file', { hash: PDF, name: 'letter.pdf', extension: 'pdf' }),
       s.node('file', { hash: PDF, name: 'letter.pdf', extension: 'pdf' }),
     ]);
-    const text = noteTextOf(doc);
+    const text = snippetTextOf(doc);
     expect(text.words).toBe('One\nTwo\nlines');
     expect(text.files).toEqual([
       { hash: PNG, name: 'owl.png' },
       { hash: PDF, name: 'letter.pdf' },
     ]);
     expect(s.nodeFromJSON(text.doc).eq(doc)).toBe(true);
-    expect(isEmptyNote(text)).toBe(false);
+    expect(isEmptySnippet(text)).toBe(false);
   });
 
-  it('is empty where it has no words and no file; a picture alone is a note', () => {
-    expect(isEmptyNote(noteTextOf(s.node('doc', null, [s.node('paragraph')])))).toBe(true);
-    expect(isEmptyNote({ words: ' \n ', files: [] })).toBe(true);
-    expect(isEmptyNote({ words: '', files: [{ hash: PNG, name: 'owl.png' }] })).toBe(false);
+  it('is empty where it has no words and no file; a picture alone is a snippet', () => {
+    expect(isEmptySnippet(snippetTextOf(s.node('doc', null, [s.node('paragraph')])))).toBe(true);
+    expect(isEmptySnippet({ words: ' \n ', files: [] })).toBe(true);
+    expect(isEmptySnippet({ words: '', files: [{ hash: PNG, name: 'owl.png' }] })).toBe(false);
   });
 
   it('shows as pictures the files a figure shows as they are', () => {
@@ -66,7 +66,7 @@ describe('the text of a note as the window hands it over', () => {
   });
 });
 
-describe('the text of a note as the application reads it', () => {
+describe('the text of a snippet as the application reads it', () => {
   const files = new Map([
     [PNG, taken(PNG, 'owl.png', true)],
     [PDF, taken(PDF, 'letter.pdf', false)],
@@ -78,7 +78,7 @@ describe('the text of a note as the application reads it', () => {
       s.node('figure', { file: PNG, extension: 'png', name: 'owl.png' }),
       s.node('file', { hash: PDF, name: 'letter.pdf', extension: 'pdf' }),
     ]);
-    expect(readNoteDoc(doc.toJSON(), files)!.eq(doc)).toBe(true);
+    expect(readSnippetDoc(doc.toJSON(), files)!.eq(doc)).toBe(true);
   });
 
   it('reads a box of rich text with what it holds, and none that is left empty or stands within another', () => {
@@ -89,7 +89,7 @@ describe('the text of a note as the application reads it', () => {
         s.node('figure', { file: PNG, extension: 'png', name: 'owl.png' }),
       ]),
     ]);
-    expect(readNoteDoc(doc.toJSON(), files)!.eq(doc)).toBe(true);
+    expect(readSnippetDoc(doc.toJSON(), files)!.eq(doc)).toBe(true);
     const emptied = {
       type: 'doc',
       content: [
@@ -100,8 +100,8 @@ describe('the text of a note as the application reads it', () => {
         },
       ],
     };
-    expect(readNoteDoc(emptied, files)!.childCount).toBe(1);
-    // A box in a box is no text of the schema: the note is then read by its words.
+    expect(readSnippetDoc(emptied, files)!.childCount).toBe(1);
+    // A box in a box is no text of the schema: the snippet is then read by its words.
     const nested = {
       type: 'doc',
       content: [
@@ -116,7 +116,7 @@ describe('the text of a note as the application reads it', () => {
         },
       ],
     };
-    expect(readNoteDoc(nested, files)).toBeNull();
+    expect(readSnippetDoc(nested, files)).toBeNull();
   });
 
   it('leaves out a picture or a file that was not taken in, and a row that is left empty', () => {
@@ -130,7 +130,7 @@ describe('the text of a note as the application reads it', () => {
         { type: 'figure', attrs: { file: PDF } },
       ],
     };
-    const read = readNoteDoc(json, files)!;
+    const read = readSnippetDoc(json, files)!;
     expect(read.childCount).toBe(1);
     expect(read.textContent).toBe('Words');
   });
@@ -138,9 +138,9 @@ describe('the text of a note as the application reads it', () => {
   it('reads nothing of what is too deep, and nothing of what is no document', () => {
     let deep: unknown = { type: 'text', text: 'x' };
     for (let i = 0; i < 100; i++) deep = { type: 'paragraph', content: [deep] };
-    expect(readNoteDoc({ type: 'doc', content: [deep] }, files)).toBe(null);
-    expect(readNoteDoc({ type: 'paragraph' }, files)).toBe(null);
-    expect(readNoteDoc({ type: 'doc', content: [] }, files)).toBe(null);
-    expect(readNoteDoc('doc', files)).toBe(null);
+    expect(readSnippetDoc({ type: 'doc', content: [deep] }, files)).toBe(null);
+    expect(readSnippetDoc({ type: 'paragraph' }, files)).toBe(null);
+    expect(readSnippetDoc({ type: 'doc', content: [] }, files)).toBe(null);
+    expect(readSnippetDoc('doc', files)).toBe(null);
   });
 });

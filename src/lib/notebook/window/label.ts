@@ -1,6 +1,6 @@
 /**
  * Which page a window shows: the window the shell labels `note` is the
- * window of a note (record 0109), whose page is `mount.ts`; every other is
+ * window of a snippet (record 0109), whose page is `mount.ts`; every other is
  * the application's. Kept apart from the page itself, so that knowing
  * which loads neither.
  */
@@ -8,14 +8,14 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { inTauri } from '$lib/api/backend';
 
-/** The label the shell gives the window of a note (`NOTE_WINDOW` in `src-tauri/src/lib.rs`). */
-export const NOTE_WINDOW = 'note';
+/** The label the shell gives the window of a snippet (`SNIPPET_WINDOW` in `src-tauri/src/lib.rs`). */
+export const SNIPPET_WINDOW = 'note';
 
-/** Whether the page is that of the window of a note. */
-export function isNoteWindow(): boolean {
+/** Whether the page is that of the window of a snippet. */
+export function isSnippetWindow(): boolean {
   if (!inTauri) return false;
   try {
-    return getCurrentWindow().label === NOTE_WINDOW;
+    return getCurrentWindow().label === SNIPPET_WINDOW;
   } catch {
     return false;
   }

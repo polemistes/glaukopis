@@ -1,9 +1,9 @@
 /**
- * The notebook as the holder of the texts of its notes: what an editor asks
+ * The notebook as the holder of the texts of its snippets: what an editor asks
  * of whatever holds its text (`editor/holder.ts`), answered in the
- * notebook's own small way (record 0101). A note is no element and stands
+ * notebook's own small way (record 0101). A snippet is no element and stands
  * in no document: what is asked by element is answered as it holds for
- * every note. One holder for each notebook, the same whenever asked for.
+ * every snippet. One holder for each notebook, the same whenever asked for.
  */
 
 import { Fragment, Slice, type Mark, type Node, type NodeType } from 'prosemirror-model';
@@ -24,7 +24,7 @@ import { takenLines } from './taken-lines';
 
 const holders = new WeakMap<Notebook, TextHolder>();
 
-/** The notebook as what holds the texts of its notes. */
+/** The notebook as what holds the texts of its snippets. */
 export function holderOfNotebook(notebook: Notebook): TextHolder {
   let holder = holders.get(notebook);
   if (!holder) {

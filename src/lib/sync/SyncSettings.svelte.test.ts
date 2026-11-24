@@ -204,7 +204,7 @@ describe('the synchronization in the settings', () => {
   });
 
   describe('the question before it stops', () => {
-    it('is the phone’s for the last device that takes the notes', async () => {
+    it('is the phone’s for the last device that takes the snippets', async () => {
       const { stop } = await setUp({ takes: 'notes', status: ON });
       const question = await stop();
       expect(question?.title).toBe('Stop synchronizing on this device?');

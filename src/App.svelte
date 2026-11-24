@@ -67,7 +67,7 @@
     // Whether a newer version is out, asked once, by the first window (record 0099).
     if (!madeAfterTheFirst()) void askIfToldHere();
     // What lies in the notebook's inbox is taken in by the first window: what the plugin for
-    // Firefox handed over (record 0102), and the notes of the window of a note (record 0109).
+    // Firefox handed over (record 0102), and the snippets of the window of a snippet (record 0109).
     if (!madeAfterTheFirst()) watchInbox();
   });
 
@@ -332,7 +332,7 @@
       // (The book in the row goes to whichever of the library's three was shown last.)
       library: () => go(router.lastReferences ?? { view: 'library' }),
       files: () => go(router.lastFiles ?? { view: 'files' }),
-      // To the notebook, at the note chosen in it when it was left.
+      // To the notebook, at the snippet chosen in it when it was left.
       notebook: () => go(router.lastNotebook ?? { view: 'notebook' }),
       settings: () => settingsUi.toggle(),
       // The user's guide, at the part about where one is.
