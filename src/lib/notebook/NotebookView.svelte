@@ -433,6 +433,11 @@
     void tick().then(() => editor?.focusText());
   }
 
+  /** Opens a stack alone, in the middle of the page. */
+  function openStack(id: string) {
+    selection.only(id);
+  }
+
   function closeSnippet() {
     opened = null;
   }
@@ -777,6 +782,7 @@
                 camera={pageView.cameraOf(box)}
                 oncamera={(camera) => pageView.setCamera(box, camera)}
                 onopen={openSnippet}
+                onopenstack={openStack}
                 ondelete={remove}
                 oncontext={(event, ids) => context(event, ids, 'surface')}
               />

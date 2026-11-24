@@ -137,6 +137,28 @@ notebook-surface-new-note-here = Ny snutt her
 notebook-surface-show-all = Vis alt
 notebook-surface-link-handle = Dra til en annen snutt for å lenke dem
 
+## Bunker (docs/plans/snippets-and-stacks.md, stage 2)
+
+notebook-make-stack = Lag bunke
+notebook-take-apart = Løs opp
+notebook-stack-fold = Fold sammen
+notebook-stack-unfold = Fold ut
+notebook-stack-menu = Meny
+notebook-stack-count = { $count ->
+    [one] Én snutt
+   *[other] { $count } snutter
+}
+notebook-stack-deleted = { $count ->
+    [one] Bunken er slettet
+   *[other] { $count } bunker er slettet
+}
+notebook-deleted-together = { $count } snutter og bunker er slettet
+notebook-in-stack = I { $name }
+notebook-stack-back = Tilbake
+notebook-stack-path = Hvor bunken ligger
+notebook-stack-name = Navnet på bunken
+notebook-stack-empty = Ingenting i denne bunken
+
 ## Å finne, og starttekster
 
 notebook-filters = Filtrer

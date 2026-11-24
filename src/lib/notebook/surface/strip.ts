@@ -5,7 +5,7 @@
 
 import type { DragPayload } from '$lib/ui/drag.svelte';
 import type { Notebook } from '../model/notebook.svelte';
-import type { SnippetRecord } from '../model/types';
+import type { SnippetRecord, StackRecord } from '../model/types';
 
 /** What is dragged from the strip, for what takes it. */
 export const SNIPPET_UNPLACED = 'notebook-unplaced';
@@ -41,4 +41,49 @@ export function partSnippets(
     else unplaced.push(snippet);
   }
   return { placed: placed.reverse(), unplaced };
+}
+
+/**
+ * The stacks of a box that lie loose in it, parted as its snippets are: those
+ * whose columns lie on its surface (the oldest first) and those that stand
+ * at its edge (the newest first).
+ */
+export function partStacks(
+  stacks: Iterable<StackRecord>,
+  box: string,
+): { placed: StackRecord[]; unplaced: StackRecord[] } {
+  const placed: StackRecord[] = [];
+  const unplaced: StackRecord[] = [];
+  for (const stack of stacks) {
+    if (stack.box !== box || stack.in !== null) continue;
+    if (stack.at) placed.push(stack);
+    else unplaced.push(stack);
+  }
+  const older = (a: StackRecord, b: StackRecord) =>
+    a.made === b.made ? (a.id < b.id ? -1 : 1) : a.made < b.made ? -1 : 1;
+  return { placed: placed.sort(older), unplaced: unplaced.sort((a, b) => older(b, a)) };
+}
+
+/** What stands at the edge of a surface: a snippet, or a stack with its name and count. */
+export type EdgeItem =
+  | { kind: 'snippet'; id: string; snippet: SnippetRecord }
+  | { kind: 'stack'; id: string; stack: StackRecord };
+
+/** The snippets and stacks at the edge of a surface, one list, the newest first. */
+export function edgeOf(
+  snippets: readonly SnippetRecord[],
+  stacks: readonly StackRecord[],
+): EdgeItem[] {
+  const items: (EdgeItem & { made: string })[] = [
+    ...snippets.map((snippet) => ({
+      kind: 'snippet' as const,
+      id: snippet.id,
+      snippet,
+      made: snippet.made,
+    })),
+    ...stacks.map((stack) => ({ kind: 'stack' as const, id: stack.id, stack, made: stack.made })),
+  ];
+  return items
+    .sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1))
+    .map(({ made: _made, ...item }) => item as EdgeItem);
 }

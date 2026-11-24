@@ -58,6 +58,7 @@ function setUp(fill: (nb: NotebookType) => void) {
   // Kept as the page keeps it, so that the surface follows what it is set to.
   let selection = $state<string[]>([]);
   const opened: string[] = [];
+  const openedAlone: string[] = [];
   const deleted: string[][] = [];
   const context: string[][] = [];
   const target = document.body.appendChild(document.createElement('div'));
@@ -74,6 +75,7 @@ function setUp(fill: (nb: NotebookType) => void) {
       },
       camera: { cx: 0, cy: 0, k: 1 },
       onopen: (id: string) => opened.push(id),
+      onopenstack: (id: string) => openedAlone.push(id),
       ondelete: (ids: string[]) => deleted.push(ids),
       oncontext: (_e: MouseEvent, ids: string[]) => context.push(ids),
     },
@@ -89,10 +91,12 @@ function setUp(fill: (nb: NotebookType) => void) {
     target,
     viewport,
     opened,
+    openedAlone,
     deleted,
     context,
     selection: () => selection,
     card: (id: string) => target.querySelector<HTMLElement>(`[data-card="${id}"]`),
+    column: (id: string) => target.querySelector<HTMLElement>(`[data-stack-column="${id}"]`),
   };
 }
 
@@ -402,5 +406,136 @@ describe('the surface of a box', () => {
     pointer(s.card(b)!, 'pointerdown', 910, 410);
     pointer(s.card(b)!, 'pointerup', 910, 410);
     expect(s.selection()).toEqual([b]);
+  });
+
+  it('draws a stack as a column under its head, its cards one under another and its stacks set in', () => {
+    let a = '';
+    let b = '';
+    let c = '';
+    let outer = '';
+    let inner = '';
+    const s = setUp((nb) => {
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 0, y: 200 } });
+      c = nb.addSnippet({ name: 'C', at: { x: 0, y: 400 } });
+      inner = nb.stack([c])!;
+      outer = nb.stack([a, b, inner])!;
+      nb.renameStack(outer, 'Owls');
+    });
+    const column = s.column(outer)!;
+    expect(column.querySelector('.name')!.textContent).toBe('Owls');
+    expect(column.querySelector('[data-stack-count]')!.textContent).toBe('3');
+    expect(s.column(inner)!.querySelector('.name')!.textContent).toBe('Stack');
+    // Laid where the first lay: its head, then its cards one under another, then the stack in it set in.
+    expect(column.style.transform).toBe('translate(0px, 0px)');
+    const at = (el: HTMLElement) =>
+      /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(el.style.transform)!.slice(1).map(Number);
+    const [ax, ay] = at(s.card(a)!);
+    const [, by] = at(s.card(b)!);
+    const [ix, iy] = at(s.column(inner)!);
+    expect(ax).toBeGreaterThan(0);
+    expect(ay).toBeGreaterThanOrEqual(40);
+    expect(by).toBeGreaterThan(ay);
+    expect(iy).toBeGreaterThan(by);
+    expect(ix).toBeGreaterThan(ax);
+    expect(s.card(c)).not.toBeNull();
+    // Folded, it is its head alone.
+    s.column(outer)!.querySelector<HTMLElement>('[data-stack-fold]')!.click();
+    flushSync();
+    expect(s.nb.stacks.get(outer)!.folded).toBe(true);
+    expect(s.card(a)).toBeNull();
+    expect(s.column(inner)).toBeNull();
+    expect(s.column(outer)!.hasAttribute('data-folded')).toBe(true);
+  });
+
+  it('draws a long stack folded, never a card for each, and opens it alone by two presses on its head', () => {
+    let stack = '';
+    const s = setUp((nb) => {
+      const ids = Array.from({ length: 30 }, (_, i) => nb.addSnippet({ name: `S${i}` }));
+      stack = nb.stack(ids)!;
+      nb.place([{ id: stack, at: { x: 0, y: 0 } }]);
+    });
+    expect(s.column(stack)!.hasAttribute('data-folded')).toBe(true);
+    expect(s.column(stack)!.querySelector('[data-stack-count]')!.textContent).toBe('30');
+    expect(s.target.querySelectorAll('[data-card]')).toHaveLength(0);
+    // A long stack has no fold to open it by.
+    expect(s.column(stack)!.querySelector('[data-stack-fold]')).toBeNull();
+    s.column(stack)!
+      .querySelector('[data-stack-head]')!
+      .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(s.openedAlone).toEqual([stack]);
+  });
+
+  it('puts a card dropped on a column between the two cards pointed at, and takes one dragged out onto the ground out', () => {
+    let a = '';
+    let b = '';
+    let loose = '';
+    let stack = '';
+    const s = setUp((nb) => {
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 0, y: 200 } });
+      loose = nb.addSnippet({ name: 'Loose', at: { x: 400, y: 0 } });
+      stack = nb.stack([a, b])!;
+    });
+    // Cards are as high as usual here (jsdom measures nothing): A from 40 to 160, B from 170.
+    const card = s.card(loose)!;
+    pointer(card, 'pointerdown', 910, 410);
+    pointer(card, 'pointermove', 560, 570);
+    expect(s.target.querySelector('[data-drop-line]')).not.toBeNull();
+    pointer(card, 'pointerup', 560, 570);
+    expect(s.nb.stacks.get(stack)!.snippets).toEqual([a, loose, b]);
+    expect(s.nb.snippet(loose)!.at).toBeNull();
+    expect(s.target.querySelector('[data-drop-line]')).toBeNull();
+    // Dragged out of the column onto the ground, it lies there, out of the stack.
+    const inside = s.card(b)!;
+    const [x, y] = /translate\(([-\d.]+)px, ([-\d.]+)px\)/
+      .exec(inside.style.transform)!
+      .slice(1)
+      .map(Number);
+    pointer(inside, 'pointerdown', 520 + x, 420 + y);
+    pointer(inside, 'pointermove', 920 + x, 420 + y);
+    pointer(inside, 'pointerup', 920 + x, 420 + y);
+    expect(s.nb.snippet(b)!.in).toBeNull();
+    expect(s.nb.snippet(b)!.at).toEqual({ x: x + 400, y });
+    expect(s.nb.stacks.get(stack)!.snippets).toEqual([a, loose]);
+    s.nb.undo();
+    expect(s.nb.snippet(b)!.in).toBe(stack);
+  });
+
+  it('makes nothing of a card dropped on a loose card: it lies where it is let go', () => {
+    let a = '';
+    let b = '';
+    const s = setUp((nb) => {
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 400, y: 0 } });
+    });
+    pointer(s.card(b)!, 'pointerdown', 910, 410);
+    pointer(s.card(b)!, 'pointermove', 530, 430);
+    pointer(s.card(b)!, 'pointerup', 530, 430);
+    expect(s.nb.stacks.size).toBe(0);
+    expect(s.nb.snippet(b)!.at).toEqual({ x: 20, y: 20 });
+    expect(s.nb.snippet(a)!.in).toBeNull();
+  });
+
+  it('moves a stack whole by its head, and shows stacks not placed in the strip with their counts', () => {
+    let a = '';
+    let stack = '';
+    let waiting = '';
+    const s = setUp((nb) => {
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      stack = nb.stack([a])!;
+      waiting = nb.stack([nb.addSnippet({ name: 'B' }), nb.addSnippet({ name: 'C' })])!;
+      nb.renameStack(waiting, 'Later');
+    });
+    const head = s.column(stack)!.querySelector('[data-stack-head]')!;
+    pointer(head, 'pointerdown', 510, 410);
+    pointer(head, 'pointermove', 610, 460);
+    pointer(head, 'pointerup', 610, 460);
+    expect(s.nb.stacks.get(stack)!.at).toEqual({ x: 100, y: 50 });
+    expect(s.nb.snippet(a)!.in).toBe(stack);
+    const item = s.target.querySelector<HTMLElement>(`[data-unplaced="${waiting}"]`)!;
+    expect(item.hasAttribute('data-unplaced-stack')).toBe(true);
+    expect(item.querySelector('.title')!.textContent).toBe('Later');
+    expect(item.querySelector('.count')!.textContent).toBe('2');
   });
 });

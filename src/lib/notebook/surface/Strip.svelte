@@ -1,24 +1,26 @@
 <script lang="ts">
   /**
-   * The strip at the left edge of a surface: the snippets of the box that are
-   * not yet put anywhere, the newest on top, each a small card with its name
-   * or how it begins and its first picture. What is pressed here is selected
+   * The strip at the left edge of a surface: the snippets and the stacks of
+   * the box that are not yet put anywhere, the newest on top, a snippet as a
+   * small card with its name or how it begins and its first picture, a
+   * stack as a row with its name and how many it holds. What is pressed here is selected
    * as cards are, with Ctrl and Shift (the surface says how); any of those
    * selected dragged from here takes all of them, in the order they stand,
    * with the application's own dragging (`ui/drag.svelte.ts`); a card let go
    * over the strip is taken off the ground, which the surface sees for
    * itself.
    */
+  import Layers from '@lucide/svelte/icons/layers';
   import Thumb from '$lib/files/Thumb.svelte';
-  import { t } from '$lib/i18n';
+  import { languages, t } from '$lib/i18n';
   import { startDrag } from '$lib/ui/drag.svelte';
   import type { Notebook } from '../model/notebook.svelte';
   import type { SnippetRecord } from '../model/types';
-  import { SNIPPET_UNPLACED, type UnplacedPayload } from './strip';
+  import { SNIPPET_UNPLACED, type EdgeItem, type UnplacedPayload } from './strip';
 
   interface Props {
     notebook: Notebook;
-    snippets: SnippetRecord[];
+    items: EdgeItem[];
     selection: string[];
     /** A card of the ground is being moved over the strip, and would be taken off. */
     taking: boolean;
@@ -32,11 +34,13 @@
     /** A press without a key, not a drag: the one pressed alone is selected. */
     onalone: (id: string) => void;
     onopen: (id: string) => void;
+    /** Two presses on a stack: opened alone. */
+    onopenstack: (id: string) => void;
   }
 
   let {
     notebook,
-    snippets,
+    items,
     selection,
     taking,
     offered = false,
@@ -45,6 +49,7 @@
     onpress,
     onalone,
     onopen,
+    onopenstack,
   }: Props = $props();
 
   const selected = $derived(new Set(selection));
@@ -57,18 +62,22 @@
     );
   }
 
-  function press(event: PointerEvent, snippet: SnippetRecord) {
+  function itemTitle(item: EdgeItem): string {
+    return item.kind === 'stack' ? item.stack.name || t('notebook-stack') : titleOf(item.snippet);
+  }
+
+  function press(event: PointerEvent, item: EdgeItem) {
     if (event.button !== 0) return;
     event.stopPropagation();
-    if (!onpress(event, snippet.id)) return;
+    if (!onpress(event, item.id)) return;
     startDrag(event, () => {
       // What is selected when the drag begins, in the order it stands here.
-      const ids = snippets.filter((n) => selection.includes(n.id)).map((n) => n.id);
-      if (!ids.includes(snippet.id)) return null;
+      const ids = items.filter((n) => selection.includes(n.id)).map((n) => n.id);
+      if (!ids.includes(item.id)) return null;
       return {
         kind: SNIPPET_UNPLACED,
         data: { notebook, ids } satisfies UnplacedPayload,
-        label: ids.length === 1 ? titleOf(snippet) : t('notebook-selected', { count: ids.length }),
+        label: ids.length === 1 ? itemTitle(item) : t('notebook-selected', { count: ids.length }),
       };
     });
   }
@@ -77,32 +86,46 @@
 <div bind:this={element} class="strip" class:taking class:offered data-strip>
   <div class="heading">{t('notebook-surface-not-placed')}</div>
   <div class="column">
-    {#each snippets as snippet (snippet.id)}
-      {@const title = titleOf(snippet)}
+    {#each items as item (item.id)}
+      {@const title = itemTitle(item)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
       <div
-        id={domPrefix + snippet.id}
+        id={domPrefix + item.id}
         class="item"
-        class:selected={selected.has(snippet.id)}
+        class:stack={item.kind === 'stack'}
+        class:selected={selected.has(item.id)}
         role="option"
-        aria-selected={selected.has(snippet.id)}
+        aria-selected={selected.has(item.id)}
         aria-label={title}
-        data-unplaced={snippet.id}
-        onpointerdown={(e) => press(e, snippet)}
+        data-unplaced={item.id}
+        data-unplaced-stack={item.kind === 'stack' ? '' : undefined}
+        onpointerdown={(e) => press(e, item)}
         onclick={(e) => {
-          if (!e.shiftKey && !e.ctrlKey && !e.metaKey) onalone(snippet.id);
+          if (!e.shiftKey && !e.ctrlKey && !e.metaKey) onalone(item.id);
         }}
         ondblclick={(e) => {
           e.stopPropagation();
-          onopen(snippet.id);
+          if (item.kind === 'stack') onopenstack(item.id);
+          else onopen(item.id);
         }}
       >
-        {#if snippet.picture}
-          <div class="picture">
-            <Thumb hash={snippet.picture.hash} extension={snippet.picture.extension} small />
-          </div>
+        {#if item.kind === 'stack'}
+          <span class="sign"><Layers size={15} strokeWidth={1.7} /></span>
+          <span class="title truncate" class:faint={!item.stack.name}>{title}</span>
+          <span class="count">{item.stack.count.toLocaleString(languages.current)}</span>
+        {:else}
+          {#if item.snippet.picture}
+            <div class="picture">
+              <Thumb
+                hash={item.snippet.picture.hash}
+                extension={item.snippet.picture.extension}
+                small
+              />
+            </div>
+          {/if}
+          <span class="title" class:faint={!item.snippet.name && !item.snippet.begins}>{title}</span
+          >
         {/if}
-        <span class="title" class:faint={!snippet.name && !snippet.begins}>{title}</span>
       </div>
     {/each}
   </div>
@@ -183,6 +206,22 @@
     overflow: hidden;
     overflow-wrap: anywhere;
     color: var(--ink);
+  }
+  .item.stack .title {
+    display: block;
+    flex: 1;
+    font-weight: 550;
+  }
+  .sign {
+    display: inline-flex;
+    flex: none;
+    color: var(--ink-3);
+  }
+  .count {
+    flex: none;
+    font-size: var(--text-xs);
+    color: var(--ink-4);
+    font-variant-numeric: tabular-nums;
   }
   .title.faint {
     font-style: italic;
