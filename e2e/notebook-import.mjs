@@ -118,9 +118,18 @@ const stripNames = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-surface] [data-strip] [data-unplaced]')).map((i) => i.getAttribute('aria-label'))`,
   );
-/** What the snippet shown holds: its words, whether they are taken in, its pictures drawn, and its sources. */
-const noteShown = (app) =>
-  app.exec(`
+/**
+ * What the snippet shown holds: its words, whether they are taken in, its
+ * pictures drawn, and its sources as the list From under it says them,
+ * opened where it is folded: of each what it says (`words`) and every line
+ * by its name (`lines`).
+ */
+async function noteShown(app) {
+  if (await app.exists('[data-from-fold][aria-expanded="false"]')) {
+    await app.click('[data-from-fold]');
+    await sleep(200);
+  }
+  return app.exec(`
     const text = document.querySelector('[data-note-text] .ProseMirror');
     const images = text ? Array.from(text.querySelectorAll('img')) : [];
     return {
@@ -129,8 +138,13 @@ const noteShown = (app) =>
       pictures: images.length,
       drawn: images.filter((i) => i.complete && i.naturalWidth > 0).length,
       ticks: text ? Array.from(text.querySelectorAll('p[data-kind="todo"]')).map((p) => p.hasAttribute('data-done')) : [],
-      sources: Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => ({ words: c.textContent.trim(), detail: c.title ?? '' })),
+      sources: Array.from(document.querySelectorAll('[data-snippet-from] [data-source]')).map((c) => {
+        const lines = {};
+        for (const dt of c.querySelectorAll('dt')) lines[dt.textContent.trim()] = dt.nextElementSibling?.textContent.trim() ?? '';
+        return { words: c.textContent.replace(/\\s+/g, ' ').trim(), lines };
+      }),
     };`);
+}
 /** What the document of Snippets holds, as the page reads it (its test hook). */
 const held = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
 /** Opens a snippet by its id, through the place, and waits for its text. */
@@ -250,8 +264,10 @@ try {
   } else check('the box is shown as its list', true);
   const rows = await until(() => titles(app), (r) => r.some((x) => x.includes("Athena's owl")) && r.includes('Glaux'));
   check('the list of the box has Athena and Glaux', rows.some((r) => r.includes("Athena's owl")) && rows.includes('Glaux'), rows.join(' | '));
+  // Of the snippets: a stack, Night here, is no snippet and is neither looked at nor not.
   const dotted = await app.exec(`return document.querySelectorAll('${ROWS}[data-unseen]').length`);
-  check('none of them has been looked at', dotted >= 2 && dotted === rows.length, `${dotted} of ${rows.length}`);
+  const snippetRows = await app.exec(`return document.querySelectorAll('${ROWS}[data-note]').length`);
+  check('none of them has been looked at', dotted >= 2 && dotted === snippetRows, `${dotted} of ${snippetRows}`);
 
   // ---- the snippet clipped from a page ----
   await chooseNote(app, "Athena's owl");
@@ -260,7 +276,7 @@ try {
   check('no word of it is marked as taken in', !athena.taken);
   check(
     'whose source is the page',
-    athena.sources.length === 1 && athena.sources[0].detail.includes(PAGE),
+    athena.sources.length === 1 && athena.sources[0].lines.Address === PAGE,
     JSON.stringify(athena.sources),
   );
   const tagsOf = await app.exec(
@@ -285,7 +301,7 @@ try {
   await chooseNote(app, 'Glaux');
   const glaux = await noteShown(app);
   check('the note that links holds its words', glaux.words.includes('Glaux is the little owl'), glaux.words);
-  check('its own words, with no source', !glaux.taken && glaux.sources.every((s) => !/owls\.example/.test(s.detail)), JSON.stringify(glaux.sources));
+  check('its own words, with no source', !glaux.taken && glaux.sources.every((s) => !/owls\.example/.test(s.words)), JSON.stringify(glaux.sources));
 
   await app.screenshot('notebook-import-6-linked');
 
