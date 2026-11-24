@@ -313,7 +313,7 @@ describe('a snippet written in a window of its own', () => {
     });
   });
 
-  it('what the window does not make is left out: a citation, a snippet, a formula, a mark of its own', () => {
+  it('what the window does not make is left out: a citation, a note, a formula, a mark of its own', () => {
     const nb = new Notebook();
     const harmful = {
       type: 'doc',

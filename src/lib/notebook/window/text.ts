@@ -7,7 +7,7 @@
  * the snippets of the notebook are; what is read of it is what the window
  * makes: paragraphs of every kind with the lists among them, line breaks,
  * the marks of words, links, pictures and files, and boxes of rich text
- * around any of them. A citation, a snippet, a formula, a cross-reference, a
+ * around any of them. A citation, a note, a formula, a cross-reference, a
  * table and the like are left out.
  */
 

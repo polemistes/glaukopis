@@ -181,7 +181,7 @@ export function eachBlock(blocks: Block[], visit: (block: Block) => void) {
   }
 }
 
-/** Every piece of inline content of the blocks, snippets and what is said of figures and tables with it. */
+/** Every piece of inline content of the blocks, notes and what is said of figures and tables with it. */
 export function eachInline(blocks: Block[], visit: (inline: Inline) => void) {
   const inlines = (list: Inline[]) => {
     for (const i of list) {

@@ -302,7 +302,7 @@
 
   // ---- keys ----
 
-  /** The keys of what the window does not make (a snippet, a formula, a table, a reference to a place, a mark of a place): not taken. */
+  /** The keys of what the window does not make (a note, a formula, a table, a reference to a place, a mark of a place): not taken. */
   const NOT_MADE = new Set(['f', 'm', 'e', 'r', 'k', 't']);
 
   function onkeydown(event: KeyboardEvent) {
