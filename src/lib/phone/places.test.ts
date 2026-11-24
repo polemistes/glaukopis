@@ -43,6 +43,36 @@ describe('the places of the phone', () => {
     expect(leave).not.toHaveBeenCalled();
   });
 
+  it('go into a stack and out of it, and into a stack in it, Back leading out of each in turn', () => {
+    places.go({ at: 'stack', stack: 's1' });
+    places.go({ at: 'stack', stack: 's2' });
+    places.go({ at: 'note', snippet: 'n1' });
+    expect(places.depth).toBe(4);
+    places.back();
+    expect(places.current).toEqual({ at: 'stack', stack: 's2' });
+    places.back();
+    expect(places.current).toEqual({ at: 'stack', stack: 's1' });
+    places.back();
+    expect(places.current).toEqual({ at: 'notes' });
+    expect(leave).not.toHaveBeenCalled();
+  });
+
+  it('make no second step where the stack shown is gone to again, and one for another stack', () => {
+    places.go({ at: 'stack', stack: 's1' });
+    places.go({ at: 'stack', stack: 's1' });
+    expect(places.depth).toBe(2);
+    places.go({ at: 'stack', stack: 's2' });
+    expect(places.depth).toBe(3);
+  });
+
+  it('close a sheet that lies over a stack at Back, and the stack stays', () => {
+    places.go({ at: 'stack', stack: 's1' });
+    const sheet = opened();
+    places.back();
+    expect(sheet.open).toBe(false);
+    expect(places.current).toEqual({ at: 'stack', stack: 's1' });
+  });
+
   it('make no second step where the place shown is gone to again', () => {
     places.go({ at: 'settings' });
     places.go({ at: 'settings' });

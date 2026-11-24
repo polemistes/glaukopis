@@ -4,9 +4,11 @@
  * (`shell/testing.ts`). Each acts through the model, as the page does, and
  * each is one step of undo. `back` is what Android's Back does, which a
  * computer has no key for; `asked` answers as if the Android part had said
- * what was asked of the page. A snippet adds `picture` and `file` to the same
- * object, which put a picture and a file into the snippet in view
- * (`SnippetView.svelte`).
+ * what was asked of the page. `stack` makes a stack of snippets, which the
+ * phone itself never makes, and `held` and `lies` say what lies in a stack and
+ * in which stack a snippet lies, for the scripts to read what the page
+ * changed. A snippet adds `picture` and `file` to the same object, which put
+ * a picture and a file into the snippet in view (`SnippetView.svelte`).
  */
 
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
@@ -53,6 +55,23 @@ export const phoneHooks = {
       if (made.words) notebook.addText(id, made.words);
       return id;
     });
+  },
+  /** Makes a stack of snippets, in the order given, named where a name is given, and gives its id. */
+  stack(snippets: string[], name?: string): string {
+    const notebook = read();
+    const id = notebook.stack(snippets);
+    if (!id) throw new Error('none of the snippets is there to make a stack of');
+    if (name) notebook.renameStack(id, name);
+    return id;
+  },
+  /** What lies directly in a stack, by id: its snippets and its stacks, in their order; none where it is not there. */
+  held(stack: string): { snippets: string[]; stacks: string[] } | null {
+    const held = read().stacks.get(stack);
+    return held ? { snippets: [...held.snippets], stacks: [...held.stacks] } : null;
+  },
+  /** The stack a snippet lies in, by id; none where it lies loose or is not there. */
+  lies(snippet: string): string | null {
+    return read().snippet(snippet)?.in ?? null;
   },
   /** Deletes a snippet. */
   remove(snippet: string): void {

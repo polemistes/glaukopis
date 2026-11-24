@@ -1,26 +1,45 @@
 <script lang="ts" module>
-  /** Where the list was scrolled to, kept while the page lives: a snippet opened and left finds the list where it was. */
-  let kept = 0;
+  /**
+   * Where each list was scrolled to, kept while the page lives, by the name of
+   * the list (`keep`): a snippet opened and left finds its list where it was,
+   * and a stack left finds the snippets as they were.
+   */
+  const kept = new Map<string, number>();
 </script>
 
 <script lang="ts">
   /**
-   * The snippets on the phone, newest first, one row each: the dot of a snippet
-   * not looked at; its name or how it begins; under it the day and the
-   * source of what it took in; under that its tags, in one line that is
-   * cut; at the right its first picture, small. A row pressed opens its
-   * snippet. Only the rows in view are drawn, as on a computer, so that
-   * thousands stay quick; the one height of a row is measured from a row
-   * that is drawn, since the letters are as large as the system makes them.
+   * The snippets and stacks on the phone, one row each, in the order they are
+   * given: for a snippet the dot of one not looked at; its name or how it
+   * begins; under it the day and the source of what it took in, and where the
+   * list is flat the stack it lies in; under that its tags, in one line that
+   * is cut; at the right its first picture, small. A stack has its name, how
+   * many snippets it holds, an empty line where the tags are, and at the right
+   * the sign of a stack; so that every row is of one height. A row pressed
+   * opens its snippet or its stack. Only the rows in view are drawn, as on a
+   * computer, so that thousands stay quick (a stack of a thousand is opened
+   * and scrolled as the list is); the one height of a row is measured from a
+   * row that is drawn, since the letters are as large as the system makes
+   * them.
    */
+  import { untrack } from 'svelte';
+  import Layers from '@lucide/svelte/icons/layers';
   import Thumb from '$lib/files/Thumb.svelte';
   import { t } from '$lib/i18n';
   import type { Notebook } from '$lib/notebook/model/notebook.svelte';
-  import type { SnippetRecord } from '$lib/notebook/model/types';
   import { places } from './places.svelte';
-  import { phoneRowOf } from './rows';
+  import { keyOf, phoneRowOf, stackName, type Item } from './rows';
 
-  let { notebook, snippets }: { notebook: Notebook; snippets: SnippetRecord[] } = $props();
+  let {
+    notebook,
+    items,
+    keep,
+  }: {
+    notebook: Notebook;
+    items: Item[];
+    /** The name this list's place is kept by while the page lives: where it was scrolled to. */
+    keep: string;
+  } = $props();
 
   /** How many rows are drawn beyond those in view, on either side. */
   const OVERSCAN = 6;
@@ -28,7 +47,7 @@
   const FIRST = 16;
 
   let viewport = $state<HTMLDivElement>();
-  let scrollTop = $state(kept);
+  let scrollTop = $state(untrack(() => kept.get(keep) ?? 0));
   let height = $state(0);
   /** The height of a row, as one that is drawn has it; none until one is. */
   let row = $state(0);
@@ -36,10 +55,10 @@
   const first = $derived(row ? Math.max(0, Math.floor(scrollTop / row) - OVERSCAN) : 0);
   const last = $derived(
     row
-      ? Math.min(snippets.length, Math.ceil((scrollTop + height) / row) + OVERSCAN)
-      : Math.min(snippets.length, FIRST),
+      ? Math.min(items.length, Math.ceil((scrollTop + height) / row) + OVERSCAN)
+      : Math.min(items.length, FIRST),
   );
-  const visible = $derived(snippets.slice(first, last));
+  const visible = $derived(items.slice(first, last));
 
   $effect(() => {
     if (!viewport) return;
@@ -53,7 +72,7 @@
   $effect(() => {
     if (restored || !row || !viewport) return;
     restored = true;
-    viewport.scrollTop = kept;
+    viewport.scrollTop = untrack(() => kept.get(keep) ?? 0);
   });
 
   /** Measures each row drawn: they are all of one height, which the letters decide. */
@@ -68,46 +87,70 @@
 
   function onscroll() {
     scrollTop = viewport!.scrollTop;
-    kept = scrollTop;
+    kept.set(keep, scrollTop);
   }
 </script>
 
 <div bind:this={viewport} class="list" data-phone-rows {onscroll}>
-  <div class="sizer" style:height={row ? `${snippets.length * row}px` : undefined}>
+  <div class="sizer" style:height={row ? `${items.length * row}px` : undefined}>
     <div class="window" style:transform={row ? `translateY(${first * row}px)` : undefined}>
-      {#each visible as snippet (snippet.id)}
-        {@const shown = phoneRowOf(notebook, snippet)}
-        <button
-          type="button"
-          class="row"
-          data-phone-row={snippet.id}
-          data-unseen={snippet.seen ? undefined : ''}
-          use:measured
-          onclick={() => places.go({ at: 'note', snippet: snippet.id })}
-        >
-          {#if !snippet.seen}
-            <span class="unseen" role="img" aria-label={t('notebook-unseen')}></span>
-          {/if}
-          <span class="text">
-            <span class="title truncate" class:empty={shown.empty} data-phone-row-title
-              >{shown.empty ? t('notebook-empty-note') : shown.title}</span
-            >
-            <span class="under truncate" data-phone-row-under>
-              <span class="day" data-phone-row-day>{shown.day}</span
-              >{#if shown.source !== null}<span class="source" data-phone-row-source
-                  >{shown.source}</span
-                >{/if}
+      {#each visible as item (keyOf(item))}
+        {#if item.kind === 'stack'}
+          <button
+            type="button"
+            class="row"
+            data-phone-stack-row={item.stack.id}
+            use:measured
+            onclick={() => places.go({ at: 'stack', stack: item.stack.id })}
+          >
+            <span class="text">
+              <span class="title truncate" data-phone-row-title>{stackName(item.stack)}</span>
+              <span class="under truncate" data-phone-row-under>
+                <span data-phone-row-count
+                  >{t('phone-stack-count', { count: item.stack.count })}</span
+                >
+              </span>
+              <span class="tags truncate"></span>
             </span>
-            <span class="tags truncate" data-phone-row-tags
-              >{#each shown.tags as tag (tag)}<span class="tag">{tag}</span>{/each}</span
-            >
-          </span>
-          {#if shown.picture}
-            <span class="thumb">
-              <Thumb hash={shown.picture.hash} extension={shown.picture.extension} small />
+            <span class="thumb sign"><Layers size={24} /></span>
+          </button>
+        {:else}
+          {@const snippet = item.snippet}
+          {@const shown = phoneRowOf(notebook, snippet)}
+          <button
+            type="button"
+            class="row"
+            data-phone-row={snippet.id}
+            data-unseen={snippet.seen ? undefined : ''}
+            use:measured
+            onclick={() => places.go({ at: 'note', snippet: snippet.id })}
+          >
+            {#if !snippet.seen}
+              <span class="unseen" role="img" aria-label={t('notebook-unseen')}></span>
+            {/if}
+            <span class="text">
+              <span class="title truncate" class:empty={shown.empty} data-phone-row-title
+                >{shown.empty ? t('notebook-empty-note') : shown.title}</span
+              >
+              <span class="under truncate" data-phone-row-under>
+                <span class="day" data-phone-row-day>{shown.day}</span
+                >{#if shown.source !== null}<span class="source" data-phone-row-source
+                    >{shown.source}</span
+                  >{/if}{#if item.within}<span class="source" data-phone-row-stack
+                    >{stackName(item.within)}</span
+                  >{/if}
+              </span>
+              <span class="tags truncate" data-phone-row-tags
+                >{#each shown.tags as tag (tag)}<span class="tag">{tag}</span>{/each}</span
+              >
             </span>
-          {/if}
-        </button>
+            {#if shown.picture}
+              <span class="thumb">
+                <Thumb hash={shown.picture.hash} extension={shown.picture.extension} small />
+              </span>
+            {/if}
+          </button>
+        {/if}
       {/each}
     </div>
   </div>
@@ -204,5 +247,12 @@
     flex: none;
     width: 48px;
     height: 48px;
+  }
+  /* The sign of a stack stands where a picture does. */
+  .sign {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
   }
 </style>

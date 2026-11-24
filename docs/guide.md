@@ -4012,6 +4012,15 @@ something in, where that came from, or **No source**; under that its tags.
 At the right is the first image it holds, small. A press on a row opens the
 snippet.
 
+A **stack**, which is made on a computer, stands among the snippets as a row of
+its own: its name, or **Stack** where it has none, under it how many snippets it
+holds, and at the right the sign of a stack. A press on it opens the stack, with
+its name at the top and what it holds in its order: the snippets first and then
+the stacks in it, each a row that opens in the same way. A snippet that lies in
+a stack is not in the list itself; open the stack to find it. Where words are
+searched for or a tag is on, the snippets found stand in one list, each
+saying the stack it lies in.
+
 The field at the top finds snippets by their words, in what is shown; the
 **×** in it shows all again. The button beside it, **Filter**, opens a sheet
 from the foot of the screen: under **Boxes**, **All snippets** and each box,
@@ -4035,10 +4044,11 @@ be sent, there is no line.
 
 The phone's **Back**, the button or the gesture, closes what lies over the
 page first, a sheet or a question, and then goes back where you were: from
-a snippet or the settings to the snippets. At the snippets it puts Glaukopis behind
+a snippet to the list or the stack it was opened from, from a stack to the one
+it lies in or to the snippets, from the settings to the snippets. At the snippets it puts Glaukopis behind
 the other apps, as Back does in any app, and it is there as it was when you
-come back to it. The arrow at the head of a snippet and of the settings does
-the same.
+come back to it. The arrow at the head of a snippet, of a stack and of the
+settings does the same.
 
 What is written is kept on the phone as you write it, and before Glaukopis
 goes behind the other apps. Snippets that wait for Glaukopis to take them in
@@ -4053,8 +4063,9 @@ own Back, goes back to the snippets; what is written is kept as it is
 written, with nothing to save.
 
 From the top: the snippet's **name**, in one line, which you may leave empty;
-its **tags**; the **box** it lies in; its text; and under the text the
-**sources** of what it holds, where it holds anything taken in. The whole
+its **tags**; the **box** it lies in and, where it lies in a stack, the
+**stack**; its text; and under the text the **sources** of what it holds, where
+it holds anything taken in. The whole
 of the space under the name is the text: press anywhere in it to write.
 
 Tags are written in their field as on a computer. A comma or **Enter**
@@ -4065,6 +4076,13 @@ The button with the name of the box opens the boxes. Press one and the
 snippet moves there. Under them, give a name and press **New box** to make a
 box and move the snippet into it at once. Boxes are renamed, put in order and
 deleted on a computer.
+
+**Put in a stack**, in **More**, opens the stacks of the snippet's box by their
+names, those in a stack set in under it. Press one and the snippet goes to the
+end of it. Where the snippet lies in a stack, the stack stands beside the box as
+a button that opens the same sheet, the stack it lies in is marked, and **Take
+out of the stack**, at the top, takes the snippet out again, loose in its box.
+Stacks are made, named and put in order on a computer.
 
 A text on the phone is written as any text in Glaukopis, with fewer tools.
 The row at the foot, which stands over the keyboard, has **Bold**,
@@ -4085,8 +4103,8 @@ place in it, or **Other**, in your own words; then **Apply**. Under it,
 it was yours all along. Making a reference of a source is done on a
 computer.
 
-**More**, at the top right, has **Redo**, for what **Undo** took back, and
-**Delete**. A snippet deleted goes, and the line at the foot of the snippets
+**More**, at the top right, has **Put in a stack**, **Redo**, for what **Undo**
+took back, and **Delete**. A snippet deleted goes, and the line at the foot of the snippets
 says so for a few seconds with **Undo**, which brings it back. Where a
 snippet you have open is deleted on another of your devices, you are taken
 back to the snippets.
