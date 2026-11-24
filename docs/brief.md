@@ -2125,3 +2125,16 @@ What this settles:
 The plan is `docs/plans/snippets-and-stacks.md`. It says, beside what the
 owner decided, what the assistant proposed and the owner has not confirmed.
 The presentation is left to a plan of its own. Nothing is built.
+
+When the plan had been read, and the assistant had said that a photograph
+carries its place and its camera inside the file into every document:
+
+> Just two concerns to be reflected in the plan: We do not need to concern ourselves with the quality of phone photos at this time. Do not care about straightening images at all now. And we should have a function to strip exif and other metadata from images, which should employed automatically when a document is anonymized.
+
+- **How well a phone's photographs are read is no concern now, and
+  images are not straightened at all.** The measuring the plan put before
+  the PDF of a book is gone from it.
+- **A function takes Exif and other metadata out of images**, used by
+  itself when a document is anonymized. The plan takes that to be where
+  *Anonymize the front page* is on in Look, and adds a command for one
+  image; both are a stage of their own.

@@ -28,6 +28,8 @@ All three need the same one thing from Snippets, a gathering in order that becom
 8. **A snippet is not an element** (as a note was not, 2026-11-15), and it is to be seamless to add a text snippet anywhere in a map as an element; an image snippet too, as an element with the snippet's name that holds just the image.
 9. **The stack** (*bunke*): a gathering of snippets that has "much of what elements have, but not what pertains to a map", in which one may lie under another, and which goes into a map as an element. A snippet lies in one place: loose in its box or in one stack.
 10. **The box keeps its name** and stays what it is. One box receives, as now.
+11. **How well photographs from a phone are read is no concern now, and images are not straightened.** Nothing is measured or built for either.
+12. **A function takes out of an image what the file says of itself** (Exif and the like), and it is used by itself when a document is anonymized.
 
 ## Proposed, and not confirmed
 
@@ -40,6 +42,7 @@ The assistant's, read by the owner in the conversation and not objected to, or c
 5. **What is known of a snippet stays in Snippets.** Only what the writer puts into a text leaves.
 6. **A PDF is made of a stack of images directly**, with no project and no typesetting: each image a page, the text read laid unseen under it.
 7. **The order of the stages** below.
+8. **What takes the details out of an image keeps how it looks**, and of a JPEG the picture itself to the byte; the command keeps a new file and leaves the old.
 
 ## What stands in the code today
 
@@ -129,7 +132,17 @@ One rule: **dropped among elements it is an element; dropped in a text it is tex
 
 - **Read text** on a stack, or on images selected, reads each image as an image is read today, and keeps the words with it. *Make text of it* puts, after each image, a text snippet of the words read, with the image's sources.
 - **Make a PDF** on a stack: its images in order, each a page of the image's own size; the words read laid unseen under each, by what makes a scanned PDF searchable today; text snippets are passed over, and the message says how many pages were made. The file goes to Files. Where every image has the same source and it is a reference, the file is given to that reference; else the writer gives it one as for any file.
-- **Photographs of pages taken with a phone are measured first**, on a computer, before anything is built for them (the plan of the app says the same): how well they are read as they are, and what straightening would win. What comes of it is told to the owner; a straightening of perspective is not promised here.
+- **Images are read as they are.** Nothing straightens or mends a photograph, and how well a phone's photographs are read is not looked into now (decision 11).
+
+### An image without what it says of itself
+
+A photograph carries, inside the file, where and when it was taken and with what; other images carry who made them and with which program. The file goes as it is into every document made, since the store keeps a file by what it holds.
+
+- **One function of the core** gives a copy of an image that shows the same and says nothing of itself: without its Exif, XMP and IPTC, its comments, the text and time a PNG carries, the like in WebP and TIFF. What it needs to look the same is kept: its colours' profile, and the way it is to be turned, which is carried out or kept. A JPEG is not pressed anew: the parts are cut out of the file and the picture left to the byte.
+- **Used by itself when a document is anonymized**: where *Anonymize the front page* is on in Look (the format's `title.anonymous`, which already leaves the contributors out), every image of the document goes into it as such a copy, in every kind of document made (the PDF by Typst and by LaTeX, Word, Writer, EPUB, HTML, and what goes through Pandoc), in the preview as in the export. The copies are made where the document is made; the store is not touched.
+- **A command on an image**, in Files and on an image snippet, does the same for one image, kept as a new file as the image editor keeps what it changes.
+- What Snippets knows of a snippet (*About*) is its own record and stays; it was never in any document.
+- It is done without a new dependency where it can be; a new one is asked of the owner first.
 
 ### What becomes of what is there
 
@@ -178,11 +191,17 @@ Checked by: `notebook-plugin`, the plugin's own tests, the trial in a real Firef
 
 ### Stage 6 — a book from a stack
 
-*Read text* on many, *Make text of it*, *Make a PDF*. First of all the measuring of photographs of pages, whose findings are told before anything is built on them.
+*Read text* on many, *Make text of it*, *Make a PDF*. Images are read as they are.
 
 Checked by: tests in the core of a PDF made of images (the pages, their sizes, the text found in it); a new script; `ocr`'s scripts as the change reaches them.
 
-### Stage 7 — the other languages, and given out
+### Stage 7 — an image without what it says of itself
+
+The part of the design by that name: the function in the core, its use in every document whose front page is anonymized, and the command. It stands apart from the rest and can be built at any point after stage 3, or before all of it should the owner ask.
+
+Checked by: tests in the core for each kind of image (what is gone, read back by the reader of Exif that is there; that the picture is the same, a JPEG to the byte of its picture); a test for each kind of document that an anonymized one holds no image that says where or with what it was taken, and that one not anonymized holds its images as they are; a script for the command.
+
+### Stage 8 — the other languages, and given out
 
 The seven other languages offered are translated in a round, each message with its comment; the guide is read whole; every script is run as a capped unit before a release, which is the owner's to ask for.
 
@@ -200,11 +219,12 @@ The seven other languages offered are translated in a round, each message with i
 - **Cutting an area of the screen outside the browser**, which no window of Glaukopis can know the page of.
 - **Cropping on the phone**, beyond what Android's own sharing of a screenshot gives.
 - **The trash for snippets** (the owner's word of 2026-11-23): still to come, and stacks go into it as snippets do.
-- **A straightening of photographed pages**, until it has been measured.
+- **Straightening photographed pages, and anything for how well a phone's photographs are read** (decision 11).
+- **Images in a shared project**, which go to the others as they are: only a document anonymized is cleaned.
 
 ## For the owner
 
-1. **A photograph carries where and with what it was taken inside the file itself.** When an image of the library goes into a shared project or an exported document, the file goes as it is, as far as was read. This is so today for every photograph in the library, not only for snippets, and is not changed by this plan: whether such a file is to be cleaned on its way out is asked apart.
+1. **Where a document is not anonymized, its images go into it as they are**, with what they say of themselves, as today; so do the images of a shared project. Stage 7 cleans those of an anonymized document, and gives the command for the rest.
 2. **The plugin is signed again** when stage 5 is done, under the same id, with the name *Glaukopis Snippets*.
 3. **The key for *The same area again***, and the key for *Stack*, are chosen in the building and told.
 4. **What a stack of one page of the web is named** (the page's title) and what its parts are named (a heading, else the time).
