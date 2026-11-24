@@ -23,7 +23,7 @@ afterEach(() => {
   done = () => {};
 });
 
-type Live = 'focused' | 'canUndo' | 'taking';
+type Live = 'focused' | 'canUndo' | 'taking' | 'text';
 
 /** The row mounted, with what it is given; what changes while it stands is set by `set`. */
 function setUp(given: Partial<Record<Live, boolean>> = {}) {
@@ -31,6 +31,7 @@ function setUp(given: Partial<Record<Live, boolean>> = {}) {
     ['focused', false],
     ['canUndo', false],
     ['taking', false],
+    ['text', true],
     ...(Object.entries(given) as [Live, boolean][]),
   ]);
   const onrun = vi.fn();
@@ -50,6 +51,9 @@ function setUp(given: Partial<Record<Live, boolean>> = {}) {
       },
       get taking() {
         return live.get('taking')!;
+      },
+      get text() {
+        return live.get('text')!;
       },
       onrun,
       onundo,
@@ -95,7 +99,7 @@ describe('the row of tools over the keyboard, with a file taken in', () => {
       'photograph',
       'undo',
     ]);
-    expect(tools[4].getAttribute('aria-label')).toBe('Picture or file');
+    expect(tools[4].getAttribute('aria-label')).toBe('Picture');
     expect(tools[5].getAttribute('aria-label')).toBe('Photograph');
   });
 
@@ -136,12 +140,12 @@ describe('the row of tools over the keyboard, with a file taken in', () => {
     expect(pressed).toEqual(['file', 'photograph']);
   });
 
-  it('has a field for the picker that takes several files of any kind, and one for the camera', () => {
+  it('has a field for the picker that takes several pictures, and one for the camera', () => {
     const { field } = setUp();
     const picker = field('file');
     expect(picker.type).toBe('file');
     expect(picker.multiple).toBe(true);
-    expect(picker.hasAttribute('accept')).toBe(false);
+    expect(picker.getAttribute('accept')).toBe('image/*');
     expect(picker.hidden).toBe(true);
     const camera = field('photograph');
     expect(camera.type).toBe('file');
@@ -163,6 +167,16 @@ describe('the row of tools over the keyboard, with a file taken in', () => {
     tool('photograph').click();
     choose('photograph', [photograph]);
     expect(ontake).toHaveBeenLastCalledWith([photograph], 'photograph');
+  });
+
+  it('has no tool of the text for an image snippet, which has no text, and the others where they were', () => {
+    const { target, tool, set } = setUp({ focused: true });
+    set('text', false);
+    const tools = [...target.querySelectorAll<HTMLElement>('[data-phone-tool]')];
+    expect(tools.map((b) => b.dataset.phoneTool)).toEqual(['file', 'photograph', 'undo']);
+    expect(tool('file').disabled).toBe(false);
+    set('text', true);
+    expect(target.querySelectorAll('[data-phone-tool]')).toHaveLength(7);
   });
 
   it('hands on nothing where no file was chosen', () => {

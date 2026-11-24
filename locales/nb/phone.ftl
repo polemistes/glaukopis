@@ -12,8 +12,8 @@ phone-waiting = Tatt vare på her, og sendes når serveren kan nås
 phone-problem = Noe er galt med synkroniseringen
 # Knappen i raden over tastaturet som åpner telefonens kamera, og setter bildet som ble tatt inn i snutten.
 phone-photograph = Ta bilde
-# Knappen i raden over tastaturet som åpner systemets velger, og setter bildene og filene som ble valgt inn i snutten.
-phone-picture-or-file = Bilde eller fil
+# Knappen i raden over tastaturet som åpner systemets velger av bilder, og lager en bildesnutt av hvert bilde som ble valgt, ved siden av snutten. Navnet på meldingen er det samme som da den tok filer også.
+phone-picture-or-file = Bilde
 # Sagt under overskriften om at noen filer ikke kunne tas inn, om en valgt fil som er større enn en snutt tar; $most er et antall megabyte.
 phone-file-too-large = { $name } er større enn { $most } MB
 # Under navnet på en bunke i lista: hvor mange snutter den rommer, også de i bunkene i den.
@@ -36,3 +36,32 @@ phone-pictures-added = { $count ->
     [one] Bildet er lagt til
    *[other] { $count } bilder er lagt til
 }
+# Over linjene som sier hvor en snutt kommer fra, én for hver av kildene.
+phone-from = Fra
+# Over linjene som sier hva annet som er kjent om en snutt.
+phone-about = Om
+# Foran navnet på en kilde i linjene under Fra: hva kilden er.
+phone-from-web = Nettside
+phone-from-reference = Referanse
+phone-from-file = Fil
+phone-from-words = Ord
+# Foran en verdi i linjene under Om.
+phone-about-collected = Samlet
+phone-about-way = Hvordan
+phone-about-program = Program
+phone-about-device = Enhet
+phone-about-writer = Skribent
+phone-about-caption = Bildetekst
+# Verdien av Hvordan: måten en snutt kom på.
+phone-way-written = Skrevet
+phone-way-pasted = Limt inn
+phone-way-file = En fil
+phone-way-selection = Et utvalg av en side
+phone-way-area = Et område av en side
+phone-way-image = Et bilde av en side
+phone-way-page = En side
+phone-way-window = Vinduet for en snutt
+phone-way-shared = Delt fra en app
+phone-way-camera = Tatt med kamera
+phone-way-read = Lest i en fil
+phone-way-import = Importert

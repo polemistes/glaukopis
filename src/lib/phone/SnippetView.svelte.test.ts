@@ -45,6 +45,7 @@ const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
 const { FIRST_BOX } = await import('$lib/notebook/model/boxes');
 const { viewsByDom } = await import('$lib/editor/ui.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
+const { pictures } = await import('$lib/figures/pictures.svelte');
 const { places } = await import('./places.svelte');
 const { default: SnippetView } = await import('./SnippetView.svelte');
 
@@ -650,5 +651,184 @@ describe('a snippet arrived at from outside', () => {
     await settle();
     expect(places.current).toEqual({ at: 'notes' });
     expect(leave).not.toHaveBeenCalled();
+  });
+});
+
+/** A snippet of a notebook, mounted as the page shows it, with the steps begun anew. */
+async function showSnippet(notebook: InstanceType<typeof Notebook>, id: string) {
+  notebook.undoManager.clear();
+  places.begin();
+  places.go({ at: 'note', snippet: id });
+  const target = document.createElement('div');
+  document.body.append(target);
+  const view = mount(SnippetView, { target, props: { notebook, id } });
+  done = () => {
+    unmount(view);
+    target.remove();
+  };
+  flushSync();
+  await settle();
+  const q = <E extends HTMLElement = HTMLElement>(selector: string) =>
+    target.querySelector<E>(selector);
+  return { target, q };
+}
+
+describe('an image snippet on the phone', () => {
+  const image = { hash: HASH('a'), extension: 'png', name: 'plate.png' };
+
+  beforeEach(() => {
+    vi.spyOn(pictures, 'of').mockReturnValue({ url: 'blob:plate', state: 'shown' });
+    api.notebookTakePiece.mockReset().mockResolvedValue(undefined);
+    api.notebookTakeDropped.mockReset().mockResolvedValue(undefined);
+    api.notebookTakeWhole.mockReset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows its picture as wide as the screen, under its name, and has no text to write in', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image, { name: 'The plate' });
+    const { q } = await showSnippet(notebook, id);
+    expect(q<HTMLInputElement>('[data-phone-name]')!.value).toBe('The plate');
+    const picture = q('[data-phone-picture]')!;
+    expect(picture.querySelector('img')!.getAttribute('src')).toBe('blob:plate');
+    expect(picture.querySelector('.thumb')!.classList.contains('whole')).toBe(true);
+    expect(q('[data-phone-text]')).toBeNull();
+    // Under the name, before the tags.
+    const name = q('[data-phone-name]')!;
+    const tags = q('[data-tag-field]')!;
+    expect(name.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(picture.compareDocumentPosition(tags) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('has the tools of a picture only: Picture, Photograph and Undo', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const { target } = await showSnippet(notebook, id);
+    const tools = [...target.querySelectorAll<HTMLElement>('[data-phone-tool]')];
+    expect(tools.map((b) => b.dataset.phoneTool)).toEqual(['file', 'photograph', 'undo']);
+  });
+
+  it('says the words read in its image under it where it has been read, and nothing where it has not', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const { q } = await showSnippet(notebook, id);
+    expect(q('[data-phone-read]')).toBeNull();
+    notebook.holdFile(image, null);
+    notebook.setFileText(HASH('a'), 'Grey-eyed Athena\nand her owl');
+    flushSync();
+    await settle();
+    const words = q('[data-phone-read]')!;
+    expect(words.textContent).toContain('Text read');
+    expect(words.querySelector('.read-words')!.textContent).toBe('Grey-eyed Athena\nand her owl');
+    // Between the picture and the tags.
+    expect(q('[data-phone-picture]')!.nextElementSibling).toBe(words);
+  });
+
+  it('says where it came from and what else is known of it, plainly, each a name and a value', async () => {
+    const notebook = new Notebook();
+    const source = notebook.addSource({
+      sort: 'file',
+      name: 'IMG_0001.jpg',
+      taken: '2026-11-15T14:03:22',
+    });
+    const id = notebook.addImageSnippet(image, {
+      made: '2026-11-15T14:03:22.000Z',
+      sources: [source],
+      about: { way: 'camera', device: 'Pixel 8', writer: 'Ada Lovelace', caption: 'The plate' },
+    });
+    const { q } = await showSnippet(notebook, id);
+    const from = q(`[data-phone-source="${source}"]`)!;
+    expect(from.querySelector('.line-name')!.textContent).toBe('File');
+    expect(from.querySelector('.line-value')!.textContent).toBe('IMG_0001.jpg');
+    const line = (key: string) => q(`[data-phone-known-line="${key}"]`);
+    expect(line('way')!.querySelector('.line-name')!.textContent).toBe('How');
+    expect(line('way')!.querySelector('.line-value')!.textContent).toBe('Photographed');
+    expect(line('device')!.querySelector('.line-value')!.textContent).toBe('Pixel 8');
+    expect(line('writer')!.querySelector('.line-value')!.textContent).toBe('Ada Lovelace');
+    expect(line('caption')!.querySelector('.line-value')!.textContent).toBe('The plate');
+    expect(line('made')!.querySelector('.line-name')!.textContent).toBe('Collected');
+    expect(line('made')!.querySelector('.line-value')!.textContent).toMatch(/2026/);
+    expect(line('program')).toBeNull();
+  });
+
+  it('opens the sheet of a source where its line is pressed', async () => {
+    const notebook = new Notebook();
+    const source = notebook.addSource({ sort: 'file', name: 'IMG_0001.jpg' });
+    const id = notebook.addImageSnippet(image, { sources: [source] });
+    const { q } = await showSnippet(notebook, id);
+    q<HTMLButtonElement>(`[data-phone-source="${source}"]`)!.click();
+    flushSync();
+    await settle();
+    expect(document.querySelector('[data-phone-source-sheet]')).toBeTruthy();
+  });
+
+  it('has a picture chosen made an image snippet beside it, in its stack after it', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const second = notebook.addTextSnippet();
+    const stack = notebook.stack([id, second])!;
+    const { target } = await showSnippet(notebook, id);
+    api.notebookTakeWhole.mockResolvedValueOnce(taken('other.png', HASH('b'), true));
+    const input = target.querySelector<HTMLInputElement>('[data-phone-input="file"]')!;
+    Object.defineProperty(input, 'files', { configurable: true, value: [file('other.png')] });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    await settle();
+    const [, made] = notebook.stacks.get(stack)!.snippets;
+    expect(notebook.snippet(made)!.image!.hash).toBe(HASH('b'));
+    expect(notebook.stacks.get(stack)!.snippets).toEqual([id, made, second]);
+  });
+
+  it('keeps the keyboard down at Enter in its name, and keeps the name written', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addImageSnippet(image);
+    const { q } = await showSnippet(notebook, id);
+    const field = q<HTMLInputElement>('[data-phone-name]')!;
+    field.focus();
+    field.value = 'A plate ';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
+    flushSync();
+    expect(notebook.snippet(id)!.name).toBe('A plate');
+    expect(document.activeElement).not.toBe(field);
+  });
+});
+
+describe('what is known of a text snippet on the phone', () => {
+  it('is said under its text as it is under a picture: From, then About', async () => {
+    const notebook = new Notebook();
+    const source = notebook.addSource({
+      sort: 'web',
+      url: 'https://owls.example/athena',
+      title: 'The owl of Athena',
+      read: '2026-11-15T14:03:22Z',
+    });
+    const id = notebook.addTextSnippet({ sources: [source], about: { way: 'selection' } });
+    const { q } = await showSnippet(notebook, id);
+    const from = q(`[data-phone-source="${source}"]`)!;
+    expect(from.querySelector('.line-name')!.textContent).toBe('Web page');
+    expect(from.querySelector('.line-value')!.textContent).toBe('The owl of Athena');
+    expect(q('[data-phone-known-line="way"] .line-value')!.textContent).toBe(
+      'A selection of a page',
+    );
+    const text = q('[data-phone-text]')!;
+    expect(text.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('has no line From where it has no source, and says no more than it knows', async () => {
+    const notebook = new Notebook();
+    const id = notebook.addTextSnippet();
+    const { q } = await showSnippet(notebook, id);
+    expect(q('[data-phone-sources]')).toBeNull();
+    // Only when it was collected: nothing else is known of it.
+    const keys = [...document.querySelectorAll<HTMLElement>('[data-phone-known-line]')].map(
+      (l) => l.dataset.phoneKnownLine,
+    );
+    expect(keys).toEqual(['made']);
   });
 });
