@@ -702,6 +702,121 @@ describe('the rule of reading, run again and apart', () => {
   });
 });
 
+describe('a device in a home of synchronization', () => {
+  /** A round of the synchronization that has not yet reached the server, and what lets it. */
+  function aRound() {
+    let reach!: () => void;
+    const reached = new Promise<void>((resolve) => (reach = resolve));
+    return { synchronized: () => reached, reach };
+  }
+
+  it('reads the notes of the old shape as they are, and reshapes them once a round has reached the server', async () => {
+    const before = old();
+    const id = note(before);
+    before.addText(id, 'Words.');
+    const round = aRound();
+    const keepBefore = vi.fn(async () => {});
+    const nb = opened(before, { synchronized: round.synchronized, keepBefore });
+    await nb.reshaped;
+    expect(isOldShape(nb.ySnippets.get(id))).toBe(true);
+    expect(nb.snippet(id)!.words).toContain('words.');
+    expect(formOf(nb.doc)).toBe(1);
+    expect(keepBefore).not.toHaveBeenCalled();
+    round.reach();
+    await nb.afterRound;
+    expect(keepBefore).toHaveBeenCalledTimes(1);
+    expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
+    expect(nb.snippet(id)!.name).toBe(BASE);
+  });
+
+  it('reshapes at once where there is nothing to wait for', () => {
+    const before = old();
+    const id = note(before);
+    const nb = opened(before, { synchronized: () => null });
+    expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
+  });
+
+  it('reshapes what arrives through a round at once, while what it read waits', () => {
+    const before = old();
+    const id = note(before);
+    const nb = opened(before, { synchronized: aRound().synchronized });
+    const elsewhere = old();
+    const arrived = note(elsewhere);
+    Y.applyUpdate(nb.doc, Y.encodeStateAsUpdate(elsewhere.doc), 'remote');
+    expect(nb.ySnippets.get(arrived)!.get('kind')).toBe('text');
+    expect(isOldShape(nb.ySnippets.get(id))).toBe(true);
+  });
+
+  it('keeps what another device wrote into a snippet it reshaped, which reaches this one before it reshapes', async () => {
+    const before = old();
+    before.holdFile(OWL, null);
+    const id = note(before);
+    before.addText(id, 'Words.');
+    before.addFigure(id, OWL);
+    // Device A reshaped first, and the writer wrote into the text it made.
+    const a = opened(before);
+    a.addText(`${id}-1`, 'Written on A after.');
+    a.setName(`${id}-2`, 'The owl');
+    // Device B, behind, waits for its round, which brings A's changes.
+    const round = aRound();
+    const b = opened(before, { synchronized: round.synchronized });
+    expect(isOldShape(b.ySnippets.get(id))).toBe(true);
+    b.applyFromWindow(Y.encodeStateAsUpdate(a.doc, Y.encodeStateVector(b.doc)));
+    round.reach();
+    await b.afterRound;
+    Y.applyUpdate(a.doc, Y.encodeStateAsUpdate(b.doc, Y.encodeStateVector(a.doc)), 'remote');
+    for (const nb of [a, b]) {
+      expect(nb.fragment(`${id}-1`)!.toString()).toContain('Written on A after.');
+      expect(nb.snippet(`${id}-2`)!.name).toBe('The owl');
+      expect(nb.stacks.get(id)!.snippets).toEqual([`${id}-1`, `${id}-2`]);
+    }
+    // B reshaped nothing itself: it had it all from A, the form with it.
+    expect(formOf(b.doc)).toBe(SNIPPETS_FORM);
+    expect(formOf(a.doc)).toBe(SNIPPETS_FORM);
+    expect(b.doc.toJSON()).toEqual(a.doc.toJSON());
+  });
+
+  it('reshapes nothing after the notebook is closed, should the round reach the server then', async () => {
+    const before = old();
+    const id = note(before);
+    const round = aRound();
+    const nb = opened(before, { synchronized: round.synchronized });
+    const kinds: unknown[] = [];
+    nb.doc.on('afterTransaction', (tr: Y.Transaction) => kinds.push(tr.origin));
+    await nb.close();
+    round.reach();
+    await nb.afterRound;
+    expect(nb.closed).toBe(true);
+    expect(kinds).not.toContain('record');
+    expect(id).toBeTruthy();
+  });
+});
+
+describe('the name of a note that says no time', () => {
+  it('is the earliest time known of anything of it, and none where nothing says one', () => {
+    const before = old();
+    const page = before.addSource({ sort: 'web', url: 'https://example.org', title: '', read: '' });
+    const id = note(before);
+    before.addText(id, 'Taken.', before.addPassage(page, 'Taken.'));
+    before.went(id, { what: 'text' });
+    const bare = note(before);
+    before.addText(bare, 'Nothing says when.');
+    before.doc.transact(() => {
+      before.ySnippets.get(id)!.delete('made');
+      before.ySnippets.get(bare)!.delete('made');
+      const passage = [...before.yPassages.keys()][0];
+      before.yPassages.set(passage, {
+        ...before.yPassages.get(passage)!,
+        taken: '2026-01-02T03:04:05Z',
+      });
+    });
+    const nb = opened(before);
+    expect(nb.snippet(id)!.name).toBe(nameFor('2026-01-02T03:04:05Z'));
+    expect(nb.snippet(bare)!.name).toBe('');
+    expect(nb.ySnippets.get(bare)!.get('kind')).toBe('text');
+  });
+});
+
 describe('the folder kept from before', () => {
   it('is asked for before anything is reshaped, and the notes are reshaped once it is kept', async () => {
     const before = old();

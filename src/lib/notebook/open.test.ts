@@ -33,6 +33,28 @@ vi.mock('$lib/api/notebook', () => ({
   }),
 }));
 
+/** The synchronization as the notebook asks it: in no home, unless a test says otherwise. */
+const round = vi.hoisted(() => ({
+  reached: true,
+  go: null as (() => void) | null,
+}));
+
+vi.mock('$lib/sync/sync.svelte', () => ({
+  sync: {
+    follow: async () => {},
+    get roundReached() {
+      return round.reached;
+    },
+    untilRoundReached: () =>
+      new Promise<void>((resolve) => {
+        round.go = () => {
+          round.reached = true;
+          resolve();
+        };
+      }),
+  },
+}));
+
 /** The module as a new window has it. */
 async function fresh() {
   vi.resetModules();
@@ -43,6 +65,8 @@ async function fresh() {
 }
 
 beforeEach(() => {
+  round.reached = true;
+  round.go = null;
   vi.clearAllMocks();
   api.loaded = { state: null, updates: [] };
   api.notebookLoad.mockImplementation(async () => api.loaded);
@@ -131,7 +155,7 @@ describe('the one notebook of the window', () => {
     await expect(theNotebook.open()).rejects.toThrow('no disk');
     const notebook = await theNotebook.open();
     const other = new Notebook();
-    const id = other.addSnippet({ name: 'Elsewhere' });
+    const id = other.addTextSnippet({ name: 'Elsewhere' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
     expect(notebook.snippet(id)!.name).toBe('Elsewhere');
   });
@@ -175,6 +199,28 @@ describe('the one notebook of the window', () => {
     await notebook.flush();
     expect(api.notebookAppend).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+
+  it('in a home, opens the notebook as it is and reshapes only once a round has reached the server', async () => {
+    const { theNotebook, Notebook } = await fresh();
+    round.reached = false;
+    const before = new Notebook();
+    const id = before.addSnippet();
+    before.addText(id, 'Old words.');
+    api.loaded = { state: Y.encodeStateAsUpdate(before.doc), updates: [] };
+    const notebook = await theNotebook.open();
+    expect(theNotebook.current).toBe(notebook);
+    expect(notebook.ySnippets.get(id)!.has('kind')).toBe(false);
+    expect(notebook.snippet(id)!.words).toContain('old words.');
+    expect(api.notebookKeepBefore).not.toHaveBeenCalled();
+    expect(round.go).not.toBeNull();
+    round.go!();
+    await notebook.afterRound;
+    expect(api.notebookKeepBefore).toHaveBeenCalledTimes(1);
+    expect(notebook.ySnippets.get(id)!.get('kind')).toBe('text');
+    // Written as every change is, which tells the engine to send it.
+    await notebook.flush();
+    expect(api.notebookAppend).toHaveBeenCalled();
   });
 
   it('asks for nothing to be kept where there is nothing of the old shape', async () => {

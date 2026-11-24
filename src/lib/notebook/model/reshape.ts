@@ -23,7 +23,9 @@
  *   with the ids `<note id>-1`, `<note id>-2`, …; the note's map goes. Its
  *   links, which name its id, end at the stack.
  * - **Nothing left** (a note that held only files): its map goes.
- * - **A note without a name** is named by when it was collected.
+ * - **A note without a name** is named by when it was collected; one that
+ *   says no such time, by the earliest time known of anything of it, and
+ *   left unnamed where nothing of it says one.
  *
  * Everything made is worked out from the note alone, its ids among it, so
  * that two devices that do it apart make the same things, and they come
@@ -177,6 +179,37 @@ function figureSources(piece: FigurePiece, parts: Parts): string[] {
   return source ? [source] : [];
 }
 
+/** Whether a time as the document keeps it is one. */
+const isTime = (value: unknown): value is string =>
+  typeof value === 'string' && !!value && !Number.isNaN(new Date(value).getTime());
+
+/**
+ * The time a note is named by where it has no name: when it was collected;
+ * where it says none, the earliest time known of anything of it (what became
+ * of it, when its passages and its files were taken), which is the same on
+ * every device; none where nothing of it says a time.
+ */
+function timeOf(note: Y.Map<unknown>, pieces: Piece[], parts: Parts): string {
+  const made = note.get('made');
+  if (isTime(made)) return made;
+  const times: string[] = [];
+  const went = note.get('went');
+  if (went instanceof Y.Array)
+    for (const w of went.toArray() as unknown[]) {
+      const when = record(w)?.when;
+      if (isTime(when)) times.push(when);
+    }
+  for (const met of metOf(pieces)) {
+    const taken =
+      'passage' in met
+        ? record(parts.passages.get(met.passage))?.taken
+        : record(parts.files.get(met.hash))?.taken;
+    if (isTime(taken)) times.push(taken);
+  }
+  if (!times.length) return '';
+  return times.reduce((a, b) => (new Date(b).getTime() < new Date(a).getTime() ? b : a));
+}
+
 /** What a note of the old shape becomes, read from it and from what the document says of its passages and files. Nothing is changed. */
 export function reshapingOf(id: string, note: Y.Map<unknown>, parts: Parts): Reshaping {
   const body = note.get('body');
@@ -212,7 +245,7 @@ export function reshapingOf(id: string, note: Y.Map<unknown>, parts: Parts): Res
   }
 
   const given = str(note.get('name')).trim();
-  const base = given || nameFor(str(note.get('made')));
+  const base = given || nameFor(timeOf(note, pieces, parts));
   const name = given ? null : base || null;
 
   if (!units.length)
@@ -245,7 +278,7 @@ export function reshapingOf(id: string, note: Y.Map<unknown>, parts: Parts): Res
   }
 
   const snippets = units.map((unit, i): MadeSnippet => {
-    const made = { id: `${id}-${i + 1}`, name: base ? `${base} ${i + 1}` : String(i + 1) };
+    const made = { id: `${id}-${i + 1}`, name: base ? `${base} ${i + 1}` : '' };
     if (unit.kind === 'image') {
       const caption = captionOf(unit.piece);
       return {
@@ -375,7 +408,8 @@ function apply(r: Reshaping, note: Y.Map<unknown>, parts: Parts) {
         if (parts.snippets.has(made.id)) return;
         const snippet = new Y.Map<unknown>();
         snippet.set('kind', made.kind);
-        snippet.set('name', made.name);
+        // Where nothing of the note says a time, unnamed, as the interface shows one without a name.
+        if (made.name) snippet.set('name', made.name);
         carry(snippet, note, 'made');
         carry(snippet, note, 'box');
         snippet.set('tags', tagsCopied(note.get('tags')));

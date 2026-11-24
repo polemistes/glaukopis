@@ -129,6 +129,14 @@ export interface NotebookTold {
    * notebook is kept nowhere, they are brought to the new shape at once.
    */
   keepBefore?(): Promise<unknown>;
+  /**
+   * Where the device is in a home of synchronization and no round of this
+   * run has yet reached the server, what settles when one has; none where
+   * nothing is to be waited for. Notes of the old shape read on loading are
+   * brought to the new only then, so that a copy that is behind is never
+   * reshaped apart from what another device reshaped and wrote in since.
+   */
+  synchronized?(): Promise<unknown> | null;
 }
 
 /**
@@ -459,6 +467,13 @@ export class Notebook {
    * kept: never rejected. At once where nothing waited for the folder.
    */
   reshaped: Promise<void> = Promise.resolve();
+  /**
+   * Settled when the notes of the old shape read on loading that waited for
+   * a round of the synchronization (`NotebookTold.synchronized`) are brought
+   * to the new, or left as they are: never rejected. At once where none
+   * waited. Nobody waits for it to be given the notebook.
+   */
+  afterRound: Promise<void> = Promise.resolve();
 
   constructor(persistence: NotebookPersistence | null = null, told: NotebookTold = {}) {
     this.doc = new Y.Doc();
@@ -644,14 +659,26 @@ export class Notebook {
     // Notes of the old shape are brought to the new before the notebook is
     // read, where nothing waits for the folder from before to be kept.
     const old = oldNotes(this.ySnippets);
-    if (old.length && this.#kept) this.#reshape(old);
+    // Where a round of the synchronization is to come first, they are read as they are until it has.
+    const round = old.length ? (this.#told.synchronized?.() ?? null) : null;
+    if (old.length && !round && this.#kept) this.#reshape(old);
     this.#readAll();
     // A file a snippet holds that the notebook does not know of, as where it
     // was left unwritten, is known from now on.
     this.#enterFiles(new Set(this.ySnippets.keys()));
     this.undoManager.clear();
     this.#saving.loaded(updates);
-    if (old.length && !this.#kept) this.reshaped = this.#meet(old);
+    if (round)
+      this.afterRound = round.then(
+        // What the round brought of the same notes is reshaped already: `#reshape` passes it over.
+        () => (this.#closed ? undefined : this.#meet(old)),
+        (error) =>
+          console.error(
+            'the notes of the old shape are left as they are: the synchronization was not waited for',
+            error,
+          ),
+      );
+    else if (old.length && !this.#kept) this.reshaped = this.#meet(old);
   }
 
   // =====================================================================
