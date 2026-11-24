@@ -176,7 +176,7 @@ export const boxChanges = {
     });
   },
 
-  /** The snippets of a box, the newest first. */
+  /** The snippets of a box, the newest first: those that lie in a stack too, which say which (`in`). */
   snippetsIn(this: Notebook, box: string): SnippetRecord[] {
     return this.list.filter((n) => n.box === box);
   },

@@ -560,6 +560,18 @@
       importNotes: (path: string) => {
         importing = { path };
       },
+      // Snippets by the hundred at once, and a stack of them, for the scripts that hold a long stack to be opened and scrolled.
+      makeSnippets: (count: number, name = 'Snippet') => {
+        const nb = notebook;
+        if (!nb) return [];
+        const first = Date.now();
+        return nb.transact(() =>
+          Array.from({ length: count }, (_, i) =>
+            nb.addSnippet({ name: `${name} ${i + 1}`, made: new Date(first + i).toISOString() }),
+          ),
+        );
+      },
+      stack: (ids: string[]) => notebook?.stack(ids) ?? null,
     });
     return () => testHook('__glaukopisNotebook', undefined);
   });

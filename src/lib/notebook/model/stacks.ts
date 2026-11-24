@@ -381,8 +381,8 @@ function holding(
     if (!stack || seen.has(id)) continue;
     seen.add(id);
     out.stacks.push(id);
-    out.snippets.push(...stack.snippets);
-    work.push(...stack.stacks);
+    for (const snippet of stack.snippets) out.snippets.push(snippet);
+    for (const inner of stack.stacks) work.push(inner);
   }
   return out;
 }
