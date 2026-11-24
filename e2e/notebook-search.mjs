@@ -8,9 +8,16 @@
 // project and the notebook; and, the notebook left and its whole state
 // saved when it has been still for a while, notebook.org in the notebook's
 // folder of the data folder holds the snippet's heading, its drawer and its
-// words. Screenshots in e2e/output/notebook-search-<n>-<what>.png.
+// words. An image added by the hook of Add files is an image snippet: found
+// by its name, with the word *image* before what was found (a find in a text
+// has none), and written into notebook.org as its picture, a figure linking
+// into pictures/, with its drawer. (The words read in an image, found by the
+// search and written under the picture, are held by the tests of the
+// interface; notebook-finding reads a sign with Tesseract.) Screenshots in
+// e2e/output/notebook-search-<n>-<what>.png.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
@@ -54,6 +61,11 @@ const notebookFound = (app) =>
     `const s = document.querySelector('[data-found-list] [data-found-notebook]');
      return s ? { name: s.querySelector('h3 .name').textContent.trim(), count: s.querySelector('h3 .count').textContent.trim(), hits: Array.from(s.querySelectorAll('.hit')).map((h) => h.textContent.replace(/\\s+/g, ' ').trim()) } : null;`,
   );
+/** The words said before what was found in the notebook, one for each hit that has any: only a find in an image says what it is. */
+const kindsSaid = (app) =>
+  app.exec(
+    `return Array.from(document.querySelectorAll('[data-found-list] [data-found-notebook] .hit .in-note')).map((m) => m.textContent.trim())`,
+  );
 const everythingSaid = (app) =>
   app.exec(`return document.querySelector('[data-found-list] .said')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`);
 
@@ -71,8 +83,23 @@ async function searchFor(app, words) {
   await app.keys(words);
 }
 
+// A picture to be added, the one dot of `contract.rs`, as notebook.mjs has it.
+const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-desk-'));
+writeFileSync(
+  join(desk, 'Dot.png'),
+  Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0xf0,
+    0x1f, 0x00, 0x05, 0x00, 0x01, 0xff, 0x89, 0x99, 0x3d, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+    0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+  ]),
+);
+
 const app = await App.launch({ width: 1360, height: 880 });
 const dataDir = app.dataDir;
+/** The image snippet the picture became: its id and its name, as the page reads them. */
+let image = null;
 try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
@@ -111,6 +138,7 @@ try {
     found?.hits[0] ?? '',
   );
   check('no project is found, for none holds the word', (await projectsFound(app)).length === 0);
+  check('what is found in a text does not say what it is', (await kindsSaid(app)).length === 0, (await kindsSaid(app)).join(' | '));
   const saidFirst = await until(() => everythingSaid(app), (s) => s === 'One found in Snippets');
   check('the line says it was found in the notebook', saidFirst === 'One found in Snippets', saidFirst);
   await app.screenshot('notebook-search-2-found');
@@ -134,6 +162,21 @@ try {
   );
   // The list of what was found stands in the list of projects, which the notebook's page does not show: nothing of it is looked for here.
   await app.screenshot('notebook-search-3-opened');
+
+  // ---- an image added is an image snippet, found by its name and said to be an image ----
+  const added = await app.execAsync(`return await window.__glaukopisNotebook.addFiles(arguments[0]);`, [join(desk, 'Dot.png')]);
+  check('the hook of Add files takes in the picture', Array.isArray(added) && added.length === 1, JSON.stringify(added));
+  image = await until(
+    () => app.exec(`const s = window.__glaukopisNotebook.read()?.snippets.find((s) => s.kind === 'image'); return s ? { id: s.id, name: s.name } : null;`),
+    (s) => !!s,
+  );
+  check('it is a snippet of the kind image, with a name', !!image && image.name.trim().length > 0, JSON.stringify(image));
+  await searchFor(app, image?.name ?? 'Dot.png');
+  const byName = await until(() => notebookFound(app), (f) => !!f && f.hits.length > 0, 15000);
+  check('the search finds the image snippet by its name, under Snippets', byName?.name === 'Snippets' && byName.hits.some((h) => h.includes(image?.name ?? 'Dot.png')), JSON.stringify(byName));
+  const kinds = await until(() => kindsSaid(app), (k) => k.length > 0, 5000);
+  check('and says before it that it is an image', kinds.length > 0 && kinds.every((k) => k === 'image'), kinds.join(' | '));
+  await app.screenshot('notebook-search-3b-image');
 
   // ---- a project with the same word is found beside it ----
   await app.exec(`document.querySelector(arguments[0])?.focus()`, FIELD);
@@ -210,7 +253,18 @@ try {
     lines.slice(at, at + 5).join(' | '),
   );
   check('and its words', lines.slice(at).some((l) => l.includes(NOTE_TEXT)), org.slice(0, 600));
-  check('the second note is there too, the newest first', lines.indexOf('** Hermes carries messages.') > -1 && lines.indexOf('** Hermes carries messages.') < at);
+  // The second note is named by the time or by its first words, as the page names it: found by its words.
+  const hermes = lines.indexOf('Hermes carries messages.');
+  check('the second note is there too, the newest first', hermes > -1 && hermes < at, `${hermes} < ${at}`);
+  // The image snippet: its heading, its drawer, and its picture as a figure linking into pictures/.
+  const picture = image ? lines.indexOf(`** ${image.name}`) : -1;
+  check('the image snippet is a heading under its name, with its id in its drawer', picture > -1 && lines[picture + 1] === ':PROPERTIES:' && lines[picture + 2]?.startsWith(':ID:') && lines[picture + 2].includes(image.id), lines.slice(picture, picture + 5).join(' | '));
+  const figure = lines.slice(picture, picture + 14);
+  check(
+    'and its picture as a figure, linking into pictures/',
+    figure.includes(`#+NAME: fig:${image?.id}`) && figure.some((l) => /^\[\[file:pictures\/[0-9a-f]{64}\.png\]\]$/.test(l)),
+    figure.join(' | '),
+  );
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
@@ -220,6 +274,7 @@ try {
   await app.screenshot('notebook-search-stopped').catch(() => {});
 } finally {
   await app.close().catch(() => {});
+  rmSync(desk, { recursive: true, force: true });
 }
 
 const failed = checks.filter((c) => !c.ok);
