@@ -638,6 +638,36 @@
         );
       },
       stack: (ids: string[]) => notebook?.stack(ids) ?? null,
+      // What the document holds, read as the page reads it, for the scripts that look at what old notes became.
+      read: () => {
+        const nb = notebook;
+        if (!nb) return null;
+        return {
+          snippets: nb.list.map((s) => ({
+            id: s.id,
+            kind: s.kind,
+            name: s.name,
+            in: s.in,
+            box: s.box,
+            sources: s.sources,
+            image: s.image,
+            first: s.first,
+            about: s.about,
+            words: s.words,
+            tags: s.tags,
+          })),
+          stacks: [...nb.stacks.values()].map((s) => ({
+            id: s.id,
+            name: s.name,
+            box: s.box,
+            in: s.in,
+            snippets: s.snippets,
+            stacks: s.stacks,
+          })),
+          toFiles: nb.toFiles,
+          links: nb.links.length,
+        };
+      },
     });
     return () => testHook('__glaukopisNotebook', undefined);
   });
