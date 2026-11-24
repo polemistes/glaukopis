@@ -223,6 +223,23 @@ impl Notebook {
 /// Copies a folder and everything in it to `to`, which is made, every file
 /// on the disk before this returns; of the folder's own entries, those named
 /// in `leaving` are left out. A link is copied as what it points to.
+/// The name of this device, as what is collected on it says where it was
+/// collected (`docs/plans/snippets-and-stacks.md`, *What is known of a
+/// snippet*): its name among the writer's devices where it has joined a home
+/// of synchronization, else what the system calls it (`sync::device`: the
+/// host's name on a computer, the model on a phone). Empty where neither
+/// says one; what is kept of the home is read, and a fault in it is the
+/// same as no home.
+pub fn device(data: &DataDir) -> String {
+    let joined = crate::sync::kept::Kept::new(data)
+        .joined()
+        .ok()
+        .flatten()
+        .map(|(joined, _)| joined.name.trim().to_owned())
+        .filter(|name| !name.is_empty());
+    joined.unwrap_or_else(crate::sync::device)
+}
+
 fn copy_folder(from: &Path, to: &Path, leaving: &[&str]) -> Result<()> {
     fs::create_dir_all(to).context(|| tr!("io-creating", path = to))?;
     for entry in fs::read_dir(from).context(|| tr!("io-reading", path = from))? {
@@ -258,6 +275,25 @@ mod tests {
 
     fn kept(notebook: &Notebook) -> usize {
         fs::read_dir(notebook.dir().join(HISTORY)).map(|d| d.count()).unwrap_or(0)
+    }
+
+    #[test]
+    fn the_device_is_its_name_in_a_home_where_it_has_joined_one_else_the_systems() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data = DataDir::open(tmp.path().join("data")).unwrap();
+        assert_eq!(device(&data), crate::sync::device(), "in no home");
+        let kept = crate::sync::kept::Kept::new(&data);
+        let joined = crate::sync::kept::Joined {
+            server: "https://example.org".into(),
+            home: "h".into(),
+            device: "d".into(),
+            name: "  The study  ".into(),
+            ..Default::default()
+        };
+        kept.join(&joined, "token").unwrap();
+        assert_eq!(device(&data), "The study");
+        kept.join(&crate::sync::kept::Joined { name: " ".into(), ..joined }, "token").unwrap();
+        assert_eq!(device(&data), crate::sync::device(), "a name of nothing is none");
     }
 
     #[test]

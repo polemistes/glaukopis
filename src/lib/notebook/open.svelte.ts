@@ -45,6 +45,7 @@ import { sync } from '$lib/sync/sync.svelte';
 import { holderOfNotebook } from './holder';
 import { Notebook } from './model/notebook.svelte';
 import { orgOfNotebook } from './org';
+import { loadWhence } from './whence.svelte';
 
 /** How long after a change to the notebook it is looked at which files its snippets hold. */
 const SAY_HELD_AFTER = 1000;
@@ -139,6 +140,7 @@ class TheNotebook {
   }
 
   async #read(): Promise<Notebook> {
+    void loadWhence();
     // It listens before it reads. What a round of the synchronization
     // writes while the notebook is read is in its log, perhaps after what
     // was read of it, and is told once: heard here and kept, it is applied

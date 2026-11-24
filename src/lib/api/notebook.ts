@@ -136,6 +136,13 @@ export const notebookTakeFiles = (paths: string[]) =>
 export const notebookTakeImage = (name: string, content: string) =>
   call<NotebookFile>('notebook_take_image', { name, content });
 
+/**
+ * The name of this device, as what is collected on it says where it was
+ * collected: its name among the writer's devices where it has joined a
+ * home, else what the system calls it; empty where neither says one.
+ */
+export const notebookDevice = () => call<string>('notebook_device');
+
 /** A file of the store as it is, by its hash, whether the library lists it or the notebook holds it alone. */
 export const notebookFile = (hash: string) => call<FileView>('notebook_file', { hash });
 

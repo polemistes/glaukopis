@@ -141,6 +141,7 @@ pub fn run() {
             commands::notebook::notebook_say_held,
             commands::notebook::notebook_inbox_waiting,
             commands::notebook::notebook_inbox_take,
+            commands::notebook::notebook_device,
             // A file the page holds, taken in piece by piece; the application's page has paths instead.
             commands::notebook::notebook_take_piece,
             commands::notebook::notebook_take_whole,
@@ -273,6 +274,7 @@ mod tests {
             "notebook_say_held",
             "notebook_inbox_waiting",
             "notebook_inbox_take",
+            "notebook_device",
             "notebook_take_piece",
             "notebook_take_whole",
             "notebook_take_dropped",

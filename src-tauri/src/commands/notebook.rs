@@ -246,6 +246,14 @@ pub fn notebook_take_dropped(state: State<'_, AppState>, ticket: String) -> Comm
     Ok(state.pieces.drop(&ticket)?)
 }
 
+/// The name of this device, as a snippet collected on it says where it was
+/// collected: its name among the writer's devices where it has joined a
+/// home, else what the system calls it. Read by the page once.
+#[tauri::command(async)]
+pub fn notebook_device(state: State<'_, AppState>) -> String {
+    notebook::device(&state.data)
+}
+
 /// A file of the store by its hash, whether the library lists it or the notebook holds it alone.
 #[tauri::command(async)]
 pub fn notebook_file(state: State<'_, AppState>, hash: String) -> CommandResult<FileView> {
