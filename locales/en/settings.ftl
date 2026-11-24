@@ -152,6 +152,11 @@ settings-data-use-button = Use
 settings-data-copying = Copying… { $done } of { $count } files
 settings-data-failed = The folder could not be changed
 
+# Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
+settings-snippets = Snippets
+settings-snippets-receives = Snippets from outside come into
+settings-snippets-prefix = Names begin with
+
 # Firefox: telling Firefox of the helper of the plugin for Firefox (record 0102).
 settings-firefox = Firefox
 settings-firefox-set-up = Firefox is set up

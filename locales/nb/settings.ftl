@@ -135,6 +135,11 @@ settings-data-use-button = Bruk
 settings-data-copying = Kopierer … { $done } av { $count } filer
 settings-data-failed = Mappen kunne ikke endres
 
+# Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
+settings-snippets = Snutter
+settings-snippets-receives = Snutter utenfra kommer i
+settings-snippets-prefix = Navn begynner med
+
 settings-firefox = Firefox
 settings-firefox-set-up = Firefox er satt opp
 settings-firefox-not-set-up = Firefox er ikke satt opp

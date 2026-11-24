@@ -58,6 +58,7 @@
   import SpellingSettings from '$lib/spelling/SpellingSettings.svelte';
   import WordsSettings from '$lib/words/WordsSettings.svelte';
   import FirefoxSettings from '$lib/notebook/FirefoxSettings.svelte';
+  import SnippetsSettings from '$lib/notebook/SnippetsSettings.svelte';
   import SyncSettings from '$lib/sync/SyncSettings.svelte';
 
   let system = $state<SystemInfo | null>(null);
@@ -650,6 +651,11 @@
     </section>
 
     <SyncSettings />
+
+    <section data-snippets>
+      <h2>{t('settings-snippets')}</h2>
+      <SnippetsSettings />
+    </section>
 
     <section data-firefox>
       <h2>{t('settings-firefox')}</h2>
