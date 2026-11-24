@@ -57,6 +57,7 @@ import {
   type Met,
 } from './pieces';
 import { cardWidth, heightOf, placeChanges, pointOf, widthOf } from './places';
+import { isOldShape, oldNotes, reshapeNotes } from './reshape';
 import {
   Placing,
   rawStackOf,
@@ -109,6 +110,14 @@ export interface NotebookPersistence extends Omit<Persistence<NotebookSummary>, 
 /** What the notebook tells of itself as it is changed: that its snippets hold files the store is to keep. */
 export interface NotebookTold {
   hold?(hashes: string[]): void;
+  /**
+   * Keeps the notebook's folder as it is on disk before notes of the old
+   * shape are first brought to the new (`reshape.ts`), and settles when it is
+   * kept, or was kept before; fails where it could not be kept, and then
+   * nothing is brought to the new shape. Where it is not given, as where the
+   * notebook is kept nowhere, they are brought to the new shape at once.
+   */
+  keepBefore?(): Promise<unknown>;
 }
 
 /**
@@ -426,7 +435,19 @@ export class Notebook {
   #stackNames = new Set<string>();
   /** Names given to snippets being made that have not been read yet: made in one change with others. */
   #naming = new Set<string>();
+  /** Whether notes of the old shape may be brought to the new: once the folder from before is kept, where the notebook is told how. */
+  #kept: boolean;
+  /** Notes of the old shape met before the folder from before was kept, to be brought to the new once it is. */
+  #waiting = new Set<string>();
+  /** The keeping of the folder from before, while it is under way. */
+  #keeping: Promise<void> | null = null;
   #closed = false;
+  /**
+   * Settled when the notes of the old shape read on loading are brought to
+   * the new, or could not be because the folder from before could not be
+   * kept: never rejected. At once where nothing waited for the folder.
+   */
+  reshaped: Promise<void> = Promise.resolve();
 
   constructor(persistence: NotebookPersistence | null = null, told: NotebookTold = {}) {
     this.doc = new Y.Doc();
@@ -441,6 +462,7 @@ export class Notebook {
     this.yToFiles = this.doc.getMap('toFiles');
     this.awareness = new Awareness(this.doc);
     this.#told = told;
+    this.#kept = !told.keepBefore;
     const readable = persistence?.readable?.bind(persistence);
     this.#copy = readable
       ? new Copying(() => readable(this), 'the readable copy of the notebook')
@@ -486,13 +508,17 @@ export class Notebook {
       const texts = new Set<string>();
       let comeOrGone = false;
       let local = false;
+      /** Notes of the old shape that came from elsewhere: from another window, or a device not yet updated. */
+      const arrived: string[] = [];
       for (const event of events) {
         local ||= event.transaction.local && event.transaction.origin !== WINDOW;
         if (event.target === this.ySnippets) {
           comeOrGone = true;
+          const elsewhere = !event.transaction.local && event.transaction.origin !== LOAD;
           for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
             touched.add(key);
             texts.add(key);
+            if (elsewhere && isOldShape(this.ySnippets.get(key))) arrived.push(key);
           }
           continue;
         }
@@ -511,6 +537,8 @@ export class Notebook {
       this.#tagsRead();
       if (comeOrGone) this.#readLinks();
       if (local) this.#enterFiles(texts);
+      // Brought to the new shape in a change of its own, which is read as any is.
+      if (arrived.length) void this.#meet(arrived);
     });
     this.yBoxes.observeDeep((events) => {
       this.boxes = boxesOf(this.yBoxes);
@@ -602,12 +630,76 @@ export class Notebook {
         }
       }
     }, LOAD);
+    // Notes of the old shape are brought to the new before the notebook is
+    // read, where nothing waits for the folder from before to be kept.
+    const old = oldNotes(this.ySnippets);
+    if (old.length && this.#kept) this.#reshape(old);
     this.#readAll();
     // A file a snippet holds that the notebook does not know of, as where it
     // was left unwritten, is known from now on.
     this.#enterFiles(new Set(this.ySnippets.keys()));
     this.undoManager.clear();
     this.#saving.loaded(updates);
+    if (old.length && !this.#kept) this.reshaped = this.#meet(old);
+  }
+
+  // =====================================================================
+  // The rule of reading (`reshape.ts`)
+  // =====================================================================
+
+  /**
+   * Notes of the old shape were met: brought to the new at once where the
+   * folder from before is kept, else once it is. Where it cannot be kept,
+   * they stay as they are, said in the log, and are brought to the new when
+   * notes of the old shape are next met and it is kept then. Never rejected.
+   */
+  #meet(ids: string[]): Promise<void> {
+    if (this.#kept) {
+      this.#reshape(ids);
+      return Promise.resolve();
+    }
+    for (const id of ids) this.#waiting.add(id);
+    const keep = this.#told.keepBefore;
+    if (!keep) return Promise.resolve();
+    this.#keeping ??= keep().then(
+      () => {
+        this.#kept = true;
+        this.#keeping = null;
+        const waiting = [...this.#waiting];
+        this.#waiting.clear();
+        if (!this.#closed) this.#reshape(waiting);
+      },
+      (error) => {
+        this.#keeping = null;
+        console.error(
+          'the notes of the old shape are left as they are: the folder of the notebook could not be kept as it was before',
+          error,
+        );
+      },
+    );
+    return this.#keeping;
+  }
+
+  /**
+   * Brings notes to the new shape, those that are still of the old: the form
+   * of the document raised first, in a change of its own, then all of them
+   * in one change that is saved and not undone. Gives the ids brought.
+   */
+  #reshape(ids: string[]): string[] {
+    const old = ids.filter((id) => isOldShape(this.ySnippets.get(id)));
+    if (!old.length) return [];
+    raiseForm(this.doc, SNIPPETS_FORM);
+    let done: string[] = [];
+    this.doc.transact(() => {
+      done = reshapeNotes(old, {
+        snippets: this.ySnippets,
+        stacks: this.yStacks,
+        passages: this.yPassages as Y.Map<unknown>,
+        files: this.yFiles as Y.Map<unknown>,
+        toFiles: this.yToFiles,
+      });
+    }, RECORD);
+    return done;
   }
 
   /** Applies what another window wrote into the notebook: drawn here, not saved again, not undone here. */

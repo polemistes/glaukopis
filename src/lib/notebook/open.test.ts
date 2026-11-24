@@ -90,7 +90,8 @@ describe('the one notebook of the window', () => {
     const { theNotebook, Notebook } = await fresh();
     const notebook = await theNotebook.open();
     const other = new Notebook();
-    const id = other.addSnippet({ name: 'Elsewhere' });
+    // A window of this version writes snippets of the new shape.
+    const id = other.addTextSnippet({ name: 'Elsewhere' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
     expect(notebook.snippet(id)!.name).toBe('Elsewhere');
     await notebook.flush();
@@ -108,14 +109,14 @@ describe('the one notebook of the window', () => {
     // It listens before it reads: a round of the synchronization writes a snippet meanwhile.
     expect(api.heard).not.toBeNull();
     const other = new Notebook();
-    const during = other.addSnippet({ name: 'Written while it was read' });
+    const during = other.addTextSnippet({ name: 'Written while it was read' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
     expect(theNotebook.current).toBeNull();
     give!({ state: null, updates: [] });
     const notebook = await opening;
     expect(notebook.snippet(during)!.name).toBe('Written while it was read');
     // And from then on every change at once.
-    const after = other.addSnippet({ name: 'Written after' });
+    const after = other.addTextSnippet({ name: 'Written after' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
     expect(notebook.snippet(after)!.name).toBe('Written after');
     await notebook.flush();
