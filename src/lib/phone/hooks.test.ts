@@ -23,6 +23,20 @@ describe('the hook of the phone’s page for a snippet', () => {
     expect(notebook.snippet(unnamed)!.about.way).toBe('written');
     expect(notebook.snippet(unnamed)!.words).toContain('athena');
   });
+
+  it('gives it a page of the web as its source where one is given', () => {
+    const id = phoneHooks.note({
+      words: 'Athena',
+      source: { url: 'https://owls.example/athena', title: 'The owl of Athena' },
+    });
+    const [source] = notebook.snippet(id)!.sources;
+    expect(notebook.sources.get(source!)).toMatchObject({
+      sort: 'web',
+      url: 'https://owls.example/athena',
+      title: 'The owl of Athena',
+    });
+    expect(notebook.snippet(phoneHooks.note({ words: 'Plain' }))!.sources).toEqual([]);
+  });
 });
 
 describe('the hooks of the phone’s page for stacks', () => {

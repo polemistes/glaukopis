@@ -19,28 +19,44 @@
 // hook): the snippets, and `leave` was asked once. A snippet opened from the list,
 // a fifth thing arrived: its snippet is shown; the arrow at its head: the snippet
 // from before, and `leave` not asked again; the arrow once more: the snippets.
-// asked({ note: true }): a new snippet, with the cursor in its text, in the box
-// that receives. In that snippet: the seven tools are in the row and within the
-// window; file('plate.png', ...): a figure in the text, the file its source;
-// file('paper.pdf', ...): a file at the snippet's end; a file of two megabytes
-// and a half of pseudo-random bytes, which goes in five pieces (counted by
-// taking.test.ts: the page's calls cannot be counted from a script): the
-// store's file is the one the script worked out and notebook/taking holds
-// nothing; a photograph handed to the
-// field of the camera, as the camera hands one: a figure, and the Android
-// part is told once. Back: the snippets, and `leave` not asked. The command
-// `notebook_take_files` is refused, as the phone's list holds it. No errors
-// in the page. Then once more at 320 by 568 on the same folder: the snippet
-// opened, the row of seven is within the window.
+// asked({ note: true }): a new text snippet, with the cursor in its text, in
+// the box that receives, named by the time it was made (the second round of
+// stage 3 of docs/plans/snippets-and-stacks.md: a snippet is a text or an
+// image, and a phone has no Files). In that snippet: the seven tools are in
+// the row and within the window; file('plate.png', ...), which is the button
+// Picture: not a figure in the text, but an image snippet beside the snippet,
+// and the message at the foot says Picture added and has Show; file('paper.pdf',
+// ...), and a file of two megabytes and a half of pseudo-random bytes (which
+// would go in five pieces, counted by taking.test.ts: the page's calls cannot
+// be counted from a script), are no pictures and are refused in words before
+// any of them is sent: the store has neither and notebook/taking holds nothing;
+// a photograph handed to the field of the camera, as the camera hands one: an
+// image snippet, and the Android part is told once. Back: the snippets, and
+// `leave` not asked; the list holds the two image snippets, each with its
+// picture small, and the filter's Image shows them alone and Text the others.
+// An image snippet opened shows its picture, its file under From and how it
+// came under About. The command `notebook_take_files` is refused, as the
+// phone's list holds it. No errors in the page. Then once more at 320 by 568 on
+// the same folder: a text snippet opened, the row of seven is within the window.
+//
+// Part 1 above, the things shared, checks the shapes the inbox made before
+// Snippets (a note of words and a figure); the builder of the ways in on a
+// computer changes how a thing shared becomes snippets, and changes this part
+// with what it then makes.
 //
 // What it presses and reads, beside the attributes of the plan: of the snippets,
 // data-phone-row, data-phone-row-title, data-phone-row-source and
 // data-unseen; of a snippet, data-phone-note, data-phone-name, data-phone-text,
-// data-phone-box, data-phone-source (a chip under the text, `none` for no
-// source), data-phone-back and data-phone-tools; of the row of tools,
-// data-phone-tool (`file`, `photograph`) and the hidden fields
-// data-phone-input="file" and data-phone-input="photograph"; the hooks of
-// window.__glaukopisPhone: asked, back, file and note.
+// data-phone-box, data-phone-source (a line under From, with its `.line-value`,
+// `none` for no source), data-phone-known-line (a line under About),
+// data-phone-picture (the picture of an image snippet), data-phone-back and
+// data-phone-tools; of the row of tools, data-phone-tool (`file`,
+// `photograph`) and the hidden fields data-phone-input="file" and
+// data-phone-input="photograph"; of the filter, data-phone-filter,
+// data-phone-filter-kind (`text`, `image`) and data-phone-filter-done; the
+// messages at the foot, `.toaster .toast` with its `.message`, `.detail` and
+// `button.action`; the hooks of window.__glaukopisPhone: asked, back, file and
+// note.
 // Screenshots in e2e/output/phone-collect-<n>-<what>.png.
 
 import { createHash, randomBytes } from 'node:crypto';
@@ -192,6 +208,14 @@ const tryInvoke = (app, command, args = {}) =>
     args,
   );
 
+/** The messages at the foot of the page, and their lines of detail. */
+const toasts = (app) =>
+  app.exec(`return [...document.querySelectorAll('.toaster .toast')].map((t) => ({
+    message: t.querySelector('.message')?.textContent.trim() ?? '',
+    detail: t.querySelector('.detail')?.textContent.trim() ?? '',
+    action: t.querySelector('button.action')?.textContent.trim() ?? null,
+  }));`);
+
 /** The rows of the list as they read, newest first. */
 const rows = (app) =>
   app.exec(`return [...document.querySelectorAll('[data-phone-row]')].map((r) => ({
@@ -211,7 +235,9 @@ const shown = (app) =>
       name: note.querySelector('[data-phone-name]')?.value ?? null,
       words: note.querySelector('[data-phone-text] .ProseMirror')?.textContent ?? '',
       box: note.querySelector('[data-phone-box]')?.textContent.trim() ?? '',
-      chips: [...note.querySelectorAll('[data-phone-source]')].map((c) => c.dataset.phoneSource + ':' + c.textContent.trim()),
+      chips: [...note.querySelectorAll('[data-phone-source]')].map((c) => c.dataset.phoneSource + ':' + (c.querySelector('.line-value')?.textContent.trim() ?? c.textContent.trim())),
+      picture: !!note.querySelector('[data-phone-picture] img'),
+      way: note.querySelector('[data-phone-known-line="way"] .line-value')?.textContent.trim() ?? null,
       figures: note.querySelectorAll('[data-phone-text] figure').length,
       files: [...note.querySelectorAll('[data-phone-text] .held-file')].map((f) => f.dataset.file ?? ''),
     };`);
@@ -334,6 +360,8 @@ try {
   // ---- 2. the page running, the Android part stood in for ----
   await standIn(phone);
   const before = (await rows(phone)).length;
+  // The rows with a picture before anything is put beside a snippet: what the shared things made.
+  const picturesBefore = new Set((await rows(phone)).filter((r) => r.picture).map((r) => r.id));
 
   // A thing arrived: its snippet is shown, without the keyboard.
   idOfThing.fourth = lay({ text: 'Shared while the page runs', subject: 'A subject' }, new Date().toISOString());
@@ -365,13 +393,18 @@ try {
   await arrow(phone);
   check('the arrow once more: the notes', await phone.exists('[data-phone-notes]'));
 
-  // A new snippet asked for from outside, and what is put into it.
+  // A new snippet asked for from outside, and what is put beside it.
   await hook(phone, 'asked', { note: true });
   await phone.waitFor('[data-phone-note]', 5000);
   await until('the cursor in the new note', () => inText(phone), 5000).catch(() => {});
   note = await shown(phone);
   check('a new snippet asked for is shown with the cursor in its text', !!note && (await inText(phone)), JSON.stringify(note));
-  check('it lies in the box that receives, and holds nothing', note.box.includes('Unsorted') && note.words.trim() === '' && note.name === '', JSON.stringify(note));
+  check(
+    'it lies in the box that receives, holds nothing, and is named by the time',
+    note.box.includes('Unsorted') && note.words.trim() === '' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}( \d+)?$/.test(note.name ?? ''),
+    JSON.stringify(note),
+  );
+  check('and says how it came: Written', note.way === 'Written', String(note.way));
   await phone.screenshot('phone-collect-4-new-note');
 
   const row = await toolRow(phone);
@@ -384,26 +417,35 @@ try {
   // The calls of the page to the shell cannot be counted from the page:
   // Tauri defines `invoke` and `ipc` of `__TAURI_INTERNALS__` unwritable and
   // frozen. How many pieces a file goes in is held by `taking.test.ts`
-  // beside the code; here, that the file arrives whole and leaves nothing.
+  // beside the code; here, what arrives and what is left.
 
   await hook(phone, 'file', 'plate.png', PLATE.toString('base64'));
-  await sleep(500);
+  await until('the message that a picture was added', async () => (await toasts(phone)).some((m) => m.message === 'Picture added'), 10000).catch(() => {});
   note = await shown(phone);
-  check('a picture by file(): a figure in the text', note.figures === 1, JSON.stringify(note));
-  check('and the file is its source', note.chips.some((c) => c.endsWith(':plate.png')), note.chips.join(' | '));
+  check('a picture by file(): not a figure in the text of the snippet', note.figures === 0, JSON.stringify(note));
+  const added = (await toasts(phone)).find((m) => m.message === 'Picture added');
+  check('the message at the foot says Picture added, with Show', !!added && added.action === 'Show', JSON.stringify(added));
+  check(
+    'and the store holds the picture',
+    existsSync(join(store, sha(PLATE).slice(0, 2), sha(PLATE))),
+    sha(PLATE),
+  );
 
   await hook(phone, 'file', 'paper.pdf', PAPER.toString('base64'));
-  await sleep(500);
+  await until('the message that a file was refused', async () => (await toasts(phone)).some((m) => m.detail.includes('paper.pdf')), 6000).catch(() => {});
+  const refused1 = (await toasts(phone)).find((m) => m.detail.includes('paper.pdf'));
+  check(
+    'a file that is no picture is refused in words: a phone has no Files',
+    refused1?.message === 'Some files could not be taken in' && refused1.detail === 'paper.pdf is not a picture. Only pictures can be added here.',
+    JSON.stringify(refused1),
+  );
+  check('and none of it was sent: the store does not hold it', !existsSync(join(store, sha(PAPER).slice(0, 2), sha(PAPER))), sha(PAPER));
   note = await shown(phone);
-  check('a file that is no picture stands in the note', note.files.includes(sha(PAPER)), JSON.stringify(note));
-  const order = await phone.exec(`const text = document.querySelector('[data-phone-note] [data-phone-text] .ProseMirror');
-    const kids = [...text.children];
-    return { figure: kids.findIndex((e) => e.matches('figure')), file: kids.findIndex((e) => e.matches('.held-file')) };`);
-  check('and it stands after the figure, at the end of the note', order.figure >= 0 && order.file > order.figure, JSON.stringify(order));
-  check('and the file is its source', note.chips.some((c) => c.endsWith(':paper.pdf')), note.chips.join(' | '));
+  check('nor is it in the snippet', note.files.length === 0, JSON.stringify(note));
   await phone.screenshot('phone-collect-5-files');
 
-  // A file of two megabytes and a half, made in the page and worked out here.
+  // A file of two megabytes and a half, made in the page and worked out here:
+  // it is no picture, so it is refused before any piece of it is sent.
   const scan = Buffer.from(scrambled(SCAN));
   await phone.execAsync(
     `const make = ${scrambled.toString()};
@@ -414,18 +456,16 @@ try {
      return true;`,
     SCAN,
   );
-  await sleep(500);
+  await until('the message that the large file was refused', async () => (await toasts(phone)).some((m) => m.detail.includes('scan.bin')), 6000).catch(() => {});
   const hash = sha(scan);
   const stored = filesUnder(join(store, hash.slice(0, 2), hash));
-  check(
-    'the store holds it, byte for byte, under the hash the script worked out',
-    stored.length === 1 && Buffer.compare(readFileSync(stored[0]), scan) === 0,
-    stored.join(', '),
-  );
+  check('a large file that is no picture is refused: the store holds nothing of it', stored.length === 0, stored.join(', '));
   check('and nothing is left in notebook/taking', filesUnder(taking).length === 0, filesUnder(taking).join(', '));
-  note = await shown(phone);
-  check('the note holds it as a file', note.files.includes(hash), JSON.stringify(note));
-  check('and it has itself as its source', note.chips.some((c) => c.endsWith(':scan.bin')), note.chips.join(' | '));
+  check(
+    'and the words say so',
+    (await toasts(phone)).some((m) => m.detail.includes('scan.bin is not a picture')),
+    JSON.stringify(await toasts(phone)),
+  );
 
   // A photograph, handed to the field of the camera as the camera hands it.
   await phone.exec(
@@ -438,10 +478,11 @@ try {
      return true;`,
     PHOTO.toString('base64'),
   );
-  await until('the photograph in the note', async () => (await shown(phone)).figures === 2, 6000).catch(() => {});
+  await until('the photograph in the store', async () => existsSync(join(store, sha(PHOTO).slice(0, 2), sha(PHOTO))), 8000).catch(() => {});
+  await sleep(500);
+  check('a photograph taken in is in the store', existsSync(join(store, sha(PHOTO).slice(0, 2), sha(PHOTO))), sha(PHOTO));
   note = await shown(phone);
-  check('a photograph taken in: a second figure in the text', note.figures === 2, JSON.stringify(note));
-  check('and its source is the file', note.chips.some((c) => c.endsWith(':photo.png')), note.chips.join(' | '));
+  check('and no figure in the text of the snippet', note.figures === 0, JSON.stringify(note));
   said = await told(phone);
   check('and the Android part was told of it once', said.photographed === 1, JSON.stringify(said));
   await phone.screenshot('phone-collect-6-photograph');
@@ -450,6 +491,51 @@ try {
   await phone.waitFor('[data-phone-notes]', 4000);
   said = await told(phone);
   check('Back from the new note: the notes, and the app was not asked to leave', said.left === 1 && (await phone.exists('[data-phone-notes]')), JSON.stringify(said));
+
+  // The two image snippets are in the list, each with its picture small.
+  const withPictures = await until('the two image snippets in the list', async () => {
+    const now = (await rows(phone)).filter((r) => r.picture && !picturesBefore.has(r.id));
+    return now.length >= 2 ? now : null;
+  }, 8000).catch(() => []);
+  check('the list holds the two image snippets, each with its picture small', withPictures.length === 2, JSON.stringify(withPictures));
+
+  // The filter's Image shows them alone, and Text the others.
+  await phone.click('[data-phone-filter]');
+  await phone.waitFor('[data-phone-sheet]', 3000);
+  await phone.click('[data-phone-filter-kind="image"]');
+  await sleep(400);
+  const images = await rows(phone);
+  check(
+    'the filter’s Image shows the image snippets alone',
+    images.length >= 2 && images.every((r) => r.picture) && withPictures.every((m) => images.some((r) => r.id === m.id)),
+    JSON.stringify(images),
+  );
+  await phone.click('[data-phone-filter-kind="text"]');
+  await sleep(400);
+  const texts = await rows(phone);
+  check('and Text the others', texts.length >= 3 && texts.every((r) => !r.picture), JSON.stringify(texts));
+  await phone.screenshot('phone-collect-6b-filter-kind');
+  await phone.click('[data-phone-filter-kind="text"]');
+  await phone.click('[data-phone-filter-done]');
+  await sleep(300);
+
+  // An image snippet opened: its picture, its file under From, how it came under About.
+  await phone.click('[data-phone-filter]');
+  await phone.waitFor('[data-phone-sheet]', 3000);
+  await phone.click('[data-phone-filter-kind="image"]');
+  await phone.click('[data-phone-filter-done]');
+  await sleep(300);
+  await openNote(phone, withPictures[0].id);
+  note = await shown(phone);
+  check('an image snippet opened shows its picture, and has no text', note.picture && note.words === '', JSON.stringify(note));
+  check('its file is its source, and it came as the picture it was', note.chips.some((c) => c.endsWith(':plate.png') || c.endsWith(':photo.png')) && !!note.way, JSON.stringify(note));
+  await phone.screenshot('phone-collect-6c-image-snippet');
+  await arrow(phone);
+  await phone.click('[data-phone-filter]');
+  await phone.waitFor('[data-phone-sheet]', 3000);
+  await phone.click('[data-phone-filter-kind="image"]');
+  await phone.click('[data-phone-filter-done]');
+  await sleep(300);
 
   // ---- 3. the commands of the computer ----
   const refused = await tryInvoke(phone, 'notebook_take_files', { paths: [] });
@@ -465,7 +551,7 @@ try {
   await phone.installErrorHook();
   await phone.waitFor('[data-phone-notes]', 15000);
   const all = await until('the rows', async () => ((await rows(phone)).length >= 5 ? rows(phone) : null));
-  const withFiles = all.find((r) => r.picture) ?? all[0];
+  const withFiles = all.find((r) => !r.picture) ?? all[0];
   await openNote(phone, withFiles.id);
   const narrow = await toolRow(phone);
   check(

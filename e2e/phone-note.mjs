@@ -1,22 +1,28 @@
-// A snippet on the phone (stage 2 of docs/plans/an-app-for-android.md, part D),
-// through `glaukopis --phone` at 412 by 915. A snippet made by the hook is
-// opened from the list. Its name written, and the row of the list has it.
+// A snippet on the phone (stage 2 of docs/plans/an-app-for-android.md, part D,
+// and the second round of stage 3 of docs/plans/snippets-and-stacks.md),
+// through `glaukopis --phone` at 412 by 915. A text snippet made by the hook is
+// opened from the list; it is named by the time, which is replaced by a name
+// written, and the row of the list has it.
 // Words written; Bold pressed, words, Bold again: the middle words are bold
 // and the cursor stayed in the text; List, two points; To do, and the point
 // ticked by a press on its box; Undo in the row takes the tick away. A tag
 // added by Enter, by a comma typed, and by a comma that comes in the
 // field's words as a phone's keyboard sends it, and one taken away by its
 // x. The box: its sheet, New box, and the snippet is in it. A picture, by the
-// hook: it stands in the snippet, and the row of the list shows it small.
-// Words pasted from outside Glaukopis, into a second snippet (the picture
-// pasted into the first has no source either, and would keep the chip):
-// the chip No source; the sheet of the source; a page given, the chip says
-// its title; My own words takes the chip away. More, Delete: the snippets,
+// hook, as the button Picture puts one: it is not in the text, it is an image
+// snippet beside it, the message at the foot says so with Show, which opens it:
+// its picture as wide as the screen under its name, From with the file as its
+// source, About with how it came; the row of the list shows the picture small,
+// and the text snippet's row none. A snippet that has a page of the web as its
+// source, made by the hook: a line under From says Web page and the title; the
+// sheet of the source; a title changed, the line says it; a snippet that has no
+// source has no From, and a Written is told under About. More, Delete: the snippets,
 // without it, and the line with Undo, which brings it back; More, Redo
 // after an undo. A snippet deleted while it is shown (by the hook): the view
 // goes back. Then started once more at 320 by 568 on the same folder: a
 // snippet shown, nothing lies outside the window and every button of its rows
-// is within it. No errors in the page.
+// is within it, and an image snippet, its picture within the window. No errors
+// in the page.
 //
 // What it presses and reads: of part C, data-phone-notes, data-phone-row,
 // data-phone-back and the hooks box, snippet and remove of
@@ -25,11 +31,12 @@
 // hook picture, and beside them data-phone-tools (the row of tools),
 // data-phone-redo and data-phone-delete (in the sheet of More),
 // data-phone-boxes, data-phone-box-name and data-phone-box-new (the sheet
-// of the boxes), data-phone-source (a chip under the text, by the source's
-// id, `none` for no source), data-phone-source-sheet, data-phone-source-url,
-// data-phone-source-title, data-phone-source-apply and data-phone-own-words
-// (the sheet of a source); and the field of tags of the notebook,
-// data-tag-field and data-tag.
+// of the boxes), data-phone-source (a line under From, by the source's id, with
+// its `.line-name` and `.line-value`), data-phone-known-line (a line under
+// About, by what it says: made, way, device, writer, caption),
+// data-phone-picture and data-phone-source-sheet, data-phone-source-url,
+// data-phone-source-title and data-phone-source-apply (the sheet of a source);
+// and the field of tags of the notebook, data-tag-field and data-tag.
 // Screenshots in e2e/output/phone-note-<n>-<what>.png.
 
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -70,6 +77,12 @@ async function openNote(app, id) {
   await app.waitFor(`[data-phone-note="${id}"]`, 5000);
   await sleep(300);
 }
+
+/** Android's Back: closes what lies over the place, or goes to the place before; a computer has no key for it. */
+const hookBack = async (app) => {
+  await app.exec(`window.__glaukopisPhone.back(); return true;`);
+  await sleep(400);
+};
 
 /** Back to the snippets by the button of the row at the top. */
 async function back(app) {
@@ -128,10 +141,16 @@ async function pressBox(app, words) {
 const tags = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-tag]')).map((c) => c.dataset.tag);`);
 
-/** The words of the chips of sources under the text, by their marks. */
+/** The lines under From, by their marks: the source's id and what its line says it is called. */
 const chips = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-phone-source]')).map((c) => c.dataset.phoneSource + ':' + c.textContent.trim());`,
+    `return Array.from(document.querySelectorAll('[data-phone-source]')).map((c) => c.dataset.phoneSource + ':' + (c.querySelector('.line-value')?.textContent.trim() ?? ''));`,
+  );
+
+/** What kind of source each line under From says. */
+const kinds = (app) =>
+  app.exec(
+    `return Array.from(document.querySelectorAll('[data-phone-source] .line-name')).map((c) => c.textContent.trim());`,
   );
 
 /** Whether nothing lies outside the window: the page is not wider, and every button of the rows is within it. */
@@ -155,7 +174,15 @@ try {
   const first = await makeNote(phone, { words: 'Seen at the Acropolis' });
   await openNote(phone, first);
   check('a note opens from the list', await phone.exists(`[data-phone-note="${first}"]`));
+  const given = await phone.exec(`return document.querySelector('[data-phone-name]').value`);
+  check(
+    'a snippet made with no name is named by the time',
+    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}( \d+)?$/.test(given),
+    given,
+  );
   await phone.click('[data-phone-name]');
+  // The name there is replaced, not added to.
+  await phone.keys(['Control', 'a']);
   await phone.keys('Owls of Athens');
   await sleep(400);
   await back(phone);
@@ -244,53 +271,74 @@ try {
   const box = await phone.text('[data-phone-box]');
   check('New box: the note is in it, and the sheet closed', box.includes('Later') && !(await phone.exists('[data-phone-boxes]')), box);
 
-  // ---- 5. a picture ----
+  // ---- 5. a picture, beside the snippet ----
   await phone.execAsync(`await window.__glaukopisPhone.picture('dot.png', arguments[0]);`, PNG);
-  await phone.waitFor(`${TEXT} figure.figure img`, 5000).catch(() => {});
-  check('a picture put in by the hook stands in the note', await phone.exists(`${TEXT} figure.figure img`));
-  await sleep(1200);
-  await back(phone);
-  check('the row of the list shows it small', await phone.exists(`[data-phone-row="${first}"] img`));
-  await phone.screenshot('phone-note-4-picture');
-
-  // ---- 6. words pasted from outside, and their source ----
-  const second = await makeNote(phone, {});
-  await openNote(phone, second);
-  await phone.click(TEXT);
-  await sleep(200);
-  await phone.exec(
-    `const data = new DataTransfer();
-     data.setData('text/plain', arguments[1]);
-     document.querySelector(arguments[0]).dispatchEvent(
-       new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true, composed: true }));
-     return true;`,
-    TEXT,
-    'The owl of Athena was a sign of wisdom.',
+  const said5 = await until('the message that a picture was added', async () => {
+    const now = await phone.exec(
+      `return [...document.querySelectorAll('.toaster .message')].map((m) => m.textContent.trim());`,
+    );
+    return now.includes('Picture added') ? now : null;
+  }, 10000).catch(() => []);
+  check('a picture put in by the hook: the message at the foot says it was added', said5.includes('Picture added'), said5.join(' | '));
+  check('and it is not in the text of the snippet', !(await phone.exists(`${TEXT} figure`)));
+  const show = await phone.findByText('.toaster button.action', 'Show').catch(() => null);
+  check('the message has Show', !!show);
+  if (show) {
+    await phone.click(show);
+    await phone.waitFor('[data-phone-picture]', 5000).catch(() => {});
+  }
+  const image = await phone.exec(
+    `const note = document.querySelector('[data-phone-note]');
+     const picture = note?.querySelector('[data-phone-picture]');
+     const from = note?.querySelector('[data-phone-source] .line-value')?.textContent.trim() ?? null;
+     const way = note?.querySelector('[data-phone-known-line="way"] .line-value')?.textContent.trim() ?? null;
+     return { id: note?.dataset.phoneNote ?? null, name: note?.querySelector('[data-phone-name]')?.value ?? '',
+              picture: !!picture?.querySelector('img'), text: !!note?.querySelector('[data-phone-text]'), from, way,
+              tools: [...document.querySelectorAll('[data-phone-tool]')].map((b) => b.dataset.phoneTool) };`,
   );
-  await phone.waitFor('[data-phone-source="none"]', 4000).catch(() => {});
+  check('Show opens an image snippet: its picture, and no text to write in', image.picture && !image.text && image.id !== first, JSON.stringify(image));
+  check(
+    'named by the time, with the file as its source and how it came told under About',
+    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}( \d+)?$/.test(image.name) && image.from === 'dot.png' && image.way === 'A file',
+    JSON.stringify(image),
+  );
+  check('and the row of tools has Picture, Photograph and Undo alone', image.tools.join(',') === 'file,photograph,undo', image.tools.join(','));
+  await phone.screenshot('phone-note-4-picture');
+  // The arrow leads back to the snippet it was made beside, and once more to the list.
+  await phone.click('[data-phone-back]');
+  await phone.waitFor(`[data-phone-note="${first}"]`, 5000);
+  await sleep(300);
+  await back(phone);
+  await sleep(1200);
+  check('the row of the list shows the picture small, and the row of the text none', (await phone.exists(`[data-phone-row="${image.id}"] img`)) && !(await phone.exists(`[data-phone-row="${first}"] img`)));
+
+  // ---- 6. where a snippet came from, and the sheet of its source ----
+  await openNote(phone, first);
+  check('a snippet that has no source has no From', !(await phone.exists('[data-phone-sources]')));
+  const wrote = await phone.exec(`return document.querySelector('[data-phone-known-line="way"] .line-value')?.textContent.trim() ?? null`);
+  check('and About says how it came: Written', wrote === 'Written', String(wrote));
+  await back(phone);
+  const second = await makeNote(phone, {
+    words: 'The owl of Athena was a sign of wisdom.',
+    source: { url: 'https://owls.example/athena', title: 'The owl of Athena' },
+  });
+  await openNote(phone, second);
   let said = await chips(phone);
-  check('words pasted from outside: the chip No source', said.length === 1 && said[0] === 'none:No source', said.join(' | '));
-  await phone.click('[data-phone-source="none"]');
+  check('a snippet with a page as its source: a line under From says its title', said.length === 1 && said[0].endsWith(':The owl of Athena'), said.join(' | '));
+  check('and what the source is: Web page', (await kinds(phone)).join('|') === 'Web page', (await kinds(phone)).join('|'));
+  await phone.click('[data-phone-source]');
   await phone.waitFor('[data-phone-source-sheet]', 3000);
-  await phone.click('[data-phone-source-url]');
-  await phone.keys('https://owls.example/athena');
   await phone.click('[data-phone-source-title]');
-  await phone.keys('The owl of Athena');
+  await phone.keys(['Control', 'a']);
+  await phone.keys('Athena’s owl');
   await phone.screenshot('phone-note-5-source');
   await phone.click('[data-phone-source-apply]');
   await phone.waitGone('[data-phone-source-sheet]', 3000).catch(() => {});
-  said = await until('the chip of the page', async () => {
+  said = await until('the line of the changed title', async () => {
     const now = await chips(phone);
-    return now.some((c) => c.endsWith(':The owl of Athena')) ? now : null;
+    return now.some((c) => c.endsWith(':Athena’s owl')) ? now : null;
   }, 4000).catch(async () => chips(phone));
-  check('a page given: the chip says its title', said.length === 1 && said[0].endsWith(':The owl of Athena'), said.join(' | '));
-  await phone.click('[data-phone-source]');
-  await phone.waitFor('[data-phone-own-words]', 3000);
-  await phone.click('[data-phone-own-words]');
-  await sleep(400);
-  said = await chips(phone);
-  check('My own words takes the chip away', said.length === 0, said.join(' | '));
-  check('and the sheet closes, with nothing left to say', !(await phone.exists('[data-phone-source-sheet]')));
+  check('a title changed: the line says it', said.length === 1 && said[0].endsWith(':Athena’s owl'), said.join(' | '));
   await back(phone);
 
   // ---- 7. More: Delete, and Undo; Redo ----
@@ -351,6 +399,25 @@ try {
   const sheet = await fits(phone);
   check('at 320, the sheet of the boxes lies within it', sheet.scroll <= sheet.width, JSON.stringify(sheet));
   await phone.screenshot('phone-note-8-narrow-boxes');
+  // Back closes the sheet, and once more leaves the snippet for the list.
+  await hookBack(phone);
+  await hookBack(phone);
+  const picture = await phone.exec(`return [...document.querySelectorAll('[data-phone-row]')].find((r) => r.querySelector('img'))?.dataset.phoneRow ?? null`);
+  if (picture) {
+    await openNote(phone, picture);
+    await sleep(500);
+    const wide = await phone.exec(
+      `const w = window.innerWidth;
+       const r = document.querySelector('[data-phone-picture]')?.getBoundingClientRect();
+       return { w, left: r?.left ?? null, right: r?.right ?? null, scroll: document.documentElement.scrollWidth };`,
+    );
+    check(
+      'at 320, the picture of an image snippet is within the window, and the page does not scroll sideways',
+      wide.left !== null && wide.left >= -0.5 && wide.right <= wide.w + 0.5 && wide.scroll <= wide.w,
+      JSON.stringify(wide),
+    );
+    await phone.screenshot('phone-note-9-narrow-picture');
+  } else check('at 320, an image snippet is in the list', false);
   const narrowErrors = await phone.pageErrors();
   check('no errors in the page at 320', narrowErrors.length === 0, narrowErrors.join(' | '));
 } catch (error) {

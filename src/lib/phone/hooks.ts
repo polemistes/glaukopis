@@ -25,6 +25,8 @@ export interface MadeSnippet {
   words?: string;
   box?: string;
   tags?: string[];
+  /** A page of the web it came from, as its source. */
+  source?: { url: string; title: string };
 }
 
 /** The notebook, which a hook needs read. */
@@ -49,14 +51,18 @@ export const phoneHooks = {
     const notebook = read();
     return step(notebook, () => notebook.addBox(name));
   },
-  /** Makes a text snippet, its words each line a paragraph, and gives its id; named by the time where no name is given. */
+  /** Makes a text snippet, its words each line a paragraph, and gives its id; named by the time where no name is given, and with a page of the web as its source where one is given. */
   note(made: MadeSnippet): string {
     const notebook = read();
     return step(notebook, () => {
+      const source = made.source
+        ? notebook.addSource({ sort: 'web', ...made.source, read: new Date().toISOString() })
+        : null;
       const id = notebook.addTextSnippet({
         name: made.name,
         box: made.box,
         tags: made.tags,
+        sources: source ? [source] : [],
         about: aboutOf('written'),
       });
       if (made.words) notebook.addText(id, made.words);
