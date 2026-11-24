@@ -104,6 +104,30 @@ describe('a snippet divided at the cursor', () => {
     expect(asEditorReads(nb, id).childCount).toBe(2);
   });
 
+  it('a text snippet in a stack is divided into one after it in the stack, with its sources and what is known of it', () => {
+    const nb = new Notebook();
+    const source = nb.addSource({ sort: 'words', words: 'A broadcast' });
+    const id = nb.addTextSnippet({ name: 'Heard', sources: [source], about: { way: 'written' } });
+    nb.addText(id, 'One\nTwo');
+    const next = nb.addTextSnippet({ name: 'Next' });
+    const stack = nb.stack([id, next])!;
+    nb.checkpoint();
+    const view = editor(nb, id);
+    select(view, before(view, 'Two'));
+    const made = divideAt(nb, id, view)!;
+    expect(nb.snippet(made)).toMatchObject({
+      kind: 'text',
+      in: stack,
+      at: null,
+      sources: [source],
+      about: { way: 'written' },
+    });
+    expect(nb.stacks.get(stack)!.snippets).toEqual([id, made, next]);
+    nb.undo();
+    expect(nb.snippet(made)).toBeUndefined();
+    expect(nb.stacks.get(stack)!.snippets).toEqual([id, next]);
+  });
+
   it('at the start of a paragraph, the cut is between paragraphs; a snippet not put has a new snippet not put', () => {
     const nb = new Notebook();
     const id = nb.addSnippet();

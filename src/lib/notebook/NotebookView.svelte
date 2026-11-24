@@ -94,6 +94,7 @@
   import StartsDialog from './StartsDialog.svelte';
   import Surface from './surface/Surface.svelte';
   import { takeFiles, takePasted } from './taking';
+  import { aboutOf } from './whence.svelte';
 
   const notebook = $derived(theNotebook.current);
   const holder = $derived(notebook ? holderOfNotebook(notebook) : null);
@@ -305,7 +306,7 @@
     if (!nb) return;
     nb.checkpoint();
     // Made while tags are on, it has them: it is made where they are looked at.
-    const id = nb.addSnippet({ box: intoBox, tags: tagsOn });
+    const id = nb.addTextSnippet({ box: intoBox, tags: tagsOn, about: aboutOf('written') });
     nb.checkpoint();
     query = '';
     choose(id, { fresh: true });
@@ -316,7 +317,11 @@
     const nb = notebook;
     if (!nb) return;
     nb.checkpoint();
-    const id = nb.addSnippetFrom(start, { box: intoBox, tags: tagsOn });
+    const id = nb.addSnippetFrom(start, {
+      box: intoBox,
+      tags: tagsOn,
+      about: aboutOf('written'),
+    });
     nb.checkpoint();
     query = '';
     begun = id;
@@ -633,7 +638,11 @@
         const first = Date.now();
         return nb.transact(() =>
           Array.from({ length: count }, (_, i) =>
-            nb.addSnippet({ name: `${name} ${i + 1}`, made: new Date(first + i).toISOString() }),
+            nb.addTextSnippet({
+              name: `${name} ${i + 1}`,
+              made: new Date(first + i).toISOString(),
+              about: aboutOf('written'),
+            }),
           ),
         );
       },

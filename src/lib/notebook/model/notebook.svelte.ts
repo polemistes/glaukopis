@@ -70,6 +70,7 @@ import {
 import { cardWidth, heightOf, placeChanges, pointOf, widthOf } from './places';
 import { isOldShape, oldNotes, reshapeNotes } from './reshape';
 import {
+  placeAfter,
   Placing,
   rawStackOf,
   recordsOf,
@@ -364,6 +365,12 @@ export interface NewShapedSnippet extends NewSnippet {
   name?: string;
   /** What names begin with, in place of the setting. */
   prefix?: string;
+  /**
+   * A snippet it is made from or beside: it lies after that one in its
+   * stack where that one lies in a stack, else beside its card on the
+   * surface; in its box either way, whatever `box` and `at` say.
+   */
+  after?: string;
 }
 
 /** What a text snippet of the new shape is made with. */
@@ -1237,10 +1244,17 @@ export class Notebook {
         if (clean) tags.set(clean, true);
       }
       n.set('tags', tags);
-      if (options.box && options.box !== FIRST_BOX && this.yBoxes.has(options.box))
-        n.set('box', options.box);
-      const at = pointOf(options.at);
+      // Made from another, it lies where that one lies: after it in its stack, or beside its card.
+      const after = options.after ? this.snippets.get(options.after) : undefined;
+      const inStack = after ? placeAfter(this, after.id) : null;
+      const box = after ? after.box : options.box;
+      if (box && box !== FIRST_BOX && this.yBoxes.has(box)) n.set('box', box);
+      const at = inStack ? null : after ? this.beside(after.id) : pointOf(options.at);
       if (at) n.set('at', { x: Math.round(at.x), y: Math.round(at.y) });
+      if (inStack) {
+        n.set('in', inStack.in);
+        n.set('order', inStack.order);
+      }
       if (typeof options.width === 'number' && Number.isFinite(options.width))
         n.set('width', cardWidth(options.width));
       if (options.seen === false) n.set('seen', false);

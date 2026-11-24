@@ -16,7 +16,7 @@ import * as Y from 'yjs';
 import { fillBody } from '$lib/project/model/text';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
-import type { NewSnippet, Notebook } from './notebook.svelte';
+import type { NewTextSnippet, Notebook } from './notebook.svelte';
 import type { StartRecord } from './types';
 
 /** The starting texts the document holds, in their order. */
@@ -127,14 +127,13 @@ export const startChanges = {
    * plain snippet, where the starting text is not there. One step with the
    * making of the snippet.
    */
-  addSnippetFrom(this: Notebook, start: string, options: NewSnippet = {}): string {
+  addSnippetFrom(this: Notebook, start: string, options: NewTextSnippet = {}): string {
     const s = startsOf(this.yStarts).find((x) => x.id === start);
-    return this.transact(() => {
-      const id = this.addSnippet(options);
-      const fragment = this.fragment(id);
-      if (s && fragment && s.text.trim()) fillBody(fragment, s.text, s.begins);
-      else if (s && fragment && s.begins) fillBody(fragment, '', s.begins);
-      return id;
-    });
+    // Made first, and filled in a change right after it: the two are one step of undo.
+    const id = this.addTextSnippet(options);
+    const fragment = this.fragment(id);
+    if (s && fragment && (s.text.trim() || s.begins))
+      this.transact(() => fillBody(fragment, s.text.trim() ? s.text : '', s.begins));
+    return id;
   },
 };

@@ -406,6 +406,27 @@ function sequenceOf(nb: Notebook, stack: StackRecord): { id: string; order: stri
     .sort(byOrder);
 }
 
+/**
+ * The place just after a snippet in the stack it lies in, before the next
+ * of what lies there: where a snippet made from it is to lie. None where it
+ * lies loose.
+ */
+export function placeAfter(nb: Notebook, id: string): { in: string; order: string } | null {
+  const inStack = nb.snippets.get(id)?.in;
+  const stack = inStack ? nb.stacks.get(inStack) : undefined;
+  if (!stack) return null;
+  const all = sequenceOf(nb, stack);
+  const at = all.findIndex((x) => x.id === id);
+  const lo = at < 0 ? (all[all.length - 1]?.order ?? null) : all[at].order || null;
+  const hi = at < 0 ? null : (all[at + 1]?.order ?? null);
+  // Two of one order, made at once in two windows: after the last of all, then.
+  const order =
+    keysBetween(lo, hi, 1)?.[0] ??
+    keysBetween(all[all.length - 1]?.order || null, null, 1)?.[0] ??
+    generateKeyBetween(null, null);
+  return { in: stack.id, order };
+}
+
 /** Keys of the order between two, or none where there are none to go between (two of one order, made at once in two windows). */
 function keysBetween(lo: string | null, hi: string | null, n: number): string[] | null {
   try {
