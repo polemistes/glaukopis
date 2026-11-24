@@ -2,9 +2,9 @@
 // file dropped on the page is a snippet not looked at, with its dot, while a
 // snippet written is looked at; Filter beside the field, with Not looked at,
 // shows it alone and the button counts one filter on; chosen, it is looked
-// at, its dot gone, and it stays in the list until the filters change; the
-// filters of what a snippet holds (an image, a file, both: nothing passes, and
-// the list offers to clear them) and of where it came from (a file; a file or
+// at, its dot gone, and it stays in the list until the filters change, and
+// the list offers to clear them where nothing passes; the filters of what a
+// snippet is (an image; a text) and of where it came from (a file; a file or
 // no source), with the count on the button, a day to come letting nothing
 // through, and Clear; the arrow beside New snippet offering only Starting texts…
 // while there are none; a starting text made in their window, named, its
@@ -12,10 +12,11 @@
 // snippet begun from it holding its lines as points, the cursor at the end of
 // the first, and looked at; Read the text in the menu of a snippet with an
 // image: where Tesseract is not installed, the message says so, from the
-// menu and from the window of the image's source; where it is, with English
-// and Typst to draw a sign, the words of the sign read, found by the field,
-// and shown in the window of its source under Text read, with Read again; no
-// errors in the page. Screenshots in e2e/output/notebook-finding-<n>-<what>.png.
+// menu and from Read text under the picture; where it is, with English and
+// Typst to draw a sign, the words of the sign read, found by the field, and
+// shown under the picture under Text read, with Read again; no errors in the
+// page. Snippets are told apart by their ids and kinds, as the page's test
+// hook reads them, since a name may be the time a snippet was collected. Screenshots in e2e/output/notebook-finding-<n>-<what>.png.
 
 import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -86,15 +87,17 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-finding-'));
 
 // ---- what the script reads of the page ----
 const ROWS = '[data-notes] [role="option"]';
-/** The titles of the rows of the list, as they stand. */
+/** The ids of the snippets in the rows of the list, as they stand. */
 const titles = (app) =>
-  app.exec(
-    `return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`,
-  );
-/** The titles of the rows that have the dot of a snippet not looked at. */
+  app.exec(`return Array.from(document.querySelectorAll('${ROWS}')).map((r) => r.dataset.note ?? '')`);
+/** The ids of the rows that have the dot of a snippet not looked at. */
 const unseen = (app) =>
+  app.exec(`return Array.from(document.querySelectorAll('${ROWS}[data-unseen]')).map((r) => r.dataset.note ?? '')`);
+/** The ids of the snippets of a kind, newest first, as the page's test hook reads them. */
+const ofKind = (app, kind) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${ROWS}[data-unseen]')).map((r) => r.querySelector('.title').textContent.trim())`,
+    `return (window.__glaukopisNotebook?.read()?.snippets ?? []).filter((s) => s.kind === arguments[0]).map((s) => s.id)`,
+    kind,
   );
 /** How many filters the button says are on: 0 where it shows no count. */
 const filterCount = (app) =>
@@ -109,14 +112,10 @@ const noteParagraphs = (app) =>
        return [p.getAttribute('data-kind') ?? 'text', words.textContent];
      })`,
   );
-/** Chooses the snippet whose row says these words. */
-async function chooseNote(app, words) {
-  await app.clickText(ROWS, words);
-  await app.waitUntil(
-    `return Array.from(document.querySelectorAll('${ROWS}[aria-selected="true"] .title')).some((t) => t.textContent.includes(${JSON.stringify(words)}))`,
-    3000,
-    `the note ${words} chosen`,
-  );
+/** Chooses the snippet of this id in the list. */
+async function chooseNote(app, id) {
+  await app.click(`${ROWS}[data-note="${id}"]`);
+  await app.waitFor(`${ROWS}[data-note="${id}"][aria-selected="true"]`, 3000);
   await sleep(300);
 }
 /** The items of the menu open now. */
@@ -176,34 +175,35 @@ try {
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the new note');
   await app.keys('Athena keeps an owl.');
   await sleep(400);
-  await until(() => titles(app), (t) => t.length === 1);
+  const [written] = await until(() => titles(app), (t) => t.length === 1);
   check('a note written is looked at: it has no dot', (await unseen(app)).length === 0, JSON.stringify(await unseen(app)));
 
-  // A file dropped is a snippet not looked at, with its dot.
+  // A picture dropped is an image snippet not looked at, with its dot.
   await drop(app, [join(desk, 'Dot.png')], '[data-notebook]');
   let rows = await until(() => titles(app), (t) => t.length === 2, 8000);
-  check('a file dropped is a note', rows.includes('Dot.png'), rows.join(' | '));
+  const [dot] = await ofKind(app, 'image');
+  check('a picture dropped is an image snippet', !!dot && rows.includes(dot), rows.join(' | '));
   let dotted = await unseen(app);
-  check('and is not looked at: it has its dot, the note written has none', dotted.length === 1 && dotted[0] === 'Dot.png', dotted.join(' | '));
+  check('and is not looked at: it has its dot, the note written has none', dotted.length === 1 && dotted[0] === dot, dotted.join(' | '));
   check(
     'chosen by the page for having been taken in, it is shown and still not looked at',
-    (await app.exists('[data-note-editor]')) && (await unseen(app)).includes('Dot.png'),
+    (await app.exists('[data-note-editor]')) && (await unseen(app)).includes(dot),
   );
   await app.screenshot('notebook-finding-1-unseen');
 
   // Not looked at, in the window of the filters: it alone, and the button counts one.
   await tick(app, '[data-unseen]');
   rows = await until(() => titles(app), (t) => t.length === 1);
-  check('Not looked at shows the note not looked at alone', rows.length === 1 && rows[0] === 'Dot.png', rows.join(' | '));
+  check('Not looked at shows the note not looked at alone', rows.length === 1 && rows[0] === dot, rows.join(' | '));
   check('the button counts one filter on', (await filterCount(app)) === 1, String(await filterCount(app)));
   await app.screenshot('notebook-finding-2-not-looked-at');
   await filtersDone(app);
 
   // Chosen, it is looked at; it stays in the list until the filters change.
-  await chooseNote(app, 'Dot.png');
+  await chooseNote(app, dot);
   dotted = await until(() => unseen(app), (d) => d.length === 0);
   check('chosen, the note is looked at: its dot is gone', dotted.length === 0, dotted.join(' | '));
-  check('and it stays in the list while the filters are as they were', (await titles(app)).includes('Dot.png'), (await titles(app)).join(' | '));
+  check('and it stays in the list while the filters are as they were', (await titles(app)).includes(dot), (await titles(app)).join(' | '));
   await tick(app, '[data-unseen]');
   rows = await until(() => titles(app), (t) => t.length === 2);
   check('the filter let go, all notes are shown, the button counts none', rows.length === 2 && (await filterCount(app)) === 0, `${rows.join(' | ')} / ${await filterCount(app)}`);
@@ -216,29 +216,23 @@ try {
   rows = await until(() => titles(app), (t) => t.length === 2);
   check('Clear the filters in the empty list shows all again', rows.length === 2 && (await filterCount(app)) === 0, rows.join(' | '));
 
-  // A PDF dropped too; what a snippet holds, and where it came from.
-  await drop(app, [join(desk, 'Shape.pdf')], '[data-notebook]');
-  rows = await until(() => titles(app), (t) => t.length === 3, 8000);
-  check('a PDF dropped is a note too', rows.includes('Shape.pdf'), rows.join(' | '));
-  await tick(app, '[data-holds="pictures"]');
+  // What a snippet is, and where it came from.
+  await tick(app, '[data-kind="image"]');
   rows = await until(() => titles(app), (t) => t.length === 1);
-  check('Holds an image: the note of the image alone', rows.length === 1 && rows[0] === 'Dot.png', rows.join(' | '));
-  await tick(app, '[data-holds="files"]');
-  rows = await until(() => titles(app), (t) => t.length === 0);
-  check('an image and a file: no note holds both, nothing passes', rows.length === 0, rows.join(' | '));
-  check('what a note holds counts as one filter', (await filterCount(app)) === 1, String(await filterCount(app)));
-  await app.screenshot('notebook-finding-3-nothing-passes');
-  await tick(app, '[data-holds="pictures"]');
-  rows = await until(() => titles(app), (t) => t.length === 1);
-  check('Holds a file: the note of the PDF alone', rows.length === 1 && rows[0] === 'Shape.pdf', rows.join(' | '));
-  await tick(app, '[data-holds="files"]');
+  check('Image: the image snippet alone', rows.length === 1 && rows[0] === dot, rows.join(' | '));
+  check('what a snippet is counts as one filter', (await filterCount(app)) === 1, String(await filterCount(app)));
+  await tick(app, '[data-kind="text"]');
+  rows = await until(() => titles(app), (t) => t.length === 1 && t[0] === written);
+  check('Text: the snippet written alone', rows.length === 1 && rows[0] === written, rows.join(' | '));
+  await app.screenshot('notebook-finding-3-kind');
+  await tick(app, '[data-kind="all"]');
 
   await tick(app, '[data-came="file"]');
-  rows = await until(() => titles(app), (t) => t.length === 2);
-  check('From a file: the two notes of the files dropped', rows.length === 2 && rows.includes('Dot.png') && rows.includes('Shape.pdf'), rows.join(' | '));
+  rows = await until(() => titles(app), (t) => t.length === 1);
+  check('From a file: the snippet of the picture dropped', rows.length === 1 && rows[0] === dot, rows.join(' | '));
   await tick(app, '[data-came="none"]');
-  rows = await until(() => titles(app), (t) => t.length === 3);
-  check('a file, or no source: the note written as well', rows.length === 3, rows.join(' | '));
+  rows = await until(() => titles(app), (t) => t.length === 2);
+  check('a file, or no source: the note written as well', rows.length === 2, rows.join(' | '));
   await app.click('[data-notebook-filters] [data-day="from"]');
   await app.keys('2999');
   await app.press('Tab');
@@ -247,8 +241,8 @@ try {
   check('where it came from and the days are two filters', (await filterCount(app)) === 2, String(await filterCount(app)));
   await app.screenshot('notebook-finding-4-filters');
   await app.click('[data-notebook-filters] [data-action="clear"]');
-  rows = await until(() => titles(app), (t) => t.length === 3);
-  check('Clear in the window takes all the filters away', rows.length === 3 && (await filterCount(app)) === 0, `${rows.join(' | ')} / ${await filterCount(app)}`);
+  rows = await until(() => titles(app), (t) => t.length === 2);
+  check('Clear in the window takes all the filters away', rows.length === 2 && (await filterCount(app)) === 0, `${rows.join(' | ')} / ${await filterCount(app)}`);
   check(
     'and its boxes are no longer ticked, its days empty',
     await app.exec(
@@ -304,15 +298,16 @@ try {
   await app.keys(' questions');
   const first = await until(() => noteParagraphs(app), (p) => p[0]?.[1] === 'Ask questions');
   check('the cursor is at the end of its first line', first[0]?.[1] === 'Ask questions', JSON.stringify(first));
-  rows = await until(() => titles(app), (t) => t.length === 4);
-  check('the note begun is looked at: it has no dot', !(await unseen(app)).some((t) => t.startsWith('Ask')), (await unseen(app)).join(' | '));
+  rows = await until(() => titles(app), (t) => t.length === 3);
+  check('the note begun is looked at: it has no dot', (await unseen(app)).length === 0, (await unseen(app)).join(' | '));
   await app.screenshot('notebook-finding-6-begun');
 
   // Read the text, from the menu of a snippet with an image.
   if (canRead) {
     await drop(app, [join(desk, 'Sign.png')], '[data-notebook]');
-    await until(() => titles(app), (t) => t.includes('Sign.png'), 8000);
-    await app.rightClick(await app.findByText(ROWS, 'Sign.png'));
+    await until(() => titles(app), (t) => t.length === 4, 8000);
+    const [sign] = await ofKind(app, 'image');
+    await app.rightClick(`${ROWS}[data-note="${sign}"]`);
     items = await menuItems(app);
     check('the menu of a note with an image offers Read the text', items.some((m) => m.startsWith('Read the text')), items.join(' | '));
     await app.clickText('.menu [role="menuitem"]', 'Read the text');
@@ -321,20 +316,17 @@ try {
     await app.click('[data-notebook-search]');
     await app.keys('kerameikos');
     rows = await until(() => titles(app), (t) => t.length === 1);
-    check('the field finds the note by the words read in its image', rows.length === 1 && rows[0] === 'Sign.png', rows.join(' | '));
-    await chooseNote(app, 'Sign.png');
-    await app.click('[data-note-sources] [data-source]');
-    await app.waitFor('[data-source-dialog] [data-text-read]', 3000);
-    const read = await app.exec(`return document.querySelector('[data-source-dialog] [data-read-words]')?.textContent ?? ''`);
-    check('the window of its source shows the text read', /Kerameikos/i.test(read), read);
-    check('with Read again', (await app.text('[data-source-dialog] [data-read-text]')).includes('Read again'));
-    const inText = await app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
-    check('and what was read is not put into the note', !/Kerameikos/i.test(inText), inText);
+    check('the field finds the snippet by the words read in its image', rows.length === 1 && rows[0] === sign, rows.join(' | '));
+    await chooseNote(app, sign);
+    await app.waitFor('[data-snippet-image] [data-text-read]', 3000);
+    const read = await app.exec(`return document.querySelector('[data-snippet-image] [data-read-words]')?.textContent ?? ''`);
+    check('the text read is shown under its picture', /Kerameikos/i.test(read), read);
+    check('with Read again', (await app.text('[data-snippet-image] [data-read-text]')).includes('Read again'));
+    const name = await app.exec(`return document.querySelector('[data-note-name]')?.value ?? ''`);
+    check('and what was read is not put into its name', !/Kerameikos/i.test(name), name);
     await app.screenshot('notebook-finding-7-text-read');
-    await app.clickText('dialog[open] footer button', 'Close');
-    await app.waitGone('[data-source-dialog]', 3000).catch(() => {});
   } else {
-    await app.rightClick(await app.findByText(ROWS, 'Dot.png'));
+    await app.rightClick(`${ROWS}[data-note="${dot}"]`);
     items = await menuItems(app);
     check('the menu of a note with an image offers Read the text', items.some((m) => m.startsWith('Read the text')), items.join(' | '));
     if (!tesseract) {
@@ -342,16 +334,13 @@ try {
       const said = await app.waitForText('.toaster .toast', 'is not installed', 8000).then(() => true).catch(() => false);
       check('where Tesseract is not installed, Read the text says so', said);
       await app.screenshot('notebook-finding-7-no-tesseract');
-      await chooseNote(app, 'Dot.png');
-      await app.click('[data-note-sources] [data-source]');
-      await app.waitFor('[data-source-dialog] [data-text-read]', 3000);
-      check('the window of an image\'s source offers Read the text', (await app.text('[data-source-dialog] [data-read-text]')).includes('Read the text'));
-      await app.click('[data-source-dialog] [data-read-text]');
+      await chooseNote(app, dot);
+      await app.waitFor('[data-snippet-image] [data-read-text]', 3000);
+      check('under the picture of an image snippet Read the text is offered', (await app.text('[data-snippet-image] [data-read-text]')).includes('Read the text'));
+      await app.click('[data-snippet-image] [data-read-text]');
       await sleep(800);
-      check('and says there too that Tesseract is not installed', (await app.count('.toaster .toast')) >= 1 && !(await app.exists('[data-source-dialog] [data-read-words]')));
-      await app.screenshot('notebook-finding-8-no-tesseract-source');
-      await app.clickText('dialog[open] footer button', 'Close');
-      await app.waitGone('[data-source-dialog]', 3000).catch(() => {});
+      check('and says there too that Tesseract is not installed', (await app.count('.toaster .toast')) >= 1 && !(await app.exists('[data-snippet-image] [data-read-words]')));
+      await app.screenshot('notebook-finding-8-no-tesseract-image');
     } else {
       await app.press('Escape');
     }
