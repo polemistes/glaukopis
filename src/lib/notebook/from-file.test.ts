@@ -284,7 +284,7 @@ describe('what is sent is a new snippet', () => {
     toast.toasts.show.mockReset();
   });
 
-  it('of the words, taken in as one passage with their source, in the first box', async () => {
+  it('of the words, a text snippet with their source, which keeps how they first read, in the first box', async () => {
     const nb = opened.notebook as InstanceType<typeof Notebook>;
     const id = await snippetOfWords('First paragraph.\n\nSecond one.', {
       sort: 'reference',
@@ -292,12 +292,14 @@ describe('what is sent is a new snippet', () => {
       locator: '233–234',
     });
     const snippet = nb.snippet(id)!;
+    expect(snippet.kind).toBe('text');
     expect(snippet.box).toBe(nb.list[0].box);
-    expect(snippet.pieces).toHaveLength(1);
-    expect(snippet.pieces[0].kind).toBe('passage');
-    const passage = [...nb.passages.values()][0];
-    expect(passage.text).toBe('First paragraph.\nSecond one.');
-    expect(nb.sources.get(passage.source!)).toMatchObject({
+    expect(snippet.first).toBe('First paragraph.\nSecond one.');
+    expect(snippet.about).toEqual({ way: 'read' });
+    expect(snippet.name).not.toBe('');
+    expect(nb.passages.size).toBe(0);
+    expect(snippet.sources.length).toBe(1);
+    expect(nb.sources.get(snippet.sources[0]!)).toMatchObject({
       sort: 'reference',
       reference: 'R1',
       locator: '233–234',
@@ -306,6 +308,9 @@ describe('what is sent is a new snippet', () => {
     expect(doc.childCount).toBe(2);
     expect(doc.child(0).textContent).toBe('First paragraph.');
     expect(doc.child(1).textContent).toBe('Second one.');
+    doc.descendants((n) => {
+      expect(n.marks.some((m) => m.type.name === 'taken')).toBe(false);
+    });
     // The notebook holds no file for words.
     expect(nb.files.size).toBe(0);
     // What is sent from a file has not been looked at.
@@ -323,10 +328,17 @@ describe('what is sent is a new snippet', () => {
     expect(nb.snippet(id)!.box).toBe(box);
   });
 
-  it('of the picture of a part, held with its source and shown as a figure', async () => {
+  it('of the picture of a part, an image snippet held with its source', async () => {
     const nb = opened.notebook as InstanceType<typeof Notebook>;
     const part = view('e'.repeat(64), 'structure 3.png');
-    const taken: NotebookFile = { file: part, shown: part, time: null, taken: null, place: null };
+    const taken: NotebookFile = {
+      file: part,
+      shown: part,
+      time: null,
+      taken: null,
+      place: null,
+      pixels: { width: 640, height: 480 },
+    };
     api.notebookTakeImage.mockResolvedValue(taken);
     const id = await snippetOfPicture('structure 3.png', new Uint8Array([1, 2, 3]), {
       sort: 'file',
@@ -335,15 +347,21 @@ describe('what is sent is a new snippet', () => {
     });
     expect(api.notebookTakeImage).toHaveBeenCalledWith('structure 3.png', 'AQID');
     const snippet = nb.snippet(id)!;
-    expect(snippet.pieces.map((p) => p.kind)).toEqual(['figure']);
-    expect(snippet.picture?.hash).toBe(part.hash);
+    expect(snippet.kind).toBe('image');
+    expect(snippet.image).toEqual({ hash: part.hash, extension: 'png', name: 'structure 3.png' });
+    expect(snippet.about).toEqual({ way: 'read', pixels: { width: 640, height: 480 } });
+    expect(nb.fragment(id)).toBeNull();
     // The picture of the part is held, and nothing else: not the file it was taken from.
     expect([...nb.files.keys()]).toEqual([part.hash]);
-    expect(nb.sources.get(nb.files.get(part.hash)!.source!)).toMatchObject({
+    const source = nb.files.get(part.hash)!.source!;
+    expect(snippet.sources).toEqual([source]);
+    expect(nb.sources.get(source)).toMatchObject({
       sort: 'file',
       name: 'structure.pdf',
       locator: '3',
     });
+    nb.undo();
+    expect(nb.snippet(id)).toBeUndefined();
   });
 
   it('said in a message with Show, which goes to the snippet', () => {

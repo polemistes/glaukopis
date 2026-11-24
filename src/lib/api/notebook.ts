@@ -36,6 +36,18 @@ export interface Place {
   lon: number;
 }
 
+/** The camera a photograph was taken with. */
+export interface Camera {
+  make?: string;
+  model?: string;
+}
+
+/** How large an image is, in its pixels. */
+export interface Pixels {
+  width: number;
+  height: number;
+}
+
 /** A file taken into the notebook, and what it says of itself. */
 export interface NotebookFile {
   /** The file as the store keeps it. */
@@ -52,6 +64,20 @@ export interface NotebookFile {
   taken: string | null;
   /** Of a photograph, where it was taken, where it says. */
   place: Place | null;
+  /**
+   * Of a photograph, the camera it was taken with, each part where it says.
+   * The core always says these three; they may be left out where a file
+   * is made up in the page.
+   */
+  camera?: Camera | null;
+  /** Of an image, how large it is in its pixels, as it is kept. */
+  pixels?: Pixels | null;
+  /**
+   * Of a photograph, which way the camera was held, as its Exif says it (its
+   * orientation, 1 to 8): 1 upright, 6 turned a quarter to the right to be
+   * seen upright, 8 to the left, 3 upside down; 2, 4, 5 and 7 mirrored.
+   */
+  turned?: number | null;
 }
 
 /** Files taken into the notebook, and what could not be: each said in a line. */
@@ -135,6 +161,13 @@ export const notebookTakeFiles = (paths: string[]) =>
 /** Takes an image into the notebook from what it holds, in base64: a picture pasted. */
 export const notebookTakeImage = (name: string, content: string) =>
   call<NotebookFile>('notebook_take_image', { name, content });
+
+/**
+ * The name of this device, as what is collected on it says where it was
+ * collected: its name among the writer's devices where it has joined a
+ * home, else what the system calls it; empty where neither says one.
+ */
+export const notebookDevice = () => call<string>('notebook_device');
 
 /** A file of the store as it is, by its hash, whether the library lists it or the notebook holds it alone. */
 export const notebookFile = (hash: string) => call<FileView>('notebook_file', { hash });

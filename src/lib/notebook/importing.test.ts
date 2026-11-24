@@ -6,11 +6,12 @@ import { bodySchema } from '$lib/editor/schema';
 import type { Block } from '$lib/project/model/text';
 
 vi.mock('$lib/api/notebook', () => ({ notebookTakeFiles: vi.fn(), notebookTakeImage: vi.fn() }));
-vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn() }));
+vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));
 
 const { snippetsOfRead, freeBoxName } = await import('./importing');
 const { Notebook } = await import('./model/notebook.svelte');
 const { FIRST_BOX } = await import('./model/boxes');
+const { nameFor } = await import('./model/names');
 
 type Book = InstanceType<typeof Notebook>;
 
@@ -41,6 +42,7 @@ const picture: NotebookFile = {
   time: null,
   taken: null,
   place: null,
+  pixels: { width: 320, height: 200 },
 };
 const pdf: NotebookFile = {
   file: view(PDF, 'letter.pdf', 'pdf'),
@@ -120,129 +122,211 @@ const docOf = (nb: Book, id: string) => {
 const byName = (nb: Book, name: string) => [...nb.snippets.values()].find((n) => n.name === name)!;
 
 describe('notes read from another program, made snippets', () => {
-  it('makes a box named after what was imported, with a snippet for each, not placed and not looked at', () => {
+  it('makes a box named after what was imported, with what each note became, not placed and not looked at', () => {
     const nb = new Notebook();
-    const made = snippetsOfRead(nb, three(), 'Vault')!;
+    const made = snippetsOfRead(nb, three(), 'Vault', 'obsidian', vi.fn())!;
     expect(made.snippets).toHaveLength(3);
     const box = nb.boxes.find((b) => b.id === made.box)!;
     expect(box.name).toBe('Vault');
     expect(made.box).not.toBe(FIRST_BOX);
-    for (const id of made.snippets) {
+    const [athena, owl, glaux] = made.snippets;
+    for (const id of [athena, glaux]) {
       const n = nb.snippet(id)!;
       expect(n.box).toBe(made.box);
       expect(n.at).toBeNull();
       expect(n.seen).toBe(false);
     }
-    expect(made.snippets.map((id) => nb.snippet(id)!.name)).toEqual(['Athena', 'Owl', 'Glaux']);
+    expect(nb.stacks.get(owl)).toMatchObject({ box: made.box, at: null, name: 'Owl' });
+    expect(nb.snippet(athena)!.name).toBe('Athena');
+    expect(nb.snippet(glaux)!.name).toBe('Glaux');
+  });
+
+  it('says of each that it came by import, and from which program', () => {
+    const nb = new Notebook();
+    const made = snippetsOfRead(nb, three(), 'Vault', 'joplin', vi.fn())!;
+    expect(nb.snippet(made.snippets[0])!.about).toEqual({ way: 'import', program: 'Joplin' });
+    const parts = nb.stacks.get(made.snippets[1])!.snippets.map((s) => nb.snippet(s)!);
+    expect(parts.every((p) => p.about.way === 'import' && p.about.program === 'Joplin')).toBe(true);
+    const keep = new Notebook();
+    const [one] = snippetsOfRead(keep, three(), 'Keep', 'keep', vi.fn())!.snippets;
+    expect(keep.snippet(one)!.about.program).toBe('Google Keep');
   });
 
   it('keeps when a note was made, and of those that say none, each after the one before', () => {
     const nb = new Notebook();
-    const made = snippetsOfRead(nb, three(), 'Vault')!;
-    const [athena, owl, glaux] = made.snippets.map((id) => nb.snippet(id)!);
+    const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
+    const athena = nb.snippet(made.snippets[0])!;
+    const owl = nb.stacks.get(made.snippets[1])!;
+    const glaux = nb.snippet(made.snippets[2])!;
     expect(athena.made).toBe('2026-01-02T10:00:00.000Z');
     expect(owl.made < glaux.made).toBe(true);
     expect(Date.parse(glaux.made) - Date.parse(owl.made)).toBe(1);
   });
 
-  it('cleans the tags as the notebook cleans them', () => {
+  it('cleans the tags as the notebook cleans them, and gives them to each snippet of a stack', () => {
     const nb = new Notebook();
-    snippetsOfRead(nb, three(), 'Vault');
-    const athena = byName(nb, 'Athena');
+    const read = three();
+    read.notes[1].tags = ['birds'];
+    const made = snippetsOfRead(nb, read, 'Vault', 'markdown', vi.fn())!;
+    const athena = nb.snippet(made.snippets[0])!;
     expect(athena.tags).toHaveLength(2);
     expect(athena.tags).toContain('owls');
     expect(athena.tags.some((t) => t.includes('#'))).toBe(false);
     expect(nb.tags.map((t) => t.tag)).toEqual(expect.arrayContaining(athena.tags));
+    const parts = nb.stacks.get(made.snippets[1])!.snippets.map((s) => nb.snippet(s)!);
+    expect(parts.map((p) => p.tags)).toEqual([['birds'], ['birds']]);
   });
 
-  it('takes a note clipped from a page in from it as one passage; another is the writer’s own', () => {
+  it('gives a note clipped from a page that page as its source and keeps how its words first read; another is the writer’s own', () => {
     const nb = new Notebook();
-    snippetsOfRead(nb, three(), 'Vault');
-    const athena = byName(nb, 'Athena');
-    const passages = athena.pieces.filter((p) => p.kind === 'passage');
-    expect(passages).toHaveLength(1);
-    const passage = passages[0].kind === 'passage' ? passages[0].passage : '';
-    const kept = nb.passages.get(passage)!;
-    expect(kept.text).toBe('The owl was hers.\nShe was wise.');
-    const source = nb.sources.get(kept.source!)!;
-    expect(source).toMatchObject({
+    const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
+    const athena = nb.snippet(made.snippets[0])!;
+    expect(athena.kind).toBe('text');
+    expect(athena.first).toBe('The owl was hers.\nShe was wise.');
+    expect(athena.sources.length).toBe(1);
+    expect(nb.sources.get(athena.sources[0]!)).toMatchObject({
       sort: 'web',
       url: 'https://example.org/athena',
       title: 'Athena',
     });
-    expect(nb.changedSince(athena.id, passage)).toBe(false);
-    // Every word of it is marked.
+    expect(nb.passages.size).toBe(0);
     docOf(nb, athena.id).descendants((node) => {
-      if (node.isText) expect(node.marks.some((m) => m.type.name === 'taken')).toBe(true);
+      expect(node.marks.some((m) => m.type.name === 'taken')).toBe(false);
     });
-
-    const owl = byName(nb, 'Owl');
-    expect(owl.pieces.some((p) => p.kind === 'passage')).toBe(false);
-    expect(owl.sources).toEqual([null]);
-    expect(JSON.stringify(docOf(nb, owl.id).toJSON())).not.toContain('taken');
+    const glaux = nb.snippet(made.snippets[2])!;
+    expect(glaux.sources).toEqual([]);
+    expect(glaux.first).toBe(null);
   });
 
-  it('holds the files read, the picture as its figure and the other file at the snippet’s end', () => {
+  it('a note of text and a picture is a stack named as the note, of its text and its picture in order, each named by the time; its other file goes to Files in a folder named as the import', () => {
     const nb = new Notebook();
-    snippetsOfRead(nb, three(), 'Vault');
+    const others = vi.fn();
+    const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', others)!;
+    const stack = nb.stacks.get(made.snippets[1])!;
+    expect(stack.name).toBe('Owl');
+    const [text, image] = stack.snippets.map((s) => nb.snippet(s)!);
+    expect(text.kind).toBe('text');
+    expect(docOf(nb, text.id).textContent).toBe('A picture of an owl.');
+    expect(image.kind).toBe('image');
+    expect(image.image).toEqual({ hash: PNG, extension: 'png', name: 'owl.png', alt: 'An owl' });
+    expect(image.about).toEqual({
+      way: 'import',
+      program: 'Markdown',
+      pixels: { width: 320, height: 200 },
+    });
+    const name = nameFor(stack.made);
+    expect(text.name.startsWith(name)).toBe(true);
+    expect(image.name.startsWith(name)).toBe(true);
+    expect(text.name).not.toBe(image.name);
+    // The picture is held; the letter is not, and goes to Files.
     expect(nb.files.get(PNG)).toMatchObject({ name: 'owl.png', source: null });
-    expect(nb.files.get(PDF)).toMatchObject({ name: 'letter.pdf', source: null });
-    const owl = byName(nb, 'Owl');
-    const doc = docOf(nb, owl.id);
-    expect(doc.childCount).toBe(3);
-    expect(doc.child(0).textContent).toBe('A picture of an owl.');
-    expect(doc.child(1).type.name).toBe('figure');
-    expect(doc.child(1).attrs.file).toBe(PNG);
-    expect(doc.child(2).type.name).toBe('file');
-    expect(doc.child(2).attrs).toMatchObject({ hash: PDF, name: 'letter.pdf', extension: 'pdf' });
-    expect(nb.summary().files).toEqual([PNG, PDF].sort());
+    expect(nb.files.get(PDF)).toBeUndefined();
+    expect(others).toHaveBeenCalledWith(
+      [{ hash: PDF, name: 'letter.pdf', origin: 'letter.pdf' }],
+      'Vault',
+    );
+    expect(nb.summary().files).toEqual([PNG]);
   });
 
-  it('holds the files of a note clipped from a page with the page as their source', () => {
+  it('a note of one picture alone is an image snippet named as the note, with what was said under it', () => {
+    const nb = new Notebook();
+    const [id] = snippetsOfRead(
+      nb,
+      {
+        notes: [
+          note({
+            key: 'p',
+            name: 'Plate',
+            blocks: [
+              { ...figure, caption: [{ kind: 'text', text: 'An owl at night', marks: {} }] },
+            ],
+            held: [picture],
+          }),
+        ],
+        problems: [],
+      },
+      'Pictures',
+      'markdown',
+      vi.fn(),
+    )!.snippets;
+    const snippet = nb.snippet(id)!;
+    expect(snippet.kind).toBe('image');
+    expect(snippet.name).toBe('Plate');
+    expect(snippet.about.caption).toBe('An owl at night');
+    expect(nb.stacks.size).toBe(0);
+  });
+
+  it('a picture among the files at the end of a note is a snippet of the stack after its text', () => {
+    const nb = new Notebook();
+    const [id] = snippetsOfRead(
+      nb,
+      {
+        notes: [
+          note({
+            key: 'a',
+            name: 'With a picture',
+            blocks: [paragraph('Words.')],
+            held: [picture],
+            attachments: [PNG],
+          }),
+        ],
+        problems: [],
+      },
+      'Few',
+      'evernote',
+      vi.fn(),
+    )!.snippets;
+    const parts = nb.stacks.get(id)!.snippets.map((s) => nb.snippet(s)!);
+    expect(parts.map((p) => p.kind)).toEqual(['text', 'image']);
+    expect(parts[1].image!.hash).toBe(PNG);
+  });
+
+  it('holds the pictures of a note clipped from a page with the page as their source', () => {
     const nb = new Notebook();
     const read = three();
     read.notes[0].held = [picture];
     read.notes[0].blocks = [...read.notes[0].blocks, figure];
-    read.notes[1].held = [pdf];
-    read.notes[1].blocks = [paragraph('A file.')];
-    snippetsOfRead(nb, read, 'Vault');
-    const athena = byName(nb, 'Athena');
-    expect(nb.files.get(PNG)!.source).toBe(athena.sources[0]);
-    expect(nb.sources.get(athena.sources[0]!)).toMatchObject({ url: 'https://example.org/athena' });
+    const made = snippetsOfRead(nb, read, 'Vault', 'markdown', vi.fn())!;
+    const parts = nb.stacks.get(made.snippets[0])!.snippets.map((s) => nb.snippet(s)!);
+    const page = parts[0].sources[0];
+    expect(nb.files.get(PNG)!.source).toBe(page);
+    expect(parts[1].sources).toEqual([page]);
+    expect(nb.sources.get(page!)).toMatchObject({ url: 'https://example.org/athena' });
   });
 
-  it('links two notes that name each other once, and none to a note not read with them', () => {
+  it('links what two notes that name each other became once, and none to a note not read with them', () => {
     const nb = new Notebook();
-    snippetsOfRead(nb, three(), 'Vault');
-    const owl = byName(nb, 'Owl');
-    const glaux = byName(nb, 'Glaux');
+    const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
+    const [, owl, glaux] = made.snippets;
     expect(nb.links).toHaveLength(1);
     const [link] = nb.links;
-    expect([link.from, link.to].sort()).toEqual([owl.id, glaux.id].sort());
+    expect([link.from, link.to].sort()).toEqual([owl, glaux].sort());
   });
 
   it('is one step of undo, apart from what was done before', () => {
     const nb = new Notebook();
     nb.addSnippet({ name: 'Before' });
-    const made = snippetsOfRead(nb, three(), 'Vault')!;
-    expect(nb.snippets.size).toBe(4);
+    const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
+    expect(nb.snippets.size).toBe(5);
+    expect(nb.stacks.size).toBe(1);
     nb.undo();
     expect(nb.snippets.size).toBe(1);
+    expect(nb.stacks.size).toBe(0);
     expect(byName(nb, 'Before')).toBeTruthy();
     expect(nb.boxes.some((b) => b.id === made.box)).toBe(false);
     expect(nb.links).toHaveLength(0);
     expect(nb.files.size).toBe(0);
     expect(nb.sources.size).toBe(0);
     nb.redo();
-    expect(nb.snippets.size).toBe(4);
+    expect(nb.snippets.size).toBe(5);
   });
 
   it('names the box with a number after it where a box of that name is there', () => {
     const nb = new Notebook();
     nb.addBox('Vault');
-    const second = snippetsOfRead(nb, three(), 'Vault')!;
+    const second = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
     expect(nb.boxes.find((b) => b.id === second.box)!.name).toBe('Vault 2');
-    const third = snippetsOfRead(nb, three(), 'vault')!;
+    const third = snippetsOfRead(nb, three(), 'vault', 'markdown', vi.fn())!;
     expect(nb.boxes.find((b) => b.id === third.box)!.name).toBe('vault 3');
     expect(freeBoxName(['A', 'B'], '  New   box ')).toBe('New box');
   });
@@ -251,27 +335,52 @@ describe('notes read from another program, made snippets', () => {
     const nb = new Notebook();
     const read = three();
     read.notes.push(note({ key: 'empty.md', blocks: [paragraph('   ')] }));
-    const made = snippetsOfRead(nb, read, 'Vault')!;
+    const made = snippetsOfRead(nb, read, 'Vault', 'markdown', vi.fn())!;
     expect(made.snippets).toHaveLength(3);
-    expect(snippetsOfRead(nb, { notes: [note({ key: 'x' })], problems: [] }, 'Empty')).toBeNull();
+    expect(
+      snippetsOfRead(
+        nb,
+        { notes: [note({ key: 'x' })], problems: [] },
+        'Empty',
+        'markdown',
+        vi.fn(),
+      ),
+    ).toBeNull();
     expect(nb.boxes.some((b) => b.name === 'Empty')).toBe(false);
   });
 
-  it('makes a snippet with a name and no text, and one with only a file', () => {
+  it('makes a text snippet of a name alone; a note of only a file puts it in Files and makes nothing', () => {
     const nb = new Notebook();
+    const others = vi.fn();
     const made = snippetsOfRead(
       nb,
       {
         notes: [
           note({ key: 'a', name: 'Only a name' }),
-          note({ key: 'b', held: [pdf], attachments: [PDF] }),
+          note({ key: 'b', name: 'A letter', held: [pdf], attachments: [PDF] }),
         ],
         problems: [],
       },
       'Few',
+      'markdown',
+      others,
     )!;
-    expect(made.snippets).toHaveLength(2);
-    const [, file] = made.snippets;
-    expect(docOf(nb, file).child(0).type.name).toBe('file');
+    expect(made.snippets).toHaveLength(1);
+    const only = nb.snippet(made.snippets[0])!;
+    expect(only).toMatchObject({ kind: 'text', name: 'Only a name' });
+    expect(others).toHaveBeenCalledWith([expect.objectContaining({ hash: PDF })], 'Few');
+    // Only files: no box, and the files go to Files all the same.
+    const alone = vi.fn();
+    expect(
+      snippetsOfRead(
+        nb,
+        { notes: [note({ key: 'c', held: [pdf], attachments: [PDF] })], problems: [] },
+        'Files only',
+        'markdown',
+        alone,
+      ),
+    ).toBeNull();
+    expect(nb.boxes.some((b) => b.name === 'Files only')).toBe(false);
+    expect(alone).toHaveBeenCalledWith([expect.objectContaining({ hash: PDF })], 'Files only');
   });
 });

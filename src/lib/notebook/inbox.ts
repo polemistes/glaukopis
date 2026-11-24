@@ -1,17 +1,14 @@
 /**
- * What the plugin for Firefox handed over, made snippets (record 0102): each
- * thing taken out of the notebook's inbox a snippet of its own, with the page
- * it came from as its source. A page is a snippet named by its title, its
- * text the page's as it reads; a selection a snippet without a name, its
- * text what was selected; each taken in as one passage. An image, or a
- * part of a page, is a snippet holding the picture as a figure. A snippet
- * written in a window of its own (record 0109) is a snippet without a name
- * and with no source, its text as it was written, read with care
- * (`window/text.ts`). What another app handed over on a phone (stage 3 of
- * `docs/plans/an-app-for-android.md`) is a snippet of its words, as they were
- * handed over, and of its files, each with itself as its source; only an
- * address shared alone is read, as a page (`snippetOfShared`). Each lies in the
- * box that receives (`model/boxes.ts`).
+ * What comes through the notebook's inbox, made snippets of one kind each
+ * (`docs/plans/snippets-and-stacks.md`, stage 3), with what is known of
+ * them (`whence.svelte.ts`): what the plugin for Firefox handed over (record
+ * 0102), a snippet written in a window of its own (record 0109), and what
+ * another app handed over on a phone (record 0124). Words taken in are a
+ * text snippet that keeps how they first read (`first`) and the page they
+ * came from as its source; no passage is made and no word marked. A picture
+ * is an image snippet. A thing that holds several is a stack of them in
+ * their order; a file that is neither text nor image goes to Files. Each
+ * lies in the box that receives (`model/boxes.ts`), not looked at.
  *
  * The HTML the plugin gives is not to be trusted. It is read without being
  * run, in a document of its own that is never put into the page; every
@@ -20,14 +17,25 @@
  * schema's own reading of HTML.
  */
 
-import { DOMParser as SchemaParser, Fragment, type Mark, type Node } from 'prosemirror-model';
-import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-import type { InboxItem } from '$lib/api/notebook';
+import { DOMParser as SchemaParser, type Node } from 'prosemirror-model';
+import type { InboxItem, NotebookFile } from '$lib/api/notebook';
 import { formOfText, raiseForm } from '$lib/editor/form';
 import { bodySchema, safeHref } from '$lib/editor/schema';
-import { fileEnding } from '$lib/util/file-name';
+import {
+  aboutOfFile,
+  forFiles,
+  madeOfFile,
+  paragraphWords,
+  partsOfDoc,
+  plainLines,
+  putInFiles,
+  writeParagraphs,
+  type ForFiles,
+} from './collecting';
 import type { Notebook } from './model/notebook.svelte';
+import type { Way } from './model/types';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
+import { aboutOf } from './whence.svelte';
 import { readSnippetDoc } from './window/text';
 
 /** What is not read at all, with all it holds: what runs, what is drawn or loaded, what is typed into. */
@@ -212,31 +220,6 @@ export function cleanHtml(html: string, base: string): HTMLElement {
   return out;
 }
 
-/** The words of a paragraph as a passage keeps them: a line break as a new line, none at its ends. */
-function paragraphWords(paragraph: Node): string {
-  let out = '';
-  paragraph.forEach((child) => {
-    if (child.isText) out += child.text ?? '';
-    else if (child.type.name === 'hard_break') out += '\n';
-  });
-  return out.replace(/^\n+|\n+$/g, '');
-}
-
-/** The content with every word marked as taken in a passage, where it may carry the mark. */
-function markedTaken(content: Fragment, mark: Mark, parent: Node | null): Fragment {
-  const nodes: Node[] = [];
-  content.forEach((node) => {
-    if (node.isText)
-      nodes.push(
-        parent && !parent.type.allowsMarkType(mark.type)
-          ? node
-          : node.mark(mark.addToSet(node.marks)),
-      );
-    else nodes.push(node.copy(markedTaken(node.content, mark, node)));
-  });
-  return Fragment.from(nodes);
-}
-
 /**
  * HTML the plugin gave as the paragraphs of a text: what the texts cannot
  * hold dropped, paragraphs that hold no words left out. Nothing where no
@@ -253,88 +236,6 @@ export function paragraphsOfHtml(html: string, base: string): Node[] {
     return true;
   });
   return paragraphs;
-}
-
-/**
- * Writes paragraphs into the text of a snippet, in place of what it holds,
- * every word marked as taken in a new passage of the source, which keeps
- * them as they read now. (The model's own filling of a snippet from a
- * document comes with stage 2; this is the small one of the inbox.)
- */
-function writeTaken(
-  notebook: Notebook,
-  snippet: string,
-  paragraphs: Node[],
-  source: string | null,
-) {
-  const fragment = notebook.fragment(snippet);
-  if (!fragment) return;
-  const words = paragraphs
-    .map(paragraphWords)
-    .filter((w) => w.trim())
-    .join('\n');
-  const passage = notebook.addPassage(source, words);
-  const mark = bodySchema.marks.taken.create({ passage });
-  const doc = bodySchema.topNodeType.create(
-    null,
-    markedTaken(Fragment.from(paragraphs), mark, null),
-  );
-  prosemirrorToYXmlFragment(doc, fragment);
-}
-
-/** Puts the words of a thing into its snippet, as one passage: by its HTML where it gave any that holds words, else line by line. */
-function writeWords(notebook: Notebook, snippet: string, item: InboxItem, source: string | null) {
-  const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
-  if (paragraphs.length) {
-    writeTaken(notebook, snippet, paragraphs, source);
-    return;
-  }
-  const lines = item.text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (!lines.length) return;
-  const passage = notebook.addPassage(source, lines.join('\n'));
-  notebook.addText(snippet, lines.join('\n'), passage);
-}
-
-/**
- * Writes a snippet written in a window of its own into its snippet: the files it
- * holds held, with no source; its text as it was written, where it can be
- * read; else its words, a paragraph to each line that holds any, and then
- * its pictures and files, so that nothing of it is lost.
- */
-function writeSnippet(notebook: Notebook, snippet: string, item: InboxItem) {
-  const files = new Map(item.files.map((f) => [f.file.hash, f]));
-  for (const f of item.files) holdTaken(notebook, f, null);
-  const doc = readSnippetDoc(item.doc, files);
-  const fragment = notebook.fragment(snippet);
-  if (doc && fragment) {
-    // The notebook says the form of what the snippet holds, before it is written (ADR 0111).
-    if (fragment.doc) raiseForm(fragment.doc, formOfText(doc));
-    prosemirrorToYXmlFragment(doc, fragment);
-    return;
-  }
-  const lines = item.text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (lines.length) notebook.addText(snippet, lines.join('\n'));
-  for (const f of item.files) {
-    if (f.shown) notebook.addFigure(snippet, figureOf(f.shown));
-    else
-      notebook.addFile(snippet, {
-        hash: f.file.hash,
-        name: f.file.name,
-        extension: fileEnding(f.file.name),
-      });
-  }
-}
-
-/** When a thing was collected, as the snippet keeps it; where the browser said no time that can be read, `fallback`. */
-function madeOf(when: string, fallback: string): string {
-  const time = new Date(when);
-  return when && !Number.isNaN(time.getTime()) ? time.toISOString() : fallback;
 }
 
 /**
@@ -357,85 +258,289 @@ export function addressAlone(text: string): string | null {
   return safeHref(address) ? address : null;
 }
 
+/** When a thing was collected, as the snippet keeps it; where the browser said no time that can be read, `fallback`. */
+function madeOf(when: string, fallback: string): string {
+  const time = new Date(when);
+  return when && !Number.isNaN(time.getTime()) ? time.toISOString() : fallback;
+}
+
 /** Gives the source of a page by its address, the same for the same address in one taking; none where there is no address. */
 type SourceOf = (url: string, title: string, read: string) => string | null;
 
-/**
- * Makes the snippet of a thing another app handed over, which lies in the box
- * that receives, not looked at, and gives its id; none, and no snippet, where
- * the thing holds no words and none of its files could be taken in.
- *
- * What the words are is read in one case: an address and nothing else, and
- * no file beside it. It is then the text of the snippet, taken as a passage of
- * the page it names, the subject the other app gave being the title of that
- * page and the name of the snippet. In every other case the words are written
- * as they were handed over, a paragraph to each line that holds anything,
- * in one passage with no source, and the snippet has no name: the subject is an
- * app's own words (a browser says *Including link:* of what was selected),
- * and what it is said of cannot be known. Each file comes after the words,
- * held with itself as its source, a picture as a figure, any other file as a
- * file in the snippet. Neither `html` nor `doc` of such a thing is looked at.
- */
-function snippetOfShared(
-  notebook: Notebook,
-  item: InboxItem,
-  made: string,
-  sourceOf: SourceOf,
-): string | null {
-  const lines = item.text.split(/\r?\n/).filter((l) => l.trim());
-  if (!lines.length && !item.files.length) return null;
-  const address = item.files.length ? null : addressAlone(item.text);
-  const subject = item.title.trim();
-  const snippet = notebook.addSnippet({
-    made,
-    box: notebook.receiving,
-    seen: false,
-    ...(address && subject ? { name: subject } : {}),
-  });
-  if (address) {
-    const passage = notebook.addPassage(sourceOf(address, subject, made), address);
-    notebook.addText(snippet, address, passage);
-  } else if (lines.length) {
-    const passage = notebook.addPassage(null, lines.join('\n'));
-    notebook.addText(snippet, lines.join('\n'), passage);
-  }
-  for (const taken of item.files) {
-    holdTaken(notebook, taken, notebook.addSource(fileSourceOf(taken)));
-    if (taken.shown) notebook.addFigure(snippet, figureOf(taken.shown));
-    else
-      notebook.addFile(snippet, {
-        hash: taken.file.hash,
-        name: taken.file.name,
-        extension: fileEnding(taken.file.name),
-      });
-  }
-  return snippet;
+/** What every snippet made of one thing of the inbox is made with. */
+interface Making {
+  notebook: Notebook;
+  made: string;
+  /** What else is done with what is neither text nor image: put in Files. */
+  others: ForFiles[];
 }
 
-/** A snippet made of a thing taken from the inbox, with the thing's name there (`InboxItem.id`). */
+/** What every snippet made of the inbox lies in: the box that receives, not looked at. */
+function lying(m: Making) {
+  return { made: m.made, box: m.notebook.receiving, seen: false };
+}
+
+/**
+ * A text snippet of words taken in: its text the paragraphs given, else the
+ * lines of the words; its first reading the words as they came, plain.
+ * None where there are no words.
+ */
+function textTaken(
+  m: Making,
+  way: Way,
+  words: { paragraphs?: Node[]; text: string },
+  more: { name?: string; sources?: string[] } = {},
+): string | null {
+  const paragraphs = words.paragraphs ?? [];
+  const first = paragraphs.length
+    ? paragraphs
+        .map(paragraphWords)
+        .filter((w) => w.trim())
+        .join('\n')
+    : plainLines(words.text);
+  if (!first) return null;
+  const id = m.notebook.addTextSnippet({
+    ...lying(m),
+    ...(more.name?.trim() ? { name: more.name } : {}),
+    sources: more.sources ?? [],
+    first,
+    about: aboutOf(way),
+  });
+  if (paragraphs.length) writeParagraphs(m.notebook, id, paragraphs);
+  else m.notebook.addText(id, first);
+  return id;
+}
+
+/**
+ * An image snippet of a picture taken in, held with its source: the file
+ * a figure shows of it, with what the core read of it. Of a file that is no
+ * picture a figure can show, nothing: it goes to Files.
+ */
+function imageTaken(
+  m: Making,
+  way: Way,
+  taken: NotebookFile,
+  source: string | null,
+  more: { alt?: string; made?: string } = {},
+): string | null {
+  const shown = taken.shown;
+  if (!shown) {
+    m.others.push(forFiles(taken));
+    return null;
+  }
+  holdTaken(m.notebook, taken, source);
+  const figure = figureOf(shown);
+  return m.notebook.addImageSnippet(
+    {
+      hash: figure.hash,
+      extension: figure.extension,
+      name: figure.name,
+      ...(more.alt?.trim() || figure.alt ? { alt: more.alt?.trim() || figure.alt } : {}),
+    },
+    {
+      ...lying(m),
+      made: more.made ?? m.made,
+      sources: source ? [source] : [],
+      about: aboutOf(way, aboutOfFile(taken)),
+    },
+  );
+}
+
+/** What is made of one thing: a snippet, or a stack of several, by its id; none where nothing could be made. */
+type Made = string | null;
+
+/**
+ * Lays what was made of one thing in a stack made before it, where it is
+ * several; where it is one, that one alone, and the stack goes again (it was
+ * made first so that it is named before its parts). None where nothing was
+ * made.
+ */
+function inStack(m: Making, stack: string | null, parts: string[]): Made {
+  if (stack && parts.length > 1) {
+    m.notebook.layInStack(stack, parts);
+    return stack;
+  }
+  if (stack) m.notebook.yStacks.delete(stack);
+  return parts[0] ?? null;
+}
+
+/**
+ * Of a snippet written in a window of its own (record 0109): its text read
+ * with care (`window/text.ts`), parted into its texts and its pictures in
+ * their order. One text, or one picture, is a snippet alone; several are a
+ * stack, named as the window named it, else by its time, its parts named by
+ * theirs. A text is the writer's own, with no source; a picture has none
+ * either, and what the core read of it; a file that is neither goes to
+ * Files. Where the text cannot be read, its words are one text, and its
+ * pictures follow.
+ */
+function ofWindow(m: Making, item: InboxItem): Made {
+  const files = new Map(item.files.map((f) => [f.file.hash, f]));
+  const doc = readSnippetDoc(item.doc, files);
+  // By the hash a figure shows, the file taken in: what is known of it.
+  const shownOf = new Map(item.files.flatMap((f) => (f.shown ? [[f.shown.hash, f] as const] : [])));
+  type Part =
+    | { kind: 'text'; doc: Node | null; text: string }
+    | { kind: 'picture'; taken: NotebookFile; alt: string; caption: string };
+  const parts: Part[] = [];
+  if (doc) {
+    for (const part of partsOfDoc(doc)) {
+      if (part.kind === 'text') parts.push({ kind: 'text', doc: part.doc, text: '' });
+      else if (part.kind === 'picture') {
+        const taken = shownOf.get(part.hash);
+        if (taken) parts.push({ kind: 'picture', taken, alt: part.alt, caption: part.caption });
+      } else {
+        const taken = files.get(part.hash);
+        if (taken) m.others.push(forFiles(taken));
+      }
+    }
+  } else {
+    if (plainLines(item.text)) parts.push({ kind: 'text', doc: null, text: item.text });
+    for (const taken of item.files)
+      if (taken.shown) parts.push({ kind: 'picture', taken, alt: '', caption: '' });
+      else m.others.push(forFiles(taken));
+  }
+  if (!parts.length) return null;
+  const stack = parts.length > 1 ? m.notebook.addStack({ ...lying(m), name: item.title }) : null;
+  const made = parts.flatMap((part): string[] => {
+    if (part.kind === 'picture') {
+      holdTaken(m.notebook, part.taken, null);
+      const shown = figureOf(part.taken.shown!);
+      const id = m.notebook.addImageSnippet(
+        {
+          hash: shown.hash,
+          extension: shown.extension,
+          name: shown.name,
+          ...(part.alt.trim() ? { alt: part.alt.trim() } : {}),
+        },
+        {
+          ...lying(m),
+          about: aboutOf('window', {
+            ...aboutOfFile(part.taken),
+            ...(part.caption ? { caption: part.caption } : {}),
+          }),
+        },
+      );
+      return [id];
+    }
+    const id = m.notebook.addTextSnippet({ ...lying(m), about: aboutOf('window') });
+    if (part.doc) {
+      // The notebook says the form of what the snippet holds, before it is written (ADR 0111).
+      raiseForm(m.notebook.doc, formOfText(part.doc));
+      m.notebook.fillFrom(id, part.doc);
+    } else m.notebook.addText(id, plainLines(part.text));
+    return [id];
+  });
+  return inStack(m, stack, made);
+}
+
+/**
+ * Of what another app handed over on a phone (record 0124), snippets of one
+ * kind each, in the box that receives, not looked at.
+ *
+ * What the words are is read in one case: an address and nothing else, and
+ * no file beside it. It is then a text snippet of the address, taken from
+ * the page it names, the subject the other app gave being the title of that
+ * page and the name of the snippet. In every other case the words are a text
+ * snippet as they were handed over, a paragraph to each line that holds
+ * anything, with no source, named by its time: the subject is an app's own
+ * words (a browser says *Including link:* of what was selected), and what it
+ * is said of cannot be known. Each file that is an image is an image snippet
+ * after the words, with itself as its source; any other goes to Files.
+ * Several snippets are one stack, named by the time. Neither `html` nor
+ * `doc` of such a thing is looked at.
+ */
+function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
+  const words = plainLines(item.text);
+  const address = item.files.length ? null : addressAlone(item.text);
+  const subject = item.title.trim();
+  const images = item.files.filter((f) => f.shown);
+  for (const f of item.files) if (!f.shown) m.others.push(forFiles(f));
+  const count = (words ? 1 : 0) + images.length;
+  if (!count) return null;
+  const stack = count > 1 ? m.notebook.addStack(lying(m)) : null;
+  const made: string[] = [];
+  if (address) {
+    const source = sourceOf(address, subject, m.made);
+    const id = textTaken(
+      m,
+      'shared',
+      { text: address },
+      { ...(subject ? { name: subject } : {}), sources: source ? [source] : [] },
+    );
+    if (id) made.push(id);
+  } else if (words) {
+    const id = textTaken(m, 'shared', { text: item.text });
+    if (id) made.push(id);
+  }
+  for (const taken of images) {
+    const source = m.notebook.addSource(fileSourceOf(taken));
+    const id = imageTaken(m, 'shared', taken, source, { made: madeOfFile(taken, m.made) });
+    if (id) made.push(id);
+  }
+  return inStack(m, stack, made);
+}
+
+/**
+ * Of what the plugin for Firefox handed over, with the page as its source:
+ * a selection a text snippet of what was selected, named by its time; a page
+ * a text snippet of its text, named by its title (the page whole as a stack
+ * of its texts and images is stage 5's); an image, or a part of a page cut
+ * as a picture, an image snippet. Words are written by their HTML where it
+ * holds any, else line by line, and keep how they first read.
+ */
+function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
+  const source = sourceOf(item.url, item.title, m.made);
+  const sources = source ? [source] : [];
+  if (item.kind === 'image' || item.kind === 'region') {
+    if (!item.image) return null;
+    return imageTaken(m, item.kind === 'image' ? 'image' : 'area', item.image, source, {
+      alt: item.alt,
+    });
+  }
+  const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
+  return textTaken(
+    m,
+    item.kind === 'page' ? 'page' : 'selection',
+    { paragraphs, text: item.text },
+    { sources, ...(item.kind === 'page' ? { name: item.title } : {}) },
+  );
+}
+
+/**
+ * What was made of a thing taken from the inbox, with the thing's name there
+ * (`InboxItem.id`): the snippet, or the stack where it became several.
+ */
 export interface MadeOfInbox {
   thing: string;
   snippet: string;
 }
 
 /**
- * Makes a snippet of each thing in the inbox, in order, all in one step of
- * undo: of what the plugin handed over with the page as the source of what
- * is in it; of a snippet written in a window of its own as it was written; of
- * what another app handed over as `snippetOfShared` says. A picture that did
- * not come leaves nothing to make a snippet of. Gives the ids of the snippets
- * made.
+ * Makes a snippet, or a stack of several, of each thing in the inbox, in
+ * order, all in one step of undo, as `ofPlugin`, `ofWindow` and `ofShared`
+ * say. A picture that did not come leaves nothing to make a snippet of.
+ * Gives the ids of what was made: a snippet, or a stack.
  */
-export function snippetsOfInbox(notebook: Notebook, items: InboxItem[]): string[] {
-  return madeOfInbox(notebook, items).map((made) => made.snippet);
+export function snippetsOfInbox(
+  notebook: Notebook,
+  items: InboxItem[],
+  others?: (files: ForFiles[]) => unknown,
+): string[] {
+  return madeOfInbox(notebook, items, others).map((made) => made.snippet);
 }
 
 /**
- * Makes the snippets as `snippetsOfInbox` does, and gives each with the thing it
- * was made of, in the order of the things, one for each thing that became
- * a snippet.
+ * Makes the snippets as `snippetsOfInbox` does, and gives each with the thing
+ * it was made of, in the order of the things, one for each thing that
+ * became a snippet or a stack. The files that are neither text nor image
+ * are given to `others` after: put in Files where nothing else is said.
  */
-export function madeOfInbox(notebook: Notebook, items: InboxItem[]): MadeOfInbox[] {
+export function madeOfInbox(
+  notebook: Notebook,
+  items: InboxItem[],
+  others: (files: ForFiles[]) => unknown = putInFiles,
+): MadeOfInbox[] {
   if (!items.length) return [];
   const now = Date.now();
   // The notebook knows a source it was given only once the step is made:
@@ -451,40 +556,24 @@ export function madeOfInbox(notebook: Notebook, items: InboxItem[]): MadeOfInbox
     }
     return id;
   };
-  return notebook.transact(() =>
+  const leftOver: ForFiles[] = [];
+  const made = notebook.transact(() =>
     items.flatMap((item, i) => {
       // Of things with no time, the later stands above.
-      const made = madeOf(item.when, new Date(now + i).toISOString());
-      if (item.kind === 'shared') {
-        const snippet = snippetOfShared(notebook, item, made, sourceOf);
-        return snippet ? [{ thing: item.id, snippet }] : [];
-      }
-      const pictured = item.kind === 'image' || item.kind === 'region';
-      if (pictured && !item.image) return [];
-      const source = sourceOf(item.url, item.title, made);
-      const id = notebook.addSnippet({
-        made,
-        box: notebook.receiving,
-        seen: false,
-        ...(item.kind === 'page' && item.title.trim() ? { name: item.title } : {}),
-      });
-      if (item.kind === 'note') writeSnippet(notebook, id, item);
-      else if (pictured) {
-        const taken = item.image!;
-        holdTaken(notebook, taken, source);
-        if (taken.shown)
-          notebook.addFigure(id, {
-            ...figureOf(taken.shown),
-            alt: item.alt.trim() || taken.shown.alt,
-          });
-        else
-          notebook.addFile(id, {
-            hash: taken.file.hash,
-            name: taken.file.name,
-            extension: fileEnding(taken.file.name),
-          });
-      } else writeWords(notebook, id, item, source);
-      return [{ thing: item.id, snippet: id }];
+      const m: Making = {
+        notebook,
+        made: madeOf(item.when, new Date(now + i).toISOString()),
+        others: leftOver,
+      };
+      const id =
+        item.kind === 'shared'
+          ? ofShared(m, item, sourceOf)
+          : item.kind === 'note'
+            ? ofWindow(m, item)
+            : ofPlugin(m, item, sourceOf);
+      return id ? [{ thing: item.id, snippet: id }] : [];
     }),
   );
+  if (leftOver.length) void others(leftOver);
+  return made;
 }

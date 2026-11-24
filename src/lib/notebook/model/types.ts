@@ -176,6 +176,12 @@ export interface About {
   writer?: string;
   /** Of an image that stood in a figure, or on a page, what was said under it. */
   caption?: string;
+  /** Of a photograph, the camera it was taken with, each part where it says. */
+  camera?: { make?: string; model?: string };
+  /** Of an image, how large it is in its pixels, as it was kept. */
+  pixels?: { width: number; height: number };
+  /** Of a photograph, which way the camera was held: its Exif orientation, 1 to 8. */
+  turned?: number;
 }
 
 /**

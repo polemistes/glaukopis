@@ -290,3 +290,13 @@ notebook-note-window-add-file = Legg til en fil …
 notebook-note-window-not-sent = Snutten kunne ikke legges i Snutter
 # Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
 notebook-note-window-sent = Snutten er sendt til Snutter
+
+## Ways in
+
+# Said when a file that is neither text nor image, which came into Snippets, was put among the files of the library instead (Files, beside Snippets). The button Show beside it opens Files at the file.
+notebook-ways-in-put = { $count ->
+    [one] Lagt i Filer
+   *[other] { $count } filer lagt i Filer
+}
+# Said when a file that came into Snippets and is neither text nor image could not be put in Files.
+notebook-ways-in-not-put = { $name } kunne ikke legges i Filer

@@ -280,7 +280,7 @@ fn an_obsidian_vault_is_read_with_its_names_tags_pictures_files_and_links() {
     let shown = first.held.iter().find(|h| h.file.hash == cat).unwrap().shown.as_ref().unwrap();
     assert_eq!(figures(first), [shown.hash.as_str()]);
     assert_eq!(first.attachments, [paper]);
-    assert!(first.held.iter().all(|h| h.time.is_some()), "the files' own times");
+    assert!(first.held.iter().all(|h| h.facts.time.is_some()), "the files' own times");
     assert!(s.in_store(cat) && s.in_store(paper));
     assert_eq!(s.listed(), 0, "none of it in the library's lists");
     if let Some(Block::Figure { alt, .. }) = first.blocks.iter().find(|b| matches!(b, Block::Figure { .. })) {

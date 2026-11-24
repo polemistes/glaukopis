@@ -3,8 +3,8 @@
  * 0102) and from the window of a snippet (record 0109): the first window
  * of the application asks for what lies in the notebook's inbox when it
  * starts and whenever the shell says something has come, makes snippets of
- * it, and says what arrived at the foot of the window, with **Show**,
- * which goes to the snippet. One taking at a time: what comes while one is
+ * it (`inbox.ts`), and says what arrived at the foot of the window, with
+ * **Show**, which goes to the snippet, or to the first of a stack. One taking at a time: what comes while one is
  * made is taken right after it. Where nothing has come, the notebook is
  * not even read.
  */
@@ -63,8 +63,9 @@ async function takeOnce() {
     return;
   }
   if (!ids.length) return;
-  // The newest of them, on top of the list.
-  const snippet = ids[ids.length - 1];
+  // The newest of them, on top of the list; of a stack, the first snippet in it.
+  const newest = ids[ids.length - 1];
+  const snippet = notebook.stacks.get(newest)?.snippets[0] ?? newest;
   toasts.show(
     {
       kind: 'ok',

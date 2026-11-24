@@ -1,10 +1,10 @@
 /**
  * What goes from a file read in Glaukopis into the notebook (the plan,
  * stage 3): words selected in the pages of a PDF, joined into running text,
- * or a part of a page or of an image marked with the pointer, as a picture.
- * Each is a new snippet in the first box, with the file's reference and the
- * page as its source, or the file itself and the page where it belongs to
- * no reference. The notebook does not come to hold the file read: only
+ * a text snippet, or a part of a page or of an image marked with the
+ * pointer, an image snippet. Each is new in the box that receives, with the
+ * file's reference and the page as its source, or the file itself and the
+ * page where it belongs to no reference. The notebook does not come to hold the file read: only
  * the words, or the picture of the part marked.
  */
 
@@ -14,9 +14,11 @@ import { router } from '$lib/state/router.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { safeFileName } from '$lib/util/file-name';
+import { aboutOfFile } from './collecting';
 import type { NewSource } from './model/types';
 import { theNotebook } from './open.svelte';
 import { figureOf, holdTaken } from './taking';
+import { aboutOf } from './whence.svelte';
 
 // ---- the words selected ----
 
@@ -242,9 +244,9 @@ export function pictureName(fileName: string, place: string | null): string {
 // ---- the snippet ----
 
 /**
- * Words as a new snippet in the box that receives, taken in as one passage with their
- * source: each paragraph a paragraph of the snippet. One step of undo. Gives
- * the id of the snippet.
+ * Words as a new text snippet in the box that receives, with their source:
+ * each paragraph a paragraph of the snippet, and the words as they first
+ * read kept with it. One step of undo. Gives the id of the snippet.
  */
 export async function snippetOfWords(text: string, source: NewSource): Promise<string> {
   const notebook = await theNotebook.open();
@@ -255,9 +257,14 @@ export async function snippetOfWords(text: string, source: NewSource): Promise<s
     .join('\n');
   notebook.checkpoint();
   const id = notebook.transact(() => {
-    const id = notebook.addSnippet({ box: notebook.receiving, seen: false });
-    const passage = notebook.addPassage(notebook.addSource(source), words);
-    notebook.addText(id, words, passage);
+    const id = notebook.addTextSnippet({
+      box: notebook.receiving,
+      seen: false,
+      sources: [notebook.addSource(source)],
+      first: words,
+      about: aboutOf('read'),
+    });
+    notebook.addText(id, words);
     return id;
   });
   notebook.checkpoint();
@@ -265,9 +272,9 @@ export async function snippetOfWords(text: string, source: NewSource): Promise<s
 }
 
 /**
- * A picture, as the bytes of a PNG, as a new snippet in the box that receives: taken
- * into the store, held by the notebook with its source, and shown as a
- * figure. One step of undo. Gives the id of the snippet.
+ * A picture, as the bytes of a PNG, as a new image snippet in the box that
+ * receives: taken into the store, held by the notebook with its source.
+ * One step of undo. Gives the id of the snippet.
  */
 export async function snippetOfPicture(
   name: string,
@@ -280,10 +287,18 @@ export async function snippetOfPicture(
   const notebook = await theNotebook.open();
   notebook.checkpoint();
   const id = notebook.transact(() => {
-    const id = notebook.addSnippet({ box: notebook.receiving, seen: false });
-    holdTaken(notebook, taken, notebook.addSource(source));
-    notebook.addFigure(id, figureOf(shown));
-    return id;
+    const from = notebook.addSource(source);
+    holdTaken(notebook, taken, from);
+    const figure = figureOf(shown);
+    return notebook.addImageSnippet(
+      { hash: figure.hash, extension: figure.extension, name: figure.name },
+      {
+        box: notebook.receiving,
+        seen: false,
+        sources: [from],
+        about: aboutOf('read', aboutOfFile(taken)),
+      },
+    );
   });
   notebook.checkpoint();
   return id;

@@ -51,7 +51,14 @@ async function takeOnce(): Promise<string[]> {
   }
   if (!items.length) return [];
   try {
-    const made = madeOfInbox(notebook, items);
+    // A phone has no Files: a file shared that is neither words nor a
+    // picture is held by nothing, and leaves the store at the next start
+    // (stage 5 of the plan for Snippets refuses it in words before it
+    // comes so far).
+    const made = madeOfInbox(notebook, items, (files) => {
+      if (files.length)
+        console.warn(`${files.length} shared files that are no pictures were not kept`);
+    });
     for (const { thing, snippet } of made) if (thing) snippetsOfThings.set(thing, snippet);
     await notebook.flush().catch(() => {});
     return made.map((m) => m.snippet);

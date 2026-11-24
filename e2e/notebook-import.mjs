@@ -4,17 +4,20 @@
 // in its text; Night.md with a picture beside it, night.png, a small PNG made by the script) is
 // handed to the window through the page's hook, as the system's dialog would hand it; the window
 // shows what was found before anything is made (Markdown or Obsidian, Owls, three notes, one
-// picture or file) and the notebook is still empty; Import makes a box named Owls with the three
-// snippets and a message says so, with Show, which brings the box into view with the snippets in the
-// strip of its surface, not placed; in the list, the snippet clipped from a page is taken in as a
-// passage and has that page as its source; the picture is shown in its snippet; the two snippets that
-// link are linked (Holds: a link, in the window of the filters, lets those two through and not
-// the third); a list to tick written in Markdown comes as points to tick, ticked as they were;
-// the tags stand in the column; Undo takes the box and its snippets away; a file named as a section
-// of OneNote that is none is said to be unreadable as one; and, where a real section of OneNote
-// is named by GLAUKOPIS_E2E_ONENOTE (none comes with the code), its pages are imported as snippets
-// into a box of their own, and a program held by a page is kept in its snippet and not started by
-// two presses; no errors in the page. Screenshots into e2e/output/notebook-import-<n>-<what>.png.
+// picture or file) and the notebook is still empty; Import makes a box named Owls, and a message
+// says so, with Show, which brings the box into view with nothing placed on its surface. What the
+// document holds is read by the page's test hook (`__glaukopisNotebook.read`): Athena and Glaux,
+// each of text alone, are text snippets named as their notes, and Night, of text and a picture, a
+// stack named Night of its text, its picture and its list to tick, in that order; each came by
+// import, from the program the folder was told to be; the snippet clipped from a page has that page
+// as its source and keeps how its words first read, and no word is marked as taken; the picture is
+// an image snippet with its size in pixels; the list to tick comes as points to tick, ticked as
+// they were; Glaux is linked to what Night became; the tags stand in the column; Undo takes the
+// box and all of it away; a file named as a section of OneNote that is none is said to be
+// unreadable as one; and, where a real section of OneNote is named by GLAUKOPIS_E2E_ONENOTE (none
+// comes with the code), its pages are imported into a box of their own (a program held by a page
+// goes to Files, and is not started by two presses where it is still shown); no errors in the
+// page. Screenshots into e2e/output/notebook-import-<n>-<what>.png.
 
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -128,6 +131,14 @@ const noteShown = (app) =>
       ticks: text ? Array.from(text.querySelectorAll('p[data-kind="todo"]')).map((p) => p.hasAttribute('data-done')) : [],
       sources: Array.from(document.querySelectorAll('[data-note-sources] [data-source]')).map((c) => ({ words: c.textContent.trim(), detail: c.title ?? '' })),
     };`);
+/** What the document of Snippets holds, as the page reads it (its test hook). */
+const held = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
+/** Opens a snippet by its id, through the place, and waits for its text. */
+async function openSnippet(app, id) {
+  await app.go(`#/notebook?note=${id}`);
+  await app.waitFor('[data-note-text] .ProseMirror', 5000);
+  await sleep(400);
+}
 /** Chooses the snippet whose row says these words. */
 async function chooseNote(app, words) {
   await app.clickText(ROWS, words);
@@ -187,7 +198,38 @@ try {
   );
   check('nothing is said to have been left unread', !!message && !message.detail, message?.detail);
   const owls = (await until(() => boxes(app), (b) => b.some((x) => x.name === 'Owls'))).find((b) => b.name === 'Owls');
-  check('a box named Owls holds the three notes', owls && owls.count === '3', JSON.stringify(await boxes(app)));
+  const read = await until(() => held(app), (r) => !!r?.stacks.length);
+  const inOwls = (read?.snippets ?? []).filter((x) => x.box === owls?.id);
+  const athenaHeld = inOwls.find((x) => x.name === "Athena's owl");
+  const glauxHeld = inOwls.find((x) => x.name === 'Glaux');
+  const nightStack = (read?.stacks ?? []).find((x) => x.name === 'Night');
+  const nightParts = (nightStack?.snippets ?? []).map((id) => inOwls.find((x) => x.id === id));
+  check(
+    'a box named Owls holds Athena and Glaux as text snippets, and Night as a stack',
+    !!owls && athenaHeld?.kind === 'text' && glauxHeld?.kind === 'text' && nightStack?.box === owls.id && athenaHeld.in === null,
+    JSON.stringify({ boxes: await boxes(app), read }),
+  );
+  check(
+    'Night is a stack of its text, its picture and its list to tick, in that order',
+    JSON.stringify(nightParts.map((x) => x?.kind)) === '["text","image","text"]',
+    JSON.stringify(nightParts),
+  );
+  check(
+    'the picture is an image snippet with its size in pixels',
+    nightParts[1]?.about?.pixels?.width === 160 && nightParts[1]?.about?.pixels?.height === 100,
+    JSON.stringify(nightParts[1]),
+  );
+  check(
+    'each came by import, from the program the folder was told to be',
+    [athenaHeld, glauxHeld, ...nightParts].every((x) => x?.about?.way === 'import' && ['Markdown', 'Obsidian'].includes(x.about.program)),
+    JSON.stringify([athenaHeld?.about, glauxHeld?.about]),
+  );
+  check(
+    'the snippet clipped from a page keeps how its words first read, with the page as its source',
+    athenaHeld?.first?.includes(CLIPPED) && athenaHeld.sources.length === 1 && !glauxHeld?.first && glauxHeld?.sources.length === 0,
+    JSON.stringify([athenaHeld?.first, athenaHeld?.sources, glauxHeld?.sources]),
+  );
+  check('Glaux is linked to what Night became', read?.links === 1, String(read?.links));
   await app.screenshot('notebook-import-2-imported');
 
   // ---- Show: the box in view, the snippets not placed on its surface ----
@@ -200,22 +242,22 @@ try {
   const inView = (await boxes(app)).find((b) => b.on);
   check('Show brings the box into view', inView?.name === 'Owls', JSON.stringify(inView));
   if ((await app.exec(`return document.querySelector('[data-notebook]')?.dataset.shownAs`)) === 'surface') {
-    const strip = await until(() => stripNames(app), (s) => s.length === 3);
-    check('the notes stand in the strip of its surface, not placed', strip.length === 3 && !(await app.exists('[data-surface] [data-card]')), strip.join(' | '));
+    const strip = await until(() => stripNames(app), (s) => s.length >= 2);
+    check('nothing is placed on its surface', strip.length >= 2 && !(await app.exists('[data-surface] [data-card]')), strip.join(' | '));
     await app.screenshot('notebook-import-3-surface');
     await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
     await sleep(400);
   } else check('the box is shown as its list', true);
-  const rows = await until(() => titles(app), (r) => r.length === 3);
-  check('the list of the box has the three notes', rows.length === 3 && rows.some((r) => r.includes("Athena's owl")) && rows.includes('Glaux') && rows.includes('Night'), rows.join(' | '));
+  const rows = await until(() => titles(app), (r) => r.some((x) => x.includes("Athena's owl")) && r.includes('Glaux'));
+  check('the list of the box has Athena and Glaux', rows.some((r) => r.includes("Athena's owl")) && rows.includes('Glaux'), rows.join(' | '));
   const dotted = await app.exec(`return document.querySelectorAll('${ROWS}[data-unseen]').length`);
-  check('none of them has been looked at', dotted === 3, String(dotted));
+  check('none of them has been looked at', dotted >= 2 && dotted === rows.length, `${dotted} of ${rows.length}`);
 
   // ---- the snippet clipped from a page ----
   await chooseNote(app, "Athena's owl");
   const athena = await noteShown(app);
   check('the note clipped from a page holds its words', athena.words.includes(CLIPPED), athena.words);
-  check('taken in as a passage', athena.taken);
+  check('no word of it is marked as taken in', !athena.taken);
   check(
     'whose source is the page',
     athena.sources.length === 1 && athena.sources[0].detail.includes(PAGE),
@@ -227,14 +269,17 @@ try {
   check('with its tags', tagsOf.includes('owls') && tagsOf.includes('greek'), tagsOf.join(' | '));
   await app.screenshot('notebook-import-4-clipped');
 
-  // ---- the snippet with the picture ----
-  await chooseNote(app, 'Night');
-  await until(() => noteShown(app), (n) => n.drawn > 0, 8000);
+  // ---- the stack of the note with the picture ----
+  await openSnippet(app, nightParts[2]?.id ?? '');
   const night = await noteShown(app);
-  check('the picture is shown in its note', night.pictures === 1 && night.drawn === 1, JSON.stringify(night));
-  check('and the note is the writer’s own: nothing taken in', !night.taken);
   check('its list to tick comes as points to tick, ticked as they were', JSON.stringify(night.ticks) === '[false,true]', JSON.stringify(night.ticks));
+  check('and it is the writer’s own: nothing taken in, no picture in its text', !night.taken && night.pictures === 0);
+  await openSnippet(app, nightParts[0]?.id ?? '').catch(() => {});
   await app.screenshot('notebook-import-5-picture');
+  await app.go('#/notebook');
+  await sleep(400);
+  if (await app.exists(`[data-box-row="${owls?.id}"]`)) await app.click(`[data-box-row="${owls?.id}"]`);
+  await sleep(300);
 
   // ---- the snippet that links ----
   await chooseNote(app, 'Glaux');
@@ -242,23 +287,7 @@ try {
   check('the note that links holds its words', glaux.words.includes('Glaux is the little owl'), glaux.words);
   check('its own words, with no source', !glaux.taken && glaux.sources.every((s) => !/owls\.example/.test(s.detail)), JSON.stringify(glaux.sources));
 
-  // Holds: a link lets through the two snippets linked, and not the third.
-  await app.click('[data-notebook-filter]');
-  await app.waitFor('[data-notebook-filters]', 3000);
-  await app.click('[data-notebook-filters] [data-holds="links"]');
-  await sleep(400);
-  const linked = await until(() => titles(app), (r) => r.length === 2);
-  check('the two notes are linked', linked.length === 2 && linked.includes('Glaux') && linked.includes('Night'), linked.join(' | '));
   await app.screenshot('notebook-import-6-linked');
-  await app.clickText('[data-notebook-filters] footer button', 'Done').catch(() => {});
-  await app.waitGone('[data-notebook-filters]', 3000).catch(() => {});
-  if (await app.exists('[data-filter-count]')) {
-    await app.click('[data-notebook-filter]');
-    await app.waitFor('[data-notebook-filters]', 3000);
-    await app.click('[data-notebook-filters] [data-action="clear"]');
-    await app.clickText('[data-notebook-filters] footer button', 'Done').catch(() => {});
-    await app.waitGone('[data-notebook-filters]', 3000).catch(() => {});
-  }
 
   // ---- the tags in the column ----
   const tags = await tagRows(app);
