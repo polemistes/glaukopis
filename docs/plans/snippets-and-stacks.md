@@ -315,6 +315,55 @@ The risk of the whole plan is here: it changes what is kept. Before the rule of 
 
 Checked by: those tests; `notebook`, `notebook-out`, `notebook-finding`, `notebook-import`, `notebook-plugin`, `notebook-from-file`, `note-window`, `notebook-search`, the `phone-*` scripts; `crates/server/tests/synchronization.rs` with a notebook of the old shape on one device and the new on another.
 
+#### Stage 3, in detail
+
+Read on 2026-11-24 (`model/pieces.ts`, `types.ts`, `notebook.svelte.ts`, `editor/form.ts`, `open.svelte.ts`, `crates/core/src/library/notebook.rs`), while stage 2 was being built.
+
+**The shape of a snippet**, in the map `notes` as before (the name of the map stays):
+
+| Key | What |
+| --- | --- |
+| `kind` | `text` or `image`. **Its presence is what marks the new shape**: a map without it is a note of the old shape. |
+| `name` | Never empty (*Names*). |
+| `made` | When it was collected, an ISO time; of a photograph that says when it was taken, that time. |
+| `body` | Of a text snippet only: its text, as before, with no figure, no file and no mark `taken`. |
+| `image` | Of an image snippet only: `{ hash, extension, name }`, the file of the store and its name as it came. The words read in it stay on the file's record (`files`, `text`), as now. |
+| `sources` | The ids of its sources, in order, a plain array set whole; none for what the writer wrote. The records of `sources` stay as they are. |
+| `first` | Of a text snippet taken in: its words as they read when it was collected, plain, paragraphs by a line break. *Changed* is its text now, read so, not the same; *Bring back* makes the text paragraphs of these words again. |
+| `about` | What is known of it (*What is known of a snippet*), a plain record: `way` (one of `written`, `pasted`, `file`, `selection`, `area`, `image`, `page`, `window`, `shared`, `camera`, `read`, `import`), `program` (of an import), `device`, `writer`, and as stage 5 adds them `page`, `app`, `camera`, `pixels`, `turned`, `caption`. Stage 3 writes `way`, `device` and `writer` on every snippet it makes, and of a photograph what the core reads of it. |
+| `went`, `box`, `at`, `width`, `height`, `tags`, `seen`, `in`, `order` | As before. A stack gains `went` too. |
+
+At the top of the document: **`settings`**, a map with `prefix` (what names begin with; none where none is set). The box that receives stays `receives` on a box. **`toFiles`**, by hash: the files of old notes that are neither text nor image, `{ name, extension, source }`, waiting for a computer to put them in Files (below). `passages` is left in the document unread and no longer written.
+
+**Names**: `nameFor(time, prefix)` gives `prefix + ' ' + YYYY-MM-DD HH:MM:SS` in the device's time, without the prefix where none is set. Where a snippet already has that name, the second and later get ` 2`, ` 3`: the notebook keeps the names it has read in a set, so that this is no search. Names are sorted by `Intl.Collator` with `numeric: true` wherever they are sorted.
+
+**The rule of reading** (`model/reshape.ts`), the one piece of this plan that can lose what is kept:
+
+1. **When**: on load, before the notebook is read; and whenever a map of the old shape is met, by the notebook's observer (from a device not yet updated, from the inbox, from a window). In a change of origin `record`: saved, not undone. Before its first change the form is raised to 3 (`raiseForm`, in a change of its own); `FORM` becomes 3, with no block or mark that needs it, since what an earlier version must not do is to write old notes into the reshaped document.
+2. **What a note is read as**: its pieces, as `pieces.ts` reads them today. A file that is no picture is no piece of the snippet: it goes to `toFiles` and its block goes. A figure's caption, where it has words, goes to `about.caption` of the image snippet it becomes.
+3. **One kind** (text pieces alone, own words or passages; or one figure and nothing else): the same map becomes a snippet of that kind, with its id. A text: `kind: text`, the marks `taken` taken off its words, `sources` the passages' sources in the order met, `first` the passage's words where the note was one passage and nothing else. A figure: `kind: image`, `image` from the figure, `body` deleted, `sources` the file's source.
+4. **Several**: a stack with the note's id is made in `stacks` (its name, `made`, `box`, `at`, `width`, `in`, `order`, `went` from the note), and a snippet for each piece in its order, with the id `<note id>-<n>` (n from 1), each of one kind as in 3, with the note's `made`, `box`, `tags` and `seen`, its name the note's name (or its time name) and ` <n>`. The note's map goes. Its links, which name its id, end at the stack.
+5. **Nothing left** (a note that held only files): its map goes; its files are in `toFiles`.
+6. **A note without a name** is named by `nameFor(made)`, without the numbering of rule *Names*, so that the name depends on the note alone.
+7. **Two devices that do it apart** make the same ids from the same note, and the same values from the same text; where Yjs keeps one of two values set at once, it is one of two equal ones. A note changed on a device of the old version while another reshapes it loses that change: the form, raised first, stops the old device as soon as it hears of it.
+8. **Kept from before**: before the first change of a document that holds notes of the old shape, the core copies the notebook's folder as it is on disk to `notebook/before-snippets/` (a command of its own; once, where there is none already).
+
+**Files from old notes** (`toFiles`): a computer that opens the notebook puts each into Files (`Library::to_library`, which takes the file out of *held by the notebook alone*), with its source's address or name as its origin, and deletes it from `toFiles`. The phone leaves them.
+
+**The ways in** each make snippets of one kind with `about` and `sources`, and a stack where a thing holds several (a page whole is stage 5's): the inbox's kinds (`inbox.ts`), files added, dropped or pasted on the page (`taking.ts`: a text file is read into a text snippet as today; an image an image snippet; any other file goes to Files with a message *Put in Files* with **Show**), a part of a file read (`from-file.ts`), the window (a text snippet; with pictures, a stack of its text and its pictures), the phone (`phone/taking.ts`, `asked.ts`: a photograph or picture an image snippet; any other file refused in words), the import of other programs (`importing.ts`: a note of one kind a snippet, of several a stack named as the note, other files to Files). None writes a map of the old shape.
+
+**Into a text** (`out.ts`): a text snippet is its paragraphs as they are, an image snippet a figure; nothing made a quotation, nothing cited, no reference made. **Put in as a quotation** (what the conversion does today: the kind *Quotation*, the citation of its source, the source made a reference first) and **Make a reference** (of a source, as its window has it) are commands of a snippet, in its menu and the document pane's card.
+
+**The page**: a text snippet in the editor as now, with no figure or file offered in its menus (a picture pasted or dropped into it becomes an image snippet beside it, after it in its stack or next to its card); an image snippet as its picture, large, with its name above it, and under it the words read in it (with *Read text* as the viewer has it) and the list *From* and *About*. The list shows under each name a line of what it holds or its picture. Join is for text snippets. The filters ask *Text* or *Image*, not what a note holds. **Settings › Snippets** (a section of its own): the box that receives and what names begin with.
+
+**The phone**: the same list and the same snippet in its way; its settings gain the box that receives and what names begin with, both written into the document.
+
+**The core**: `notebook/facts.rs` reads of a photograph its camera's make and model, its size in pixels and which way it was held, besides its time and place (`kamadak-exif`, there already); `about` takes them.
+
+**The readable copy, the search and the importers** follow the shape: an image snippet is its picture in the Org copy, and found by its name and the words read in it.
+
+**Who builds it**, in two rounds. First **the model and the rule of reading** (Opus: `model/`, `reshape.ts`, the form, the copy kept from before, `toFiles`, names, the tests over every shape a note can have, two documents reshaped apart and brought together, and a document reshaped twice), read line by line by the main thread before anything is built on it. Then side by side: **the page** (Opus: the editor's limits, the image snippet, the lists, the filters, Join, the settings, the commands into a text, `out.ts`); **the ways in** (Sonnet: inbox, taking, from-file, the window, the importers, the Org copy, the search); **the phone** (Sonnet); **the core** (Sonnet: facts, the copy kept from before, `to_library` for `toFiles`). The main thread merges, builds, runs the scripts named above, tries the rule on a notebook made by the version before it, and writes the record.
+
 ### Stage 4 — into a map
 
 The rule of *Into a map*: a snippet or a stack dragged from the list in the document pane or from the page of Snippets, dropped in the tree, on the diagram or in a text; the list in the document pane shows boxes, stacks and snippets, and what is dragged is a snippet or a stack whole. What went where is said on the snippet and the stack.
