@@ -48,18 +48,18 @@ function summary(id: string, authors: string, year: string, title: string): Summ
   };
 }
 
-/** A note holding words taken in with no source, and the sheet of that no source. */
+/** A snippet holding words taken in with no source, and the sheet of that no source. */
 function setUp() {
   const notebook = new Notebook();
-  const note = notebook.addNote();
+  const snippet = notebook.addSnippet();
   const passage = notebook.addPassage(null, 'Found words');
-  notebook.addText(note, 'Found words', passage);
+  notebook.addText(snippet, 'Found words', passage);
   const target = document.createElement('div');
   document.body.append(target);
   const closed = { count: 0 };
   const sheet = mount(SourceSheet, {
     target,
-    props: { notebook, note, source: null, onclose: () => closed.count++ },
+    props: { notebook, snippet, source: null, onclose: () => closed.count++ },
   });
   flushSync();
   done = () => {
@@ -81,8 +81,8 @@ function setUp() {
     button.click();
     flushSync();
   };
-  const sources = () => notebook.note(note)!.sources;
-  return { notebook, note, passage, target, closed, find, typeIn, press, sources };
+  const sources = () => notebook.snippet(snippet)!.sources;
+  return { notebook, snippet, passage, target, closed, find, typeIn, press, sources };
 }
 
 describe('the sheet of a source on the phone', () => {

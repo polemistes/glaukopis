@@ -1,5 +1,5 @@
 /**
- * The words of a note taken in one passage, as they stand in its text:
+ * The words of a snippet taken in one passage, as they stand in its text:
  * found, read as they read now, made the writer's own (the mark taken
  * away), and brought back to how they read when they were taken. The text
  * is changed in the document itself, as y-prosemirror keeps it: a mark is

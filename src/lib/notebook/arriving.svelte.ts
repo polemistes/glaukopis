@@ -1,10 +1,10 @@
 /**
  * What arrives in the notebook's inbox, from the plugin for Firefox (record
- * 0102) and from the window of a note (record 0109): the first window
+ * 0102) and from the window of a snippet (record 0109): the first window
  * of the application asks for what lies in the notebook's inbox when it
- * starts and whenever the shell says something has come, makes notes of
+ * starts and whenever the shell says something has come, makes snippets of
  * it, and says what arrived at the foot of the window, with **Show**,
- * which goes to the note. One taking at a time: what comes while one is
+ * which goes to the snippet. One taking at a time: what comes while one is
  * made is taken right after it. Where nothing has come, the notebook is
  * not even read.
  */
@@ -18,7 +18,7 @@ import {
 import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
-import { notesOfInbox } from './inbox';
+import { snippetsOfInbox } from './inbox';
 import { theNotebook } from './open.svelte';
 
 /** What is said of what arrived: the page's title where one thing came and has one, else how many. */
@@ -28,7 +28,7 @@ export function arrivedWords(items: InboxItem[], count: number): string {
   return title ? t('notebook-arrived-from', { title }) : t('notebook-arrived');
 }
 
-/** Takes what lies in the inbox, once: notes made of it, and said. */
+/** Takes what lies in the inbox, once: snippets made of it, and said. */
 async function takeOnce() {
   // Nothing there: the notebook is not even read.
   try {
@@ -56,7 +56,7 @@ async function takeOnce() {
   if (!items.length) return;
   let ids: string[];
   try {
-    ids = notesOfInbox(notebook, items);
+    ids = snippetsOfInbox(notebook, items);
     void notebook.flush().catch(() => {});
   } catch (error) {
     notifyError(t('notebook-unreadable'), error);
@@ -64,12 +64,15 @@ async function takeOnce() {
   }
   if (!ids.length) return;
   // The newest of them, on top of the list.
-  const note = ids[ids.length - 1];
+  const snippet = ids[ids.length - 1];
   toasts.show(
     {
       kind: 'ok',
       message: arrivedWords(items, ids.length),
-      action: { label: t('common-show'), run: () => router.go({ view: 'notebook', note }) },
+      action: {
+        label: t('common-show'),
+        run: () => router.go({ view: 'notebook', note: snippet }),
+      },
     },
     8000,
   );

@@ -73,8 +73,8 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('files taken in as notes', () => {
-  it('each file is a note of its own, with itself as its source, in one step of undo', async () => {
+describe('files taken in as snippets', () => {
+  it('each file is a snippet of its own, with itself as its source, in one step of undo', async () => {
     const nb = new Notebook();
     api.notebookTakeFiles.mockResolvedValue({
       files: [photo, letter],
@@ -87,7 +87,7 @@ describe('files taken in as notes', () => {
       '/p/letter.pdf',
       '/p/x.bin',
     ]);
-    const [first, second] = ids.map((id) => nb.note(id)!);
+    const [first, second] = ids.map((id) => nb.snippet(id)!);
     expect(first.pieces).toEqual([expect.objectContaining({ kind: 'figure', hash: UPRIGHT })]);
     expect(second.pieces).toEqual([
       expect.objectContaining({ kind: 'file', hash: PDF, name: 'letter.pdf', extension: 'pdf' }),
@@ -107,7 +107,7 @@ describe('files taken in as notes', () => {
     expect(nb.summary().files).toEqual([PHOTO, UPRIGHT, PDF].sort());
     expect(notifyError).toHaveBeenCalledWith(expect.any(String), 'x.bin: unreadable');
     // Made together, they stand in the list in the order they were given, over what was there before.
-    const before = nb.addNote({ made: '2020-01-01T00:00:00.000Z' });
+    const before = nb.addSnippet({ made: '2020-01-01T00:00:00.000Z' });
     expect(nb.list.map((n) => n.id)).toEqual([ids[0], ids[1], before]);
     nb.undo();
     // One step of undo takes them all back.
@@ -121,8 +121,8 @@ describe('files taken in as notes', () => {
     api.notebookTakeFiles.mockResolvedValue({ files: [letter], problems: [] });
     const [inBox] = await takeFiles(nb, ['/p/letter.pdf'], box);
     const [inFirst] = await takeFiles(nb, ['/p/letter.pdf']);
-    expect(nb.note(inBox)!.box).toBe(box);
-    expect(nb.note(inFirst)!.box).toBe('first');
+    expect(nb.snippet(inBox)!.box).toBe(box);
+    expect(nb.snippet(inFirst)!.box).toBe('first');
   });
 
   it('what is taken in is not looked at, as a paste is not', async () => {
@@ -130,9 +130,9 @@ describe('files taken in as notes', () => {
     api.notebookTakeFiles.mockResolvedValue({ files: [letter], problems: [] });
     const [taken] = await takeFiles(nb, ['/p/letter.pdf']);
     const pasted = await takePasted(nb, paste({ 'text/plain': 'Words found' }));
-    expect(nb.note(taken)!.seen).toBe(false);
-    expect(nb.note(pasted!)!.seen).toBe(false);
-    expect(nb.note(nb.addNote())!.seen).toBe(true);
+    expect(nb.snippet(taken)!.seen).toBe(false);
+    expect(nb.snippet(pasted!)!.seen).toBe(false);
+    expect(nb.snippet(nb.addSnippet())!.seen).toBe(true);
   });
 
   it('a failure of the store is said, and makes nothing', async () => {
@@ -145,7 +145,7 @@ describe('files taken in as notes', () => {
 });
 
 describe('a paste outside any text', () => {
-  it('words are a note, taken in one passage from the page the paste says', async () => {
+  it('words are a snippet, taken in one passage from the page the paste says', async () => {
     const nb = new Notebook();
     const id = await takePasted(
       nb,
@@ -154,12 +154,12 @@ describe('a paste outside any text', () => {
         'application/x-glaukopis-page': 'https://a.org/iliad',
       }),
     );
-    const note = nb.note(id!)!;
-    expect(note.pieces.map((p) => p.kind)).toEqual(['passage']);
-    const passage = note.pieces[0].kind === 'passage' ? note.pieces[0].passage : '';
+    const snippet = nb.snippet(id!)!;
+    expect(snippet.pieces.map((p) => p.kind)).toEqual(['passage']);
+    const passage = snippet.pieces[0].kind === 'passage' ? snippet.pieces[0].passage : '';
     expect(nb.passages.get(passage)!.text).toBe('Sing, goddess,\nthe wrath');
     expect(nb.changedSince(id!, passage)).toBe(false);
-    expect(nb.sources.get(note.sources[0]!)).toMatchObject({
+    expect(nb.sources.get(snippet.sources[0]!)).toMatchObject({
       sort: 'web',
       url: 'https://a.org/iliad',
     });
@@ -169,11 +169,11 @@ describe('a paste outside any text', () => {
   it('where there is only HTML, its words are taken; with no page, the passage has no source', async () => {
     const nb = new Notebook();
     const id = await takePasted(nb, paste({ 'text/html': '<p>One <b>two</b></p><p>three</p>' }));
-    expect(nb.note(id!)!.begins).toBe('One two three');
-    expect(nb.note(id!)!.sources).toEqual([null]);
+    expect(nb.snippet(id!)!.begins).toBe('One two three');
+    expect(nb.snippet(id!)!.sources).toEqual([null]);
   });
 
-  it('pictures are figures in a note: one copied as a file from its path, one as a picture from what it holds', async () => {
+  it('pictures are figures in a snippet: one copied as a file from its path, one as a picture from what it holds', async () => {
     const nb = new Notebook();
     api.notebookTakeFiles.mockResolvedValue({ files: [photo], problems: [] });
     api.notebookTakeImage.mockResolvedValue({
@@ -197,8 +197,8 @@ describe('a paste outside any text', () => {
     );
     expect(api.notebookTakeFiles).toHaveBeenCalledWith(['/p/photo.jpg']);
     expect(api.notebookTakeImage).toHaveBeenCalledWith('image.png', 'AQID');
-    const note = nb.note(id!)!;
-    expect(note.pieces.map((p) => (p.kind === 'figure' ? p.hash : p.kind))).toEqual([
+    const snippet = nb.snippet(id!)!;
+    expect(snippet.pieces.map((p) => (p.kind === 'figure' ? p.hash : p.kind))).toEqual([
       UPRIGHT,
       PASTED,
     ]);
@@ -207,11 +207,11 @@ describe('a paste outside any text', () => {
     checked(nb, id!);
   });
 
-  it('a paste is a note in the box given', async () => {
+  it('a paste is a snippet in the box given', async () => {
     const nb = new Notebook();
     const box = nb.addBox('Pasted');
     const words = await takePasted(nb, paste({ 'text/plain': 'Grey-eyed' }), box);
-    expect(nb.note(words!)!.box).toBe(box);
+    expect(nb.snippet(words!)!.box).toBe(box);
     api.notebookTakeImage.mockResolvedValue({
       file: view(PASTED, 'image.png'),
       shown: view(PASTED, 'image.png'),
@@ -221,7 +221,7 @@ describe('a paste outside any text', () => {
     });
     const picture = new File([new Uint8Array([1])], 'image.png', { type: 'image/png' });
     const pictured = await takePasted(nb, paste({}, [picture]), box);
-    expect(nb.note(pictured!)!.box).toBe(box);
+    expect(nb.snippet(pictured!)!.box).toBe(box);
   });
 
   it('a paste with neither words nor pictures makes nothing', async () => {

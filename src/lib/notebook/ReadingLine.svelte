@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The line at the foot of the window while the images of notes are read
+   * The line at the foot of the window while the images of snippets are read
    * (`reading.svelte.ts`): what is being read, and Stop; as the library
    * says its long work (`library/ReferenceHost.svelte`).
    */

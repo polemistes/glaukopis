@@ -1,11 +1,11 @@
 <script lang="ts">
   /**
-   * The note chosen on the page of the notebook (record 0101): the tools of
+   * The snippet chosen on the page of the notebook (record 0101): the tools of
    * writing with undo and redo, its name in one line, its text in the editor
    * of the texts, and under the text the sources of what it holds, each
    * once, and what became of it. From stage 2: its tags under its name,
    * Divide in its bar, and beside the surface an × that closes it. From
-   * stage 4, a note begun from a starting text takes the cursor at the end
+   * stage 4, a snippet begun from a starting text takes the cursor at the end
    * of its first line.
    */
   import { TextSelection } from 'prosemirror-state';
@@ -40,13 +40,13 @@
     notebook: Notebook;
     holder: TextHolder;
     id: string;
-    /** Whether the note was just made: the cursor goes into its text. */
+    /** Whether the snippet was just made: the cursor goes into its text. */
     fresh?: boolean;
     /** Whether it was begun from a starting text: the cursor goes to the end of its first line. */
     begun?: boolean;
-    /** Where the note stands beside the surface: an × at its head closes it, as Escape does. */
+    /** Where the snippet stands beside the surface: an × at its head closes it, as Escape does. */
     onclose?: () => void;
-    /** The note was divided: the new note. */
+    /** The snippet was divided: the new snippet. */
     ondivided?: (id: string) => void;
   }
 
@@ -56,17 +56,17 @@
   let nameField = $state<HTMLInputElement>();
   let text = $state<ReturnType<typeof RichText>>();
 
-  const note = $derived(notebook.note(id));
+  const snippet = $derived(notebook.snippet(id));
   const fragment = $derived(notebook.fragment(id));
-  const chips = $derived(note ? chipsOf(notebook, note) : []);
-  const went = $derived(note ? wentLines(note.went, projects.list) : []);
+  const chips = $derived(snippet ? chipsOf(notebook, snippet) : []);
+  const went = $derived(snippet ? wentLines(snippet.went, projects.list) : []);
 
   // The name as it is typed: what is written in the notebook is trimmed, so
   // the field keeps its own words while they are written, and takes the
   // name anew where it is changed otherwise, as by undo or another window.
-  let name = $state(untrack(() => notebook.note(id)?.name ?? ''));
+  let name = $state(untrack(() => notebook.snippet(id)?.name ?? ''));
   $effect(() => {
-    const now = note?.name ?? '';
+    const now = snippet?.name ?? '';
     untrack(() => {
       if (now !== name.trim()) name = now;
     });
@@ -108,19 +108,19 @@
     text?.focus('end');
   }
 
-  /** Whether the note can be divided now: its text has the cursor. */
+  /** Whether the snippet can be divided now: its text has the cursor. */
   export function canDivide(): boolean {
     return textFocused && !!text?.getView();
   }
 
   /**
-   * Divides the note: what is selected in its text lifted out into a note
-   * of its own, or with nothing selected, the note cut at the cursor. Gives
-   * the new note; none where nothing could be done.
+   * Divides the snippet: what is selected in its text lifted out into a snippet
+   * of its own, or with nothing selected, the snippet cut at the cursor. Gives
+   * the new snippet; none where nothing could be done.
    */
   export function divide(): string | null {
     const view = text?.getView();
-    if (!view || !note) return null;
+    if (!view || !snippet) return null;
     const made = view.state.selection.empty
       ? divideAt(notebook, id, view)
       : liftOut(notebook, id, view);
@@ -128,7 +128,7 @@
     return made;
   }
 
-  /** Escape closes the note beside the surface, where the cursor is not in its text. */
+  /** Escape closes the snippet beside the surface, where the cursor is not in its text. */
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !onclose || event.defaultPrevented) return;
     const target = event.target as HTMLElement | null;
@@ -205,9 +205,9 @@
         }}
       />
 
-      {#if note}
+      {#if snippet}
         <TagsField
-          tags={note.tags}
+          tags={snippet.tags}
           all={notebook.tags}
           onadd={(tag) => {
             notebook.checkpoint();
@@ -298,7 +298,7 @@
 </div>
 
 {#if opened}
-  <SourceDialog {notebook} note={id} source={opened.source} onclose={() => (opened = null)} />
+  <SourceDialog {notebook} snippet={id} source={opened.source} onclose={() => (opened = null)} />
 {/if}
 
 <style>

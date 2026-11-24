@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The filters of the notebook's list, in a window at their button, as the
-   * library has its own (`library/FilterPopover.svelte`): what a note holds,
+   * library has its own (`library/FilterPopover.svelte`): what a snippet holds,
    * when it was collected, where it came from, whether it has been looked
    * at, whether it has been used. What is chosen holds at once; Clear takes
    * it all away, Done closes the window.
@@ -19,24 +19,24 @@
     parseDay,
     type Came,
     type Held,
-    type NoteFilters,
+    type SnippetFilters,
     type Use,
   } from './filters';
-  import type { NoteRecord } from './model/types';
+  import type { SnippetRecord } from './model/types';
 
   interface Props {
     open: boolean;
     anchor: HTMLElement | null | undefined;
-    /** The notes the filters choose among: those in view, for the days offered. */
-    notes: NoteRecord[];
-    filters: NoteFilters;
+    /** The snippets the filters choose among: those in view, for the days offered. */
+    snippets: SnippetRecord[];
+    filters: SnippetFilters;
     onclose: () => void;
   }
 
-  let { open, anchor, notes, filters = $bindable(), onclose }: Props = $props();
+  let { open, anchor, snippets, filters = $bindable(), onclose }: Props = $props();
 
   const active = $derived(activeFilters(filters));
-  const span = $derived(daySpan(notes));
+  const span = $derived(daySpan(snippets));
 
   const HELD_WORDS: Record<Held, string> = {
     pictures: 'notebook-filter-picture',

@@ -23,7 +23,7 @@ function two() {
   return { a, b, sync };
 }
 
-/** The text of a note as the editor reads it, checked against the schema. */
+/** The text of a snippet as the editor reads it, checked against the schema. */
 function asEditorReads(nb: Notebook, id: string) {
   const node = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);
   node.check();
@@ -32,7 +32,7 @@ function asEditorReads(nb: Notebook, id: string) {
 
 let views: EditorView[] = [];
 
-/** An editor bound to the text of a note, as the page of the notebook binds one. */
+/** An editor bound to the text of a snippet, as the page of the notebook binds one. */
 function editor(nb: Notebook, id: string): EditorView {
   const place = document.body.appendChild(document.createElement('div'));
   const view = new EditorView(place, {
@@ -51,61 +51,61 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the notes of the notebook', () => {
-  it('a note is made, named, found and deleted', () => {
+describe('the snippets of the notebook', () => {
+  it('a snippet is made, named, found and deleted', () => {
     const nb = new Notebook();
-    const first = nb.addNote({ made: '2026-11-14T10:00:00Z' });
-    const second = nb.addNote({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
+    const first = nb.addSnippet({ made: '2026-11-14T10:00:00Z' });
+    const second = nb.addSnippet({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
     expect(nb.list.map((n) => n.id)).toEqual([second, first]);
-    expect(nb.note(second)!.name).toBe('Owls');
+    expect(nb.snippet(second)!.name).toBe('Owls');
     // It begins with one empty paragraph to write in.
     const node = asEditorReads(nb, first);
     expect(node.childCount).toBe(1);
     expect(node.firstChild!.type.name).toBe('paragraph');
-    expect(nb.note(first)!.pieces).toEqual([]);
+    expect(nb.snippet(first)!.pieces).toEqual([]);
 
     nb.addText(first, 'Athena is grey-eyed.\n\nShe has an owl.');
     expect(nb.find('owl').map((n) => n.id)).toEqual([second, first]);
     expect(nb.find('GREY owl').map((n) => n.id)).toEqual([first]);
     expect(nb.find('').length).toBe(2);
-    expect(nb.note(first)!.begins).toBe('Athena is grey-eyed. She has an owl.');
+    expect(nb.snippet(first)!.begins).toBe('Athena is grey-eyed. She has an owl.');
     // The empty paragraph it began with is gone: the words are all it holds.
     expect(asEditorReads(nb, first).childCount).toBe(2);
 
     nb.setName(first, '  Athena ');
-    expect(nb.note(first)!.name).toBe('Athena');
+    expect(nb.snippet(first)!.name).toBe('Athena');
     nb.setName(first, '');
-    expect(nb.note(first)!.name).toBe('');
-    nb.deleteNotes([second]);
+    expect(nb.snippet(first)!.name).toBe('');
+    nb.deleteSnippets([second]);
     expect(nb.list.map((n) => n.id)).toEqual([first]);
   });
 
-  it('a note added is undone as one step', async () => {
+  it('a snippet added is undone as one step', async () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     expect(nb.canUndo).toBe(true);
     nb.undo();
-    expect(nb.note(id)).toBeUndefined();
+    expect(nb.snippet(id)).toBeUndefined();
     nb.redo();
-    expect(nb.note(id)).toBeDefined();
+    expect(nb.snippet(id)).toBeDefined();
   });
 
-  it('a note is read again when it changes, and only it', () => {
+  it('a snippet is read again when it changes, and only it', () => {
     const nb = new Notebook();
-    const a = nb.addNote();
-    const b = nb.addNote();
+    const a = nb.addSnippet();
+    const b = nb.addSnippet();
     nb.addText(a, 'One');
-    const before = nb.note(b);
-    const beforeA = nb.note(a);
+    const before = nb.snippet(b);
+    const beforeA = nb.snippet(a);
     nb.addText(a, 'Two');
-    expect(nb.note(b)).toBe(before);
-    expect(nb.note(a)).not.toBe(beforeA);
-    expect(nb.note(a)!.words).toContain('two');
+    expect(nb.snippet(b)).toBe(before);
+    expect(nb.snippet(a)).not.toBe(beforeA);
+    expect(nb.snippet(a)!.words).toContain('two');
   });
 
   it('what is put in without an editor is what the editor reads', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     const passage = nb.addPassage(null, 'Sing, goddess');
     nb.addText(id, 'Sing, goddess', passage);
     nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png', width: 400, alt: 'An owl' });
@@ -130,7 +130,7 @@ describe('the notes of the notebook', () => {
     expect(file.type.name).toBe('file');
     expect(file.attrs).toEqual({ hash: OTHER, name: 'letter.pdf', extension: 'pdf' });
 
-    const record = nb.note(id)!;
+    const record = nb.snippet(id)!;
     expect(record.pieces.map((x) => x.kind)).toEqual(['passage', 'figure', 'file']);
     expect(record.holds).toEqual({
       own: false,
@@ -144,16 +144,16 @@ describe('the notes of the notebook', () => {
 
   it('what the editor writes is read', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     const view = editor(nb, id);
     view.dispatch(view.state.tr.insertText('Written in the editor', 1));
-    expect(nb.note(id)!.begins).toBe('Written in the editor');
-    expect(nb.note(id)!.holds.own).toBe(true);
+    expect(nb.snippet(id)!.begins).toBe('Written in the editor');
+    expect(nb.snippet(id)!.holds.own).toBe(true);
     const passage = nb.addPassage(null, 'taken');
     const mark = bodySchema.marks.taken.create({ passage });
     const end = view.state.doc.content.size - 1;
     view.dispatch(view.state.tr.insert(end, bodySchema.text(' taken', [mark])));
-    expect(nb.note(id)!.holds.passages).toBe(true);
+    expect(nb.snippet(id)!.holds.passages).toBe(true);
     expect(nb.readsNow(id, passage)).toBe(' taken');
     // What the editor reads is what it wrote.
     expect(asEditorReads(nb, id).textContent).toBe('Written in the editor taken');
@@ -162,15 +162,15 @@ describe('the notes of the notebook', () => {
 
   it('two copies see each other’s changes', () => {
     const { a, b, sync } = two();
-    const id = a.addNote({ name: 'From a' });
+    const id = a.addSnippet({ name: 'From a' });
     a.addText(id, 'Words of a');
     sync();
-    expect(b.note(id)!.name).toBe('From a');
-    expect(b.note(id)!.words).toContain('words of a');
+    expect(b.snippet(id)!.name).toBe('From a');
+    expect(b.snippet(id)!.words).toContain('words of a');
     const source = b.addSource({ sort: 'words', words: 'A broadcast' });
     b.setName(id, 'From b');
     sync();
-    expect(a.note(id)!.name).toBe('From b');
+    expect(a.snippet(id)!.name).toBe('From b');
     expect(a.sources.get(source)).toMatchObject({ sort: 'words', words: 'A broadcast' });
   });
 });
@@ -214,9 +214,9 @@ describe('sources, passages and files', () => {
     expect(nb.sources.has(web)).toBe(false);
   });
 
-  it('a note says its sources in the order met, and none where something has none', () => {
+  it('a snippet says its sources in the order met, and none where something has none', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     const web = nb.addSource({ sort: 'web', url: 'https://a.org', title: '', read: 'now' });
     const p1 = nb.addPassage(web, 'one');
     const p2 = nb.addPassage(null, 'two');
@@ -224,29 +224,29 @@ describe('sources, passages and files', () => {
     nb.addText(id, 'two', p2);
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, web);
     nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png' });
-    expect(nb.note(id)!.sources).toEqual([web, null]);
-    expect(nb.notesOf(web)).toEqual([id]);
-    expect(nb.notesFrom('R1')).toEqual([]);
-    // A passage given its source: the note says it, its text not read again.
+    expect(nb.snippet(id)!.sources).toEqual([web, null]);
+    expect(nb.snippetsOf(web)).toEqual([id]);
+    expect(nb.snippetsFrom('R1')).toEqual([]);
+    // A passage given its source: the snippet says it, its text not read again.
     const ref = nb.addSource({ sort: 'reference', reference: 'R1' });
-    const pieces = nb.note(id)!.pieces;
+    const pieces = nb.snippet(id)!.pieces;
     nb.setPassageSource(p2, ref);
-    expect(nb.note(id)!.sources).toEqual([web, ref]);
-    expect(nb.note(id)!.pieces).toBe(pieces);
-    expect(nb.notesFrom('R1')).toEqual([id]);
+    expect(nb.snippet(id)!.sources).toEqual([web, ref]);
+    expect(nb.snippet(id)!.pieces).toBe(pieces);
+    expect(nb.snippetsFrom('R1')).toEqual([id]);
     // And a page made a reference.
     nb.madeReference(web, 'R2');
-    expect(nb.notesFrom('R2')).toEqual([id]);
+    expect(nb.snippetsFrom('R2')).toEqual([id]);
   });
 
-  it('a file a note holds that the notebook does not know is entered and told', () => {
+  it('a file a snippet holds that the notebook does not know is entered and told', () => {
     const hold = vi.fn();
     const nb = new Notebook(null, { hold });
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, null);
     nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png' });
     expect(hold).not.toHaveBeenCalled();
-    // An image of the library dropped into a note.
+    // An image of the library dropped into a snippet.
     nb.addFigure(id, { hash: OTHER, name: 'lib.png', extension: 'png' });
     expect(hold).toHaveBeenCalledWith([OTHER]);
     expect(nb.files.get(OTHER)).toMatchObject({ name: 'lib.png', source: null });
@@ -255,34 +255,34 @@ describe('sources, passages and files', () => {
     expect(nb.files.has(OTHER)).toBe(true);
   });
 
-  it('the summary says the files the notes hold, with what a copy was made from', () => {
+  it('the summary says the files the snippets hold, with what a copy was made from', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png', madeFrom: THIRD }, null);
     nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png' });
     nb.addFile(id, { hash: OTHER, name: 'a.pdf', extension: 'pdf' });
-    nb.addNote();
+    nb.addSnippet();
     expect(nb.summary()).toEqual({ notes: 2, files: [HASH, OTHER, THIRD].sort() });
   });
 
   it('a passage made one’s own keeps its words and loses its mark, in one step of undo', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     const passage = nb.addPassage(null, 'Sing');
     nb.addText(id, 'Sing', passage);
     nb.addText(id, 'and more', passage);
-    expect(nb.note(id)!.holds).toMatchObject({ passages: true, own: false });
+    expect(nb.snippet(id)!.holds).toMatchObject({ passages: true, own: false });
     nb.undoManager.stopCapturing();
     nb.ownWords(id, passage);
-    expect(nb.note(id)!.holds).toMatchObject({ passages: false, own: true });
-    expect(nb.note(id)!.words).toContain('sing');
+    expect(nb.snippet(id)!.holds).toMatchObject({ passages: false, own: true });
+    expect(nb.snippet(id)!.words).toContain('sing');
     nb.undo();
-    expect(nb.note(id)!.holds).toMatchObject({ passages: true, own: false });
+    expect(nb.snippet(id)!.holds).toMatchObject({ passages: true, own: false });
   });
 
   it('a passage changed since it was taken is told, and brought back', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     const passage = nb.addPassage(null, 'Sing, goddess\nthe wrath');
     nb.addText(id, 'Sing, goddess\nthe wrath', passage);
     expect(nb.readsNow(id, passage)).toBe('Sing, goddess\nthe wrath');
@@ -308,14 +308,14 @@ describe('sources, passages and files', () => {
 
   it('what became of a piece is recorded and not undone', () => {
     const nb = new Notebook();
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     nb.undoManager.stopCapturing();
     nb.went(id, { what: 'quotation', project: 'P', name: 'Wrath', element: 'E' });
-    expect(nb.note(id)!.went).toEqual([
+    expect(nb.snippet(id)!.went).toEqual([
       expect.objectContaining({ what: 'quotation', project: 'P', name: 'Wrath', element: 'E' }),
     ]);
     nb.undo();
-    expect(nb.note(id)).toBeUndefined();
+    expect(nb.snippet(id)).toBeUndefined();
   });
 });
 
@@ -332,7 +332,7 @@ describe('the notebook saved and loaded', () => {
       },
     };
     const nb = new Notebook(persistence);
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     nb.addText(id, 'Kept');
     await nb.flush();
     expect(appended.length).toBe(1);
@@ -341,7 +341,7 @@ describe('the notebook saved and loaded', () => {
 
     const again = new Notebook();
     again.load(null, appended);
-    expect(again.note(id)!.words).toContain('kept');
+    expect(again.snippet(id)!.words).toContain('kept');
     expect(again.canUndo).toBe(false);
   });
 
@@ -349,9 +349,9 @@ describe('the notebook saved and loaded', () => {
     const append = vi.fn(async () => {});
     const nb = new Notebook({ append, saveState: async () => {} });
     const other = new Notebook();
-    const id = other.addNote({ name: 'Elsewhere' });
+    const id = other.addSnippet({ name: 'Elsewhere' });
     nb.applyFromWindow(Y.encodeStateAsUpdate(other.doc));
-    expect(nb.note(id)!.name).toBe('Elsewhere');
+    expect(nb.snippet(id)!.name).toBe('Elsewhere');
     await nb.flush();
     expect(append).not.toHaveBeenCalled();
     expect(nb.canUndo).toBe(false);

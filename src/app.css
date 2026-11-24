@@ -1560,7 +1560,7 @@ span.math.selected {
   color: var(--accent-strong);
 }
 
-/* Words taken in from elsewhere, in a note of the notebook (record 0101):
+/* Words taken in from elsewhere, in a snippet of the notebook (record 0101):
    a faint dotted line under them where they stand among the writer's own
    words, and a faint line beside a paragraph that was taken whole, which
    the notebook's plugin marks (notebook/taken-lines.ts). */

@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * The sheet of the boxes of a note on the phone (stage 2 of
-   * `docs/plans/an-app-for-android.md`, part D): each box, the note's own
-   * marked; one pressed, the note is moved there and the sheet closes. At
-   * its foot a new box is made by its name, and the note moved into it.
+   * The sheet of the boxes of a snippet on the phone (stage 2 of
+   * `docs/plans/an-app-for-android.md`, part D): each box, the snippet's own
+   * marked; one pressed, the snippet is moved there and the sheet closes. At
+   * its foot a new box is made by its name, and the snippet moved into it.
    * Boxes are not renamed, put in order or deleted here.
    */
   import Check from '@lucide/svelte/icons/check';
@@ -16,21 +16,21 @@
 
   interface Props {
     notebook: Notebook;
-    /** The note that is moved. */
-    note: string;
+    /** The snippet that is moved. */
+    snippet: string;
     open: boolean;
     onclose: () => void;
   }
 
-  let { notebook, note, open, onclose }: Props = $props();
+  let { notebook, snippet, open, onclose }: Props = $props();
 
-  const own = $derived(notebook.note(note)?.box ?? null);
+  const own = $derived(notebook.snippet(snippet)?.box ?? null);
   let name = $state('');
 
-  /** Moves the note into a box, as a step of undo of its own. */
+  /** Moves the snippet into a box, as a step of undo of its own. */
   function moveTo(box: string) {
     notebook.checkpoint();
-    notebook.moveToBox([note], box);
+    notebook.moveToBox([snippet], box);
     notebook.checkpoint();
   }
 
@@ -39,12 +39,12 @@
     onclose();
   }
 
-  /** Makes a box by the name given, and moves the note into it, in one step of undo. */
+  /** Makes a box by the name given, and moves the snippet into it, in one step of undo. */
   function make() {
     if (!name.trim()) return;
     notebook.checkpoint();
     const box = notebook.addBox(name);
-    notebook.moveToBox([note], box);
+    notebook.moveToBox([snippet], box);
     notebook.checkpoint();
     name = '';
     onclose();

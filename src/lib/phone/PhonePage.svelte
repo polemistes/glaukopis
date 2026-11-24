@@ -24,8 +24,8 @@
   import { followAsked, takeAsked } from './asked';
   import { followChanges } from './following';
   import { groundOf } from './ground';
-  import NotesPlace from './NotesPlace.svelte';
-  import NoteView from './NoteView.svelte';
+  import SnippetsPlace from './SnippetsPlace.svelte';
+  import SnippetView from './SnippetView.svelte';
   import { places } from './places.svelte';
   import SettingsPlace from './SettingsPlace.svelte';
   import { interfaceTag } from './starting';
@@ -173,11 +173,11 @@
 
 <div class="phone" data-phone-page>
   {#if place.at === 'notes'}
-    <NotesPlace {notebook} />
+    <SnippetsPlace {notebook} />
   {:else if place.at === 'note'}
-    {#key place.note}
+    {#key place.snippet}
       {#if notebook}
-        <NoteView {notebook} id={place.note} fresh={place.fresh} />
+        <SnippetView {notebook} id={place.snippet} fresh={place.fresh} />
       {:else}
         <section class="waiting">
           <TopBar back />

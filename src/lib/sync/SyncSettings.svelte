@@ -8,7 +8,7 @@
    *
    * The one section for a computer and for a phone (record 0122): `takes`
    * says what the device takes of what is synchronized, as the engine names
-   * it. A phone takes the notes (and the references of the library without
+   * it. A phone takes the snippets (and the references of the library without
    * their files), and says so in its own words; it is made to fit a narrow
    * page, from 320 pixels.
    */
@@ -222,7 +222,7 @@
   async function stop() {
     // Whether this is the only device is known where the server could be asked;
     // where it could not, the question is the usual one. The last device that
-    // takes the notes only, a phone, takes off the server the projects and the
+    // takes the snippets only, a phone, takes off the server the projects and the
     // files of the library it never held: that is said before it is asked.
     const alone = !!sync.home && sync.home.devices.length <= 1;
     const ok = await confirm({

@@ -1,12 +1,12 @@
 /**
  * The tools of the row over the phone's keyboard (stage 2 of
  * `docs/plans/an-app-for-android.md`, part D): what each does to the text
- * of a note, and whether it is on where the cursor is. The marks are
- * toggled as the row of the window of a note toggles them; a list and a
+ * of a snippet, and whether it is on where the cursor is. The marks are
+ * toggled as the row of the window of a snippet toggles them; a list and a
  * point to tick are the kind of the paragraph, set, or set back to text
  * where the paragraph is of that kind already. Undo is the notebook's, and
  * not here; nor are the picture or file and the photograph, which take a
- * file into the note (stage 3).
+ * file into the snippet (stage 3).
  */
 
 import type { Command, EditorState } from 'prosemirror-state';
@@ -20,7 +20,7 @@ export type Tool = (typeof TOOLS)[number];
 /** The tools that act on the text where the cursor is: all but the two that take a file in, and Undo. */
 export type TextTool = Exclude<Tool, 'file' | 'photograph' | 'undo'>;
 
-/** Where a file taken into a note came from: the system's picker, or the phone's camera. */
+/** Where a file taken into a snippet came from: the system's picker, or the phone's camera. */
 export type FileTool = Extract<Tool, 'file' | 'photograph'>;
 
 /** The mark each tool of the words toggles. */

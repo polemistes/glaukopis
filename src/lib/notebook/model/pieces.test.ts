@@ -9,7 +9,7 @@ const OTHER = 'b'.repeat(64);
 type Run = string | { text: string; passage?: string; link?: string };
 
 /** A text made as y-prosemirror keeps one, part by part. */
-function note(...parts: ((f: Y.XmlFragment) => Y.XmlElement)[]): Y.XmlFragment {
+function snippet(...parts: ((f: Y.XmlFragment) => Y.XmlElement)[]): Y.XmlFragment {
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment('body');
   for (const part of parts) part(fragment);
@@ -66,16 +66,16 @@ const shape = (fragment: Y.XmlFragment) =>
     ...(piece.kind === 'passage' ? [piece.passage] : []),
   ]);
 
-describe('the pieces of a note', () => {
+describe('the pieces of a snippet', () => {
   it('a text of the writer’s own is one piece', () => {
-    const f = note(p('One thought.'), p('And another.'));
+    const f = snippet(p('One thought.'), p('And another.'));
     expect(shape(f)).toEqual([['own', 0, 2]]);
     const [own] = piecesOf(f);
     expect(own.kind === 'own' && own.blocks.length).toBe(2);
   });
 
   it('paragraphs taken whole in one passage are one piece; another passage is another', () => {
-    const f = note(
+    const f = snippet(
       p('Mine.'),
       p({ text: 'Sing, goddess,', passage: 'P1' }),
       p({ text: 'the wrath', passage: 'P1' }, { text: '  ' }),
@@ -91,14 +91,14 @@ describe('the pieces of a note', () => {
   });
 
   it('taken words within a paragraph of one’s own leave it one’s own', () => {
-    const f = note(p('As Homer says, ', { text: 'the wrath', passage: 'P1' }, ' is first.'));
+    const f = snippet(p('As Homer says, ', { text: 'the wrath', passage: 'P1' }, ' is first.'));
     expect(shape(f)).toEqual([['own', 0, 1]]);
     expect(metOf(piecesOf(f))).toEqual([{ passage: 'P1' }]);
     expect(holdsOf(piecesOf(f))).toMatchObject({ own: true, passages: true });
   });
 
   it('a picture and a file are pieces by themselves', () => {
-    const f = note(p('Before.'), figure(), file(), p('After.'));
+    const f = snippet(p('Before.'), figure(), file(), p('After.'));
     expect(shape(f)).toEqual([
       ['own', 0, 1],
       ['figure', 1, 2],
@@ -120,7 +120,7 @@ describe('the pieces of a note', () => {
   });
 
   it('empty paragraphs belong to no piece, and a run goes on across them', () => {
-    const f = note(
+    const f = snippet(
       p(),
       p('One.'),
       p(' '),
@@ -134,12 +134,12 @@ describe('the pieces of a note', () => {
       ['own', 1, 4],
       ['passage', 5, 6, 'P1'],
     ]);
-    expect(note(p(), p()).length).toBe(2);
-    expect(piecesOf(note(p(), p()))).toEqual([]);
+    expect(snippet(p(), p()).length).toBe(2);
+    expect(piecesOf(snippet(p(), p()))).toEqual([]);
   });
 
   it('what is not a paragraph is the writer’s own, and joins a run of it', () => {
-    const f = note(p('Mine.'), (fr) => {
+    const f = snippet(p('Mine.'), (fr) => {
       const el = new Y.XmlElement('equation');
       el.setAttribute('tex', 'x^2');
       fr.insert(fr.length, [el]);
@@ -148,15 +148,15 @@ describe('the pieces of a note', () => {
     expect(shape(f)).toEqual([['own', 0, 2]]);
   });
 
-  it('says how a note begins, its words, and its links', () => {
+  it('says how a snippet begins, its words, and its links', () => {
     const long = 'word '.repeat(60).trim();
-    const f = note(p(long), p({ text: 'Linked', link: 'https://example.org' }), file());
+    const f = snippet(p(long), p({ text: 'Linked', link: 'https://example.org' }), file());
     const pieces = piecesOf(f);
     const begins = beginsOf(pieces);
     expect(begins.length).toBeLessThanOrEqual(121);
     expect(begins.endsWith('…')).toBe(true);
     expect(begins).not.toContain('\n');
-    expect(beginsOf(piecesOf(note(p('Short'), p('note'))))).toBe('Short note');
+    expect(beginsOf(piecesOf(snippet(p('Short'), p('note'))))).toBe('Short note');
     expect(wordsOf(pieces, 'My Name')).toContain('my name');
     expect(wordsOf(pieces, '')).toContain('letter.pdf');
     expect(wordsOf(pieces, '')).toContain('linked');

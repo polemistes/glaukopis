@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * The notes of the notebook in a column, newest first (record 0101): each
+   * The snippets of the notebook in a column, newest first (record 0101): each
    * a row of one height, its name or how it begins, the day it was made and
    * what it holds, and a small picture of the first picture it holds. Only
    * the rows in view are drawn, as in the library's list, so that thousands
    * stay quick. A press chooses, Shift and Ctrl select more; the arrows,
    * Home and End move; Delete deletes what is selected. What is selected
-   * is dragged by its rows, onto a box (stage 2). A note taken in and not
+   * is dragged by its rows, onto a box (stage 2). A snippet taken in and not
    * yet looked at has a dot before its name (stage 4).
    */
   import ImageIcon from '@lucide/svelte/icons/image';
@@ -16,21 +16,21 @@
   import { t } from '$lib/i18n';
   import { keyOf } from '$lib/shell/keys.svelte';
   import { startDrag } from '$lib/ui/drag.svelte';
-  import type { NoteRecord } from './model/types';
-  import { NOTES_DRAGGED, rowOf, type NoteSelection } from './page.svelte';
+  import type { SnippetRecord } from './model/types';
+  import { SNIPPETS_DRAGGED, rowOf, type SnippetSelection } from './page.svelte';
 
   interface Props {
-    notes: NoteRecord[];
-    selection: NoteSelection;
-    /** A note pressed: the writer chose it. */
+    snippets: SnippetRecord[];
+    selection: SnippetSelection;
+    /** A snippet pressed: the writer chose it. */
     onpress?: (id: string) => void;
-    /** Enter on the note chosen: to its text. */
+    /** Enter on the snippet chosen: to its text. */
     onopen?: (id: string) => void;
     ondelete?: (ids: string[]) => void;
     oncontext?: (event: MouseEvent, ids: string[]) => void;
   }
 
-  let { notes, selection, onpress, onopen, ondelete, oncontext }: Props = $props();
+  let { snippets, selection, onpress, onopen, ondelete, oncontext }: Props = $props();
 
   const ROW = 60;
   const OVERSCAN = 6;
@@ -39,10 +39,12 @@
   let scrollTop = $state(0);
   let height = $state(600);
 
-  const order = $derived(notes.map((n) => n.id));
+  const order = $derived(snippets.map((n) => n.id));
   const first = $derived(Math.max(0, Math.floor(scrollTop / ROW) - OVERSCAN));
-  const last = $derived(Math.min(notes.length, Math.ceil((scrollTop + height) / ROW) + OVERSCAN));
-  const visible = $derived(notes.slice(first, last));
+  const last = $derived(
+    Math.min(snippets.length, Math.ceil((scrollTop + height) / ROW) + OVERSCAN),
+  );
+  const visible = $derived(snippets.slice(first, last));
   const selected = $derived(new Set(selection.ids));
 
   $effect(() => {
@@ -60,7 +62,7 @@
       viewport.scrollTop = top + ROW - viewport.clientHeight;
   }
 
-  /** Brings a note into view. */
+  /** Brings a snippet into view. */
   export function scrollTo(id: string) {
     reveal(order.indexOf(id));
   }
@@ -70,7 +72,7 @@
     viewport?.focus({ preventScroll: true });
   }
 
-  /** A note of several selected, pressed alone: chosen alone once the press is a click, not a drag. */
+  /** A snippet of several selected, pressed alone: chosen alone once the press is a click, not a drag. */
   let pressedAlone: string | null = null;
 
   function onpointerdown(event: PointerEvent, id: string) {
@@ -82,11 +84,11 @@
     startDrag(event, () => {
       const ids = order.filter((x) => selection.has(x));
       if (!ids.length) return null;
-      const one = ids.length === 1 ? notes.find((n) => n.id === ids[0]) : undefined;
+      const one = ids.length === 1 ? snippets.find((n) => n.id === ids[0]) : undefined;
       const label = one
         ? rowOf(one).title || t('notebook-empty-note')
         : t('notebook-selected', { count: ids.length });
-      return { kind: NOTES_DRAGGED, data: ids, label };
+      return { kind: SNIPPETS_DRAGGED, data: ids, label };
     });
   }
 
@@ -107,7 +109,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (!notes.length) return;
+    if (!snippets.length) return;
     // Ctrl+A by its letter, which is found on a Greek or a Russian keyboard too.
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && keyOf(event) === 'a') {
       selection.set(order);
@@ -150,25 +152,25 @@
   onscroll={() => (scrollTop = viewport!.scrollTop)}
   {onkeydown}
 >
-  <div class="sizer" style:height="{notes.length * ROW}px">
+  <div class="sizer" style:height="{snippets.length * ROW}px">
     <div class="window" style:transform="translateY({first * ROW}px)">
-      {#each visible as note (note.id)}
-        {@const row = rowOf(note)}
+      {#each visible as snippet (snippet.id)}
+        {@const row = rowOf(snippet)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
           class="row"
-          class:selected={selected.has(note.id)}
+          class:selected={selected.has(snippet.id)}
           role="option"
           tabindex="-1"
-          aria-selected={selected.has(note.id)}
-          data-note={note.id}
-          data-unseen={note.seen ? undefined : ''}
+          aria-selected={selected.has(snippet.id)}
+          data-note={snippet.id}
+          data-unseen={snippet.seen ? undefined : ''}
           style:height="{ROW}px"
-          onpointerdown={(e) => onpointerdown(e, note.id)}
-          onclick={() => onclick(note.id)}
-          oncontextmenu={(e) => oncontextmenu(e, note.id)}
+          onpointerdown={(e) => onpointerdown(e, snippet.id)}
+          onclick={() => onclick(snippet.id)}
+          oncontextmenu={(e) => oncontextmenu(e, snippet.id)}
         >
-          {#if !note.seen}
+          {#if !snippet.seen}
             <span class="unseen" title={t('notebook-unseen')}></span>
           {/if}
           <div class="text">
@@ -234,7 +236,7 @@
   .list:focus-visible .row.selected {
     box-shadow: inset 2px 0 0 var(--accent);
   }
-  /* A note taken in and not yet looked at: a dot before its name. */
+  /* A snippet taken in and not yet looked at: a dot before its name. */
   .unseen {
     position: absolute;
     left: 4px;

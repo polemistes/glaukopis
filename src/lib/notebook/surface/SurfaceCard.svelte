@@ -1,25 +1,25 @@
 <script lang="ts">
   /**
-   * A note as a card on the surface of its box: its name where it has one,
+   * A snippet as a card on the surface of its box: its name where it has one,
    * and its pieces as the document pane's card draws them
-   * (`NotePieces.svelte`), its pictures as wide as the card. It is as wide
+   * (`SnippetPieces.svelte`), its pictures as wide as the card. It is as wide
    * as it was made, and as high as what it holds: up to some twenty-two
    * lines where it was given no height, else up to the height it was given;
    * under that it is cut with a fade. Its right edge makes it wider or
-   * narrower, its lower edge shows more or less of the note, the corner
+   * narrower, its lower edge shows more or less of the snippet, the corner
    * between them does both, and two presses on any of them give back the
    * usual; the handle at its foot draws a link. What a press means is the
    * surface's (`Surface.svelte`).
    */
   import { t } from '$lib/i18n';
   import type { Notebook } from '../model/notebook.svelte';
-  import type { NoteRecord, Point } from '../model/types';
-  import NotePieces from '../NotePieces.svelte';
+  import type { SnippetRecord, Point } from '../model/types';
+  import SnippetPieces from '../SnippetPieces.svelte';
   import type { CardEdge } from './geometry';
 
   interface Props {
     notebook: Notebook;
-    note: NoteRecord;
+    snippet: SnippetRecord;
     /** Where its top left corner is shown, and how wide: while it is moved or made wider, not yet as kept. */
     at: Point;
     width: number;
@@ -44,7 +44,7 @@
 
   let {
     notebook,
-    note,
+    snippet,
     at,
     width,
     height,
@@ -66,14 +66,14 @@
   /** Whether it holds more than it is shown to. */
   let cut = $state(false);
 
-  const empty = $derived(!note.name && !note.pieces.length);
+  const empty = $derived(!snippet.name && !snippet.pieces.length);
 
   // Its height told whenever it changes, pictures that arrive too; and
   // whether what it holds is cut.
   $effect(() => {
     if (!card || !frame || !inner) return;
     const [c, f, i] = [card, frame, inner];
-    const id = note.id;
+    const id = snippet.id;
     const measure = () => {
       onsize(id, c.offsetHeight);
       cut = i.offsetHeight > f.clientHeight + 1;
@@ -107,27 +107,27 @@
   class:sized={height !== null}
   role="option"
   aria-selected={selected}
-  aria-label={note.name || note.begins || t('notebook-surface-empty-note')}
-  data-card={note.id}
+  aria-label={snippet.name || snippet.begins || t('notebook-surface-empty-note')}
+  data-card={snippet.id}
   style:transform="translate({at.x}px, {at.y}px)"
   style:width="{width}px"
   style:max-height={height === null ? undefined : `${height}px`}
-  onpointerdown={(e) => onpress(e, note.id)}
+  onpointerdown={(e) => onpress(e, snippet.id)}
   ondblclick={(e) => {
     e.stopPropagation();
-    onopen(note.id);
+    onopen(snippet.id);
   }}
 >
-  {#if !note.seen}<span class="unseen" title={t('notebook-unseen')} data-unseen></span>{/if}
-  {#if note.name}
-    <div class="name">{note.name}</div>
+  {#if !snippet.seen}<span class="unseen" title={t('notebook-unseen')} data-unseen></span>{/if}
+  {#if snippet.name}
+    <div class="name">{snippet.name}</div>
   {/if}
   <div bind:this={frame} class="frame" class:cut>
     <div bind:this={inner}>
       {#if empty}
         <div class="empty">{t('notebook-surface-empty-note')}</div>
-      {:else if note.pieces.length}
-        <NotePieces {notebook} {note} wide />
+      {:else if snippet.pieces.length}
+        <SnippetPieces {notebook} {snippet} wide />
       {/if}
     </div>
   </div>
@@ -140,11 +140,11 @@
       data-card-corner={edge === 'corner' ? '' : undefined}
       onpointerdown={(e) => {
         e.stopPropagation();
-        onresize(e, note.id, edge);
+        onresize(e, snippet.id, edge);
       }}
       ondblclick={(e) => {
         e.stopPropagation();
-        onusual(note.id, edge);
+        onusual(snippet.id, edge);
       }}
     ></span>
   {/each}
@@ -155,7 +155,7 @@
     data-link-handle
     onpointerdown={(e) => {
       e.stopPropagation();
-      onlinkstart(e, note.id);
+      onlinkstart(e, snippet.id);
     }}
   ></span>
 </div>
@@ -179,7 +179,7 @@
   .card:hover {
     border-color: var(--line-strong);
   }
-  /* A note taken in and not yet looked at: a dot at the corner of its card. */
+  /* A snippet taken in and not yet looked at: a dot at the corner of its card. */
   .unseen {
     position: absolute;
     top: -5px;
@@ -220,7 +220,7 @@
     overflow: hidden;
     border-radius: 0 0 var(--radius-m) var(--radius-m);
   }
-  /* Given no height: some twenty-two lines of the text of a note (14px, at 1.45). */
+  /* Given no height: some twenty-two lines of the text of a snippet (14px, at 1.45). */
   .card:not(.sized) .frame {
     max-height: calc(22 * 1.45 * 14px);
   }
@@ -248,7 +248,7 @@
     width: 10px;
     cursor: ew-resize;
   }
-  /* The lower edge, which shows more or less of the note. */
+  /* The lower edge, which shows more or less of the snippet. */
   .edge-bottom {
     position: absolute;
     left: 0;

@@ -2,7 +2,7 @@
  * What goes from a file read in Glaukopis into the notebook (the plan,
  * stage 3): words selected in the pages of a PDF, joined into running text,
  * or a part of a page or of an image marked with the pointer, as a picture.
- * Each is a new note in the first box, with the file's reference and the
+ * Each is a new snippet in the first box, with the file's reference and the
  * page as its source, or the file itself and the page where it belongs to
  * no reference. The notebook does not come to hold the file read: only
  * the words, or the picture of the part marked.
@@ -239,14 +239,14 @@ export function pictureName(fileName: string, place: string | null): string {
   return `${safeFileName(place ? `${stem} ${place}` : stem, 'image')}.png`;
 }
 
-// ---- the note ----
+// ---- the snippet ----
 
 /**
- * Words as a new note in the box that receives, taken in as one passage with their
- * source: each paragraph a paragraph of the note. One step of undo. Gives
- * the id of the note.
+ * Words as a new snippet in the box that receives, taken in as one passage with their
+ * source: each paragraph a paragraph of the snippet. One step of undo. Gives
+ * the id of the snippet.
  */
-export async function noteOfWords(text: string, source: NewSource): Promise<string> {
+export async function snippetOfWords(text: string, source: NewSource): Promise<string> {
   const notebook = await theNotebook.open();
   const words = text
     .split(/\n\s*\n/)
@@ -255,7 +255,7 @@ export async function noteOfWords(text: string, source: NewSource): Promise<stri
     .join('\n');
   notebook.checkpoint();
   const id = notebook.transact(() => {
-    const id = notebook.addNote({ box: notebook.receiving, seen: false });
+    const id = notebook.addSnippet({ box: notebook.receiving, seen: false });
     const passage = notebook.addPassage(notebook.addSource(source), words);
     notebook.addText(id, words, passage);
     return id;
@@ -265,11 +265,11 @@ export async function noteOfWords(text: string, source: NewSource): Promise<stri
 }
 
 /**
- * A picture, as the bytes of a PNG, as a new note in the box that receives: taken
+ * A picture, as the bytes of a PNG, as a new snippet in the box that receives: taken
  * into the store, held by the notebook with its source, and shown as a
- * figure. One step of undo. Gives the id of the note.
+ * figure. One step of undo. Gives the id of the snippet.
  */
-export async function noteOfPicture(
+export async function snippetOfPicture(
   name: string,
   png: Uint8Array,
   source: NewSource,
@@ -280,7 +280,7 @@ export async function noteOfPicture(
   const notebook = await theNotebook.open();
   notebook.checkpoint();
   const id = notebook.transact(() => {
-    const id = notebook.addNote({ box: notebook.receiving, seen: false });
+    const id = notebook.addSnippet({ box: notebook.receiving, seen: false });
     holdTaken(notebook, taken, notebook.addSource(source));
     notebook.addFigure(id, figureOf(shown));
     return id;
@@ -289,11 +289,11 @@ export async function noteOfPicture(
   return id;
 }
 
-/** Says that a note was added, with Show, which goes to it in the notebook. */
-export function sayAdded(note: string) {
+/** Says that a snippet was added, with Show, which goes to it in the notebook. */
+export function sayAdded(snippet: string) {
   toasts.show({
     kind: 'ok',
     message: t('notebook-from-file-added'),
-    action: { label: t('common-show'), run: () => router.go({ view: 'notebook', note }) },
+    action: { label: t('common-show'), run: () => router.go({ view: 'notebook', note: snippet }) },
   });
 }

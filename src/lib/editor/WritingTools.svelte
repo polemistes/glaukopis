@@ -112,7 +112,7 @@
   import { insertParallel } from './parallel';
 
   interface Props {
-    /** The project whose texts the tools are for; none, where the text is in no project: a note of the notebook. */
+    /** The project whose texts the tools are for; none, where the text is in no project: a snippet of the notebook. */
     project: Project | null;
     /** The part of the window whose texts the tools are for. */
     scope?: HTMLElement | null;
@@ -284,8 +284,8 @@
    * in the text and is not text. The names say what each is. An image is
    * chosen among the images, which the document pane shows, and put in at
    * the cursor from there, where an image from a file is taken in as well.
-   * A text in no project, a note of the notebook, is part of no document:
-   * it is offered what a note holds, a citation, an image from a file, a
+   * A text in no project, a snippet of the notebook, is part of no document:
+   * it is offered what a snippet holds, a citation, an image from a file, a
    * table and mathematics, and not what only a document has.
    */
   function insert(event: MouseEvent) {

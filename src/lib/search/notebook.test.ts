@@ -12,16 +12,16 @@ const options = (change: Partial<SearchOptions> = {}): SearchOptions => ({
   ...change,
 });
 
-/** A small notebook: a named note, an unnamed one with words taken in, and one holding a file. */
+/** A small notebook: a named snippet, an unnamed one with words taken in, and one holding a file. */
 function made() {
   const nb = new Notebook();
   nb.load(null, []);
-  const named = nb.addNote({ name: 'On wrath', made: '2026-11-01T10:00:00.000Z' });
+  const named = nb.addSnippet({ name: 'On wrath', made: '2026-11-01T10:00:00.000Z' });
   nb.addText(named, 'The wrath of Achilles is the first word.\nIt returns at the end.');
-  const taken = nb.addNote({ made: '2026-11-02T10:00:00.000Z' });
+  const taken = nb.addSnippet({ made: '2026-11-02T10:00:00.000Z' });
   const passage = nb.addPassage(null, 'Sing, goddess, the wrath');
   nb.addText(taken, 'Sing, goddess, the wrath', passage);
-  const filed = nb.addNote({ made: '2026-11-03T10:00:00.000Z' });
+  const filed = nb.addSnippet({ made: '2026-11-03T10:00:00.000Z' });
   nb.addFile(filed, { hash: HASH, name: 'wrath-notes.pdf', extension: 'pdf' });
   return { nb, named, taken, filed };
 }
@@ -35,40 +35,40 @@ describe('the notebook in the search through everything', () => {
   it('finds an image by the words read in it, which the notebook keeps with the file', () => {
     const nb = new Notebook();
     nb.load(null, []);
-    const sign = nb.addNote({ made: '2026-11-05T10:00:00.000Z' });
+    const sign = nb.addSnippet({ made: '2026-11-05T10:00:00.000Z' });
     nb.addFigure(sign, { hash: HASH, name: 'sign.png', extension: 'png' });
     nb.holdFile({ hash: HASH, name: 'sign.png', extension: 'png' }, null);
     nb.setFileText(HASH, 'KERAMEIKOS\nthe potters\u2019 quarter');
     const read = readNotebook(Y.encodeStateAsUpdate(nb.doc), []);
     const result = found(searchNotebook(read, 'kerameikos', options()));
     expect(result.count).toBe(1);
-    expect(result.found[0].note).toBe(sign);
+    expect(result.found[0].snippet).toBe(sign);
     // Nothing read, nothing found there.
     expect(found(searchNotebook(read, 'agora', options())).count).toBe(0);
   });
 
-  it('reads the notebook as the disk keeps it: each note with how it is called, the newest first', () => {
+  it('reads the notebook as the disk keeps it: each snippet with how it is called, the newest first', () => {
     const { nb, named, taken, filed } = made();
     const read = readNotebook(Y.encodeStateAsUpdate(nb.doc), []);
     expect(read.unapplied).toBe(0);
-    expect(read.notes.map((n) => n.id)).toEqual([filed, taken, named]);
-    // A note of no name and no words is called by the file it holds.
-    expect(read.notes.map((n) => n.called)).toEqual([
+    expect(read.snippets.map((n) => n.id)).toEqual([filed, taken, named]);
+    // A snippet of no name and no words is called by the file it holds.
+    expect(read.snippets.map((n) => n.called)).toEqual([
       'wrath-notes.pdf',
       'Sing, goddess, the wrath',
       'On wrath',
     ]);
-    // A note that holds nothing to read is called nothing: the list says it is untitled.
-    nb.addNote({ made: '2026-11-04T10:00:00.000Z' });
-    expect(readNotebook(Y.encodeStateAsUpdate(nb.doc), []).notes[0].called).toBe('');
+    // A snippet that holds nothing to read is called nothing: the list says it is untitled.
+    nb.addSnippet({ made: '2026-11-04T10:00:00.000Z' });
+    expect(readNotebook(Y.encodeStateAsUpdate(nb.doc), []).snippets[0].called).toBe('');
   });
 
-  it('finds in the name and the text of each note, paragraph by paragraph, with the words around', () => {
+  it('finds in the name and the text of each snippet, paragraph by paragraph, with the words around', () => {
     const { nb, named, taken, filed } = made();
     const read = readNotebook(Y.encodeStateAsUpdate(nb.doc), []);
     const result = found(searchNotebook(read, 'wrath', options()));
     expect(result.count).toBe(4);
-    expect(result.found.map((f) => [f.note, f.part, f.passage])).toEqual([
+    expect(result.found.map((f) => [f.snippet, f.part, f.passage])).toEqual([
       [filed, 'text', 0],
       [taken, 'text', 0],
       [named, 'name', 0],
@@ -87,9 +87,9 @@ describe('the notebook in the search through everything', () => {
       text: 'wrath',
       after: ' of Achilles is the first word.',
     });
-    // The second paragraph of a note is its own passage.
+    // The second paragraph of a snippet is its own passage.
     expect(found(searchNotebook(read, 'returns', options())).found[0]).toMatchObject({
-      note: named,
+      snippet: named,
       passage: 1,
       start: 3,
       end: 10,
@@ -121,7 +121,7 @@ describe('the notebook in the search through everything', () => {
     const { nb } = made();
     const read = readNotebook(Y.encodeStateAsUpdate(nb.doc), [new Uint8Array([1, 2, 3])]);
     expect(read.unapplied).toBe(1);
-    expect(read.notes).toHaveLength(3);
+    expect(read.snippets).toHaveLength(3);
   });
 
   it('is read and searched by the engine, and read anew when it is given anew', async () => {

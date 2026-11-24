@@ -60,14 +60,14 @@ describe('the notebook as the holder of its texts', () => {
     expect(holderOfNotebook(nb)).toBe(holder);
     expect(holder.undoManager).toBe(nb.undoManager);
     expect(holder.awareness).toBe(nb.awareness);
-    const id = nb.addNote();
+    const id = nb.addSnippet();
     holder.undo();
-    expect(nb.note(id)).toBeUndefined();
+    expect(nb.snippet(id)).toBeUndefined();
     holder.redo();
-    expect(nb.note(id)).toBeDefined();
+    expect(nb.snippet(id)).toBeDefined();
   });
 
-  it('a note is no element and stands in no document', () => {
+  it('a snippet is no element and stands in no document', () => {
     const holder = holderOfNotebook(new Notebook());
     expect(holder.passageKinds).toEqual([]);
     expect(holder.passageKinds).toBe(holder.passageKinds);

@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * The surface of a box (`docs/plans/the-notebook.md`, stage 2): its notes
+   * The surface of a box (`docs/plans/the-notebook.md`, stage 2): its snippets
    * as cards where they were put, on a ground that is panned and zoomed as
    * the map of a project is (`ui/pan-zoom.svelte.ts`); cards moved, made
-   * wider, selected, linked; the strip of the notes not yet put. Only the
+   * wider, selected, linked; the strip of the snippets not yet put. Only the
    * cards the view shows, and a little round it, are drawn; their heights
    * are measured as they are and kept for the links and the band. What
    * the page gives it and asks of it is in `Props`.
@@ -23,7 +23,7 @@
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
   import type { Notebook } from '../model/notebook.svelte';
   import { CARD_WIDTH, cardHeight, cardWidth } from '../model/places';
-  import type { NoteRecord, Point } from '../model/types';
+  import type { SnippetRecord, Point } from '../model/types';
   import { takeFiles } from '../taking';
   import {
     bandOf,
@@ -43,23 +43,23 @@
   } from './geometry';
   import { linkBeingDrawn, linksDrawn, notebookLinkHolder } from './links';
   import Strip from './Strip.svelte';
-  import { partNotes, unplacedOf } from './strip';
+  import { partSnippets, unplacedOf } from './strip';
   import SurfaceCard from './SurfaceCard.svelte';
 
   interface Props {
     notebook: Notebook;
     /** The box whose surface this is. */
     box: string;
-    /** The notes selected, by id: the page's and the surface's alike. */
+    /** The snippets selected, by id: the page's and the surface's alike. */
     selection: string[];
     /** Where the surface was looked at when it was left; none: it shows all. */
     camera?: Camera | null;
     oncamera?: (camera: Camera) => void;
-    /** A note is to be opened beside the surface, to be written. */
+    /** A snippet is to be opened beside the surface, to be written. */
     onopen: (id: string) => void;
-    /** The notes are to be deleted: the page deletes, and says so with Undo. */
+    /** The snippets are to be deleted: the page deletes, and says so with Undo. */
     ondelete: (ids: string[]) => void;
-    /** The menu of the right button on notes: the page builds it. */
+    /** The menu of the right button on snippets: the page builds it. */
     oncontext: (event: MouseEvent, ids: string[]) => void;
   }
 
@@ -101,25 +101,25 @@
   /** The link whose words are being written. */
   let labelling = $state<string | null>(null);
 
-  const parted = $derived(partNotes(notebook.list, box));
+  const parted = $derived(partSnippets(notebook.list, box));
   const placed = $derived(parted.placed);
   const unplaced = $derived(parted.unplaced);
   const selected = $derived(new Set(selection));
   const movingIds = $derived(new Set(moving?.ids ?? []));
 
   /** Where a card is shown: where it lies, or where it is being moved to. */
-  function shownAt(note: NoteRecord): Point {
-    const at = note.at ?? { x: 0, y: 0 };
-    return moving && movingIds.has(note.id) ? { x: at.x + moving.dx, y: at.y + moving.dy } : at;
+  function shownAt(snippet: SnippetRecord): Point {
+    const at = snippet.at ?? { x: 0, y: 0 };
+    return moving && movingIds.has(snippet.id) ? { x: at.x + moving.dx, y: at.y + moving.dy } : at;
   }
 
-  function shownWidth(note: NoteRecord): number {
-    return sizing?.id === note.id ? sizing.width : (note.width ?? CARD_WIDTH);
+  function shownWidth(snippet: SnippetRecord): number {
+    return sizing?.id === snippet.id ? sizing.width : (snippet.width ?? CARD_WIDTH);
   }
 
   /** The most a card is shown high; none where it is as high as what it holds. */
-  function shownHeight(note: NoteRecord): number | null {
-    return sizing?.id === note.id ? sizing.height : note.height;
+  function shownHeight(snippet: SnippetRecord): number | null {
+    return sizing?.id === snippet.id ? sizing.height : snippet.height;
   }
 
   const boxes = $derived<CardBox[]>(
@@ -246,7 +246,7 @@
       else
         notebook.place(
           m.ids.flatMap((n) => {
-            const at = notebook.note(n)?.at;
+            const at = notebook.snippet(n)?.at;
             return at ? [{ id: n, at: { x: at.x + m.dx, y: at.y + m.dy } }] : [];
           }),
         );
@@ -259,7 +259,7 @@
 
   /**
    * An edge of a card dragged, or its corner: the right edge makes it wider
-   * or narrower, the lower edge shows more or less of the note, the corner
+   * or narrower, the lower edge shows more or less of the snippet, the corner
    * does both. Kept when let go, as one step of undo, and only what was
    * changed: a card whose lower edge was never dragged stays as high as
    * what it holds.
@@ -268,13 +268,13 @@
     if (event.button !== 0) return;
     event.preventDefault();
     focus();
-    const note = notebook.note(id);
-    if (!note) return;
-    const fromWidth = shownWidth(note);
+    const snippet = notebook.snippet(id);
+    if (!snippet) return;
+    const fromWidth = shownWidth(snippet);
     // From as high as it is drawn: of a card given no height, what it measures.
     const measured = heights.get(id);
     const fromHeight = cardHeight(
-      note.height ?? (measured && measured > 0 ? measured : USUAL_HEIGHT),
+      snippet.height ?? (measured && measured > 0 ? measured : USUAL_HEIGHT),
     );
     const start = { x: event.clientX, y: event.clientY };
     const el = event.currentTarget as HTMLElement;
@@ -286,7 +286,7 @@
       const height = cardHeight(fromHeight + (e.clientY - start.y) / k);
       // The height is the card's own until the lower edge or the corner has been moved.
       const moved = edge !== 'right' && height !== fromHeight;
-      sizing = { id, width, height: moved ? height : note.height };
+      sizing = { id, width, height: moved ? height : snippet.height };
     };
     const onup = () => {
       el.removeEventListener('pointermove', onmove);
@@ -296,7 +296,7 @@
       sizing = null;
       if (!to) return;
       const wider = to.width !== fromWidth;
-      const higher = to.height !== note.height;
+      const higher = to.height !== snippet.height;
       if (!wider && !higher) return;
       notebook.checkpoint();
       if (wider) notebook.setWidth(id, to.width);
@@ -409,10 +409,10 @@
     );
   }
 
-  /** A new note of this box, put at a point of the surface, opened to be written. */
-  function newNoteAt(at: Point) {
+  /** A new snippet of this box, put at a point of the surface, opened to be written. */
+  function newSnippetAt(at: Point) {
     notebook.checkpoint();
-    const id = notebook.addNote({ box, at });
+    const id = notebook.addSnippet({ box, at });
     notebook.checkpoint();
     select([id]);
     onopen(id);
@@ -437,7 +437,7 @@
     if (target.closest('.strip, .controls, .link-field')) return;
     const at = panZoom.toWorld(event.clientX, event.clientY);
     openContextMenu(event, [
-      { label: t('notebook-surface-new-note-here'), icon: Plus, action: () => newNoteAt(at) },
+      { label: t('notebook-surface-new-note-here'), icon: Plus, action: () => newSnippetAt(at) },
       { kind: 'separator' },
       { label: t('notebook-surface-show-all'), shortcut: keysFor('diagram-whole'), action: fit },
     ]);
@@ -588,18 +588,18 @@
       }}
     />
 
-    {#each placed as note (note.id)}
-      {#if drawn.has(note.id)}
+    {#each placed as snippet (snippet.id)}
+      {#if drawn.has(snippet.id)}
         <SurfaceCard
           {notebook}
-          {note}
-          at={shownAt(note)}
-          width={shownWidth(note)}
-          height={shownHeight(note)}
-          selected={selected.has(note.id)}
-          target={linking?.over === note.id}
-          moving={movingIds.has(note.id)}
-          domId={domPrefix + note.id}
+          {snippet}
+          at={shownAt(snippet)}
+          width={shownWidth(snippet)}
+          height={shownHeight(snippet)}
+          selected={selected.has(snippet.id)}
+          target={linking?.over === snippet.id}
+          moving={movingIds.has(snippet.id)}
+          domId={domPrefix + snippet.id}
           onsize={(id, h) => {
             if (heights.get(id) !== h) heights.set(id, h);
           }}
@@ -617,7 +617,7 @@
     <Strip
       bind:element={strip}
       {notebook}
-      notes={unplaced}
+      snippets={unplaced}
       {selection}
       taking={!!moving?.overStrip}
       offered={!!moving}

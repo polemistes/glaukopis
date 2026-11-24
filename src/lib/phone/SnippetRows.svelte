@@ -1,26 +1,26 @@
 <script lang="ts" module>
-  /** Where the list was scrolled to, kept while the page lives: a note opened and left finds the list where it was. */
+  /** Where the list was scrolled to, kept while the page lives: a snippet opened and left finds the list where it was. */
   let kept = 0;
 </script>
 
 <script lang="ts">
   /**
-   * The notes on the phone, newest first, one row each: the dot of a note
+   * The snippets on the phone, newest first, one row each: the dot of a snippet
    * not looked at; its name or how it begins; under it the day and the
    * source of what it took in; under that its tags, in one line that is
    * cut; at the right its first picture, small. A row pressed opens its
-   * note. Only the rows in view are drawn, as on a computer, so that
+   * snippet. Only the rows in view are drawn, as on a computer, so that
    * thousands stay quick; the one height of a row is measured from a row
    * that is drawn, since the letters are as large as the system makes them.
    */
   import Thumb from '$lib/files/Thumb.svelte';
   import { t } from '$lib/i18n';
   import type { Notebook } from '$lib/notebook/model/notebook.svelte';
-  import type { NoteRecord } from '$lib/notebook/model/types';
+  import type { SnippetRecord } from '$lib/notebook/model/types';
   import { places } from './places.svelte';
   import { phoneRowOf } from './rows';
 
-  let { notebook, notes }: { notebook: Notebook; notes: NoteRecord[] } = $props();
+  let { notebook, snippets }: { notebook: Notebook; snippets: SnippetRecord[] } = $props();
 
   /** How many rows are drawn beyond those in view, on either side. */
   const OVERSCAN = 6;
@@ -36,10 +36,10 @@
   const first = $derived(row ? Math.max(0, Math.floor(scrollTop / row) - OVERSCAN) : 0);
   const last = $derived(
     row
-      ? Math.min(notes.length, Math.ceil((scrollTop + height) / row) + OVERSCAN)
-      : Math.min(notes.length, FIRST),
+      ? Math.min(snippets.length, Math.ceil((scrollTop + height) / row) + OVERSCAN)
+      : Math.min(snippets.length, FIRST),
   );
-  const visible = $derived(notes.slice(first, last));
+  const visible = $derived(snippets.slice(first, last));
 
   $effect(() => {
     if (!viewport) return;
@@ -73,19 +73,19 @@
 </script>
 
 <div bind:this={viewport} class="list" data-phone-rows {onscroll}>
-  <div class="sizer" style:height={row ? `${notes.length * row}px` : undefined}>
+  <div class="sizer" style:height={row ? `${snippets.length * row}px` : undefined}>
     <div class="window" style:transform={row ? `translateY(${first * row}px)` : undefined}>
-      {#each visible as note (note.id)}
-        {@const shown = phoneRowOf(notebook, note)}
+      {#each visible as snippet (snippet.id)}
+        {@const shown = phoneRowOf(notebook, snippet)}
         <button
           type="button"
           class="row"
-          data-phone-row={note.id}
-          data-unseen={note.seen ? undefined : ''}
+          data-phone-row={snippet.id}
+          data-unseen={snippet.seen ? undefined : ''}
           use:measured
-          onclick={() => places.go({ at: 'note', note: note.id })}
+          onclick={() => places.go({ at: 'note', snippet: snippet.id })}
         >
-          {#if !note.seen}
+          {#if !snippet.seen}
             <span class="unseen" role="img" aria-label={t('notebook-unseen')}></span>
           {/if}
           <span class="text">
@@ -119,7 +119,7 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    /* Room under the last row for the round button that makes a note. */
+    /* Room under the last row for the round button that makes a snippet. */
     padding-bottom: calc(var(--control-h) + var(--space-7));
   }
   .sizer {
@@ -149,7 +149,7 @@
   .row:active {
     background: var(--paper-hover);
   }
-  /* A note taken in and not yet looked at: a dot before its name. */
+  /* A snippet taken in and not yet looked at: a dot before its name. */
   .unseen {
     position: absolute;
     left: 5px;

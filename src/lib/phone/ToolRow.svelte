@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * The row of tools at the foot of a note on the phone, and so over the
+   * The row of tools at the foot of a snippet on the phone, and so over the
    * keyboard (stage 2 of `docs/plans/an-app-for-android.md`, part D, and
    * stage 3): Bold, Italic, List and To do at the left, Picture or file,
    * Photograph and Undo at the right, so that the seven stand within 320
    * pixels. A press keeps the cursor in the text and the keyboard up: the
    * button refuses the press its usual effect, as the row of the window of
-   * a note did under a phone's keyboard in the trial. The four of the text
+   * a snippet did under a phone's keyboard in the trial. The four of the text
    * are there to be pressed while the text has the cursor; Undo while there
    * is something to undo; Picture or file and Photograph whether the text
    * has the cursor or not, and not while a file is being taken in.

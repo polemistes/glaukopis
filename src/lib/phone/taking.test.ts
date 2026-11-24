@@ -96,7 +96,7 @@ describe('a file taken in, in pieces', () => {
     expect(api.notebookTakeDropped).not.toHaveBeenCalled();
   });
 
-  it('is refused with words where it is larger than a note takes, before anything is sent', async () => {
+  it('is refused with words where it is larger than a snippet takes, before anything is sent', async () => {
     const film = { name: 'film.mov', size: MOST + 1, slice: vi.fn() } as unknown as File;
     await expect(takeFile(film)).rejects.toThrow('film.mov is larger than 50 MB');
     expect(film.slice).not.toHaveBeenCalled();
@@ -141,12 +141,12 @@ describe('a file taken in, in pieces', () => {
   });
 });
 
-describe('a file taken in, put into a note', () => {
-  it('is held with itself as its source, and a file that is no picture stands at the end of the note', () => {
+describe('a file taken in, put into a snippet', () => {
+  it('is held with itself as its source, and a file that is no picture stands at the end of the snippet', () => {
     const notebook = new Notebook();
-    const note = notebook.addNote();
+    const snippet = notebook.addSnippet();
     const file = taken('paper.pdf', false);
-    expect(putTaken(notebook, note, file, null, false)).toBe(true);
+    expect(putTaken(notebook, snippet, file, null, false)).toBe(true);
     const held = notebook.files.get(file.file.hash);
     expect(held?.name).toBe('paper.pdf');
     expect(notebook.sources.get(held!.source!)).toMatchObject({
@@ -154,32 +154,32 @@ describe('a file taken in, put into a note', () => {
       name: 'paper.pdf',
       taken: '2026-11-15T14:03:22',
     });
-    expect(notebook.fragment(note)!.toString()).toContain('<file');
+    expect(notebook.fragment(snippet)!.toString()).toContain('<file');
   });
 
-  it('is a figure at the end of the note where the text is not there to put it in', () => {
+  it('is a figure at the end of the snippet where the text is not there to put it in', () => {
     const notebook = new Notebook();
-    const note = notebook.addNote();
-    expect(putTaken(notebook, note, taken('plate.png', true), undefined, true)).toBe(true);
-    expect(notebook.fragment(note)!.toString()).toContain('<figure');
+    const snippet = notebook.addSnippet();
+    expect(putTaken(notebook, snippet, taken('plate.png', true), undefined, true)).toBe(true);
+    expect(notebook.fragment(snippet)!.toString()).toContain('<figure');
   });
 
   it('is put in one step of undo, and undone with it', () => {
     const notebook = new Notebook();
-    const note = notebook.addNote();
+    const snippet = notebook.addSnippet();
     notebook.undoManager.clear();
-    putTaken(notebook, note, taken('paper.pdf', false), null, false);
-    expect(notebook.fragment(note)!.toString()).toContain('<file');
+    putTaken(notebook, snippet, taken('paper.pdf', false), null, false);
+    expect(notebook.fragment(snippet)!.toString()).toContain('<file');
     notebook.undo();
-    expect(notebook.fragment(note)!.toString()).not.toContain('<file');
+    expect(notebook.fragment(snippet)!.toString()).not.toContain('<file');
   });
 
-  it('puts nothing where the note is gone meanwhile', () => {
+  it('puts nothing where the snippet is gone meanwhile', () => {
     const notebook = new Notebook();
-    const note = notebook.addNote();
-    notebook.deleteNotes([note]);
+    const snippet = notebook.addSnippet();
+    notebook.deleteSnippets([snippet]);
     const file = taken('paper.pdf', false);
-    expect(putTaken(notebook, note, file, null, false)).toBe(false);
+    expect(putTaken(notebook, snippet, file, null, false)).toBe(false);
     expect(notebook.files.has(file.file.hash)).toBe(false);
   });
 });

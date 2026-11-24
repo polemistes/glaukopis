@@ -8,7 +8,7 @@
  *
  * It is said here as properties of what holds the text, the editor and
  * what shows a text that is not written in alike, and the style sheet
- * (`app.css`) draws the sheet by them. A text of no document, as a note of
+ * (`app.css`) draws the sheet by them. A text of no document, as a snippet of
  * the notebook, says none of them, and its sheets are drawn as the text
  * around them.
  */

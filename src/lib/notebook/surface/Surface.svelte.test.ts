@@ -118,14 +118,22 @@ function key(el: HTMLElement, k: string, more: KeyboardEventInit = {}) {
 }
 
 describe('the surface of a box', () => {
-  it('shows the cards put, the notes not yet put in the strip, newest on top, and draws only what the view shows', () => {
+  it('shows the cards put, the snippets not yet put in the strip, newest on top, and draws only what the view shows', () => {
     const s = setUp((nb) => {
-      nb.addNote({ name: 'Owls', at: { x: 0, y: 0 }, made: '2026-01-01T00:00:00.000Z' });
-      nb.addNote({ at: { x: 300, y: 0 }, made: '2026-01-02T00:00:00.000Z' });
-      nb.addNote({ name: 'Far off', at: { x: 9000, y: 9000 }, made: '2026-01-03T00:00:00.000Z' });
-      nb.addNote({ name: 'Older', made: '2026-01-04T00:00:00.000Z' });
-      nb.addNote({ name: 'Newer', made: '2026-01-05T00:00:00.000Z' });
-      nb.addNote({ name: 'Elsewhere', box: nb.addBox('Other'), made: '2026-01-06T00:00:00.000Z' });
+      nb.addSnippet({ name: 'Owls', at: { x: 0, y: 0 }, made: '2026-01-01T00:00:00.000Z' });
+      nb.addSnippet({ at: { x: 300, y: 0 }, made: '2026-01-02T00:00:00.000Z' });
+      nb.addSnippet({
+        name: 'Far off',
+        at: { x: 9000, y: 9000 },
+        made: '2026-01-03T00:00:00.000Z',
+      });
+      nb.addSnippet({ name: 'Older', made: '2026-01-04T00:00:00.000Z' });
+      nb.addSnippet({ name: 'Newer', made: '2026-01-05T00:00:00.000Z' });
+      nb.addSnippet({
+        name: 'Elsewhere',
+        box: nb.addBox('Other'),
+        made: '2026-01-06T00:00:00.000Z',
+      });
     });
     const names = Array.from(s.target.querySelectorAll('[data-card]')).map((c) =>
       c.getAttribute('aria-label'),
@@ -141,9 +149,9 @@ describe('the surface of a box', () => {
     expect(s.card(s.nb.list.find((n) => n.name === 'Owls')!.id)!.style.width).toBe('280px');
   });
 
-  it('shows no strip where every note is put', () => {
+  it('shows no strip where every snippet is put', () => {
     const s = setUp((nb) => {
-      nb.addNote({ name: 'Owls', at: { x: 0, y: 0 } });
+      nb.addSnippet({ name: 'Owls', at: { x: 0, y: 0 } });
     });
     expect(s.target.querySelector('[data-strip]')).toBeNull();
   });
@@ -152,8 +160,8 @@ describe('the surface of a box', () => {
     let a = '';
     let b = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
-      b = nb.addNote({ name: 'B', at: { x: 400, y: 0 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 400, y: 0 } });
     });
     pointer(s.card(a)!, 'pointerdown', 510, 410);
     pointer(s.card(a)!, 'pointerup', 510, 410);
@@ -172,8 +180,8 @@ describe('the surface of a box', () => {
     let a = '';
     let b = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
-      b = nb.addNote({ name: 'B', at: { x: 400, y: 0 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 400, y: 0 } });
     });
     key(s.viewport, 'a', { ctrlKey: true });
     const card = s.card(a)!;
@@ -182,32 +190,32 @@ describe('the surface of a box', () => {
     pointer(card, 'pointermove', 560, 470);
     // Shown where it goes, not kept until it is let go.
     expect(card.style.transform).toBe('translate(50px, 60px)');
-    expect(s.nb.note(a)!.at).toEqual({ x: 0, y: 0 });
+    expect(s.nb.snippet(a)!.at).toEqual({ x: 0, y: 0 });
     pointer(card, 'pointerup', 560, 470);
-    expect(s.nb.note(a)!.at).toEqual({ x: 50, y: 60 });
-    expect(s.nb.note(b)!.at).toEqual({ x: 450, y: 60 });
+    expect(s.nb.snippet(a)!.at).toEqual({ x: 50, y: 60 });
+    expect(s.nb.snippet(b)!.at).toEqual({ x: 450, y: 60 });
     s.nb.undo();
-    expect(s.nb.note(a)!.at).toEqual({ x: 0, y: 0 });
-    expect(s.nb.note(b)!.at).toEqual({ x: 400, y: 0 });
+    expect(s.nb.snippet(a)!.at).toEqual({ x: 0, y: 0 });
+    expect(s.nb.snippet(b)!.at).toEqual({ x: 400, y: 0 });
   });
 
   it('makes a card wider by its right edge, kept when let go', () => {
     let a = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
     });
     const edge = s.card(a)!.querySelector('[data-card-edge]')!;
     pointer(edge, 'pointerdown', 780, 420);
     pointer(edge, 'pointermove', 900, 420);
     expect(s.card(a)!.style.width).toBe('400px');
     pointer(edge, 'pointerup', 900, 420);
-    expect(s.nb.note(a)!.width).toBe(400);
+    expect(s.nb.snippet(a)!.width).toBe(400);
   });
 
-  it('shows more or less of a note by the lower edge of its card, and both by its corner', () => {
+  it('shows more or less of a snippet by the lower edge of its card, and both by its corner', () => {
     let a = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
     });
     // Given no height, the card is as high as what it holds.
     expect(s.card(a)!.style.maxHeight).toBe('');
@@ -217,8 +225,8 @@ describe('the surface of a box', () => {
     pointer(bottom, 'pointermove', 600, 580);
     expect(s.card(a)!.style.maxHeight).toBe('200px');
     pointer(bottom, 'pointerup', 600, 580);
-    expect(s.nb.note(a)!.height).toBe(200);
-    expect(s.nb.note(a)!.width).toBeNull();
+    expect(s.nb.snippet(a)!.height).toBe(200);
+    expect(s.nb.snippet(a)!.width).toBeNull();
     expect(s.card(a)!.classList.contains('sized')).toBe(true);
 
     // The corner changes both, as one step of undo.
@@ -226,36 +234,36 @@ describe('the surface of a box', () => {
     pointer(corner, 'pointerdown', 780, 580);
     pointer(corner, 'pointermove', 900, 680);
     pointer(corner, 'pointerup', 900, 680);
-    expect(s.nb.note(a)!.width).toBe(400);
-    expect(s.nb.note(a)!.height).toBe(300);
+    expect(s.nb.snippet(a)!.width).toBe(400);
+    expect(s.nb.snippet(a)!.height).toBe(300);
     s.nb.undo();
-    expect(s.nb.note(a)!.width).toBeNull();
-    expect(s.nb.note(a)!.height).toBe(200);
+    expect(s.nb.snippet(a)!.width).toBeNull();
+    expect(s.nb.snippet(a)!.height).toBe(200);
     s.nb.redo();
 
     // The right edge leaves the height as it is; pressed and let go without a move, nothing is kept.
     const edge = s.card(a)!.querySelector('[data-card-edge]')!;
     pointer(edge, 'pointerdown', 900, 420);
     pointer(edge, 'pointerup', 900, 420);
-    expect(s.nb.note(a)!.width).toBe(400);
-    expect(s.nb.note(a)!.height).toBe(300);
+    expect(s.nb.snippet(a)!.width).toBe(400);
+    expect(s.nb.snippet(a)!.height).toBe(300);
 
     // Two presses on the lower edge give the card its own height again; on the corner, the usual of both.
     bottom.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-    expect(s.nb.note(a)!.height).toBeNull();
-    expect(s.nb.note(a)!.width).toBe(400);
+    expect(s.nb.snippet(a)!.height).toBeNull();
+    expect(s.nb.snippet(a)!.width).toBe(400);
     s.nb.setHeight(a, 250);
     corner.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-    expect(s.nb.note(a)!.height).toBeNull();
-    expect(s.nb.note(a)!.width).toBeNull();
+    expect(s.nb.snippet(a)!.height).toBeNull();
+    expect(s.nb.snippet(a)!.width).toBeNull();
   });
 
   it('links one card to another from its handle', () => {
     let a = '';
     let b = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
-      b = nb.addNote({ name: 'B', at: { x: 400, y: 0 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 400, y: 0 } });
     });
     const handle = s.card(a)!.querySelector('[data-link-handle]')!;
     pointer(handle, 'pointerdown', 640, 520);
@@ -273,10 +281,10 @@ describe('the surface of a box', () => {
     expect(s.nb.links).toHaveLength(1);
   });
 
-  it('opens a note by two presses or Enter, and asks the page to delete with Delete', () => {
+  it('opens a snippet by two presses or Enter, and asks the page to delete with Delete', () => {
     let a = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
     });
     s.card(a)!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     expect(s.opened).toEqual([a]);
@@ -293,9 +301,9 @@ describe('the surface of a box', () => {
     let b = '';
     let c = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
-      b = nb.addNote({ name: 'B', at: { x: 400, y: 0 } });
-      c = nb.addNote({ name: 'C', at: { x: 0, y: 300 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 400, y: 0 } });
+      c = nb.addSnippet({ name: 'C', at: { x: 0, y: 300 } });
     });
     key(s.viewport, 'ArrowRight');
     expect(s.selection()).toHaveLength(1);
@@ -330,7 +338,7 @@ describe('the surface of a box', () => {
     expect(world.style.transform).toMatch(/^translate\(550px, 430px\)/);
   });
 
-  it('makes a new note where the menu of the ground was opened, and opens it', () => {
+  it('makes a new snippet where the menu of the ground was opened, and opens it', () => {
     const s = setUp(() => {});
     s.viewport.dispatchEvent(
       new MouseEvent('contextmenu', {
@@ -345,19 +353,19 @@ describe('the surface of a box', () => {
     expect(items.map((i) => i.label).filter(Boolean)).toEqual(['New note here', 'Show all']);
     items[0].action!();
     flushSync();
-    const note = s.nb.list[0];
-    expect(note.at).toEqual({ x: 100, y: 50 });
-    expect(note.box).toBe(FIRST_BOX);
-    expect(s.opened).toEqual([note.id]);
-    expect(s.selection()).toEqual([note.id]);
+    const snippet = s.nb.list[0];
+    expect(snippet.at).toEqual({ x: 100, y: 50 });
+    expect(snippet.box).toBe(FIRST_BOX);
+    expect(s.opened).toEqual([snippet.id]);
+    expect(s.selection()).toEqual([snippet.id]);
   });
 
-  it('gives the page the notes selected for its menu, selecting a card first that was not', () => {
+  it('gives the page the snippets selected for its menu, selecting a card first that was not', () => {
     let a = '';
     let b = '';
     const s = setUp((nb) => {
-      a = nb.addNote({ name: 'A', at: { x: 0, y: 0 } });
-      b = nb.addNote({ name: 'B', at: { x: 400, y: 0 } });
+      a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+      b = nb.addSnippet({ name: 'B', at: { x: 400, y: 0 } });
     });
     s.card(b)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     flushSync();

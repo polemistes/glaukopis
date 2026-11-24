@@ -1,5 +1,5 @@
 /**
- * Words read from the images of notes (`docs/plans/the-notebook.md`,
+ * Words read from the images of snippets (`docs/plans/the-notebook.md`,
  * "Finding" and stage 4): read when asked for, never by themselves, with
  * the reading of text Glaukopis has, in the languages the settings choose
  * as the window of the reading chooses them; one image after another, said
@@ -9,7 +9,7 @@
  * installed, or has no language, it is said as the reading of text says
  * it, and nothing is read.
  *
- * An image a note holds lies in the library's store, but the library may
+ * An image a snippet holds lies in the library's store, but the library may
  * not list it: one the library lists is read by its hash, as the window of
  * the reading reads a picture; one the notebook holds alone by its place
  * in the store.
@@ -27,20 +27,20 @@ import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import type { Notebook } from './model/notebook.svelte';
 import { eachBlock } from './model/pieces';
-import type { NoteRecord } from './model/types';
+import type { SnippetRecord } from './model/types';
 
-/** An image a note holds, which can be read: by the hash of the file a figure shows, and its name. */
-export interface NoteImage {
+/** An image a snippet holds, which can be read: by the hash of the file a figure shows, and its name. */
+export interface SnippetImage {
   hash: string;
   name: string;
 }
 
-/** The images notes hold that the reading of text can read, each once, in the order they stand. */
-export function imagesOf(notes: readonly NoteRecord[]): NoteImage[] {
-  const out: NoteImage[] = [];
+/** The images snippets hold that the reading of text can read, each once, in the order they stand. */
+export function imagesOf(snippets: readonly SnippetRecord[]): SnippetImage[] {
+  const out: SnippetImage[] = [];
   const seen = new Set<string>();
-  for (const note of notes)
-    for (const piece of note.pieces) {
+  for (const snippet of snippets)
+    for (const piece of snippet.pieces) {
       if (piece.kind === 'file') continue;
       eachBlock(piece.blocks, (b) => {
         if (b.kind !== 'figure' || !b.file || seen.has(b.file)) return;
@@ -112,7 +112,7 @@ class ImageReading {
    * with the notebook's record of it. Gives how many were read; none where
    * nothing could be, as where Tesseract is not installed.
    */
-  async read(notebook: Notebook, images: NoteImage[]): Promise<number> {
+  async read(notebook: Notebook, images: SnippetImage[]): Promise<number> {
     if (!images.length || this.busy) return 0;
     const tools = await reader.load();
     if (!tools?.tesseract) {

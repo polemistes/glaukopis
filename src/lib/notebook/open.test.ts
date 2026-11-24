@@ -51,7 +51,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** A picture as a note holds it. */
+/** A picture as a snippet holds it. */
 const OWL = { hash: HASH, name: 'owl.png', extension: 'png' };
 
 describe('the one notebook of the window', () => {
@@ -78,7 +78,7 @@ describe('the one notebook of the window', () => {
   it('what is written is appended to its log', async () => {
     const { theNotebook } = await fresh();
     const notebook = await theNotebook.open();
-    notebook.addNote({ name: 'Kept' });
+    notebook.addSnippet({ name: 'Kept' });
     await notebook.flush();
     expect(api.notebookAppend).toHaveBeenCalledTimes(1);
     const [update, time] = api.notebookAppend.mock.calls[0];
@@ -90,9 +90,9 @@ describe('the one notebook of the window', () => {
     const { theNotebook, Notebook } = await fresh();
     const notebook = await theNotebook.open();
     const other = new Notebook();
-    const id = other.addNote({ name: 'Elsewhere' });
+    const id = other.addSnippet({ name: 'Elsewhere' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
-    expect(notebook.note(id)!.name).toBe('Elsewhere');
+    expect(notebook.snippet(id)!.name).toBe('Elsewhere');
     await notebook.flush();
     expect(api.notebookAppend).not.toHaveBeenCalled();
   });
@@ -105,19 +105,19 @@ describe('the one notebook of the window', () => {
     );
     const opening = theNotebook.open();
     await vi.waitFor(() => expect(give).not.toBeNull());
-    // It listens before it reads: a round of the synchronization writes a note meanwhile.
+    // It listens before it reads: a round of the synchronization writes a snippet meanwhile.
     expect(api.heard).not.toBeNull();
     const other = new Notebook();
-    const during = other.addNote({ name: 'Written while it was read' });
+    const during = other.addSnippet({ name: 'Written while it was read' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
     expect(theNotebook.current).toBeNull();
     give!({ state: null, updates: [] });
     const notebook = await opening;
-    expect(notebook.note(during)!.name).toBe('Written while it was read');
+    expect(notebook.snippet(during)!.name).toBe('Written while it was read');
     // And from then on every change at once.
-    const after = other.addNote({ name: 'Written after' });
+    const after = other.addSnippet({ name: 'Written after' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
-    expect(notebook.note(after)!.name).toBe('Written after');
+    expect(notebook.snippet(after)!.name).toBe('Written after');
     await notebook.flush();
     expect(api.notebookAppend).not.toHaveBeenCalled();
   });
@@ -128,15 +128,15 @@ describe('the one notebook of the window', () => {
     await expect(theNotebook.open()).rejects.toThrow('no disk');
     const notebook = await theNotebook.open();
     const other = new Notebook();
-    const id = other.addNote({ name: 'Elsewhere' });
+    const id = other.addSnippet({ name: 'Elsewhere' });
     api.heard!(Y.encodeStateAsUpdate(other.doc));
-    expect(notebook.note(id)!.name).toBe('Elsewhere');
+    expect(notebook.snippet(id)!.name).toBe('Elsewhere');
   });
 
-  it('the store is asked once to sweep, with the files the notes hold', async () => {
+  it('the store is asked once to sweep, with the files the snippets hold', async () => {
     const { theNotebook, Notebook } = await fresh();
     const before = new Notebook();
-    const id = before.addNote();
+    const id = before.addSnippet();
     before.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, null);
     before.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png' });
     api.loaded = { state: Y.encodeStateAsUpdate(before.doc), updates: [] };
@@ -153,16 +153,16 @@ describe('the one notebook of the window', () => {
     const notebook = await theNotebook.open();
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.notebookSweep).not.toHaveBeenCalled();
-    // What its notes hold is said all the same: when it has been read, and as it changes.
+    // What its snippets hold is said all the same: when it has been read, and as it changes.
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
     expect(api.notebookSayHeld).toHaveBeenLastCalledWith([]);
-    notebook.addFigure(notebook.addNote(), OWL);
+    notebook.addFigure(notebook.addSnippet(), OWL);
     await vi.advanceTimersByTimeAsync(1000);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(2);
     expect(api.notebookSayHeld).toHaveBeenLastCalledWith([HASH]);
   });
 
-  it('nothing is said of what the notes hold before the sweep has answered', async () => {
+  it('nothing is said of what the snippets hold before the sweep has answered', async () => {
     vi.useFakeTimers();
     const { theNotebook } = await fresh();
     let answer: ((swept: number) => void) | null = null;
@@ -171,10 +171,10 @@ describe('the one notebook of the window', () => {
     );
     const notebook = await theNotebook.open();
     expect(answer).not.toBeNull();
-    notebook.addFigure(notebook.addNote(), OWL);
+    notebook.addFigure(notebook.addSnippet(), OWL);
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.notebookSayHeld).not.toHaveBeenCalled();
-    // Once it has, at once, and as the notes are by then.
+    // Once it has, at once, and as the snippets are by then.
     answer!(0);
     await vi.advanceTimersByTimeAsync(0);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
@@ -183,11 +183,11 @@ describe('the one notebook of the window', () => {
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
   });
 
-  it('what the notes hold as they were read is said once, when the sweep has answered', async () => {
+  it('what the snippets hold as they were read is said once, when the sweep has answered', async () => {
     vi.useFakeTimers();
     const { theNotebook, Notebook } = await fresh();
     const before = new Notebook();
-    const id = before.addNote();
+    const id = before.addSnippet();
     before.holdFile(OWL, null);
     before.addFigure(id, OWL);
     api.loaded = { state: Y.encodeStateAsUpdate(before.doc), updates: [] };
@@ -196,18 +196,18 @@ describe('the one notebook of the window', () => {
     expect(api.notebookSweep).toHaveBeenCalledWith([HASH]);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
     expect(api.notebookSayHeld).toHaveBeenCalledWith([HASH]);
-    // And not again while the notes hold the same.
+    // And not again while the snippets hold the same.
     await vi.advanceTimersByTimeAsync(5000);
     notebook.setName(id, 'Named');
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
   });
 
-  it('where the sweep failed, what was said before is left until the notes hold other files', async () => {
+  it('where the sweep failed, what was said before is left until the snippets hold other files', async () => {
     vi.useFakeTimers();
     const { theNotebook, Notebook } = await fresh();
     const before = new Notebook();
-    const id = before.addNote();
+    const id = before.addSnippet();
     before.holdFile(OWL, null);
     before.addFigure(id, OWL);
     api.loaded = { state: Y.encodeStateAsUpdate(before.doc), updates: [] };
@@ -217,13 +217,13 @@ describe('the one notebook of the window', () => {
     notebook.setName(id, 'Named');
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.notebookSayHeld).not.toHaveBeenCalled();
-    notebook.deleteNotes([id]);
+    notebook.deleteSnippets([id]);
     await vi.advanceTimersByTimeAsync(1000);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
     expect(api.notebookSayHeld).toHaveBeenCalledWith([]);
   });
 
-  it('a picture put into a note is said within the second, and not again while the notes hold the same', async () => {
+  it('a picture put into a snippet is said within the second, and not again while the snippets hold the same', async () => {
     vi.useFakeTimers();
     const { theNotebook, Notebook } = await fresh();
     const notebook = await theNotebook.open();
@@ -231,7 +231,7 @@ describe('the one notebook of the window', () => {
     // As it was read: holding nothing.
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
     expect(api.notebookSayHeld).toHaveBeenLastCalledWith([]);
-    const id = notebook.addNote();
+    const id = notebook.addSnippet();
     notebook.addFigure(id, OWL);
     await vi.advanceTimersByTimeAsync(999);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
@@ -244,7 +244,7 @@ describe('the one notebook of the window', () => {
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(2);
     // What another window, or a round of the synchronization, wrote is said as what is written here.
     const other = new Notebook();
-    const theirs = other.addNote();
+    const theirs = other.addSnippet();
     const plate = { hash: 'b'.repeat(64), name: 'plate.png', extension: 'png' };
     other.holdFile(plate, null);
     other.addFigure(theirs, plate);
@@ -253,7 +253,7 @@ describe('the one notebook of the window', () => {
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(3);
     expect(api.notebookSayHeld).toHaveBeenLastCalledWith([HASH, plate.hash]);
     // What was saved with the whole notebook is said already.
-    notebook.deleteNotes([id]);
+    notebook.deleteSnippets([id]);
     await notebook.snapshot(true);
     expect(api.notebookSaveState).toHaveBeenLastCalledWith(expect.any(Uint8Array), {
       notes: 1,
@@ -270,20 +270,20 @@ describe('the one notebook of the window', () => {
     const notebook = await theNotebook.open();
     await vi.advanceTimersByTimeAsync(0);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(1);
-    // A change that leaves the notes holding what they held: said all the same, since it was not said.
-    notebook.addNote({ name: 'Named' });
+    // A change that leaves the snippets holding what they held: said all the same, since it was not said.
+    notebook.addSnippet({ name: 'Named' });
     await vi.advanceTimersByTimeAsync(1000);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(2);
     expect(api.notebookSayHeld).toHaveBeenLastCalledWith([]);
-    notebook.addNote({ name: 'Another' });
+    notebook.addSnippet({ name: 'Another' });
     await vi.advanceTimersByTimeAsync(1000);
     expect(api.notebookSayHeld).toHaveBeenCalledTimes(2);
   });
 
-  it('a file a note comes to hold is told to the store', async () => {
+  it('a file a snippet comes to hold is told to the store', async () => {
     const { theNotebook } = await fresh();
     const notebook = await theNotebook.open();
-    const id = notebook.addNote();
+    const id = notebook.addSnippet();
     notebook.addFigure(id, { hash: HASH, name: 'lib.png', extension: 'png' });
     expect(api.notebookHold).toHaveBeenCalledWith([HASH]);
   });
@@ -291,7 +291,7 @@ describe('the one notebook of the window', () => {
   it('before the window closes, what is not yet written is written, and then the whole', async () => {
     const { theNotebook, finishBeforeClose } = await fresh();
     const notebook = await theNotebook.open();
-    notebook.addNote();
+    notebook.addSnippet();
     expect(await finishBeforeClose()).toEqual([]);
     expect(api.notebookAppend).toHaveBeenCalledTimes(1);
     expect(api.notebookSaveState).toHaveBeenCalledTimes(1);
@@ -306,7 +306,7 @@ describe('the one notebook of the window', () => {
     const { theNotebook, finishBeforeClose } = await fresh();
     theNotebook.readable = false;
     const notebook = await theNotebook.open();
-    notebook.addNote();
+    notebook.addSnippet();
     expect(await finishBeforeClose()).toEqual([]);
     expect(api.notebookSaveState).toHaveBeenCalledTimes(1);
     expect(api.notebookReadableWrite).not.toHaveBeenCalled();
@@ -316,7 +316,7 @@ describe('the one notebook of the window', () => {
     const { theNotebook, finishBeforeClose } = await fresh();
     const notebook = await theNotebook.open();
     api.notebookAppend.mockRejectedValue(new Error('disk full'));
-    notebook.addNote();
+    notebook.addSnippet();
     const failures = await finishBeforeClose();
     expect(failures.length).toBe(1);
     expect(api.notebookSaveState).not.toHaveBeenCalled();

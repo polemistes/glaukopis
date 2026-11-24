@@ -1,17 +1,17 @@
 <script lang="ts">
   /**
    * The column at the left of the page of the notebook (stage 2), as the
-   * library has its collections: All notes, then the boxes in their order,
-   * each with how many notes it holds, the one in view marked; under them
-   * the tags, as words are sorted, each with how many notes have it, those
+   * library has its collections: All snippets, then the boxes in their order,
+   * each with how many snippets it holds, the one in view marked; under them
+   * the tags, as words are sorted, each with how many snippets have it, those
    * that are on marked. A box is made with the + and named in place,
    * renamed by two presses or F2, reordered by dragging its row, deleted
-   * from its menu or by Delete (asked first where it holds notes, which go
+   * from its menu or by Delete (asked first where it holds snippets, which go
    * to the first box). The box that receives what is made outside the page
    * has the tray for its mark, and any box is made that one from its menu.
-   * Notes dragged onto a box move to it. A tag pressed is
+   * Snippets dragged onto a box move to it. A tag pressed is
    * on, pressed again off; its menu renames it, which makes it one with a
-   * tag of the new name, or removes it from all notes.
+   * tag of the new name, or removes it from all snippets.
    */
   import { tick } from 'svelte';
   import Box from '@lucide/svelte/icons/box';
@@ -30,20 +30,20 @@
   import type { Notebook } from './model/notebook.svelte';
   import { cleanTag } from './model/tags';
   import type { BoxRecord } from './model/types';
-  import { boxName, dropBefore, NOTES_DRAGGED, renamedTag, toggledTag } from './page.svelte';
+  import { boxName, dropBefore, SNIPPETS_DRAGGED, renamedTag, toggledTag } from './page.svelte';
 
   /** What a box is dragged as, among the others: its id. */
   const BOX_DRAGGED = 'notebook-box';
 
   interface Props {
     notebook: Notebook;
-    /** The box in view; null for all notes. */
+    /** The box in view; null for all snippets. */
     box: string | null;
     /** The tags that are on. */
     tags: readonly string[];
     onchoose: (box: string | null) => void;
     ontags: (tags: string[]) => void;
-    /** Notes dropped on a box: the page moves them. */
+    /** Snippets dropped on a box: the page moves them. */
     onmoveto: (ids: string[], box: string) => void;
     /** A box deleted. */
     ondeleted?: (box: string) => void;
@@ -63,7 +63,7 @@
 
   const counts = $derived.by(() => {
     const out = new Map<string, number>();
-    for (const n of notebook.notes.values()) out.set(n.box, (out.get(n.box) ?? 0) + 1);
+    for (const n of notebook.snippets.values()) out.set(n.box, (out.get(n.box) ?? 0) + 1);
     return out;
   });
   const order = $derived(notebook.boxes.map((b) => b.id));
@@ -236,7 +236,7 @@
 
   function dropOnBox(event: DropEvent, b: BoxRecord) {
     line = null;
-    if (event.payload.kind === NOTES_DRAGGED) {
+    if (event.payload.kind === SNIPPETS_DRAGGED) {
       onmoveto(event.payload.data as string[], b.id);
       return;
     }
@@ -283,7 +283,7 @@
   >
     <Layers size={15} strokeWidth={1.6} />
     <span class="name truncate">{t('notebook-all-notes')}</span>
-    <span class="count">{number(notebook.notes.size)}</span>
+    <span class="count">{number(notebook.snippets.size)}</span>
   </button>
 
   <div class="heading">
@@ -308,7 +308,8 @@
         aria-pressed={box === b.id}
         data-box-row={b.id}
         use:dropTarget={{
-          accepts: (p) => p.kind === NOTES_DRAGGED || (p.kind === BOX_DRAGGED && p.data !== b.id),
+          accepts: (p) =>
+            p.kind === SNIPPETS_DRAGGED || (p.kind === BOX_DRAGGED && p.data !== b.id),
           onover: (e) => overBox(e, b),
           ondrop: (e) => dropOnBox(e, b),
         }}

@@ -47,7 +47,7 @@ const { flushSync, mount, unmount } = await import('svelte');
 const { Notebook } = await import('./model/notebook.svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { openProjects } = await import('$lib/project/open-projects.svelte');
-const { default: NotesPanel } = await import('./NotesPanel.svelte');
+const { default: SnippetsPanel } = await import('./SnippetsPanel.svelte');
 
 let done: (() => void) | null = null;
 
@@ -65,7 +65,7 @@ function setUp(fill: (nb: InstanceType<typeof Notebook>) => void) {
   const project = new Project(null);
   project.begin('Wrath');
   const target = document.body.appendChild(document.createElement('div'));
-  const panel = mount(NotesPanel, { target, props: { project, onclose: () => {} } });
+  const panel = mount(SnippetsPanel, { target, props: { project, onclose: () => {} } });
   flushSync();
   done = () => {
     unmount(panel);
@@ -82,12 +82,12 @@ function setUp(fill: (nb: InstanceType<typeof Notebook>) => void) {
   return { nb, project, target, titles, search };
 }
 
-describe('the notes in the document pane', () => {
-  it('lists the notes newest first, each by its name or how it begins, and finds them by their words', () => {
+describe('the snippets in the document pane', () => {
+  it('lists the snippets newest first, each by its name or how it begins, and finds them by their words', () => {
     const { titles, search } = setUp((nb) => {
-      const a = nb.addNote({ made: '2026-11-13T10:00:00Z' });
+      const a = nb.addSnippet({ made: '2026-11-13T10:00:00Z' });
       nb.addText(a, 'Owls hunt at night.');
-      const b = nb.addNote({ name: 'Herons', made: '2026-11-14T10:00:00Z' });
+      const b = nb.addSnippet({ name: 'Herons', made: '2026-11-14T10:00:00Z' });
       nb.addText(b, 'They stand still.');
     });
     expect(titles()).toEqual(['Herons', 'Owls hunt at night.']);
@@ -105,9 +105,9 @@ describe('the notes in the document pane', () => {
         title: 'Page A',
         read: '',
       });
-      const note = nb.addNote();
-      nb.addText(note, 'Taken words.', nb.addPassage(source, 'Taken words.'));
-      const other = nb.addNote();
+      const snippet = nb.addSnippet();
+      nb.addText(snippet, 'Taken words.', nb.addPassage(source, 'Taken words.'));
+      const other = nb.addSnippet();
       nb.addText(other, 'From nowhere.', nb.addPassage(null, 'From nowhere.'));
     });
     const sources = Array.from(target.querySelectorAll('.piece.passage .source')).map(
@@ -116,12 +116,12 @@ describe('the notes in the document pane', () => {
     expect(sources.sort()).toEqual(['No source', 'Page A']);
   });
 
-  it('marks a note used in this project', () => {
+  it('marks a snippet used in this project', () => {
     const { target, project } = setUp((nb) => {
-      const note = nb.addNote();
-      nb.addText(note, 'Used.');
-      nb.went(note, { what: 'text', project: 'p1' });
-      nb.addText(nb.addNote(), 'Not used.');
+      const snippet = nb.addSnippet();
+      nb.addText(snippet, 'Used.');
+      nb.went(snippet, { what: 'text', project: 'p1' });
+      nb.addText(nb.addSnippet(), 'Not used.');
     });
     expect(target.querySelectorAll('.used').length).toBe(0);
     done?.();
@@ -129,7 +129,7 @@ describe('the notes in the document pane', () => {
       { id: 'p1', project } as unknown as ReturnType<typeof openProjects.all>[number],
     ]);
     const target2 = document.body.appendChild(document.createElement('div'));
-    const panel = mount(NotesPanel, { target: target2, props: { project, onclose: () => {} } });
+    const panel = mount(SnippetsPanel, { target: target2, props: { project, onclose: () => {} } });
     flushSync();
     done = () => {
       unmount(panel);
@@ -138,11 +138,11 @@ describe('the notes in the document pane', () => {
     expect(target2.querySelectorAll('.used').length).toBe(1);
   });
 
-  it('draws many notes in batches as the list is scrolled', () => {
+  it('draws many snippets in batches as the list is scrolled', () => {
     const { titles } = setUp((nb) => {
       for (let i = 0; i < 70; i++)
         nb.addText(
-          nb.addNote({ made: `2026-11-15T10:${String(i).padStart(2, '0')}:00Z` }),
+          nb.addSnippet({ made: `2026-11-15T10:${String(i).padStart(2, '0')}:00Z` }),
           `N${i}`,
         );
     });

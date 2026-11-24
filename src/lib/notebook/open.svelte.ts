@@ -5,7 +5,7 @@
  * synchronization writes, also while it is being read; what is written
  * here is appended to its log, and before the window closes what is not
  * yet written is. A moment after its whole state is saved, its readable
- * copy is written into its folder as Org (`org.ts`). Which files its notes
+ * copy is written into its folder as Org (`org.ts`). Which files its snippets
  * hold is said to the core as that changes (`sayHeld`).
  */
 
@@ -27,11 +27,11 @@ import { holderOfNotebook } from './holder';
 import { Notebook } from './model/notebook.svelte';
 import { orgOfNotebook } from './org';
 
-/** How long after a change to the notebook it is looked at which files its notes hold. */
+/** How long after a change to the notebook it is looked at which files its snippets hold. */
 const SAY_HELD_AFTER = 1000;
 
 /**
- * The files the notes held when that was last said to the core, or saved
+ * The files the snippets held when that was last said to the core, or saved
  * with the whole notebook, by this window; none before it has done either.
  */
 interface Said {
@@ -39,7 +39,7 @@ interface Said {
 }
 
 /**
- * Says to the core which files the notes hold: once when the notebook has
+ * Says to the core which files the snippets hold: once when the notebook has
  * been read, and from then on as that changes, and not only when the whole
  * notebook is saved. The synchronization judges by it what is not to be
  * taken from this device, and the sweep of the next run what is to stay in
@@ -49,12 +49,12 @@ interface Said {
  *
  * Nothing is said before `ready`, which is when the sweep of this run has
  * answered: the sweep judges by what was said before as well, so that a
- * page that read less than there is takes nothing a saved note holds. Once
- * it has answered, what the notes hold as they were read (`atRead`, and
+ * page that read less than there is takes nothing a saved snippet holds. Once
+ * it has answered, what the snippets hold as they were read (`atRead`, and
  * what came since) is said at once: what was said before has done what it
- * was kept for, and it may be long out of date, since notes that came from
+ * was kept for, and it may be long out of date, since snippets that came from
  * the writer's other devices while no page had the notebook open, and
- * notes deleted there, are in no list that was said. Where the sweep
+ * snippets deleted there, are in no list that was said. Where the sweep
  * failed (`ready` gives false) it may be asked for again in this run, and
  * what was said before is left for it: only another list than was read is
  * said then.
@@ -74,7 +74,7 @@ function sayHeld(notebook: Notebook, said: Said, atRead: string[], ready: Promis
     notebookSayHeld(files).catch((error) => {
       // Not said: it is said with the next change.
       if (said.files === files) said.files = before;
-      console.warn('which files the notes hold could not be said', error);
+      console.warn('which files the snippets hold could not be said', error);
     });
   };
   const soon = () => {
@@ -98,7 +98,7 @@ class TheNotebook {
   /** Why it could not be read, where it could not. */
   failure = $state<string | null>(null);
   /**
-   * Whether its readable copy is written, and whether the files no note
+   * Whether its readable copy is written, and whether the files no snippet
    * holds are swept out of the store: both, but on a phone (stage 2 of
    * `docs/plans/an-app-for-android.md`), whose page sets them before
    * `open()`: nobody reads a copy in the app's own folder, and a phone
@@ -175,7 +175,7 @@ class TheNotebook {
       notebookSweep(notebook.summary().files).then(
         () => swept(true),
         (error) => {
-          console.warn('the files no note holds could not be swept', error);
+          console.warn('the files no snippet holds could not be swept', error);
           swept(false);
         },
       );
@@ -204,14 +204,14 @@ class TheNotebook {
       {
         hold: (hashes) => {
           notebookHold(hashes).catch((error) =>
-            console.warn('the files a note holds could not be said to the store', error),
+            console.warn('the files a snippet holds could not be said to the store', error),
           );
         },
       },
     );
   }
 
-  /** The notebook as the holder of the texts of its notes, once it is open. */
+  /** The notebook as the holder of the texts of its snippets, once it is open. */
   holder(): TextHolder | null {
     return this.current ? holderOfNotebook(this.current) : null;
   }

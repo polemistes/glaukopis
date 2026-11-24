@@ -1,5 +1,5 @@
 /**
- * Join (`docs/plans/the-notebook.md`, stage 2): notes become one, the first
+ * Join (`docs/plans/the-notebook.md`, stage 2): snippets become one, the first
  * of them, and nothing of the others is lost. Their texts follow its own as
  * they are, cloned part by part, so that their kinds, marks, figures and
  * files stay, and with them their sources, which go by passage and by hash;
@@ -15,22 +15,22 @@ import { tagSetOf, tagsIn } from './tags';
 
 export const joinChanges = {
   /**
-   * Joins notes into the first of them, in the order given: the texts of
+   * Joins snippets into the first of them, in the order given: the texts of
    * the others after its own, in order; the tags of all; every link of the
    * others its own from then (one that would join it to itself, or double
    * another, goes, and of two that would be one the first is kept, the
-   * links of the first note before those of the others, in the order
+   * links of the first snippet before those of the others, in the order
    * given); what became of the others added to its own. It keeps its box,
    * its place and its width, and its name, or takes the first name among
    * the others where it has none. The others are gone. One step of undo.
-   * Gives the id of the note that stands; none where fewer than two notes
+   * Gives the id of the snippet that stands; none where fewer than two snippets
    * that are there are given.
    */
   join(this: Notebook, ids: string[]): string | null {
-    const notes = [...new Set(ids)].filter((id) => this.yNotes.get(id) instanceof Y.Map);
-    if (notes.length < 2) return null;
-    const [first, ...others] = notes;
-    const keep = this.yNotes.get(first)!;
+    const snippets = [...new Set(ids)].filter((id) => this.ySnippets.get(id) instanceof Y.Map);
+    if (snippets.length < 2) return null;
+    const [first, ...others] = snippets;
+    const keep = this.ySnippets.get(first)!;
     this.checkpoint();
     this.transact(() => {
       // The texts.
@@ -50,18 +50,18 @@ export const joinChanges = {
       }
 
       // The tags.
-      const tags = others.flatMap((id) => tagsIn(this.yNotes.get(id)!));
+      const tags = others.flatMap((id) => tagsIn(this.ySnippets.get(id)!));
       if (tags.length) {
         const set = tagSetOf(keep);
         for (const tag of tags) if (!set.has(tag)) set.set(tag, true);
       }
 
       // The links: those of the first, then those of each of the others.
-      const joined = new Set(notes);
+      const joined = new Set(snippets);
       const pairs = new Set<string>();
       const done = new Set<string>();
       const links = [...this.yLinks].sort(([a], [b]) => (a < b ? -1 : 1));
-      for (const id of notes)
+      for (const id of snippets)
         for (const [linkId, l] of links) {
           if (done.has(linkId) || !(l instanceof Y.Map)) continue;
           const from = str(l.get('from'));
@@ -81,7 +81,7 @@ export const joinChanges = {
 
       // What became of the others.
       const went = others.flatMap((id) => {
-        const list = this.yNotes.get(id)!.get('went');
+        const list = this.ySnippets.get(id)!.get('went');
         return list instanceof Y.Array ? (list.toArray() as unknown[]) : [];
       });
       if (went.length) {
@@ -95,11 +95,11 @@ export const joinChanges = {
 
       // The name.
       if (!str(keep.get('name'))) {
-        const name = others.map((id) => str(this.yNotes.get(id)!.get('name'))).find(Boolean);
+        const name = others.map((id) => str(this.ySnippets.get(id)!.get('name'))).find(Boolean);
         if (name) keep.set('name', name);
       }
 
-      for (const id of others) this.yNotes.delete(id);
+      for (const id of others) this.ySnippets.delete(id);
     });
     this.checkpoint();
     return first;

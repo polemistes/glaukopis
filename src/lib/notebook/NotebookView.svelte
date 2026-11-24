@@ -2,24 +2,24 @@
   /**
    * The page of the notebook (records 0101 and stage 2), shaped as the
    * library is: at the left the boxes and the tags (`BoxColumn`); in the
-   * middle the notes of what is chosen there, found by words, with New
-   * note and Add files over them, a box shown as its surface or as a list;
-   * at the right the note: in the list whenever one is chosen, beside the
+   * middle the snippets of what is chosen there, found by words, with New
+   * snippet and Add files over them, a box shown as its surface or as a list;
+   * at the right the snippet: in the list whenever one is chosen, beside the
    * surface when one is opened, until it is closed. Files dropped anywhere
-   * on the page are a note each, and a paste while no text and no field
-   * has the focus is a new note, in the box in view. The note chosen is
+   * on the page are a snippet each, and a paste while no text and no field
+   * has the focus is a new snippet, in the box in view. The snippet chosen is
    * named by the route, so that the window comes back to it; how the page
    * is looked at is kept on this computer (`page-view.svelte.ts`).
    *
    * From stage 4: the filters of the list beside the field that finds
    * (`filters.ts`), which hold in the list and not on the surface, as the
-   * words searched for do; a note taken in is looked at once the writer
+   * words searched for do; a snippet taken in is looked at once the writer
    * chooses it or opens it, not when the page chooses it for having taken
-   * it in; Read the text of the images of notes (`reading.svelte.ts`); New
-   * note begun from a starting text, and the window of starting texts.
+   * it in; Read the text of the images of snippets (`reading.svelte.ts`); New
+   * snippet begun from a starting text, and the window of starting texts.
    *
-   * From stage 5: Import notes…, beside Add files, and its window
-   * (`ImportNotesDialog`), which makes the notes of another program in a box
+   * From stage 5: Import snippets…, beside Add files, and its window
+   * (`ImportNotesDialog`), which makes the snippets of another program in a box
    * of their own.
    */
   import { open as openDialog } from '@tauri-apps/plugin-dialog';
@@ -63,25 +63,25 @@
   import {
     activeFilters,
     applyFilters,
-    linkedNotes,
+    linkedSnippets,
     noFilters,
     passes,
     type FilterContext,
-    type NoteFilters,
+    type SnippetFilters,
   } from './filters';
   import { holderOfNotebook } from './holder';
   import ImportNotesDialog from './ImportNotesDialog.svelte';
   import { FIRST_BOX } from './model/boxes';
   import type { Notebook } from './model/notebook.svelte';
-  import NoteEditor from './NoteEditor.svelte';
-  import NoteList from './NoteList.svelte';
+  import SnippetEditor from './SnippetEditor.svelte';
+  import SnippetList from './SnippetList.svelte';
   import { theNotebook } from './open.svelte';
   import {
     boxInView,
     boxName,
     inListOrder,
     neighbourOf,
-    NoteSelection,
+    SnippetSelection,
     readingOrder,
     tagsInView,
   } from './page.svelte';
@@ -96,34 +96,34 @@
   const holder = $derived(notebook ? holderOfNotebook(notebook) : null);
 
   let query = $state('');
-  const selection = new NoteSelection();
+  const selection = new SnippetSelection();
   let searchField = $state<HTMLInputElement>();
-  let list = $state<ReturnType<typeof NoteList>>();
-  let editor = $state<ReturnType<typeof NoteEditor>>();
-  /** The note just made, whose text takes the cursor when it is shown. */
+  let list = $state<ReturnType<typeof SnippetList>>();
+  let editor = $state<ReturnType<typeof SnippetEditor>>();
+  /** The snippet just made, whose text takes the cursor when it is shown. */
   let fresh = $state<string | null>(null);
-  /** The note opened beside the surface; none where none is. */
+  /** The snippet opened beside the surface; none where none is. */
   let opened = $state<string | null>(null);
-  /** The note just begun from a starting text, whose text takes the cursor at the end of its first line. */
+  /** The snippet just begun from a starting text, whose text takes the cursor at the end of its first line. */
   let begun = $state<string | null>(null);
 
   /** The filters of the list, beside the words searched for; not kept across runs. */
-  let filters = $state<NoteFilters>({ ...noFilters });
+  let filters = $state<SnippetFilters>({ ...noFilters });
   let filtering = $state(false);
   let filterButton = $state<HTMLElement>();
-  /** Notes looked at since the filters last changed: they still pass Not looked at. */
+  /** Snippets looked at since the filters last changed: they still pass Not looked at. */
   const lookedNow = new SvelteSet<string>();
   let startsOpen = $state(false);
-  /** The window of Import notes…, with what was chosen before it opened; none while it is closed. */
+  /** The window of Import snippets…, with what was chosen before it opened; none while it is closed. */
   let importing = $state<{ path: string | null } | null>(null);
   let newMenuButton = $state<HTMLButtonElement>();
   /**
-   * The note the page chose itself, for having just taken it in: shown, but
+   * The snippet the page chose itself, for having just taken it in: shown, but
    * not looked at until the writer chooses or opens it, or writes in it.
    */
   let quiet: string | null = null;
 
-  /** The box in view; none for all notes, which are shown as a list only. */
+  /** The box in view; none for all snippets, which are shown as a list only. */
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
   const tagsOn = $derived(notebook ? tagsInView(pageView.tags, notebook.tags) : []);
   const mode = $derived<BoxMode>(inView === null ? 'list' : pageView.modeOf(inView));
@@ -131,18 +131,18 @@
   const all = $derived(notebook?.list ?? []);
   const filterContext = $derived<FilterContext>({
     sortOf: (id) => notebook?.sources.get(id)?.sort,
-    linked: linkedNotes(notebook?.links ?? []),
+    linked: linkedSnippets(notebook?.links ?? []),
     lookedNow,
   });
   const active = $derived(activeFilters(filters));
   const found = $derived(notebook ? notebook.find(query, { box: inView, tags: tagsOn }) : []);
   const shown = $derived(applyFilters(found, filters, filterContext));
   const chosen = $derived(
-    selection.single && notebook?.note(selection.single) ? selection.single : null,
+    selection.single && notebook?.snippet(selection.single) ? selection.single : null,
   );
-  /** The note at the right: the one chosen in the list; beside the surface, the one opened. */
+  /** The snippet at the right: the one chosen in the list; beside the surface, the one opened. */
   const inEditor = $derived(mode === 'list' ? chosen : opened);
-  /** The box new notes go into: the one in view, else the first. */
+  /** The box new snippets go into: the one in view, else the first. */
   const intoBox = $derived(inView ?? FIRST_BOX);
 
   const route = $derived(router.route.view === 'notebook' ? router.route : null);
@@ -153,7 +153,7 @@
     if (!projects.loaded) void projects.load();
   });
 
-  // The note the route names is chosen, once the notebook is read, and when
+  // The snippet the route names is chosen, once the notebook is read, and when
   // the route names another; its box comes into view, and beside a surface
   // it is opened. What is chosen here is named by the route in its turn,
   // without a step in the history, as the library does.
@@ -165,24 +165,25 @@
     applied = wanted;
     if (!wanted) return;
     untrack(() => {
-      if (!notebook.note(wanted)) return;
+      if (!notebook.snippet(wanted)) return;
       named = wanted;
       choose(wanted);
     });
   });
   $effect(() => {
-    // In the list the place names the note chosen; beside a surface the note
+    // In the list the place names the snippet chosen; beside a surface the snippet
     // that is open, so that a card only selected does not come back opened.
-    const note = inEditor ?? undefined;
-    if (!notebook || note === named || (mode === 'list' && !note && selection.ids.length)) return;
-    named = note;
-    applied = note;
+    const snippet = inEditor ?? undefined;
+    if (!notebook || snippet === named || (mode === 'list' && !snippet && selection.ids.length))
+      return;
+    named = snippet;
+    applied = snippet;
     untrack(() => {
-      if (note !== route?.note) router.replace({ view: 'notebook', note });
+      if (snippet !== route?.note) router.replace({ view: 'notebook', note: snippet });
     });
   });
 
-  // A note just made takes the cursor once: chosen again later, the focus stays where it is.
+  // A snippet just made takes the cursor once: chosen again later, the focus stays where it is.
   $effect(() => {
     if (fresh && inEditor !== fresh) fresh = null;
     if (begun && inEditor !== begun) begun = null;
@@ -194,7 +195,7 @@
     untrack(() => lookedNow.clear());
   });
 
-  // The note at the right is looked at, unless the page chose it itself for having taken it in.
+  // The snippet at the right is looked at, unless the page chose it itself for having taken it in.
   $effect(() => {
     const id = inEditor;
     if (!notebook || !id) return;
@@ -205,15 +206,15 @@
     });
   });
 
-  /** A note has been looked at: under Not looked at, it stays in the list until the filters change. */
+  /** A snippet has been looked at: under Not looked at, it stays in the list until the filters change. */
   function look(id: string) {
     const nb = notebook;
-    if (!nb || nb.note(id)?.seen !== false) return;
+    if (!nb || nb.snippet(id)?.seen !== false) return;
     if (filters.unseen) lookedNow.add(id);
     nb.lookedAt(id);
   }
 
-  /** The writer chose or opened a note, or wrote in it: it is looked at. */
+  /** The writer chose or opened a snippet, or wrote in it: it is looked at. */
   function looked(id: string | null) {
     if (!id) return;
     if (id === quiet) quiet = null;
@@ -223,22 +224,22 @@
   // What is selected must be there: deleted here, or in another window.
   $effect(() => {
     if (!notebook) return;
-    const notes = notebook.notes;
-    selection.keep((id) => notes.has(id));
+    const snippets = notebook.snippets;
+    selection.keep((id) => snippets.has(id));
   });
 
-  // The note opened beside the surface must be there, in the box in view.
+  // The snippet opened beside the surface must be there, in the box in view.
   $effect(() => {
     if (!opened || !notebook) return;
-    const note = notebook.note(opened);
-    if (!note || (inView !== null && note.box !== inView)) opened = null;
+    const snippet = notebook.snippet(opened);
+    if (!snippet || (inView !== null && snippet.box !== inView)) opened = null;
   });
 
-  /** Shows a box, or all notes: what is selected outside it is let go. */
+  /** Shows a box, or all snippets: what is selected outside it is let go. */
   function showBox(box: string | null) {
     pageView.setBox(box);
     const nb = notebook;
-    if (box !== null && nb) selection.keep((id) => nb.note(id)?.box === box);
+    if (box !== null && nb) selection.keep((id) => nb.snippet(id)?.box === box);
   }
 
   /** Shows the box in view as its surface or as a list. */
@@ -250,54 +251,54 @@
   }
 
   /**
-   * Chooses a note and brings it into view: its box, where a box is in
+   * Chooses a snippet and brings it into view: its box, where a box is in
    * view; the tags and the words searched for are let go where they would
-   * hide it. Beside a surface, the note is opened.
+   * hide it. Beside a surface, the snippet is opened.
    */
   function choose(id: string, options: { fresh?: boolean } = {}) {
     const nb = notebook;
-    const note = nb?.note(id);
-    if (!nb || !note) return;
-    if (inView !== null && note.box !== inView) showBox(note.box);
-    if (tagsOn.some((tag) => !note.tags.includes(tag))) pageView.setTags([]);
+    const snippet = nb?.snippet(id);
+    if (!nb || !snippet) return;
+    if (inView !== null && snippet.box !== inView) showBox(snippet.box);
+    if (tagsOn.some((tag) => !snippet.tags.includes(tag))) pageView.setTags([]);
     if (query && !nb.find(query).some((n) => n.id === id)) query = '';
-    if (active && !passes(note, filters, filterContext)) filters = { ...noFilters };
+    if (active && !passes(snippet, filters, filterContext)) filters = { ...noFilters };
     fresh = options.fresh ? id : null;
     selection.only(id);
     if (mode === 'surface') opened = id;
     void tick().then(() => list?.scrollTo(id));
   }
 
-  function newNote() {
+  function newSnippet() {
     const nb = notebook;
     if (!nb) return;
     nb.checkpoint();
     // Made while tags are on, it has them: it is made where they are looked at.
-    const id = nb.addNote({ box: intoBox, tags: tagsOn });
+    const id = nb.addSnippet({ box: intoBox, tags: tagsOn });
     nb.checkpoint();
     query = '';
     choose(id, { fresh: true });
   }
 
-  /** Makes a note that begins with a starting text, in the box in view, with the tags that are on. */
-  function newNoteFrom(start: string) {
+  /** Makes a snippet that begins with a starting text, in the box in view, with the tags that are on. */
+  function newSnippetFrom(start: string) {
     const nb = notebook;
     if (!nb) return;
     nb.checkpoint();
-    const id = nb.addNoteFrom(start, { box: intoBox, tags: tagsOn });
+    const id = nb.addSnippetFrom(start, { box: intoBox, tags: tagsOn });
     nb.checkpoint();
     query = '';
     begun = id;
     choose(id, { fresh: true });
   }
 
-  /** The menu of the arrow beside New note: each starting text, then the window of them. */
+  /** The menu of the arrow beside New snippet: each starting text, then the window of them. */
   function newMenu() {
     const nb = notebook;
     if (!nb || !newMenuButton) return;
     const items: MenuItem[] = nb.starts.map((s) => ({
       label: s.name || t('notebook-start-unnamed'),
-      action: () => newNoteFrom(s.id),
+      action: () => newSnippetFrom(s.id),
     }));
     if (items.length) items.push({ kind: 'separator' });
     items.push({ label: t('notebook-starts'), action: () => (startsOpen = true) });
@@ -334,7 +335,7 @@
           )
         : null;
     nb.checkpoint();
-    nb.deleteNotes(ids);
+    nb.deleteSnippets(ids);
     nb.checkpoint();
     selection.only(next);
     if (mode === 'list') list?.focus();
@@ -346,7 +347,7 @@
           label: t('common-undo'),
           run: () => {
             nb.undo();
-            const back = ids.filter((id) => nb.note(id));
+            const back = ids.filter((id) => nb.snippet(id));
             if (back.length) {
               selection.set(back);
               void tick().then(() => list?.scrollTo(back[0]));
@@ -358,7 +359,7 @@
     );
   }
 
-  /** Moves notes to a box: those that leave the box in view are let go. */
+  /** Moves snippets to a box: those that leave the box in view are let go. */
   function moveTo(ids: string[], box: string) {
     const nb = notebook;
     if (!nb || !ids.length) return;
@@ -371,20 +372,20 @@
     }
   }
 
-  /** The notes in the order they are joined in: on a surface as they are read, in a list as it has them. */
+  /** The snippets in the order they are joined in: on a surface as they are read, in a list as it has them. */
   function joinOrder(ids: string[], on: BoxMode): string[] {
     if (on === 'list')
       return inListOrder(
         shown.map((n) => n.id),
         ids,
       );
-    // The surface shows every note of its box, whatever is searched for: read among them all.
+    // The surface shows every snippet of its box, whatever is searched for: read among them all.
     const wanted = new Set(ids);
     return readingOrder(all.filter((n) => wanted.has(n.id)));
   }
 
-  /** Joins notes into one, which is chosen; said with Undo. */
-  function joinNotes(ids: string[], on: BoxMode) {
+  /** Joins snippets into one, which is chosen; said with Undo. */
+  function joinSnippets(ids: string[], on: BoxMode) {
     const nb = notebook;
     if (!nb || ids.length < 2) return;
     const order = joinOrder(ids, on);
@@ -401,7 +402,7 @@
           label: t('common-undo'),
           run: () => {
             nb.undo();
-            const back = order.filter((id) => nb.note(id));
+            const back = order.filter((id) => nb.snippet(id));
             if (back.length > 1) {
               selection.set(back);
               if (opened === kept) opened = null;
@@ -413,15 +414,15 @@
     );
   }
 
-  /** A note divided: the new note is chosen in the list, or opened beside the surface. */
+  /** A snippet divided: the new snippet is chosen in the list, or opened beside the surface. */
   function divided(id: string) {
     selection.only(id);
     if (mode === 'surface') opened = id;
     void tick().then(() => list?.scrollTo(id));
   }
 
-  /** Opens a note: in the list, its text; beside the surface, the note itself. */
-  function openNote(id: string) {
+  /** Opens a snippet: in the list, its text; beside the surface, the snippet itself. */
+  function openSnippet(id: string) {
     looked(id);
     if (mode === 'surface') {
       selection.only(id);
@@ -432,25 +433,29 @@
     void tick().then(() => editor?.focusText());
   }
 
-  function closeNote() {
+  function closeSnippet() {
     opened = null;
   }
 
-  /** The menu of the right button on notes, in the list or on the surface. */
+  /** The menu of the right button on snippets, in the list or on the surface. */
   function context(event: MouseEvent, ids: string[], on: BoxMode) {
     const nb = notebook;
     if (!nb || !ids.length) return;
     const items: MenuItem[] = [];
     if (ids.length === 1)
-      items.push({ label: t('common-open'), icon: PanelRightOpen, action: () => openNote(ids[0]) });
+      items.push({
+        label: t('common-open'),
+        icon: PanelRightOpen,
+        action: () => openSnippet(ids[0]),
+      });
     else
       items.push({
         label: t('notebook-join'),
         icon: Combine,
         shortcut: keysFor('notebook-join'),
-        action: () => joinNotes(ids, on),
+        action: () => joinSnippets(ids, on),
       });
-    const images = imagesOf(ids.flatMap((id) => nb.note(id) ?? []));
+    const images = imagesOf(ids.flatMap((id) => nb.snippet(id) ?? []));
     if (images.length)
       items.push({
         label: t('notebook-read-text'),
@@ -466,7 +471,7 @@
         items: nb.boxes.map((b) => ({
           label: boxName(b),
           icon: b.id === nb.receiving ? Inbox : Box,
-          disabled: ids.every((id) => nb.note(id)?.box === b.id),
+          disabled: ids.every((id) => nb.snippet(id)?.box === b.id),
           action: () => moveTo(ids, b.id),
         })),
       },
@@ -495,7 +500,7 @@
     return !takesPaste(document.activeElement) && !takesPaste(event.target);
   }
 
-  // A paste while no text and no field has the focus is a new note. On
+  // A paste while no text and no field has the focus is a new snippet. On
   // Linux it comes as an event the page makes, with what the Rust side read
   // (`util/paste.ts`), aimed where the focus was. WebKit pastes where
   // nothing can be written only where `beforepaste` was cancelled, which
@@ -533,12 +538,12 @@
         searchField?.focus();
         searchField?.select();
       },
-      'notebook-new': () => newNote(),
+      'notebook-new': () => newSnippet(),
       'notebook-undo': () => notebook?.undo(),
       'notebook-redo': () => notebook?.redo(),
       'notebook-redo-y': () => notebook?.redo(),
       'notebook-join': {
-        run: () => joinNotes([...selection.ids], mode),
+        run: () => joinSnippets([...selection.ids], mode),
         when: () => selection.ids.length > 1,
       },
       'notebook-divide': {
@@ -567,7 +572,7 @@
       shortcut={keysFor('notebook-new')}
       disabled={!nb}
       data-new-note
-      onclick={newNote}
+      onclick={newSnippet}
     >
       <Plus size={16} />
     </IconButton>
@@ -599,9 +604,9 @@
   </IconButton>
 {/snippet}
 
-{#snippet noteAt(nb: Notebook, id: string, onclose?: () => void)}
+{#snippet snippetAt(nb: Notebook, id: string, onclose?: () => void)}
   {#key id}
-    <NoteEditor
+    <SnippetEditor
       bind:this={editor}
       notebook={nb}
       holder={holder!}
@@ -621,7 +626,7 @@
   class:empty={!!notebook && !all.length}
   style:--column="{pageView.column}px"
   style:--list="{pageView.list}px"
-  style:--note="{pageView.note}px"
+  style:--note="{pageView.snippet}px"
   data-notebook
   data-shown-as={mode}
   use:dropTarget={{
@@ -667,7 +672,7 @@
             title={t('notebook-empty')}
             text={t('notebook-empty.text')}
           >
-            <Button variant="primary" onclick={newNote}>
+            <Button variant="primary" onclick={newSnippet}>
               {#snippet icon()}<Plus size={15} />{/snippet}
               {t('notebook-new-note')}
             </Button>
@@ -759,15 +764,15 @@
                 bind:selection={selection.ids}
                 camera={pageView.cameraOf(box)}
                 oncamera={(camera) => pageView.setCamera(box, camera)}
-                onopen={openNote}
+                onopen={openSnippet}
                 ondelete={remove}
                 oncontext={(event, ids) => context(event, ids, 'surface')}
               />
             {/key}
           {:else if shown.length}
-            <NoteList
+            <SnippetList
               bind:this={list}
-              notes={shown}
+              snippets={shown}
               {selection}
               onpress={(id) => selection.single === id && looked(id)}
               onopen={() => editor?.focusText()}
@@ -795,7 +800,7 @@
             </EmptyState>
           {:else}
             <EmptyState compact icon={Inbox} title={t('notebook-box-empty')}>
-              <Button onclick={newNote}>
+              <Button onclick={newSnippet}>
                 {#snippet icon()}<Plus size={15} />{/snippet}
                 {t('notebook-new-note')}
               </Button>
@@ -813,7 +818,7 @@
       />
       <section class="chosen" aria-label={t('notebook-note')} onfocusin={() => looked(inEditor)}>
         {#if inEditor && holder}
-          {@render noteAt(notebook, inEditor)}
+          {@render snippetAt(notebook, inEditor)}
         {:else}
           <p class="none" data-notebook-none>
             {selection.ids.length > 1
@@ -825,8 +830,8 @@
     {:else if all.length && inEditor && holder}
       <Divider
         label={t('notebook-resize-note')}
-        onmove={(dx) => pageView.moveNote(dx)}
-        onreset={() => pageView.resetNote()}
+        onmove={(dx) => pageView.moveSnippet(dx)}
+        onreset={() => pageView.resetSnippet()}
       />
       <section
         class="chosen"
@@ -834,7 +839,7 @@
         data-note-beside
         onfocusin={() => looked(inEditor)}
       >
-        {@render noteAt(notebook, inEditor, closeNote)}
+        {@render snippetAt(notebook, inEditor, closeSnippet)}
       </section>
     {/if}
   {/if}
@@ -847,7 +852,7 @@
   <FilterPopover
     open={filtering}
     anchor={filterButton}
-    notes={found}
+    snippets={found}
     bind:filters
     onclose={() => (filtering = false)}
   />
@@ -868,9 +873,9 @@
 <ReadingLine />
 
 <style>
-  /* The boxes, the notes and the note, as the library has its collections,
+  /* The boxes, the snippets and the snippet, as the library has its collections,
      its list and its pane: the list as wide as it was dragged to be, the
-     note taking the rest; beside a surface, the surface takes the rest. */
+     snippet taking the rest; beside a surface, the surface takes the rest. */
   .notebook {
     display: grid;
     grid-template-columns:
@@ -1031,8 +1036,8 @@
     margin: 0;
     color: var(--ink-4);
   }
-  /* In a narrow window the boxes stand over the notes as a strip, and the
-     notes over the note. */
+  /* In a narrow window the boxes stand over the snippets as a strip, and the
+     snippets over the snippet. */
   @media (max-width: 640px) {
     .notebook,
     .notebook.surface,

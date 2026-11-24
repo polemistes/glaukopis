@@ -1,14 +1,14 @@
 /**
  * The boxes of the notebook (`docs/plans/the-notebook.md`, stage 2): a
- * note lies in one box. The document keeps them under `boxes`, by id, each
+ * snippet lies in one box. The document keeps them under `boxes`, by id, each
  * a map of its `name` and an `order` that sorts among them, made as the
  * project orders its kinds (`fractional-indexing`). The first box, where
  * everything lands, has the fixed id `first`: it is always there, whether
  * or not the document holds a record of it, stands first, cannot be
- * deleted, and is named by the interface until it is given a name. A note
+ * deleted, and is named by the interface until it is given a name. A snippet
  * keeps its box under `box`, and none for the first.
  *
- * One box receives what is made outside the notebook's page (a note
+ * One box receives what is made outside the notebook's page (a snippet
  * written in a window of its own, what the plugin for Firefox hands over,
  * what is sent from a file read in Glaukopis): the one that has `receives`,
  * and the first where none has.
@@ -21,7 +21,7 @@ import * as Y from 'yjs';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
 import type { Notebook } from './notebook.svelte';
-import type { BoxRecord, NoteRecord } from './types';
+import type { BoxRecord, SnippetRecord } from './types';
 
 /** The id of the first box. */
 export const FIRST_BOX = 'first';
@@ -143,11 +143,11 @@ export const boxChanges = {
     });
   },
 
-  /** Deletes a box, not the first: its notes go to the first, and are not put anywhere there. */
+  /** Deletes a box, not the first: its snippets go to the first, and are not put anywhere there. */
   deleteBox(this: Notebook, id: string) {
     if (id === FIRST_BOX || !this.yBoxes.has(id)) return;
     this.transact(() => {
-      for (const n of this.yNotes.values())
+      for (const n of this.ySnippets.values())
         if (n.get('box') === id) {
           n.delete('box');
           n.delete('at');
@@ -171,22 +171,22 @@ export const boxChanges = {
     });
   },
 
-  /** The notes of a box, the newest first. */
-  notesIn(this: Notebook, box: string): NoteRecord[] {
+  /** The snippets of a box, the newest first. */
+  snippetsIn(this: Notebook, box: string): SnippetRecord[] {
     return this.list.filter((n) => n.box === box);
   },
 
-  /** Moves notes to a box: one that was in another is not put anywhere in this one. */
+  /** Moves snippets to a box: one that was in another is not put anywhere in this one. */
   moveToBox(this: Notebook, ids: string[], box: string) {
     if (box !== FIRST_BOX && !this.yBoxes.has(box)) return;
     const moving = ids.filter((id) => {
-      const record = this.notes.get(id);
+      const record = this.snippets.get(id);
       return record && record.box !== box;
     });
     if (!moving.length) return;
     this.transact(() => {
       for (const id of moving) {
-        const n = this.yNotes.get(id);
+        const n = this.ySnippets.get(id);
         if (!n) continue;
         if (box === FIRST_BOX) n.delete('box');
         else n.set('box', box);

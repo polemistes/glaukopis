@@ -11,8 +11,8 @@
    * what was found in it, by the tree and the element it is in, with the
    * words around it. Choosing one opens the project at it, beside the list,
    * which stays as it is, so that one is gone through after another.
-   * What was found in the notebook stands after the projects, by the note
-   * it is in, and opens the note.
+   * What was found in the notebook stands after the projects, by the snippet
+   * it is in, and opens the snippet.
    */
   import CaseSensitive from '@lucide/svelte/icons/case-sensitive';
   import Regex from '@lucide/svelte/icons/regex';
@@ -24,7 +24,7 @@
   import { tooltip } from '$lib/ui/tooltip';
   import type { Found, ProjectFound } from './everything';
   import { everything } from './everything.svelte';
-  import type { NoteFound, NotebookFound } from './notebook';
+  import type { SnippetFound, NotebookFound } from './notebook';
 
   interface Props {
     /** Up from the first that was found, back to the field. */
@@ -72,12 +72,12 @@
     }
   }
 
-  /** What was found in the notebook, with the note it is in said where it changes. */
-  function inNotes(notebook: NotebookFound): { found: NoteFound; where: string | null }[] {
-    let note: string | null = null;
+  /** What was found in the notebook, with the snippet it is in said where it changes. */
+  function inSnippets(notebook: NotebookFound): { found: SnippetFound; where: string | null }[] {
+    let snippet: string | null = null;
     return notebook.found.map((found) => {
-      const where = found.note !== note ? found.called || t('search-untitled') : null;
-      note = found.note;
+      const where = found.snippet !== snippet ? found.called || t('search-untitled') : null;
+      snippet = found.snippet;
       return { found, where };
     });
   }
@@ -96,8 +96,8 @@
   /** What was found, as it is told apart from the rest. */
   const keyOf = (project: ProjectFound, found: Found) =>
     [project.project, found.where, found.element, found.part, found.passage, found.start].join(' ');
-  const noteKeyOf = (found: NoteFound) =>
-    ['notebook', found.note, found.part, found.passage, found.start].join(' ');
+  const snippetKeyOf = (found: SnippetFound) =>
+    ['notebook', found.snippet, found.part, found.passage, found.start].join(' ');
 
   /** Up and down through what was found, as through the rows of the list. */
   function onkeydown(event: KeyboardEvent) {
@@ -220,8 +220,8 @@
         <span class="count">{notebook.count}</span>
       </h3>
       <ul>
-        {#each inNotes(notebook) as { found, where }, i (i)}
-          {@const key = noteKeyOf(found)}
+        {#each inSnippets(notebook) as { found, where }, i (i)}
+          {@const key = snippetKeyOf(found)}
           <li>
             <button
               type="button"
@@ -230,7 +230,7 @@
               data-hit
               onclick={() => {
                 chosen = key;
-                everything.goNote(found);
+                everything.goSnippet(found);
               }}
             >
               {#if where !== null}<span class="where truncate">{where}</span>{/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The line over the notes, there only where something waits for a server
+   * The line over the snippets, there only where something waits for a server
    * that is not reached, or the synchronization says something is wrong
    * (`line.ts`). It is a button over the whole width, which goes to the
    * settings, where the section of the synchronization says the rest.

@@ -104,13 +104,13 @@ function setUp(notebook: InstanceType<typeof Notebook>, inView: string | null = 
 }
 
 describe('the column of boxes and tags', () => {
-  it('shows All notes, then the first box as Unsorted and the others in their order, each with how many notes it holds', () => {
+  it('shows All snippets, then the first box as Unsorted and the others in their order, each with how many snippets it holds', () => {
     const nb = new Notebook();
     const homer = nb.addBox('Homer');
     const plato = nb.addBox('Plato');
-    nb.addNote();
-    nb.addNote({ box: homer });
-    nb.addNote({ box: homer });
+    nb.addSnippet();
+    nb.addSnippet({ box: homer });
+    nb.addSnippet({ box: homer });
     const { rows } = setUp(nb, homer);
     expect(rows('box').filter((r) => r.id !== 'all')).toEqual([
       { id: FIRST_BOX, name: 'Unsorted', count: '1', on: false },
@@ -157,11 +157,11 @@ describe('the column of boxes and tags', () => {
     expect(row('box', FIRST_BOX).textContent).toContain('Unsorted');
   });
 
-  it('deletes a box by Delete, asking first where it holds notes, which go to the first; never the first', async () => {
+  it('deletes a box by Delete, asking first where it holds snippets, which go to the first; never the first', async () => {
     const nb = new Notebook();
     const empty = nb.addBox('Empty');
     const full = nb.addBox('Full');
-    const note = nb.addNote({ box: full });
+    const snippet = nb.addSnippet({ box: full });
     const { row, key, state, deleted } = setUp(nb, full);
     key(row('box', FIRST_BOX), 'Delete');
     key(row('box', empty), 'Delete');
@@ -178,12 +178,12 @@ describe('the column of boxes and tags', () => {
       message: 'The note in it goes to Unsorted.',
     });
     expect(nb.boxes).toHaveLength(1);
-    expect(nb.note(note)!.box).toBe(FIRST_BOX);
+    expect(nb.snippet(snippet)!.box).toBe(FIRST_BOX);
     expect(state.box).toBe(FIRST_BOX);
     expect(deleted).toEqual([empty, full]);
   });
 
-  it('the menu of a box makes it the one where notes from outside come, marked by the tray; chosen again, the first is', () => {
+  it('the menu of a box makes it the one where snippets from outside come, marked by the tray; chosen again, the first is', () => {
     const nb = new Notebook();
     const homer = nb.addBox('Homer');
     const { row } = setUp(nb);
@@ -215,8 +215,8 @@ describe('the column of boxes and tags', () => {
 
   it('shows the tags under the boxes, as words are sorted, with their counts; a press turns one on and off', () => {
     const nb = new Notebook();
-    const a = nb.addNote({ tags: ['owls', 'Athena'] });
-    nb.addNote({ tags: ['owls'] });
+    const a = nb.addSnippet({ tags: ['owls', 'Athena'] });
+    nb.addSnippet({ tags: ['owls'] });
     const { rows, row, state, target } = setUp(nb);
     expect(rows('tag')).toEqual([
       { id: 'Athena', name: 'Athena', count: '1', on: false },
@@ -240,8 +240,8 @@ describe('the column of boxes and tags', () => {
 
   it('renames a tag in place, asking first where a tag of that name is there, and the tag that was on stays on', async () => {
     const nb = new Notebook();
-    const a = nb.addNote({ tags: ['owl'] });
-    const b = nb.addNote({ tags: ['owls'] });
+    const a = nb.addSnippet({ tags: ['owl'] });
+    const b = nb.addSnippet({ tags: ['owls'] });
     const { row, key, type, state } = setUp(nb);
     row('tag', 'owl').click();
     flushSync();
@@ -251,8 +251,8 @@ describe('the column of boxes and tags', () => {
     expect(asked.questions).toEqual([
       { title: 'Rename owl to owls?', message: 'owl and owls will be one tag.', confirm: 'Rename' },
     ]);
-    expect(nb.note(a)!.tags).toEqual(['owls']);
-    expect(nb.note(b)!.tags).toEqual(['owls']);
+    expect(nb.snippet(a)!.tags).toEqual(['owls']);
+    expect(nb.snippet(b)!.tags).toEqual(['owls']);
     expect(nb.tags).toEqual([{ tag: 'owls', count: 2 }]);
     expect(state.tags).toEqual(['owls']);
   });

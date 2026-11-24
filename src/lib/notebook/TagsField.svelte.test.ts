@@ -23,19 +23,19 @@ const ALL = ['Athena', 'athletes', 'Homer', 'owls'].map((tag) => ({ tag, count: 
 function setUp(given: string[] = []) {
   const target = document.createElement('div');
   document.body.append(target);
-  const note = $state({ tags: [...given] });
+  const snippet = $state({ tags: [...given] });
   const field = mount(TagsField, {
     target,
     props: {
       get tags() {
-        return note.tags;
+        return snippet.tags;
       },
       all: ALL,
       onadd: (tag: string) => {
-        if (!note.tags.includes(tag.trim())) note.tags = [...note.tags, tag.trim()];
+        if (!snippet.tags.includes(tag.trim())) snippet.tags = [...snippet.tags, tag.trim()];
       },
       onremove: (tag: string) => {
-        note.tags = note.tags.filter((t) => t !== tag);
+        snippet.tags = snippet.tags.filter((t) => t !== tag);
       },
     },
   });
@@ -66,20 +66,20 @@ function setUp(given: string[] = []) {
     );
   const chips = () =>
     Array.from(target.querySelectorAll<HTMLElement>('[data-tag]')).map((c) => c.dataset.tag);
-  return { target, note, input, type, key, offered, chips };
+  return { target, snippet, input, type, key, offered, chips };
 }
 
-describe('the field of the tags of a note', () => {
-  it('shows the tags the note has, each with an × that takes it away', () => {
-    const { chips, target, note } = setUp(['owls', 'Homer']);
+describe('the field of the tags of a snippet', () => {
+  it('shows the tags the snippet has, each with an × that takes it away', () => {
+    const { chips, target, snippet } = setUp(['owls', 'Homer']);
     expect(chips()).toEqual(['owls', 'Homer']);
     target.querySelector<HTMLButtonElement>('[data-tag="owls"] button')!.click();
     flushSync();
-    expect(note.tags).toEqual(['Homer']);
+    expect(snippet.tags).toEqual(['Homer']);
   });
 
   it('offers the tags that begin with what is typed or hold it, marks one by the arrows, and takes it by Enter', () => {
-    const { type, key, offered, note, input } = setUp(['Homer']);
+    const { type, key, offered, snippet, input } = setUp(['Homer']);
     type('ath');
     expect(offered()).toEqual(['Athena', 'athletes']);
     key('ArrowDown');
@@ -88,38 +88,38 @@ describe('the field of the tags of a note', () => {
     key('ArrowUp');
     expect(offered()).toEqual(['ATHENA', 'athletes']);
     expect(key('Enter')).toBe(true);
-    expect(note.tags).toEqual(['Homer', 'Athena']);
+    expect(snippet.tags).toEqual(['Homer', 'Athena']);
     expect(input.value).toBe('');
     expect(offered()).toEqual([]);
   });
 
   it('adds what was typed as a new tag by Enter or a comma where none is marked', () => {
-    const { type, key, note } = setUp();
+    const { type, key, snippet } = setUp();
     type('ath');
     key('Enter');
-    expect(note.tags).toEqual(['ath']);
+    expect(snippet.tags).toEqual(['ath']);
     type('Pallas');
     key(',');
-    expect(note.tags).toEqual(['ath', 'Pallas']);
+    expect(snippet.tags).toEqual(['ath', 'Pallas']);
   });
 
   it('adds what was typed by a comma that comes in the words, as from a phone, which sends no key for it', () => {
-    const { type, note, input } = setUp(['owls']);
+    const { type, snippet, input } = setUp(['owls']);
     type('Pallas,');
-    expect(note.tags).toEqual(['owls', 'Pallas']);
+    expect(snippet.tags).toEqual(['owls', 'Pallas']);
     expect(input.value).toBe('');
     type('Homer, Hes');
-    expect(note.tags).toEqual(['owls', 'Pallas', 'Homer']);
+    expect(snippet.tags).toEqual(['owls', 'Pallas', 'Homer']);
     expect(input.value).toBe(' Hes');
     type(',');
-    expect(note.tags).toEqual(['owls', 'Pallas', 'Homer']);
+    expect(snippet.tags).toEqual(['owls', 'Pallas', 'Homer']);
     expect(input.value).toBe('');
   });
 
   it('takes the last tag away by Backspace in the empty field, and closes the list by Escape', () => {
-    const { type, key, note, offered } = setUp(['owls', 'Homer']);
+    const { type, key, snippet, offered } = setUp(['owls', 'Homer']);
     key('Backspace');
-    expect(note.tags).toEqual(['owls']);
+    expect(snippet.tags).toEqual(['owls']);
     type('h');
     expect(offered()).toEqual(['Homer', 'Athena', 'athletes']);
     expect(key('Escape')).toBe(true);
@@ -130,14 +130,14 @@ describe('the field of the tags of a note', () => {
   });
 
   it('takes a tag offered by a press, the field keeping the cursor', () => {
-    const { type, note, input } = setUp();
+    const { type, snippet, input } = setUp();
     type('ow');
     const option = document.querySelector<HTMLElement>('[data-offered="owls"]')!;
     const press = new PointerEvent('pointerdown', { bubbles: true, cancelable: true });
     option.dispatchEvent(press);
     flushSync();
     expect(press.defaultPrevented).toBe(true);
-    expect(note.tags).toEqual(['owls']);
+    expect(snippet.tags).toEqual(['owls']);
     expect(input.value).toBe('');
   });
 });

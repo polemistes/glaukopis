@@ -7,7 +7,7 @@ import { bodySchema } from '$lib/editor/schema';
 vi.mock('$lib/api/notebook', () => ({ notebookTakeFiles: vi.fn(), notebookTakeImage: vi.fn() }));
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn() }));
 
-const { notesOfInbox, madeOfInbox, addressAlone, cleanHtml } = await import('./inbox');
+const { snippetsOfInbox, madeOfInbox, addressAlone, cleanHtml } = await import('./inbox');
 const { Notebook } = await import('./model/notebook.svelte');
 
 const PNG = 'e'.repeat(64);
@@ -61,27 +61,27 @@ const docOf = (nb: Book, id: string) => {
   return node;
 };
 
-/** The passage the words of a note were taken in, where it is one. */
+/** The passage the words of a snippet were taken in, where it is one. */
 const passageOf = (nb: Book, id: string) => {
-  const piece = nb.note(id)!.pieces.find((p) => p.kind === 'passage');
+  const piece = nb.snippet(id)!.pieces.find((p) => p.kind === 'passage');
   return piece?.kind === 'passage' ? piece.passage : '';
 };
 
 /** Everything a text holds, as JSON, to look through for what must not be there. */
 const json = (nb: Book, id: string) => JSON.stringify(docOf(nb, id).toJSON());
 
-describe('things the plugin handed over, made notes', () => {
-  it('a selection is a note without a name, its words and links taken in one passage from the page', () => {
+describe('things the plugin handed over, made snippets', () => {
+  it('a selection is a snippet without a name, its words and links taken in one passage from the page', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       item({
         text: 'The owl was hers. See more.',
         html: '<p>The <em>owl</em> was hers.</p><p>See <a href="/more">more</a>.</p>',
       }),
     ]);
-    const note = nb.note(id)!;
-    expect(note.name).toBe('');
-    expect(note.made).toBe('2026-11-15T12:00:00.000Z');
+    const snippet = nb.snippet(id)!;
+    expect(snippet.name).toBe('');
+    expect(snippet.made).toBe('2026-11-15T12:00:00.000Z');
     const doc = docOf(nb, id);
     expect(doc.childCount).toBe(2);
     expect(doc.textContent).toBe('The owl was hers.See more.');
@@ -103,7 +103,7 @@ describe('things the plugin handed over, made notes', () => {
     });
     expect(emphasis).toBe('owl');
     expect(link).toBe('https://example.org/more');
-    expect(nb.sources.get(note.sources[0]!)).toMatchObject({
+    expect(nb.sources.get(snippet.sources[0]!)).toMatchObject({
       sort: 'web',
       url: 'https://example.org/owls/athena',
       title: 'The owl of Athena',
@@ -111,17 +111,17 @@ describe('things the plugin handed over, made notes', () => {
     });
   });
 
-  it('a page is a note named by its title, all its text one passage', () => {
+  it('a page is a snippet named by its title, all its text one passage', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       item({
         kind: 'page',
         html: '<div id="readability-page-1"><h2>Owls</h2><ul><li>Little</li><li>Eagle</li></ul><blockquote><p>Wise.</p></blockquote></div>',
         text: 'Owls\nLittle\nEagle\nWise.',
       }),
     ]);
-    const note = nb.note(id)!;
-    expect(note.name).toBe('The owl of Athena');
+    const snippet = nb.snippet(id)!;
+    expect(snippet.name).toBe('The owl of Athena');
     const doc = docOf(nb, id);
     expect(doc.content.content.map((p) => [p.attrs.kind, p.textContent])).toEqual([
       ['text', 'Owls'],
@@ -129,13 +129,13 @@ describe('things the plugin handed over, made notes', () => {
       ['item', 'Eagle'],
       ['quote', 'Wise.'],
     ]);
-    expect(note.pieces.filter((p) => p.kind === 'passage').length).toBe(1);
+    expect(snippet.pieces.filter((p) => p.kind === 'passage').length).toBe(1);
     expect(nb.passages.get(passageOf(nb, id))!.text).toBe('Owls\nLittle\nEagle\nWise.');
   });
 
   it('where there is no HTML, the lines of the text are the paragraphs', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [item({ kind: 'page', text: ' First line \n\nSecond ' })]);
+    const [id] = snippetsOfInbox(nb, [item({ kind: 'page', text: ' First line \n\nSecond ' })]);
     expect(docOf(nb, id).content.content.map((p) => p.textContent)).toEqual([
       'First line',
       'Second',
@@ -145,15 +145,17 @@ describe('things the plugin handed over, made notes', () => {
 
   it('HTML that holds no words gives way to the text', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       item({ html: '<script>x()</script><img src="a.png">', text: 'words' }),
     ]);
     expect(docOf(nb, id).textContent).toBe('words');
   });
 
-  it('an image is a note holding the picture as a figure, held with the page as its source', () => {
+  it('an image is a snippet holding the picture as a figure, held with the page as its source', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [item({ kind: 'image', alt: 'A little owl', image: picture })]);
+    const [id] = snippetsOfInbox(nb, [
+      item({ kind: 'image', alt: 'A little owl', image: picture }),
+    ]);
     const figure = docOf(nb, id).firstChild!;
     expect(figure.type.name).toBe('figure');
     expect(figure.attrs).toMatchObject({ file: PNG, alt: 'A little owl', name: 'owl.png' });
@@ -162,27 +164,27 @@ describe('things the plugin handed over, made notes', () => {
       sort: 'web',
       url: 'https://example.org/owls/athena',
     });
-    expect(nb.note(id)!.sources).toEqual([source]);
-    expect(nb.note(id)!.name).toBe('');
+    expect(nb.snippet(id)!.sources).toEqual([source]);
+    expect(nb.snippet(id)!.name).toBe('');
     // What the plugin hands over has not been looked at.
-    expect(nb.note(id)!.seen).toBe(false);
+    expect(nb.snippet(id)!.seen).toBe(false);
   });
 
-  it('a part of a page is the same, and an image that did not come makes no note', () => {
+  it('a part of a page is the same, and an image that did not come makes no snippet', () => {
     const nb = new Notebook();
-    const ids = notesOfInbox(nb, [
+    const ids = snippetsOfInbox(nb, [
       item({ kind: 'region', image: picture }),
       item({ kind: 'image', image: null }),
     ]);
     expect(ids.length).toBe(1);
-    expect(nb.note(ids[0])!.pieces).toEqual([
+    expect(nb.snippet(ids[0])!.pieces).toEqual([
       expect.objectContaining({ kind: 'figure', hash: PNG }),
     ]);
   });
 
   it('things from one page share its source; all of them are one step of undo, the last on top', () => {
     const nb = new Notebook();
-    const ids = notesOfInbox(nb, [
+    const ids = snippetsOfInbox(nb, [
       item({ text: 'one', when: '2026-11-15T12:00:00.000Z' }),
       item({ text: 'two', when: '2026-11-15T12:00:01.000Z' }),
       item({ kind: 'region', image: picture, when: 'never' }),
@@ -199,27 +201,27 @@ describe('things the plugin handed over, made notes', () => {
 describe('where what arrives lies', () => {
   it('in the first box, and in the box that receives once one is made that', () => {
     const nb = new Notebook();
-    const [first] = notesOfInbox(nb, [item({ text: 'one' })]);
-    expect(nb.note(first)!.box).toBe(nb.boxes[0].id);
+    const [first] = snippetsOfInbox(nb, [item({ text: 'one' })]);
+    expect(nb.snippet(first)!.box).toBe(nb.boxes[0].id);
     const box = nb.addBox('From outside');
     nb.receiveIn(box);
-    const ids = notesOfInbox(nb, [
+    const ids = snippetsOfInbox(nb, [
       item({ text: 'two' }),
       item({ kind: 'page', text: 'three' }),
       item({ kind: 'region', image: picture }),
       item({ kind: 'note', url: '', title: '', text: 'four' }),
     ]);
-    expect(ids.map((id) => nb.note(id)!.box)).toEqual([box, box, box, box]);
+    expect(ids.map((id) => nb.snippet(id)!.box)).toEqual([box, box, box, box]);
     // Not yet put anywhere on the surface of the box.
-    expect(ids.map((id) => nb.note(id)!.at)).toEqual([null, null, null, null]);
+    expect(ids.map((id) => nb.snippet(id)!.at)).toEqual([null, null, null, null]);
     // The box deleted, the first receives again.
     nb.deleteBox(box);
-    const [last] = notesOfInbox(nb, [item({ text: 'five' })]);
-    expect(nb.note(last)!.box).toBe(nb.boxes[0].id);
+    const [last] = snippetsOfInbox(nb, [item({ text: 'five' })]);
+    expect(nb.snippet(last)!.box).toBe(nb.boxes[0].id);
   });
 });
 
-describe('a note written in a window of its own', () => {
+describe('a snippet written in a window of its own', () => {
   const PDF = 'f'.repeat(64);
   const letter: NotebookFile = {
     file: { ...view(PDF, 'letter.pdf'), kind: 'pdf' },
@@ -233,7 +235,7 @@ describe('a note written in a window of its own', () => {
     attrs: { kind },
     content: [{ type: 'text', text, marks }],
   });
-  /** A note of each kind of list, a bold word, a picture and a file, as the window hands it over. */
+  /** A snippet of each kind of list, a bold word, a picture and a file, as the window hands it over. */
   const written = {
     type: 'doc',
     content: [
@@ -252,7 +254,7 @@ describe('a note written in a window of its own', () => {
       { type: 'file', attrs: { hash: PDF, name: 'letter.pdf', extension: 'pdf' } },
     ],
   };
-  const note = (over: Partial<InboxItem> = {}) =>
+  const snippet = (over: Partial<InboxItem> = {}) =>
     item({
       kind: 'note',
       url: '',
@@ -263,10 +265,10 @@ describe('a note written in a window of its own', () => {
       ...over,
     });
 
-  it('is a note without a name and with no source, its text as it was written', () => {
+  it('is a snippet without a name and with no source, its text as it was written', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [note()]);
-    const made = nb.note(id)!;
+    const [id] = snippetsOfInbox(nb, [snippet()]);
+    const made = nb.snippet(id)!;
     expect(made.name).toBe('');
     // What it holds has no source: null, as for a picture pasted.
     expect(made.sources.every((s) => s === null)).toBe(true);
@@ -289,7 +291,7 @@ describe('a note written in a window of its own', () => {
     expect(bold).toBe('bold');
     expect(doc.child(4).attrs).toMatchObject({ file: PNG, name: 'owl.png', extension: 'png' });
     expect(doc.child(5).attrs).toMatchObject({ hash: PDF, name: 'letter.pdf' });
-    // The note holds both files, with no source.
+    // The snippet holds both files, with no source.
     expect(nb.files.get(PNG)).toBeTruthy();
     expect(nb.files.get(PDF)).toBeTruthy();
     expect(nb.files.get(PDF)!.source ?? null).toBe(null);
@@ -303,7 +305,7 @@ describe('a note written in a window of its own', () => {
       shown: { ...view(SHOWN, 'scan-shown.jpg'), madeFrom: PNG },
     };
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [note({ files: [tiff, letter] })]);
+    const [id] = snippetsOfInbox(nb, [snippet({ files: [tiff, letter] })]);
     expect(docOf(nb, id).child(4).attrs).toMatchObject({
       file: SHOWN,
       extension: 'jpg',
@@ -311,7 +313,7 @@ describe('a note written in a window of its own', () => {
     });
   });
 
-  it('what the window does not make is left out: a citation, a note, a formula, a mark of its own', () => {
+  it('what the window does not make is left out: a citation, a snippet, a formula, a mark of its own', () => {
     const nb = new Notebook();
     const harmful = {
       type: 'doc',
@@ -335,7 +337,9 @@ describe('a note written in a window of its own', () => {
         { type: 'file', attrs: { hash: 'a'.repeat(64), name: 'not taken in' } },
       ],
     };
-    const [id] = notesOfInbox(nb, [note({ doc: harmful, text: 'Before held link', files: [] })]);
+    const [id] = snippetsOfInbox(nb, [
+      snippet({ doc: harmful, text: 'Before held link', files: [] }),
+    ]);
     const doc = docOf(nb, id);
     expect(doc.textContent).toBe('Before held link');
     const kept = json(nb, id);
@@ -354,7 +358,7 @@ describe('a note written in a window of its own', () => {
   it('a text that is no document falls back to its words, a paragraph to each line, and then its files', () => {
     for (const doc of [null, 'words', { type: 'doc', content: 'no list' }, { type: 'table' }, []]) {
       const nb = new Notebook();
-      const [id] = notesOfInbox(nb, [note({ doc, text: ' First line \n\nSecond ' })]);
+      const [id] = snippetsOfInbox(nb, [snippet({ doc, text: ' First line \n\nSecond ' })]);
       const read = docOf(nb, id);
       expect(read.content.content.map((n) => [n.type.name, n.textContent])).toEqual([
         ['paragraph', 'First line'],
@@ -383,7 +387,7 @@ describe('HTML that tries to do harm', () => {
     const steal = vi.fn();
     (globalThis as { steal?: unknown }).steal = steal;
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [item({ html: harm })]);
+    const [id] = snippetsOfInbox(nb, [item({ html: harm })]);
     const doc = docOf(nb, id);
     const all = json(nb, id);
     expect(all).not.toMatch(/steal|javascript|script|onerror|onclick|onload|evil|data:text/i);
@@ -459,39 +463,39 @@ describe('what another app handed over on a phone', () => {
       ...over,
     });
 
-  /** The source of the one passage of a note, where it has one. */
+  /** The source of the one passage of a snippet, where it has one. */
   const sourceOfPassage = (nb: Book, id: string) => nb.passages.get(passageOf(nb, id))!.source;
 
-  it('words are a note of one passage with no source, and no name', () => {
+  it('words are a snippet of one passage with no source, and no name', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [shared({ text: 'First line\n\nSecond line\r\nThird' })]);
-    const note = nb.note(id)!;
-    expect(note.name).toBe('');
-    expect(note.made).toBe('2026-11-23T08:00:00.000Z');
-    expect(note.seen).toBe(false);
+    const [id] = snippetsOfInbox(nb, [shared({ text: 'First line\n\nSecond line\r\nThird' })]);
+    const snippet = nb.snippet(id)!;
+    expect(snippet.name).toBe('');
+    expect(snippet.made).toBe('2026-11-23T08:00:00.000Z');
+    expect(snippet.seen).toBe(false);
     expect(docOf(nb, id).content.content.map((p) => p.textContent)).toEqual([
       'First line',
       'Second line',
       'Third',
     ]);
-    expect(note.pieces.filter((p) => p.kind === 'passage').length).toBe(1);
+    expect(snippet.pieces.filter((p) => p.kind === 'passage').length).toBe(1);
     expect(sourceOfPassage(nb, id)).toBe(null);
     expect(nb.passages.get(passageOf(nb, id))!.text).toBe('First line\nSecond line\nThird');
-    expect(note.sources.every((s) => s === null)).toBe(true);
+    expect(snippet.sources.every((s) => s === null)).toBe(true);
     expect(nb.sources.size).toBe(0);
     expect(nb.changedSince(id, passageOf(nb, id))).toBe(false);
-    expect(note.box).toBe(nb.receiving);
+    expect(snippet.box).toBe(nb.receiving);
   });
 
-  it('a subject does not name the note and is nowhere in it, however it reads', () => {
+  it('a subject does not name the snippet and is nowhere in it, however it reads', () => {
     for (const subject of [
       'Including link: ',
       'A name the app gave rightly',
       'The owl of Athena',
     ]) {
       const nb = new Notebook();
-      const [id] = notesOfInbox(nb, [shared({ text: 'Some words', title: subject })]);
-      expect(nb.note(id)!.name).toBe('');
+      const [id] = snippetsOfInbox(nb, [shared({ text: 'Some words', title: subject })]);
+      expect(nb.snippet(id)!.name).toBe('');
       expect(json(nb, id)).not.toContain(subject.trim());
       expect(JSON.stringify([...nb.sources.values()])).not.toContain(subject.trim());
       expect(JSON.stringify([...nb.passages.values()])).not.toContain(subject.trim());
@@ -500,27 +504,27 @@ describe('what another app handed over on a phone', () => {
 
   it('words within straight quotation marks keep them, as Chrome hands a selection over', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [shared({ text: '"select"', title: 'Including link: ' })]);
+    const [id] = snippetsOfInbox(nb, [shared({ text: '"select"', title: 'Including link: ' })]);
     expect(docOf(nb, id).textContent).toBe('"select"');
     expect(nb.passages.get(passageOf(nb, id))!.text).toBe('"select"');
-    expect(nb.note(id)!.name).toBe('');
+    expect(nb.snippet(id)!.name).toBe('');
   });
 
   it('words are written as they were handed over, nothing taken off them', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       shared({ text: '  indented, with a <b>tag</b> and an & sign \n' }),
     ]);
     expect(docOf(nb, id).textContent).toBe('  indented, with a <b>tag</b> and an & sign ');
   });
 
-  it('an address alone is a note whose text is the address and whose source is the page, named by the subject', () => {
+  it('an address alone is a snippet whose text is the address and whose source is the page, named by the subject', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       shared({ text: 'https://example.org/owls/athena', title: 'The owl of Athena' }),
     ]);
-    const note = nb.note(id)!;
-    expect(note.name).toBe('The owl of Athena');
+    const snippet = nb.snippet(id)!;
+    expect(snippet.name).toBe('The owl of Athena');
     expect(docOf(nb, id).textContent).toBe('https://example.org/owls/athena');
     const source = sourceOfPassage(nb, id)!;
     expect(nb.sources.get(source)).toMatchObject({
@@ -529,17 +533,17 @@ describe('what another app handed over on a phone', () => {
       title: 'The owl of Athena',
       read: '2026-11-23T08:00:00.000Z',
     });
-    expect(note.sources).toEqual([source]);
+    expect(snippet.sources).toEqual([source]);
     expect(nb.passages.get(passageOf(nb, id))!.text).toBe('https://example.org/owls/athena');
     // The address as it was handed over, with the white space at its ends gone.
-    const [padded] = notesOfInbox(nb, [shared({ text: ' https://example.org/b\n', title: '' })]);
+    const [padded] = snippetsOfInbox(nb, [shared({ text: ' https://example.org/b\n', title: '' })]);
     expect(docOf(nb, padded).textContent).toBe('https://example.org/b');
   });
 
-  it('an address alone with no subject is a note with no name, and its source has no title', () => {
+  it('an address alone with no subject is a snippet with no name, and its source has no title', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [shared({ text: 'https://example.org/owls', title: '  ' })]);
-    expect(nb.note(id)!.name).toBe('');
+    const [id] = snippetsOfInbox(nb, [shared({ text: 'https://example.org/owls', title: '  ' })]);
+    expect(nb.snippet(id)!.name).toBe('');
     expect(nb.sources.get(sourceOfPassage(nb, id)!)).toMatchObject({
       sort: 'web',
       url: 'https://example.org/owls',
@@ -549,7 +553,7 @@ describe('what another app handed over on a phone', () => {
 
   it('two things of one address in one taking share their source', () => {
     const nb = new Notebook();
-    const ids = notesOfInbox(nb, [
+    const ids = snippetsOfInbox(nb, [
       shared({ id: 'one', text: 'https://example.org/owls', title: 'Owls' }),
       shared({ id: 'two', text: 'https://example.org/owls', title: 'Owls again' }),
     ]);
@@ -569,8 +573,8 @@ describe('what another app handed over on a phone', () => {
       'example.org/owls',
     ]) {
       const nb = new Notebook();
-      const [id] = notesOfInbox(nb, [shared({ text, title: 'A subject' })]);
-      expect(nb.note(id)!.name, text).toBe('');
+      const [id] = snippetsOfInbox(nb, [shared({ text, title: 'A subject' })]);
+      expect(nb.snippet(id)!.name, text).toBe('');
       expect(sourceOfPassage(nb, id), text).toBe(null);
       expect(nb.sources.size, text).toBe(0);
     }
@@ -578,10 +582,10 @@ describe('what another app handed over on a phone', () => {
 
   it('an address with a file beside it is words, and the file’s source is the file', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       shared({ text: 'https://example.org/owls', title: 'The owl of Athena', files: [letter] }),
     ]);
-    expect(nb.note(id)!.name).toBe('');
+    expect(nb.snippet(id)!.name).toBe('');
     expect(sourceOfPassage(nb, id)).toBe(null);
     const doc = docOf(nb, id);
     expect(doc.child(0).textContent).toBe('https://example.org/owls');
@@ -591,10 +595,12 @@ describe('what another app handed over on a phone', () => {
     expect(nb.sources.size).toBe(1);
   });
 
-  it('a picture with a subject and no words is a note with no name', () => {
+  it('a picture with a subject and no words is a snippet with no name', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [shared({ title: 'Photo from the app', files: [photograph] })]);
-    expect(nb.note(id)!.name).toBe('');
+    const [id] = snippetsOfInbox(nb, [
+      shared({ title: 'Photo from the app', files: [photograph] }),
+    ]);
+    expect(nb.snippet(id)!.name).toBe('');
     const doc = docOf(nb, id);
     expect(doc.childCount).toBe(1);
     expect(doc.firstChild!.type.name).toBe('figure');
@@ -604,7 +610,7 @@ describe('what another app handed over on a phone', () => {
 
   it('a picture is a figure and a PDF a file, each with its own source, which says when the photograph was taken and no time of the file', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       shared({ text: 'These two', title: 'Including link: ', files: [photograph, letter] }),
     ]);
     const doc = docOf(nb, id);
@@ -629,9 +635,9 @@ describe('what another app handed over on a phone', () => {
     expect(filed).not.toHaveProperty('time');
     expect(filed).not.toHaveProperty('taken');
     expect(photographed.id).not.toBe(filed.id);
-    // The words have no source; the note has no name.
+    // The words have no source; the snippet has no name.
     expect(sourceOfPassage(nb, id)).toBe(null);
-    expect(nb.note(id)!.name).toBe('');
+    expect(nb.snippet(id)!.name).toBe('');
   });
 
   it('a picture whose figure shows another file points to that file, held with the same source', () => {
@@ -642,7 +648,7 @@ describe('what another app handed over on a phone', () => {
       shown: { ...view(SHOWN, 'scan.png'), madeFrom: PHOTO },
     };
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [shared({ files: [tiff] })]);
+    const [id] = snippetsOfInbox(nb, [shared({ files: [tiff] })]);
     expect(docOf(nb, id).child(0).attrs).toMatchObject({ file: SHOWN, name: 'scan.png' });
     expect(nb.files.get(SHOWN)).toMatchObject({ madeFrom: PHOTO });
     expect(nb.files.get(PHOTO)!.source).toBe(nb.files.get(SHOWN)!.source);
@@ -650,7 +656,7 @@ describe('what another app handed over on a phone', () => {
 
   it('the HTML and the document a thing says are not read', () => {
     const nb = new Notebook();
-    const [id] = notesOfInbox(nb, [
+    const [id] = snippetsOfInbox(nb, [
       shared({
         text: 'plain words',
         html: '<p onclick="steal()">Read <a href="https://evil.example/">this</a></p><script>steal()</script>',
@@ -664,9 +670,9 @@ describe('what another app handed over on a phone', () => {
     expect(json(nb, id)).not.toMatch(/evil|steal|document|link/i);
   });
 
-  it('a thing with no words and no file makes no note, a subject alone among them', () => {
+  it('a thing with no words and no file makes no snippet, a subject alone among them', () => {
     const nb = new Notebook();
-    const ids = notesOfInbox(nb, [
+    const ids = snippetsOfInbox(nb, [
       shared({}),
       shared({ text: '  \n\t ' }),
       shared({ title: 'A subject alone' }),
@@ -677,17 +683,17 @@ describe('what another app handed over on a phone', () => {
     expect(docOf(nb, ids[0]).textContent).toBe('but this has words');
   });
 
-  it('is a note for each thing, in the box that receives, all in one step of undo', () => {
+  it('is a snippet for each thing, in the box that receives, all in one step of undo', () => {
     const nb = new Notebook();
     const box = nb.addBox('From outside');
     nb.receiveIn(box);
-    const ids = notesOfInbox(nb, [
+    const ids = snippetsOfInbox(nb, [
       shared({ text: 'one' }),
       shared({ files: [letter] }),
       shared({ text: 'https://example.org/owls', title: 'Owls' }),
     ]);
-    expect(ids.map((id) => nb.note(id)!.box)).toEqual([box, box, box]);
-    expect(ids.map((id) => nb.note(id)!.at)).toEqual([null, null, null]);
+    expect(ids.map((id) => nb.snippet(id)!.box)).toEqual([box, box, box]);
+    expect(ids.map((id) => nb.snippet(id)!.at)).toEqual([null, null, null]);
     nb.undo();
     expect(nb.list).toEqual([]);
     expect(nb.sources.size).toBe(0);
@@ -723,8 +729,8 @@ describe('the address words are, where they are one and nothing else', () => {
   });
 });
 
-describe('the notes made of the inbox, each with its thing', () => {
-  it('are given in the order of the things, one for each thing that became a note, of every kind', () => {
+describe('the snippets made of the inbox, each with its thing', () => {
+  it('are given in the order of the things, one for each thing that became a snippet, of every kind', () => {
     const nb = new Notebook();
     const made = madeOfInbox(nb, [
       item({ id: 'a', kind: 'selection', text: 'one' }),
@@ -737,20 +743,20 @@ describe('the notes made of the inbox, each with its thing', () => {
       item({ id: 'h', kind: 'image', image: picture }),
     ]);
     expect(made.map((m) => m.thing)).toEqual(['a', 'b', 'd', 'e', 'f', 'h']);
-    expect(new Set(made.map((m) => m.note)).size).toBe(6);
-    expect(made.every((m) => nb.note(m.note))).toBe(true);
-    expect(docOf(nb, made[0].note).textContent).toBe('one');
-    expect(nb.note(made[1].note)!.name).toBe('The owl of Athena');
-    expect(docOf(nb, made[4].note).textContent).toBe('six');
+    expect(new Set(made.map((m) => m.snippet)).size).toBe(6);
+    expect(made.every((m) => nb.snippet(m.snippet))).toBe(true);
+    expect(docOf(nb, made[0].snippet).textContent).toBe('one');
+    expect(nb.snippet(made[1].snippet)!.name).toBe('The owl of Athena');
+    expect(docOf(nb, made[4].snippet).textContent).toBe('six');
     expect(nb.list.length).toBe(6);
   });
 
-  it('are none where there is nothing, and notesOfInbox gives the notes of them', () => {
+  it('are none where there is nothing, and snippetsOfInbox gives the snippets of them', () => {
     const nb = new Notebook();
     expect(madeOfInbox(nb, [])).toEqual([]);
     const things = [item({ id: 'x', text: 'one' }), item({ id: 'y', text: 'two' })];
     const made = madeOfInbox(nb, things);
     expect(made.map((m) => m.thing)).toEqual(['x', 'y']);
-    expect(notesOfInbox(new Notebook(), things).length).toBe(made.length);
+    expect(snippetsOfInbox(new Notebook(), things).length).toBe(made.length);
   });
 });

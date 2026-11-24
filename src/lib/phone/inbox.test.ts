@@ -21,11 +21,11 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   notifyError: shown.notifyError,
 }));
 
-const { noteOfThing, takeInbox } = await import('./inbox');
+const { snippetOfThing, takeInbox } = await import('./inbox');
 const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
 
-/** What the page of a note left in the inbox: its words, as lines, and no document. */
-const note = (text: string, when = '2026-11-23T08:00:00.000Z'): InboxItem => ({
+/** What the page of a snippet left in the inbox: its words, as lines, and no document. */
+const snippet = (text: string, when = '2026-11-23T08:00:00.000Z'): InboxItem => ({
   id: `thing-${when}`,
   kind: 'note',
   url: '',
@@ -58,8 +58,8 @@ describe('the inbox, on the phone', () => {
     expect(api.notebookInboxTake).not.toHaveBeenCalled();
   });
 
-  it('becomes notes not looked at, at the top of the list, with nothing said', async () => {
-    api.notebookInboxTake.mockResolvedValueOnce([note('Seen on the way home\nA second line')]);
+  it('becomes snippets not looked at, at the top of the list, with nothing said', async () => {
+    api.notebookInboxTake.mockResolvedValueOnce([snippet('Seen on the way home\nA second line')]);
     const flush = vi.spyOn(notebook, 'flush');
     await takeInbox();
     expect(opened.open).toHaveBeenCalledTimes(1);
@@ -77,10 +77,10 @@ describe('the inbox, on the phone', () => {
       .mockImplementationOnce(
         () =>
           new Promise<InboxItem[]>((resolve) => {
-            free = () => resolve([note('One')]);
+            free = () => resolve([snippet('One')]);
           }),
       )
-      .mockResolvedValueOnce([note('Two', '2026-11-23T09:00:00.000Z')]);
+      .mockResolvedValueOnce([snippet('Two', '2026-11-23T09:00:00.000Z')]);
     const first = takeInbox();
     await vi.waitFor(() => expect(api.notebookInboxTake).toHaveBeenCalledTimes(1));
     const second = takeInbox();
@@ -100,33 +100,33 @@ describe('the inbox, on the phone', () => {
   });
 });
 
-describe('the note of a thing, on the phone', () => {
+describe('the snippet of a thing, on the phone', () => {
   it('is known for each thing, after the taking, as the page goes to it', async () => {
     api.notebookInboxTake.mockResolvedValueOnce([
-      { ...note('First thing'), id: 'thing-a' },
-      { ...note('Second thing', '2026-11-23T09:00:00.000Z'), id: 'thing-b' },
+      { ...snippet('First thing'), id: 'thing-a' },
+      { ...snippet('Second thing', '2026-11-23T09:00:00.000Z'), id: 'thing-b' },
     ]);
-    expect(noteOfThing('thing-a')).toBeUndefined();
+    expect(snippetOfThing('thing-a')).toBeUndefined();
     await takeInbox();
-    const first = noteOfThing('thing-a');
-    const second = noteOfThing('thing-b');
+    const first = snippetOfThing('thing-a');
+    const second = snippetOfThing('thing-b');
     expect(first).toBeTruthy();
     expect(second).toBeTruthy();
     expect(first).not.toBe(second);
-    expect(notebook.note(first!)!.begins).toBe('First thing');
-    expect(notebook.note(second!)!.begins).toBe('Second thing');
+    expect(notebook.snippet(first!)!.begins).toBe('First thing');
+    expect(notebook.snippet(second!)!.begins).toBe('Second thing');
   });
 
-  it('is not known of a thing that made no note, nor of one never taken', async () => {
-    // A picture that did not come leaves nothing to make a note of.
+  it('is not known of a thing that made no snippet, nor of one never taken', async () => {
+    // A picture that did not come leaves nothing to make a snippet of.
     api.notebookInboxTake.mockResolvedValueOnce([
-      { ...note(''), id: 'thing-c', kind: 'image' as const },
-      { ...note('Words'), id: 'thing-d' },
+      { ...snippet(''), id: 'thing-c', kind: 'image' as const },
+      { ...snippet('Words'), id: 'thing-d' },
     ]);
     await takeInbox();
-    expect(noteOfThing('thing-c')).toBeUndefined();
-    expect(noteOfThing('thing-d')).toBeTruthy();
-    expect(noteOfThing('thing-never')).toBeUndefined();
+    expect(snippetOfThing('thing-c')).toBeUndefined();
+    expect(snippetOfThing('thing-d')).toBeTruthy();
+    expect(snippetOfThing('thing-never')).toBeUndefined();
     expect(notebook.list).toHaveLength(1);
   });
 });

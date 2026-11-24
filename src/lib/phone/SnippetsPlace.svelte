@@ -1,14 +1,14 @@
 <script lang="ts" module>
-  /** What is searched for, kept while the page lives: a note opened and left finds the list as it was. */
+  /** What is searched for, kept while the page lives: a snippet opened and left finds the list as it was. */
   const finding = $state({ query: '' });
 </script>
 
 <script lang="ts">
   /**
-   * The notes, the phone's first place: at the top a row with the field
+   * The snippets, the phone's first place: at the top a row with the field
    * that finds, the filter's button and the settings' button; under it the
-   * line, where something waits or is wrong; then the notes, newest first,
-   * in the box in view and with the tags that are on; and *New note*, a
+   * line, where something waits or is wrong; then the snippets, newest first,
+   * in the box in view and with the tags that are on; and *New snippet*, a
    * round button at the foot, over the list.
    */
   import ListFilter from '@lucide/svelte/icons/list-filter';
@@ -29,7 +29,7 @@
   import TextField from '$lib/ui/TextField.svelte';
   import FilterSheet from './FilterSheet.svelte';
   import Line from './Line.svelte';
-  import NoteRows from './NoteRows.svelte';
+  import SnippetRows from './SnippetRows.svelte';
   import { places } from './places.svelte';
   import TopBar from './TopBar.svelte';
 
@@ -37,7 +37,7 @@
 
   let filtering = $state(false);
 
-  /** The box in view; none for all notes. */
+  /** The box in view; none for all snippets. */
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
   const tagsOn = $derived(notebook ? tagsInView(pageView.tags, notebook.tags) : []);
   const found = $derived(
@@ -46,18 +46,18 @@
   /** How many of the filters are on: a box in view, and each tag. */
   const on = $derived((inView === null ? 0 : 1) + tagsOn.length);
 
-  /** A note in the box in view, or where all notes are shown in the box that receives, with the tags that are on; then to it. */
-  function newNote() {
+  /** A snippet in the box in view, or where all snippets are shown in the box that receives, with the tags that are on; then to it. */
+  function newSnippet() {
     const nb = notebook;
     if (!nb) return;
     nb.checkpoint();
-    const id = nb.addNote({ box: inView ?? nb.receiving, tags: tagsOn });
+    const id = nb.addSnippet({ box: inView ?? nb.receiving, tags: tagsOn });
     nb.checkpoint();
     finding.query = '';
-    places.go({ at: 'note', note: id, fresh: true });
+    places.go({ at: 'note', snippet: id, fresh: true });
   }
 
-  /** Enter in the field: the keyboard goes down, and the notes found are seen whole. */
+  /** Enter in the field: the keyboard goes down, and the snippets found are seen whole. */
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'Enter') (event.currentTarget as HTMLInputElement).blur();
   }
@@ -124,7 +124,7 @@
         <Spinner size={22} />
       {/if}
     </div>
-  {:else if !notebook.notes.size}
+  {:else if !notebook.snippets.size}
     <div class="centre" data-phone-empty="empty">
       <EmptyState icon={NotebookPen} title={t('notebook-empty')} text={t('notebook-empty.text')} />
     </div>
@@ -133,7 +133,7 @@
       <EmptyState icon={SearchX} title={t('notebook-nothing-found')} />
     </div>
   {:else}
-    <NoteRows {notebook} notes={found} />
+    <SnippetRows {notebook} snippets={found} />
   {/if}
 
   {#if notebook}
@@ -142,7 +142,7 @@
       class="new"
       aria-label={t('notebook-new-note')}
       data-phone-new
-      onclick={newNote}
+      onclick={newSnippet}
     >
       <Plus size={26} />
     </button>

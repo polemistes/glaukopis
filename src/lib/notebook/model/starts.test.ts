@@ -5,7 +5,7 @@ import { bodySchema } from '$lib/editor/schema';
 import { Notebook } from './notebook.svelte';
 import { cleanStartText } from './starts';
 
-/** The paragraphs of a note as the editor reads them: their kind and their words. */
+/** The paragraphs of a snippet as the editor reads them: their kind and their words. */
 function paragraphs(nb: Notebook, id: string): [string, string][] {
   const node = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);
   node.check();
@@ -77,24 +77,24 @@ describe('starting texts', () => {
   });
 });
 
-describe('a note begun from a starting text', () => {
+describe('a snippet begun from a starting text', () => {
   it('holds its lines, each a paragraph of its kind', () => {
     const nb = new Notebook();
     const plan = nb.addStart({ name: 'Plan', text: 'Ask\nRead\nWrite', begins: 'numbered' });
-    const id = nb.addNoteFrom(plan, { box: 'first', tags: ['plans'] });
+    const id = nb.addSnippetFrom(plan, { box: 'first', tags: ['plans'] });
     expect(paragraphs(nb, id)).toEqual([
       ['numbered', 'Ask'],
       ['numbered', 'Read'],
       ['numbered', 'Write'],
     ]);
-    expect(nb.note(id)!.tags).toEqual(['plans']);
-    expect(nb.note(id)!.seen).toBe(true);
+    expect(nb.snippet(id)!.tags).toEqual(['plans']);
+    expect(nb.snippet(id)!.seen).toBe(true);
   });
 
   it('holds lines of text, where the kind is none', () => {
     const nb = new Notebook();
     const s = nb.addStart({ name: 'Letter', text: 'Dear\nYours' });
-    expect(paragraphs(nb, nb.addNoteFrom(s))).toEqual([
+    expect(paragraphs(nb, nb.addSnippetFrom(s))).toEqual([
       ['text', 'Dear'],
       ['text', 'Yours'],
     ]);
@@ -103,24 +103,24 @@ describe('a note begun from a starting text', () => {
   it('begins with an empty point, where the starting text has a kind and no lines', () => {
     const nb = new Notebook();
     const s = nb.addStart({ name: 'List', begins: 'item' });
-    expect(paragraphs(nb, nb.addNoteFrom(s))).toEqual([['item', '']]);
+    expect(paragraphs(nb, nb.addSnippetFrom(s))).toEqual([['item', '']]);
   });
 
-  it('is a plain note, where the starting text is not there, or says nothing', () => {
+  it('is a plain snippet, where the starting text is not there, or says nothing', () => {
     const nb = new Notebook();
-    expect(paragraphs(nb, nb.addNoteFrom('gone'))).toEqual([['text', '']]);
+    expect(paragraphs(nb, nb.addSnippetFrom('gone'))).toEqual([['text', '']]);
     const empty = nb.addStart({ name: 'Nothing' });
-    expect(paragraphs(nb, nb.addNoteFrom(empty))).toEqual([['text', '']]);
+    expect(paragraphs(nb, nb.addSnippetFrom(empty))).toEqual([['text', '']]);
   });
 
   it('is made in one step of undo', () => {
     const nb = new Notebook();
     const s = nb.addStart({ name: 'Plan', text: 'One', begins: 'item' });
     nb.checkpoint();
-    const id = nb.addNoteFrom(s);
+    const id = nb.addSnippetFrom(s);
     nb.checkpoint();
     nb.undo();
-    expect(nb.note(id)).toBeUndefined();
+    expect(nb.snippet(id)).toBeUndefined();
     expect(nb.starts.length).toBe(1);
   });
 });

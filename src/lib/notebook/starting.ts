@@ -1,7 +1,7 @@
 /**
- * What the page needs of the starting texts of new notes (stage 4;
+ * What the page needs of the starting texts of new snippets (stage 4;
  * `model/starts.ts`): the kinds of paragraph their lines may be, and where
- * the cursor goes in a note begun from one.
+ * the cursor goes in a snippet begun from one.
  */
 
 import type { Node as PMNode } from 'prosemirror-model';
@@ -16,7 +16,7 @@ export function startKinds(): string[] {
   return ['text', 'item', 'numbered', 'todo'].filter((id) => !!specOf(id));
 }
 
-/** The place at the end of the first line of a text: where the cursor goes in a note begun from a starting text. */
+/** The place at the end of the first line of a text: where the cursor goes in a snippet begun from a starting text. */
 export function firstLineEnd(doc: PMNode): number | null {
   let at: number | null = null;
   doc.descendants((node, pos) => {

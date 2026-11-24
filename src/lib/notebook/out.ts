@@ -1,9 +1,9 @@
 /**
- * What goes from a note into a text of a project (record 0101): a note, or
+ * What goes from a snippet into a text of a project (record 0101): a snippet, or
  * pieces of one, dragged into a text, or onto an element whose text is not
- * being written, or put in from the menu; and what is copied in a note and
+ * being written, or put in from the menu; and what is copied in a snippet and
  * pasted into a text. Every way goes through one conversion, over the
- * blocks the pieces of a note carry (`project/model/text.ts`):
+ * blocks the pieces of a snippet carry (`project/model/text.ts`):
  *
  * - the writer's own words arrive as they are;
  * - paragraphs taken whole in one passage arrive as paragraphs of the kind
@@ -14,7 +14,7 @@
  *   of the library, with where it came from;
  * - a file that is no picture does not go into a text.
  *
- * A source that is no reference of the library is made one first. The note
+ * A source that is no reference of the library is made one first. The snippet
  * says where its pieces went.
  */
 
@@ -41,16 +41,16 @@ import type { DragPayload } from '$lib/ui/drag.svelte';
 import { notify, notifyError, toasts } from '$lib/ui/toast.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { eachBlock, eachInline, metOf, passageOf, takenWhole } from './model/pieces';
-import type { NoteRecord, Piece, Source, Went } from './model/types';
+import type { SnippetRecord, Piece, Source, Went } from './model/types';
 import { theNotebook } from './open.svelte';
 import { draftOf, originOf, sourceLabel } from './sources';
 
-/** What is dragged from the list of notes: a note, or pieces of it. */
-export const NOTE_PIECES = 'note-pieces';
+/** What is dragged from the list of snippets: a snippet, or pieces of it. */
+export const SNIPPET_PIECES = 'note-pieces';
 
-export interface NotePieces {
-  note: string;
-  /** The places of the pieces among the note's (`NoteRecord.pieces`); none for the whole note. */
+export interface SnippetPieces {
+  snippet: string;
+  /** The places of the pieces among the snippet's (`SnippetRecord.pieces`); none for the whole snippet. */
   pieces: number[] | null;
 }
 
@@ -183,7 +183,7 @@ function converted1(b: Block, cite: CiteOf, became: Set<Became>): Block {
 }
 
 /**
- * The blocks of what came from notes, as they arrive in a text. With
+ * The blocks of what came from snippets, as they arrive in a text. With
  * `inline`, they are words going into a paragraph where they are put, and
  * no paragraph of them becomes a quotation of its own.
  */
@@ -386,8 +386,8 @@ export interface Arrival {
   blocks: Block[];
   /** Words going into the paragraph where they are put. */
   inline: boolean;
-  /** For each note something came from, what of it arrived. */
-  notes: Map<string, Set<Became>>;
+  /** For each snippet something came from, what of it arrived. */
+  snippets: Map<string, Set<Became>>;
   /** The references cited, which the project keeps a copy of. */
   cited: string[];
   /** Whether files that are no pictures were left out. */
@@ -395,9 +395,9 @@ export interface Arrival {
 }
 
 /**
- * Makes what arrives of blocks that came from notes: the sources made
+ * Makes what arrives of blocks that came from snippets: the sources made
  * references, the pictures put among the library's files, the blocks
- * converted. `whose` says for each kind that arrived which notes it came
+ * converted. `whose` says for each kind that arrived which snippets it came
  * from.
  */
 async function arrival(
@@ -420,26 +420,26 @@ async function arrival(
   return {
     blocks: converted.blocks,
     inline,
-    notes: whose(converted.became, passages, pictures),
+    snippets: whose(converted.became, passages, pictures),
     cited,
     leftOut,
   };
 }
 
-/** The pieces of a note dragged: those asked for, or all of them. */
-function piecesOf(note: NoteRecord, indexes: number[] | null): Piece[] {
-  if (!indexes) return note.pieces;
-  return indexes.flatMap((i) => (note.pieces[i] ? [note.pieces[i]] : []));
+/** The pieces of a snippet dragged: those asked for, or all of them. */
+function piecesOf(snippet: SnippetRecord, indexes: number[] | null): Piece[] {
+  if (!indexes) return snippet.pieces;
+  return indexes.flatMap((i) => (snippet.pieces[i] ? [snippet.pieces[i]] : []));
 }
 
-/** What arrives of pieces of a note dragged or put in. */
+/** What arrives of pieces of a snippet dragged or put in. */
 export async function arrivalOfPieces(
   notebook: Notebook,
-  dragged: NotePieces,
+  dragged: SnippetPieces,
 ): Promise<Arrival | null> {
-  const note = notebook.note(dragged.note);
-  if (!note) return null;
-  const pieces = piecesOf(note, dragged.pieces);
+  const snippet = notebook.snippet(dragged.snippet);
+  if (!snippet) return null;
+  const pieces = piecesOf(snippet, dragged.pieces);
   const shown = pieces.flatMap((p) => (p.kind === 'file' ? [] : [p]));
   const blocks = shown.flatMap((p) => p.blocks);
   const inline =
@@ -451,13 +451,13 @@ export async function arrivalOfPieces(
     notebook,
     blocks,
     inline,
-    (became) => new Map(became.size ? [[note.id, became]] : []),
+    (became) => new Map(became.size ? [[snippet.id, became]] : []),
     shown.length < pieces.length,
   );
 }
 
-/** Whether what is pasted came from a note: words taken, a file, or a picture the notebook holds. */
-export function holdsWhatNotesHold(slice: Slice, notebook: Notebook | null): boolean {
+/** Whether what is pasted came from a snippet: words taken, a file, or a picture the notebook holds. */
+export function holdsWhatSnippetsHold(slice: Slice, notebook: Notebook | null): boolean {
   let found = false;
   slice.content.descendants((node) => {
     if (found) return false;
@@ -470,26 +470,26 @@ export function holdsWhatNotesHold(slice: Slice, notebook: Notebook | null): boo
   return found;
 }
 
-/** The notes whose texts hold the passages or the pictures, each with what of it arrived. */
-function notesHolding(
+/** The snippets whose texts hold the passages or the pictures, each with what of it arrived. */
+function snippetsHolding(
   notebook: Notebook,
   passages: Set<string>,
   pictures: Set<string>,
 ): Map<string, Set<Became>> {
   const out = new Map<string, Set<Became>>();
-  for (const note of notebook.notes.values()) {
+  for (const snippet of notebook.snippets.values()) {
     const became = new Set<Became>();
-    for (const met of metOf(note.pieces)) {
+    for (const met of metOf(snippet.pieces)) {
       if ('passage' in met && passages.has(met.passage)) became.add('quotation');
       if ('hash' in met && pictures.has(met.hash)) became.add('figure');
     }
-    if (became.size) out.set(note.id, became);
+    if (became.size) out.set(snippet.id, became);
   }
   return out;
 }
 
 /**
- * What arrives of what was copied in a note and is pasted. A part of one
+ * What arrives of what was copied in a snippet and is pasted. A part of one
  * paragraph goes in where it is pasted; anything more stands as paragraphs
  * of its own.
  */
@@ -509,7 +509,7 @@ export async function arrivalOfSlice(notebook: Notebook, slice: Slice): Promise<
     notebook,
     blocks ?? [],
     inline,
-    (_, passages, pictures) => notesHolding(notebook, passages, pictures),
+    (_, passages, pictures) => snippetsHolding(notebook, passages, pictures),
     leftOut,
   );
 }
@@ -586,13 +586,13 @@ export function idOf(project: Project): string | undefined {
   return openProjects.all().find((o) => o.project === project)?.id;
 }
 
-/** What follows what arrived: the references kept by the project, and the notes told where their pieces went. */
+/** What follows what arrived: the references kept by the project, and the snippets told where their pieces went. */
 function arrived(notebook: Notebook, project: Project, element: string | null, what: Arrival) {
   for (const id of what.cited) if (!project.refs.has(id)) void keepReference(project, id);
   const id = idOf(project);
-  for (const [note, became] of what.notes)
+  for (const [snippet, became] of what.snippets)
     for (const kind of became)
-      notebook.went(note, {
+      notebook.went(snippet, {
         what: kind,
         ...(id ? { project: id } : {}),
         ...(project.name ? { name: project.name } : {}),
@@ -613,12 +613,12 @@ export function elementOf(project: Project, view: EditorView): string | null {
   return type instanceof Y.XmlFragment ? project.ownerOf(type) : null;
 }
 
-/** Pieces of a note dropped on a text being written, or put in from the menu where the cursor is. */
+/** Pieces of a snippet dropped on a text being written, or put in from the menu where the cursor is. */
 export async function piecesIntoText(
   project: Project,
   view: EditorView,
   at: number | null,
-  dragged: NotePieces,
+  dragged: SnippetPieces,
 ) {
   try {
     const notebook = await theNotebook.open();
@@ -634,8 +634,8 @@ export async function piecesIntoText(
   }
 }
 
-/** Pieces of a note dropped on an element whose text is not being written: at the end of its text. */
-export async function piecesIntoElement(project: Project, element: string, dragged: NotePieces) {
+/** Pieces of a snippet dropped on an element whose text is not being written: at the end of its text. */
+export async function piecesIntoElement(project: Project, element: string, dragged: SnippetPieces) {
   try {
     const notebook = await theNotebook.open();
     const what = await arrivalOfPieces(notebook, dragged);
@@ -651,10 +651,10 @@ export async function piecesIntoElement(project: Project, element: string, dragg
 }
 
 /** The pieces dragged, from what is dragged. */
-export function draggedPieces(payload: DragPayload): NotePieces | null {
-  const data = payload.data as Partial<NotePieces> | null;
-  return payload.kind === NOTE_PIECES && data && typeof data.note === 'string'
-    ? { note: data.note, pieces: Array.isArray(data.pieces) ? data.pieces : null }
+export function draggedPieces(payload: DragPayload): SnippetPieces | null {
+  const data = payload.data as Partial<SnippetPieces> | null;
+  return payload.kind === SNIPPET_PIECES && data && typeof data.snippet === 'string'
+    ? { snippet: data.snippet, pieces: Array.isArray(data.pieces) ? data.pieces : null }
     : null;
 }
 
@@ -667,11 +667,11 @@ function focusedText(project: Project): { view: EditorView; element: string | nu
 
 /**
  * What a text of a project makes of what is pasted into it: nothing of a
- * paste that holds nothing from a note, which goes in as it is; else the
+ * paste that holds nothing from a snippet, which goes in as it is; else the
  * slice converted, when the sources have been made references.
  */
-export function receivedFromNotes(project: Project, slice: Slice): Promise<Slice> | null {
-  if (!holdsWhatNotesHold(slice, theNotebook.current)) return null;
+export function receivedFromSnippets(project: Project, slice: Slice): Promise<Slice> | null {
+  if (!holdsWhatSnippetsHold(slice, theNotebook.current)) return null;
   const into = focusedText(project);
   return (async () => {
     const notebook = await theNotebook.open();

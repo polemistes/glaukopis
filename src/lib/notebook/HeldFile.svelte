@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * A file a note holds, as it stands in the note: its name, with the icon
+   * A file a snippet holds, as it stands in the snippet: its name, with the icon
    * of its kind. It is opened by two presses, or by Enter where it is
    * selected (record 0101).
    */

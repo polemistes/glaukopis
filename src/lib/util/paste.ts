@@ -104,7 +104,7 @@ export function pastedPaths(data: DataTransfer | null): (string | null)[] {
 
 /**
  * Where the files of a paste that are no pictures are on this computer:
- * those copied in a file manager, which a note written in a window of its
+ * those copied in a file manager, which a snippet written in a window of its
  * own takes in (record 0109). Nothing for a paste that WebKit made itself.
  */
 export function pastedFiles(data: DataTransfer | null): string[] {

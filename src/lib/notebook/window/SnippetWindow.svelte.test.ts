@@ -52,7 +52,7 @@ Range.prototype.getBoundingClientRect ??= () => new DOMRect();
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
 const { viewsByDom } = await import('$lib/editor/ui.svelte');
-const { default: NoteWindow } = await import('./NoteWindow.svelte');
+const { default: SnippetWindow } = await import('./SnippetWindow.svelte');
 
 let done = () => {};
 afterEach(() => {
@@ -70,7 +70,7 @@ const settle = async () => {
 async function setUp(unsent: NoteText | null = null) {
   const target = document.createElement('div');
   document.body.append(target);
-  const window = mount(NoteWindow, { target, props: { unsent } });
+  const window = mount(SnippetWindow, { target, props: { unsent } });
   flushSync();
   await settle();
   done = () => {
@@ -93,7 +93,7 @@ async function setUp(unsent: NoteText | null = null) {
   return { target, dom, view, button, write, press };
 }
 
-describe('the window of a note', () => {
+describe('the window of a snippet', () => {
   it('is shown with its title, the field and the row, and sends nothing while empty', async () => {
     const { target, button } = await setUp();
     expect(shell.show).toHaveBeenCalled();
@@ -105,7 +105,7 @@ describe('the window of a note', () => {
     expect(button().disabled).toBe(true);
   });
 
-  it('closes with Escape where the note is empty, and does nothing where it is not', async () => {
+  it('closes with Escape where the snippet is empty, and does nothing where it is not', async () => {
     const { press, write } = await setUp();
     press('Escape');
     expect(shell.close).toHaveBeenCalledTimes(1);
@@ -129,7 +129,7 @@ describe('the window of a note', () => {
     expect(shell.destroy).toHaveBeenCalled();
   });
 
-  it('stays, with its note, and says so where the note cannot be written', async () => {
+  it('stays, with its snippet, and says so where the snippet cannot be written', async () => {
     api.noteWindowSend.mockRejectedValueOnce({ kind: 'io', message: 'the disk is full' });
     const { target, write, button } = await setUp();
     write('Not lost');
@@ -141,7 +141,7 @@ describe('the window of a note', () => {
     expect(said).toContain('the disk is full');
   });
 
-  it('begins a new note where it cannot go, as the one window of a phone: empty, saying the note is sent, and keeping what is written next', async () => {
+  it('begins a new snippet where it cannot go, as the one window of a phone: empty, saying the snippet is sent, and keeping what is written next', async () => {
     shell.destroy.mockRejectedValueOnce(new Error('a window that cannot go'));
     const { target, view, write, button } = await setUp();
     write('Sent away');
@@ -171,7 +171,7 @@ describe('the window of a note', () => {
     expect(kept.words).toBe('Kept');
   });
 
-  it('opens with the note not sent before', async () => {
+  it('opens with the snippet not sent before', async () => {
     const unsent: NoteText = {
       doc: {
         type: 'doc',

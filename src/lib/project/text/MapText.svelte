@@ -63,7 +63,7 @@
   import type { Project } from '../model/project.svelte';
   import { isAncestor } from '../model/tree';
   import { pieces } from '../pieces';
-  import { draggedPieces, NOTE_PIECES, piecesIntoElement } from '$lib/notebook/out';
+  import { draggedPieces, SNIPPET_PIECES, piecesIntoElement } from '$lib/notebook/out';
   import type { Folding } from './folding.svelte';
   import { headingOfSelection, nameDoc, selectsWords } from './heading';
   import { heldMessage } from './holds';
@@ -1441,7 +1441,7 @@
         (p.kind === 'elements' && takes(p.data as ElementsPayload)) ||
         p.kind === PICTURES_DRAGGED ||
         p.kind === 'references' ||
-        p.kind === NOTE_PIECES,
+        p.kind === SNIPPET_PIECES,
       ondrop,
       onover: (e) => {
         drop = e && e.payload.kind !== 'elements' ? targetAt(e) : null;

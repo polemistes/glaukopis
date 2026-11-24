@@ -13,11 +13,11 @@ describe('the kinds the lines of a starting text may be', () => {
   });
 });
 
-describe('the cursor in a note begun from a starting text', () => {
+describe('the cursor in a snippet begun from a starting text', () => {
   it('goes to the end of its first line', () => {
     const nb = new Notebook();
     const s = nb.addStart({ name: 'Plan', text: 'Goal\nSteps', begins: 'item' });
-    const id = nb.addNoteFrom(s);
+    const id = nb.addSnippetFrom(s);
     const doc = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);
     const at = firstLineEnd(doc)!;
     expect(doc.textBetween(0, at)).toBe('Goal');

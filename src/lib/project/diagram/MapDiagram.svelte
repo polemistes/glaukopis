@@ -14,7 +14,7 @@
   import { numbering } from '$lib/figures/numbering.svelte';
   import { settings as writerSettings } from '$lib/state/settings.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
-  import { draggedPieces, NOTE_PIECES, piecesIntoElement } from '$lib/notebook/out';
+  import { draggedPieces, SNIPPET_PIECES, piecesIntoElement } from '$lib/notebook/out';
   import { t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
@@ -257,7 +257,7 @@
       p.kind !== 'elements' &&
       p.kind !== 'references' &&
       p.kind !== PICTURES_DRAGGED &&
-      p.kind !== NOTE_PIECES
+      p.kind !== SNIPPET_PIECES
     )
       return null;
     if (!panZoom.pointerInside(drag.x, drag.y)) return null;
@@ -579,7 +579,7 @@
     if (dragged) {
       const target = hit(world);
       if (!target) return;
-      // Pieces of a note dropped on an element go at the end of its text.
+      // Pieces of a snippet dropped on an element go at the end of its text.
       void piecesIntoElement(project, target, dragged);
       select([target]);
       return;
@@ -1250,7 +1250,7 @@
         !holdsThis(p.data as ElementsPayload)) ||
       p.kind === 'references' ||
       p.kind === PICTURES_DRAGGED ||
-      p.kind === NOTE_PIECES,
+      p.kind === SNIPPET_PIECES,
     ondrop,
     // What stands on this map is shown held where the pointer is: no label is wanted beside it.
     quiet: (p) =>

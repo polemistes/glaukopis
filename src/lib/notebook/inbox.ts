@@ -1,16 +1,16 @@
 /**
- * What the plugin for Firefox handed over, made notes (record 0102): each
- * thing taken out of the notebook's inbox a note of its own, with the page
- * it came from as its source. A page is a note named by its title, its
- * text the page's as it reads; a selection a note without a name, its
+ * What the plugin for Firefox handed over, made snippets (record 0102): each
+ * thing taken out of the notebook's inbox a snippet of its own, with the page
+ * it came from as its source. A page is a snippet named by its title, its
+ * text the page's as it reads; a selection a snippet without a name, its
  * text what was selected; each taken in as one passage. An image, or a
- * part of a page, is a note holding the picture as a figure. A note
- * written in a window of its own (record 0109) is a note without a name
+ * part of a page, is a snippet holding the picture as a figure. A snippet
+ * written in a window of its own (record 0109) is a snippet without a name
  * and with no source, its text as it was written, read with care
  * (`window/text.ts`). What another app handed over on a phone (stage 3 of
- * `docs/plans/an-app-for-android.md`) is a note of its words, as they were
+ * `docs/plans/an-app-for-android.md`) is a snippet of its words, as they were
  * handed over, and of its files, each with itself as its source; only an
- * address shared alone is read, as a page (`noteOfShared`). Each lies in the
+ * address shared alone is read, as a page (`snippetOfShared`). Each lies in the
  * box that receives (`model/boxes.ts`).
  *
  * The HTML the plugin gives is not to be trusted. It is read without being
@@ -28,7 +28,7 @@ import { bodySchema, safeHref } from '$lib/editor/schema';
 import { fileEnding } from '$lib/util/file-name';
 import type { Notebook } from './model/notebook.svelte';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
-import { readNoteDoc } from './window/text';
+import { readSnippetDoc } from './window/text';
 
 /** What is not read at all, with all it holds: what runs, what is drawn or loaded, what is typed into. */
 const DROPPED = new Set([
@@ -256,13 +256,18 @@ export function paragraphsOfHtml(html: string, base: string): Node[] {
 }
 
 /**
- * Writes paragraphs into the text of a note, in place of what it holds,
+ * Writes paragraphs into the text of a snippet, in place of what it holds,
  * every word marked as taken in a new passage of the source, which keeps
- * them as they read now. (The model's own filling of a note from a
+ * them as they read now. (The model's own filling of a snippet from a
  * document comes with stage 2; this is the small one of the inbox.)
  */
-function writeTaken(notebook: Notebook, note: string, paragraphs: Node[], source: string | null) {
-  const fragment = notebook.fragment(note);
+function writeTaken(
+  notebook: Notebook,
+  snippet: string,
+  paragraphs: Node[],
+  source: string | null,
+) {
+  const fragment = notebook.fragment(snippet);
   if (!fragment) return;
   const words = paragraphs
     .map(paragraphWords)
@@ -277,11 +282,11 @@ function writeTaken(notebook: Notebook, note: string, paragraphs: Node[], source
   prosemirrorToYXmlFragment(doc, fragment);
 }
 
-/** Puts the words of a thing into its note, as one passage: by its HTML where it gave any that holds words, else line by line. */
-function writeWords(notebook: Notebook, note: string, item: InboxItem, source: string | null) {
+/** Puts the words of a thing into its snippet, as one passage: by its HTML where it gave any that holds words, else line by line. */
+function writeWords(notebook: Notebook, snippet: string, item: InboxItem, source: string | null) {
   const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
   if (paragraphs.length) {
-    writeTaken(notebook, note, paragraphs, source);
+    writeTaken(notebook, snippet, paragraphs, source);
     return;
   }
   const lines = item.text
@@ -290,22 +295,22 @@ function writeWords(notebook: Notebook, note: string, item: InboxItem, source: s
     .filter(Boolean);
   if (!lines.length) return;
   const passage = notebook.addPassage(source, lines.join('\n'));
-  notebook.addText(note, lines.join('\n'), passage);
+  notebook.addText(snippet, lines.join('\n'), passage);
 }
 
 /**
- * Writes a note written in a window of its own into its note: the files it
+ * Writes a snippet written in a window of its own into its snippet: the files it
  * holds held, with no source; its text as it was written, where it can be
  * read; else its words, a paragraph to each line that holds any, and then
  * its pictures and files, so that nothing of it is lost.
  */
-function writeNote(notebook: Notebook, note: string, item: InboxItem) {
+function writeSnippet(notebook: Notebook, snippet: string, item: InboxItem) {
   const files = new Map(item.files.map((f) => [f.file.hash, f]));
   for (const f of item.files) holdTaken(notebook, f, null);
-  const doc = readNoteDoc(item.doc, files);
-  const fragment = notebook.fragment(note);
+  const doc = readSnippetDoc(item.doc, files);
+  const fragment = notebook.fragment(snippet);
   if (doc && fragment) {
-    // The notebook says the form of what the note holds, before it is written (ADR 0111).
+    // The notebook says the form of what the snippet holds, before it is written (ADR 0111).
     if (fragment.doc) raiseForm(fragment.doc, formOfText(doc));
     prosemirrorToYXmlFragment(doc, fragment);
     return;
@@ -314,11 +319,11 @@ function writeNote(notebook: Notebook, note: string, item: InboxItem) {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
-  if (lines.length) notebook.addText(note, lines.join('\n'));
+  if (lines.length) notebook.addText(snippet, lines.join('\n'));
   for (const f of item.files) {
-    if (f.shown) notebook.addFigure(note, figureOf(f.shown));
+    if (f.shown) notebook.addFigure(snippet, figureOf(f.shown));
     else
-      notebook.addFile(note, {
+      notebook.addFile(snippet, {
         hash: f.file.hash,
         name: f.file.name,
         extension: fileEnding(f.file.name),
@@ -326,7 +331,7 @@ function writeNote(notebook: Notebook, note: string, item: InboxItem) {
   }
 }
 
-/** When a thing was collected, as the note keeps it; where the browser said no time that can be read, `fallback`. */
+/** When a thing was collected, as the snippet keeps it; where the browser said no time that can be read, `fallback`. */
 function madeOf(when: string, fallback: string): string {
   const time = new Date(when);
   return when && !Number.isNaN(time.getTime()) ? time.toISOString() : fallback;
@@ -356,22 +361,22 @@ export function addressAlone(text: string): string | null {
 type SourceOf = (url: string, title: string, read: string) => string | null;
 
 /**
- * Makes the note of a thing another app handed over, which lies in the box
- * that receives, not looked at, and gives its id; none, and no note, where
+ * Makes the snippet of a thing another app handed over, which lies in the box
+ * that receives, not looked at, and gives its id; none, and no snippet, where
  * the thing holds no words and none of its files could be taken in.
  *
  * What the words are is read in one case: an address and nothing else, and
- * no file beside it. It is then the text of the note, taken as a passage of
+ * no file beside it. It is then the text of the snippet, taken as a passage of
  * the page it names, the subject the other app gave being the title of that
- * page and the name of the note. In every other case the words are written
+ * page and the name of the snippet. In every other case the words are written
  * as they were handed over, a paragraph to each line that holds anything,
- * in one passage with no source, and the note has no name: the subject is an
+ * in one passage with no source, and the snippet has no name: the subject is an
  * app's own words (a browser says *Including link:* of what was selected),
  * and what it is said of cannot be known. Each file comes after the words,
  * held with itself as its source, a picture as a figure, any other file as a
- * file in the note. Neither `html` nor `doc` of such a thing is looked at.
+ * file in the snippet. Neither `html` nor `doc` of such a thing is looked at.
  */
-function noteOfShared(
+function snippetOfShared(
   notebook: Notebook,
   item: InboxItem,
   made: string,
@@ -381,7 +386,7 @@ function noteOfShared(
   if (!lines.length && !item.files.length) return null;
   const address = item.files.length ? null : addressAlone(item.text);
   const subject = item.title.trim();
-  const note = notebook.addNote({
+  const snippet = notebook.addSnippet({
     made,
     box: notebook.receiving,
     seen: false,
@@ -389,46 +394,46 @@ function noteOfShared(
   });
   if (address) {
     const passage = notebook.addPassage(sourceOf(address, subject, made), address);
-    notebook.addText(note, address, passage);
+    notebook.addText(snippet, address, passage);
   } else if (lines.length) {
     const passage = notebook.addPassage(null, lines.join('\n'));
-    notebook.addText(note, lines.join('\n'), passage);
+    notebook.addText(snippet, lines.join('\n'), passage);
   }
   for (const taken of item.files) {
     holdTaken(notebook, taken, notebook.addSource(fileSourceOf(taken)));
-    if (taken.shown) notebook.addFigure(note, figureOf(taken.shown));
+    if (taken.shown) notebook.addFigure(snippet, figureOf(taken.shown));
     else
-      notebook.addFile(note, {
+      notebook.addFile(snippet, {
         hash: taken.file.hash,
         name: taken.file.name,
         extension: fileEnding(taken.file.name),
       });
   }
-  return note;
+  return snippet;
 }
 
-/** A note made of a thing taken from the inbox, with the thing's name there (`InboxItem.id`). */
+/** A snippet made of a thing taken from the inbox, with the thing's name there (`InboxItem.id`). */
 export interface MadeOfInbox {
   thing: string;
-  note: string;
+  snippet: string;
 }
 
 /**
- * Makes a note of each thing in the inbox, in order, all in one step of
+ * Makes a snippet of each thing in the inbox, in order, all in one step of
  * undo: of what the plugin handed over with the page as the source of what
- * is in it; of a note written in a window of its own as it was written; of
- * what another app handed over as `noteOfShared` says. A picture that did
- * not come leaves nothing to make a note of. Gives the ids of the notes
+ * is in it; of a snippet written in a window of its own as it was written; of
+ * what another app handed over as `snippetOfShared` says. A picture that did
+ * not come leaves nothing to make a snippet of. Gives the ids of the snippets
  * made.
  */
-export function notesOfInbox(notebook: Notebook, items: InboxItem[]): string[] {
-  return madeOfInbox(notebook, items).map((made) => made.note);
+export function snippetsOfInbox(notebook: Notebook, items: InboxItem[]): string[] {
+  return madeOfInbox(notebook, items).map((made) => made.snippet);
 }
 
 /**
- * Makes the notes as `notesOfInbox` does, and gives each with the thing it
+ * Makes the snippets as `snippetsOfInbox` does, and gives each with the thing it
  * was made of, in the order of the things, one for each thing that became
- * a note.
+ * a snippet.
  */
 export function madeOfInbox(notebook: Notebook, items: InboxItem[]): MadeOfInbox[] {
   if (!items.length) return [];
@@ -451,19 +456,19 @@ export function madeOfInbox(notebook: Notebook, items: InboxItem[]): MadeOfInbox
       // Of things with no time, the later stands above.
       const made = madeOf(item.when, new Date(now + i).toISOString());
       if (item.kind === 'shared') {
-        const note = noteOfShared(notebook, item, made, sourceOf);
-        return note ? [{ thing: item.id, note }] : [];
+        const snippet = snippetOfShared(notebook, item, made, sourceOf);
+        return snippet ? [{ thing: item.id, snippet }] : [];
       }
       const pictured = item.kind === 'image' || item.kind === 'region';
       if (pictured && !item.image) return [];
       const source = sourceOf(item.url, item.title, made);
-      const id = notebook.addNote({
+      const id = notebook.addSnippet({
         made,
         box: notebook.receiving,
         seen: false,
         ...(item.kind === 'page' && item.title.trim() ? { name: item.title } : {}),
       });
-      if (item.kind === 'note') writeNote(notebook, id, item);
+      if (item.kind === 'note') writeSnippet(notebook, id, item);
       else if (pictured) {
         const taken = item.image!;
         holdTaken(notebook, taken, source);
@@ -479,7 +484,7 @@ export function madeOfInbox(notebook: Notebook, items: InboxItem[]): MadeOfInbox
             extension: fileEnding(taken.file.name),
           });
       } else writeWords(notebook, id, item, source);
-      return [{ thing: item.id, note: id }];
+      return [{ thing: item.id, snippet: id }];
     }),
   );
 }

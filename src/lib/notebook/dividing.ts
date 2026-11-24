@@ -1,8 +1,8 @@
 /**
- * Divide (`docs/plans/the-notebook.md`, stage 2): a note divided where the
+ * Divide (`docs/plans/the-notebook.md`, stage 2): a snippet divided where the
  * cursor is in its editor, or what is selected in it lifted out, each a new
- * note in the same box with the same tags, made now and put beside the old
- * where the old is put. The new note is filled from the editor's document
+ * snippet in the same box with the same tags, made now and put beside the old
+ * where the old is put. The new snippet is filled from the editor's document
  * and what it holds is cut from the old through the editor, as an element
  * of a project is divided (`split` in `project/text/MapText.svelte`); the
  * two are one step of undo.
@@ -42,16 +42,16 @@ function textOf(content: PMNode['content']): PMNode | null {
   return holdsNothing(doc) ? null : doc;
 }
 
-/** A new note of what is given, beside the old, and what it holds cut from the old by `cut`: one step of undo. */
-function divide(notebook: Notebook, note: string, text: PMNode, cut: () => void): string | null {
-  const old = notebook.note(note);
+/** A new snippet of what is given, beside the old, and what it holds cut from the old by `cut`: one step of undo. */
+function divide(notebook: Notebook, snippet: string, text: PMNode, cut: () => void): string | null {
+  const old = notebook.snippet(snippet);
   if (!old) return null;
   notebook.checkpoint();
   const made = notebook.transact(() => {
-    const id = notebook.addNote({
+    const id = notebook.addSnippet({
       box: old.box,
       tags: old.tags,
-      at: notebook.beside(note),
+      at: notebook.beside(snippet),
     });
     notebook.fillFrom(id, text);
     return id;
@@ -62,13 +62,13 @@ function divide(notebook: Notebook, note: string, text: PMNode, cut: () => void)
 }
 
 /**
- * Divides a note where the cursor is: what follows it, to the end of the
- * text, the paragraph split at the cursor, becomes a new note; the old
+ * Divides a snippet where the cursor is: what follows it, to the end of the
+ * text, the paragraph split at the cursor, becomes a new snippet; the old
  * keeps what was before. Nothing where the cursor is at the very start or
  * the very end, or where either side would hold nothing. Gives the id of
- * the new note.
+ * the new snippet.
  */
-export function divideAt(notebook: Notebook, note: string, view: EditorView): string | null {
+export function divideAt(notebook: Notebook, snippet: string, view: EditorView): string | null {
   const { state } = view;
   const { doc } = state;
   const $at = state.selection.$head;
@@ -88,19 +88,19 @@ export function divideAt(notebook: Notebook, note: string, view: EditorView): st
   const end = doc.content.size;
   const text = textOf(doc.cut(at, end).content);
   if (!text || !textOf(doc.cut(0, at).content)) return null;
-  return divide(notebook, note, text, () => view.dispatch(view.state.tr.delete(at, end)));
+  return divide(notebook, snippet, text, () => view.dispatch(view.state.tr.delete(at, end)));
 }
 
 /**
- * Lifts what is selected out of a note: it becomes a new note and is cut
+ * Lifts what is selected out of a snippet: it becomes a new snippet and is cut
  * from the old. Nothing where nothing is selected, or what is selected
- * holds nothing. Gives the id of the new note.
+ * holds nothing. Gives the id of the new snippet.
  */
-export function liftOut(notebook: Notebook, note: string, view: EditorView): string | null {
+export function liftOut(notebook: Notebook, snippet: string, view: EditorView): string | null {
   const { state } = view;
   const { from, to, empty } = state.selection;
   if (empty) return null;
   const text = textOf(state.doc.cut(from, to).content);
   if (!text) return null;
-  return divide(notebook, note, text, () => view.dispatch(view.state.tr.deleteSelection()));
+  return divide(notebook, snippet, text, () => view.dispatch(view.state.tr.deleteSelection()));
 }

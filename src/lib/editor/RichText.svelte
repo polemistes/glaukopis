@@ -195,8 +195,8 @@
    * The look of the document, as the sheets of rich text in the text draw
    * it (`byhand/sheet.ts`, ADR 0113): its font, its lines and its
    * paragraphs, and its size of type, to which what is set by hand is drawn
-   * in proportion. Nothing where the text is of no document, as a note of
-   * the notebook.
+   * in proportion. Nothing where the text is of no document, as a snippet
+   * of the notebook.
    */
   const sheet = $derived(
     kind === 'body' && owner && holder.has(owner)

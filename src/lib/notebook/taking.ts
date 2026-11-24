@@ -1,7 +1,7 @@
 /**
- * What is taken into the notebook as whole notes: files added or dropped,
- * each a note of its own, and a paste outside any text (record 0101). What
- * is pasted or dropped into a text of a note is the holder's
+ * What is taken into the notebook as whole snippets: files added or dropped,
+ * each a snippet of its own, and a paste outside any text (record 0101). What
+ * is pasted or dropped into a text of a snippet is the holder's
  * (`holder.ts`); this is for what comes in beside the texts.
  */
 
@@ -67,10 +67,10 @@ function sayProblems(problems: string[]) {
 }
 
 /**
- * Takes files of this computer into the notebook, each a note of its own
+ * Takes files of this computer into the notebook, each a snippet of its own
  * with the file as its source: an image a figure of what a figure shows
- * of it, any other file a file in the note. In the box given, else the
- * first. All in one step of undo. Gives the ids of the notes, in the order
+ * of it, any other file a file in the snippet. In the box given, else the
+ * first. All in one step of undo. Gives the ids of the snippets, in the order
  * of the files.
  */
 export async function takeFiles(
@@ -91,7 +91,7 @@ export async function takeFiles(
   const made = (i: number) => new Date(now + taken.files.length - 1 - i).toISOString();
   const ids = notebook.transact(() =>
     taken.files.map((f, i) => {
-      const id = notebook.addNote({ made: made(i), box, seen: false });
+      const id = notebook.addSnippet({ made: made(i), box, seen: false });
       const source = notebook.addSource(fileSourceOf(f));
       holdTaken(notebook, f, source);
       if (f.shown) notebook.addFigure(id, figureOf(f.shown));
@@ -162,10 +162,10 @@ function picturesOf(data: DataTransfer): { file: File; path: string | null }[] {
 }
 
 /**
- * A paste outside any text is a new note: the pictures among its files
+ * A paste outside any text is a new snippet: the pictures among its files
  * figures in it, else its words its text, taken in one passage whose
  * source is the page the paste says it came from. In the box given, else
- * the first. Nothing where it holds neither. Gives the id of the note.
+ * the first. Nothing where it holds neither. Gives the id of the snippet.
  */
 export async function takePasted(
   notebook: Notebook,
@@ -195,7 +195,7 @@ export async function takePasted(
     sayProblems(problems);
     if (!shown.length) return null;
     return notebook.transact(() => {
-      const id = notebook.addNote({ box, seen: false });
+      const id = notebook.addSnippet({ box, seen: false });
       for (const f of fromPaths) holdTaken(notebook, f, notebook.addSource(fileSourceOf(f)));
       // Pasted as a picture: where it came from is given by hand.
       for (const f of pasted) holdTaken(notebook, f, null);
@@ -209,11 +209,11 @@ export async function takePasted(
   if (!words) return null;
   const page = pastedPage(data);
   return notebook.transact(() => {
-    const id = notebook.addNote({ box, seen: false });
+    const id = notebook.addSnippet({ box, seen: false });
     const source = page
       ? notebook.addSource({ sort: 'web', url: page, title: '', read: nowIso() })
       : null;
-    // As the note's paragraphs hold it: a line to each, none empty.
+    // As the snippet's paragraphs hold it: a line to each, none empty.
     const lines = words.split(/\r?\n/).filter((l) => l.trim());
     const passage = notebook.addPassage(source, lines.join('\n'));
     notebook.addText(id, lines.join('\n'), passage);

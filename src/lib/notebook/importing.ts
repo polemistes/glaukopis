@@ -1,17 +1,17 @@
 /**
- * Notes brought in from other programs, made notes of the notebook
+ * Notes brought in from other programs, made snippets of the notebook
  * (`docs/plans/the-notebook.md`, stage 5): what the core read of a folder
- * or a file of notes (`notesRead`) becomes a box of its own with a note
- * for each that holds anything, all in one step of undo.
+ * or a file of notes (`notesRead`) becomes a box of its own with a snippet
+ * for each note that holds anything, all in one step of undo.
  *
- * Each note keeps its name, when it was made, and its tags; its text is
- * written as the editors write one, without an editor (`blockElements`).
- * A note that says where it was clipped from is taken in from that page as
- * one passage, every word of its paragraphs marked; any other is the
- * writer's own. The files read with a note are held by the notebook, with
- * the page as their source where there is one; those that are no picture of
- * its text stand at its end. A note that links to another read with it is
- * linked to it in the notebook.
+ * Each snippet keeps the name of its note, when it was made, and its tags;
+ * its text is written as the editors write one, without an editor
+ * (`blockElements`). A note that says where it was clipped from is taken in
+ * from that page as one passage, every word of its paragraphs marked; any
+ * other is the writer's own. The files read with a note are held by the
+ * notebook, with the page as their source where there is one; those that
+ * are no picture of its text stand at its end. A note that links to another
+ * read with it is linked to it in the notebook.
  */
 
 import * as Y from 'yjs';
@@ -53,7 +53,7 @@ function holdsText(blocks: Block[]): boolean {
   return any || holdsWords(blocks);
 }
 
-/** Whether a note read holds anything to make a note of: a name, a text, or a file. */
+/** Whether a note read holds anything to make a snippet of: a name, a text, or a file. */
 function holdsAnything(note: ReadNote): boolean {
   return !!note.name.trim() || holdsText(note.blocks) || note.held.length > 0;
 }
@@ -81,7 +81,7 @@ function markTaken(parent: Y.XmlFragment | Y.XmlElement, passage: string) {
   }
 }
 
-/** Writes what was read of a note into its text, in place of the empty paragraph it was made with. */
+/** Writes what was read of a note into the text of its snippet, in place of the empty paragraph it was made with. */
 function writeText(notebook: Notebook, id: string, note: ReadNote, source: () => string | null) {
   const fragment = notebook.fragment(id);
   if (!fragment) return;
@@ -99,7 +99,7 @@ function writeText(notebook: Notebook, id: string, note: ReadNote, source: () =>
   if (kept) notebook.yPassages.set(passage, { ...kept, text: readsNow(fragment, passage) });
 }
 
-/** Holds the files read with a note, and puts those that are no picture of its text at its end. */
+/** Holds the files read with a note, and puts those that are no picture of its text at the end of its snippet. */
 function writeFiles(notebook: Notebook, id: string, note: ReadNote, source: string | null) {
   for (const taken of note.held) holdTaken(notebook, taken, source);
   const byHash = new Map<string, NotebookFile>(note.held.map((h) => [h.file.hash, h]));
@@ -110,16 +110,16 @@ function writeFiles(notebook: Notebook, id: string, note: ReadNote, source: stri
 }
 
 /**
- * Makes notes of what was read, in a box of their own named after what was
+ * Makes snippets of what was read, in a box of their own named after what was
  * imported, not yet placed on its surface, each not yet looked at; all in
- * one step of undo. Gives the box and the ids of the notes, in the order
+ * one step of undo. Gives the box and the ids of the snippets, in the order
  * read; nothing where no note read holds anything.
  */
-export function notesOfRead(
+export function snippetsOfRead(
   notebook: Notebook,
   read: ReadNotes,
   name: string,
-): { box: string; notes: string[] } | null {
+): { box: string; snippets: string[] } | null {
   const made = read.notes.filter(holdsAnything);
   if (!made.length) return null;
   const now = Date.now();
@@ -145,10 +145,10 @@ export function notesOfRead(
       return id;
     };
     const ids = new Map<string, string>();
-    const notes = made.map((note, i) => {
+    const snippets = made.map((note, i) => {
       // Of notes that say no time, each is a thousandth of a second after the one before.
       const when = madeOf(note.made, new Date(now + i).toISOString());
-      const id = notebook.addNote({
+      const id = notebook.addSnippet({
         name: note.name,
         made: when,
         box,
@@ -166,7 +166,7 @@ export function notesOfRead(
     const linked = new Set<string>();
     made.forEach((note, i) => {
       for (const key of note.links) {
-        const from = notes[i];
+        const from = snippets[i];
         const to = ids.get(key);
         if (!to || to === from) continue;
         const pair = from < to ? `${from} ${to}` : `${to} ${from}`;
@@ -175,7 +175,7 @@ export function notesOfRead(
         notebook.addLink(from, to);
       }
     });
-    return { box, notes };
+    return { box, snippets };
   });
   notebook.checkpoint();
   return out;

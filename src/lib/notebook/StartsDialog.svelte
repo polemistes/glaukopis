@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The starting texts of new notes, in one window (stage 4; `model/starts.ts`):
+   * The starting texts of new snippets, in one window (stage 4; `model/starts.ts`):
    * their list at the left, in their order, changed by dragging or by the two
    * small arrows; the one chosen at the right, its name, its lines, and the
    * kind of paragraph they are; New, and Delete after the question. What is

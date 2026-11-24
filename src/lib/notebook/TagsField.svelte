@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The tags of a note, under its name (stage 2): each a small chip with an
+   * The tags of a snippet, under its name (stage 2): each a small chip with an
    * × that takes it away, and a field after them that adds one. What is
    * typed offers the tags there are that begin with it or hold it, in a
    * small list under the field: the arrows mark one, Enter takes the one
@@ -20,9 +20,9 @@
   import { offeredTags } from './page.svelte';
 
   interface Props {
-    /** The tags the note has. */
+    /** The tags the snippet has. */
     tags: readonly string[];
-    /** Every tag there is, with how many notes have it. */
+    /** Every tag there is, with how many snippets have it. */
     all: readonly TagCount[];
     onadd: (tag: string) => void;
     onremove: (tag: string) => void;

@@ -1,5 +1,5 @@
 /**
- * The pieces of a note, read from its text without an editor: what is
+ * The pieces of a snippet, read from its text without an editor: what is
  * dragged and what goes somewhere (record 0101). A picture is a piece by
  * itself, and so is a file; paragraphs taken whole from one passage are one
  * piece; the rest, the writer's own (which may hold taken words within a
@@ -97,7 +97,7 @@ export function holdsNothing(fragment: Y.XmlFragment): boolean {
     );
 }
 
-/** The pieces of a note's text, in the order they stand. */
+/** The pieces of a snippet's text, in the order they stand. */
 export function piecesOf(fragment: Y.XmlFragment | null | undefined): Piece[] {
   if (!fragment) return [];
   const children = fragment.toArray();
@@ -181,7 +181,7 @@ export function eachBlock(blocks: Block[], visit: (block: Block) => void) {
   }
 }
 
-/** Every piece of inline content of the blocks, notes and what is said of figures and tables with it. */
+/** Every piece of inline content of the blocks, snippets and what is said of figures and tables with it. */
 export function eachInline(blocks: Block[], visit: (inline: Inline) => void) {
   const inlines = (list: Inline[]) => {
     for (const i of list) {
@@ -195,7 +195,7 @@ export function eachInline(blocks: Block[], visit: (inline: Inline) => void) {
   });
 }
 
-/** What a note's pieces hold that has a source: the passages its words were taken in, and its files, in the order met, each once. */
+/** What a snippet's pieces hold that has a source: the passages its words were taken in, and its files, in the order met, each once. */
 export type Met = { passage: string } | { hash: string };
 
 export function metOf(pieces: Piece[]): Met[] {
@@ -237,15 +237,15 @@ function piecesText(pieces: Piece[]): string {
     .join('\n');
 }
 
-/** A note's words for finding: its name and its text, in lower case. */
+/** A snippet's words for finding: its name and its text, in lower case. */
 export function wordsOf(pieces: Piece[], name: string): string {
   return `${name}\n${piecesText(pieces)}`.toLowerCase();
 }
 
-/** How many signs of a note's first words are shown where it has no name. */
+/** How many signs of a snippet's first words are shown where it has no name. */
 const BEGINS = 120;
 
-/** How a note begins: the first words of its text, in one line, cut where long. Empty where it has no words. */
+/** How a snippet begins: the first words of its text, in one line, cut where long. Empty where it has no words. */
 export function beginsOf(pieces: Piece[]): string {
   const words = pieces
     .map((p) => (p.kind === 'file' ? '' : blocksText(p.blocks)))
@@ -258,14 +258,14 @@ export function beginsOf(pieces: Piece[]): string {
   return `${(space > BEGINS / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
-/** The name of the first file or picture of a note's pieces; empty where it holds none. */
+/** The name of the first file or picture of a snippet's pieces; empty where it holds none. */
 export function firstFileName(pieces: Piece[]): string {
   for (const piece of pieces)
     if ((piece.kind === 'file' || piece.kind === 'figure') && piece.name) return piece.name;
   return '';
 }
 
-/** What a note's pieces hold. */
+/** What a snippet's pieces hold. */
 export function holdsOf(pieces: Piece[]): Holds {
   const holds: Holds = { own: false, passages: false, pictures: false, files: false, links: false };
   for (const piece of pieces) {

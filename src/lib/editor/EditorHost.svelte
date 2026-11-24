@@ -7,7 +7,7 @@
   import { keepReference, setProject } from './references.svelte';
   import { editorUi } from './ui.svelte';
 
-  /** The project whose texts are written; none, where they are in no project: the notes of the notebook. */
+  /** The project whose texts are written; none, where they are in no project: the snippets of the notebook. */
   let { project }: { project: Project | null } = $props();
 
   $effect(() => {

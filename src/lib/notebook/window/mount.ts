@@ -1,10 +1,10 @@
 /**
- * The page of the window of a note (record 0109), mounted by `main.ts` in
+ * The page of the window of a snippet (record 0109), mounted by `main.ts` in
  * the window the shell labels `note` instead of the application: nothing
  * of the projects, the library or the notebook is loaded. The settings are
  * read, never written, for the window's language and its look (the theme,
  * the colours of one's own, the size of the interface and of the text);
- * then the note not sent before is shown in the field.
+ * then the snippet not sent before is shown in the field.
  */
 
 import { mount } from 'svelte';
@@ -17,7 +17,7 @@ import { files } from '$lib/files/store.svelte';
 import { languages, load, t } from '$lib/i18n';
 import { settings } from '$lib/state/settings.svelte';
 import { applyOwn } from '$lib/theme/own';
-import NoteWindow from './NoteWindow.svelte';
+import SnippetWindow from './SnippetWindow.svelte';
 
 /** The theme in effect, with "system" resolved as the system has it now. */
 function themeOf(theme: Settings['theme']): string {
@@ -80,13 +80,13 @@ function look(chosen: Settings) {
       .catch(() => {});
 }
 
-/** Mounts the window of a note in `target`, once its settings are read and its words loaded. */
-export async function mountNoteWindow(target: HTMLElement) {
+/** Mounts the window of a snippet in `target`, once its settings are read and its words loaded. */
+export async function mountSnippetWindow(target: HTMLElement) {
   let start: NoteWindowStart = { settings: {}, unsent: null };
   try {
     start = await noteWindowStart();
   } catch (error) {
-    console.warn('The window of a note could not be begun', error);
+    console.warn('The window of a snippet could not be begun', error);
   }
   // The settings as the window reads them, in this page alone and never
   // written: spelling, which this window has no part in, is off.
@@ -98,9 +98,9 @@ export async function mountNoteWindow(target: HTMLElement) {
   const chosen = settings.value;
   await speak(chosen);
   look(chosen);
-  // The window has no library: its figures show the files of the note, and
+  // The window has no library: its figures show the files of the snippet, and
   // what would list the library's files has nothing to list.
   pictures.readFrom = async (hash) => fileRead(await noteWindowFilePath(hash));
   files.loaded = true;
-  return mount(NoteWindow, { target, props: { unsent: start.unsent } });
+  return mount(SnippetWindow, { target, props: { unsent: start.unsent } });
 }

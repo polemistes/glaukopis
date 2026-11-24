@@ -114,7 +114,7 @@ describe('the settings of the phone', () => {
       'Colours',
       'About',
     ]);
-    // The section of the synchronization is told that this device takes the notes.
+    // The section of the synchronization is told that this device takes the snippets.
     expect(root.querySelector('[data-synchronization]')?.getAttribute('data-sync-takes')).toBe(
       'notes',
     );

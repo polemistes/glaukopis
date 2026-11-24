@@ -243,7 +243,7 @@ const marks: Record<string, MarkSpec> = {
     ],
   },
   /**
-   * Words taken in from elsewhere, in a note of the notebook: `passage` is
+   * Words taken in from elsewhere, in a snippet of the notebook: `passage` is
    * the id of the passage they were taken in as, by which the notebook
    * knows their source and how they read when they were taken (record
    * 0101). What is written beside them is the writer's own. A text of a
@@ -965,8 +965,8 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
 };
 
 /**
- * A file a note of the notebook holds, which is no image: a PDF, a
- * document, a recording. It stands in the note as a block by itself, shown
+ * A file a snippet of the notebook holds, which is no image: a PDF, a
+ * document, a recording. It stands in the snippet as a block by itself, shown
  * by its name, and is opened from there; `hash` is the name the store of
  * files keeps it by, `name` what it is called and `extension` the ending of
  * its name (record 0101). The notebook knows its source by its hash. A text

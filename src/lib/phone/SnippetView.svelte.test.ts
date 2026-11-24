@@ -17,7 +17,7 @@ vi.mock(
 );
 
 // A file is taken in by the core, which the tests have none of: what it says
-// of the file is made here, and what is done with it in the note is the page's.
+// of the file is made here, and what is done with it in the snippet is the page's.
 const taking = vi.hoisted(() => ({ takeFile: vi.fn() }));
 vi.mock('./taking', async (original) => ({
   ...(await original<typeof import('./taking')>()),
@@ -43,7 +43,7 @@ const { FIRST_BOX } = await import('$lib/notebook/model/boxes');
 const { viewsByDom } = await import('$lib/editor/ui.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { places } = await import('./places.svelte');
-const { default: NoteView } = await import('./NoteView.svelte');
+const { default: SnippetView } = await import('./SnippetView.svelte');
 
 let done = () => {};
 afterEach(() => {
@@ -60,15 +60,15 @@ const settle = async () => {
 
 async function setUp(fresh = false) {
   const notebook = new Notebook();
-  const id = notebook.addNote();
-  // As a note read from the disk: nothing to undo yet.
+  const id = notebook.addSnippet();
+  // As a snippet read from the disk: nothing to undo yet.
   notebook.undoManager.clear();
-  // The steps begun anew, as the page begins them when it starts: one note gone to from the notes.
+  // The steps begun anew, as the page begins them when it starts: one snippet gone to from the snippets.
   places.begin();
-  places.go({ at: 'note', note: id, fresh });
+  places.go({ at: 'note', snippet: id, fresh });
   const target = document.createElement('div');
   document.body.append(target);
-  const view = mount(NoteView, { target, props: { notebook, id, fresh } });
+  const view = mount(SnippetView, { target, props: { notebook, id, fresh } });
   flushSync();
   await settle();
   done = () => {
@@ -135,7 +135,7 @@ function blocks(view: EditorView): string[] {
   return out;
 }
 
-describe('a note on the phone', () => {
+describe('a snippet on the phone', () => {
   it('stands with its id, its name, its tags, its box, its text and the row of tools', async () => {
     const { target, id, find, editor } = await setUp();
     expect(target.querySelector(`[data-phone-note="${id}"]`)).toBeTruthy();
@@ -155,10 +155,10 @@ describe('a note on the phone', () => {
     ]);
   });
 
-  it('keeps the name written as the note’s', async () => {
+  it('keeps the name written as the snippet’s', async () => {
     const { notebook, id, find, typeIn } = await setUp();
     typeIn(find<HTMLInputElement>('[data-phone-name]')!, 'A thought ');
-    expect(notebook.note(id)!.name).toBe('A thought');
+    expect(notebook.snippet(id)!.name).toBe('A thought');
   });
 
   it('adds a tag and takes it away, each a step of undo', async () => {
@@ -166,25 +166,25 @@ describe('a note on the phone', () => {
     const field = find<HTMLInputElement>('[data-tag-field]')!;
     typeIn(field, 'owls');
     key(field, 'Enter');
-    expect(notebook.note(id)!.tags).toEqual(['owls']);
+    expect(notebook.snippet(id)!.tags).toEqual(['owls']);
     typeIn(field, 'Homer,');
-    expect(notebook.note(id)!.tags).toEqual(['Homer', 'owls']);
+    expect(notebook.snippet(id)!.tags).toEqual(['Homer', 'owls']);
     find<HTMLButtonElement>('[data-tag="owls"] button')!.click();
     flushSync();
-    expect(notebook.note(id)!.tags).toEqual(['Homer']);
+    expect(notebook.snippet(id)!.tags).toEqual(['Homer']);
     notebook.undo();
     flushSync();
-    expect(notebook.note(id)!.tags).toEqual(['Homer', 'owls']);
+    expect(notebook.snippet(id)!.tags).toEqual(['Homer', 'owls']);
   });
 
-  it('moves the note to another box, and into a new box, by the sheet of the boxes', async () => {
+  it('moves the snippet to another box, and into a new box, by the sheet of the boxes', async () => {
     const { notebook, id, find, press, typeIn } = await setUp();
     const ideas = notebook.addBox('Ideas');
     flushSync();
     await press('[data-phone-box]');
     expect(find(`[data-phone-box-row="${FIRST_BOX}"]`)!.getAttribute('aria-current')).toBe('true');
     await press(`[data-phone-box-row="${ideas}"]`);
-    expect(notebook.note(id)!.box).toBe(ideas);
+    expect(notebook.snippet(id)!.box).toBe(ideas);
     expect(find('[data-phone-boxes]')).toBeNull();
     expect(find('[data-phone-box]')!.textContent).toContain('Ideas');
 
@@ -193,27 +193,27 @@ describe('a note on the phone', () => {
     await press('[data-phone-box-new]');
     const later = notebook.boxes.find((b) => b.name === 'Later');
     expect(later).toBeTruthy();
-    expect(notebook.note(id)!.box).toBe(later!.id);
+    expect(notebook.snippet(id)!.box).toBe(later!.id);
     expect(find('[data-phone-boxes]')).toBeNull();
   });
 
-  it('is deleted from More, goes back to the notes, and comes back by Undo in the line that says it', async () => {
+  it('is deleted from More, goes back to the snippets, and comes back by Undo in the line that says it', async () => {
     const { notebook, id, press } = await setUp();
     await press('[data-phone-more]');
     await press('[data-phone-delete]');
-    expect(notebook.note(id)).toBeUndefined();
+    expect(notebook.snippet(id)).toBeUndefined();
     expect(places.current).toEqual({ at: 'notes' });
     const told = toasts.list.at(-1)!;
     expect(told.message).toBe('Note deleted');
     expect(told.action!.label).toBe('Undo');
     told.action!.run();
-    expect(notebook.note(id)).toBeTruthy();
+    expect(notebook.snippet(id)).toBeTruthy();
   });
 
-  it('goes back where the note is deleted elsewhere while it is shown', async () => {
+  it('goes back where the snippet is deleted elsewhere while it is shown', async () => {
     const { notebook, id } = await setUp();
-    expect(places.current).toMatchObject({ at: 'note', note: id });
-    notebook.deleteNotes([id]);
+    expect(places.current).toMatchObject({ at: 'note', snippet: id });
+    notebook.deleteSnippets([id]);
     flushSync();
     await settle();
     expect(places.current).toEqual({ at: 'notes' });
@@ -230,11 +230,11 @@ describe('a note on the phone', () => {
     await press('[data-phone-more]');
     expect(find<HTMLButtonElement>('[data-phone-redo]')!.disabled).toBe(true);
     await press('[data-phone-tool="undo"]');
-    expect(notebook.note(id)!.tags).toEqual([]);
+    expect(notebook.snippet(id)!.tags).toEqual([]);
     await press('[data-phone-more]');
     expect(find<HTMLButtonElement>('[data-phone-redo]')!.disabled).toBe(false);
     await press('[data-phone-redo]');
-    expect(notebook.note(id)!.tags).toEqual(['owls']);
+    expect(notebook.snippet(id)!.tags).toEqual(['owls']);
     expect(find('[data-phone-redo]')).toBeNull();
   });
 
@@ -258,7 +258,7 @@ describe('a note on the phone', () => {
     flushSync();
     expect(view.state.doc.firstChild!.attrs.kind).toBe('item');
     expect(find('[data-phone-tool="list"]')!.getAttribute('aria-pressed')).toBe('true');
-    expect(notebook.note(id)!.words).toContain('strong');
+    expect(notebook.snippet(id)!.words).toContain('strong');
   });
 
   it('shows the source of words taken in with none, and opens its sheet', async () => {
@@ -275,21 +275,21 @@ describe('a note on the phone', () => {
 
   it('is looked at once shown', async () => {
     const notebook = new Notebook();
-    const id = notebook.addNote({ seen: false });
-    expect(notebook.note(id)!.seen).toBe(false);
+    const id = notebook.addSnippet({ seen: false });
+    expect(notebook.snippet(id)!.seen).toBe(false);
     const target = document.createElement('div');
     document.body.append(target);
-    const view = mount(NoteView, { target, props: { notebook, id } });
+    const view = mount(SnippetView, { target, props: { notebook, id } });
     flushSync();
     done = () => {
       unmount(view);
       target.remove();
     };
-    expect(notebook.note(id)!.seen).toBe(true);
+    expect(notebook.snippet(id)!.seen).toBe(true);
   });
 });
 
-describe('a note on the phone, with pictures and files taken in', () => {
+describe('a snippet on the phone, with pictures and files taken in', () => {
   const photographed = vi.fn();
 
   beforeEach(() => {
@@ -322,7 +322,7 @@ describe('a note on the phone, with pictures and files taken in', () => {
     });
   });
 
-  it('puts a file that is no picture at the end of the note', async () => {
+  it('puts a file that is no picture at the end of the snippet', async () => {
     const { notebook, id, editor, press, choose } = await setUp();
     taking.takeFile.mockResolvedValueOnce(taken('paper.pdf', HASH('b'), false));
     await press('[data-phone-tool="file"]');
@@ -447,7 +447,7 @@ describe('a note on the phone, with pictures and files taken in', () => {
     expect(find<HTMLButtonElement>('[data-phone-tool="photograph"]')!.disabled).toBe(false);
   });
 
-  it('puts nothing and tells nothing where the note is gone while the file is taken in', async () => {
+  it('puts nothing and tells nothing where the snippet is gone while the file is taken in', async () => {
     const { notebook, id, press, choose } = await setUp();
     let free: (value: NotebookFile) => void = () => {};
     taking.takeFile.mockImplementationOnce(
@@ -456,7 +456,7 @@ describe('a note on the phone, with pictures and files taken in', () => {
     await press('[data-phone-tool="photograph"]');
     const pending = choose('photograph', [file('JPEG_1.jpg')]);
     await vi.waitFor(() => expect(taking.takeFile).toHaveBeenCalled());
-    notebook.deleteNotes([id]);
+    notebook.deleteSnippets([id]);
     free(taken('JPEG_1.jpg', HASH('a'), true));
     await pending;
     await settle();
@@ -481,8 +481,8 @@ describe('a note on the phone, with pictures and files taken in', () => {
   });
 });
 
-describe('a note arrived at from outside', () => {
-  it('goes to the notes by the arrow where it is deleted, and the app stays where it is', async () => {
+describe('a snippet arrived at from outside', () => {
+  it('goes to the snippets by the arrow where it is deleted, and the app stays where it is', async () => {
     const leave = vi.fn();
     window.glaukopisAndroid = {
       ground: () => {},
@@ -491,13 +491,13 @@ describe('a note arrived at from outside', () => {
       photographed: () => {},
     };
     const notebook = new Notebook();
-    const id = notebook.addNote();
+    const id = notebook.addSnippet();
     notebook.undoManager.clear();
     places.begin();
-    places.arrive({ at: 'note', note: id });
+    places.arrive({ at: 'note', snippet: id });
     const target = document.createElement('div');
     document.body.append(target);
-    const view = mount(NoteView, { target, props: { notebook, id } });
+    const view = mount(SnippetView, { target, props: { notebook, id } });
     done = () => {
       unmount(view);
       target.remove();
@@ -505,8 +505,8 @@ describe('a note arrived at from outside', () => {
     };
     flushSync();
     await settle();
-    expect(places.current).toMatchObject({ at: 'note', note: id });
-    notebook.deleteNotes([id]);
+    expect(places.current).toMatchObject({ at: 'note', snippet: id });
+    notebook.deleteSnippets([id]);
     flushSync();
     await settle();
     expect(places.current).toEqual({ at: 'notes' });

@@ -1,15 +1,15 @@
 /**
  * The notebook written as Org (`docs/plans/the-notebook.md`, stage 4): one
- * text, `notebook.org` in the notebook's folder, with the pictures its notes
+ * text, `notebook.org` in the notebook's folder, with the pictures its snippets
  * show and the files they hold beside it. A copy to be read, never read
  * back, as a project's readable copy is (`org/folder.ts`).
  *
  * A heading for each box, in its order; under it one for each of its
- * notes, the newest first, with its tags as Org's tags and a drawer of
+ * snippets, the newest first, with its tags as Org's tags and a drawer of
  * properties (its id, when it was made, what became of it); then its
  * pieces: the writer's own as the text of an element is written, a passage
  * as a quotation with its source under it, a picture as a figure, a file as
- * a link to it; and at its foot its links to other notes, as Org's links to
+ * a link to it; and at its foot its links to other snippets, as Org's links to
  * an id.
  */
 
@@ -20,15 +20,15 @@ import { writeBlocks } from '$lib/org/write';
 import { FIRST_BOX } from './model/boxes';
 import type { Notebook } from './model/notebook.svelte';
 import { eachBlock, firstFileName } from './model/pieces';
-import type { NoteRecord, Piece, Source, Went } from './model/types';
+import type { SnippetRecord, Piece, Source, Went } from './model/types';
 import { sourceLabel } from './sources';
 
 /** The notebook as Org, and what goes beside it. */
 export interface NotebookOrg {
   org: string;
-  /** The pictures its notes show, by their hashes: written into `pictures/`. */
+  /** The pictures its snippets show, by their hashes: written into `pictures/`. */
   pictures: string[];
-  /** The files its notes hold, by their hashes, with the name each is written by into `files/`. */
+  /** The files its snippets hold, by their hashes, with the name each is written by into `files/`. */
   files: { hash: string; name: string }[];
 }
 
@@ -36,7 +36,7 @@ export interface NotebookOrg {
 export interface OrgWords {
   title: string;
   firstBox: string;
-  emptyNote: string;
+  emptySnippet: string;
   went: (what: Went['what']) => string;
   source: (source: Source | null) => string;
   /** The key of a reference of the library, where it is known. */
@@ -47,7 +47,7 @@ function interfaceWords(): OrgWords {
   return {
     title: t('notebook-title'),
     firstBox: t('notebook-org-first-box'),
-    emptyNote: t('notebook-empty-note'),
+    emptySnippet: t('notebook-empty-note'),
     went: (what) => t(`notebook-went-${what}`),
     source: sourceLabel,
     key: (reference) => library.get(reference)?.key || null,
@@ -101,10 +101,10 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
     }
     return written;
   };
-  /** How a note is called, as its row in the list calls it: its name, how it begins, or the name of the first file or picture it holds. */
-  const called = (note: NoteRecord | undefined) =>
-    oneLine(note?.name || note?.begins || (note ? firstFileName(note.pieces) : '')) ||
-    words.emptyNote;
+  /** How a snippet is called, as its row in the list calls it: its name, how it begins, or the name of the first file or picture it holds. */
+  const called = (snippet: SnippetRecord | undefined) =>
+    oneLine(snippet?.name || snippet?.begins || (snippet ? firstFileName(snippet.pieces) : '')) ||
+    words.emptySnippet;
 
   /** The line under a quotation: its source, with the address or the key of the reference where it has one. */
   const sourceLine = (passage: string): string => {
@@ -141,13 +141,13 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
   const wentText = (w: Went) =>
     [words.went(w.what), oneLine(w.name ?? ''), w.when].filter(Boolean).join(' · ');
 
-  const noteLines = (note: NoteRecord): string[] => {
-    const tags = [...new Set(note.tags.map(orgTag).filter(Boolean))];
-    const head = `** ${headingWords(called(note))}${tags.length ? ` :${tags.join(':')}:` : ''}`;
+  const snippetLines = (snippet: SnippetRecord): string[] => {
+    const tags = [...new Set(snippet.tags.map(orgTag).filter(Boolean))];
+    const head = `** ${headingWords(called(snippet))}${tags.length ? ` :${tags.join(':')}:` : ''}`;
     const said: [string, string][] = [
-      ['ID', note.id],
-      ['MADE', note.made],
-      ...note.went.map((w, i): [string, string] => [i ? 'WENT+' : 'WENT', wentText(w)]),
+      ['ID', snippet.id],
+      ['MADE', snippet.made],
+      ...snippet.went.map((w, i): [string, string] => [i ? 'WENT+' : 'WENT', wentText(w)]),
     ];
     const width = Math.max(...said.map(([k]) => k.length)) + 3;
     const out = [
@@ -156,7 +156,7 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
       ...said.map(([k, v]) => `${`:${k}:`.padEnd(width)}${v}`.trimEnd()),
       ':END:',
     ];
-    for (const piece of note.pieces) {
+    for (const piece of snippet.pieces) {
       const lines = pieceLines(piece);
       if (lines.length) out.push('', ...lines);
       if (piece.kind !== 'file')
@@ -164,14 +164,14 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
           if (b.kind === 'figure' && b.file) pictures.add(b.file);
         });
     }
-    const links = notebook.linksAt(note.id);
+    const links = notebook.linksAt(snippet.id);
     if (links.length) {
       out.push('');
       for (const link of links) {
-        const other = link.from === note.id ? link.to : link.from;
+        const other = link.from === snippet.id ? link.to : link.from;
         const label = oneLine(link.label);
         out.push(
-          `[[id:${inLink(other)}][${inLink(called(notebook.note(other)))}]]${label ? ` ${label}` : ''}`,
+          `[[id:${inLink(other)}][${inLink(called(notebook.snippet(other)))}]]${label ? ` ${label}` : ''}`,
         );
       }
     }
@@ -182,7 +182,7 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
   for (const box of notebook.boxes) {
     const name = box.name || (box.id === FIRST_BOX ? words.firstBox : '');
     out.push('', `* ${headingWords(name)}`.trimEnd());
-    for (const note of notebook.notesIn(box.id)) out.push('', ...noteLines(note));
+    for (const snippet of notebook.snippetsIn(box.id)) out.push('', ...snippetLines(snippet));
   }
   return {
     org: `${out.join('\n')}\n`,

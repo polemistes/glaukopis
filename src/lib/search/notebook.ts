@@ -4,7 +4,7 @@
  * changes after it, as a project is (`everything.ts`), with what needs only
  * Yjs and the reading of a text (`notebook/model/pieces.ts`), so that the
  * search's worker reads it; never with the class `Notebook`, which is the
- * window's. Each note's name and its text are searched, paragraph by
+ * window's. Each snippet's name and its text are searched, paragraph by
  * paragraph, with the matcher and the options the texts of projects are
  * searched with.
  */
@@ -16,8 +16,8 @@ import { around } from './everything';
 import { Matcher, type SearchOptions } from './matching';
 import { bodyPassages, joined, placeIn, type Joined, type Passage } from './passages';
 
-/** A note, as it is searched. */
-interface NoteRead {
+/** A snippet, as it is searched. */
+interface SnippetRead {
   id: string;
   name: string;
   /** How it is called: its name, how it begins, or the name of the first file or picture it holds. */
@@ -28,17 +28,17 @@ interface NoteRead {
   body: Passage[];
 }
 
-/** The notebook as it is searched: its notes, the newest first. */
+/** The notebook as it is searched: its snippets, the newest first. */
 export interface NotebookRead {
-  notes: NoteRead[];
+  snippets: SnippetRead[];
   /** How many of the changes given could not be applied: the notebook is read only in part. */
   unapplied: number;
 }
 
-/** Something found in a note, with the words around it. */
-export interface NoteFound {
-  note: string;
-  /** How the note is called, as its row in the notebook's list: its name, how it begins, or the name of the first file or picture it holds; empty where it has none. */
+/** Something found in a snippet, with the words around it. */
+export interface SnippetFound {
+  snippet: string;
+  /** How the snippet is called, as its row in the notebook's list: its name, how it begins, or the name of the first file or picture it holds; empty where it has none. */
   called: string;
   part: 'name' | 'text';
   passage: number;
@@ -51,7 +51,7 @@ export interface NoteFound {
 
 export interface NotebookFound {
   count: number;
-  found: NoteFound[];
+  found: SnippetFound[];
 }
 
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -86,7 +86,7 @@ export function readNotebook(state: Uint8Array | null, updates: Uint8Array[]): N
       unapplied++;
     }
   }
-  const notes: NoteRead[] = [];
+  const snippets: SnippetRead[] = [];
   const files = doc.getMap<unknown>('files');
   for (const [id, n] of doc.getMap<unknown>('notes')) {
     if (!(n instanceof Y.Map)) continue;
@@ -101,7 +101,7 @@ export function readNotebook(state: Uint8Array | null, updates: Uint8Array[]): N
           ? [...p.blocks, ...readIn(files.get(p.hash)).map(nameParagraph)]
           : p.blocks,
     );
-    notes.push({
+    snippets.push({
       id,
       name,
       called: name || beginsOf(pieces) || firstFileName(pieces),
@@ -112,8 +112,8 @@ export function readNotebook(state: Uint8Array | null, updates: Uint8Array[]): N
   }
   doc.destroy();
   // The newest first, as the notebook lists them.
-  notes.sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1));
-  return { notes, unapplied };
+  snippets.sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1));
+  return { snippets, unapplied };
 }
 
 /** The words read in an image, line by line, from what the notebook keeps of the file; none where nothing was read. */
@@ -129,7 +129,7 @@ function alone(passages: Passage[]): Joined[] {
 
 /**
  * Searches the notebook. What is found is counted all; so many of it are
- * kept, with the words around them, note by note, the newest first.
+ * kept, with the words around them, snippet by snippet, the newest first.
  */
 export function searchNotebook(
   notebook: NotebookRead,
@@ -143,7 +143,7 @@ export function searchNotebook(
   const matcher = made.matcher;
   const out: NotebookFound = { count: 0, found: [] };
   const put = (
-    found: Omit<NoteFound, 'before' | 'text' | 'after'>,
+    found: Omit<SnippetFound, 'before' | 'text' | 'after'>,
     text: string,
     at: [number, number],
   ) => {
@@ -152,14 +152,15 @@ export function searchNotebook(
     const [before, middle, after] = around(text, at[0], at[1]);
     out.found.push({ ...found, before, text: middle, after });
   };
-  for (const note of notebook.notes) {
-    const base = { note: note.id, called: note.called };
-    for (const hit of matcher.find(note.title.text))
-      put({ ...base, part: 'name', passage: 0, start: hit.start, end: hit.end }, note.title.text, [
-        hit.start,
-        hit.end,
-      ]);
-    for (const j of matcher.acrossParagraphs ? joined(note.body) : alone(note.body)) {
+  for (const snippet of notebook.snippets) {
+    const base = { snippet: snippet.id, called: snippet.called };
+    for (const hit of matcher.find(snippet.title.text))
+      put(
+        { ...base, part: 'name', passage: 0, start: hit.start, end: hit.end },
+        snippet.title.text,
+        [hit.start, hit.end],
+      );
+    for (const j of matcher.acrossParagraphs ? joined(snippet.body) : alone(snippet.body)) {
       if (!j.text) continue;
       for (const hit of matcher.find(j.text)) {
         const a = placeIn(j, hit.start);

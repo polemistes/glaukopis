@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
-   * The pieces of a note, each drawn as the text draws it: words of its own,
+   * The pieces of a snippet, each drawn as the text draws it: words of its own,
    * a passage taken with its source under it, a picture with what is said
    * of it, a file. One drawing for the card of the document pane
-   * (`NoteCard.svelte`) and the card of the surface (`surface/`). Where a
+   * (`SnippetCard.svelte`) and the card of the surface (`surface/`). Where a
    * piece can be dragged, the card says so (`onpiecedown`).
    */
   import { showFormula } from '$lib/figures/math.svelte';
@@ -14,12 +14,12 @@
   import { inlineText } from '$lib/project/model/text';
   import HeldFile from './HeldFile.svelte';
   import type { Notebook } from './model/notebook.svelte';
-  import type { NoteRecord, Piece } from './model/types';
+  import type { SnippetRecord, Piece } from './model/types';
   import { sourceLabel } from './sources';
 
   interface Props {
     notebook: Notebook;
-    note: NoteRecord;
+    snippet: SnippetRecord;
     /** A press on a piece, where a piece can be dragged by itself. */
     onpiecedown?: (event: PointerEvent, index: number) => void;
     /**
@@ -29,7 +29,7 @@
     wide?: boolean;
   }
 
-  let { notebook, note, onpiecedown, wide = false }: Props = $props();
+  let { notebook, snippet, onpiecedown, wide = false }: Props = $props();
 
   /** The text of a piece of words, as the text draws it. */
   function htmlOf(piece: Piece): string {
@@ -73,7 +73,7 @@
 </script>
 
 <div class="pieces">
-  {#each note.pieces as piece, index (`${piece.kind}-${piece.from}`)}
+  {#each snippet.pieces as piece, index (`${piece.kind}-${piece.from}`)}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="piece {piece.kind}"
@@ -94,7 +94,7 @@
         </div>
         {#if said}<div class="said">{said}</div>{/if}
       {:else if piece.kind === 'file'}
-        <!-- Two presses on the file open it, and not the note. -->
+        <!-- Two presses on the file open it, and not the snippet. -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <span ondblclick={(e) => e.stopPropagation()}>
           <HeldFile hash={piece.hash} name={piece.name} />
