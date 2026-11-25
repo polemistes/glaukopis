@@ -3,9 +3,9 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = 同期
-sync-about = プロジェクト、ライブラリ、ノートブック、設定は、デバイス間で同期されます。
-# Under the heading on a device that takes the notes only, a phone.
-sync-about-notes = ノートブックだけが同期されます。
+sync-about = プロジェクト、ライブラリ、スニペット、設定は、デバイス間で同期されます。
+# Under the heading on a device that takes the snippets only, a phone.
+sync-about-notes = スニペットだけが同期されます。
 
 ## Before it is on.
 
@@ -31,7 +31,7 @@ sync-last = 最終同期：{ $when }
 sync-never = まだ同期していません
 sync-offline = サーバーに接続できません。ここで書いたものは保たれ、接続でき次第送られます。
 sync-refused = このデバイスでの同期は停止しました
-# The line over the notes of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
+# The line over the snippets of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
 sync-outdated = 同期するには更新が必要です。
 sync-now = 今すぐ同期
 sync-computers = デバイス
@@ -52,7 +52,7 @@ sync-stop = このデバイスでの同期をやめる
 sync-stop-title = このデバイスでの同期をやめますか？
 sync-stop-message = このデバイスにあるものは、そのままここに残ります。ほかのデバイスで書いたものはここに届かなくなり、ここで書いたものもほかのデバイスに送られなくなります。
 sync-stop-message-alone = このデバイスにあるものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。
-# Where the device that stops is the last, and takes the notes only, a phone: what the server keeps of the rest goes too.
+# Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
 sync-stop-message-alone-notes = このデバイスにあるものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。プロジェクトとライブラリのファイルはこのデバイスにないため、サーバーにあるそれらは削除されます。
 sync-stop-confirm = 同期をやめる
 sync-stop-failed = 同期をやめられませんでした

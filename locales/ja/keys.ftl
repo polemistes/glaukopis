@@ -20,14 +20,14 @@ keys-place-text = マップのテキストの中
 keys-place-writing = 執筆中
 keys-place-library = ライブラリの中
 keys-place-files = ライブラリのファイルの中
-keys-place-notebook = ノートブックの中
+keys-place-notebook = スニペットの中
 
 ## キーがすること
 
 keys-projects = プロジェクト
 keys-library = ライブラリ
 keys-files = ライブラリのファイル
-keys-notebook = ノートブック
+keys-notebook = スニペット
 keys-settings = 設定
 keys-help = ヘルプ
 keys-search-everything = すべてを検索
@@ -43,7 +43,7 @@ keys-side-look = 見た目
 keys-look-type = フォントを変更…
 keys-side-references = 文献
 keys-side-pictures = プロジェクトの画像
-keys-side-notes = ノートブックのノート
+keys-side-notes = スニペット
 keys-side-comments = コメント
 keys-side-chat = チャット
 keys-comment = 選択した箇所、または要素にコメント
@@ -120,19 +120,21 @@ keys-library-find = ライブラリを検索
 keys-library-new = 新しい文献
 keys-library-copy = 選択した文献をコピー
 keys-files-find = ファイルを検索
-keys-notebook-find = ノートを検索
-keys-notebook-new = 新しいノート
+keys-notebook-find = スニペットを検索
+keys-notebook-new = 新しいスニペット
 keys-notebook-undo = 元に戻す
 keys-notebook-redo = やり直す
 keys-notebook-redo-y = やり直す
-keys-notebook-join = 選択したノートを結合
-keys-notebook-divide = カーソルの位置でノートを分割、または選択範囲を取り出す
+keys-notebook-join = 選択したスニペットを結合
+keys-notebook-divide = カーソルの位置でスニペットを分割、または選択範囲を取り出す
+keys-notebook-stack = 選択したものをスタックにまとめる
+keys-notebook-take-apart = 選択したスタックを解除
 keys-notebook-whole = キャンバス全体を表示
 keys-notebook-closer = 拡大
 keys-notebook-farther = 縮小
 keys-notebook-go = カードからカードへ移動
-keys-notebook-open = 選択したノートを開く
-keys-notebook-note-window-send = ノートのウィンドウで：ノートブックへ送る
+keys-notebook-open = 選択したスニペットを開く
+keys-notebook-note-window-send = スニペットのウィンドウで：スニペットへ送る
 keys-list-undo = フォルダーとプロジェクトへの操作を元に戻す
 keys-list-redo = フォルダーとプロジェクトへの操作をやり直す
 
@@ -166,8 +168,8 @@ keys-viewer-last = 最後のページ
 keys-viewer-tab-next = 次のタブ
 keys-viewer-tab-previous = 前のタブ
 keys-viewer-bookmark = この場所をブックマーク
-# From a file to the notebook (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = ノートブックへ送る
+# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
+keys-viewer-to-notebook = スニペットへ送る
 # 印刷（docs/plans/printing.md、記録 0075）。
 keys-print = 印刷
 # Export and print from the bar of a side (record 0091).

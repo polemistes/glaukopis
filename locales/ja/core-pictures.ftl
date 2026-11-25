@@ -16,5 +16,8 @@ core-pictures-unnamed = 画像
 core-pictures-edited = 編集済み
 # 同じく：「plate (縮小).jpg」。
 core-pictures-smaller = 縮小
+# Likewise, of a copy without what the image says of itself, where and when
+# it was taken and with what: "plate (without details).jpg".
+core-pictures-without-details = 情報削除済み
 core-pictures-not-editable = 描画（SVG）にはピクセルがないため、編集できません
 core-pictures-nothing-changed = 何も変更されていません
