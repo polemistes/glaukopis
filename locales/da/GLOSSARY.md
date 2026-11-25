@@ -459,17 +459,18 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
   igen) — Som dokumentet; *an empty field* — Tomt felt: som dokumentet har
   det
 - **set by hand** — sat for hånd (dansk idiom; ikke »manuelt«)
-- **Clear formatting** — Ryd formatering; **Clear the note** — Ryd notatet.
+- **Clear formatting** — Ryd formatering; **Clear the snippet** — Ryd udklippet.
   »Ryd« er ordet for *clear* i de ældre filer (Ryd søgningen, Ryd filtrene).
 - **Highlight** (farven bag ord, som fra en overstregningstusch) —
   fremhævning, som før; farverne: Ingen, Gul, Grøn, Blå, Lyserød, Orange,
   Lilla, Grå, En anden…; knappen: Fremhævningsfarve
-- **a later version** (et projekt eller en notesbog skrevet af en nyere
+- **a later version** (et projekt eller udklip skrevet af en nyere
   version af Glaukopis, end den, der kører) — en nyere version, som i
   core-projectfile-later; *Written in by a later version* — Skrevet i med en
   nyere version
-- **the notebook** i bibliotekets valg mellem referencer, notesbog og
-  filer — Notesbog (notesbogen), som i shell-notebook
+- **the notebook** — afløst af Udklip, se *Nyt: Udklip og bunker* nedenfor;
+  »notesbog« siges ikke mere om Glaukopis (kun om Jupyter-notesbøger i
+  core-import).
 
 ## Nyt i 0.2.15 (2026-11-23)
 
@@ -513,14 +514,58 @@ Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
 - **written in on two devices while they were apart** — Der blev skrevet i
   »X« på to enheder, mens de var uden forbindelse med hinanden; *the devices
   met* — enhederne mødtes (efter »Siden«).
-- **Photograph** (knappen, der åbner kameraet) — Tag billede; **Picture or
-  file** — Billede eller fil.
+- **Photograph** (knappen, der åbner kameraet) — Tag billede; **Picture**
+  (knappen, der åbner systemets billedvælger; hed før *Picture or file*) —
+  Billede.
 - **Breaks and whitespace** — Skift og mellemrum; **Enter key** —
   Enter-tasten, med valgene Afsnitsskift og Linjeskift.
 - **Reset** (en ændring i Udseende) — Nulstil.
 - **what another app shared** (kernens beskeder, der står efter andre ord og
   derfor begynder med lille bogstav) — intet blev delt; { $name } kunne
   ikke læses.
+
+## Nyt: Udklip og bunker (2026-11-25)
+
+Notesbogen er blevet til *Snippets* (stadie 1 til 7 af planen
+`docs/plans/snippets-and-stacks.md`). Hvor dette afsnit og et ældre siger
+noget forskelligt, gælder dette.
+
+- **Snippets** (stedet i biblioteket mellem Referencer og Filer, for alt, der
+  samles uden for alle projekter) — Udklip, med stort, som *Referencer* og
+  *Filer*: »Til Udklip«, »Åbn Udklip«, »i Udklip«. Det hed før *Notesbog*, og
+  ingen ord for helheden vises nu.
+- **snippet** (én ting, der er samlet: en tekst eller et billede) — et udklip
+  (udklippet, flere udklip, udklippene; intetkøn, ingen flertalsendelse, så
+  *one* og *other* ser ens ud bortset fra »Ét udklip«). Ordet kommer fra
+  udklipsbogen, hvor man klipper ud af aviser og husker, hvor det stod: et
+  udklip husker, hvor det kom fra. *text snippet* — tekstudklip; *image
+  snippet* — billedudklip, hvor det siges. Aldrig »notat«: *notat* er
+  notatet på en reference, og *note* i en tekst er en fodnote eller
+  slutnote. De andre programmers notater, der importeres (Evernote, Joplin,
+  …), hedder stadig notater, og det, der bliver af dem, er udklip.
+- **box** (hvor udklip ligger: en flade at sortere dem på, eller en liste) —
+  boks (boksen, bokse, boksene), som de danske filer altid har sagt det.
+  Ikke et diagrams boks, som er sådan, et element tegnes.
+- **stack** (udklip og bunker i rækkefølge, med bunker i sig) — bunke
+  (bunken, bunker, bunkerne). *Stack* som kommando — Lav bunke; *Take
+  apart* — Skil ad; *Fold* / *Unfold* — Fold sammen / Fold ud. Ikke
+  »samling«: *samling* er bibliotekets *collection*, og en bunke ligger i
+  en boks, ikke i biblioteket.
+- **collected** (udklippets tid og den, der samlede det) — Indsamlet / Indsamlet
+  af, som filteret altid har sagt det; ikke »samlet«, som også er et
+  tillægsord for *i alt*.
+- **About / From** (listerne under et udklip) — Om / Fra; **How** (måden et
+  udklip kom på) — Hvordan, også for *Came*; **Turned** (hvilken vej
+  kameraet blev holdt) — Drejet; **Writer** (skribentens navn på telefonen)
+  — Skribent.
+- **Photographs** (telefonens indstillinger og kamera) — billeder, som
+  knappen *Tag billede* siger det; ét ord for fotografi, billede og
+  *picture*. *Longest side, in pixels* — Længste side, i pixel.
+- **Without its details** (en kopi af et billede uden det, filen siger om
+  sig selv: hvornår og hvor det blev taget, med hvad og af hvem) — Uden sine
+  oplysninger; navnet på kopien: »uden oplysninger«.
+- **web view** (det, systemets vindue tegnes med) — webvisning; *Software
+  Update* — Softwareopdatering (macOS' eget danske navn).
 
 ## Navne, der ikke oversættes
 
