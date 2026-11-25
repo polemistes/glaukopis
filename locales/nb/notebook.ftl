@@ -308,7 +308,7 @@ notebook-pane-open = Åpne Snutter
 notebook-pane-unread = Snuttene kunne ikke leses
 notebook-pane-empty = Ingen snutter ennå
 notebook-pane-nothing-found = Ingen snutter har disse ordene
-notebook-pane-drag = Dra en snutt inn i teksten.
+notebook-pane-drag = Dra en snutt eller en bunke inn blant elementene, eller inn i en tekst.
 notebook-pane-used = Brukt i dette prosjektet
 notebook-pane-put-into-text = Sett inn i teksten
 # A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
