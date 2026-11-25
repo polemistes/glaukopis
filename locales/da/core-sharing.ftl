@@ -44,7 +44,7 @@ core-sharing-project-full = Der er ikke plads til filen: ét projekts filer må 
 ## devices, which it keeps together as what it calls a home.
 
 core-sharing-no-home = Serveren opbevarer ikke længere det, disse enheder synkroniserer.
-# The texts of a project, the notebook or the library use something this version does not know.
+# The texts of a project, the snippets or the library use something this version does not know.
 core-sharing-later = Noget blev skrevet på en anden enhed med en nyere version af Glaukopis. Opdater denne for at synkronisere det.
 core-sharing-home-not-admitted = Serveren lukker ikke længere denne enhed ind: den kan være fjernet fra dem, der synkroniseres.
 core-sharing-home-full = Serveren synkroniserer enhederne for så mange personer, som den er sat op til.
@@ -57,7 +57,7 @@ core-sharing-bad-document = Dokumentets id er ikke et, serveren kan bruge.
 core-sharing-many-documents = Serveren opbevarer så mange dokumenter for disse enheder, som den må.
 core-sharing-not-an-exchange = Serveren kunne ikke læse det, der blev sendt.
 core-sharing-unreadable-change = En ændring, der blev sendt, kunne ikke læses.
-core-sharing-document-too-large = Et projekt, notesbogen eller biblioteket ville blive større, end denne server opbevarer.
+core-sharing-document-too-large = Et projekt, udklippene eller biblioteket ville blive større, end denne server opbevarer.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = Der er ikke plads til filen: de filer, der synkroniseres, må tilsammen højst fylde { $most } på denne server.
 
