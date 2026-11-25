@@ -7,15 +7,86 @@
 // source (what the document holds is read by the page's test hook, `__glaukopisNotebook.read`);
 // back in the file, with nothing selected, the button lets a part of the page be marked (a
 // crosshair layer over the pages, the button pressed), and a rectangle dragged on the page is an
-// image snippet, with the same source; Escape gives a marking up; a PDF with no reference (shape.pdf) gives its own name as
+// image snippet, with the same source, kept as a PNG as nothing is set; Settings › Snippets
+// then has PNG chosen, JPEG is chosen there with its quality set to 80 (written into the
+// settings), and a part marked of a picture with grain, which a JPEG is smaller than its PNG of,
+// is an image snippet kept as a JPEG, a file whose first bytes are a JPEG's, named with .jpg
+// (the images Glaukopis cuts out follow that setting, stage 5 of docs/plans/snippets-and-stacks.md);
+// Escape gives a marking up; a PDF with no reference (shape.pdf) gives its own name as
 // the source, and the page with it (p. 1 in the line under the source); the reader of the
 // library's files has the button too; no errors in the page. Screenshots into
 // e2e/output/notebook-from-file-<n>-<what>.png.
 
-import { readFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { deflateSync } from 'node:zlib';
 import { App, root, sleep } from './harness.mjs';
+
+/** The CRC-32 a PNG puts after each of its chunks. */
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+}
+
+/**
+ * A PNG of colour that does not repeat, as a photograph is, 8 bits of each of red, green and blue: a
+ * gradient with grain, which a PNG holds in many bytes and a JPEG of 80 in far fewer.
+ */
+function grainPng(width, height) {
+  const rows = [];
+  let seed = 1;
+  for (let y = 0; y < height; y++) {
+    const row = Buffer.alloc(1 + width * 3);
+    for (let x = 0; x < width; x++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const base = Math.floor((x / width) * 100 + (y / height) * 100);
+      row[1 + x * 3] = base + ((seed >>> 24) & 31);
+      row[2 + x * 3] = base + ((seed >>> 19) & 31);
+      row[3 + x * 3] = base + ((seed >>> 14) & 31);
+    }
+    rows.push(row);
+  }
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(width, 0);
+  head.writeUInt32BE(height, 4);
+  head[8] = 8;
+  head[9] = 2;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk('IHDR', head),
+    pngChunk('IDAT', deflateSync(Buffer.concat(rows))),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+/** The first file in the folder the store keeps a file by its hash in, wherever under `dir` that lies; none where there is none. */
+function storedFile(dir, hash) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const at = join(dir, entry.name);
+    if (entry.name === hash) {
+      const name = readdirSync(at).find((n) => !n.startsWith('.'));
+      return name ? join(at, name) : null;
+    }
+    const found = storedFile(at, hash);
+    if (found) return found;
+  }
+  return null;
+}
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -38,6 +109,9 @@ async function until(what, test, ms = 8000) {
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-from-file-'));
 const structure = join(root, 'e2e/fixtures/structure.pdf');
 const shape = join(root, 'e2e/fixtures/shape.pdf');
+const grainDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-grain-'));
+const grain = join(grainDir, 'grain.png');
+writeFileSync(grain, grainPng(400, 300));
 const side = '[data-file-side]';
 const ADDED = 'Added to Snippets';
 
@@ -250,8 +324,77 @@ try {
     picture?.sources.length === 1 && picture.sources[0] === wordsSnippet?.sources[0],
     JSON.stringify([picture?.sources, wordsSnippet?.sources]),
   );
+  check(
+    'as nothing is set, the part is kept as a PNG',
+    picture?.image?.extension === 'png' && picture.image.name.endsWith('.png'),
+    JSON.stringify(picture?.image),
+  );
   await sleep(600);
   await app.screenshot('notebook-from-file-4-picture');
+
+  // ---- Settings › Snippets: the images cut out are kept as a JPEG of 80 ----
+  const savedImages = () => {
+    try {
+      return JSON.parse(readFileSync(join(dataDir, 'settings.json'), 'utf8')).snippetImages ?? null;
+    } catch {
+      return null;
+    }
+  };
+  await app.keys(['Control', ',']);
+  await app.waitForText('dialog[open] header h2', 'Settings');
+  await app.waitFor('[data-snippets] [data-snippet-images]', 5000);
+  await app.exec(`document.querySelector('[data-snippets]').scrollIntoView({ block: 'center' }); return null;`);
+  const chosen = () =>
+    app.exec(
+      `return Array.from(document.querySelectorAll('[data-snippet-images] [role="radio"]')).filter((b) => b.getAttribute('aria-checked') === 'true').map((b) => b.textContent.trim()).join()`,
+    );
+  check('Settings › Snippets has PNG chosen, as nothing is set, and no quality', (await chosen()) === 'PNG' && !(await app.exists('[data-snippet-quality]')), await chosen());
+  await app.clickText('[data-snippet-images] [role="radio"]', 'JPEG');
+  await app.waitFor('[data-snippet-quality]', 3000);
+  const standard = await app.exec(`return document.querySelector('[data-snippet-quality]').value`);
+  check('JPEG chosen shows its quality, 90 where none is set', (await chosen()) === 'JPEG' && standard === '90', `${await chosen()} ${standard}`);
+  await app.click('[data-snippet-quality]');
+  await app.keys(['Control', 'a']);
+  await app.keys('80');
+  await app.press('Tab');
+  await until('the setting written', () => {
+    const now = savedImages();
+    return now?.format === 'jpeg' && now.quality === 80;
+  }, 6000).catch(() => {});
+  check('JPEG of 80 is written into the settings', savedImages()?.format === 'jpeg' && savedImages()?.quality === 80, JSON.stringify(savedImages()));
+  await app.screenshot('notebook-from-file-4a-jpeg-set');
+  await app.press('Escape');
+  await app.waitGone('dialog[open]');
+
+  // ---- a part marked of a picture with grain is kept as a JPEG ----
+  const grainTaken = await invoke(app, 'files_take_in', { paths: [grain], folder: null, structure: true, ticket: null });
+  const grainHash = grainTaken.files.find((f) => f.name.startsWith('grain'))?.hash ?? '';
+  check('a picture with grain is taken into the library', !!grainHash);
+  await app.go(fileRoute);
+  await app.waitFor(side, 10000);
+  await quiet(app);
+  await app.execAsync(`window.__glaukopisViewer.show(arguments[0]);`, grainHash);
+  const canvasOf = `${side} [data-viewer-image] canvas`;
+  await until('the picture drawn', () => app.exec(`const c = document.querySelector(arguments[0]); return c?.dataset.drawn ? c.width : 0`, canvasOf), 15000);
+  await app.exec('getSelection().removeAllRanges()');
+  await app.click(`${side} [data-viewer-notebook]`);
+  await app.waitFor(`${side} [data-mark-part]`, 3000);
+  // A part of the picture, around its middle.
+  await app.drag(canvasOf, { dx: 140, dy: 90 }, { fromX: -70, fromY: -45 });
+  await told(app);
+  await showNote(app);
+  const jpeg = await snippetShown(app);
+  check(
+    'with JPEG of 80 set, the part marked is an image snippet kept as a JPEG, named with .jpg',
+    jpeg?.kind === 'image' && jpeg.image?.extension === 'jpg' && jpeg.image.name.endsWith('.jpg'),
+    JSON.stringify(jpeg?.image),
+  );
+  const stored = jpeg?.image?.hash ? storedFile(dataDir, jpeg.image.hash) : null;
+  const head = stored ? readFileSync(stored).subarray(0, 3) : Buffer.alloc(0);
+  check('and the file the store keeps is a JPEG', head.equals(Buffer.from([0xff, 0xd8, 0xff])), `${stored} ${head.toString('hex')}`);
+  check('while the part kept before is as it was, a PNG', !!picture?.image?.hash && !!storedFile(dataDir, picture.image.hash)?.endsWith('.png'));
+  await sleep(600);
+  await app.screenshot('notebook-from-file-4b-jpeg');
 
   // ---- a file of no reference: its own name, and the page ----
   await app.go(fileRoute);
@@ -302,6 +445,7 @@ try {
 } finally {
   await app.close().catch(() => {});
   if (!process.env.GLAUKOPIS_E2E_KEEP) {
+    rmSync(grainDir, { recursive: true, force: true });
     rmSync(dataDir, { recursive: true, force: true });
     rmSync(`${dataDir}-config`, { recursive: true, force: true });
   }
