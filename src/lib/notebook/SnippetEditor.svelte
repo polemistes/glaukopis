@@ -80,6 +80,7 @@
     figure: 'notebook-went-figure',
     reference: 'notebook-went-reference',
     file: 'notebook-went-file',
+    element: 'notebook-went-element',
   } as const;
 
   /** Gives the name field the focus. */

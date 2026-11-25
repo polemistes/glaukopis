@@ -460,8 +460,26 @@ async function picturesToLibrary(notebook: Notebook, hashes: Set<string>): Promi
   return failed;
 }
 
+/**
+ * Puts the pictures the blocks show that the notebook alone holds among the
+ * library's files, with where they came from (as a text takes them, and a
+ * map). Gives those that could not be, which are said, and whose figures
+ * are to be left out.
+ */
+export function picturesIntoLibrary(notebook: Notebook, blocks: Block[]): Promise<Set<string>> {
+  return picturesToLibrary(
+    notebook,
+    new Set([...picturesIn(blocks)].filter((h) => heldAlone(notebook, h))),
+  );
+}
+
+/** The blocks of a snippet as they go out of it: what its pieces hold, files that are no pictures left out. */
+export function blocksOfSnippet(snippet: SnippetRecord): Block[] {
+  return snippet.pieces.flatMap((p) => (p.kind === 'file' ? [] : p.blocks));
+}
+
 /** The blocks without the figures of these pictures. */
-function withoutPictures(blocks: Block[], hashes: Set<string>): Block[] {
+export function withoutPictures(blocks: Block[], hashes: Set<string>): Block[] {
   if (!hashes.size) return blocks;
   return blocks.flatMap((b): Block[] => {
     if (b.kind === 'figure') return hashes.has(b.file) ? [] : [b];

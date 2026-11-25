@@ -35,6 +35,7 @@ notebook-went-quotation = sitat
 notebook-went-figure = bilde
 notebook-went-reference = referanse
 notebook-went-file = fil
+notebook-went-element = element
 notebook-shown-as = Vises som
 notebook-surface = Flate
 notebook-list = Liste
@@ -319,6 +320,7 @@ notebook-pane-reference-not-made = { $source } kunne ikke legges til i bibliotek
 notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene i biblioteket
 notebook-pane-file-not-into-text = En fil kan ikke settes inn i en tekst
 notebook-pane-not-into-text = Snutten kunne ikke settes inn i teksten
+notebook-pane-not-into-map = Snuttene kunne ikke settes inn i kartet
 
 ## Vinduet for en egen snutt (record 0109)
 
