@@ -24,19 +24,19 @@ core-sync-remove-self = Den här enheten tas bort genom att synkroniseringen sto
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = ”{ $name }” kunde inte synkroniseras. { $why }
-core-sync-problem-notebook = Anteckningsboken kunde inte synkroniseras. { $why }
+core-sync-problem-notebook = Snuttarna kunde inte synkroniseras. { $why }
 core-sync-problem-library = Biblioteket kunde inte synkroniseras. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = ”{ $name }” är större än vad servern tar emot (högst { $most } MB) och finns inte på dina andra enheter.
-# The server has no room for more files: how many files on this device were not sent for that, those of the notes apart (core-sync-server-full-notes). Said for as long as it is so.
+# The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
 core-sync-server-full = { $count ->
     [one] Servern är full. En fil finns inte på dina andra enheter.
    *[other] Servern är full. { $count } filer finns inte på dina andra enheter.
 }
-# The same of the files that notes hold, pictures above all, said before the others.
+# The same of the files that snippets hold, pictures above all, said before the others.
 core-sync-server-full-notes = { $count ->
-    [one] Servern är full. En fil i dina anteckningar finns inte på dina andra enheter.
-   *[other] Servern är full. { $count } filer i dina anteckningar finns inte på dina andra enheter.
+    [one] Servern är full. En fil i dina snuttar finns inte på dina andra enheter.
+   *[other] Servern är full. { $count } filer i dina snuttar finns inte på dina andra enheter.
 }
 core-sync-file-not-sent = ”{ $name }” kunde inte skickas till servern. { $why }
 core-sync-file-not-fetched = ”{ $name }” kunde inte hämtas från servern. { $why }
