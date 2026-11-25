@@ -191,6 +191,7 @@
     tabindex="-1"
     aria-selected={selected.has(row.id)}
     data-note={row.kind === 'snippet' ? row.id : undefined}
+    data-kind={row.kind === 'snippet' ? row.snippet.kind : undefined}
     data-stack-row={row.kind === 'stack' ? row.id : undefined}
     data-depth={row.depth}
     data-unseen={row.kind === 'snippet' && !row.snippet.seen ? '' : undefined}
