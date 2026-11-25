@@ -103,6 +103,8 @@ ocr-picture-map = Fanne un elemento
 
 ocr-settings-looking = Ricerca…
 ocr-settings-missing = Non trovato. Serve per leggere il testo da scansioni e immagini. Installa tesseract con il gestore dei pacchetti del tuo sistema, con i dati delle lingue che leggi (su Arch tesseract-data-ita per l'italiano, tesseract-data-eng per l'inglese, tesseract-data-grc per il greco antico, …), oppure di' qui sotto dove si trova.
+# The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
+ocr-settings-needs-newer-system = La versione di Tesseract trovata richiede macOS { $least } o più recente. Serve solo per leggere il testo in scansioni e immagini.
 ocr-settings-by-itself = Trovato da sé
 ocr-settings-where = Dove si trova Tesseract
 ocr-settings-look-failed = Non si è potuto cercare Tesseract
