@@ -9,7 +9,12 @@
   "menuSelection": { "message": "Add the selection to Snippets" },
   "menuImage": { "message": "Add the image to Snippets" },
   "menuRegion": { "message": "Add a part of the page as a picture…" },
+  "menuRegionAgain": { "message": "Cut the same area again" },
   "signDone": { "message": "Added to Snippets" },
+  "signLeftOut": {
+    "message": "Added to Snippets. Images left out: $COUNT$",
+    "placeholders": { "count": { "content": "$1" } }
+  },
   "reasonNotSetUp": {
     "message": "Glaukopis is not set up for Firefox: Settings › Firefox in Glaukopis sets it up."
   },
@@ -18,6 +23,7 @@
   },
   "reasonPageClosed": { "message": "This page does not let itself be read." },
   "reasonNothing": { "message": "Nothing is selected." },
+  "reasonNoArea": { "message": "No part of this page has been marked yet." },
   "reasonNoImage": { "message": "The image could not be read." },
   "reasonTooLarge": { "message": "It is too large." },
   "reasonNotAPicture": { "message": "The picture could not be read." },

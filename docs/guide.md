@@ -1853,14 +1853,26 @@ the page it came from:
 
 | In Firefox | What becomes a snippet |
 | --- | --- |
-| The owl's button in the bar, or **Ctrl+Alt+N** | The page: a snippet named by its title, with the page's text as it reads, since pages disappear. With words selected, the selection instead |
+| The owl's button in the bar, or **Ctrl+Alt+N** | The page whole, since pages disappear: a stack named by its title, of its texts in their order, each named by the heading it stands under, with its images between them. With words selected, the selection instead |
 | The right button on a page or a selection | **Add the page to Snippets**, **Add the selection to Snippets** |
 | The right button on an image | **Add the image to Snippets** |
 | The right button, **Add a part of the page as a picture…**, or **Ctrl+Alt+P** | The part you then mark with the pointer, as a picture. **Escape** gives it up |
+| The right button, **Cut the same area again**, or **Ctrl+Alt+A** | The part marked last in this tab, cut again without marking: for the pages of a book turned one at a time. Every cut of one marked part lies in one stack, named by the page |
 
 The keys are Firefox's to change: `about:addons`, the gear, **Manage
 Extension Shortcuts**. There a key can also be given to **Add the page to
 Snippets**, which takes the page whole though words are selected.
+
+Many pages do not let their images be taken. The page whole then comes
+without those, and the button says how many were left out. A part marked
+is forgotten when the tab is closed or goes to another page; **Cut the same
+area again** then says that nothing is marked.
+
+With what it takes, the plugin keeps what the page says of itself, as far
+as it says it: who wrote it, when it was published, the name of the site,
+its language and a DOI. Of a selection it keeps the address that leads
+back to the very words on the page, and of an image its own address and
+the caption under it. All of it stands under **About** of the snippet.
 
 The button shows a tick for a moment when the thing was handed over, and
 an exclamation mark, with the reason when you rest the pointer on it, when
@@ -2016,7 +2028,10 @@ back** puts it back.
 **About** says when the snippet was collected, the way it came (written
 here, pasted, a file, from Firefox, the window of a snippet, shared on a
 phone, read in a file, imported), the device it was collected on and who
-collected it, and what else is known of it, as far as each is known. It
+collected it, and what else is known of it, as far as each is known: of
+what came from a page of the web, what the page said of itself (author,
+when it was published, site, language, DOI), the address of the words
+selected and of an image. It
 stays in Snippets: nothing of it goes into a project.
 
 ### Finding snippets

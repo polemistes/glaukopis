@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_name__",
   "description": "__MSG_description__",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "default_locale": "en",
   "homepage_url": "https://www.robertemilberge.no/glaukopis/",
   "icons": {
@@ -30,11 +30,15 @@
       "suggested_key": { "default": "Ctrl+Alt+P" },
       "description": "__MSG_menuRegion__"
     },
+    "add-region-again": {
+      "suggested_key": { "default": "Ctrl+Alt+A" },
+      "description": "__MSG_menuRegionAgain__"
+    },
     "add-page": {
       "description": "__MSG_menuPage__"
     }
   },
-  "permissions": ["activeTab", "contextMenus", "scripting", "nativeMessaging"],
+  "permissions": ["activeTab", "contextMenus", "scripting", "nativeMessaging", "storage"],
   "browser_specific_settings": {
     "gecko": {
       "id": "notebook@glaukopis",

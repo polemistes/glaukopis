@@ -185,6 +185,27 @@ export interface About {
   pixels?: { width: number; height: number };
   /** Of a photograph, which way the camera was held: its Exif orientation, 1 to 8. */
   turned?: number;
+  /** Of what came from a page of the web, what the page said of itself, and what more was found of what was taken. */
+  page?: AboutPage;
+}
+
+/**
+ * What a page of the web said of itself in its head, and of what was taken
+ * from it what more the plugin found: each where it was said.
+ */
+export interface AboutPage {
+  author?: string;
+  /** When it was published, as the page wrote it. */
+  published?: string;
+  /** The name of the site. */
+  site?: string;
+  /** Its language, as its tag says it. */
+  language?: string;
+  doi?: string;
+  /** Of a selection, the page's address that leads back to its very words (a text fragment). */
+  back?: string;
+  /** Of an image, its own address. */
+  image?: string;
 }
 
 /**

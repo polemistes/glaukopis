@@ -387,6 +387,32 @@ pub struct InboxItem {
     /// the thing names it by. A file that could not be taken in is left out,
     /// and logged.
     pub files: Vec<NotebookFile>,
+    /// What the plugin said of the page: what its head says, and of a
+    /// selection or an image what it found. Empty for the rest.
+    pub meta: inbox::Meta,
+    /// Of a part of a page cut as a picture, the name of the area it was
+    /// cut by, the same for every cut of it; empty for the rest.
+    pub series: String,
+    /// Of a page whole, its texts and its images in their order, each
+    /// image's picture taken into the store. An image whose picture could
+    /// not be taken in has none, and is logged.
+    pub parts: Vec<TakenPart>,
+}
+
+/// A part of a page whole, as it is taken out of the inbox: a text, or an
+/// image with its picture taken into the store as a picture of a note.
+#[derive(Debug, Serialize)]
+pub struct TakenPart {
+    pub kind: inbox::PartKind,
+    /// Of a text, the heading it stands under; of an image, the name of its file on the page.
+    pub name: String,
+    pub text: String,
+    pub html: String,
+    pub alt: String,
+    pub caption: String,
+    /// Of an image, its own address.
+    pub src: String,
+    pub image: Option<NotebookFile>,
 }
 
 /// The event by which one window is told that something lies in the inbox.
@@ -419,8 +445,40 @@ fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
         inbox::Kind::Shared => held(state, id, &collected.files, false),
         _ => Vec::new(),
     };
-    let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _ } = collected;
-    Ok(InboxItem { id: id.to_owned(), kind, url, title, when, text, html, alt, image, doc, files })
+    let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _, from_page } = collected;
+    let inbox::FromPage { meta, series, parts } = from_page;
+    let parts = parts.into_iter().map(|part| taken_part(state, id, part)).collect();
+    Ok(InboxItem { id: id.to_owned(), kind, url, title, when, text, html, alt, image, doc, files, meta, series, parts })
+}
+
+/// A part of a page whole in the inbox, its picture taken into the store
+/// where it is an image, by the name of its file made a PNG's (the plugin
+/// hands every image over as PNG). One that cannot be taken in has none,
+/// and the rest go on.
+fn taken_part(state: &AppState, id: &str, part: inbox::Part) -> TakenPart {
+    let image = part.picture.and_then(|n| {
+        let taken = state.inbox.picture_of(id, n).and_then(|bytes| {
+            let name = picture_name(&part.name);
+            let mut library = state.library();
+            let file = library.notebook_take_image(&name, &bytes)?;
+            let shown = shown(&mut library, &file.hash);
+            let facts = kept_facts(library.dir(), &file);
+            Ok(NotebookFile { file, shown, facts })
+        });
+        taken
+            .inspect_err(
+                |error| tracing::warn!(%error, id, n, "a picture of a page in the inbox could not be taken in"),
+            )
+            .ok()
+    });
+    let inbox::Part { kind, name, text, html, alt, caption, src, picture: _ } = part;
+    TakenPart { kind, name, text, html, alt, caption, src, image }
+}
+
+/// The name a picture of a part is taken in by: the name of its file with the extension of a PNG, else `PICTURE_NAME`.
+fn picture_name(name: &str) -> String {
+    let stem = std::path::Path::new(name.trim()).file_stem().and_then(|s| s.to_str()).unwrap_or("").trim();
+    if stem.is_empty() { PICTURE_NAME.to_owned() } else { format!("{stem}.png") }
 }
 
 /// The files a note or a thing shared in the inbox holds, taken into the
@@ -636,6 +694,7 @@ mod tests {
             name: name.into(),
             doc: serde_json::Value::Null,
             files: Vec::new(),
+            from_page: Default::default(),
         }
     }
 
@@ -720,6 +779,47 @@ mod tests {
                 crate::starting::Opening::Failed(error) => panic!("the data folder was not opened: {error}"),
             }
         }
+    }
+
+    #[test]
+    fn a_page_whole_in_the_inbox_is_taken_with_each_picture_of_its_parts_into_the_store() {
+        use glaukopis_core::notebook::inbox::{Part, PartKind};
+        let tmp = tempfile::tempdir().unwrap();
+        let state = run(&tmp.path().join("data"));
+        let part = |kind, name: &str, picture| Part {
+            kind,
+            name: name.into(),
+            text: if kind == PartKind::Text { "They hunt at night.".into() } else { String::new() },
+            html: String::new(),
+            alt: String::new(),
+            caption: String::new(),
+            src: String::new(),
+            picture,
+        };
+        let mut whole = collected(Kind::Page, "");
+        whole.from_page.parts = vec![
+            part(PartKind::Text, "Owls", None),
+            part(PartKind::Image, "owl.jpg", Some(1)),
+            part(PartKind::Image, "", Some(2)),
+            // Its picture is not there: it has none, and the rest are taken.
+            part(PartKind::Image, "gone.png", Some(3)),
+        ];
+        let pictures =
+            vec![include_bytes!("../../icons/32x32.png").to_vec(), include_bytes!("../../icons/64x64.png").to_vec()];
+        state.inbox.put_with_pictures(&whole, None, &pictures).unwrap();
+        let items = take_all(&state);
+        assert_eq!(items.len(), 1);
+        let parts = &items[0].parts;
+        assert_eq!(parts.len(), 4);
+        assert_eq!((parts[0].kind, parts[0].name.as_str(), parts[0].image.is_none()), (PartKind::Text, "Owls", true));
+        let first = parts[1].image.as_ref().expect("the first picture was taken into the store");
+        assert_eq!(first.file.name, "owl.png");
+        assert!(first.shown.is_some(), "a picture a figure can show");
+        let second = parts[2].image.as_ref().expect("the second picture was taken into the store");
+        assert_eq!(second.file.name, PICTURE_NAME);
+        assert_ne!(first.file.hash, second.file.hash);
+        assert!(parts[3].image.is_none());
+        assert!(state.inbox.ids().is_empty(), "taken, and gone from the inbox");
     }
 
     #[test]

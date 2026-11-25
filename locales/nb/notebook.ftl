@@ -341,3 +341,13 @@ notebook-ways-in-put = { $count ->
 }
 # Said when a file that came into Snippets and is neither text nor image could not be put in Files.
 notebook-ways-in-not-put = { $name } kunne ikke legges i Filer
+
+## The plugin
+
+notebook-about-author = Forfatter
+notebook-about-published = Publisert
+notebook-about-site = Nettsted
+notebook-about-language = Språk
+notebook-about-doi = DOI
+notebook-about-back = Adressen til ordene
+notebook-about-image = Adressen til bildet

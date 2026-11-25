@@ -7,6 +7,57 @@
  */
 
 /**
+ * What the page says of itself in its head, as scholars' sites and the
+ * sites of news write it: its author (`citation_author`, of which there
+ * may be several, else `author`, else `article:author`), when it was
+ * published (`citation_publication_date`, `article:published_time`,
+ * `date`), the site's name (`og:site_name`), its language (`<html lang>`)
+ * and a DOI (`citation_doi`, or a `dc.identifier` that is one). Only what
+ * it says; nothing is fetched.
+ *
+ * @returns {{ author?: string, published?: string, site?: string, language?: string, doi?: string }}
+ */
+export function readHead() {
+  const said = new Map();
+  for (const meta of document.querySelectorAll('meta[content]')) {
+    const name = (meta.getAttribute('name') || meta.getAttribute('property') || '')
+      .trim()
+      .toLowerCase();
+    const content = (meta.getAttribute('content') || '').replace(/\s+/g, ' ').trim();
+    if (!name || !content) continue;
+    if (!said.has(name)) said.set(name, []);
+    if (!said.get(name).includes(content)) said.get(name).push(content);
+  }
+  const first = (...names) => {
+    for (const name of names) if (said.has(name)) return said.get(name)[0];
+    return '';
+  };
+  // A DOI as it is written without the address or the word before it.
+  const doiOf = (value) => {
+    const m = /\b(10\.\d{4,9}\/\S+)/.exec(value || '');
+    return m ? m[1].replace(/[.,;]+$/, '') : '';
+  };
+  const head = {};
+  const authors = said.get('citation_author');
+  const author = authors ? authors.join('; ') : first('author', 'article:author');
+  if (author) head.author = author;
+  const published = first('citation_publication_date', 'article:published_time', 'date');
+  if (published) head.published = published;
+  const site = first('og:site_name');
+  if (site) head.site = site;
+  const language = (document.documentElement.getAttribute('lang') || '').trim();
+  if (language) head.language = language;
+  let doi = doiOf(first('citation_doi'));
+  if (!doi)
+    for (const value of said.get('dc.identifier') || []) {
+      doi = doiOf(value);
+      if (doi) break;
+    }
+  if (doi) head.doi = doi;
+  return head;
+}
+
+/**
  * What is selected in the page: its words, a line to each block, and its
  * HTML with every link a whole address. Nothing where nothing is selected.
  * In a field of text, its words alone.
@@ -59,10 +110,14 @@ export function readSelection() {
 
 /**
  * The page as it reads: by Mozilla's Readability, put into the tab before
- * this, its article as HTML and as words; the words of the whole body
- * where it finds none.
+ * this, its article as HTML and as words, and as its parts in their order:
+ * a text for what stands under each heading between the images, its heading
+ * as its name, and each image the page lets be drawn, as PNG. An image it
+ * does not let be drawn (from another site, or not loaded), or past what
+ * one message holds, is left out and counted (`left`). Where Readability
+ * finds no article, the words of the whole body, and no parts.
  *
- * @returns {{ url: string, title: string, text: string, html: string }}
+ * @returns {{ url: string, title: string, text: string, html: string, parts: object[], left: number }}
  */
 export function readPage() {
   const page = { url: document.location.href, title: document.title };
@@ -94,6 +149,104 @@ export function readPage() {
       .filter(Boolean)
       .join('\n');
   };
+  // The parts of the article read into `root`, in their order.
+  const partsOf = (root) => {
+    // The most the pictures of one message may be, in base64, and each.
+    const MOST = 96 * 1024 * 1024;
+    const EACH = (50 * 1024 * 1024 * 4) / 3;
+    const HEADINGS = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'];
+    const parts = [];
+    let left = 0;
+    let room = MOST;
+    let heading = '';
+    let held = document.createElement('template');
+    // The images of the page as it is shown, by their addresses: the article's are copies, never loaded.
+    const shown = new Map();
+    for (const img of document.images)
+      for (const src of [img.currentSrc, img.src]) if (src && !shown.has(src)) shown.set(src, img);
+    const said = (node) => (node ? node.textContent.replace(/\s+/g, ' ').trim() : '');
+    const flush = () => {
+      const text = wordsOf(held.content);
+      if (text) parts.push({ kind: 'text', name: heading, text, html: held.innerHTML });
+      held = document.createElement('template');
+    };
+    const fileOf = (src) => {
+      try {
+        return decodeURIComponent(new URL(src).pathname.split('/').pop() || '');
+      } catch {
+        return '';
+      }
+    };
+    // An image of the article as the page shows it, drawn on a canvas; none where it cannot be.
+    const drawn = (img) => {
+      let src;
+      try {
+        src = new URL(img.getAttribute('src') || '', document.baseURI).href;
+      } catch {
+        return null;
+      }
+      const live = shown.get(src);
+      if (!live || !live.complete || live.naturalWidth < 2 || live.naturalHeight < 2) return null;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = live.naturalWidth;
+        canvas.height = live.naturalHeight;
+        canvas.getContext('2d').drawImage(live, 0, 0);
+        const png = canvas.toDataURL('image/png');
+        return png.startsWith('data:image/png') ? { png, src: live.currentSrc || live.src } : null;
+      } catch {
+        // A tainted canvas will not be read.
+        return null;
+      }
+    };
+    // An image drawn ends the text before it; one left out does not, and the text goes on.
+    const image = (img, caption) => {
+      const got = room > 0 ? drawn(img) : null;
+      if (!got || got.png.length > EACH || got.png.length > room) {
+        left += 1;
+        return;
+      }
+      flush();
+      room -= got.png.length;
+      const src = /^https?:/.test(got.src) ? got.src : '';
+      const alt = (img.getAttribute('alt') || '').trim();
+      parts.push({ kind: 'image', name: src ? fileOf(src) : '', alt, caption, src, png: got.png });
+    };
+    const visit = (node) => {
+      if (node.nodeType === 3) {
+        held.content.appendChild(node.cloneNode());
+        return;
+      }
+      if (node.nodeType === 11) {
+        for (const child of node.childNodes) visit(child);
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      if (HEADINGS.includes(node.tagName)) {
+        flush();
+        heading = said(node);
+        return;
+      }
+      if (node.tagName === 'IMG') {
+        image(node, '');
+        return;
+      }
+      if (node.tagName === 'FIGURE' && node.querySelector('img')) {
+        const caption = said(node.querySelector('figcaption'));
+        for (const img of node.querySelectorAll('img')) image(img, caption);
+        return;
+      }
+      // A block with no heading and no image in it is text as it is.
+      if (!node.querySelector('img, h1, h2, h3, h4, h5, h6')) {
+        held.content.appendChild(node.cloneNode(true));
+        return;
+      }
+      for (const child of node.childNodes) visit(child);
+    };
+    visit(root);
+    flush();
+    return { parts, left };
+  };
   let article = null;
   try {
     // eslint-disable-next-line no-undef
@@ -106,16 +259,19 @@ export function readPage() {
     const template = document.createElement('template');
     template.innerHTML = article.content;
     const text = wordsOf(template.content);
-    if (text) return { ...page, text, html: article.content };
+    if (text) return { ...page, text, html: article.content, ...partsOf(template.content) };
   }
-  return { ...page, text: document.body ? wordsOf(document.body) : '', html: '' };
+  const text = document.body ? wordsOf(document.body) : '';
+  return { ...page, text, html: '', parts: [], left: 0 };
 }
 
 /**
- * The image the right button was pressed on: drawn on a canvas and read as
- * PNG where the page allows it; where it does not (an image from another
- * site taints the canvas), where it is shown in the window, so that it can
- * be cut out of a picture of the tab. Nothing where there is no image.
+ * The image the right button was pressed on, with its own address, what it
+ * says it shows and the caption of the figure it stands in: drawn on a
+ * canvas and read as PNG where the page allows it; where it does not (an
+ * image from another site taints the canvas), where it is shown in the
+ * window, so that it can be cut out of a picture of the tab. Nothing where
+ * there is no image.
  *
  * @param {number} target the `targetElementId` of the menu's click
  */
@@ -132,6 +288,10 @@ export function readImage(target) {
   const view = { width: window.innerWidth, height: window.innerHeight };
   const alt = (element.getAttribute && (element.getAttribute('alt') || element.getAttribute('title'))) || '';
   const src = element.currentSrc || element.src || '';
+  // What was said under it: the caption of the figure it stands in.
+  const figure = element.closest ? element.closest('figure') : null;
+  const said = figure ? figure.querySelector('figcaption') : null;
+  const caption = said ? said.textContent.replace(/\s+/g, ' ').trim() : '';
   let png = null;
   try {
     if (element.tagName === 'CANVAS') png = element.toDataURL('image/png');
@@ -147,7 +307,7 @@ export function readImage(target) {
     png = null;
   }
   if (png && !png.startsWith('data:image/png')) png = null;
-  return { ...page, png, alt: alt.trim(), src, rect, view };
+  return { ...page, png, alt: alt.trim(), src, caption, rect, view };
 }
 
 /**

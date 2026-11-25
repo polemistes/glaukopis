@@ -10,14 +10,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import readabilitySource from '../../../extension/firefox/vendor/readability/Readability.js?raw';
 import * as page from '../../../extension/firefox/page.js';
 import {
+  addressOfImage,
+  backTo,
   base64OfBytes,
   bytesOfDataUrl,
   cropOf,
+  fitParts,
+  fragmentOf,
   messageOf,
+  metaOf,
   nameOfImage,
   outcomeOf,
   partsOfDataUrl,
   rectBetween,
+  sameAddress,
 } from '../../../extension/firefox/reckon.js';
 import manifest from '../../../extension/firefox/manifest.json';
 import english from '../../../extension/firefox/_locales/en/messages.json';
@@ -85,6 +91,15 @@ describe('the name of an image', () => {
     expect(nameOfImage('https://example.org/a/b/plate.webp')).toBe('plate.png');
   });
 
+  it('has an address to be known by only where it is one of the web', () => {
+    expect(addressOfImage('https://example.org/i/owl.jpg?w=2')).toBe(
+      'https://example.org/i/owl.jpg?w=2',
+    );
+    expect(addressOfImage('data:image/png;base64,iVBO')).toBe('');
+    expect(addressOfImage('blob:https://example.org/1')).toBe('');
+    expect(addressOfImage('')).toBe('');
+  });
+
   it('is nothing where the address names no file', () => {
     expect(nameOfImage('https://example.org/')).toBe('');
     expect(nameOfImage('data:image/png;base64,AAAA')).toBe('');
@@ -112,10 +127,31 @@ describe('what a message to the helper holds', () => {
     });
   });
 
+  it('holds the series of a cut only where it is one of a series', () => {
+    expect(messageOf('region', { url: 'u' }, { image: 'iVBO', series: 'a-1' }, when).series).toBe(
+      'a-1',
+    );
+    expect('series' in messageOf('region', { url: 'u' }, { image: 'iVBO' }, when)).toBe(false);
+  });
+
   it('holds a picture only where there is one', () => {
     const m = messageOf('region', { url: 'u', title: 't' }, { image: 'iVBO' }, when);
     expect(m.image).toBe('iVBO');
     expect('image' in messageOf('page', { url: 'u', title: 't' }, {}, when)).toBe(false);
+  });
+
+  it('holds what is said of the page only where anything is, and only words of what it knows', () => {
+    const m = messageOf(
+      'selection',
+      { url: 'u', title: 't' },
+      { text: 'w', meta: { author: ' A. Glaux ', doi: '', site: 3, nonsense: 'x' } },
+      when,
+    );
+    expect(m.meta).toEqual({ author: 'A. Glaux' });
+    expect(
+      'meta' in messageOf('page', { url: 'u', title: 't' }, { meta: { doi: ' ' } }, when),
+    ).toBe(false);
+    expect(metaOf(null)).toBeNull();
   });
 
   it('knows only the four kinds', () => {
@@ -123,9 +159,104 @@ describe('what a message to the helper holds', () => {
   });
 });
 
+describe('the page an area was marked on', () => {
+  it('is the same page whatever its fragment, and another page by anything else', () => {
+    expect(sameAddress('https://example.org/book#p1', 'https://example.org/book#p2')).toBe(true);
+    expect(sameAddress('https://example.org/book', 'https://example.org/book?page=2')).toBe(false);
+    expect(sameAddress('', '')).toBe(false);
+  });
+});
+
+describe('the address back to words selected', () => {
+  it('is a text fragment of the words whole, where they are one line of a few words', () => {
+    expect(fragmentOf('  The little  owl ')).toBe('text=The%20little%20owl');
+    // The dash, the comma and the ampersand are written so that they are not read as the fragment's own.
+    expect(fragmentOf('well-known, Athena & owl')).toBe(
+      'text=well%2Dknown%2C%20Athena%20%26%20owl',
+    );
+    expect(fragmentOf(' \n ')).toBe('');
+  });
+
+  it('is the first words and the last, where they are many or more than one line', () => {
+    expect(
+      fragmentOf('The little owl was the bird of Athena, and its picture stood on the coins'),
+    ).toBe('text=The%20little%20owl%20was,stood%20on%20the%20coins');
+    expect(fragmentOf('Owls\nThey hunt at night.\nWise')).toBe('text=Owls,Wise');
+  });
+
+  it('is the page’s address with it, after the fragment the address has', () => {
+    expect(backTo('https://example.org/owls?x=1', 'The owl')).toBe(
+      'https://example.org/owls?x=1#:~:text=The%20owl',
+    );
+    expect(backTo('https://example.org/owls#coins:~:text=old', 'The owl')).toBe(
+      'https://example.org/owls#coins:~:text=The%20owl',
+    );
+    expect(backTo('about:reader?url=x', 'The owl')).toBe('');
+    expect(backTo('https://example.org/', '')).toBe('');
+  });
+});
+
+describe('the parts of a page whole as a message holds them', () => {
+  const png = (b: string) => `data:image/png;base64,${b}`;
+
+  it('are its texts and its PNGs in base64, what is no PNG left out and counted', () => {
+    const got = fitParts([
+      { kind: 'text', name: 'Owls', text: 'Wise.', html: '<p>Wise.</p>' },
+      {
+        kind: 'image',
+        name: 'owl.jpg',
+        alt: 'An owl',
+        caption: 'Small',
+        src: 'https://e.org/owl.jpg',
+        png: png('iVBO'),
+      },
+      { kind: 'image', name: 'x.gif', png: 'data:image/gif;base64,R0lG' },
+      { kind: 'image', name: 'none' },
+      { kind: 'video' },
+    ]);
+    expect(got.left).toBe(2);
+    expect(got.parts).toEqual([
+      { kind: 'text', name: 'Owls', text: 'Wise.', html: '<p>Wise.</p>' },
+      {
+        kind: 'image',
+        name: 'owl.jpg',
+        alt: 'An owl',
+        caption: 'Small',
+        src: 'https://e.org/owl.jpg',
+        image: 'iVBO',
+      },
+    ]);
+  });
+
+  it('leave out images from the end where the whole would be more than a message holds', () => {
+    const big = 'A'.repeat(40_000);
+    const given = [
+      { kind: 'image', name: 'one', png: png(big) },
+      { kind: 'text', name: 'Between', text: 'Words.', html: '' },
+      { kind: 'image', name: 'two', png: png(big) },
+      { kind: 'image', name: 'three', png: png(big) },
+    ];
+    // Room for what is not counted exactly is 64 KiB; one picture more and the words fit.
+    const got = fitParts(given, { text: 'Whole.' }, 64 * 1024 + 50_000);
+    expect(got.parts.map((p) => p.name)).toEqual(['one', 'Between']);
+    expect(got.left).toBe(2);
+    expect(fitParts(given, {}, 10 * 1024 * 1024).left).toBe(0);
+  });
+
+  it('go into the message only where there are any', () => {
+    const when = new Date('2026-11-15T12:00:00Z');
+    const parts = [{ kind: 'text', name: '', text: 'x', html: '' }];
+    expect(messageOf('page', { url: 'u' }, { parts }, when).parts).toEqual(parts);
+    expect('parts' in messageOf('page', { url: 'u' }, { parts: [] }, when)).toBe(false);
+  });
+});
+
 describe('what the helper’s answer means', () => {
-  it('is handed over where it says so', () => {
+  it('is handed over where it says so, with how many images it left out where it left out any', () => {
     expect(outcomeOf({ ok: true })).toEqual({ ok: true });
+    expect(outcomeOf({ ok: true, left: 2 })).toEqual({ ok: true, left: 2 });
+    expect(outcomeOf({ ok: true, left: 0 })).toEqual({ ok: true });
+    expect(outcomeOf({ ok: true, left: 'many' })).toEqual({ ok: true });
   });
 
   it('gives the plugin’s words for each word of the helper', () => {
@@ -181,7 +312,7 @@ describe('the plugin as Firefox reads it', () => {
   it('asks for the tab in view and no site, and is the plugin Glaukopis tells Firefox of', () => {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions.sort()).toEqual(
-      ['activeTab', 'contextMenus', 'nativeMessaging', 'scripting'].sort(),
+      ['activeTab', 'contextMenus', 'nativeMessaging', 'scripting', 'storage'].sort(),
     );
     expect(manifest).not.toHaveProperty('host_permissions');
     expect(manifest).not.toHaveProperty('optional_permissions');
@@ -204,7 +335,7 @@ describe('the plugin as Firefox reads it', () => {
     const asked = Object.values(manifest.commands).flatMap((c) =>
       'suggested_key' in c ? [c.suggested_key.default] : [],
     );
-    expect(asked).toEqual(['Ctrl+Alt+N', 'Ctrl+Alt+P']);
+    expect(asked).toEqual(['Ctrl+Alt+N', 'Ctrl+Alt+P', 'Ctrl+Alt+A']);
     for (const key of asked) {
       expect(taken).not.toContain(key);
       expect(key.startsWith('Alt+Shift+')).toBe(false);
@@ -217,6 +348,46 @@ describe('the plugin as Firefox reads it', () => {
     );
     for (const name of named) expect(english).toHaveProperty(name);
     expect(Object.keys(bokmal).sort()).toEqual(Object.keys(english).sort());
+  });
+});
+
+describe('what the page says of itself', () => {
+  afterEach(() => {
+    document.head.innerHTML = '';
+    document.documentElement.removeAttribute('lang');
+  });
+
+  it('is its authors, when it was published, its site, its language and its DOI, from its head', () => {
+    document.documentElement.setAttribute('lang', 'nb');
+    document.head.innerHTML = `
+      <meta name="citation_author" content="Glaux, A.">
+      <meta name="citation_author" content="Noctua,  B.">
+      <meta name="author" content="Someone else">
+      <meta name="citation_publication_date" content="2026/11/01">
+      <meta property="article:published_time" content="2026-11-02T10:00:00Z">
+      <meta property="og:site_name" content="Owls of the world">
+      <meta name="DC.identifier" content="urn:isbn:9788200000000">
+      <meta name="DC.Identifier" content="https://doi.org/10.1234/owl.5.">`;
+    expect(alone(page.readHead)()).toEqual({
+      author: 'Glaux, A.; Noctua, B.',
+      published: '2026/11/01',
+      site: 'Owls of the world',
+      language: 'nb',
+      doi: '10.1234/owl.5',
+    });
+  });
+
+  it('is the next that is said where the first is not, and nothing where nothing is', () => {
+    expect(alone(page.readHead)()).toEqual({});
+    document.head.innerHTML = `
+      <meta property="article:author" content="https://example.org/people/glaux">
+      <meta property="article:published_time" content="2026-11-02T10:00:00Z">
+      <meta name="citation_doi" content="doi:10.5555/abc">`;
+    expect(alone(page.readHead)()).toEqual({
+      author: 'https://example.org/people/glaux',
+      published: '2026-11-02T10:00:00Z',
+      doi: '10.5555/abc',
+    });
   });
 });
 
@@ -288,11 +459,74 @@ describe('the page as it reads', () => {
     expect(got.text).toContain('Read more.');
   });
 
-  it('is the words of the whole body where there is no Readability, or no article', () => {
+  it('is the words of the whole body where there is no Readability, or no article, and no parts', () => {
     document.body.innerHTML = '<div>Menu</div><div>Short <b>words</b></div><script>evil()</script>';
     const got = alone(page.readPage)();
     expect(got.html).toBe('');
     expect(got.text).toBe('Menu\nShort words');
+    expect(got.parts).toEqual([]);
+    expect(got.left).toBe(0);
+  });
+
+  it('is its parts in order: texts under their headings, and the images it lets be drawn', () => {
+    (globalThis as { Readability?: unknown }).Readability = new Function(
+      `${readabilitySource}; return Readability;`,
+    )();
+    const words =
+      '<p>The little owl was the bird of Athena, and its picture stood on the coins of the city for centuries, as anyone who has held a tetradrachm knows. </p>';
+    document.title = 'Owls';
+    document.body.innerHTML = `
+      <article>
+        ${words.repeat(3)}
+        <figure><img id="coin" src="/coin.jpg" alt="A coin" width="300" height="200"><figcaption>A tetradrachm</figcaption></figure>
+        <h2>Later</h2>
+        ${words.repeat(3)}
+        <p><img id="foreign" src="https://other.example/owl.png" alt="Foreign" width="300" height="200"></p>
+        <p><img id="unloaded" src="/late.jpg" width="300" height="200"></p>
+        ${words.repeat(2)}
+      </article>`;
+    // jsdom loads no image and draws nothing: the page as Firefox shows it is made here.
+    for (const id of ['coin', 'foreign']) {
+      const img = document.getElementById(id)!;
+      Object.defineProperty(img, 'complete', { value: true });
+      Object.defineProperty(img, 'naturalWidth', { value: 300 });
+      Object.defineProperty(img, 'naturalHeight', { value: 200 });
+    }
+    let last: HTMLImageElement | null = null;
+    const context = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation(() => ({ drawImage: (img: HTMLImageElement) => (last = img) }) as never);
+    const toData = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => {
+      // An image of another site taints the canvas.
+      if (last?.id === 'foreign') throw new DOMException('tainted', 'SecurityError');
+      return `data:image/png;base64,${btoa(last!.id)}`;
+    });
+    try {
+      const got = alone(page.readPage)();
+      expect(got.parts.map((p) => [p.kind, p.name])).toEqual([
+        ['text', ''],
+        ['image', 'coin.jpg'],
+        ['text', 'Later'],
+      ]);
+      const [first, coin, later] = got.parts;
+      if (first.kind !== 'text' || coin.kind !== 'image' || later.kind !== 'text')
+        throw new Error('not the parts');
+      expect(first.text.split('\n').length).toBe(3);
+      expect(first.html).toContain('the bird of Athena');
+      expect(coin).toMatchObject({
+        alt: 'A coin',
+        caption: 'A tetradrachm',
+        src: new URL('/coin.jpg', document.baseURI).href,
+        png: `data:image/png;base64,${btoa('coin')}`,
+      });
+      // The text goes on under its heading past the images left out, as one.
+      expect(later.text.split('\n').length).toBe(5);
+      expect(later.html).not.toContain('<img');
+      expect(got.left).toBe(2);
+    } finally {
+      context.mockRestore();
+      toData.mockRestore();
+    }
   });
 });
 
@@ -310,6 +544,17 @@ describe('the image the right button was pressed on', () => {
     expect(got.src).toBe('https://example.org/owl.jpg');
     expect(got.view).toEqual({ width: window.innerWidth, height: window.innerHeight });
     expect(got.rect).toEqual({ x: 0, y: 0, width: 0, height: 0 });
+  });
+
+  it('has the caption of the figure it stands in, and none outside one', () => {
+    document.body.innerHTML =
+      '<figure><a><img id="i" src="/owl.jpg" alt="An owl"></a><figcaption> The little\n owl </figcaption></figure><img id="j" src="/b.jpg">';
+    const getTargetElement = vi.fn((id: number) => document.getElementById(id === 1 ? 'i' : 'j'));
+    (globalThis as { browser?: unknown }).browser = { menus: { getTargetElement } };
+    const inFigure = alone(page.readImage)(1)!;
+    expect(inFigure.caption).toBe('The little owl');
+    expect(inFigure.src).toBe(new URL('/owl.jpg', document.baseURI).href);
+    expect(alone(page.readImage)(2)!.caption).toBe('');
   });
 
   it('is nothing where the menu’s element is gone', () => {

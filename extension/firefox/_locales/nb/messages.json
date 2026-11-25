@@ -9,7 +9,12 @@
   "menuSelection": { "message": "Legg utvalget i Snutter" },
   "menuImage": { "message": "Legg bildet i Snutter" },
   "menuRegion": { "message": "Legg en del av siden i Snutter som bilde …" },
+  "menuRegionAgain": { "message": "Klipp ut det samme området igjen" },
   "signDone": { "message": "Lagt i Snutter" },
+  "signLeftOut": {
+    "message": "Lagt i Snutter. Bilder utelatt: $COUNT$",
+    "placeholders": { "count": { "content": "$1" } }
+  },
   "reasonNotSetUp": {
     "message": "Glaukopis er ikke satt opp for Firefox: Innstillinger › Firefox i Glaukopis setter det opp."
   },
@@ -18,6 +23,7 @@
   },
   "reasonPageClosed": { "message": "Denne siden lar seg ikke lese." },
   "reasonNothing": { "message": "Ingenting er merket." },
+  "reasonNoArea": { "message": "Ingen del av denne siden er merket ennå." },
   "reasonNoImage": { "message": "Bildet kunne ikke leses." },
   "reasonTooLarge": { "message": "Det er for stort." },
   "reasonNotAPicture": { "message": "Bildet kunne ikke leses." },

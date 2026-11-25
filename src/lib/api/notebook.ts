@@ -248,6 +248,46 @@ export interface InboxItem {
   doc: unknown;
   /** Of a note or of a thing shared, the files it holds, taken into the store, each by the hash the thing names it by. */
   files: NotebookFile[];
+  /** What the plugin said of the page: what its head says, and of a selection or an image what it found. Not to be trusted. */
+  meta?: PageMeta;
+  /** Of a part of a page cut as a picture, the name of the area it was cut by, the same for every cut of it; empty for the rest. */
+  series?: string;
+  /** Of a page whole, its texts and its images in their order, each image's picture taken into the store. */
+  parts?: InboxPart[];
+}
+
+/** A part of a page whole, as it is taken out of the inbox (the core's `TakenPart`). */
+export interface InboxPart {
+  kind: 'text' | 'image';
+  /** Of a text, the heading it stands under; of an image, the name of its file on the page. */
+  name: string;
+  /** Of a text, its words, a line to each paragraph. */
+  text: string;
+  /** Of a text, the same as HTML. Not to be trusted. */
+  html: string;
+  /** Of an image, what it says it shows. */
+  alt: string;
+  /** Of an image, the caption of the figure it stood in. */
+  caption: string;
+  /** Of an image, its own address. */
+  src: string;
+  /** Of an image, its picture taken into the store; none where it could not be. */
+  image: NotebookFile | null;
+}
+
+/** What the plugin says of a page and of what it took from it, each where it was said (the core's `inbox::Meta`). */
+export interface PageMeta {
+  author?: string;
+  published?: string;
+  site?: string;
+  language?: string;
+  doi?: string;
+  /** Of a selection, the page's address with a text fragment of its words. */
+  back?: string;
+  /** Of an image, its own address. */
+  image?: string;
+  /** Of an image, the caption of the figure it stood in. */
+  caption?: string;
 }
 
 /**

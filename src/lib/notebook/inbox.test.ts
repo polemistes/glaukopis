@@ -1,7 +1,7 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
-import type { InboxItem, NotebookFile } from '$lib/api/notebook';
+import type { InboxItem, InboxPart, NotebookFile } from '$lib/api/notebook';
 import { bodySchema } from '$lib/editor/schema';
 import { nameFor } from './model/names';
 
@@ -116,6 +116,222 @@ describe('things the plugin handed over, made snippets', () => {
       read: '2026-11-15T12:00:00.000Z',
     });
     expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
+  });
+
+  it('what the page says of itself is known of what was taken from it, an address only where it is one of the web', () => {
+    const nb = new Notebook();
+    const [selected, imaged] = snippetsOfInbox(nb, [
+      item({
+        text: 'The owl was hers.',
+        meta: {
+          author: 'A. Glaux;  B. Noctua',
+          published: '2026-11-01',
+          site: 'Owls',
+          language: 'en',
+          doi: '10.1234/owl.5',
+          back: 'https://example.org/owls/athena#:~:text=The%20owl%20was%20hers.',
+        },
+      }),
+      item({
+        id: 'image',
+        kind: 'image',
+        image: picture,
+        alt: 'An owl',
+        meta: {
+          site: 'Owls',
+          image: 'javascript:alert(1)',
+          caption: ' The little owl,\n on a coin ',
+        },
+      }),
+    ]);
+    expect(nb.snippet(selected)!.about).toEqual({
+      way: 'selection',
+      page: {
+        author: 'A. Glaux; B. Noctua',
+        published: '2026-11-01',
+        site: 'Owls',
+        language: 'en',
+        doi: '10.1234/owl.5',
+        back: 'https://example.org/owls/athena#:~:text=The%20owl%20was%20hers.',
+      },
+    });
+    const image = nb.snippet(imaged)!;
+    expect(image.about.page).toEqual({ site: 'Owls' });
+    expect(image.about.caption).toBe('The little owl, on a coin');
+    expect(image.image?.alt).toBe('An owl');
+  });
+
+  it('an image keeps its own address, what it says it shows and its caption', () => {
+    const nb = new Notebook();
+    const [id] = snippetsOfInbox(nb, [
+      item({
+        kind: 'image',
+        image: picture,
+        alt: 'An owl',
+        meta: { image: 'https://example.org/i/owl.jpg', caption: 'The little owl' },
+      }),
+    ]);
+    const snippet = nb.snippet(id)!;
+    expect(snippet.image?.alt).toBe('An owl');
+    expect(snippet.about).toMatchObject({
+      way: 'image',
+      page: { image: 'https://example.org/i/owl.jpg' },
+      caption: 'The little owl',
+    });
+  });
+
+  it('the cuts of one marked area lie in one stack named by the page, made at the second and added to after', () => {
+    const nb = new Notebook();
+    const cut = (id: string, series: string, when: string) =>
+      item({
+        id,
+        kind: 'region',
+        title: 'A book of owls',
+        image: picture,
+        series,
+        when,
+      });
+    // A cut made once lies alone.
+    const [first] = snippetsOfInbox(nb, [cut('one', 'area-1', '2026-11-15T12:00:00.000Z')]);
+    expect(nb.snippet(first)!.in).toBeNull();
+    expect(nb.stacks.size).toBe(0);
+    nb.place([{ id: first, at: { x: 40, y: 60 } }]);
+    // The second and the third, taken in at once, make the stack where the first lay.
+    const made = madeOfInbox(nb, [
+      cut('two', 'area-1', '2026-11-15T12:01:00.000Z'),
+      cut('three', 'area-1', '2026-11-15T12:02:00.000Z'),
+    ]);
+    expect(nb.stacks.size).toBe(1);
+    const stack = [...nb.stacks.values()][0];
+    expect(made.map((m) => m.snippet)).toEqual([stack.id, stack.id]);
+    expect(stack.name).toBe('A book of owls');
+    expect(stack.at).toEqual({ x: 40, y: 60 });
+    expect(stack.snippets.length).toBe(3);
+    expect(stack.snippets[0]).toBe(first);
+    expect(stack.snippets.map((s) => nb.snippet(s)!.made)).toEqual([
+      '2026-11-15T12:00:00.000Z',
+      '2026-11-15T12:01:00.000Z',
+      '2026-11-15T12:02:00.000Z',
+    ]);
+    // A later cut goes to its end; another area begins anew, alone.
+    const [later, other] = snippetsOfInbox(nb, [
+      cut('four', 'area-1', '2026-11-15T12:03:00.000Z'),
+      cut('five', 'area-2', '2026-11-15T12:04:00.000Z'),
+    ]);
+    expect(later).toBe(stack.id);
+    const now = nb.stacks.get(stack.id)!;
+    expect(now.snippets.length).toBe(4);
+    expect(nb.snippet(now.snippets[3])!.made).toBe('2026-11-15T12:03:00.000Z');
+    expect(nb.snippet(other)!.in).toBeNull();
+  });
+
+  it('a stack of a series taken apart is not gathered again: a later cut begins anew', () => {
+    const nb = new Notebook();
+    const cut = (id: string) =>
+      item({ id, kind: 'region', title: 'Plates', image: picture, series: 'area-1' });
+    const [, stack] = snippetsOfInbox(nb, [cut('one'), cut('two')]);
+    expect(nb.stacks.has(stack)).toBe(true);
+    nb.takeApart(stack);
+    const [third] = snippetsOfInbox(nb, [cut('three')]);
+    expect(nb.stacks.size).toBe(0);
+    expect(nb.snippet(third)!.in).toBeNull();
+    // An image of a page has no series, whatever it is said to have.
+    const [image] = snippetsOfInbox(nb, [
+      item({ kind: 'image', image: picture, series: 'area-1' }),
+    ]);
+    expect(nb.snippet(image)!.in).toBeNull();
+  });
+
+  it('a page whole is a stack named by its title of its texts and images in their order', () => {
+    const nb = new Notebook();
+    const part = (over: Partial<InboxPart>): InboxPart => ({
+      kind: 'text',
+      name: '',
+      text: '',
+      html: '',
+      alt: '',
+      caption: '',
+      src: '',
+      image: null,
+      ...over,
+    });
+    const [stackId] = snippetsOfInbox(nb, [
+      item({
+        kind: 'page',
+        title: 'Owls in Greek coins',
+        text: 'Whole words.',
+        meta: { author: 'A. Glaux' },
+        parts: [
+          part({ text: 'Struck in Athens.', html: '<p>Struck in <em>Athens</em>.</p>' }),
+          part({
+            kind: 'image',
+            name: 'tetradrachm.jpg',
+            alt: 'A coin',
+            caption: 'A tetradrachm',
+            src: 'https://example.org/i/tetradrachm.jpg',
+            image: picture,
+          }),
+          // An image whose picture did not come, and a text of no words, are left out.
+          part({ kind: 'image', name: 'gone.jpg' }),
+          part({ name: 'Empty', text: ' \n ' }),
+          part({ name: 'Later', text: 'For centuries.\nAnd more.' }),
+        ],
+      }),
+    ]);
+    const stack = nb.stacks.get(stackId)!;
+    expect(stack.name).toBe('Owls in Greek coins');
+    expect(stack.snippets.length).toBe(3);
+    const [first, image, last] = stack.snippets.map((s) => nb.snippet(s)!);
+    expect(first.kind).toBe('text');
+    expect(first.name).toBe(timeName('2026-11-15T12:00:00.000Z'));
+    expect(first.first).toBe('Struck in Athens.');
+    expect(marksOf(nb, first.id).has('em')).toBe(true);
+    expect(first.about).toEqual({ way: 'page', page: { author: 'A. Glaux' } });
+    expect(image.kind).toBe('image');
+    expect(image.name).toBe('tetradrachm.jpg');
+    expect(image.image?.alt).toBe('A coin');
+    expect(image.about).toMatchObject({
+      way: 'page',
+      page: { author: 'A. Glaux', image: 'https://example.org/i/tetradrachm.jpg' },
+      caption: 'A tetradrachm',
+    });
+    expect(last.name).toBe('Later');
+    expect(docOf(nb, last.id).childCount).toBe(2);
+    // Each has the page as its source, the one source of the page.
+    const sources = new Set([first, image, last].flatMap((s) => s.sources));
+    expect(sources.size).toBe(1);
+    expect(nb.sources.get([...sources][0]!)).toMatchObject({
+      sort: 'web',
+      title: 'Owls in Greek coins',
+    });
+  });
+
+  it('a page whole of one part is a snippet alone, named by the page, and of none its text as before', () => {
+    const nb = new Notebook();
+    const one: InboxPart = {
+      kind: 'text',
+      name: 'Owls',
+      text: 'They hunt at night.',
+      html: '',
+      alt: '',
+      caption: '',
+      src: '',
+      image: null,
+    };
+    const [alone, plain] = snippetsOfInbox(nb, [
+      item({ kind: 'page', title: 'Night', parts: [one] }),
+      item({
+        id: 'two',
+        kind: 'page',
+        title: 'Day',
+        text: 'They sleep by day.',
+        parts: [{ ...one, kind: 'image', text: '' }],
+      }),
+    ]);
+    expect(nb.stacks.size).toBe(0);
+    expect(nb.snippet(alone)!.name).toBe('Night');
+    expect(nb.snippet(plain)!.name).toBe('Day');
+    expect(nb.snippet(plain)!.first).toBe('They sleep by day.');
   });
 
   it('a page is a text snippet of its text, named by its title', () => {

@@ -12,12 +12,18 @@
 // few seconds, Show goes to the snippet, a text snippet whose text holds the
 // words and the link made whole and nothing of the script, which keeps how
 // its words first read, says it came as a selection, and whose source is the
-// page; a part of a page with a small PNG is an image snippet cut as an area,
+// page, and which knows what the page said of itself (its author, when it was
+// published, its site, its language, its DOI) and the address back to the
+// words, shown under About; a part of a page with a small PNG is an image snippet cut as an area,
 // the page its source; a page is a text snippet named by its title (what the
 // document holds is read by the page's test hook, `__glaukopisNotebook.read`);
 // a box made and, from its menu, made
 // the one where snippets from outside come, has the tray for its mark, and a
-// selection handed over then lies in it; the helper ends when its input ends;
+// selection handed over then lies in it; two cuts of one marked area (one
+// series) lie in one stack named by the page; a page whole of two texts, a
+// PNG and an image that is no picture is answered with one left out and is a
+// stack named by its title of three snippets in order, the first named by its
+// heading, the image with its own address and caption; the helper ends when its input ends;
 // Remove takes the manifest away; no errors in the page. Screenshots in
 // e2e/output/notebook-plugin-<n>-<what>.png.
 
@@ -246,15 +252,25 @@ try {
 
   // ---- A selection, with a link, a script and an image that would run something ----
   const athena = { url: 'https://example.org/owls/athena', title: 'The owl of Athena' };
-  const selected = await helper.say(
-    thing('selection', athena, {
+  // What the page says of itself, and the address back to the words, as the plugin sends them.
+  const athenaSays = {
+    author: 'A. Glaux; B. Noctua',
+    published: '2026-11-01',
+    site: 'Owls of the world',
+    language: 'en',
+    doi: '10.1234/owl.5',
+    back: 'https://example.org/owls/athena#:~:text=The%20little%20owl,Read%20more.',
+  };
+  const selected = await helper.say({
+    ...thing('selection', athena, {
       text: 'The little owl was hers.\nRead more.',
       html:
         '<p>The little owl was <em>hers</em>.</p>' +
         '<p>Read <a href="/owls/more">more</a>.<script>window.__glaukopisStolen = "script"</script>' +
         '<img src="x" onerror="window.__glaukopisStolen = \'image\'"></p>',
     }),
-  );
+    meta: athenaSays,
+  });
   check('a selection is answered ok', selected?.ok === true, JSON.stringify(selected));
   await app.waitForText('.toaster .toast', 'Added to Snippets: The owl of Athena', 10000);
   check('the application says it was added, by the page’s title, with Show', /Added to Snippets: The owl of Athena.*Show/.test(await toastText(app)), await toastText(app));
@@ -283,6 +299,23 @@ try {
   );
   const selectedChips = await until(() => chips(app), (c) => c.some((w) => w.includes('The owl of Athena')));
   check('its source is the page', selectedChips.some((c) => c.includes('The owl of Athena')), selectedChips.join(' | '));
+  check(
+    'it knows what the page said of itself, and the address back to the words',
+    JSON.stringify(selection?.about?.page ?? null) === JSON.stringify(athenaSays),
+    JSON.stringify(selection?.about),
+  );
+  if (await app.exists('[data-about-fold][aria-expanded="false"]')) {
+    await app.click('[data-about-fold]');
+    await sleep(200);
+  }
+  const aboutText = await app.exec(
+    `return document.querySelector('[data-snippet-about]')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`,
+  );
+  check(
+    'About shows it: the author, when published, the site, the language, the DOI and the address of the words',
+    ['Author', 'A. Glaux; B. Noctua', 'Published', '2026-11-01', 'Site', 'Owls of the world', 'Language', 'DOI', '10.1234/owl.5', 'Address of the words', '#:~:text='].every((w) => aboutText.includes(w)),
+    aboutText,
+  );
   await app.screenshot('notebook-plugin-4-selection');
 
   // ---- A part of a page, as a picture ----
@@ -381,6 +414,79 @@ try {
   check('with its words', nightText.includes('They hunt at night.'), nightText);
   await app.screenshot('notebook-plugin-9-in-the-box');
 
+  // ---- Two cuts of one marked area: one stack, named by the page ----
+  const book = { url: 'https://example.org/book/viewer', title: 'A book of owls' };
+  const firstCut = await helper.say({ ...thing('region', book, { image: DOT.toString('base64') }), series: 'area-e2e-1' });
+  const secondCut = await helper.say({ ...thing('region', book, { image: DOT.toString('base64') }), series: 'area-e2e-1' });
+  check('two cuts of one area are answered ok', firstCut?.ok === true && secondCut?.ok === true, JSON.stringify([firstCut, secondCut]));
+  const cutRead = await until(
+    () => held(app),
+    (r) => !!r?.stacks.some((s) => s.name === 'A book of owls' && s.snippets.length === 2),
+    10000,
+  );
+  const cutStack = cutRead?.stacks.find((s) => s.name === 'A book of owls') ?? null;
+  const cuts = (cutStack?.snippets ?? []).map((id) => cutRead.snippets.find((s) => s.id === id));
+  check(
+    'they lie in one stack named by the page, both images cut as an area',
+    cutStack?.snippets.length === 2 && cuts.every((s) => s?.kind === 'image' && s.about?.way === 'area'),
+    JSON.stringify(cutStack),
+  );
+  check(
+    'and nothing of that page lies outside it',
+    !cutRead?.snippets.some((s) => s.in === null && s.kind === 'image' && s.about?.way === 'area' && s.sources.some((src) => cuts[0]?.sources.includes(src))),
+  );
+  await app.screenshot('notebook-plugin-10-series');
+
+  // ---- A page whole: its texts and its images in their order ----
+  const art = { url: 'https://example.org/owls/art', title: 'The owl in art' };
+  const whole = await helper.say({
+    ...thing('page', art, {
+      text: 'Owls are drawn everywhere.\nOn coins.\nAnd on vases.',
+      html: '<div id="readability-page-1"><p>Owls are drawn everywhere.</p><p>On coins.</p><p>And on vases.</p></div>',
+    }),
+    meta: { site: 'Owls of the world' },
+    parts: [
+      { kind: 'text', name: 'Drawn owls', text: 'Owls are drawn everywhere.\nOn coins.', html: '<p>Owls are drawn everywhere.</p><p>On coins.</p>' },
+      { kind: 'image', name: 'vase.jpg', alt: 'A vase', caption: 'An owl on a vase', src: 'https://example.org/i/vase.jpg', image: DOT.toString('base64') },
+      { kind: 'image', name: 'moving.gif', image: Buffer.from('GIF89a').toString('base64') },
+      { kind: 'text', name: 'Drawn owls', text: 'And on vases.', html: '<p>And on vases.</p>' },
+    ],
+  });
+  check('a page whole is answered ok, with the image that is no picture left out', whole?.ok === true && whole.left === 1, JSON.stringify(whole));
+  await app.waitForText('.toaster .toast', 'Added to Snippets: The owl in art', 10000);
+  const wholeRead = await until(
+    () => held(app),
+    (r) => !!r?.stacks.some((s) => s.name === 'The owl in art'),
+    10000,
+  );
+  const wholeStack = wholeRead?.stacks.find((s) => s.name === 'The owl in art') ?? null;
+  const wholeParts = (wholeStack?.snippets ?? []).map((id) => wholeRead.snippets.find((s) => s.id === id));
+  check(
+    'it is a stack named by its title of three snippets in their order: a text, the image, a text',
+    wholeParts.length === 3 && wholeParts.map((s) => s?.kind).join(',') === 'text,image,text',
+    JSON.stringify(wholeParts.map((s) => [s?.kind, s?.name])),
+  );
+  check(
+    'the first text is named by its heading, came as a page, and keeps how it first read',
+    wholeParts[0]?.name === 'Drawn owls' && wholeParts[0]?.about?.way === 'page' && wholeParts[0]?.first === 'Owls are drawn everywhere.\nOn coins.',
+    JSON.stringify(wholeParts[0]),
+  );
+  check(
+    'the image is named by its file, with what it shows, its own address, its caption and what the page said',
+    wholeParts[1]?.name === 'vase.jpg' &&
+      wholeParts[1]?.image?.alt === 'A vase' &&
+      wholeParts[1]?.about?.page?.image === 'https://example.org/i/vase.jpg' &&
+      wholeParts[1]?.about?.page?.site === 'Owls of the world' &&
+      wholeParts[1]?.about?.caption === 'An owl on a vase',
+    JSON.stringify(wholeParts[1]),
+  );
+  check(
+    'each has the page as its one source',
+    wholeParts.every((s) => s?.sources.length === 1 && s.sources[0] === wholeParts[0]?.sources[0]),
+    JSON.stringify(wholeParts.map((s) => s?.sources)),
+  );
+  await app.screenshot('notebook-plugin-11-page-whole');
+
   const code = await helper.end();
   check('the helper ends when its input ends', code === 0, `${code} ${helper.errors.trim().slice(0, 300)}`);
   helper = null;
@@ -390,7 +496,7 @@ try {
   await app.click('[data-firefox-remove]');
   const removed = await until(() => firefoxState(app), (s) => s === 'none');
   check('Remove takes the manifest away', removed === 'none' && !existsSync(manifestPath), removed);
-  await app.screenshot('notebook-plugin-10-removed');
+  await app.screenshot('notebook-plugin-12-removed');
   await app.press('Escape');
 
   const errors = await app.pageErrors();

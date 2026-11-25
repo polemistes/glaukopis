@@ -18,7 +18,7 @@
  */
 
 import { DOMParser as SchemaParser, type Node } from 'prosemirror-model';
-import type { InboxItem, NotebookFile } from '$lib/api/notebook';
+import type { InboxItem, InboxPart, NotebookFile, PageMeta } from '$lib/api/notebook';
 import { formOfText, raiseForm } from '$lib/editor/form';
 import { bodySchema, safeHref } from '$lib/editor/schema';
 import {
@@ -32,8 +32,9 @@ import {
   writeParagraphs,
   type ForFiles,
 } from './collecting';
-import type { Notebook } from './model/notebook.svelte';
-import type { Way } from './model/types';
+import { PAGE_SAYS, type Notebook } from './model/notebook.svelte';
+import type { About, AboutPage, Way } from './model/types';
+import { inSeries } from './series';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
 import { aboutOf } from './whence.svelte';
 import { readSnippetDoc } from './window/text';
@@ -258,6 +259,38 @@ export function addressAlone(text: string): string | null {
   return safeHref(address) ? address : null;
 }
 
+/** Whether words are an address of the web, `http` or `https`, that may be followed. */
+function isWebAddress(address: string): boolean {
+  try {
+    const url = new URL(address);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && safeHref(address);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What is known of a thing from a page beside the way it came: what the
+ * page said of itself in its head, and what more the plugin found of what
+ * was taken (the address back to a selection's words, an image's own
+ * address and its caption). An address is kept only where it is one of
+ * the web. Nothing of what is not said.
+ */
+export function aboutOfMeta(meta: PageMeta | undefined): Omit<About, 'way'> {
+  const about: Omit<About, 'way'> = {};
+  const page: AboutPage = {};
+  for (const key of PAGE_SAYS) {
+    const said = meta?.[key]?.replace(/\s+/g, ' ').trim();
+    if (!said) continue;
+    if ((key === 'back' || key === 'image') && !isWebAddress(said)) continue;
+    page[key] = said;
+  }
+  if (Object.keys(page).length) about.page = page;
+  const caption = meta?.caption?.replace(/\s+/g, ' ').trim();
+  if (caption) about.caption = caption;
+  return about;
+}
+
 /** When a thing was collected, as the snippet keeps it; where the browser said no time that can be read, `fallback`. */
 function madeOf(when: string, fallback: string): string {
   const time = new Date(when);
@@ -289,7 +322,7 @@ function textTaken(
   m: Making,
   way: Way,
   words: { paragraphs?: Node[]; text: string },
-  more: { name?: string; sources?: string[] } = {},
+  more: { name?: string; sources?: string[]; about?: Omit<About, 'way'> } = {},
 ): string | null {
   const paragraphs = words.paragraphs ?? [];
   const first = paragraphs.length
@@ -304,7 +337,7 @@ function textTaken(
     ...(more.name?.trim() ? { name: more.name } : {}),
     sources: more.sources ?? [],
     first,
-    about: aboutOf(way),
+    about: aboutOf(way, more.about),
   });
   if (paragraphs.length) writeParagraphs(m.notebook, id, paragraphs);
   else m.notebook.addText(id, first);
@@ -321,7 +354,7 @@ function imageTaken(
   way: Way,
   taken: NotebookFile,
   source: string | null,
-  more: { alt?: string; made?: string } = {},
+  more: { alt?: string; made?: string; name?: string; about?: Omit<About, 'way'> } = {},
 ): string | null {
   const shown = taken.shown;
   if (!shown) {
@@ -340,8 +373,9 @@ function imageTaken(
     {
       ...lying(m),
       made: more.made ?? m.made,
+      ...(more.name?.trim() ? { name: more.name } : {}),
       sources: source ? [source] : [],
-      about: aboutOf(way, aboutOfFile(taken)),
+      about: aboutOf(way, { ...aboutOfFile(taken), ...more.about }),
     },
   );
 }
@@ -482,28 +516,73 @@ function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
 }
 
 /**
- * Of what the plugin for Firefox handed over, with the page as its source:
- * a selection a text snippet of what was selected, named by its time; a page
- * a text snippet of its text, named by its title (the page whole as a stack
- * of its texts and images is stage 5's); an image, or a part of a page cut
- * as a picture, an image snippet. Words are written by their HTML where it
- * holds any, else line by line, and keep how they first read.
+ * Of what the plugin for Firefox handed over, with the page as its source
+ * and what the page said of itself: a selection a text snippet of what was
+ * selected, named by its time; a page whole a stack of its parts
+ * (`ofPageWhole`), and a page that came without them a text snippet of its
+ * text, named by its title; an image, or a part of a page cut as a picture,
+ * an image snippet, the cuts of one marked area in one stack. Words are written by
+ * their HTML where it holds any, else line by line, and keep how they
+ * first read.
  */
+/**
+ * Of a page whole the plugin handed over, a snippet of each of its parts in
+ * their order, in a stack named by the page's title: a text with the page
+ * as its source, named by the heading it stands under (else by its time),
+ * keeping how it first read; an image an image snippet, named by the name
+ * of its file on the page, with its own address and its caption. One part
+ * alone is a snippet alone, named by the page's title where it is a text.
+ * None where no part holds anything.
+ */
+function ofPageWhole(m: Making, item: InboxItem, source: string | null): Made {
+  const holding = (item.parts ?? []).filter((part: InboxPart) =>
+    part.kind === 'image' ? !!part.image?.shown : !!plainLines(part.text),
+  );
+  if (!holding.length) return null;
+  const sources = source ? [source] : [];
+  const stack = holding.length > 1 ? m.notebook.addStack({ ...lying(m), name: item.title }) : null;
+  const made = holding.flatMap((part): string[] => {
+    const about = aboutOfMeta({ ...item.meta, image: part.src, caption: part.caption });
+    if (part.kind === 'image') {
+      const id = imageTaken(m, 'page', part.image!, source, {
+        alt: part.alt,
+        name: part.name,
+        about,
+      });
+      return id ? [id] : [];
+    }
+    const paragraphs = part.html.trim() ? paragraphsOfHtml(part.html, item.url) : [];
+    const name = holding.length > 1 ? part.name : item.title;
+    const id = textTaken(m, 'page', { paragraphs, text: part.text }, { sources, about, name });
+    return id ? [id] : [];
+  });
+  return inStack(m, stack, made);
+}
+
 function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
   const source = sourceOf(item.url, item.title, m.made);
   const sources = source ? [source] : [];
+  const about = aboutOfMeta(item.meta);
+  if (item.kind === 'page' && item.parts?.length) {
+    const whole = ofPageWhole(m, item, source);
+    if (whole) return whole;
+  }
   if (item.kind === 'image' || item.kind === 'region') {
     if (!item.image) return null;
-    return imageTaken(m, item.kind === 'image' ? 'image' : 'area', item.image, source, {
+    const id = imageTaken(m, item.kind === 'image' ? 'image' : 'area', item.image, source, {
       alt: item.alt,
+      about,
     });
+    // The cuts of one marked area lie in one stack, named by the page's title (`series.ts`).
+    const series = item.kind === 'region' ? (item.series ?? '').trim() : '';
+    return id && series ? inSeries(m.notebook, id, series, { name: item.title, made: m.made }) : id;
   }
   const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
   return textTaken(
     m,
     item.kind === 'page' ? 'page' : 'selection',
     { paragraphs, text: item.text },
-    { sources, ...(item.kind === 'page' ? { name: item.title } : {}) },
+    { sources, about, ...(item.kind === 'page' ? { name: item.title } : {}) },
   );
 }
 

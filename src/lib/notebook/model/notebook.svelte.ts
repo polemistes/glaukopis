@@ -85,6 +85,7 @@ import { startChanges, startsOf } from './starts';
 import { cleanTag, TagCounts, tagChanges, tagsIn } from './tags';
 import type {
   About,
+  AboutPage,
   BoxRecord,
   HeldFile,
   NewSource,
@@ -280,8 +281,33 @@ export function aboutOf(value: unknown): About {
   }
   if (typeof v.turned === 'number' && Number.isInteger(v.turned) && v.turned >= 1 && v.turned <= 8)
     about.turned = v.turned;
+  const page = aboutPageOf(v.page);
+  if (page) about.page = page;
   return about;
 }
+
+/** What a page said of itself, as the document holds it: its words, each of those known; none where it says none. */
+function aboutPageOf(value: unknown): AboutPage | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<string, unknown>;
+  const page: AboutPage = {};
+  for (const key of PAGE_SAYS) {
+    const said = str(v[key]);
+    if (said) page[key] = said;
+  }
+  return Object.keys(page).length ? page : null;
+}
+
+/** What a page may say of itself, as `About.page` holds it. */
+export const PAGE_SAYS = [
+  'author',
+  'published',
+  'site',
+  'language',
+  'doi',
+  'back',
+  'image',
+] as const satisfies readonly (keyof AboutPage)[];
 
 /** The sources a snippet of the new shape keeps: a plain list of ids, each once. */
 function sourcesIn(value: unknown): string[] {
