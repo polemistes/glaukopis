@@ -1,77 +1,83 @@
-# The notebook: what is collected outside all projects, as notes (record 0101).
+# Snippets, which was the notebook: what is collected outside all projects, each thing a snippet (record 0101).
 
 ## The place in the row, and the page
 
-notebook-title = Taccuino
-notebook-notes = Note
-notebook-note = Nota
-notebook-search = Cerca nelle note
+notebook-title = Ritagli
+notebook-notes = Ritagli
+notebook-note = Ritaglio
+notebook-search = Cerca nei ritagli
 notebook-search-clear = Azzera la ricerca
-notebook-new-note = Nuova nota
+notebook-new-note = Nuovo ritaglio
 notebook-add-files = Aggiungi file…
-notebook-add-files-title = Aggiungi file al taccuino
-notebook-empty = Il taccuino è vuoto
-    .text = Raccogli qui ciò che capita, fuori da tutti i progetti: parole, immagini e file, ciascuno una nota che ricorda da dove viene.
-notebook-unreadable = Il taccuino non si è potuto leggere
-# Said under notebook-unreadable where a later version of Glaukopis has written in the notebook, in a form of the texts this version does not know.
-notebook-later = Il taccuino è stato scritto da una versione più recente di Glaukopis. Aggiorna Glaukopis per aprirlo.
-notebook-nothing-found = Nessuna nota trovata
-notebook-empty-note = Nota vuota
-notebook-resize-list = Larghezza dell'elenco delle note
-notebook-choose = Scegli una nota, o creane una nuova
+notebook-add-files-title = Aggiungi file a Ritagli
+notebook-empty = Ancora nessun ritaglio
+    .text = Raccogli qui ciò che capita, fuori da tutti i progetti: parole, immagini e file, ciascuno un ritaglio che ricorda da dove viene.
+notebook-unreadable = I ritagli non si sono potuti leggere
+# Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
+notebook-later = I ritagli sono stati scritti da una versione più recente di Glaukopis. Aggiorna Glaukopis per aprirli.
+notebook-nothing-found = Nessun ritaglio trovato
+notebook-empty-note = Ritaglio vuoto
+# What a stack is called that has no name.
+notebook-stack = Pila
+notebook-resize-list = Larghezza dell'elenco dei ritagli
+notebook-choose = Scegli un ritaglio, o creane uno nuovo
 notebook-selected = { $count ->
-    [one] { $count } nota selezionata
-    [many] { $count } note selezionate
-   *[other] { $count } note selezionate
+    [one] { $count } ritaglio selezionato
+    [many] { $count } ritagli selezionati
+   *[other] { $count } ritagli selezionati
 }
 notebook-deleted = { $count ->
-    [one] Nota eliminata
-    [many] { $count } note eliminate
-   *[other] { $count } note eliminate
+    [one] Ritaglio eliminato
+    [many] { $count } ritagli eliminati
+   *[other] { $count } ritagli eliminati
 }
 notebook-redo = Ripeti
 notebook-name = Nome
 notebook-write = Scrivi, o incolla ciò che hai trovato
-# What became of a note: "Used in ‹project› · quotation".
+# What became of a snippet: "Used in ‹project› · quotation".
 notebook-went = Che cosa ne è stato
-notebook-used-in = Usata in
+notebook-used-in = Usato in
 notebook-went-text = testo
 notebook-went-quotation = citazione
 notebook-went-figure = immagine
 notebook-went-reference = riferimento
 notebook-went-file = file
+notebook-went-element = elemento
 # How a box is shown: as its surface, or as a list.
 notebook-shown-as = Mostrata come
 notebook-surface = Tavolo
 notebook-list = Elenco
-notebook-close-note = Chiudi la nota
+notebook-close-note = Chiudi il ritaglio
 notebook-resize-column = Larghezza delle scatole
-notebook-resize-note = Larghezza della nota
-notebook-box-empty = Nessuna nota in questa scatola
+notebook-resize-note = Larghezza del ritaglio
+notebook-box-empty = Nessun ritaglio in questa scatola
 # What the plugin for Firefox handed over has arrived.
-notebook-arrived = Aggiunto al taccuino
-notebook-arrived-from = Aggiunto al taccuino: { $title }
+notebook-arrived = Aggiunto a Ritagli
+notebook-arrived-from = Aggiunto a Ritagli: { $title }
 notebook-arrived-many = { $count ->
-    [one] Una cosa aggiunta al taccuino
-    [many] { $count } cose aggiunte al taccuino
-   *[other] { $count } cose aggiunte al taccuino
+    [one] Una cosa aggiunta a Ritagli
+    [many] { $count } cose aggiunte a Ritagli
+   *[other] { $count } cose aggiunte a Ritagli
 }
 
-## A note and its text
+## A snippet and its text
 
-# The first box of the notebook, named so in the copy of the notebook written as Org until it is given a name.
+# The first box of Snippets, named so in the copy of Snippets written as Org until it is given a name.
 notebook-org-first-box = Da ordinare
 
-# A file a note holds, as it stands in the note: opened by two presses.
+# A file a snippet holds, as it stands in the snippet: opened by two presses.
 notebook-file-open-named = Apri { $name }
 notebook-file-not-here = Il file non è su questo dispositivo
 
-# Files that could not be taken in as notes, said in one message.
+# Files that could not be taken in as snippets, said in one message.
 notebook-files-not-taken = Alcuni file non si sono potuti aggiungere
 
-# Words selected in a file read in Glaukopis, or a part of a page marked, sent to the notebook as a new note.
-notebook-from-file-added = Aggiunto al taccuino
-notebook-from-file-not-added = Non si è potuto aggiungere al taccuino
+# Words selected in a file read in Glaukopis, or a part of a page marked, sent to Snippets as a new snippet.
+notebook-from-file-added = Aggiunto a Ritagli
+notebook-from-file-not-added = Non si è potuto aggiungere a Ritagli
+
+# A picture pasted or dropped into the text of a snippet, which holds text only, made a snippet of its own beside it.
+notebook-picture-beside = L'immagine è un ritaglio a sé
 
 ## Sources
 
@@ -105,56 +111,123 @@ notebook-source-changed = Cambiato da quando è stato preso. Diceva:
 notebook-source-bring-back = Riporta indietro
 notebook-source-own-words = Parole mie
 
+# The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
+notebook-from = Da
+notebook-about = Informazioni
+notebook-source-add = Aggiungi una fonte
+# Of a web page: the day it was read.
+notebook-source-read = Letta
+notebook-about-made = Raccolto
+# The way a snippet came: one of notebook-way-….
+notebook-about-way = Arrivato
+# Of a snippet imported from another program: the program.
+notebook-about-program = Programma
+notebook-about-device = Dispositivo
+notebook-about-writer = Raccolto da
+# Of a thing shared on a phone: the app it came from.
+notebook-about-app = App
+notebook-about-camera = Fotocamera
+# Of an image: its width and height in pixels.
+notebook-about-pixels = Dimensioni
+# Of a photograph: which way the camera was held.
+notebook-about-turned = Orientamento
+notebook-about-caption = Didascalia
+notebook-way-written = Scritto qui
+notebook-way-pasted = Incollato
+notebook-way-file = Un file
+notebook-way-selection = Selezione in Firefox
+notebook-way-area = Parte di una pagina in Firefox
+notebook-way-image = Immagine in Firefox
+notebook-way-page = Pagina in Firefox
+notebook-way-window = Finestra di un ritaglio
+notebook-way-shared = Condiviso su un telefono
+notebook-way-camera = Fotocamera di un telefono
+notebook-way-read = Letto in un file
+notebook-way-import = Importato
+
 ## Boxes and tags
 
-notebook-all-notes = Tutte le note
+notebook-all-notes = Tutti i ritagli
 notebook-boxes = Scatole
 # The first box, where everything lands, until it is given a name.
 notebook-box-unsorted = Da ordinare
 notebook-box-new = Nuova scatola
 notebook-box-name = Nome della scatola
-notebook-box-receives = Le note dall'esterno arrivano qui
+notebook-box-receives = I ritagli dall'esterno arrivano qui
 notebook-box-delete-title = Eliminare «{ $name }»?
 notebook-box-delete-message = { $count ->
-    [one] La nota che contiene va in «{ $first }».
-    [many] Le { $count } note che contiene vanno in «{ $first }».
-   *[other] Le { $count } note che contiene vanno in «{ $first }».
+    [one] Il ritaglio che contiene va in «{ $first }».
+    [many] I { $count } ritagli che contiene vanno in «{ $first }».
+   *[other] I { $count } ritagli che contiene vanno in «{ $first }».
 }
 notebook-move-to = Sposta in
 notebook-tags = Tag
 notebook-tag-name = Nome del tag
-notebook-tag-remove = Rimuovi da tutte le note
-notebook-tag-remove-title = Rimuovere «{ $tag }» da tutte le note?
+notebook-tag-remove = Rimuovi da tutti i ritagli
+notebook-tag-remove-title = Rimuovere «{ $tag }» da tutti i ritagli?
 notebook-tag-remove-message = { $count ->
-    [one] Una nota ce l'ha.
-    [many] { $count } note ce l'hanno.
-   *[other] { $count } note ce l'hanno.
+    [one] Un ritaglio ce l'ha.
+    [many] { $count } ritagli ce l'hanno.
+   *[other] { $count } ritagli ce l'hanno.
 }
 notebook-tag-merge-title = Rinominare «{ $from }» in «{ $to }»?
 notebook-tag-merge-message = «{ $from }» e «{ $to }» diventeranno un solo tag.
-notebook-tags-off = Mostra tutte, qualunque siano i loro tag
-# The field under the name of a note, where a tag is added.
+notebook-tags-off = Mostra tutti, qualunque siano i loro tag
+# The field under the name of a snippet, where a tag is added.
 notebook-tag-add = Aggiungi un tag
 notebook-tag-take-away = Rimuovi «{ $tag }»
 notebook-tags-offered = Tag
 notebook-join = Unisci
 notebook-joined = { $count ->
-    [one] { $count } nota unita
-    [many] { $count } note unite
-   *[other] { $count } note unite
+    [one] { $count } ritaglio unito
+    [many] { $count } ritagli uniti
+   *[other] { $count } ritagli uniti
 }
 notebook-divide = Dividi
 
 ## The surface
 
 notebook-surface-of-box = Tavolo della scatola
-notebook-surface-not-placed = Non ancora collocate
-notebook-surface-empty-note = Nota vuota
-notebook-surface-new-note-here = Nuova nota qui
+notebook-surface-not-placed = Non ancora collocati
+notebook-surface-empty-note = Ritaglio vuoto
+notebook-surface-new-note-here = Nuovo ritaglio qui
 notebook-surface-show-all = Mostra tutto
-notebook-surface-link-handle = Trascina su un'altra nota per collegarle
+notebook-surface-link-handle = Trascina su un altro ritaglio per collegarli
+
+## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
+
+# The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
+notebook-make-stack = Impila
+notebook-take-apart = Disfa
+notebook-stack-fold = Ripiega
+notebook-stack-unfold = Dispiega
+notebook-stack-menu = Menu
+notebook-stack-count = { $count ->
+    [one] Un ritaglio
+    [many] { $count } ritagli
+   *[other] { $count } ritagli
+}
+notebook-stack-deleted = { $count ->
+    [one] Pila eliminata
+    [many] { $count } pile eliminate
+   *[other] { $count } pile eliminate
+}
+# Snippets and stacks deleted together.
+notebook-deleted-together = { $count } ritagli e pile eliminati
+# A snippet in a list that is searched or filtered, which lies in a stack.
+notebook-in-stack = In { $name }
+# A stack opened alone: the way back, and where it lies.
+notebook-stack-back = Indietro
+notebook-stack-path = Dove sta la pila
+notebook-stack-name = Nome della pila
+notebook-stack-empty = Niente in questa pila
 
 ## Finding, and starting texts
+
+# How the list of snippets is sorted, in a menu at a button beside the filters.
+notebook-sort = Ordina
+notebook-sort-made = Prima i più recenti
+notebook-sort-name = Per nome
 
 # The filters of the list, in a window at a button beside the field that finds.
 notebook-filters = Filtra
@@ -163,8 +236,12 @@ notebook-filters-on = { $count ->
     [many] Filtri: { $count } attivi
    *[other] Filtri: { $count } attivi
 }
-notebook-filter-link = Un collegamento a un'altra nota
-notebook-filter-collected = Raccolta
+notebook-filter-kind = Tipo
+notebook-filter-kind-all = Tutti
+notebook-filter-text = Testo
+notebook-filter-image = Immagine
+notebook-filter-link = Un collegamento a un altro ritaglio
+notebook-filter-collected = Raccolto
 notebook-filter-from = Da
 notebook-filter-to = A
 notebook-filter-came = Da
@@ -173,16 +250,16 @@ notebook-filter-reference = Un riferimento
 notebook-filter-file-source = Un file
 notebook-filter-other = Altro
 notebook-filter-no-source = Nessuna fonte
-notebook-filter-unseen = Non ancora guardata
-notebook-filter-use = Usata
-notebook-filter-use-all = Tutte
-notebook-filter-used = Usata in un progetto
-notebook-filter-unused = Non usata
+notebook-filter-unseen = Non ancora guardato
+notebook-filter-use = Usato
+notebook-filter-use-all = Tutti
+notebook-filter-used = Usato in un progetto
+notebook-filter-unused = Non usato
 notebook-filter-clear = Azzera i filtri
-notebook-nothing-passes = Nessuna nota in vista passa i filtri.
-# A note taken in that has not been looked at: the dot before its name.
-notebook-unseen = Non ancora guardata
-# Words read in the images of notes, kept for finding.
+notebook-nothing-passes = Nessun ritaglio in vista passa i filtri.
+# A snippet taken in that has not been looked at: the dot before its name.
+notebook-unseen = Non ancora guardato
+# Words read in the images of snippets, kept for finding.
 notebook-read-text = Leggi il testo
 notebook-read-again = Leggi di nuovo
 notebook-text-read = Testo letto
@@ -198,8 +275,48 @@ notebook-read-done = { $count ->
    *[other] Il testo di { $count } immagini è stato letto
 }
 notebook-read-failed = Il testo di { $name } non si è potuto leggere
-# Starting texts: a new note that begins with lines given.
-notebook-new-note-from = Nuova nota da un testo di partenza
+# A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
+notebook-make-text = Ricava il testo
+# The name of a text snippet made of the words read in an image, by the image's name.
+notebook-text-of-image = { $name } (testo)
+notebook-made-text = { $count ->
+    [one] È stato creato un ritaglio di testo
+    [many] Sono stati creati { $count } ritagli di testo
+   *[other] Sono stati creati { $count } ritagli di testo
+}
+notebook-made-text-none = In queste immagini non si è letta nessuna parola
+notebook-make-pdf = Crea un PDF
+notebook-making-pdf = { $count ->
+    [one] Creazione di un PDF di { $name }…
+    [many] Creazione di un PDF di { $name } ({ $done } di { $count })…
+   *[other] Creazione di un PDF di { $name } ({ $done } di { $count })…
+}
+notebook-pdf-made = { $count ->
+    [one] È stato creato un PDF di una pagina
+    [many] È stato creato un PDF di { $count } pagine
+   *[other] È stato creato un PDF di { $count } pagine
+}
+notebook-pdf-without-words = Sotto le pagine non ci sono parole: Tesseract, che le legge, non è installato.
+notebook-pdf-failed-pages = { $count ->
+    [one] Le parole di una pagina non si sono potute leggere.
+    [many] Le parole di { $count } pagine non si sono potute leggere.
+   *[other] Le parole di { $count } pagine non si sono potute leggere.
+}
+notebook-pdf-left-out = { $count ->
+    [one] Un'immagine non si è potuta trasformare in pagina.
+    [many] { $count } immagini non si sono potute trasformare in pagine.
+   *[other] { $count } immagini non si sono potute trasformare in pagine.
+}
+notebook-pdf-failed = Non si è potuto creare un PDF di { $name }
+
+# A copy of the image without what the file says of itself (where and when a
+# photograph was taken, with what, and by whom), which the snippet then shows.
+notebook-without-details = Senza i suoi dettagli
+notebook-without-details-done = Il ritaglio mostra { $name }
+notebook-without-details-nothing = Il file non dice nulla di sé che si possa togliere
+notebook-without-details-failed = La copia senza i suoi dettagli non si è potuta fare
+# Starting texts: a new snippet that begins with lines given.
+notebook-new-note-from = Nuovo ritaglio da un testo di partenza
 notebook-starts = Testi di partenza…
 notebook-starts-title = Testi di partenza
 notebook-start-new = Nuovo
@@ -211,10 +328,11 @@ notebook-start-up = Sposta su
 notebook-start-down = Sposta giù
 notebook-start-none = Ancora nessun testo di partenza.
 notebook-start-delete-title = Eliminare «{ $name }»?
-notebook-start-delete-message = Le note cominciate da esso restano come sono.
+notebook-start-delete-message = I ritagli cominciati da esso restano come sono.
 
 ## Notes from other programs
 
+# What is read there are the other programs' notes; what is made of them are snippets (notebook-import-done).
 notebook-import = Importa note…
 notebook-import-title = Importa note
 notebook-import-folder = Una cartella…
@@ -251,9 +369,9 @@ notebook-import-do = Importa
 notebook-import-reading = Lettura { $done } di { $count }: { $name }
 notebook-import-stop = Ferma
 notebook-import-done = { $count ->
-    [one] Una nota importata in «{ $box }»
-    [many] { $count } note importate in «{ $box }»
-   *[other] { $count } note importate in «{ $box }»
+    [one] Un ritaglio importato in «{ $box }»
+    [many] { $count } ritagli importati in «{ $box }»
+   *[other] { $count } ritagli importati in «{ $box }»
 }
 notebook-import-nothing = Non si è trovato nulla da importare
 notebook-import-problems = { $count ->
@@ -264,31 +382,60 @@ notebook-import-problems = { $count ->
 
 ## The list in the document pane, and what goes into a text
 
-notebook-between = Tra i lati e le note
-notebook-pane-find = Trova una nota
-notebook-pane-open = Apri il taccuino
-notebook-pane-unread = Il taccuino non si è potuto leggere
-notebook-pane-empty = Il taccuino è vuoto
-notebook-pane-nothing-found = Nessuna nota contiene queste parole
-notebook-pane-drag = Trascina una nota, o una parte di una, nel testo.
-notebook-pane-used = Usata in questo progetto
+notebook-between = Tra i lati e i ritagli
+notebook-pane-find = Trova un ritaglio
+notebook-pane-open = Apri Ritagli
+notebook-pane-unread = I ritagli non si sono potuti leggere
+notebook-pane-empty = Ancora nessun ritaglio
+notebook-pane-nothing-found = Nessun ritaglio contiene queste parole
+notebook-pane-drag = Trascina un ritaglio o una pila fra gli elementi, o in un testo.
+notebook-pane-used = Usato in questo progetto
 notebook-pane-put-into-text = Metti nel testo
-notebook-pane-open-note = Apri nel taccuino
+# A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
+notebook-pane-put-quotation = Metti come citazione
+notebook-pane-open-note = Apri in Ritagli
 notebook-pane-a-picture = Un'immagine
 # A source made a reference of the library, as what was taken from it went into a text.
 notebook-pane-reference-made = Aggiunto alla biblioteca: { $title }
 notebook-pane-reference-not-made = { $source } non si è potuto aggiungere alla biblioteca
 notebook-pane-picture-not-moved = { $name } non si è potuto mettere fra i file della biblioteca
 notebook-pane-file-not-into-text = Un file non va in un testo
-notebook-pane-not-into-text = La nota non si è potuta mettere nel testo
+notebook-pane-not-into-text = Il ritaglio non si è potuto mettere nel testo
+notebook-pane-not-into-map = I ritagli non si sono potuti mettere nella mappa
 
-## The window of a note of its own (record 0109)
+## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = Scrivi una nota
-notebook-note-window-send = Al taccuino
+notebook-note-window-placeholder = Scrivi un ritaglio
+notebook-note-window-send = A Ritagli
 notebook-note-window-add-file = Aggiungi un file…
-# A button in the row of the window of a note: takes away everything written in the note, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Svuota la nota
-notebook-note-window-not-sent = La nota non si è potuta scrivere nel taccuino
-# Said in a window of a note that stays when its note is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = La nota è stata mandata al taccuino
+# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
+notebook-note-window-clear = Svuota il ritaglio
+notebook-note-window-not-sent = Il ritaglio non si è potuto aggiungere a Ritagli
+# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
+notebook-note-window-sent = Il ritaglio è stato mandato a Ritagli
+
+## Ways in
+
+# Said when a file that is neither text nor image, which came into Snippets, was put among the files of the library instead (Files, beside Snippets). The button Show beside it opens Files at the file.
+notebook-ways-in-put = { $count ->
+    [one] Messo in File
+    [many] { $count } file messi in File
+   *[other] { $count } file messi in File
+}
+# Said when a file that came into Snippets and is neither text nor image could not be put in Files.
+notebook-ways-in-not-put = { $name } non si è potuto mettere in File
+
+## The plugin
+
+# What a page of the web said of itself, in the list About under a snippet taken from it by the plugin for Firefox: who wrote it.
+notebook-about-author = Autore
+# When the page was published, as the page wrote it.
+notebook-about-published = Pubblicazione
+# The name of the website.
+notebook-about-site = Sito
+notebook-about-language = Lingua
+notebook-about-doi = DOI
+# Of words selected in Firefox: the address that leads back to the very words on the page.
+notebook-about-back = Indirizzo delle parole
+# Of an image taken from a page in Firefox: the image's own address.
+notebook-about-image = Indirizzo dell'immagine
