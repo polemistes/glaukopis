@@ -20,14 +20,14 @@ keys-place-text = Im Text einer Karte
 keys-place-writing = Beim Schreiben
 keys-place-library = In der Bibliothek
 keys-place-files = Bei den Dateien der Bibliothek
-keys-place-notebook = Im Notizbuch
+keys-place-notebook = In den Schnipseln
 
 ## What they do
 
 keys-projects = Die Projekte
 keys-library = Die Bibliothek
 keys-files = Die Dateien der Bibliothek
-keys-notebook = Das Notizbuch
+keys-notebook = Die Schnipsel
 keys-settings = Einstellungen
 keys-help = Hilfe
 keys-search-everything = Alles durchsuchen
@@ -43,7 +43,7 @@ keys-side-look = Aussehen
 keys-look-type = Die Schrift ändern…
 keys-side-references = Quellen
 keys-side-pictures = Die Bilder des Projekts
-keys-side-notes = Die Notizen des Notizbuchs
+keys-side-notes = Die Schnipsel
 keys-side-comments = Kommentare
 keys-side-chat = Chat
 keys-comment = Die ausgewählte Passage oder das Element kommentieren
@@ -120,19 +120,21 @@ keys-library-find = Die Bibliothek durchsuchen
 keys-library-new = Eine neue Quelle
 keys-library-copy = Die ausgewählten Quellen kopieren
 keys-files-find = Die Dateien durchsuchen
-keys-notebook-find = Die Notizen durchsuchen
-keys-notebook-new = Eine neue Notiz
+keys-notebook-find = Die Schnipsel durchsuchen
+keys-notebook-new = Ein neuer Schnipsel
 keys-notebook-undo = Rückgängig
 keys-notebook-redo = Wiederherstellen
 keys-notebook-redo-y = Wiederherstellen
-keys-notebook-join = Die ausgewählten Notizen zusammenführen
-keys-notebook-divide = Die Notiz am Cursor aufteilen, oder das Ausgewählte herauslösen
+keys-notebook-join = Die ausgewählten Schnipsel zusammenführen
+keys-notebook-divide = Den Schnipsel am Cursor aufteilen, oder das Ausgewählte herauslösen
+keys-notebook-stack = Aus dem Ausgewählten einen Stapel machen
+keys-notebook-take-apart = Den ausgewählten Stapel auflösen
 keys-notebook-whole = Die ganze Fläche zeigen
 keys-notebook-closer = Näher
 keys-notebook-farther = Ferner
-keys-notebook-go = Auf der Fläche von einer Notiz zur nächsten gehen
-keys-notebook-open = Die ausgewählte Notiz öffnen
-keys-notebook-note-window-send = Im Fenster einer Notiz: ins Notizbuch
+keys-notebook-go = Auf der Fläche von einem Schnipsel oder Stapel zum nächsten gehen
+keys-notebook-open = Den ausgewählten Schnipsel öffnen
+keys-notebook-note-window-send = Im Fenster eines Schnipsels: zu den Schnipseln
 keys-list-undo = Rückgängig machen, was mit Ordnern und Projekten getan wurde
 keys-list-redo = Wiederherstellen, was mit Ordnern und Projekten getan wurde
 
@@ -166,8 +168,8 @@ keys-viewer-last = Letzte Seite
 keys-viewer-tab-next = Nächster Tab
 keys-viewer-tab-previous = Voriger Tab
 keys-viewer-bookmark = Hier ein Lesezeichen setzen
-# From a file to the notebook (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Ins Notizbuch
+# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
+keys-viewer-to-notebook = Zu den Schnipseln
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Drucken
 # Export and print from the bar of a side (record 0091).

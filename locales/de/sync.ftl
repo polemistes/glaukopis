@@ -3,9 +3,9 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = Synchronisierung
-sync-about = Projekte, die Bibliothek, das Notizbuch und Ihre Einstellungen werden zwischen den Geräten synchronisiert.
-# Under the heading on a device that takes the notes only, a phone.
-sync-about-notes = Nur das Notizbuch wird synchronisiert.
+sync-about = Projekte, die Bibliothek, die Schnipsel und Ihre Einstellungen werden zwischen den Geräten synchronisiert.
+# Under the heading on a device that takes the snippets only, a phone.
+sync-about-notes = Nur die Schnipsel werden synchronisiert.
 
 ## Before it is on.
 
@@ -31,7 +31,7 @@ sync-last = Zuletzt synchronisiert { $when }
 sync-never = Noch nicht synchronisiert
 sync-offline = Der Server ist nicht zu erreichen. Was hier geschrieben wird, wird aufbewahrt und gesendet, sobald es geht.
 sync-refused = Die Synchronisierung ist auf diesem Gerät angehalten
-# The line over the notes of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
+# The line over the snippets of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
 sync-outdated = Für die Synchronisierung ist ein Update nötig.
 sync-now = Jetzt synchronisieren
 sync-computers = Geräte
@@ -52,7 +52,7 @@ sync-stop = Synchronisierung auf diesem Gerät beenden
 sync-stop-title = Synchronisierung auf diesem Gerät beenden?
 sync-stop-message = Was auf diesem Gerät ist, bleibt hier, wie es ist. Was auf Ihren anderen Geräten geschrieben wird, kommt nicht mehr hierher, und was hier geschrieben wird, geht nicht mehr zu ihnen.
 sync-stop-message-alone = Was auf diesem Gerät ist, bleibt hier, wie es ist. Es ist das einzige synchronisierte Gerät, daher bleibt nichts auf dem Server zurück.
-# Where the device that stops is the last, and takes the notes only, a phone: what the server keeps of the rest goes too.
+# Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
 sync-stop-message-alone-notes = Was auf diesem Gerät ist, bleibt hier, wie es ist. Es ist das einzige synchronisierte Gerät, daher bleibt nichts auf dem Server zurück. Ihre Projekte und die Dateien Ihrer Bibliothek sind nicht auf diesem Gerät: was der Server von ihnen aufbewahrt, wird gelöscht.
 sync-stop-confirm = Synchronisierung beenden
 sync-stop-failed = Die Synchronisierung konnte nicht beendet werden

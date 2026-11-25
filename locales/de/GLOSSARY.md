@@ -98,7 +98,9 @@ Bild ab, Einfg.
   library's store** — der Speicher der Bibliothek; **assign** (eine Datei
   einer Quelle) — zuordnen; **unassigned** — keiner Quelle zugeordnet, ohne
   Quelle; **the going-through** — das Durchgehen
-- **note** — die Notiz
+- **note** — die Notiz (zu einer Quelle) — und nie ein Schnipsel: was im
+  Notizbuch eine Notiz war, ist seit 2026-11-24 ein *Schnipsel*, siehe
+  unten
 - **citation** — die Zitation (die Quelle, wie sie im Text zitiert ist;
   nicht „Zitat“, das ist die Absatzart der angeführten Worte)
 - **quotation** (Absatzart) — das Zitat
@@ -186,7 +188,9 @@ Bild ab, Einfg.
   ways** — „In beide Richtungen“; **Colour** — „Farbe“. Die zwei **None**
   folgen ihrem Nomen: „Kein Pfeil“, „Keine Farbe“
 - **note** (Fußnote/Endnote, auch im Dokument) — die Anmerkung; die Notiz
-  nur für Notizen zu Quellen, Bildern und in Kommentaren
+  nur für Notizen zu Quellen, Bildern und in Kommentaren, und für die
+  Notizen anderer Programme, die importiert werden; nie für einen
+  Schnipsel
 - **remark** (der Vorschau) — der Hinweis
 - **source** (BibLaTeX-/CSL-Quelltext) — der Quelltext, nie „Quelle“
 - **duplicate** — die Dublette
@@ -508,14 +512,14 @@ Der Kern:
   **Another…** (Farbe) — „Andere Farbe…“; **Highlight colour** — „Farbe der
   Markierung“. *Lila*, nicht „Purpur“, für *purple*; *Violett* bleibt
   *violet* der Arten.
-- **Clear the note** — „Notiz leeren“
-- **later version** (von Glaukopis, die in ein Projekt oder das Notizbuch
-  geschrieben hat) — „neuere Version“, wie in der Meldung des Kerns;
+- **Clear the note** — „Schnipsel leeren“ (bis 2026-11-24 „Notiz leeren“)
+- **later version** (von Glaukopis, die in ein Projekt oder in die
+  Schnipsel geschrieben hat) — „neuere Version“, wie in der Meldung des Kerns;
   **Update Glaukopis** — „Bringen Sie Glaukopis auf den neuesten Stand“;
   **Written in by a later version** — „Mit einer neueren Version
   geschrieben“
-- **the notebook** (in der Wahl der Bibliothek) — „Notizbuch“, wie in der
-  Leiste
+- **the notebook** (in der Wahl der Bibliothek) — bis 2026-11-24
+  „Notizbuch“, seitdem „Schnipsel“, siehe unten
 
 ## Seit 0.2.15 (2026-11-23)
 
@@ -538,7 +542,9 @@ Der Kern:
   *template* und *layout* gibt es nur noch in Dateien und Code. Neu: „Neuer
   Dokumenttyp…“, „Als Dokumenttyp speichern…“, „Aussehen übernommen von“
 - **Photograph** (Schaltfläche des Telefons, öffnet die Kamera) — „Foto
-  aufnehmen“, wie Android es sagt; **Picture or file** — „Bild oder Datei“
+  aufnehmen“, wie Android es sagt; **Picture or file** — „Bild oder Datei“ (seit
+  2026-11-24 nur noch **Picture** — „Bild“: ein Schnipsel ist ein Text oder
+  ein Bild)
 - **Enter key** — „Eingabetaste“ (als Name der Taste; in Hinweisen steht
   *Eingabe*, wie schon). **Paragraph break** — „Absatzumbruch“; **Line
   break** — „Zeilenumbruch“. **Breaks and whitespace** — „Umbrüche und
@@ -548,6 +554,69 @@ Der Kern:
   hinter anderen Wörtern steht)
 - **devices met** (der Zeitpunkt, ab dem ein Projekt nach dem Getrenntsein
   durchgesehen wird) — „Geräte verbunden“: „Seit „Geräte verbunden““
+
+## Schnipsel (2026-11-24)
+
+Das Notizbuch ist zu *Schnipsel* geworden (englisch *Snippets*, bokmål
+*Snutter*); die Namen der Einträge sind geblieben (`notebook-…`).
+
+- **Snippets** (der Ort in der Bibliothek, zwischen *Quellen* und *Dateien*;
+  in der Leiste, in der Wahl der Bibliothek, in den Tasten) — **Schnipsel**,
+  groß geschrieben, wie *Quellen* und *Dateien*: nach dem, was er enthält,
+  nicht nach dem Ganzen (bis 2026-11-24 „Notizbuch“). Wo ein Satz den Ort
+  nennt, steht der Artikel: „Zu den Schnipseln hinzugefügt“, „In den
+  Schnipseln öffnen“, „in den Schnipseln“ (Suche). Nur *Dateien* bekommt
+  keinen Artikel, da „Dateien in die Dateien“ nicht geht: „unter „Dateien“
+  abgelegt“.
+- **snippet** — **der Schnipsel**: ein Ding, das gesammelt wurde, ein Text
+  oder ein Bild, mit einem Namen und mit allem, was man darüber weiß. Ein
+  Schnipsel ist kein Element und gehört zu keinem Dokument; ein
+  Textschnipsel ist kein Zitat, bis die Person ihn dazu macht. Der Plural
+  ist wie der Singular: „{ $count } Schnipsel“, im Dativ „den Schnipseln“;
+  *Textschnipsel*, *Bildschnipsel* nur, wo ein Satz es braucht. Gewählt,
+  weil es das Wort ist, das jede Person für ein kleines gesammeltes Stück
+  kennt („Textschnipsel“, „Zeitungsschnipsel“); *Ausschnitt* gehört zu dem,
+  was das Plugin aus einer Seite schneidet, und *Notiz* zu den Quellen.
+  *Was eine Notiz war, ist ein Schnipsel* — nie „Notiz“ dafür.
+- **box** — **die Box**, die Boxen (wie schon vor den Schnipseln): wo
+  Schnipsel liegen, eine Fläche zum Sortieren oder eine Liste. Eine Box
+  nimmt auf, was von außen kommt. Nicht das Kästchen eines Diagramms,
+  das ein Element zeigt, und nie „Kasten“ (so heißt die Palette).
+- **stack** — **der Stapel**, die Stapel: Schnipsel in einer Folge, mit
+  Stapeln darin; er geht als Elemente in eine Karte. Ein Schnipsel liegt
+  an einem Ort, lose in seiner Box oder in einem Stapel. **Make a stack**
+  (der Befehl) — „Stapeln“; **Take apart** — „Auflösen“ (die Schnipsel
+  liegen danach lose, wo der Stapel war; nicht „Löschen“, denn das nimmt
+  die Schnipsel mit); **fold** / **unfold** — „Einklappen“ / „Ausklappen“,
+  wie sonst. *Stapel* ist keine *Sammlung*: die Sammlung gehört zur
+  Bibliothek und enthält Quellen.
+- **From** / **About** (die zwei Listen unter einem Schnipsel) —
+  **Herkunft** (wie die Herkunft einer Quelle und im Filter) /
+  **Angaben** (wie *die Angaben* eines Dokuments: das, was man sonst
+  über den Schnipsel weiß, ohne Erklärung). **Without its details** (eine
+  Kopie eines Bildes ohne das, was die Datei über sich sagt: wo und wann ein
+  Foto aufgenommen wurde, womit und von wem) — „Ohne seine Angaben“;
+  im Namen der Kopie „ohne Angaben“.
+- **Collected** — „Gesammelt“; **Collected by** — „Gesammelt von“ (auch auf
+  dem Telefon, wo das Englische *Writer* sagt, damit der Schnipsel auf
+  beiden Geräten dasselbe sagt); **How** / **Came** — „Wie“ auf dem Telefon,
+  „Wie es kam“ in der Ansicht.
+- **the way it came** (Eingefügt, Hier geschrieben, Auswahl in Firefox,
+  Teil einer Seite in Firefox, Bild in Firefox, Seite in Firefox, Fenster
+  eines Schnipsels, Auf einem Telefon geteilt, Kamera eines Telefons, In
+  einer Datei gelesen, Importiert) — *Teil einer Seite*, wie das
+  Englische *part of a page*; **Turned** (wie die Kamera gehalten wurde) —
+  „Gedreht“.
+- **Notes from other programs** (der Import aus Obsidian, Evernote, …) —
+  bleiben **Notizen**; was daraus gemacht wird, sind Schnipsel („Ein
+  Schnipsel in „Unsortiert“ importiert“).
+- **Make text of it** (die Wörter, die in Bildern gelesen wurden, werden
+  Textschnipsel) — „Text daraus machen“; **Make a PDF** — „Ein PDF
+  erzeugen“, wie ein Dokument *erzeugt* wird.
+- **Photograph(s)** auf dem Telefon — „Foto“, „Fotos“; **As they are** /
+  **Smaller** — „Wie sie sind“ / „Verkleinert“.
+- **web view** (nur in der Meldung eines zu alten Systems) — „Webansicht“;
+  **Software Update** (macOS) — „Softwareupdate“.
 
 ## Namen, die nicht übersetzt werden
 
