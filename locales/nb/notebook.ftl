@@ -241,6 +241,13 @@ notebook-read-done = { $count ->
    *[other] Teksten i { $count } bilder er lest
 }
 notebook-read-failed = Teksten i { $name } kunne ikke leses
+notebook-make-text = Lag tekst av det
+notebook-text-of-image = { $name } (tekst)
+notebook-made-text = { $count ->
+    [one] En tekstsnutt er laget
+   *[other] { $count } tekstsnutter er laget
+}
+notebook-made-text-none = Det ble ikke lest noen ord i disse bildene
 notebook-new-note-from = Ny snutt fra en starttekst
 notebook-starts = Starttekster …
 notebook-starts-title = Starttekster

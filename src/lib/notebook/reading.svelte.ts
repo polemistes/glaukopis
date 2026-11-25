@@ -129,6 +129,11 @@ class ImageReading {
     return this.now !== null;
   }
 
+  /** Whether the last reading was stopped before it came to its end. */
+  get stopped(): boolean {
+    return this.#stopped;
+  }
+
   /** Stops the reading: the image being read is let go, and those after it are not read. */
   stop() {
     this.#stopped = true;
@@ -140,9 +145,14 @@ class ImageReading {
   /**
    * Reads the images, one after another, and keeps what was read of each
    * with the notebook's record of it. Gives how many were read; none where
-   * nothing could be, as where Tesseract is not installed.
+   * nothing could be, as where Tesseract is not installed. `quiet` says
+   * nothing when it is done, for what goes on after it.
    */
-  async read(notebook: Notebook, images: SnippetImage[]): Promise<number> {
+  async read(
+    notebook: Notebook,
+    images: SnippetImage[],
+    { quiet = false }: { quiet?: boolean } = {},
+  ): Promise<number> {
     if (!images.length || this.busy) return 0;
     const tools = await reader.load();
     if (!tools?.tesseract) {
@@ -181,7 +191,7 @@ class ImageReading {
       this.now = null;
       this.#ticket = null;
     }
-    if (read && !this.#stopped) notifyOk(t('notebook-read-done', { count: read }));
+    if (read && !this.#stopped && !quiet) notifyOk(t('notebook-read-done', { count: read }));
     return read;
   }
 }

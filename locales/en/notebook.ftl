@@ -258,6 +258,15 @@ notebook-read-done = { $count ->
    *[other] The text of { $count } images is read
 }
 notebook-read-failed = The text of { $name } could not be read
+# A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
+notebook-make-text = Make text of it
+# The name of a text snippet made of the words read in an image, by the image's name.
+notebook-text-of-image = { $name } (text)
+notebook-made-text = { $count ->
+    [one] A text snippet is made
+   *[other] { $count } text snippets are made
+}
+notebook-made-text-none = No words were read in these images
 # Starting texts: a new snippet that begins with lines given.
 notebook-new-note-from = New snippet from a starting text
 notebook-starts = Starting texts…
