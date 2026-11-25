@@ -428,11 +428,31 @@ Read on 2026-11-25 (`extension/firefox/`, `crates/core/src/notebook/host.rs`, `i
 
 Checked by: tests in the core of a PDF made of images (the pages, their sizes, the text found in it); a new script; `ocr`'s scripts as the change reaches them.
 
+#### Stage 6, in detail
+
+Read on 2026-11-25 (`notebook/reading.svelte.ts`, `ocr/mod.rs` `read_picture`, `ocr/tesseract.rs`, `ocr/searchable.rs`, `library/mod.rs`, `attachments.rs`). Nothing makes a PDF of images today; `lopdf` is there, and Tesseract already gives a page of unseen text (`textonly_pdf`) that `searchable::lay_over` lays over a page.
+
+- **Read text on many**: the command *Read text* on a stack and on images selected reads each image of it, at every depth, one after another by the reading there is (`imageReading.read`, its line in the footer, its Stop), keeping the words with each image as now.
+- **Make text of it**: on a stack or images selected; after each image that has words read, a text snippet of its words (paragraphs as read), with the image's sources, named as the image with ` (text)`, after it in its stack or beside its card; one step of undo. Images not yet read are read first.
+- **Make a PDF**: on a stack; its images at every depth in their order (text snippets passed over), each a page of the image's size at the density the image says, else 300 dots to the inch; a JPEG laid in as it is (no new compression), any other image as its pixels compressed without loss; the words laid unseen under each page by Tesseract's text-only page and `lay_over`, in the languages the reading of text uses, read again for the PDF since the words kept with a snippet have no places; in the core (`ocr/` or a module of its own beside `searchable.rs`), with progress and Stop as making a PDF searchable has, on `spawn_blocking`. The file goes to Files, named as the stack, `.pdf`; where every image has the same source and it is a reference, it is given to that reference. The message says how many pages were made, with **Show**.
+- **Words** in English and Bokmål; the guide.
+- **Who builds it**: one agent (Opus), who builds the application and runs `e2e/snippets-book.mjs` (a stack of three images of printed words made in the script: read, made text, made a PDF whose pages and sizes are right and whose text is found by the search of Files) and the scripts of reading (`notebook-finding`, `ocr*` as they are reached).
+
 ### Stage 7 — an image without what it says of itself
 
 The part of the design by that name: the function in the core, its use in every document whose front page is anonymized, and the command. It stands apart from the rest and can be built at any point after stage 3, or before all of it should the owner ask.
 
 Checked by: tests in the core for each kind of image (what is gone, read back by the reader of Exif that is there; that the picture is the same, a JPEG to the byte of its picture); a test for each kind of document that an anonymized one holds no image that says where or with what it was taken, and that one not anonymized holds its images as they are; a script for the command.
+
+#### Stage 7, in detail
+
+Read on 2026-11-25 (`export/mod.rs` `place_files` and the EPUB cover, `formats/mod.rs` `title.anonymous`, `library/figures.rs`, `library/mod.rs` `smaller_copy`, `keep_copy`). Every kind of document gets its images through `place_files` (a copy into the work folder, or a lighter one for the preview), and the EPUB cover by a copy of its own.
+
+- **The function** (`library/figures.rs`, `without_details(bytes) -> Result<Vec<u8>>`): a JPEG without its APP1 (Exif, XMP), APP13 (IPTC) and comments, its colour profile (APP2) kept, and its orientation kept in an Exif of that one tag written anew, the rest of the file to the byte; a PNG without `tEXt`, `zTXt`, `iTXt`, `eXIf`, `tIME`, its colour chunks and `pHYs` kept, where its `eXIf` said a turning, the turning carried out (decoded and encoded again, without loss); a WebP without `EXIF` and `XMP `, `ICCP` kept, its header's flags mended; a GIF without its comments and XMP; a TIFF and a BMP decoded and written again (no picture lost). The library `img-parts` is added for JPEG, PNG and WebP (the owner's word: a library where one is needed); GIF by hand. A picture it cannot read is refused, never passed on with its details.
+- **In an anonymized document**: where the document's format says `title.anonymous`, `place_files` writes each image through the function, in every kind of document and in the preview; the EPUB cover too. The store is not touched. One not anonymized is as now.
+- **The command** *Without its details* (*Uten opplysningene i fila*), on an image in Files and on an image snippet: a new file kept as `smaller_copy` keeps one, named `… (without details)`; an image snippet then shows the new file (one step of undo), the old file kept in Files.
+- **Words**, the guide (the part on anonymizing in Look says it, and the command).
+- **Who builds it**: one agent (Opus); its script `e2e/without-details.mjs` written, run by the main thread.
 
 ### Stage 8 — the other languages, and given out
 
