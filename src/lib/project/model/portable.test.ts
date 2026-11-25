@@ -153,6 +153,49 @@ function branch(p: Project, id: string): string[] {
   return out;
 }
 
+describe('where elements carried are made', () => {
+  /** A project with three elements at its top, A, B and C, and the names of what stands there. */
+  function three() {
+    const { p, root } = project('Here');
+    const [a, b, c] = ['A', 'B', 'C'].map((title) => p.addChild(root, { title })!);
+    const names = () => (p.tree().children.get(root) ?? []).map((id) => p.node(id)!.title);
+    return { p, root, a, b, c, names };
+  }
+
+  /** Two elements to carry, named so. */
+  function carried(...names: string[]) {
+    const from = project('There');
+    const ids = names.map((title) => from.p.addChild(from.root, { title })!);
+    return portable(from.p, ids);
+  }
+
+  it('are made at the end of what is under the element, in their order', () => {
+    const { p, root, names } = three();
+    const made = makePortable(p, carried('X', 'Y'), { under: root });
+    expect(made).toHaveLength(2);
+    expect(names()).toEqual(['A', 'B', 'C', 'X', 'Y']);
+  });
+
+  it('are made before the one given, in their order', () => {
+    const { p, root, b, names } = three();
+    makePortable(p, carried('X', 'Y'), { under: root, before: b });
+    expect(names()).toEqual(['A', 'X', 'Y', 'B', 'C']);
+  });
+
+  it('before the first, they stand first', () => {
+    const { p, root, a, names } = three();
+    makePortable(p, carried('X'), { under: root, before: a });
+    expect(names()).toEqual(['X', 'A', 'B', 'C']);
+  });
+
+  it('at the end where the one given is not under the element', () => {
+    const { p, root, a, names } = three();
+    const under = p.addChild(a)!;
+    makePortable(p, carried('X'), { under: root, before: under });
+    expect(names()).toEqual(['A', 'B', 'C', 'X']);
+  });
+});
+
 describe('elements to another project', () => {
   it('are made there as they were, with new ids, and nothing of where they came from', () => {
     const s = source();
