@@ -17,5 +17,8 @@ core-pictures-unnamed = image
 core-pictures-edited = modifiée
 # Likewise: "plate (smaller).jpg".
 core-pictures-smaller = réduite
+# Likewise, of a copy without what the image says of itself, where and when
+# it was taken and with what: "plate (without details).jpg".
+core-pictures-without-details = sans détails
 core-pictures-not-editable = un dessin n’a pas de pixels à modifier
 core-pictures-nothing-changed = rien n’a été changé

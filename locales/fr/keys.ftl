@@ -20,14 +20,14 @@ keys-place-text = Dans le texte d’une carte
 keys-place-writing = En écrivant
 keys-place-library = Dans la bibliothèque
 keys-place-files = Parmi les fichiers de la bibliothèque
-keys-place-notebook = Dans le carnet
+keys-place-notebook = Dans les extraits
 
 ## What they do
 
 keys-projects = Les projets
 keys-library = La bibliothèque
 keys-files = Les fichiers de la bibliothèque
-keys-notebook = Le carnet
+keys-notebook = Les extraits
 keys-settings = Réglages
 keys-help = Aide
 keys-search-everything = Rechercher dans tout
@@ -43,7 +43,7 @@ keys-side-look = Aspect
 keys-look-type = Changer la police…
 keys-side-references = Références
 keys-side-pictures = Les images du projet
-keys-side-notes = Les notes du carnet
+keys-side-notes = Les extraits
 keys-side-comments = Commentaires
 keys-side-chat = Discussion
 keys-comment = Commenter le passage sélectionné, ou l’élément
@@ -120,19 +120,21 @@ keys-library-find = Rechercher dans la bibliothèque
 keys-library-new = Une nouvelle référence
 keys-library-copy = Copier les références sélectionnées
 keys-files-find = Rechercher dans les fichiers
-keys-notebook-find = Rechercher dans les notes
-keys-notebook-new = Une nouvelle note
+keys-notebook-find = Rechercher dans les extraits
+keys-notebook-new = Un nouvel extrait
 keys-notebook-undo = Annuler
 keys-notebook-redo = Rétablir
 keys-notebook-redo-y = Rétablir
-keys-notebook-join = Fusionner les notes sélectionnées
-keys-notebook-divide = Diviser la note au curseur, ou en détacher ce qui est sélectionné
+keys-notebook-join = Fusionner les extraits sélectionnés
+keys-notebook-divide = Diviser l’extrait au curseur, ou en détacher ce qui est sélectionné
+keys-notebook-stack = Faire une pile de ce qui est sélectionné
+keys-notebook-take-apart = Dégrouper la pile sélectionnée
 keys-notebook-whole = Afficher toute la surface
 keys-notebook-closer = Plus près
 keys-notebook-farther = Plus loin
-keys-notebook-go = Passer d’une note à la suivante
-keys-notebook-open = Ouvrir la note choisie
-keys-notebook-note-window-send = Dans la fenêtre d’une note : vers le carnet
+keys-notebook-go = Passer d’un extrait ou d’une pile au suivant
+keys-notebook-open = Ouvrir l’extrait choisi
+keys-notebook-note-window-send = Dans la fenêtre d’un extrait : vers les extraits
 keys-list-undo = Annuler ce qui a été fait aux dossiers et aux projets
 keys-list-redo = Rétablir ce qui a été fait aux dossiers et aux projets
 
@@ -166,8 +168,8 @@ keys-viewer-last = Dernière page
 keys-viewer-tab-next = Onglet suivant
 keys-viewer-tab-previous = Onglet précédent
 keys-viewer-bookmark = Marquer cet endroit
-# From a file to the notebook (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Vers le carnet
+# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
+keys-viewer-to-notebook = Vers les extraits
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Imprimer
 # Export and print from the bar of a side (record 0091).
