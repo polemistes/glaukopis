@@ -17,5 +17,8 @@ core-pictures-unnamed = bild
 core-pictures-edited = redigerad
 # Likewise: "plate (smaller).jpg".
 core-pictures-smaller = mindre
+# Likewise, of a copy without what the image says of itself, where and when
+# it was taken and with what: "plate (without details).jpg".
+core-pictures-without-details = utan uppgifter
 core-pictures-not-editable = en ritning har inga pixlar att redigera
 core-pictures-nothing-changed = inget ändrades

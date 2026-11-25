@@ -98,6 +98,8 @@ ocr-picture-map = Gör ett element av den
 
 ocr-settings-looking = Letar…
 ocr-settings-missing = Hittades inte. Behövs för att läsa text ur inskanningar och bilder. Installera tesseract med systemets pakethanterare, med data för de språk du läser (tesseract-data-eng för engelska på Arch, tesseract-data-swe för svenska, tesseract-data-grc för klassisk grekiska, …), eller ange nedan var det finns.
+# The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
+ocr-settings-needs-newer-system = Tesseract som hittades behöver macOS { $least } eller nyare. Det behövs bara för att läsa text ur inskanningar och bilder.
 ocr-settings-by-itself = Hittat av sig självt
 ocr-settings-where = Var Tesseract finns
 ocr-settings-look-failed = Tesseract kunde inte letas upp

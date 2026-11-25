@@ -20,14 +20,14 @@ keys-place-text = I en kartas text
 keys-place-writing = Skrivning
 keys-place-library = I biblioteket
 keys-place-files = Bland bibliotekets filer
-keys-place-notebook = I anteckningsboken
+keys-place-notebook = I Snuttar
 
 ## What they do
 
 keys-projects = Projekten
 keys-library = Biblioteket
 keys-files = Bibliotekets filer
-keys-notebook = Anteckningsboken
+keys-notebook = Snuttar
 keys-settings = Inställningar
 keys-help = Hjälp
 keys-search-everything = Sök genom allt
@@ -43,7 +43,7 @@ keys-side-look = Utseende
 keys-look-type = Byt typsnitt…
 keys-side-references = Referenser
 keys-side-pictures = Projektets bilder
-keys-side-notes = Anteckningsbokens anteckningar
+keys-side-notes = Snuttarna
 keys-side-comments = Kommentarer
 keys-side-chat = Chatt
 keys-comment = Kommentera det markerade, eller elementet
@@ -120,19 +120,21 @@ keys-library-find = Sök i biblioteket
 keys-library-new = En ny referens
 keys-library-copy = Kopiera de markerade referenserna
 keys-files-find = Sök bland filerna
-keys-notebook-find = Sök i anteckningarna
-keys-notebook-new = En ny anteckning
+keys-notebook-find = Sök i snuttarna
+keys-notebook-new = En ny snutt
 keys-notebook-undo = Ångra
 keys-notebook-redo = Gör om
 keys-notebook-redo-y = Gör om
-keys-notebook-join = Slå ihop de markerade anteckningarna
-keys-notebook-divide = Dela anteckningen vid markören, eller lyft ut det markerade
+keys-notebook-join = Slå ihop de markerade snuttarna
+keys-notebook-divide = Dela snutten vid markören, eller lyft ut det markerade
+keys-notebook-stack = Gör en bunt av det markerade
+keys-notebook-take-apart = Ta isär den markerade bunten
 keys-notebook-whole = Visa hela ytan
 keys-notebook-closer = Närmare
 keys-notebook-farther = Längre bort
 keys-notebook-go = Gå från ett kort till nästa
-keys-notebook-open = Öppna den valda anteckningen
-keys-notebook-note-window-send = I fönstret för en anteckning: till anteckningsboken
+keys-notebook-open = Öppna den valda snutten
+keys-notebook-note-window-send = I fönstret för en snutt: till Snuttar
 keys-list-undo = Ångra det som gjordes med mappar och projekt
 keys-list-redo = Gör om det som gjordes med mappar och projekt
 
@@ -166,8 +168,8 @@ keys-viewer-last = Sista sidan
 keys-viewer-tab-next = Nästa flik
 keys-viewer-tab-previous = Föregående flik
 keys-viewer-bookmark = Sätt ett bokmärke här
-# From a file to the notebook (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Till anteckningsboken
+# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
+keys-viewer-to-notebook = Till Snuttar
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Skriv ut
 # Export and print from the bar of a side (record 0091).

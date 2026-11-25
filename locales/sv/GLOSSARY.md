@@ -420,19 +420,51 @@ Page Down, piltangenterna. Pluralformer: one, other.
   hämtas från); *Tell me when a new version is out* = *Säg till när en ny
   version finns*; *is out* = *är ute*.
 
-## Anteckningsboken (2026-11-17)
+## Snuttar (2026-11-25; till dess Anteckningsboken, 2026-11-17)
 
-- **notebook** — anteckningsbok (anteckningsboken): ett ställe utanför alla
-  projekt där allt som dyker upp samlas som anteckningar. Den tredje platsen
-  i raden överst, efter projekten och biblioteket.
-- **note** (i anteckningsboken) — anteckning (anteckningen, anteckningar),
-  samma ord som anteckningarna på en referens i biblioteket. En not vid
-  sidans fot heter *not* som förut och blandas inte ihop med den.
-- **box** — låda (lådan, lådor): anteckningarna ligger i lådor, som papper i
-  lådor på ett skrivbord. **Unsorted** — Osorterat (den första lådan).
+Anteckningsboken heter sedan 2026-11-24 *Snippets* på engelska, och
+svenskan följer: **Snuttar**. Ingen anteckningsbok och ingen anteckning
+finns kvar i det som engelskan kallar Snippets; *anteckning* är bara en
+anteckning på en referens i biblioteket, eller en anteckning i ett
+program som hämtas in (*Importera anteckningar…*).
+
+- **Snippets** (platsen) — **Snuttar**, med stor bokstav som *Referenser*
+  och *Filer* bredvid, och utan artikel: *Till Snuttar*, *Lades till i
+  Snuttar*, *Referenser, Snuttar eller Filer*. Det som sägs om
+  det som finns där heter *snuttarna* (*Bara snuttarna synkroniseras*).
+  Bokmål *Snutter*.
+- **snippet** — **snutt** (snutten, snuttar, snuttarna): en sak som samlats,
+  en text eller en bild, med ett namn och så mycket som är känt om var den
+  kom ifrån. *Snutt* är ett vanligt ord för en liten bit (*en snutt text*,
+  *en snutt film*). *Urklipp* sägs inte: det är Windows och macOS ord för
+  det som kopierats eller klippts ut (*Kopiera till Urklipp*), och en
+  plats som heter så skulle läsas som det. En snutt är inget element och
+  inget citat tills skribenten gör den till ett.
+  *Text snippet* = textsnutt, *image snippet* = bildsnutt.
+- **note** i det som var anteckningsboken — sägs inte längre: det som var en
+  anteckning är en snutt. Anteckning är anteckningen på en referens i
+  biblioteket (*Dina anteckningar*), och en not vid sidans fot heter *not*
+  som förut; de blandas inte ihop med en snutt.
+- **box** — låda (lådan, lådor): snuttarna ligger i lådor, som papper i
+  lådor på ett skrivbord. Aldrig *ruta*, som är hur ett element ritas i
+  diagrammet. **Unsorted** — Osorterat (den första lådan).
+- **stack** — **bunt** (bunten, buntar, buntarna): snuttar i ordning, med
+  buntar i sig, som går in i en karta som element. *Bunta ihop* gör en
+  (*Stack*, kommandot), *Ta isär* löser upp den (*Take apart*), *Fäll
+  ihop* och *Fäll ut* visar den tät eller öppen. Aldrig *samling*, som är
+  bibliotekets *collection*, och aldrig *hög* (som också är *Hög
+  säkerhet*) eller *stapel* (som också är staplarna i ett diagram); *bunt*
+  är det som hålls samman, som en bunt papper. Bokmål *bunke*.
+- **way** (*Came*, *How* — hur en snutt kom hit) — *Hur den kom* i
+  datorns lista, *Hur* på telefonen, med värden som *Inklistrad*, *Skriven
+  här*, *Importerad*; *Collected* = Samlad, *Collected by* = Samlad av (på
+  telefonen *Writer* = Skribent).
+- **Turned** (hur kameran hölls) — Vriden; **Size** (bildens bredd och
+  höjd i pixlar) — Storlek; **Without its details** (en kopia av en bild
+  utan det filen säger om sig själv) — Utan uppgifter.
 - **tag** — tagg (taggen, taggar), som i *found.ftl*; *etikett* är kvar för
   utseendeetiketter och associationernas etiketter.
-- **surface** — yta (ytan): en låda visad som en yta där anteckningarna
+- **surface** — yta (ytan): en låda visad som en yta där snuttarna
   ligger som **kort** (*card*) som flyttas runt; det andra sättet är
   **Lista**. **Not yet placed** — Ännu inte placerade.
 - **taken in** — *tas in* (togs in, tagits in), som filerna som tas in i
@@ -442,13 +474,13 @@ Page Down, piltangenterna. Pluralformer: one, other.
   eller *Annat*. **Not looked at** — Inte tittad på.
 - **Join** — Slå ihop; **Divide** — Dela (som *Dela cellen* i tabeller;
   *Dela* betyder också att dela ett projekt med andra, men saxen i
-  anteckningens rad gör det tydligt). *Dela upp* är Delad vy.
-- **Starting texts** — Starttexter. **To the notebook** — Till
-  anteckningsboken. **Notes from outside come here** — Anteckningar utifrån
-  kommer hit.
+  snuttens rad gör det tydligt). *Dela upp* är Delad vy.
+- **Starting texts** — Starttexter. **To Snippets** — Till
+  Snuttar. **Snippets from outside come here** — Snuttar utifrån kommer
+  hit.
 - **the plugin for Firefox** — tillägget för Firefox (Firefox säger själv
   *tillägg*); **Set up** — Ställ in; *Firefox är inställt*.
-- **The window of a note** — ett eget fönster för en anteckning.
+- **The window of a snippet** — ett eget fönster för en snutt.
 - **emoji groups** — som Unicodes grupper heter på svenska: Smileys,
   Människor, Djur och natur, Mat och dryck, Resor och platser, Aktiviteter,
   Objekt, Symboler.
@@ -468,13 +500,14 @@ Page Down, piltangenterna. Pluralformer: one, other.
 - **Highlight** — överstrykning, som förut; dess färger: Ingen, Gul, Grön,
   Blå, Rosa, Orange, Lila, Grå, *En annan…*; knappen: *Överstrykningsfärg*.
   Färgerna i formaterad text: Svart, Grå, Röd, Orange, Grön, Blå, Lila, Brun.
-- **Clear the note** — Töm anteckningen (knappen i anteckningens eget
+- **Clear the snippet** — Töm snutten (knappen i snuttens eget
   fönster).
 - **Later** (en version av Glaukopis som skrev i ett projekt eller i
-  anteckningsboken, som den som kör inte kan öppna) — *senare version*
+  Snuttar, som den som kör inte kan öppna) — *senare version*
   (*skrevs av en senare version av Glaukopis*, *Uppdatera Glaukopis för att
   öppna det*), som core-projectfile-later.
-- **Notebook** (i bibliotekets omkopplare) — Anteckningsbok.
+- **Snippets** (i bibliotekets omkopplare) — Snuttar (*Referenser, Snuttar
+  eller Filer*).
 
 ## Synkronisering, telefonen och dokumenttyper (0.2.15, 2026-11-23)
 
