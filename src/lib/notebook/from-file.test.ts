@@ -10,8 +10,8 @@ const toast = vi.hoisted(() => ({ toasts: { show: vi.fn() }, notifyError: vi.fn(
 vi.mock('$lib/ui/toast.svelte', () => toast);
 const go = vi.hoisted(() => vi.fn());
 vi.mock('$lib/state/router.svelte', () => ({ router: { go } }));
-
 const { Notebook } = await import('./model/notebook.svelte');
+const { settings } = await import('$lib/state/settings.svelte');
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
 vi.mock('./open.svelte', () => ({
   theNotebook: { open: () => Promise.resolve(opened.notebook) },
@@ -345,7 +345,11 @@ describe('what is sent is a new snippet', () => {
       name: 'structure.pdf',
       locator: '3',
     });
-    expect(api.notebookTakeImage).toHaveBeenCalledWith('structure 3.png', 'AQID');
+    // Kept as the setting says: PNG, where nothing is chosen.
+    expect(api.notebookTakeImage).toHaveBeenCalledWith('structure 3.png', 'AQID', {
+      format: 'png',
+      quality: 90,
+    });
     const snippet = nb.snippet(id)!;
     expect(snippet.kind).toBe('image');
     expect(snippet.image).toEqual({ hash: part.hash, extension: 'png', name: 'structure 3.png' });
@@ -362,6 +366,40 @@ describe('what is sent is a new snippet', () => {
     });
     nb.undo();
     expect(nb.snippet(id)).toBeUndefined();
+  });
+
+  it('of the picture of a part, passed with what the images cut out are kept as, JPEG of its quality where that is chosen', async () => {
+    const part = view('f'.repeat(64), 'structure 3.jpg');
+    const taken: NotebookFile = {
+      file: part,
+      shown: part,
+      time: null,
+      taken: null,
+      place: null,
+      pixels: { width: 640, height: 480 },
+    };
+    api.notebookTakeImage.mockResolvedValue(taken);
+    settings.value.snippetImages = { format: 'jpeg', quality: 80 };
+    try {
+      const id = await snippetOfPicture('structure 3.png', new Uint8Array([1, 2, 3]), {
+        sort: 'file',
+        name: 'structure.pdf',
+        locator: '3',
+      });
+      expect(api.notebookTakeImage).toHaveBeenCalledWith('structure 3.png', 'AQID', {
+        format: 'jpeg',
+        quality: 80,
+      });
+      // The snippet holds what the store kept, whatever its ending.
+      const nb = opened.notebook as InstanceType<typeof Notebook>;
+      expect(nb.snippet(id)!.image).toEqual({
+        hash: part.hash,
+        extension: 'jpg',
+        name: 'structure 3.jpg',
+      });
+    } finally {
+      settings.value.snippetImages = { format: 'png', quality: 90 };
+    }
   });
 
   it('said in a message with Show, which goes to the snippet', () => {

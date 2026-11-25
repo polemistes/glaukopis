@@ -11,6 +11,7 @@
 import { notebookTakeImage } from '$lib/api/notebook';
 import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
+import { settings } from '$lib/state/settings.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { safeFileName } from '$lib/util/file-name';
@@ -274,14 +275,16 @@ export async function snippetOfWords(text: string, source: NewSource): Promise<s
 /**
  * A picture, as the bytes of a PNG, as a new image snippet in the box that
  * receives: taken into the store, held by the notebook with its source.
- * One step of undo. Gives the id of the snippet.
+ * The part was cut out here, and has no original: it is kept as the writer's
+ * setting for the images Glaukopis cuts out says, a PNG as it is or a JPEG of
+ * a quality. One step of undo. Gives the id of the snippet.
  */
 export async function snippetOfPicture(
   name: string,
   png: Uint8Array,
   source: NewSource,
 ): Promise<string> {
-  const taken = await notebookTakeImage(name, toBase64(png));
+  const taken = await notebookTakeImage(name, toBase64(png), { ...settings.value.snippetImages });
   const shown = taken.shown;
   if (!shown) throw new Error(`${name} is no picture`);
   const notebook = await theNotebook.open();
