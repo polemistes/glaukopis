@@ -459,9 +459,11 @@ fn taken_part(state: &AppState, id: &str, part: inbox::Part) -> TakenPart {
     let image = part.picture.and_then(|n| {
         let taken = state.inbox.picture_of(id, n).and_then(|bytes| {
             let name = picture_name(&part.name);
+            // The images of a page whole are cuts the plugin drew: kept as the writer's settings say.
+            let keep = state.snippet_images();
             let mut library = state.library();
-            let file = library.notebook_take_image(&name, &bytes)?;
-            let shown = shown(&mut library, &file.hash);
+            let file = library.notebook_take_image_as(&name, &bytes, keep)?;
+            let shown = shown(&mut library, &file.hash, keep);
             let facts = kept_facts(library.dir(), &file);
             Ok(NotebookFile { file, shown, facts })
         });
