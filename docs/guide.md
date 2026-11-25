@@ -1745,15 +1745,15 @@ into stacks.
   selected there and they all lie one under another. A card dragged back onto
   that edge lies nowhere again.
 - **A card** shows the snippet itself: its name, and what it holds, with its
-  picture as wide as the card. Drag it to move it, and those selected with
-  it. Drag its right edge to make it wider or narrower, its lower edge to
-  show more or less of the snippet, and its lower right corner to do both: a
+  picture as wide as the card. Drag it to move it, and those selected with it.
+  Drag its right edge to make it wider or narrower, its lower edge to show
+  more or less of the snippet, and its lower right corner to do both: a
   picture grows and shrinks with its card. Two presses on an edge or the
   corner give the card back the usual width, or its own height, as high as
-  what it holds. A press selects it, **Ctrl** adds
-  another, **Shift** takes all from the one pressed last, and a band drawn on
-  the ground with **Shift** takes all it touches. Two presses, or **Enter**, open the snippet beside the surface to
-  be written.
+  what it holds. A press selects it, **Ctrl** adds another, **Shift** takes
+  all from the one pressed last, and a band drawn on the ground with **Shift**
+  takes all it touches. Two presses, or **Enter**, open the snippet beside the
+  surface to be written.
 - **A link** goes from one snippet to another. A card selected, or under the
   pointer, has a small handle at its lower edge: drag it to another card.
   A link has what an association of a map has: two presses on it write
@@ -4075,7 +4075,7 @@ What follows you from computer to computer:
   same collaborator.
 - The library: the references, the collections, and the files with their
   folders, names and bookmarks. The images of the figures of a project and
-  the files put in snippets are among them.
+  the pictures of snippets are among them.
 - The snippets.
 - Your settings: your name and details, the languages, the colours, the
   kinds you made, the defaults of new documents, how you like to write.
@@ -4182,18 +4182,15 @@ when it starts, and how to bring it up to date.
 
 ### The snippets
 
-On a phone Glaukopis is Snippets alone. It opens at the snippets each
-time: all of them, the newest on top, or those of the box, the type and the
-tags you chose last. Each row says the snippet's name, with a dot before it
-where the snippet came from outside and has not been looked at yet. A snippet
-that you gave no name is named by the time it was made, and by what names begin
-with where you have set that (see **The settings**), so that the names stand
-in the order they were made. Under the name stand the first words of a text,
-or of an image the words read in it, where it has been read on a computer; and
-under that in one line the day it was made, where it came from, the stack it
-lies in where the snippets found stand in one list (see below), and its tags.
-At the right an image shows its picture, small. A press on a row opens the
-snippet.
+On a phone Glaukopis is Snippets alone. It opens at the snippets each time:
+all of them, the newest on top, or those of the box, the kind and the tags you
+chose last. Each row says the snippet's name, with a dot before it where the
+snippet came from outside and has not been looked at yet. Under the name stand
+the first words of a text, or of an image the words read in it, where it has
+been read on a computer; and under that in one line the day it was made, where
+it came from, the stack it lies in where the snippets found stand in one list
+(see below), and its tags. At the right an image shows its picture, small. A
+press on a row opens the snippet.
 
 A **stack**, which is made on a computer, stands among the snippets as a row of
 its own: its name, or **Stack** where it has none, under it how many snippets it
@@ -4207,11 +4204,11 @@ saying the stack it lies in.
 The field at the top finds snippets by their words, in what is shown; the
 **×** in it shows all again. The button beside it, **Filter**, opens a sheet
 from the foot of the screen: under **Boxes**, **All snippets** and each box,
-the one shown marked; under **Type**, **Text** and **Image**, pressed to show
+the one shown marked; under **Kind**, **Text** and **Image**, pressed to show
 only snippets of that kind and pressed again to let it go; under **Tags**, each
 tag with how many snippets have it, pressed to show only the snippets that have
 it and pressed again to let it go. With more than one tag on, a snippet must
-have them all. **Done** closes the sheet. While a box is shown, a type is
+have them all. **Done** closes the sheet. While a box is shown, a kind is
 chosen or a tag is on, the button says so, and the snippets found stand in one
 list, as they do where words are searched for.
 **Settings**, at the right end of the row, opens the settings.
@@ -4229,12 +4226,12 @@ synchronized, or the server merely cannot be reached and nothing waits to
 be sent, there is no line.
 
 The phone's **Back**, the button or the gesture, closes what lies over the
-page first, a sheet or a question, and then goes back where you were: from
-a snippet to the list or the stack it was opened from, from a stack to the one
-it lies in or to the snippets, from the settings to the snippets. At the snippets it puts Glaukopis behind
-the other apps, as Back does in any app, and it is there as it was when you
-come back to it. The arrow at the head of a snippet, of a stack and of the
-settings does the same.
+page first, a sheet or a question, and then goes back where you were: from a
+snippet to the list or the stack it was opened from, from a stack to the one
+it lies in or to the snippets, from the settings to the snippets. At the
+snippets it puts Glaukopis behind the other apps, as Back does in any app, and
+it is there as it was when you come back to it. The arrow at the head of a
+snippet, of a stack and of the settings does the same.
 
 What is written is kept on the phone as you write it, and before Glaukopis
 goes behind the other apps. Snippets that wait for Glaukopis to take them in
@@ -4247,8 +4244,8 @@ Each way of catching begins with one press in the row at the foot of the
 snippets, and ends in the snippets again, with what was caught at the top.
 Nothing is asked on the way: no name, no box, no question whether to keep it.
 What is caught lies in the box shown, or, where all snippets are shown, in the
-box that receives snippets from outside, and is named by the time, as every
-snippet is that is given no name.
+box that receives snippets from outside, and is named by the time, after what
+names begin with where you have set that (see *The settings*).
 
 **Write** makes a new text snippet and opens it, with the cursor in its text and
 the keyboard up. It has the tags that are on. **Done**, at the top right, leads
@@ -4277,8 +4274,9 @@ several at once. Each one chosen is an image snippet; several at once are one
 stack.
 
 A photograph or a picture is named by the time it was taken, where it says so,
-and has itself as its source, under **From**. While pictures are being taken
-in, **Photograph** and **Picture** are dimmed. A file that is no picture is not
+and has itself as its source, under **From**: its name and, of a photograph,
+when and where it was taken. While pictures are being taken in,
+**Photograph** and **Picture** are dimmed. A file that is no picture is not
 taken in, and a message at the foot says so: a phone has no Files.
 
 ### A snippet on the phone
@@ -4300,15 +4298,15 @@ computer, they stand under the picture. Then come its tags, its box and its
 stack, as for a text, and the same two lists. It has no text to write in: the
 row over the keyboard has **Picture**, **Photograph** and **Undo** alone.
 
-**From** has a line for each place the snippet came from, nearly always one: what
-it is, **Web page**, **Reference**, **File** or **Words**, and its name. Press a
-line to see the source and to change it. **About** says what else is known of
-the snippet, each a name and a value, and only what is known: **Collected**,
-when; **How** it came, as **Written**, **Pasted**, **A file**, **Photographed**,
-**Shared from an app** and so on; and, where Glaukopis has them, the **Device**
-(its name among your devices, else the phone's model), the **Writer**, the
-**App** a thing was shared from, and a **Caption**. Nothing of it goes into a project or a
-document; it stays in Snippets.
+**From** has a line for each place the snippet came from, nearly always one:
+what it is, **Web page**, **Reference**, **File** or **Words**, and its name.
+Press a line to see the source and to change it. **About** says what else is
+known of the snippet, each a name and a value, and only what is known:
+**Collected**, when; **How** it came, as **Written**, **Pasted**, **A file**,
+**Photographed**, **Shared from an app** and so on; and, where Glaukopis has
+them, the **Device** (its name among your devices, else the phone's model),
+the **Writer**, the **App** a thing was shared from, and a **Caption**.
+Nothing of it goes into a project or a document; it stays in Snippets.
 
 Tags are written in their field as on a computer. A comma or **Enter**
 makes a tag of what you typed, a tag offered is taken by a press, and the
@@ -4339,11 +4337,39 @@ title, a **Reference**, found in the library by its words and chosen with a
 place in it, or **Other**, in your own words; change it and press **Apply**.
 Making a reference of a source is done on a computer.
 
-**More**, at the top right, has **Put in a stack**, **Redo**, for what **Undo**
-took back, and **Delete**. A snippet deleted goes, and the line at the foot of the snippets
-says so for a few seconds with **Undo**, which brings it back. Where a
-snippet you have open is deleted on another of your devices, you are taken
-back to the snippets.
+**More**, at the top right, has **Put in a stack**, **Redo**, for what
+**Undo** took back, and **Delete**. A snippet deleted goes, and the line at
+the foot of the snippets says so for a few seconds with **Undo**, which brings
+it back. Where a snippet you have open is deleted on another of your devices,
+you are taken back to the snippets.
+
+### A picture or a photograph beside a snippet
+
+**Picture** and **Photograph**, at the right of the row over the keyboard
+before **Undo**, add pictures beside the snippet you have open. A picture is
+not put into a text: it is an image snippet of its own, which lies after the
+one you have open in its stack where that lies in one, and else in its box.
+It is named and given its source as a picture caught from the list is.
+
+**Picture** opens the system's own choice of pictures, several at once. Each one
+chosen is an image snippet; several at once are one stack, named by the time,
+with the pictures in it in the order you chose them. A message at the foot says
+what was added, with **Show**, which opens the snippet or the stack.
+
+**Photograph** here opens the phone's own camera app, not the camera of
+Glaukopis: one photograph, taken and accepted there, is an image snippet as a
+picture chosen is. Where Android ended Glaukopis while the camera was in front,
+which it may on a phone with little memory, the photograph is not lost: it is
+a snippet of its own, not yet looked at, in the list when you come back.
+
+A file is taken in as it is, 50 megabytes at the most. While one is being
+taken in, the two buttons are dimmed. Where a file is too large, is no picture
+or could not be read, it is left out and a message at the foot says so, once
+for all that were chosen, with the reason for each; the others are taken in. A
+picture of a kind the screen cannot show, as a photograph kept in HEIF is
+where the phone is set so, is shown by a copy made of it. What was taken in is
+one step of **Undo**; where there were several, the stack they are in is
+another.
 
 ### Sharing to Glaukopis from another app
 
@@ -4351,33 +4377,30 @@ In a browser, a reader or any app that shares, **Share** offers **Glaukopis**
 among the apps it can share with: a page, words and pictures go to Snippets
 so. Words selected in another app can go there without Share as
 well: the menu over the selection offers **Glaukopis**, in some apps under
-its **⋮**. Nothing is fetched from a page that is shared: its address and its
-title are kept, and what it holds stays where it is.
+its **⋮**.
 
-### When something is shared to Glaukopis
-
-What another app shares to Glaukopis is kept at once, and you stay in the app
-you shared from: nothing of Glaukopis opens, and Android's small message says
-**Added to Snippets**. It is a snippet, or several in a stack, in the box that
-receives snippets from outside, not yet looked at, at the top of the list when
-you next open Glaukopis, and sent to your other devices as anything written on
-the phone is. Its **About** says the app it was shared from, where Android
-tells which it was.
+What is shared is kept at once, and you stay in the app you shared from:
+nothing of Glaukopis opens, and Android's small message says **Added to
+Snippets**. It is a snippet, or several in a stack, in the box that receives
+snippets from outside, not yet looked at, at the top of the list when you next
+open Glaukopis, and sent to your other devices as anything written on the
+phone is. Its **About** says the app it was shared from, where Android tells
+which it was.
 
 Words shared become a snippet of those words, as they came: nothing is taken
 off them, so that where a browser puts quotation marks around the words you
-selected in a page, they are there. Their source says **No source**, since
-the program cannot know where they are from; give one as for any words taken
-in. The snippet is named by the time, whatever the other app called what it
+selected in a page, they are there. Their source says **No source**, since the
+program cannot know where they are from; give one as for any words taken in.
+The snippet is named by the time, whatever the other app called what it
 shared. An address shared with nothing else is the one case in which it is
 named otherwise: by the title the other app gave, which is the title of the
-page, and its source is that page. Each picture shared is an image snippet of
-its own, with itself as its source, after the words that came with it, and
-all of them are one stack.
+page, and its source is that page; nothing is fetched from it. Each picture
+shared is an image snippet of its own, with itself as its source, after the
+words that came with it, and all of them are one stack.
 
 A file shared that is no picture is not kept, and the message says **Only
-pictures and words can be added**: a phone has no Files. Where nothing could be
-taken in, no snippet is made, and the message says so.
+pictures and words can be added**. Where nothing could be taken in, no snippet
+is made, and the message says so.
 
 ### The icon's New snippet
 
@@ -4387,39 +4410,6 @@ the keyboard up, ready to be written in, as **Write** does. **Done** or **Back**
 from it puts Glaukopis behind the other apps again, since you came from
 outside, and the snippet is kept as you wrote it; the arrow at the top left
 goes to the snippets instead. A snippet left with nothing written is not kept.
-
-### A picture or a photograph beside a snippet
-
-Two buttons at the right of the row over the keyboard, before **Undo**, add
-pictures to the snippet you have open. A picture is not put into a text: it
-is made a snippet of its own, an **image** snippet, which lies beside the one
-you have open, in its stack after it where it lies in one, and else in its box.
-
-**Picture** opens the system's own choice of pictures, several at once. Each one
-chosen is an image snippet. Several at once are one stack, named by the time,
-with the pictures in it in the order you chose them. A snippet is named by the
-time its photograph was taken, where the picture says so, and else by the time
-it was made, with what names begin with before it where you have set that. It
-has itself as its source, under **From**: its name and, of a photograph, when
-and where it was taken, where the file says so. A message at the foot says what
-was added, with **Show**, which opens the snippet or the stack.
-
-**Photograph** opens the camera of the phone. Take the photograph and accept it
-there, and it is an image snippet as a picture chosen is. The camera is the
-phone's own, and Glaukopis asks for nothing to use it. Where Android ended
-Glaukopis while the camera was in front, which it may on a phone with little
-memory, the photograph is not lost: it is a snippet of its own, not yet looked
-at, in the list when you come back.
-
-A snippet is a text or an image, and a phone has no Files: a file that is no
-picture is not taken in, and a message at the foot says so. A file is taken in
-as it is, 50 megabytes at the most. While one is being taken in, the two buttons
-are dimmed. Where a file is too large, is no picture or could not be read, it is
-left out and a message at the foot says so, once for all that were chosen, with
-the reason for each; the others are taken in. A picture of a kind the screen
-cannot show, as a photograph kept in HEIF is where the phone is set so, is shown
-by a copy made of it. What was taken in is one step of **Undo**; where there were
-several, the stack they are in is another.
 
 ### Sent when Glaukopis is closed
 
@@ -4481,10 +4471,10 @@ software and comes without warranty.
 ### Synchronization on the phone
 
 A phone is one of your devices, as a computer is, and what it holds is what
-the others have of Snippets: the snippets, with the pictures and files put
-in them, and the references of your library, without their files. It has no
-projects, and the settings of your computers stay on the computers. The
-sentence under **Synchronization** says so.
+the others have of Snippets: the snippets, with their pictures, and the
+references of your library, without their files. It has no projects, and the
+settings of your computers stay on the computers. The sentence under
+**Synchronization** says so.
 
 **To begin**, make a code on a computer that is synchronized already, with
 **Add a device…** under **Synchronization** in its settings. On the phone,
@@ -4521,9 +4511,9 @@ left on the server, and the question says what that means: your projects and
 the files of your library are not on the phone, and what the server keeps of
 them is deleted. It can join again later with a code.
 
-**The pictures and files of old snippets** stay on the phone when the snippets are
-deleted, where they take room and are seen nowhere. The phone does not clear
-them away, as a computer does. Nothing is lost by it.
+**The pictures of snippets deleted** stay on the phone, where they take room
+and are seen nowhere. The phone does not clear them away, as a computer does.
+Nothing is lost by it.
 
 ## The history of a project
 
@@ -4977,6 +4967,7 @@ what is to be done by its name, and does it.
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |
 | **Ctrl+Shift+J** | In a file: to Snippets, the words selected, or a part of the page that you then mark |
 | **Ctrl+J**, **Ctrl+Shift+D** | In Snippets: join the snippets selected; divide the snippet at the cursor, or lift out what is selected |
+| **Ctrl+G**, **Ctrl+Shift+G** | In Snippets: a stack of what is selected; the stack selected taken apart |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another project beside it, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the project. In the tabs of files, the tab shown, and the side with its last |
 | **Ctrl+Shift+D** | Document properties: the details, the document type, the language and the checklist of the document, the element in view unless one is marked as the document |
