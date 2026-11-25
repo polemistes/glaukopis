@@ -5,12 +5,16 @@
 // the SHA-256 of what it holds): words as Chrome hands a selection over,
 // within straight quotation marks and with the subject `Including link: `;
 // an address alone with a subject; a picture with words beside it and a
-// subject. The role starts: three snippets, not looked at, and the inbox empty.
-// The first begins as the words do, with their quotation marks, is not
-// named, and its source is No source. The second is named by the subject,
-// its text is the address, and its source says the page. The third holds the
-// words and the picture as a figure, whose source is the file, is not named,
-// and the row of the list shows the picture small; the file is in the store.
+// subject. The role starts, and each thing shared is snippets of one kind
+// (stage 3 of docs/plans/snippets-and-stacks.md), several of one thing a
+// stack: two snippets and a stack in the list, newest first, none looked at,
+// and the inbox empty. The first is a text snippet named by its time, its
+// row saying how its words begin, with their quotation marks; it has no
+// source, and the subject Including link is nowhere in it. The second is
+// named by the subject, its text is the address, and its source is the page.
+// The third is a stack named by its time, of a text snippet of the words,
+// with no source, and an image snippet of the picture, whose row shows it
+// small and whose source is the file; the file is in the store.
 //
 // Then, with the page running and `window.glaukopisAndroid` stood in for by
 // the script (an object that counts how often `leave` and `photographed` are
@@ -39,14 +43,10 @@
 // phone's list holds it. No errors in the page. Then once more at 320 by 568 on
 // the same folder: a text snippet opened, the row of seven is within the window.
 //
-// Part 1 above, the things shared, checks the shapes the inbox made before
-// Snippets (a note of words and a figure); the builder of the ways in on a
-// computer changes how a thing shared becomes snippets, and changes this part
-// with what it then makes.
-//
 // What it presses and reads, beside the attributes of the plan: of the snippets,
-// data-phone-row, data-phone-row-title, data-phone-row-source and
-// data-unseen; of a snippet, data-phone-note, data-phone-name, data-phone-text,
+// data-phone-row, data-phone-row-title, data-phone-row-words,
+// data-phone-row-source and data-unseen, and of a stack data-phone-stack-row
+// and, opened, data-phone-stack; of a snippet, data-phone-note, data-phone-name, data-phone-text,
 // data-phone-box, data-phone-source (a line under From, with its `.line-value`,
 // `none` for no source), data-phone-known-line (a line under About),
 // data-phone-picture (the picture of an image snippet), data-phone-back and
@@ -216,15 +216,27 @@ const toasts = (app) =>
     action: t.querySelector('button.action')?.textContent.trim() ?? null,
   }));`);
 
-/** The rows of the list as they read, newest first. */
+/** The rows of snippets of the list as they read, newest first. */
 const rows = (app) =>
   app.exec(`return [...document.querySelectorAll('[data-phone-row]')].map((r) => ({
     id: r.dataset.phoneRow,
     title: r.querySelector('[data-phone-row-title]')?.textContent.trim() ?? '',
+    words: r.querySelector('[data-phone-row-words]')?.textContent.trim() ?? '',
     source: r.querySelector('[data-phone-row-source]')?.textContent.trim() ?? null,
     unseen: r.hasAttribute('data-unseen'),
     picture: !!r.querySelector('img'),
   }));`);
+
+/** Every row of the list, a snippet's or a stack's, in its order: which it is, its id and its title. */
+const allRows = (app) =>
+  app.exec(`return [...document.querySelectorAll('[data-phone-row], [data-phone-stack-row]')].map((r) => ({
+    stack: r.hasAttribute('data-phone-stack-row'),
+    id: r.dataset.phoneRow ?? r.dataset.phoneStackRow,
+    title: r.querySelector('[data-phone-row-title]')?.textContent.trim() ?? '',
+  }));`);
+
+/** A name made of the time a snippet or a stack was collected. */
+const TIME_NAME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}( \d+)?$/;
 
 /** What the snippet shown holds: its id, name, words, the box it lies in, the chips of its sources, how many figures and which files (by their hashes) stand in its text. */
 const shown = (app) =>
@@ -274,9 +286,6 @@ const told = (app) => app.exec(`return { left: window.glaukopisAndroid.left, pho
 /** What is left in the inbox: everything in it, set aside or not. */
 const inInbox = () => (existsSync(inbox) ? readdirSync(inbox) : []);
 
-/** The snippets shown in the list, once there are this many. */
-const listOf = (app, count) => until(`${count} rows`, async () => ((await rows(app)).length === count ? rows(app) : null));
-
 /** Opens a snippet from the list and waits for it. */
 async function openNote(app, id) {
   await app.click(`[data-phone-row="${id}"]`);
@@ -309,16 +318,26 @@ try {
   phone = await App.launch({ args: ['--phone'], width: 412, height: 915, dataDir, keepData: true });
   await phone.installErrorHook();
   await phone.waitFor('[data-phone-notes]', 15000);
-  const three = await listOf(phone, 3);
-  check('three notes were made of the three things', three.length === 3);
-  check('none is looked at', three.every((r) => r.unseen));
+  // Each thing shared is snippets of one kind: the words and the picture of the third a stack of two.
+  const listed = await until('two snippets and a stack', async () => {
+    const all = await allRows(phone);
+    return all.length === 3 ? all : null;
+  });
+  const three = await rows(phone);
+  check(
+    'the three things made two snippets and a stack, the newest first',
+    listed.length === 3 && listed[0].stack && !listed[1].stack && !listed[2].stack && three.length === 2,
+    JSON.stringify(listed),
+  );
+  check('none of the snippets is looked at', three.every((r) => r.unseen), JSON.stringify(three));
   check('the inbox is empty', inInbox().length === 0, inInbox().join(', '));
   await phone.screenshot('phone-collect-1-notes');
 
-  const [onPicture, onAddress, onSelection] = three;
+  const [onAddress, onSelection] = three;
+  const onStack = listed[0];
   check(
-    'the first begins as the words do, with their quotation marks, and says No source',
-    onSelection.title.startsWith('"Owls were sacred') && onSelection.source === 'No source',
+    'the first is named by its time, its row says how its words begin, with their quotation marks, and no source',
+    TIME_NAME.test(onSelection.title) && onSelection.words.startsWith('"Owls were sacred') && onSelection.source === null,
     JSON.stringify(onSelection),
   );
   check(
@@ -326,17 +345,13 @@ try {
     onAddress.title === 'The owl of Athena' && onAddress.source === 'The owl of Athena',
     JSON.stringify(onAddress),
   );
-  check(
-    'the third begins as its words do, and its row shows the picture small',
-    onPicture.title.startsWith('The owl on the plate') && onPicture.picture,
-    JSON.stringify(onPicture),
-  );
+  check('the third is a stack named by its time', TIME_NAME.test(onStack.title), JSON.stringify(onStack));
 
   await openNote(phone, onSelection.id);
   let note = await shown(phone);
-  check('the words of a selection are kept with their marks, and the note has no name', note.words.includes(selection) && note.name === '', JSON.stringify(note));
-  check('the subject Including link is nowhere in it', !note.words.includes('Including') && note.name === '');
-  check('its source is No source', note.chips.length === 1 && note.chips[0] === 'none:No source', note.chips.join(' | '));
+  check('the words of a selection are kept with their marks, and the snippet is named by its time', note.words.includes(selection) && TIME_NAME.test(note.name ?? ''), JSON.stringify(note));
+  check('the subject Including link is nowhere in it', !note.words.includes('Including') && !note.name.includes('Including'));
+  check('it has no source', note.chips.length === 0, note.chips.join(' | '));
   await arrow(phone);
 
   await openNote(phone, onAddress.id);
@@ -345,10 +360,25 @@ try {
   check('and its source is the page', note.chips.length === 1 && note.chips[0].endsWith(':The owl of Athena'), note.chips.join(' | '));
   await arrow(phone);
 
-  await openNote(phone, onPicture.id);
+  // The stack of the picture shared: its words, and its picture.
+  await phone.click(`[data-phone-stack-row="${onStack.id}"]`);
+  await phone.waitFor(`[data-phone-stack="${onStack.id}"] [data-phone-row]`, 5000);
+  await sleep(300);
+  const inStack = await rows(phone);
+  const stackText = inStack.find((r) => !r.picture);
+  const stackPicture = inStack.find((r) => r.picture);
+  check(
+    'the stack holds a text snippet of the words and an image snippet of the picture, its row showing it small, neither looked at',
+    inStack.length === 2 && !!stackText && !!stackPicture && inStack.every((r) => r.unseen),
+    JSON.stringify(inStack),
+  );
+  await openNote(phone, stackText?.id ?? '');
   note = await shown(phone);
-  check('the picture shared holds its words and a figure, and no name', note.words.includes('The owl on the plate') && note.figures === 1 && note.name === '', JSON.stringify(note));
-  check('and the file is its source', note.chips.some((c) => c.endsWith(':owl-plate.png')), note.chips.join(' | '));
+  check('the text snippet holds the words, no figure, and has no source', note.words.includes('The owl on the plate') && note.figures === 0 && note.chips.length === 0, JSON.stringify(note));
+  await arrow(phone);
+  await openNote(phone, stackPicture?.id ?? '');
+  note = await shown(phone);
+  check('the image snippet shows its picture, and the file is its source', note.picture && note.chips.some((c) => c.endsWith(':owl-plate.png')), JSON.stringify(note));
   check(
     'and the store holds the file',
     existsSync(join(store, sha(OWL_PLATE).slice(0, 2), sha(OWL_PLATE))),
@@ -356,6 +386,8 @@ try {
   );
   await phone.screenshot('phone-collect-2-picture-shared');
   await arrow(phone);
+  await arrow(phone);
+  await phone.waitFor('[data-phone-notes]', 4000);
 
   // ---- 2. the page running, the Android part stood in for ----
   await standIn(phone);
@@ -499,7 +531,10 @@ try {
   }, 8000).catch(() => []);
   check('the list holds the two image snippets, each with its picture small', withPictures.length === 2, JSON.stringify(withPictures));
 
-  // The filter's Image shows them alone, and Text the others.
+  // The filter's Image shows them alone, and Text the others. The messages of
+  // the last seconds, which stand over the foot of the page for some seconds
+  // more, go first, as the writer would wait for them or close them.
+  await until('the messages gone', async () => (await toasts(phone)).length === 0, 15000);
   await phone.click('[data-phone-filter]');
   await phone.waitFor('[data-phone-sheet]', 3000);
   await phone.click('[data-phone-filter-kind="image"]');
@@ -541,7 +576,8 @@ try {
   const refused = await tryInvoke(phone, 'notebook_take_files', { paths: [] });
   check('notebook_take_files is not the phone’s', !!refused.refused && /not found/i.test(refused.refused), refused.refused ?? 'answered');
 
-  const errors = await phone.pageErrors();
+  // But for the refusals of the files that are no pictures, which the script asked for and the page says as errors.
+  const errors = (await phone.pageErrors()).filter((e) => !/is not a picture/.test(e));
   check('no errors in the page', errors.length === 0, errors.join(' | '));
   await phone.close();
   phone = null;
