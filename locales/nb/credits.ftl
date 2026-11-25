@@ -55,6 +55,7 @@ credits-what-roxmltree = Leser XML: referansestiler, Word-dokumenter og det kata
 credits-what-zip = Leser og skriver Word- og OpenDocument-filer, prosjekter som filer og språkpakker.
 credits-what-calamine = Leser regneark, for tabeller som hentes inn.
 credits-what-kamadak-exif = Leser når og hvor et fotografi ble tatt, for Snutter.
+credits-what-img-parts = Tar ut av et bilde det fila sier om seg selv, til anonymiserte dokumenter.
 credits-what-onenote-parser = Leser OneNotes egne filer, for notater som hentes inn i Snutter.
 credits-what-typed-path = Gir leseren av OneNotes filer stien til en fil.
 credits-what-encoding-rs = Leser tekst i tegnkodingene eldre filer har.

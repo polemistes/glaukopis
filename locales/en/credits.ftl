@@ -55,6 +55,7 @@ credits-what-roxmltree = Reads XML: reference styles, Word documents and what ca
 credits-what-zip = Reads and writes Word and OpenDocument files, projects as files and language packages.
 credits-what-calamine = Reads spreadsheets, for tables brought in.
 credits-what-kamadak-exif = Reads when and where a photograph was taken, for Snippets.
+credits-what-img-parts = Takes out of an image what its file says of itself, for anonymized documents.
 credits-what-onenote-parser = Reads OneNote’s own files, for notes brought into Snippets.
 credits-what-typed-path = Hands the reader of OneNote’s files the path of a file.
 credits-what-encoding-rs = Reads text in the encodings older files have.

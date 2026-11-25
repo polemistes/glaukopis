@@ -3,22 +3,55 @@
    * The picture of an image snippet, large, as wide as where it stands, and
    * under it the words read in it, with *Read text*, or *Read again*, as the
    * window of a source has it for an image (`reading.svelte.ts`): what is
-   * read is kept with the file, and not undone.
+   * read is kept with the file, and not undone; and *Without its details*,
+   * which keeps a copy of the image that says nothing of itself and shows
+   * that in the snippet instead, the image itself kept in Files.
    */
+  import { fileWithoutDetails } from '$lib/api/files';
   import { t } from '$lib/i18n';
+  import { fileEnding } from '$lib/util/file-name';
   import Thumb from '$lib/files/Thumb.svelte';
+  import { files } from '$lib/files/store.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
+  import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import type { Notebook } from './model/notebook.svelte';
   import type { SnippetImage } from './model/types';
   import { imageReading } from './reading.svelte';
 
   interface Props {
     notebook: Notebook;
+    /** The snippet, by its id. */
+    snippet: string;
     image: SnippetImage;
   }
 
-  let { notebook, image }: Props = $props();
+  let { notebook, snippet, image }: Props = $props();
+
+  /** Whether a copy without its details is being made. */
+  let cleaning = $state(false);
+
+  /** Keeps a copy of the image without what it says of itself, and shows it in the snippet. */
+  async function withoutDetails() {
+    if (cleaning) return;
+    cleaning = true;
+    const id = snippet;
+    try {
+      const made = await fileWithoutDetails(image.hash);
+      if (made.hash === image.hash) {
+        notifyOk(t('notebook-without-details-nothing'));
+        return;
+      }
+      notebook.setImage(id, { hash: made.hash, extension: fileEnding(made.name), name: made.name });
+      // The copy is in Files where the image is.
+      void files.reload();
+      notifyOk(t('notebook-without-details-done', { name: made.name }));
+    } catch (error) {
+      notifyError(t('notebook-without-details-failed'), error);
+    } finally {
+      cleaning = false;
+    }
+  }
 
   /** The words read in it; none where it has not been read. */
   const read = $derived(notebook.files.get(image.hash)?.text);
@@ -60,6 +93,15 @@
           {read !== undefined ? t('notebook-read-again') : t('notebook-read-text')}
         </Button>
       {/if}
+      <Button
+        size="sm"
+        variant="ghost"
+        data-without-details
+        disabled={cleaning}
+        onclick={() => void withoutDetails()}
+      >
+        {t('notebook-without-details')}
+      </Button>
     </div>
   </section>
 </div>

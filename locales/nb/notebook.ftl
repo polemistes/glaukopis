@@ -241,6 +241,10 @@ notebook-read-done = { $count ->
    *[other] Teksten i { $count } bilder er lest
 }
 notebook-read-failed = Teksten i { $name } kunne ikke leses
+notebook-without-details = Uten opplysningene i fila
+notebook-without-details-done = Snutten viser { $name }
+notebook-without-details-nothing = Fila sier ikke noe om seg selv som kan tas ut
+notebook-without-details-failed = Kopien uten opplysningene i fila kunne ikke lages
 notebook-new-note-from = Ny snutt fra en starttekst
 notebook-starts = Starttekster …
 notebook-starts-title = Starttekster

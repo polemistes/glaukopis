@@ -1509,9 +1509,18 @@ from it**. Each is a link. Below are what can be done with a file of its kind:
 | Kind | What can be done |
 | --- | --- |
 | PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Print…**; **Make searchable…**; **Import the text as a map…** |
-| Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Print…**; **Read the text…**, to copy or make an element of |
+| Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Print…**; **Read the text…**, to copy or make an element of; **Without its details** |
 | Document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text) | **Open in another program**; **Bring in as elements…** |
 | Anything else | **Open in another program**, the one your system has for it |
+
+**Without its details** keeps a copy of an image that shows the same and says
+nothing of itself: not where and when a photograph was taken, nor with what,
+nor who made a picture and with which program, nor the remarks and the text
+a file can carry. Its colours and the way it is to be turned are kept, and
+the picture of a JPEG is not pressed again. The copy lies beside the image in
+its folder, *plate (without details).jpg*, and is chosen; the image itself is
+not changed. Of an image that says nothing of itself no copy is made, and
+you are told so.
 
 **Add to a project's tabs…** asks which project, the one you were last in
 first, and leaves you in the library: the message after it says where the
@@ -1669,7 +1678,10 @@ picture pasted or dropped into a text snippet becomes an image snippet of
 its own beside it, after it in its stack where it lies in one, else next to
 its card, and a message says so with **Show**. An image snippet is its
 picture, large, under its name, and under the picture the words read in it,
-with **Read text** or **Read again**.
+with **Read text** or **Read again**, and **Without its details**, which
+keeps a copy of the picture that says nothing of itself (see *The files of
+the library*) and shows that in the snippet instead; the picture itself stays
+in Files, and **Ctrl+Z** shows it again.
 
 **Delete** deletes the snippets selected, more than one with Shift and Ctrl as
 in other lists, and says so with **Undo**. **Ctrl+Z** and **Ctrl+Shift+Z**
@@ -3709,7 +3721,11 @@ you scroll, mark the part you are in, and go to each:
   the **Editors and translators**, the date, the abstract; then
   **Formatting**, where the title stands, its size and its letters. An
   anonymous front page leaves every contributor out everywhere: the running
-  head, and the properties of every file made.
+  head, and the properties of every file made. Every image, too, goes into
+  the document, and into the preview, without what its file says of itself:
+  where and when a photograph was taken and with what, who made a picture
+  (see **Without its details** in *The files of the library*). The images of
+  the library are not changed.
 - **Parts**: the parts the document type suggests, and what it requires
   (below).
 - **Document type**: where the look is taken from, what the document changes

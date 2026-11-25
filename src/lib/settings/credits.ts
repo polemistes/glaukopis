@@ -294,6 +294,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: "KAMADA Ken'ichi",
       },
       {
+        name: 'img-parts',
+        what: 'credits-what-img-parts',
+        licence: 'MIT OR Apache-2.0',
+        url: 'https://github.com/paolobarbolini/img-parts',
+        by: 'Paolo Barbolini',
+      },
+      {
         name: 'onenote_parser',
         what: 'credits-what-onenote-parser',
         licence: 'MPL-2.0',

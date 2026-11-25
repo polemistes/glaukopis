@@ -284,6 +284,12 @@ export const fileEditKeep = (hash: string, edit: Edit) =>
   call<FileView>('file_edit_keep', { hash, edit });
 /** A smaller copy of an image too large to be edited, made from it. */
 export const fileSmallerCopy = (hash: string) => call<FileView>('file_smaller_copy', { hash });
+/**
+ * A copy of an image that shows the same and says nothing of itself, kept beside it: the image
+ * itself where it says nothing already.
+ */
+export const fileWithoutDetails = (hash: string) =>
+  call<FileView>('file_without_details', { hash });
 /** Takes in an image the page holds, pasted or dropped, into `folder` or the folder Images. `content` in base64. */
 export const filesAddImage = (name: string, content: string, folder: string | null = null) =>
   call<FileView>('files_add_image', { name, content, folder });

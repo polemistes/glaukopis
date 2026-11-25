@@ -8,7 +8,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Response;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use glaukopis_core::i18n::tr;
 use glaukopis_core::library::export::{ExportSelection, Exported};
@@ -486,6 +486,18 @@ pub fn file_edit_keep(state: State<'_, AppState>, hash: String, edit: Edit) -> C
 #[tauri::command(async)]
 pub fn file_smaller_copy(state: State<'_, AppState>, hash: String) -> CommandResult<FileView> {
     Ok(library::smaller_copy(state.library_lock(), &hash)?)
+}
+
+/// A copy of an image without what it says of itself, kept beside it
+/// (the plan of Snippets, stage 7). Read and written on the threads for
+/// blocking work: a TIFF is decoded and written again.
+#[tauri::command]
+pub async fn file_without_details(app: AppHandle, hash: String) -> CommandResult<FileView> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        Ok(library::without_details_copy(state.library_lock(), &hash)?)
+    })
+    .await
 }
 
 /// Takes in an image that the interface holds, one that was pasted or
