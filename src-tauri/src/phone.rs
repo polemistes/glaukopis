@@ -146,6 +146,7 @@ pub fn run() {
             commands::notebook::notebook_take_piece,
             commands::notebook::notebook_take_whole,
             commands::notebook::notebook_take_dropped,
+            commands::notebook::notebook_take_facts,
             // Of the files a note shows.
             commands::files::file_path,
             commands::files::file_small,
@@ -278,6 +279,7 @@ mod tests {
             "notebook_take_piece",
             "notebook_take_whole",
             "notebook_take_dropped",
+            "notebook_take_facts",
             "file_path",
             "file_small",
             "library_list",

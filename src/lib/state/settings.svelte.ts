@@ -196,6 +196,39 @@ export interface MoreSettings {
    * Shift+Enter makes the other.
    */
   enterBreaks: 'paragraph' | 'line';
+  /**
+   * What is done on a phone with its photographs before they go into the
+   * store (stage 5 of `docs/plans/snippets-and-stacks.md`, *Photographs on
+   * the phone*): kept as they are, unless made smaller, as JPEGs of this
+   * longest side and quality. A setting of the phone, which stays there.
+   */
+  phonePhotographs: PhonePhotographs;
+}
+
+/** What a phone does with its photographs: as they are, or smaller (`phone/smaller.ts`). */
+export interface PhonePhotographs {
+  smaller: boolean;
+  /** The longest side of a photograph made smaller, in pixels. */
+  longest: number;
+  /** The quality of its JPEG, 1 to 100. */
+  quality: number;
+}
+
+/** Kept as they are; where made smaller, 3000 pixels at 85. */
+export const PHONE_PHOTOGRAPHS: PhonePhotographs = { smaller: false, longest: 3000, quality: 85 };
+
+/** The photographs' setting as it was kept, each part where it can be used, else as where nothing is set. */
+export function phonePhotographsOf(kept: unknown): PhonePhotographs {
+  const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<PhonePhotographs>;
+  const whole = (n: unknown, least: number, most: number, none: number) =>
+    typeof n === 'number' && Number.isFinite(n)
+      ? Math.min(most, Math.max(least, Math.round(n)))
+      : none;
+  return {
+    smaller: k.smaller === true,
+    longest: whole(k.longest, 640, 12000, PHONE_PHOTOGRAPHS.longest),
+    quality: whole(k.quality, 1, 100, PHONE_PHOTOGRAPHS.quality),
+  };
 }
 
 export type AllSettings = Settings & MoreSettings;
@@ -238,6 +271,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,
   enterBreaks: kept.enterBreaks === 'line' ? 'line' : 'paragraph',
+  phonePhotographs: phonePhotographsOf(kept.phonePhotographs),
 });
 
 /**

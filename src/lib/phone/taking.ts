@@ -24,10 +24,12 @@ import { SNIPPETS_FORM, type Notebook } from '$lib/notebook/model/notebook.svelt
 import type { SnippetImage } from '$lib/notebook/model/types';
 import { fileSourceOf, holdTaken } from '$lib/notebook/taking';
 import { aboutOf } from '$lib/notebook/whence.svelte';
+import { settings, type PhonePhotographs } from '$lib/state/settings.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
+import { factsOfHead, isPhotograph, madeSmaller } from './smaller';
 
 /** How much of a file goes in one call. */
 export const PIECE = 512 * 1024;
@@ -46,6 +48,31 @@ export const MOST = 50 * 1024 * 1024;
 export async function takeFile(file: File): Promise<NotebookFile> {
   const sent = await sendFile(file);
   return takeSent(sent);
+}
+
+/**
+ * A picture taken into the notebook as the phone's setting would have it
+ * (`smaller.ts`): a photograph made smaller where the setting says so, with
+ * what the photograph as it came said of itself, read first from its head,
+ * in the place of what the smaller one says, which is nothing but its size.
+ * Anything else, and what is not made smaller, is taken as it came.
+ */
+export async function takePicture(
+  file: File,
+  setting: PhonePhotographs = settings.value.phonePhotographs,
+): Promise<NotebookFile> {
+  const facts = setting.smaller && isPhotograph(file) ? await factsOfHead(file) : null;
+  const smaller = await madeSmaller(file, setting);
+  if (smaller === file) return takeFile(file);
+  const got = await takeFile(smaller);
+  if (!facts) return got;
+  return {
+    ...got,
+    taken: facts.taken ?? got.taken,
+    place: facts.place ?? got.place,
+    camera: facts.camera ?? got.camera ?? null,
+    turned: facts.turned ?? got.turned ?? null,
+  };
 }
 
 /** A file sent to the core in pieces and not yet taken in: its ticket, and its name. */
@@ -243,7 +270,7 @@ export async function takePictures(
       continue;
     }
     try {
-      const got = await takeFile(file);
+      const got = await takePicture(file);
       if (got.shown) taken.push(got);
       else problems.push(notAPicture(name));
     } catch (error) {

@@ -92,3 +92,15 @@ phone-camera-last = The last photograph
 phone-camera-system = Open the camera
 # Said where a photograph could not be taken on the camera screen; what went wrong follows.
 phone-camera-not-taken = The photograph was not taken
+# In the settings, the heading of what is done with photographs before they are kept: photographs taken in the app, chosen, or shared from another app.
+phone-photographs = Photographs
+# The choice under it: photographs are kept as the camera made them.
+phone-photographs-as-they-are = As they are
+# The choice under it: photographs are kept made smaller, as JPEG files of the size and quality set under it.
+phone-photographs-smaller = Smaller
+# Under Smaller: the field for how many pixels the longest side of a photograph made smaller is.
+phone-photographs-longest = Longest side, in pixels
+# Under Smaller: the field for the quality of the JPEG file, 1 to 100.
+phone-photographs-quality = Quality, 1 to 100
+# Under Smaller: that the photograph as it came is not kept beside the smaller one.
+phone-photographs-not-kept = Only the smaller photograph is kept, not the photograph as it came.

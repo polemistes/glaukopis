@@ -80,6 +80,8 @@ pub const STAY: &[&str] = &[
     "pandocPath",
     "tesseractPath",
     "ocrLanguages",
+    // What a phone does with its photographs before they go into the store.
+    "phonePhotographs",
     // Where things were left.
     "lastPlace",
     "recentProjects",

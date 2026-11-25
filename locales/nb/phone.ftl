@@ -92,3 +92,15 @@ phone-camera-last = Det siste bildet
 phone-camera-system = Åpne kameraet
 # Sagt der et bilde ikke kunne tas på kameraskjermen; det som gikk galt, følger.
 phone-camera-not-taken = Bildet ble ikke tatt
+# I innstillingene, overskriften for det som gjøres med bilder før de tas vare på: bilder tatt i appen, valgt, eller delt fra en annen app.
+phone-photographs = Bilder
+# Valget under den: bildene tas vare på slik kameraet laget dem.
+phone-photographs-as-they-are = Slik de er
+# Valget under den: bildene tas vare på gjort mindre, som JPEG-filer av størrelsen og kvaliteten som er satt under.
+phone-photographs-smaller = Mindre
+# Under Mindre: feltet for hvor mange piksler den lengste siden av et bilde som er gjort mindre, er.
+phone-photographs-longest = Lengste side, i piksler
+# Under Mindre: feltet for kvaliteten på JPEG-fila, 1 til 100.
+phone-photographs-quality = Kvalitet, 1 til 100
+# Under Mindre: at bildet slik det kom, ikke tas vare på ved siden av det mindre.
+phone-photographs-not-kept = Bare det mindre bildet tas vare på, ikke bildet slik det kom.

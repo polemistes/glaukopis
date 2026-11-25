@@ -121,6 +121,7 @@ describe('the settings of the phone', () => {
     expect(root.querySelector('[data-phone-back]')).not.toBeNull();
     expect(Array.from(root.querySelectorAll('h2')).map((h) => h.textContent)).toEqual([
       'Synchronization',
+      'Photographs',
       'Language',
       'Colours',
       'About',
@@ -129,6 +130,53 @@ describe('the settings of the phone', () => {
     expect(root.querySelector('[data-synchronization]')?.getAttribute('data-sync-takes')).toBe(
       'notes',
     );
+  });
+
+  describe('the photographs', () => {
+    afterEach(() => {
+      settings.value.phonePhotographs = { smaller: false, longest: 3000, quality: 85 };
+    });
+
+    it('are kept as they are where nothing is set, and made smaller of 3000 pixels at 85 when Smaller is chosen, saying that the photograph as it came is not kept', async () => {
+      const { target } = await setUp();
+      const section = target.querySelector('[data-phone-photographs]')!;
+      const choice = (label: string) =>
+        Array.from(section.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find(
+          (r) => r.textContent?.trim() === label,
+        )!;
+      expect(choice('As they are').getAttribute('aria-checked')).toBe('true');
+      expect(section.querySelector('[data-phone-photographs-longest]')).toBeNull();
+      choice('Smaller').click();
+      flushSync();
+      expect(settings.value.phonePhotographs).toEqual({
+        smaller: true,
+        longest: 3000,
+        quality: 85,
+      });
+      const longest = section.querySelector<HTMLInputElement>(
+        'input[data-phone-photographs-longest]',
+      )!;
+      expect(longest.value).toBe('3000');
+      expect(section.querySelector('[data-phone-photographs-not-kept]')!.textContent).toBe(
+        'Only the smaller photograph is kept, not the photograph as it came.',
+      );
+      longest.value = '2000';
+      longest.dispatchEvent(new Event('change', { bubbles: true }));
+      const quality = section.querySelector<HTMLInputElement>(
+        'input[data-phone-photographs-quality]',
+      )!;
+      quality.value = '250';
+      quality.dispatchEvent(new Event('change', { bubbles: true }));
+      flushSync();
+      // What cannot be used is held to what can.
+      expect(settings.value.phonePhotographs).toEqual({
+        smaller: true,
+        longest: 2000,
+        quality: 100,
+      });
+      // Written, so that what the tests after this write is theirs alone.
+      await settings.flush();
+    });
   });
 
   describe('the language', () => {
@@ -251,6 +299,7 @@ describe('the settings of the phone', () => {
       expect(Array.from(root.querySelectorAll('h2')).map((h) => h.textContent)).toEqual([
         'Synchronization',
         'Snippets',
+        'Photographs',
         'Language',
         'Colours',
         'About',
@@ -369,6 +418,7 @@ describe('the settings of the phone', () => {
     flushSync();
     expect(Array.from(target.querySelectorAll('h2')).map((h) => h.textContent)).toEqual([
       'Synkronisering',
+      'Bilder',
       'Språk',
       'Farger',
       'Om programmet',
