@@ -1621,7 +1621,9 @@ a page of the web, a picture taken on a walk, a thought. It stands outside
 all projects, and there is one. What is put in it is a **snippet**: a piece
 of text or an image, and nothing else, always with a name. A snippet is no
 element and belongs to no document; when something in it proves useful, it
-goes into a project as text or as an image. A text snippet is no quotation,
+goes into a project: among elements as an element, in a text as text (see
+*Into a project*). A stack of snippets goes in as an element with all it
+holds. A text snippet is no quotation,
 and where it came from is no reference, until you make it one. Through all
 of it Snippets keeps where each thing came from.
 
@@ -2059,20 +2061,37 @@ the list, change their order. All of it is undone as the rest of Snippets is.
 ### Into a project
 
 In a project, **Snippets** is the third tab of the document pane, after the
-references and the images. It lists the same snippets, found by the same kind
-of field, each by its name with some lines of its text, or its picture.
-**Open Snippets** beside the field goes to the page, and two presses on a
-snippet open it there.
+references and the images. Over its list you choose a box, or **All
+snippets**; the list shows the stacks and the snippets that lie loose in it,
+the newest first, as the list of the page does. A stack opens where it
+stands, by the arrow before it. The field finds snippets wherever they lie,
+in one list. **Open Snippets** beside the field goes to the page, and
+**Enter** on a snippet opens it there.
 
-Drag a snippet into the text. In a text you are writing it lands where you
-drop it; on an element whose text is not being written, in the text or in
-the diagram, at the end of that element's text. **Put into the text**, in
-the menu of the right button, puts it where the cursor is.
+Drag a snippet or a stack from the list into the project. One rule says
+what it becomes: dropped among elements, it is an element; dropped in a
+text, it is text.
+
+- **Among elements**, in the text view or on the diagram, it is a new
+  element where you drop it, as an element dragged there would stand:
+  before, after or under another in the text view; on the diagram onto an
+  element, under it, between two, there, or on the ground, where you let it
+  go. A snippet becomes an element with the snippet's name, its text the
+  snippet's text, or of an image snippet the image alone. A stack becomes
+  an element with the stack's name, its text the texts of its snippets one
+  after another, and each stack in it an element under it, the same way
+  down. Links between what you drag go with it. **Undo** takes it back in
+  one step.
+- **In a text you are writing**, it lands where you drop it: a snippet as
+  its text, a stack as its snippets one after another. **Put into the
+  text**, in the menu of the right button, puts what is selected where the
+  cursor is.
 
 | What is dragged | What arrives |
 | --- | --- |
 | A text snippet | Its paragraphs, as they are |
 | An image snippet | A figure. Its file is from then one of the library's images, and says where it came from |
+| A stack | What its snippets hold, in their order |
 
 Nothing is made a quotation, cited or made a reference by itself: text
 arrives as text. Two commands in the menu of the right button do that when
@@ -2090,9 +2109,11 @@ you want it:
 
 Copying in a snippet and pasting in a text pastes text, as dragging does.
 
-A snippet that has gone somewhere stays in Snippets. It says under its
-sources where it was used, **Used in** with the name of the project, and in
-the pane of that project it has a small tick.
+A snippet or a stack that has gone somewhere stays in Snippets. It says
+where it was used, **Used in** with the name of the project, and of an
+element the element's name; a snippet under its sources, a stack under its
+list when it is opened alone. In the pane of that project it has a small
+tick.
 
 ### Snippets as Org
 
