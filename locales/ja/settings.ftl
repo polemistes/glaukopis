@@ -87,6 +87,8 @@ settings-looking = 探しています…
 # need はそのプログラムが何に必要か：settings-pandoc-need。
 settings-program-missing = 見つかりません。{ $need }システムのパッケージマネージャーでインストールするか、下で場所を指定してください。
 settings-program-old = Glaukopisに必要なものより古いバージョンです。{ $least }以降が必要です。
+# The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
+settings-program-needs-newer-system = 見つかった{ $program }にはmacOS { $least }以降が必要です。
 # プログラムの場所を入れる欄と、それを選ぶダイアログの題。
 settings-program-where = { $program }の場所
 settings-program-found-by-itself = 自動で検出
@@ -150,6 +152,14 @@ settings-data-move-button = 移動
 settings-data-use-button = 使う
 settings-data-copying = ファイルをコピーしています… { $done }/{ $count }
 settings-data-failed = フォルダーを変更できませんでした
+
+# Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
+settings-snippets = スニペット
+settings-snippets-receives = 外部からのスニペットを入れるボックス
+settings-snippets-prefix = 名前の先頭
+# What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
+settings-snippets-images = 切り取った画像の保存形式
+settings-snippets-quality = 品質
 
 # Firefox: telling Firefox of the helper of the plugin for Firefox (record 0102).
 settings-firefox = Firefox

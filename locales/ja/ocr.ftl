@@ -85,6 +85,8 @@ ocr-picture-map = 要素にする
 
 ocr-settings-looking = 探しています…
 ocr-settings-missing = 見つかりません。スキャンや画像からテキストを読み取るのに必要です。システムのパッケージマネージャーで、読む言語のデータとともにtesseractをインストールするか（Archでは英語はtesseract-data-eng、ノルウェー語はtesseract-data-nor、古代ギリシア語はtesseract-data-grc、…）、下でその場所を指定してください。
+# The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
+ocr-settings-needs-newer-system = 見つかったTesseractにはmacOS { $least }以降が必要です。スキャンや画像のテキストを読み取るときにだけ必要です。
 ocr-settings-by-itself = 自動で見つかりました
 ocr-settings-where = Tesseractの場所
 ocr-settings-look-failed = Tesseractを探せませんでした

@@ -46,8 +46,8 @@ search-more = ほか{ $count }件
 search-in-project = このプロジェクトに{ $count }件
 search-everything-found = { $projects }件のプロジェクトで{ $count }件見つかりました
 search-everything-found-notebook = { $projects ->
-    [0] ノートブックで{ $count }件見つかりました
-   *[other] { $projects }件のプロジェクトとノートブックで{ $count }件見つかりました
+    [0] スニペットで{ $count }件見つかりました
+   *[other] { $projects }件のプロジェクトとスニペットで{ $count }件見つかりました
 }
 search-where-details = 文書の詳細
 # 名前のある関連付けと、その両端の要素：「第1部 ↔ 第2部」。
@@ -55,6 +55,8 @@ search-where-association = 関連付け：{ $ends }
 search-where-note = { $work }についてのメモ
 # メモの中で見つかったものの前に表示する。
 search-in-note = メモ
+# Said before what was found in an image: its name, or the words read in it.
+search-in-image = 画像
 search-untitled = 無題
 search-could-not-read = { $name }を読み込めませんでした。
 search-read-in-part = { $name }は一部しか読み込めませんでした。読み込めなかった変更{ $count }件を除いて検索します。
