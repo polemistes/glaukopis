@@ -163,8 +163,9 @@ export function readPage() {
 }
 
 /**
- * The image the right button was pressed on: drawn on a canvas and read as
- * PNG where the page allows it; where it does not (an image from another
+ * The image the right button was pressed on, with its own address, what it
+ * says it shows and the caption of the figure it stands in: drawn on a
+ * canvas and read as PNG where the page allows it; where it does not (an image from another
  * site taints the canvas), where it is shown in the window, so that it can
  * be cut out of a picture of the tab. Nothing where there is no image.
  *
@@ -183,6 +184,10 @@ export function readImage(target) {
   const view = { width: window.innerWidth, height: window.innerHeight };
   const alt = (element.getAttribute && (element.getAttribute('alt') || element.getAttribute('title'))) || '';
   const src = element.currentSrc || element.src || '';
+  // What was said under it: the caption of the figure it stands in.
+  const figure = element.closest ? element.closest('figure') : null;
+  const said = figure ? figure.querySelector('figcaption') : null;
+  const caption = said ? said.textContent.replace(/\s+/g, ' ').trim() : '';
   let png = null;
   try {
     if (element.tagName === 'CANVAS') png = element.toDataURL('image/png');
@@ -198,7 +203,7 @@ export function readImage(target) {
     png = null;
   }
   if (png && !png.startsWith('data:image/png')) png = null;
-  return { ...page, png, alt: alt.trim(), src, rect, view };
+  return { ...page, png, alt: alt.trim(), src, caption, rect, view };
 }
 
 /**

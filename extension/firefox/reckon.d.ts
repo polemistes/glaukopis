@@ -32,6 +32,7 @@ export const KINDS: string[];
 export function cropOf(rect: Rect, view: Size, picture: Size): Rect | null;
 export function rectBetween(ax: number, ay: number, bx: number, by: number): Rect;
 export function nameOfImage(src: string): string;
+export function addressOfImage(src: string): string;
 export function messageOf(
   kind: string,
   page: { url?: string; title?: string },

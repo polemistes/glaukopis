@@ -161,6 +161,25 @@ describe('things the plugin handed over, made snippets', () => {
     expect(image.image?.alt).toBe('An owl');
   });
 
+  it('an image keeps its own address, what it says it shows and its caption', () => {
+    const nb = new Notebook();
+    const [id] = snippetsOfInbox(nb, [
+      item({
+        kind: 'image',
+        image: picture,
+        alt: 'An owl',
+        meta: { image: 'https://example.org/i/owl.jpg', caption: 'The little owl' },
+      }),
+    ]);
+    const snippet = nb.snippet(id)!;
+    expect(snippet.image?.alt).toBe('An owl');
+    expect(snippet.about).toMatchObject({
+      way: 'image',
+      page: { image: 'https://example.org/i/owl.jpg' },
+      caption: 'The little owl',
+    });
+  });
+
   it('a page is a text snippet of its text, named by its title', () => {
     const nb = new Notebook();
     const [id] = snippetsOfInbox(nb, [

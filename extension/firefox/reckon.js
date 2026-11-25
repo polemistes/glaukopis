@@ -84,6 +84,23 @@ export function nameOfImage(src) {
 }
 
 /**
+ * The address of an image as what is known of it: an address of the web,
+ * or nothing (a picture made in the page, `data:` or `blob:`, has none to
+ * be found again by).
+ *
+ * @param {string} src
+ * @returns {string}
+ */
+export function addressOfImage(src) {
+  try {
+    const url = new URL(src);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
  * The message a thing is handed to the helper as: its kind, the page's
  * address and title, when, and what it is. Every field of words is there,
  * empty where it says nothing; the picture only where there is one, and

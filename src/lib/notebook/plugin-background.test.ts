@@ -233,6 +233,7 @@ describe('the event page', () => {
         png: 'data:image/png;base64,iVBORw0KGgo=',
         alt: 'An owl',
         src: 'https://example.org/i/owl.jpg',
+        caption: 'The little owl',
         rect: { x: 0, y: 0, width: 10, height: 10 },
         view: { width: 100, height: 100 },
       },
@@ -254,6 +255,7 @@ describe('the event page', () => {
         image: 'iVBORw0KGgo=',
         alt: 'An owl',
         name: 'owl.png',
+        meta: { image: 'https://example.org/i/owl.jpg', caption: 'The little owl' },
       }),
     ]);
   });

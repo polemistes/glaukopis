@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import readabilitySource from '../../../extension/firefox/vendor/readability/Readability.js?raw';
 import * as page from '../../../extension/firefox/page.js';
 import {
+  addressOfImage,
   backTo,
   base64OfBytes,
   bytesOfDataUrl,
@@ -86,6 +87,15 @@ describe('the name of an image', () => {
     );
     expect(nameOfImage('https://example.org/a/b/plate')).toBe('plate.png');
     expect(nameOfImage('https://example.org/a/b/plate.webp')).toBe('plate.png');
+  });
+
+  it('has an address to be known by only where it is one of the web', () => {
+    expect(addressOfImage('https://example.org/i/owl.jpg?w=2')).toBe(
+      'https://example.org/i/owl.jpg?w=2',
+    );
+    expect(addressOfImage('data:image/png;base64,iVBO')).toBe('');
+    expect(addressOfImage('blob:https://example.org/1')).toBe('');
+    expect(addressOfImage('')).toBe('');
   });
 
   it('is nothing where the address names no file', () => {
@@ -396,6 +406,17 @@ describe('the image the right button was pressed on', () => {
     expect(got.src).toBe('https://example.org/owl.jpg');
     expect(got.view).toEqual({ width: window.innerWidth, height: window.innerHeight });
     expect(got.rect).toEqual({ x: 0, y: 0, width: 0, height: 0 });
+  });
+
+  it('has the caption of the figure it stands in, and none outside one', () => {
+    document.body.innerHTML =
+      '<figure><a><img id="i" src="/owl.jpg" alt="An owl"></a><figcaption> The little\n owl </figcaption></figure><img id="j" src="/b.jpg">';
+    const getTargetElement = vi.fn((id: number) => document.getElementById(id === 1 ? 'i' : 'j'));
+    (globalThis as { browser?: unknown }).browser = { menus: { getTargetElement } };
+    const inFigure = alone(page.readImage)(1)!;
+    expect(inFigure.caption).toBe('The little owl');
+    expect(inFigure.src).toBe(new URL('/owl.jpg', document.baseURI).href);
+    expect(alone(page.readImage)(2)!.caption).toBe('');
   });
 
   it('is nothing where the menu’s element is gone', () => {

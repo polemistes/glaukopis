@@ -10,6 +10,7 @@
 import { markRegion, readHead, readImage, readPage, readSelection } from './page.js';
 import {
   HELPER,
+  addressOfImage,
   backTo,
   base64OfBytes,
   bytesOfDataUrl,
@@ -219,7 +220,12 @@ async function addImage(tab, info) {
     }
   }
   if (!image) return notDone(tab.id, 'reasonNoImage');
-  await give(tab, 'image', page, { image, alt: got.alt, name: nameOfImage(got.src) });
+  await give(tab, 'image', page, {
+    image,
+    alt: got.alt,
+    name: nameOfImage(got.src),
+    meta: { image: addressOfImage(got.src), caption: got.caption },
+  });
 }
 
 async function addRegion(tab) {
