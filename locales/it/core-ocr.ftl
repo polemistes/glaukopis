@@ -77,3 +77,6 @@ ocr-why-no-tesseract = Tesseract, che legge il testo nelle immagini, non è inst
 ocr-remark-fraktur = I libri in caratteri gotici, come molti libri norvegesi, danesi, svedesi e tedeschi prima del 1900 circa, si leggono con «Fraktur (caratteri gotici), tedesco», scelto per primo o da solo, qualunque sia la loro lingua. Non conosce æ, ø e å, e le legge come e, o e a.
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
 ocr-remark-fraktur-dan = I libri norvegesi e danesi in caratteri gotici, come molti erano prima del 1900 circa, si leggono con «Fraktur (caratteri gotici), norvegese e danese», importato dal server di Glaukopis e scelto per primo o da solo, quali che siano le lingue accanto: conosce æ, ø e å, che quello tedesco non conosce.
+
+# Making a PDF of images: none of them could be laid in as a page.
+ocr-book-no-pages = Nessuna delle immagini si è potuta mettere come pagina.

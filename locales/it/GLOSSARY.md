@@ -356,23 +356,23 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 
 | inglese | italiano | note |
 | --- | --- | --- |
-| notebook, Notebook | taccuino, Taccuino | il luogo fuori da tutti i progetti dove si raccoglie ciò che capita, come note; come il «taccuino» di Evernote e di Joplin in italiano. Non «blocco note» (il programma di Windows), non «appunti» (che sono la zona di copia) |
-| note (of the notebook) | nota | breve testo proprio o raccolto. «Nota» è anche la nota a piè di pagina e la nota di un riferimento (`editor-note`, `library-notes`): il contesto («taccuino») le tiene distinte; la nota a piè di pagina è «nota a piè di pagina» dove va detta per intero |
-| box | scatola | le note stanno in scatole, come fogli in scatole su una scrivania; plurale «scatole» |
+| Snippets, the place | Ritagli | il luogo nella biblioteca, fra Riferimenti e File, dove si raccoglie ciò che capita fuori da tutti i progetti; si chiama con ciò che contiene, come «Riferimenti» e «File», con la maiuscola. «Aggiunto a Ritagli», «In Ritagli», «A Ritagli», «per Ritagli»: come nome, senza articolo, come l'italiano dice «Salva in File», «Aggiungi a Foto». Fino al 2026-11-24 era «il taccuino» (Taccuino); nessuna parola per il tutto. Non «Appunti» (la zona di copia), non «Frammenti» (in filologia sono i frammenti di un'opera perduta) |
+| snippet | ritaglio | una cosa raccolta: un pezzo di testo o un'immagine, con un nome e ciò che si sa di dove viene. Con la minuscola e con l'articolo: «i tuoi ritagli», «Nuovo ritaglio»; maschile, «un ritaglio, i ritagli». Come un ritaglio di giornale, che porta con sé da dove è stato preso. «Nota» è la nota a piè di pagina e la nota di un riferimento (`editor-note`, `library-notes`), mai un ritaglio; solo le note di altri programmi, che si importano, restano «note» (`notebook-import-…`, `core-notes.ftl`). Ritaglia (il taglio di un'immagine, «Ritagliata a w × h») è un'altra parola della stessa famiglia; il contesto le tiene distinte, e «le immagini ritagliate» (`settings-snippets-images`) le avvicina a ragione |
+| box | scatola | i ritagli stanno in scatole, come fogli in scatole su una scrivania; plurale «scatole». Non la scatola di un diagramma, che è un elemento disegnato |
 | Unsorted | Da ordinare | il nome della prima scatola |
 | tag | tag | invariabile; non «etichetta», che è già delle citazioni, delle associazioni e di XMind |
-| surface | tavolo | una scatola mostrata come un piano su cui le note stanno come cartellini che si spostano; l'altro modo è «Elenco». «Non ancora collocate» è il bordo dove i cartellini aspettano. Non «superficie», troppo geometrico; non «lavagna», che fa pensare al disegno |
+| surface | tavolo | una scatola mostrata come un piano su cui i ritagli stanno come cartellini che si spostano; l'altro modo è «Elenco». «Non ancora collocati» è il bordo dove i cartellini aspettano. Non «superficie», troppo geometrico; non «lavagna», che fa pensare al disegno |
 | taken in (words) | prese da altrove | parole venute da fuori (incollate, da una pagina web, da un file), contro «parole mie»; per i file resta «aggiungere» |
 | passage (of the notebook) | passo | un pezzo preso; «Passi presi da qui» sotto una fonte |
 | source | fonte | da dove viene: una pagina web, un riferimento della biblioteca, un file, Altro |
 | My own words | Parole mie | una fonte «Altro» che non è presa da nessuno |
-| Not looked at | Non ancora guardata | una nota arrivata e non ancora aperta; la stessa parola nel filtro e nel punto prima del nome |
-| Join, Divide | Unisci, Dividi | tante note una sola; una nota due. «Dividi» è anche il verbo di «Vista divisa» |
-| Starting texts | Testi di partenza | testi con cui una nuova nota può cominciare |
-| To the notebook | Al taccuino | il pulsante che manda qualcosa al taccuino (un PDF, un'immagine, la finestra di una nota) |
-| Notes from outside come here | Le note dall'esterno arrivano qui | la spunta nel menu di una scatola |
+| Not looked at | Non ancora guardato | un ritaglio arrivato e non ancora aperto; la stessa parola nel filtro e nel punto prima del nome |
+| Join, Divide | Unisci, Dividi | tanti ritagli di testo uno solo; un ritaglio due. «Dividi» è anche il verbo di «Vista divisa» |
+| Starting texts | Testi di partenza | testi con cui un nuovo ritaglio può cominciare |
+| To Snippets | A Ritagli | il pulsante che manda qualcosa a Ritagli (un PDF, un'immagine, la finestra di un ritaglio) |
+| Snippets from outside come here | I ritagli dall'esterno arrivano qui | la spunta nel menu di una scatola; nelle impostazioni «I ritagli dall'esterno arrivano in» |
 | the plugin for Firefox | l'estensione per Firefox | come la chiama Firefox in italiano; «Configura» dice a Firefox dov'è Glaukopis |
-| the window of a note | la finestra di una nota | la finestra piccola in cui si scrive una nota (`glaukopis --note`) |
+| the window of a snippet | la finestra di un ritaglio | la finestra piccola in cui si scrive un ritaglio (`glaukopis --note`) |
 | To do (kind of paragraph) | Da fare | un punto da spuntare |
 | emoji | emoji | invariabile; i gruppi del selettore hanno i nomi che usano Windows e Unicode in italiano: Faccine, Persone, Animali e natura, Cibo e bevande, Viaggi e luoghi, Attività, Oggetti, Simboli |
 | Help (the guide) | Guida | la guida dell'utente in una finestra; «Indice», «Cerca nella guida» |
@@ -388,9 +388,9 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | Several | Diversi | al posto di un font, di una dimensione o di un colore quando le parole selezionate ne hanno più d'uno; al maschile plurale, forma neutra |
 | Another… (menu of colours) | Altri colori… | apre la finestra del sistema per scegliere un colore qualunque, come in Word |
 | Clear formatting | Cancella la formattazione | come nei programmi di videoscrittura italiani |
-| Clear the note | Svuota la nota | il pulsante della finestra di una nota che la lascia vuota; «Azzera» resta di ricerche e filtri |
+| Clear the snippet | Svuota il ritaglio | il pulsante della finestra di un ritaglio che lo lascia vuoto; «Azzera» resta di ricerche e filtri |
 | highlight: None; Highlight colour | Nessun colore; Colore di evidenziazione | il menu dei colori dell'evidenziazione; il nome dello strumento resta «Evidenziato» |
-| Later (version) | più recente | «una versione più recente di Glaukopis», come in `core-projectfile-later`: un progetto o il taccuino scritto da una versione più nuova di quella in uso, che perciò non lo apre |
+| Later (version) | più recente | «una versione più recente di Glaukopis», come in `core-projectfile-later`: un progetto o i ritagli scritti da una versione più nuova di quella in uso, che perciò non lo apre |
 
 ## Nuovo nella 0.2.15 (2026-11-23)
 
@@ -403,13 +403,30 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | Update is needed for synchronization | Serve un aggiornamento per la sincronizzazione | detto dove un altro dispositivo ha una versione più nuova |
 | written in on two devices while they were apart | scritto su due dispositivi che non erano in contatto fra loro | e il momento «quando i dispositivi si sono incontrati», da cui la revisione parte («Da «quando i dispositivi si sono incontrati»») |
 | Last synchronized, Last seen | Ultima sincronizzazione, Ultimo collegamento | seguiti da due punti e dal quando («proprio ora», «3 minuti fa», «12 marzo»), perché «ultima sincronizzazione proprio ora» non regge e «12 marzo» non ha preposizione |
-| Photograph, Picture or file | Scatta una foto, Immagine o file | i due pulsanti della riga sopra la tastiera sul telefono |
+| Photograph, Picture or file | Scatta una foto, Immagine o file | i due pulsanti della riga sopra la tastiera sul telefono fino al 2026-11-24; vedi sotto «Photograph, Picture» |
 | Breaks and whitespace, Enter key | Interruzioni e spazi, Tasto Invio | il pulsante dei segni di interruzione di riga e di paragrafo e degli spazi; la scelta di ciò che Invio fa: Interruzione di paragrafo, Interruzione di riga |
 | what another app shared (`core-notebook-shared-…`) | non è stato condiviso niente; { $name } non si è potuto leggere | parole e file passati a Glaukopis da un'altra app sul telefono; cominciano con la minuscola perché stanno dopo altre parole |
 | export, import (a project as a file, as Org, as a mind map) | esportare, importare | un progetto si *esporta* come file, come Org o come mappa mentale («Esporta come file…», ««{ $name }» è stato esportato come Org»): ciò che si scrive esce dal programma e non è più il progetto; un file di progetto, un file Org o una mappa mentale si *importano* («Importa un file Org…») e ne nasce un nuovo progetto. Mai «salva come» né «apri», che direbbero che nel file si lavora (parola del proprietario, 2026-11-21) |
 | this device (where a file or the settings are not) | questo dispositivo | `figures-picture-absent`, `notebook-file-not-here`, `settings-set-aside-person`, `network-tls`: dove l'inglese ora dice *this device*; «computer» resta dove dice ancora *this computer* (`settings-error-fonts`, `chooser-of-project`) |
 | Look (as a place, in a sentence) | Aspetto | «Come in Aspetto», «Aspetto mette le figure a sinistra», «come lo chiama Aspetto», «Quanto profondo lo decide Aspetto»; mai «impaginazione» né «modello»; `format-kind-text-note`: «stabilito sotto Caratteri e Paragrafi» |
 | Reset (a change in Look) | Ripristina | toglie una modifica e riporta ciò che il tipo di documento dà; «Azzera» resta di ricerche e filtri |
+
+## Nuovo con Ritagli (2026-11-25)
+
+Da `docs/plans/snippets-and-stacks.md`: il taccuino diventa **Ritagli**, una nota diventa **un ritaglio**, i ritagli stanno in **scatole** e si raccolgono in **pile**. Le righe sul taccuino più su sono corrette qui dentro; questa è la regola.
+
+| inglese | italiano | note |
+| --- | --- | --- |
+| stack | pila | ritagli in ordine, con altre pile dentro: la forma di un ramo di una mappa e nient'altro di una mappa; va in una mappa come elementi. Come le «pile» del Desktop di macOS. Non «raccolta», che è della biblioteca; non «gruppo», troppo vago. Un ritaglio sta in un posto solo: sciolto nella sua scatola o in una pila |
+| Stack, Take apart (commands) | Impila, Disfa | «Impila» fa una pila di ciò che è selezionato (`keys-notebook-stack`: «Impila ciò che è selezionato»); «Disfa» la scioglie e i ritagli restano sciolti dove era (`keys-notebook-take-apart`: «Disfa la pila selezionata»). Non «Separa», troppo vicino a «Dividi» |
+| Fold, Unfold (a stack) | Ripiega, Dispiega | come per gli elementi (`diagram-fold-sub`) |
+| From, About (lists under a snippet) | Da, Informazioni | «Da» elenca le fonti; «Informazioni» il resto che si sa, ciascuno un nome e un valore: «Raccolto», «Arrivato», «Dispositivo», «Raccolto da» (chi scrive); le parole di `notebook-way-…` sono i valori di «Arrivato»; sul telefono «Come» (`phone-about-way`) e «Raccolto da» anche per `phone-about-writer`, perché «scrittore» o «autore» direbbero un'altra cosa (`notebook-about-author` è l'autore della pagina). I nomi di ciò che dice una pagina sono nomi (Autore, Pubblicazione, Sito, Lingua), quelli di una fonte concordano con la fonte («Letta», «Scattata») |
+| Without its details | Senza i suoi dettagli | la copia di un'immagine che non dice nulla di sé (dove e quando è stata fatta, con che cosa, da chi): «dettagli» come «Dettagli» del documento (`about-section-details`); nel nome del file, minuscolo e al femminile come «modificata» e «ridotta»: «tavola (senza dettagli).jpg» (`core-pictures-without-details`) |
+| Make text of it, Make a PDF (from a stack) | Ricava il testo, Crea un PDF | le parole lette nelle immagini diventano ritagli di testo; le immagini diventano le pagine di un PDF, con le parole sotto. «Leggi il testo» resta il leggere |
+| Kind (filter: text or image) | Tipo | di un ritaglio: Testo o Immagine; la stessa parola degli altri tipi |
+| Newest first, By name | Prima i più recenti, Per nome | l'ordine dell'elenco dei ritagli |
+| Put in Files | Messo in File | un file che non è né testo né immagine finisce fra i file della biblioteca; «File» è il nome del luogo, con la maiuscola |
+| Photograph, Picture | Scatta una foto, Immagine | i pulsanti della riga sopra la tastiera sul telefono (dal 2026-11-25 «Immagine», non più «Immagine o file»: un ritaglio è un testo o un'immagine); «foto» è la parola del telefono (`phone-camera-count`: «1 foto», «3 foto»), «immagine» il file; «Foto» è anche il titolo delle impostazioni delle foto (`phone-photographs`) |
 
 ## Nomi che non si traducono
 

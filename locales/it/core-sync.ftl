@@ -24,21 +24,21 @@ core-sync-remove-self = Questo dispositivo si toglie smettendo di sincronizzare 
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = «{ $name }» non si è potuto sincronizzare. { $why }
-core-sync-problem-notebook = Il taccuino non si è potuto sincronizzare. { $why }
+core-sync-problem-notebook = I ritagli non si sono potuti sincronizzare. { $why }
 core-sync-problem-library = La biblioteca non si è potuta sincronizzare. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = «{ $name }» è più grande di quanto il server accetti (al massimo { $most } MB), e non è sui tuoi altri dispositivi.
-# The server has no room for more files: how many files on this device were not sent for that, those of the notes apart (core-sync-server-full-notes). Said for as long as it is so.
+# The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
 core-sync-server-full = { $count ->
     [one] Il server è pieno. Un file non è sui tuoi altri dispositivi.
     [many] Il server è pieno. { $count } file non sono sui tuoi altri dispositivi.
    *[other] Il server è pieno. { $count } file non sono sui tuoi altri dispositivi.
 }
-# The same of the files that notes hold, pictures above all, said before the others.
+# The same of the files that snippets hold, pictures above all, said before the others.
 core-sync-server-full-notes = { $count ->
-    [one] Il server è pieno. Un file delle tue note non è sui tuoi altri dispositivi.
-    [many] Il server è pieno. { $count } file delle tue note non sono sui tuoi altri dispositivi.
-   *[other] Il server è pieno. { $count } file delle tue note non sono sui tuoi altri dispositivi.
+    [one] Il server è pieno. Un file dei tuoi ritagli non è sui tuoi altri dispositivi.
+    [many] Il server è pieno. { $count } file dei tuoi ritagli non sono sui tuoi altri dispositivi.
+   *[other] Il server è pieno. { $count } file dei tuoi ritagli non sono sui tuoi altri dispositivi.
 }
 core-sync-file-not-sent = «{ $name }» non si è potuto mandare al server. { $why }
 core-sync-file-not-fetched = «{ $name }» non si è potuto scaricare dal server. { $why }

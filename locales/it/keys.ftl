@@ -20,14 +20,14 @@ keys-place-text = Nel testo di una mappa
 keys-place-writing = Scrivendo
 keys-place-library = Nella biblioteca
 keys-place-files = Tra i file della biblioteca
-keys-place-notebook = Nel taccuino
+keys-place-notebook = In Ritagli
 
 ## What they do
 
 keys-projects = I progetti
 keys-library = La biblioteca
 keys-files = I file della biblioteca
-keys-notebook = Il taccuino
+keys-notebook = Ritagli
 keys-settings = Impostazioni
 keys-help = Guida
 keys-search-everything = Cerca in tutto
@@ -43,7 +43,7 @@ keys-side-look = Aspetto
 keys-look-type = Cambia il font…
 keys-side-references = Riferimenti
 keys-side-pictures = Le immagini del progetto
-keys-side-notes = Le note del taccuino
+keys-side-notes = I ritagli
 keys-side-comments = Commenti
 keys-side-chat = Chat
 keys-comment = Commenta il passo selezionato, o l'elemento
@@ -120,19 +120,21 @@ keys-library-find = Cerca nella biblioteca
 keys-library-new = Un nuovo riferimento
 keys-library-copy = Copia i riferimenti selezionati
 keys-files-find = Cerca tra i file
-keys-notebook-find = Cerca nelle note
-keys-notebook-new = Una nuova nota
+keys-notebook-find = Cerca nei ritagli
+keys-notebook-new = Un nuovo ritaglio
 keys-notebook-undo = Annulla
 keys-notebook-redo = Ripeti
 keys-notebook-redo-y = Ripeti
-keys-notebook-join = Unisci le note selezionate
-keys-notebook-divide = Dividi la nota al cursore, o estrai ciò che è selezionato
+keys-notebook-join = Unisci i ritagli selezionati
+keys-notebook-divide = Dividi il ritaglio al cursore, o estrai ciò che è selezionato
+keys-notebook-stack = Impila ciò che è selezionato
+keys-notebook-take-apart = Disfa la pila selezionata
 keys-notebook-whole = Mostra tutto il tavolo
 keys-notebook-closer = Più vicino
 keys-notebook-farther = Più lontano
-keys-notebook-go = Passa da una nota alla successiva
-keys-notebook-open = Apri la nota scelta
-keys-notebook-note-window-send = Nella finestra di una nota: al taccuino
+keys-notebook-go = Passa da un cartellino al successivo
+keys-notebook-open = Apri il ritaglio scelto
+keys-notebook-note-window-send = Nella finestra di un ritaglio: a Ritagli
 keys-list-undo = Annulla ciò che si è fatto a cartelle e progetti
 keys-list-redo = Ripeti ciò che si è fatto a cartelle e progetti
 
@@ -166,8 +168,8 @@ keys-viewer-last = Ultima pagina
 keys-viewer-tab-next = Scheda successiva
 keys-viewer-tab-previous = Scheda precedente
 keys-viewer-bookmark = Segna questo punto
-# From a file to the notebook (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Al taccuino
+# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
+keys-viewer-to-notebook = A Ritagli
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Stampa
 # Export and print from the bar of a side (record 0091).
