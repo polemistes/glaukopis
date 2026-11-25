@@ -522,11 +522,11 @@ library-notes-kept = Bei der Quelle in Ihrer Bibliothek aufbewahrt. Es geht mit 
 library-notes-unread = Ihre Notizen konnten nicht gelesen werden
 library-notes-unsaved = Ihre Notiz konnte nicht gespeichert werden
 
-## The switch at the head of the library: its references, the notebook, which stands in the library's place too, and its files.
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = Quellen, das Notizbuch oder Dateien
+library-switch = Quellen, Schnipsel oder Dateien
 library-switch-references = Quellen
-library-switch-notebook = Notizbuch
+library-switch-notebook = Schnipsel
 library-switch-files = Dateien
 
 ## The columns of the library, which can be dragged wider or narrower.

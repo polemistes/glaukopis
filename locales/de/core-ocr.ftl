@@ -72,3 +72,6 @@ ocr-why-no-tesseract = Tesseract, das Text in Bildern liest, ist nicht installie
 ocr-remark-fraktur = Bücher in Fraktur, wie viele norwegische, dänische, schwedische und deutsche vor etwa 1900, werden mit dem Modell „Fraktur (gebrochene Schrift), Deutsch“ gelesen, zuerst oder allein gewählt, welche Sprache sie auch haben. Es kennt kein æ, ø oder å und liest sie als e, o und a.
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
 ocr-remark-fraktur-dan = Norwegische und dänische Bücher in Fraktur, wie viele vor etwa 1900, werden mit dem Modell „Fraktur (gebrochene Schrift), Norwegisch und Dänisch“ gelesen, vom Server von Glaukopis importiert und zuerst oder allein gewählt, welche Sprachen auch daneben stehen: es kennt æ, ø und å, die das deutsche Modell nicht kennt.
+
+# Making a PDF of images: none of them could be laid in as a page.
+ocr-book-no-pages = Keines der Bilder konnte zu einer Seite gemacht werden.
