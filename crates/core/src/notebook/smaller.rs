@@ -23,12 +23,17 @@
 //! said of itself, when and where it was taken and with what, which the
 //! smaller one says nothing of, is read from the original first (`take_in`).
 
+use std::fs;
+use std::io::Read;
+use std::path::Path;
+
 use image::ImageFormat;
 use serde_json::{Map, Value};
 
-use crate::library::figures;
+use crate::error::Result;
+use crate::library::{attachments, figures};
 
-use super::facts::Pixels;
+use super::facts::{Facts, Pixels, facts_of};
 
 /// The longest side, in pixels, where the setting says none.
 pub const LONGEST: u32 = 3000;
@@ -139,6 +144,41 @@ pub fn made(bytes: &[u8], name: &str, setting: Setting) -> Option<Made> {
         return None;
     }
     Some(Made { content, name: jpeg_name(name), pixels: Pixels { width, height } })
+}
+
+/// The file at `path` as a JPEG made smaller, where it is a JPEG and is to be:
+/// the start of it is looked at before the rest is read, so that a file that
+/// is no photograph is not read into memory.
+fn made_of_file(path: &Path, name: &str, setting: Setting) -> Option<Made> {
+    let mut file = fs::File::open(path).ok()?;
+    let mut start = [0u8; 3];
+    file.read_exact(&mut start).ok()?;
+    if start != [0xff, 0xd8, 0xff] || file.metadata().ok()?.len() > figures::MAX_BYTES {
+        return None;
+    }
+    let mut bytes = start.to_vec();
+    file.read_to_end(&mut bytes).ok()?;
+    made(&bytes, name, setting)
+}
+
+/// A file of a thing handed over, which lies at `path` under `name`, taken
+/// into the store in `library_dir`: its stored path, as the store gives it,
+/// and what it says of itself. Where `setting` is given and the file is a
+/// photograph to be made smaller, what is stored is the smaller JPEG under
+/// its own name and the photograph as it came is not kept; otherwise it is
+/// stored as it came (`attachments::store_file`).
+///
+/// What the file says of itself is read from the file as it came, first:
+/// when and where it was taken, with what camera, which way it was held,
+/// which the smaller one says nothing of. Its size is that of what is kept.
+pub fn take_in(library_dir: &Path, path: &Path, name: &str, setting: Option<Setting>) -> Result<(String, Facts)> {
+    let said = facts_of(path, name);
+    if let Some(made) = setting.and_then(|setting| made_of_file(path, name, setting)) {
+        let stored = attachments::store_bytes(library_dir, &made.content, &made.name)?;
+        tracing::info!(name, to = made.content.len(), "a photograph was made smaller before it was kept");
+        return Ok((stored, Facts { pixels: Some(made.pixels), ..said }));
+    }
+    Ok((attachments::store_file(library_dir, path, name)?, said))
 }
 
 #[cfg(test)]
@@ -352,5 +392,103 @@ mod tests {
             read(phone(serde_json::json!({ "smaller": true, "longest": null, "quality": null }))),
             Some(Setting { longest: 3000, quality: 85 })
         );
+    }
+
+    /// A photograph as a camera writes it: held on its side, with when it was taken and with what.
+    fn camera_photograph() -> Vec<u8> {
+        let ascii = |tag, text: &str| field(tag, ExifValue::Ascii(vec![text.as_bytes().to_vec()]));
+        let fields = [
+            orientation(6),
+            ascii(Tag::Make, "Samsung"),
+            ascii(Tag::Model, "SM-S908B"),
+            ascii(Tag::DateTimeOriginal, "2026:11:15 14:03:22"),
+        ];
+        with_exif(&jpeg(&figures::fixtures::grainy(300, 400, |_, _| 255), 95), &fields)
+    }
+
+    /// A library's folder, and the folder where what was handed over lies.
+    fn place() -> (tempfile::TempDir, std::path::PathBuf, std::path::PathBuf) {
+        let tmp = tempfile::tempdir().unwrap();
+        let library = tmp.path().join("library");
+        let held = tmp.path().join("inbox").join("files");
+        fs::create_dir_all(&library).unwrap();
+        fs::create_dir_all(&held).unwrap();
+        (tmp, library, held)
+    }
+
+    /// A file of a thing handed over, named by what it holds and with no ending, as the inbox keeps it.
+    fn lay(held: &Path, bytes: &[u8]) -> std::path::PathBuf {
+        let path = held.join(attachments::hash_bytes(bytes));
+        fs::write(&path, bytes).unwrap();
+        path
+    }
+
+    #[test]
+    fn a_photograph_is_kept_smaller_and_says_of_itself_what_the_photograph_as_it_came_said() {
+        let (_tmp, library, held) = place();
+        let original = camera_photograph();
+        let path = lay(&held, &original);
+        let (stored, said) = take_in(&library, &path, "IMG_0001.jpg", Some(NOTHING)).unwrap();
+        let kept = fs::read(library.join(&stored)).unwrap();
+        assert!(stored.ends_with("/IMG_0001.jpg"), "{stored}");
+        assert_eq!(attachments::hash_bytes(&kept), attachments::hash_of_path(&stored).unwrap());
+        let (picture, turned) = decoded(&kept);
+        assert_eq!((picture.width(), picture.height()), (200, 150), "upright, and 200 on its longest side");
+        assert!(!turned);
+        // The photograph as it came is not kept.
+        assert_eq!(attachments::find_by_hash(&library, &attachments::hash_bytes(&original)), None);
+        // What it said of itself is kept, with the size of what is kept.
+        assert_eq!(said.taken.as_deref(), Some("2026-11-15T14:03:22"));
+        let camera = said.camera.expect("the camera");
+        assert_eq!((camera.make.as_deref(), camera.model.as_deref()), (Some("Samsung"), Some("SM-S908B")));
+        assert_eq!(said.turned, Some(6), "which way it was held, as it said");
+        assert_eq!(said.pixels, Some(Pixels { width: 200, height: 150 }));
+    }
+
+    #[test]
+    fn a_photograph_made_smaller_twice_is_one_file() {
+        let (_tmp, library, held) = place();
+        let path = lay(&held, &camera_photograph());
+        let first = take_in(&library, &path, "IMG_0001.jpg", Some(NOTHING)).unwrap().0;
+        let again = take_in(&library, &path, "IMG_0001 (1).jpg", Some(NOTHING)).unwrap().0;
+        assert_eq!(first, again);
+    }
+
+    #[test]
+    fn a_photograph_is_kept_as_it_came_where_no_setting_says_otherwise() {
+        let (_tmp, library, held) = place();
+        let original = camera_photograph();
+        let path = lay(&held, &original);
+        let (stored, said) = take_in(&library, &path, "IMG_0001.jpg", None).unwrap();
+        assert_eq!(fs::read(library.join(&stored)).unwrap(), original);
+        assert_eq!(said.taken.as_deref(), Some("2026-11-15T14:03:22"));
+        assert_eq!(said.pixels, Some(Pixels { width: 300, height: 400 }), "as the file says, which is its own");
+    }
+
+    #[test]
+    fn what_is_no_photograph_is_kept_as_it_came_whatever_the_setting() {
+        let (_tmp, library, held) = place();
+        let mut png = std::io::Cursor::new(Vec::new());
+        blocks(400, 300).write_to(&mut png, ImageFormat::Png).unwrap();
+        let mut heic = b"\0\0\0\x18ftypheic\0\0\0\0mif1heic".to_vec();
+        heic.extend(std::iter::repeat_n(7u8, 5000));
+        let kept = [
+            ("screen.png", png.into_inner()),
+            ("IMG_2.HEIC", heic),
+            ("letter.pdf", b"%PDF-1.4 a letter".to_vec()),
+            ("short.jpg", jpeg(&blocks(100, 80), 90)),
+            ("tiny.jpg", vec![0xff, 0xd8]),
+        ];
+        for (name, bytes) in kept {
+            let path = lay(&held, &bytes);
+            let (stored, _) = take_in(&library, &path, name, Some(NOTHING)).unwrap();
+            assert_eq!(fs::read(library.join(&stored)).unwrap(), bytes, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_file_that_is_not_there_is_an_error_of_taking_it_in() {
+        let (_tmp, library, held) = place();
+        assert!(take_in(&library, &held.join("gone"), "gone.jpg", Some(NOTHING)).is_err());
     }
 }

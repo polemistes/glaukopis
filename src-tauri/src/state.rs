@@ -14,6 +14,7 @@ use glaukopis_core::net::Client;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::Inbox;
 use glaukopis_core::notebook::pieces::Pieces;
+use glaukopis_core::notebook::smaller::Setting as Smaller;
 use glaukopis_core::ocr;
 use glaukopis_core::paths::{Claim, DataDir};
 use glaukopis_core::projects::Projects;
@@ -267,6 +268,16 @@ impl AppState {
     /// where nothing is set.
     pub fn snippet_images(&self) -> Keep {
         settings::load(&self.data.settings_file()).map_or(Keep::AsCame, |s| Keep::of_settings(&s))
+    }
+
+    /// What is done with a photograph handed over by another app before it
+    /// is kept, as the settings of the phone say it now (`phonePhotographs`,
+    /// which the page writes into the same file): none where photographs
+    /// are kept as they are, which is where nothing is set. Read from the
+    /// file, so that what is kept with no page running is kept as the
+    /// writer chose.
+    pub fn phone_photographs(&self) -> Option<Smaller> {
+        settings::load(&self.data.settings_file()).ok().and_then(|s| Smaller::of_settings(&s))
     }
 
     /// Looks for Pandoc, Typst and Tesseract, where the settings say first.

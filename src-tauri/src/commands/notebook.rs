@@ -21,6 +21,7 @@ use glaukopis_core::library::{FileView, Library, attachments, files};
 #[cfg(desktop)]
 use glaukopis_core::notebook::firefox;
 use glaukopis_core::notebook::inbox::{self, Stamp};
+use glaukopis_core::notebook::smaller::{self, Setting as Smaller};
 use glaukopis_core::notebook::{self, Facts, Summary};
 
 use super::projects::{put_part, with_head};
@@ -454,9 +455,12 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
     };
     // Of a thing shared the file's own time is not said: the copy's time is
     // when it was shared, which the note says, and nothing of the file.
+    // A photograph of it is made smaller where the phone's setting says so: what is shared is kept with
+    // no page running, which has nothing to make it smaller with, so the core does it, here, for the
+    // door's writing into the document and for the page that takes it out of the inbox alike.
     let files = match collected.kind {
-        inbox::Kind::Note => held(state, id, &collected.files, true),
-        inbox::Kind::Shared => held(state, id, &collected.files, false),
+        inbox::Kind::Note => held(state, id, &collected.files, true, None),
+        inbox::Kind::Shared => held(state, id, &collected.files, false, state.phone_photographs()),
         _ => Vec::new(),
     };
     let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _, from_page } = collected;
@@ -501,17 +505,24 @@ fn picture_name(name: &str) -> String {
 /// store as the notebook's, with what each says of itself, read from where
 /// it lies, and under the name the thing gives it; its own time only where
 /// `time_said`. A file the store has already is that file. One that cannot
-/// be taken in is left out, and the rest go on.
-fn held(state: &AppState, id: &str, held: &[inbox::HeldFile], time_said: bool) -> Vec<NotebookFile> {
+/// be taken in is left out, and the rest go on. Where `smaller` is given, a
+/// photograph is stored made smaller, and what it said of itself is read
+/// from it first (`notebook::smaller::take_in`).
+fn held(
+    state: &AppState,
+    id: &str,
+    held: &[inbox::HeldFile],
+    time_said: bool,
+    smaller: Option<Smaller>,
+) -> Vec<NotebookFile> {
     let dir = state.library().dir().to_owned();
     let mut taken = Vec::new();
     let mut facts = Vec::new();
     for file in held {
-        let stored = state.inbox.file_of(id, &file.hash).and_then(|path| {
-            Ok((notebook::facts_of(&path, &file.name), attachments::store_file(&dir, &path, &file.name)?))
-        });
+        let stored =
+            state.inbox.file_of(id, &file.hash).and_then(|path| smaller::take_in(&dir, &path, &file.name, smaller));
         match stored {
-            Ok((said, stored)) => {
+            Ok((stored, said)) => {
                 facts.push(said);
                 taken.push(files::Taken { stored, folders: Vec::new(), origin: file.name.clone() });
             }
@@ -694,7 +705,7 @@ pub fn firefox_remove() -> CommandResult<FirefoxSetup> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use glaukopis_core::notebook::inbox::{Collected, Kind};
 
@@ -757,7 +768,7 @@ mod tests {
 
     /// A JPEG of nothing but its start, an Exif segment that says when it was taken, and its end: enough
     /// for what reads the Exif, and a picture a figure shows as it is.
-    fn photograph_taken(when: &str) -> Vec<u8> {
+    pub(crate) fn photograph_taken(when: &str) -> Vec<u8> {
         assert_eq!(when.len(), 19, "as the Exif writes it: 2026:11:15 14:03:22");
         let mut tiff = vec![b'I', b'I', 0x2a, 0, 8, 0, 0, 0];
         // The first directory holds a pointer to the Exif directory, which holds when it was taken.
@@ -946,6 +957,87 @@ mod tests {
         out
     }
 
+    /// A photograph made for trying what is done with a large one: a JPEG of colour that does not repeat,
+    /// `side` points square, which says when it was taken as `photograph_taken` has it.
+    pub(crate) fn photograph_of(side: u32, when: &str) -> Vec<u8> {
+        use glaukopis_core::library::figures;
+        let (png, ..) = figures::prepared(&bmp_of_grain(side)).unwrap();
+        let (jpeg, ending, _) = figures::cut_as(&png, Keep::Jpeg(92)).unwrap();
+        assert_eq!(ending, "jpg", "a JPEG of grain is smaller than its PNG");
+        // The Exif segment of the one, without its start and end, put after the start of the other.
+        let exif = photograph_taken(when);
+        [&jpeg[..2], &exif[2..exif.len() - 2], &jpeg[2..]].concat()
+    }
+
+    /// What is shared, a photograph and a letter, put into the inbox of the folder and taken out of it as the page takes it.
+    fn shared_photograph_taken(state: &AppState, root: &std::path::Path, photograph: &[u8]) -> InboxItem {
+        use glaukopis_core::notebook::shared::{Shared, SharedFile, put};
+        let from = root.join("notebook").join("sharing").join("1-abcdefgh");
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join("0"), photograph).unwrap();
+        std::fs::write(from.join("1"), b"%PDF-1.4 a letter").unwrap();
+        let shared = Shared {
+            text: String::new(),
+            subject: String::new(),
+            files: vec![
+                SharedFile { at: "0".into(), name: "IMG_0001.jpeg".into() },
+                SharedFile { at: "1".into(), name: "Letter.pdf".into() },
+            ],
+            app: String::new(),
+        };
+        put(&state.inbox, shared, &from).unwrap();
+        let mut items = take_all(state);
+        assert_eq!(items.len(), 1);
+        items.remove(0)
+    }
+
+    #[test]
+    fn a_photograph_shared_is_made_smaller_where_the_phones_setting_says_so_and_says_what_it_said_of_itself() {
+        use glaukopis_core::library::attachments::hash_bytes;
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("data");
+        let state = run(&root);
+        let photograph = photograph_of(800, "2026:11:15 14:03:22");
+        let set = serde_json::json!({ "phonePhotographs": { "smaller": true, "longest": 640, "quality": 80 } });
+        glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
+
+        let item = shared_photograph_taken(&state, &root, &photograph);
+        assert_eq!(item.files.len(), 2);
+        let made = &item.files[0];
+        assert_eq!(made.file.name, "IMG_0001.jpg", "named as a JPEG is");
+        assert_ne!(made.file.hash, hash_bytes(&photograph));
+        assert!(
+            made.file.size < photograph.len() as u64,
+            "{} is not smaller than {}",
+            made.file.size,
+            photograph.len()
+        );
+        assert!(made.shown.is_some());
+        assert_eq!(made.facts.taken.as_deref(), Some("2026-11-15T14:03:22"), "what the photograph as it came said");
+        assert_eq!(made.facts.pixels, Some(notebook::Pixels { width: 640, height: 640 }), "the size of what is kept");
+        assert!(state.library().file_view(&hash_bytes(&photograph)).is_none(), "the photograph as it came is not kept");
+        // A file that is no photograph is kept as it came.
+        assert_eq!(item.files[1].file.hash, hash_bytes(b"%PDF-1.4 a letter"));
+    }
+
+    #[test]
+    fn a_photograph_shared_is_kept_as_it_came_where_the_phone_keeps_them_as_they_are() {
+        use glaukopis_core::library::attachments::hash_bytes;
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("data");
+        let state = run(&root);
+        let photograph = photograph_of(800, "2026:11:15 14:03:22");
+        // Nothing set, and the setting there but off with its numbers: as they are.
+        let item = shared_photograph_taken(&state, &root, &photograph);
+        assert_eq!(item.files[0].file.hash, hash_bytes(&photograph));
+        assert_eq!(item.files[0].file.name, "IMG_0001.jpeg");
+        let set = serde_json::json!({ "phonePhotographs": { "smaller": false, "longest": 640, "quality": 80 } });
+        glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
+        let item = shared_photograph_taken(&state, &root, &photograph);
+        assert_eq!(item.files[0].file.hash, hash_bytes(&photograph));
+        assert!(item.files[0].facts.pixels.is_some_and(|p| p.width == 800));
+    }
+
     #[test]
     fn what_is_made_to_show_a_file_taken_in_follows_the_setting_and_the_file_is_kept_as_it_came() {
         use glaukopis_core::notebook::shared::{Shared, SharedFile, put};
@@ -959,6 +1051,7 @@ mod tests {
                 text: String::new(),
                 subject: String::new(),
                 files: vec![SharedFile { at: "0".into(), name: name.into() }],
+                app: String::new(),
             };
             put(&state.inbox, shared, &from).unwrap();
             let mut items = take_all(&state);
