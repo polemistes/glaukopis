@@ -71,7 +71,19 @@ const browser = {
   },
   menus: { removeAll: vi.fn(async () => {}), create: vi.fn(), onClicked: event() },
   i18n: {
-    getMessage: (name: string) => (english as Record<string, { message: string }>)[name]?.message,
+    // As Firefox says a message: its placeholders are what was given, in their order.
+    getMessage: (name: string, given: string[] = []) => {
+      const said = (
+        english as Record<
+          string,
+          { message: string; placeholders?: Record<string, { content: string }> }
+        >
+      )[name];
+      return said?.message.replace(/\$(\w+)\$/g, (_, key: string) => {
+        const content = said.placeholders?.[key.toLowerCase()]?.content ?? '';
+        return given[Number(content.slice(1)) - 1] ?? '';
+      });
+    },
   },
   action: {
     setBadgeText: vi.fn(async () => {}),
@@ -187,6 +199,49 @@ describe('the event page', () => {
         meta: { back: 'https://example.org/owl#:~:text=Wise' },
       }),
     ]);
+  });
+
+  it('adds the page whole with its parts, its images in base64, and says how many were left out', async () => {
+    helper = { answer: { ok: true, left: 1 } };
+    inPage = {
+      readPage: {
+        url: 'x',
+        title: 'y',
+        text: 'Words',
+        html: '<p>Words</p>',
+        parts: [
+          { kind: 'text', name: 'Owls', text: 'Words', html: '<p>Words</p>' },
+          {
+            kind: 'image',
+            name: 'owl.jpg',
+            alt: 'An owl',
+            caption: '',
+            src: 'https://example.org/owl.jpg',
+            png: 'data:image/png;base64,iVBORw0KGgo=',
+          },
+        ],
+        left: 2,
+      },
+    };
+    await browser.commands.onCommand.fire('add-page', tab);
+    await settled();
+    expect(posted).toEqual([
+      expect.objectContaining({
+        kind: 'page',
+        parts: [
+          { kind: 'text', name: 'Owls', text: 'Words', html: '<p>Words</p>' },
+          {
+            kind: 'image',
+            name: 'owl.jpg',
+            alt: 'An owl',
+            caption: '',
+            src: 'https://example.org/owl.jpg',
+            image: 'iVBORw0KGgo=',
+          },
+        ],
+      }),
+    ]);
+    expect(lastSign()).toEqual({ text: '✓', title: 'Added to Snippets. Images left out: 3' });
   });
 
   it('a key of its own adds the page whole, though something is selected', async () => {

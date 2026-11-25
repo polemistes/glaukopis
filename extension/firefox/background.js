@@ -15,6 +15,7 @@ import {
   base64OfBytes,
   bytesOfDataUrl,
   cropOf,
+  fitParts,
   messageOf,
   nameOfImage,
   outcomeOf,
@@ -23,7 +24,7 @@ import {
 } from './reckon.js';
 
 const menus = browser.menus || browser.contextMenus;
-const words = (name) => browser.i18n.getMessage(name) || name;
+const words = (name, ...said) => browser.i18n.getMessage(name, said.map(String)) || name;
 
 /** How long the sign stays on the button, in milliseconds. */
 const SIGN_OK = 3000;
@@ -105,9 +106,11 @@ function handOver(message) {
  * Hands a thing over, with what the page says of itself in its head (read
  * from the tab's own page, not a frame's: the address and the title are the
  * tab's) and what else is known of it, and the sign on the button saying
- * how it went. A page whose head cannot be read says nothing of itself.
+ * how it went, with how many images of a page whole were left out, here
+ * (`left`) and by the helper, where any were. A page whose head cannot be
+ * read says nothing of itself.
  */
-async function give(tab, kind, page, parts) {
+async function give(tab, kind, page, parts, left = 0) {
   let head = null;
   try {
     head = await inPage(tab.id, 0, readHead);
@@ -116,8 +119,10 @@ async function give(tab, kind, page, parts) {
   }
   const meta = { ...(head ?? {}), ...(parts.meta ?? {}) };
   const outcome = await handOver(messageOf(kind, page, { ...parts, meta }));
-  if (outcome.ok) await done(tab.id);
-  else await notDone(tab.id, outcome.reason);
+  if (!outcome.ok) return notDone(tab.id, outcome.reason);
+  const all = left + (outcome.left ?? 0);
+  if (all > 0) await sign(tab.id, 'ok', words('signLeftOut', all));
+  else await done(tab.id);
 }
 
 // ---- the page ----
@@ -237,7 +242,16 @@ async function addPage(tab) {
     return notDone(tab.id, 'reasonPageClosed');
   }
   if (!got) return notDone(tab.id, 'reasonPageClosed');
-  await give(tab, 'page', pageOf(tab, got), { text: got.text, html: got.html });
+  // Its texts and its images in their order, as many as one message holds.
+  const whole = { text: got.text, html: got.html };
+  const fitted = fitParts(got.parts ?? [], whole);
+  await give(
+    tab,
+    'page',
+    pageOf(tab, got),
+    { ...whole, parts: fitted.parts },
+    (got.left ?? 0) + fitted.left,
+  );
 }
 
 /**

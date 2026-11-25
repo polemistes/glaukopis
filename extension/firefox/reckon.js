@@ -12,6 +12,13 @@ export const HELPER = 'org.glaukopis.notebook';
 /** The four things the plugin hands over. */
 export const KINDS = ['page', 'selection', 'image', 'region'];
 
+/** The longest message the helper reads, in bytes, as it says it (`host.rs`). */
+export const MAX_MESSAGE = 96 * 1024 * 1024;
+/** The most a picture may be, in bytes. */
+export const MAX_PICTURE = 50 * 1024 * 1024;
+/** Room kept in a message for what is not counted exactly: the names of its fields, its time. */
+const ROOM = 64 * 1024;
+
 /**
  * Where a rectangle of the page, in the page's pixels as the window shows
  * them, is in a picture of the tab: the picture is as wide as the window's
@@ -117,12 +124,13 @@ export function addressOfImage(src) {
  * The message a thing is handed to the helper as: its kind, the page's
  * address and title, when, and what it is. Every field of words is there,
  * empty where it says nothing; the picture only where there is one, what
- * is said of the page (`meta`) only where anything is, and the series of
- * the cuts of one marked area only where it is one of them.
+ * is said of the page (`meta`) only where anything is, the series of the
+ * cuts of one marked area only where it is one of them, and the parts of a
+ * page whole only where it has any.
  *
  * @param {string} kind
  * @param {{ url?: string, title?: string }} page
- * @param {{ text?: string, html?: string, alt?: string, name?: string, image?: string, meta?: Record<string, unknown> | null, series?: string }} parts
+ * @param {{ text?: string, html?: string, alt?: string, name?: string, image?: string, meta?: Record<string, unknown> | null, series?: string, parts?: object[] }} parts
  * @param {Date} [now]
  */
 export function messageOf(kind, page, parts, now = new Date()) {
@@ -141,6 +149,7 @@ export function messageOf(kind, page, parts, now = new Date()) {
   const meta = metaOf(parts.meta);
   if (meta) message.meta = meta;
   if (typeof parts.series === 'string' && parts.series) message.series = parts.series;
+  if (Array.isArray(parts.parts) && parts.parts.length) message.parts = parts.parts;
   return message;
 }
 
@@ -218,6 +227,51 @@ export function backTo(url, text) {
   return `${address.href}#${own}:~:${fragment}`;
 }
 
+/**
+ * The parts of a page whole as a message holds them, each image's picture
+ * in base64, and how many images were left out: one that is no PNG or is
+ * larger than a picture may be, and, where the whole would be more than
+ * one message holds (`most`, with what else the message holds, `rest`),
+ * images from the end until it is not.
+ *
+ * @param {object[]} given the parts as the page gave them
+ * @param {Record<string, unknown>} [rest] what else the message holds
+ * @param {number} [most] the most a message may be, in bytes
+ * @returns {{ parts: object[], left: number }}
+ */
+export function fitParts(given, rest = {}, most = MAX_MESSAGE) {
+  const encoder = new TextEncoder();
+  const size = (value) => encoder.encode(JSON.stringify(value)).length;
+  /** @type {any[]} */
+  const parts = [];
+  let left = 0;
+  for (const part of Array.isArray(given) ? given : []) {
+    if (part?.kind === 'image') {
+      const base64 = partsOfDataUrl(part.png ?? '');
+      if (!base64 || base64.type !== 'image/png' || (base64.base64.length / 4) * 3 > MAX_PICTURE) {
+        left += 1;
+        continue;
+      }
+      const { name = '', alt = '', caption = '', src = '' } = part;
+      parts.push({ kind: 'image', name, alt, caption, src, image: base64.base64 });
+    } else if (part?.kind === 'text') {
+      const { name = '', text = '', html = '' } = part;
+      parts.push({ kind: 'text', name, text, html });
+    }
+  }
+  // The pictures are base64, a byte to each sign: they are counted by their length.
+  const sizeOf = (part) =>
+    part.kind === 'image' ? part.image.length + size({ ...part, image: '' }) : size(part);
+  let total = ROOM + size(rest) + parts.reduce((n, part) => n + sizeOf(part), 0);
+  for (let i = parts.length - 1; total > most && i >= 0; i--) {
+    if (parts[i].kind !== 'image') continue;
+    total -= sizeOf(parts[i]);
+    parts.splice(i, 1);
+    left += 1;
+  }
+  return { parts, left };
+}
+
 /** The words of the plugin's languages for what went wrong, by what the helper answered. */
 const REASONS = {
   'not-set-up': 'reasonNotSetUp',
@@ -229,17 +283,21 @@ const REASONS = {
 };
 
 /**
- * What an answer of the helper means: handed over, or the name of the
+ * What an answer of the helper means: handed over, with how many images
+ * of a page whole it left out where it left out any, or the name of the
  * plugin's words for why not. No answer at all is Glaukopis not set up
  * for Firefox, as when Firefox says there is no such program.
  *
  * @param {unknown} answer what the helper answered; nothing where it ended without answering
  * @param {string} [failure] what Firefox said, where the port could not be opened or closed
- * @returns {{ ok: true } | { ok: false, reason: string }}
+ * @returns {{ ok: true, left?: number } | { ok: false, reason: string }}
  */
 export function outcomeOf(answer, failure) {
-  if (answer && typeof answer === 'object' && /** @type {any} */ (answer).ok === true)
-    return { ok: true };
+  if (answer && typeof answer === 'object' && /** @type {any} */ (answer).ok === true) {
+    // Of a page whole, how many images the helper left out, where it left out any.
+    const left = /** @type {any} */ (answer).left;
+    return Number.isInteger(left) && left > 0 ? { ok: true, left } : { ok: true };
+  }
   if (answer && typeof answer === 'object') {
     const word = /** @type {any} */ (answer).error;
     return { ok: false, reason: REASONS[word] ?? 'reasonNotWritten' };

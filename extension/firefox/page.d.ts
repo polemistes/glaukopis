@@ -17,7 +17,12 @@ export interface Head {
 
 export function readHead(): Head;
 export function readSelection(): (Page & { text: string; html: string }) | null;
-export function readPage(): Page & { text: string; html: string };
+/** A part of a page whole as the page gives it: a text, or an image as a `data:` address of a PNG. */
+export type PagePart =
+  | { kind: 'text'; name: string; text: string; html: string }
+  | { kind: 'image'; name: string; alt: string; caption: string; src: string; png: string };
+
+export function readPage(): Page & { text: string; html: string; parts: PagePart[]; left: number };
 export function readImage(
   target: number,
 ):

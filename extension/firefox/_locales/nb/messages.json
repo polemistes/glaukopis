@@ -11,6 +11,10 @@
   "menuRegion": { "message": "Legg en del av siden i Snutter som bilde …" },
   "menuRegionAgain": { "message": "Klipp ut det samme området igjen" },
   "signDone": { "message": "Lagt i Snutter" },
+  "signLeftOut": {
+    "message": "Lagt i Snutter. Bilder utelatt: $COUNT$",
+    "placeholders": { "count": { "content": "$1" } }
+  },
   "reasonNotSetUp": {
     "message": "Glaukopis er ikke satt opp for Firefox: Innstillinger › Firefox i Glaukopis setter det opp."
   },

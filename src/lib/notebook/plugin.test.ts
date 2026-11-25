@@ -15,6 +15,7 @@ import {
   base64OfBytes,
   bytesOfDataUrl,
   cropOf,
+  fitParts,
   fragmentOf,
   messageOf,
   metaOf,
@@ -195,9 +196,67 @@ describe('the address back to words selected', () => {
   });
 });
 
+describe('the parts of a page whole as a message holds them', () => {
+  const png = (b: string) => `data:image/png;base64,${b}`;
+
+  it('are its texts and its PNGs in base64, what is no PNG left out and counted', () => {
+    const got = fitParts([
+      { kind: 'text', name: 'Owls', text: 'Wise.', html: '<p>Wise.</p>' },
+      {
+        kind: 'image',
+        name: 'owl.jpg',
+        alt: 'An owl',
+        caption: 'Small',
+        src: 'https://e.org/owl.jpg',
+        png: png('iVBO'),
+      },
+      { kind: 'image', name: 'x.gif', png: 'data:image/gif;base64,R0lG' },
+      { kind: 'image', name: 'none' },
+      { kind: 'video' },
+    ]);
+    expect(got.left).toBe(2);
+    expect(got.parts).toEqual([
+      { kind: 'text', name: 'Owls', text: 'Wise.', html: '<p>Wise.</p>' },
+      {
+        kind: 'image',
+        name: 'owl.jpg',
+        alt: 'An owl',
+        caption: 'Small',
+        src: 'https://e.org/owl.jpg',
+        image: 'iVBO',
+      },
+    ]);
+  });
+
+  it('leave out images from the end where the whole would be more than a message holds', () => {
+    const big = 'A'.repeat(40_000);
+    const given = [
+      { kind: 'image', name: 'one', png: png(big) },
+      { kind: 'text', name: 'Between', text: 'Words.', html: '' },
+      { kind: 'image', name: 'two', png: png(big) },
+      { kind: 'image', name: 'three', png: png(big) },
+    ];
+    // Room for what is not counted exactly is 64 KiB; one picture more and the words fit.
+    const got = fitParts(given, { text: 'Whole.' }, 64 * 1024 + 50_000);
+    expect(got.parts.map((p) => p.name)).toEqual(['one', 'Between']);
+    expect(got.left).toBe(2);
+    expect(fitParts(given, {}, 10 * 1024 * 1024).left).toBe(0);
+  });
+
+  it('go into the message only where there are any', () => {
+    const when = new Date('2026-11-15T12:00:00Z');
+    const parts = [{ kind: 'text', name: '', text: 'x', html: '' }];
+    expect(messageOf('page', { url: 'u' }, { parts }, when).parts).toEqual(parts);
+    expect('parts' in messageOf('page', { url: 'u' }, { parts: [] }, when)).toBe(false);
+  });
+});
+
 describe('what the helper’s answer means', () => {
-  it('is handed over where it says so', () => {
+  it('is handed over where it says so, with how many images it left out where it left out any', () => {
     expect(outcomeOf({ ok: true })).toEqual({ ok: true });
+    expect(outcomeOf({ ok: true, left: 2 })).toEqual({ ok: true, left: 2 });
+    expect(outcomeOf({ ok: true, left: 0 })).toEqual({ ok: true });
+    expect(outcomeOf({ ok: true, left: 'many' })).toEqual({ ok: true });
   });
 
   it('gives the plugin’s words for each word of the helper', () => {
@@ -400,11 +459,74 @@ describe('the page as it reads', () => {
     expect(got.text).toContain('Read more.');
   });
 
-  it('is the words of the whole body where there is no Readability, or no article', () => {
+  it('is the words of the whole body where there is no Readability, or no article, and no parts', () => {
     document.body.innerHTML = '<div>Menu</div><div>Short <b>words</b></div><script>evil()</script>';
     const got = alone(page.readPage)();
     expect(got.html).toBe('');
     expect(got.text).toBe('Menu\nShort words');
+    expect(got.parts).toEqual([]);
+    expect(got.left).toBe(0);
+  });
+
+  it('is its parts in order: texts under their headings, and the images it lets be drawn', () => {
+    (globalThis as { Readability?: unknown }).Readability = new Function(
+      `${readabilitySource}; return Readability;`,
+    )();
+    const words =
+      '<p>The little owl was the bird of Athena, and its picture stood on the coins of the city for centuries, as anyone who has held a tetradrachm knows. </p>';
+    document.title = 'Owls';
+    document.body.innerHTML = `
+      <article>
+        ${words.repeat(3)}
+        <figure><img id="coin" src="/coin.jpg" alt="A coin" width="300" height="200"><figcaption>A tetradrachm</figcaption></figure>
+        <h2>Later</h2>
+        ${words.repeat(3)}
+        <p><img id="foreign" src="https://other.example/owl.png" alt="Foreign" width="300" height="200"></p>
+        <p><img id="unloaded" src="/late.jpg" width="300" height="200"></p>
+        ${words.repeat(2)}
+      </article>`;
+    // jsdom loads no image and draws nothing: the page as Firefox shows it is made here.
+    for (const id of ['coin', 'foreign']) {
+      const img = document.getElementById(id)!;
+      Object.defineProperty(img, 'complete', { value: true });
+      Object.defineProperty(img, 'naturalWidth', { value: 300 });
+      Object.defineProperty(img, 'naturalHeight', { value: 200 });
+    }
+    let last: HTMLImageElement | null = null;
+    const context = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation(() => ({ drawImage: (img: HTMLImageElement) => (last = img) }) as never);
+    const toData = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => {
+      // An image of another site taints the canvas.
+      if (last?.id === 'foreign') throw new DOMException('tainted', 'SecurityError');
+      return `data:image/png;base64,${btoa(last!.id)}`;
+    });
+    try {
+      const got = alone(page.readPage)();
+      expect(got.parts.map((p) => [p.kind, p.name])).toEqual([
+        ['text', ''],
+        ['image', 'coin.jpg'],
+        ['text', 'Later'],
+      ]);
+      const [first, coin, later] = got.parts;
+      if (first.kind !== 'text' || coin.kind !== 'image' || later.kind !== 'text')
+        throw new Error('not the parts');
+      expect(first.text.split('\n').length).toBe(3);
+      expect(first.html).toContain('the bird of Athena');
+      expect(coin).toMatchObject({
+        alt: 'A coin',
+        caption: 'A tetradrachm',
+        src: new URL('/coin.jpg', document.baseURI).href,
+        png: `data:image/png;base64,${btoa('coin')}`,
+      });
+      // The text goes on under its heading past the images left out, as one.
+      expect(later.text.split('\n').length).toBe(5);
+      expect(later.html).not.toContain('<img');
+      expect(got.left).toBe(2);
+    } finally {
+      context.mockRestore();
+      toData.mockRestore();
+    }
   });
 });
 
