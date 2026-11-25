@@ -160,7 +160,7 @@ The messages of `locales/en` that were added, or whose English changed, from the
 - `phone-photographs-quality`
 - `phone-photographs-not-kept`
 
-### search.ftl (1)
+### search.ftl (2)
 
 - `search-in-image`
 
@@ -284,6 +284,8 @@ The messages of `locales/en` that were added, or whose English changed, from the
 ### viewer.ftl (1)
 
 - `viewer-to-notebook`
+
+Also changed, and found by the translators: `search-everything-found-notebook` (search.ftl), whose English changed in its inner lines.
 
 ## Gone
 
