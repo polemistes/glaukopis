@@ -4,7 +4,7 @@
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
  * text snippets alone; Rename a stack; Make a reference, of the sources of
- * one snippet; Read the text of images; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
+ * one snippet; Read the text of the images, at every depth of a stack; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
 
@@ -24,7 +24,7 @@ import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
-import { imageReading, imagesOf } from './reading.svelte';
+import { imageReading, imagesIn } from './reading.svelte';
 import { surfaceOrder } from './surface/columns';
 import { edgeOf, partSnippets, partStacks } from './surface/strip';
 
@@ -118,7 +118,7 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       icon: BookPlus,
       action: () => act.makeReference(ids[0]),
     });
-  const images = imagesOf(ids.flatMap((id) => notebook.snippet(id) ?? []));
+  const images = imagesIn(notebook, ids);
   if (images.length)
     items.push({
       label: t('notebook-read-text'),

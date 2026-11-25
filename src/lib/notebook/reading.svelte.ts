@@ -52,6 +52,36 @@ export function imagesOf(snippets: readonly SnippetRecord[]): SnippetImage[] {
   return out;
 }
 
+/**
+ * The snippets among the snippets and stacks given, at every depth, in the
+ * order they are read: what lies directly in a stack before the stacks in it
+ * (record 0126), each once.
+ */
+export function snippetsIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
+  const out: SnippetRecord[] = [];
+  const seen = new Set<string>();
+  const visit = (id: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const snippet = notebook.snippet(id);
+    if (snippet) {
+      out.push(snippet);
+      return;
+    }
+    const stack = notebook.stacks.get(id);
+    if (!stack) return;
+    for (const s of stack.snippets) visit(s);
+    for (const s of stack.stacks) visit(s);
+  };
+  ids.forEach(visit);
+  return out;
+}
+
+/** The images that the snippets and stacks given hold at every depth, each once, in the order they are read. */
+export function imagesIn(notebook: Notebook, ids: readonly string[]): SnippetImage[] {
+  return imagesOf(snippetsIn(notebook, ids));
+}
+
 /** The words of a picture read by its hash, as plain text: a line to a paragraph. */
 export function textOfImported(read: Imported): string {
   return read.sections

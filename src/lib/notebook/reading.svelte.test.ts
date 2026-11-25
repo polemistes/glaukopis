@@ -32,7 +32,7 @@ vi.mock('$lib/ocr/reader.svelte', () => ({
 }));
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), notifyOk: vi.fn() }));
 
-const { imageReading, imagesOf, textOfTried } = await import('./reading.svelte');
+const { imageReading, imagesIn, imagesOf, textOfTried } = await import('./reading.svelte');
 const { Notebook } = await import('./model/notebook.svelte');
 const { notifyError, notifyOk } = await import('$lib/ui/toast.svelte');
 
@@ -74,6 +74,30 @@ describe('the images of snippets', () => {
       { hash: HASH, name: 'sign.png' },
       { hash: OTHER, name: 'board.jpg' },
     ]);
+  });
+});
+
+describe('the images of a stack', () => {
+  it('are those at every depth, its own before those of the stacks in it, each once', () => {
+    const nb = new Notebook();
+    const image = (hash: string, name: string) => {
+      nb.holdFile({ hash, name, extension: 'png' }, null);
+      return nb.addImageSnippet({ hash, name, extension: 'png' });
+    };
+    const first = image(HASH, 'first.png');
+    const words = nb.addTextSnippet();
+    const inner = nb.addStack({ name: 'Inner' });
+    const deep = image(OTHER, 'deep.png');
+    nb.layInStack(inner, [deep]);
+    const outer = nb.addStack({ name: 'Outer' });
+    const again = image(HASH, 'again.png');
+    nb.layInStack(outer, [first, inner, words, again]);
+    expect(imagesIn(nb, [outer])).toEqual([
+      { hash: HASH, name: 'first.png' },
+      { hash: OTHER, name: 'deep.png' },
+    ]);
+    expect(imagesIn(nb, [deep, outer]).map((i) => i.name)).toEqual(['deep.png', 'first.png']);
+    expect(imagesIn(nb, [words])).toEqual([]);
   });
 });
 
