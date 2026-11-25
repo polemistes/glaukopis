@@ -65,9 +65,9 @@ search-everything-found-notebook = { $count ->
     [one] Ét fundet
    *[other] { $count } fundet
 } { $projects ->
-    [0] i notesbogen
-    [one] i ét projekt og notesbogen
-   *[other] i { $projects } projekter og notesbogen
+    [0] i Udklip
+    [one] i ét projekt og Udklip
+   *[other] i { $projects } projekter og Udklip
 }
 search-where-details = Dokumentets oplysninger
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
@@ -75,6 +75,8 @@ search-where-association = Associationen { $ends }
 search-where-note = Hvad du mener om { $work }
 # Said before what was found in a note.
 search-in-note = notat
+# Said before what was found in an image: its name, or the words read in it.
+search-in-image = billede
 search-untitled = Uden titel
 search-could-not-read = { $name } kunne ikke læses.
 search-read-in-part = { $name } blev kun læst delvis og gennemsøges uden { $count ->

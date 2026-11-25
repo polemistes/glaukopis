@@ -20,14 +20,14 @@ keys-place-text = I et korts tekst
 keys-place-writing = Skrivning
 keys-place-library = I biblioteket
 keys-place-files = Blandt bibliotekets filer
-keys-place-notebook = I notesbogen
+keys-place-notebook = I Udklip
 
 ## What they do
 
 keys-projects = Projekterne
 keys-library = Biblioteket
 keys-files = Bibliotekets filer
-keys-notebook = Notesbogen
+keys-notebook = Udklip
 keys-settings = Indstillinger
 keys-help = Hjælp
 keys-search-everything = Søg gennem alt
@@ -43,7 +43,7 @@ keys-side-look = Udseende
 keys-look-type = Ændr skriften…
 keys-side-references = Referencer
 keys-side-pictures = Projektets billeder
-keys-side-notes = Notesbogens notater
+keys-side-notes = Udklippene
 keys-side-comments = Kommentarer
 keys-side-chat = Chat
 keys-comment = Kommenter det markerede, eller elementet
@@ -120,19 +120,21 @@ keys-library-find = Søg i biblioteket
 keys-library-new = En ny reference
 keys-library-copy = Kopiér de valgte referencer
 keys-files-find = Søg i filerne
-keys-notebook-find = Søg i notaterne
-keys-notebook-new = Et nyt notat
+keys-notebook-find = Søg i udklippene
+keys-notebook-new = Et nyt udklip
 keys-notebook-undo = Fortryd
 keys-notebook-redo = Gentag
 keys-notebook-redo-y = Gentag
-keys-notebook-join = Slå de valgte notater sammen
-keys-notebook-divide = Opdel notatet ved markøren, eller løft det markerede ud
+keys-notebook-join = Slå de valgte udklip sammen
+keys-notebook-divide = Opdel udklippet ved markøren, eller løft det markerede ud
+keys-notebook-stack = Lav en bunke af det valgte
+keys-notebook-take-apart = Skil den valgte bunke ad
 keys-notebook-whole = Vis hele fladen
 keys-notebook-closer = Nærmere
 keys-notebook-farther = Længere væk
 keys-notebook-go = Gå fra det ene kort til det næste
-keys-notebook-open = Åbn det valgte notat
-keys-notebook-note-window-send = I notatvinduet: til notesbogen
+keys-notebook-open = Åbn det valgte udklip
+keys-notebook-note-window-send = I vinduet til et udklip: til Udklip
 keys-list-undo = Fortryd det, der blev gjort med mapper og projekter
 keys-list-redo = Gentag det, der blev gjort med mapper og projekter
 
@@ -166,8 +168,8 @@ keys-viewer-last = Sidste side
 keys-viewer-tab-next = Næste fane
 keys-viewer-tab-previous = Forrige fane
 keys-viewer-bookmark = Sæt et bogmærke her
-# From a file to the notebook (docs/plans/the-notebook.md, stage 3).
-keys-viewer-to-notebook = Til notesbogen
+# From a file to Snippets (docs/plans/the-notebook.md, stage 3).
+keys-viewer-to-notebook = Til Udklip
 # Printing (docs/plans/printing.md, record 0075).
 keys-print = Udskriv
 # Export and print from the bar of a side (record 0091).
