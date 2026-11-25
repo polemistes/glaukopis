@@ -197,7 +197,7 @@ pub(crate) fn encode(picture: &DynamicImage, format: ImageFormat) -> Result<Vec<
 }
 
 /// The picture as a JPEG of this quality, 1 to 100.
-fn encode_jpeg(picture: &DynamicImage, quality: u8) -> Result<Vec<u8>> {
+pub(crate) fn encode_jpeg(picture: &DynamicImage, quality: u8) -> Result<Vec<u8>> {
     let mut out = Cursor::new(Vec::new());
     let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, quality.clamp(1, 100));
     // JPEG has neither transparency nor more than eight bits.

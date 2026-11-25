@@ -4392,7 +4392,8 @@ a change made here is a change on every device, the computers too, and one
 made on a computer is shown here.
 
 **Photographs** says what is done with photographs before they are kept: those
-taken with **Photograph**, and photographs chosen with **Picture**. **As they
+taken with **Photograph**, photographs chosen with **Picture**, and photographs
+shared to Glaukopis from another app. **As they
 are** keeps them as the camera made them, which is how it stands until you
 change it. **Smaller** keeps each as a smaller JPEG file, of the **Longest
 side, in pixels** and the **Quality, 1 to 100** set under it (3000 and 85 where
@@ -4400,9 +4401,11 @@ you set nothing), turned the right way up; a photograph already that small is
 kept as it is, and is never made larger. Only the smaller one is kept, not
 the photograph as it came, and so less goes through your server to your other
 devices. When and where the photograph was taken and with what is kept under
-**About** and **From** all the same. A picture that is no photograph, as a
-screenshot, is kept as it is, since its letters would blur. The setting is the
-phone's own, and stays on it.
+**About** and **From** all the same. A photograph shared from another app is
+made smaller in the same way, though one that the phone shares as a HEIC file
+is kept as it came. A picture that is no photograph, as a screenshot, is kept
+as it is, since its letters would blur. The setting is the phone's own, and
+stays on it.
 
 **Language** is a list of the languages Glaukopis is in, each by its own
 name. The first is **As the system**, with the name of the language that is:

@@ -528,6 +528,75 @@ mod tests {
         assert!(!folder.role_runs());
     }
 
+    /// A photograph shared as `IMG_0001.jpg` into a folder with no application running, the settings
+    /// of its phone as given; what the door answers.
+    fn photograph_shared(
+        root: &Path,
+        from: &Path,
+        photograph: &[u8],
+        settings: serde_json::Value,
+    ) -> serde_json::Value {
+        let data = DataDir::open(root).unwrap();
+        glaukopis_core::settings::merge(&data.settings_file(), settings.as_object().unwrap()).unwrap();
+        std::fs::create_dir_all(from).unwrap();
+        std::fs::write(from.join("0"), photograph).unwrap();
+        let said = serde_json::json!({ "files": [{ "at": "0", "name": "IMG_0001.jpg" }] }).to_string();
+        let put: serde_json::Value = serde_json::from_str(&shared_in(&Folder::new(), root, "en", &said, from)).unwrap();
+        assert_eq!(put["kept"], serde_json::json!(true), "{put}");
+        put
+    }
+
+    #[test]
+    fn a_photograph_shared_with_no_application_running_is_kept_smaller_where_the_setting_says_so() {
+        use crate::commands::notebook::tests::photograph_of;
+        use glaukopis_core::library::{attachments, figures};
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("data");
+        let photograph = photograph_of(800, "2026:11:15 14:03:22");
+        let set = serde_json::json!({ "phonePhotographs": { "smaller": true, "longest": 640, "quality": 80 } });
+        photograph_shared(&root, &tmp.path().join("sharing"), &photograph, set);
+        let library = DataDir::at(&root).library();
+        assert_eq!(
+            attachments::find_by_hash(&library, &attachments::hash_bytes(&photograph)),
+            None,
+            "the photograph as it came is not kept"
+        );
+        let stored: Vec<_> =
+            walk(&library).into_iter().filter(|p| p.file_name().is_some_and(|n| n == "IMG_0001.jpg")).collect();
+        assert_eq!(stored.len(), 1, "{stored:?}");
+        assert_eq!(figures::measure(&stored[0]), Some((640, 640)));
+        assert!(std::fs::metadata(&stored[0]).unwrap().len() < photograph.len() as u64);
+        // What the photograph as it came said of itself is written into the notebook with the snippet.
+        let document = notebook_in(&root);
+        assert!(holds(&document, "2026-11-15T14:03:22") && holds(&document, "IMG_0001.jpg"));
+        assert!(Inbox::in_data_folder(&root).ids().is_empty());
+    }
+
+    #[test]
+    fn a_photograph_shared_with_no_application_running_is_kept_as_it_came_where_the_setting_is_off() {
+        use crate::commands::notebook::tests::photograph_of;
+        use glaukopis_core::library::attachments;
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("data");
+        let photograph = photograph_of(800, "2026:11:15 14:03:22");
+        let set = serde_json::json!({ "phonePhotographs": { "smaller": false, "longest": 640, "quality": 80 } });
+        photograph_shared(&root, &tmp.path().join("sharing"), &photograph, set);
+        let library = DataDir::at(&root).library();
+        let stored =
+            attachments::find_by_hash(&library, &attachments::hash_bytes(&photograph)).expect("kept as it came");
+        assert_eq!(std::fs::read(library.join(stored)).unwrap(), photograph);
+    }
+
+    /// Every file under a folder.
+    fn walk(dir: &Path) -> Vec<PathBuf> {
+        let mut found = Vec::new();
+        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() { found.extend(walk(&path)) } else { found.push(path) }
+        }
+        found
+    }
+
     #[test]
     fn a_thing_shared_while_a_round_holds_the_folder_is_written_with_the_round_s_state() {
         let tmp = tempfile::tempdir().unwrap();
