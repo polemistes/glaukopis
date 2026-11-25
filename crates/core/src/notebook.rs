@@ -23,6 +23,9 @@
 //! application in yet another role, goes into the same inbox
 //! (`note_window`), and so does what another app hands over on a phone
 //! (`shared`). A file the page holds is taken in piece by piece (`pieces`).
+//! A photograph is made smaller, where the phone's setting says so, before
+//! it is kept, by the core for what is handed over with no page running
+//! (`smaller`), by the page for what it holds.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -47,6 +50,7 @@ pub mod note_window;
 pub mod pieces;
 pub mod readable;
 pub mod shared;
+pub mod smaller;
 
 pub use facts::{Camera, Facts, Pixels, Place, facts, facts_of};
 
