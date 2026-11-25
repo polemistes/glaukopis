@@ -123,7 +123,11 @@ personne qui écrit. Un mot choisi ici est le même dans tous les fichiers.
   **attribuer** (à une référence) ; **unassigned** → **sans référence** ;
   **the going-through** → le **passage en revue** (passer les fichiers en
   revue, pour les donner à leurs références)
-- **note** → la **note**
+- **note** → la **note** : une note sur une référence, dans la bibliothèque,
+  et une note de bas de page ou de fin d’un document. Jamais un extrait : ce
+  qui était une note du carnet est un **extrait** depuis le 2026-11-24 (voir
+  *Les extraits*). Les notes d’autres logiciels que l’importation lit
+  (Obsidian, Evernote, OneNote…) restent des notes.
 - **citation** → la **citation** (une référence citée dans le texte, avec
   ses pages). Le type de paragraphe « quotation » s’appelle aussi
   « citation », comme dans les traitements de texte en français ; là où il
@@ -510,8 +514,9 @@ est devenu **Propriétés du document** ; « Ouvrir comme carte » est devenu
   dit déjà le message du fichier de projet. **Written in by a later version**
   (le titre de la fenêtre, dans un projet partagé) → **Écrit avec une version
   plus récente**.
-- **the notebook** (dans le commutateur de la bibliothèque) → **Carnet**, comme
-  dans la barre du haut : « Références, carnet ou fichiers ».
+- **the notebook** → ne se dit plus (2026-11-24) : c’est la place des
+  **extraits**, voir plus bas. « Carnet » ne reste que dans « carnet
+  Jupyter ».
 
 ## La synchronisation, le téléphone, le type de document (0.2.15)
 
@@ -562,6 +567,68 @@ est devenu **Propriétés du document** ; « Ouvrir comme carte » est devenu
   **Réinitialiser**.
 - **what another app shared** (`core-notebook-shared-…`) → commence par une
   minuscule : « rien n’a été partagé », « { $name } n’a pas pu être lu ».
+
+## Les extraits, les piles et les boîtes (2026-11-25)
+
+Le carnet est devenu **Extraits** et ce qu’on y recueille est un **extrait**
+(le mot du propriétaire en anglais est *Snippets*, *snippet*). Les mots
+ci-dessous remplacent ceux du carnet et de ses notes, dans tous les fichiers.
+
+- **Snippets** (la place, entre *Références* et *Fichiers* dans le commutateur
+  de la bibliothèque, dans la barre du haut, dans le volet du document) →
+  **Extraits**, avec une majuscule quand c’est un nom seul, comme *Références*
+  et *Fichiers*. Dans une phrase on dit « les extraits », en minuscule et avec
+  l’article : « Ajouté aux extraits », « Vers les extraits », « Dans les
+  extraits », « Ouvrir les extraits ». Pas d’autre mot pour l’ensemble.
+  Pourquoi *extrait* : c’est le mot des liseuses pour ce qu’on recueille en
+  lisant (« Mes extraits » de la Kindle) et celui de la recherche
+  (« extrait de code », « extrait optimisé » pour *snippet*) ; il vaut pour un
+  morceau de texte, et sans effort pour un morceau d’image (« un extrait
+  d’image »). Pas « note », qui reste la note d’une référence ou de bas de
+  page ; pas « fragment », qui dit quelque chose de brisé ; pas « coupure »,
+  qui dit la presse ; pas « capture », qui dit l’écran.
+- **snippet** → un **extrait** (masculin) : une chose recueillie, un morceau de
+  texte ou une image, avec un nom et ce qu’on sait d’où elle vient. Un extrait
+  n’est ni un élément ni une citation tant que la personne qui écrit n’en fait
+  pas une. Tous les mots qui s’accordent avec lui sont au masculin :
+  « Nouvel extrait », « Non classés », « Utilisé dans », « Recueilli »,
+  « Non consulté », « Pas encore placés ».
+- **stack** → la **pile** (féminin) : des extraits dans l’ordre, avec des piles
+  dedans, qui entre dans une carte comme éléments. Les commandes : **Stack** →
+  **Empiler** (infinitif, comme les autres commandes), **Take apart** →
+  **Dégrouper** (le verbe de *grouper* et *dégrouper* des logiciels de
+  dessin), **Put in a stack** → **Mettre dans une pile**, **Take out of the
+  stack** → **Sortir de la pile**. Pas « collection », qui est le mot de la
+  bibliothèque pour un groupe de références ; pas « groupe » ni « paquet » ;
+  pas « tas », qui dit le désordre.
+- **box** → la **boîte** (féminin) : où les extraits se rangent, une surface
+  où les placer ou une liste ; une boîte reçoit ce qui vient de l’extérieur.
+  Ce n’est pas la boîte d’un diagramme (un élément dessiné), qui n’a pas de
+  mot dans l’interface. « Boîte » était déjà le mot du carnet.
+- **card** (ce qui se dessine sur la surface : un extrait ou une pile) →
+  **pas de mot** : « carte » est la carte mentale. Là où l’anglais dit *card*
+  (*Go from one card to the next*), on dit « un extrait ou une pile ».
+- **From** / **About** (les deux listes sous un extrait) → **Provenance** /
+  **À propos**, chaque ligne un nom et une valeur : **Recueilli**, **Recueilli
+  par**, **Arrivé** (la manière dont il est arrivé : **Écrit ici**, **Collé**,
+  **Sélection dans Firefox**, **Photographié**, **Importé**…), **Appareil**,
+  **Programme**, **Application**, **Appareil photo**, **Taille** (en pixels),
+  **Orientation** (*Turned*), **Légende**, **Auteur**, **Publication**, **Site**,
+  **Langue**, **DOI**, **Adresse des mots**, **Adresse de l’image**. *Collected*
+  et *collected by* sont **recueilli** et **recueilli par**, comme le texte
+  d’accueil le dit déjà (« Recueillez ici… »).
+- **Kind** (le type d’un extrait, dans les filtres) → **Type** : **Tous**,
+  **Texte**, **Image**, comme *kind* ailleurs.
+- **Without its details** (une copie d’une image sans ce que son fichier dit
+  de lui-même : où et quand elle a été prise, avec quoi, par qui) → **Sans
+  ses détails** ; dans le nom d’une copie, « planche (sans détails).jpg »,
+  invariable, comme « (réduite) » et « (modifiée) ».
+- **Make a PDF** / **Make text of it** → **Créer un PDF** / **En faire du
+  texte** ; un PDF ou un extrait de texte « a été créé » (comme un projet).
+- **Names begin with** → **Les noms commencent par** (le préfixe des noms
+  d’extraits sans nom, dont le reste est l’heure).
+- **Put in as a quotation** → **Mettre comme citation** : la commande qui fait
+  d’un extrait de texte une citation ; un extrait n’en est pas une avant.
 
 ## Les noms qui ne se traduisent pas
 

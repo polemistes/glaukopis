@@ -103,6 +103,8 @@ ocr-picture-map = En faire un élément
 
 ocr-settings-looking = Recherche…
 ocr-settings-missing = Introuvable. Nécessaire pour lire le texte des numérisations et des images. Installez tesseract avec le gestionnaire de paquets de votre système, avec les données des langues que vous lisez (sur Arch, tesseract-data-fra pour le français, tesseract-data-eng pour l’anglais, tesseract-data-grc pour le grec ancien, …), ou indiquez ci-dessous où il se trouve.
+# The Tesseract found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
+ocr-settings-needs-newer-system = Le Tesseract trouvé a besoin de macOS { $least } ou plus récent. Il ne sert qu’à lire le texte des numérisations et des images.
 ocr-settings-by-itself = Trouvé de lui-même
 ocr-settings-where = Où est Tesseract
 ocr-settings-look-failed = Tesseract n’a pas pu être cherché
@@ -218,7 +220,6 @@ ocr-script = { $script ->
 }
 # $alike: the letters that look alike, in pairs, the first script's first: "ϲ c, ο o, ν v".
 ocr-languages-scripts-alike = L’écriture { $a } est lue avec l’écriture { $b } : des lettres qui se ressemblent dans les deux ({ $alike }) sont souvent lues l’une pour l’autre, et des mots entiers en sortent faux. Pour une seule écriture, retirez les autres.
-
 
 ## The strip of the pages of a PDF, drawn small, to choose a page from.
 
