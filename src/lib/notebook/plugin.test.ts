@@ -10,9 +10,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import readabilitySource from '../../../extension/firefox/vendor/readability/Readability.js?raw';
 import * as page from '../../../extension/firefox/page.js';
 import {
+  backTo,
   base64OfBytes,
   bytesOfDataUrl,
   cropOf,
+  fragmentOf,
   messageOf,
   metaOf,
   nameOfImage,
@@ -135,6 +137,35 @@ describe('what a message to the helper holds', () => {
 
   it('knows only the four kinds', () => {
     expect(() => messageOf('hello', {}, {})).toThrow();
+  });
+});
+
+describe('the address back to words selected', () => {
+  it('is a text fragment of the words whole, where they are one line of a few words', () => {
+    expect(fragmentOf('  The little  owl ')).toBe('text=The%20little%20owl');
+    // The dash, the comma and the ampersand are written so that they are not read as the fragment's own.
+    expect(fragmentOf('well-known, Athena & owl')).toBe(
+      'text=well%2Dknown%2C%20Athena%20%26%20owl',
+    );
+    expect(fragmentOf(' \n ')).toBe('');
+  });
+
+  it('is the first words and the last, where they are many or more than one line', () => {
+    expect(
+      fragmentOf('The little owl was the bird of Athena, and its picture stood on the coins'),
+    ).toBe('text=The%20little%20owl%20was,stood%20on%20the%20coins');
+    expect(fragmentOf('Owls\nThey hunt at night.\nWise')).toBe('text=Owls,Wise');
+  });
+
+  it('is the page’s address with it, after the fragment the address has', () => {
+    expect(backTo('https://example.org/owls?x=1', 'The owl')).toBe(
+      'https://example.org/owls?x=1#:~:text=The%20owl',
+    );
+    expect(backTo('https://example.org/owls#coins:~:text=old', 'The owl')).toBe(
+      'https://example.org/owls#coins:~:text=The%20owl',
+    );
+    expect(backTo('about:reader?url=x', 'The owl')).toBe('');
+    expect(backTo('https://example.org/', '')).toBe('');
   });
 });
 

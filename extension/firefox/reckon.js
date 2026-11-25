@@ -132,6 +132,60 @@ export function metaOf(said) {
   return Object.keys(meta).length ? meta : null;
 }
 
+/** How many words of a selection lead back to it at each end, where it is not led back to whole. */
+const ENDS = 4;
+
+/** Words as a text fragment writes them: percent-encoded, the dash, the comma and the ampersand too. */
+const fragmentWord = (words) => encodeURIComponent(words).replace(/-/g, '%2D');
+
+/**
+ * The text fragment of words selected (`text=…`, as browsers read it after
+ * `:~:`): the words whole, where they are one line of a few words; else
+ * the first words of the first line and the last of the last, the browser
+ * finding what lies between. Nothing where there are no words.
+ *
+ * @param {string} text the words selected, a line to each block
+ * @returns {string}
+ */
+export function fragmentOf(text) {
+  const lines = String(text ?? '')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  if (!lines.length) return '';
+  const first = lines[0].split(' ');
+  const last = lines[lines.length - 1].split(' ');
+  if (lines.length === 1 && first.length <= 2 * ENDS) return `text=${fragmentWord(lines[0])}`;
+  const start = first.slice(0, ENDS).join(' ');
+  const end = last.slice(-ENDS).join(' ');
+  return `text=${fragmentWord(start)},${fragmentWord(end)}`;
+}
+
+/**
+ * The address that leads back to words selected on a page: the page's
+ * address with their text fragment, after the fragment it has. Nothing
+ * where the page is none of the web or there are no words.
+ *
+ * @param {string} url the page's address
+ * @param {string} text the words selected
+ * @returns {string}
+ */
+export function backTo(url, text) {
+  let address;
+  try {
+    address = new URL(url);
+  } catch {
+    return '';
+  }
+  if (address.protocol !== 'http:' && address.protocol !== 'https:') return '';
+  const fragment = fragmentOf(text);
+  if (!fragment) return '';
+  // A directive the address had already is not kept: these words are led back to instead.
+  const own = address.hash.replace(/^#/, '').split(':~:')[0];
+  address.hash = '';
+  return `${address.href}#${own}:~:${fragment}`;
+}
+
 /** The words of the plugin's languages for what went wrong, by what the helper answered. */
 const REASONS = {
   'not-set-up': 'reasonNotSetUp',

@@ -47,6 +47,8 @@ export function messageOf(
 ): Message;
 export const META: string[];
 export function metaOf(said: Record<string, unknown> | null | undefined): Record<string, string> | null;
+export function fragmentOf(text: string): string;
+export function backTo(url: string, text: string): string;
 export function outcomeOf(answer: unknown, failure?: string): Outcome;
 export function base64OfBytes(bytes: Uint8Array): string;
 export function partsOfDataUrl(address: string): { type: string; base64: string } | null;

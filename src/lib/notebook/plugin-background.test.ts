@@ -143,11 +143,17 @@ describe('the event page', () => {
     ]);
   });
 
-  it('the key adds what is selected where something is', async () => {
+  it('the key adds what is selected where something is, with the address back to its words', async () => {
     inPage = { readSelection: { url: 'x', title: 'y', text: 'Wise', html: '<b>Wise</b>' } };
     await browser.commands.onCommand.fire('add-to-notebook', tab);
     await settled();
-    expect(posted).toEqual([expect.objectContaining({ kind: 'selection', html: '<b>Wise</b>' })]);
+    expect(posted).toEqual([
+      expect.objectContaining({
+        kind: 'selection',
+        html: '<b>Wise</b>',
+        meta: { back: 'https://example.org/owl#:~:text=Wise' },
+      }),
+    ]);
   });
 
   it('a key of its own adds the page whole, though something is selected', async () => {
@@ -216,6 +222,7 @@ describe('the event page', () => {
     expect(posted).toEqual([
       expect.objectContaining({ kind: 'selection', text: 'Said by Firefox', html: '' }),
     ]);
+    expect(posted[0]).not.toHaveProperty('meta');
   });
 
   it('an image read from the page is handed over as PNG, with what it shows and its name', async () => {

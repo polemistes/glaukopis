@@ -10,6 +10,7 @@
 import { markRegion, readHead, readImage, readPage, readSelection } from './page.js';
 import {
   HELPER,
+  backTo,
   base64OfBytes,
   bytesOfDataUrl,
   cropOf,
@@ -184,7 +185,10 @@ async function addSelection(tab, frameId = 0, said = '') {
   if (!got && said.trim()) got = { text: said, html: '' };
   if (!got) return false;
   await sign(tab.id, 'busy');
-  await give(tab, 'selection', pageOf(tab, got), { text: got.text, html: got.html });
+  const page = pageOf(tab, got);
+  // Words in a field of text, or said by Firefox alone, are not found by a text fragment.
+  const back = got.html ? backTo(page.url, got.text) : '';
+  await give(tab, 'selection', page, { text: got.text, html: got.html, meta: { back } });
   return true;
 }
 
