@@ -82,10 +82,20 @@ impl Library {
     /// first, as `add_image` makes it, and entered as a file the notebook
     /// holds, in no folder.
     pub fn notebook_take_image(&mut self, name: &str, bytes: &[u8]) -> Result<FileView> {
+        self.notebook_take_image_as(name, bytes, figures::Keep::AsCame)
+    }
+
+    /// Takes in a picture as `notebook_take_image` does, kept as `keep`
+    /// says: what Glaukopis cut out of a page or of a picture is a PNG as
+    /// it came, or a JPEG of the quality the writer set, where that is
+    /// smaller, and then named with the ending `.jpg` (`figures::prepared_as`).
+    /// This is the one place that does it; what came as a file is not taken
+    /// in here.
+    pub fn notebook_take_image_as(&mut self, name: &str, bytes: &[u8], keep: figures::Keep) -> Result<FileView> {
         if bytes.len() as u64 > figures::MAX_BYTES {
             return Err(figures::too_large());
         }
-        let (content, ending, _) = figures::prepared(bytes)?;
+        let (content, ending, _) = figures::prepared_as(bytes, keep)?;
         if content.len() as u64 > figures::MAX_BYTES {
             return Err(figures::too_large());
         }
@@ -457,6 +467,46 @@ mod tests {
         assert_eq!(got.files.len(), 1, "new to the library");
         assert_eq!(got.files[0].folder.as_deref(), Some(shelf.id.as_str()));
         assert_eq!(mark(&lib, &ours.hash), Some(Held::Also));
+    }
+
+    /// The PNG of a picture of colour that does not repeat, which a JPEG
+    /// of any quality is smaller than.
+    fn grainy_png() -> Vec<u8> {
+        let mut out = Cursor::new(Vec::new());
+        figures::fixtures::grainy(160, 120, |_, _| 255).write_to(&mut out, image::ImageFormat::Png).unwrap();
+        out.into_inner()
+    }
+
+    #[test]
+    fn a_cut_is_kept_as_it_came_or_as_a_jpeg_of_a_quality_and_never_as_one_that_is_larger() {
+        let (_tmp, mut lib) = library();
+        let png = grainy_png();
+
+        // As it came, which is what a picture pasted is.
+        let came = lib.notebook_take_image_as("region", &png, figures::Keep::AsCame).unwrap();
+        assert_eq!((came.name.as_str(), came.size), ("region.png", png.len() as u64));
+        assert_eq!(came.hash, lib.notebook_take_image("region", &png).unwrap().hash);
+
+        // As a JPEG: a file of its own, named with the ending of what it is, smaller the lower the quality.
+        let high = lib.notebook_take_image_as("region", &png, figures::Keep::Jpeg(95)).unwrap();
+        let low = lib.notebook_take_image_as("region", &png, figures::Keep::Jpeg(50)).unwrap();
+        assert_eq!((high.name.as_str(), low.name.as_str()), ("region.jpg", "region.jpg"));
+        assert!(low.size < high.size && high.size < came.size, "{} < {} < {}", low.size, high.size, came.size);
+        assert_eq!((low.width, low.height), (Some(160), Some(120)));
+        assert_eq!(mark(&lib, &low.hash), Some(Held::Only), "held as any picture of a note is");
+        assert_eq!(lib.notebook_shown(&low.hash).unwrap().unwrap().hash, low.hash, "shown as it is");
+        // What was kept before is as it was.
+        assert!(on_disk(&lib, &came.hash));
+        assert_eq!(mark(&lib, &came.hash), Some(Held::Only));
+        // The same cut again is the same file.
+        assert_eq!(lib.notebook_take_image_as("again", &png, figures::Keep::Jpeg(50)).unwrap().hash, low.hash);
+
+        // Never larger: where the JPEG would be, the PNG is kept.
+        let tiny = lib.notebook_take_image_as("tiny", &figures::fixtures::PNG, figures::Keep::Jpeg(90)).unwrap();
+        assert_eq!((tiny.name.as_str(), tiny.size), ("tiny.png", figures::fixtures::PNG.len() as u64));
+
+        // What is no picture is none, as ever.
+        assert!(lib.notebook_take_image_as("words", b"no picture", figures::Keep::Jpeg(90)).is_err());
     }
 
     #[test]

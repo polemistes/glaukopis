@@ -181,17 +181,42 @@ pub(crate) fn decode(bytes: &[u8], format: ImageFormat) -> Result<(DynamicImage,
     Ok((picture, turned))
 }
 
+/// The quality a JPEG is made at where nothing says another: that of a
+/// photograph turned upright and of an image edited.
+const ENCODED_QUALITY: u8 = 93;
+
 pub(crate) fn encode(picture: &DynamicImage, format: ImageFormat) -> Result<Vec<u8>> {
-    let mut out = Cursor::new(Vec::new());
     match format {
-        ImageFormat::Jpeg => {
-            // JPEG has neither transparency nor more than eight bits.
-            let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 93);
-            DynamicImage::ImageRgb8(picture.to_rgb8()).write_with_encoder(encoder).map_err(unreadable)?;
+        ImageFormat::Jpeg => encode_jpeg(picture, ENCODED_QUALITY),
+        _ => {
+            let mut out = Cursor::new(Vec::new());
+            picture.write_to(&mut out, ImageFormat::Png).map_err(unreadable)?;
+            Ok(out.into_inner())
         }
-        _ => picture.write_to(&mut out, ImageFormat::Png).map_err(unreadable)?,
     }
+}
+
+/// The picture as a JPEG of this quality, 1 to 100.
+fn encode_jpeg(picture: &DynamicImage, quality: u8) -> Result<Vec<u8>> {
+    let mut out = Cursor::new(Vec::new());
+    let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, quality.clamp(1, 100));
+    // JPEG has neither transparency nor more than eight bits.
+    DynamicImage::ImageRgb8(on_white(picture)).write_with_encoder(encoder).map_err(unreadable)?;
     Ok(out.into_inner())
+}
+
+/// The picture without its transparency, as it would look on white paper:
+/// what is see-through takes the white, what is half so takes it by half.
+fn on_white(picture: &DynamicImage) -> image::RgbImage {
+    if !picture.color().has_alpha() {
+        return picture.to_rgb8();
+    }
+    let rgba = picture.to_rgba8();
+    image::RgbImage::from_fn(rgba.width(), rgba.height(), |x, y| {
+        let [r, g, b, a] = rgba.get_pixel(x, y).0.map(u32::from);
+        let over = |c: u32| ((c * a + 255 * (255 - a) + 127) / 255) as u8;
+        image::Rgb([over(r), over(g), over(b)])
+    })
 }
 
 pub(crate) fn dimensions(bytes: &[u8], format: ImageFormat) -> Option<(u32, u32)> {
@@ -267,12 +292,75 @@ pub fn svg_size(bytes: &[u8]) -> Option<(f32, f32)> {
 /// ending that says what kind that is, and how large the picture is.
 pub type Prepared = (Vec<u8>, &'static str, Option<(u32, u32)>);
 
+/// How an image Glaukopis makes is kept (the plan of Snippets, decision 13):
+/// as it came, or as a JPEG of a quality. What Glaukopis cuts out of a page
+/// or of a picture has no original: what it keeps is all there is, so how
+/// it is kept is the writer's to say. A file that came as a file is never
+/// handed to this: it is kept as it came.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Keep {
+    /// As it came: PNG stays PNG, which loses nothing.
+    #[default]
+    AsCame,
+    /// A PNG as a JPEG of this quality, 1 to 100, where that is smaller.
+    Jpeg(u8),
+}
+
+/// The quality of a JPEG where JPEG is chosen and none is set.
+pub const JPEG_QUALITY: u8 = 90;
+
+impl Keep {
+    /// The quality of a JPEG, where this is one.
+    fn quality(self) -> Option<u8> {
+        match self {
+            Keep::AsCame => None,
+            Keep::Jpeg(quality) => Some(quality),
+        }
+    }
+
+    /// As the setting `snippetImages` says, `{ "format": "png" | "jpeg",
+    /// "quality": 1 to 100 }`, read with care: as it came unless JPEG is
+    /// chosen, the quality 90 where none is a number, and held to 1 to 100.
+    pub fn of_setting(setting: &serde_json::Value) -> Keep {
+        if setting.get("format").and_then(serde_json::Value::as_str) != Some("jpeg") {
+            return Keep::AsCame;
+        }
+        let quality = setting
+            .get("quality")
+            .and_then(serde_json::Value::as_f64)
+            .filter(|q| q.is_finite())
+            .map_or(JPEG_QUALITY, |q| q.round().clamp(1.0, 100.0) as u8);
+        Keep::Jpeg(quality)
+    }
+
+    /// As the settings of the writer say.
+    pub fn of_settings(settings: &serde_json::Map<String, serde_json::Value>) -> Keep {
+        settings.get("snippetImages").map_or(Keep::AsCame, Keep::of_setting)
+    }
+}
+
 /// The content a figure shows of these bytes: the same bytes where they are
 /// PNG, SVG, or a JPEG that stands upright; else PNG, or a JPEG turned
 /// upright. An error where they are no image that can be read.
 pub fn prepared(bytes: &[u8]) -> Result<Prepared> {
+    prepared_as(bytes, Keep::AsCame)
+}
+
+/// What `prepared` gives, kept as `keep` says where Glaukopis made the
+/// image: with JPEG chosen, a PNG, and what is made PNG of GIF, WebP, TIFF
+/// or BMP, is a JPEG of that quality, its transparency laid on white, and a
+/// JPEG turned upright is made at that quality, not the usual. Never larger
+/// than it would have been: where the JPEG is not smaller than the PNG, the
+/// PNG is kept. A JPEG that stands upright and a drawing are as they are.
+pub fn prepared_as(bytes: &[u8], keep: Keep) -> Result<Prepared> {
     match kind_of(bytes).ok_or_else(not_a_picture)? {
-        Kind::Png => Ok((bytes.to_vec(), "png", dimensions(bytes, ImageFormat::Png))),
+        Kind::Png => {
+            let size = dimensions(bytes, ImageFormat::Png);
+            let Keep::Jpeg(quality) = keep else { return Ok((bytes.to_vec(), "png", size)) };
+            let (picture, _) = decode(bytes, ImageFormat::Png)?;
+            let (content, ending) = jpeg_unless_larger(&picture, quality, bytes.to_vec())?;
+            Ok((content, ending, size))
+        }
         Kind::Svg => Ok((bytes.to_vec(), "svg", None)),
         Kind::Jpeg => {
             // A photograph may say that it is to be turned before it is
@@ -288,14 +376,28 @@ pub fn prepared(bytes: &[u8]) -> Result<Prepared> {
             }
             let (picture, _) = decode(bytes, ImageFormat::Jpeg)?;
             let size = (picture.width(), picture.height());
-            Ok((encode(&picture, ImageFormat::Jpeg)?, "jpg", Some(size)))
+            let quality = keep.quality().unwrap_or(ENCODED_QUALITY);
+            Ok((encode_jpeg(&picture, quality)?, "jpg", Some(size)))
         }
         Kind::Other(format) => {
             let (picture, _) = decode(bytes, format)?;
             let size = (picture.width(), picture.height());
-            Ok((encode(&picture, ImageFormat::Png)?, "png", Some(size)))
+            let png = encode(&picture, ImageFormat::Png)?;
+            let (content, ending) = match keep {
+                Keep::AsCame => (png, "png"),
+                Keep::Jpeg(quality) => jpeg_unless_larger(&picture, quality, png)?,
+            };
+            Ok((content, ending, Some(size)))
         }
     }
+}
+
+/// The picture as a JPEG of this quality, with its ending; but where that
+/// is not smaller than the PNG it would be kept as, which is given, that,
+/// with its own.
+fn jpeg_unless_larger(picture: &DynamicImage, quality: u8, png: Vec<u8>) -> Result<(Vec<u8>, &'static str)> {
+    let jpeg = encode_jpeg(picture, quality)?;
+    Ok(if jpeg.len() < png.len() { (jpeg, "jpg") } else { (png, "png") })
 }
 
 /// A picture made smaller, for where it is only looked at: no wider than
@@ -667,11 +769,26 @@ pub(crate) mod fixtures {
     pub const SVG: &str = "<?xml version=\"1.0\"?>\n<!-- a circle -->\n<svg xmlns=\"http://www.w3.org/2000/svg\" \
                            width=\"120\" height=\"80\" viewBox=\"0 0 120 80\"><circle cx=\"60\" cy=\"40\" r=\"30\" \
                            fill=\"#a33\"/></svg>";
+
+    /// A picture of colour that does not repeat, as a photograph is: a
+    /// PNG of it is large, a JPEG of it much smaller. `alpha` says how
+    /// see-through each point is.
+    pub fn grainy(width: u32, height: u32, alpha: impl Fn(u32, u32) -> u8) -> image::DynamicImage {
+        let mut seed = 0x2545_f491_u32;
+        let mut next = move || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 24) as u8
+        };
+        image::DynamicImage::ImageRgba8(image::RgbaImage::from_fn(width, height, |x, y| {
+            let base = ((x * 255 / width) as u8 / 2).saturating_add((y * 255 / height) as u8 / 2);
+            image::Rgba([base.saturating_add(next() / 8), base, base.saturating_add(next() / 8), alpha(x, y)])
+        }))
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::fixtures::{PNG, SVG};
+    use super::fixtures::{PNG, SVG, grainy};
     use super::*;
 
     #[test]
@@ -954,6 +1071,130 @@ mod tests {
         let large = write("large.png", &PNG);
         std::fs::File::options().write(true).open(&large).unwrap().set_len(MAX_BYTES + 1).unwrap();
         assert!(edit_facts(&large).unwrap().too_large);
+    }
+
+    #[test]
+    fn what_images_are_kept_as_is_read_from_the_setting_with_care() {
+        let of = |setting: serde_json::Value| Keep::of_setting(&setting);
+        assert_eq!(of(serde_json::json!({ "format": "png", "quality": 40 })), Keep::AsCame);
+        assert_eq!(of(serde_json::json!({ "format": "jpeg", "quality": 40 })), Keep::Jpeg(40));
+        assert_eq!(of(serde_json::json!({ "format": "jpeg" })), Keep::Jpeg(90), "90 where none is set");
+        assert_eq!(of(serde_json::json!({ "format": "jpeg", "quality": "high" })), Keep::Jpeg(90));
+        assert_eq!(of(serde_json::json!({ "format": "jpeg", "quality": 250 })), Keep::Jpeg(100));
+        assert_eq!(of(serde_json::json!({ "format": "jpeg", "quality": 0 })), Keep::Jpeg(1));
+        assert_eq!(of(serde_json::json!({ "format": "jpeg", "quality": 72.6 })), Keep::Jpeg(73));
+        for other in [serde_json::json!({}), serde_json::json!("jpeg"), serde_json::json!(null), serde_json::json!(7)] {
+            assert_eq!(of(other), Keep::AsCame);
+        }
+        let none = serde_json::Map::new();
+        assert_eq!(Keep::of_settings(&none), Keep::AsCame, "PNG where nothing is set");
+        let set = serde_json::json!({ "snippetImages": { "format": "jpeg", "quality": 80 } });
+        assert_eq!(Keep::of_settings(set.as_object().unwrap()), Keep::Jpeg(80));
+    }
+
+    #[test]
+    fn a_png_is_kept_as_it_came_where_that_is_what_is_asked() {
+        let picture = grainy(160, 120, |_, _| 255);
+        let png = encoded(&picture, ImageFormat::Png);
+        assert_eq!(prepared_as(&png, Keep::AsCame).unwrap(), (png.clone(), "png", Some((160, 120))));
+        assert_eq!(prepared_as(&png, Keep::AsCame).unwrap(), prepared(&png).unwrap());
+    }
+
+    #[test]
+    fn a_png_kept_as_a_jpeg_is_the_smaller_the_lower_the_quality() {
+        let picture = grainy(160, 120, |_, _| 255);
+        let png = encoded(&picture, ImageFormat::Png);
+        let at = |quality| prepared_as(&png, Keep::Jpeg(quality)).unwrap();
+        let (low, ending, size) = at(50);
+        assert_eq!((ending, size), ("jpg", Some((160, 120))));
+        let (high, ending, _) = at(95);
+        assert_eq!(ending, "jpg");
+        assert!(low.len() < high.len(), "50 gives {} bytes, 95 gives {}", low.len(), high.len());
+        assert!(high.len() < png.len(), "a JPEG of a photograph is smaller than its PNG");
+        assert_eq!(image::guess_format(&low).unwrap(), ImageFormat::Jpeg);
+        let read = image::load_from_memory(&high).unwrap().to_rgb8();
+        assert_eq!(read.dimensions(), (160, 120));
+        // Of the same picture, within what a JPEG of 95 changes.
+        let before = picture.to_rgb8();
+        let (x, y) = (80, 60);
+        for (a, b) in read.get_pixel(x, y).0.iter().zip(before.get_pixel(x, y).0) {
+            assert!(a.abs_diff(b) < 24, "{a} against {b}");
+        }
+    }
+
+    #[test]
+    fn what_is_see_through_in_a_png_is_laid_on_white_in_the_jpeg() {
+        // The left half is see-through, with colour under it; the right is not; the middle is half.
+        let picture = grainy(160, 120, |x, _| {
+            if x < 60 {
+                0
+            } else if x < 100 {
+                128
+            } else {
+                255
+            }
+        });
+        let png = encoded(&picture, ImageFormat::Png);
+        let (jpeg, ending, _) = prepared_as(&png, Keep::Jpeg(90)).unwrap();
+        assert_eq!(ending, "jpg");
+        let read = image::load_from_memory(&jpeg).unwrap().to_rgb8();
+        let see_through = read.get_pixel(20, 60).0;
+        assert!(see_through.iter().all(|c| *c > 245), "white, not the colour under it: {see_through:?}");
+        let half = read.get_pixel(80, 60).0;
+        let colour = picture.to_rgba8().get_pixel(80, 60).0;
+        for (made, under) in half.iter().zip(colour) {
+            let expected = (u32::from(under) + 255) / 2;
+            assert!(u32::from(*made).abs_diff(expected) < 24, "{made} of half {under} on white: {expected}");
+        }
+        let solid = read.get_pixel(140, 60).0;
+        assert!(solid.iter().any(|c| *c < 200), "what is not see-through keeps its colour: {solid:?}");
+    }
+
+    #[test]
+    fn a_png_is_never_kept_as_a_jpeg_that_is_larger() {
+        // Four points by three in one colour: its PNG is 73 bytes, a JPEG of it is not.
+        assert_eq!(prepared_as(&PNG, Keep::Jpeg(90)).unwrap(), (PNG.to_vec(), "png", Some((4, 3))));
+        let flat = encoded(
+            &DynamicImage::ImageRgb8(image::RgbImage::from_pixel(64, 64, image::Rgb([10, 120, 200]))),
+            ImageFormat::Png,
+        );
+        assert_eq!(prepared_as(&flat, Keep::Jpeg(1)).unwrap().0, flat);
+        // And the same of what is made PNG of another kind.
+        let small = DynamicImage::ImageRgb8(image::RgbImage::from_pixel(6, 5, image::Rgb([10, 120, 200])));
+        let (made, ending, _) = prepared_as(&encoded(&small, ImageFormat::Gif), Keep::Jpeg(90)).unwrap();
+        assert_eq!(ending, "png");
+        assert_eq!(image::guess_format(&made).unwrap(), ImageFormat::Png);
+    }
+
+    #[test]
+    fn what_is_made_png_of_another_kind_is_a_jpeg_where_that_is_chosen_and_smaller() {
+        let picture = grainy(160, 120, |_, _| 255);
+        for format in [ImageFormat::Bmp, ImageFormat::Tiff, ImageFormat::WebP] {
+            let bytes = encoded(&DynamicImage::ImageRgb8(picture.to_rgb8()), format);
+            let (png, ending, size) = prepared_as(&bytes, Keep::AsCame).unwrap();
+            assert_eq!((ending, size), ("png", Some((160, 120))), "{format:?}");
+            assert_eq!(png, prepared(&bytes).unwrap().0);
+            let (jpeg, ending, size) = prepared_as(&bytes, Keep::Jpeg(70)).unwrap();
+            assert_eq!((ending, size), ("jpg", Some((160, 120))), "{format:?}");
+            assert_eq!(image::guess_format(&jpeg).unwrap(), ImageFormat::Jpeg, "{format:?}");
+            assert!(jpeg.len() < png.len(), "{format:?}");
+        }
+    }
+
+    #[test]
+    fn a_photograph_turned_upright_and_a_drawing_follow_the_setting_as_far_as_they_can() {
+        let picture = DynamicImage::ImageRgb8(grainy(160, 120, |_, _| 255).to_rgb8());
+        let lying = lying_jpeg(&picture);
+        let (usual, ending, size) = prepared_as(&lying, Keep::AsCame).unwrap();
+        assert_eq!((ending, size), ("jpg", Some((120, 160))), "turned upright");
+        assert_eq!(usual, prepared(&lying).unwrap().0);
+        let (low, _, _) = prepared_as(&lying, Keep::Jpeg(40)).unwrap();
+        assert!(low.len() < usual.len(), "made at 40, not at the usual");
+        // One that stands upright is as it is: it came as it is.
+        let upright = encoded(&picture, ImageFormat::Jpeg);
+        assert_eq!(prepared_as(&upright, Keep::Jpeg(10)).unwrap().0, upright);
+        assert_eq!(prepared_as(SVG.as_bytes(), Keep::Jpeg(10)).unwrap().0, SVG.as_bytes());
+        assert!(prepared_as(b"not a picture", Keep::Jpeg(90)).is_err());
     }
 
     #[test]

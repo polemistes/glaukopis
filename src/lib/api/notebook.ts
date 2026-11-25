@@ -167,9 +167,14 @@ export interface SnippetImages {
   quality: number;
 }
 
-/** Takes an image into the notebook from what it holds, in base64: a picture pasted. */
-export const notebookTakeImage = (name: string, content: string) =>
-  call<NotebookFile>('notebook_take_image', { name, content });
+/**
+ * Takes an image into the notebook from what it holds, in base64: a picture
+ * pasted, which is kept as it came, or a part the page cut out, which comes
+ * with `keep`, the setting of what such images are kept as: with JPEG
+ * chosen, a PNG is kept as a JPEG of that quality, where that is smaller.
+ */
+export const notebookTakeImage = (name: string, content: string, keep?: SnippetImages) =>
+  call<NotebookFile>('notebook_take_image', { name, content, keep: keep ?? null });
 
 /**
  * The name of this device, as what is collected on it says where it was

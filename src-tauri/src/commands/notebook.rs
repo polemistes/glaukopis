@@ -16,6 +16,7 @@ use tauri::ipc::{Request, Response};
 use tauri::{AppHandle, Emitter, EventTarget, Manager, State, WebviewWindow};
 
 use glaukopis_core::i18n::tr;
+use glaukopis_core::library::figures::Keep;
 use glaukopis_core::library::{FileView, Library, attachments, files};
 #[cfg(desktop)]
 use glaukopis_core::notebook::firefox;
@@ -183,14 +184,23 @@ pub async fn notebook_take_files(app: AppHandle, paths: Vec<String>) -> CommandR
 }
 
 /// Takes a picture into the notebook from what the page holds, in base64:
-/// one pasted. It is made what a figure shows first, as the library makes
-/// a picture pasted.
+/// one pasted, or a part the page cut out of a file it shows. It is made
+/// what a figure shows first, as the library makes a picture pasted. A part
+/// cut out comes with `keep`, the setting `snippetImages` as the page holds
+/// it, which says how it is kept; a picture pasted comes without, and is
+/// kept as it came.
 #[tauri::command(async)]
-pub fn notebook_take_image(state: State<'_, AppState>, name: String, content: String) -> CommandResult<NotebookFile> {
+pub fn notebook_take_image(
+    state: State<'_, AppState>,
+    name: String,
+    content: String,
+    keep: Option<serde_json::Value>,
+) -> CommandResult<NotebookFile> {
     let bytes =
         B64.decode(content.trim()).map_err(|_| glaukopis_core::Error::invalid(tr!("core-pictures-not-whole")))?;
+    let keep = keep.as_ref().map_or(Keep::AsCame, Keep::of_setting);
     let mut library = state.library();
-    let file = library.notebook_take_image(&name, &bytes)?;
+    let file = library.notebook_take_image_as(&name, &bytes, keep)?;
     let shown = shown(&mut library, &file.hash);
     let facts = kept_facts(library.dir(), &file);
     Ok(NotebookFile { file, shown, facts })
@@ -388,8 +398,10 @@ fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
     let image = match picture {
         Some(bytes) => {
             let name = if collected.name.trim().is_empty() { PICTURE_NAME } else { collected.name.as_str() };
+            // Cut out by the plugin: kept as the writer's settings say, which no window is asked for.
+            let keep = state.snippet_images();
             let mut library = state.library();
-            let file = library.notebook_take_image(name, &bytes)?;
+            let file = library.notebook_take_image_as(name, &bytes, keep)?;
             let shown = shown(&mut library, &file.hash);
             let facts = kept_facts(library.dir(), &file);
             Some(NotebookFile { file, shown, facts })
@@ -921,5 +933,48 @@ mod tests {
         assert!(state.inbox.ids().is_empty(), "taken once");
         assert!(take_all(&state).is_empty());
         assert!(state.inbox.dir().join(format!(".unread-{broken}")).is_dir(), "set aside, not lost");
+    }
+
+    #[test]
+    fn what_the_plugin_cuts_out_is_kept_as_the_settings_of_the_writer_say_when_the_inbox_is_taken() {
+        let tmp = tempfile::tempdir().unwrap();
+        let crate::starting::Opening::Ready(state) =
+            crate::starting::opening(tmp.path().join("data"), false, None, |_| {})
+        else {
+            panic!("the data folder was not opened");
+        };
+        // The owl, a PNG with its own transparency, which a JPEG of 60 is smaller than.
+        let picture = include_bytes!("../../icons/128x128.png");
+        let take = |kind: Kind, name: &str, picture: &[u8]| {
+            state.inbox.put(&collected(kind, name), Some(picture)).unwrap();
+            let items = take_all(&state);
+            assert_eq!(items.len(), 1);
+            items[0].image.as_ref().expect("the picture was taken into the store").file.clone()
+        };
+
+        // Nothing set: as it came, a PNG.
+        let as_it_came = take(Kind::Region, "", picture);
+        assert_eq!((as_it_came.name.as_str(), as_it_came.size), ("image.png", picture.len() as u64));
+
+        // JPEG chosen in the settings, which are read where the file lies, with no window asked.
+        let set = serde_json::json!({ "snippetImages": { "format": "jpeg", "quality": 60 } });
+        glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
+        let region = take(Kind::Region, "", picture);
+        assert_eq!(region.name, "image.jpg");
+        assert!(region.size < as_it_came.size, "{} is not smaller than {}", region.size, as_it_came.size);
+        let image = take(Kind::Image, "owl.png", include_bytes!("../../icons/256x256.png"));
+        assert_eq!(image.name, "owl.jpg", "the ending is that of what is kept");
+        assert_eq!(
+            take(Kind::Image, "again.png", picture).hash,
+            region.hash,
+            "the same cut kept the same way is one file"
+        );
+        // What was kept before is as it was.
+        assert!(state.library().file_view(&as_it_came.hash).is_some());
+
+        // PNG chosen again.
+        let set = serde_json::json!({ "snippetImages": { "format": "png", "quality": 60 } });
+        glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
+        assert_eq!(take(Kind::Region, "", picture).hash, as_it_came.hash);
     }
 }

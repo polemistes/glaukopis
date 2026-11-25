@@ -9,6 +9,7 @@ use glaukopis_core::export::tools::{self, Configured};
 use glaukopis_core::formats::Formats;
 use glaukopis_core::import::zotero::ZoteroCopy;
 use glaukopis_core::library::Library;
+use glaukopis_core::library::figures::Keep;
 use glaukopis_core::net::Client;
 use glaukopis_core::notebook::Notebook;
 use glaukopis_core::notebook::inbox::Inbox;
@@ -257,6 +258,15 @@ impl AppState {
 
     pub fn setting(&self, key: &str) -> Option<String> {
         settings::load(&self.data.settings_file()).ok().and_then(|s| settings::string(&s, key))
+    }
+
+    /// What the images Glaukopis cuts out are kept as, as the writer's
+    /// settings say it now: read from the file, so that what the inbox
+    /// takes in with no window to ask is kept as the writer chose, on the
+    /// settings of any window and of the synchronization alike. As it came
+    /// where nothing is set.
+    pub fn snippet_images(&self) -> Keep {
+        settings::load(&self.data.settings_file()).map_or(Keep::AsCame, |s| Keep::of_settings(&s))
     }
 
     /// Looks for Pandoc, Typst and Tesseract, where the settings say first.
