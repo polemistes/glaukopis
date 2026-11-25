@@ -1503,17 +1503,28 @@ export class Notebook {
     this.doc.transact(() => n.delete('seen'), RECORD);
   }
 
-  /** Records what became of a piece of a snippet: kept, and not undone. */
-  went(snippet: string, went: Omit<Went, 'when'>) {
-    const n = this.ySnippets.get(snippet);
-    if (!n) return;
+  /** Records what became of a snippet or a stack: kept, and not undone. */
+  went(id: string, went: Omit<Went, 'when'>) {
+    this.wentAll([[id, went]]);
+  }
+
+  /** Records what became of each of several snippets and stacks, in one change: kept, and not undone. */
+  wentAll(list: readonly (readonly [string, Omit<Went, 'when'>])[]) {
+    const when = nowIso();
+    const told = list.flatMap(([id, went]) => {
+      const n = this.ySnippets.get(id) ?? this.yStacks.get(id);
+      return n ? [[n, went] as const] : [];
+    });
+    if (!told.length) return;
     this.doc.transact(() => {
-      let list = n.get('went');
-      if (!(list instanceof Y.Array)) {
-        list = new Y.Array<unknown>();
-        n.set('went', list);
+      for (const [n, went] of told) {
+        let list = n.get('went');
+        if (!(list instanceof Y.Array)) {
+          list = new Y.Array<unknown>();
+          n.set('went', list);
+        }
+        (list as Y.Array<unknown>).push([plain({ ...went, when })]);
       }
-      (list as Y.Array<unknown>).push([plain({ ...went, when: nowIso() })]);
     }, RECORD);
   }
 

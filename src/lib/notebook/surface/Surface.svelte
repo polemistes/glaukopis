@@ -64,7 +64,8 @@
   import { linkBeingDrawn, linksDrawn, notebookLinkHolder } from './links';
   import StackColumn from './StackColumn.svelte';
   import Strip from './Strip.svelte';
-  import { edgeOf, partSnippets, partStacks, unplacedOf } from './strip';
+  import { draggedSnippets } from '../dragged';
+  import { edgeOf, partSnippets, partStacks } from './strip';
   import SurfaceCard from './SurfaceCard.svelte';
   import { aboutOf } from '../whence.svelte';
 
@@ -679,7 +680,7 @@
       return;
     }
     fromStrip = null;
-    const ids = unplacedOf(event.payload, notebook);
+    const ids = draggedSnippets(event.payload);
     if (!ids || overStrip(event.x, event.y)) return;
     const place = dropPlace(at);
     // Into the stack whose column they are let go over, at the place pointed
@@ -694,7 +695,7 @@
   /** What is dragged from the strip, over the ground: where, for the line in a column it would go into. */
   function onover(event: DropEvent | null) {
     fromStrip =
-      event && unplacedOf(event.payload, notebook) && !overStrip(event.x, event.y)
+      event && draggedSnippets(event.payload) && !overStrip(event.x, event.y)
         ? panZoom.toWorld(event.x, event.y)
         : null;
   }
@@ -778,7 +779,7 @@
   data-surface
   data-box={box}
   use:dropTarget={{
-    accepts: (p) => p.kind === 'files' || unplacedOf(p, notebook) !== null,
+    accepts: (p) => p.kind === 'files' || draggedSnippets(p) !== null,
     ondrop,
     onover,
   }}
@@ -901,7 +902,6 @@
   {#if stripShown}
     <Strip
       bind:element={strip}
-      {notebook}
       items={edge}
       {selection}
       taking={!!moving?.overStrip}

@@ -60,9 +60,15 @@ export interface Portable {
   references: RefRecord[];
 }
 
-/** Where elements are made: under an element, at the end; `pos` where the first stands, relative to it, the rest below. */
+/**
+ * Where elements are made: under an element, at the end, or before one
+ * under it (`before`); `pos` where the first stands, relative to it, the
+ * rest below.
+ */
 export interface Place {
   under: string;
+  /** One of the elements under it, which they are made before, in their order; at the end where it is none, or is not under it. */
+  before?: string;
   pos?: Position;
   /** The element they go under stays folded, where it was: as a drop onto it in the diagram leaves it. */
   keepFolded?: boolean;
@@ -282,8 +288,8 @@ function retime(when: When, point: (id: string) => string): When {
 
 /**
  * Makes the elements of a portable form in a project, with new ids: under
- * an element, at the end of what is under it, at a place when one is
- * given, one under another. The kinds they use are found here or added;
+ * an element, at the end of what is under it or before one of them, at a
+ * place when one is given, one under another. The kinds they use are found here or added;
  * the links among them are made again. Returns the ids of the topmost.
  */
 export function makePortable(p: Project, carried: Portable, place: Place): string[] {
@@ -331,10 +337,12 @@ export function makePortable(p: Project, carried: Portable, place: Place): strin
     };
 
     const siblings = (tree.children.get(parent.id) ?? []).slice();
+    const before = place.before ? siblings.indexOf(place.before) : -1;
+    let index = before >= 0 ? before : siblings.length;
     for (const e of carried.elements) {
-      const n = write(e, parent.id, keyAt(p, siblings, siblings.length));
+      const n = write(e, parent.id, keyAt(p, siblings, index));
       const id = ids.get(e.id)!;
-      siblings.push(id);
+      siblings.splice(index++, 0, id);
       made.push(id);
       if (place.pos)
         n.set('pos', {

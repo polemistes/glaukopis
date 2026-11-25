@@ -14,12 +14,11 @@
   import Thumb from '$lib/files/Thumb.svelte';
   import { languages, t } from '$lib/i18n';
   import { startDrag } from '$lib/ui/drag.svelte';
-  import type { Notebook } from '../model/notebook.svelte';
   import type { SnippetRecord } from '../model/types';
-  import { SNIPPET_UNPLACED, type EdgeItem, type UnplacedPayload } from './strip';
+  import { snippetsDragged } from '../dragged';
+  import type { EdgeItem } from './strip';
 
   interface Props {
-    notebook: Notebook;
     items: EdgeItem[];
     selection: string[];
     /** A card of the ground is being moved over the strip, and would be taken off. */
@@ -39,7 +38,6 @@
   }
 
   let {
-    notebook,
     items,
     selection,
     taking,
@@ -74,11 +72,10 @@
       // What is selected when the drag begins, in the order it stands here.
       const ids = items.filter((n) => selection.includes(n.id)).map((n) => n.id);
       if (!ids.includes(item.id)) return null;
-      return {
-        kind: SNIPPET_UNPLACED,
-        data: { notebook, ids } satisfies UnplacedPayload,
-        label: ids.length === 1 ? itemTitle(item) : t('notebook-selected', { count: ids.length }),
-      };
+      return snippetsDragged(
+        ids,
+        ids.length === 1 ? itemTitle(item) : t('notebook-selected', { count: ids.length }),
+      );
     });
   }
 </script>

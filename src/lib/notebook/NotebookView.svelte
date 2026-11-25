@@ -652,22 +652,29 @@
       importNotes: (path: string) => {
         importing = { path };
       },
-      // Snippets by the hundred at once, and a stack of them, for the scripts that hold a long stack to be opened and scrolled.
-      makeSnippets: (count: number, name = 'Snippet') => {
+      // Snippets by the hundred at once, and a stack of them, for the scripts that hold a long stack to be opened and scrolled;
+      // with words of their own, numbered as their names are, where words are given.
+      makeSnippets: (count: number, name = 'Snippet', words = '') => {
         const nb = notebook;
         if (!nb) return [];
         const first = Date.now();
         return nb.transact(() =>
-          Array.from({ length: count }, (_, i) =>
-            nb.addTextSnippet({
+          Array.from({ length: count }, (_, i) => {
+            const id = nb.addTextSnippet({
               name: `${name} ${i + 1}`,
               made: new Date(first + i).toISOString(),
               about: aboutOf('written'),
-            }),
-          ),
+            });
+            if (words) nb.addText(id, `${words} ${i + 1}`);
+            return id;
+          }),
         );
       },
-      stack: (ids: string[]) => notebook?.stack(ids) ?? null,
+      stack: (ids: string[], name = '') => {
+        const id = notebook?.stack(ids) ?? null;
+        if (id && name) notebook?.renameStack(id, name);
+        return id;
+      },
       // What the document holds, read as the page reads it, for the scripts that look at what old notes became.
       read: () => {
         const nb = notebook;
@@ -685,6 +692,7 @@
             about: s.about,
             words: s.words,
             tags: s.tags,
+            went: s.went,
           })),
           stacks: [...nb.stacks.values()].map((s) => ({
             id: s.id,
@@ -693,6 +701,7 @@
             in: s.in,
             snippets: s.snippets,
             stacks: s.stacks,
+            went: s.went,
           })),
           toFiles: nb.toFiles,
           links: nb.links.length,

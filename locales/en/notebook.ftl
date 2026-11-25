@@ -37,6 +37,7 @@ notebook-went-quotation = quotation
 notebook-went-figure = image
 notebook-went-reference = reference
 notebook-went-file = file
+notebook-went-element = element
 # How a box is shown: as its surface, or as a list.
 notebook-shown-as = Shown as
 notebook-surface = Surface
@@ -326,7 +327,7 @@ notebook-pane-open = Open Snippets
 notebook-pane-unread = The snippets could not be read
 notebook-pane-empty = No snippets yet
 notebook-pane-nothing-found = No snippet holds these words
-notebook-pane-drag = Drag a snippet into the text.
+notebook-pane-drag = Drag a snippet or a stack among the elements, or into a text.
 notebook-pane-used = Used in this project
 notebook-pane-put-into-text = Put into the text
 # A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
@@ -339,6 +340,7 @@ notebook-pane-reference-not-made = { $source } could not be added to the library
 notebook-pane-picture-not-moved = { $name } could not be put among the library's files
 notebook-pane-file-not-into-text = A file does not go into a text
 notebook-pane-not-into-text = The snippet could not be put into the text
+notebook-pane-not-into-map = The snippets could not be put into the map
 
 ## The window of a snippet of its own (record 0109)
 

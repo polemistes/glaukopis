@@ -35,6 +35,7 @@ notebook-went-quotation = sitat
 notebook-went-figure = bilde
 notebook-went-reference = referanse
 notebook-went-file = fil
+notebook-went-element = element
 notebook-shown-as = Vises som
 notebook-surface = Flate
 notebook-list = Liste
@@ -307,7 +308,7 @@ notebook-pane-open = Åpne Snutter
 notebook-pane-unread = Snuttene kunne ikke leses
 notebook-pane-empty = Ingen snutter ennå
 notebook-pane-nothing-found = Ingen snutter har disse ordene
-notebook-pane-drag = Dra en snutt inn i teksten.
+notebook-pane-drag = Dra en snutt eller en bunke inn blant elementene, eller inn i en tekst.
 notebook-pane-used = Brukt i dette prosjektet
 notebook-pane-put-into-text = Sett inn i teksten
 # A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
@@ -319,6 +320,7 @@ notebook-pane-reference-not-made = { $source } kunne ikke legges til i bibliotek
 notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene i biblioteket
 notebook-pane-file-not-into-text = En fil kan ikke settes inn i en tekst
 notebook-pane-not-into-text = Snutten kunne ikke settes inn i teksten
+notebook-pane-not-into-map = Snuttene kunne ikke settes inn i kartet
 
 ## Vinduet for en egen snutt (record 0109)
 

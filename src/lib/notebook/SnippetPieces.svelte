@@ -2,9 +2,9 @@
   /**
    * The pieces of a snippet, each drawn as the text draws it: words of its own,
    * a passage taken with its source under it, a picture with what is said
-   * of it, a file. One drawing for the card of the document pane
-   * (`SnippetCard.svelte`) and the card of the surface (`surface/`). Where a
-   * piece can be dragged, the card says so (`onpiecedown`).
+   * of it, a file; on the card of the surface (`surface/`). A snippet is
+   * dragged whole, never a piece of it (stage 4 of
+   * `docs/plans/snippets-and-stacks.md`).
    */
   import { showFormula } from '$lib/figures/math.svelte';
   import { pictures, showPicture } from '$lib/figures/pictures.svelte';
@@ -20,8 +20,6 @@
   interface Props {
     notebook: Notebook;
     snippet: SnippetRecord;
-    /** A press on a piece, where a piece can be dragged by itself. */
-    onpiecedown?: (event: PointerEvent, index: number) => void;
     /**
      * Its pictures as wide as what it is drawn in, each whole: on a card
      * that can be made larger. Else they are small, as in a list.
@@ -29,7 +27,7 @@
     wide?: boolean;
   }
 
-  let { notebook, snippet, onpiecedown, wide = false }: Props = $props();
+  let { notebook, snippet, wide = false }: Props = $props();
 
   /** The text of a piece of words, as the text draws it. */
   function htmlOf(piece: Piece): string {
@@ -74,13 +72,7 @@
 
 <div class="pieces">
   {#each snippet.pieces as piece, index (`${piece.kind}-${piece.from}`)}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="piece {piece.kind}"
-      class:draggable={!!onpiecedown}
-      data-piece={index}
-      onpointerdown={onpiecedown ? (e) => onpiecedown(e, index) : undefined}
-    >
+    <div class="piece {piece.kind}" data-piece={index}>
       {#if piece.kind === 'figure'}
         {@const said = saidOf(piece)}
         <div class="picture" class:wide>
@@ -118,12 +110,6 @@
   .piece {
     padding: 3px 6px;
     border-radius: var(--radius-s);
-  }
-  .piece.draggable {
-    cursor: grab;
-  }
-  .piece.draggable:hover {
-    background: var(--paper-hover);
   }
   .piece .prose {
     font-size: 14px;

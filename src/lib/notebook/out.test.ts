@@ -4,6 +4,7 @@ import { EditorView } from 'prosemirror-view';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { Reference } from '$lib/api/library';
+import { copiedBlocks } from '$lib/editor/clipboard';
 import { bodySchema } from '$lib/editor/schema';
 import { Project } from '$lib/project/model/project.svelte';
 import { readBody, type Block, type Inline } from '$lib/project/model/text';
@@ -136,6 +137,22 @@ const marksOf = (blocks: Block[]) =>
 let nb: Notebook;
 let views: EditorView[] = [];
 
+/**
+ * Snippets and stacks put into a text being written that holds nothing, as
+ * a drop puts them; with what the text then holds, its empty paragraph left
+ * out.
+ */
+async function putIn(ids: string[]) {
+  const { p } = project();
+  const view = editor('');
+  await out.snippetsIntoText(p, view, null, ids);
+  const body = () =>
+    (copiedBlocks(new Slice(view.state.doc.content, 0, 0), bodySchema) ?? []).filter(
+      (b) => b.kind !== 'paragraph' || b.content.length > 0,
+    );
+  return { p, body };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   nb = new Notebook();
@@ -161,8 +178,7 @@ describe('what goes from a snippet into a text', () => {
       (el.get(0) as Y.XmlText).format(2, 7, { em: {} });
     });
     paragraph(nb, snippet, [['My own words.', null]]);
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    const { body } = await putIn([snippet]);
     expect(shape(body())).toEqual(['heading: A heading', 'text: My own words.']);
     expect(marksOf(body())).toContain('em');
     expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['text']);
@@ -177,8 +193,7 @@ describe('what goes from a snippet into a text', () => {
     });
     const snippet = nb.addTextSnippet({ name: 'Owls', sources: [source], first: 'Owls hunt.' });
     nb.addText(snippet, 'Owls hunt.\nThey see well.');
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    const { body } = await putIn([snippet]);
     expect(shape(body())).toEqual(['text: Owls hunt.', 'text: They see well.']);
     expect(api.libraryAdd).not.toHaveBeenCalled();
     expect(nb.sources.get(source)!.reference).toBeUndefined();
@@ -194,8 +209,7 @@ describe('what goes from a snippet into a text', () => {
       ['they see well', passage],
     ]);
     nb.addText(snippet, 'Owls hunt.', passage);
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    const { body } = await putIn([snippet]);
     expect(shape(body())).toEqual(['text: Some say they see well', 'text: Owls hunt.']);
     expect(marksOf(body())).not.toContain('taken');
     expect(api.libraryAdd).not.toHaveBeenCalled();
@@ -215,8 +229,7 @@ describe('what goes from a snippet into a text', () => {
       { sources: [source] },
     );
     api.notebookToLibrary.mockResolvedValue({});
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    const { body } = await putIn([snippet]);
     expect(api.notebookToLibrary).toHaveBeenCalledWith(HASH, 'https://owls.example/owl.png');
     expect(body()).toMatchObject([{ kind: 'figure', file: HASH, alt: 'An owl' }]);
     expect(nb.snippet(snippet)!.went.map((w) => w.what)).toEqual(['figure']);
@@ -233,8 +246,7 @@ describe('what goes from a snippet into a text', () => {
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, source);
     nb.addFigure(snippet, { hash: HASH, name: 'owl.png', extension: 'png', alt: 'An owl' });
     api.notebookToLibrary.mockResolvedValue({});
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    const { body } = await putIn([snippet]);
     expect(api.notebookToLibrary).toHaveBeenCalledWith(HASH, 'https://owls.example/owl.png');
     expect(files.reload).toHaveBeenCalled();
     const [figure] = body();
@@ -252,8 +264,7 @@ describe('what goes from a snippet into a text', () => {
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, null);
     nb.addFigure(snippet, { hash: HASH, name: 'owl.png', extension: 'png' });
     api.notebookToLibrary.mockRejectedValue(new Error('no'));
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    const { body } = await putIn([snippet]);
     expect(body()).toEqual([]);
     expect(api.notifyError).toHaveBeenCalled();
   });
@@ -261,8 +272,7 @@ describe('what goes from a snippet into a text', () => {
   it('a file that is no picture is left out; a snippet of nothing else says so', async () => {
     const snippet = nb.addSnippet();
     nb.addFile(snippet, { hash: PDF, name: 'paper.pdf', extension: 'pdf' });
-    const { p, element, body } = project();
-    await out.piecesIntoElement(p, element, { snippet, pieces: null });
+    const { body } = await putIn([snippet]);
     expect(body()).toEqual([]);
     expect(api.notify).toHaveBeenCalledWith('A file does not go into a text');
     expect(nb.snippet(snippet)!.went).toEqual([]);
@@ -270,22 +280,41 @@ describe('what goes from a snippet into a text', () => {
     const mixed = nb.addSnippet();
     paragraph(nb, mixed, [['Read this.', null]]);
     nb.addFile(mixed, { hash: PDF, name: 'paper.pdf', extension: 'pdf' });
-    await out.piecesIntoElement(p, element, { snippet: mixed, pieces: null });
-    expect(shape(body())).toEqual(['text: Read this.']);
+    const into = await putIn([mixed]);
+    expect(shape(into.body())).toEqual(['text: Read this.']);
     expect(api.notify).toHaveBeenCalledTimes(1);
   });
 
-  it('the snippet says where its pieces went: the project, its name and the element', async () => {
+  it('the snippet says where it went: the project and its name', async () => {
     const snippet = nb.addSnippet();
     paragraph(nb, snippet, [['Mine.', null]]);
-    const { p, element } = project();
+    const { p } = project();
     vi.spyOn(openProjects, 'all').mockReturnValue([
       { id: 'p1', project: p } as unknown as ReturnType<typeof openProjects.all>[number],
     ]);
-    await out.piecesIntoElement(p, element, { snippet, pieces: [0] });
+    await out.snippetsIntoText(p, editor(), null, [snippet]);
     expect(nb.snippet(snippet)!.went).toMatchObject([
-      { what: 'text', project: 'p1', name: 'Wrath', element },
+      { what: 'text', project: 'p1', name: 'Wrath' },
     ]);
+  });
+
+  it('a stack is its snippets one after another, then the stacks in it, and it says what of it arrived', async () => {
+    const a = nb.addTextSnippet({ name: 'A' });
+    nb.addText(a, 'First.');
+    const b = nb.addTextSnippet({ name: 'B' });
+    nb.addText(b, 'Second.');
+    const c = nb.addTextSnippet({ name: 'C' });
+    nb.addText(c, 'Deeper.');
+    const inner = nb.addStack({ name: 'Inner' });
+    nb.layInStack(inner, [c]);
+    const outer = nb.addStack({ name: 'Outer' });
+    nb.layInStack(outer, [inner, a, b]);
+    // The snippet in it dragged with it goes in once.
+    const { body } = await putIn([outer, a]);
+    expect(shape(body())).toEqual(['text: First.', 'text: Second.', 'text: Deeper.']);
+    expect(nb.stacks.get(outer)!.went.map((w) => w.what)).toEqual(['text']);
+    expect(nb.stacks.get(inner)!.went.map((w) => w.what)).toEqual(['text']);
+    expect(nb.snippet(c)!.went.map((w) => w.what)).toEqual(['text']);
   });
 });
 
@@ -302,8 +331,8 @@ describe('put in as a quotation', () => {
     api.libraryAdd.mockResolvedValue(saved('r1', 'Owls at night'));
     // Asked twice at once: the source is still made a reference once.
     const [one, two] = await Promise.all([
-      out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation'),
-      out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation'),
+      out.arrivalOf(nb, [snippet], 'quotation'),
+      out.arrivalOf(nb, [snippet], 'quotation'),
     ]);
     expect(api.libraryAdd).toHaveBeenCalledTimes(1);
     expect(api.libraryAdd.mock.calls[0][0]).toMatchObject({
@@ -330,12 +359,12 @@ describe('put in as a quotation', () => {
     });
     const snippet = nb.addTextSnippet({ sources: [source] });
     nb.addText(snippet, 'The best of the Achaeans.');
-    const cited = await out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation');
+    const cited = await out.arrivalOf(nb, [snippet], 'quotation');
     expect(shape(cited!.blocks)).toEqual(['quote: The best of the Achaeans. [nagy 73 line]']);
     expect(api.libraryAdd).not.toHaveBeenCalled();
     const bare = nb.addTextSnippet();
     nb.addText(bare, 'Words from somewhere.');
-    const none = await out.arrivalOfPieces(nb, { snippet: bare, pieces: null }, 'quotation');
+    const none = await out.arrivalOf(nb, [bare], 'quotation');
     expect(shape(none!.blocks)).toEqual(['quote: Words from somewhere.']);
   });
 
@@ -351,7 +380,7 @@ describe('put in as a quotation', () => {
     ]);
     nb.addText(snippet, 'Owls hunt.', whole);
     api.libraryAdd.mockResolvedValue(saved('r2', 'A'));
-    const what = await out.arrivalOfPieces(nb, { snippet, pieces: null }, 'quotation');
+    const what = await out.arrivalOf(nb, [snippet], 'quotation');
     expect(shape(what!.blocks)).toEqual([
       'text: Some say they see well [r2] in the dark.',
       'quote: Owls hunt. [r2]',
@@ -363,7 +392,7 @@ describe('put in as a quotation', () => {
     nb.addText(snippet, 'Taken.');
     const { p } = project();
     const view = editor();
-    await out.piecesIntoText(p, view, 3, { snippet, pieces: null }, 'quotation');
+    await out.snippetsIntoText(p, view, 3, [snippet], 'quotation');
     const kinds = [] as string[];
     view.state.doc.forEach((n) => kinds.push(`${n.attrs.kind}: ${n.textContent}`));
     expect(kinds.sort()).toEqual(['quote: Taken.', 'text: Before after.']);
@@ -389,7 +418,7 @@ describe('make a reference', () => {
 function editor(text = 'Before after.') {
   const place = document.body.appendChild(document.createElement('div'));
   const doc = bodySchema.node('doc', null, [
-    bodySchema.node('paragraph', null, [bodySchema.text(text)]),
+    bodySchema.node('paragraph', null, text ? [bodySchema.text(text)] : []),
   ]);
   const view = new EditorView(place, { state: EditorState.create({ schema: bodySchema, doc }) });
   views.push(view);
@@ -402,7 +431,7 @@ describe('into a text being written', () => {
     paragraph(nb, snippet, [['mine ', null]]);
     const { p } = project();
     const view = editor();
-    await out.piecesIntoText(p, view, 1 + 'Before '.length, { snippet, pieces: null });
+    await out.snippetsIntoText(p, view, 1 + 'Before '.length, [snippet]);
     expect(view.state.doc.childCount).toBe(1);
     expect(view.state.doc.textContent).toBe('Before mine after.');
   });
@@ -412,7 +441,7 @@ describe('into a text being written', () => {
     nb.addText(snippet, 'theirs ');
     const { p } = project();
     const view = editor();
-    await out.piecesIntoText(p, view, 1 + 'Before '.length, { snippet, pieces: null });
+    await out.snippetsIntoText(p, view, 1 + 'Before '.length, [snippet]);
     expect(view.state.doc.textContent).toBe('Before theirs after.');
   });
 

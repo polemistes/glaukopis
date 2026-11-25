@@ -10,12 +10,8 @@ import { kindKeysOf } from '$lib/editor/kinds';
 import { topOf } from '$lib/figures/numbering.svelte';
 import { pictures } from '$lib/figures/pictures.svelte';
 import { citationWrittenIn } from '$lib/library/copying';
-import {
-  draggedPieces,
-  SNIPPET_PIECES,
-  piecesIntoText,
-  receivedFromSnippets,
-} from '$lib/notebook/out';
+import { draggedSnippets, SNIPPETS } from '$lib/notebook/dragged';
+import { receivedFromSnippets, snippetsIntoText } from '$lib/notebook/out';
 import { documents, templateUsedCached } from '$lib/preview/documents.svelte';
 import type { Project } from './model/project.svelte';
 
@@ -73,11 +69,12 @@ function made(project: Project): TextHolder {
     // What comes from a snippet of the notebook: taken words a quotation with
     // its citation, a picture a figure of the library's (record 0101).
     received: (slice) => receivedFromSnippets(project, slice),
+    // Snippets and stacks dropped in a text are text at the point: a stack its snippets one after another.
     drops: {
-      accepts: [SNIPPET_PIECES],
+      accepts: [SNIPPETS],
       ondrop(view, at, payload) {
-        const dragged = draggedPieces(payload);
-        if (dragged) void piecesIntoText(project, view, at, dragged);
+        const ids = draggedSnippets(payload);
+        if (ids) void snippetsIntoText(project, view, at, ids);
       },
     },
   };

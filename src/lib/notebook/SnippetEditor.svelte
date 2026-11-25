@@ -25,16 +25,14 @@
   import WritingTools from '$lib/editor/WritingTools.svelte';
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
-  import { projects } from '$lib/state/projects.svelte';
-  import { router } from '$lib/state/router.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { divideAt, liftOut } from './dividing';
   import type { Notebook } from './model/notebook.svelte';
-  import { wentLines } from './page.svelte';
   import SnippetFacts from './SnippetFacts.svelte';
   import SnippetImage from './SnippetImage.svelte';
   import { firstLineEnd } from './starting';
   import TagsField from './TagsField.svelte';
+  import WentList from './WentList.svelte';
 
   interface Props {
     notebook: Notebook;
@@ -58,7 +56,6 @@
 
   const snippet = $derived(notebook.snippet(id));
   const fragment = $derived(notebook.fragment(id));
-  const went = $derived(snippet ? wentLines(snippet.went, projects.list) : []);
 
   // The name as it is typed: what is written in the notebook is trimmed, so
   // the field keeps its own words while they are written, and takes the
@@ -73,14 +70,6 @@
 
   /** Whether the text has the cursor: Divide is offered only then. */
   let textFocused = $state(false);
-
-  const WENT_WORDS = {
-    text: 'notebook-went-text',
-    quotation: 'notebook-went-quotation',
-    figure: 'notebook-went-figure',
-    reference: 'notebook-went-reference',
-    file: 'notebook-went-file',
-  } as const;
 
   /** Gives the name field the focus. */
   export function focusName() {
@@ -253,26 +242,8 @@
         {/key}
       {/if}
 
-      {#if went.length}
-        <section class="went" aria-label={t('notebook-went')} data-note-went>
-          {#each went as line, i (i)}
-            <p>
-              {t('notebook-used-in')}
-              {#if line.here && line.project}
-                {@const project = line.project}
-                <button
-                  type="button"
-                  class="link"
-                  onclick={() => router.go({ view: 'project', project, at: line.element })}
-                  >{line.name}</button
-                >
-              {:else}
-                <span class="gone">{line.name}</span>
-              {/if}
-              <span class="what">· {t(WENT_WORDS[line.what])}</span>
-            </p>
-          {/each}
-        </section>
+      {#if snippet}
+        <WentList went={snippet.went} />
       {/if}
     </div>
   </div>
@@ -335,28 +306,6 @@
   }
   .text :global(.prose) {
     min-height: 6em;
-  }
-  .went {
-    margin-top: 16px;
-    font-size: var(--text-sm);
-    color: var(--ink-3);
-  }
-  .went p {
-    margin: 0 0 2px;
-  }
-  .link {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--accent-strong);
-    font: inherit;
-    cursor: pointer;
-  }
-  .link:hover {
-    text-decoration: underline;
-  }
-  .gone {
-    color: var(--ink-2);
   }
   @media (max-width: 760px) {
     .column {

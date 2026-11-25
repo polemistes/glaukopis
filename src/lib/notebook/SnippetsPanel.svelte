@@ -1,13 +1,22 @@
+<script module lang="ts">
+  /** The box the list of the pane shows, kept while the window is open: none for all snippets. */
+  let keptBox = $state<string | null>(null);
+</script>
+
 <script lang="ts">
   /**
-   * The snippets of the notebook in the document pane of a project (record
-   * 0101): found by their words, each a card of its first words or its
-   * picture, dragged into the text as text, or put in from its menu as
-   * text or as a quotation, with Make a reference of its sources (stage 3
-   * of `docs/plans/snippets-and-stacks.md`). Many snippets are drawn as the
-   * list is scrolled to them, never all at once.
+   * Snippets in the document pane of a project (record 0101; stage 4 of
+   * `docs/plans/snippets-and-stacks.md`): the boxes to choose among, and in
+   * the box chosen its loose stacks, as rows that open where they stand,
+   * and its loose snippets, the newest first; a search makes the list flat.
+   * Rows are of one height and drawn only where in view (`SnippetList`,
+   * `ui/FixedRows.svelte`). A snippet or a stack is dragged whole: among
+   * elements it is an element, in a text it is text. The menu of a row
+   * puts it into the text that had the cursor last, as text or, of a text
+   * snippet, as a quotation, and has Make a reference of its sources.
    */
-  import { onMount, untrack, type Snippet } from 'svelte';
+  import { onMount } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import type { EditorView } from 'prosemirror-view';
   import BookPlus from '@lucide/svelte/icons/book-plus';
   import NotebookIcon from '@lucide/svelte/icons/notebook';
@@ -15,6 +24,7 @@
   import FileInput from '@lucide/svelte/icons/file-input';
   import Search from '@lucide/svelte/icons/search';
   import X from '@lucide/svelte/icons/x';
+  import type { Snippet } from 'svelte';
   import { editorUi } from '$lib/editor/ui.svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -24,9 +34,13 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
-  import SnippetCard from './SnippetCard.svelte';
+  import Select from '$lib/ui/Select.svelte';
+  import { listRows } from './list-rows';
+  import type { SnippetRecord, StackRecord } from './model/types';
   import { theNotebook } from './open.svelte';
-  import { elementOf, makeReferences, piecesIntoText, sourcesToMake } from './out';
+  import { elementOf, makeReferences, snippetsIntoText, sourcesToMake } from './out';
+  import { boxInView, boxName, SnippetSelection } from './page.svelte';
+  import SnippetList from './SnippetList.svelte';
 
   interface Props {
     project: Project;
@@ -37,13 +51,13 @@
 
   let { project, onclose, head }: Props = $props();
 
-  /** How many cards are drawn at a time, and more as the list is scrolled to its end. */
-  const BATCH = 30;
+  /** The value of the choice of all snippets, which no box has. */
+  const ALL = '';
 
   let query = $state('');
-  let drawn = $state(BATCH);
-  let list = $state<HTMLDivElement>();
-  let end = $state<HTMLDivElement>();
+  /** The stacks opened where they stand. */
+  const open = new SvelteSet<string>();
+  const selection = new SnippetSelection();
   /** The text of the project that had the cursor last: where a snippet is put when that is asked for. */
   let written: EditorView | null = null;
 
@@ -53,31 +67,15 @@
   });
 
   const notebook = $derived(theNotebook.current);
-  const found = $derived(notebook ? notebook.find(query) : []);
-  const shown = $derived(found.slice(0, drawn));
+  const box = $derived(notebook ? boxInView(keptBox, notebook.boxes) : null);
+  const searching = $derived(!!query.trim());
+  const found = $derived(notebook ? notebook.find(query, { box }) : []);
+  const rows = $derived(notebook ? listRows(notebook, found, { flat: searching, box, open }) : []);
   const projectId = $derived(openProjects.all().find((o) => o.project === project)?.id);
-
-  // A new search begins at the top, with the first batch.
-  $effect(() => {
-    void query;
-    untrack(() => {
-      drawn = BATCH;
-      list?.scrollTo({ top: 0 });
-    });
-  });
-
-  // More cards are drawn when the end of those drawn comes into view.
-  $effect(() => {
-    if (!end || !list) return;
-    const watch = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) drawn += BATCH;
-      },
-      { root: list, rootMargin: '400px 0px' },
-    );
-    watch.observe(end);
-    return () => watch.disconnect();
-  });
+  const boxes = $derived([
+    { value: ALL, label: t('notebook-all-notes') },
+    ...(notebook?.boxes ?? []).map((b) => ({ value: b.id, label: boxName(b) })),
+  ]);
 
   $effect(() => {
     const s = editorUi.selection;
@@ -91,95 +89,116 @@
     return written && !written.isDestroyed && written.dom.isConnected ? written : null;
   }
 
-  function open(snippet?: string) {
+  function goTo(snippet?: string) {
     router.go(snippet ? { view: 'notebook', note: snippet } : { view: 'notebook' });
   }
 
+  function toggle(id: string, opened: boolean) {
+    if (opened) open.add(id);
+    else open.delete(id);
+  }
+
+  /** Whether something of a snippet or a stack has gone into this project. */
+  function used(of: SnippetRecord | StackRecord): boolean {
+    return !!projectId && of.went.some((w) => w.project === projectId);
+  }
+
   /**
-   * The menu of a snippet: put into the text that has the cursor, or had it
-   * last, as text or, of a text, as a quotation; a reference made of its
-   * sources that are none; and to the snippet in Snippets.
+   * The menu of what is selected: put into the text that has the cursor, or
+   * had it last, as text or, of one text snippet, as a quotation; of one
+   * snippet, a reference made of its sources that are none, and the snippet
+   * in Snippets.
    */
-  function menu(event: MouseEvent, snippet: string) {
+  function menu(event: MouseEvent, ids: string[]) {
     const nb = notebook;
-    if (!nb) return;
+    if (!nb || !ids.length) return;
     const view = text();
-    const isText = nb.snippet(snippet)?.kind === 'text';
+    const one = ids.length === 1 ? nb.snippet(ids[0]) : undefined;
     const items: MenuItem[] = [];
     if (view) {
       items.push({
         label: t('notebook-pane-put-into-text'),
         icon: FileInput,
-        action: () => void piecesIntoText(project, view, null, { snippet, pieces: null }),
+        action: () => void snippetsIntoText(project, view, null, ids),
       });
-      if (isText)
+      if (one?.kind === 'text')
         items.push({
           label: t('notebook-pane-put-quotation'),
           icon: TextQuote,
-          action: () =>
-            void piecesIntoText(project, view, null, { snippet, pieces: null }, 'quotation'),
+          action: () => void snippetsIntoText(project, view, null, [one.id], 'quotation'),
         });
     }
-    if (sourcesToMake(nb, snippet).length)
+    if (one && sourcesToMake(nb, one.id).length)
       items.push({
         label: t('notebook-source-make-reference'),
         icon: BookPlus,
-        action: () => void makeReferences(nb, snippet),
+        action: () => void makeReferences(nb, one.id),
       });
-    items.push({
-      label: t('notebook-pane-open-note'),
-      icon: NotebookIcon,
-      action: () => open(snippet),
-    });
-    openContextMenu(event, items);
+    if (one)
+      items.push({
+        label: t('notebook-pane-open-note'),
+        icon: NotebookIcon,
+        action: () => goTo(one.id),
+      });
+    if (items.length) openContextMenu(event, items);
   }
 </script>
 
-<aside class="panel" aria-label={t('notebook-notes')} data-beside-text>
+<aside class="panel" aria-label={t('notebook-notes')} data-beside-text data-snippets-pane>
   <header>
     {#if head}{@render head()}{:else}<h2>{t('notebook-notes')}</h2>{/if}
     <IconButton label={t('common-close')} size="sm" onclick={onclose}><X size={15} /></IconButton>
   </header>
 
   <div class="tools">
-    <div class="search">
-      <Search size={14} />
-      <input
-        bind:value={query}
-        type="search"
-        placeholder={t('common-search')}
-        aria-label={t('notebook-pane-find')}
-        spellcheck="false"
-      />
+    {#if notebook}
+      <div class="boxes" data-pane-box>
+        <Select
+          size="sm"
+          ariaLabel={t('notebook-boxes')}
+          value={box ?? ALL}
+          options={boxes}
+          onchange={(value) => (keptBox = value === ALL ? null : value)}
+        />
+      </div>
+    {/if}
+    <div class="find">
+      <div class="search">
+        <Search size={14} />
+        <input
+          bind:value={query}
+          type="search"
+          placeholder={t('common-search')}
+          aria-label={t('notebook-pane-find')}
+          spellcheck="false"
+        />
+      </div>
+      <IconButton label={t('notebook-pane-open')} size="sm" onclick={() => goTo()}>
+        <NotebookIcon size={15} />
+      </IconButton>
     </div>
-    <IconButton label={t('notebook-pane-open')} size="sm" onclick={() => open()}>
-      <NotebookIcon size={15} />
-    </IconButton>
   </div>
 
   <div class="body">
     {#if notebook}
-      {#if shown.length}
-        <div bind:this={list} class="list" role="list" aria-label={t('notebook-notes')}>
-          {#each shown as snippet (snippet.id)}
-            <div role="listitem">
-              <SnippetCard
-                {snippet}
-                used={!!projectId && snippet.went.some((w) => w.project === projectId)}
-                onopen={open}
-                onmenu={menu}
-              />
-            </div>
-          {/each}
-          {#if shown.length < found.length}
-            <div bind:this={end} class="end" aria-hidden="true"></div>
-          {/if}
-        </div>
-      {:else if query.trim()}
+      {#if rows.length}
+        <SnippetList
+          {rows}
+          {selection}
+          keepFocus
+          {used}
+          onopen={goTo}
+          onopenstack={(id) => toggle(id, !open.has(id))}
+          ontoggle={toggle}
+          oncontext={menu}
+        />
+      {:else if searching}
         <EmptyState compact title={t('notebook-pane-nothing-found')} />
+      {:else if notebook.snippets.size}
+        <EmptyState compact title={t('notebook-box-empty')} />
       {:else}
         <EmptyState compact icon={NotebookIcon} title={t('notebook-pane-empty')}>
-          <Button size="sm" onclick={() => open()}>{t('notebook-pane-open')}</Button>
+          <Button size="sm" onclick={() => goTo()}>{t('notebook-pane-open')}</Button>
         </EmptyState>
       {/if}
     {:else if theNotebook.failure}
@@ -187,7 +206,7 @@
     {/if}
   </div>
 
-  {#if notebook && shown.length}
+  {#if notebook && rows.length}
     <footer>{t('notebook-pane-drag')}</footer>
   {/if}
 </aside>
@@ -216,10 +235,15 @@
   }
   .tools {
     display: flex;
-    align-items: center;
-    gap: 4px;
+    flex-direction: column;
+    gap: 6px;
     padding: 2px 8px 10px 12px;
     border-bottom: 1px solid var(--line);
+  }
+  .find {
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
   .search {
     display: flex;
@@ -247,14 +271,6 @@
   .body {
     flex: 1;
     min-height: 0;
-  }
-  .list {
-    height: 100%;
-    overflow-y: auto;
-    padding-top: 10px;
-  }
-  .end {
-    height: 1px;
   }
   footer {
     flex: none;

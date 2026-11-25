@@ -16,7 +16,12 @@
    * what they hold under them set in; selected as snippets are, and opened
    * alone by two presses or Enter. In a list searched or filtered, a
    * snippet that lies in a stack says which.
+   *
+   * The list in the document pane of a project is this list too
+   * (`SnippetsPanel.svelte`, stage 4): there it leaves the text being
+   * written its cursor, and marks what has gone into the project.
    */
+  import Check from '@lucide/svelte/icons/check';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Layers from '@lucide/svelte/icons/layers';
@@ -25,8 +30,11 @@
   import { keyOf } from '$lib/shell/keys.svelte';
   import { startDrag } from '$lib/ui/drag.svelte';
   import FixedRows from '$lib/ui/FixedRows.svelte';
+  import { tooltip } from '$lib/ui/tooltip';
   import type { ListRow } from './list-rows';
-  import { SNIPPETS_DRAGGED, rowOf, stackName, type SnippetSelection } from './page.svelte';
+  import type { SnippetRecord, StackRecord } from './model/types';
+  import { snippetsDragged } from './dragged';
+  import { rowOf, stackName, type SnippetSelection } from './page.svelte';
 
   interface Props {
     rows: ListRow[];
@@ -43,6 +51,10 @@
     line?: number | null;
     ondelete?: (ids: string[]) => void;
     oncontext?: (event: MouseEvent, ids: string[]) => void;
+    /** A press leaves the focus where it is: the text being written keeps its cursor. */
+    keepFocus?: boolean;
+    /** Whether a snippet or a stack is to be marked as used, where something is. */
+    used?: (of: SnippetRecord | StackRecord) => boolean;
   }
 
   let {
@@ -55,6 +67,8 @@
     line = null,
     ondelete,
     oncontext,
+    keepFocus = false,
+    used,
   }: Props = $props();
 
   const ROW = 60;
@@ -97,7 +111,7 @@
 
   function onpointerdown(event: PointerEvent, row: ListRow) {
     if (event.button !== 0) return;
-    viewport?.focus({ preventScroll: true });
+    if (!keepFocus) viewport?.focus({ preventScroll: true });
     const id = row.id;
     const plain = !event.shiftKey && !event.ctrlKey && !event.metaKey;
     pressedAlone = plain && selection.has(id) && selection.ids.length > 1 ? id : null;
@@ -107,7 +121,7 @@
       if (!ids.length) return null;
       const one = ids.length === 1 ? rows.find((r) => r.id === ids[0]) : undefined;
       const label = one ? titleOf(one) : t('notebook-selected', { count: ids.length });
-      return { kind: SNIPPETS_DRAGGED, data: ids, label };
+      return snippetsDragged(ids, label);
     });
   }
 
@@ -177,11 +191,13 @@
     tabindex="-1"
     aria-selected={selected.has(row.id)}
     data-note={row.kind === 'snippet' ? row.id : undefined}
+    data-kind={row.kind === 'snippet' ? row.snippet.kind : undefined}
     data-stack-row={row.kind === 'stack' ? row.id : undefined}
     data-depth={row.depth}
     data-unseen={row.kind === 'snippet' && !row.snippet.seen ? '' : undefined}
     style:height="{ROW}px"
     style:padding-left="{14 + row.depth * STEP}px"
+    onmousedown={(e) => keepFocus && e.preventDefault()}
     onpointerdown={(e) => onpointerdown(e, row)}
     onclick={() => onclick(row.id)}
     ondblclick={() => row.kind === 'stack' && onopenstack?.(row.id)}
@@ -214,6 +230,7 @@
           >
         </span>
       </div>
+      {@render usedMark(row.stack)}
     {:else}
       {@const snippet = row.snippet}
       {@const facts = rowOf(snippet)}
@@ -236,6 +253,7 @@
           {/if}
         </span>
       </div>
+      {@render usedMark(snippet)}
       {#if facts.picture}
         <div class="thumb">
           <Thumb hash={facts.picture.hash} extension={facts.picture.extension} small />
@@ -243,6 +261,20 @@
       {/if}
     {/if}
   </div>
+{/snippet}
+
+{#snippet usedMark(of: SnippetRecord | StackRecord)}
+  {#if used?.(of)}
+    <span
+      class="used"
+      role="img"
+      aria-label={t('notebook-pane-used')}
+      data-used
+      use:tooltip={t('notebook-pane-used')}
+    >
+      <Check size={13} strokeWidth={2.2} />
+    </span>
+  {/if}
 {/snippet}
 
 <FixedRows
@@ -361,6 +393,11 @@
     gap: 3px;
     min-width: 0;
     color: var(--ink-3);
+  }
+  .used {
+    display: inline-flex;
+    flex: none;
+    color: var(--accent);
   }
   .thumb {
     flex: none;

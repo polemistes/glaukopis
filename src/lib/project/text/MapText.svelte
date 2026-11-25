@@ -32,6 +32,8 @@
   import { citationLabel } from '$lib/editor/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
+  import { draggedSnippets, SNIPPETS } from '$lib/notebook/dragged';
+  import { snippetsIntoMap } from '$lib/notebook/into-map';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
   import SearchBar from '$lib/search/SearchBar.svelte';
   import { remembered, TextSearch, type Surface } from '$lib/search/text.svelte';
@@ -63,7 +65,6 @@
   import type { Project } from '../model/project.svelte';
   import { isAncestor } from '../model/tree';
   import { pieces } from '../pieces';
-  import { draggedPieces, SNIPPET_PIECES, piecesIntoElement } from '$lib/notebook/out';
   import type { Folding } from './folding.svelte';
   import { headingOfSelection, nameDoc, selectsWords } from './heading';
   import { heldMessage } from './holds';
@@ -1223,16 +1224,19 @@
    */
   function slotAt(event: DropEvent): DropSlot | null {
     if (!column) return null;
-    const payload = event.payload.data as ElementsPayload;
+    // Elements of this project are not put into themselves; snippets go anywhere.
+    const payload =
+      event.payload.kind === 'elements' ? (event.payload.data as ElementsPayload) : null;
     const sections = [...column.querySelectorAll<HTMLElement>(':scope > [data-section]')];
     if (!sections.length) return null;
     // The element above the place, and the one below it.
     const above = placeAt(event.y, sections.length, (i) => sections[i].getBoundingClientRect());
     const a = sections[above].dataset.section!;
     const b = sections[above + 1]?.dataset.section ?? null;
-    // Elements are not put into themselves.
     const inside = (id: string) =>
-      payload.project === project && payload.ids.some((d) => d === id || isAncestor(tree, d, id));
+      !!payload &&
+      payload.project === project &&
+      payload.ids.some((d) => d === id || isAncestor(tree, d, id));
     const choices = dropChoices(tree, a, b, inside);
     if (!choices.length) return null;
     const box = column.getBoundingClientRect();
@@ -1255,11 +1259,16 @@
     };
   }
 
+  /** Whether what is dragged goes among the elements, where an element dragged there would stand. */
+  const amongElements = (payload: DropEvent['payload']) =>
+    payload.kind === 'elements' || payload.kind === SNIPPETS;
+
   function ondrop(event: DropEvent) {
-    if (event.payload.kind === 'elements') {
+    if (amongElements(event.payload)) {
       const at = slotAt(event);
       slot = null;
-      if (at) dropElements(event, at);
+      if (at && event.payload.kind === 'elements') dropElements(event, at);
+      else if (at) dropSnippets(event, at);
       return;
     }
     const target = drop ?? targetAt(event);
@@ -1286,13 +1295,6 @@
       current = target.id;
       return;
     }
-    const dragged = draggedPieces(event.payload);
-    if (dragged) {
-      void piecesIntoElement(project, target.id, dragged);
-      folding.open(target.id);
-      current = target.id;
-      return;
-    }
     if (event.payload.kind === 'references') {
       const ids = event.payload.data as string[];
       project.checkpoint();
@@ -1309,16 +1311,28 @@
   function dropElements(event: DropEvent, place: DropSlot) {
     const payload = event.payload.data as ElementsPayload;
     if (!takes(payload)) return;
-    const made = putDragged(project, payload, place, event.copy);
-    if (made[0]) {
-      current = made[0];
-      folding.reveal(project.tree(at), made[0]);
-      tick().then(() =>
-        scroller
-          ?.querySelector(`[data-section="${made[0]}"]`)
-          ?.scrollIntoView({ block: 'nearest' }),
-      );
-    }
+    showMade(putDragged(project, payload, place, event.copy));
+  }
+
+  /**
+   * Makes the snippets and stacks dragged elements where the place chosen
+   * says, as elements dragged there would stand: one step of undo.
+   */
+  function dropSnippets(event: DropEvent, place: DropSlot) {
+    const ids = draggedSnippets(event.payload);
+    if (!ids) return;
+    const before = (tree.children.get(place.parent) ?? [])[place.index];
+    void snippetsIntoMap(project, ids, { under: place.parent, before }).then(showMade);
+  }
+
+  /** The first of the elements put somewhere is the current one, shown where it stands. */
+  function showMade(made: string[]) {
+    if (!made[0]) return;
+    current = made[0];
+    folding.reveal(project.tree(at), made[0]);
+    tick().then(() =>
+      scroller?.querySelector(`[data-section="${made[0]}"]`)?.scrollIntoView({ block: 'nearest' }),
+    );
   }
 
   // ---- associations, in the margin ----
@@ -1441,11 +1455,11 @@
         (p.kind === 'elements' && takes(p.data as ElementsPayload)) ||
         p.kind === PICTURES_DRAGGED ||
         p.kind === 'references' ||
-        p.kind === SNIPPET_PIECES,
+        p.kind === SNIPPETS,
       ondrop,
       onover: (e) => {
-        drop = e && e.payload.kind !== 'elements' ? targetAt(e) : null;
-        slot = e && e.payload.kind === 'elements' ? slotAt(e) : null;
+        drop = e && !amongElements(e.payload) ? targetAt(e) : null;
+        slot = e && amongElements(e.payload) ? slotAt(e) : null;
       },
     }}
     onkeydowncapture={onkeydown}

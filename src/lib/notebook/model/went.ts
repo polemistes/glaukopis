@@ -7,7 +7,7 @@ import * as Y from 'yjs';
 import { str } from '$lib/project/model/origins';
 import type { Went } from './types';
 
-const WENT = new Set<Went['what']>(['text', 'quotation', 'figure', 'reference', 'file']);
+const WENT = new Set<Went['what']>(['text', 'quotation', 'figure', 'reference', 'file', 'element']);
 
 /** One record of what became of something; none where it is no such record. */
 export function wentOf(value: unknown): Went | null {
@@ -18,9 +18,11 @@ export function wentOf(value: unknown): Went | null {
   const project = str(v.project);
   const name = str(v.name);
   const element = str(v.element);
+  const called = str(v.called);
   if (project) went.project = project;
   if (name) went.name = name;
   if (element) went.element = element;
+  if (called) went.called = called;
   return went;
 }
 

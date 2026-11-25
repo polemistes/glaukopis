@@ -93,13 +93,16 @@ export interface HeldFile {
   text?: string;
 }
 
-/** What became of a piece of a snippet. */
+/** What became of a snippet or a stack, or of a piece of a note of the old shape. */
 export interface Went {
-  what: 'text' | 'quotation' | 'figure' | 'reference' | 'file';
+  /** Of `element`, it went into a map as an element, or into the text of one made of a stack it lay in. */
+  what: 'text' | 'quotation' | 'figure' | 'reference' | 'file' | 'element';
   /** The project it went into, and what it was called then. */
   project?: string;
   name?: string;
   element?: string;
+  /** Of `element`, what the element was called when it was made. */
+  called?: string;
   when: string;
 }
 

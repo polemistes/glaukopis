@@ -3,8 +3,8 @@
 // Snippets (words written after New snippet; words pasted from a page of the
 // web, outside any text, whose source is given a title in its window; an
 // image dropped on the page); in a project the tab Snippets of the document
-// pane lists them, newest first, a text by its first words and an image by its
-// picture, and its field finds one; the writer's own words dragged into the
+// pane lists them, newest first, in rows, a text with its first words and an
+// image with its picture, and its field finds one; the writer's own words dragged into the
 // text are there as text; the words from the page dragged in are text too,
 // no quotation and no reference made; Put in as a quotation, in the menu of
 // their card, makes paragraphs of the kind Quotation followed by a citation,
@@ -117,13 +117,13 @@ try {
   const page = '[data-notebook]';
   const pane = '.panel[aria-label="Snippets"]';
   const body = '.text-view .section .body';
-  /** The cards of the pane: the kind of each, and what it shows, its name and its first words. */
+  /** The rows of the pane: the kind of each, and what it shows, its name and its first words. */
   const cards = () =>
     app.exec(
-      `return Array.from(document.querySelectorAll(arguments[0] + ' article')).map((a) => ({ kind: a.dataset.kind, words: a.textContent.replace(/\\s+/g, ' ').trim() }))`,
+      `return Array.from(document.querySelectorAll(arguments[0] + ' [data-note]')).map((a) => ({ kind: a.dataset.kind, words: a.textContent.replace(/\\s+/g, ' ').trim() }))`,
       pane,
     );
-  const card = (words) => app.findByText(`${pane} article`, words);
+  const card = (words) => app.findByText(`${pane} [data-note]`, words);
   const words = () => app.exec(`return document.querySelector(arguments[0])?.textContent ?? ''`, body);
   const quotes = () =>
     app.exec(
@@ -201,13 +201,13 @@ try {
   // The pane is opened at its references, whose key is known, and then at its snippets.
   await app.documentPane('references');
   await app.documentPane('notes');
-  await app.waitFor(`${pane} article`, 8000);
+  await app.waitFor(`${pane} [data-note]`, 8000);
   const listed = await cards();
   check('the tab Snippets lists the three snippets', listed.length === 3, JSON.stringify(listed));
   check(
     'newest first: the image by its picture, the words pasted and the words written by their first words',
     listed[0]?.kind === 'image' &&
-      (await app.exists(`${pane} article[data-kind="image"] [data-card-picture]`)) &&
+      (await app.exists(`${pane} [data-note][data-kind="image"] .thumb`)) &&
       listed[1]?.words.includes(TAKEN[0]) &&
       listed[2]?.words.includes(OWN),
     JSON.stringify(listed),
@@ -240,7 +240,7 @@ try {
     (await invoke('library_list')).entries.every((e) => e.type !== 'online'),
   );
 
-  // ---- Put in as a quotation, from the menu of the card ----
+  // ---- Put in as a quotation, from the menu of the row ----
   await app.click(`${body} .ProseMirror`);
   await app.keys(['Control', 'End']);
   await app.press('Enter');
@@ -268,7 +268,7 @@ try {
   await app.screenshot('notebook-out-4-quotation');
 
   // ---- the image dragged into the text ----
-  await app.drag(`${pane} article[data-kind="image"]`, `${body} .ProseMirror`);
+  await app.drag(`${pane} [data-note][data-kind="image"]`, `${body} .ProseMirror`);
   await until('the figure in the text', () => app.exists(`${body} figure img[src^="blob:"]`), 10000);
   check('the image dragged in is a figure', true);
   const filed = await until('the image among the library’s files', async () => {
@@ -279,8 +279,8 @@ try {
   await app.screenshot('notebook-out-5-figure');
 
   // ---- the snippets say where they went ----
-  await until('the marks of snippets used', async () => (await app.count(`${pane} article .used`)) === 3, 5000).catch(() => {});
-  check('the pane marks the three snippets used in this project', (await app.count(`${pane} article .used`)) === 3);
+  await until('the marks of snippets used', async () => (await app.count(`${pane} [data-note] .used`)) === 3, 5000).catch(() => {});
+  check('the pane marks the three snippets used in this project', (await app.count(`${pane} [data-note] .used`)) === 3);
   await app.go('#/notebook');
   await app.waitFor(page, 8000);
   try {
