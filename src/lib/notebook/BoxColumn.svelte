@@ -37,15 +37,8 @@
   import type { Notebook } from './model/notebook.svelte';
   import { cleanTag } from './model/tags';
   import type { BoxRecord, StackRecord } from './model/types';
-  import {
-    boxName,
-    dropBefore,
-    SNIPPETS_DRAGGED,
-    renamedTag,
-    stackName,
-    toggledTag,
-  } from './page.svelte';
-  import { unplacedOf } from './surface/strip';
+  import { boxName, dropBefore, renamedTag, stackName, toggledTag } from './page.svelte';
+  import { draggedSnippets } from './dragged';
 
   /** What a box is dragged as, among the others: its id. */
   const BOX_DRAGGED = 'notebook-box';
@@ -121,10 +114,9 @@
     return at?.id ?? null;
   });
 
-  /** What is dragged that a box or a stack takes: snippets and stacks from the list, or from the strip of a surface. */
+  /** What is dragged that a box or a stack takes: snippets and stacks, from the list or from the strip of a surface. */
   function draggedIds(payload: DropEvent['payload']): string[] | null {
-    if (payload.kind === SNIPPETS_DRAGGED) return payload.data as string[];
-    return unplacedOf(payload, notebook);
+    return draggedSnippets(payload);
   }
 
   const number = (n: number) => n.toLocaleString(languages.current);

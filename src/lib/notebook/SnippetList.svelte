@@ -26,7 +26,8 @@
   import { startDrag } from '$lib/ui/drag.svelte';
   import FixedRows from '$lib/ui/FixedRows.svelte';
   import type { ListRow } from './list-rows';
-  import { SNIPPETS_DRAGGED, rowOf, stackName, type SnippetSelection } from './page.svelte';
+  import { snippetsDragged } from './dragged';
+  import { rowOf, stackName, type SnippetSelection } from './page.svelte';
 
   interface Props {
     rows: ListRow[];
@@ -107,7 +108,7 @@
       if (!ids.length) return null;
       const one = ids.length === 1 ? rows.find((r) => r.id === ids[0]) : undefined;
       const label = one ? titleOf(one) : t('notebook-selected', { count: ids.length });
-      return { kind: SNIPPETS_DRAGGED, data: ids, label };
+      return snippetsDragged(ids, label);
     });
   }
 

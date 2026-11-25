@@ -1,27 +1,10 @@
 /**
- * What the strip of a surface hands over when snippets are dragged from it
- * onto the ground (`Strip.svelte`), and which snippets stand in it.
+ * Which snippets and stacks stand in the strip of a surface, and which lie
+ * on its ground (`Strip.svelte`). What is dragged from the strip is dragged
+ * as snippets are anywhere (`../dragged.ts`).
  */
 
-import type { DragPayload } from '$lib/ui/drag.svelte';
-import type { Notebook } from '../model/notebook.svelte';
 import type { SnippetRecord, StackRecord } from '../model/types';
-
-/** What is dragged from the strip, for what takes it. */
-export const SNIPPET_UNPLACED = 'notebook-unplaced';
-
-/** What is dragged from the strip: snippets and stacks, in the order they stood there, of which notebook. */
-export interface UnplacedPayload {
-  notebook: Notebook;
-  ids: string[];
-}
-
-/** What is dragged from the strip of this notebook, in the order it stood there, if that is what is dragged. */
-export function unplacedOf(payload: DragPayload, notebook: Notebook): string[] | null {
-  if (payload.kind !== SNIPPET_UNPLACED) return null;
-  const data = payload.data as UnplacedPayload;
-  return data.notebook === notebook && data.ids.length ? data.ids : null;
-}
 
 /**
  * The snippets of a box that lie loose in it, newest first, parted into those

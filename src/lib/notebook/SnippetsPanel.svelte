@@ -26,7 +26,7 @@
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import SnippetCard from './SnippetCard.svelte';
   import { theNotebook } from './open.svelte';
-  import { elementOf, makeReferences, piecesIntoText, sourcesToMake } from './out';
+  import { elementOf, makeReferences, snippetsIntoText, sourcesToMake } from './out';
 
   interface Props {
     project: Project;
@@ -110,14 +110,13 @@
       items.push({
         label: t('notebook-pane-put-into-text'),
         icon: FileInput,
-        action: () => void piecesIntoText(project, view, null, { snippet, pieces: null }),
+        action: () => void snippetsIntoText(project, view, null, [snippet]),
       });
       if (isText)
         items.push({
           label: t('notebook-pane-put-quotation'),
           icon: TextQuote,
-          action: () =>
-            void piecesIntoText(project, view, null, { snippet, pieces: null }, 'quotation'),
+          action: () => void snippetsIntoText(project, view, null, [snippet], 'quotation'),
         });
     }
     if (sourcesToMake(nb, snippet).length)

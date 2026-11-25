@@ -21,7 +21,8 @@
   import type { ListRow } from './list-rows';
   import type { Notebook } from './model/notebook.svelte';
   import type { StackRecord } from './model/types';
-  import { boxName, SNIPPETS_DRAGGED, stackName, type SnippetSelection } from './page.svelte';
+  import { draggedSnippets } from './dragged';
+  import { boxName, stackName, type SnippetSelection } from './page.svelte';
   import SnippetList from './SnippetList.svelte';
   import { droppedBefore } from './surface/columns';
 
@@ -126,7 +127,7 @@
 
   /** What is dragged that is taken here: snippets and stacks selected, from this list or the others of the page. */
   function draggedOf(payload: DragPayload): string[] | null {
-    return payload.kind === SNIPPETS_DRAGGED ? (payload.data as string[]) : null;
+    return draggedSnippets(payload);
   }
 
   function overList(event: DropEvent | null) {

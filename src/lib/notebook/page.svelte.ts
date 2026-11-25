@@ -511,9 +511,6 @@ export function wentLines(went: Went[], projects: ProjectInfo[]): WentLine[] {
 // What is in view: a box or all snippets, and the tags that are on
 // =====================================================================
 
-/** What snippets are dragged as, from the list onto a box: their ids, in the order they stand. */
-export const SNIPPETS_DRAGGED = 'notebook-notes';
-
 /** What a stack is called: its name, or Stack where it has none. Reactive, as `t` is. */
 export function stackName(stack: Pick<StackRecord, 'name'>): string {
   return stack.name || t('notebook-stack');

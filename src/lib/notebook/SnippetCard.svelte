@@ -14,7 +14,7 @@
   import { startDrag } from '$lib/ui/drag.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import type { SnippetRecord } from './model/types';
-  import { SNIPPET_PIECES } from './out';
+  import { snippetsDragged } from './dragged';
   import { dayOf } from './page.svelte';
 
   interface Props {
@@ -44,11 +44,7 @@
   const picture = $derived(snippet.image ?? (words ? null : snippet.picture));
 
   function drag(event: PointerEvent) {
-    startDrag(event, () => ({
-      kind: SNIPPET_PIECES,
-      data: { snippet: snippet.id, pieces: null },
-      label: title,
-    }));
+    startDrag(event, () => snippetsDragged([snippet.id], title));
   }
 
   /** The text being written keeps the cursor. */
