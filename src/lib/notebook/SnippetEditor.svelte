@@ -233,7 +233,7 @@
       {/if}
 
       {#if snippet?.image}
-        <SnippetImage {notebook} image={snippet.image} />
+        <SnippetImage {notebook} snippet={snippet.id} image={snippet.image} />
       {/if}
 
       {#if snippet}

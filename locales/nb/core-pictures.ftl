@@ -12,5 +12,6 @@ core-pictures-unnamed = bilde
 # Et enkelt bilderedigeringsprogram (docs/plans/a-simple-image-editor.md).
 core-pictures-edited = redigert
 core-pictures-smaller = mindre
+core-pictures-without-details = uten opplysninger
 core-pictures-not-editable = en tegning har ingen piksler å redigere
 core-pictures-nothing-changed = ingenting ble endret

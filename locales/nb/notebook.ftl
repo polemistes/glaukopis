@@ -267,6 +267,11 @@ notebook-pdf-left-out = { $count ->
    *[other] { $count } bilder kunne ikke gjøres til sider.
 }
 notebook-pdf-failed = Det kunne ikke lages noen PDF av { $name }
+
+notebook-without-details = Uten opplysningene i fila
+notebook-without-details-done = Snutten viser { $name }
+notebook-without-details-nothing = Fila sier ikke noe om seg selv som kan tas ut
+notebook-without-details-failed = Kopien uten opplysningene i fila kunne ikke lages
 notebook-new-note-from = Ny snutt fra en starttekst
 notebook-starts = Starttekster …
 notebook-starts-title = Starttekster

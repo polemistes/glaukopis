@@ -286,6 +286,13 @@ notebook-pdf-left-out = { $count ->
    *[other] { $count } images could not be made pages.
 }
 notebook-pdf-failed = No PDF could be made of { $name }
+
+# A copy of the image without what the file says of itself (where and when a
+# photograph was taken, with what, and by whom), which the snippet then shows.
+notebook-without-details = Without its details
+notebook-without-details-done = The snippet shows { $name }
+notebook-without-details-nothing = The file says nothing of itself to take out
+notebook-without-details-failed = The copy without its details could not be made
 # Starting texts: a new snippet that begins with lines given.
 notebook-new-note-from = New snippet from a starting text
 notebook-starts = Starting texts…

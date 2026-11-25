@@ -1050,6 +1050,7 @@ pub(crate) mod tests {
             let shared = Shared {
                 text: String::new(),
                 subject: String::new(),
+                app: String::new(),
                 files: vec![SharedFile { at: "0".into(), name: name.into() }],
                 app: String::new(),
             };

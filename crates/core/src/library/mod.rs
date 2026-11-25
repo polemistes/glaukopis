@@ -1784,6 +1784,24 @@ pub fn smaller_copy(library: &Mutex<Library>, hash: &str) -> Result<FileView> {
     held(library).keep_named_copy(hash, made, &tr!("core-pictures-smaller"))
 }
 
+/// A copy of the image with this hash that shows the same and says nothing
+/// of itself (the plan of Snippets, stage 7), kept beside it as an edit is
+/// and named with *without details*: what a photograph says of where and
+/// when it was taken and with what, and what any image says of who made
+/// it. The image itself is not changed. One that says nothing already is
+/// given back as it is, since the copy would be that file. The library is
+/// not held while the copy is made. An error where the image is larger than
+/// an image may be, or cannot be read.
+pub fn without_details_copy(library: &Mutex<Library>, hash: &str) -> Result<FileView> {
+    let (_, path) = held(library).copy_source(hash)?;
+    let size = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?.len();
+    if size > figures::MAX_BYTES {
+        return Err(figures::too_large());
+    }
+    let made = figures::without_details_copy(&read_source(&path)?)?;
+    held(library).keep_named_copy(hash, made, &tr!("core-pictures-without-details"))
+}
+
 /// A file of the store, with what the record and the entries say of it.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -2617,6 +2635,28 @@ mod tests {
         assert_eq!(edited(&lib, &vase.hash, &figures::Edit::default()).unwrap_err().kind(), "invalid");
         assert_eq!(edited(&lib, &"0".repeat(64), &turn).unwrap_err().kind(), "not-found");
         assert_eq!(held(&lib).edit_facts(&"0".repeat(64)).unwrap_err().kind(), "not-found");
+    }
+
+    #[test]
+    fn a_copy_of_an_image_without_its_details_is_kept_beside_it() {
+        use figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
+        let (_tmp, lib, plates, got) = library_with_plates(&[("Harbour.jpg", photograph(1))]);
+        let photo = got[0].clone();
+        let lib = Mutex::new(lib);
+        let plain = without_details_copy(&lib, &photo.hash).unwrap();
+        assert_eq!(plain.name, "Harbour (without details).jpg");
+        assert_eq!((plain.width, plain.height), (Some(48), Some(32)));
+        assert_eq!(plain.made_from.as_deref(), Some(photo.hash.as_str()));
+        assert_eq!(plain.folder.as_deref(), Some(plates.as_str()));
+        let bytes = |view: &FileView| fs::read(held(&lib).attachment_path(&view.path).unwrap()).unwrap();
+        says_nothing_of_where_or_with_what(&bytes(&plain));
+        // The photograph itself still says what it said.
+        assert!(exif_tags(&bytes(&photo)).unwrap().contains(&exif::Tag::GPSLatitude));
+        // A copy of the copy is the copy: it says nothing already.
+        assert_eq!(without_details_copy(&lib, &plain.hash).unwrap().hash, plain.hash);
+        // A file that is no image is refused.
+        let (_tmp, lib, _, got) = library_with_plates(&[("notes.txt", b"words".to_vec())]);
+        assert!(without_details_copy(&Mutex::new(lib), &got[0].hash).is_err());
     }
 
     #[test]

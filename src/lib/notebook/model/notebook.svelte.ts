@@ -1695,6 +1695,29 @@ export class Notebook {
     );
   }
 
+  /**
+   * Shows in an image snippet another image of the store, made from the one
+   * it shows (as a copy without what it says of itself is), which the
+   * notebook then holds with the source and the words read of the one it
+   * was made from: one step of undo. What it shows in words stays. Nothing
+   * for a snippet that is no image.
+   */
+  setImage(id: string, image: SnippetImage) {
+    const snippet = this.ySnippets.get(id);
+    const was = imageOf(snippet?.get('image'));
+    const kept = imageOf(image);
+    if (!snippet || snippet.get('kind') !== 'image' || !was || !kept || was.hash === kept.hash)
+      return;
+    const from = this.yFiles.get(was.hash);
+    this.transact(() => {
+      this.holdFile({ ...kept, madeFrom: was.hash }, from?.source ?? null);
+      const held = this.yFiles.get(kept.hash);
+      if (held && held.text === undefined && from?.text !== undefined)
+        this.yFiles.set(kept.hash, plain({ ...held, text: from.text }));
+      snippet.set('image', { ...kept, ...(was.alt ? { alt: was.alt } : {}) });
+    });
+  }
+
   setFileSource(hash: string, source: string | null) {
     const f = this.yFiles.get(hash);
     if (!f || (f.source ?? null) === source) return;

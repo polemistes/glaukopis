@@ -19,6 +19,7 @@
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import BookOpen from '@lucide/svelte/icons/book-open';
+  import Eraser from '@lucide/svelte/icons/eraser';
   import Printer from '@lucide/svelte/icons/printer';
   import { addToTabsMenu, anyProject } from '$lib/viewer/show';
   import FolderInput from '@lucide/svelte/icons/folder-input';
@@ -31,7 +32,7 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
   import type { Component } from 'svelte';
-  import type { FileView } from '$lib/api/files';
+  import { fileWithoutDetails, type FileView } from '$lib/api/files';
   import { attachmentOpen, attachmentReveal } from '$lib/api/library';
   import { ocrLook } from '$lib/api/ocr';
   import { pathOf } from '$lib/home/folders';
@@ -48,7 +49,7 @@
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import { describeError, notifyError } from '$lib/ui/toast.svelte';
+  import { describeError, notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import ReferenceChooser from './ReferenceChooser.svelte';
   import {
     KIND_ICONS,
@@ -73,7 +74,10 @@
     onmove: (anchor: HTMLElement, file: FileView) => void;
     /** Called when the file has been removed. */
     onremoved?: () => void;
-    /** Called when the file has been replaced by another, as a PDF made searchable is. */
+    /**
+     * Called when another file is to be shown in its place: a PDF made searchable, or a copy
+     * of an image without its details.
+     */
     onreplaced?: (hash: string) => void;
     /** Reads a PDF or an image in the files view, in the place of the list (ADR 0073). */
     onread?: (hash: string) => void;
@@ -254,6 +258,12 @@
         return [
           ...opening,
           { id: 'read', label: t('files-read-text'), icon: ScanText, run: () => (open = 'read') },
+          {
+            id: 'without-details',
+            label: t('files-without-details'),
+            icon: Eraser,
+            run: () => void withoutDetails(f),
+          },
         ];
       case 'document':
         return [
@@ -281,6 +291,25 @@
           : t('files-pdf-has-text');
     return t('files-pdf-pages', { count: looked.pages, text });
   });
+
+  /**
+   * Keeps a copy of the image that shows the same and says nothing of itself, beside it, and
+   * shows the copy. One that says nothing already is said to.
+   */
+  async function withoutDetails(f: FileView) {
+    try {
+      const made = await fileWithoutDetails(f.hash);
+      if (made.hash === f.hash) {
+        notifyOk(t('files-without-details-nothing'));
+        return;
+      }
+      await files.reload();
+      notifyOk(t('files-without-details-done', { name: made.name }));
+      onreplaced?.(made.hash);
+    } catch (error) {
+      notifyError(t('files-without-details-failed'), error);
+    }
+  }
 
   async function remove() {
     if (file && (await removeFile(file))) onremoved?.();

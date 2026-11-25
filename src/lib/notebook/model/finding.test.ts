@@ -125,3 +125,38 @@ describe('words read from images', () => {
     expect(nb.files.get(HASH)!.text).toBe('');
   });
 });
+
+describe('another image shown in an image snippet', () => {
+  it('shows the copy made of its image, held with the source and the words read of it, in one step of undo', () => {
+    const nb = new Notebook();
+    nb.holdFile({ hash: HASH, name: 'harbour.jpg', extension: 'jpg' }, 'src-1');
+    nb.setFileText(HASH, 'Harbour');
+    const id = nb.addImageSnippet({
+      hash: HASH,
+      extension: 'jpg',
+      name: 'harbour.jpg',
+      alt: 'A harbour',
+    });
+    nb.checkpoint();
+    nb.setImage(id, { hash: OTHER, extension: 'jpg', name: 'harbour (without details).jpg' });
+    expect(nb.snippet(id)!.image).toEqual({
+      hash: OTHER,
+      extension: 'jpg',
+      name: 'harbour (without details).jpg',
+      alt: 'A harbour',
+    });
+    const held = nb.files.get(OTHER)!;
+    expect([held.source, held.madeFrom, held.text]).toEqual(['src-1', HASH, 'Harbour']);
+    expect(nb.find('harbour').map((n) => n.id)).toEqual([id]);
+    nb.undoManager.undo();
+    expect(nb.snippet(id)!.image!.hash).toBe(HASH);
+  });
+
+  it('changes nothing of a text snippet', () => {
+    const nb = new Notebook();
+    const id = nb.addSnippet();
+    nb.setImage(id, { hash: OTHER, extension: 'jpg', name: 'harbour.jpg' });
+    expect(nb.snippet(id)!.image).toBeNull();
+    expect(nb.files.has(OTHER)).toBe(false);
+  });
+});
