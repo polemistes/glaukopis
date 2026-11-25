@@ -2282,3 +2282,16 @@ heading, which the owner had already answered):
 
 How the three are made is in the plan as proposed, not confirmed, with
 how it sits in the application. Nothing is built.
+
+And of how those three would be made:
+
+> Perhaps we must have both columns and boxes, columns must be of eaqual width, and text run into the next, while boxes can have different widths (and heights, perhaps?), and text does not run into the next. What do you think? And why are we saying that columns are a special thing outside Look? And what do you mean by Whole page as a figure. Is that about making a pdf from books? I think it would be better that this too was something that integrates into the system we have already made, just with a helper form that makes it easy to set the right settings for it to look right. What do you think?
+
+Not decided; asked as questions. The assistant answered that the texts
+already have what stands side by side without running on (*Two texts side
+by side*, and the row of figures), that this is what the owner's boxes
+are, made general with widths, while columns stay as they are and wholly
+in Look; and that a helper form which sets only ordinary settings can take
+the place of both the choice of columns on an element and the picture
+that fills its page. In the plan under *Under discussion*, with what is
+withdrawn until the owner has answered.

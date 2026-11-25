@@ -48,6 +48,27 @@ How decisions 12, 13 and 15 are made. The assistant's, told to the owner on 2026
 8. **Every element is a page at every level**, while the switch is on: an element with sub-elements and no text of its own is a page with its name alone, as the opening of a part.
 9. **The order of the stages** below, with *Is not shown* a stage of its own, after the rest works.
 
+## Under discussion, 2026-11-25: what stands side by side
+
+Not decided. Until the owner has answered, proposals 1 and 2 above (the widths of columns, and unequal columns as boxes that do not flow), *Columns* on an element's menu with the breaks put, and *The whole page* as a setting of a figure are **withdrawn**, and the parts of the design and the stages that rest on them are not to be built from. The rest of the plan stands.
+
+The owner, of what the assistant had proposed:
+
+- "Perhaps we must have both columns and boxes, columns must be of eaqual width, and text run into the next, while boxes can have different widths (and heights, perhaps?), and text does not run into the next."
+- "And why are we saying that columns are a special thing outside Look?"
+- Of the picture that fills its page: "I think it would be better that this too was something that integrates into the system we have already made, just with a helper form that makes it easy to set the right settings for it to look right."
+
+What the assistant found then, which this plan and its reading had both missed: **the texts already have what stands side by side and does not run on.** *Two texts side by side* (`parallel` in `src/lib/editor/schema.ts`, record 0027) is a block of two sides, each a text of its own, of paragraphs alone; a **row** (record 0011) is figures, tables and equations beside each other. Both are made in every kind of document: a grid in Typst, two boxes in LaTeX, a table without lines in Word and Writer.
+
+What the assistant answered, as its view:
+
+1. **Two things, as the owner says, and neither is new.** Columns stay exactly as they are: a setting of the page in Look, equal, the text running from one into the next, nothing added to them and nothing of them outside Look. What stands side by side without running on is the block the texts have, made general: two to four sides, each holding paragraphs, pictures and tables, each with a width. It is seen side by side while it is written, and it works in any document, on a page of a presentation and in the middle of an article.
+2. **No new word.** It is *side by side*, as the editor says today. "Box" is taken twice: the boxes of Snippets, and the rich text, which is never called a box.
+3. **Heights later, if at all.** A side by side is as high as its highest side. A height of its own would be a share of the room of a page, and means something only where an element is a page; it waits until two rows of pictures on one page have proved awkward, and *More than fits on the page* tells meanwhile.
+4. **A helper form, and nothing it sets is its own.** *Arrange the page* on an element, with the short list the owner asked for (one thing; two or three side by side; a picture beside words; a picture over the whole page). It only does what the writer could do by hand, and what it did is seen and changed afterwards in the text and in Look: it puts the things of the element side by side with their widths, and for a picture over the whole page sets the margins of the element's page to nought and the picture to the whole width. So a picture that fills its page is no setting of a figure, and all it needs that is new is what every document gets: a picture never higher than the room of its page.
+5. **A picture cut at its edges to cover a page of another shape** is then left out: it stands whole, with the page showing beside it.
+6. **The PDF of a stack of page images** (record 0130) is another thing and stays: its pages are the images themselves, with the text read laid unseen under them, which typesetting does not do.
+
 ## What stands in the code today
 
 Read on 2026-11-24, and what Snippets touches again on 2026-11-25; each to be read again by whoever builds on it. Nearly all of a presentation is here already. Between the two readings nothing changed in Look, the types or the formats; of what makes a document only `place_files` did (record 0131).
