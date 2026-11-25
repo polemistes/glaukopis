@@ -233,6 +233,8 @@ async function deskNote(app, name, words) {
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the new note to have the cursor');
   await app.keys(words);
   await app.click('[data-note-name]');
+  // The name there, the time it was made, is replaced, not added to.
+  await app.keys(['Control', 'a']);
   await app.keys(name);
   await app.press('Enter');
   await sleep(500);
@@ -317,7 +319,7 @@ try {
   await toSettings(phone);
   await phone.waitUntil(`return !!window.__glaukopisPhone`, 8000, 'the hooks of the page');
   const headings = await phone.exec(`return Array.from(document.querySelectorAll('[data-phone-settings] h2')).map((h) => h.textContent.trim())`);
-  check('the settings say Synchronization, Language, Colours and About, in that order', headings.join(' | ') === 'Synchronization | Language | Colours | About', headings.join(' | '));
+  check('the settings say Synchronization, Snippets, Language, Colours and About, in that order', headings.join(' | ') === 'Synchronization | Snippets | Language | Colours | About', headings.join(' | '));
   check('the top row says Settings and has Back', (await phone.exec(`return document.querySelector('[data-phone-bar]')?.textContent ?? ''`)).includes('Settings') && (await phone.exists('[data-phone-back]')));
   await phone.screenshot('phone-sync-1-settings');
 
