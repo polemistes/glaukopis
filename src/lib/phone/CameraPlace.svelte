@@ -45,8 +45,12 @@
   let count = $state(0);
   /** The last photograph, to be shown small and looked at; none after it was deleted. */
   let last = $state<{ url: string; at: number } | null>(null);
-  /** Whether a photograph is being taken: the shutter waits for it. */
-  let shooting = $state(false);
+  /**
+   * The photographs asked for by the shutter, one after another: a press
+   * while one is being taken is taken after it, never lost, so that the
+   * writer may press as fast as they like.
+   */
+  let shooting: Promise<void> = Promise.resolve();
   /** Whether the last photograph is being looked at, over the screen. */
   let looking = $state(false);
   let unstep: (() => void) | null = null;
@@ -74,18 +78,21 @@
   }
 
   /** The shutter: a photograph taken, made smaller where the setting says so, and sent at once; the camera stays. */
-  async function shoot() {
-    if (!camera || shooting) return;
-    shooting = true;
+  function shoot() {
+    const open = camera;
+    if (!open) return;
+    shooting = shooting.then(() => take(open));
+  }
+
+  /** One photograph, taken by the camera that was open when the shutter was pressed. */
+  async function take(open: OpenCamera) {
     let file: File;
     try {
-      const blob = await camera.take();
-      file = await photographFile(blob, count + 1);
+      const blob = await open.take();
+      file = await photographFile(blob, photographs.length + 1);
     } catch (error) {
       notifyError(t('phone-camera-not-taken'), error);
       return;
-    } finally {
-      shooting = false;
     }
     const sent = sending.then(() =>
       sendFile(file).catch((error) => {
@@ -95,6 +102,7 @@
     );
     sending = sent;
     photographs.push(sent);
+    if (left) return;
     count = photographs.length;
     if (last) URL.revokeObjectURL(last.url);
     last = { url: URL.createObjectURL(file), at: photographs.length - 1 };
@@ -128,18 +136,22 @@
   }
 
   /**
-   * The screen is left, by Done, Back or the arrow: the camera let go, and
-   * what was taken made snippets, after what is still being sent.
+   * The screen is left, by Done, Back or the arrow: what the shutter asked
+   * for taken, the camera let go, and what was taken made snippets, after
+   * what is still being sent.
    */
   function leave() {
     if (left) return;
     left = true;
-    camera?.stop();
+    const open = camera;
     camera = null;
     if (last) URL.revokeObjectURL(last.url);
-    const taken = photographs;
-    if (!taken.length) return;
+    // What the shutter asked for is taken first; then the camera is let go.
     void (async () => {
+      await shooting;
+      open?.stop();
+      const taken = photographs;
+      if (!taken.length) return;
       const sent = (await Promise.all(taken)).filter((s): s is Sent => s !== null);
       if (sent.length) await catchSent(notebook, sending, sent, box);
     })();
@@ -204,7 +216,6 @@
         type="button"
         class="shutter"
         aria-label={t('phone-camera-shutter')}
-        disabled={shooting}
         data-phone-shutter
         onclick={() => void shoot()}
       ></button>
@@ -329,11 +340,8 @@
     box-shadow: 0 0 0 3px #000 inset;
     cursor: pointer;
   }
-  .shutter:active:not(:disabled) {
+  .shutter:active {
     background: #ccc;
-  }
-  .shutter:disabled {
-    opacity: 0.6;
   }
   .done {
     min-height: 44px;

@@ -112,7 +112,7 @@ describe('the camera screen', () => {
     await press('[data-phone-camera-done]');
     expect(places.current).toEqual({ at: 'notes' });
     leave();
-    expect(stop).toHaveBeenCalled();
+    await vi.waitFor(() => expect(stop).toHaveBeenCalled());
     await vi.waitFor(() => expect(nb.stacks.size).toBe(1));
     await vi.waitFor(() => expect(catching.taking).toBe(false));
     const [stack] = [...nb.stacks.values()];
@@ -128,6 +128,30 @@ describe('the camera screen', () => {
       expect.stringMatching(/-2\.jpg$/),
       expect.stringMatching(/-3\.jpg$/),
     ]);
+  });
+
+  it('takes every press of the shutter, pressed faster than a photograph is taken, and all of them where it is left at once', async () => {
+    let slow = 0;
+    cameras.open = async () => ({
+      camera: {
+        stream: null,
+        longest: 4000,
+        take: () =>
+          new Promise<Blob>((done) =>
+            setTimeout(
+              () => done(new Blob([new Uint8Array([0xff, 0xd8, ++slow])], { type: 'image/jpeg' })),
+              20,
+            ),
+          ),
+        stop: () => {},
+      },
+    });
+    const { nb, q, leave } = await setUp();
+    for (let i = 0; i < 4; i++) q('[data-phone-shutter]')!.click();
+    places.up();
+    leave();
+    await vi.waitFor(() => expect(nb.stacks.size).toBe(1));
+    expect([...nb.stacks.values()][0].snippets).toHaveLength(4);
   });
 
   it('makes one photograph an image snippet, and keeps it where it is left by Back', async () => {

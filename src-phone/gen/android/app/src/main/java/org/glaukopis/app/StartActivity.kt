@@ -22,6 +22,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ShareCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
@@ -152,11 +153,14 @@ class StartActivity : AppCompatActivity() {
 
   /**
    * The app a thing was shared from, by its name, where Android says which
-   * it was (the referrer); nothing where it does not, or it is this app.
+   * it was (the referrer), or the app says so itself as AndroidX's sharing
+   * has it; nothing where neither does, or it is this app or the system.
    */
   private fun sharedFrom(): String {
-    val pkg = referrer?.takeIf { it.scheme == "android-app" }?.host ?: return ""
-    if (pkg == packageName) return ""
+    val pkg = referrer?.takeIf { it.scheme == "android-app" }?.host
+      ?: ShareCompat.IntentReader(this).callingPackage
+      ?: return ""
+    if (pkg == packageName || pkg == "android") return ""
     return try {
       packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
     } catch (e: Exception) {
