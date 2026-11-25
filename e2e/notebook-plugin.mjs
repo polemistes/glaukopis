@@ -301,7 +301,8 @@ try {
   check('its source is the page', selectedChips.some((c) => c.includes('The owl of Athena')), selectedChips.join(' | '));
   check(
     'it knows what the page said of itself, and the address back to the words',
-    JSON.stringify(selection?.about?.page ?? null) === JSON.stringify(athenaSays),
+    // The same keys with the same values, in whatever order the document gives them.
+    JSON.stringify(Object.entries(selection?.about?.page ?? {}).sort()) === JSON.stringify(Object.entries(athenaSays).sort()),
     JSON.stringify(selection?.about),
   );
   if (await app.exists('[data-about-fold][aria-expanded="false"]')) {
