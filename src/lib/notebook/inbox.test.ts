@@ -1,7 +1,7 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
-import type { InboxItem, NotebookFile } from '$lib/api/notebook';
+import type { InboxItem, InboxPart, NotebookFile } from '$lib/api/notebook';
 import { bodySchema } from '$lib/editor/schema';
 import { nameFor } from './model/names';
 
@@ -240,6 +240,98 @@ describe('things the plugin handed over, made snippets', () => {
       item({ kind: 'image', image: picture, series: 'area-1' }),
     ]);
     expect(nb.snippet(image)!.in).toBeNull();
+  });
+
+  it('a page whole is a stack named by its title of its texts and images in their order', () => {
+    const nb = new Notebook();
+    const part = (over: Partial<InboxPart>): InboxPart => ({
+      kind: 'text',
+      name: '',
+      text: '',
+      html: '',
+      alt: '',
+      caption: '',
+      src: '',
+      image: null,
+      ...over,
+    });
+    const [stackId] = snippetsOfInbox(nb, [
+      item({
+        kind: 'page',
+        title: 'Owls in Greek coins',
+        text: 'Whole words.',
+        meta: { author: 'A. Glaux' },
+        parts: [
+          part({ text: 'Struck in Athens.', html: '<p>Struck in <em>Athens</em>.</p>' }),
+          part({
+            kind: 'image',
+            name: 'tetradrachm.jpg',
+            alt: 'A coin',
+            caption: 'A tetradrachm',
+            src: 'https://example.org/i/tetradrachm.jpg',
+            image: picture,
+          }),
+          // An image whose picture did not come, and a text of no words, are left out.
+          part({ kind: 'image', name: 'gone.jpg' }),
+          part({ name: 'Empty', text: ' \n ' }),
+          part({ name: 'Later', text: 'For centuries.\nAnd more.' }),
+        ],
+      }),
+    ]);
+    const stack = nb.stacks.get(stackId)!;
+    expect(stack.name).toBe('Owls in Greek coins');
+    expect(stack.snippets.length).toBe(3);
+    const [first, image, last] = stack.snippets.map((s) => nb.snippet(s)!);
+    expect(first.kind).toBe('text');
+    expect(first.name).toBe(timeName('2026-11-15T12:00:00.000Z'));
+    expect(first.first).toBe('Struck in Athens.');
+    expect(marksOf(nb, first.id).has('em')).toBe(true);
+    expect(first.about).toEqual({ way: 'page', page: { author: 'A. Glaux' } });
+    expect(image.kind).toBe('image');
+    expect(image.name).toBe('tetradrachm.jpg');
+    expect(image.image?.alt).toBe('A coin');
+    expect(image.about).toMatchObject({
+      way: 'page',
+      page: { author: 'A. Glaux', image: 'https://example.org/i/tetradrachm.jpg' },
+      caption: 'A tetradrachm',
+    });
+    expect(last.name).toBe('Later');
+    expect(docOf(nb, last.id).childCount).toBe(2);
+    // Each has the page as its source, the one source of the page.
+    const sources = new Set([first, image, last].flatMap((s) => s.sources));
+    expect(sources.size).toBe(1);
+    expect(nb.sources.get([...sources][0]!)).toMatchObject({
+      sort: 'web',
+      title: 'Owls in Greek coins',
+    });
+  });
+
+  it('a page whole of one part is a snippet alone, named by the page, and of none its text as before', () => {
+    const nb = new Notebook();
+    const one: InboxPart = {
+      kind: 'text',
+      name: 'Owls',
+      text: 'They hunt at night.',
+      html: '',
+      alt: '',
+      caption: '',
+      src: '',
+      image: null,
+    };
+    const [alone, plain] = snippetsOfInbox(nb, [
+      item({ kind: 'page', title: 'Night', parts: [one] }),
+      item({
+        id: 'two',
+        kind: 'page',
+        title: 'Day',
+        text: 'They sleep by day.',
+        parts: [{ ...one, kind: 'image', text: '' }],
+      }),
+    ]);
+    expect(nb.stacks.size).toBe(0);
+    expect(nb.snippet(alone)!.name).toBe('Night');
+    expect(nb.snippet(plain)!.name).toBe('Day');
+    expect(nb.snippet(plain)!.first).toBe('They sleep by day.');
   });
 
   it('a page is a text snippet of its text, named by its title', () => {

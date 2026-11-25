@@ -18,7 +18,7 @@
  */
 
 import { DOMParser as SchemaParser, type Node } from 'prosemirror-model';
-import type { InboxItem, NotebookFile, PageMeta } from '$lib/api/notebook';
+import type { InboxItem, InboxPart, NotebookFile, PageMeta } from '$lib/api/notebook';
 import { formOfText, raiseForm } from '$lib/editor/form';
 import { bodySchema, safeHref } from '$lib/editor/schema';
 import {
@@ -354,7 +354,7 @@ function imageTaken(
   way: Way,
   taken: NotebookFile,
   source: string | null,
-  more: { alt?: string; made?: string; about?: Omit<About, 'way'> } = {},
+  more: { alt?: string; made?: string; name?: string; about?: Omit<About, 'way'> } = {},
 ): string | null {
   const shown = taken.shown;
   if (!shown) {
@@ -373,6 +373,7 @@ function imageTaken(
     {
       ...lying(m),
       made: more.made ?? m.made,
+      ...(more.name?.trim() ? { name: more.name } : {}),
       sources: source ? [source] : [],
       about: aboutOf(way, { ...aboutOfFile(taken), ...more.about }),
     },
@@ -517,16 +518,55 @@ function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
 /**
  * Of what the plugin for Firefox handed over, with the page as its source
  * and what the page said of itself: a selection a text snippet of what was
- * selected, named by its time; a page a text snippet of its text, named by
- * its title; an image, or a part of a page cut as a picture, an image
- * snippet, the cuts of one marked area in one stack. Words are written by
+ * selected, named by its time; a page whole a stack of its parts
+ * (`ofPageWhole`), and a page that came without them a text snippet of its
+ * text, named by its title; an image, or a part of a page cut as a picture,
+ * an image snippet, the cuts of one marked area in one stack. Words are written by
  * their HTML where it holds any, else line by line, and keep how they
  * first read.
  */
+/**
+ * Of a page whole the plugin handed over, a snippet of each of its parts in
+ * their order, in a stack named by the page's title: a text with the page
+ * as its source, named by the heading it stands under (else by its time),
+ * keeping how it first read; an image an image snippet, named by the name
+ * of its file on the page, with its own address and its caption. One part
+ * alone is a snippet alone, named by the page's title where it is a text.
+ * None where no part holds anything.
+ */
+function ofPageWhole(m: Making, item: InboxItem, source: string | null): Made {
+  const holding = (item.parts ?? []).filter((part: InboxPart) =>
+    part.kind === 'image' ? !!part.image?.shown : !!plainLines(part.text),
+  );
+  if (!holding.length) return null;
+  const sources = source ? [source] : [];
+  const stack = holding.length > 1 ? m.notebook.addStack({ ...lying(m), name: item.title }) : null;
+  const made = holding.flatMap((part): string[] => {
+    const about = aboutOfMeta({ ...item.meta, image: part.src, caption: part.caption });
+    if (part.kind === 'image') {
+      const id = imageTaken(m, 'page', part.image!, source, {
+        alt: part.alt,
+        name: part.name,
+        about,
+      });
+      return id ? [id] : [];
+    }
+    const paragraphs = part.html.trim() ? paragraphsOfHtml(part.html, item.url) : [];
+    const name = holding.length > 1 ? part.name : item.title;
+    const id = textTaken(m, 'page', { paragraphs, text: part.text }, { sources, about, name });
+    return id ? [id] : [];
+  });
+  return inStack(m, stack, made);
+}
+
 function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
   const source = sourceOf(item.url, item.title, m.made);
   const sources = source ? [source] : [];
   const about = aboutOfMeta(item.meta);
+  if (item.kind === 'page' && item.parts?.length) {
+    const whole = ofPageWhole(m, item, source);
+    if (whole) return whole;
+  }
   if (item.kind === 'image' || item.kind === 'region') {
     if (!item.image) return null;
     const id = imageTaken(m, item.kind === 'image' ? 'image' : 'area', item.image, source, {

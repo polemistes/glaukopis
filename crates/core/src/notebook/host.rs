@@ -16,7 +16,10 @@
 //!  "url","title","when","text","html","alt","name",
 //!  "meta":{"author","published","site","language","doi","back","image","caption"},
 //!  "series":"<the name of the area a part of a page was cut by>",
-//!  "image":"<base64 of a PNG or a JPEG>"}        → {"ok":true}
+//!  "image":"<base64 of a PNG or a JPEG>",
+//!  "parts":[{"kind":"text","name","text","html"},
+//!           {"kind":"image","name","alt","caption","src","image":"<base64>"}]}
+//!                                                → {"ok":true} or {"ok":true,"left":<n>}
 //! what goes wrong                                → {"ok":false,"error":"<a word>"}
 //! ```
 //!
@@ -26,6 +29,12 @@
 //! (a message over 96 MB, which ends the helper, or a picture over 50 MB),
 //! `not-a-picture`, `no-data-folder` (Glaukopis was never started for this
 //! user), `not-written`. The plugin says them to the writer in its own words.
+//!
+//! The parts are a page's whole, its texts and the images it let be drawn,
+//! in their order (only of a `page`). Each image's picture is kept beside
+//! the item as `image-1`, `image-2` …, the part naming its number; an image
+//! whose picture is none, or over 50 MB, is left out, and the answer says
+//! how many were (`left`), where any were.
 
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -36,7 +45,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use serde_json::{Value, json};
 
 use super::firefox::MANIFEST_FILE;
-use super::inbox::{Collected, Inbox, Kind, MAX_PICTURE};
+use super::inbox::{Collected, Inbox, Kind, MAX_PARTS, MAX_PICTURE};
 use crate::error::{Error, Result};
 use crate::paths::{self, Holds};
 
@@ -135,6 +144,8 @@ fn answer(message: &[u8], inbox: std::result::Result<&Inbox, &Error>) -> Value {
         return json!({ "ok": true, "version": VERSION });
     }
     let image = message.as_object_mut().and_then(|fields| fields.remove("image"));
+    let page = message.get("kind").and_then(Value::as_str) == Some("page");
+    let (pictures, left) = pictures_of_parts(&mut message, page);
     let Ok(mut collected) = serde_json::from_value::<Collected>(message) else { return refused("not-understood") };
     // A note written in a window of its own, and a thing another app handed
     // over on a phone, are no kinds the plugin hands over, and the text and
@@ -157,13 +168,50 @@ fn answer(message: &[u8], inbox: std::result::Result<&Inbox, &Error>) -> Value {
         Ok(inbox) => inbox,
         Err(_) => return refused("no-data-folder"),
     };
-    match inbox.put(&collected, picture.as_deref()) {
+    match inbox.put_with_pictures(&collected, picture.as_deref(), &pictures) {
+        Ok(_) if left > 0 => json!({ "ok": true, "left": left }),
         Ok(_) => json!({ "ok": true }),
         Err(error) => {
             eprintln!("glaukopis: what the plugin handed over was not written: {error}");
             refused("not-written")
         }
     }
+}
+
+/// Takes the pictures out of the parts of a page whole, in their order,
+/// each part naming its picture by its number from 1 instead; an image
+/// whose picture is none, or too large, is left out, and counted, as is
+/// every part past `MAX_PARTS`. A thing that is no page has no parts: any
+/// it is given go.
+fn pictures_of_parts(message: &mut Value, page: bool) -> (Vec<Vec<u8>>, usize) {
+    let Some(fields) = message.as_object_mut() else { return (Vec::new(), 0) };
+    let Some(given) = fields.remove("parts") else { return (Vec::new(), 0) };
+    let Value::Array(given) = given else { return (Vec::new(), 0) };
+    if !page {
+        return (Vec::new(), 0);
+    }
+    let mut pictures = Vec::new();
+    let mut left = 0;
+    let mut parts = Vec::new();
+    for mut part in given {
+        let is_image = part.get("kind").and_then(Value::as_str) == Some("image");
+        if parts.len() >= MAX_PARTS {
+            left += usize::from(is_image);
+            continue;
+        }
+        if is_image {
+            let encoded = part.as_object_mut().and_then(|p| p.remove("image"));
+            let Some(Ok(bytes)) = encoded.as_ref().and_then(Value::as_str).map(picture) else {
+                left += 1;
+                continue;
+            };
+            pictures.push(bytes);
+            part["picture"] = json!(pictures.len());
+        }
+        parts.push(part);
+    }
+    fields.insert("parts".into(), Value::Array(parts));
+    (pictures, left)
 }
 
 /// A picture from its base64 (a `data:` address is taken as well): a PNG
@@ -310,6 +358,52 @@ mod tests {
         let inbox = helper.inbox();
         let series: Vec<String> = inbox.ids().iter().map(|id| inbox.read(id).unwrap().0.from_page.series).collect();
         assert_eq!(series, vec!["7f3c-a1", "7f3c-a1"]);
+    }
+
+    #[test]
+    fn a_page_whole_is_kept_with_the_pictures_of_its_parts_and_what_is_no_picture_left_out() {
+        let helper = Helper::new();
+        let png = png();
+        let mut message = page();
+        message["parts"] = json!([
+            {"kind": "text", "name": "Owls", "text": "They hunt at night.", "html": "<p>They hunt at night.</p>"},
+            {"kind": "image", "name": "owl.jpg", "alt": "An owl", "src": "https://example.org/owl.jpg",
+             "image": B64.encode(&png)},
+            {"kind": "image", "name": "gif.gif", "image": B64.encode(b"GIF89a")},
+            {"kind": "image", "name": "none.png"},
+            {"kind": "text", "text": "The end."},
+            {"kind": "image", "name": "second.png", "image": B64.encode(&png)},
+        ]);
+        let (_, answers) = helper.run(&framed(&[message]));
+        assert_eq!(answers, vec![json!({"ok": true, "left": 2})]);
+        let inbox = helper.inbox();
+        let id = &inbox.ids()[0];
+        let (collected, picture) = inbox.read(id).unwrap();
+        assert_eq!(picture, None);
+        let parts = &collected.from_page.parts;
+        let kinds: Vec<_> = parts.iter().map(|p| (p.kind, p.name.as_str(), p.picture)).collect();
+        use crate::notebook::inbox::PartKind::{Image, Text};
+        assert_eq!(
+            kinds,
+            vec![(Text, "Owls", None), (Image, "owl.jpg", Some(1)), (Text, "", None), (Image, "second.png", Some(2))]
+        );
+        assert_eq!(parts[1].alt, "An owl");
+        assert_eq!(inbox.picture_of(id, 1).unwrap(), png);
+        assert_eq!(inbox.picture_of(id, 2).unwrap(), png);
+    }
+
+    #[test]
+    fn only_a_page_has_parts() {
+        let helper = Helper::new();
+        let mut message = page();
+        message["kind"] = json!("selection");
+        message["parts"] = json!([{"kind": "image", "image": B64.encode(png())}]);
+        let (_, answers) = helper.run(&framed(&[message]));
+        assert_eq!(answers, vec![json!({"ok": true})]);
+        let inbox = helper.inbox();
+        let (collected, _) = inbox.read(&inbox.ids()[0]).unwrap();
+        assert!(collected.from_page.parts.is_empty());
+        assert!(inbox.picture_of(&inbox.ids()[0], 1).is_err());
     }
 
     #[test]

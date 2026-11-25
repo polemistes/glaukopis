@@ -9,6 +9,7 @@
 //! ```text
 //! notebook/inbox/<id>/item.json   what the thing is (`Collected`)
 //! notebook/inbox/<id>/image       its picture, as it came, where it has one
+//! notebook/inbox/<id>/image-<n>   of a page whole, the picture of its part that names <n>, from 1
 //! notebook/inbox/<id>/files/<hash> of a note or of a thing shared, each file it holds, by what it holds
 //! notebook/inbox/.tmp-<id>/       a thing being written
 //! notebook/inbox/.unread-<id>/    a thing that could not be read, set aside
@@ -45,6 +46,8 @@ pub const MAX_URL: usize = 8_000;
 pub const MAX_SHORT: usize = 2_000;
 /// The most signs of the name of a series of cuts.
 pub const MAX_SERIES: usize = 200;
+/// The most parts of a page whole: past it, the rest is left out.
+pub const MAX_PARTS: usize = 5_000;
 
 const FOLDER: &str = "inbox";
 const ITEM: &str = "item.json";
@@ -133,6 +136,60 @@ pub struct FromPage {
     /// has the same, and the application lays them in one stack.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub series: String,
+    /// Of a page whole, its texts and its images in their order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<Part>,
+}
+
+/// What a part of a page whole is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PartKind {
+    /// A paragraph or more, under one heading where it stands under one.
+    Text,
+    /// An image the page let be drawn, as a picture of the inbox.
+    Image,
+}
+
+/// A part of a page whole, in the order it stood: a text, its heading as
+/// its name, or an image, its picture lying beside the item.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Part {
+    pub kind: PartKind,
+    /// Of a text, the heading it stands under; of an image, the name of its file on the page.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub name: String,
+    /// Of a text, its words, a line to each paragraph.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub text: String,
+    /// Of a text, the same as HTML.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub html: String,
+    /// Of an image, what it says it shows.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub alt: String,
+    /// Of an image, the caption of the figure it stood in.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub caption: String,
+    /// Of an image, its own address.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub src: String,
+    /// Of an image, the number of its picture in the inbox (`image-<n>`), from 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<usize>,
+}
+
+impl Part {
+    /// The same, cut to the limits, as a thing is.
+    fn limited(mut self) -> Self {
+        cut_signs(&mut self.name, MAX_SHORT);
+        cut_bytes(&mut self.text, MAX_TEXT);
+        cut_bytes(&mut self.html, MAX_TEXT);
+        cut_signs(&mut self.alt, MAX_SHORT);
+        cut_signs(&mut self.caption, MAX_SHORT);
+        cut_signs(&mut self.src, MAX_URL);
+        self
+    }
 }
 
 /// What a page says of itself in its head (its author, when it was
@@ -209,6 +266,8 @@ impl Collected {
         }
         self.from_page.meta = self.from_page.meta.limited();
         cut_signs(&mut self.from_page.series, MAX_SERIES);
+        let parts = std::mem::take(&mut self.from_page.parts);
+        self.from_page.parts = parts.into_iter().take(MAX_PARTS).map(Part::limited).collect();
         self
     }
 }
@@ -285,7 +344,19 @@ impl Inbox {
     /// where it has one (as it came: what it is is told by its first
     /// bytes). It is there whole, or not at all. Gives its id.
     pub fn put(&self, collected: &Collected, picture: Option<&[u8]>) -> Result<String> {
-        if picture.is_some_and(|p| p.len() > MAX_PICTURE) {
+        self.put_with_pictures(collected, picture, &[])
+    }
+
+    /// Puts a thing into the inbox as `put` does, with the pictures of the
+    /// parts of a page whole beside it, the first as `image-1`: a part names
+    /// its picture by that number. Each is at most `MAX_PICTURE` bytes.
+    pub fn put_with_pictures(
+        &self,
+        collected: &Collected,
+        picture: Option<&[u8]>,
+        pictures: &[Vec<u8>],
+    ) -> Result<String> {
+        if picture.is_some_and(|p| p.len() > MAX_PICTURE) || pictures.iter().any(|p| p.len() > MAX_PICTURE) {
             return Err(too_large());
         }
         let item = serde_json::to_vec(&collected.clone().limited())?;
@@ -297,6 +368,9 @@ impl Inbox {
             write_whole(&writing.join(ITEM), &item)?;
             if let Some(picture) = picture {
                 write_whole(&writing.join(IMAGE), picture)?;
+            }
+            for (n, picture) in pictures.iter().enumerate() {
+                write_whole(&writing.join(format!("{IMAGE}-{}", n + 1)), picture)?;
             }
             let there = self.dir.join(&id);
             fs::rename(&writing, &there).context(|| tr!("io-writing", path = &there))
@@ -424,6 +498,17 @@ impl Inbox {
             Err(e) => return Err(e).context(|| tr!("io-reading", path = &path)),
         };
         Ok((collected.limited(), picture))
+    }
+
+    /// The picture of a part of a page whole in the inbox, by the number the
+    /// part names it by; one larger than `MAX_PICTURE` is refused.
+    pub fn picture_of(&self, id: &str, n: usize) -> Result<Vec<u8>> {
+        let path = self.of(id)?.join(format!("{IMAGE}-{n}"));
+        let meta = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?;
+        if meta.len() > MAX_PICTURE as u64 {
+            return Err(too_large());
+        }
+        fs::read(&path).context(|| tr!("io-reading", path = &path))
     }
 
     /// Removes a thing, once it is taken in. One not there is gone already.
@@ -704,6 +789,46 @@ mod tests {
         let long =
             Collected { from_page: FromPage { series: "s".repeat(MAX_SERIES + 1), ..FromPage::default() }, ..page("") };
         assert_eq!(long.limited().from_page.series.len(), MAX_SERIES);
+    }
+
+    #[test]
+    fn a_page_whole_is_put_with_the_pictures_of_its_parts_and_read_back() {
+        let (_tmp, inbox) = inbox();
+        let image = |picture, alt: &str| Part {
+            kind: PartKind::Image,
+            name: "owl.jpg".into(),
+            text: String::new(),
+            html: String::new(),
+            alt: alt.into(),
+            caption: "The little owl".into(),
+            src: "https://example.org/owl.jpg".into(),
+            picture: Some(picture),
+        };
+        let text = Part {
+            kind: PartKind::Text,
+            name: "Owls".into(),
+            text: "They hunt at night.".into(),
+            html: "<p>They hunt at night.</p>".into(),
+            alt: String::new(),
+            caption: String::new(),
+            src: String::new(),
+            picture: None,
+        };
+        let mut whole = page("Owls");
+        whole.from_page.parts = vec![text.clone(), image(1, "An owl"), image(2, "Another")];
+        let pictures = vec![b"\x89PNG\r\n\x1a\none".to_vec(), b"\x89PNG\r\n\x1a\ntwo".to_vec()];
+        let id = inbox.put_with_pictures(&whole, None, &pictures).unwrap();
+        let (read, picture) = inbox.read(&id).unwrap();
+        assert_eq!(picture, None);
+        assert_eq!(read.from_page.parts, vec![text, image(1, "An owl"), image(2, "Another")]);
+        assert_eq!(inbox.picture_of(&id, 1).unwrap(), pictures[0]);
+        assert_eq!(inbox.picture_of(&id, 2).unwrap(), pictures[1]);
+        assert!(inbox.picture_of(&id, 3).is_err());
+        assert!(inbox.picture_of("../x", 1).is_err());
+        // A picture too large puts nothing.
+        let large = vec![0u8; MAX_PICTURE + 1];
+        assert!(inbox.put_with_pictures(&whole, None, &[large]).is_err());
+        assert_eq!(inbox.ids(), vec![id]);
     }
 
     #[test]

@@ -635,6 +635,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             files: Vec::new(),
             meta: Default::default(),
             series: String::new(),
+            parts: Vec::new(),
         },
         crate::commands::notebook::InboxItem {
             id: "1763208060000-bcdefghi".into(),
@@ -650,6 +651,53 @@ fn what_is_sent_is_what_the_interface_declares() {
             files: Vec::new(),
             meta: Default::default(),
             series: String::new(),
+            parts: Vec::new(),
+        },
+        // A page whole: its text under a heading, and an image with its picture.
+        crate::commands::notebook::InboxItem {
+            id: "1763208120000-bcdefghj".into(),
+            kind: glaukopis_core::notebook::inbox::Kind::Page,
+            url: "https://example.org/an-article".into(),
+            title: "An article".into(),
+            when: "2026-11-15T12:02:00.000Z".into(),
+            text: "What it says.".into(),
+            html: "<p>What it says.</p>".into(),
+            alt: String::new(),
+            image: None,
+            doc: Value::Null,
+            files: Vec::new(),
+            meta: glaukopis_core::notebook::inbox::Meta {
+                author: "A. Glaux".into(),
+                doi: "10.1234/owl.5".into(),
+                ..Default::default()
+            },
+            series: String::new(),
+            parts: vec![
+                crate::commands::notebook::TakenPart {
+                    kind: glaukopis_core::notebook::inbox::PartKind::Text,
+                    name: "Owls".into(),
+                    text: "What it says.".into(),
+                    html: "<p>What it says.</p>".into(),
+                    alt: String::new(),
+                    caption: String::new(),
+                    src: String::new(),
+                    image: None,
+                },
+                crate::commands::notebook::TakenPart {
+                    kind: glaukopis_core::notebook::inbox::PartKind::Image,
+                    name: "owl.jpg".into(),
+                    text: String::new(),
+                    html: String::new(),
+                    alt: "An owl".into(),
+                    caption: "The little owl".into(),
+                    src: "https://example.org/owl.jpg".into(),
+                    image: Some(crate::commands::notebook::NotebookFile {
+                        file: taken_in.files[0].clone(),
+                        shown: Some(taken_in.files[0].clone()),
+                        facts: Default::default(),
+                    }),
+                },
+            ],
         },
         // A note written in a window of its own (record 0109): a text of a bold word, and a file it holds.
         crate::commands::notebook::InboxItem {
@@ -670,6 +718,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             }],
             meta: Default::default(),
             series: String::new(),
+            parts: Vec::new(),
         },
         // What another app handed over on a phone: words, a subject, and a photograph that says when it was taken.
         crate::commands::notebook::InboxItem {
@@ -693,6 +742,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             }],
             meta: Default::default(),
             series: String::new(),
+            parts: Vec::new(),
         },
     ];
     // What the window of a note begins with: the settings, and the note not sent;
