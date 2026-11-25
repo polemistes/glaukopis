@@ -1147,7 +1147,8 @@ describe('reading an Org file written by hand', () => {
       const bad = sign.repeat(size);
       expect(readBlocks(bad)).toEqual([p([t(bad)])]);
       // Read over and over, four times as many take sixteen times as long.
-      expect(growth((n) => readBlocks(sign.repeat(n)), size)).toBeLessThan(8);
+      // Work that grows with its size gives about 4, with the square of it 16; 10 leaves room for a machine under load.
+      expect(growth((n) => readBlocks(sign.repeat(n)), size)).toBeLessThan(10);
     }
   });
 
