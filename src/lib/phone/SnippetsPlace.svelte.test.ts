@@ -15,6 +15,19 @@ const opened = vi.hoisted(() => ({
   theNotebook: { current: null, failure: null as string | null },
 }));
 vi.mock('$lib/notebook/open.svelte', () => opened);
+// What the core says of a picture taken in: itself, as the store keeps it, by a hash of its name.
+const api = vi.hoisted(() => ({
+  notebookTakePiece: vi.fn(async () => {}),
+  notebookTakeDropped: vi.fn(async () => {}),
+  notebookTakeWhole: vi.fn(async (_ticket: string, name: string) => {
+    const file = { hash: name.padEnd(64, 'x'), name, size: 3, width: null, alt: '' };
+    return { file, shown: file, time: null, taken: null, place: null };
+  }),
+}));
+vi.mock('$lib/api/notebook', async (original) => ({
+  ...(await original<object>()),
+  ...api,
+}));
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
@@ -82,6 +95,57 @@ describe('the snippets, on the phone', () => {
     expect(snippet.kind).toBe('text');
     expect(snippet.name).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
     expect(snippet.about.way).toBe('written');
+  });
+
+  it('has the three ways to catch in a row at its foot, each one press', () => {
+    const { q, target } = setUp(new Notebook());
+    const ways = Array.from(target.querySelectorAll<HTMLElement>('[data-phone-ways] button'));
+    expect(ways.map((w) => w.dataset.phoneWay)).toEqual(['write', 'photograph', 'picture']);
+    expect(ways.map((w) => w.textContent!.trim())).toEqual(['Write', 'Photograph', 'Picture']);
+    // Photograph opens the system's camera, Picture its choosing, by a hidden field each.
+    const camera = q<HTMLInputElement>('[data-phone-way-input="photograph"]')!;
+    const picker = q<HTMLInputElement>('[data-phone-way-input="picture"]')!;
+    expect(camera.getAttribute('capture')).toBe('environment');
+    expect(picker.multiple).toBe(true);
+    const clicked = vi.fn();
+    camera.addEventListener('click', (e) => (e.preventDefault(), clicked('camera')));
+    picker.addEventListener('click', (e) => (e.preventDefault(), clicked('picker')));
+    q('[data-phone-way="photograph"]')!.click();
+    q('[data-phone-way="picture"]')!.click();
+    expect(clicked.mock.calls).toEqual([['camera'], ['picker']]);
+  });
+
+  it('makes pictures chosen image snippets in the box in view, several one stack, at the top of the list, and stays', async () => {
+    const nb = new Notebook();
+    const box = nb.addBox('Ideas');
+    settings.value.notebookView.box = box;
+    nb.addTextSnippet({ name: 'Older', box, made: '2020-01-01T00:00:00.000Z' });
+    const { q, rows } = setUp(nb);
+    const picker = q<HTMLInputElement>('[data-phone-way-input="picture"]')!;
+    const choose = (...names: string[]) => {
+      const files = names.map(
+        (n) => new File([new Uint8Array([1, 2, 3])], n, { type: 'image/png' }),
+      );
+      Object.defineProperty(picker, 'files', { value: files, configurable: true });
+      picker.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    choose('one.png');
+    await vi.waitFor(() => expect(nb.snippets.size).toBe(2));
+    flushSync();
+    const one = nb.list.find((s) => s.kind === 'image')!;
+    expect(one).toMatchObject({ box, in: null });
+    expect(one.about.way).toBe('file');
+    expect(rows()[0]).toBe(one.name);
+    choose('two.png', 'three.png');
+    await vi.waitFor(() => expect(nb.stacks.size).toBe(1));
+    flushSync();
+    const [stack] = [...nb.stacks.values()];
+    expect(stack.snippets).toHaveLength(2);
+    expect(stack.box).toBe(box);
+    const first = document.querySelector<HTMLElement>('[data-phone-row], [data-phone-stack-row]')!;
+    expect(first.dataset.phoneStackRow).toBe(stack.id);
+    expect(places.current).toEqual({ at: 'notes' });
+    settings.value.notebookView.box = null;
   });
 
   it('names a new snippet with what names begin with, where the document says it', () => {

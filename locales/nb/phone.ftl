@@ -10,7 +10,7 @@ phone-more = Mer
 phone-waiting = Tatt vare på her, og sendes når serveren kan nås
 # Linjen over snuttene: synkroniseringen sier at noe er galt; trykket på, åpner den innstillingene, som sier hva.
 phone-problem = Noe er galt med synkroniseringen
-# Knappen i raden over tastaturet som åpner telefonens kamera, og setter bildet som ble tatt inn i snutten.
+# I raden nederst i lista, og i raden over tastaturet i en snutt: kameraet, som lager en bildesnutt av hvert bilde som blir tatt.
 phone-photograph = Ta bilde
 # Knappen i raden over tastaturet som åpner systemets velger av bilder, og lager en bildesnutt av hvert bilde som ble valgt, ved siden av snutten. Navnet på meldingen er det samme som da den tok filer også.
 phone-picture-or-file = Bilde
@@ -75,3 +75,7 @@ phone-receives = Snutter utenfra havner i
 phone-prefix = Navn begynner med
 # Under det feltet, et navn slik et som ble laget nå ville blitt; $name er navnet.
 phone-prefix-example = For eksempel { $name }
+# Raden nederst i lista over snutter, med måtene å fange noe på: navnet, lest opp av en skjermleser.
+phone-ways = Ny snutt
+# I den raden: en tom tekstsnutt å skrive i, med tastaturet oppe.
+phone-write = Skriv

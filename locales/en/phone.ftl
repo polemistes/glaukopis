@@ -10,7 +10,7 @@ phone-more = More
 phone-waiting = Kept here, and sent when the server is reached
 # The line over the snippets: the synchronization says something is wrong; pressed, it opens the settings, which say what.
 phone-problem = Something is wrong with the synchronization
-# The button of the row over the keyboard that opens the phone's camera, and puts the photograph taken into the snippet.
+# In the row at the foot of the list, and in the row over the keyboard of a snippet: the camera, which makes an image snippet of each photograph taken.
 phone-photograph = Photograph
 # The button of the row over the keyboard that opens the system's picker of pictures, and makes an image snippet of each picture chosen, beside the snippet. The name of the message stays from when it took files too.
 phone-picture-or-file = Picture
@@ -75,3 +75,7 @@ phone-receives = Snippets from outside go to
 phone-prefix = Names begin with
 # Under that field, a name as one made now would be; $name is the name.
 phone-prefix-example = For example { $name }
+# The row at the foot of the list of snippets, of the ways to catch something: its name, read out by a screen reader.
+phone-ways = New snippet
+# In that row: an empty text snippet to write in, with the keyboard up.
+phone-write = Write

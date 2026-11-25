@@ -50,7 +50,8 @@ export function readAsked(said: unknown): Asked {
 /**
  * A new text snippet, named as names are (what names begin with and the
  * time), in the box that receives and with no tag, and the place for it: the
- * writer opened the app by its icon, so Back from it is the snippets.
+ * writer came from outside, by the icon held down, so Done or Back from it
+ * leaves the app (*Catching on the phone*), and the arrow shows the snippets.
  */
 async function makeSnippet() {
   let notebook: Notebook;
@@ -66,7 +67,7 @@ async function makeSnippet() {
     about: aboutOf('written'),
   });
   notebook.checkpoint();
-  places.arrive({ at: 'note', snippet, fresh: true }, false);
+  places.arrive({ at: 'note', snippet, fresh: true });
   // The editor takes the cursor once the snippet is drawn; Android shows the
   // keyboard by itself only after a touch, and the icon was the last one.
   setTimeout(() => window.glaukopisAndroid?.keyboard?.(), KEYBOARD_AFTER);

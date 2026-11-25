@@ -15,12 +15,17 @@
    * line, where something waits or is wrong; then the snippets and the stacks
    * that lie loose, newest first, in the box in view (a stack is opened to
    * what it holds); where words are asked for, a tag is on or a kind is
-   * asked for, the snippets found, flat, each saying its stack; and *New
-   * snippet*, a round button at the foot, over the list.
+   * asked for, the snippets found, flat, each saying its stack; and at the
+   * foot the row of ways to catch (stage 5 of
+   * `docs/plans/snippets-and-stacks.md`, *Catching on the phone*): Write,
+   * Photograph and Picture, each one press, each ending here with what was
+   * caught at the top of the list.
    */
+  import Camera from '@lucide/svelte/icons/camera';
+  import ImageIcon from '@lucide/svelte/icons/image';
   import ListFilter from '@lucide/svelte/icons/list-filter';
   import NotebookPen from '@lucide/svelte/icons/notebook-pen';
-  import Plus from '@lucide/svelte/icons/plus';
+  import PenLine from '@lucide/svelte/icons/pen-line';
   import Search from '@lucide/svelte/icons/search';
   import SearchX from '@lucide/svelte/icons/search-x';
   import Settings from '@lucide/svelte/icons/settings';
@@ -35,16 +40,23 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import TextField from '$lib/ui/TextField.svelte';
+  import { notifyError } from '$lib/ui/toast.svelte';
   import FilterSheet from './FilterSheet.svelte';
   import Line from './Line.svelte';
   import SnippetRows from './SnippetRows.svelte';
   import { places } from './places.svelte';
   import { listOf } from './rows';
+  import { takePictures } from './taking';
   import TopBar from './TopBar.svelte';
 
   let { notebook }: { notebook: Notebook | null } = $props();
 
   let filtering = $state(false);
+  /** Whether pictures are being taken in: the ways that bring them are not there to be pressed meanwhile. */
+  let taking = $state(false);
+  /** The hidden fields of files: the system's choosing of pictures, and the system's camera. */
+  let pictureField = $state<HTMLInputElement>();
+  let cameraField = $state<HTMLInputElement>();
 
   /** The box in view; none for all snippets. */
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
@@ -74,6 +86,38 @@
     nb.checkpoint();
     finding.query = '';
     places.go({ at: 'note', snippet: id, fresh: true });
+  }
+
+  /**
+   * Pictures chosen, or a photograph of the system's camera, made image
+   * snippets where a new snippet goes (several at once one stack), the
+   * newest at the top of the list; nothing is asked, and only what could not
+   * be taken is said. After a photograph that was taken in, the Android part
+   * is told, so that the file the camera left is removed.
+   */
+  async function takeIn(files: File[], way: 'camera' | 'file') {
+    const nb = notebook;
+    if (!nb || taking || !files.length) return;
+    taking = true;
+    try {
+      const added = await takePictures(nb, files, way, null, inView ?? nb.receiving);
+      if (added.problems.length)
+        notifyError(t('notebook-files-not-taken'), added.problems.slice(0, 4).join('\n'));
+      if (added.count) finding.query = '';
+      if (way === 'camera' && added.count) window.glaukopisAndroid?.photographed?.();
+    } catch (error) {
+      notifyError(t('notebook-files-not-taken'), error);
+    } finally {
+      taking = false;
+    }
+  }
+
+  /** The files a field was given, handed on; the field emptied, so that the same file can be chosen again. */
+  function chosen(event: Event, way: 'camera' | 'file') {
+    const field = event.currentTarget as HTMLInputElement;
+    const files = Array.from(field.files ?? []);
+    field.value = '';
+    void takeIn(files, way);
   }
 
   /** Enter in the field: the keyboard goes down, and the snippets found are seen whole. */
@@ -156,15 +200,50 @@
   {/if}
 
   {#if notebook}
-    <button
-      type="button"
-      class="new"
-      aria-label={t('notebook-new-note')}
-      data-phone-new
-      onclick={newSnippet}
-    >
-      <Plus size={26} />
-    </button>
+    <nav class="ways" aria-label={t('phone-ways')} data-phone-ways>
+      <button type="button" class="way" data-phone-way="write" data-phone-new onclick={newSnippet}>
+        <PenLine size={22} />
+        <span>{t('phone-write')}</span>
+      </button>
+      <button
+        type="button"
+        class="way"
+        disabled={taking}
+        data-phone-way="photograph"
+        onclick={() => cameraField?.click()}
+      >
+        <Camera size={22} />
+        <span>{t('phone-photograph')}</span>
+      </button>
+      <button
+        type="button"
+        class="way"
+        disabled={taking}
+        data-phone-way="picture"
+        onclick={() => pictureField?.click()}
+      >
+        {#if taking}<Spinner size={22} />{:else}<ImageIcon size={22} />{/if}
+        <span>{t('phone-picture-or-file')}</span>
+      </button>
+      <input
+        bind:this={pictureField}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        data-phone-way-input="picture"
+        onchange={(event) => chosen(event, 'file')}
+      />
+      <input
+        bind:this={cameraField}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        data-phone-way-input="photograph"
+        onchange={(event) => chosen(event, 'camera')}
+      />
+    </nav>
     <FilterSheet
       {notebook}
       open={filtering}
@@ -204,25 +283,41 @@
     overflow-y: auto;
     padding: 0 var(--phone-gutter, 16px);
   }
-  .new {
-    position: absolute;
-    right: var(--phone-gutter, 16px);
-    bottom: var(--phone-gutter, 16px);
-    z-index: 10;
-    display: inline-flex;
+  /* The ways to catch, a row at the foot under the list, a third of it each. */
+  .ways {
+    display: flex;
+    flex: none;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .way {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 56px;
-    height: 56px;
-    padding: 0;
+    gap: 2px;
+    min-height: 60px;
+    padding: 6px 4px;
     border: none;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--accent-ink);
-    box-shadow: var(--shadow-2);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-sm);
     cursor: pointer;
   }
-  .new:active {
-    background: var(--accent-strong);
+  .way span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .way:active:not(:disabled) {
+    background: var(--paper-hover);
+  }
+  .way:disabled {
+    color: var(--ink-4);
+    cursor: default;
   }
 </style>

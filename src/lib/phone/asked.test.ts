@@ -75,7 +75,7 @@ describe('answering what was asked', () => {
     expect(places.current).toEqual({ at: 'notes' });
   });
 
-  it('makes a new snippet in the box that receives, with no tag, so that Back from it stays in the app', async () => {
+  it('makes a new snippet in the box that receives, with no tag, from which Back leaves the app', async () => {
     const box = notebook.addBox('Ideas');
     notebook.receiveIn(box);
     const before = notebook.list.length;
@@ -91,7 +91,7 @@ describe('answering what was asked', () => {
     expect(leave).not.toHaveBeenCalled();
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
-    expect(leave).not.toHaveBeenCalled();
+    expect(leave).toHaveBeenCalledTimes(1);
   });
 
   it('asks the Android part for the keyboard once a new snippet asked for is shown, since no touch brought it', async () => {
@@ -188,9 +188,9 @@ describe('answering what was asked', () => {
     await Promise.all([first, second]);
     expect(inbox.takeInbox).toHaveBeenCalledTimes(2);
     expect(places.current).toEqual({ at: 'note', snippet });
-    // The snippet asked for is under it, which the arrow then shows.
+    // Each was arrived at from outside, and one arrived at does not lie on another.
     places.up();
-    expect(places.current).toMatchObject({ at: 'note', fresh: true });
+    expect(places.current).toEqual({ at: 'notes' });
   });
 
   it('is answered by a hook of the scripts as the Android part would ask it', async () => {

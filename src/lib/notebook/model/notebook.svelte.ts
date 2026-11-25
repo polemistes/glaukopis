@@ -1416,6 +1416,26 @@ export class Notebook {
   }
 
   /**
+   * Takes away a text snippet that was made to be written in and was left
+   * with nothing written (*Catching on the phone*: one left empty is not
+   * kept): no words in its text, no tag, no source, no link, nothing in
+   * Snippets that went from it, and its name the one it was made with. Kept,
+   * and not undone: nothing was done to undo. Gives whether it was taken away.
+   */
+  dropUnwritten(id: string, madeAs: string): boolean {
+    const n = this.ySnippets.get(id);
+    const read = this.snippets.get(id);
+    if (!(n instanceof Y.Map) || !read || n.get('kind') !== 'text') return false;
+    const body = n.get('body');
+    if (!(body instanceof Y.XmlFragment) || !holdsNothing(body)) return false;
+    if (read.name !== madeAs || read.tags.length || read.sources.length || read.went.length)
+      return false;
+    if (linksTouching(this.yLinks, new Set([id])).length) return false;
+    this.doc.transact(() => this.ySnippets.delete(id), RECORD);
+    return true;
+  }
+
+  /**
    * Makes the text of a snippet that is still empty what a document of the
    * editor of the texts holds, as a snippet divided from another is filled.
    * Gives whether it was filled: not where the snippet is not there, or holds

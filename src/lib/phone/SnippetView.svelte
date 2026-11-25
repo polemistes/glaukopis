@@ -110,6 +110,20 @@
     });
   });
 
+  // A snippet made to be written in (Write, or New snippet on the icon) and
+  // left with nothing written is not kept: its place is left, by Done, Back
+  // or the arrow, and it goes, with nothing said and nothing to undo.
+  const madeAs = untrack(() => notebook.snippet(id)?.name ?? '');
+  onMount(() => () => {
+    if (fresh) notebook.dropUnwritten(id, madeAs);
+  });
+
+  /** Done, on a snippet made to be written in: back where Write was pressed, as Back goes; out of the app where it was entered from outside. */
+  function done() {
+    text?.getView()?.dom.blur();
+    places.back();
+  }
+
   // A snippet shown is looked at.
   $effect(() => {
     if (snippet && !snippet.seen) untrack(() => notebook.lookedAt(id));
@@ -246,6 +260,11 @@
 
 <section class="note" data-phone-note={id}>
   <TopBar back>
+    {#if fresh && !image}
+      <button type="button" class="done" data-phone-done onclick={done}>
+        {t('common-done')}
+      </button>
+    {/if}
     <IconButton
       label={t('phone-more')}
       aria-haspopup="dialog"
@@ -428,6 +447,20 @@
 </section>
 
 <style>
+  .done {
+    min-height: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .done:active {
+    background: var(--paper-hover);
+  }
   .note {
     display: flex;
     flex-direction: column;

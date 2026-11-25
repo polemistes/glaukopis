@@ -131,20 +131,22 @@ export interface MadeOfPictures {
  * source and what is known of how it came (`way`: a photograph, or a picture
  * chosen); several at once are one stack, named by the time as a snippet is.
  * They lie where the snippet `beside` lies: in its stack, after it, where it
- * lies in one, else loose in its box; where there is none, in the box that
- * receives. A file that shows no picture is left out; none is made where no
- * picture is left. The snippets are one step of undo, the stack the next.
+ * lies in one, else loose in its box; where there is none, in the box
+ * given, else the box that receives. A file that shows no picture is left
+ * out; none is made where no picture is left. The snippets are one step of
+ * undo, the stack the next.
  */
 export function makeImages(
   notebook: Notebook,
   taken: readonly NotebookFile[],
   way: 'camera' | 'file',
   beside: string | null = null,
+  into: string | null = null,
 ): MadeOfPictures | null {
   const pictures = taken.filter((file) => file.shown);
   if (!pictures.length) return null;
   const near = beside ? notebook.snippet(beside) : undefined;
-  const box = near ? near.box : notebook.receiving;
+  const box = near ? near.box : (into ?? notebook.receiving);
   // The form is said in a change of its own, before the first snippet of the new shape.
   raiseForm(notebook.doc, SNIPPETS_FORM);
   notebook.checkpoint();
@@ -201,6 +203,7 @@ export async function takePictures(
   files: readonly File[],
   way: 'camera' | 'file',
   beside: string | null = null,
+  into: string | null = null,
 ): Promise<Added> {
   const problems: string[] = [];
   const taken: NotebookFile[] = [];
@@ -218,6 +221,6 @@ export async function takePictures(
       problems.push(describeError(error) ?? name);
     }
   }
-  const made = makeImages(notebook, taken, way, beside);
+  const made = makeImages(notebook, taken, way, beside, into);
   return { unit: made?.unit ?? null, count: made?.snippets.length ?? 0, problems };
 }

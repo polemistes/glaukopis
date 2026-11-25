@@ -140,6 +140,43 @@ function blocks(view: EditorView): string[] {
 }
 
 describe('a snippet on the phone', () => {
+  it('has Done where it was made to be written in, which leads back to the snippets and keeps what was written', async () => {
+    const { notebook, id, find, press, editor } = await setUp(true);
+    expect(find('[data-phone-done]')!.textContent!.trim()).toBe('Done');
+    const view = editor()!;
+    view.dispatch(view.state.tr.insertText('An owl'));
+    await press('[data-phone-done]');
+    expect(places.current).toEqual({ at: 'notes' });
+    done();
+    done = () => {};
+    expect(notebook.snippet(id)).toBeTruthy();
+  });
+
+  it('has no Done where it was opened from the list', async () => {
+    const { find } = await setUp(false);
+    expect(find('[data-phone-done]')).toBeNull();
+  });
+
+  it('is not kept where it was made to be written in and its place is left with nothing written, and nothing is left to undo', async () => {
+    const { notebook, id, press } = await setUp(true);
+    await press('[data-phone-done]');
+    done();
+    done = () => {};
+    expect(notebook.snippet(id)).toBeUndefined();
+    expect(notebook.canUndo).toBe(false);
+  });
+
+  it('is kept, left with nothing written, where it was given a name or a tag, or opened from the list', async () => {
+    for (const change of ['name', 'tag', 'opened'] as const) {
+      const { notebook, id, find, typeIn } = await setUp(change !== 'opened');
+      if (change === 'name') typeIn(find<HTMLInputElement>('[data-phone-name]')!, 'Owls');
+      if (change === 'tag') notebook.addTag([id], 'birds');
+      done();
+      done = () => {};
+      expect(notebook.snippet(id), change).toBeTruthy();
+    }
+  });
+
   it('stands with its id, its name, its tags, its box, its text and the row of tools', async () => {
     const { target, id, find, editor } = await setUp();
     expect(target.querySelector(`[data-phone-note="${id}"]`)).toBeTruthy();
