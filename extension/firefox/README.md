@@ -1,24 +1,36 @@
 # Glaukopis Snippets, the plugin for Firefox
 
 The plugin adds what turns up while reading on the web to Snippets in
-Glaukopis, with where it came from: the page's address and title, and when.
-It adds one of four things:
+Glaukopis, with where it came from: the page's address and title, when, and
+what the page says of itself in its head (its author, when it was
+published, the site's name, its language, a DOI). It adds one of five
+things:
 
-- **The page**: its readable text, as Mozilla's Readability finds it (the
-  whole text where it finds no article). The button in the bar where nothing
-  is selected, *Add the page to Snippets* in the menu of the right
-  button, or Ctrl+Alt+N.
-- **What is selected**, with its links. The button in the bar, *Add the
+- **The page**, whole: its readable article as Mozilla's Readability finds
+  it, in its parts and their order, each text under its heading and the
+  images between them, which Glaukopis makes a stack named by the page.
+  An image the page does not let be drawn is left out, and the title of the
+  button says how many were. Where Readability finds no article, the page's
+  whole text. The button in the bar where nothing is selected, *Add the page
+  to Snippets* in the menu of the right button, or Ctrl+Alt+N.
+- **What is selected**, with its links and the address that leads back to
+  the very words (a text fragment). The button in the bar, *Add the
   selection to Snippets*, or Ctrl+Alt+N where something is selected.
-- **An image**: *Add the image to Snippets* on an image. It is read from
-  the page as it is shown, or cut out of a picture of the tab where the page
+- **An image**, with its own address and the caption of the figure it
+  stands in: *Add the image to Snippets* on an image. It is read from the
+  page as it is shown, or cut out of a picture of the tab where the page
   does not let it be read. Nothing is fetched.
 - **A part of the page as a picture**: *Add a part of the page as a
   picture…* or Ctrl+Alt+P, then a rectangle marked with the pointer (Esc
   gives it up).
+- **The same part again**: *Cut the same area again* or Ctrl+Alt+A cuts the
+  part marked last in this tab again, without marking, as when the pages of
+  a book are turned in a viewer one at a time. Every cut of one marked part
+  lies in one stack in Glaukopis. The part is forgotten when the tab is
+  closed or goes to another page.
 
 The keys are commands of the manifest, so Firefox lets them be changed
-(`about:addons`, the gear, *Manage Extension Shortcuts*). A third command,
+(`about:addons`, the gear, *Manage Extension Shortcuts*). One more command,
 the page whole though something is selected, has no key until it is given
 one there.
 
@@ -35,7 +47,10 @@ reason as the button's title.
   is used, and only then. No other site is asked for.
 - `scripting`: to read the page, the selection or the image in that tab, and
   to mark a part of it.
-- `contextMenus`: the four items in the menu of the right button.
+- `contextMenus`: the five items in the menu of the right button.
+- `storage`: to remember, while Firefox runs, the part of a page marked
+  last in each tab, so that it can be cut again. Nothing is kept when
+  Firefox closes.
 - `nativeMessaging`: to hand what was taken to Glaukopis on the same
   computer. Firefox says of it at installing that the plugin exchanges
   messages with programs other than Firefox.
@@ -75,7 +90,11 @@ letters of its own menus, which differ with its language (Alt+Shift+P opens
 its menu of profiles), so no key of the plugin is of that family any more:
 1.0.2, signed on 2026-11-17, has Ctrl+Alt+N and Ctrl+Alt+P, and is the one
 that is offered. 1.0.3 has the second version of the owl for its icon and
-is to be signed. Try a new key in Firefox with the plugin loaded unsigned,
+was never signed. 1.1.0, *Glaukopis Snippets*, adds what a page says of
+itself, the address back to words selected, an image's address and
+caption, the same part again (Ctrl+Alt+A; Ctrl+Alt+R, which suggested
+itself, is Firefox's own key for the reader view) and the page whole with
+its images, and asks for `storage`; it is to be signed. Try a new key in Firefox with the plugin loaded unsigned,
 as above, before a version is signed for it. The
 signed file is kept in `packaging/firefox/`,
 whose README says where it goes at a release and what Mozilla's check said
