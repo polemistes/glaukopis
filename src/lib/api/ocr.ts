@@ -4,6 +4,7 @@ import { listen } from '@tauri-apps/api/event';
 import { fileEnding } from '$lib/util/file-name';
 import { call, inTauri } from './backend';
 import type { Told } from './backend';
+import type { FileView } from './files';
 import type { Imported } from './imported';
 import type { Reference, StoredFile } from './library';
 
@@ -219,6 +220,21 @@ export interface MadeSearchable {
   poorly: number[];
 }
 
+/** What came of making a PDF of images. */
+export interface MadeBook {
+  /** The PDF, as a file of the library. */
+  file: FileView;
+  /** The pages made, and those whose words were read. */
+  pages: number;
+  read: number;
+  /** Whether the words were read at all: not where Tesseract is not installed. */
+  withWords: boolean;
+  /** How many images could not be made pages. */
+  leftOut: number;
+  /** How many pages' words could not be read. */
+  failed: number;
+}
+
 /** The endings of the names of the pictures whose text is read. */
 export const PICTURE_ENDINGS = ['png', 'jpg', 'jpeg', 'tif', 'tiff', 'webp', 'gif', 'bmp'];
 
@@ -270,6 +286,20 @@ export const ocrTry = (
 /** Makes a PDF attached to a reference searchable, by its path in the store. */
 export const ocrSearchable = (id: string | null, path: string, asked: Asked, ticket?: string) =>
   call<MadeSearchable>('ocr_searchable', { id, path, asked, ticket });
+
+/**
+ * Makes a PDF of images of the store, by their hashes in their order, a page
+ * each with the words read in it laid unseen under it, kept among the files
+ * as `name` with `.pdf`, and given to `reference` where one is given. With a
+ * ticket, it can be stopped and tells how far it has come.
+ */
+export const ocrBook = (
+  hashes: string[],
+  name: string,
+  reference: string | null,
+  asked: Asked,
+  ticket?: string,
+) => call<MadeBook>('ocr_book', { hashes, name, reference, asked, ticket });
 
 /** Reads the text of a picture of the store. */
 export const ocrPicture = (hash: string, asked: Asked, ticket?: string) =>

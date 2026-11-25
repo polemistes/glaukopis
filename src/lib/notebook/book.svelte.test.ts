@@ -22,11 +22,37 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   notify: vi.fn(),
   notifyOk: vi.fn(),
   notifyError: vi.fn(),
+  toasts: { show: vi.fn() },
 }));
+const api = vi.hoisted(() => ({
+  ocrBook: vi.fn(),
+  put: vi.fn(),
+  reload: vi.fn(() => Promise.resolve()),
+  go: vi.fn(),
+  tools: { tesseract: '5.5.0', ocrLanguages: ['eng'] } as {
+    tesseract: string | null;
+    ocrLanguages: string[];
+  },
+}));
+vi.mock('$lib/api/ocr', async (original) => ({
+  ...(await original<typeof import('$lib/api/ocr')>()),
+  ocrBook: api.ocrBook,
+  onProgress: () => Promise.resolve(() => {}),
+}));
+vi.mock('$lib/ocr/reader.svelte', () => ({
+  reader: {
+    load: () => Promise.resolve(api.tools),
+    first: () => api.tools.ocrLanguages.slice(0, 1),
+  },
+}));
+vi.mock('$lib/files/store.svelte', () => ({ files: { put: api.put } }));
+vi.mock('$lib/state/library.svelte', () => ({ library: { reload: api.reload } }));
+vi.mock('$lib/state/router.svelte', () => ({ router: { go: api.go } }));
 
-const { imageSnippetsIn, makeTextOf, textOfImages } = await import('./book');
+const { bookMaking, imageSnippetsIn, makeTextOf, referenceOf, textOfImages } =
+  await import('./book.svelte');
 const { Notebook } = await import('./model/notebook.svelte');
-const { notify, notifyOk } = await import('$lib/ui/toast.svelte');
+const { notify, notifyOk, toasts } = await import('$lib/ui/toast.svelte');
 
 type Nb = InstanceType<typeof Notebook>;
 
@@ -159,5 +185,59 @@ describe('Make text of it', () => {
     expect(await makeTextOf(nb, [two])).toEqual([]);
     expect(reading.read).not.toHaveBeenCalled();
     expect(notify).toHaveBeenCalledWith('No words were read in these images');
+  });
+});
+
+describe('the reference a PDF is given to', () => {
+  it('is the reference that is a source of every image', () => {
+    const { nb, source, stack } = aBook();
+    expect(referenceOf(nb, imageSnippetsIn(nb, [stack]))).toBeNull();
+    nb.madeReference(source, 'nagy1979');
+    expect(referenceOf(nb, imageSnippetsIn(nb, [stack]))).toBe('nagy1979');
+    const other = image(nb, 'd'.repeat(64), 'loose.png');
+    nb.putInStack([other], stack);
+    expect(referenceOf(nb, imageSnippetsIn(nb, [stack]))).toBeNull();
+  });
+});
+
+describe('Make a PDF', () => {
+  const made = (pages: number, more: Partial<{ withWords: boolean; failed: number }> = {}) => ({
+    file: { hash: 'f'.repeat(64), references: [] },
+    pages,
+    read: pages,
+    withWords: true,
+    leftOut: 0,
+    failed: 0,
+    ...more,
+  });
+
+  it('makes a PDF of the images of a stack in their order, named as the stack, and says how many pages', async () => {
+    const { nb, stack } = aBook();
+    api.ocrBook.mockResolvedValue(made(3));
+    expect(await bookMaking.make(nb, stack)).not.toBeNull();
+    expect(api.ocrBook).toHaveBeenCalledWith(
+      [HASH, OTHER, THIRD],
+      'The letter',
+      null,
+      expect.objectContaining({ languages: ['eng'] }),
+      expect.any(String),
+    );
+    expect(api.put).toHaveBeenCalledWith(expect.objectContaining({ hash: 'f'.repeat(64) }));
+    const told = vi.mocked(toasts.show).mock.calls[0][0];
+    expect(told.message).toBe('A PDF of 3 pages is made');
+    expect(told.detail).toBeUndefined();
+    told.action!.run();
+    expect(api.go).toHaveBeenCalledWith({ view: 'files', file: 'f'.repeat(64) });
+    expect(bookMaking.busy).toBe(false);
+  });
+
+  it('is made without words where Tesseract is not installed, and says so', async () => {
+    const { nb, stack } = aBook();
+    api.tools = { tesseract: null, ocrLanguages: [] };
+    api.ocrBook.mockResolvedValue(made(3, { withWords: false }));
+    await bookMaking.make(nb, stack);
+    expect(api.ocrBook.mock.calls[0][3].languages).toEqual([]);
+    expect(vi.mocked(toasts.show).mock.calls[0][0].detail).toContain('Tesseract');
+    api.tools = { tesseract: '5.5.0', ocrLanguages: ['eng'] };
   });
 });

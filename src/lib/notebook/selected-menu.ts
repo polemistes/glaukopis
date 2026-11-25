@@ -4,10 +4,11 @@
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
  * text snippets alone; Rename a stack; Make a reference, of the sources of
- * one snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
+ * one snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Make a PDF, of the images of a stack; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
 
+import BookImage from '@lucide/svelte/icons/book-image';
 import BookPlus from '@lucide/svelte/icons/book-plus';
 import Box from '@lucide/svelte/icons/box';
 import Combine from '@lucide/svelte/icons/combine';
@@ -22,7 +23,7 @@ import Ungroup from '@lucide/svelte/icons/ungroup';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { imageSnippetsIn, makeTextOf } from './book';
+import { bookMaking, imageSnippetsIn, makeTextOf } from './book.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
@@ -128,12 +129,20 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       disabled: imageReading.busy,
       action: () => void imageReading.read(notebook, images),
     });
-  if (imageSnippetsIn(notebook, ids).length)
+  const imageSnippets = imageSnippetsIn(notebook, ids).length;
+  if (imageSnippets)
     items.push({
       label: t('notebook-make-text'),
       icon: FileText,
-      disabled: imageReading.busy,
+      disabled: imageReading.busy || bookMaking.busy,
       action: () => void makeTextOf(notebook, ids),
+    });
+  if (stack && imageSnippets)
+    items.push({
+      label: t('notebook-make-pdf'),
+      icon: BookImage,
+      disabled: imageReading.busy || bookMaking.busy,
+      action: () => void bookMaking.make(notebook, stack),
     });
   const placeOf = (id: string) => notebook.snippet(id) ?? notebook.stacks.get(id);
   items.push(

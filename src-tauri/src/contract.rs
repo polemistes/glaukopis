@@ -407,6 +407,14 @@ fn what_is_sent_is_what_the_interface_declares() {
         remapped: 1,
         poorly: vec![2],
     };
+    let book = crate::commands::ocr::MadeBook {
+        file: library.file_view(attachments::hash_of_path(&stored).unwrap()).unwrap(),
+        pages: 3,
+        read: 2,
+        with_words: true,
+        left_out: 1,
+        failed: 1,
+    };
     let synced = glaukopis_core::sharing::Synced { sent: 1, fetched: 0, problems: vec!["A remark.".into()] };
     let page_pictures: Vec<crate::commands::ocr::PagePicture> =
         vec![(0, Ok("iVBORw0KGgo=".to_owned())), (1, Err("A remark.".to_owned()))]
@@ -965,6 +973,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("foundProposals", "found.Proposal[]", &found_proposals);
     put("suggestions", "found.Suggestion[][]", &suggestions);
     put("madeSearchable", "ocr.MadeSearchable", &searchable);
+    put("madeBook", "ocr.MadeBook", &book);
     put("synced", "files.Synced", &synced);
     put("pagePictures", "ocr.PagePicture[]", &page_pictures);
     put("fileFacts", "viewer.FileFacts", &file_facts);

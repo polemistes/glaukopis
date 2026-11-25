@@ -959,6 +959,7 @@ mod tests {
                 text: String::new(),
                 subject: String::new(),
                 files: vec![SharedFile { at: "0".into(), name: name.into() }],
+                app: String::new(),
             };
             put(&state.inbox, shared, &from).unwrap();
             let mut items = take_all(&state);
