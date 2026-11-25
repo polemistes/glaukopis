@@ -391,6 +391,37 @@ The plugin: what the page says of itself, the address back to a selection, the s
 
 Checked by: `notebook-plugin`, the plugin's own tests, the trial in a real Firefox as record 0102 has it; `phone-collect` and `e2e/android/collect.mjs`, `share.mjs`; tests of the smaller photograph (its size, its quality, how it is turned, that what it said of itself is kept with the snippet, that a PNG and a small photograph are left as they came).
 
+#### Stage 5, in detail
+
+Read on 2026-11-25 (`extension/firefox/`, `crates/core/src/notebook/host.rs`, `inbox.rs`, `library/figures.rs`, `library/notebook.rs`, `src/lib/phone/`, the Android part, `sync/settings.rs`). Three parts, built side by side.
+
+**The plugin** (version 1.1.0, *Glaukopis Snippets*; the owner signs it, `packaging/firefox/README.md`):
+
+- **What the page says of itself**, read from its head with every item it sends: the author (`citation_author`, `author`, `article:author`), when it was published (`citation_publication_date`, `article:published_time`, `date`), the site's name (`og:site_name`), its language (`<html lang>`), a DOI (`citation_doi`, `dc.identifier` that is one). Into `about.page` of the snippet; nothing fetched.
+- **The address back to a selection**: the page's address with a text fragment (`#:~:text=` of the selection's first and last words), kept as `about.page.back`.
+- **An image**: its own address, what it says it shows (`alt`) and its caption (the `figcaption` of the figure it stands in), into `about`.
+- **The same area again** (*Cut the same area again*, Ctrl+Alt+R, in the menu and as a command): the area marked last in this tab is cut again without marking. Every cut of one marked area carries the same `series`, and the application puts the cuts of a series in one stack, made at the first and added to after, named by the page's title.
+- **The page whole** (the command *Add the page*, and its menu): its text in order with the images the page lets be drawn between them, as `parts`, each a text (its heading as its name where it stands under one) or an image; images that cannot be drawn are left out and counted. It arrives as a stack named by the page's title. An inbox item then holds several pictures, `image-1`, `image-2` …; the helper takes them as it takes one, each at most 50 MB, the whole at most what a frame holds now.
+- **Where it cannot**: the badge says it, as now; a page whose images were left out says how many in the title of the badge.
+
+**The images Glaukopis makes**:
+
+- **The setting**, in *Settings › Snippets*, following the writer (`FOLLOW`): `snippetImages`, `{ format: 'png' | 'jpeg', quality }`, PNG where not set, 90 where JPEG is chosen and no quality is.
+- **One place**: `Library::notebook_take_image` gains whether what it takes is a cut, with the format and quality; a cut is stored as PNG as it came, or encoded as a JPEG of that quality (`figures::encode`). The cuts: the inbox's `region`, `image` and the images of a page whole (all PNG from the plugin), and a part marked in a file read (`from-file.ts`). The copy made to be shown (GIF, WebP, TIFF, BMP made PNG today) follows the setting too. A file that came as a file is never re-encoded.
+
+**The phone**:
+
+- **The row of ways** at the bottom of the list of snippets: *Write*, *Photograph*, *Picture*; each one press.
+- **Write**: an empty text snippet with the keyboard up; **Done** in its top bar and Back lead back to the list; one left empty is not kept.
+- **Photograph**: a camera screen of the page's own (`getUserMedia`, the back camera, the largest size it gives); the shutter takes a photograph and the camera stays; the count and the last one small stand in view, the last pressed to be looked at and deleted; **Done** and Back keep what was taken: one an image snippet, several a stack. The manifest asks for `CAMERA`; the leave is asked once, when the camera is first opened. Where the web view gives no camera, or its photographs are smaller than 1600 pixels on their longest side, *Photograph* falls back to the system's camera as now (one at a time), and this is said in the record.
+- **Picture**: the system's choosing, several at once, as now.
+- **A thing shared is kept silently**: `StartActivity` puts it through the door and finishes, with Android's short message *Added to Snippets*; nothing of Glaukopis opens. Where the page is not running, the door writes the snippets straight into the notebook's document (the core, with `yrs`: the new shape exactly as the model reads it, held to it by a test that reads what the core wrote through the interface's model; named by the time with the prefix the document says, in the box that receives), appended as a change the next round sends; where it is running, through the inbox as now. A file that is no picture is refused in the message (*Only pictures and words can be added*).
+- **New snippet on the icon**: as *Write*; Done or Back leaves the app.
+- **Photographs made smaller** (a setting of the phone, `STAY`): *As they are* (where not set) or *Smaller*: a JPEG of a longest side (3000) and a quality (85); for photographs only (a JPEG, a HEIC and their like, by type), never a PNG; read first for what it says of itself, then turned upright, made smaller, never larger; done on the phone before the file is sent into the store (a canvas in the page, `createImageBitmap` with its orientation taken from the image); where the phone cannot read it, kept as it came.
+- **What is known**: the phone's model in `about.device` where it has no name in a home; the app a thing was shared from, where Android says it (`EXTRA_REFERRER`, the calling package), in `about.app`.
+
+**Who builds it**: the plugin and what takes its items (Opus: `extension/firefox/`, the helper and the inbox in the core, `inbox.ts`); the images Glaukopis makes (Sonnet: the core's store, the setting, `from-file.ts`, the settings' section); the phone (Opus: the Android part, the door, the page's catching, the setting of the phone, run on the emulator). The words of each in English and Bokmål. The main thread merges, runs the scripts, and asks the owner to sign the plugin.
+
 ### Stage 6 — a book from a stack
 
 *Read text* on many, *Make text of it*, *Make a PDF*. Images are read as they are.
