@@ -1,11 +1,11 @@
-# What the core says of the notebook, in English.
+# What the core says of Snippets, in English.
 # See locales/README.md.
 
-core-notebook-reading = kunne ikkje lese notatblokka
-core-notebook-picture-too-large = eit bilete gitt til notatblokka er større enn { $most } MB
-# Of a note written in a window of its own (record 0109).
-core-notebook-note-empty = eit tomt notat blir ikkje sendt
-core-notebook-note-too-large = teksten i notatet er større enn { $most } MB
+core-notebook-reading = kunne ikkje lese Snuttar
+core-notebook-picture-too-large = eit bilete gitt til Snuttar er større enn { $most } MB
+# Of a snippet written in a window of its own (record 0109).
+core-notebook-note-empty = ein tom snutt blir ikkje sendt
+core-notebook-note-too-large = teksten i snutten er større enn { $most } MB
 core-notebook-file-too-large = { $name } er større enn { $most } MB
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.
 core-notebook-shared-empty = ingenting vart delt

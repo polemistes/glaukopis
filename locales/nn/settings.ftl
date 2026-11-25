@@ -86,6 +86,8 @@ settings-looking = Leitar …
 # "need" is what the program is needed for: settings-pandoc-need.
 settings-program-missing = Ikkje funne. { $need } Installer det med pakkehandsamaren på systemet ditt, eller skriv nedanfor kvar det er.
 settings-program-old = Eldre enn Glaukopis treng: { $least } eller nyare.
+# The program found is made for a newer macOS than this Mac has, and is not used. $least is a version of macOS: 14.8.
+settings-program-needs-newer-system = { $program } som vart funne, treng macOS { $least } eller nyare.
 # The field for the path to a program, and the title of the dialog that chooses it.
 settings-program-where = Kvar { $program } er
 settings-program-found-by-itself = Blir funne av seg sjølv
@@ -149,6 +151,14 @@ settings-data-move-button = Flytt
 settings-data-use-button = Bruk
 settings-data-copying = Kopierer … { $done } av { $count } filer
 settings-data-failed = Mappa kunne ikkje endrast
+
+# Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
+settings-snippets = Snuttar
+settings-snippets-receives = Snuttar utanfrå kjem inn i
+settings-snippets-prefix = Namn byrjar med
+# What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
+settings-snippets-images = Utklipte bilete blir lagra som
+settings-snippets-quality = Kvalitet
 
 # Firefox: telling Firefox of the helper of the plugin for Firefox (record 0102).
 settings-firefox = Firefox

@@ -3,9 +3,9 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = Synkronisering
-sync-about = Prosjekta, biblioteket, notatblokka og innstillingane dine blir synkroniserte mellom einingane.
-# Under the heading on a device that takes the notes only, a phone.
-sync-about-notes = Berre notatblokka blir synkronisert.
+sync-about = Prosjekta, biblioteket, snuttane og innstillingane dine blir synkroniserte mellom einingane.
+# Under the heading on a device that takes the snippets only, a phone.
+sync-about-notes = Berre snuttane blir synkroniserte.
 
 ## Before it is on.
 

@@ -19,3 +19,6 @@ core-pictures-edited = redigert
 core-pictures-smaller = mindre
 core-pictures-not-editable = ei teikning har ingen pikslar å redigere
 core-pictures-nothing-changed = ingenting vart endra
+# Likewise, of a copy without what the image says of itself, where and when
+# it was taken and with what: "plate (without details).jpg".
+core-pictures-without-details = utan opplysningar

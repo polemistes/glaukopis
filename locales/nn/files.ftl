@@ -452,3 +452,10 @@ files-named-kept = { $count ->
    *[other] { $count } filer utan referanse heldt på namna sine
 }
 files-named-none = Namna var allereie etter referansane
+
+# A copy of an image without what the file says of itself: where and when a
+# photograph was taken, with what, and by whom.
+files-without-details = Utan opplysningane i fila
+files-without-details-done = Teke vare på som { $name }
+files-without-details-nothing = Fila seier ikkje noko om seg sjølv som kan takast ut
+files-without-details-failed = Kopien utan opplysningane i fila kunne ikkje lagast

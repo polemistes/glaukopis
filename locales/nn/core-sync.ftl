@@ -24,19 +24,19 @@ core-sync-remove-self = Denne eininga blir teken ut ved å slutte å synkroniser
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = «{ $name }» kunne ikkje synkroniserast. { $why }
-core-sync-problem-notebook = Notatblokka kunne ikkje synkroniserast. { $why }
+core-sync-problem-notebook = Snuttane kunne ikkje synkroniserast. { $why }
 core-sync-problem-library = Biblioteket kunne ikkje synkroniserast. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = «{ $name }» er større enn tenaren tek imot (høgst { $most } MB), og finst ikkje på dei andre einingane dine.
-# The server has no room for more files: how many files on this device were not sent for that, those of the notes apart (core-sync-server-full-notes). Said for as long as it is so.
+# The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
 core-sync-server-full = { $count ->
     [one] Tenaren er full. Éi fil finst ikkje på dei andre einingane dine.
    *[other] Tenaren er full. { $count } filer finst ikkje på dei andre einingane dine.
 }
-# The same of the files that notes hold, pictures above all, said before the others.
+# The same of the files that snippets hold, pictures above all, said before the others.
 core-sync-server-full-notes = { $count ->
-    [one] Tenaren er full. Éi fil i notata dine finst ikkje på dei andre einingane dine.
-   *[other] Tenaren er full. { $count } filer i notata dine finst ikkje på dei andre einingane dine.
+    [one] Tenaren er full. Éi fil i snuttane dine finst ikkje på dei andre einingane dine.
+   *[other] Tenaren er full. { $count } filer i snuttane dine finst ikkje på dei andre einingane dine.
 }
 core-sync-file-not-sent = «{ $name }» kunne ikkje sendast til tenaren. { $why }
 core-sync-file-not-fetched = «{ $name }» kunne ikkje hentast frå tenaren. { $why }
