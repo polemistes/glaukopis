@@ -79,3 +79,16 @@ phone-prefix-example = For eksempel { $name }
 phone-ways = Ny snutt
 # I den raden: en tom tekstsnutt å skrive i, med tastaturet oppe.
 phone-write = Skriv
+# Kameraskjermen: den runde knappen som tar et bilde, lest opp av en skjermleser.
+phone-camera-shutter = Ta et bilde
+# Kameraskjermen: hvor mange bilder som er tatt siden den ble åpnet.
+phone-camera-count = { $count ->
+    [one] { $count } bilde
+   *[other] { $count } bilder
+}
+# Kameraskjermen: det siste bildet som ble tatt, vist lite; trykket på, vises det helt, så det kan slettes. Lest opp av en skjermleser.
+phone-camera-last = Det siste bildet
+# Kameraskjermen, der appens kamera ikke kan brukes: knappen som åpner telefonens egen kameraapp i stedet.
+phone-camera-system = Åpne kameraet
+# Sagt der et bilde ikke kunne tas på kameraskjermen; det som gikk galt, følger.
+phone-camera-not-taken = Bildet ble ikke tatt

@@ -1,7 +1,7 @@
 /**
  * The phone's places, and their steps (stage 2 of
  * `docs/plans/an-app-for-android.md`, part C): the snippets, a snippet, a
- * stack opened to what it holds, the settings. A stack opened from a stack
+ * stack opened to what it holds, the camera screen, the settings. A stack opened from a stack
  * is a step of its own, so that Back leads out of one stack to the one it
  * lies in, and out of that to the snippets. The steps are a list kept here: the places gone to, and over
  * them what lies over a place (a sheet, a question). Android's Back, which
@@ -27,6 +27,7 @@ export type Place =
   | { at: 'notes' }
   | { at: 'note'; snippet: string; fresh?: boolean }
   | { at: 'stack'; stack: string }
+  | { at: 'camera'; box: string }
   | { at: 'settings' };
 
 /**

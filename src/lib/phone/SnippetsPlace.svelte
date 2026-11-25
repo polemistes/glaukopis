@@ -40,20 +40,20 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import { notifyError } from '$lib/ui/toast.svelte';
   import FilterSheet from './FilterSheet.svelte';
   import Line from './Line.svelte';
   import SnippetRows from './SnippetRows.svelte';
   import { places } from './places.svelte';
   import { listOf } from './rows';
-  import { takePictures } from './taking';
+  import { systemCamera } from './camera';
+  import { catchFiles, catching } from './catching.svelte';
   import TopBar from './TopBar.svelte';
 
   let { notebook }: { notebook: Notebook | null } = $props();
 
   let filtering = $state(false);
   /** Whether pictures are being taken in: the ways that bring them are not there to be pressed meanwhile. */
-  let taking = $state(false);
+  const taking = $derived(catching.taking);
   /** The hidden fields of files: the system's choosing of pictures, and the system's camera. */
   let pictureField = $state<HTMLInputElement>();
   let cameraField = $state<HTMLInputElement>();
@@ -88,27 +88,34 @@
     places.go({ at: 'note', snippet: id, fresh: true });
   }
 
+  /** Where what is caught goes: the box in view, else the box that receives. */
+  function catchBox(nb: Notebook): string {
+    return inView ?? nb.receiving;
+  }
+
   /**
    * Pictures chosen, or a photograph of the system's camera, made image
-   * snippets where a new snippet goes (several at once one stack), the
-   * newest at the top of the list; nothing is asked, and only what could not
-   * be taken is said. After a photograph that was taken in, the Android part
-   * is told, so that the file the camera left is removed.
+   * snippets where a new snippet goes (`catching.svelte.ts`), the newest at
+   * the top of the list.
    */
   async function takeIn(files: File[], way: 'camera' | 'file') {
     const nb = notebook;
-    if (!nb || taking || !files.length) return;
-    taking = true;
-    try {
-      const added = await takePictures(nb, files, way, null, inView ?? nb.receiving);
-      if (added.problems.length)
-        notifyError(t('notebook-files-not-taken'), added.problems.slice(0, 4).join('\n'));
-      if (added.count) finding.query = '';
-      if (way === 'camera' && added.count) window.glaukopisAndroid?.photographed?.();
-    } catch (error) {
-      notifyError(t('notebook-files-not-taken'), error);
-    } finally {
-      taking = false;
+    if (!nb) return;
+    const made = await catchFiles(nb, files, way, catchBox(nb));
+    if (made) finding.query = '';
+  }
+
+  /**
+   * Photograph: the camera screen; or at once, within the press, the
+   * system's camera, where the web view's was found too small or absent.
+   */
+  function photograph() {
+    const nb = notebook;
+    if (!nb) return;
+    if (systemCamera()) cameraField?.click();
+    else {
+      finding.query = '';
+      places.go({ at: 'camera', box: catchBox(nb) });
     }
   }
 
@@ -210,7 +217,7 @@
         class="way"
         disabled={taking}
         data-phone-way="photograph"
-        onclick={() => cameraField?.click()}
+        onclick={photograph}
       >
         <Camera size={22} />
         <span>{t('phone-photograph')}</span>

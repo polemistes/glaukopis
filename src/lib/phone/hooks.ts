@@ -10,6 +10,7 @@
  * changed. A snippet adds `picture` and `file` to the same object (one and the
  * same), which make an image snippet of a picture beside the snippet in view,
  * as Picture does, and refuse a file that is no picture (`SnippetView.svelte`).
+ * `camera` puts a camera of the script's own in the camera screen.
  */
 
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
@@ -17,6 +18,7 @@ import { theNotebook } from '$lib/notebook/open.svelte';
 import { aboutOf } from '$lib/notebook/whence.svelte';
 import { testHook } from '$lib/shell/testing';
 import { answer, type Asked } from './asked';
+import { cameras, forgetSystemCamera, openWebCamera, scriptCamera } from './camera';
 import { places } from './places.svelte';
 
 /** What a snippet is made with by the hook. */
@@ -90,6 +92,16 @@ export const phoneHooks = {
   remove(snippet: string): void {
     const notebook = read();
     step(notebook, () => notebook.deleteSnippets([snippet]));
+  },
+  /**
+   * Puts a camera of the script's own in the place of the web view's, whose
+   * photographs are `longest` pixels on their longest side; the web view's
+   * own again where none is given. Whether the camera was found too small
+   * before is forgotten either way.
+   */
+  camera(longest?: number | null): void {
+    forgetSystemCamera();
+    cameras.open = longest ? scriptCamera(longest) : openWebCamera;
   },
   /** Android's Back. */
   back(): void {

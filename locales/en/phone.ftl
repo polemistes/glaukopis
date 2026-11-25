@@ -79,3 +79,16 @@ phone-prefix-example = For example { $name }
 phone-ways = New snippet
 # In that row: an empty text snippet to write in, with the keyboard up.
 phone-write = Write
+# The camera screen: the round button that takes a photograph, read out by a screen reader.
+phone-camera-shutter = Take a photograph
+# The camera screen: how many photographs have been taken since it was opened.
+phone-camera-count = { $count ->
+    [one] { $count } photograph
+   *[other] { $count } photographs
+}
+# The camera screen: the last photograph taken, shown small; pressed, it is shown whole, to be deleted. Read out by a screen reader.
+phone-camera-last = The last photograph
+# The camera screen, where the camera of the app cannot be used: the button that opens the phone's own camera app instead.
+phone-camera-system = Open the camera
+# Said where a photograph could not be taken on the camera screen; what went wrong follows.
+phone-camera-not-taken = The photograph was not taken

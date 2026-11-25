@@ -22,6 +22,7 @@
   import Toaster from '$lib/ui/Toaster.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { followAsked, takeAsked } from './asked';
+  import CameraPlace from './CameraPlace.svelte';
   import { followChanges } from './following';
   import { groundOf } from './ground';
   import SnippetsPlace from './SnippetsPlace.svelte';
@@ -197,6 +198,15 @@
         </section>
       {/if}
     {/key}
+  {:else if place.at === 'camera'}
+    {#if notebook}
+      <CameraPlace {notebook} box={place.box} />
+    {:else}
+      <section class="waiting">
+        <TopBar back />
+        <div class="centre"><Spinner size={22} /></div>
+      </section>
+    {/if}
   {:else}
     <SettingsPlace />
   {/if}

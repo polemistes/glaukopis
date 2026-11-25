@@ -34,6 +34,7 @@ const { Notebook } = await import('$lib/notebook/model/notebook.svelte');
 const { settings } = await import('$lib/state/settings.svelte');
 const { NOTEBOOK_VIEW } = await import('$lib/state/settings.svelte');
 const { places } = await import('./places.svelte');
+const { FIRST_BOX } = await import('$lib/notebook/model/boxes');
 const { default: SnippetsPlace } = await import('./SnippetsPlace.svelte');
 
 let done = () => {};
@@ -110,9 +111,18 @@ describe('the snippets, on the phone', () => {
     const clicked = vi.fn();
     camera.addEventListener('click', (e) => (e.preventDefault(), clicked('camera')));
     picker.addEventListener('click', (e) => (e.preventDefault(), clicked('picker')));
-    q('[data-phone-way="photograph"]')!.click();
     q('[data-phone-way="picture"]')!.click();
-    expect(clicked.mock.calls).toEqual([['camera'], ['picker']]);
+    expect(clicked.mock.calls).toEqual([['picker']]);
+    // Photograph is the camera screen, which is told where what it takes goes.
+    q('[data-phone-way="photograph"]')!.click();
+    expect(places.current).toEqual({ at: 'camera', box: FIRST_BOX });
+    places.up();
+    // Where the web view's camera was found too small, the system's camera, at once.
+    localStorage.setItem('glaukopis-phone-camera', 'system');
+    q('[data-phone-way="photograph"]')!.click();
+    expect(clicked.mock.calls).toEqual([['picker'], ['camera']]);
+    expect(places.current).toEqual({ at: 'notes' });
+    localStorage.removeItem('glaukopis-phone-camera');
   });
 
   it('makes pictures chosen image snippets in the box in view, several one stack, at the top of the list, and stays', async () => {

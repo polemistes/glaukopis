@@ -44,6 +44,25 @@ export const MOST = 50 * 1024 * 1024;
  * is passed on.
  */
 export async function takeFile(file: File): Promise<NotebookFile> {
+  const sent = await sendFile(file);
+  return takeSent(sent);
+}
+
+/** A file sent to the core in pieces and not yet taken in: its ticket, and its name. */
+export interface Sent {
+  ticket: string;
+  name: string;
+}
+
+/**
+ * Sends a file to the core piece by piece under one ticket, and gives the
+ * ticket, to be taken in later (`takeSent`) or thrown away
+ * (`notebookTakeDropped`): the camera screen sends each photograph as it is
+ * taken, so that the page never holds more than one, and makes snippets of
+ * them when it is left. Refused as `takeFile` refuses; where a piece fails,
+ * what was sent is thrown away.
+ */
+export async function sendFile(file: File): Promise<Sent> {
   const name = file.name || 'file';
   if (file.size === 0) throw new Error(name);
   if (file.size > MOST)
@@ -54,9 +73,19 @@ export async function takeFile(file: File): Promise<NotebookFile> {
       const piece = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
       await notebookTakePiece(ticket, name, toBase64(piece));
     }
-    return await notebookTakeWhole(ticket, name);
+    return { ticket, name };
   } catch (error) {
     await notebookTakeDropped(ticket).catch(() => {});
+    throw error;
+  }
+}
+
+/** Takes a file that was sent into the notebook: what the core says of it. Where that fails, what was sent is thrown away. */
+export async function takeSent(sent: Sent): Promise<NotebookFile> {
+  try {
+    return await notebookTakeWhole(sent.ticket, sent.name);
+  } catch (error) {
+    await notebookTakeDropped(sent.ticket).catch(() => {});
     throw error;
   }
 }
