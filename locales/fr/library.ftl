@@ -556,9 +556,9 @@ library-notes-unsaved = Votre note n’a pas pu être gardée
 
 ## The switch at the head of the library: its references, the notebook, which stands in the library's place too, and its files.
 
-library-switch = Références, carnet ou fichiers
+library-switch = Références, extraits ou fichiers
 library-switch-references = Références
-library-switch-notebook = Carnet
+library-switch-notebook = Extraits
 library-switch-files = Fichiers
 
 ## The columns of the library, which can be dragged wider or narrower.
