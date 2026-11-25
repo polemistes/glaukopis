@@ -2222,3 +2222,30 @@ own changes to the page hold for its pages, and a column break is a block
 of every text. The plan adds what is missing for every document, and a
 type and a look that are ready. Its proposals are not confirmed. Nothing
 is built.
+
+## 2026-11-25 — the plan for presentations read again
+
+When Snippets had been built, as the owner had said it would be asked:
+
+> Please assess this plan now that the snippets have been made, make the necesssary adjustments to the plan, if any.
+
+The assistant read the plan against what was built (records 0125 to 0131)
+and the code it stands on. The design holds, and nothing in Look, the
+types or the formats had changed meanwhile. What it found and wrote into
+the plan:
+
+- **The plan was wrong about headings.** It said an element can say of
+  itself that its heading is not printed. Every name is printed (the
+  owner's word of 2026-10-24), only an element without a name prints none,
+  and such an element begins no new page today. A stack made by hand
+  arrives in a map named *Stack*, and a snippet dropped by itself named by
+  a time.
+- **Three proposals more, not confirmed**: an element begins its page
+  whether it has a name or not, in every document; a stack without a name
+  arrives in a map as an element without a name; a stack can be made of
+  one snippet, so that a page of one picture can lie among the pages of a
+  stack of stacks.
+- **A stack arrives as one run of text**, which is what the putting of
+  column breaks reads; two texts side by side get their break by hand.
+
+Nothing is built.
