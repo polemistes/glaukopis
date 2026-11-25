@@ -294,11 +294,11 @@ try {
   await sleep(500);
   await app.documentPane('references');
   await app.documentPane('notes');
-  await app.waitFor(`${pane} article`, 8000);
-  const cardOf = (id) => `${pane} article[data-note="${id}"]`;
+  await app.waitFor(`${pane} [data-note]`, 8000);
+  const cardOf = (id) => `${pane} [data-note="${id}"]`;
   const cardSays = await app.exec(`return document.querySelector(arguments[0])?.textContent ?? ''`, cardOf(text));
-  check('the card of a text shows its first words', cardSays.includes('Owls hunt'), cardSays);
-  if (image) check('the card of an image shows its picture', await app.exists(`${cardOf(image.id)} [data-card-picture]`));
+  check('the row of a text shows its first words', cardSays.includes('Owls hunt'), cardSays);
+  if (image) check('the row of an image shows its picture', await app.exists(`${cardOf(image.id)} .thumb`));
   const quotes = () =>
     app.exec(
       `return Array.from(document.querySelectorAll(arguments[0] + ' p[data-kind="quote"]')).map((p) => ({ text: p.textContent, cited: !!p.querySelector('.citation') }))`,
@@ -317,7 +317,7 @@ try {
   await app.press('Enter');
   await app.rightClick(cardOf(text));
   const offered = await menuItems(app);
-  check('the menu of the card offers Put in as a quotation and Make a reference', offered.includes('Put in as a quotation') && offered.includes('Make a reference'), offered.join(' | '));
+  check('the menu of the row offers Put in as a quotation and Make a reference', offered.includes('Put in as a quotation') && offered.includes('Make a reference'), offered.join(' | '));
   await app.clickText('.menu [role="menuitem"]', 'Put in as a quotation');
   const quoted = await until(quotes, (q) => q.length === 1, 10000);
   check('Put in as a quotation makes a quotation with its citation', quoted.length === 1 && quoted[0].text.includes('Owls hunt') && quoted[0].cited, JSON.stringify(quoted));
