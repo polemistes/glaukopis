@@ -69,9 +69,11 @@ fn not_found() -> glaukopis_core::Error {
 }
 
 /// The file a figure shows of an image the notebook holds; none where it
-/// cannot be told, which is said in the log and does not stop the rest.
-fn shown(library: &mut Library, hash: &str) -> Option<FileView> {
-    library.notebook_shown(hash).unwrap_or_else(|error| {
+/// cannot be told, which is said in the log and does not stop the rest. A
+/// copy made to be shown is kept as `keep` says, the writer's setting for
+/// what Glaukopis makes of an image; the file that came is kept as it came.
+fn shown(library: &mut Library, hash: &str, keep: Keep) -> Option<FileView> {
+    library.notebook_shown_as(hash, keep).unwrap_or_else(|error| {
         tracing::warn!(%error, hash, "what a figure shows of a file of the notebook could not be made");
         None
     })
@@ -165,6 +167,7 @@ pub async fn notebook_take_files(app: AppHandle, paths: Vec<String>) -> CommandR
     blocking(move || {
         let state = app.state::<AppState>();
         let dir = state.library().dir().to_owned();
+        let keep = state.snippet_images();
         let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
         let (taken, problems) = files::store_paths(&dir, &paths, false, &mut |_, _, _| {}, &AtomicBool::new(false));
         let facts: Vec<notebook::Facts> =
@@ -175,7 +178,7 @@ pub async fn notebook_take_files(app: AppHandle, paths: Vec<String>) -> CommandR
         for (t, facts) in taken.iter().zip(facts) {
             let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
             let Some(file) = library.file_view(hash) else { continue };
-            let shown = shown(&mut library, hash);
+            let shown = shown(&mut library, hash, keep);
             out.push(NotebookFile { file, shown, facts });
         }
         Ok(TakenFiles { files: out, problems })
@@ -201,7 +204,7 @@ pub fn notebook_take_image(
     let keep = keep.as_ref().map_or(Keep::AsCame, Keep::of_setting);
     let mut library = state.library();
     let file = library.notebook_take_image_as(&name, &bytes, keep)?;
-    let shown = shown(&mut library, &file.hash);
+    let shown = shown(&mut library, &file.hash, keep);
     let facts = kept_facts(library.dir(), &file);
     Ok(NotebookFile { file, shown, facts })
 }
@@ -243,6 +246,7 @@ fn take_whole(state: &AppState, ticket: &str, name: &str) -> glaukopis_core::Res
         // Read where it lies: the copy would lose what it says of itself.
         let facts = notebook::facts_of(&path, name);
         let dir = state.library().dir().to_owned();
+        let keep = state.snippet_images();
         let stored = attachments::store_file(&dir, &path, name)?;
         let mut library = state.library();
         library.notebook_take(&[files::Taken {
@@ -252,7 +256,7 @@ fn take_whole(state: &AppState, ticket: &str, name: &str) -> glaukopis_core::Res
         }])?;
         let hash = attachments::hash_of_path(&stored).ok_or_else(not_found)?;
         let file = library.file_view(hash).ok_or_else(not_found)?;
-        let shown = shown(&mut library, hash);
+        let shown = shown(&mut library, hash, keep);
         Ok(NotebookFile { file, shown, facts: Facts { time: None, ..facts } })
     })();
     if let Err(error) = state.pieces.drop(ticket) {
@@ -395,14 +399,14 @@ const PICTURE_NAME: &str = "image.png";
 /// the store as a picture of a note.
 fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
     let (collected, picture) = state.inbox.read(id)?;
+    // What the plugin cut out is kept as the writer's settings say, which no window is asked for.
+    let keep = state.snippet_images();
     let image = match picture {
         Some(bytes) => {
             let name = if collected.name.trim().is_empty() { PICTURE_NAME } else { collected.name.as_str() };
-            // Cut out by the plugin: kept as the writer's settings say, which no window is asked for.
-            let keep = state.snippet_images();
             let mut library = state.library();
             let file = library.notebook_take_image_as(name, &bytes, keep)?;
-            let shown = shown(&mut library, &file.hash);
+            let shown = shown(&mut library, &file.hash, keep);
             let facts = kept_facts(library.dir(), &file);
             Some(NotebookFile { file, shown, facts })
         }
@@ -442,6 +446,7 @@ fn held(state: &AppState, id: &str, held: &[inbox::HeldFile], time_said: bool) -
             }
         }
     }
+    let keep = state.snippet_images();
     let mut library = state.library();
     if let Err(error) = library.notebook_take(&taken) {
         tracing::warn!(%error, id, "the files of a note in the inbox could not be entered as the notebook's");
@@ -451,7 +456,7 @@ fn held(state: &AppState, id: &str, held: &[inbox::HeldFile], time_said: bool) -
     for (t, facts) in taken.iter().zip(facts) {
         let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
         let Some(file) = library.file_view(hash) else { continue };
-        let shown = shown(&mut library, hash);
+        let shown = shown(&mut library, hash, keep);
         let time = if time_said { facts.time.clone() } else { None };
         out.push(NotebookFile { file, shown, facts: Facts { time, ..facts } });
     }
@@ -799,6 +804,67 @@ mod tests {
             assert!(state.library().file_views().iter().all(|f| f.hash != *hash), "{hash} is in the library's list");
         }
         assert!(state.inbox.ids().is_empty(), "taken, and gone from the inbox");
+    }
+
+    /// A picture as a BMP, of colour that does not repeat, as a photograph is: a PNG of it is large.
+    fn bmp_of_grain(side: u32) -> Vec<u8> {
+        let row = (side * 3).div_ceil(4) * 4;
+        let size = 54 + row * side;
+        let mut out = vec![b'B', b'M'];
+        out.extend(size.to_le_bytes());
+        out.extend([0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0]);
+        out.extend(side.to_le_bytes());
+        out.extend(side.to_le_bytes());
+        out.extend([1, 0, 24, 0, 0, 0, 0, 0]);
+        out.extend((row * side).to_le_bytes());
+        out.extend([0; 16]);
+        let mut seed = 0x2545_f491_u32;
+        for y in 0..side {
+            for x in 0..row {
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let base = if x < side * 3 { (x * 80 / side + y * 80 / side) as u8 } else { 0 };
+                out.push(base.saturating_add((seed >> 28) as u8));
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn what_is_made_to_show_a_file_taken_in_follows_the_setting_and_the_file_is_kept_as_it_came() {
+        use glaukopis_core::notebook::shared::{Shared, SharedFile, put};
+        let tmp = tempfile::tempdir().unwrap();
+        let state = run(&tmp.path().join("data"));
+        let share = |name: &str, bytes: &[u8]| {
+            let from = tmp.path().join("data").join("notebook").join("sharing").join(format!("1-{name}"));
+            std::fs::create_dir_all(&from).unwrap();
+            std::fs::write(from.join("0"), bytes).unwrap();
+            let shared = Shared {
+                text: String::new(),
+                subject: String::new(),
+                files: vec![SharedFile { at: "0".into(), name: name.into() }],
+            };
+            put(&state.inbox, shared, &from).unwrap();
+            let mut items = take_all(&state);
+            assert_eq!(items.len(), 1);
+            items.remove(0).files.remove(0)
+        };
+        let bmp = bmp_of_grain(96);
+
+        // Nothing set: the copy is a PNG.
+        let before = share("grain.bmp", &bmp);
+        let png = before.shown.clone().expect("a picture a figure shows by a copy");
+        assert_eq!(png.name, "grain.png");
+
+        // JPEG chosen: a copy of its own, a JPEG and smaller; the file as it came is as it came.
+        let set = serde_json::json!({ "snippetImages": { "format": "jpeg", "quality": 60 } });
+        glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
+        let after = share("grain.bmp", &bmp);
+        assert_eq!(after.file.hash, before.file.hash, "the same file");
+        let jpeg = after.shown.expect("a copy");
+        assert_eq!(jpeg.name, "grain.jpg");
+        assert!(jpeg.size < png.size, "{} is not smaller than {}", jpeg.size, png.size);
+        assert_eq!((after.file.name.as_str(), after.file.size), ("grain.bmp", bmp.len() as u64));
+        assert!(state.library().file_view(&png.hash).is_some(), "the copy made before stays");
     }
 
     #[test]

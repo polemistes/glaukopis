@@ -302,7 +302,8 @@ pub enum Keep {
     /// As it came: PNG stays PNG, which loses nothing.
     #[default]
     AsCame,
-    /// A PNG as a JPEG of this quality, 1 to 100, where that is smaller.
+    /// A PNG, and what is made PNG of another kind, as a JPEG of this
+    /// quality, 1 to 100, where that is smaller.
     Jpeg(u8),
 }
 
@@ -346,21 +347,17 @@ pub fn prepared(bytes: &[u8]) -> Result<Prepared> {
     prepared_as(bytes, Keep::AsCame)
 }
 
-/// What `prepared` gives, kept as `keep` says where Glaukopis made the
-/// image: with JPEG chosen, a PNG, and what is made PNG of GIF, WebP, TIFF
-/// or BMP, is a JPEG of that quality, its transparency laid on white, and a
-/// JPEG turned upright is made at that quality, not the usual. Never larger
-/// than it would have been: where the JPEG is not smaller than the PNG, the
-/// PNG is kept. A JPEG that stands upright and a drawing are as they are.
+/// What `prepared` gives, where what it makes, the copy of a picture a
+/// figure cannot show as it is, is kept as `keep` says: what is made PNG
+/// of GIF, WebP, TIFF or BMP is a JPEG of that quality instead, its
+/// transparency laid on white, and a JPEG turned upright is made at that
+/// quality, not the usual. Never larger than it would have been: where the
+/// JPEG is not smaller than the PNG, the PNG is kept. What a figure shows
+/// as it is, a PNG, a JPEG that stands upright and a drawing, is as it is:
+/// a file that came as a file is not pressed again.
 pub fn prepared_as(bytes: &[u8], keep: Keep) -> Result<Prepared> {
     match kind_of(bytes).ok_or_else(not_a_picture)? {
-        Kind::Png => {
-            let size = dimensions(bytes, ImageFormat::Png);
-            let Keep::Jpeg(quality) = keep else { return Ok((bytes.to_vec(), "png", size)) };
-            let (picture, _) = decode(bytes, ImageFormat::Png)?;
-            let (content, ending) = jpeg_unless_larger(&picture, quality, bytes.to_vec())?;
-            Ok((content, ending, size))
-        }
+        Kind::Png => Ok((bytes.to_vec(), "png", dimensions(bytes, ImageFormat::Png))),
         Kind::Svg => Ok((bytes.to_vec(), "svg", None)),
         Kind::Jpeg => {
             // A photograph may say that it is to be turned before it is
@@ -389,6 +386,23 @@ pub fn prepared_as(bytes: &[u8], keep: Keep) -> Result<Prepared> {
             };
             Ok((content, ending, Some(size)))
         }
+    }
+}
+
+/// What Glaukopis cut out of a page or of a picture, kept as `keep` says:
+/// what `prepared_as` makes of it and, with JPEG chosen, a PNG, which has no
+/// original but this, as a JPEG of that quality, its transparency laid on
+/// white; its ending, `jpg`, says so. Never larger: where the JPEG is not
+/// smaller than the PNG, the PNG is kept as it came.
+pub fn cut_as(bytes: &[u8], keep: Keep) -> Result<Prepared> {
+    match (keep, kind_of(bytes)) {
+        (Keep::Jpeg(quality), Some(Kind::Png)) => {
+            let size = dimensions(bytes, ImageFormat::Png);
+            let (picture, _) = decode(bytes, ImageFormat::Png)?;
+            let (content, ending) = jpeg_unless_larger(&picture, quality, bytes.to_vec())?;
+            Ok((content, ending, size))
+        }
+        _ => prepared_as(bytes, keep),
     }
 }
 
@@ -1096,15 +1110,15 @@ mod tests {
     fn a_png_is_kept_as_it_came_where_that_is_what_is_asked() {
         let picture = grainy(160, 120, |_, _| 255);
         let png = encoded(&picture, ImageFormat::Png);
-        assert_eq!(prepared_as(&png, Keep::AsCame).unwrap(), (png.clone(), "png", Some((160, 120))));
-        assert_eq!(prepared_as(&png, Keep::AsCame).unwrap(), prepared(&png).unwrap());
+        assert_eq!(cut_as(&png, Keep::AsCame).unwrap(), (png.clone(), "png", Some((160, 120))));
+        assert_eq!(cut_as(&png, Keep::AsCame).unwrap(), prepared(&png).unwrap());
     }
 
     #[test]
     fn a_png_kept_as_a_jpeg_is_the_smaller_the_lower_the_quality() {
         let picture = grainy(160, 120, |_, _| 255);
         let png = encoded(&picture, ImageFormat::Png);
-        let at = |quality| prepared_as(&png, Keep::Jpeg(quality)).unwrap();
+        let at = |quality| cut_as(&png, Keep::Jpeg(quality)).unwrap();
         let (low, ending, size) = at(50);
         assert_eq!((ending, size), ("jpg", Some((160, 120))));
         let (high, ending, _) = at(95);
@@ -1135,7 +1149,7 @@ mod tests {
             }
         });
         let png = encoded(&picture, ImageFormat::Png);
-        let (jpeg, ending, _) = prepared_as(&png, Keep::Jpeg(90)).unwrap();
+        let (jpeg, ending, _) = cut_as(&png, Keep::Jpeg(90)).unwrap();
         assert_eq!(ending, "jpg");
         let read = image::load_from_memory(&jpeg).unwrap().to_rgb8();
         let see_through = read.get_pixel(20, 60).0;
@@ -1153,15 +1167,15 @@ mod tests {
     #[test]
     fn a_png_is_never_kept_as_a_jpeg_that_is_larger() {
         // Four points by three in one colour: its PNG is 73 bytes, a JPEG of it is not.
-        assert_eq!(prepared_as(&PNG, Keep::Jpeg(90)).unwrap(), (PNG.to_vec(), "png", Some((4, 3))));
+        assert_eq!(cut_as(&PNG, Keep::Jpeg(90)).unwrap(), (PNG.to_vec(), "png", Some((4, 3))));
         let flat = encoded(
             &DynamicImage::ImageRgb8(image::RgbImage::from_pixel(64, 64, image::Rgb([10, 120, 200]))),
             ImageFormat::Png,
         );
-        assert_eq!(prepared_as(&flat, Keep::Jpeg(1)).unwrap().0, flat);
+        assert_eq!(cut_as(&flat, Keep::Jpeg(1)).unwrap().0, flat);
         // And the same of what is made PNG of another kind.
         let small = DynamicImage::ImageRgb8(image::RgbImage::from_pixel(6, 5, image::Rgb([10, 120, 200])));
-        let (made, ending, _) = prepared_as(&encoded(&small, ImageFormat::Gif), Keep::Jpeg(90)).unwrap();
+        let (made, ending, _) = cut_as(&encoded(&small, ImageFormat::Gif), Keep::Jpeg(90)).unwrap();
         assert_eq!(ending, "png");
         assert_eq!(image::guess_format(&made).unwrap(), ImageFormat::Png);
     }
@@ -1194,6 +1208,10 @@ mod tests {
         let upright = encoded(&picture, ImageFormat::Jpeg);
         assert_eq!(prepared_as(&upright, Keep::Jpeg(10)).unwrap().0, upright);
         assert_eq!(prepared_as(SVG.as_bytes(), Keep::Jpeg(10)).unwrap().0, SVG.as_bytes());
+        // So is a PNG that came as a file: only a cut is pressed, never what a figure shows as it is.
+        assert_eq!(prepared_as(&PNG, Keep::Jpeg(10)).unwrap(), (PNG.to_vec(), "png", Some((4, 3))));
+        let grainy_png = encoded(&picture, ImageFormat::Png);
+        assert_eq!(prepared_as(&grainy_png, Keep::Jpeg(10)).unwrap().0, grainy_png);
         assert!(prepared_as(b"not a picture", Keep::Jpeg(90)).is_err());
     }
 

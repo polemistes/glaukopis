@@ -88,14 +88,14 @@ impl Library {
     /// Takes in a picture as `notebook_take_image` does, kept as `keep`
     /// says: what Glaukopis cut out of a page or of a picture is a PNG as
     /// it came, or a JPEG of the quality the writer set, where that is
-    /// smaller, and then named with the ending `.jpg` (`figures::prepared_as`).
+    /// smaller, and then named with the ending `.jpg` (`figures::cut_as`).
     /// This is the one place that does it; what came as a file is not taken
     /// in here.
     pub fn notebook_take_image_as(&mut self, name: &str, bytes: &[u8], keep: figures::Keep) -> Result<FileView> {
         if bytes.len() as u64 > figures::MAX_BYTES {
             return Err(figures::too_large());
         }
-        let (content, ending, _) = figures::prepared_as(bytes, keep)?;
+        let (content, ending, _) = figures::cut_as(bytes, keep)?;
         if content.len() as u64 > figures::MAX_BYTES {
             return Err(figures::too_large());
         }
@@ -114,11 +114,21 @@ impl Library {
     /// it: itself, or a copy made to be shown, which is held as the image
     /// is. None for a file that is no image a figure can show.
     pub fn notebook_shown(&mut self, hash: &str) -> Result<Option<FileView>> {
+        self.notebook_shown_as(hash, figures::Keep::AsCame)
+    }
+
+    /// `notebook_shown`, where a copy made to be shown follows `keep`, the
+    /// writer's setting for what Glaukopis makes of an image: a GIF, WebP,
+    /// TIFF or BMP made a JPEG of its quality in place of a PNG, where that
+    /// is smaller, and a photograph turned upright made at that quality. A
+    /// file that came as a file is kept as it came whatever `keep` says, and
+    /// so is an image a figure shows as it is, of which no copy is made.
+    pub fn notebook_shown_as(&mut self, hash: &str, keep: figures::Keep) -> Result<Option<FileView>> {
         let record = self.files.get(hash).cloned().ok_or_else(not_found)?;
         if files::kind_of(&record.name) != FileKind::Picture {
             return Ok(None);
         }
-        let shown = match self.for_figure(hash) {
+        let shown = match self.for_figure_as(hash, keep) {
             Ok(shown) => shown,
             // No picture that can be read, or one larger than a figure takes.
             Err(e) if e.kind() == "invalid" => return Ok(None),
@@ -507,6 +517,61 @@ mod tests {
 
         // What is no picture is none, as ever.
         assert!(lib.notebook_take_image_as("words", b"no picture", figures::Keep::Jpeg(90)).is_err());
+    }
+
+    #[test]
+    fn the_copy_made_to_be_shown_follows_the_setting_and_a_file_that_came_as_a_file_is_not_pressed_again() {
+        let (tmp, mut lib) = library();
+        let picture = figures::fixtures::grainy(160, 120, |_, _| 255);
+        let as_file = |format: image::ImageFormat| {
+            let mut out = Cursor::new(Vec::new());
+            image::DynamicImage::ImageRgb8(picture.to_rgb8()).write_to(&mut out, format).unwrap();
+            out.into_inner()
+        };
+        let plate = lib
+            .notebook_take(&store(&lib, &[write(tmp.path(), "plate.tiff", &as_file(image::ImageFormat::Tiff))]))
+            .unwrap()[0]
+            .clone();
+
+        // Where nothing is set the copy is a PNG, as it was.
+        let png = lib.notebook_shown_as(&plate.hash, figures::Keep::AsCame).unwrap().unwrap();
+        assert_eq!(png.name, "plate.png");
+        assert_eq!(lib.notebook_shown(&plate.hash).unwrap().unwrap().hash, png.hash, "as before");
+
+        // With JPEG chosen the copy is one, smaller, beside the file and held as it is; the PNG made before stays.
+        let jpeg = lib.notebook_shown_as(&plate.hash, figures::Keep::Jpeg(70)).unwrap().unwrap();
+        assert_eq!(jpeg.name, "plate.jpg");
+        assert!(jpeg.size < png.size, "{} is not smaller than {}", jpeg.size, png.size);
+        assert_eq!(jpeg.made_from.as_deref(), Some(plate.hash.as_str()));
+        assert_eq!((jpeg.width, jpeg.height), (Some(160), Some(120)));
+        assert_eq!(mark(&lib, &jpeg.hash), Some(Held::Only));
+        assert!(on_disk(&lib, &png.hash));
+        assert_eq!(
+            lib.notebook_shown_as(&plate.hash, figures::Keep::Jpeg(70)).unwrap().unwrap().hash,
+            jpeg.hash,
+            "made once"
+        );
+
+        // The file that came is as it came.
+        let came = lib.file_view(&plate.hash).unwrap();
+        assert_eq!((came.name.as_str(), came.size), ("plate.tiff", as_file(image::ImageFormat::Tiff).len() as u64));
+
+        // A PNG or a JPEG that stands upright, taken as a file, is shown as it is: no copy, and never pressed.
+        let png_file =
+            lib.notebook_take(&store(&lib, &[write(tmp.path(), "vase.png", &grainy_png())])).unwrap()[0].clone();
+        let jpeg_file = lib
+            .notebook_take(&store(&lib, &[write(tmp.path(), "urn.jpg", &as_file(image::ImageFormat::Jpeg))]))
+            .unwrap()[0]
+            .clone();
+        for file in [&png_file, &jpeg_file] {
+            let shown = lib.notebook_shown_as(&file.hash, figures::Keep::Jpeg(10)).unwrap().unwrap();
+            assert_eq!(shown.hash, file.hash, "{}", file.name);
+        }
+        assert!(lib.files.files().iter().all(|f| f.made_from.as_deref() != Some(png_file.hash.as_str())));
+
+        // Where the JPEG would not be smaller, the copy stays a PNG.
+        let small = lib.notebook_take(&store(&lib, &[write(tmp.path(), "dot.gif", &gif())])).unwrap()[0].clone();
+        assert_eq!(lib.notebook_shown_as(&small.hash, figures::Keep::Jpeg(90)).unwrap().unwrap().name, "dot.png");
     }
 
     #[test]

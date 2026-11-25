@@ -1116,6 +1116,20 @@ impl Library {
     /// itself is never changed. An error where it is no image that can be
     /// read, or larger than an image may be.
     pub fn for_figure(&mut self, hash: &str) -> Result<FileView> {
+        self.for_figure_as(hash, figures::Keep::AsCame)
+    }
+
+    /// `for_figure`, where the copy made to be shown follows `keep`: PNG as
+    /// it is where nothing is set, else a JPEG of the quality set, where that
+    /// is smaller (`figures::prepared_as`). The copy of a project's figure
+    /// keeps PNG, which a document typeset or printed carries without loss;
+    /// the notebook, whose images follow the writer's setting for what
+    /// Glaukopis makes of an image, asks with it (`notebook_shown_as`). A
+    /// copy already made under the name this one would have is the one given;
+    /// one made while the setting was another has a name of its own, stays
+    /// as it is, and this one is made beside it. The file itself is never
+    /// pressed again.
+    pub fn for_figure_as(&mut self, hash: &str, keep: figures::Keep) -> Result<FileView> {
         let record =
             self.files.get(hash).cloned().ok_or_else(|| Error::not_found(tr!("core-library-the-file-of-library")))?;
         let path = attachments::absolute(&self.dir, &record.path)?;
@@ -1124,7 +1138,7 @@ impl Library {
             return Err(figures::too_large());
         }
         let bytes = fs::read(&path).context(|| tr!("io-reading", path = &path))?;
-        let (content, ending, measured) = figures::prepared(&bytes)?;
+        let (content, ending, measured) = figures::prepared_as(&bytes, keep)?;
         if content == bytes {
             return Ok(self.view_of(&record));
         }
