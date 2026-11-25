@@ -1680,8 +1680,8 @@ tools at its head. What only a document has is not offered, nor an image: a
 picture pasted or dropped into a text snippet becomes an image snippet of
 its own beside it, after it in its stack where it lies in one, and a message
 says so with **Show**. An image snippet is its picture, large, under its
-name, and under the picture the words read in it, with **Read text** or
-**Read again**, and **Without its details**, which keeps a copy of the
+name, and under the picture the words read in it, under **Text read**, with
+**Read the text** or **Read again**, and **Without its details**, which keeps a copy of the
 picture that says nothing of itself (see *The files of the library*) and
 shows that in the snippet instead; the picture itself is kept, and
 **Ctrl+Z** shows it again.
@@ -1708,7 +1708,8 @@ from the list onto a box move to it; **Move to** in the menu of the right
 button does the same.
 
 Snippets that come from outside, from the window of a snippet, the plugin
-for Firefox, a file read in Glaukopis or a phone, come into the first box.
+for Firefox, a file read in Glaukopis or what is shared on a phone, come
+into the first box.
 To have them in another, choose **Snippets from outside come here** in the
 menu of that box: it has the tray for its mark then, and the menu a tick.
 Choose it again, or delete the box, and they come into the first box as
@@ -2034,7 +2035,7 @@ image the snippets and stacks selected hold, those in the stacks within them
 too, one after another, with the reading of text in the languages of the
 settings (see *Text in scans and images*); a line at the foot of the window
 says what is being read, and **Stop** stops it. What is read stands under
-the picture of the snippet, with **Read again**; it is not put into a text.
+**Text read**, under the picture of the snippet; it is not put into a text.
 Nothing is read by itself, and nothing where Tesseract is not installed: you
 are told so.
 
