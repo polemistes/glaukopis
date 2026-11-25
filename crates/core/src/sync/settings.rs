@@ -140,6 +140,21 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn what_the_images_cut_out_are_kept_as_follows_the_writer_and_is_read_as_it_was_written() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("settings.json");
+        let first = Settings { path: path.clone() };
+        let kept = json!({ "format": "jpeg", "quality": 80 });
+        first.write(&BTreeMap::from([("snippetImages".to_owned(), Some(kept.to_string()))])).unwrap();
+        let now = crate::settings::load(&path).unwrap();
+        assert_eq!(now["snippetImages"], kept);
+        // What the other computer reads back says the same to the place that keeps images.
+        let read = first.read().unwrap();
+        let value: serde_json::Value = serde_json::from_str(&read["snippetImages"]).unwrap();
+        assert_eq!(crate::library::figures::Keep::of_setting(&value), crate::library::figures::Keep::Jpeg(80));
+    }
+
+    #[test]
     fn no_setting_both_follows_and_stays() {
         for name in FOLLOW {
             assert!(!STAY.contains(name), "{name} is in both lists");

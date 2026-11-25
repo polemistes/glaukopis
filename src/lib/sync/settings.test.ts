@@ -54,6 +54,13 @@ describe('the settings that follow the writer and those that stay on each comput
     expect(ofTheInterface).toContain('enterBreaks');
   });
 
+  it('have the images cut out follow the writer, as what they are kept as is the writer’s to say', () => {
+    expect(ofTheInterface).toContain('snippetImages');
+    expect(follow).toContain('snippetImages');
+    expect(stay).not.toContain('snippetImages');
+    expect(settings.value.snippetImages).toEqual({ format: 'png', quality: 90 });
+  });
+
   it('take in every setting of the interface, each in one of the two lists', () => {
     const neither = [...ofTheInterface, ...readFromEarlier].filter(
       (name) => !follow.includes(name) && !stay.includes(name),
