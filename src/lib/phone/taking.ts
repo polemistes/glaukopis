@@ -24,10 +24,12 @@ import { SNIPPETS_FORM, type Notebook } from '$lib/notebook/model/notebook.svelt
 import type { SnippetImage } from '$lib/notebook/model/types';
 import { fileSourceOf, holdTaken } from '$lib/notebook/taking';
 import { aboutOf } from '$lib/notebook/whence.svelte';
+import { settings, type PhonePhotographs } from '$lib/state/settings.svelte';
 import { describeError } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
+import { factsOfHead, isPhotograph, madeSmaller } from './smaller';
 
 /** How much of a file goes in one call. */
 export const PIECE = 512 * 1024;
@@ -44,6 +46,50 @@ export const MOST = 50 * 1024 * 1024;
  * is passed on.
  */
 export async function takeFile(file: File): Promise<NotebookFile> {
+  const sent = await sendFile(file);
+  return takeSent(sent);
+}
+
+/**
+ * A picture taken into the notebook as the phone's setting would have it
+ * (`smaller.ts`): a photograph made smaller where the setting says so, with
+ * what the photograph as it came said of itself, read first from its head,
+ * in the place of what the smaller one says, which is nothing but its size.
+ * Anything else, and what is not made smaller, is taken as it came.
+ */
+export async function takePicture(
+  file: File,
+  setting: PhonePhotographs = settings.value.phonePhotographs,
+): Promise<NotebookFile> {
+  const facts = setting.smaller && isPhotograph(file) ? await factsOfHead(file) : null;
+  const smaller = await madeSmaller(file, setting);
+  if (smaller === file) return takeFile(file);
+  const got = await takeFile(smaller);
+  if (!facts) return got;
+  return {
+    ...got,
+    taken: facts.taken ?? got.taken,
+    place: facts.place ?? got.place,
+    camera: facts.camera ?? got.camera ?? null,
+    turned: facts.turned ?? got.turned ?? null,
+  };
+}
+
+/** A file sent to the core in pieces and not yet taken in: its ticket, and its name. */
+export interface Sent {
+  ticket: string;
+  name: string;
+}
+
+/**
+ * Sends a file to the core piece by piece under one ticket, and gives the
+ * ticket, to be taken in later (`takeSent`) or thrown away
+ * (`notebookTakeDropped`): the camera screen sends each photograph as it is
+ * taken, so that the page never holds more than one, and makes snippets of
+ * them when it is left. Refused as `takeFile` refuses; where a piece fails,
+ * what was sent is thrown away.
+ */
+export async function sendFile(file: File): Promise<Sent> {
   const name = file.name || 'file';
   if (file.size === 0) throw new Error(name);
   if (file.size > MOST)
@@ -54,9 +100,19 @@ export async function takeFile(file: File): Promise<NotebookFile> {
       const piece = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
       await notebookTakePiece(ticket, name, toBase64(piece));
     }
-    return await notebookTakeWhole(ticket, name);
+    return { ticket, name };
   } catch (error) {
     await notebookTakeDropped(ticket).catch(() => {});
+    throw error;
+  }
+}
+
+/** Takes a file that was sent into the notebook: what the core says of it. Where that fails, what was sent is thrown away. */
+export async function takeSent(sent: Sent): Promise<NotebookFile> {
+  try {
+    return await notebookTakeWhole(sent.ticket, sent.name);
+  } catch (error) {
+    await notebookTakeDropped(sent.ticket).catch(() => {});
     throw error;
   }
 }
@@ -131,20 +187,22 @@ export interface MadeOfPictures {
  * source and what is known of how it came (`way`: a photograph, or a picture
  * chosen); several at once are one stack, named by the time as a snippet is.
  * They lie where the snippet `beside` lies: in its stack, after it, where it
- * lies in one, else loose in its box; where there is none, in the box that
- * receives. A file that shows no picture is left out; none is made where no
- * picture is left. The snippets are one step of undo, the stack the next.
+ * lies in one, else loose in its box; where there is none, in the box
+ * given, else the box that receives. A file that shows no picture is left
+ * out; none is made where no picture is left. The snippets are one step of
+ * undo, the stack the next.
  */
 export function makeImages(
   notebook: Notebook,
   taken: readonly NotebookFile[],
   way: 'camera' | 'file',
   beside: string | null = null,
+  into: string | null = null,
 ): MadeOfPictures | null {
   const pictures = taken.filter((file) => file.shown);
   if (!pictures.length) return null;
   const near = beside ? notebook.snippet(beside) : undefined;
-  const box = near ? near.box : notebook.receiving;
+  const box = near ? near.box : (into ?? notebook.receiving);
   // The form is said in a change of its own, before the first snippet of the new shape.
   raiseForm(notebook.doc, SNIPPETS_FORM);
   notebook.checkpoint();
@@ -201,6 +259,7 @@ export async function takePictures(
   files: readonly File[],
   way: 'camera' | 'file',
   beside: string | null = null,
+  into: string | null = null,
 ): Promise<Added> {
   const problems: string[] = [];
   const taken: NotebookFile[] = [];
@@ -211,13 +270,13 @@ export async function takePictures(
       continue;
     }
     try {
-      const got = await takeFile(file);
+      const got = await takePicture(file);
       if (got.shown) taken.push(got);
       else problems.push(notAPicture(name));
     } catch (error) {
       problems.push(describeError(error) ?? name);
     }
   }
-  const made = makeImages(notebook, taken, way, beside);
+  const made = makeImages(notebook, taken, way, beside, into);
   return { unit: made?.unit ?? null, count: made?.snippets.length ?? 0, problems };
 }

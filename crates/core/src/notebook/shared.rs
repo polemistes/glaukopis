@@ -32,6 +32,9 @@ pub struct Shared {
     pub subject: String,
     /// The files, in their order, each copied into the folder `put` is given.
     pub files: Vec<SharedFile>,
+    /// The app it was shared from, where Android says it (stage 5 of the
+    /// plan for Snippets): kept with the snippets, not in the inbox.
+    pub app: String,
 }
 
 /// A file handed over: where it lies in the folder `put` is given, and its name.
@@ -51,6 +54,9 @@ pub struct Put {
     pub id: String,
     /// What could not be taken, in words, each a line.
     pub problems: Vec<String>,
+    /// Whether it was written into the notebook's document at once, where
+    /// no page runs to take it from the inbox; else it lies in the inbox.
+    pub kept: bool,
 }
 
 /// The most signs of the name of a file in the folder `put` is given.
@@ -133,7 +139,7 @@ pub fn put(inbox: &Inbox, shared: Shared, from: &Path) -> Result<Put> {
         from_page: Default::default(),
     };
     let id = inbox.put_note(&thing, from)?;
-    Ok(Put { id, problems })
+    Ok(Put { id, problems, kept: false })
 }
 
 #[cfg(test)]
@@ -154,6 +160,7 @@ mod tests {
             text: text.into(),
             subject: subject.into(),
             files: files.iter().map(|(at, name)| SharedFile { at: (*at).into(), name: (*name).into() }).collect(),
+            app: String::new(),
         }
     }
 

@@ -10,7 +10,7 @@ phone-more = More
 phone-waiting = Kept here, and sent when the server is reached
 # The line over the snippets: the synchronization says something is wrong; pressed, it opens the settings, which say what.
 phone-problem = Something is wrong with the synchronization
-# The button of the row over the keyboard that opens the phone's camera, and puts the photograph taken into the snippet.
+# In the row at the foot of the list, and in the row over the keyboard of a snippet: the camera, which makes an image snippet of each photograph taken.
 phone-photograph = Photograph
 # The button of the row over the keyboard that opens the system's picker of pictures, and makes an image snippet of each picture chosen, beside the snippet. The name of the message stays from when it took files too.
 phone-picture-or-file = Picture
@@ -51,6 +51,7 @@ phone-about-way = How
 phone-about-program = Program
 phone-about-device = Device
 phone-about-writer = Writer
+phone-about-app = App
 phone-about-caption = Caption
 # The value of How: the way a snippet came.
 phone-way-written = Written
@@ -75,3 +76,32 @@ phone-receives = Snippets from outside go to
 phone-prefix = Names begin with
 # Under that field, a name as one made now would be; $name is the name.
 phone-prefix-example = For example { $name }
+# The row at the foot of the list of snippets, of the ways to catch something: its name, read out by a screen reader.
+phone-ways = New snippet
+# In that row: an empty text snippet to write in, with the keyboard up.
+phone-write = Write
+# The camera screen: the round button that takes a photograph, read out by a screen reader.
+phone-camera-shutter = Take a photograph
+# The camera screen: how many photographs have been taken since it was opened.
+phone-camera-count = { $count ->
+    [one] { $count } photograph
+   *[other] { $count } photographs
+}
+# The camera screen: the last photograph taken, shown small; pressed, it is shown whole, to be deleted. Read out by a screen reader.
+phone-camera-last = The last photograph
+# The camera screen, where the camera of the app cannot be used: the button that opens the phone's own camera app instead.
+phone-camera-system = Open the camera
+# Said where a photograph could not be taken on the camera screen; what went wrong follows.
+phone-camera-not-taken = The photograph was not taken
+# In the settings, the heading of what is done with photographs before they are kept: photographs taken in the app, chosen, or shared from another app.
+phone-photographs = Photographs
+# The choice under it: photographs are kept as the camera made them.
+phone-photographs-as-they-are = As they are
+# The choice under it: photographs are kept made smaller, as JPEG files of the size and quality set under it.
+phone-photographs-smaller = Smaller
+# Under Smaller: the field for how many pixels the longest side of a photograph made smaller is.
+phone-photographs-longest = Longest side, in pixels
+# Under Smaller: the field for the quality of the JPEG file, 1 to 100.
+phone-photographs-quality = Quality, 1 to 100
+# Under Smaller: that the photograph as it came is not kept beside the smaller one.
+phone-photographs-not-kept = Only the smaller photograph is kept, not the photograph as it came.

@@ -64,7 +64,8 @@ function timeOf(iso: string): string {
 /**
  * What is known of a snippet beside where it came from, in lines: when it
  * was collected, how it came, and of what the document says of it, the
- * program an import was written in, the device, the writer and what was said
+ * program an import was written in, the device, the writer, the app it was
+ * shared from and what was said
  * under it. Reactive, as `t` is.
  */
 export function aboutLines(snippet: SnippetRecord): Line[] {
@@ -79,6 +80,7 @@ export function aboutLines(snippet: SnippetRecord): Line[] {
     lines.push({ key: 'device', name: t('phone-about-device'), value: about.device });
   if (about.writer)
     lines.push({ key: 'writer', name: t('phone-about-writer'), value: about.writer });
+  if (about.app) lines.push({ key: 'app', name: t('phone-about-app'), value: about.app });
   if (about.caption)
     lines.push({ key: 'caption', name: t('phone-about-caption'), value: about.caption });
   return lines;

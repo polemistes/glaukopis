@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const inbox = vi.hoisted(() => ({ takeInbox: vi.fn(), snippetOfThing: vi.fn() }));
-vi.mock('./inbox', () => inbox);
+vi.mock('./inbox', async (original) => ({ ...(await original<object>()), ...inbox }));
 
 const opened = vi.hoisted(() => ({ open: vi.fn(), current: null as unknown }));
 vi.mock('$lib/notebook/open.svelte', () => ({ theNotebook: opened }));
@@ -38,48 +38,49 @@ afterEach(() => {
 
 describe('what the Android part says was asked', () => {
   it('is read from a string of JSON', () => {
-    expect(readAsked('{"arrived":["a","b"],"note":true}')).toEqual({
-      arrived: ['a', 'b'],
+    expect(readAsked('{"kept":{"a":"Chrome","b":""},"note":true}')).toEqual({
+      kept: { a: 'Chrome', b: '' },
       note: true,
     });
   });
 
   it('is read from the thing itself', () => {
-    expect(readAsked({ arrived: ['a'], note: false })).toEqual({ arrived: ['a'], note: false });
+    expect(readAsked({ kept: { a: '' }, note: false })).toEqual({ kept: { a: '' }, note: false });
   });
 
   it('leaves out what is not told', () => {
-    expect(readAsked('{}')).toEqual({ arrived: [], note: false });
-    expect(readAsked('{"arrived":["a"]}')).toEqual({ arrived: ['a'], note: false });
-    expect(readAsked('{"note":true}')).toEqual({ arrived: [], note: true });
+    expect(readAsked('{}')).toEqual({ kept: {}, note: false });
+    expect(readAsked('{"kept":{"a":"Files"}}')).toEqual({ kept: { a: 'Files' }, note: false });
+    expect(readAsked('{"note":true}')).toEqual({ kept: {}, note: true });
   });
 
-  it('takes the strings of the list, and a snippet only where it says true', () => {
-    expect(readAsked({ arrived: ['a', 1, null, {}, 'b'], note: 'true' })).toEqual({
-      arrived: ['a', 'b'],
+  it('takes the things whose app is words, and a snippet only where it says true', () => {
+    expect(readAsked({ kept: { a: 'Chrome', b: 1, c: null, d: '' }, note: 'true' })).toEqual({
+      kept: { a: 'Chrome', d: '' },
       note: false,
     });
-    expect(readAsked({ arrived: 'a', note: 1 })).toEqual({ arrived: [], note: false });
+    expect(readAsked({ kept: ['a'], note: 1 })).toEqual({ kept: {}, note: false });
+    expect(readAsked({ kept: 'a' })).toEqual({ kept: {}, note: false });
   });
 
   it('is nothing asked where it is anything else', () => {
     for (const said of ['not json', '', '[1]', '"text"', '3', 'null', [], 3, true, null, undefined])
-      expect(readAsked(said), String(said)).toEqual({ arrived: [], note: false });
+      expect(readAsked(said), String(said)).toEqual({ kept: {}, note: false });
   });
 });
 
 describe('answering what was asked', () => {
   it('takes the inbox in whatever was asked', async () => {
-    await answer({ arrived: [], note: false });
+    await answer({ kept: {}, note: false });
     expect(inbox.takeInbox).toHaveBeenCalledTimes(1);
     expect(places.current).toEqual({ at: 'notes' });
   });
 
-  it('makes a new snippet in the box that receives, with no tag, so that Back from it stays in the app', async () => {
+  it('makes a new snippet in the box that receives, with no tag, from which Back leaves the app', async () => {
     const box = notebook.addBox('Ideas');
     notebook.receiveIn(box);
     const before = notebook.list.length;
-    await answer({ arrived: [], note: true });
+    await answer({ kept: {}, note: true });
     expect(notebook.list).toHaveLength(before + 1);
     const here = places.current;
     expect(here).toMatchObject({ at: 'note', fresh: true });
@@ -91,7 +92,7 @@ describe('answering what was asked', () => {
     expect(leave).not.toHaveBeenCalled();
     places.back();
     expect(places.current).toEqual({ at: 'notes' });
-    expect(leave).not.toHaveBeenCalled();
+    expect(leave).toHaveBeenCalledTimes(1);
   });
 
   it('asks the Android part for the keyboard once a new snippet asked for is shown, since no touch brought it', async () => {
@@ -99,7 +100,7 @@ describe('answering what was asked', () => {
     const keyboard = vi.fn();
     window.glaukopisAndroid = { ground: () => {}, leave, asked, photographed: () => {}, keyboard };
     try {
-      await answer({ arrived: [], note: true });
+      await answer({ kept: {}, note: true });
       expect(keyboard).not.toHaveBeenCalled();
       vi.advanceTimersByTime(1000);
       expect(keyboard).toHaveBeenCalledTimes(1);
@@ -113,7 +114,7 @@ describe('answering what was asked', () => {
     inbox.takeInbox.mockImplementation(async () => order.push('taken'));
     const before = notebook.list.length;
     notebook.undoManager.clear();
-    await answer({ arrived: [], note: true });
+    await answer({ kept: {}, note: true });
     expect(order).toEqual(['taken']);
     expect(notebook.list).toHaveLength(before + 1);
     // One step of its own: a change after it is not undone with it.
@@ -127,77 +128,74 @@ describe('answering what was asked', () => {
   it('makes no snippet where the notebook cannot be read', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     opened.open.mockRejectedValue(new Error('unreadable'));
-    await answer({ arrived: [], note: true });
+    await answer({ kept: {}, note: true });
     expect(places.current).toEqual({ at: 'notes' });
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
 
-  it('shows the snippet of a thing that arrived, after the inbox was taken in, and without the keyboard', async () => {
-    const snippet = notebook.addSnippet({ seen: false });
+  it('shows nothing of what was shared, and says the app it came from of what was made of it once the inbox was taken in', async () => {
+    const snippet = notebook.addTextSnippet({ seen: false });
     const order: string[] = [];
     inbox.takeInbox.mockImplementation(async () => {
       order.push('taken');
       takesIn({ 'thing-a': snippet });
     });
-    await answer({ arrived: ['thing-a'], note: false });
+    await answer({ kept: { 'thing-a': 'Chrome' }, note: false });
     expect(order).toEqual(['taken']);
-    expect(places.current).toEqual({ at: 'note', snippet });
-    // Back from it puts the app behind the others, the app shared from is in front again.
-    places.back();
-    expect(places.current).toEqual({ at: 'notes' });
-    expect(leave).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows the last of the things that arrived of which a snippet was made', async () => {
-    const first = notebook.addSnippet();
-    const second = notebook.addSnippet();
-    takesIn({ 'thing-a': first, 'thing-b': second });
-    await answer({ arrived: ['thing-a', 'thing-b', 'thing-none'], note: false });
-    expect(places.current).toEqual({ at: 'note', snippet: second });
-  });
-
-  it('changes nothing where no snippet was made of the thing', async () => {
-    await answer({ arrived: ['thing-none'], note: false });
     expect(places.current).toEqual({ at: 'notes' });
     expect(places.depth).toBe(1);
     expect(leave).not.toHaveBeenCalled();
+    expect(notebook.snippet(snippet)!.about.app).toBe('Chrome');
+    // It is no step of undo.
+    expect(notebook.canUndo).toBe(true);
+    notebook.undo();
+    expect(notebook.snippet(snippet)).toBeUndefined();
   });
 
-  it('changes nothing where the snippet made of the thing is not there any more', async () => {
-    const gone = notebook.addSnippet();
-    notebook.deleteSnippets([gone]);
-    takesIn({ 'thing-a': gone });
-    await answer({ arrived: ['thing-a'], note: false });
+  it('says the app of each snippet in the stack a thing shared became', async () => {
+    const a = notebook.addTextSnippet();
+    const b = notebook.addTextSnippet();
+    const stack = notebook.stack([a, b])!;
+    takesIn({ 'thing-a': stack });
+    await answer({ kept: { 'thing-a': 'Files' }, note: false });
+    expect(notebook.snippet(a)!.about.app).toBe('Files');
+    expect(notebook.snippet(b)!.about.app).toBe('Files');
+  });
+
+  it('says no app where none was said, or no snippet was made of the thing', async () => {
+    const snippet = notebook.addTextSnippet();
+    takesIn({ 'thing-a': snippet });
+    await answer({ kept: { 'thing-a': '', 'thing-none': 'Chrome' }, note: false });
+    expect(notebook.snippet(snippet)!.about.app).toBeUndefined();
     expect(places.current).toEqual({ at: 'notes' });
   });
 
   it('answers two things asked at once one after the other', async () => {
     let free: () => void = () => {};
-    const snippet = notebook.addSnippet();
+    const snippet = notebook.addTextSnippet();
     inbox.takeInbox
       .mockImplementationOnce(() => new Promise<void>((resolve) => (free = resolve)))
       .mockResolvedValueOnce(undefined);
     takesIn({ 'thing-a': snippet });
-    const first = answer({ arrived: [], note: true });
-    const second = answer({ arrived: ['thing-a'], note: false });
+    const first = answer({ kept: {}, note: true });
+    const second = answer({ kept: { 'thing-a': 'Chrome' }, note: false });
     await vi.waitFor(() => expect(inbox.takeInbox).toHaveBeenCalledTimes(1));
     // The second waits for the first.
     expect(places.current).toEqual({ at: 'notes' });
+    expect(notebook.snippet(snippet)!.about.app).toBeUndefined();
     free();
     await Promise.all([first, second]);
     expect(inbox.takeInbox).toHaveBeenCalledTimes(2);
-    expect(places.current).toEqual({ at: 'note', snippet });
-    // The snippet asked for is under it, which the arrow then shows.
-    places.up();
     expect(places.current).toMatchObject({ at: 'note', fresh: true });
+    expect(notebook.snippet(snippet)!.about.app).toBe('Chrome');
   });
 
   it('is answered by a hook of the scripts as the Android part would ask it', async () => {
-    const snippet = notebook.addSnippet();
+    const snippet = notebook.addTextSnippet();
     takesIn({ 'thing-a': snippet });
-    await phoneHooks.asked({ arrived: ['thing-a'] });
-    expect(places.current).toEqual({ at: 'note', snippet });
+    await phoneHooks.asked({ kept: { 'thing-a': 'Chrome' } });
+    expect(notebook.snippet(snippet)!.about.app).toBe('Chrome');
     await phoneHooks.asked({});
     expect(inbox.takeInbox).toHaveBeenCalledTimes(2);
   });
@@ -205,14 +203,13 @@ describe('answering what was asked', () => {
 
 describe('asking the Android part', () => {
   it('answers what it says, which it forgets once told', async () => {
-    const snippet = notebook.addSnippet();
-    takesIn({ 'thing-a': snippet });
-    asked.mockReturnValueOnce('{"arrived":["thing-a"]}').mockReturnValue('{}');
+    asked.mockReturnValueOnce('{"note":true}').mockReturnValue('{}');
     await takeAsked();
-    expect(places.current).toEqual({ at: 'note', snippet });
+    expect(places.current).toMatchObject({ at: 'note', fresh: true });
+    const size = notebook.list.length;
     await takeAsked();
     expect(inbox.takeInbox).toHaveBeenCalledTimes(2);
-    expect(places.current).toEqual({ at: 'note', snippet });
+    expect(notebook.list).toHaveLength(size);
   });
 
   it('takes the inbox in all the same where the Android part cannot be asked', async () => {

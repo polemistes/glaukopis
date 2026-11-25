@@ -315,6 +315,17 @@ export const notebookTakePiece = (ticket: string, name: string, content: string)
 export const notebookTakeWhole = (ticket: string, name: string) =>
   call<NotebookFile>('notebook_take_whole', { ticket, name });
 
+/** What a file says of itself, apart from the file: what `notebookTakeFacts` gives. */
+export type NotebookFacts = Omit<NotebookFile, 'file' | 'shown'>;
+
+/**
+ * What the file sent under a ticket says of itself, read under the name
+ * given; what was sent is thrown away, and nothing is taken in (the phone,
+ * of the head of a photograph it makes smaller).
+ */
+export const notebookTakeFacts = (ticket: string, name: string) =>
+  call<NotebookFacts>('notebook_take_facts', { ticket, name });
+
 /** What was sent under a ticket, thrown away. */
 export const notebookTakeDropped = (ticket: string) =>
   call<void>('notebook_take_dropped', { ticket });

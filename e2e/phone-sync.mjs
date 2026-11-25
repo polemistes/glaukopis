@@ -319,7 +319,7 @@ try {
   await toSettings(phone);
   await phone.waitUntil(`return !!window.__glaukopisPhone`, 8000, 'the hooks of the page');
   const headings = await phone.exec(`return Array.from(document.querySelectorAll('[data-phone-settings] h2')).map((h) => h.textContent.trim())`);
-  check('the settings say Synchronization, Snippets, Language, Colours and About, in that order', headings.join(' | ') === 'Synchronization | Snippets | Language | Colours | About', headings.join(' | '));
+  check('the settings say Synchronization, Snippets, Photographs, Language, Colours and About, in that order', headings.join(' | ') === 'Synchronization | Snippets | Photographs | Language | Colours | About', headings.join(' | '));
   check('the top row says Settings and has Back', (await phone.exec(`return document.querySelector('[data-phone-bar]')?.textContent ?? ''`)).includes('Settings') && (await phone.exists('[data-phone-back]')));
   await phone.screenshot('phone-sync-1-settings');
 

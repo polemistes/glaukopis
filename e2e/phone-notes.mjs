@@ -574,6 +574,9 @@ try {
     fresh.name,
   );
   check('and lies in the box that receives', fresh.box === 'Birds', fresh.box);
+  // Something is written in it: one left empty is not kept (stage 5 of the plan for Snippets).
+  await phone.keys('An idea');
+  await sleep(400);
   await phone.click('[data-phone-back]');
   await phone.waitFor('[data-phone-row]', 5000);
   const [newest] = await rows(phone);

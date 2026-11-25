@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The camera screen of the page's own (stage 5 of the plan for
+         Snippets): the web view's camera, whose leave wry's chrome client
+         asks of the writer at run time, once, when the camera is first
+         opened. A phone without a camera may have the app all the same:
+         Photograph then hands over to the system's camera app, if any. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <!-- The phone's camera app, which takes a photograph for a note: since
-         Android 11 an app must say which others it means to ask, or it is
-         told there are none, and the web view then shows the picker of
-         pictures instead. The camera app asks for nothing on this app's
-         behalf: there is no permission for the camera here. -->
+    <!-- The phone's camera app, which takes a photograph where the camera
+         screen cannot: since Android 11 an app must say which others it
+         means to ask, or it is told there are none, and the web view then
+         shows the picker of pictures instead. -->
     <queries>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
@@ -32,10 +38,12 @@
              that task's first intent, and Android takes a second share
              or New snippet equal to it in all but its words as asking only
              for the task to be brought to the front, and starts nothing
-             (found on the emulator). -->
+             (found on the emulator). It is drawn as nothing: a thing
+             shared is kept with the app it came from in view. -->
         <activity
             android:name=".StartActivity"
             android:label="@string/main_activity_title"
+            android:theme="@style/Theme.glaukopis_phone.Start"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="true">

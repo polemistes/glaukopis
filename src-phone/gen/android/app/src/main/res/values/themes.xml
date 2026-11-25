@@ -3,4 +3,14 @@
     <style name="Theme.glaukopis_phone" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
     </style>
+    <!-- What StartActivity is drawn with: nothing, so that a thing shared
+         from another app is kept with that app in view and nothing of
+         Glaukopis opens (stage 5 of the plan for Snippets); what it shows
+         where the web view will not do has a ground of its own. -->
+    <style name="Theme.glaukopis_phone.Start">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

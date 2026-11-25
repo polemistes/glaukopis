@@ -12,8 +12,10 @@
 // Android waits longer), the snippet is in the computer's notebook, and the log
 // of that run in the app's folder says the round had no window. Once more
 // with the page ended by removing its task, as an app swiped out of the
-// recent ones ends. Then the role taking over: a file of 40 MB shared by
-// taps, the network made slow, Home, the process ended, the work run; while
+// recent ones ends. Then the role taking over: a picture of 40 MB shared by
+// taps with the network away, kept at once with nothing opened (stage 5 of
+// docs/plans/snippets-and-stacks.md), the process ended, the network given
+// back slow, the work run; while
 // the log says that the round is under way, the app is started from the
 // launcher: the snippets are shown, no message says that the folder is in use,
 // the log says that the role took what the door had opened, and with the
@@ -23,7 +25,9 @@
 // Screenshots in e2e/output/android-closed-<n>-<what>.png.
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, statSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, freePort, root } from '../harness.mjs';
@@ -40,6 +44,42 @@ import {
   tap,
   until,
 } from './device.mjs';
+
+/** A PNG of `width` by `height` pixels at random, kept without pressing: some 40 MB that a web view can show. */
+function bigPicture(width, height) {
+  const table = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (bytes) => {
+    let c = 0xffffffff;
+    for (const b of bytes) c = table[(c ^ b) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([length, body, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const raw = Buffer.alloc(height * (1 + width * 3));
+  randomBytes(raw.length).copy(raw);
+  for (let y = 0; y < height; y++) raw[y * (1 + width * 3)] = 0;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(raw, { level: 0 })),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -152,16 +192,19 @@ try {
   check('with the page ended by removing its task, the note is on the computer all the same', await arrives(desk, 'Sent after the app was swiped away'));
 
   // ---- 3. the role takes over a round under way ----
-  await shell('dd if=/dev/urandom of=/sdcard/Download/forty.bin bs=1048576 count=40 2>/dev/null');
-  await shell('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/forty.bin');
-  await shareFile('forty.bin');
-  await until(async () => (await shell('dumpsys activity activities | grep -m1 topResumedActivity')).includes(PACKAGE), 'the app on the note shared', 30000);
-  await sleep(3000);
-  // The network taken away before the app leaves the front, so that the
-  // round Android is asked for then waits, and the process can be ended:
-  // Android ends no process while work of it runs.
+  // A picture of some 40 MB, its pixels at random and kept without pressing,
+  // shared with the network taken away, so that the round Android is asked
+  // for after it waits: a thing shared is kept at once with nothing opened
+  // (stage 5 of docs/plans/snippets-and-stacks.md), and the process ended.
+  const forty = bigPicture(3600, 3880);
+  const scratch = mkdtempSync(join(tmpdir(), 'glaukopis-android-closed-'));
+  writeFileSync(join(scratch, 'forty.png'), forty);
+  await adb('push', join(scratch, 'forty.png'), '/sdcard/Download/forty.png');
   await shell('cmd connectivity airplane-mode enable');
   await sleep(3000);
+  await shareFile('forty.png');
+  await until(async () => (await log()).includes('what was shared was written into the notebook') || null, 'the picture kept', 60000, 2000);
+  await sleep(1500);
   await shell('input keyevent KEYCODE_HOME');
   await sleep(1500);
   await shell(`am kill ${PACKAGE}`);
@@ -185,7 +228,7 @@ try {
   check('the log says the role took what the door had opened', (await log()).includes(TAKEN_OVER));
   await screenshot('closed-1-taken-over');
   await adb('emu', 'network', 'speed', 'full');
-  const forty = await until(async () => {
+  const fortyThere = await until(async () => {
     await invoke(desk, 'sync_now');
     await sleep(3000);
     const found = [];
@@ -193,14 +236,14 @@ try {
       if (!existsSync(at)) return;
       for (const e of readdirSync(at, { withFileTypes: true })) {
         if (e.isDirectory()) walk(join(at, e.name));
-        else if (statSync(join(at, e.name)).size === 40 * 1048576) found.push(e.name);
+        else if (statSync(join(at, e.name)).size === forty.length) found.push(e.name);
       }
     };
     walk(join(desk.dataDir, 'library', 'attachments'));
     return found.length > 0;
   }, 'the file of 40 MB on the computer', 240000, 5000).catch(() => false);
-  check('with the network fast again, the file of 40 MB reaches the computer', forty);
-  await shell('rm -f /sdcard/Download/forty.bin');
+  check('with the network fast again, the picture of 40 MB reaches the computer', fortyThere);
+  await shell('rm -f /sdcard/Download/forty.png');
 } catch (error) {
   check('the script ran to its end', false, error.stack ?? String(error));
 } finally {

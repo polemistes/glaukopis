@@ -10,7 +10,9 @@
    * from outside and what names begin with, are written into the document of
    * the snippets (second round of stage 3 of
    * `docs/plans/snippets-and-stacks.md`), so that a change here is a change on
-   * every device, as one made on a computer is here.
+   * every device, as one made on a computer is here. And what is done with
+   * photographs before they go into the store, as they are or smaller
+   * (stage 5), which is the phone's own and stays on it.
    */
   import { onMount, untrack } from 'svelte';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -19,7 +21,7 @@
   import { nameFor } from '$lib/notebook/model/names';
   import { theNotebook } from '$lib/notebook/open.svelte';
   import { boxName } from '$lib/notebook/page.svelte';
-  import { settings } from '$lib/state/settings.svelte';
+  import { phonePhotographsOf, settings, type PhonePhotographs } from '$lib/state/settings.svelte';
   import SyncSettings from '$lib/sync/SyncSettings.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import TextField from '$lib/ui/TextField.svelte';
@@ -46,6 +48,14 @@
     notebook.checkpoint();
     notebook.receiveIn(box);
     notebook.checkpoint();
+  }
+
+  /** What the phone does with its photographs (`smaller.ts`): a setting of the phone, which stays on it. */
+  const photographs = $derived(settings.value.phonePhotographs);
+
+  /** A part of what is done with photographs changed, the rest kept, each part held to what can be used. */
+  function setPhotographs(change: Partial<PhonePhotographs>) {
+    settings.set('phonePhotographs', phonePhotographsOf({ ...photographs, ...change }));
   }
 
   /** The version of the program, once the shell has said it. */
@@ -111,6 +121,38 @@
         />
       </section>
     {/if}
+
+    <section class="block" data-phone-photographs>
+      <h2>{t('phone-photographs')}</h2>
+      <Segmented
+        value={photographs.smaller ? 'smaller' : 'as-they-are'}
+        label={t('phone-photographs')}
+        options={[
+          { value: 'as-they-are', label: t('phone-photographs-as-they-are') },
+          { value: 'smaller', label: t('phone-photographs-smaller') },
+        ]}
+        onchange={(value: string) => setPhotographs({ smaller: value === 'smaller' })}
+      />
+      {#if photographs.smaller}
+        <TextField
+          value={String(photographs.longest)}
+          label={t('phone-photographs-longest')}
+          type="number"
+          inputmode="numeric"
+          data-phone-photographs-longest
+          onchange={(e) => setPhotographs({ longest: Number(e.currentTarget.value) })}
+        />
+        <TextField
+          value={String(photographs.quality)}
+          label={t('phone-photographs-quality')}
+          type="number"
+          inputmode="numeric"
+          data-phone-photographs-quality
+          onchange={(e) => setPhotographs({ quality: Number(e.currentTarget.value) })}
+        />
+        <p class="hint" data-phone-photographs-not-kept>{t('phone-photographs-not-kept')}</p>
+      {/if}
+    </section>
 
     <section class="block">
       <h2>{t('settings-language')}</h2>

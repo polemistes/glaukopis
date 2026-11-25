@@ -265,6 +265,20 @@ fn take_whole(state: &AppState, ticket: &str, name: &str) -> glaukopis_core::Res
     taken
 }
 
+/// What the file the pieces of a ticket make says of itself, read as a
+/// file of that name is read, and the pieces thrown away: nothing is taken
+/// in. The phone sends the head of a photograph it is to make smaller, so
+/// that what the photograph said of itself is kept with the snippet of the
+/// smaller one, which says nothing (stage 5 of the plan for Snippets).
+#[tauri::command(async)]
+pub fn notebook_take_facts(state: State<'_, AppState>, ticket: String, name: String) -> CommandResult<Facts> {
+    let facts = state.pieces.whole(&ticket).map(|path| notebook::facts_of(&path, &name));
+    if let Err(error) = state.pieces.drop(&ticket) {
+        tracing::warn!(%error, "the pieces of a file read for what it says could not be removed");
+    }
+    Ok(Facts { time: None, ..facts? })
+}
+
 /// Throws away what was sent under a ticket: the page gave the file up.
 #[tauri::command(async)]
 pub fn notebook_take_dropped(state: State<'_, AppState>, ticket: String) -> CommandResult<()> {
@@ -423,7 +437,7 @@ const PICTURE_NAME: &str = "image.png";
 
 /// Takes one thing out of the inbox: its picture, where it has one, into
 /// the store as a picture of a note.
-fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
+pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
     let (collected, picture) = state.inbox.read(id)?;
     // What the plugin cut out is kept as the writer's settings say, which no window is asked for.
     let keep = state.snippet_images();
@@ -880,6 +894,7 @@ mod tests {
                 SharedFile { at: "0".into(), name: "IMG_0001.jpg".into() },
                 SharedFile { at: "1".into(), name: "Letter.pdf".into() },
             ],
+            app: String::new(),
         };
         let put = put(&state.inbox, shared, &from).unwrap();
 

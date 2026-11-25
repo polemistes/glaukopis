@@ -177,6 +177,8 @@ export interface About {
   device?: string;
   /** The writer's name, as the settings have it. Never the email. */
   writer?: string;
+  /** Of what was shared on a phone, the app it was shared from, where Android says it. */
+  app?: string;
   /** Of an image that stood in a figure, or on a page, what was said under it. */
   caption?: string;
   /** Of a photograph, the camera it was taken with, each part where it says. */

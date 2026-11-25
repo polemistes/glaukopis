@@ -18,15 +18,16 @@
 //
 // Then, with the page running and `window.glaukopisAndroid` stood in for by
 // the script (an object that counts how often `leave` and `photographed` are
-// asked): a fourth thing laid into the inbox and asked({ arrived: [its
-// name] }): its snippet is shown, without the cursor in its text; Back (the
-// hook): the snippets, and `leave` was asked once. A snippet opened from the list,
-// a fifth thing arrived: its snippet is shown; the arrow at its head: the snippet
-// from before, and `leave` not asked again; the arrow once more: the snippets.
-// asked({ note: true }): a new text snippet, with the cursor in its text, in
-// the box that receives, named by the time it was made (the second round of
-// stage 3 of docs/plans/snippets-and-stacks.md: a snippet is a text or an
-// image, and a phone has no Files). In that snippet: the seven tools are in
+// asked): a fourth thing laid into the inbox and asked({ kept: { [its name]:
+// 'Chrome' } }), as the Android part tells the page of a thing shared while
+// it runs (stage 5 of docs/plans/snippets-and-stacks.md: kept silently):
+// nothing is shown, the snippets stay, the inbox is empty, and the new snippet
+// is at the top, not looked at, its About saying the app. A snippet opened
+// from the list, a fifth thing kept: the snippet stays shown, and the app is
+// not asked to leave. asked({ note: true }): a new text snippet, with the
+// cursor in its text and Done at its head, in the box that receives, named by
+// the time it was made (a snippet is a text or an image, and a phone has no
+// Files). In that snippet: the seven tools are in
 // the row and within the window; file('plate.png', ...), which is the button
 // Picture: not a figure in the text, but an image snippet beside the snippet,
 // and the message at the foot says Picture added and has Show; file('paper.pdf',
@@ -36,8 +37,27 @@
 // any of them is sent: the store has neither and notebook/taking holds nothing;
 // a photograph handed to the field of the camera, as the camera hands one: an
 // image snippet, and the Android part is told once. Back: the snippets, and
-// `leave` not asked; the list holds the two image snippets, each with its
-// picture small, and the filter's Image shows them alone and Text the others.
+// `leave` asked once, since the snippet was arrived at from outside; the list
+// holds the two image snippets, each with its picture small, and the filter's
+// Image shows them alone and Text the others.
+//
+// The ways of catching, at the foot of the snippets, each pressed and its
+// presses counted (stage 5, *Catching on the phone*): Write, words typed and
+// Done: a text snippet at the top of the list (two presses); Write and Done
+// with nothing written: nothing kept. Photograph with a camera of the script's
+// own of 4000 pixels: the camera screen, the shutter three times and the count
+// says 3 photographs, the last pressed and deleted and the count says 2, the
+// shutter once more, Done: a stack of three image snippets at the top, each
+// said to be photographed (six presses for four photographs, and one for the
+// deleting). Photograph
+// with a camera of 1000 pixels: the system's camera in its place, which the
+// script stands in for (its press counted, its file handed to the field), and a
+// snippet of its photograph at the top of the list; the next Photograph goes to
+// the system's camera at once. Picture: two pictures chosen (the system's
+// choosing stood in for), a stack of two at the top (one press). The setting
+// Photographs made Smaller in the phone's settings, and a photograph of 4000 by
+// 3000 made in the page chosen: the store holds a JPEG of 3000 by 2250; a PNG of
+// 3200 by 100 chosen: the store holds it as it came.
 // An image snippet opened shows its picture, its file under From and how it
 // came under About. The command `notebook_take_files` is refused, as the
 // phone's list holds it. No errors in the page. Then once more at 320 by 568 on
@@ -52,11 +72,17 @@
 // data-phone-picture (the picture of an image snippet), data-phone-back and
 // data-phone-tools; of the row of tools, data-phone-tool (`file`,
 // `photograph`) and the hidden fields data-phone-input="file" and
-// data-phone-input="photograph"; of the filter, data-phone-filter,
+// data-phone-input="photograph"; of the row of ways, data-phone-way (`write`,
+// `photograph`, `picture`) and its hidden fields data-phone-way-input; of a
+// snippet being written, data-phone-done; of the camera screen,
+// data-phone-camera (`open`, `system`), data-phone-shutter,
+// data-phone-camera-count, data-phone-camera-last, data-phone-camera-delete,
+// data-phone-camera-done and data-phone-camera-input; of the settings,
+// data-phone-to-settings and data-phone-photographs; of the filter, data-phone-filter,
 // data-phone-filter-kind (`text`, `image`) and data-phone-filter-done; the
 // messages at the foot, `.toaster .toast` with its `.message`, `.detail` and
-// `button.action`; the hooks of window.__glaukopisPhone: asked, back, file and
-// note.
+// `button.action`; the hooks of window.__glaukopisPhone: asked, back, camera,
+// file and note.
 // Screenshots in e2e/output/phone-collect-<n>-<what>.png.
 
 import { createHash, randomBytes } from 'node:crypto';
@@ -395,35 +421,35 @@ try {
   // The rows with a picture before anything is put beside a snippet: what the shared things made.
   const picturesBefore = new Set((await rows(phone)).filter((r) => r.picture).map((r) => r.id));
 
-  // A thing arrived: its snippet is shown, without the keyboard.
+  // A thing kept while the page runs: nothing is shown, and its snippet is at the top.
   idOfThing.fourth = lay({ text: 'Shared while the page runs', subject: 'A subject' }, new Date().toISOString());
-  await hook(phone, 'asked', { arrived: [idOfThing.fourth] });
+  await hook(phone, 'asked', { kept: { [idOfThing.fourth]: 'Chrome' } });
   await sleep(500);
-  note = await shown(phone);
-  check('a thing arrived: its note is shown', !!note && note.words.includes('Shared while the page runs'), JSON.stringify(note));
-  check('without the cursor in its text', !(await inText(phone)));
+  check('a thing kept while the page runs: nothing is shown, the snippets stay', !(await shown(phone)) && (await phone.exists('[data-phone-notes]')));
   check('and the inbox is empty again', inInbox().length === 0, inInbox().join(', '));
-  await phone.screenshot('phone-collect-3-arrived');
-  await hook(phone, 'back');
-  await phone.waitFor('[data-phone-notes]', 4000);
+  const kept = await until('the snippet of the thing kept', async () => {
+    const now = await rows(phone);
+    return now.length === before + 1 ? now : null;
+  }, 5000).catch(() => []);
+  check('the notes hold the one more, at the top, not looked at', kept.length === before + 1 && kept[0].words.includes('Shared while the page runs') && kept[0].unseen, JSON.stringify(kept[0]));
   let said = await told(phone);
-  check('Back: the notes, and the app was asked to leave once', said.left === 1 && (await phone.exists('[data-phone-notes]')), JSON.stringify(said));
-  check('the notes hold the one more', (await rows(phone)).length === before + 1, String((await rows(phone)).length));
+  check('and the app was not asked to leave', said.left === 0, JSON.stringify(said));
+  await phone.screenshot('phone-collect-3-kept');
+  await openNote(phone, kept[0]?.id ?? '');
+  const app = await phone.exec(`return document.querySelector('[data-phone-known-line="app"] .line-value')?.textContent.trim() ?? null;`);
+  check('its About says the app it was shared from', app === 'Chrome', String(app));
+  await arrow(phone);
 
-  // A snippet opened from the list, a thing arrived over it.
+  // A snippet opened from the list, a thing kept meanwhile: the snippet stays.
   await openNote(phone, onSelection.id);
   idOfThing.fifth = lay({ text: 'Shared over a note', subject: '' }, new Date().toISOString());
-  await hook(phone, 'asked', { arrived: [idOfThing.fifth] });
+  await hook(phone, 'asked', { kept: { [idOfThing.fifth]: '' } });
   await sleep(500);
   note = await shown(phone);
-  check('a thing arrived over a note: its note is shown', !!note && note.words.includes('Shared over a note'), JSON.stringify(note));
+  check('a thing kept over a snippet: the snippet stays shown', note?.id === onSelection.id, JSON.stringify(note));
+  check('and the inbox is empty again', inInbox().length === 0, inInbox().join(', '));
   await arrow(phone);
-  note = await shown(phone);
-  check('the arrow shows the note from before', note?.id === onSelection.id, JSON.stringify(note));
-  said = await told(phone);
-  check('and the app was not asked to leave again', said.left === 1, JSON.stringify(said));
-  await arrow(phone);
-  check('the arrow once more: the notes', await phone.exists('[data-phone-notes]'));
+  check('the arrow: the notes', await phone.exists('[data-phone-notes]'));
 
   // A new snippet asked for from outside, and what is put beside it.
   await hook(phone, 'asked', { note: true });
@@ -437,6 +463,7 @@ try {
     JSON.stringify(note),
   );
   check('and says how it came: Written', note.way === 'Written', String(note.way));
+  check('it has Done at its head', await phone.exists('[data-phone-done]'));
   await phone.screenshot('phone-collect-4-new-note');
 
   const row = await toolRow(phone);
@@ -522,7 +549,7 @@ try {
   await hook(phone, 'back');
   await phone.waitFor('[data-phone-notes]', 4000);
   said = await told(phone);
-  check('Back from the new note: the notes, and the app was not asked to leave', said.left === 1 && (await phone.exists('[data-phone-notes]')), JSON.stringify(said));
+  check('Back from the new snippet asked for from outside: the app was asked to leave once', said.left === 1 && (await phone.exists('[data-phone-notes]')), JSON.stringify(said));
 
   // The two image snippets are in the list, each with its picture small.
   const withPictures = await until('the two image snippets in the list', async () => {
@@ -571,6 +598,179 @@ try {
   await phone.click('[data-phone-filter-kind="image"]');
   await phone.click('[data-phone-filter-done]');
   await sleep(300);
+
+  // ---- 2b. the ways of catching, at the foot of the snippets ----
+  // The system's choosing and camera, which no script can drive, are stood in
+  // for: a press of a hidden field of files is counted and opens nothing, and
+  // the files are handed to the field as the system hands them.
+  await phone.exec(`window.__systemOpened = [];
+    HTMLInputElement.prototype.click = function () {
+      if (this.type === 'file') window.__systemOpened.push(this.dataset.phoneWayInput ?? (this.hasAttribute('data-phone-camera-input') ? 'camera' : this.dataset.phoneInput ?? ''));
+    };
+    return true;`);
+  const systemOpened = () => phone.exec(`return [...window.__systemOpened];`);
+  const hand = (selector, files) =>
+    phone.execAsync(
+      `const data = new DataTransfer();
+       for (const [name, type, b64] of arguments[1]) {
+         const bytes = b64 ? Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)) : await window.__made[name];
+         data.items.add(new File([bytes], name, { type }));
+       }
+       const field = document.querySelector(arguments[0]);
+       field.files = data.files;
+       field.dispatchEvent(new Event('change', { bubbles: true }));
+       return true;`,
+      selector,
+      files,
+    );
+  let presses = 0;
+  const press = async (selector) => {
+    await phone.click(selector);
+    presses++;
+    await sleep(250);
+  };
+  const top = async () => (await allRows(phone))[0];
+  await until('the messages gone', async () => (await toasts(phone)).length === 0, 15000).catch(() => {});
+
+  // Write: words, Done.
+  const rowsBefore = (await allRows(phone)).length;
+  presses = 0;
+  await press('[data-phone-way="write"]');
+  await phone.waitFor('[data-phone-note] [data-phone-done]', 5000);
+  check('Write: a new snippet with the cursor in its text', await until('the cursor', () => inText(phone), 4000).catch(() => false));
+  await phone.keys('Caught by Write');
+  await sleep(400);
+  await press('[data-phone-done]');
+  await phone.waitFor('[data-phone-notes]', 4000);
+  let first = await top();
+  const writePresses = presses;
+  check('Done: the snippets, the one written at the top', first && !first.stack && (await rows(phone))[0]?.words.includes('Caught by Write'), JSON.stringify(first));
+  check('Write takes two presses: Write and Done', writePresses === 2, String(writePresses));
+
+  // Write, Done, nothing written: nothing kept.
+  await press('[data-phone-way="write"]');
+  await phone.waitFor('[data-phone-note] [data-phone-done]', 5000);
+  await press('[data-phone-done]');
+  await phone.waitFor('[data-phone-notes]', 4000);
+  await sleep(400);
+  check('one left empty is not kept', (await allRows(phone)).length === rowsBefore + 1, String((await allRows(phone)).length));
+
+  // Photograph, with a camera of the script's own of 4000 pixels.
+  await hook(phone, 'camera', 4000);
+  presses = 0;
+  await press('[data-phone-way="photograph"]');
+  await phone.waitFor('[data-phone-camera="open"]', 5000);
+  await press('[data-phone-shutter]');
+  await press('[data-phone-shutter]');
+  await press('[data-phone-shutter]');
+  const count = () => phone.exec(`return document.querySelector('[data-phone-camera-count]')?.textContent.trim() ?? '';`);
+  check('the camera screen counts three photographs, the last shown small', (await count()) === '3 photographs' && (await phone.exists('[data-phone-camera-last] img')), await count());
+  await phone.screenshot('phone-collect-9-camera');
+  await phone.click('[data-phone-camera-last]');
+  await phone.waitFor('[data-phone-camera-looking]', 3000);
+  await phone.click('[data-phone-camera-delete]');
+  await sleep(300);
+  check('the last looked at and deleted: two', (await count()) === '2 photographs', await count());
+  await press('[data-phone-shutter]');
+  await press('[data-phone-camera-done]');
+  await phone.waitFor('[data-phone-notes]', 4000);
+  const photographPresses = presses;
+  first = await until('a stack at the top', async () => {
+    const r = await top();
+    return r?.stack ? r : null;
+  }, 10000).catch(() => null);
+  check('Done: a stack of the photographs at the top of the list', !!first, JSON.stringify(first));
+  if (first) {
+    await phone.click(`[data-phone-stack-row="${first.id}"]`);
+    await phone.waitFor(`[data-phone-stack="${first.id}"] [data-phone-row]`, 5000);
+    await sleep(300);
+    const inCamera = await rows(phone);
+    check('the stack holds three image snippets', inCamera.length === 3 && inCamera.every((r) => r.picture), JSON.stringify(inCamera));
+    await openNote(phone, inCamera[0].id);
+    note = await shown(phone);
+    check('each says it was photographed', note.way === 'Photographed', String(note.way));
+    await arrow(phone);
+    await arrow(phone);
+    await phone.waitFor('[data-phone-notes]', 4000);
+  }
+  check('Photograph takes one press, one for each photograph and one to end: six for four, the deleting apart', photographPresses === 6, String(photographPresses));
+
+  // Photograph, with a camera too small: the system's camera in its place.
+  await hook(phone, 'camera', 1000);
+  presses = 0;
+  await press('[data-phone-way="photograph"]');
+  await phone.waitFor('[data-phone-camera="system"]', 5000);
+  check('a camera too small: the system’s camera is opened in its place', (await systemOpened()).at(-1) === 'camera', JSON.stringify(await systemOpened()));
+  await phone.screenshot('phone-collect-10-system-camera');
+  await hand('[data-phone-camera-input]', [['IMG_0001.png', 'image/png', makePng(8, 8, [10, 200, 220]).toString('base64')]]);
+  await phone.waitFor('[data-phone-notes]', 4000);
+  first = await until('the photograph at the top', async () => {
+    const r = (await rows(phone))[0];
+    return r?.picture && (await top())?.id === r.id ? r : null;
+  }, 8000).catch(() => null);
+  check('its photograph is an image snippet at the top of the list', !!first, JSON.stringify(first));
+  const opened = (await systemOpened()).length;
+  await press('[data-phone-way="photograph"]');
+  check('the next Photograph opens the system’s camera at once, from the list', (await systemOpened()).length === opened + 1 && (await phone.exists('[data-phone-notes]')), JSON.stringify(await systemOpened()));
+  await hook(phone, 'camera', null);
+
+  // Picture: two chosen at once.
+  presses = 0;
+  await press('[data-phone-way="picture"]');
+  check('Picture opens the system’s choosing', (await systemOpened()).at(-1) === 'picture', JSON.stringify(await systemOpened()));
+  await hand('[data-phone-way-input="picture"]', [
+    ['one.png', 'image/png', makePng(8, 8, [250, 10, 10]).toString('base64')],
+    ['two.png', 'image/png', makePng(8, 8, [10, 250, 10]).toString('base64')],
+  ]);
+  first = await until('a stack of two at the top', async () => {
+    const r = await top();
+    return r?.stack && r.id !== first?.id ? r : null;
+  }, 10000).catch(() => null);
+  check('two pictures chosen: a stack of two at the top of the list', !!first, JSON.stringify(first));
+  check('Picture takes one press, then the system’s choosing', presses === 1, String(presses));
+
+  // The setting Photographs: Smaller, and a photograph of 4000 by 3000 chosen.
+  await phone.click('[data-phone-to-settings]');
+  await phone.waitFor('[data-phone-photographs]', 4000);
+  await phone.exec(`[...document.querySelectorAll('[data-phone-photographs] [role="radio"]')].find((b) => b.textContent.trim() === 'Smaller').click(); return true;`);
+  await sleep(300);
+  check('Smaller says that the photograph as it came is not kept', await phone.exists('[data-phone-photographs-not-kept]'));
+  await phone.screenshot('phone-collect-11-photographs');
+  await arrow(phone);
+  await phone.waitFor('[data-phone-notes]', 4000);
+  await phone.execAsync(`const canvas = document.createElement('canvas');
+    canvas.width = 4000; canvas.height = 3000;
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#357'; c.fillRect(0, 0, 4000, 3000); c.fillStyle = '#c84'; c.fillRect(500, 500, 1000, 800);
+    window.__made = { 'big.jpg': new Promise((done) => canvas.toBlob(async (b) => done(new Uint8Array(await b.arrayBuffer())), 'image/jpeg', 0.95)) };
+    await window.__made['big.jpg'];
+    return true;`);
+  const storedBefore = new Set(filesUnder(store));
+  await press('[data-phone-way="picture"]');
+  await hand('[data-phone-way-input="picture"]', [['big.jpg', 'image/jpeg', null]]);
+  const newer = await until('the smaller photograph in the store', async () => {
+    const now = filesUnder(store).filter((f) => !storedBefore.has(f));
+    return now.length ? now : null;
+  }, 15000).catch(() => []);
+  const jpegSize = (bytes) => {
+    for (let i = 2; i + 9 < bytes.length; ) {
+      if (bytes[i] !== 0xff) return null;
+      const marker = bytes[i + 1];
+      const length = bytes.readUInt16BE(i + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+        return { width: bytes.readUInt16BE(i + 7), height: bytes.readUInt16BE(i + 5) };
+      i += 2 + length;
+    }
+    return null;
+  };
+  const sizes = newer.map((f) => jpegSize(readFileSync(f)));
+  check('Smaller: the store holds a JPEG of 3000 by 2250, and not the photograph as it came', newer.length === 1 && sizes[0]?.width === 3000 && sizes[0]?.height === 2250, JSON.stringify(sizes));
+  const wide = makePng(3200, 100, [90, 90, 90]);
+  await press('[data-phone-way="picture"]');
+  await hand('[data-phone-way-input="picture"]', [['wide.png', 'image/png', wide.toString('base64')]]);
+  await until('the PNG in the store', async () => existsSync(join(store, sha(wide).slice(0, 2), sha(wide))), 10000).catch(() => {});
+  check('a PNG is kept as it came', existsSync(join(store, sha(wide).slice(0, 2), sha(wide))), sha(wide));
+  await phone.screenshot('phone-collect-12-caught');
 
   // ---- 3. the commands of the computer ----
   const refused = await tryInvoke(phone, 'notebook_take_files', { paths: [] });

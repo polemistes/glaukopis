@@ -6,4 +6,8 @@
     <string name="new_note">Ny snutt</string>
     <!-- Androids lille melding der ingenting av det som ble delt kunne legges i Snutter; kjernens ord følger etter et kolon der det er noen. -->
     <string name="shared_not_taken">Glaukopis kunne ikke ta imot dette</string>
+    <!-- Androids lille melding der det som ble delt, ble tatt vare på i Snutter, med appen det kom fra fortsatt i synet. -->
+    <string name="shared_added">Lagt i Snutter</string>
+    <!-- Androids lille melding der en fil som ble delt, ikke er et bilde: den tas ikke vare på, siden en telefon ikke har Filer. -->
+    <string name="shared_only_pictures">Bare bilder og ord kan legges til</string>
 </resources>
