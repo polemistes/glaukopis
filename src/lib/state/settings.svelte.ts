@@ -6,6 +6,7 @@ import {
   type Settings,
 } from '$lib/api/system';
 import type { KindFamily, Look } from '$lib/api/documents';
+import type { SnippetImages } from '$lib/api/notebook';
 import type { Person } from '$lib/project/model/types';
 import type { Camera } from '$lib/ui/camera';
 import { recentEmojisOf } from '$lib/ui/emoji';
@@ -145,6 +146,26 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
   };
 }
 
+/** The quality a JPEG is made at where the writer has chosen JPEG and set none. */
+export const JPEG_QUALITY = 90;
+
+/**
+ * What the images Glaukopis cuts out are kept as, as it was kept, read with
+ * care: PNG unless JPEG was chosen, and a quality from 1 to 100, 90 where
+ * none is kept. The quality is kept while PNG is chosen, so that choosing
+ * JPEG again has it as it was.
+ */
+export function snippetImagesOf(kept: unknown): SnippetImages {
+  const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
+    Record<keyof SnippetImages, unknown>
+  >;
+  const quality =
+    typeof k.quality === 'number' && Number.isFinite(k.quality)
+      ? Math.min(100, Math.max(1, Math.round(k.quality)))
+      : JPEG_QUALITY;
+  return { format: k.format === 'jpeg' ? 'jpeg' : 'png', quality };
+}
+
 /** How the diagram numbers its boxes (record 0083): as the document prints the headings, every element from the element in view, or not at all. */
 export type DiagramNumbers = 'printed' | 'tree' | 'hidden';
 
@@ -196,6 +217,12 @@ export interface MoreSettings {
    * Shift+Enter makes the other.
    */
   enterBreaks: 'paragraph' | 'line';
+  /**
+   * What the images Glaukopis cuts out, a part of a page or of a picture,
+   * are kept as: PNG, unless JPEG is chosen, with its quality. What came as
+   * a file is kept as it came.
+   */
+  snippetImages: SnippetImages;
 }
 
 export type AllSettings = Settings & MoreSettings;
@@ -238,6 +265,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,
   enterBreaks: kept.enterBreaks === 'line' ? 'line' : 'paragraph',
+  snippetImages: snippetImagesOf(kept.snippetImages),
 });
 
 /**

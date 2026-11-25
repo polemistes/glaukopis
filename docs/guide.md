@@ -1712,14 +1712,24 @@ so first; or removes it from all snippets.
 
 ### The settings of Snippets
 
-**Snippets**, in the settings, has two things, kept with the snippets so
-that they are the same on every device that has them:
+**Snippets**, in the settings, has three things. The first two are kept with
+the snippets so that they are the same on every device that has them:
 
 - **Snippets from outside come into**: the box that receives, as its menu
   says it.
 - **Names begin with**: what the name of a snippet made without one begins
   with, before its time; nothing, and the name is the time alone. Under the
   field stands a name as it would be made now.
+
+The third is a setting like the others, and goes with you to every computer:
+
+- **Images cut out are kept as**: **PNG**, which loses nothing, or **JPEG**,
+  which is smaller, with its **Quality** from 1 to 100 (90 until you set
+  another). It reaches what Glaukopis makes of a picture: a part of a page cut
+  out by the plugin or marked in a file you read, and the copy made of a GIF or
+  a TIFF to show it. What came as a file is kept as it came. What is kept
+  already is not changed, and where a JPEG would be larger than the PNG, the
+  PNG stays.
 
 ### The surface
 

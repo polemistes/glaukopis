@@ -8,6 +8,8 @@
    */
   import { onMount, untrack } from 'svelte';
   import { t } from '$lib/i18n';
+  import { settings } from '$lib/state/settings.svelte';
+  import Segmented from '$lib/ui/Segmented.svelte';
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { nameFor } from './model/names';
@@ -37,10 +39,25 @@
     notebook?.setPrefix(prefix);
     prefix = notebook?.prefix ?? prefix;
   }
+
+  // What the images cut out are kept as: PNG, or JPEG with its quality, typed and kept when the field is left.
+  const images = $derived(settings.value.snippetImages);
+  let quality = $state(String(untrack(() => settings.value.snippetImages.quality)));
+  $effect(() => {
+    const now = String(images.quality);
+    untrack(() => (quality = now));
+  });
+
+  function keepQuality() {
+    const typed = Number.parseInt(quality, 10);
+    const next = Number.isFinite(typed) ? Math.min(100, Math.max(1, typed)) : images.quality;
+    quality = String(next);
+    if (next !== images.quality) settings.set('snippetImages', { ...images, quality: next });
+  }
 </script>
 
-{#if notebook}
-  <div class="snippets" data-snippets-settings>
+<div class="snippets" data-snippets-settings>
+  {#if notebook}
     <Select
       value={notebook.receiving}
       options={boxes}
@@ -59,8 +76,41 @@
         if (e.key === 'Enter') keepPrefix();
       }}
     />
+  {/if}
+  <div class="images" data-snippet-images>
+    <div class="choice">
+      <span class="caption">{t('settings-snippets-images')}</span>
+      <Segmented
+        value={images.format}
+        label={t('settings-snippets-images')}
+        options={[
+          { value: 'png', label: 'PNG' },
+          { value: 'jpeg', label: 'JPEG' },
+        ]}
+        onchange={(format: 'png' | 'jpeg') => settings.set('snippetImages', { ...images, format })}
+      />
+    </div>
+    {#if images.format === 'jpeg'}
+      <div class="quality">
+        <TextField
+          bind:value={quality}
+          label={t('settings-snippets-quality')}
+          type="number"
+          min="1"
+          max="100"
+          step="1"
+          inputmode="numeric"
+          data-snippet-quality
+          onblur={keepQuality}
+          onkeydown={(e: KeyboardEvent) => {
+            if (e.key === 'Enter') keepQuality();
+          }}
+        />
+      </div>
+    {/if}
   </div>
-{:else if theNotebook.failure}
+</div>
+{#if !notebook && theNotebook.failure}
   <p class="failure">{theNotebook.failure}</p>
 {/if}
 
@@ -69,6 +119,27 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px 24px;
+  }
+  .images {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px 24px;
+  }
+  .choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .caption {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .quality {
+    width: 6rem;
   }
   .failure {
     color: var(--ink-3);

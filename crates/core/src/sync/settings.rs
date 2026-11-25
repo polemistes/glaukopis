@@ -54,6 +54,8 @@ pub const FOLLOW: &[&str] = &[
     "enterBreaks",
     "chatReadShown",
     "newVersions",
+    // What the images Glaukopis cuts out are kept as: the writer's to say once, for every computer.
+    "snippetImages",
     // How text is read from scans, apart from what is installed.
     "ocrDpi",
     "ocrLayout",

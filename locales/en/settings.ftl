@@ -156,6 +156,9 @@ settings-data-failed = The folder could not be changed
 settings-snippets = Snippets
 settings-snippets-receives = Snippets from outside come into
 settings-snippets-prefix = Names begin with
+# What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
+settings-snippets-images = Images cut out are kept as
+settings-snippets-quality = Quality
 
 # Firefox: telling Firefox of the helper of the plugin for Firefox (record 0102).
 settings-firefox = Firefox

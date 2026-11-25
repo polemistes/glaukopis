@@ -194,6 +194,41 @@ describe('the settings as they are read', () => {
     expect(writes).toHaveLength(0);
   });
 
+  it('keep the images cut out as PNG unless JPEG was chosen, with a quality of 90 where none is kept', async () => {
+    const read = async (more: object) => {
+      vi.mocked(settingsLoad).mockResolvedValueOnce({
+        settings: { person: 'kept-id', ...more },
+        setAside: null,
+      });
+      await settings.load();
+      return settings.value.snippetImages;
+    };
+    expect(await read({})).toEqual({ format: 'png', quality: 90 });
+    expect(await read({ snippetImages: { format: 'jpeg' } })).toEqual({
+      format: 'jpeg',
+      quality: 90,
+    });
+    expect(await read({ snippetImages: { format: 'jpeg', quality: 60 } })).toEqual({
+      format: 'jpeg',
+      quality: 60,
+    });
+    // Kept while PNG is chosen, so that choosing JPEG again has it as it was.
+    expect(await read({ snippetImages: { format: 'png', quality: 70 } })).toEqual({
+      format: 'png',
+      quality: 70,
+    });
+    // What is no choice is the default, and a quality is held to 1 to 100 as a whole number.
+    expect(await read({ snippetImages: { format: 'gif', quality: 'high' } })).toEqual({
+      format: 'png',
+      quality: 90,
+    });
+    expect((await read({ snippetImages: { format: 'jpeg', quality: 250 } })).quality).toBe(100);
+    expect((await read({ snippetImages: { format: 'jpeg', quality: 0 } })).quality).toBe(1);
+    expect((await read({ snippetImages: { format: 'jpeg', quality: 72.6 } })).quality).toBe(73);
+    expect(await read({ snippetImages: 'jpeg' })).toEqual({ format: 'png', quality: 90 });
+    expect(writes).toHaveLength(0);
+  });
+
   it('whose first writing fails are said to be unsaved, not unread', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.mocked(settingsLoad).mockResolvedValueOnce({ settings: {}, setAside: null });

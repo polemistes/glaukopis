@@ -139,6 +139,9 @@ settings-data-failed = Mappen kunne ikke endres
 settings-snippets = Snutter
 settings-snippets-receives = Snutter utenfra kommer i
 settings-snippets-prefix = Navn begynner med
+# What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
+settings-snippets-images = Bilder som klippes ut lagres som
+settings-snippets-quality = Kvalitet
 
 settings-firefox = Firefox
 settings-firefox-set-up = Firefox er satt opp

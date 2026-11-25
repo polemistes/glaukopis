@@ -158,6 +158,15 @@ export async function onNotebookUpdate(heard: (update: Uint8Array) => void): Pro
 export const notebookTakeFiles = (paths: string[]) =>
   call<TakenFiles>('notebook_take_files', { paths });
 
+/**
+ * What the images Glaukopis cuts out are kept as, the setting `snippetImages`:
+ * PNG, which loses nothing, or JPEG of a quality from 1 to 100.
+ */
+export interface SnippetImages {
+  format: 'png' | 'jpeg';
+  quality: number;
+}
+
 /** Takes an image into the notebook from what it holds, in base64: a picture pasted. */
 export const notebookTakeImage = (name: string, content: string) =>
   call<NotebookFile>('notebook_take_image', { name, content });
