@@ -484,6 +484,8 @@ export interface WentLine {
   here: boolean;
   /** The element it went into last. */
   element?: string;
+  /** Of what became an element, what the element it went into last was called. */
+  called?: string;
 }
 
 /** What became of a snippet: one line to each project and kind, in the order they first went. */
@@ -498,10 +500,16 @@ export function wentLines(went: Went[], projects: ProjectInfo[]): WentLine[] {
       name: info?.name ?? w.name ?? '',
       here: !!info,
       ...(w.element ? { element: w.element } : {}),
+      ...(w.called ? { called: w.called } : {}),
     };
     const before = lines.get(key);
     // The same project and kind are said once, and lead to where it went last.
-    if (before) lines.set(key, { ...before, element: line.element ?? before.element });
+    if (before)
+      lines.set(key, {
+        ...before,
+        element: line.element ?? before.element,
+        called: line.element ? line.called : before.called,
+      });
     else lines.set(key, line);
   }
   return [...lines.values()];

@@ -206,7 +206,9 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
   };
 
   const wentText = (w: Went) =>
-    [words.went(w.what), oneLine(w.name ?? ''), w.when].filter(Boolean).join(' · ');
+    [words.went(w.what), oneLine(w.name ?? ''), oneLine(w.called ?? ''), w.when]
+      .filter(Boolean)
+      .join(' · ');
 
   /** A snippet as a heading of the level given, with its drawer and its pieces. */
   const snippetLines = (snippet: SnippetRecord, level: number): string[] => {

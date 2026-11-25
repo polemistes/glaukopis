@@ -25,6 +25,7 @@
   import { boxName, stackName, type SnippetSelection } from './page.svelte';
   import SnippetList from './SnippetList.svelte';
   import { droppedBefore } from './surface/columns';
+  import WentList from './WentList.svelte';
 
   interface Props {
     notebook: Notebook;
@@ -235,6 +236,11 @@
       <p class="none" data-stack-empty>{t('notebook-stack-empty')}</p>
     {/if}
   </div>
+  {#if stack.went.length}
+    <div class="went">
+      <WentList went={stack.went} />
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -309,6 +315,11 @@
   .body > :global(*) {
     flex: 1;
     min-height: 0;
+  }
+  .went {
+    flex: none;
+    padding: 0 16px 12px;
+    border-top: 1px solid var(--line);
   }
   .none {
     display: flex;
