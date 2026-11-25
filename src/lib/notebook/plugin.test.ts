@@ -22,6 +22,7 @@ import {
   outcomeOf,
   partsOfDataUrl,
   rectBetween,
+  sameAddress,
 } from '../../../extension/firefox/reckon.js';
 import manifest from '../../../extension/firefox/manifest.json';
 import english from '../../../extension/firefox/_locales/en/messages.json';
@@ -125,6 +126,13 @@ describe('what a message to the helper holds', () => {
     });
   });
 
+  it('holds the series of a cut only where it is one of a series', () => {
+    expect(messageOf('region', { url: 'u' }, { image: 'iVBO', series: 'a-1' }, when).series).toBe(
+      'a-1',
+    );
+    expect('series' in messageOf('region', { url: 'u' }, { image: 'iVBO' }, when)).toBe(false);
+  });
+
   it('holds a picture only where there is one', () => {
     const m = messageOf('region', { url: 'u', title: 't' }, { image: 'iVBO' }, when);
     expect(m.image).toBe('iVBO');
@@ -147,6 +155,14 @@ describe('what a message to the helper holds', () => {
 
   it('knows only the four kinds', () => {
     expect(() => messageOf('hello', {}, {})).toThrow();
+  });
+});
+
+describe('the page an area was marked on', () => {
+  it('is the same page whatever its fragment, and another page by anything else', () => {
+    expect(sameAddress('https://example.org/book#p1', 'https://example.org/book#p2')).toBe(true);
+    expect(sameAddress('https://example.org/book', 'https://example.org/book?page=2')).toBe(false);
+    expect(sameAddress('', '')).toBe(false);
   });
 });
 
@@ -237,7 +253,7 @@ describe('the plugin as Firefox reads it', () => {
   it('asks for the tab in view and no site, and is the plugin Glaukopis tells Firefox of', () => {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions.sort()).toEqual(
-      ['activeTab', 'contextMenus', 'nativeMessaging', 'scripting'].sort(),
+      ['activeTab', 'contextMenus', 'nativeMessaging', 'scripting', 'storage'].sort(),
     );
     expect(manifest).not.toHaveProperty('host_permissions');
     expect(manifest).not.toHaveProperty('optional_permissions');
@@ -260,7 +276,7 @@ describe('the plugin as Firefox reads it', () => {
     const asked = Object.values(manifest.commands).flatMap((c) =>
       'suggested_key' in c ? [c.suggested_key.default] : [],
     );
-    expect(asked).toEqual(['Ctrl+Alt+N', 'Ctrl+Alt+P']);
+    expect(asked).toEqual(['Ctrl+Alt+N', 'Ctrl+Alt+P', 'Ctrl+Alt+A']);
     for (const key of asked) {
       expect(taken).not.toContain(key);
       expect(key.startsWith('Alt+Shift+')).toBe(false);

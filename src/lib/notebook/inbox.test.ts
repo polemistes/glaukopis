@@ -180,6 +180,68 @@ describe('things the plugin handed over, made snippets', () => {
     });
   });
 
+  it('the cuts of one marked area lie in one stack named by the page, made at the second and added to after', () => {
+    const nb = new Notebook();
+    const cut = (id: string, series: string, when: string) =>
+      item({
+        id,
+        kind: 'region',
+        title: 'A book of owls',
+        image: picture,
+        series,
+        when,
+      });
+    // A cut made once lies alone.
+    const [first] = snippetsOfInbox(nb, [cut('one', 'area-1', '2026-11-15T12:00:00.000Z')]);
+    expect(nb.snippet(first)!.in).toBeNull();
+    expect(nb.stacks.size).toBe(0);
+    nb.place([{ id: first, at: { x: 40, y: 60 } }]);
+    // The second and the third, taken in at once, make the stack where the first lay.
+    const made = madeOfInbox(nb, [
+      cut('two', 'area-1', '2026-11-15T12:01:00.000Z'),
+      cut('three', 'area-1', '2026-11-15T12:02:00.000Z'),
+    ]);
+    expect(nb.stacks.size).toBe(1);
+    const stack = [...nb.stacks.values()][0];
+    expect(made.map((m) => m.snippet)).toEqual([stack.id, stack.id]);
+    expect(stack.name).toBe('A book of owls');
+    expect(stack.at).toEqual({ x: 40, y: 60 });
+    expect(stack.snippets.length).toBe(3);
+    expect(stack.snippets[0]).toBe(first);
+    expect(stack.snippets.map((s) => nb.snippet(s)!.made)).toEqual([
+      '2026-11-15T12:00:00.000Z',
+      '2026-11-15T12:01:00.000Z',
+      '2026-11-15T12:02:00.000Z',
+    ]);
+    // A later cut goes to its end; another area begins anew, alone.
+    const [later, other] = snippetsOfInbox(nb, [
+      cut('four', 'area-1', '2026-11-15T12:03:00.000Z'),
+      cut('five', 'area-2', '2026-11-15T12:04:00.000Z'),
+    ]);
+    expect(later).toBe(stack.id);
+    const now = nb.stacks.get(stack.id)!;
+    expect(now.snippets.length).toBe(4);
+    expect(nb.snippet(now.snippets[3])!.made).toBe('2026-11-15T12:03:00.000Z');
+    expect(nb.snippet(other)!.in).toBeNull();
+  });
+
+  it('a stack of a series taken apart is not gathered again: a later cut begins anew', () => {
+    const nb = new Notebook();
+    const cut = (id: string) =>
+      item({ id, kind: 'region', title: 'Plates', image: picture, series: 'area-1' });
+    const [, stack] = snippetsOfInbox(nb, [cut('one'), cut('two')]);
+    expect(nb.stacks.has(stack)).toBe(true);
+    nb.takeApart(stack);
+    const [third] = snippetsOfInbox(nb, [cut('three')]);
+    expect(nb.stacks.size).toBe(0);
+    expect(nb.snippet(third)!.in).toBeNull();
+    // An image of a page has no series, whatever it is said to have.
+    const [image] = snippetsOfInbox(nb, [
+      item({ kind: 'image', image: picture, series: 'area-1' }),
+    ]);
+    expect(nb.snippet(image)!.in).toBeNull();
+  });
+
   it('a page is a text snippet of its text, named by its title', () => {
     const nb = new Notebook();
     const [id] = snippetsOfInbox(nb, [

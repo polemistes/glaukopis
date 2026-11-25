@@ -236,6 +236,8 @@ export interface InboxItem {
   files: NotebookFile[];
   /** What the plugin said of the page: what its head says, and of a selection or an image what it found. Not to be trusted. */
   meta?: PageMeta;
+  /** Of a part of a page cut as a picture, the name of the area it was cut by, the same for every cut of it; empty for the rest. */
+  series?: string;
 }
 
 /** What the plugin says of a page and of what it took from it, each where it was said (the core's `inbox::Meta`). */

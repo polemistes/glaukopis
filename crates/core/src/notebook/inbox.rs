@@ -43,6 +43,8 @@ pub const MAX_TEXT: usize = 8 * 1024 * 1024;
 pub const MAX_URL: usize = 8_000;
 /// The most signs of a title, of what an image says it shows, of a name.
 pub const MAX_SHORT: usize = 2_000;
+/// The most signs of the name of a series of cuts.
+pub const MAX_SERIES: usize = 200;
 
 const FOLDER: &str = "inbox";
 const ITEM: &str = "item.json";
@@ -126,6 +128,11 @@ pub struct FromPage {
     /// the plugin found.
     #[serde(default, skip_serializing_if = "Meta::is_empty")]
     pub meta: Meta,
+    /// Of a part of a page cut as a picture, the name of the area it was
+    /// cut by: every cut of one marked area, the first and each cut again,
+    /// has the same, and the application lays them in one stack.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub series: String,
 }
 
 /// What a page says of itself in its head (its author, when it was
@@ -201,6 +208,7 @@ impl Collected {
             cut_signs(&mut file.name, MAX_SHORT);
         }
         self.from_page.meta = self.from_page.meta.limited();
+        cut_signs(&mut self.from_page.series, MAX_SERIES);
         self
     }
 }
@@ -684,6 +692,18 @@ mod tests {
         // An item that says nothing of its page writes nothing of it.
         let plain = serde_json::to_value(page("Plain")).unwrap();
         assert!(plain.get("meta").is_none(), "{plain}");
+    }
+
+    #[test]
+    fn the_series_of_a_cut_is_kept() {
+        let collected: Collected =
+            serde_json::from_str(r#"{"kind":"region","series":"7f3c-a1","url":"https://example.org/"}"#).unwrap();
+        let (_tmp, inbox) = inbox();
+        let id = inbox.put(&collected, Some(b"\x89PNG\r\n\x1a\nrest")).unwrap();
+        assert_eq!(inbox.read(&id).unwrap().0.from_page.series, "7f3c-a1");
+        let long =
+            Collected { from_page: FromPage { series: "s".repeat(MAX_SERIES + 1), ..FromPage::default() }, ..page("") };
+        assert_eq!(long.limited().from_page.series.len(), MAX_SERIES);
     }
 
     #[test]

@@ -634,6 +634,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             doc: Value::Null,
             files: Vec::new(),
             meta: Default::default(),
+            series: String::new(),
         },
         crate::commands::notebook::InboxItem {
             id: "1763208060000-bcdefghi".into(),
@@ -648,6 +649,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             doc: Value::Null,
             files: Vec::new(),
             meta: Default::default(),
+            series: String::new(),
         },
         // A note written in a window of its own (record 0109): a text of a bold word, and a file it holds.
         crate::commands::notebook::InboxItem {
@@ -667,6 +669,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 facts: Default::default(),
             }],
             meta: Default::default(),
+            series: String::new(),
         },
         // What another app handed over on a phone: words, a subject, and a photograph that says when it was taken.
         crate::commands::notebook::InboxItem {
@@ -689,6 +692,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                 },
             }],
             meta: Default::default(),
+            series: String::new(),
         },
     ];
     // What the window of a note begins with: the settings, and the note not sent;

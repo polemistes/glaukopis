@@ -376,6 +376,9 @@ pub struct InboxItem {
     /// What the plugin said of the page: what its head says, and of a
     /// selection or an image what it found. Empty for the rest.
     pub meta: inbox::Meta,
+    /// Of a part of a page cut as a picture, the name of the area it was
+    /// cut by, the same for every cut of it; empty for the rest.
+    pub series: String,
 }
 
 /// The event by which one window is told that something lies in the inbox.
@@ -407,8 +410,8 @@ fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
         _ => Vec::new(),
     };
     let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _, from_page } = collected;
-    let inbox::FromPage { meta } = from_page;
-    Ok(InboxItem { id: id.to_owned(), kind, url, title, when, text, html, alt, image, doc, files, meta })
+    let inbox::FromPage { meta, series } = from_page;
+    Ok(InboxItem { id: id.to_owned(), kind, url, title, when, text, html, alt, image, doc, files, meta, series })
 }
 
 /// The files a note or a thing shared in the inbox holds, taken into the

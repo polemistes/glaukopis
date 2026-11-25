@@ -41,7 +41,34 @@ function port() {
   return p;
 }
 
+/** The storage of the session, as Firefox keeps it while it runs. */
+const kept = new Map<string, unknown>();
+
+/** What was drawn from a picture of the tab: the rectangle cut out of it, in its pixels. */
+const drawn: number[][] = [];
+vi.stubGlobal('createImageBitmap', async () => ({ width: 200, height: 200, close: () => {} }));
+vi.stubGlobal(
+  'OffscreenCanvas',
+  class {
+    getContext() {
+      return { drawImage: (_b: unknown, ...at: number[]) => drawn.push(at.slice(0, 4)) };
+    }
+    async convertToBlob() {
+      return { arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    }
+  },
+);
+
 const browser = {
+  storage: {
+    session: {
+      get: vi.fn(async (key: string) => (kept.has(key) ? { [key]: kept.get(key) } : {})),
+      set: vi.fn(async (items: Record<string, unknown>) => {
+        for (const [k, v] of Object.entries(items)) kept.set(k, v);
+      }),
+      remove: vi.fn(async (key: string) => void kept.delete(key)),
+    },
+  },
   menus: { removeAll: vi.fn(async () => {}), create: vi.fn(), onClicked: event() },
   i18n: {
     getMessage: (name: string) => (english as Record<string, { message: string }>)[name]?.message,
@@ -58,7 +85,11 @@ const browser = {
     connectNative: vi.fn(() => port()),
   },
   commands: { onCommand: event() },
-  tabs: { query: vi.fn(), captureVisibleTab: vi.fn() },
+  tabs: {
+    query: vi.fn(),
+    captureVisibleTab: vi.fn(async () => 'data:image/png;base64,iVBORw0KGgo='),
+    onRemoved: event(),
+  },
   scripting: {
     executeScript: vi.fn(async (call: { func?: { name: string }; files?: string[] }) =>
       call.files ? [] : [{ result: inPage[call.func!.name] ?? null }],
@@ -83,24 +114,26 @@ function lastSign() {
 beforeEach(() => {
   vi.clearAllMocks();
   posted.length = 0;
+  drawn.length = 0;
+  kept.clear();
   inPage = {};
   helper = { answer: { ok: true } };
 });
 
 describe('the event page', () => {
-  it('makes the four menus when installed, and again when Firefox starts', async () => {
+  it('makes the five menus when installed, and again when Firefox starts', async () => {
     await browser.runtime.onInstalled.fire({ reason: 'install' });
     await settled();
     expect(browser.menus.removeAll).toHaveBeenCalled();
     expect(
       browser.menus.create.mock.calls.map((c) => (c as unknown as [{ id: string }])[0].id),
-    ).toEqual(['page', 'selection', 'image', 'region']);
+    ).toEqual(['page', 'selection', 'image', 'region', 'region-again']);
     expect((browser.menus.create.mock.calls[0] as unknown as [{ title: string }])[0].title).toBe(
       'Add the page to Snippets',
     );
     await browser.runtime.onStartup.fire();
     await settled();
-    expect(browser.menus.create).toHaveBeenCalledTimes(8);
+    expect(browser.menus.create).toHaveBeenCalledTimes(10);
   });
 
   it('the button adds the page where nothing is selected, read with Readability, and shows a tick', async () => {
@@ -177,6 +210,80 @@ describe('the event page', () => {
     expect(call[0].func.name).toBe('markRegion');
     expect(call[0].target.tabId).toBe(7);
     expect(posted).toEqual([]);
+  });
+
+  it('cuts the area marked last in the tab again by its key, without marking, in the same series', async () => {
+    inPage = {
+      markRegion: {
+        url: 'x',
+        title: 'y',
+        rect: { x: 10, y: 10, width: 20, height: 20 },
+        view: { width: 100, height: 100 },
+      },
+    };
+    await browser.commands.onCommand.fire('add-region', tab);
+    await settled();
+    await browser.commands.onCommand.fire('add-region-again', tab);
+    await settled();
+    await browser.menus.onClicked.fire({ menuItemId: 'region-again', frameId: 0 }, tab);
+    await settled();
+    const marked = browser.scripting.executeScript.mock.calls.filter(
+      (c) => (c as unknown as [{ func?: { name: string } }])[0].func?.name === 'markRegion',
+    );
+    expect(marked.length).toBe(1);
+    expect(posted.map((p) => p.kind)).toEqual(['region', 'region', 'region']);
+    const series = posted[0].series;
+    expect(typeof series).toBe('string');
+    expect(posted.every((p) => p.series === series)).toBe(true);
+    // The same part of the screen each time: the picture is twice as wide as the view.
+    expect(drawn).toEqual([
+      [20, 20, 40, 40],
+      [20, 20, 40, 40],
+      [20, 20, 40, 40],
+    ]);
+    // A new marking is a new series.
+    await browser.commands.onCommand.fire('add-region', tab);
+    await settled();
+    expect(posted[3].series).not.toBe(series);
+  });
+
+  it('cuts nothing again where nothing was marked, or the tab has gone to another page', async () => {
+    await browser.commands.onCommand.fire('add-region-again', tab);
+    await settled();
+    expect(posted).toEqual([]);
+    expect(lastSign()).toEqual({ text: '!', title: english.reasonNoArea.message });
+    inPage = {
+      markRegion: {
+        url: 'x',
+        title: 'y',
+        rect: { x: 0, y: 0, width: 10, height: 10 },
+        view: { width: 100, height: 100 },
+      },
+    };
+    await browser.commands.onCommand.fire('add-region', tab);
+    await settled();
+    // Within the page, by its fragment, it is the same page.
+    await browser.commands.onCommand.fire('add-region-again', {
+      ...tab,
+      url: 'https://example.org/owl#plate-2',
+    });
+    await settled();
+    expect(posted.length).toBe(2);
+    await browser.commands.onCommand.fire('add-region-again', {
+      ...tab,
+      url: 'https://example.org/eagle',
+    });
+    await settled();
+    expect(posted.length).toBe(2);
+    expect(lastSign().title).toBe(english.reasonNoArea.message);
+    expect(kept.size).toBe(0);
+  });
+
+  it('forgets the area of a tab that is closed', async () => {
+    kept.set('area-7', { crop: { x: 0, y: 0, width: 1, height: 1 }, series: 's', url: tab.url });
+    await browser.tabs.onRemoved.fire(7);
+    await settled();
+    expect(kept.has('area-7')).toBe(false);
   });
 
   it('a key the plugin does not know does nothing', async () => {

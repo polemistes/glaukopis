@@ -23,6 +23,7 @@ export interface Message {
   name: string;
   image?: string;
   meta?: Record<string, string>;
+  series?: string;
 }
 
 export type Outcome = { ok: true } | { ok: false; reason: string };
@@ -33,6 +34,7 @@ export function cropOf(rect: Rect, view: Size, picture: Size): Rect | null;
 export function rectBetween(ax: number, ay: number, bx: number, by: number): Rect;
 export function nameOfImage(src: string): string;
 export function addressOfImage(src: string): string;
+export function sameAddress(a: string, b: string): boolean;
 export function messageOf(
   kind: string,
   page: { url?: string; title?: string },
@@ -43,6 +45,7 @@ export function messageOf(
     name?: string;
     image?: string;
     meta?: Record<string, unknown> | null;
+    series?: string;
   },
   now?: Date,
 ): Message;

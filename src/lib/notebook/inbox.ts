@@ -34,6 +34,7 @@ import {
 } from './collecting';
 import { PAGE_SAYS, type Notebook } from './model/notebook.svelte';
 import type { About, AboutPage, Way } from './model/types';
+import { inSeries } from './series';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
 import { aboutOf } from './whence.svelte';
 import { readSnippetDoc } from './window/text';
@@ -514,12 +515,13 @@ function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
 }
 
 /**
- * Of what the plugin for Firefox handed over, with the page as its source:
- * a selection a text snippet of what was selected, named by its time; a page
- * a text snippet of its text, named by its title (the page whole as a stack
- * of its texts and images is stage 5's); an image, or a part of a page cut
- * as a picture, an image snippet. Words are written by their HTML where it
- * holds any, else line by line, and keep how they first read.
+ * Of what the plugin for Firefox handed over, with the page as its source
+ * and what the page said of itself: a selection a text snippet of what was
+ * selected, named by its time; a page a text snippet of its text, named by
+ * its title; an image, or a part of a page cut as a picture, an image
+ * snippet, the cuts of one marked area in one stack. Words are written by
+ * their HTML where it holds any, else line by line, and keep how they
+ * first read.
  */
 function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
   const source = sourceOf(item.url, item.title, m.made);
@@ -527,10 +529,13 @@ function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
   const about = aboutOfMeta(item.meta);
   if (item.kind === 'image' || item.kind === 'region') {
     if (!item.image) return null;
-    return imageTaken(m, item.kind === 'image' ? 'image' : 'area', item.image, source, {
+    const id = imageTaken(m, item.kind === 'image' ? 'image' : 'area', item.image, source, {
       alt: item.alt,
       about,
     });
+    // The cuts of one marked area lie in one stack, named by the page's title (`series.ts`).
+    const series = item.kind === 'region' ? (item.series ?? '').trim() : '';
+    return id && series ? inSeries(m.notebook, id, series, { name: item.title, made: m.made }) : id;
   }
   const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
   return textTaken(

@@ -15,6 +15,7 @@
 //! {"kind":"page"|"selection"|"image"|"region",
 //!  "url","title","when","text","html","alt","name",
 //!  "meta":{"author","published","site","language","doi","back","image","caption"},
+//!  "series":"<the name of the area a part of a page was cut by>",
 //!  "image":"<base64 of a PNG or a JPEG>"}        → {"ok":true}
 //! what goes wrong                                → {"ok":false,"error":"<a word>"}
 //! ```
@@ -297,6 +298,18 @@ mod tests {
             (meta.author.as_str(), meta.doi.as_str(), meta.language.as_str()),
             ("A. Glaux", "10.1234/owl.5", "en")
         );
+    }
+
+    #[test]
+    fn the_series_of_a_cut_again_is_kept_with_the_item() {
+        let helper = Helper::new();
+        let message = json!({"kind": "region", "url": "https://example.org/", "title": "A book",
+                              "series": "7f3c-a1", "image": B64.encode(png())});
+        let (_, answers) = helper.run(&framed(&[message.clone(), message]));
+        assert_eq!(answers, vec![json!({"ok": true}); 2]);
+        let inbox = helper.inbox();
+        let series: Vec<String> = inbox.ids().iter().map(|id| inbox.read(id).unwrap().0.from_page.series).collect();
+        assert_eq!(series, vec!["7f3c-a1", "7f3c-a1"]);
     }
 
     #[test]

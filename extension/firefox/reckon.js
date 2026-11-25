@@ -84,6 +84,19 @@ export function nameOfImage(src) {
 }
 
 /**
+ * Whether two addresses are of one page: the same but for their fragment,
+ * which a page moves within itself by.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {boolean}
+ */
+export function sameAddress(a, b) {
+  const plain = (address) => String(address ?? '').replace(/#.*$/s, '');
+  return !!plain(a) && plain(a) === plain(b);
+}
+
+/**
  * The address of an image as what is known of it: an address of the web,
  * or nothing (a picture made in the page, `data:` or `blob:`, has none to
  * be found again by).
@@ -103,12 +116,13 @@ export function addressOfImage(src) {
 /**
  * The message a thing is handed to the helper as: its kind, the page's
  * address and title, when, and what it is. Every field of words is there,
- * empty where it says nothing; the picture only where there is one, and
- * what is said of the page (`meta`) only where anything is.
+ * empty where it says nothing; the picture only where there is one, what
+ * is said of the page (`meta`) only where anything is, and the series of
+ * the cuts of one marked area only where it is one of them.
  *
  * @param {string} kind
  * @param {{ url?: string, title?: string }} page
- * @param {{ text?: string, html?: string, alt?: string, name?: string, image?: string, meta?: Record<string, unknown> | null }} parts
+ * @param {{ text?: string, html?: string, alt?: string, name?: string, image?: string, meta?: Record<string, unknown> | null, series?: string }} parts
  * @param {Date} [now]
  */
 export function messageOf(kind, page, parts, now = new Date()) {
@@ -126,6 +140,7 @@ export function messageOf(kind, page, parts, now = new Date()) {
   if (parts.image) message.image = parts.image;
   const meta = metaOf(parts.meta);
   if (meta) message.meta = meta;
+  if (typeof parts.series === 'string' && parts.series) message.series = parts.series;
   return message;
 }
 
