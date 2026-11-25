@@ -6,4 +6,8 @@
     <string name="new_note">New snippet</string>
     <!-- Android's small message where nothing of what was shared could be put into Snippets; the core's words follow it after a colon where there are any. -->
     <string name="shared_not_taken">Glaukopis could not take this in</string>
+    <!-- Android's small message where what was shared was kept in Snippets, with the app it came from still in view. -->
+    <string name="shared_added">Added to Snippets</string>
+    <!-- Android's small message where a file shared is no picture: it is not kept, since a phone has no Files. -->
+    <string name="shared_only_pictures">Only pictures and words can be added</string>
 </resources>

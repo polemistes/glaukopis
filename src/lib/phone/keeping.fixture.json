@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "after": "AjsVACgBBGZvcm0BMwF4JwEGc3RhY2tzDGlkMDAwMDAwMDAwMQEoABUBBG1hZGUBdxgyMDI2LTExLTI1VDE0OjMyOjA3LjI1MFooABUBBG5hbWUBdxtQaG9uZSAyMDI2LTExLTI1IDE0OjMyOjA3IDIoABUBA2JveAF3D2JveGZyb210aGVwaG9uZScBBW5vdGVzDGlkMDAwMDAwMDAwMgEoABUFBGtpbmQBdwR0ZXh0KAAVBQRtYWRlAXcYMjAyNi0xMS0yNVQxNDozMjowNy4yNTBaKAAVBQRuYW1lAXcbUGhvbmUgMjAyNi0xMS0yNSAxNDozMjowNyAzJwAVBQR3ZW50ACcAFQUEdGFncwEoABUFA2JveAF3D2JveGZyb210aGVwaG9uZSgAFQUEc2VlbgF5KAAVBQVhYm91dAF2BAZ3cml0ZXJ3DEFkYSBMb3ZlbGFjZQZkZXZpY2V3B1BpeGVsIDkDd2F5dwZzaGFyZWQDYXBwdwZDaHJvbWUoABUFBWZpcnN0AXcVTG9vayBhdCB0aGlzCmFuZCB0aGlzJwAVBQRib2R5BAcAFQ8DCXBhcmFncmFwaCgAFRAEa2luZAF3BHRleHQoABUQBmluZGVudAF9AAcAFRAGBAAVEwxMb29rIGF0IHRoaXOHFRADCXBhcmFncmFwaCgAFSAEa2luZAF3BHRleHQoABUgBmluZGVudAF9AAcAFSAGBAAVIwhhbmQgdGhpcygBB3NvdXJjZXMMaWQwMDAwMDAwMDAzAXYFBHNvcnR3BGZpbGUFdGFrZW53EzIwMjYtMTEtMjBUMTA6MDA6MDUFcGxhY2V2AgNsYXR7QE3zMzMzMzMDbG9ufEEsAAACaWR3DGlkMDAwMDAwMDAwMwRuYW1ldwlJTUdfMS5qcGcoAQVmaWxlc0BhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhAXYECWV4dGVuc2lvbncDanBnBXRha2VudxQyMDI2LTExLTI1VDE0OjMyOjA3WgRuYW1ldwlJTUdfMS5qcGcGc291cmNldwxpZDAwMDAwMDAwMDMoAQVmaWxlc0BiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiAXYFBG5hbWV3CUlNR18xLnBuZwlleHRlbnNpb253A3BuZwZzb3VyY2V3DGlkMDAwMDAwMDAwMwV0YWtlbncUMjAyNi0xMS0yNVQxNDozMjowN1oIbWFkZUZyb213QGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEnAQVub3RlcwxpZDAwMDAwMDAwMDQBKAAVLwRraW5kAXcFaW1hZ2UoABUvBG1hZGUBdxgyMDI2LTExLTIwVDEwOjAwOjA1LjAwMFooABUvBG5hbWUBdxlQaG9uZSAyMDI2LTExLTIwIDEwOjAwOjA1JwAVLwR3ZW50ACcAFS8EdGFncwEoABUvA2JveAF3D2JveGZyb210aGVwaG9uZSgAFS8Ec2VlbgF5KAAVLwdzb3VyY2VzAXUBdwxpZDAwMDAwMDAwMDMoABUvBWFib3V0AXYHBndyaXRlcncMQWRhIExvdmVsYWNlBnBpeGVsc3YCBmhlaWdodH24LgV3aWR0aH2gPgZ0dXJuZWR9BgN3YXl3BnNoYXJlZAZjYW1lcmF2AgRtYWtldwZHb29nbGUFbW9kZWx3B1BpeGVsIDkDYXBwdwZDaHJvbWUGZGV2aWNldwdQaXhlbCA5KAAVLwVpbWFnZQF2AwlleHRlbnNpb253A3BuZwRuYW1ldwlJTUdfMS5wbmcEaGFzaHdAYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYigBB3NvdXJjZXMMaWQwMDAwMDAwMDA1AXYDAmlkdwxpZDAwMDAwMDAwMDUEc29ydHcEZmlsZQRuYW1ldwpzY3JlZW4ucG5nKAEFZmlsZXNAY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYwF2BAV0YWtlbncUMjAyNi0xMS0yNVQxNDozMjowN1oEbmFtZXcKc2NyZWVuLnBuZwlleHRlbnNpb253A3BuZwZzb3VyY2V3DGlkMDAwMDAwMDAwNScBBW5vdGVzDGlkMDAwMDAwMDAwNgEoABU8BGtpbmQBdwVpbWFnZSgAFTwEbWFkZQF3GDIwMjYtMTEtMjVUMTQ6MzI6MDcuMjUwWigAFTwEbmFtZQF3G1Bob25lIDIwMjYtMTEtMjUgMTQ6MzI6MDcgNCcAFTwEd2VudAAnABU8BHRhZ3MBKAAVPANib3gBdw9ib3hmcm9tdGhlcGhvbmUoABU8BHNlZW4BeSgAFTwHc291cmNlcwF1AXcMaWQwMDAwMDAwMDA1KAAVPAVhYm91dAF2BQN3YXl3BnNoYXJlZAZwaXhlbHN2AgV3aWR0aH24EAZoZWlnaHR9oCUDYXBwdwZDaHJvbWUGd3JpdGVydwxBZGEgTG92ZWxhY2UGZGV2aWNldwdQaXhlbCA5KAAVPAVpbWFnZQF2AwRoYXNod0BjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjBG5hbWV3CnNjcmVlbi5wbmcJZXh0ZW5zaW9udwNwbmcoABUFAmluAXcMaWQwMDAwMDAwMDAxKAAVBQVvcmRlcgF3AmEwKAAVLwJpbgF3DGlkMDAwMDAwMDAwMSgAFS8Fb3JkZXIBdwJhMSgAFTwCaW4BdwxpZDAwMDAwMDAwMDEoABU8BW9yZGVyAXcCYTIMBwAnAQVib3hlcw9ib3hmcm9tdGhlcGhvbmUBKAAHAARuYW1lAXcORnJvbSB0aGUgcGhvbmUoAAcABW9yZGVyAXcCYTAoAAcACHJlY2VpdmVzAXgoAQhzZXR0aW5ncwZwcmVmaXgBdwVQaG9uZScBBW5vdGVzDG9sZHNuaXBwZXQwMQEoAAcFBGtpbmQBdwR0ZXh0KAAHBQRtYWRlAXcYMjAyNi0xMS0yNVQxNDozMTowNy4yNTBaKAAHBQRuYW1lAXcZUGhvbmUgMjAyNi0xMS0yNSAxNDozMjowNycABwUEd2VudAAnAAcFBHRhZ3MBJwAHBQRib2R5BAA=",
+      "before": "AQwHACcBBWJveGVzD2JveGZyb210aGVwaG9uZQEoAAcABG5hbWUBdw5Gcm9tIHRoZSBwaG9uZSgABwAFb3JkZXIBdwJhMCgABwAIcmVjZWl2ZXMBeCgBCHNldHRpbmdzBnByZWZpeAF3BVBob25lJwEFbm90ZXMMb2xkc25pcHBldDAxASgABwUEa2luZAF3BHRleHQoAAcFBG1hZGUBdxgyMDI2LTExLTI1VDE0OjMxOjA3LjI1MFooAAcFBG5hbWUBdxlQaG9uZSAyMDI2LTExLTI1IDE0OjMyOjA3JwAHBQR3ZW50ACcABwUEdGFncwEnAAcFBGJvZHkEAA==",
+      "item": {
+        "alt": "",
+        "doc": null,
+        "files": [
+          {
+            "camera": {
+              "make": "Google",
+              "model": "Pixel 9"
+            },
+            "file": {
+              "alt": "",
+              "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "madeFrom": null,
+              "name": "IMG_1.jpg",
+              "width": null
+            },
+            "pixels": {
+              "height": 3000,
+              "width": 4000
+            },
+            "place": {
+              "lat": 59.9,
+              "lon": 10.75
+            },
+            "shown": {
+              "alt": "",
+              "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "madeFrom": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "IMG_1.png",
+              "width": null
+            },
+            "taken": "2026-11-20T10:00:05",
+            "time": null,
+            "turned": 6
+          },
+          {
+            "camera": null,
+            "file": {
+              "alt": "",
+              "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "madeFrom": null,
+              "name": "screen.png",
+              "width": null
+            },
+            "pixels": {
+              "height": 2400,
+              "width": 1080
+            },
+            "place": null,
+            "shown": {
+              "alt": "",
+              "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "madeFrom": null,
+              "name": "screen.png",
+              "width": null
+            },
+            "taken": null,
+            "time": null,
+            "turned": null
+          }
+        ],
+        "html": "",
+        "id": "thing",
+        "image": null,
+        "kind": "shared",
+        "text": "Look at this\n\n  and this ",
+        "title": "Including link: ",
+        "url": "",
+        "when": "2026-11-25T14:32:07.250Z"
+      },
+      "name": "words and two pictures"
+    },
+    {
+      "after": "AhMWACgBBGZvcm0BMwF4KAEHc291cmNlcwxpZDAwMDAwMDAwMDEBdgUEcmVhZHcYMjAyNi0xMS0yNVQxNDozMjowOC4yNTBaBXRpdGxldwRPd2xzBHNvcnR3A3dlYgN1cmx3GGh0dHBzOi8vZXhhbXBsZS5vcmcvb3dscwJpZHcMaWQwMDAwMDAwMDAxJwEFbm90ZXMMaWQwMDAwMDAwMDAyASgAFgIEa2luZAF3BHRleHQoABYCBG1hZGUBdxgyMDI2LTExLTI1VDE0OjMyOjA4LjI1MFooABYCBG5hbWUBdwRPd2xzJwAWAgR3ZW50ACcAFgIEdGFncwEoABYCA2JveAF3D2JveGZyb210aGVwaG9uZSgAFgIEc2VlbgF5KAAWAgdzb3VyY2VzAXUBdwxpZDAwMDAwMDAwMDEoABYCBWFib3V0AXYEBmRldmljZXcHUGl4ZWwgOQZ3cml0ZXJ3DEFkYSBMb3ZlbGFjZQN3YXl3BnNoYXJlZANhcHB3BkNocm9tZSgAFgIFZmlyc3QBdxhodHRwczovL2V4YW1wbGUub3JnL293bHMnABYCBGJvZHkEBwAWDQMJcGFyYWdyYXBoKAAWDgRraW5kAXcEdGV4dCgAFg4GaW5kZW50AX0ABwAWDgYEABYRGGh0dHBzOi8vZXhhbXBsZS5vcmcvb3dscwwHACcBBWJveGVzD2JveGZyb210aGVwaG9uZQEoAAcABG5hbWUBdw5Gcm9tIHRoZSBwaG9uZSgABwAFb3JkZXIBdwJhMCgABwAIcmVjZWl2ZXMBeCgBCHNldHRpbmdzBnByZWZpeAF3BVBob25lJwEFbm90ZXMMb2xkc25pcHBldDAxASgABwUEa2luZAF3BHRleHQoAAcFBG1hZGUBdxgyMDI2LTExLTI1VDE0OjMxOjA3LjI1MFooAAcFBG5hbWUBdxlQaG9uZSAyMDI2LTExLTI1IDE0OjMyOjA3JwAHBQR3ZW50ACcABwUEdGFncwEnAAcFBGJvZHkEAA==",
+      "before": "AQwHACcBBWJveGVzD2JveGZyb210aGVwaG9uZQEoAAcABG5hbWUBdw5Gcm9tIHRoZSBwaG9uZSgABwAFb3JkZXIBdwJhMCgABwAIcmVjZWl2ZXMBeCgBCHNldHRpbmdzBnByZWZpeAF3BVBob25lJwEFbm90ZXMMb2xkc25pcHBldDAxASgABwUEa2luZAF3BHRleHQoAAcFBG1hZGUBdxgyMDI2LTExLTI1VDE0OjMxOjA3LjI1MFooAAcFBG5hbWUBdxlQaG9uZSAyMDI2LTExLTI1IDE0OjMyOjA3JwAHBQR3ZW50ACcABwUEdGFncwEnAAcFBGJvZHkEAA==",
+      "item": {
+        "alt": "",
+        "doc": null,
+        "files": [],
+        "html": "",
+        "id": "thing",
+        "image": null,
+        "kind": "shared",
+        "text": "https://example.org/owls",
+        "title": "Owls",
+        "url": "",
+        "when": "2026-11-25T14:32:08.250Z"
+      },
+      "name": "an address alone"
+    },
+    {
+      "after": "AhEXACgBBGZvcm0BMwF4JwEFbm90ZXMMaWQwMDAwMDAwMDAxASgAFwEEa2luZAF3BHRleHQoABcBBG1hZGUBdxgyMDI2LTExLTI1VDE0OjMyOjA3LjI1MFooABcBBG5hbWUBdxtQaG9uZSAyMDI2LTExLTI1IDE0OjMyOjA3IDInABcBBHdlbnQAJwAXAQR0YWdzASgAFwEDYm94AXcPYm94ZnJvbXRoZXBob25lKAAXAQRzZWVuAXkoABcBBWFib3V0AXYEA3dheXcGc2hhcmVkBndyaXRlcncMQWRhIExvdmVsYWNlA2FwcHcGQ2hyb21lBmRldmljZXcHUGl4ZWwgOSgAFwEFZmlyc3QBdwgiQSB3b3JkIicAFwEEYm9keQQHABcLAwlwYXJhZ3JhcGgoABcMBGtpbmQBdwR0ZXh0KAAXDAZpbmRlbnQBfQAHABcMBgQAFw8IIkEgd29yZCIMBwAnAQVib3hlcw9ib3hmcm9tdGhlcGhvbmUBKAAHAARuYW1lAXcORnJvbSB0aGUgcGhvbmUoAAcABW9yZGVyAXcCYTAoAAcACHJlY2VpdmVzAXgoAQhzZXR0aW5ncwZwcmVmaXgBdwVQaG9uZScBBW5vdGVzDG9sZHNuaXBwZXQwMQEoAAcFBGtpbmQBdwR0ZXh0KAAHBQRtYWRlAXcYMjAyNi0xMS0yNVQxNDozMTowNy4yNTBaKAAHBQRuYW1lAXcZUGhvbmUgMjAyNi0xMS0yNSAxNDozMjowNycABwUEd2VudAAnAAcFBHRhZ3MBJwAHBQRib2R5BAA=",
+      "before": "AQwHACcBBWJveGVzD2JveGZyb210aGVwaG9uZQEoAAcABG5hbWUBdw5Gcm9tIHRoZSBwaG9uZSgABwAFb3JkZXIBdwJhMCgABwAIcmVjZWl2ZXMBeCgBCHNldHRpbmdzBnByZWZpeAF3BVBob25lJwEFbm90ZXMMb2xkc25pcHBldDAxASgABwUEa2luZAF3BHRleHQoAAcFBG1hZGUBdxgyMDI2LTExLTI1VDE0OjMxOjA3LjI1MFooAAcFBG5hbWUBdxlQaG9uZSAyMDI2LTExLTI1IDE0OjMyOjA3JwAHBQR3ZW50ACcABwUEdGFncwEnAAcFBGJvZHkEAA==",
+      "item": {
+        "alt": "",
+        "doc": null,
+        "files": [],
+        "html": "",
+        "id": "thing",
+        "image": null,
+        "kind": "shared",
+        "text": "\"A word\"",
+        "title": "",
+        "url": "",
+        "when": "2026-11-25T14:32:07.250Z"
+      },
+      "name": "words alone"
+    }
+  ],
+  "when": 1795617127250,
+  "whence": {
+    "app": "Chrome",
+    "device": "Pixel 9",
+    "writer": "Ada Lovelace"
+  },
+  "written": "by what_is_kept_is_written_for_the_test_of_the_interface in crates/core/src/notebook/keeping.rs; do not change it by hand"
+}

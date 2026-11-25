@@ -23,6 +23,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use glaukopis_core::notebook::inbox::Inbox;
+use glaukopis_core::notebook::keeping;
 use glaukopis_core::notebook::shared::{self, Put, Shared};
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::sync::kept::Kept;
@@ -230,20 +231,107 @@ impl Folder {
     }
 }
 
-/// Puts what another app handed over into the inbox of the folder at
-/// `root`: `said` is the JSON of `Shared`, and its files lie in `from`.
-/// Gives `Put` as JSON, or `{"problem": "<the error's words>"}`. It opens
-/// nothing and claims nothing: the inbox is written by whoever collects,
-/// with no application running, as the helper of Firefox writes it.
+impl Folder {
+    /// Keeps what another app handed over (stage 5 of the plan for
+    /// Snippets, *A thing shared is kept silently*): put into the inbox,
+    /// its files moved there, and then, where no role runs in this process
+    /// and so no page, written straight into the notebook's document as
+    /// snippets, its files taken into the store, and taken out of the inbox
+    /// again. With the folder opened by the door for a round, its state;
+    /// with nothing opened, the folder opened for this and let go after;
+    /// where the role runs, or the folder is another process's or cannot be
+    /// opened, it waits in the inbox for the page, as before. The lock is
+    /// held throughout, so that a role that starts meanwhile finds it done.
+    pub fn share(&self, root: &Path, language: &str, shared: Shared, from: &Path) -> glaukopis_core::Result<Put> {
+        let app = shared.app.trim().to_owned();
+        let held = held(self);
+        let mut put = shared::put(&Inbox::in_data_folder(root), shared, from)?;
+        let kept = match &*held {
+            Held::Role { .. } => return Ok(put),
+            Held::Door { state, .. } => keep_from_inbox(state, &put.id, &app),
+            Held::Nothing => {
+                crate::log::start(root);
+                match starting::opening(root.to_owned(), false, None, speak(language)) {
+                    Opening::Ready(state) => keep_from_inbox(&state, &put.id, &app),
+                    Opening::InUse(root) => {
+                        tracing::info!(data = %root.display(), "the folder is another's: what was shared waits in the inbox");
+                        return Ok(put);
+                    }
+                    Opening::Failed(error) => Err(error),
+                }
+            }
+        };
+        match kept {
+            Ok(()) => put.kept = true,
+            Err(error) => {
+                tracing::warn!(%error, id = put.id, "what was shared was not written into the notebook: it waits in the inbox")
+            }
+        }
+        Ok(put)
+    }
+}
+
+/// The writer's name as the settings of the folder have it, first and last; never the email.
+fn writer_of(data: &DataDir) -> String {
+    let Ok(settings) = glaukopis_core::settings::load(&data.settings_file()) else { return String::new() };
+    ["firstName", "lastName"]
+        .iter()
+        .filter_map(|key| glaukopis_core::settings::string(&settings, key))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// A thing in the inbox written into the notebook's document as snippets
+/// (`notebook::keeping`), its files taken into the store as the page takes
+/// them, and taken out of the inbox once it is written; where writing fails
+/// it stays there, and the page takes it in as before.
+fn keep_from_inbox(state: &AppState, id: &str, app: &str) -> glaukopis_core::Result<()> {
+    let item = crate::commands::notebook::take(state, id)?;
+    let stored = |file: &glaukopis_core::library::FileView| keeping::Stored {
+        hash: file.hash.clone(),
+        name: file.name.clone(),
+        made_from: file.made_from.clone(),
+        alt: file.alt.clone(),
+    };
+    let pictures = item
+        .files
+        .iter()
+        .filter_map(|taken| {
+            let shown = taken.shown.as_ref()?;
+            Some(keeping::Picture { file: stored(&taken.file), shown: stored(shown), facts: taken.facts.clone() })
+        })
+        .collect();
+    let thing =
+        keeping::Thing { text: item.text, subject: item.title, when: glaukopis_core::history::now_ms(), pictures };
+    let whence = keeping::Whence {
+        device: glaukopis_core::notebook::device(&state.data),
+        writer: writer_of(&state.data),
+        app: app.to_owned(),
+    };
+    let made = keeping::keep(&state.notebook, &thing, &whence)?;
+    tracing::info!(
+        snippets = made.as_ref().map_or(0, |m| m.snippets.len()),
+        "what was shared was written into the notebook"
+    );
+    state.inbox.remove(id)
+}
+
+/// Keeps what another app handed over in the folder at `root` (`Folder::share`):
+/// `said` is the JSON of `Shared`, and its files lie in `from`. Gives `Put`
+/// as JSON, or `{"problem": "<the error's words>"}`.
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub fn shared(root: &Path, language: &str, said: &str, from: &Path) -> String {
+    shared_in(&FOLDER, root, language, said, from)
+}
+
+fn shared_in(folder: &Folder, root: &Path, language: &str, said: &str, from: &Path) -> String {
     // Where the role runs, the core speaks as the role set it.
-    if !FOLDER.role_runs() {
+    if !folder.role_runs() {
         speak(language)(Some(&DataDir::at(root)));
     }
     let answer = serde_json::from_str::<Shared>(said)
         .map_err(|error| glaukopis_core::Error::invalid(error.to_string()))
-        .and_then(|shared| shared::put(&Inbox::in_data_folder(root), shared, from));
+        .and_then(|shared| folder.share(root, language, shared, from));
     match answer {
         Ok(put) => serde_json::to_string(&put).unwrap_or_else(|_| serde_json::to_string(&Put::default()).unwrap()),
         Err(error) => {
@@ -412,15 +500,67 @@ mod tests {
         assert!(!round.of_door);
     }
 
+    /// The notebook's document in the folder, as one update; empty where nothing was written to it.
+    fn notebook_in(root: &Path) -> Vec<u8> {
+        glaukopis_core::sync::whole::read(&DataDir::at(root).notebook()).unwrap().unwrap_or_default()
+    }
+
+    /// Whether the bytes hold the words: a document holds what is written in it as it is written.
+    fn holds(bytes: &[u8], words: &str) -> bool {
+        bytes.windows(words.len()).any(|w| w == words.as_bytes())
+    }
+
     #[test]
-    fn a_thing_shared_is_put_into_the_inbox_of_a_folder_no_application_opened() {
+    fn a_thing_shared_with_no_application_running_is_written_into_the_notebook_and_not_left_in_the_inbox() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("data");
         let from = tmp.path().join("sharing");
         std::fs::create_dir_all(&from).unwrap();
-        let put: serde_json::Value = serde_json::from_str(&shared(&root, "en", r#"{"text": "Words"}"#, &from)).unwrap();
+        let folder = Folder::new();
+        let said = r#"{"text": "Words", "app": "Chrome"}"#;
+        let put: serde_json::Value = serde_json::from_str(&shared_in(&folder, &root, "en", said, &from)).unwrap();
+        assert!(put["id"].as_str().is_some(), "{put}");
+        assert_eq!(put["kept"], serde_json::json!(true), "{put}");
+        assert!(Inbox::in_data_folder(&root).ids().is_empty(), "taken out of the inbox once it was written");
+        let document = notebook_in(&root);
+        assert!(holds(&document, "Words") && holds(&document, "Chrome") && holds(&document, "shared"));
+        assert!(let_go(&root), "the folder is let go after");
+        assert!(!folder.role_runs());
+    }
+
+    #[test]
+    fn a_thing_shared_while_a_round_holds_the_folder_is_written_with_the_round_s_state() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("data");
+        joined_to_nowhere(&root);
+        let folder = Folder::new();
+        let round = begun(&folder, &root);
+        let from = tmp.path().join("sharing");
+        std::fs::create_dir_all(&from).unwrap();
+        let said = r#"{"text": "https://example.org", "subject": "Example"}"#;
+        let put: serde_json::Value = serde_json::from_str(&shared_in(&folder, &root, "en", said, &from)).unwrap();
+        assert_eq!(put["kept"], serde_json::json!(true), "{put}");
+        assert!(holds(&notebook_in(&root), "https://example.org"));
+        folder.end(round);
+        assert!(let_go(&root));
+    }
+
+    #[test]
+    fn a_thing_shared_while_the_role_runs_waits_in_the_inbox_for_the_page() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("data");
+        let folder = Folder::new();
+        let opened = || starting::opening(root.clone(), false, None, |_| {});
+        let Given::Ready(state, ..) = folder.for_role(opened) else { panic!("the role has no folder") };
+        let from = tmp.path().join("sharing");
+        std::fs::create_dir_all(&from).unwrap();
+        let put: serde_json::Value =
+            serde_json::from_str(&shared_in(&folder, &root, "en", r#"{"text": "Words"}"#, &from)).unwrap();
         let id = put["id"].as_str().expect("an id");
+        assert_eq!(put["kept"], serde_json::json!(false));
         assert_eq!(Inbox::in_data_folder(&root).ids(), [id]);
+        assert!(notebook_in(&root).is_empty());
+        drop(state);
     }
 
     #[test]
@@ -428,9 +568,10 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().join("data");
         let nothing: serde_json::Value =
-            serde_json::from_str(&shared(&root, "en", r#"{"text": " "}"#, tmp.path())).unwrap();
+            serde_json::from_str(&shared_in(&Folder::new(), &root, "en", r#"{"text": " "}"#, tmp.path())).unwrap();
         assert!(nothing["problem"].as_str().is_some_and(|p| !p.is_empty()), "{nothing}");
-        let unread: serde_json::Value = serde_json::from_str(&shared(&root, "en", "not json", tmp.path())).unwrap();
+        let unread: serde_json::Value =
+            serde_json::from_str(&shared_in(&Folder::new(), &root, "en", "not json", tmp.path())).unwrap();
         assert!(unread["problem"].is_string());
     }
 }

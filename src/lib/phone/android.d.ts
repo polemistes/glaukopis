@@ -10,8 +10,9 @@ interface GlaukopisAndroid {
   leave(): void;
   /**
    * What the app was started or brought to the front for since it was last
-   * asked, as JSON: `{"arrived": ["<the name of a thing in the inbox>"],
-   * "note": true}`, each told once, either left out where there is none.
+   * asked, as JSON: `{"kept": {"<the name of a thing in the inbox>": "<the
+   * app it was shared from>"}, "note": true}`, each told once, either left
+   * out where there is none.
    * The event `glaukopis-asked` is sent to `window` when something was asked
    * while the page runs.
    */

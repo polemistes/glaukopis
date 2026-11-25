@@ -11,14 +11,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
 class MainActivity : TauriActivity() {
-  /** What the app was started or brought to the front for, kept until the page asks (`asked`). */
+  /** Whether a new snippet was asked for, kept until the page asks (`asked`). */
   private val kept = Any()
-  private val arrived = mutableListOf<String>()
   private var note = false
 
   /** The page's web view, by which it is told that something was asked. */
@@ -27,6 +25,7 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    live = java.lang.ref.WeakReference(this)
     keepClear()
     // Not where Android makes the activity again from what it kept: what it
     // was started for then comes, if at all, by `onNewIntent` (found on the
@@ -36,16 +35,20 @@ class MainActivity : TauriActivity() {
     Thread { takeCameraLeavings() }.start()
   }
 
+  override fun onDestroy() {
+    if (live?.get() === this) live = null
+    super.onDestroy()
+  }
+
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     startedFor(intent)
     tell()
   }
 
-  /** The two things of our own an intent may hold (`StartActivity`), kept until the page asks. */
+  /** What an intent of our own may hold (`StartActivity`): that a new snippet is asked for, kept until the page asks. */
   private fun startedFor(intent: Intent) {
     synchronized(kept) {
-      intent.getStringExtra(StartActivity.ARRIVED)?.let { arrived.add(it) }
       if (intent.getBooleanExtra(StartActivity.NOTE, false)) note = true
     }
   }
@@ -53,6 +56,25 @@ class MainActivity : TauriActivity() {
   /** Tells the page that something was asked of it; where there is no page yet, it asks when it starts. */
   private fun tell() {
     runOnUiThread { webView?.evaluateJavascript("window.dispatchEvent(new Event('glaukopis-asked'))", null) }
+  }
+
+  companion object {
+    /** The page that runs, where one does: told of what was shared into the inbox. */
+    @Volatile private var live: java.lang.ref.WeakReference<MainActivity>? = null
+
+    /** The things shared into the inbox while the page ran, by name, each with the app it came from, until the page asks. */
+    private val things = mutableMapOf<String, String>()
+
+    /**
+     * A thing shared lies in the inbox, the page being there to take it in
+     * (`StartActivity`): kept with the app it came from until the page asks,
+     * and the page told, where its activity is there; else it asks when it
+     * next starts in this process.
+     */
+    fun kept(id: String, app: String) {
+      synchronized(things) { things[id] = app }
+      live?.get()?.tell()
+    }
   }
 
   /** Where wry makes the file the camera app writes into, and leaves it. */
@@ -114,15 +136,20 @@ class MainActivity : TauriActivity() {
       runOnUiThread { moveTaskToBack(true) }
     }
 
-    /** What was asked since the page last asked, as JSON, each thing told once: `{"arrived": […], "note": true}`. */
+    /**
+     * What was asked since the page last asked, as JSON, each thing told
+     * once: `{"kept": {"<a thing in the inbox>": "<the app it came from>"}, "note": true}`.
+     */
     @JavascriptInterface
     fun asked(): String {
       val said = JSONObject()
       synchronized(kept) {
-        if (arrived.isNotEmpty()) said.put("arrived", JSONArray(arrived))
         if (note) said.put("note", true)
-        arrived.clear()
         note = false
+      }
+      synchronized(things) {
+        if (things.isNotEmpty()) said.put("kept", JSONObject(things as Map<*, *>))
+        things.clear()
       }
       return said.toString()
     }

@@ -89,3 +89,16 @@ export function takeInbox(): Promise<void> {
   })();
   return taking;
 }
+
+/**
+ * Says of what was made of a thing shared the app it was shared from, which
+ * the Android part knows and the inbox does not hold: of the snippet, or of
+ * each snippet in the stack of several. Nothing where no app is said.
+ */
+export function knownApp(notebook: Notebook, unit: string, app: string): void {
+  const said = app.trim();
+  if (!said) return;
+  const stack = notebook.stacks.get(unit);
+  const ids = stack ? stack.snippets : [unit];
+  notebook.addKnown(ids, { app: said });
+}

@@ -1,8 +1,10 @@
 /**
  * What the Android part of the app asked of the page (stage 3 of
- * `docs/plans/an-app-for-android.md`): that the snippet made of what another
- * app shared is shown, and that a new snippet is made, as the icon's *New snippet*
- * asks for. The Android part keeps what it was started or brought to the
+ * `docs/plans/an-app-for-android.md`): that what another app shared while
+ * the page ran is taken in from the inbox, with the app it came from, and
+ * that a new snippet is made, as the icon's *New snippet* asks for. What is
+ * shared is kept silently (stage 5 of `docs/plans/snippets-and-stacks.md`):
+ * nothing of it is shown, and the writer stays in the app they were in. The Android part keeps what it was started or brought to the
  * front for until the page asks (`window.glaukopisAndroid.asked()`), and
  * sends the event `glaukopis-asked` to the window where the page runs while
  * it is asked. On a phone nothing but the Android part writes into the
@@ -13,12 +15,13 @@
 import type { Notebook } from '$lib/notebook/model/notebook.svelte';
 import { theNotebook } from '$lib/notebook/open.svelte';
 import { aboutOf } from '$lib/notebook/whence.svelte';
-import { snippetOfThing, takeInbox } from './inbox';
+import { knownApp, snippetOfThing, takeInbox } from './inbox';
 import { places } from './places.svelte';
 
-/** What was asked: the names of the things in the inbox that another app shared, and whether a new snippet is asked for. */
+/** What was asked: the things another app shared into the inbox, and whether a new snippet is asked for. */
 export interface Asked {
-  arrived: string[];
+  /** The things put into the inbox, by their names there, each with the app it was shared from, empty where Android said none. */
+  kept: Record<string, string>;
   /** Whether a new snippet is asked for: the Android part says so in its JSON as `note`, which stays. */
   note: boolean;
 }
@@ -33,18 +36,15 @@ export function readAsked(said: unknown): Asked {
     try {
       thing = JSON.parse(said);
     } catch {
-      return { arrived: [], note: false };
+      return { kept: {}, note: false };
     }
   }
-  if (!thing || typeof thing !== 'object' || Array.isArray(thing))
-    return { arrived: [], note: false };
-  const { arrived, note } = thing as { arrived?: unknown; note?: unknown };
-  return {
-    arrived: Array.isArray(arrived)
-      ? arrived.filter((name): name is string => typeof name === 'string')
-      : [],
-    note: note === true,
-  };
+  if (!thing || typeof thing !== 'object' || Array.isArray(thing)) return { kept: {}, note: false };
+  const { kept, note } = thing as { kept?: unknown; note?: unknown };
+  const things: Record<string, string> = {};
+  if (kept && typeof kept === 'object' && !Array.isArray(kept))
+    for (const [name, app] of Object.entries(kept)) if (typeof app === 'string') things[name] = app;
+  return { kept: things, note: note === true };
 }
 
 /**
@@ -77,18 +77,16 @@ async function makeSnippet() {
 const KEYBOARD_AFTER = 300;
 
 /**
- * The snippet of what another app shared, shown: the last of the things
- * arrived of which a snippet was made in this run, where that snippet is there.
- * Not `fresh`: the keyboard does not come up over what was shared until the
- * writer presses where they want to write. Where no snippet was made, the
- * notebook could not be read and the thing waits, or the thing held nothing:
- * the app stays where it was.
+ * Says of what was made of each thing shared the app it came from, where the
+ * Android part said one: the inbox holds none. Nothing is shown.
  */
-function showArrived(arrived: string[]) {
-  const made = arrived.map(snippetOfThing).filter((snippet) => snippet !== undefined);
-  const snippet = made.at(-1);
-  if (snippet !== undefined && theNotebook.current?.snippet(snippet))
-    places.arrive({ at: 'note', snippet });
+function sayApps(kept: Record<string, string>) {
+  const notebook = theNotebook.current;
+  if (!notebook) return;
+  for (const [thing, app] of Object.entries(kept)) {
+    const unit = snippetOfThing(thing);
+    if (unit !== undefined && app) knownApp(notebook, unit, app);
+  }
 }
 
 async function answerNow(asked: Asked) {
@@ -96,7 +94,7 @@ async function answerNow(asked: Asked) {
     // Whatever was asked, what lies in the inbox is taken in first.
     await takeInbox();
     if (asked.note) await makeSnippet();
-    if (asked.arrived.length) showArrived(asked.arrived);
+    sayApps(asked.kept);
   } catch (error) {
     console.warn('What the app was asked for could not be done', error);
   }

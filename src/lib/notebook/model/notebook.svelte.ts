@@ -263,7 +263,7 @@ export function aboutOf(value: unknown): About {
   const v = value as Record<string, unknown>;
   const about: About = {};
   if (WAYS.has(v.way as Way)) about.way = v.way as Way;
-  for (const key of ['program', 'device', 'writer', 'caption'] as const) {
+  for (const key of ['program', 'device', 'writer', 'app', 'caption'] as const) {
     const said = str(v[key]);
     if (said) about[key] = said;
   }
@@ -1413,6 +1413,20 @@ export class Notebook {
       for (const link of linksTouching(this.yLinks, new Set(ids))) this.yLinks.delete(link);
       for (const id of ids) this.ySnippets.delete(id);
     });
+  }
+
+  /**
+   * Adds to what is known of snippets what was learnt of them after they
+   * were made (on a phone, the app a thing was shared from, which comes
+   * beside what the inbox holds). Kept, and not undone.
+   */
+  addKnown(ids: readonly string[], more: Omit<About, 'way'>) {
+    this.doc.transact(() => {
+      for (const id of ids) {
+        const n = this.ySnippets.get(id);
+        if (n instanceof Y.Map) n.set('about', aboutOf({ ...aboutOf(n.get('about')), ...more }));
+      }
+    }, RECORD);
   }
 
   /**

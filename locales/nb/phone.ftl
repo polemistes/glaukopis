@@ -51,6 +51,7 @@ phone-about-way = Hvordan
 phone-about-program = Program
 phone-about-device = Enhet
 phone-about-writer = Skribent
+phone-about-app = App
 phone-about-caption = Bildetekst
 # Verdien av Hvordan: måten en snutt kom på.
 phone-way-written = Skrevet

@@ -51,6 +51,7 @@ phone-about-way = How
 phone-about-program = Program
 phone-about-device = Device
 phone-about-writer = Writer
+phone-about-app = App
 phone-about-caption = Caption
 # The value of How: the way a snippet came.
 phone-way-written = Written

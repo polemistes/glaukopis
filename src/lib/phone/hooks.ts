@@ -107,9 +107,9 @@ export const phoneHooks = {
   back(): void {
     places.back();
   },
-  /** Answers what the Android part would say was asked: the things arrived, and whether a new snippet is asked for. */
+  /** Answers what the Android part would say was asked: the things shared into the inbox with their apps, and whether a new snippet is asked for. */
   asked(asked: Partial<Asked>): Promise<void> {
-    return answer({ arrived: asked.arrived ?? [], note: asked.note ?? false });
+    return answer({ kept: asked.kept ?? {}, note: asked.note ?? false });
   },
 };
 

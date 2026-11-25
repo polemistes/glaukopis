@@ -38,10 +38,12 @@
              that task's first intent, and Android takes a second share
              or New snippet equal to it in all but its words as asking only
              for the task to be brought to the front, and starts nothing
-             (found on the emulator). -->
+             (found on the emulator). It is drawn as nothing: a thing
+             shared is kept with the app it came from in view. -->
         <activity
             android:name=".StartActivity"
             android:label="@string/main_activity_title"
+            android:theme="@style/Theme.glaukopis_phone.Start"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:exported="true">

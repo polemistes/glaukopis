@@ -397,7 +397,7 @@ const PICTURE_NAME: &str = "image.png";
 
 /// Takes one thing out of the inbox: its picture, where it has one, into
 /// the store as a picture of a note.
-fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
+pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
     let (collected, picture) = state.inbox.read(id)?;
     let image = match picture {
         Some(bytes) => {
@@ -775,6 +775,7 @@ mod tests {
                 SharedFile { at: "0".into(), name: "IMG_0001.jpg".into() },
                 SharedFile { at: "1".into(), name: "Letter.pdf".into() },
             ],
+            app: String::new(),
         };
         let put = put(&state.inbox, shared, &from).unwrap();
 

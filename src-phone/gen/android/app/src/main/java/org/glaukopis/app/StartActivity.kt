@@ -40,12 +40,14 @@ import androidx.core.view.WindowInsetsCompat
  *
  * It is also what another app starts (stage 3): Share, the menu over
  * selected words, and *New snippet* on the icon held down. What was handed
- * over is read here, and put into the notebook's inbox through the door
- * before anything else is started, since the leave to read another app's
- * file is sure only while this activity lives; the page is told the name
- * of the thing and nothing else. Started from the menu over selected
- * words, it runs in that app's task, over its page: so it ends in the step
- * in which it starts the page, and at once where nothing was put.
+ * over is read here and put through the door before anything else is done,
+ * since the leave to read another app's file is sure only while this
+ * activity lives. It is kept silently (stage 5 of the plan for Snippets):
+ * the door writes it into the notebook, or into the inbox where the page
+ * runs, which is then told; Android's short message says it was added, and
+ * this activity ends. Nothing of Glaukopis opens, and the writer stays in
+ * the app they shared from: the activity is drawn as nothing. A file that
+ * is no picture is not taken, and the message says so: a phone has no Files.
  */
 class StartActivity : AppCompatActivity() {
 
@@ -62,8 +64,7 @@ class StartActivity : AppCompatActivity() {
   /** Whether this activity is in front. */
   private var resumed = false
 
-  /** What the page is started with: the name of a thing in the inbox, or that a new snippet is asked for. */
-  private var arrived: String? = null
+  /** Whether the page is started with a new snippet asked for. */
   private var newNote = false
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,12 +103,22 @@ class StartActivity : AppCompatActivity() {
   }
 
   /**
-   * Puts what was handed over into the inbox on a thread of its own, with
-   * nothing drawn; where it takes longer than half a second, a turning ring
-   * in the middle of the screen. Then the page, as the launcher's start does.
+   * Keeps what was handed over, on a thread of its own, with nothing drawn;
+   * where it takes longer than half a second, a turning ring in the middle
+   * of the screen. Only pictures and words are kept: the other files are
+   * left where they are, and said in the message.
    */
   private fun share(words: String, subject: String, files: List<Uri>) {
     sharing = true
+    val pictures = files.filter { isPicture(it) }
+    val refused = files.size - pictures.size
+    if (words.isBlank() && pictures.isEmpty()) {
+      sharing = false
+      val said = if (refused > 0) R.string.shared_only_pictures else R.string.shared_not_taken
+      Toast.makeText(applicationContext, getString(said), Toast.LENGTH_LONG).show()
+      finish()
+      return
+    }
     val ring = Handler(Looper.getMainLooper())
     ring.postDelayed({
       if (sharing && !isFinishing) {
@@ -117,14 +128,49 @@ class StartActivity : AppCompatActivity() {
         })
       }
     }, 500)
+    val app = sharedFrom()
     Thread {
-      val answer = Sharing.put(applicationContext, words, subject, files)
-      runOnUiThread { shared(answer) }
+      val answer = Sharing.put(applicationContext, words, subject, pictures, app)
+      runOnUiThread { shared(answer, app, refused) }
     }.start()
   }
 
-  /** What came of a share, on the thread of the interface. */
-  private fun shared(answer: Sharing.Answer) {
+  /**
+   * Whether a file handed over is a picture: by the kind the other app says
+   * it is, else by the ending of its name.
+   */
+  private fun isPicture(uri: Uri): Boolean {
+    val type = try {
+      contentResolver.getType(uri)
+    } catch (e: Exception) {
+      null
+    }
+    if (type != null && type != "application/octet-stream") return type.startsWith("image/")
+    val name = Sharing.nameOf(this, uri).lowercase()
+    return PICTURE_ENDINGS.any { name.endsWith(".$it") }
+  }
+
+  /**
+   * The app a thing was shared from, by its name, where Android says which
+   * it was (the referrer); nothing where it does not, or it is this app.
+   */
+  private fun sharedFrom(): String {
+    val pkg = referrer?.takeIf { it.scheme == "android-app" }?.host ?: return ""
+    if (pkg == packageName) return ""
+    return try {
+      packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    } catch (e: Exception) {
+      pkg
+    }
+  }
+
+  /**
+   * What came of a share, on the thread of the interface: said in Android's
+   * short message, and the activity ended. Where it lies in the inbox, the
+   * page that runs is told; a round is asked for, so that it goes to the
+   * writer's other devices.
+   */
+  private fun shared(answer: Sharing.Answer, app: String, refused: Int) {
     sharing = false
     if (answer.id == null) {
       val why = answer.problem?.takeIf { it.isNotBlank() }
@@ -134,12 +180,15 @@ class StartActivity : AppCompatActivity() {
       finish()
       return
     }
-    if (answer.problems.isNotEmpty()) {
-      Toast.makeText(applicationContext, answer.problems.take(3).joinToString("\n"), Toast.LENGTH_LONG).show()
-    }
-    arrived = answer.id
-    // Where it left the front meanwhile, at its next `onResume`; where it was ended, never: the thing waits in the inbox.
-    if (resumed && !isFinishing) proceed()
+    val lines = mutableListOf(getString(R.string.shared_added))
+    if (refused > 0) lines.add(getString(R.string.shared_only_pictures))
+    lines.addAll(answer.problems.take(3))
+    Toast.makeText(applicationContext, lines.joinToString("\n"), if (lines.size > 1) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+    if (!answer.kept) MainActivity.kept(answer.id, app)
+    Round.ask(applicationContext)
+    finish()
+    @Suppress("DEPRECATION")
+    overridePendingTransition(0, 0)
   }
 
   override fun onPause() {
@@ -159,7 +208,6 @@ class StartActivity : AppCompatActivity() {
     when (val found = look()) {
       is Found.Fit -> {
         val page = Intent(this, MainActivity::class.java)
-        arrived?.let { page.putExtra(ARRIVED, it) }
         if (newNote) page.putExtra(NOTE, true)
         startActivity(page)
         finish()
@@ -227,6 +275,8 @@ class StartActivity : AppCompatActivity() {
       column.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
     val scroll = ScrollView(this).apply { addView(column) }
+    val ground = TypedValue()
+    if (theme.resolveAttribute(android.R.attr.colorBackground, ground, true)) scroll.setBackgroundColor(ground.data)
     // Kept clear of the system's bars, as MainActivity keeps the page.
     ViewCompat.setOnApplyWindowInsetsListener(scroll) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -250,8 +300,10 @@ class StartActivity : AppCompatActivity() {
     /** The action of *New snippet* on the icon held down (`res/xml/shortcuts.xml`). */
     const val NEW_NOTE = "org.glaukopis.app.NEW_NOTE"
 
-    /** What the page is started with: the name of a thing in the inbox, and that a new snippet is asked for. */
-    const val ARRIVED = "org.glaukopis.app.arrived"
+    /** What the page is started with: that a new snippet is asked for. */
     const val NOTE = "org.glaukopis.app.note"
+
+    /** How a picture is named, where the other app says nothing of its kind. */
+    private val PICTURE_ENDINGS = listOf("png", "jpg", "jpeg", "jfif", "gif", "webp", "avif", "heic", "heif", "tif", "tiff", "bmp")
   }
 }
