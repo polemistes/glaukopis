@@ -301,14 +301,25 @@ const WIDEST_SHOWN: u32 = 1400;
 /// With `light`, large pictures are put there smaller than they are: the
 /// preview is made again and again as the text is written, and shows its
 /// pages at the size of a window.
+///
+/// Where the front page is anonymized, every picture is put there without
+/// what it says of itself (the plan of Snippets, stage 7): a photograph
+/// would otherwise say where it was taken and with what, and a drawing who
+/// made it. The store is not touched. A lighter picture is made anew and
+/// says nothing either. The preview, which goes by a file being there, keeps
+/// those in a folder of their own, so that a picture as it is and one
+/// without its details are never taken for each other when the setting is
+/// changed.
 fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, light: bool) -> Placed {
-    let mut placed = Placed { name: name.to_owned(), ..Default::default() };
+    let plain = request.format.title.anonymous;
+    let name = if plain && light { format!("{name}-without-details") } else { name.to_owned() };
+    let mut placed = Placed { name: name.clone(), ..Default::default() };
     let wanted = request.document.figure_files();
     let Some(pictures) = ctx.pictures else { return placed };
     if wanted.is_empty() {
         return placed;
     }
-    let to = into.join(name);
+    let to = into.join(&name);
     if let Err(e) = fs::create_dir_all(&to) {
         placed.failed(wanted.len(), Error::io(tr!("io-creating", path = &to), e).to_string());
         return placed;
@@ -320,9 +331,11 @@ fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, light:
         let size = |path: &Path| path.metadata().ok().filter(|m| m.is_file()).map(|m| m.len());
         let Some(whole) = size(&source) else { continue };
         // A file is what its name says: one that is there need not be made
-        // again. A lighter one is known by being there at all.
+        // again. A lighter one is known by being there at all; one without
+        // its details, given away, is made each time.
         let there = match size(&target) {
             Some(n) if light => n > 0,
+            Some(_) if plain => false,
             Some(n) => n == whole,
             None => false,
         };
@@ -338,7 +351,7 @@ fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, light:
         } else if let Some(small) = lighter() {
             write_atomic(&target, &small)
         } else {
-            fs::copy(&source, &target).map(|_| ()).context(|| tr!("io-copying", path = &source))
+            copy_picture(&source, &target, plain)
         };
         match made {
             Ok(()) => {
@@ -348,6 +361,17 @@ fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, light:
         }
     }
     placed
+}
+
+/// Copies the picture at `source` to `target`; without what it says of
+/// itself, where `plain`. A picture that cannot be read then is not copied
+/// at all.
+fn copy_picture(source: &Path, target: &Path, plain: bool) -> Result<()> {
+    if !plain {
+        return fs::copy(source, target).map(|_| ()).context(|| tr!("io-copying", path = source));
+    }
+    let bytes = fs::read(source).context(|| tr!("io-reading", path = source))?;
+    write_atomic(target, &crate::library::figures::without_details(&bytes)?)
 }
 
 fn safe_key(key: &str) -> String {
@@ -2064,9 +2088,7 @@ pub fn export_until(
                 let target = dir.join(format!("cover.{extension}"));
                 let copied = crate::library::figures::file_of(pictures, &hash)
                     .ok_or_else(|| Error::not_found(tr!("core-pictures-the-picture")))
-                    .and_then(|source| {
-                        fs::copy(&source, &target).map(|_| ()).context(|| tr!("io-copying", path = &source))
-                    });
+                    .and_then(|source| copy_picture(&source, &target, request.format.title.anonymous));
                 match copied {
                     Ok(()) => {
                         args.push("--epub-cover-image".into());
@@ -6091,6 +6113,185 @@ mod tests {
         let remark = placed.remark().unwrap();
         assert!(remark.starts_with("The file of an image could not be put where the document is made"), "{remark}");
         assert!(remark.contains("blocked"), "{remark}");
+    }
+
+    fn figure_of(picture: &crate::library::FileView, extension: &str) -> Block {
+        Block::Figure {
+            id: String::new(),
+            align: None,
+            wrap: None,
+            file: picture.hash.clone(),
+            extension: extension.into(),
+            name: picture.name.clone(),
+            caption: Vec::new(),
+            alt: String::new(),
+            width: 100,
+            numbered: true,
+        }
+    }
+
+    /// A photograph large enough to be made lighter in the preview, with
+    /// all that `fixtures::photograph` says of itself.
+    fn large_photograph() -> Vec<u8> {
+        let mut plain = std::io::Cursor::new(Vec::new());
+        let picture = crate::library::figures::fixtures::grainy(1800, 1200, |_, _| 255).to_rgb8();
+        image::DynamicImage::ImageRgb8(picture)
+            .write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut plain, 95))
+            .unwrap();
+        crate::library::figures::fixtures::photograph_of(plain.get_ref(), 1)
+    }
+
+    #[test]
+    fn an_anonymized_document_places_its_pictures_without_what_they_say_of_themselves() {
+        use crate::library::figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let styles = Styles::new(&resources, &tmp.path().join("styles"));
+        let tools = Tools::default();
+        let store = tmp.path().join("library");
+        let photo = add_picture(&store, "photo.jpg", &photograph(1));
+        let large = add_picture(&store, "large.jpg", &large_photograph());
+        let drawing = add_picture(
+            &store,
+            "drawing.svg",
+            b"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><!-- by Someone --><metadata>\
+              <dc:creator>Someone</dc:creator></metadata><rect width=\"10\" height=\"10\"/></svg>",
+        );
+        let ctx = Context {
+            tools: &tools,
+            resources: &resources,
+            styles: &styles,
+            library: None,
+            work: tmp.path().join("w"),
+            fonts: &[],
+            pictures: Some(&store),
+        };
+        let mut request = request("apa");
+        request.document.sections[1].blocks.extend([
+            figure_of(&photo, "jpg"),
+            figure_of(&large, "jpg"),
+            figure_of(&drawing, "svg"),
+        ]);
+        let stored = |view: &crate::library::FileView| {
+            fs::read(crate::library::figures::file_of(&store, &view.hash).unwrap()).unwrap()
+        };
+        assert!(exif_tags(&stored(&photo)).unwrap().contains(&exif::Tag::GPSLatitude));
+        let into = tmp.path().join("made");
+        fs::create_dir_all(&into).unwrap();
+        let placed_file = |folder: &str, view: &crate::library::FileView, extension: &str| {
+            fs::read(into.join(folder).join(format!("{}.{extension}", view.hash))).unwrap()
+        };
+        let says_nothing = |folder: &str| {
+            for (view, extension) in [(&photo, "jpg"), (&large, "jpg"), (&drawing, "svg")] {
+                says_nothing_of_where_or_with_what(&placed_file(folder, view, extension));
+            }
+        };
+        let as_stored = |folder: &str| {
+            for (view, extension) in [(&photo, "jpg"), (&large, "jpg"), (&drawing, "svg")] {
+                assert_eq!(placed_file(folder, view, extension), stored(view), "{}", view.name);
+            }
+        };
+
+        // What is given away: without, then as they are, then without again,
+        // in the same folder, as a document is exported again and again.
+        request.format.title.anonymous = true;
+        let placed = place_files(&ctx, &request, &into, "files", false);
+        assert_eq!((placed.present.len(), placed.name.as_str()), (3, "files"));
+        says_nothing("files");
+        request.format.title.anonymous = false;
+        place_files(&ctx, &request, &into, "files", false);
+        as_stored("files");
+        request.format.title.anonymous = true;
+        place_files(&ctx, &request, &into, "files", false);
+        says_nothing("files");
+
+        // The preview: the large photograph made lighter, and every picture
+        // without its details, in a folder apart from those as they are.
+        let placed = place_files(&ctx, &request, &into, "shown", true);
+        assert_eq!((placed.present.len(), placed.name.as_str()), (3, "shown-without-details"));
+        says_nothing("shown-without-details");
+        let lighter = placed_file("shown-without-details", &large, "jpg");
+        assert!(lighter.len() < stored(&large).len() / 2, "{} of {}", lighter.len(), stored(&large).len());
+        request.format.title.anonymous = false;
+        let placed = place_files(&ctx, &request, &into, "shown", true);
+        assert_eq!(placed.name, "shown");
+        assert_eq!(placed_file("shown", &photo, "jpg"), stored(&photo));
+        assert!(exif_tags(&placed_file("shown", &large, "jpg")).is_none(), "a lighter picture says nothing either");
+    }
+
+    /// The pictures in an archive (a document for Word, a book for
+    /// e-readers) whose names begin with `folder`.
+    fn pictures_in(path: &Path, folder: &str) -> Vec<Vec<u8>> {
+        use std::io::Read;
+        let mut archive = zip::ZipArchive::new(fs::File::open(path).unwrap()).unwrap();
+        let names: Vec<String> = archive.file_names().filter(|n| n.starts_with(folder)).map(str::to_owned).collect();
+        names
+            .iter()
+            .filter(|name| name.ends_with(".jpg") || name.ends_with(".jpeg"))
+            .map(|name| {
+                let mut bytes = Vec::new();
+                archive.by_name(name).unwrap().read_to_end(&mut bytes).unwrap();
+                bytes
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_anonymized_document_for_word_and_for_e_readers_holds_its_pictures_without_their_details() {
+        use crate::library::figures::fixtures::{exif_tags, photograph, says_nothing_of_where_or_with_what};
+        let Some(s) = setup() else { return };
+        let photo = add_picture(&s.pictures, "photo.jpg", &photograph(1));
+        let mut r = request("chicago-author-date");
+        r.document.sections[1].blocks.push(figure_of(&photo, "jpg"));
+        r.document.identifiers.insert("isbn".into(), "978-0-00-000000-0".into());
+        r.document.parts.push(Part {
+            kind: "cover".into(),
+            element: Some("p-cov".into()),
+            title: vec![crate::document::fixtures::text("Cover")],
+            sections: vec![Section {
+                level: 0,
+                blocks: vec![figure_of(&photo, "jpg")],
+                element: Some("p-cov".into()),
+                kind: Some("cover".into()),
+                ..Default::default()
+            }],
+        });
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let tells = |bytes: &Vec<u8>| exif_tags(bytes).is_some_and(|tags| tags.contains(&exif::Tag::GPSLatitude));
+
+        for anonymous in [true, false] {
+            r.format.title.anonymous = anonymous;
+            let docx = out.join(format!("{anonymous}.docx"));
+            export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+            let epub = out.join(format!("{anonymous}.epub"));
+            export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+            let pictures = [pictures_in(&docx, "word/media/"), pictures_in(&epub, "EPUB/")].concat();
+            // The picture in the text of both, and the cover of the book.
+            assert!(pictures.len() >= 3, "{}", pictures.len());
+            for picture in &pictures {
+                if anonymous {
+                    says_nothing_of_where_or_with_what(picture);
+                } else {
+                    assert!(tells(picture), "a document not anonymized holds its pictures as they are");
+                }
+            }
+        }
+
+        // The PDF of Typst is made of the pictures put in its work folder.
+        r.format.title.anonymous = true;
+        export(&s.ctx(), &r, Target::Pdf, &out.join("anonymous.pdf"), &ExportOptions::default()).unwrap();
+        let placed = s.work.join(safe_key(&r.key)).join("export").join("files").join(format!("{}.jpg", photo.hash));
+        says_nothing_of_where_or_with_what(&fs::read(placed).unwrap());
+        // And the preview of its pages.
+        preview(&s.ctx(), &r).unwrap();
+        let shown = s
+            .work
+            .join(safe_key(&r.key))
+            .join("preview")
+            .join("files-without-details")
+            .join(format!("{}.jpg", photo.hash));
+        says_nothing_of_where_or_with_what(&fs::read(shown).unwrap());
     }
 
     #[test]

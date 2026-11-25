@@ -900,7 +900,11 @@ pub(crate) mod fixtures {
     /// remark and what says another picture follows; after its end that
     /// other picture, with an Exif of its own.
     pub fn photograph(orientation: u16) -> Vec<u8> {
-        let plain = plain_jpeg();
+        photograph_of(&plain_jpeg(), orientation)
+    }
+
+    /// The JPEG `plain` as `photograph` makes one.
+    pub fn photograph_of(plain: &[u8], orientation: u16) -> Vec<u8> {
         let mut said = Vec::new();
         said.extend(segment(0xe1, &[b"Exif\0\0".as_slice(), &photograph_exif(orientation)].concat()));
         said.extend(segment(
