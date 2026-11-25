@@ -237,7 +237,8 @@ function makesAnything({ note, parts, files }: Parted): boolean {
  * Makes what a note read becomes: a snippet where it is of one kind (a text,
  * or one picture and nothing else), named as the note; a stack named as the
  * note where it holds several, of a snippet for each part in its order,
- * each named by the time; a text snippet with its name alone where it holds
+ * each named as the note with its number (by the time where the note has
+ * no name); a text snippet with its name alone where it holds
  * nothing but a name. The pictures it holds are held. Gives the id of what
  * was made.
  */
@@ -248,7 +249,9 @@ function madeOfNote(of: OfNote, { note, parts, files }: Parted): string {
   if (!parts.length) return snippetOfPart(of, { kind: 'text', blocks: [] }, note.name);
   if (parts.length === 1) return snippetOfPart(of, parts[0], note.name);
   const stack = notebook.addStack({ name: note.name, made: of.made, box: of.box });
-  const made = parts.map((part) => snippetOfPart(of, part, ''));
+  // Its parts are named as the note, with their number, as a note of the old shape is reshaped.
+  const base = note.name.trim();
+  const made = parts.map((part, i) => snippetOfPart(of, part, base ? `${base} ${i + 1}` : ''));
   notebook.layInStack(stack, made);
   return stack;
 }

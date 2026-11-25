@@ -11,7 +11,6 @@ vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: v
 const { snippetsOfRead, freeBoxName } = await import('./importing');
 const { Notebook } = await import('./model/notebook.svelte');
 const { FIRST_BOX } = await import('./model/boxes');
-const { nameFor } = await import('./model/names');
 
 type Book = InstanceType<typeof Notebook>;
 
@@ -198,7 +197,7 @@ describe('notes read from another program, made snippets', () => {
     expect(glaux.first).toBe(null);
   });
 
-  it('a note of text and a picture is a stack named as the note, of its text and its picture in order, each named by the time; its other file goes to Files in a folder named as the import', () => {
+  it('a note of text and a picture is a stack named as the note, of its text and its picture in order, each named as the note with its number; its other file goes to Files in a folder named as the import', () => {
     const nb = new Notebook();
     const others = vi.fn();
     const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', others)!;
@@ -214,10 +213,8 @@ describe('notes read from another program, made snippets', () => {
       program: 'Markdown',
       pixels: { width: 320, height: 200 },
     });
-    const name = nameFor(stack.made);
-    expect(text.name.startsWith(name)).toBe(true);
-    expect(image.name.startsWith(name)).toBe(true);
-    expect(text.name).not.toBe(image.name);
+    expect(text.name).toBe('Owl 1');
+    expect(image.name).toBe('Owl 2');
     // The picture is held; the letter is not, and goes to Files.
     expect(nb.files.get(PNG)).toMatchObject({ name: 'owl.png', source: null });
     expect(nb.files.get(PDF)).toBeUndefined();
