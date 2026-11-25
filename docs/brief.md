@@ -2249,3 +2249,17 @@ the plan:
   column breaks reads; two texts side by side get their break by hand.
 
 Nothing is built.
+
+The owner's answer:
+
+> I agree to 1, 2 and 3. When making a presentation from snippets, the user must find a title or delete the date if no title is wanted. That should not be a problem. We do not care so much about earlier versions. We will make ways to manipulate photos when making books etc. later. All is just testing now, anyway.
+
+- **The three proposals are decided**: an element begins its page whether
+  it has a name or not; a stack without a name arrives in a map as an
+  element without a name; a stack can be made of one snippet.
+- **A name made of the time is the writer's to mend**: a title is written,
+  or the time deleted where no heading is wanted. Nothing is built for it.
+- **Earlier versions are no great concern**: nothing is guarded for their
+  sake in this plan.
+- **Ways to change photographs come later**, with those for making books.
+- **All is testing for now.**

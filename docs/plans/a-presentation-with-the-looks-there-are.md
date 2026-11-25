@@ -2,7 +2,7 @@
 
 From the owner's words of 2026-11-24 (the last section of `docs/brief.md`, under *snippets and stacks*: the third use, and the answers about the presentation). It is built after `docs/plans/snippets-and-stacks.md`, when the owner asks. Nothing is built. Each stage is given its detailed part here when it is begun, after the code it touches has been read, and its record when it is built. The next free record is 0132.
 
-**It was read again on 2026-11-25**, on the owner's asking, against what the building of Snippets chose (stages 1 to 7, records 0125 to 0131); it had been written before that building, on purpose, while what the owner wants of it was fresh. What the reading found stands in *Read again, 2026-11-25* at the end, and is worked into the parts it touches. The design holds. Three things changed: how a page gets its heading and how it does without one (*A page and its heading*), which the plan had wrong; what of a stack is a page (*From Snippets*); and three proposals more (5 to 7), of which one mends a line of what was built for Snippets.
+**It was read again on 2026-11-25**, on the owner's asking, against what the building of Snippets chose (stages 1 to 7, records 0125 to 0131); it had been written before that building, on purpose, while what the owner wants of it was fresh. What the reading found stands in *Read again, 2026-11-25* at the end, and is worked into the parts it touches. The design holds. Three things changed: how a page gets its heading and how it does without one (*A page and its heading*), which the plan had wrong; what of a stack is a page (*From Snippets*); and three proposals more, which the owner agreed to the same day (decisions 6 to 8), with a word on what is no worry now (9 to 11).
 
 ## What it is
 
@@ -18,18 +18,21 @@ Nothing of this has a status of its own. It is made of what every document type 
 4. **It is shown in any PDF reader.** Nothing is built in Glaukopis for showing it.
 5. **No words for the speaker**, for now.
 
+On 2026-11-25, when the plan had been read again ("I agree to 1, 2 and 3", which are these three):
+
+6. **An element begins its page whether it has a name or not**, in every document: where a level begins on a new page, an element of that level without a name begins one too, and prints no heading on it. Today it begins none, and its text runs on under the page before.
+7. **A stack without a name arrives in a map as an element without a name**, in every map. Today it arrives named *Stack*, which is the interface's word for a stack that has no name, and would be printed as a heading.
+8. **A stack can be made of one snippet** (*Stack* offered where one snippet is selected too), for every use of stacks. Without it, a page of one picture cannot lie among the pages of a stack of stacks.
+9. **A name made of the time is the writer's to mend.** "When making a presentation from snippets, the user must find a title or delete the date if no title is wanted. That should not be a problem." Nothing is built to tell such a name from another, or to take many away at once.
+10. **Earlier versions are no great concern.** "We do not care so much about earlier versions." Nothing is held back or guarded for their sake in this plan.
+11. **Ways to change photographs come later**, "when making books etc.": nothing here makes the file of a picture smaller or turns it for a document made; how large a picture stands on its page is another matter, and stays in the plan. "All is just testing now, anyway."
+
 ## Proposed, and not confirmed
 
 1. **The choice for a page is its number of columns**, with a column break where the next column begins: both are there today, for every document. What is added is a quick way to choose, which also puts the breaks.
 2. **Every element is a page**, at every level: an element with sub-elements and no text of its own is a page with its name alone, as the opening of a part.
 3. **What is added for the sake of presentations is added for every document**: a page shaped as a screen among the sizes; what a page holds set in the middle of its height; a picture never higher than the room of its page; a picture that fills its page.
 4. **A page that holds more than fits runs on to the next**, as in every document. Nothing shrinks the type to make it fit.
-
-Added in the reading of 2026-11-25 (*A page and its heading*, *From Snippets*):
-
-5. **An element begins its page whether it has a name or not**, in every document: where a level begins on a new page, an element of that level without a name begins one too, and prints no heading on it. Today it begins none, and its text runs on under the page before.
-6. **A stack without a name arrives in a map as an element without a name**, in every map. Today it arrives named *Stack*, which is the interface's word for a stack that has no name, and would be printed as a heading.
-7. **A stack can be made of one snippet** (*Stack* offered where one snippet is selected too), for every use of stacks: a stack of one is where more are to come. Without it, a page of one picture cannot lie among the pages of a stack of stacks, and is dropped into the tree by itself.
 
 ## What stands in the code today
 
@@ -69,10 +72,10 @@ So a writer can make a presentation today, by hand: a page of their own size, ev
 ### A page and its heading
 
 - **The heading of a page is the name of its element**, as in every document, and **a page without a heading is an element without a name**. No switch is brought back for it: the owner took *Print the name as a heading* away, and an empty name says the same.
-- **Such an element begins its page all the same** (proposal 5). This is the one thing a presentation cannot do without and no document can do today. It holds for every document: a level that begins on a new page begins one for each element of it. In a book, a chapter without a name then begins its page too, where today its text runs on under the chapter before; it is told with the other choices.
+- **Such an element begins its page all the same** (decision 6). This is the one thing a presentation cannot do without and no document can do today. It holds for every document: a level that begins on a new page begins one for each element of it. In a book, a chapter without a name then begins its page too, where today its text runs on under the chapter before; the owner has agreed to it.
 - **An element with no name and no text makes no page**: an empty page is never made of one. So a stack of stacks that has no name, and holds nothing but its stacks, is only what holds the pages.
-- **A name made of the time is a name.** A snippet dropped by itself is headed by its name (the owner's word: "an element with the snippet's name"), and where that is the time it was collected, the page is headed by a time until the writer writes the heading or takes it away. The program cannot tell a name the writer gave from one it made, and does not try.
-- **A stack made by hand has no name, and so its page has no heading until it is named** (proposal 6). The stack is where the heading of a page is written: named in Snippets, it arrives headed; not named, it arrives without.
+- **A name made of the time is a name.** A snippet dropped by itself is headed by its name (the owner's word: "an element with the snippet's name"), and where that is the time it was collected, the page is headed by a time until the writer writes the heading or takes it away, which is theirs to do (decision 9). The program cannot tell a name the writer gave from one it made, and does not try.
+- **A stack made by hand has no name, and so its page has no heading until it is named** (decision 7). The stack is where the heading of a page is written: named in Snippets, it arrives headed; not named, it arrives without.
 
 ### A page shaped as a screen
 
@@ -106,8 +109,8 @@ So a writer can make a presentation today, by hand: a page of their own size, ev
 - **What is a page**: a stack, or a snippet dropped by itself. A snippet that lies in a stack is part of that stack's page, not a page.
 - **A stack of stacks dropped into a project of this type is the presentation**: each stack in it a page, headed by its name where it has one, its snippets on it in order. *Columns* is then chosen for the pages that want it.
 - **The stack that holds them is an element too.** With a name it is a page with its name alone, the opening of the presentation or of a part of it; with snippets of its own, those stand on that page; with neither it makes no page. Or the stacks in it are selected and dragged without it.
-- **A page of one picture** is a stack of one (proposal 7), or the image snippet dropped into the tree by itself, between two pages, from the list in the document pane.
-- **Two changes of Snippets, and both hold for every map**: a stack without a name arrives without one (proposal 6; one line of `into-map.ts`, and an addendum to record 0128), and a stack can be made of one snippet (proposal 7). Nothing of Snippets is made for presentations in particular.
+- **A page of one picture** is a stack of one (decision 8), or the image snippet dropped into the tree by itself, between two pages, from the list in the document pane.
+- **Two changes of Snippets, and both hold for every map**: a stack without a name arrives without one (decision 7; one line of `into-map.ts`, and an addendum to record 0128), and a stack can be made of one snippet (decision 8). Nothing of Snippets is made for presentations in particular.
 - **Pictures alone, one to a page**, are made a PDF of a stack already (record 0130), each page the size of its picture. That is not replaced and not changed.
 
 ## The stages
@@ -125,11 +128,11 @@ Each ends with the checks of `CLAUDE.md`, the guide, the words in English and Bo
 - **Columns are filled one after another**, not evened out: without a break everything stands in the first. That is why the breaks are put when columns are chosen, and why it is tried with the things a page commonly holds.
 - **A page setting begins a new page** (record 0059). In a presentation every element begins one anyway; in another document, choosing columns for an element in the middle of a page moves it to a new page, and Look says so, as today.
 - **Word and Writer** set columns through sections, and a section for every page of a long presentation is many: tried with a presentation of a hundred pages.
-- **A page headed by a time.** A snippet dropped by itself brings its name, and most names are times. It is plain to see and mended in the tree, one page at a time; the guide says that the name is the heading. Should it prove a nuisance, that is the owner's to say, and nothing is guessed meanwhile.
-- **A chapter without a name begins a page** where it did not (proposal 5). Few documents have one; it is told.
-- **Photographs are large.** They go into a document as they are: forty photographs of a phone are a PDF of a hundred megabytes or more. The phone's own setting makes them smaller where they are taken (record 0129); nothing makes a picture smaller for a document made, only for the preview. Not built here; said in the guide.
-- **A photograph says in its file which way it was held**, and it has not been tried that every kind of document turns it so. A presentation holds more photographs of a phone than any document before it: tried in stage 4, in each kind of document with pages, with a photograph held upright, since the room of a page is measured against the picture as it is turned.
-- **A setting that an earlier version does not know.** A figure that fills its page is a new thing said of a block of a text, and the binding of the editor takes out of a document what its schema does not know (record 0111). Snippets raised the form, and what that costs is known: a device not yet updated stops. Whether stage 4 raises it is read when it is begun.
+- **A page headed by a time.** A snippet dropped by itself brings its name, and most names are times. It is plain to see, and the writer writes a title or deletes the time, in the tree, one page at a time (decision 9); the guide says that the name is the heading.
+- **A chapter without a name begins a page** where it did not (decision 6). Few documents have one; the guide says it.
+- **Photographs are large.** They go into a document as they are: forty photographs of a phone are a PDF of a hundred megabytes or more. The phone's own setting makes them smaller where they are taken (record 0129); nothing makes a picture smaller for a document made, only for the preview. Left for later (decision 11).
+- **A photograph says in its file which way it was held**, and it has not been tried that every kind of document turns it so. Stage 4 measures the room of a page against the picture as it is turned, and tries a photograph held upright in each kind of document with pages; what a kind of document does not turn is said in the record and left for later (decision 11).
+- **A setting that an earlier version does not know.** A figure that fills its page is a new thing said of a block of a text, and an earlier version's editor would take it out of a document it writes in (record 0111). The form is not raised for it and nothing is guarded (decision 10); the record of stage 4 says so.
 
 ## Left out
 
@@ -139,6 +142,8 @@ Each ends with the checks of `CLAUDE.md`, the guide, the words in English and Bo
 - **Placing things freely by hand**, and columns of unequal width.
 - **Words set over a picture**, movement between pages, and things that appear one by one.
 - **Saying which pages run over**, in the checklist: it needs the pages known where the checklist is made.
+- **Ways to change photographs for a document made** (smaller, turned, cut): later, with those for making books (decision 11).
+- **Taking the names made of the time away from many pages at once** (decision 9).
 
 ## Read again, 2026-11-25
 
@@ -146,10 +151,10 @@ After Snippets was built (stages 1 to 7) and before this is, the four things thi
 
 - **How a stack arrives in a map**: as one run of text, the blocks of its snippets one after another, an image as a figure. That is the very thing the putting of breaks reads, a figure a thing and the paragraphs between figures a thing, so a page of a picture and a text, or of three pictures, gets its breaks by itself. Two texts side by side do not: nothing in a text says where one snippet ended. Left so, and said (*How what is on a page stands*).
 - **What an image snippet becomes**: a figure of the whole width of the text, or less for a small picture, with no caption, that says it is numbered. So the look must leave the numbers out by itself. The setting of JPEG or PNG is followed where a picture is cut and reaches nothing in a document. The cleaning of an anonymized document reaches every figure, and so a picture that fills its page, as long as that is built as a figure.
-- **The names**: here the plan was wrong. It said that an element can say of itself that its heading is not printed. It cannot: every name is printed, on the owner's word of 2026-10-24, and only an element without a name prints none; and such an element begins no new page today, since the page is begun with the heading. A stack made by hand, which has no name, arrives named *Stack*; a snippet dropped by itself arrives named by a time. Hence *A page and its heading* and proposals 5 and 6.
+- **The names**: here the plan was wrong. It said that an element can say of itself that its heading is not printed. It cannot: every name is printed, on the owner's word of 2026-10-24, and only an element without a name prints none; and such an element begins no new page today, since the page is begun with the heading. A stack made by hand, which has no name, arrives named *Stack*; a snippet dropped by itself arrives named by a time. Hence *A page and its heading* and what became decisions 6 and 7.
 - **Records made meanwhile**: 0125 to 0131. None touches Look, the types, or what an element sets of its page. 0128 is what *From Snippets* now stands on, and gets an addendum in stage 5; 0131 is why a picture that fills its page stays a figure; 0130 already makes a PDF of pictures alone.
 
-And one thing that was not asked: in a stack of stacks, the snippets that lie loose in the outer stack are its text, not pages, and *Stack* is not offered on one snippet. A page of a single picture, the commonest page there is, could not lie among the others. Hence proposal 7.
+And one thing that was not asked: in a stack of stacks, the snippets that lie loose in the outer stack are its text, not pages, and *Stack* is not offered on one snippet. A page of a single picture, the commonest page there is, could not lie among the others. Hence what became decision 8.
 
 Before the building, whoever plans it reads again what stands under *What stands in the code today*, as every plan asks, and the records made after 0131.
 
