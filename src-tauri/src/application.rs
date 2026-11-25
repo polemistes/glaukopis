@@ -317,6 +317,7 @@ pub fn run() {
             commands::ocr::ocr_searchable,
             commands::ocr::ocr_text,
             commands::ocr::ocr_picture,
+            commands::ocr::ocr_book,
             commands::ocr::ocr_try,
             commands::viewer::file_facts,
             commands::viewer::file_page,

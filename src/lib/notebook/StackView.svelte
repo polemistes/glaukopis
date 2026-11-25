@@ -10,11 +10,13 @@
    * so that a stack of a book's pages opens and scrolls at once. What is
    * selected is dragged to another place in it, onto a part of the path to
    * be taken out into that stack or loose into the box, or onto a box.
-   * Back, a part of the path or Escape leave it.
+   * Back, a part of the path or Escape leave it. Its menu, at the end of
+   * the path, is the menu of the stack as its head has it on the surface.
    */
   import { tick } from 'svelte';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import { t } from '$lib/i18n';
   import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -210,6 +212,16 @@
     <span class="count" data-stack-view-count
       >{t('notebook-stack-count', { count: stack.count })}</span
     >
+    {#if oncontext}
+      <IconButton
+        label={t('notebook-stack-menu')}
+        size="sm"
+        data-stack-view-menu
+        onclick={(e: MouseEvent) => oncontext(e, [stack.id])}
+      >
+        <Ellipsis size={15} />
+      </IconButton>
+    {/if}
   </nav>
   <div
     class="body"

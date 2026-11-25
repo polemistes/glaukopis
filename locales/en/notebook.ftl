@@ -258,6 +258,34 @@ notebook-read-done = { $count ->
    *[other] The text of { $count } images is read
 }
 notebook-read-failed = The text of { $name } could not be read
+# A book from a stack: the words read in images made text snippets, and a PDF made of a stack's images.
+notebook-make-text = Make text of it
+# The name of a text snippet made of the words read in an image, by the image's name.
+notebook-text-of-image = { $name } (text)
+notebook-made-text = { $count ->
+    [one] A text snippet is made
+   *[other] { $count } text snippets are made
+}
+notebook-made-text-none = No words were read in these images
+notebook-make-pdf = Make a PDF
+notebook-making-pdf = { $count ->
+    [one] Making a PDF of { $name }…
+   *[other] Making a PDF of { $name } ({ $done } of { $count })…
+}
+notebook-pdf-made = { $count ->
+    [one] A PDF of one page is made
+   *[other] A PDF of { $count } pages is made
+}
+notebook-pdf-without-words = It has no words under its pages: Tesseract, which reads them, is not installed.
+notebook-pdf-failed-pages = { $count ->
+    [one] The words of one page could not be read.
+   *[other] The words of { $count } pages could not be read.
+}
+notebook-pdf-left-out = { $count ->
+    [one] One image could not be made a page.
+   *[other] { $count } images could not be made pages.
+}
+notebook-pdf-failed = No PDF could be made of { $name }
 # Starting texts: a new snippet that begins with lines given.
 notebook-new-note-from = New snippet from a starting text
 notebook-starts = Starting texts…

@@ -1819,7 +1819,34 @@ where the surface or the list is. At its top are the way back and the path
 to it, its box and each stack it lies in; its name is written there in
 place. Under that is what it holds, in its order: drag snippets to another
 place in it, onto a part of the path to take them out, or onto a box.
-**Back**, a part of the path or **Escape** leave it.
+**Back**, a part of the path or **Escape** leave it. The button at the end
+of the path opens the stack's menu, as its head has it on a surface.
+
+### A book from a stack
+
+A stack of photographs or scans of pages becomes text, and a PDF, from the
+menu of the right button on the stack (on its head on a surface, on its row
+in the list, at the end of the path of a stack opened alone):
+
+- **Read the text** reads the text in every image of the stack, and of the
+  stacks in it, one after another (see *Finding snippets*).
+- **Make text of it** puts after each image a text snippet of the words read
+  in it, a paragraph to each line, with the image's sources, named as the
+  image with *(text)*. Images not yet read are read first. It is one step of
+  **Undo**. On images selected it does the same, each text beside its image.
+- **Make a PDF** makes a PDF of the images of the stack in their order, a
+  page each, as large as the image says it is to be printed, else at 300
+  dots to the inch; the images are laid in as they are, a JPEG unchanged.
+  The words in each image are read again and laid unseen under its page, as
+  in a scanned PDF made searchable, so that the PDF can be searched and its
+  words copied. Text snippets in the stack are passed over. A line at the
+  foot of the window says how far it has come, with **Stop**. The PDF goes
+  to Files, named as the stack; where every image has the same source and it
+  is a reference, the PDF is given to that reference. The message says how
+  many pages were made, with **Show**. Where Tesseract is not installed, the
+  PDF is made without the words, and the message says so.
+
+Images are read as they are: nothing straightens or mends a photograph.
 
 ### What is taken in
 
@@ -2065,7 +2092,8 @@ filters change.
 
 The field also finds words in the images of snippets, once they have been
 read. **Read the text**, in the menu of the right button on snippets, reads the
-text in every image the snippets selected hold, one after another, with the
+text in every image the snippets and stacks selected hold, those in the stacks
+within them too, one after another, with the
 reading of text in the languages of the settings (see *Text in scans and
 images*); a line at the foot of the window says what is being read, and
 **Stop** stops it. In the window of an image's source, under **Text read**,

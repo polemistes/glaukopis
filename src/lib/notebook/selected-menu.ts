@@ -4,10 +4,11 @@
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
  * text snippets alone; Rename a stack; Make a reference, of the sources of
- * one snippet; Read the text of images; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
+ * one snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Make a PDF, of the images of a stack; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
 
+import BookImage from '@lucide/svelte/icons/book-image';
 import BookPlus from '@lucide/svelte/icons/book-plus';
 import Box from '@lucide/svelte/icons/box';
 import Combine from '@lucide/svelte/icons/combine';
@@ -15,16 +16,18 @@ import Inbox from '@lucide/svelte/icons/inbox';
 import Layers from '@lucide/svelte/icons/layers';
 import PanelRightOpen from '@lucide/svelte/icons/panel-right-open';
 import Pencil from '@lucide/svelte/icons/pencil';
+import FileText from '@lucide/svelte/icons/file-text';
 import ScanText from '@lucide/svelte/icons/scan-text';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import Ungroup from '@lucide/svelte/icons/ungroup';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
+import { bookMaking, imageSnippetsIn, makeTextOf } from './book.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
-import { imageReading, imagesOf } from './reading.svelte';
+import { imageReading, imagesIn } from './reading.svelte';
 import { surfaceOrder } from './surface/columns';
 import { edgeOf, partSnippets, partStacks } from './surface/strip';
 
@@ -118,13 +121,28 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       icon: BookPlus,
       action: () => act.makeReference(ids[0]),
     });
-  const images = imagesOf(ids.flatMap((id) => notebook.snippet(id) ?? []));
+  const images = imagesIn(notebook, ids);
   if (images.length)
     items.push({
       label: t('notebook-read-text'),
       icon: ScanText,
       disabled: imageReading.busy,
       action: () => void imageReading.read(notebook, images),
+    });
+  const imageSnippets = imageSnippetsIn(notebook, ids).length;
+  if (imageSnippets)
+    items.push({
+      label: t('notebook-make-text'),
+      icon: FileText,
+      disabled: imageReading.busy || bookMaking.busy,
+      action: () => void makeTextOf(notebook, ids),
+    });
+  if (stack && imageSnippets)
+    items.push({
+      label: t('notebook-make-pdf'),
+      icon: BookImage,
+      disabled: imageReading.busy || bookMaking.busy,
+      action: () => void bookMaking.make(notebook, stack),
     });
   const placeOf = (id: string) => notebook.snippet(id) ?? notebook.stacks.get(id);
   items.push(

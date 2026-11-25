@@ -52,6 +52,36 @@ export function imagesOf(snippets: readonly SnippetRecord[]): SnippetImage[] {
   return out;
 }
 
+/**
+ * The snippets among the snippets and stacks given, at every depth, in the
+ * order they are read: what lies directly in a stack before the stacks in it
+ * (record 0126), each once.
+ */
+export function snippetsIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
+  const out: SnippetRecord[] = [];
+  const seen = new Set<string>();
+  const visit = (id: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const snippet = notebook.snippet(id);
+    if (snippet) {
+      out.push(snippet);
+      return;
+    }
+    const stack = notebook.stacks.get(id);
+    if (!stack) return;
+    for (const s of stack.snippets) visit(s);
+    for (const s of stack.stacks) visit(s);
+  };
+  ids.forEach(visit);
+  return out;
+}
+
+/** The images that the snippets and stacks given hold at every depth, each once, in the order they are read. */
+export function imagesIn(notebook: Notebook, ids: readonly string[]): SnippetImage[] {
+  return imagesOf(snippetsIn(notebook, ids));
+}
+
 /** The words of a picture read by its hash, as plain text: a line to a paragraph. */
 export function textOfImported(read: Imported): string {
   return read.sections
@@ -99,6 +129,11 @@ class ImageReading {
     return this.now !== null;
   }
 
+  /** Whether the last reading was stopped before it came to its end. */
+  get stopped(): boolean {
+    return this.#stopped;
+  }
+
   /** Stops the reading: the image being read is let go, and those after it are not read. */
   stop() {
     this.#stopped = true;
@@ -110,9 +145,14 @@ class ImageReading {
   /**
    * Reads the images, one after another, and keeps what was read of each
    * with the notebook's record of it. Gives how many were read; none where
-   * nothing could be, as where Tesseract is not installed.
+   * nothing could be, as where Tesseract is not installed. `quiet` says
+   * nothing when it is done, for what goes on after it.
    */
-  async read(notebook: Notebook, images: SnippetImage[]): Promise<number> {
+  async read(
+    notebook: Notebook,
+    images: SnippetImage[],
+    { quiet = false }: { quiet?: boolean } = {},
+  ): Promise<number> {
     if (!images.length || this.busy) return 0;
     const tools = await reader.load();
     if (!tools?.tesseract) {
@@ -151,7 +191,7 @@ class ImageReading {
       this.now = null;
       this.#ticket = null;
     }
-    if (read && !this.#stopped) notifyOk(t('notebook-read-done', { count: read }));
+    if (read && !this.#stopped && !quiet) notifyOk(t('notebook-read-done', { count: read }));
     return read;
   }
 }

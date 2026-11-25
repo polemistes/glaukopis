@@ -1313,6 +1313,30 @@ impl Library {
         Ok(id)
     }
 
+    /// Keeps bytes as a file of the library under a name, in `folder` or at
+    /// the top of the files where none is given: a file Glaukopis has made,
+    /// as a PDF of the images of a stack. One the library has already is
+    /// that file, where it is; one the notebook held alone comes into the
+    /// library, into `folder`. Gives the file.
+    pub fn keep_file(&mut self, name: &str, bytes: &[u8], folder: Option<&str>) -> Result<FileView> {
+        let folder = match folder {
+            Some(id) => Some(self.files.folder(id)?.id.clone()),
+            None => None,
+        };
+        let hash = attachments::hash_bytes(bytes);
+        if self.files.get(&hash).is_some() {
+            if self.files.adopt(&hash, folder.as_deref(), None) {
+                self.save_files()?;
+            }
+        } else {
+            let stored = attachments::store_bytes(&self.dir, bytes, name)?;
+            self.files.record(&stored, folder.as_deref(), None, &now());
+            self.files.measure(&self.dir, &hash);
+            self.save_files()?;
+        }
+        self.file_view(&hash).ok_or_else(|| Error::not_found(tr!("core-library-the-file-of-library")))
+    }
+
     fn take_in_image(
         &mut self,
         name: &str,
@@ -2759,5 +2783,21 @@ mod tests {
         assert!(child_at < parent_at);
         assert!(!out.contains("glaukopis-"));
         let _ = parent;
+    }
+
+    #[test]
+    fn bytes_kept_as_a_file_are_a_file_of_the_library_once() {
+        let (_tmp, mut lib) = library();
+        let kept = lib.keep_file("The letters.pdf", b"%PDF-1.5 the letters", None).unwrap();
+        assert_eq!((kept.name.as_str(), kept.kind, kept.folder.as_deref()), ("The letters.pdf", FileKind::Pdf, None));
+        assert!(kept.exists);
+        assert_eq!(kept.size, 20);
+        assert!(lib.file_views().iter().any(|f| f.hash == kept.hash));
+        // The same bytes again are the same file, where it is.
+        let again = lib.keep_file("Other.pdf", b"%PDF-1.5 the letters", None).unwrap();
+        assert_eq!((again.hash.as_str(), again.name.as_str()), (kept.hash.as_str(), "The letters.pdf"));
+        assert_eq!(lib.file_views().len(), 1);
+        let reopened = Library::open_at(lib.dir()).unwrap();
+        assert_eq!(reopened.file_view(&kept.hash).unwrap().path, kept.path);
     }
 }

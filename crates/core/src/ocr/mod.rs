@@ -17,6 +17,7 @@
 //! memory. What comes back here is data: its text, its pages, what
 //! Tesseract read.
 
+pub mod book;
 pub(crate) mod child;
 pub mod drawing;
 #[doc(hidden)]

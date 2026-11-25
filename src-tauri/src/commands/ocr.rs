@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use glaukopis_core::error::IoContext;
 use glaukopis_core::import::document::Imported;
@@ -26,9 +26,10 @@ use glaukopis_core::ocr::text::IsWord;
 use glaukopis_core::ocr::{self, Asked, Looked, Making, Progress};
 
 use crate::commands::library::{EntryFull, full};
-use glaukopis_core::library::StoredFile;
+use glaukopis_core::library::{FileView, StoredFile};
 use glaukopis_core::tr;
 
+use super::viewer::blocking;
 use super::work::{self, Work};
 use crate::error::CommandResult;
 use crate::state::{AppState, KeptReading};
@@ -265,6 +266,76 @@ pub fn ocr_searchable(
         remapped: made.remapped,
         poorly: made.poorly,
     })
+}
+
+/// What came of making a PDF of images.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MadeBook {
+    /// The PDF, as a file of the library.
+    pub file: FileView,
+    /// The pages made, and those whose words were read.
+    pub pages: usize,
+    pub read: usize,
+    /// Whether the words were read at all: not where Tesseract is not installed.
+    pub with_words: bool,
+    /// How many images could not be made pages.
+    pub left_out: usize,
+    /// How many pages' words could not be read.
+    pub failed: usize,
+}
+
+/// Makes a PDF of the images of the store with these hashes, in their
+/// order, a page each, with the words read in each laid unseen under it
+/// (`ocr::book`), and keeps it among the files of the library as `name`
+/// with `.pdf`; where `reference` is given, and is there, it is given to
+/// that reference. Stopped by `ocr_stop` with its ticket, and tells how far
+/// it has come as a reading does. The library is not held while the
+/// images are read.
+#[tauri::command]
+pub async fn ocr_book(
+    app: AppHandle,
+    hashes: Vec<String>,
+    name: String,
+    reference: Option<String>,
+    asked: Asked,
+    ticket: Option<String>,
+) -> CommandResult<MadeBook> {
+    blocking(move || {
+        let state = app.state::<AppState>();
+        let making = Work::begin(ticket);
+        let (paths, missing) = {
+            let library = state.library();
+            let found: Vec<PathBuf> = hashes.iter().filter_map(|hash| library.stored_path(hash)).collect();
+            let missing = hashes.len() - found.len();
+            (found, missing)
+        };
+        let book = ocr::book::make_book(
+            &paths,
+            &name,
+            &state.tools(),
+            &state.data.work(),
+            &asked,
+            &mut teller(&making, &app),
+            &making.stop,
+        )?;
+        let mut library = state.library();
+        let mut file = library.keep_file(&format!("{}.pdf", name.trim()), &book.pdf, None)?;
+        // Gone while the work was done, it is not given: the file was made all the same.
+        if let Some(id) = reference.as_deref().filter(|id| library.resolve(id).is_some()) {
+            library.attach_stored(id, &file.path, None)?;
+            file = library.file_view(&file.hash).unwrap_or(file);
+        }
+        Ok(MadeBook {
+            file,
+            pages: book.pages,
+            read: book.read,
+            with_words: book.with_words,
+            left_out: book.left_out.len() + missing,
+            failed: book.failed.len(),
+        })
+    })
+    .await
 }
 
 /// The text a PDF has, `count` pages from `from` (counted from nought), as

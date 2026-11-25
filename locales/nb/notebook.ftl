@@ -241,6 +241,32 @@ notebook-read-done = { $count ->
    *[other] Teksten i { $count } bilder er lest
 }
 notebook-read-failed = Teksten i { $name } kunne ikke leses
+notebook-make-text = Lag tekst av det
+notebook-text-of-image = { $name } (tekst)
+notebook-made-text = { $count ->
+    [one] En tekstsnutt er laget
+   *[other] { $count } tekstsnutter er laget
+}
+notebook-made-text-none = Det ble ikke lest noen ord i disse bildene
+notebook-make-pdf = Lag en PDF
+notebook-making-pdf = { $count ->
+    [one] Lager en PDF av { $name } …
+   *[other] Lager en PDF av { $name } ({ $done } av { $count }) …
+}
+notebook-pdf-made = { $count ->
+    [one] En PDF på én side er laget
+   *[other] En PDF på { $count } sider er laget
+}
+notebook-pdf-without-words = Den har ingen ord under sidene: Tesseract, som leser dem, er ikke installert.
+notebook-pdf-failed-pages = { $count ->
+    [one] Ordene på én side kunne ikke leses.
+   *[other] Ordene på { $count } sider kunne ikke leses.
+}
+notebook-pdf-left-out = { $count ->
+    [one] Ett bilde kunne ikke gjøres til en side.
+   *[other] { $count } bilder kunne ikke gjøres til sider.
+}
+notebook-pdf-failed = Det kunne ikke lages noen PDF av { $name }
 notebook-new-note-from = Ny snutt fra en starttekst
 notebook-starts = Starttekster …
 notebook-starts-title = Starttekster
