@@ -2263,3 +2263,22 @@ The owner's answer:
   sake in this plan.
 - **Ways to change photographs come later**, with those for making books.
 - **All is testing for now.**
+
+And of the four proposals that were left in the plan, with a question why
+the assistant had made anything of the names of snippets (it answered that
+there is nothing complex in them: only that a name is printed as a
+heading, which the owner had already answered):
+
+> Columns: yes, but it should be possible to adjust the width of each column. Every element a page: Yes, as the default in the presentation document type, and it should be a setting in Look, which any document type should be able to take, as everything else. Could there be a general setting for overflow too? Either running on to the next page or no be shown, perhaps with a warning? Please assess these decisions, and how the new features will fit in with the whole application.
+
+- **Columns are the choice for a page, and the width of each can be set.**
+- **Every element a page is a setting in Look**, on in the presentation's
+  type, and any type can have it, "as everything else".
+- **What a page cannot hold**: a setting, asked as a question: it runs on
+  to the next page or is not shown, with a warning. The assistant answered
+  yes, as a setting under *Each element on a new page*, since only where an
+  element is a page is there anything to choose; it runs on where nothing
+  is said, and is told either way where the pages are set.
+
+How the three are made is in the plan as proposed, not confirmed, with
+how it sits in the application. Nothing is built.
