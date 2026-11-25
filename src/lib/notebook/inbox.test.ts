@@ -118,6 +118,49 @@ describe('things the plugin handed over, made snippets', () => {
     expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
   });
 
+  it('what the page says of itself is known of what was taken from it, an address only where it is one of the web', () => {
+    const nb = new Notebook();
+    const [selected, imaged] = snippetsOfInbox(nb, [
+      item({
+        text: 'The owl was hers.',
+        meta: {
+          author: 'A. Glaux;  B. Noctua',
+          published: '2026-11-01',
+          site: 'Owls',
+          language: 'en',
+          doi: '10.1234/owl.5',
+          back: 'https://example.org/owls/athena#:~:text=The%20owl%20was%20hers.',
+        },
+      }),
+      item({
+        id: 'image',
+        kind: 'image',
+        image: picture,
+        alt: 'An owl',
+        meta: {
+          site: 'Owls',
+          image: 'javascript:alert(1)',
+          caption: ' The little owl,\n on a coin ',
+        },
+      }),
+    ]);
+    expect(nb.snippet(selected)!.about).toEqual({
+      way: 'selection',
+      page: {
+        author: 'A. Glaux; B. Noctua',
+        published: '2026-11-01',
+        site: 'Owls',
+        language: 'en',
+        doi: '10.1234/owl.5',
+        back: 'https://example.org/owls/athena#:~:text=The%20owl%20was%20hers.',
+      },
+    });
+    const image = nb.snippet(imaged)!;
+    expect(image.about.page).toEqual({ site: 'Owls' });
+    expect(image.about.caption).toBe('The little owl, on a coin');
+    expect(image.image?.alt).toBe('An owl');
+  });
+
   it('a page is a text snippet of its text, named by its title', () => {
     const nb = new Notebook();
     const [id] = snippetsOfInbox(nb, [

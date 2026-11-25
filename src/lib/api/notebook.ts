@@ -234,6 +234,23 @@ export interface InboxItem {
   doc: unknown;
   /** Of a note or of a thing shared, the files it holds, taken into the store, each by the hash the thing names it by. */
   files: NotebookFile[];
+  /** What the plugin said of the page: what its head says, and of a selection or an image what it found. Not to be trusted. */
+  meta?: PageMeta;
+}
+
+/** What the plugin says of a page and of what it took from it, each where it was said (the core's `inbox::Meta`). */
+export interface PageMeta {
+  author?: string;
+  published?: string;
+  site?: string;
+  language?: string;
+  doi?: string;
+  /** Of a selection, the page's address with a text fragment of its words. */
+  back?: string;
+  /** Of an image, its own address. */
+  image?: string;
+  /** Of an image, the caption of the figure it stood in. */
+  caption?: string;
 }
 
 /**

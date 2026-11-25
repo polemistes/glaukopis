@@ -130,6 +130,7 @@ pub fn put(inbox: &Inbox, shared: Shared, from: &Path) -> Result<Put> {
         name: String::new(),
         doc: Value::Null,
         files: kept,
+        from_page: Default::default(),
     };
     let id = inbox.put_note(&thing, from)?;
     Ok(Put { id, problems })

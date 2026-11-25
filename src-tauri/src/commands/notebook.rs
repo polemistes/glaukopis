@@ -373,6 +373,9 @@ pub struct InboxItem {
     /// the thing names it by. A file that could not be taken in is left out,
     /// and logged.
     pub files: Vec<NotebookFile>,
+    /// What the plugin said of the page: what its head says, and of a
+    /// selection or an image what it found. Empty for the rest.
+    pub meta: inbox::Meta,
 }
 
 /// The event by which one window is told that something lies in the inbox.
@@ -403,8 +406,9 @@ fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
         inbox::Kind::Shared => held(state, id, &collected.files, false),
         _ => Vec::new(),
     };
-    let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _ } = collected;
-    Ok(InboxItem { id: id.to_owned(), kind, url, title, when, text, html, alt, image, doc, files })
+    let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _, from_page } = collected;
+    let inbox::FromPage { meta } = from_page;
+    Ok(InboxItem { id: id.to_owned(), kind, url, title, when, text, html, alt, image, doc, files, meta })
 }
 
 /// The files a note or a thing shared in the inbox holds, taken into the
@@ -619,6 +623,7 @@ mod tests {
             name: name.into(),
             doc: serde_json::Value::Null,
             files: Vec::new(),
+            from_page: Default::default(),
         }
     }
 

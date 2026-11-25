@@ -14,6 +14,7 @@ import {
   bytesOfDataUrl,
   cropOf,
   messageOf,
+  metaOf,
   nameOfImage,
   outcomeOf,
   partsOfDataUrl,
@@ -118,6 +119,20 @@ describe('what a message to the helper holds', () => {
     expect('image' in messageOf('page', { url: 'u', title: 't' }, {}, when)).toBe(false);
   });
 
+  it('holds what is said of the page only where anything is, and only words of what it knows', () => {
+    const m = messageOf(
+      'selection',
+      { url: 'u', title: 't' },
+      { text: 'w', meta: { author: ' A. Glaux ', doi: '', site: 3, nonsense: 'x' } },
+      when,
+    );
+    expect(m.meta).toEqual({ author: 'A. Glaux' });
+    expect(
+      'meta' in messageOf('page', { url: 'u', title: 't' }, { meta: { doi: ' ' } }, when),
+    ).toBe(false);
+    expect(metaOf(null)).toBeNull();
+  });
+
   it('knows only the four kinds', () => {
     expect(() => messageOf('hello', {}, {})).toThrow();
   });
@@ -217,6 +232,46 @@ describe('the plugin as Firefox reads it', () => {
     );
     for (const name of named) expect(english).toHaveProperty(name);
     expect(Object.keys(bokmal).sort()).toEqual(Object.keys(english).sort());
+  });
+});
+
+describe('what the page says of itself', () => {
+  afterEach(() => {
+    document.head.innerHTML = '';
+    document.documentElement.removeAttribute('lang');
+  });
+
+  it('is its authors, when it was published, its site, its language and its DOI, from its head', () => {
+    document.documentElement.setAttribute('lang', 'nb');
+    document.head.innerHTML = `
+      <meta name="citation_author" content="Glaux, A.">
+      <meta name="citation_author" content="Noctua,  B.">
+      <meta name="author" content="Someone else">
+      <meta name="citation_publication_date" content="2026/11/01">
+      <meta property="article:published_time" content="2026-11-02T10:00:00Z">
+      <meta property="og:site_name" content="Owls of the world">
+      <meta name="DC.identifier" content="urn:isbn:9788200000000">
+      <meta name="DC.Identifier" content="https://doi.org/10.1234/owl.5.">`;
+    expect(alone(page.readHead)()).toEqual({
+      author: 'Glaux, A.; Noctua, B.',
+      published: '2026/11/01',
+      site: 'Owls of the world',
+      language: 'nb',
+      doi: '10.1234/owl.5',
+    });
+  });
+
+  it('is the next that is said where the first is not, and nothing where nothing is', () => {
+    expect(alone(page.readHead)()).toEqual({});
+    document.head.innerHTML = `
+      <meta property="article:author" content="https://example.org/people/glaux">
+      <meta property="article:published_time" content="2026-11-02T10:00:00Z">
+      <meta name="citation_doi" content="doi:10.5555/abc">`;
+    expect(alone(page.readHead)()).toEqual({
+      author: 'https://example.org/people/glaux',
+      published: '2026-11-02T10:00:00Z',
+      doi: '10.5555/abc',
+    });
   });
 });
 

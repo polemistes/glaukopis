@@ -15,6 +15,7 @@ import { FIRST_BOX } from './model/boxes';
 import { metOf } from './model/pieces';
 import { cleanTag } from './model/tags';
 import type {
+  AboutPage,
   BoxRecord,
   NewSource,
   SnippetRecord,
@@ -429,6 +430,17 @@ const ABOUT_WORDS: [string, string][] = [
   ['caption', 'notebook-about-caption'],
 ];
 
+/** What a page said of itself, and what more was found of what was taken from it, in this order, by its name. */
+const PAGE_WORDS: [keyof AboutPage, string][] = [
+  ['author', 'notebook-about-author'],
+  ['published', 'notebook-about-published'],
+  ['site', 'notebook-about-site'],
+  ['language', 'notebook-about-language'],
+  ['doi', 'notebook-about-doi'],
+  ['back', 'notebook-about-back'],
+  ['image', 'notebook-about-image'],
+];
+
 /** A time, as a day and the time of day, in the language of the interface; nothing where it cannot be read. */
 export function timeOf(iso: string): string {
   const d = new Date(iso);
@@ -464,6 +476,11 @@ export function aboutLines(snippet: SnippetRecord): { name: string; value: strin
   const about = snippet.about as Record<string, unknown>;
   for (const [key, word] of ABOUT_WORDS) {
     const value = aboutValue(key, about[key]);
+    if (value) lines.push({ name: t(word), value });
+  }
+  const page = snippet.about.page ?? {};
+  for (const [key, word] of PAGE_WORDS) {
+    const value = page[key]?.trim();
     if (value) lines.push({ name: t(word), value });
   }
   return lines;

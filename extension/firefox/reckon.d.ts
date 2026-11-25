@@ -22,6 +22,7 @@ export interface Message {
   alt: string;
   name: string;
   image?: string;
+  meta?: Record<string, string>;
 }
 
 export type Outcome = { ok: true } | { ok: false; reason: string };
@@ -34,9 +35,18 @@ export function nameOfImage(src: string): string;
 export function messageOf(
   kind: string,
   page: { url?: string; title?: string },
-  parts: { text?: string; html?: string; alt?: string; name?: string; image?: string },
+  parts: {
+    text?: string;
+    html?: string;
+    alt?: string;
+    name?: string;
+    image?: string;
+    meta?: Record<string, unknown> | null;
+  },
   now?: Date,
 ): Message;
+export const META: string[];
+export function metaOf(said: Record<string, unknown> | null | undefined): Record<string, string> | null;
 export function outcomeOf(answer: unknown, failure?: string): Outcome;
 export function base64OfBytes(bytes: Uint8Array): string;
 export function partsOfDataUrl(address: string): { type: string; base64: string } | null;

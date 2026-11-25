@@ -18,7 +18,7 @@
  */
 
 import { DOMParser as SchemaParser, type Node } from 'prosemirror-model';
-import type { InboxItem, NotebookFile } from '$lib/api/notebook';
+import type { InboxItem, NotebookFile, PageMeta } from '$lib/api/notebook';
 import { formOfText, raiseForm } from '$lib/editor/form';
 import { bodySchema, safeHref } from '$lib/editor/schema';
 import {
@@ -32,8 +32,8 @@ import {
   writeParagraphs,
   type ForFiles,
 } from './collecting';
-import type { Notebook } from './model/notebook.svelte';
-import type { Way } from './model/types';
+import { PAGE_SAYS, type Notebook } from './model/notebook.svelte';
+import type { About, AboutPage, Way } from './model/types';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
 import { aboutOf } from './whence.svelte';
 import { readSnippetDoc } from './window/text';
@@ -258,6 +258,38 @@ export function addressAlone(text: string): string | null {
   return safeHref(address) ? address : null;
 }
 
+/** Whether words are an address of the web, `http` or `https`, that may be followed. */
+function isWebAddress(address: string): boolean {
+  try {
+    const url = new URL(address);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && safeHref(address);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What is known of a thing from a page beside the way it came: what the
+ * page said of itself in its head, and what more the plugin found of what
+ * was taken (the address back to a selection's words, an image's own
+ * address and its caption). An address is kept only where it is one of
+ * the web. Nothing of what is not said.
+ */
+export function aboutOfMeta(meta: PageMeta | undefined): Omit<About, 'way'> {
+  const about: Omit<About, 'way'> = {};
+  const page: AboutPage = {};
+  for (const key of PAGE_SAYS) {
+    const said = meta?.[key]?.replace(/\s+/g, ' ').trim();
+    if (!said) continue;
+    if ((key === 'back' || key === 'image') && !isWebAddress(said)) continue;
+    page[key] = said;
+  }
+  if (Object.keys(page).length) about.page = page;
+  const caption = meta?.caption?.replace(/\s+/g, ' ').trim();
+  if (caption) about.caption = caption;
+  return about;
+}
+
 /** When a thing was collected, as the snippet keeps it; where the browser said no time that can be read, `fallback`. */
 function madeOf(when: string, fallback: string): string {
   const time = new Date(when);
@@ -289,7 +321,7 @@ function textTaken(
   m: Making,
   way: Way,
   words: { paragraphs?: Node[]; text: string },
-  more: { name?: string; sources?: string[] } = {},
+  more: { name?: string; sources?: string[]; about?: Omit<About, 'way'> } = {},
 ): string | null {
   const paragraphs = words.paragraphs ?? [];
   const first = paragraphs.length
@@ -304,7 +336,7 @@ function textTaken(
     ...(more.name?.trim() ? { name: more.name } : {}),
     sources: more.sources ?? [],
     first,
-    about: aboutOf(way),
+    about: aboutOf(way, more.about),
   });
   if (paragraphs.length) writeParagraphs(m.notebook, id, paragraphs);
   else m.notebook.addText(id, first);
@@ -321,7 +353,7 @@ function imageTaken(
   way: Way,
   taken: NotebookFile,
   source: string | null,
-  more: { alt?: string; made?: string } = {},
+  more: { alt?: string; made?: string; about?: Omit<About, 'way'> } = {},
 ): string | null {
   const shown = taken.shown;
   if (!shown) {
@@ -341,7 +373,7 @@ function imageTaken(
       ...lying(m),
       made: more.made ?? m.made,
       sources: source ? [source] : [],
-      about: aboutOf(way, aboutOfFile(taken)),
+      about: aboutOf(way, { ...aboutOfFile(taken), ...more.about }),
     },
   );
 }
@@ -492,10 +524,12 @@ function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
 function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
   const source = sourceOf(item.url, item.title, m.made);
   const sources = source ? [source] : [];
+  const about = aboutOfMeta(item.meta);
   if (item.kind === 'image' || item.kind === 'region') {
     if (!item.image) return null;
     return imageTaken(m, item.kind === 'image' ? 'image' : 'area', item.image, source, {
       alt: item.alt,
+      about,
     });
   }
   const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
@@ -503,7 +537,7 @@ function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
     m,
     item.kind === 'page' ? 'page' : 'selection',
     { paragraphs, text: item.text },
-    { sources, ...(item.kind === 'page' ? { name: item.title } : {}) },
+    { sources, about, ...(item.kind === 'page' ? { name: item.title } : {}) },
   );
 }
 

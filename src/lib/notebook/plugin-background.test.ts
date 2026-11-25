@@ -124,6 +124,25 @@ describe('the event page', () => {
     expect(lastSign()).toEqual({ text: '✓', title: 'Added to Snippets' });
   });
 
+  it('hands over what the head of the tab’s page says of it with what is taken', async () => {
+    inPage = {
+      readSelection: { url: 'x', title: 'y', text: 'Wise', html: '<b>Wise</b>' },
+      readHead: { author: 'A. Glaux', doi: '10.1234/owl.5' },
+    };
+    await browser.action.onClicked.fire(tab);
+    await settled();
+    const head = browser.scripting.executeScript.mock.calls.find(
+      (c) => (c as unknown as [{ func?: { name: string } }])[0].func?.name === 'readHead',
+    ) as unknown as [{ target: { tabId: number; frameIds?: number[] } }];
+    expect(head[0].target).toEqual({ tabId: 7 });
+    expect(posted).toEqual([
+      expect.objectContaining({
+        kind: 'selection',
+        meta: expect.objectContaining({ author: 'A. Glaux', doi: '10.1234/owl.5' }),
+      }),
+    ]);
+  });
+
   it('the key adds what is selected where something is', async () => {
     inPage = { readSelection: { url: 'x', title: 'y', text: 'Wise', html: '<b>Wise</b>' } };
     await browser.commands.onCommand.fire('add-to-notebook', tab);

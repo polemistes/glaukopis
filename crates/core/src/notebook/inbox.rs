@@ -111,6 +111,65 @@ pub struct Collected {
     /// it in the inbox (`files/<hash>`). None for the other kinds.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<HeldFile>,
+    /// What the plugin says of the page beside its address and title. An
+    /// item written before it was said reads as saying nothing.
+    #[serde(flatten)]
+    pub from_page: FromPage,
+}
+
+/// What the plugin for Firefox says of a page and of what it took from it,
+/// beside the address and the title: kept in the item as it came, every
+/// part of it optional, so that an item of an earlier version reads.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct FromPage {
+    /// What the page says of itself, and of a selection or an image what
+    /// the plugin found.
+    #[serde(default, skip_serializing_if = "Meta::is_empty")]
+    pub meta: Meta,
+}
+
+/// What a page says of itself in its head (its author, when it was
+/// published, the site's name, its language, a DOI), and of what was taken
+/// from it: of a selection the address that leads back to its words, of an
+/// image its own address and its caption. Each is empty where nothing is said.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Meta {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub author: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub published: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub site: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub language: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub doi: String,
+    /// Of a selection, the page's address with a text fragment of its words.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub back: String,
+    /// Of an image, its own address.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub image: String,
+    /// Of an image, what was said under it: the caption of the figure it stood in.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub caption: String,
+}
+
+impl Meta {
+    pub fn is_empty(&self) -> bool {
+        *self == Meta::default()
+    }
+
+    /// The same, cut to the limits: the addresses at `MAX_URL` signs, the rest at `MAX_SHORT`.
+    fn limited(mut self) -> Self {
+        for short in [&mut self.author, &mut self.published, &mut self.site, &mut self.language, &mut self.doi] {
+            cut_signs(short, MAX_SHORT);
+        }
+        cut_signs(&mut self.caption, MAX_SHORT);
+        cut_signs(&mut self.back, MAX_URL);
+        cut_signs(&mut self.image, MAX_URL);
+        self
+    }
 }
 
 /// A file a note holds: what it holds, as the store of files names it (the
@@ -130,7 +189,7 @@ pub fn is_hash(hash: &str) -> bool {
 impl Collected {
     /// The same, cut to the limits: the address at `MAX_URL` signs, the
     /// title, the alt text and the name at `MAX_SHORT`, the words and the
-    /// HTML at `MAX_TEXT` bytes. Cut, not refused: a faulty page fills no disk.
+    /// HTML at `MAX_TEXT` bytes, what is said of the page as `Meta` cuts it. Cut, not refused: a faulty page fills no disk.
     pub fn limited(mut self) -> Self {
         cut_signs(&mut self.url, MAX_URL);
         cut_signs(&mut self.title, MAX_SHORT);
@@ -141,6 +200,7 @@ impl Collected {
         for file in &mut self.files {
             cut_signs(&mut file.name, MAX_SHORT);
         }
+        self.from_page.meta = self.from_page.meta.limited();
         self
     }
 }
@@ -419,6 +479,7 @@ mod tests {
             name: String::new(),
             doc: Value::Null,
             files: Vec::new(),
+            from_page: FromPage::default(),
         }
     }
 
@@ -598,6 +659,38 @@ mod tests {
         assert!(collected.url.is_empty() && collected.title.is_empty() && collected.when.is_empty());
         assert!(collected.html.is_empty() && collected.alt.is_empty() && collected.name.is_empty());
         assert!(collected.doc.is_null() && collected.files.is_empty());
+    }
+
+    #[test]
+    fn what_a_page_says_of_itself_is_kept_and_cut_to_the_limits() {
+        let collected: Collected = serde_json::from_value(serde_json::json!({
+            "kind": "selection",
+            "text": "x",
+            "meta": {"author": "A. Glaux", "published": "2026-11-01", "site": "Owls", "language": "en",
+                     "doi": "10.1234/owl.5", "back": "https://example.org/a#:~:text=x",
+                     "caption": "c".repeat(MAX_SHORT + 3), "something else": "not kept"},
+        }))
+        .unwrap();
+        let (_tmp, inbox) = inbox();
+        let id = inbox.put(&collected, None).unwrap();
+        let (read, _) = inbox.read(&id).unwrap();
+        let meta = &read.from_page.meta;
+        assert_eq!(meta.author, "A. Glaux");
+        assert_eq!((meta.published.as_str(), meta.site.as_str(), meta.language.as_str()), ("2026-11-01", "Owls", "en"));
+        assert_eq!(meta.doi, "10.1234/owl.5");
+        assert_eq!(meta.back, "https://example.org/a#:~:text=x");
+        assert_eq!(meta.caption.len(), MAX_SHORT, "cut");
+        assert!(meta.image.is_empty());
+        // An item that says nothing of its page writes nothing of it.
+        let plain = serde_json::to_value(page("Plain")).unwrap();
+        assert!(plain.get("meta").is_none(), "{plain}");
+    }
+
+    #[test]
+    fn an_item_of_an_earlier_version_reads_as_saying_nothing_of_its_page() {
+        let collected: Collected =
+            serde_json::from_str(r#"{"kind":"page","url":"https://example.org/","title":"T","text":"x"}"#).unwrap();
+        assert_eq!(collected.from_page, FromPage::default());
     }
 
     #[test]

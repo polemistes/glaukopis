@@ -7,6 +7,15 @@ export interface Page {
   title: string;
 }
 
+export interface Head {
+  author?: string;
+  published?: string;
+  site?: string;
+  language?: string;
+  doi?: string;
+}
+
+export function readHead(): Head;
 export function readSelection(): (Page & { text: string; html: string }) | null;
 export function readPage(): Page & { text: string; html: string };
 export function readImage(

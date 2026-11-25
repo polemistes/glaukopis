@@ -7,6 +7,57 @@
  */
 
 /**
+ * What the page says of itself in its head, as scholars' sites and the
+ * sites of news write it: its author (`citation_author`, of which there
+ * may be several, else `author`, else `article:author`), when it was
+ * published (`citation_publication_date`, `article:published_time`,
+ * `date`), the site's name (`og:site_name`), its language (`<html lang>`)
+ * and a DOI (`citation_doi`, or a `dc.identifier` that is one). Only what
+ * it says; nothing is fetched.
+ *
+ * @returns {{ author?: string, published?: string, site?: string, language?: string, doi?: string }}
+ */
+export function readHead() {
+  const said = new Map();
+  for (const meta of document.querySelectorAll('meta[content]')) {
+    const name = (meta.getAttribute('name') || meta.getAttribute('property') || '')
+      .trim()
+      .toLowerCase();
+    const content = (meta.getAttribute('content') || '').replace(/\s+/g, ' ').trim();
+    if (!name || !content) continue;
+    if (!said.has(name)) said.set(name, []);
+    if (!said.get(name).includes(content)) said.get(name).push(content);
+  }
+  const first = (...names) => {
+    for (const name of names) if (said.has(name)) return said.get(name)[0];
+    return '';
+  };
+  // A DOI as it is written without the address or the word before it.
+  const doiOf = (value) => {
+    const m = /\b(10\.\d{4,9}\/\S+)/.exec(value || '');
+    return m ? m[1].replace(/[.,;]+$/, '') : '';
+  };
+  const head = {};
+  const authors = said.get('citation_author');
+  const author = authors ? authors.join('; ') : first('author', 'article:author');
+  if (author) head.author = author;
+  const published = first('citation_publication_date', 'article:published_time', 'date');
+  if (published) head.published = published;
+  const site = first('og:site_name');
+  if (site) head.site = site;
+  const language = (document.documentElement.getAttribute('lang') || '').trim();
+  if (language) head.language = language;
+  let doi = doiOf(first('citation_doi'));
+  if (!doi)
+    for (const value of said.get('dc.identifier') || []) {
+      doi = doiOf(value);
+      if (doi) break;
+    }
+  if (doi) head.doi = doi;
+  return head;
+}
+
+/**
  * What is selected in the page: its words, a line to each block, and its
  * HTML with every link a whole address. Nothing where nothing is selected.
  * In a field of text, its words alone.

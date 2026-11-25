@@ -362,3 +362,18 @@ notebook-ways-in-put = { $count ->
 }
 # Said when a file that came into Snippets and is neither text nor image could not be put in Files.
 notebook-ways-in-not-put = { $name } could not be put in Files
+
+## The plugin
+
+# What a page of the web said of itself, in the list About under a snippet taken from it by the plugin for Firefox: who wrote it.
+notebook-about-author = Author
+# When the page was published, as the page wrote it.
+notebook-about-published = Published
+# The name of the website.
+notebook-about-site = Site
+notebook-about-language = Language
+notebook-about-doi = DOI
+# Of words selected in Firefox: the address that leads back to the very words on the page.
+notebook-about-back = Address of the words
+# Of an image taken from a page in Firefox: the image's own address.
+notebook-about-image = Address of the image

@@ -389,6 +389,7 @@ impl NoteWindow {
             name: String::new(),
             doc: text.doc.clone(),
             files: text.files.clone(),
+            from_page: Default::default(),
         };
         let id = self.inbox.put_note(&note, &self.unsent_dir()?)?;
         // Kept, it would be there to be sent again when the window is next opened.

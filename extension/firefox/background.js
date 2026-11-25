@@ -7,7 +7,7 @@
  * mark when not, with the reason as the button's title.
  */
 
-import { markRegion, readImage, readPage, readSelection } from './page.js';
+import { markRegion, readHead, readImage, readPage, readSelection } from './page.js';
 import {
   HELPER,
   base64OfBytes,
@@ -98,11 +98,23 @@ function handOver(message) {
   });
 }
 
-/** Hands a thing over, with the sign on the button saying how it went. */
-async function give(tabId, kind, page, parts) {
-  const outcome = await handOver(messageOf(kind, page, parts));
-  if (outcome.ok) await done(tabId);
-  else await notDone(tabId, outcome.reason);
+/**
+ * Hands a thing over, with what the page says of itself in its head (read
+ * from the tab's own page, not a frame's: the address and the title are the
+ * tab's) and what else is known of it, and the sign on the button saying
+ * how it went. A page whose head cannot be read says nothing of itself.
+ */
+async function give(tab, kind, page, parts) {
+  let head = null;
+  try {
+    head = await inPage(tab.id, 0, readHead);
+  } catch {
+    head = null;
+  }
+  const meta = { ...(head ?? {}), ...(parts.meta ?? {}) };
+  const outcome = await handOver(messageOf(kind, page, { ...parts, meta }));
+  if (outcome.ok) await done(tab.id);
+  else await notDone(tab.id, outcome.reason);
 }
 
 // ---- the page ----
@@ -149,7 +161,7 @@ async function addPage(tab) {
     return notDone(tab.id, 'reasonPageClosed');
   }
   if (!got) return notDone(tab.id, 'reasonPageClosed');
-  await give(tab.id, 'page', pageOf(tab, got), { text: got.text, html: got.html });
+  await give(tab, 'page', pageOf(tab, got), { text: got.text, html: got.html });
 }
 
 /**
@@ -172,7 +184,7 @@ async function addSelection(tab, frameId = 0, said = '') {
   if (!got && said.trim()) got = { text: said, html: '' };
   if (!got) return false;
   await sign(tab.id, 'busy');
-  await give(tab.id, 'selection', pageOf(tab, got), { text: got.text, html: got.html });
+  await give(tab, 'selection', pageOf(tab, got), { text: got.text, html: got.html });
   return true;
 }
 
@@ -203,7 +215,7 @@ async function addImage(tab, info) {
     }
   }
   if (!image) return notDone(tab.id, 'reasonNoImage');
-  await give(tab.id, 'image', page, { image, alt: got.alt, name: nameOfImage(got.src) });
+  await give(tab, 'image', page, { image, alt: got.alt, name: nameOfImage(got.src) });
 }
 
 async function addRegion(tab) {
@@ -223,7 +235,7 @@ async function addRegion(tab) {
     image = null;
   }
   if (!image) return notDone(tab.id, 'reasonNoImage');
-  await give(tab.id, 'region', pageOf(tab, got), { image });
+  await give(tab, 'region', pageOf(tab, got), { image });
 }
 
 // ---- the menus, the button, the keys ----

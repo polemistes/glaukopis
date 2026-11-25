@@ -14,6 +14,7 @@
 //! {"kind":"hello"}                               → {"ok":true,"version":"0.2.12"}
 //! {"kind":"page"|"selection"|"image"|"region",
 //!  "url","title","when","text","html","alt","name",
+//!  "meta":{"author","published","site","language","doi","back","image","caption"},
 //!  "image":"<base64 of a PNG or a JPEG>"}        → {"ok":true}
 //! what goes wrong                                → {"ok":false,"error":"<a word>"}
 //! ```
@@ -280,6 +281,22 @@ mod tests {
         assert_eq!(collected.text, "What it says.");
         assert_eq!(collected.html, "<p>What it says.</p>");
         assert_eq!(picture, None);
+    }
+
+    #[test]
+    fn what_the_page_says_of_itself_is_kept_with_the_item() {
+        let helper = Helper::new();
+        let mut message = page();
+        message["meta"] = json!({"author": "A. Glaux", "doi": "10.1234/owl.5", "language": "en"});
+        let (_, answers) = helper.run(&framed(&[message]));
+        assert_eq!(answers, vec![json!({"ok": true})]);
+        let inbox = helper.inbox();
+        let (collected, _) = inbox.read(&inbox.ids()[0]).unwrap();
+        let meta = &collected.from_page.meta;
+        assert_eq!(
+            (meta.author.as_str(), meta.doi.as_str(), meta.language.as_str()),
+            ("A. Glaux", "10.1234/owl.5", "en")
+        );
     }
 
     #[test]

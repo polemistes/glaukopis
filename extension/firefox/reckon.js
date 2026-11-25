@@ -86,11 +86,12 @@ export function nameOfImage(src) {
 /**
  * The message a thing is handed to the helper as: its kind, the page's
  * address and title, when, and what it is. Every field of words is there,
- * empty where it says nothing; the picture only where there is one.
+ * empty where it says nothing; the picture only where there is one, and
+ * what is said of the page (`meta`) only where anything is.
  *
  * @param {string} kind
  * @param {{ url?: string, title?: string }} page
- * @param {{ text?: string, html?: string, alt?: string, name?: string, image?: string }} parts
+ * @param {{ text?: string, html?: string, alt?: string, name?: string, image?: string, meta?: Record<string, unknown> | null }} parts
  * @param {Date} [now]
  */
 export function messageOf(kind, page, parts, now = new Date()) {
@@ -106,7 +107,29 @@ export function messageOf(kind, page, parts, now = new Date()) {
     name: parts.name ?? '',
   };
   if (parts.image) message.image = parts.image;
+  const meta = metaOf(parts.meta);
+  if (meta) message.meta = meta;
   return message;
+}
+
+/** What a message may say of the page beside its address and title: what its head says, and of a selection or an image what the plugin found. */
+export const META = ['author', 'published', 'site', 'language', 'doi', 'back', 'image', 'caption'];
+
+/**
+ * What is said of the page, as a message holds it: each of `META` that is
+ * words, and nothing else; nothing where none of them is.
+ *
+ * @param {Record<string, unknown> | null | undefined} said
+ * @returns {Record<string, string> | null}
+ */
+export function metaOf(said) {
+  if (!said || typeof said !== 'object') return null;
+  const meta = {};
+  for (const key of META) {
+    const value = said[key];
+    if (typeof value === 'string' && value.trim()) meta[key] = value.trim();
+  }
+  return Object.keys(meta).length ? meta : null;
 }
 
 /** The words of the plugin's languages for what went wrong, by what the helper answered. */
