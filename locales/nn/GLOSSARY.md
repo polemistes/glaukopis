@@ -312,14 +312,13 @@ prosjekt hadde vorte eitt tre.
 
 ## Nytt 2026-11-17: notatblokka, samtalen svart, element av eit avsnitt
 
-- **notebook** — **notatblokk** (ei notatblokk, notatblokka, notatblokker,
-  notatblokkene): det tredje stadet i vindauget ved sida av prosjekta og
-  biblioteket, utanfor alle prosjekt, der alt som dukkar opp, blir samla som
-  notat. Hokjønn, som `tekstblokk` og `kodeblokk` alt er. Ikkje
-  «Jupyter-notatbok» (`core-import-document-notebook`). Som i bokmål
-  («Notatblokk»); til notatblokka, i notatblokka
-- **note** (i notatblokka) — **notat** (eit notat, notatet, notat, notata),
-  same ord som for notata i biblioteket; **ein note** er framleis ein note
+- **notebook** — var **notatblokk** (ei notatblokk, notatblokka) til
+  2026-11-24; heiter no **Snuttar**, sjå *Nytt 2026-11-25* nedanfor. Ikkje
+  «Jupyter-notatbok» (`core-import-document-notebook`)
+- **note** (i notatblokka) — var **notat**; det som var eit notat i
+  notatblokka, er no ein **snutt**. **Notat** står berre for eit notat på ein
+  referanse i biblioteket og for notata i andre program som blir importerte
+  (`notebook-import-*`, `core-notes-*`); **ein note** er framleis ein note
   nedst på sida (`keys-writing-note`, `text-holds-footnote`)
 - **box** — **boks** (ein boks, boksen, boksar, boksane); den første heiter
   **Usortert**
@@ -327,7 +326,7 @@ prosjekt hadde vorte eitt tre.
   merkelappane), som i bokmål og som merkelappane på mapper, slag og
   assosiasjonar. **Etikett** står framleis berre for *labels* i tankekart
 - **surface** — **flate** (ei flate, flata, flater, flatene): ein boks vist
-  som ei flate med notata som **kort** (eit kort, kortet, kort, korta) som
+  som ei flate med snuttane som **kort** (eit kort, kortet, kort, korta) som
   blir flytte rundt; den andre visinga er **Liste**; **Not yet placed** —
   **Ikkje plassert enno**
 - **taken in** — **teke inn** (ta – tek – tok – teke; «takast inn»): ord som
@@ -340,9 +339,10 @@ prosjekt hadde vorte eitt tre.
   er å dele med andre
 - **Starting texts** — **starttekstar** (ein starttekst, starttekstar,
   starttekstane)
-- **To the notebook** — **Til notatblokka**; **Notes from outside come here**
-  — **Notat utanfrå kjem hit**; **the window of a note** — **vindauget til
-  eit notat**
+- **To Snippets** — **Til Snuttar**; **Snippets from outside come here** —
+  **Snuttar utanfrå kjem hit**; **the window of a snippet** — **vindauget til
+  ein snutt** (før 2026-11-25: «Til notatblokka», «Notat utanfrå kjem hit»,
+  «vindauget til eit notat»)
 - **set up** (Firefox) — **setje opp** («Firefox er sett opp», knappen
   **Set opp**); **the plugin for Firefox** står berre i kommentarar
 - **Emoji** — **emoji**, uendra; gruppene har namn som i Unicode:
@@ -429,6 +429,51 @@ prosjekt hadde vorte eitt tre.
   `network-tls`, `figures-picture-absent`, `notebook-file-not-here`,
   `settings-set-aside-person`) — **denne eininga**; elles står *datamaskina*
   som før, òg der engelsk seier *computer*
+
+## Nytt 2026-11-25: Snuttar, snutt, bunke
+
+Notatblokka vart Snuttar (engelsk *Snippets*) 2026-11-24, og eit notat i den
+ein snutt. Bokmål har *Snutter*, *en snutt*, *bunke* og *boks*; nynorsk har
+dei same orda i nynorsk form, valde 2026-11-25.
+
+- **Snippets** (staden i biblioteket, mellom Referansar og Filer) —
+  **Snuttar**, med stor bokstav og utan artikkel, som **Referansar** og
+  **Filer**: «Til Snuttar», «Opne Snuttar», «Lagt i Snuttar», «I Snuttar».
+  Ingen ord for heilskapen blir vist. Der engelsk seier *the snippets* med
+  liten bokstav (ikkje namnet på staden), står **snuttane**: «Snuttane
+  kunne ikkje lesast», «Berre snuttane blir synkroniserte»
+- **snippet** — **snutt** (ein snutt, snutten, snuttar, snuttane): éin ting
+  samla, eit stykke tekst eller eit bilete, med eit namn og så mykje som er
+  kjent om kvar det kom frå. Eit element er det ikkje, og eit sitat er det
+  ikkje før den som skriv gjer det til eitt. Ikkje «notat»: *notat* er eit
+  notat på ein referanse eller i eit anna program. **text snippet** — **tekstsnutt**
+  (ein tekstsnutt, tekstsnuttar); eit **image snippet** blir ikkje sagt med
+  eit samansett ord: «ein snutt med eit bilete», «eit bilete»
+- **stack** — **bunke** (ein bunke, bunken, bunkar, bunkane): snuttar i
+  rekkjefølgje, med bunkar i seg, som blir til element i eit kart. Ikkje
+  **samling** (ei samling i biblioteket, ei mappe med referansar) og ikkje
+  «stabel». **Stack** (kommandoen) — **Lag bunke**; **Take apart** —
+  **Løys opp** (løyse – løyser – løyste – løyst; imperativ *løys*);
+  **Fold**, **Unfold** — **Brett saman**, **Brett ut**, som elles; **Make a
+  stack of what is selected** — **Lag ein bunke av det som er valt**
+- **box** — **boks** (ein boks, boksen, boksar, boksane), som før: der
+  snuttar ligg, ei flate eller ei liste. Ikkje boksen i diagrammet, som er
+  korleis eit element blir teikna
+- **From**, **About** (listene under ein snutt) — **Frå**, **Om**, kvar
+  med eit namn og ein verdi; **Collected** — **Samla**; **Collected by** —
+  **Samla av**; **Came** — **Kom**; verdiane for korleis ein snutt kom er
+  i nøytrum eller utan kjønn: **Skrive her**, **Lima inn**, **Delt**,
+  **Lese i ei fil**, **Importert**
+- **photograph** — **bilete**, som *picture* og *image*: nynorsk har eitt
+  ord for alle tre (sjå *image* ovanfor). Berre i `credits-what-kamadak-exif`
+  står **fotografi**, som før. Knappen **Photograph** — **Ta bilete**
+- **Kind** (av ein snutt: tekst eller bilete) — **Type**
+- **app** — **app** (ein app, appen, appar, appane)
+- **Without its details** — **Utan opplysningane i fila**: ein kopi av eit
+  bilete som viser det same og ikkje seier noko om seg sjølv (Exif og
+  liknande); i filnamn **utan opplysningar**
+- **the web view** — **nettvisinga** (til systemet); *Software Update* i
+  macOS står som macOS sjølv skriv det på norsk: **Programvareoppdatering**
 
 ## Referansar og tilvisingar
 
