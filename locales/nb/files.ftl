@@ -445,3 +445,19 @@ files-named-kept = { $count ->
    *[other] { $count } filer uten referanse beholdt navnet
 }
 files-named-none = Navnene var allerede etter referansene
+
+## A file of the store taken out of Glaukopis from wherever it is seen (2026-11-26).
+
+# On the clipboard as a file, which a file manager or another program pastes; a picture as a picture too.
+files-copy = Kopier
+files-copy-chosen = Kopier disse { $count }
+# Of image snippets selected, their pictures.
+files-copy-images = { $count ->
+    [one] Kopier bildet
+   *[other] Kopier de { $count } bildene
+}
+files-copied = { $count ->
+    [one] Kopiert
+   *[other] { $count } filer kopiert
+}
+files-copy-failed = Filen kunne ikke kopieres

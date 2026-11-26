@@ -4,7 +4,7 @@
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
  * text snippets alone; Rename a stack; Make a reference, of the sources of
- * one snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Make a PDF, of the images of a stack; Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
+ * one snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Make a PDF, of the images of a stack; the images opened in another program, copied, shown in their folder (`files/outward.ts`); Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
 
@@ -20,6 +20,7 @@ import FileText from '@lucide/svelte/icons/file-text';
 import ScanText from '@lucide/svelte/icons/scan-text';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import Ungroup from '@lucide/svelte/icons/ungroup';
+import { outwardItems } from '$lib/files/outward';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
@@ -144,6 +145,14 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       disabled: imageReading.busy || bookMaking.busy,
       action: () => void bookMaking.make(notebook, stack),
     });
+  // The images themselves, out of Glaukopis: opened in another program, copied, shown in their folder.
+  const files = [...new Map(images.map((i) => [i.hash, i])).values()];
+  if (files.length)
+    items.push(
+      { kind: 'separator' },
+      ...outwardItems(files, t('files-copy-images', { count: files.length })),
+      { kind: 'separator' },
+    );
   const placeOf = (id: string) => notebook.snippet(id) ?? notebook.stacks.get(id);
   items.push(
     {

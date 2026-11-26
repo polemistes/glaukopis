@@ -110,6 +110,7 @@ pub fn run() {
             commands::system::window_new,
             commands::notices::notices_take,
             commands::clipboard::clipboard_read,
+            commands::clipboard::clipboard_files,
             commands::library::library_list,
             commands::library::library_refresh,
             commands::library::library_get,

@@ -26,3 +26,10 @@ export interface Pasted {
 
 /** The clipboard, or with `primary` the text last selected anywhere, which the middle button pastes. */
 export const clipboardRead = (primary: boolean) => call<Pasted>('clipboard_read', { primary });
+
+/**
+ * Puts files of the store on the clipboard, by their hashes, as a file
+ * manager copies files, and one picture as a picture too. Whether it was
+ * done: on Linux; elsewhere the page copies a picture itself.
+ */
+export const clipboardFiles = (hashes: string[]) => call<boolean>('clipboard_files', { hashes });

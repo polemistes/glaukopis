@@ -26,6 +26,7 @@
   import { files, storedOf } from '$lib/files/store.svelte';
   import PictureTextDialog from '$lib/ocr/PictureTextDialog.svelte';
   import Thumb from '$lib/files/Thumb.svelte';
+  import { outwardItems } from '$lib/files/outward';
   import { router } from '$lib/state/router.svelte';
   import { dropTarget, startDrag } from '$lib/ui/drag.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
@@ -187,6 +188,12 @@
         : []),
       ...(picture && picture.extension !== 'svg'
         ? [{ label: t('files-read-text'), icon: ScanText, action: () => (reading = row.hash) }]
+        : []),
+      ...(picture
+        ? [
+            { kind: 'separator' } as const,
+            ...outwardItems([{ hash: row.hash, extension: row.extension }]),
+          ]
         : []),
     ]);
   }

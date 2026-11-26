@@ -9,7 +9,6 @@
   import { onMount, tick, untrack } from 'svelte';
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
-  import ExternalLink from '@lucide/svelte/icons/external-link';
   import FileStack from '@lucide/svelte/icons/file-stack';
   import FolderOutput from '@lucide/svelte/icons/folder-output';
   import FilePlus from '@lucide/svelte/icons/file-plus';
@@ -30,6 +29,7 @@
   import X from '@lucide/svelte/icons/x';
   import type { FileKind, FileView } from '$lib/api/files';
   import { attachmentOpen } from '$lib/api/library';
+  import { outwardItems, outwardOf } from './outward';
   import { fileFacts, type FileFacts } from '$lib/api/viewer';
   import { printFile } from '$lib/print/file';
   import PrintRangeDialog from '$lib/viewer/PrintRangeDialog.svelte';
@@ -318,6 +318,7 @@
         ...(readable.length ? [toTabs] : []),
         moving,
         exporting,
+        ...outwardItems(outwardOf(chosen.filter((f) => f.exists))),
         ...removing,
       ];
     return [
@@ -333,14 +334,7 @@
                   toTabs,
                 ]
               : []),
-            {
-              label: t('files-open-elsewhere'),
-              icon: ExternalLink,
-              action: () =>
-                attachmentOpen(one.path).catch((e) =>
-                  notifyError(t('library-file-open-failed'), e),
-                ),
-            } as MenuItem,
+            ...outwardItems(outwardOf([one])),
             ...(one.kind === 'pdf' || one.kind === 'picture'
               ? [
                   {

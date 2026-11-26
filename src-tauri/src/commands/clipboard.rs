@@ -4,9 +4,18 @@
 //! answer when there is none: an empty clipboard, or a program that holds it
 //! and does not answer, ends the whole application. GTK's own answer, read
 //! here, says so instead.
+//!
+//! And what is copied of the files of the store, from wherever one is seen:
+//! as a file manager copies files, and a picture alone as a picture too, so
+//! that another program pastes it.
 
 use serde::Serialize;
-use tauri::AppHandle;
+use tauri::{AppHandle, State};
+
+use glaukopis_core::i18n::tr;
+
+use crate::error::CommandResult;
+use crate::state::AppState;
 
 /// What the clipboard holds, as much of it as a paste uses.
 #[derive(Serialize, Default, Debug)]
@@ -55,10 +64,41 @@ pub fn clipboard_read(app: AppHandle, primary: bool) -> Pasted {
     }
 }
 
+/// Puts files of the store, by their hashes, on the clipboard: as a file
+/// manager copies files, which another file manager or a program's own
+/// paste takes, and one picture as a picture too. Says whether it was done:
+/// on Linux, through GTK; elsewhere the page copies a picture itself.
+#[tauri::command(async)]
+pub fn clipboard_files(app: AppHandle, state: State<'_, AppState>, hashes: Vec<String>) -> CommandResult<bool> {
+    let mut paths = Vec::new();
+    {
+        let library = state.library();
+        for hash in &hashes {
+            let view = library
+                .file_view(hash)
+                .ok_or_else(|| glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library")))?;
+            let path = library.attachment_path(&view.path)?;
+            if !path.is_file() {
+                return Err(glaukopis_core::Error::not_found(tr!("core-library-the-file", path = &path)).into());
+            }
+            paths.push(path);
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        Ok(linux::put(&app, paths))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (app, paths);
+        Ok(false)
+    }
+}
+
 #[cfg(target_os = "linux")]
 mod linux {
     use std::cell::RefCell;
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
     use std::rc::Rc;
     use std::sync::mpsc;
     use std::time::Duration;
@@ -85,6 +125,11 @@ mod linux {
             tracing::warn!(primary, "the clipboard did not answer in time; nothing is pasted");
             return Pasted::default();
         };
+        // Where a picture's file is copied with the picture, as Glaukopis copies one, the
+        // file is taken, with its name and its own bytes, and not the picture a second time.
+        if files.iter().any(|path| mime_of(path).is_some()) {
+            pasted.pictures.retain(|picture| picture.path.is_some());
+        }
         for path in files {
             if let Some(picture) = picture_file(&path) {
                 pasted.pictures.push(picture);
@@ -95,6 +140,79 @@ mod linux {
             }
         }
         pasted
+    }
+
+    /// The kinds a copy of files is offered as, by what they are told by.
+    const GNOME_FILES: u32 = 0;
+    const URIS: u32 = 1;
+    /// The picture's own bytes, in its own kind.
+    const OWN: u32 = 2;
+    /// The picture as PNG, which every program that pastes a picture takes.
+    const PNG: u32 = 3;
+
+    /// Puts these files on the clipboard, on the main thread; whether it was done.
+    pub fn put(app: &AppHandle, paths: Vec<PathBuf>) -> bool {
+        let (tx, rx) = mpsc::channel();
+        if app
+            .run_on_main_thread(move || {
+                let _ = tx.send(offer(paths));
+            })
+            .is_err()
+        {
+            return false;
+        }
+        rx.recv_timeout(WAIT).unwrap_or(false)
+    }
+
+    /// Offers the files as GNOME's file manager and every other one copy
+    /// them, and one picture as itself and as PNG. What is asked for is read
+    /// when it is asked for: nothing is held but the paths.
+    fn offer(paths: Vec<PathBuf>) -> bool {
+        let uris: Vec<String> = paths
+            .iter()
+            .filter_map(|path| gtk::glib::filename_to_uri(path, None).ok().map(|u| u.to_string()))
+            .collect();
+        if uris.is_empty() {
+            return false;
+        }
+        let picture = match paths.as_slice() {
+            [one] => mime_of(one).map(|mime| (one.clone(), mime)),
+            _ => None,
+        };
+        let entry = |name: &str, info: u32| gtk::TargetEntry::new(name, gtk::TargetFlags::empty(), info);
+        let mut targets = vec![entry("x-special/gnome-copied-files", GNOME_FILES), entry("text/uri-list", URIS)];
+        if let Some((_, mime)) = &picture {
+            targets.push(entry(mime, OWN));
+            if *mime != "image/png" {
+                targets.push(entry("image/png", PNG));
+            }
+        }
+        let clipboard = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);
+        clipboard.set_with_data(&targets, move |_, data, info| match info {
+            GNOME_FILES => {
+                let text = format!("copy\n{}", uris.join("\n"));
+                data.set(&data.target(), 8, text.as_bytes());
+            }
+            URIS => {
+                let uris: Vec<&str> = uris.iter().map(String::as_str).collect();
+                data.set_uris(&uris);
+            }
+            OWN => {
+                if let Some((path, _)) = &picture
+                    && let Ok(bytes) = std::fs::read(path)
+                {
+                    data.set(&data.target(), 8, &bytes);
+                }
+            }
+            PNG => {
+                if let Some((path, _)) = &picture
+                    && let Ok(pixbuf) = gtk::gdk_pixbuf::Pixbuf::from_file(path)
+                {
+                    data.set_pixbuf(&pixbuf);
+                }
+            }
+            _ => {}
+        })
     }
 
     /// What is still to be asked of the clipboard, one request after another.
@@ -240,18 +358,8 @@ mod linux {
 
     /// A file copied in a file manager, where it is a picture: by its path,
     /// from which the page takes it in.
-    fn picture_file(path: &std::path::Path) -> Option<PastedPicture> {
-        let extension = path.extension()?.to_str()?.to_ascii_lowercase();
-        let mime = match extension.as_str() {
-            "png" => "image/png",
-            "jpg" | "jpeg" => "image/jpeg",
-            "gif" => "image/gif",
-            "webp" => "image/webp",
-            "tif" | "tiff" => "image/tiff",
-            "bmp" => "image/bmp",
-            "svg" => "image/svg+xml",
-            _ => return None,
-        };
+    fn picture_file(path: &Path) -> Option<PastedPicture> {
+        let mime = mime_of(path)?;
         if !std::fs::metadata(path).ok()?.is_file() {
             return None;
         }
@@ -260,6 +368,21 @@ mod linux {
             mime: mime.into(),
             data: String::new(),
             path: Some(path.to_str()?.to_owned()),
+        })
+    }
+
+    /// The kind of a picture's file, by its ending; none for what is no picture.
+    fn mime_of(path: &Path) -> Option<&'static str> {
+        let extension = path.extension()?.to_str()?.to_ascii_lowercase();
+        Some(match extension.as_str() {
+            "png" => "image/png",
+            "jpg" | "jpeg" => "image/jpeg",
+            "gif" => "image/gif",
+            "webp" => "image/webp",
+            "tif" | "tiff" => "image/tiff",
+            "bmp" => "image/bmp",
+            "svg" => "image/svg+xml",
+            _ => return None,
         })
     }
 }

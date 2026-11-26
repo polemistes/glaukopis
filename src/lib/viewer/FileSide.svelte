@@ -9,6 +9,7 @@
    * view, which the side then shows.
    */
   import { onDestroy, onMount, untrack } from 'svelte';
+  import { fileEnding } from '$lib/util/file-name';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
   import FileX from '@lucide/svelte/icons/file-x';
   import Lock from '@lucide/svelte/icons/lock';
@@ -487,43 +488,48 @@
   {:else if facts.picture && viewed?.image}
     {#key tabId}
       {@const id = tabId ?? ''}
-      <ImageView
-        bind:this={view}
-        source={viewed.image}
-        size={editing ? [editing.facts.width, editing.facts.height] : facts.sizes[0]}
-        name={facts.name}
-        zoom={tab?.zoom ?? null}
-        onzoom={(z) => sides.setTabZoom(spec.key, id, z)}
-        edit={editing?.edit ?? null}
-        previewUrl={editing?.preview ?? null}
-      >
-        {#if editing && (editing.cropping || editing.edit.crop)}
-          <CropFrame
-            crop={editing.edit.crop ?? { x: 0, y: 0, width: 1, height: 1 }}
-            active={editing.cropping && !editing.keeping}
-            onchange={changeCrop}
-          />
-        {/if}
-        {#if toNotebook.marking}{@render marker()}{/if}
-      </ImageView>
+      <!-- The file shown, which the right button takes out of Glaukopis (`outward.ts`). -->
+      <div class="store-file" data-store-file={file} data-store-ending={fileEnding(facts.name)}>
+        <ImageView
+          bind:this={view}
+          source={viewed.image}
+          size={editing ? [editing.facts.width, editing.facts.height] : facts.sizes[0]}
+          name={facts.name}
+          zoom={tab?.zoom ?? null}
+          onzoom={(z) => sides.setTabZoom(spec.key, id, z)}
+          edit={editing?.edit ?? null}
+          previewUrl={editing?.preview ?? null}
+        >
+          {#if editing && (editing.cropping || editing.edit.crop)}
+            <CropFrame
+              crop={editing.edit.crop ?? { x: 0, y: 0, width: 1, height: 1 }}
+              active={editing.cropping && !editing.keeping}
+              onchange={changeCrop}
+            />
+          {/if}
+          {#if toNotebook.marking}{@render marker()}{/if}
+        </ImageView>
+      </div>
     {/key}
   {:else}
     <!-- Each tab its own view, laid out anew at its place; what it tells of its place is of the tab it was made for. -->
     {#key tabId}
       {@const id = tabId ?? ''}
-      <PdfView
-        bind:this={view}
-        {file}
-        {facts}
-        tab={id}
-        place={tab?.place ?? START}
-        zoom={tab?.zoom ?? null}
-        onplace={(of, place) => sides.setPlace(spec.key, of, place)}
-        onmiddle={(n) => (middle = n)}
-        onzoom={(z) => sides.setTabZoom(spec.key, id, z)}
-      >
-        {#if toNotebook.marking}{@render marker()}{/if}
-      </PdfView>
+      <div class="store-file" data-store-file={file} data-store-ending="pdf">
+        <PdfView
+          bind:this={view}
+          {file}
+          {facts}
+          tab={id}
+          place={tab?.place ?? START}
+          zoom={tab?.zoom ?? null}
+          onplace={(of, place) => sides.setPlace(spec.key, of, place)}
+          onmiddle={(n) => (middle = n)}
+          onzoom={(z) => sides.setTabZoom(spec.key, id, z)}
+        >
+          {#if toNotebook.marking}{@render marker()}{/if}
+        </PdfView>
+      </div>
     {/key}
   {/if}
 </div>
@@ -592,5 +598,9 @@
     gap: 8px;
     color: var(--ink-3);
     font-size: var(--text-sm);
+  }
+  /* Only a mark of the file shown: the view lays out as if it were not there. */
+  .store-file {
+    display: contents;
   }
 </style>

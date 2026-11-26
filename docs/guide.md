@@ -1508,10 +1508,10 @@ from it**. Each is a link. Below are what can be done with a file of its kind:
 
 | Kind | What can be done |
 | --- | --- |
-| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Print…**; **Make searchable…**; **Import the text as a map…** |
-| Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Print…**; **Read the text…**, to copy or make an element of; **Without its details** |
-| Document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text) | **Open in another program**; **Bring in as elements…** |
-| Anything else | **Open in another program**, the one your system has for it |
+| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
+| Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Copy**; **Print…**; **Read the text…**, to copy or make an element of; **Without its details** |
+| Document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text) | **Open in another program**; **Copy**; **Bring in as elements…** |
+| Anything else | **Open in another program**, the one your system has for it; **Copy** |
 
 **Without its details** keeps a copy of an image that shows the same and says
 nothing of itself: not where and when a photograph was taken, nor with what,
@@ -1605,6 +1605,26 @@ to a reference is named by it, author or editor, year and title, as in
 keeps its own name. With **a references.bib**, the works the files belong to
 are written beside them, each naming its files where they now are, so that
 another reference manager can read the whole.
+
+#### A file out of Glaukopis
+
+Wherever a file or a picture is seen in Glaukopis, the right button on it
+offers three things:
+
+- **Open in another program**: the one your system has for it.
+- **Copy**: the file goes on the clipboard as a file manager copies a file,
+  and a picture as a picture too. Paste it in a file manager, and the file
+  is there under its own name; paste it in a program for pictures, a word
+  processor or a chat, and the picture is there. Several files chosen are
+  copied together. On Windows and macOS a picture is copied as a picture,
+  and other files are not copied: open them, or show them in their folder.
+- **Show in the file manager**: its folder, with the file chosen.
+
+This holds for the files in Files, the files of a reference, the picture of
+an image snippet and the files a snippet holds, a picture in a text, the
+pictures of a project, and the file shown in a side and its tab. Where what
+was pressed has a menu of its own, as a row in Files or a snippet in the
+list, the three stand in that menu.
 
 ### Importing
 
@@ -2170,6 +2190,11 @@ in the list, at the end of the path of a stack opened alone):
   PDF is made without the words, and the message says so.
 
 Images are read as they are: nothing straightens or mends a photograph.
+
+The menu of an image snippet has, too, **Open in another program**, **Copy
+the image** and **Show in the file manager**; of several, or of a stack,
+**Copy the images** copies the images of them all together (see *A file out
+of Glaukopis*, under *The files of the library*).
 
 ### Snippets as Org
 

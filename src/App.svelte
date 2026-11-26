@@ -33,6 +33,8 @@
   import StartView from '$lib/home/StartView.svelte';
   import LibraryView from '$lib/library/LibraryView.svelte';
   import FilesView from '$lib/files/FilesView.svelte';
+  import { outwardItems, storeFileAt } from '$lib/files/outward';
+  import { openContextMenu } from '$lib/ui/menu.svelte';
   import NotebookView from '$lib/notebook/NotebookView.svelte';
   import { watchInbox } from '$lib/notebook/arriving.svelte';
   import ProjectView, { viewing } from '$lib/project/ProjectView.svelte';
@@ -363,7 +365,12 @@
 <svelte:window
   {onkeydown}
   onfocus={() => library.checkForChanges()}
-  oncontextmenu={(e) => e.preventDefault()}
+  oncontextmenu={(e) => {
+    // A picture or a file with no menu of its own is taken out of Glaukopis from here.
+    const file = e.defaultPrevented ? null : storeFileAt(e.target);
+    if (file) openContextMenu(e, outwardItems([file]));
+    else e.preventDefault();
+  }}
 />
 
 {#if ready}

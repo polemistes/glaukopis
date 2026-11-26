@@ -458,3 +458,19 @@ files-named-kept = { $count ->
    *[other] { $count } files of no reference kept their names
 }
 files-named-none = The names were by their references already
+
+## A file of the store taken out of Glaukopis from wherever it is seen (2026-11-26).
+
+# On the clipboard as a file, which a file manager or another program pastes; a picture as a picture too.
+files-copy = Copy
+files-copy-chosen = Copy these { $count }
+# Of image snippets selected, their pictures.
+files-copy-images = { $count ->
+    [one] Copy the image
+   *[other] Copy the { $count } images
+}
+files-copied = { $count ->
+    [one] Copied
+   *[other] { $count } files copied
+}
+files-copy-failed = The file could not be copied

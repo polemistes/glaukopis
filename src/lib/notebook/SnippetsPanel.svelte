@@ -38,6 +38,8 @@
   import { listRows } from './list-rows';
   import type { SnippetRecord, StackRecord } from './model/types';
   import { theNotebook } from './open.svelte';
+  import { imagesIn } from './reading.svelte';
+  import { outwardItems } from '$lib/files/outward';
   import { elementOf, makeReferences, snippetsIntoText, sourcesToMake } from './out';
   import { boxInView, boxName, SnippetSelection } from './page.svelte';
   import SnippetList from './SnippetList.svelte';
@@ -140,6 +142,13 @@
         icon: NotebookIcon,
         action: () => goTo(one.id),
       });
+    // The images themselves, out of Glaukopis (`files/outward.ts`).
+    const files = [...new Map(imagesIn(nb, ids).map((i) => [i.hash, i])).values()];
+    if (files.length)
+      items.push(
+        { kind: 'separator' },
+        ...outwardItems(files, t('files-copy-images', { count: files.length })),
+      );
     if (items.length) openContextMenu(event, items);
   }
 </script>

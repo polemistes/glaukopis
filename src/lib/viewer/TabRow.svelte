@@ -11,17 +11,16 @@
    */
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Copy from '@lucide/svelte/icons/copy';
-  import ExternalLink from '@lucide/svelte/icons/external-link';
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
-  import { attachmentOpen } from '$lib/api/library';
+  import { outwardItems } from '$lib/files/outward';
   import { fileLabel, files, KIND_ICONS } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
   import { router } from '$lib/state/router.svelte';
   import { openMenu } from '$lib/ui/menu.svelte';
-  import { notifyError } from '$lib/ui/toast.svelte';
   import { tooltip } from '$lib/ui/tooltip';
+  import { fileEnding } from '$lib/util/file-name';
   import type { Sources } from './sources';
 
   interface Props {
@@ -123,16 +122,7 @@
               file: record.hash,
             }),
         },
-        {
-          label: t('files-open-elsewhere'),
-          icon: ExternalLink,
-          disabled: !record,
-          action: () =>
-            record &&
-            void attachmentOpen(record.path).catch((e) =>
-              notifyError(t('library-file-open-failed'), e),
-            ),
-        },
+        ...outwardItems([{ hash: tab.file, extension: fileEnding(record?.name ?? '') }]),
       ],
       { side: 'bottom', align: 'start' },
     );

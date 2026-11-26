@@ -432,6 +432,9 @@ export class FigureView implements NodeView {
       $effect(() => {
         const { file, extension } = this.#file;
         showPicture(this.#picture, this.#img, pictures.of(file, extension));
+        // A file of the store, which the right button takes out of Glaukopis (`outward.ts`).
+        this.#picture.dataset.storeFile = file;
+        this.#picture.dataset.storeEnding = extension;
       });
       // Where it stands, as the document has it.
       $effect(() => {

@@ -27,7 +27,15 @@
   const shown = $derived(pictures.of(hash, extension, small));
 </script>
 
-<div class="thumb" class:small class:whole data-state={shown.url ? undefined : shown.state}>
+<!-- Marked as a file of the store, which the right button takes out of Glaukopis (`outward.ts`). -->
+<div
+  class="thumb"
+  class:small
+  class:whole
+  data-state={shown.url ? undefined : shown.state}
+  data-store-file={hash}
+  data-store-ending={extension}
+>
   {#if shown.url}
     <img src={shown.url} {alt} draggable="false" />
   {:else if shown.state === 'absent'}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { Notebook } from './model/notebook.svelte';
 import {
@@ -10,6 +10,12 @@ import {
   surfaceReadOrder,
   type Actions,
 } from './selected-menu';
+
+// As on Linux, where any files are copied, and not one picture alone.
+vi.mock('$lib/util/paste', async (original) => ({
+  ...(await original<typeof import('$lib/util/paste')>()),
+  pastesThroughGtk: true,
+}));
 
 /** The words of the entries offered, in their order. */
 function offered(items: MenuItem[]): string[] {
@@ -100,6 +106,25 @@ describe('the menu of what is selected', () => {
     };
     expect(boxes([a])).toEqual(['Unsorted (here)', 'Other']);
     expect(boxes([b])).toEqual(['Unsorted', 'Other']);
+  });
+
+  it('takes the images of what is selected out of Glaukopis, at every depth of a stack', () => {
+    const nb = new Notebook();
+    const one = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
+    const two = nb.addImageSnippet({ hash: 'b'.repeat(64), extension: 'jpg', name: 'owl.jpg' });
+    const text = nb.addTextSnippet({ name: 'Words' });
+    const stack = nb.stack([nb.stack([two])!, text])!;
+    const { act } = acting();
+    const single = offered(selectedMenu(nb, [one], act));
+    expect(single).toContain('Open in another program');
+    expect(single).toContain('Show in the file manager');
+    expect(single.indexOf('Open in another program')).toBeLessThan(single.indexOf('Move to'));
+    // Copied, on Linux, as files: the one image, or the two of a stack and a snippet.
+    expect(single).toContain('Copy the image');
+    const both = offered(selectedMenu(nb, [one, stack], act));
+    expect(both).toContain('Copy the 2 images');
+    expect(both).not.toContain('Open in another program');
+    expect(offered(selectedMenu(nb, [text], act))).not.toContain('Show in the file manager');
   });
 
   it('says what was deleted: snippets, stacks, or both', () => {

@@ -16,6 +16,7 @@
    * every file.
    */
   import { onMount } from 'svelte';
+  import Copy from '@lucide/svelte/icons/copy';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import BookOpen from '@lucide/svelte/icons/book-open';
@@ -41,6 +42,7 @@
   import { pictures } from '$lib/figures/pictures.svelte';
   import { fileEnding } from '$lib/util/file-name';
   import Thumb from './Thumb.svelte';
+  import { canCopy, copyFiles, outwardOf } from './outward';
   import PdfMapDialog from '$lib/ocr/PdfMapDialog.svelte';
   import PictureTextDialog from '$lib/ocr/PictureTextDialog.svelte';
   import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
@@ -231,6 +233,16 @@
         icon: ExternalLink,
         run: () => void openElsewhere(f.path),
       },
+      ...(canCopy(outwardOf([f]))
+        ? [
+            {
+              id: 'copy',
+              label: t('files-copy'),
+              icon: Copy,
+              run: () => void copyFiles(outwardOf([f])),
+            },
+          ]
+        : []),
       ...(onprint && (f.kind === 'pdf' || f.kind === 'picture')
         ? [{ id: 'print', label: t('viewer-print'), icon: Printer, run: () => onprint(f.hash) }]
         : []),

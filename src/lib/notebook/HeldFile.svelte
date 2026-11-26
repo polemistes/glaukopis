@@ -8,6 +8,7 @@
   import type { FileView } from '$lib/api/files';
   import { KIND_ICONS } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
+  import { fileEnding } from '$lib/util/file-name';
   import { heldFile, openHeldFile } from './files';
 
   let { hash, name }: { hash: string; name: string } = $props();
@@ -33,6 +34,8 @@
   role="button"
   tabindex="-1"
   aria-label={t('notebook-file-open-named', { name: shown })}
+  data-store-file={hash}
+  data-store-ending={fileEnding(file?.name ?? name)}
   ondblclick={() => void openHeldFile(hash)}
 >
   <Icon size={15} strokeWidth={1.7} />

@@ -55,6 +55,7 @@
   import { PROJECT } from '$lib/project/model/types';
   import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
+  import { fileEnding } from '$lib/util/file-name';
 
   interface Props {
     id: string;
@@ -451,7 +452,13 @@
         </div>
         {#each reference.files as file (file.path)}
           {@const KindIcon = KIND_ICONS[file.kind] ?? KIND_ICONS.other}
-          <div class="file" class:missing={!file.exists}>
+          <!-- Marked as a file of the store, which the right button takes out of Glaukopis (`outward.ts`). -->
+          <div
+            class="file"
+            class:missing={!file.exists}
+            data-store-file={file.exists ? file.hash : undefined}
+            data-store-ending={fileEnding(file.path)}
+          >
             <button
               type="button"
               class="open"
