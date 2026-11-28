@@ -1516,7 +1516,7 @@ from it**. Each is a link. Below are what can be done with a file of its kind:
 
 | Kind | What can be done |
 | --- | --- |
-| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
+| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Make smaller…**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
 | Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Copy**; **Print…**; **Read the text…**, to copy or make an element of; **Without its details** |
 | Document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text) | **Open in another program**; **Copy**; **Bring in as elements…** |
 | Anything else | **Open in another program**, the one your system has for it; **Copy** |
@@ -1529,6 +1529,28 @@ the picture of a JPEG is not pressed again. The copy lies beside the image in
 its folder, *plate (without details).jpg*, and is chosen; the image itself is
 not changed. Of an image that says nothing of itself no copy is made, and
 you are told so.
+
+**Make smaller…**, of a PDF, makes it smaller by its images. A scan is
+often made of images far larger than the page shows: 600 dots to the inch
+where 200 are enough to read, and in colour where the page is black on
+grey. The dialog asks three things. **Resolution** is how many dots to the
+inch an image keeps at the size it has on the page: **300**, **200** or
+**150**, or **As it is**; 200 is enough to read, 300 to print. **Quality** is
+how good the images are kept, **High**, **Medium** or **Low**. **Colour** is
+**As it is**, **Grey**, or **Black and white**, which keeps one bit for each
+dot and is the smallest for a page of print; an image that has no colour is
+made grey whatever is chosen. Under the choices it says what the PDF comes
+to, as far as a few of its largest images tell: *About 48 MB → 6 MB*.
+
+**Make smaller** makes a new file beside the PDF, *scan (smaller).pdf*, in
+its folder and given to the same references; the PDF itself is not changed.
+How far it has come is said at the foot of the window, with **Stop**, and
+the message after says how much smaller the file is, with **Show**. Only the
+images are made anew: the text, the words laid under a scan, links,
+bookmarks and the numbers of the pages stay as they were. An image that
+would not be smaller is left as it was, and the message says how many were
+left; so are images with a mask, those in JPEG 2000 or in the fax formats,
+and those in unusual colours. A PDF that is locked cannot be made smaller.
 
 **Add to a project's tabs…** asks which project, the one you were last in
 first, and leaves you in the library: the message after it says where the
@@ -1633,6 +1655,7 @@ an image snippet and the files a snippet holds, a picture in a text, the
 pictures of a project, and the file shown in a side and its tab. Where what
 was pressed has a menu of its own, as a row in Files or a snippet in the
 list, the three stand in that menu.
+Of a PDF the right button offers **Make smaller…** too.
 
 ### Importing
 
@@ -2331,7 +2354,8 @@ The tab shown is marked, with a close mark and a small chevron for its menu;
 the close mark of another tab comes under the pointer, and the middle button
 closes a tab too. Drag a tab to move it. Its menu closes it or the other
 tabs, opens its file **again in a new tab**, at the same place, shows the
-file **in the library**, or opens it **in another program**.
+file **in the library**, opens it **in another program**, or, of a PDF, makes it
+smaller (**Make smaller…**, as in the library).
 **Ctrl+PageDown** and **Ctrl+PageUp** go to the next tab and the one before,
 and **Ctrl+W** closes the tab shown; the view closes with its last tab. Its
 × in the top row closes the view and leaves its tabs with the project.

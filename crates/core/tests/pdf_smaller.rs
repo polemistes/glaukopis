@@ -61,7 +61,6 @@ fn a_pdf_is_made_smaller_in_the_child_which_tells_how_far_it_has_come() {
     let dir = tempfile::tempdir().unwrap();
     let pdf = dir.path().join("scan.pdf");
     std::fs::write(&pdf, scan(3)).unwrap();
-    let out = dir.path().join("smaller.pdf");
     let settings = Settings { dpi: Some(150), quality: 60, colour: Colour::AsItIs };
 
     let about = smaller::estimate(&pdf, &settings, dir.path(), &AtomicBool::new(false)).unwrap();
@@ -69,20 +68,19 @@ fn a_pdf_is_made_smaller_in_the_child_which_tells_how_far_it_has_come() {
     assert!(about.about < about.before / 2, "{about:?}");
 
     let mut told = Vec::new();
-    let made = smaller::make(
-        &pdf,
-        &settings,
-        dir.path(),
-        &out,
-        &mut |p| told.push((p.done, p.total)),
-        &AtomicBool::new(false),
-    )
-    .unwrap();
+    let work = dir.path().join("work");
+    let smaller =
+        smaller::make(&pdf, &settings, &work, &mut |p| told.push((p.done, p.total)), &AtomicBool::new(false)).unwrap();
+    let made = smaller.made;
     assert_eq!((made.images, made.changed, made.written), (3, 3, true));
     assert_eq!(told, vec![(1, 3), (2, 3), (3, 3)]);
+    let out = smaller.file.clone().expect("a new file was made");
     assert_eq!(made.after, std::fs::metadata(&out).unwrap().len());
     assert!(made.after < made.before / 2);
     assert_eq!(Document::load(&out).unwrap().get_pages().len(), 3);
+    // Gone when the result is let go.
+    drop(smaller);
+    assert!(!out.exists());
 }
 
 #[test]
@@ -92,13 +90,11 @@ fn a_damaged_file_ends_the_work_with_an_error_and_not_the_application() {
     let pdf = dir.path().join("damaged.pdf");
     let good = scan(1);
     std::fs::write(&pdf, &good[..good.len() / 3]).unwrap();
-    let out = dir.path().join("smaller.pdf");
     let settings = Settings::default();
 
     assert!(smaller::estimate(&pdf, &settings, dir.path(), &AtomicBool::new(false)).is_err());
-    let err = smaller::make(&pdf, &settings, dir.path(), &out, &mut |_| {}, &AtomicBool::new(false)).unwrap_err();
+    let err = smaller::make(&pdf, &settings, dir.path(), &mut |_| {}, &AtomicBool::new(false)).unwrap_err();
     assert!(!err.to_string().is_empty());
-    assert!(!out.exists());
 }
 
 #[test]
@@ -107,9 +103,6 @@ fn a_stop_ends_the_child() {
     let dir = tempfile::tempdir().unwrap();
     let pdf = dir.path().join("scan.pdf");
     std::fs::write(&pdf, scan(1)).unwrap();
-    let out = dir.path().join("smaller.pdf");
-    let err =
-        smaller::make(&pdf, &Settings::default(), dir.path(), &out, &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
+    let err = smaller::make(&pdf, &Settings::default(), dir.path(), &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
     assert_eq!(err.kind(), "stopped");
-    assert!(!out.exists());
 }

@@ -474,3 +474,39 @@ files-copied = { $count ->
    *[other] { $count } files copied
 }
 files-copy-failed = The file could not be copied
+
+## A PDF made smaller by its images (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 2).
+
+# In the menu of a PDF; a dialog follows.
+files-make-smaller = Make smaller…
+files-smaller-title = Make “{ $name }” smaller
+# Under the title of the dialog.
+files-smaller-beside = A new file is made beside it.
+files-smaller-resolution = Resolution, in dots to the inch
+# Of the resolution and of the colour: the images as they are.
+files-smaller-as-it-is = As it is
+# How good the JPEG of each image is made.
+files-smaller-quality = Quality
+files-smaller-high = High
+files-smaller-medium = Medium
+files-smaller-low = Low
+files-smaller-colour = Colour
+files-smaller-grey = Grey
+files-smaller-black-white = Black and white
+# What it will come to, found on a few of its images: the size now, and the size after.
+files-smaller-about = About { $before } → { $after }
+files-smaller-trying = Trying…
+files-smaller-no-images = It has no images.
+files-smaller-none = Nothing would come out smaller.
+files-smaller-go = Make smaller
+# In the line at the foot of the window, while it is made.
+files-smaller-working = Making “{ $name }” smaller…
+files-smaller-progress = Making “{ $name }” smaller, image { $done } of { $count }
+# The message when it is made: the size before, and the size after.
+files-smaller-made = Made smaller: { $before } → { $after }
+files-smaller-left = { $count ->
+    [one] One image was left as it was
+   *[other] { $count } images were left as they were
+}
+files-smaller-nothing = Nothing in “{ $name }” could be made smaller
+files-smaller-failed = “{ $name }” could not be made smaller

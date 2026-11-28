@@ -13,6 +13,8 @@
   import NotesPanel from './NotesPanel.svelte';
   import { dialogs, importDropped } from './references.svelte';
   import ZoteroDialog from './ZoteroDialog.svelte';
+  import SmallerDialog from '$lib/files/SmallerDialog.svelte';
+  import { smallerPdf } from '$lib/files/smaller.svelte';
 
   // Files dragged in from the desktop. Where they are dropped decides what
   // becomes of them: on a reference they are attached to it, on an element of
@@ -85,6 +87,12 @@
 {#if notesUi.open}
   {#key notesUi.open}
     <NotesPanel request={notesUi.open} onclose={() => (notesUi.open = null)} />
+  {/key}
+{/if}
+
+{#if smallerPdf.asking}
+  {#key smallerPdf.asking.hash}
+    <SmallerDialog name={smallerPdf.asking.name} />
   {/key}
 {/if}
 

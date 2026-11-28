@@ -461,3 +461,32 @@ files-copied = { $count ->
    *[other] { $count } filer kopiert
 }
 files-copy-failed = Filen kunne ikke kopieres
+
+## A PDF made smaller by its images (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 2).
+
+files-make-smaller = Gjør mindre …
+files-smaller-title = Gjør «{ $name }» mindre
+files-smaller-beside = En ny fil lages ved siden av.
+files-smaller-resolution = Oppløsning, i punkter per tomme
+files-smaller-as-it-is = Som den er
+files-smaller-quality = Kvalitet
+files-smaller-high = Høy
+files-smaller-medium = Middels
+files-smaller-low = Lav
+files-smaller-colour = Farge
+files-smaller-grey = Gråtoner
+files-smaller-black-white = Svart og hvitt
+files-smaller-about = Omtrent { $before } → { $after }
+files-smaller-trying = Prøver …
+files-smaller-no-images = Den har ingen bilder.
+files-smaller-none = Ingenting ville blitt mindre.
+files-smaller-go = Gjør mindre
+files-smaller-working = Gjør «{ $name }» mindre …
+files-smaller-progress = Gjør «{ $name }» mindre, bilde { $done } av { $count }
+files-smaller-made = Gjort mindre: { $before } → { $after }
+files-smaller-left = { $count ->
+    [one] Ett bilde ble latt som det var
+   *[other] { $count } bilder ble latt som de var
+}
+files-smaller-nothing = Ingenting i «{ $name }» kunne gjøres mindre
+files-smaller-failed = «{ $name }» kunne ikke gjøres mindre

@@ -591,6 +591,15 @@ fn what_is_sent_is_what_the_interface_declares() {
         editable: true,
         too_large: false,
     };
+    let smaller_estimate = glaukopis_core::pdf::smaller::Estimate { before: 48_000_000, about: 6_000_000, images: 120 };
+    let made_smaller = crate::commands::files::MadeSmaller {
+        file: Some(library.file_view(attachments::hash_of_path(&stored).unwrap()).unwrap()),
+        before: 48_000_000,
+        after: 6_000_000,
+        images: 120,
+        changed: 118,
+        left_as_they_are: 2,
+    };
     use crate::commands::work::{Count, Told};
     let files_told = Told { ticket: "t".into(), told: Count { done: 1, total: 3, name: "nagy.pdf".into() } };
     let pdfs_told = files_told.clone();
@@ -1005,6 +1014,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("filesRemoved", "files.FilesRemoved", &removed);
     put("namedFiles", "files.NamedFiles", &named_files);
     put("editFacts", "files.EditFacts", &edit_facts);
+    put("smallerEstimate", "files.SmallerEstimate", &smaller_estimate);
+    put("madeSmaller", "files.MadeSmaller", &made_smaller);
     // The events that tell of work that goes on (`commands/work.rs`).
     put("filesProgress", "backend.Told<files.FilesProgress>", &files_told);
     put("pdfsProgress", "backend.Told<sources.PdfsProgress>", &pdfs_told);

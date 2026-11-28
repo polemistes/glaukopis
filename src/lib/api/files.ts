@@ -290,6 +290,52 @@ export const fileSmallerCopy = (hash: string) => call<FileView>('file_smaller_co
  */
 export const fileWithoutDetails = (hash: string) =>
   call<FileView>('file_without_details', { hash });
+/** What colour the images of a PDF are kept in when it is made smaller. */
+export type SmallerColour = 'asItIs' | 'grey' | 'blackAndWhite';
+
+/** How a PDF is made smaller by its images. */
+export interface SmallerSettings {
+  /** The most dots to the inch an image keeps at the size it is drawn; none, for as it is. */
+  dpi: number | null;
+  /** How good the JPEG is made, 1 to 100. */
+  quality: number;
+  colour: SmallerColour;
+}
+
+/** What making a PDF smaller will come to, as far as a few of its largest images tell. */
+export interface SmallerEstimate {
+  /** In bytes. */
+  before: number;
+  about: number;
+  /** How many images it has. */
+  images: number;
+}
+
+/** What came of making a PDF smaller. */
+export interface MadeSmaller {
+  /** The new file, beside the first; none where no image came out smaller. */
+  file: FileView | null;
+  before: number;
+  after: number;
+  images: number;
+  changed: number;
+  /** How many images were left as they were. */
+  leftAsTheyAre: number;
+}
+
+/**
+ * What making the PDF of the library with this hash smaller will come to, by a few of its largest
+ * images. Stopped by `ocrStop` with the ticket.
+ */
+export const filePdfSmallerEstimate = (hash: string, settings: SmallerSettings, ticket?: string) =>
+  call<SmallerEstimate>('file_pdf_smaller_estimate', { hash, settings, ticket });
+/**
+ * Makes the PDF of the library with this hash smaller by its images, and keeps what is made as a
+ * new file beside it, given to the same references. Tells how far it has come by `onProgress` with
+ * the ticket, and is stopped by `ocrStop`.
+ */
+export const filePdfSmaller = (hash: string, settings: SmallerSettings, ticket?: string) =>
+  call<MadeSmaller>('file_pdf_smaller', { hash, settings, ticket });
 /** Takes in an image the page holds, pasted or dropped, into `folder` or the folder Images. `content` in base64. */
 export const filesAddImage = (name: string, content: string, folder: string | null = null) =>
   call<FileView>('files_add_image', { name, content, folder });

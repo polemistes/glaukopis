@@ -16,6 +16,8 @@ use glaukopis_core::library::figures::{self, Edit, EditFacts};
 use glaukopis_core::library::files::{self, FileFolder};
 use glaukopis_core::library::small;
 use glaukopis_core::library::{self, FileView, Library, TakenIn, attachments};
+use glaukopis_core::ocr::Progress;
+use glaukopis_core::pdf::smaller;
 use glaukopis_core::sharing::{Remote, Synced, Used};
 
 use super::work::{self, Work};
@@ -486,6 +488,88 @@ pub fn file_edit_keep(state: State<'_, AppState>, hash: String, edit: Edit) -> C
 #[tauri::command(async)]
 pub fn file_smaller_copy(state: State<'_, AppState>, hash: String) -> CommandResult<FileView> {
     Ok(library::smaller_copy(state.library_lock(), &hash)?)
+}
+
+/// Where a PDF of the library lies, by its hash; an error where the file
+/// is not a PDF, or is not in the library.
+fn pdf_path(state: &AppState, hash: &str) -> CommandResult<PathBuf> {
+    let library = state.library();
+    let record = library
+        .files
+        .get(hash)
+        .ok_or_else(|| glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library")))?;
+    if files::kind_of(&record.name) != files::FileKind::Pdf {
+        return Err(glaukopis_core::Error::invalid(tr!("core-pdf-not-a-pdf")).into());
+    }
+    Ok(library.attachment_path(&record.path)?)
+}
+
+/// What making a PDF of the library smaller will come to, as far as a few of
+/// its largest images tell, in a process of its own. Stopped by `ocr_stop`
+/// with its ticket.
+#[tauri::command]
+pub async fn file_pdf_smaller_estimate(
+    app: AppHandle,
+    hash: String,
+    settings: smaller::Settings,
+    ticket: Option<String>,
+) -> CommandResult<smaller::Estimate> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        let path = pdf_path(&state, &hash)?;
+        let asking = Work::begin(ticket);
+        Ok(smaller::estimate(&path, &settings, &state.data.work(), &asking.stop)?)
+    })
+    .await
+}
+
+/// What came of making a PDF smaller.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MadeSmaller {
+    /// The new file, kept beside the first; none where no image came out smaller.
+    pub file: Option<FileView>,
+    pub before: u64,
+    pub after: u64,
+    /// How many images the PDF has, and how many were made smaller.
+    pub images: usize,
+    pub changed: usize,
+    /// How many were left as they were.
+    pub left_as_they_are: usize,
+}
+
+/// Makes a PDF of the library smaller by its images in a process of its own,
+/// and keeps the result as a new file beside it, given to the same
+/// references; the PDF itself is not changed. Stopped by `ocr_stop` with its
+/// ticket, and tells how far it has come as a reading does.
+#[tauri::command]
+pub async fn file_pdf_smaller(
+    app: AppHandle,
+    hash: String,
+    settings: smaller::Settings,
+    ticket: Option<String>,
+) -> CommandResult<MadeSmaller> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        let path = pdf_path(&state, &hash)?;
+        let making = Work::begin(ticket);
+        let mut tell = |progress: Progress| making.tell(&app, work::OCR_PROGRESS, progress);
+        let smaller = smaller::make(&path, &settings, &state.data.work(), &mut tell, &making.stop)?;
+        let file = match &smaller.file {
+            Some(made) => Some(state.library().keep_smaller_pdf(&hash, made)?),
+            None => None,
+        };
+        let made = smaller.made;
+        Ok(MadeSmaller {
+            file,
+            before: made.before,
+            after: made.after,
+            images: made.images,
+            changed: made.changed,
+            left_as_they_are: made.left_as_they_are,
+        })
+    })
+    .await
 }
 
 /// A copy of an image without what it says of itself, kept beside it

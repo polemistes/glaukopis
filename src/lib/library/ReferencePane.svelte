@@ -10,6 +10,7 @@
   import Map from '@lucide/svelte/icons/map';
   import FileStack from '@lucide/svelte/icons/file-stack';
   import Paperclip from '@lucide/svelte/icons/paperclip';
+  import Shrink from '@lucide/svelte/icons/shrink';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
   import {
@@ -51,6 +52,7 @@
   import FileChooser from '$lib/files/FileChooser.svelte';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import { filesAssign } from '$lib/api/files';
+  import { smallerPdf } from '$lib/files/smaller.svelte';
   import { KIND_ICONS, bringInFile, files as filesState } from '$lib/files/store.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
@@ -503,6 +505,14 @@
               </IconButton>
             {/if}
             {#if file.exists && file.kind === 'pdf'}
+              <IconButton
+                label={t('files-make-smaller')}
+                size="sm"
+                data-pdf-smaller={file.name}
+                onclick={() => smallerPdf.ask(file.hash)}
+              >
+                <Shrink size={13} />
+              </IconButton>
               <IconButton
                 label={t('ocr-searchable-button')}
                 size="sm"

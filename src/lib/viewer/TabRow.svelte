@@ -15,6 +15,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
   import { outwardItems } from '$lib/files/outward';
+  import { smallerItems } from '$lib/files/smaller.svelte';
   import { fileLabel, files, KIND_ICONS } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
   import { router } from '$lib/state/router.svelte';
@@ -123,6 +124,7 @@
             }),
         },
         ...outwardItems([{ hash: tab.file, extension: fileEnding(record?.name ?? '') }]),
+        ...smallerItems(record ? [{ hash: tab.file, extension: fileEnding(record.name) }] : []),
       ],
       { side: 'bottom', align: 'start' },
     );

@@ -8,3 +8,4 @@ core-pdf-time = Making “{ $file }” smaller took longer than it may, and was 
 core-pdf-memory = Making “{ $file }” smaller took more memory than it may, and was stopped. The file may be damaged, or made in a way that cannot be read.
 core-pdf-failed = “{ $file }” could not be made smaller: { $message }
 core-pdf-not-started = “{ $file }” could not be made smaller, since no process could be started to do it in: { $message }
+core-pdf-not-a-pdf = the file is not a PDF

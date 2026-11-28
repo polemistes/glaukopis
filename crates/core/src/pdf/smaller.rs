@@ -818,43 +818,64 @@ fn in_child(
     }
 }
 
+/// A folder of its own in `work` for what the child is asked and gives, gone afterwards.
+fn place_in(work: &Path) -> Result<tempfile::TempDir> {
+    std::fs::create_dir_all(work).context(|| tr!("io-creating", path = work))?;
+    tempfile::Builder::new().prefix("pdf-").tempdir_in(work).context(|| tr!("io-creating-directory-in", path = work))
+}
+
 /// What making the PDF at `path` smaller comes to, asked of a child, which
-/// reads the file and makes a few of its images smaller. `place` is a folder
-/// of the application's for what the child is asked.
-pub fn estimate(path: &Path, settings: &Settings, place: &Path, stop: &AtomicBool) -> Result<Estimate> {
+/// reads the file and makes a few of its largest images smaller. `work` is
+/// a folder of the application's for what is made on the way.
+pub fn estimate(path: &Path, settings: &Settings, work: &Path, stop: &AtomicBool) -> Result<Estimate> {
     let bytes = std::fs::metadata(path).context(|| tr!("io-reading", path = path))?.len();
+    let place = place_in(work)?;
     let job = Job {
         pdf: path.to_owned(),
         settings: *settings,
         language: crate::i18n::language().to_owned(),
         task: Asked::Estimate,
     };
-    match in_child(job, bytes, time_for(bytes, 1), place, &mut |_| {}, stop)? {
+    match in_child(job, bytes, time_for(bytes, 1), place.path(), &mut |_| {}, stop)? {
         Done::Estimated(estimate) => Ok(estimate),
         Done::Made(_) => Err(Error::invalid("the work was not what was asked")),
     }
 }
 
-/// Makes the PDF at `path` smaller, in a child, and writes it at `out`;
-/// tells how far it has come, an image after another. Nothing is written
-/// where no image came out smaller (`Made::written`).
+/// A PDF made smaller: what came of it, and where the new file lies, which
+/// is where it is until this is let go.
+#[derive(Debug)]
+pub struct Smaller {
+    pub made: Made,
+    /// The new file; nothing where no image came out smaller, or where the file is no smaller.
+    pub file: Option<PathBuf>,
+    _place: tempfile::TempDir,
+}
+
+/// Makes the PDF at `path` smaller, in a child, an image after another,
+/// telling how far it has come; stopped by `stop`. The new file is written
+/// in a folder of its own in `work`, and is gone when the result is let go.
 pub fn make(
     path: &Path,
     settings: &Settings,
-    place: &Path,
-    out: &Path,
+    work: &Path,
     told: &mut dyn FnMut(Progress),
     stop: &AtomicBool,
-) -> Result<Made> {
+) -> Result<Smaller> {
     let bytes = std::fs::metadata(path).context(|| tr!("io-reading", path = path))?.len();
+    let place = place_in(work)?;
+    let out = place.path().join("smaller.pdf");
     let job = Job {
         pdf: path.to_owned(),
         settings: *settings,
         language: crate::i18n::language().to_owned(),
-        task: Asked::Make { out: out.to_owned() },
+        task: Asked::Make { out: out.clone() },
     };
-    match in_child(job, bytes, time_for(bytes, 4), place, told, stop)? {
-        Done::Made(made) => Ok(made),
+    match in_child(job, bytes, time_for(bytes, 4), place.path(), told, stop)? {
+        Done::Made(made) => {
+            let file = (made.written && made.after < made.before && out.is_file()).then_some(out);
+            Ok(Smaller { made, file, _place: place })
+        }
         Done::Estimated(_) => Err(Error::invalid("the work was not what was asked")),
     }
 }
