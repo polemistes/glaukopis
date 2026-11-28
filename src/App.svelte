@@ -38,6 +38,8 @@
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import NotebookView from '$lib/notebook/NotebookView.svelte';
+  import SplitPagesView from '$lib/notebook/SplitPagesView.svelte';
+  import { splitPages } from '$lib/notebook/split-pages.svelte';
   import { watchInbox } from '$lib/notebook/arriving.svelte';
   import ProjectView, { viewing } from '$lib/project/ProjectView.svelte';
   import { openProjects } from '$lib/project/open-projects.svelte';
@@ -395,7 +397,12 @@
         <!-- The notebook stands in the library's place, between its references and its files. -->
         <TopRow><LibrarySwitch current="notebook" /></TopRow>
         <div class="under-row">
-          <NotebookView />
+          <!-- The pages of a stack split together take the page's place while it goes on (record 0137). -->
+          {#if splitPages.now}
+            <SplitPagesView />
+          {:else}
+            <NotebookView />
+          {/if}
         </div>
       {:else if route.view === 'project' || route.view === 'file'}
         <!-- The pane of projects stands outside the view of a project, which is made anew for each. -->

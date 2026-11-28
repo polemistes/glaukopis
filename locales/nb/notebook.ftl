@@ -419,3 +419,43 @@ notebook-image-edited = Bildet er redigert
 
 # En bildesnutt delt i to (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 4).
 notebook-image-split = Bildet er delt i to
+
+# Bildene i en bunke delt sammen (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 5).
+notebook-split-pages = Del sidene …
+notebook-split-pages-title = Del sidene i «{ $name }»
+notebook-split-pages-title-selected = Del sidene i de valgte bildene
+notebook-split-selected = de valgte bildene
+notebook-split-pages-to-split = { $split } av { $count } deles
+notebook-split-pages-unsure = { $count ->
+    [one] Én usikker
+   *[other] { $count } usikre
+}
+notebook-split-pages-not-sure = Usikker på hvor bretten er
+notebook-split-pages-alike = Samme sted for alle
+notebook-split-pages-order = Rekkefølgen på sidene
+notebook-split-pages-left-first = Venstre side først
+notebook-split-pages-right-first = Høyre side først
+notebook-split-pages-cut-away = Skjær bort
+notebook-split-pages-cut-none = Ingenting
+notebook-split-pages-cut-little = Litt
+notebook-split-pages-cut-more = Mer
+notebook-split-pages-go = Del
+notebook-split-pages-mark = Del dette bildet
+notebook-split-pages-large = Vis stort
+notebook-split-pages-back = Tilbake til alle bildene
+notebook-split-pages-previous = Bildet før
+notebook-split-pages-next = Bildet etter
+notebook-split-pages-images = Bildene
+notebook-split-looking = Leter etter bretten i «{ $name }», bilde { $done } av { $count }
+notebook-split-working = Deler sidene i «{ $name }», bilde { $done } av { $count }
+notebook-split-failed = Sidene i «{ $name }» kunne ikke deles
+notebook-split-pages-stack-named = { $name } (sider)
+notebook-split-pages-stack = Sider
+notebook-split-made = { $count ->
+    [one] En bunke med én side er laget
+   *[other] En bunke med { $count } sider er laget
+}
+notebook-split-left-whole = { $count ->
+    [one] Ett bilde kunne ikke deles, og ligger der helt.
+   *[other] { $count } bilder kunne ikke deles, og ligger der helt.
+}

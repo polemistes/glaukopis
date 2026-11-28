@@ -88,6 +88,8 @@ The owner: *"we have a pdf with scans of a book, but each page is a double page.
 
 ## Stage 5 — the images of a stack split together
 
+**Built 2026-11-28, record 0137**, as proposed below, with these differences: the view takes the place of the page of Snippets while it goes on (Snippets has no sides; it is not mounted meanwhile, so that its keys reach nothing behind it); the mark of an image that is higher than wide can be pressed to split it all the same; *Same place for all* takes the median of the folds that were sure among those to be split, else of all of them; an image whose line the writer moved is no longer marked; the count of those not sure is a button that goes to the next; the images are shown large with the ones before and after; text snippets of the old stack are not carried to the new, which holds images; the new stack lies beside the old on the surface where the old stood there; an image that could not be split lies whole in the new stack and is counted in the message. The off-screen script `e2e/split-pages.mjs` is written and not yet run. What follows is the proposal as it was.
+
 The owner: *"If we could somehow semi-automate the process of dividing the pages into single pages, coming in the right order in a new stack, then it could save a lot of work."*
 
 - **Where**: *Split the pages…* in the menu of a stack, and of image snippets selected.

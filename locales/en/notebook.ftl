@@ -459,3 +459,50 @@ notebook-image-edited = The image is edited
 
 # An image snippet split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
 notebook-image-split = The image is split in two
+
+# The images of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 5).
+# In the menu of a stack and of image snippets selected.
+notebook-split-pages = Split the pages…
+notebook-split-pages-title = Split the pages of “{ $name }”
+notebook-split-pages-title-selected = Split the pages of the images selected
+# What the pages are of, where the images were selected and are in no one stack.
+notebook-split-selected = the images selected
+# How many of the images are to be split: "312 of 320 to be split".
+notebook-split-pages-to-split = { $split } of { $count } to be split
+# The button that goes to the next image whose fold was not sure.
+notebook-split-pages-unsure = { $count ->
+    [one] One not sure
+   *[other] { $count } not sure
+}
+notebook-split-pages-not-sure = Not sure where the fold is
+notebook-split-pages-alike = Same place for all
+notebook-split-pages-order = Order of the pages
+notebook-split-pages-left-first = Left page first
+notebook-split-pages-right-first = Right page first
+notebook-split-pages-cut-away = Cut away
+notebook-split-pages-cut-none = None
+notebook-split-pages-cut-little = A little
+notebook-split-pages-cut-more = More
+notebook-split-pages-go = Split
+# The mark in the corner of an image: pressed, it is to be split.
+notebook-split-pages-mark = Split this image
+notebook-split-pages-large = Show large
+notebook-split-pages-back = Back to all the images
+notebook-split-pages-previous = The image before
+notebook-split-pages-next = The image after
+notebook-split-pages-images = The images
+# The line at the foot of the window while the folds are looked for, and while the images are split.
+notebook-split-looking = Looking for the folds in “{ $name }”, image { $done } of { $count }
+notebook-split-working = Splitting the pages of “{ $name }”, image { $done } of { $count }
+notebook-split-failed = The pages of “{ $name }” could not be split
+# What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
+notebook-split-pages-stack-named = { $name } (pages)
+notebook-split-pages-stack = Pages
+notebook-split-made = { $count ->
+    [one] A stack of one page is made
+   *[other] A stack of { $count } pages is made
+}
+notebook-split-left-whole = { $count ->
+    [one] One image could not be split, and lies in it whole.
+   *[other] { $count } images could not be split, and lie in it whole.
+}

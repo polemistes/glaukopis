@@ -168,7 +168,8 @@ try {
   await sleep(200);
   const line = await app.find('[data-split-line]');
   await app.exec(`arguments[0].focus()`, line);
-  await app.keys(['ArrowRight', 'ArrowRight']);
+  await app.keys(['ArrowRight']);
+  await app.keys(['ArrowRight']);
   await sleep(200);
   check('the arrow keys move it a little', Math.abs((await lineAt(app)) - 0.462) < 0.0015, String(await lineAt(app)));
   await app.drag(await app.find('[data-split-line]'), { dx: -60, dy: 0 });

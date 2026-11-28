@@ -146,6 +146,32 @@ describe('the menu of what is selected', () => {
     expect(items([stack])).not.toContain('Edit');
   });
 
+  it('offers Split the pages… for a stack that holds images and for image snippets selected, and for nothing else', () => {
+    const nb = new Notebook();
+    const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
+    const other = nb.addImageSnippet({ hash: 'b'.repeat(64), extension: 'jpg', name: 'owl.jpg' });
+    const drawing = nb.addImageSnippet({ hash: 'c'.repeat(64), extension: 'svg', name: 'owl.svg' });
+    const text = nb.addTextSnippet({ name: 'Words' });
+    const stack = nb.stack([
+      nb.addImageSnippet({ hash: 'd'.repeat(64), extension: 'png', name: 'd.png' }),
+      text,
+    ])!;
+    const words = nb.stack([nb.addTextSnippet({ name: 'More words' })])!;
+    const { act } = acting();
+    const items = (ids: string[]) => offered(selectedMenu(nb, ids, act));
+    expect(items([stack])).toContain('Split the pages…');
+    expect(items([image])).toContain('Split the pages…');
+    expect(items([image, other])).toContain('Split the pages…');
+    expect(items([image, text])).toContain('Split the pages…');
+    expect(items([drawing])).not.toContain('Split the pages…');
+    expect(items([text])).not.toContain('Split the pages…');
+    expect(items([words])).not.toContain('Split the pages…');
+    // It stands among what is made of the images, before they are taken out of Glaukopis.
+    const menu = items([stack]);
+    expect(menu.indexOf('Split the pages…')).toBeLessThan(menu.indexOf('Move to'));
+    expect(menu.indexOf('Split the pages…')).toBeGreaterThan(menu.indexOf('Make a PDF'));
+  });
+
   it('says what was deleted: snippets, stacks, or both', () => {
     const nb = new Notebook();
     const a = nb.addSnippet({ name: 'A' });

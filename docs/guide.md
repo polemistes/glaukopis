@@ -2277,6 +2277,57 @@ they were of the picture as it was: **Read the text** reads it anew. **Cancel**
 or **Escape** leaves the editing, and the window comes back to the snippet
 as it was. A drawing (SVG) is not edited.
 
+### The pages of a stack split together
+
+A stack of scans of double pages is made a stack of single pages with
+**Split the pages…**, in the menu of the right button on the stack, and on
+image snippets selected (not on a drawing, SVG). Nothing is done to what is
+there: the pages are made in **a new stack beside the old one**, named as it
+with *(pages)* after (where the images were selected and are in no one stack,
+*Pages*), in its box, and beside it on the surface where the old one stands
+there. The old stack stays as it was.
+
+First Glaukopis looks for the fold of every image, one after another; a line
+at the foot of the window says how far it has come, with **Stop**, which ends
+all of it. Then the page of Snippets gives way to a view of the images, each
+small, in a grid that is drawn as it scrolls, so that a stack of six hundred
+is as quick as one of ten. On each image its fold is drawn as a line, with
+the numbers 1 and 2 over its two pages:
+
+- An image **wider than high** is to be split. One that is **higher than
+  wide**, a cover or a single page, is not. The mark in the corner of an image
+  shows which, and a press on it changes it. At the top it says how many
+  images are to be split, *312 of 320 to be split*.
+- Where the finding was **not sure**, the image has a small question mark
+  and a frame, and the top counts them, *3 not sure*. Press the count and the
+  view goes to the next. An image is not marked once its line has been
+  moved.
+- The **line** is dragged on the small image where it is wrong. Two presses
+  on an image, or the button over its corner, show it **large** in the same
+  view to put the line exactly, with the arrows to the image before and
+  after; **Back**, or **Escape**, go back to all of them.
+- **Same place for all** puts the line of every image to be split where most
+  of them were found, the median of the folds found among them: a book scanned
+  on a flat bed often folds in the same place.
+- **Left page first** or **Right page first**, and **Cut away**, **None**,
+  **A little** or **More**, are chosen once, for all, as in the editor of
+  images (see *A double page split in two*).
+
+**Split** has Glaukopis cut the images that are to be split, one after
+another, with the same line at the foot of the window and **Stop**: stopped, it
+keeps nothing, and the view is as it was. Then the new stack is made: for
+each image of the old stack in its order, **its two halves**, in the order
+chosen, or **the image itself**, a snippet of its own that holds the same
+picture, where it is not split. Halves are named as the image with *1* and *2*
+after (*Page 12* gives *Page 12 1* and *Page 12 2*) and have its sources, tags
+and what is known of it; the words read in the image are not carried to them,
+but an image that is not split keeps its own words. Text snippets that lay in
+the old stack are not carried to the new. An image that could not be split,
+because it could not be read, is left whole, and the message says how many.
+The message says how many pages the new stack holds, with **Show**, which opens
+it. All of it is one step of **Undo**, which takes the new stack away. **Cancel**
+leaves the view with nothing made.
+
 ### Snippets as Org
 
 Snippets are kept as plain text too, as every project is (see *Your

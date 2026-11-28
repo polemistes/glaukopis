@@ -22,10 +22,12 @@
     leftFirst: boolean;
     /** Whether it can be moved. */
     active: boolean;
+    /** Drawn small, over a small image: the numbers are smaller and the grip is none. */
+    small?: boolean;
     onchange: (at: number) => void;
   }
 
-  let { at, cut, leftFirst, active, onchange }: Props = $props();
+  let { at, cut, leftFirst, active, small = false, onchange }: Props = $props();
 
   let frame = $state<HTMLDivElement>();
 
@@ -63,7 +65,7 @@
   const strip = $derived(Math.max(0, Math.min(cut, at, 1 - at)));
 </script>
 
-<div class="frame" bind:this={frame} data-split-frame data-at={at.toFixed(4)}>
+<div class="frame" class:small bind:this={frame} data-split-frame data-at={at.toFixed(4)}>
   <span class="number" style:left="0" style:width={pct(at)} data-split-number="left">
     {leftFirst ? 1 : 2}
   </span>
@@ -88,7 +90,7 @@
     onpointerdown={begin}
     {onkeydown}
   >
-    <span class="grip"><GripVertical size={14} /></span>
+    {#if !small}<span class="grip"><GripVertical size={14} /></span>{/if}
   </div>
 </div>
 
@@ -144,6 +146,10 @@
     border-radius: var(--radius-s);
     background: #fff;
     color: #333;
+  }
+  .small .number {
+    top: 3px;
+    font-size: var(--text-sm);
   }
   .number {
     position: absolute;

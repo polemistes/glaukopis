@@ -11,6 +11,7 @@
 import BookImage from '@lucide/svelte/icons/book-image';
 import BookPlus from '@lucide/svelte/icons/book-plus';
 import Box from '@lucide/svelte/icons/box';
+import Columns2 from '@lucide/svelte/icons/columns-2';
 import Combine from '@lucide/svelte/icons/combine';
 import Inbox from '@lucide/svelte/icons/inbox';
 import Layers from '@lucide/svelte/icons/layers';
@@ -30,6 +31,8 @@ import type { Notebook } from './model/notebook.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
 import { imageReading, imagesIn } from './reading.svelte';
+import { splittableIn } from './split-pages';
+import { splitPages } from './split-pages.svelte';
 import { surfaceOrder } from './surface/columns';
 import { edgeOf, partSnippets, partStacks } from './surface/strip';
 
@@ -152,6 +155,14 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       icon: BookImage,
       disabled: imageReading.busy || bookMaking.busy,
       action: () => void bookMaking.make(notebook, stack),
+    });
+  // The pages of images cut in two, in a new stack beside the old (record 0137): of pixels, no drawing.
+  if (splittableIn(notebook, ids).length)
+    items.push({
+      label: t('notebook-split-pages'),
+      icon: Columns2,
+      disabled: splitPages.busy || imageReading.busy || bookMaking.busy,
+      action: () => void splitPages.ask(notebook, ids),
     });
   // The images themselves, out of Glaukopis: opened in another program, copied, shown in their folder.
   const files = [...new Map(images.map((i) => [i.hash, i])).values()];
