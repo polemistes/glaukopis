@@ -70,5 +70,8 @@
   "header": { "shown": true, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [], "right": [{ "kind": "page-number" }], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "footer": { "shown": false, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [], "right": [], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "lineNumbers": false,
-  "style": "language"
+  "style": "language",
+  "figures": {
+    "numbered": true
+  }
 }

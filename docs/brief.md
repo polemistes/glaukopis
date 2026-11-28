@@ -2310,3 +2310,19 @@ withdrawn until the owner has answered.
 The plan is `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
 with what was chosen in writing it marked as proposed and five questions.
 Nothing is built.
+
+The owner's answers, the same day:
+
+> Add your suggestied things in the plan for later. Answers 1. only specifically academic document types. 2. sit beside. 3. you mean page numbers or the term for them? "split halves", or what seems natural. 4. Yes, the old stack should stay. 5. If there is a record of the placement of the words, yes. Start the work, but stop between each stage.
+
+And, while the first stage was built:
+
+> Let us run the tests at the end of it all. Or would that be a problem?
+
+- **The suggestions are later stages** of the plan, 7 to 14.
+- **The answers** are in the plan under *Answered*, each at its stage.
+- **The work stops between each stage.**
+- **The off-screen scripts are run at the end of it all**; the tests beside
+  the code are run with each stage, since each stage is committed (the
+  assistant's answer, that they are quick and catch at once what the
+  scripts would find late).

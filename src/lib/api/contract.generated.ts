@@ -1042,6 +1042,7 @@ export const format: documents.DocumentFormat = {
     "label": "Figure",
     "labelBold": false,
     "labelItalic": false,
+    "numbered": false,
     "placeholder": "[{} about here]",
     "placement": "in-text",
     "reference": "",

@@ -136,6 +136,7 @@ This is the index of the decision records in this folder, with a word on whether
 | [0130](0130-a-book-from-a-stack.md) | A book from a stack | holds | Read the text on a stack or images selected; Make text of it puts each image's words after it; Make a PDF makes a stack's images pages of their own size, a JPEG laid in as it is, with the words unseen under each, into Files and to the one reference they came from. |
 | [0131](0131-an-image-without-what-it-says-of-itself.md) | An image without what it says of itself | holds | One function of the core takes out of a JPEG, PNG, WebP, GIF, TIFF, BMP or SVG what it says of itself while keeping how it looks; every image of an anonymized document goes through it, in every kind of document and the preview; *Without its details* on a picture in Files and on an image snippet; with `img-parts`. |
 | [0132](0132-a-file-out-of-glaukopis.md) | A file out of Glaukopis, from wherever it is seen | holds | Open in another program, Copy and Show in the file manager for any file of the store, in the menus that have their own and from the window on what is marked as one; copied as a file manager copies files, a picture as a picture too, through GTK on Linux; elsewhere a picture alone. |
+| [0133](0133-a-picture-is-a-figure-only-where-look-says-so.md) | A picture is a figure only where Look says so | holds | Number pictures in Look, on in the formats of journals, academic publishers and style guides; a picture's own Numbered leaves it out where they are numbered. |
 
 ## Superseded, and by what
 
@@ -149,6 +150,7 @@ This is the index of the decision records in this folder, with a word on whether
 - 0019 (spelling) → 0032 (languages that are imported), in part.
 - 0021 (the full history of a project) → 0092 (no session of a message of the chat) and 0107 (nor of a reaction, or of who has read), in part.
 - 0024 (comments) → 0094 (what is written and not yet sent is the project's to keep; a comment being begun belongs to its project), in part.
+- 0009 (figures numbered in every kind of document) → 0133 (a picture is a figure only where Look says so), in part.
 - 0027 (verse, and texts side by side) → 0040 (the kind of a paragraph) and 0041 (the shape of a text), in part.
 - 0028 (formats by kind) → 0038 (templates, layouts and the parts of a document) and 0057 (header and footer as places), in part.
 - 0029 (kinds of passage and of words, and their looks) → 0040 (the kind of a paragraph) and 0041 (the shape of a text), in part.

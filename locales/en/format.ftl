@@ -346,3 +346,6 @@ format-indent-step = Indentation step
 # The distance of the numbers and the annotations from the text (docs/plans/the-distance-of-numbers-and-annotations.md).
 format-verse-numbers-gap = Numbers from the text
 format-verse-annotations-gap = Annotations from the text
+
+# A picture numbered only where Look says so (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+format-figures-numbered = Number pictures, as “Figure 1”

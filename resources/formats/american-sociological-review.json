@@ -64,5 +64,8 @@
   "header": { "shown": false, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [], "right": [], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "footer": { "shown": false, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [], "right": [], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "lineNumbers": false,
-  "style": "american-sociological-association"
+  "style": "american-sociological-association",
+  "figures": {
+    "numbered": true
+  }
 }

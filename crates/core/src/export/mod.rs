@@ -4876,6 +4876,8 @@ mod tests {
         use crate::library::figures::fixtures::{PNG, SVG};
         let mut r = request("chicago-author-date");
         r.key = "p1".into();
+        // Numbered as figures, as a scholarly format numbers its pictures.
+        r.format.figures.numbered = true;
         let drawing = add_picture(&s.pictures, "circle.svg", SVG.as_bytes());
         let picture = add_picture(&s.pictures, "vase.png", &PNG);
         let blocks = &mut r.document.sections[1].blocks;
@@ -4941,6 +4943,20 @@ mod tests {
             items: vec![crate::document::CiteItem { id: id.into(), ..Default::default() }],
             mode: Default::default(),
         }
+    }
+
+    #[test]
+    fn a_picture_is_no_figure_where_the_format_does_not_number_pictures() {
+        let Some(s) = setup() else { return };
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let mut r = with_figures(&s);
+        r.format.figures.numbered = false;
+        let typ = out.join("unnumbered.typ");
+        export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
+        let text = fs::read_to_string(&typ).unwrap();
+        assert!(!text.contains("Figure~"), "{text}");
+        assert!(text.contains("The shield, as"), "what is said under it stays: {text}");
     }
 
     #[test]

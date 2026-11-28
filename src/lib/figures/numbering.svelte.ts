@@ -65,6 +65,8 @@ export interface Numbers {
 /** What of the format the numbers and the words depend on: the words that point (`editor/labels.ts`), and more. */
 export interface Counting extends PointerWords {
   numberedHeadings: boolean;
+  /** Whether pictures are numbered as figures: where the format says so, and nowhere else. */
+  numberedFigures: boolean;
   /** The style of each level of heading, null where it is not numbered (record 0058); arabic throughout where empty. */
   numbering: (NumberStyle | null)[];
   /** Which levels are counted on through the document (record 0078). */
@@ -80,6 +82,7 @@ export interface Counting extends PointerWords {
 const PLAIN: Counting = {
   ...PLAIN_POINTER,
   numberedHeadings: false,
+  numberedFigures: false,
   numbering: [],
   through: [],
   runIn: [],
@@ -98,6 +101,7 @@ export function countingOf(format: DocumentFormat | undefined, language?: string
   const levels = format.headings?.levels ?? [];
   return {
     numberedHeadings: !!format.headings?.numbered,
+    numberedFigures: !!format.figures?.numbered,
     numbering: resolvedNumbering(format.headings),
     through: throughLevels(format.headings),
     runIn: levels.flatMap((l, i) => (l.runIn ? [i + 1] : [])),
@@ -163,7 +167,9 @@ export function count(project: Project, at: string, counting: Counting = PLAIN):
       notes.placed += node.placedNotes;
     }
     for (const s of node.set) {
-      const number = s.numbered ? String(++counted[s.kind]) : null;
+      // A picture is numbered where the document numbers pictures and it is not left out.
+      const numbered = s.numbered && (s.kind !== 'figure' || counting.numberedFigures);
+      const number = numbered ? String(++counted[s.kind]) : null;
       numbers[s.kind].push(number);
       put({
         id: s.id,
@@ -335,6 +341,6 @@ class Counted {
 
 /** What of the format the numbers depend on. */
 const countingMark = (c: Counting) =>
-  `${c.numberedHeadings}:${c.numbering}:${c.through}:${c.runIn}:${c.deepest}:${c.label}:${c.tableLabel}`;
+  `${c.numberedHeadings}:${c.numberedFigures}:${c.numbering}:${c.through}:${c.runIn}:${c.deepest}:${c.label}:${c.tableLabel}`;
 
 export const numbering = new Numbering();

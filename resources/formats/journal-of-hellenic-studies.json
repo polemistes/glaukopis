@@ -118,5 +118,8 @@
   "header": { "shown": false, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [], "right": [], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "footer": { "shown": true, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [{ "kind": "page-number" }], "right": [], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "lineNumbers": false,
-  "style": "the-journal-of-hellenic-studies"
+  "style": "the-journal-of-hellenic-studies",
+  "figures": {
+    "numbered": true
+  }
 }

@@ -888,6 +888,10 @@ pub enum FigurePlacement {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Figures {
+    /// Whether pictures are numbered as figures, "Figure 1": in the formats
+    /// of scholarly writing, and nowhere a writer has not asked for it. A
+    /// picture can still be left unnumbered where they are.
+    pub numbered: bool,
     /// What a figure is called: "Figure", "Fig.", "Abbildung".
     pub label: String,
     /// What it is called where the text points to it, when that is not the
@@ -1033,6 +1037,7 @@ impl Tables {
 impl Default for Figures {
     fn default() -> Self {
         Figures {
+            numbered: false,
             label: "Figure".into(),
             reference: String::new(),
             separator: ". ".into(),

@@ -8,10 +8,11 @@ From the owner's words of 2026-11-28 (the last section of `docs/brief.md`: read 
 4. An image split in two.
 5. The images of a stack split together.
 6. A stack's text snippets in the PDF made of it (what the owner noticed, outside the numbered list).
+7. to 14. What the owner may have forgotten, added on their word of 2026-11-28 as later stages (*Later stages*).
 
-After them, under *What was not asked for, and may be wanted*, what the owner may have forgotten, proposed and not to be built unasked.
+The owner stops the work between each stage (2026-11-28), and the off-screen scripts are run at the end of it all, not stage by stage; the tests beside the code are run with each stage, since each is committed.
 
-For whoever builds it: read `CLAUDE.md`, the brief's sections of 2026-11-24 and 2026-11-28, and the records each stage touches (named in it). Each stage gets its record when it is built; the next free number is 0133. Where this plan and the code disagree about what stands in the code, the code is right and the plan is mended in the same commit. Nothing here is confirmed by the owner beyond the order and what is quoted from them; the choices made in writing it are marked *Proposed*, and the questions are gathered at the end.
+For whoever builds it: read `CLAUDE.md`, the brief's sections of 2026-11-24 and 2026-11-28, and the records each stage touches (named in it). Each stage gets its record when it is built; the next free number is 0133. Where this plan and the code disagree about what stands in the code, the code is right and the plan is mended in the same commit. The owner's answers to the questions of the first draft are under *Answered*; the other choices made in writing it are marked *Proposed*.
 
 ## What stands in the code today
 
@@ -23,10 +24,12 @@ For whoever builds it: read `CLAUDE.md`, the brief's sections of 2026-11-24 and 
 
 ## Stage 1 — a picture numbered only where Look says so
 
+**Built 2026-11-28, record 0133**, more simply than proposed below: the picture's box keeps its two values and is shown only where the document numbers pictures, so that no text is rewritten (every picture made says `numbered: true`). The record says how and why; what follows is the proposal as it was.
+
 The owner: *"we should make the figure labels on images something that can be turned on in Look, instead of something that is there whatever one does."*
 
 - **A setting in Look**, in *Figures and tables* under *Figures*, first of its rows: **Number pictures** (*Nummerer bilder*), a box. Kept in the format as `figures.numbered` (`Figures` in `formats/mod.rs`, the TypeScript `DocumentFormat`), so that a document type, a format and the writer's own document each say it, as everything else in Look.
-- **Off where nothing says otherwise.** *Proposed*: on in the formats of scholarly writing that number figures (the journals' and publishers' formats, APA, MLA, Chicago, the manuscript of an article), off in the rest (`novel-book`, `novel-manuscript`, `poetry`, `play-script`, `screenplay`, `reading`, and the default). The format files in `resources/formats/` get the key where it is on.
+- **Off where nothing says otherwise.** On in the formats of journals, academic publishers and style guides (the owner: "only specifically academic document types"), off in the rest (`novel-book`, `novel-manuscript`, `poetry`, `play-script`, `screenplay`, `reading`, and the default). The format files in `resources/formats/` get the key where it is on.
 - **A picture's own box says otherwise.** The attribute becomes three-valued: *as the document says* (the default, kept as nothing), *numbered* (`data-numbered`), *not numbered* (`data-unnumbered`, as today). So every picture already made follows Look from now on, except those whose box was unticked by hand, which stay unnumbered. The panel's box shows what the document says until it is changed, and *As the document says* in its menu brings it back. *Proposed*; the form of the texts (`editor/form.ts`) is not raised: an earlier version reads the new value as numbered, and earlier versions are no concern now (the owner's word, 2026-11-19).
 - **What follows from it**, all already in the code once the number is gone: no label, no caption where nothing is said under the picture, a reference to it says its name, it is not in the list of figures (*Proposed*: a picture without a number is left out of the list, as it is today). The editor shows "Figure 1" only where the document in view numbers it (`hydrate.svelte.ts` reads the setting).
 - **The caption line stays** in the editor under every picture, empty and quiet where nothing is written: words under a picture are the writer's choice, not the program's.
@@ -44,7 +47,7 @@ The owner: *"reduce the file size of pdf files by converting the image format an
   - What it will come to is measured on the first few images and said before anything is made: *About 48 MB → 6 MB*.
 - **What is done to each image** (the core, new module `crates/core/src/pdf/`, `smaller.rs`): every image XObject is decoded, made no denser than asked at the largest size it is drawn at on any page (found by reading each page's content and its forms for `cm` and `Do`; where that cannot be found, as if it filled the page), made grey where it has no colour whatever was chosen, and written again as JPEG (colour and grey) or as one bit to the pixel compressed without loss (black and white, with a threshold found by Otsu's method). **What is not smaller is left as it was.** Text, the words laid under the pages, vector drawings, links, bookmarks and the page labels are not touched.
 - **What is left as it is, and told**: images with a soft mask or a stencil, images in an indexed or unusual colour space, and those in formats the crate `image` cannot read (JPEG 2000, JBIG2, CCITT fax). *To find in the stage*: whether hayro's own decoders for those can be called; if they can, they are read too.
-- **Kept as a new file** beside the original, named as it with *(smaller)*, with `made_from`, given to the same references, the original untouched. *Proposed*; whether it may instead take the original's place is a question at the end.
+- **Kept as a new file** beside the original, named as it with *(smaller)*, with `made_from`, given to the same references, the original untouched (the owner: "sit beside").
 - **In a child with limits** (`isolated.rs`), one image at a time, with the line at the foot of the window and Stop, since a scan of 600 pages takes minutes.
 - **Checks**: the core's tests on PDFs made in the test (a JPEG at 600 dpi, a grey image stored in colour, a PNG, an image with a soft mask that must come back unchanged, a page with text that must keep its words: compared by `pdf-text`); a fuzz-like test that a damaged PDF fails in the child and not the application; `e2e/` a new script `pdf-smaller.mjs`. The guide's part on files. Record: *A PDF made smaller*.
 
@@ -73,7 +76,7 @@ The owner: *"we have a pdf with scans of a book, but each page is a double page.
 
 - **Split** in the editing row of the image editor, beside *Crop*: a line from top to bottom over the image, put where the fold is found, and dragged where it is not. Two choices beside it: *Left page first* / *Right page first* (a book read from right to left), and *Cut away* a strip either side of the line (none chosen) for the shadow of the fold.
 - **Finding the fold** (the core, `library/fold.rs`): on the image made small, in its middle third, the column band where the page is most even (least ink) or darkest (the shadow of the fold), smoothed over about one per cent of the width. Given as a fraction of the width, with how sure it is; where it is not sure, the line stands in the middle.
-- **What is kept**: two images, each the half with the edit's other settings applied. On an image snippet in a stack, the snippet **becomes two in its place**, in the order chosen, named as it with *1* and *2* after (*Proposed*); one step of undo. On a file in a side, two new files with `made_from`. The words read are dropped.
+- **What is kept**: two images, each the half with the edit's other settings applied. On an image snippet in a stack, the snippet **becomes two in its place**, in the order chosen, named as it with *1* and *2* after; one step of undo. (Asked how the halves are named, the owner left it to what seems natural: *Page 12* gives *Page 12 1* and *Page 12 2*, which stays clear whichever page comes first; the pages can be named anew in stage 13.) On a file in a side, two new files with `made_from`. The words read are dropped.
 - Split is applied after turning and flipping, so a scan lying on its side is turned first; it is applied to the frame that shows, as the crop is.
 - **Checks**: core tests of finding the fold on drawn double pages (white gutter, dark gutter, page off centre, a single page that must give *not sure*); vitest of the line and the order; `e2e/` the image editor's script with a split. Record: *An image split in two*.
 
@@ -88,7 +91,7 @@ The owner: *"If we could somehow semi-automate the process of dividing the pages
   - *Same place for all*: the line put where most of them are found, on every one (scans made on a flat bed often fold in the same place).
   - *Left page first* / *Right page first*, and *Cut away*, as in stage 4, for all.
   - Where the finding was not sure, the image is marked, so the eye goes there first.
-- **Split** makes **a new stack** beside the old, named as it with *(pages)*, holding the halves and the images not split in order; the old stack is left as it was (*Proposed*: the owner may delete it). The halves are named as in stage 4.
+- **Split** makes **a new stack** beside the old, named as it with *(pages)*, holding the halves and the images not split in order; the old stack is left as it was (the owner: "Yes, the old stack should stay"). The halves are named as in stage 4.
 - In the core, one image at a time, in a child with limits, with Stop; what is made of a stopped run is not kept.
 - **Checks**: core tests of a run on twenty drawn images; vitest of the marks and *Same place for all*; `e2e/` a new script `split-pages.mjs` with a stack of drawn double pages, its screenshot looked at. Record: *The pages of a stack split together*.
 
@@ -98,28 +101,30 @@ The owner: *"I noticed that the text snippets of the stack did not become part o
 
 - **Every snippet of the stack becomes pages, in its order**: an image a page, as now; a text snippet one page or more, typeset by Typst (`crates/core/src/export/typeset.rs`) in the document's plain look, its name printed as a heading over it as names are printed in a document (the owner's word of 2026-11-25; a name made of the time is the writer's to mend).
 - **The size of a text's pages** is that of the image page before it, else of the one after it, else A4 (or Letter where the language of the interface is American English: *Proposed*).
-- **A text snippet read from an image that stands in the same stack** (made by *Text of images*, its *About* saying so) is left out, since its words are already laid under that page; a box in the menu's dialog, *With the texts read from the images*, puts them in after their pages. *Proposed*.
+- **A text snippet read from an image that stands in the same stack** (made by *Text of images*, its *About* saying so) is not made pages of its own. Asked, the owner: "If there is a record of the placement of the words, yes": its words go in where it is known where each stands, which is as the unseen words under the image's page, as Tesseract lays them; where Tesseract is not installed nothing records where the words stand, and they are left out. *To find in the stage*: whether a reading in Snippets can keep where its words stood (Tesseract's hOCR), so that the PDF lays those, corrections and all, without reading the image again.
 - The pages made by Typst carry their own words, so they are searchable without Tesseract; only image pages are read.
 - `book.svelte.ts` gives the core the order of snippets (images by hash, texts as the document form the interface already hands over for export); `book.rs` lays the pages made by Typst into the PDF in their places. The message counts pages of both.
 - **Checks**: core test of a stack of image, text, image (pages in order, the text's words found by `pdf-text`); vitest of which texts are left out; the script of a book from a stack. Record: an addendum to record 0130.
 
-## What was not asked for, and may be wanted
+## Later stages, what was not asked for
 
-Proposed in this order, none to be built unasked:
+Added on the owner's word of 2026-11-28 ("Add your suggested things in the plan for later"), after stage 6, in this order; each is given its detailed part when it is begun.
 
-1. **Straighten**: a slight turn by hand (±10°) in the image editor, and found by itself (the angle at which the lines of text lie straightest); in the batch of stage 5 as one more choice, *Straighten each page*. Scans of double pages are nearly always a little askew, and a split is cleaner after it.
-2. **One edit to all**: what is set on one image of a stack (a crop, a turn, brightness and contrast, black and white) applied to every image in it.
-3. **Black and white as an edit**, with a threshold: smaller files and better reading.
-4. **Pages in their order**: a stack turned back to front, and two stacks woven together, one after the other (a scanner that scans one side of each sheet: the fronts first, then the backs, often backwards).
-5. **Empty pages found** and marked for leaving out.
-6. **The choices of stage 2 when a PDF is made of a stack**, so that the PDF is small from the first.
-7. **The page labels of the PDF made of a stack**, from the names of its snippets.
-8. **Tables and equations numbered only where Look says so**, as pictures are after stage 1: a table in a novel needs no "Table 1" either.
+7. **Straighten**: a slight turn by hand (±10°) in the image editor, and found by itself (the angle at which the lines of text lie straightest, by the profile of the dark rows); in the batch of stage 5 as one more choice, *Straighten each page*. Scans of double pages are nearly always a little askew, and a split is cleaner after it.
+8. **One edit to all**: what is set on one image of a stack (a crop, a turn, brightness and contrast, black and white) applied to every image in it, in a child, with Stop.
+9. **Black and white as an edit**, with a threshold found by itself and moved by hand: smaller files and better reading.
+10. **Pages in their order**: a stack turned back to front, and two stacks woven together, one after the other (a scanner that scans one side of each sheet: the fronts first, then the backs, often backwards).
+11. **Empty pages found** and marked for leaving out.
+12. **The choices of stage 2 when a PDF is made of a stack**, so that the PDF is small from the first.
+13. **The page labels of the PDF made of a stack**, from the names of its snippets; and the pages of a stack named anew, numbered from a number the writer gives.
+14. **Tables and equations numbered only where Look says so**, as pictures are after stage 1: a table in a novel needs no "Table 1" either.
 
-## Questions for the owner
+## Answered
 
-1. Stage 1: which document types number pictures where nothing else is said? (Proposed: the scholarly formats on, the rest off.)
-2. Stage 2: is the smaller PDF kept beside the original, or may it take the original's place (its references moved to it, the original deleted)?
-3. Stages 4 and 5: how are the halves named: the image's name with *1* and *2*, or pages numbered from a number the writer gives?
-4. Stage 5: is the old stack kept beside the new one, or replaced?
-5. Stage 6: are the texts read from the images of the stack left out of its PDF (proposed), or put in after their pages?
+The owner, 2026-11-28, to the five questions of the first draft:
+
+1. Which documents number pictures where nothing else is said: "only specifically academic document types" (stage 1).
+2. The smaller PDF: "sit beside" (stage 2).
+3. The names of the halves: "split halves, or what seems natural" (stage 4).
+4. The old stack after a split: "Yes, the old stack should stay" (stage 5).
+5. The texts read from the images in the PDF: "If there is a record of the placement of the words, yes" (stage 6).

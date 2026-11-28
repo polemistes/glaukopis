@@ -1150,13 +1150,31 @@
   /** How figures or tables are called and told apart from what is said of them. */
   function namingRows(kind: CaptionedKind, c: Captioned | undefined): Row<Captioned>[] {
     const number = c ? called(c) : '1';
-    const other = (c: Captioned) => between(c.separator, kind) === 'other';
     const at = kind === 'figure' ? 'figures' : 'tables';
+    // What a figure is called is asked only where pictures are numbered as figures.
+    const named = (c: Captioned) => kind === 'table' || !!(c as DocumentFormat['figures']).numbered;
+    const other = (c: Captioned) => named(c) && between(c.separator, kind) === 'other';
+    const numbering: Row<Captioned>[] =
+      kind === 'figure'
+        ? [
+            captions.toggle(
+              t('format-figures-numbered'),
+              {
+                get: (c) => !!(c as DocumentFormat['figures']).numbered,
+                set: (c, v) => {
+                  (c as DocumentFormat['figures']).numbered = v;
+                },
+              },
+              { path: 'figures.numbered' },
+            ),
+          ]
+        : [];
     return [
-      captions.text(t('format-captioned-called', { kind }), 'label'),
-      captions.text(t('format-captioned-reference'), 'reference'),
-      captions.toggle(t('format-captioned-label-bold'), 'labelBold'),
-      captions.toggle(t('format-captioned-label-italic'), 'labelItalic'),
+      ...numbering,
+      captions.text(t('format-captioned-called', { kind }), 'label', { when: named }),
+      captions.text(t('format-captioned-reference'), 'reference', { when: named }),
+      captions.toggle(t('format-captioned-label-bold'), 'labelBold', { when: named }),
+      captions.toggle(t('format-captioned-label-italic'), 'labelItalic', { when: named }),
       captions.choice(
         t('format-captioned-between', { kind }),
         {
@@ -1169,7 +1187,7 @@
           ['line', t('format-between-line', { kind })],
           ['other', t('format-between-other')],
         ],
-        { path: `${at}.separator` },
+        { path: `${at}.separator`, when: named },
       ),
       captions.text(
         t('format-captioned-separator'),

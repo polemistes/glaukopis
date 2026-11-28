@@ -10,6 +10,7 @@ import { blocksHtml } from '$lib/project/model/html';
 import { Project } from '$lib/project/model/project.svelte';
 import { readBody } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
+import type { DocumentFormat } from '$lib/api/documents';
 import {
   count,
   countingOf,
@@ -37,7 +38,8 @@ function write(p: Project, element: string, ...blocks: ReturnType<typeof text>[]
   );
 }
 
-const plain = countingOf(undefined);
+/** A document that numbers its pictures as figures, as a scholarly format does. */
+const plain: Counting = { ...countingOf(undefined), numberedFigures: true };
 const NONE = { notes: 0, placed: 0 };
 const numbered: Counting = { ...plain, numberedHeadings: true };
 
@@ -57,6 +59,17 @@ function sample() {
 }
 
 describe('the numbers of a document', () => {
+  it('give pictures no number where the document does not number them, and equations theirs', () => {
+    const { p, top } = sample();
+    const n = count(p, top, countingOf(undefined));
+    const called = (id: string) => n.byId.get(id)?.number ?? null;
+    expect(['f0', 'f1', 'f2', 'f3'].map(called)).toEqual([null, null, null, null]);
+    expect(['q1', 'q2', 'q3'].map(called)).toEqual(['1', null, '2']);
+    expect(countingOf({ figures: { numbered: true } } as DocumentFormat).numberedFigures).toBe(
+      true,
+    );
+  });
+
   it('are counted through the branch, in the order of the document', () => {
     const { p, top, a, a1, b } = sample();
     const n = count(p, top, plain);
@@ -305,6 +318,7 @@ describe('what is pointed to by', () => {
 describe('the numbers as they are read', () => {
   it('are counted once for a change, however many read them, and stay the same while no number changes', () => {
     const { p, top, a, b } = sample();
+    vi.spyOn(numbering, 'countingOf').mockReturnValue(plain);
     const nodes = vi.spyOn(p, 'node');
     const first = numbering.of(p, top);
     const once = nodes.mock.calls.length;

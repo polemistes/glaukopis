@@ -334,6 +334,8 @@ export interface DocumentFormat {
     size: number;
   };
   figures: {
+    /** Whether pictures are numbered as figures, "Figure 1": a picture can still be left unnumbered where they are. */
+    numbered: boolean;
     label: string;
     /** What a figure is called where the text points to it, when not the same. */
     reference: string;

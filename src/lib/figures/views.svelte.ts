@@ -522,6 +522,7 @@ export class FigureView implements NodeView {
         alt: String(a.alt ?? ''),
         width: figureWidth(a.width),
         numbered: !!a.numbered,
+        counts: !!numberOf(this.#view, 'figure', this.#getPos()).counting?.numberedFigures,
         align: stand(a.align),
         flow: flow(a.flow),
         usual: usualIn(this.#view, 'figure'),
@@ -681,6 +682,8 @@ export function figureLabel(
     if (!label) return '';
     return said ? `${label}${counting?.tableSeparator ?? '. '}` : label;
   }
+  // Pictures are figures only where the document numbers them.
+  if (!counting?.numberedFigures) return '';
   const word = (counting?.label ?? 'Figure').trim();
   // One that is not part of the document has no number there.
   const label = [word, number].filter(Boolean).join('\u00a0');

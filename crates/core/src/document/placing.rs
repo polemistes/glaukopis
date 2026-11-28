@@ -847,8 +847,10 @@ impl Converter<'_> {
                 let width = f64::from((*width).clamp(5, 100)) / 100.0;
                 // With the text flowing around it, a figure is no wider than leaves room for the text.
                 let place = within(self.place(Some(Kind::Figure), *align, *wrap, width.min(0.6)));
+                // A picture is numbered where the format numbers pictures and it is not left out.
+                let numbered = *numbered && self.extras.figures.numbered;
                 let (parts, label, which) =
-                    self.figure(id, file, extension, name, caption, alt, *numbered, place, width);
+                    self.figure(id, file, extension, name, caption, alt, numbered, place, width);
                 Some((Some(Kind::Figure), parts, place, label, which))
             }
             Block::Table(table) => {

@@ -3,7 +3,7 @@ import { prosemirrorToYXmlFragment } from 'y-prosemirror';
 import { bodySchema } from '$lib/editor/schema';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { numbering } from './numbering.svelte';
+import { countingOf, numbering } from './numbering.svelte';
 
 // The tests run with the server's Svelte, in which nothing is followed;
 // here the effects of the page are what is tested, so the browser's.
@@ -42,6 +42,11 @@ const told = async () => {
 
 describe('what shows the numbers of a document', () => {
   it('is done again when a number changes, not for every word typed', async () => {
+    // A document that numbers its pictures as figures.
+    vi.spyOn(numbering, 'countingOf').mockReturnValue({
+      ...countingOf(undefined),
+      numberedFigures: true,
+    });
     const p = new Project(null);
     p.begin('Wrath');
     const top = p.addChild(PROJECT, { title: 'Wrath' })!;

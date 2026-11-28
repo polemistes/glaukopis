@@ -71,5 +71,8 @@
   "header": { "shown": false, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [], "right": [], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "footer": { "shown": true, "firstPage": true, "openers": true, "alternate": false, "left": [], "center": [{ "kind": "page-number" }], "right": [], "separator": " · ", "size": 0, "italic": false, "case": "none" },
   "lineNumbers": false,
-  "style": "past-and-present"
+  "style": "past-and-present",
+  "figures": {
+    "numbered": true
+  }
 }

@@ -21,6 +21,8 @@
     alt: string;
     width: number;
     numbered: boolean;
+    /** Whether the document numbers pictures: only then can one be left unnumbered. */
+    counts: boolean;
     /** Where it stands, and whether the text flows around it, where that is said of it. */
     align: Stand;
     flow: Flow;
@@ -51,6 +53,7 @@
     alt,
     width,
     numbered,
+    counts,
     align,
     flow,
     usual,
@@ -177,17 +180,19 @@
     />
   </div>
 
-  <div class="row">
-    <span></span>
-    <label class="check">
-      <input
-        type="checkbox"
-        bind:checked={counted}
-        onchange={() => onchange({ numbered: counted })}
-      />
-      {t('figures-numbered')}
-    </label>
-  </div>
+  {#if counts}
+    <div class="row">
+      <span></span>
+      <label class="check">
+        <input
+          type="checkbox"
+          bind:checked={counted}
+          onchange={() => onchange({ numbered: counted })}
+        />
+        {t('figures-numbered')}
+      </label>
+    </div>
+  {/if}
 
   <div class="actions">
     <button type="button" onclick={onreplace}>

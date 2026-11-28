@@ -69,6 +69,7 @@
     "size": 0
   },
   "figures": {
+    "numbered": true,
     "label": "Fig.",
     "separator": ". ",
     "labelBold": false,
