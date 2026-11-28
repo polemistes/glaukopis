@@ -492,7 +492,7 @@ function figureLines(f: FigureBlock, ctx: TextContext): string[] {
       ['wrap', f.wrap],
       ['alt', f.alt],
       ['file-name', f.name],
-      ['numbered', f.numbered ? undefined : false],
+      ['numbered', f.numbered ?? undefined],
     ]),
     `[[file:${file.replace(/[\\[\]]/g, (c) => `\\${c}`)}]]`,
   ];
@@ -1022,7 +1022,7 @@ function figureOf(path: string, p: Pending, ctx: TextContext): FigureBlock {
     caption: captionOf(p, ctx),
     alt: str(said.get('alt')) ?? '',
     width: width !== undefined && width > 0 ? Math.min(100, Math.max(10, Math.round(width))) : 100,
-    numbered: bool(said.get('numbered')) !== false,
+    numbered: bool(said.get('numbered')) ?? null,
   };
 }
 

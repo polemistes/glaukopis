@@ -242,8 +242,10 @@ pub enum Block {
         /// In hundredths of the width of the text.
         #[serde(default = "full_width")]
         width: u8,
-        #[serde(default = "yes")]
-        numbered: bool,
+        /// Numbered as a figure, or not; nothing where it is as the format
+        /// says (record 0133).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        numbered: Option<bool>,
         /// Where it stands, when not where the format has figures.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         align: Option<Stand>,

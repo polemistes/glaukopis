@@ -123,7 +123,7 @@ describe('the snippets of the notebook', () => {
       extension: 'png',
       name: 'owl.png',
       alt: 'An owl',
-      numbered: true,
+      numbered: null,
     });
     expect(figure.attrs.width).toBeGreaterThan(0);
     expect(figure.attrs.id).not.toBe('');

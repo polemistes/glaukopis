@@ -24,7 +24,7 @@ const cslDir = join(root, 'csl');
 
 const ROOT = 'plain';
 const FIELDS = new Set([
-  'id', 'name', 'group', 'source', 'basedOn', 'layout', 'style',
+  'id', 'name', 'group', 'source', 'basedOn', 'layout', 'style', 'look',
   'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
 ]);
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];

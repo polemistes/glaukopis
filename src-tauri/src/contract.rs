@@ -823,7 +823,7 @@ fn what_is_sent_is_what_the_interface_declares() {
                         caption: Vec::new(),
                         alt: String::new(),
                         width: 40,
-                        numbered: false,
+                        numbered: Some(false),
                         align: None,
                         wrap: None,
                     },

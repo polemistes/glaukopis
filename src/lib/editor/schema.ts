@@ -838,7 +838,8 @@ const figureNodes: Record<string, NodeSpec> = {
       name: { default: '' },
       alt: { default: '' },
       width: { default: 100 },
-      numbered: { default: true },
+      /** Whether it is numbered as a figure: null as the document says (record 0133), or said of it. */
+      numbered: { default: null },
       align: { default: '' },
       flow: { default: '' },
     },
@@ -857,7 +858,7 @@ const figureNodes: Record<string, NodeSpec> = {
             name: el.getAttribute('data-name') ?? '',
             alt: el.getAttribute('data-alt') ?? '',
             width: figureWidth(el.getAttribute('data-width')),
-            numbered: !el.hasAttribute('data-unnumbered'),
+            numbered: figureNumbered(el),
             align: stand(el.getAttribute('data-align')),
             flow: flow(el.getAttribute('data-flow')),
           };
@@ -872,7 +873,8 @@ const figureNodes: Record<string, NodeSpec> = {
         'data-name': node.attrs.name || null,
         'data-alt': node.attrs.alt || null,
         'data-width': String(figureWidth(node.attrs.width)),
-        'data-unnumbered': node.attrs.numbered ? null : '',
+        'data-numbered': node.attrs.numbered === true ? '' : null,
+        'data-unnumbered': node.attrs.numbered === false ? '' : null,
         'data-align': node.attrs.align || null,
         'data-flow': node.attrs.flow || null,
         class: 'figure',
@@ -881,6 +883,18 @@ const figureNodes: Record<string, NodeSpec> = {
     ],
   },
 };
+
+/** Whether a figure shown says it is numbered: null where it leaves it to the document (record 0133). */
+export function figureNumbered(el: HTMLElement): boolean | null {
+  if (el.hasAttribute('data-unnumbered')) return false;
+  return el.hasAttribute('data-numbered') ? true : null;
+}
+
+/** Whether a figure kept says it is numbered, as a value read from the project: null where it leaves it to the document. */
+export function numberedOf(value: unknown): boolean | null {
+  if (value === true || value === 'true') return true;
+  return value === false || value === 'false' ? false : null;
+}
 
 /**
  * Tables. A table stands in the text as a `tabular`: what is said of it, and

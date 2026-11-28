@@ -124,7 +124,7 @@ describe('figures and formulas in the text', () => {
       name: 'vase.png',
       alt: 'A "vase"',
       width: 50,
-      numbered: true,
+      numbered: null,
     });
 
     const facts = bodyFacts(blocks);

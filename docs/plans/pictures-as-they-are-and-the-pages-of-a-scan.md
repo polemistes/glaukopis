@@ -24,7 +24,7 @@ For whoever builds it: read `CLAUDE.md`, the brief's sections of 2026-11-24 and 
 
 ## Stage 1 — a picture numbered only where Look says so
 
-**Built 2026-11-28, record 0133**, more simply than proposed below: the picture's box keeps its two values and is shown only where the document numbers pictures, so that no text is rewritten (every picture made says `numbered: true`). The record says how and why; what follows is the proposal as it was.
+**Built 2026-11-28, record 0133**, as proposed below, with the thesis numbering its pictures too (the owner's word), by a type that sets something in Look over its layout. The record says how; what follows is the proposal as it was.
 
 The owner: *"we should make the figure labels on images something that can be turned on in Look, instead of something that is there whatever one does."*
 

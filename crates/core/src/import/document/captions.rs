@@ -230,7 +230,7 @@ pub(super) fn attach(blocks: &mut Vec<Block>, taken: &mut Taken) {
                 }
                 Block::Figure { caption, numbered, .. } => {
                     *caption = line;
-                    *numbered = true;
+                    *numbered = Some(true);
                 }
                 _ => {}
             }
@@ -332,7 +332,7 @@ mod tests {
             caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             alt: String::new(),
             width: 50,
-            numbered: !caption.is_empty(),
+            numbered: Some(!caption.is_empty()),
             align: None,
             wrap: None,
         }
@@ -341,7 +341,7 @@ mod tests {
     fn numbered(caption: &str) -> Block {
         match figure(caption) {
             Block::Figure { id, file, extension, name, caption, alt, width, align, wrap, .. } => {
-                Block::Figure { id, file, extension, name, caption, alt, width, numbered: true, align, wrap }
+                Block::Figure { id, file, extension, name, caption, alt, width, numbered: Some(true), align, wrap }
             }
             other => other,
         }

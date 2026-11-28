@@ -575,7 +575,7 @@ pub(crate) fn figure_of(picture: &Image) -> Block {
         name: picture.name.clone(),
         caption: Vec::new(),
         alt: picture.alt.clone(),
-        numbered: false,
+        numbered: None,
         align: None,
         wrap: None,
     }

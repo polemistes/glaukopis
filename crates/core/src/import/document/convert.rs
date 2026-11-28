@@ -562,7 +562,7 @@ impl Reading<'_, '_> {
                         let line = captions::said(line, &mut self.tally.said);
                         if let Some(mut figure) = self.figure(&c[0], title.trim(), named) {
                             if let Block::Figure { caption, numbered, .. } = &mut figure {
-                                *numbered = !line.is_empty();
+                                *numbered = Some(!line.is_empty());
                                 *caption = line;
                             }
                             out.push(Piece::Block(figure));
@@ -689,7 +689,7 @@ impl Reading<'_, '_> {
                 caption: Vec::new(),
                 alt: shows.to_owned(),
                 // One of which nothing is said has no number either.
-                numbered: false,
+                numbered: Some(false),
                 align: None,
                 wrap: None,
             }),
@@ -969,7 +969,7 @@ impl Reading<'_, '_> {
                     if captions::said_twice(alt, &document::plain(&caption)) {
                         alt.clear();
                     }
-                    *numbered = !caption.is_empty();
+                    *numbered = Some(!caption.is_empty());
                     *said = caption.clone();
                 }
             }

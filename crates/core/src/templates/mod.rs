@@ -173,6 +173,11 @@ pub struct Template {
     /// The reference style it brings; nothing for the writer's usual.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<String>,
+    /// What it sets in Look over the layout, path by path as a document's
+    /// own changes are kept: a thesis numbers its pictures in whatever
+    /// layout it is written (record 0133). Nothing where it sets nothing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub look: Option<serde_json::Value>,
     /// The order of the document.
     pub contents: Vec<ContentsItem>,
     /// The kinds of elements it puts in hand, by catalogue id.
@@ -637,6 +642,17 @@ mod tests {
 #[cfg(test)]
 mod bundled {
     use super::*;
+
+    /// A thesis numbers its pictures in whatever layout it is written, and
+    /// a type based on another takes what that sets in Look (record 0133).
+    #[test]
+    fn a_thesis_numbers_its_pictures() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let templates = Templates::new(&root, &root.join("nowhere"));
+        let thesis = templates.get("thesis").unwrap();
+        assert_eq!(thesis.look, Some(serde_json::json!({ "figures": { "numbered": true } })));
+        assert_eq!(templates.get("novel").unwrap().look, None);
+    }
 
     /// Every template that comes with the application must be readable, be
     /// named as its file is, name only kinds that are known, and ask for a

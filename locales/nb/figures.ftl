@@ -149,3 +149,11 @@ figures-kind-svg = SVG, en tegning
 figures-versions = Versjoner
 # Størrelsen på en versjon, etter navnet i menyen.
 figures-version-size = { $width } × { $height }
+
+# Nummeret på et bilde: slik dokumentet sier, eller sagt om bildet (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 1).
+figures-number = Nummer
+figures-number-usual = { $numbered ->
+    [yes] Slik dokumentet sier: nummerert
+   *[no] Slik dokumentet sier: ikke nummerert
+}
+figures-number-not = Ikke nummerert

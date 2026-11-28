@@ -7,7 +7,7 @@ import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount, untrack } from 'svelte';
 import { currentProject } from '$lib/editor/references.svelte';
 import type { DocumentFormat } from '$lib/api/documents';
-import { figureWidth, flow, stand, tableWidth } from '$lib/editor/schema';
+import { figureWidth, flow, numberedOf, stand, tableWidth } from '$lib/editor/schema';
 import { hooksOf, OPEN, passing } from '$lib/editor/ui.svelte';
 import type { FigureOf } from '$lib/editor/commands';
 import { t } from '$lib/i18n';
@@ -446,7 +446,7 @@ export class FigureView implements NodeView {
         void this.#moved;
         const { number, counting } = numberOf(this.#view, 'figure', this.#getPos());
         const label = figureLabel(
-          !!this.#node.attrs.numbered,
+          numberedOf(this.#node.attrs.numbered),
           number,
           this.#node.content.size > 0,
           counting,
@@ -465,7 +465,8 @@ export class FigureView implements NodeView {
     this.#picture.style.width = `${figureWidth(a.width)}%`;
     this.#picture.dataset.name = String(a.name ?? '');
     this.#img.alt = String(a.alt ?? '');
-    this.dom.toggleAttribute('data-unnumbered', !a.numbered);
+    this.dom.toggleAttribute('data-numbered', a.numbered === true);
+    this.dom.toggleAttribute('data-unnumbered', a.numbered === false);
     this.dom.classList.toggle('uncaptioned', this.#node.content.size === 0);
     this.#moved++;
   }
@@ -521,7 +522,7 @@ export class FigureView implements NodeView {
         name: String(a.name ?? ''),
         alt: String(a.alt ?? ''),
         width: figureWidth(a.width),
-        numbered: !!a.numbered,
+        numbered: numberedOf(a.numbered),
         counts: !!numberOf(this.#view, 'figure', this.#getPos()).counting?.numberedFigures,
         align: stand(a.align),
         flow: flow(a.flow),
@@ -670,20 +671,19 @@ export class FigureView implements NodeView {
  * the document has them, and what parts them from what follows.
  */
 export function figureLabel(
-  numbered: boolean,
+  numbered: boolean | null,
   number: string | null,
   said: boolean,
   counting: Counting | null,
   kind: 'figure' | 'table' = 'figure',
 ): string {
-  if (!numbered) return '';
+  // A picture says nothing of it where it is numbered as the document says (record 0133).
+  if (!(numbered ?? (kind === 'figure' && !!counting?.numberedFigures))) return '';
   if (kind === 'table') {
     const label = [(counting?.tableLabel ?? 'Table').trim(), number].filter(Boolean).join('\u00a0');
     if (!label) return '';
     return said ? `${label}${counting?.tableSeparator ?? '. '}` : label;
   }
-  // Pictures are figures only where the document numbers them.
-  if (!counting?.numberedFigures) return '';
   const word = (counting?.label ?? 'Figure').trim();
   // One that is not part of the document has no number there.
   const label = [word, number].filter(Boolean).join('\u00a0');

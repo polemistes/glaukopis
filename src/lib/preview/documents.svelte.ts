@@ -20,7 +20,7 @@ import {
 } from '$lib/api/templates';
 import { composed, type CompositionChanges } from '$lib/document/composition';
 import { has, t } from '$lib/i18n';
-import { laidOver, pathsOf } from '$lib/look/changes';
+import { laidOver, pathsOf, type LookChanges } from '$lib/look/changes';
 import { buildDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { defaultSettings } from '$lib/api/system';
@@ -137,18 +137,22 @@ class Documents {
    */
   async formatFor(project: Project, at: string): Promise<DocumentFormat> {
     const { settings } = project.documentOf(at);
-    const layout = $state.snapshot(
-      await this.format(this.choice(settings, project).format),
-    ) as DocumentFormat;
-    return this.#laid(layout, project, at, settings.lineNumbers);
+    const choice = this.choice(settings, project);
+    const layout = $state.snapshot(await this.format(choice.format)) as DocumentFormat;
+    const type = await this.templateOf(choice.template).catch(() => undefined);
+    const brings = type ?? project.templateCopy(choice.template);
+    return this.#laid(layout, project, at, settings.lineNumbers, brings?.look);
   }
 
   /** The same, as read already: reactive in the changes; nothing until the layout has arrived. */
   formatForCached(project: Project, at: string): DocumentFormat | undefined {
     const { settings } = project.documentOf(at);
-    const layout = this.formatCached(this.choice(settings, project).format);
+    const choice = this.choice(settings, project);
+    const layout = this.formatCached(choice.format);
     if (!layout) return undefined;
-    const key = `${layout.id}\n${this.changed}\n${settings.lineNumbers}\n${JSON.stringify(project.lookOf(at).changes)}`;
+    const look = (this.templateCached(choice.template) ?? project.templateCopy(choice.template))
+      ?.look;
+    const key = `${layout.id}\n${this.changed}\n${settings.lineNumbers}\n${JSON.stringify(look ?? null)}\n${JSON.stringify(project.lookOf(at).changes)}`;
     const kept = this.#laidOut.get(key);
     if (kept && kept.layout === layout) return kept.format;
     const format = this.#laid(
@@ -156,6 +160,7 @@ class Documents {
       project,
       at,
       settings.lineNumbers,
+      look,
     );
     if (this.#laidOut.size > 32) this.#laidOut.clear();
     this.#laidOut.set(key, { layout, format });
@@ -165,8 +170,20 @@ class Documents {
   /** What `formatForCached` has made, by what it was made of, so that the same is the same object. */
   #laidOut = new Map<string, { layout: DocumentFormat; format: DocumentFormat }>();
 
-  #laid(layout: DocumentFormat, project: Project, at: string, lineNumbers: boolean | undefined) {
-    const format = laidOver(layout, project.lookOf(at).changes);
+  /**
+   * The layout with what the document's type sets in Look laid over it
+   * (a thesis numbers its pictures, record 0133), and the document's own
+   * changes over both.
+   */
+  #laid(
+    layout: DocumentFormat,
+    project: Project,
+    at: string,
+    lineNumbers: boolean | undefined,
+    typeLook?: LookChanges,
+  ) {
+    const typed = typeLook ? laidOver(layout, typeLook) : layout;
+    const format = laidOver(typed, project.lookOf(at).changes);
     if (lineNumbers !== undefined) format.lineNumbers = lineNumbers;
     return format;
   }

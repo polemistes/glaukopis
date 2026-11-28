@@ -151,3 +151,11 @@ figures-kind-svg = SVG, a drawing
 figures-versions = Versions
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
+
+# A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+figures-number = Number
+figures-number-usual = { $numbered ->
+    [yes] As the document says: numbered
+   *[no] As the document says: not numbered
+}
+figures-number-not = Not numbered

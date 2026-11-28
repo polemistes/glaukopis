@@ -24,7 +24,7 @@ import {
 const { paragraph, figure, equation, crossref, footnote } = bodySchema.nodes;
 const HASH = (c: string) => c.repeat(64);
 
-const fig = (id: string, file: string, said = '', numbered = true) =>
+const fig = (id: string, file: string, said = '', numbered: boolean | null = null) =>
   figure.create(
     { id, file: HASH(file), extension: 'png', name: `${id}.png`, numbered },
     said ? bodySchema.text(said) : undefined,
@@ -59,12 +59,15 @@ function sample() {
 }
 
 describe('the numbers of a document', () => {
-  it('give pictures no number where the document does not number them, and equations theirs', () => {
+  it('give pictures no number where the document does not number them, but one that says so, and equations theirs', () => {
     const { p, top } = sample();
     const n = count(p, top, countingOf(undefined));
     const called = (id: string) => n.byId.get(id)?.number ?? null;
     expect(['f0', 'f1', 'f2', 'f3'].map(called)).toEqual([null, null, null, null]);
     expect(['q1', 'q2', 'q3'].map(called)).toEqual(['1', null, '2']);
+    // One that says it is numbered is numbered all the same, and alone.
+    write(p, top, text('Before the first part.'), fig('f0', 'a', 'A map', true));
+    expect(count(p, top, countingOf(undefined)).byId.get('f0')?.number).toBe('1');
     expect(countingOf({ figures: { numbered: true } } as DocumentFormat).numberedFigures).toBe(
       true,
     );

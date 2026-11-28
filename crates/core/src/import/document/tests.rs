@@ -510,7 +510,7 @@ fn pictures_become_figures() {
                 caption: vec![text("The shield of Achilles")],
                 alt: "A round shield".into(),
                 width: 50,
-                numbered: true,
+                numbered: Some(true),
                 align: None,
                 wrap: None,
             },
@@ -523,7 +523,7 @@ fn pictures_become_figures() {
                 alt: "A round shield".into(),
                 // As suits a picture of 480 points.
                 width: 50,
-                numbered: false,
+                numbered: Some(false),
                 align: None,
                 wrap: None,
             },
@@ -563,7 +563,7 @@ fn what_stands_with_a_picture_that_is_said_to_be_a_figure_is_said_of_it() {
                 caption: vec![text("The shield")],
                 alt: String::new(),
                 width: 50,
-                numbered: true,
+                numbered: Some(true),
                 align: None,
                 wrap: None,
             },
@@ -1117,7 +1117,7 @@ fn markdown_with_everything_in_it() {
         panic!()
     };
     assert_eq!(caption, &vec![text("The shield of Achilles")]);
-    assert_eq!((alt.as_str(), *width, *numbered), ("", 50, true));
+    assert_eq!((alt.as_str(), *width, *numbered), ("", 50, Some(true)));
     assert_eq!(name, "shield.png");
     assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension);
     assert_eq!(read.pictures, vec![file.clone()]);
@@ -1425,7 +1425,7 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
             panic!("{name}")
         };
         assert_eq!(caption, &vec![text("The shield, with its "), marked("rings", &["em"])], "{name}");
-        assert!(*numbered, "{name}");
+        assert!(*numbered == Some(true), "{name}");
         assert_eq!(alt, shows[0], "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension, "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.width, Some(120), "{name}");
@@ -1450,7 +1450,7 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
             panic!("{name}")
         };
         assert_eq!(caption, &vec![text("Ocean, the river")], "{name}");
-        assert!(*numbered, "{name}");
+        assert!(*numbered == Some(true), "{name}");
         assert_eq!(alt, shows[1], "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.extension, *extension, "{name}");
         assert_eq!(s.pictures.image(file).unwrap().0.width, Some(60), "{name}");
@@ -1587,7 +1587,7 @@ Text between.
     let said: Vec<(String, bool)> = blocks
         .iter()
         .filter_map(|b| match b {
-            Block::Figure { caption, numbered, .. } => Some((document::plain(caption), *numbered)),
+            Block::Figure { caption, numbered, .. } => Some((document::plain(caption), *numbered == Some(true))),
             Block::Table(table) => Some((document::plain(&table.caption), table.numbered)),
             _ => None,
         })
@@ -1647,7 +1647,7 @@ Text between.
     let blocks = &read.sections[0].blocks;
     assert_eq!(kinds(blocks), vec!["figure", "table", "paragraph"], "{blocks:?}");
     let Block::Figure { caption, numbered, .. } = &blocks[0] else { panic!() };
-    assert_eq!((document::plain(caption).as_str(), *numbered), ("Skjoldet", true));
+    assert_eq!((document::plain(caption).as_str(), *numbered), ("Skjoldet", Some(true)));
     let Block::Table(table) = &blocks[1] else { panic!() };
     assert_eq!((document::plain(&table.caption).as_str(), table.numbered), ("Ringene", true));
     assert_eq!(blocks[2], paragraph(vec![text("Tabell 1 viser ringene.")]));

@@ -541,9 +541,9 @@ Pressing the image opens the rest that can be said of it:
   stand* below.
 - **What it shows**, in words, for those who cannot see it. This goes into
   the documents that can hold it.
-- Whether it is **numbered**, where the document numbers its pictures. They
-  are numbered through the document: the number shown where you write is
-  the one the figure has there.
+- Its **number**: as the document says, numbered, or not numbered. The
+  figures are numbered through the document: the number shown where you
+  write is the one the figure has there.
 - **Another image** in its place, or the figure removed.
 - **Versions**, where the image has been edited or copied: the image it was
   first made from and every copy made from it, each with its size in pixels,
@@ -553,10 +553,10 @@ Pressing the image opens the rest that can be said of it:
 
 A picture is a picture: it has no number and no word before what is said
 under it, unless **Number pictures** is ticked under *Figures and tables*
-in Look. The looks of journals, academic publishers and style guides have
-it ticked; any other document can have it too. Where pictures are
-numbered, a picture can still be left without its number, by its own
-**Numbered**.
+in Look. A thesis has it ticked, and so do the looks of journals,
+academic publishers and style guides; any other document can have it
+too. Whatever the document says, one picture can be numbered or left
+without its number by its own **Number**.
 
 The word before the number, where what is said of the figure stands and how
 it is set, are said by the look of the document: *Figure 1.* under the

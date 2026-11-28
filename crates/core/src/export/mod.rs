@@ -2961,7 +2961,7 @@ mod tests {
                         caption: vec![],
                         alt: String::new(),
                         width: 100,
-                        numbered: false,
+                        numbered: Some(false),
                         align: None,
                         wrap: None,
                     }],
@@ -4891,7 +4891,7 @@ mod tests {
             caption: vec![text("The shield, as "), cite_of("r2"), text(" has it")],
             alt: "A circle".into(),
             width: 40,
-            numbered: true,
+            numbered: None,
         });
         blocks.push(Block::paragraph(vec![
             text("Where "),
@@ -4921,7 +4921,7 @@ mod tests {
             caption: vec![text("A vase")],
             alt: String::new(),
             width: 100,
-            numbered: true,
+            numbered: None,
         });
         blocks.push(Block::Figure {
             id: "".into(),
@@ -4933,7 +4933,7 @@ mod tests {
             caption: vec![],
             alt: String::new(),
             width: 100,
-            numbered: false,
+            numbered: Some(false),
         });
         r
     }
@@ -5367,7 +5367,7 @@ mod tests {
                         caption: vec![],
                         alt: String::new(),
                         width: 100,
-                        numbered: false,
+                        numbered: Some(false),
                         align: None,
                         wrap: None,
                     }],
@@ -5637,7 +5637,7 @@ mod tests {
             caption: vec![],
             alt: String::new(),
             width: 100,
-            numbered: true,
+            numbered: Some(true),
         });
         let file = format!("{}.png", kept.hash);
         let p = preview(&s.ctx(), &r).unwrap();
@@ -6071,7 +6071,7 @@ mod tests {
             caption: vec![crate::document::fixtures::text("A vase, seen from above")],
             alt: "not counted".into(),
             width: 100,
-            numbered: true,
+            numbered: Some(true),
         });
         d.sections[1].blocks.push(crate::document::Block::Equation {
             align: None,
@@ -6114,7 +6114,7 @@ mod tests {
             caption: Vec::new(),
             alt: String::new(),
             width: 100,
-            numbered: true,
+            numbered: Some(true),
         });
         let into = tmp.path().join("made");
         fs::create_dir_all(&into).unwrap();
@@ -6142,7 +6142,7 @@ mod tests {
             caption: Vec::new(),
             alt: String::new(),
             width: 100,
-            numbered: true,
+            numbered: Some(true),
         }
     }
 

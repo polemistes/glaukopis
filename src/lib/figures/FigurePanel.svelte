@@ -20,8 +20,9 @@
     name: string;
     alt: string;
     width: number;
-    numbered: boolean;
-    /** Whether the document numbers pictures: only then can one be left unnumbered. */
+    /** Numbered as a figure, or not; null as the document says (record 0133). */
+    numbered: boolean | null;
+    /** Whether the document numbers pictures. */
     counts: boolean;
     /** Where it stands, and whether the text flows around it, where that is said of it. */
     align: Stand;
@@ -36,7 +37,7 @@
     onchange: (change: {
       alt?: string;
       width?: number;
-      numbered?: boolean;
+      numbered?: boolean | null;
       align?: Stand;
       flow?: Flow;
     }) => void;
@@ -96,14 +97,16 @@
 
   let wide = $state(untrack(() => width));
   let described = $state(untrack(() => alt));
-  let counted = $state(untrack(() => numbered));
+  /** The choice of the number, as the select has it. */
+  const numberChoice = (n: boolean | null) => (n === null ? 'usual' : n ? 'yes' : 'no');
+  let counted = $state(untrack(() => numberChoice(numbered)));
 
   // What another changes meanwhile is shown here as well.
   $effect(() => {
     wide = width;
   });
   $effect(() => {
-    counted = numbered;
+    counted = numberChoice(numbered);
   });
 
   const WIDTHS = $derived([
@@ -180,19 +183,19 @@
     />
   </div>
 
-  {#if counts}
-    <div class="row">
-      <span></span>
-      <label class="check">
-        <input
-          type="checkbox"
-          bind:checked={counted}
-          onchange={() => onchange({ numbered: counted })}
-        />
-        {t('figures-numbered')}
-      </label>
-    </div>
-  {/if}
+  <div class="row">
+    <label for="figure-number">{t('figures-number')}</label>
+    <select
+      id="figure-number"
+      bind:value={counted}
+      onchange={() => onchange({ numbered: counted === 'usual' ? null : counted === 'yes' })}
+    >
+      <option value="usual">{t('figures-number-usual', { numbered: counts ? 'yes' : 'no' })}</option
+      >
+      <option value="yes">{t('figures-numbered')}</option>
+      <option value="no">{t('figures-number-not')}</option>
+    </select>
+  </div>
 
   <div class="actions">
     <button type="button" onclick={onreplace}>
@@ -255,7 +258,8 @@
     width: 100%;
     accent-color: var(--accent);
   }
-  input[type='text'] {
+  input[type='text'],
+  select {
     grid-column: 2 / 4;
     height: 28px;
     padding: 0 8px;
@@ -265,7 +269,8 @@
     color: var(--ink);
     font: inherit;
   }
-  input[type='text']:focus {
+  input[type='text']:focus,
+  select:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 2px var(--accent-soft);
@@ -304,16 +309,6 @@
   }
   .indent {
     margin-left: 64px;
-  }
-  .check input {
-    accent-color: var(--accent);
-  }
-  .check {
-    grid-column: 2 / 4;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
   }
   /* With Versions there are three: the row wraps rather than squeezing a button onto two lines. */
   .actions {

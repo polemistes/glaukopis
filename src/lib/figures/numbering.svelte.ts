@@ -167,8 +167,8 @@ export function count(project: Project, at: string, counting: Counting = PLAIN):
       notes.placed += node.placedNotes;
     }
     for (const s of node.set) {
-      // A picture is numbered where the document numbers pictures and it is not left out.
-      const numbered = s.numbered && (s.kind !== 'figure' || counting.numberedFigures);
+      // A picture is numbered as it says, or as the document says where it says nothing.
+      const numbered = s.numbered ?? (s.kind === 'figure' && counting.numberedFigures);
       const number = numbered ? String(++counted[s.kind]) : null;
       numbers[s.kind].push(number);
       put({

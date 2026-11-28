@@ -5,6 +5,7 @@
 
 import { call } from './backend';
 import type { Align } from './documents';
+import type { LookChanges } from '$lib/look/changes';
 
 export type TemplateGroup =
   | 'plain'
@@ -89,6 +90,8 @@ export interface Template {
   layout?: string;
   /** The reference style it brings; nothing for the writer's usual. */
   style?: string;
+  /** What it sets in Look over the layout, as a document's own changes are kept: a thesis numbers its pictures (record 0133). */
+  look?: LookChanges;
   contents: ContentsItem[];
   /** The kinds of elements it puts in hand, by catalogue id. */
   kinds: string[];

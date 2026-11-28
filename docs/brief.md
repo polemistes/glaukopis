@@ -2326,3 +2326,14 @@ And, while the first stage was built:
   the code are run with each stage, since each stage is committed (the
   assistant's answer, that they are quick and catch at once what the
   scripts would find late).
+
+And, after the first building of stage 1, of a rule that had not stuck:
+
+> Could you enter as a standing rule that we do not yet need to consider that Glaukopis has been used to type anything before. I have tried to get this into the rules before, but it will not stick, it seems. We are only testing for now. Just tell me if using old data with a new version will corrupt it.
+
+> Do the change, and include thesis as an academic text, which it is. Then do stage 2.
+
+- **Nothing written before has to be kept yet**: a standing rule, in
+  `CLAUDE.md`. Only what would corrupt old data is told.
+- **A picture's number is a choice of three**, as first proposed.
+- **A thesis is an academic text**, and numbers its pictures.

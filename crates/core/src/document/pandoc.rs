@@ -309,6 +309,8 @@ impl Converter<'_> {
             }
         }
         struct Counted<'a> {
+            /// Whether the format numbers pictures, where a picture says nothing of it.
+            pictures: bool,
             figure: u32,
             table: u32,
             equation: u32,
@@ -366,7 +368,7 @@ impl Converter<'_> {
                     }
                     Block::Figure { id, caption, numbered, .. } => {
                         inlines(caption, c.to);
-                        let number = numbered.then(|| {
+                        let number = numbered.unwrap_or(c.pictures).then(|| {
                             c.figure += 1;
                             c.figure.to_string()
                         });
@@ -385,7 +387,14 @@ impl Converter<'_> {
         }
 
         let mut to = HashSet::new();
-        let mut counted = Counted { figure: 0, table: 0, equation: 0, found: HashMap::new(), to: &mut to };
+        let mut counted = Counted {
+            pictures: self.extras.figures.numbered,
+            figure: 0,
+            table: 0,
+            equation: 0,
+            found: HashMap::new(),
+            to: &mut to,
+        };
         // The numbers of the parts, as those who set the pages count them:
         // a heading counts on at its level, and begins the levels under it
         // anew, but for those counted on through the document (ADR 0078).

@@ -19,6 +19,7 @@ import { handOf, type HandLook } from '$lib/byhand/hand';
 import * as Y from 'yjs';
 import {
   figureWidth,
+  numberedOf,
   flow,
   stand,
   tableWidth,
@@ -191,7 +192,8 @@ export interface FigureBlock {
   alt: string;
   /** In hundredths of the width of the text. */
   width: number;
-  numbered: boolean;
+  /** Numbered as a figure, or not; null as the document says (record 0133). */
+  numbered: boolean | null;
   /** Stands in a box of rich text. */
   rich?: Boxed;
 }
@@ -257,7 +259,8 @@ export interface TableBlock {
 export interface SetOff {
   kind: 'figure' | 'equation' | 'table';
   id: string;
-  numbered: boolean;
+  /** Of a figure, null where it is numbered as the document says. */
+  numbered: boolean | null;
   /** What tells it from the others, in words: what is said of a figure, the formula of an equation. */
   words: string;
   /** Of a figure: its picture. */
@@ -578,7 +581,7 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
           caption: inlinesOf(child).filter((i) => i.kind !== 'footnote'),
           alt: text(child.getAttribute('alt') as unknown),
           width: figureWidth(child.getAttribute('width') as unknown),
-          numbered: (child.getAttribute('numbered') as unknown) !== false,
+          numbered: numberedOf(child.getAttribute('numbered') as unknown),
         },
       ];
     }

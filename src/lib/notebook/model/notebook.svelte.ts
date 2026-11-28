@@ -349,7 +349,7 @@ function imagePiece(id: string, image: SnippetImage): Piece {
         caption: [],
         alt: image.alt ?? '',
         width: widthFor(image),
-        numbered: true,
+        numbered: null,
       },
     ],
     hash: image.hash,
@@ -1533,12 +1533,12 @@ export class Notebook {
         name: file.name,
         alt: file.alt ?? '',
         width: widthFor(file),
-        numbered: true,
+        numbered: null,
         align: '',
         flow: '',
       };
       for (const [key, value] of Object.entries(attrs))
-        el.setAttribute(key, value as unknown as string);
+        if (value !== null) el.setAttribute(key, value as unknown as string);
       fragment.insert(fragment.length, [el]);
     });
   }

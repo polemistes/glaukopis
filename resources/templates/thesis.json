@@ -10,6 +10,7 @@
     "notes": "Universities differ in the details of the title page and in whether the abstract precedes the acknowledgements; the layout and the citation style are the writer's own or the department's."
   },
   "basedOn": "plain",
+  "look": { "figures": { "numbered": true } },
   "contents": [
     { "part": "title-page" },
     { "kind": "abstract" },

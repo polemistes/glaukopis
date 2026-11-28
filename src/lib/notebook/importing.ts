@@ -135,7 +135,7 @@ function partsOfNote(note: ReadNote): { parts: NotePart[]; files: NotebookFile[]
           caption: [],
           alt: shown.alt ?? '',
           width: 100,
-          numbered: true,
+          numbered: null,
         },
         taken,
       });

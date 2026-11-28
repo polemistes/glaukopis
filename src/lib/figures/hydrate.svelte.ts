@@ -14,6 +14,7 @@ import { numbering, pointerText, topOf } from './numbering.svelte';
 import { pictures, showPicture } from './pictures.svelte';
 import { dress } from '$lib/tables/look';
 import { NO_NOTES_BEFORE, numberNotes } from '$lib/editor/notes';
+import { figureNumbered } from '$lib/editor/schema';
 import { usualOf } from './placing';
 import { figureLabel, showPlacing } from './views.svelte';
 
@@ -73,7 +74,7 @@ function fill(root: HTMLElement, shown: Shown) {
     const said = figure.querySelector<HTMLElement>('figcaption');
     if (!said) return;
     const label = figureLabel(
-      !figure.hasAttribute('data-unnumbered'),
+      figureNumbered(figure),
       within?.figure[i] ?? null,
       !figure.classList.contains('uncaptioned'),
       counting,

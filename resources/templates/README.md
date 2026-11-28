@@ -6,6 +6,11 @@ the citation style it brings, what it requires, and the files it makes (ADR
 0038). One JSON file each, named by its id; the fields are those of
 `src/lib/api/templates.ts`.
 
+A template may also set something in Look over its layout, in `look`,
+path by path as a document's own changes are kept: `thesis` numbers its
+pictures as figures in whatever layout it is written (ADR 0133). Where a
+document says otherwise in Look, the document wins.
+
 `plain.json` is the root: a title page, the text, the notes and the
 bibliography, no kinds, no requirements, the document output with every
 target. Every other template names the one it is based on in `basedOn`, and

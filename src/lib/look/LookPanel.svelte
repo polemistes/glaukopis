@@ -128,8 +128,15 @@
   /** What is said of the element with what it inherits, and which element says each thing. */
   const inherited = $derived(project.documentOf(target));
   const choice = $derived(documents.choice(inherited.settings, project));
-  /** The layout as it comes, before the changes. */
-  const layout = $derived(documents.formatCached(choice.format));
+  /** What the document's type sets in Look over its layout: a thesis numbers its pictures (record 0133). */
+  const typeLook = $derived(
+    (documents.templateCached(choice.template) ?? project.templateCopy(choice.template))?.look,
+  );
+  /** The layout as it comes, with what the type sets over it, before the changes. */
+  const layout = $derived.by(() => {
+    const as = documents.formatCached(choice.format);
+    return as && typeLook ? laidOver($state.snapshot(as) as DocumentFormat, typeLook) : as;
+  });
   /** The changes of the document, with the element that makes each. */
   const changes = $derived(project.lookOf(target));
   const nameOfLayout = $derived(layoutName(choice.format) || layout?.name || choice.format);

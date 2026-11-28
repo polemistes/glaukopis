@@ -296,7 +296,7 @@ function setOff(block: Block): Y.XmlElement | null {
           name: block.name,
           alt: block.alt,
           width: figureWidth(block.width),
-          numbered: block.numbered !== false,
+          numbered: block.numbered ?? null,
           align: block.align ?? '',
           flow: flowOf(block.wrap),
         },
