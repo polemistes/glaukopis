@@ -55,6 +55,8 @@ The owner: *"reduce the file size of pdf files by converting the image format an
 
 ## Stage 3 — a stack of a PDF's pages, and an image snippet edited
 
+**Built 2026-11-28, record 0135**, as proposed below, with these differences: a page is "one image" where it draws one image over nine tenths of its crop box and nothing else that is seen (unseen words do not count), and where the core is not sure the page is drawn; a JPEG of a page shown turned is the same JPEG with the turn said in Exif, which Snippets already shows upright as it does a photograph, and not written again; a black and white scan in CCITT or JBIG2 is drawn at the resolution asked, as hayro's decoders are not public (as in stage 2); the words are kept only where they read as words; the page of a snippet is also its place in its source (the locator); a page that cannot be drawn is left out and said; a phone fetches every file its notes hold, so a stack of hundreds of scans goes whole to it (said in the record and the guide). *Edit* begins from a head over the picture and the menu; the side learns it edits for a snippet from a small state of Snippets (`edit-image.svelte.ts`). The off-screen scripts `e2e/pdf-to-stack.mjs` and `e2e/snippet-image-edit.mjs` are written and not yet run. What follows is the proposal as it was.
+
 The owner: *"it should be possible to export the images of a pdf into a stack. It should then be possible to edit the images."*
 
 ### The pages as images

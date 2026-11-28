@@ -1516,7 +1516,7 @@ from it**. Each is a link. Below are what can be done with a file of its kind:
 
 | Kind | What can be done |
 | --- | --- |
-| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Make smaller…**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
+| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Make smaller…**; **Pages to Snippets…**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
 | Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Copy**; **Print…**; **Read the text…**, to copy or make an element of; **Without its details** |
 | Document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text) | **Open in another program**; **Copy**; **Bring in as elements…** |
 | Anything else | **Open in another program**, the one your system has for it; **Copy** |
@@ -1551,6 +1551,9 @@ bookmarks and the numbers of the pages stay as they were. An image that
 would not be smaller is left as it was, and the message says how many were
 left; so are images with a mask, those in JPEG 2000 or in the fax formats,
 and those in unusual colours. A PDF that is locked cannot be made smaller.
+
+**Pages to Snippets…**, of a PDF, makes a stack in Snippets of its pages, a
+snippet to each (see *The pages of a PDF*, under *Snippets*).
 
 **Add to a project's tabs…** asks which project, the one you were last in
 first, and leaves you in the library: the message after it says where the
@@ -1655,7 +1658,7 @@ an image snippet and the files a snippet holds, a picture in a text, the
 pictures of a project, and the file shown in a side and its tab. Where what
 was pressed has a menu of its own, as a row in Files or a snippet in the
 list, the three stand in that menu.
-Of a PDF the right button offers **Make smaller…** too.
+Of a PDF the right button offers **Make smaller…** and **Pages to Snippets…** too.
 
 ### Importing
 
@@ -1735,10 +1738,11 @@ name, and under the picture the words read in it, under **Text read**, with
 **Read the text** or **Read again**, and **Without its details**, which keeps a copy of the
 picture that says nothing of itself (see *The files of the library*) and
 shows that in the snippet instead; the picture itself is kept, and
-**Ctrl+Z** shows it again.
+**Ctrl+Z** shows it again. **Edit**, over the picture, opens the picture
+to be edited (see *An image snippet edited*).
 
 The right button on snippets opens the menu of what is selected: **Open**,
-**Stack**, **Join**, **Make a reference**, **Read the text**, **Make text
+**Stack**, **Join**, **Make a reference**, **Edit**, **Read the text**, **Make text
 of it**, **Move to** another box and **Delete**, each where it can be done,
 and of a stack **Take apart**, **Rename** and **Make a PDF**; each is told
 below. **Delete** deletes the snippets selected, more than one with Shift
@@ -2227,6 +2231,52 @@ the image** and **Show in the file manager**; of several, or of a stack,
 **Copy the images** copies the images of them all together (see *A file out
 of Glaukopis*, under *The files of the library*).
 
+### The pages of a PDF
+
+**Pages to Snippets…**, in the menu of a PDF (in Files, on a tab, and on a
+file of a reference), makes a stack of its pages in Snippets, to be read,
+edited and put in order there. The dialog asks which pages, **All** of them
+or **From** one **to** another, with how many the PDF has, and at what
+**Resolution**, in dots to the inch, the pages are drawn that have to be:
+**150**, **200**, **300** or **400**, 300 first. Then **Make the stack** makes
+a picture of each page, one after another; a line at the foot of the window
+says how far it has come, with **Stop**, and a run that is stopped keeps
+nothing.
+
+A page that is a scan, one image that covers it, gives that image **as it
+is**, at the resolution it has: a JPEG unchanged, any other as PNG, turned
+upright where the page is shown turned. Any other page, with text or
+drawings or several images, is drawn as it shows, at the resolution you
+chose. Where the PDF has the words of a page already, as a scan made
+searchable has, they are kept with its picture as the words read in it, so
+that **Make text of it** has them at once and nothing is read again.
+
+The stack is named as the file, in the box in view where Snippets is open,
+else in the box that receives. Each snippet is named by its page: the number
+the PDF gives it in print (*iv*, *A-3*, *12*), else **Page** and its count,
+*Page 12*. Its source is the reference the PDF belongs to, or the PDF
+itself, with the page as the place. All of it is one step of **Undo**. The
+message says how many pages the stack holds, with **Show**, which opens the
+stack; a page that could not be drawn is left out, and the message says so.
+
+A stack of hundreds of pages is shown folded, as every long stack is. Its
+pictures go to your other devices with the rest of Snippets, and a phone
+fetches all of them: a stack of many large scans takes room there and on the
+server, which keeps a part of its room for the pictures of Snippets.
+
+### An image snippet edited
+
+**Edit**, in the menu of one image snippet and over its picture, opens the
+picture in a side, in the editor of images (see *Editing an image*), with
+the editing begun. There **Keep** keeps the edited image as a new file of
+the store, made from the first, and it **takes the place** of the picture of
+the snippet; the window comes back to the snippet, and the message says so,
+with **Undo**, which shows the first picture again. The first picture stays
+in the store. The words read in it are not carried to the new one, since
+they were of the picture as it was: **Read the text** reads it anew. **Cancel**
+or **Escape** leaves the editing, and the window comes back to the snippet
+as it was. A drawing (SVG) is not edited.
+
 ### Snippets as Org
 
 Snippets are kept as plain text too, as every project is (see *Your
@@ -2429,6 +2479,10 @@ image may be a figure in many documents, and what was done for one would be
 wrong in another. A figure is given the edited image in its own panel, under
 **Versions**. A copy says what it was made from, the image that was in view,
 whether that was itself a copy or not.
+
+Where the image is the picture of a snippet (see *An image snippet edited*),
+the button reads **Keep**, and what is kept takes the place of the
+snippet's picture.
 
 **Cancel**, or **Escape**, leaves the editing; where something was changed,
 you are asked first, as you are before another tab is shown. An edit that

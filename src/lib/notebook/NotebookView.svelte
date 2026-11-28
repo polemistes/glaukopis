@@ -705,6 +705,11 @@
           })),
           toFiles: nb.toFiles,
           links: nb.links.length,
+          // The files the snippets hold, with the words read in them and what they were made from, and the sources.
+          files: Object.fromEntries(
+            [...nb.files].map(([hash, f]) => [hash, { text: f.text, madeFrom: f.madeFrom }]),
+          ),
+          sources: [...nb.sources.values()],
         };
       },
     });
