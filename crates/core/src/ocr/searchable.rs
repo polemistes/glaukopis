@@ -61,7 +61,7 @@ pub fn open(bytes: &[u8]) -> Result<Document> {
 
 /// A value of a page, or of the pages above it, from which it inherits
 /// what it does not say itself: its boxes, how it is turned, its resources.
-fn inherited<'a>(doc: &'a Document, page: &'a Dictionary, key: &[u8]) -> Option<&'a Object> {
+pub(crate) fn inherited<'a>(doc: &'a Document, page: &'a Dictionary, key: &[u8]) -> Option<&'a Object> {
     let mut node = page;
     for _ in 0..64 {
         if let Ok(value) = node.get(key) {
@@ -75,7 +75,7 @@ fn inherited<'a>(doc: &'a Document, page: &'a Dictionary, key: &[u8]) -> Option<
 
 /// A rectangle as a PDF writes it, with its corners put in order: left,
 /// bottom, right, top.
-fn rectangle(doc: &Document, object: &Object) -> Option<[f32; 4]> {
+pub(crate) fn rectangle(doc: &Document, object: &Object) -> Option<[f32; 4]> {
     let numbers: Vec<f32> = object
         .as_array()
         .ok()?
@@ -345,7 +345,7 @@ fn unseen(render_mode: i64) -> bool {
 /// text ([`layer::LARGEST_UNPACKED`]): this is done in the application's
 /// own process, and a stream that packs small and unpacks without end would
 /// take its memory. What could not be read whole is not written anew.
-fn decoded_contents(doc: &Document, page: &Dictionary) -> Option<Vec<u8>> {
+pub(crate) fn decoded_contents(doc: &Document, page: &Dictionary) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     for object in contents_of(doc, page) {
         let stream = match &object {
@@ -428,7 +428,7 @@ fn past_string(raw: &[u8], start: usize) -> usize {
 /// picture is never read, only kept. Strings and comments are gone past, so
 /// that a `BI` in a line of text is not taken for one. Nothing where a
 /// picture has no end.
-fn take_inline_images(raw: &[u8]) -> Option<(Vec<u8>, Vec<Vec<u8>>)> {
+pub(crate) fn take_inline_images(raw: &[u8]) -> Option<(Vec<u8>, Vec<Vec<u8>>)> {
     let mut out = Vec::with_capacity(raw.len());
     let mut images = Vec::new();
     let mut i = 0;

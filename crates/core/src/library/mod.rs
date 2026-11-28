@@ -1171,6 +1171,18 @@ impl Library {
             return Err(figures::too_large());
         }
         let stored = attachments::store_bytes(&self.dir, &content, &name)?;
+        self.record_copy(source, stored, name, measured)
+    }
+
+    /// Enters into the record a copy of the file `source` that is in the
+    /// store already, as `keep_copy` does.
+    fn record_copy(
+        &mut self,
+        source: &FileRecord,
+        stored: String,
+        name: String,
+        measured: Option<(u32, u32)>,
+    ) -> Result<FileView> {
         let made_hash = attachments::hash_of_path(&stored).unwrap_or_default().to_owned();
         // The same picture taken in before by itself is that file, as it is.
         if let Some(there) = self.files.get(&made_hash) {
@@ -1220,6 +1232,30 @@ impl Library {
             files.iter().any(|f| f.name == n && f.folder == record.folder)
         });
         self.keep_copy(&record, content, name, measured)
+    }
+
+    /// Keeps the PDF at `made`, a file outside the store made from the file
+    /// with the hash `source`, as a file of the library beside it: named
+    /// after it with *smaller*, in its folder, saying it was made from it,
+    /// and given to every reference that has the file. Copied into the
+    /// store, not read whole, as a PDF may be hundreds of megabytes. The
+    /// file itself is never changed; what the library holds already, by its
+    /// hash, is that file.
+    pub fn keep_smaller_pdf(&mut self, source: &str, made: &Path) -> Result<FileView> {
+        let (record, _) = self.copy_source(source)?;
+        let files = self.files.files();
+        let name = figures::copy_name(&record.name, &tr!("core-pictures-smaller"), "pdf", |n| {
+            files.iter().any(|f| f.name == n && f.folder == record.folder)
+        });
+        let stored = attachments::store_file(&self.dir, made, &name)?;
+        // The notebook holds the file it was asked to hold, not what is made of it.
+        let source_of_copy = FileRecord { notebook: None, ..record };
+        let view = self.record_copy(&source_of_copy, stored.clone(), name, None)?;
+        let references: Vec<String> = self.entries_with_file_hash(source).iter().map(|e| e.id.clone()).collect();
+        for id in references {
+            self.attach_stored(&id, &stored, None)?;
+        }
+        self.file_view(&view.hash).ok_or_else(|| Error::not_found(tr!("core-library-the-file-of-library")))
     }
 
     /// What an edit of the image with this hash begins from (ADR 0071): how
@@ -2635,6 +2671,46 @@ mod tests {
         assert_eq!(edited(&lib, &vase.hash, &figures::Edit::default()).unwrap_err().kind(), "invalid");
         assert_eq!(edited(&lib, &"0".repeat(64), &turn).unwrap_err().kind(), "not-found");
         assert_eq!(held(&lib).edit_facts(&"0".repeat(64)).unwrap_err().kind(), "not-found");
+    }
+
+    #[test]
+    fn a_pdf_made_smaller_is_a_new_file_beside_it_given_to_the_same_references() {
+        let (tmp, mut lib, plates, got) = library_with_plates(&[("Scan.pdf", b"%PDF-1.4 the scan, large".to_vec())]);
+        let scan = got[0].clone();
+        let first = lib.add(&draft("@book{a, title={First}}")).unwrap();
+        let second = lib.add(&draft("@book{b, title={Second}}")).unwrap();
+        lib.add(&draft("@book{c, title={Third}}")).unwrap();
+        lib.attach_stored(&first.id, &scan.path, None).unwrap();
+        lib.attach_stored(&second.id, &scan.path, None).unwrap();
+        let made = tmp.path().join("made.pdf");
+        fs::write(&made, b"%PDF-1.4 the scan, small").unwrap();
+
+        let small = lib.keep_smaller_pdf(&scan.hash, &made).unwrap();
+        assert_ne!(small.hash, scan.hash);
+        assert_eq!((small.name.as_str(), small.folder.as_deref()), ("Scan (smaller).pdf", Some(plates.as_str())));
+        assert_eq!(small.made_from.as_deref(), Some(scan.hash.as_str()));
+        assert_eq!(fs::read(lib.attachment_path(&small.path).unwrap()).unwrap(), b"%PDF-1.4 the scan, small");
+        // The scan stays as it was, and the smaller file goes where the scan is.
+        assert_eq!(fs::read(lib.attachment_path(&scan.path).unwrap()).unwrap(), b"%PDF-1.4 the scan, large");
+        let mut had: Vec<String> = small.references.iter().map(|r| r.id.clone()).collect();
+        had.sort();
+        let mut asked = vec![first.id.clone(), second.id.clone()];
+        asked.sort();
+        assert_eq!(had, asked);
+        assert_eq!(lib.file_view(&scan.hash).unwrap().references.len(), 2);
+        assert_eq!(lib.file_views().len(), 2);
+
+        // Made smaller again, a copy of the copy: counted on.
+        let more = tmp.path().join("more.pdf");
+        fs::write(&more, b"%PDF-1.4 the scan, smaller still").unwrap();
+        let again = lib.keep_smaller_pdf(&small.hash, &more).unwrap();
+        assert_eq!(again.name, "Scan (smaller 2).pdf");
+        assert_eq!(again.made_from.as_deref(), Some(small.hash.as_str()));
+
+        let reopened = Library::open_at(lib.dir()).unwrap();
+        assert_eq!(reopened.file_view(&small.hash).unwrap().made_from.as_deref(), Some(scan.hash.as_str()));
+        assert_eq!(reopened.file_view(&small.hash).unwrap().references.len(), 2);
+        assert_eq!(lib.keep_smaller_pdf(&"0".repeat(64), &made).unwrap_err().kind(), "not-found");
     }
 
     #[test]

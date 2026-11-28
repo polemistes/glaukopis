@@ -655,6 +655,8 @@ fn task(name: &str) -> Option<Task> {
         "pdf-serve" => Some(crate::ocr::child::serve_task),
         // The sections of OneNote, read for the notebook (`import/notes/onenote.rs`).
         crate::import::notes::ONENOTE_TASK => Some(crate::import::notes::onenote_task),
+        // The images of a PDF made smaller (`pdf/smaller.rs`).
+        crate::pdf::smaller::TASK => Some(crate::pdf::smaller::task),
         // The typesetting pane's document, set and kept (`export/served.rs`).
         "typeset-serve" => Some(crate::export::served::serve_task),
         // For the tests of this module, only where they ask for them.

@@ -24,6 +24,7 @@ pub mod notebook;
 pub mod notices;
 pub mod ocr;
 pub mod paths;
+pub mod pdf;
 pub mod projectfile;
 pub mod projects;
 pub mod readable;
