@@ -7,4 +7,4 @@
 mod drawn;
 pub mod pages;
 pub mod smaller;
-mod work;
+pub(crate) mod work;

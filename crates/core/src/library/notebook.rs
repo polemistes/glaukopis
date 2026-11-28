@@ -78,6 +78,35 @@ impl Library {
             .collect())
     }
 
+    /// Enters files that were copied into the store, each made from a file
+    /// of the store (the halves of an image split, the plan of the pages of
+    /// a scan, stage 5), as `notebook_take` enters them, and each given the
+    /// file it was made from where it had none, the record written once.
+    /// Gives each as `file_view` shows it, in the order given. An image that
+    /// was in the store already, by its hash, is that file, as it is.
+    pub fn notebook_take_made(&mut self, taken: &[(files::Taken, String)]) -> Result<Vec<FileView>> {
+        let mut changed = false;
+        for (t, from) in taken {
+            changed |= self.enter_held(&t.stored, Some(&t.origin));
+            let Some(hash) = attachments::hash_of_path(&t.stored) else { continue };
+            if let Ok(file) = self.files.get_mut(hash)
+                && file.made_from.is_none()
+                && file.hash != *from
+            {
+                file.made_from = Some(from.clone());
+                changed = true;
+            }
+        }
+        if changed {
+            self.save_files()?;
+        }
+        Ok(taken
+            .iter()
+            .filter_map(|(t, _)| attachments::hash_of_path(&t.stored))
+            .filter_map(|hash| self.file_view(hash))
+            .collect())
+    }
+
     /// Takes a picture pasted into the notebook: made what a figure shows
     /// first, as `add_image` makes it, and entered as a file the notebook
     /// holds, in no folder.
@@ -359,6 +388,40 @@ mod tests {
         let mut out = Cursor::new(Vec::new());
         picture.write_to(&mut out, image::ImageFormat::Gif).unwrap();
         out.into_inner()
+    }
+
+    #[test]
+    fn what_is_made_of_a_file_the_notebook_holds_is_held_by_it_alone_and_says_what_it_was_made_from() {
+        let (tmp, mut lib) = library();
+        let whole = lib.notebook_take(&store(&lib, &[write(tmp.path(), "Book 12.png", &gif())])).unwrap()[0].clone();
+        // Two halves, made elsewhere and copied into the store.
+        let left = write(tmp.path(), "left.png", b"left half");
+        let right = write(tmp.path(), "right.png", b"right half");
+        let taken = store(&lib, &[left, right]);
+        let made = lib
+            .notebook_take_made(&[(taken[0].clone(), whole.hash.clone()), (taken[1].clone(), whole.hash.clone())])
+            .unwrap();
+        assert_eq!(made.len(), 2);
+        for half in &made {
+            assert_eq!(half.made_from.as_deref(), Some(whole.hash.as_str()));
+            assert_eq!(mark(&lib, &half.hash), Some(Held::Only), "in none of the library's lists");
+        }
+        assert_eq!(listed(&lib), Vec::<String>::new());
+        // Written once, and read again as it was.
+        let again = Library::open_at(lib.dir()).unwrap();
+        assert_eq!(again.file_view(&made[0].hash).unwrap().made_from.as_deref(), Some(whole.hash.as_str()));
+        // A file of the library itself, taken as made from another, is held beside the library and says what it was made from;
+        // one that said already what it was made from says it still.
+        let theirs = store(&lib, &[write(tmp.path(), "theirs.pdf", b"%PDF theirs")]);
+        lib.enter_taken(&theirs, None).unwrap();
+        let other = lib.notebook_take_made(&[(theirs[0].clone(), whole.hash.clone())]).unwrap();
+        assert_eq!(mark(&lib, &other[0].hash), Some(Held::Also));
+        assert_eq!(other[0].made_from.as_deref(), Some(whole.hash.as_str()));
+        let again = lib.notebook_take_made(&[(taken[0].clone(), other[0].hash.clone())]).unwrap();
+        assert_eq!(again[0].made_from.as_deref(), Some(whole.hash.as_str()));
+        // A file is not made from itself.
+        let itself = lib.notebook_take_made(&[(theirs[0].clone(), other[0].hash.clone())]).unwrap();
+        assert_eq!(itself[0].hash, other[0].hash);
     }
 
     #[test]

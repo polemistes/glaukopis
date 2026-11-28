@@ -20,3 +20,10 @@ core-pictures-nothing-changed = ingenting ble endret
 core-pictures-left = venstre
 core-pictures-right = høyre
 core-pictures-split-too-narrow = bildet er for smalt til å deles
+
+# Mange bilder på én gang: bretten lette etter, og bildene delt (trinn 5 i samme plan).
+core-pictures-batch-stopped = Arbeidet med bildene ble stoppet.
+core-pictures-batch-time = Arbeidet med bildene tok lengre tid enn det får, og ble stoppet. Et bilde kan være skadet, eller laget slik at det ikke kan leses.
+core-pictures-batch-memory = Arbeidet med bildene tok mer minne enn det får, og ble stoppet. Et bilde kan være skadet, eller laget slik at det ikke kan leses.
+core-pictures-batch-failed = Arbeidet med bildene kunne ikke gjøres: { $message }
+core-pictures-batch-not-started = Arbeidet med bildene kunne ikke gjøres, fordi ingen prosess kunne startes for å gjøre det: { $message }

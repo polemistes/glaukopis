@@ -12,17 +12,17 @@ use crate::tr;
 
 /// How the work failed, in words that can cross between the processes.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(super) struct Failure {
+pub(crate) struct Failure {
     kind: String,
     message: String,
 }
 
 impl Failure {
-    pub(super) fn of(e: &Error) -> Failure {
+    pub(crate) fn of(e: &Error) -> Failure {
         Failure { kind: e.kind().to_owned(), message: e.to_string() }
     }
 
-    pub(super) fn error(self) -> Error {
+    pub(crate) fn error(self) -> Error {
         match self.kind.as_str() {
             "locked" => Error::Refused { kind: "locked", message: self.message },
             STOPPED => Error::Refused { kind: STOPPED, message: self.message },
@@ -32,7 +32,7 @@ impl Failure {
 }
 
 /// A folder of its own in `work` for what the child is asked and gives, gone afterwards.
-pub(super) fn place_in(work: &Path) -> Result<tempfile::TempDir> {
+pub(crate) fn place_in(work: &Path) -> Result<tempfile::TempDir> {
     std::fs::create_dir_all(work).context(|| tr!("io-creating", path = work))?;
     tempfile::Builder::new().prefix("pdf-").tempdir_in(work).context(|| tr!("io-creating-directory-in", path = work))
 }

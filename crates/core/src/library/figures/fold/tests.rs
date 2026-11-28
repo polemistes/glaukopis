@@ -7,28 +7,28 @@ use image::{DynamicImage, GrayImage, Luma};
 use super::*;
 
 /// What draws a page: where the blocks of text stand, as fractions of the width, and the shadow of the fold.
-struct Pages {
-    width: u32,
-    height: u32,
+pub(crate) struct Pages {
+    pub(crate) width: u32,
+    pub(crate) height: u32,
     /// The blocks of text, from and to, as fractions of the width.
     blocks: Vec<(f64, f64)>,
     /// The shadow of a fold: where, how wide it is on each side, and how much of the paper's brightness it takes.
     shadow: Option<(f64, f64, f64)>,
-    seed: u32,
+    pub(crate) seed: u32,
 }
 
 impl Pages {
-    fn new(blocks: &[(f64, f64)]) -> Pages {
+    pub(crate) fn new(blocks: &[(f64, f64)]) -> Pages {
         Pages { width: 1200, height: 800, blocks: blocks.to_vec(), shadow: None, seed: 7 }
     }
 
-    fn shadow(mut self, at: f64, half: f64, depth: f64) -> Pages {
+    pub(crate) fn shadow(mut self, at: f64, half: f64, depth: f64) -> Pages {
         self.shadow = Some((at, half, depth));
         self
     }
 
     /// The picture: paper, lines of ink in the blocks (words of two to six dots, spaces between), a little noise.
-    fn draw(&self) -> GrayImage {
+    pub(crate) fn draw(&self) -> GrayImage {
         let mut seed = self.seed;
         let mut next = move |most: u32| {
             seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);

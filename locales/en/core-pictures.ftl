@@ -28,3 +28,10 @@ core-pictures-nothing-changed = nothing was changed
 core-pictures-left = left
 core-pictures-right = right
 core-pictures-split-too-narrow = the image is too narrow to be split
+
+# Many images at once: their folds looked for, and the images split (stage 5 of the same plan).
+core-pictures-batch-stopped = The work on the images was stopped.
+core-pictures-batch-time = The work on the images took longer than it may, and was stopped. An image may be damaged, or made in a way that cannot be read.
+core-pictures-batch-memory = The work on the images took more memory than it may, and was stopped. An image may be damaged, or made in a way that cannot be read.
+core-pictures-batch-failed = The work on the images could not be done: { $message }
+core-pictures-batch-not-started = The work on the images could not be done, since no process could be started to do it in: { $message }

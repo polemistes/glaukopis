@@ -21,7 +21,7 @@
 
 use image::imageops::FilterType;
 use image::{DynamicImage, GrayImage};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use super::{Edit, apply, decode, editable_format};
 use crate::error::Result;
@@ -49,7 +49,7 @@ const SHADOW_FULL: f64 = 0.12;
 const GUTTER_FULL: f64 = 0.6;
 
 /// Where the fold of an image is.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Fold {
     /// Where it is, as a fraction of the width from the left, 0 to 1: the
@@ -235,4 +235,4 @@ impl From<Candidate> for Fold {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

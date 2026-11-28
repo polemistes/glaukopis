@@ -25,6 +25,7 @@ use crate::tr;
 
 use super::{Library, attachments};
 
+pub mod batch;
 mod details;
 pub mod fold;
 mod split;

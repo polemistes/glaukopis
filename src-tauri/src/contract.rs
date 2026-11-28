@@ -592,6 +592,22 @@ fn what_is_sent_is_what_the_interface_declares() {
         too_large: false,
     };
     let fold = glaukopis_core::library::figures::fold::Fold { at: 0.46, confidence: 0.9, sure: true };
+    let image_folds = vec![
+        crate::commands::splitting::ImageFold {
+            hash: "a".repeat(64),
+            width: Some(2400),
+            height: Some(1600),
+            fold: Some(fold),
+        },
+        crate::commands::splitting::ImageFold { hash: "b".repeat(64), width: None, height: None, fold: None },
+    ];
+    let image_splits = vec![
+        crate::commands::splitting::ImageSplit {
+            hash: "a".repeat(64),
+            halves: Some([named_files.files[0].clone(), named_files.files[0].clone()]),
+        },
+        crate::commands::splitting::ImageSplit { hash: "b".repeat(64), halves: None },
+    ];
     let split_files = named_files.files.iter().cloned().cycle().take(2).collect::<Vec<_>>();
     let smaller_estimate = glaukopis_core::pdf::smaller::Estimate { before: 48_000_000, about: 6_000_000, images: 120 };
     let made_smaller = crate::commands::files::MadeSmaller {
@@ -1045,6 +1061,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("namedFiles", "files.NamedFiles", &named_files);
     put("editFacts", "files.EditFacts", &edit_facts);
     put("editFold", "files.Fold", &fold);
+    put("imageFolds", "splitting.ImageFold[]", &image_folds);
+    put("imageSplits", "splitting.ImageSplit[]", &image_splits);
     put("editSplit", "files.FileView[]", &split_files);
     put("smallerEstimate", "files.SmallerEstimate", &smaller_estimate);
     put("madeSmaller", "files.MadeSmaller", &made_smaller);

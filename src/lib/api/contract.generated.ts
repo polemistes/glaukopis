@@ -25,6 +25,7 @@ import type * as printing from './printing';
 import type * as words from './words';
 import type * as languages from './languages';
 import type * as spelling from './spelling';
+import type * as splitting from './splitting';
 import type * as backend from './backend';
 
 export const summary: library.Summary = {
@@ -7470,6 +7471,109 @@ export const editFold: files.Fold = {
   "confidence": 0.9,
   "sure": true
 };
+
+export const imageFolds: splitting.ImageFold[] = [
+  {
+    "fold": {
+      "at": 0.46,
+      "confidence": 0.9,
+      "sure": true
+    },
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "height": 1600,
+    "width": 2400
+  },
+  {
+    "fold": null,
+    "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "height": null,
+    "width": null
+  }
+];
+
+export const imageSplits: splitting.ImageSplit[] = [
+  {
+    "halves": [
+      {
+        "added": "2026-01-01T00:00:00Z",
+        "alt": "",
+        "bookmarks": [],
+        "exists": true,
+        "folder": null,
+        "hash": "e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e",
+        "height": null,
+        "kind": "pdf",
+        "madeFrom": null,
+        "name": "Nagy 1979 - The Best of the Achaeans.pdf",
+        "origin": null,
+        "path": "attachments/e1/e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e/Nagy 1979 - The Best of the Achaeans.pdf",
+        "references": [
+          {
+            "added": "2026-01-01T00:00:00Z",
+            "attachments": 1,
+            "authors": "Nagy",
+            "authorsSort": "nagy gregory",
+            "container": "",
+            "hasNote": true,
+            "id": "00000000-0000-4000-8000-000000000000",
+            "key": "nagy1979",
+            "modified": "2026-01-01T00:00:00Z",
+            "publisher": "Johns Hopkins",
+            "search": "gregory nagy some else the best of the achaeans concepts of the hero  johns hopkins baltimore hero epic 10 1 x 9780801823886 read again 1979 nagy1979",
+            "title": "The Best of the Achaeans: Concepts of the Hero",
+            "translators": "",
+            "type": "book",
+            "year": "1979",
+            "yearNumber": 1979
+          }
+        ],
+        "size": 8,
+        "width": null
+      },
+      {
+        "added": "2026-01-01T00:00:00Z",
+        "alt": "",
+        "bookmarks": [],
+        "exists": true,
+        "folder": null,
+        "hash": "e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e",
+        "height": null,
+        "kind": "pdf",
+        "madeFrom": null,
+        "name": "Nagy 1979 - The Best of the Achaeans.pdf",
+        "origin": null,
+        "path": "attachments/e1/e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e/Nagy 1979 - The Best of the Achaeans.pdf",
+        "references": [
+          {
+            "added": "2026-01-01T00:00:00Z",
+            "attachments": 1,
+            "authors": "Nagy",
+            "authorsSort": "nagy gregory",
+            "container": "",
+            "hasNote": true,
+            "id": "00000000-0000-4000-8000-000000000000",
+            "key": "nagy1979",
+            "modified": "2026-01-01T00:00:00Z",
+            "publisher": "Johns Hopkins",
+            "search": "gregory nagy some else the best of the achaeans concepts of the hero  johns hopkins baltimore hero epic 10 1 x 9780801823886 read again 1979 nagy1979",
+            "title": "The Best of the Achaeans: Concepts of the Hero",
+            "translators": "",
+            "type": "book",
+            "year": "1979",
+            "yearNumber": 1979
+          }
+        ],
+        "size": 8,
+        "width": null
+      }
+    ],
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "halves": null,
+    "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+];
 
 export const editSplit: files.FileView[] = [
   {

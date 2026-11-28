@@ -209,6 +209,8 @@ pub fn run() {
             commands::notebook::notebook_keep_before,
             commands::notebook::notebook_take_files,
             commands::notebook::notebook_pdf_pages,
+            commands::splitting::notebook_image_folds,
+            commands::splitting::notebook_split_images,
             commands::notebook::notebook_take_image,
             commands::notebook::notebook_file,
             commands::notebook::notebook_hold,
