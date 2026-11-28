@@ -24,7 +24,7 @@ const store = vi.hoisted(() => ({
   put: vi.fn(),
 }));
 vi.mock('$lib/files/store.svelte', () => ({
-  files: { get: (hash: string) => store.files.get(hash), put: store.put },
+  files: { get: (hash: string) => store.files.get(hash), put: store.put, load: async () => {} },
 }));
 const line = vi.hoisted(() => ({
   dialogs: { working: null as string | null, stop: null as (() => void) | null },
@@ -146,7 +146,7 @@ describe('the dialog and the making', () => {
   });
 
   it('opens for a PDF with the first choices, and asks at once what they come to', async () => {
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     expect(smallerPdf.asking).toEqual({ hash: A, name: 'scan.pdf' });
     expect(smallerPdf.choices).toEqual(FIRST_CHOICES);
     expect(smallerPdf.estimating).toEqual({ state: 'trying' });
@@ -159,13 +159,13 @@ describe('the dialog and the making', () => {
     expect(smallerPdf.estimating).toEqual({ state: 'told', estimate: estimate(6 * MB) });
   });
 
-  it('does not open for a file that is no PDF, nor where the line at the foot is taken', () => {
-    smallerPdf.ask('c'.repeat(64));
+  it('does not open for a file that is no PDF, nor where the line at the foot is taken', async () => {
+    await smallerPdf.ask('c'.repeat(64));
     expect(smallerPdf.asking).toBeNull();
-    smallerPdf.ask('d'.repeat(64));
+    await smallerPdf.ask('d'.repeat(64));
     expect(smallerPdf.asking).toBeNull();
     line.dialogs.working = 'Something else';
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     expect(smallerPdf.asking).toBeNull();
   });
 
@@ -174,7 +174,7 @@ describe('the dialog and the making', () => {
     api.estimate.mockImplementationOnce(
       () => new Promise<SmallerEstimate>((resolve) => (first = resolve)),
     );
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     await vi.advanceTimersByTimeAsync(0);
     const firstTicket = api.estimate.mock.calls[0][2];
 
@@ -199,14 +199,14 @@ describe('the dialog and the making', () => {
 
   it('says that it could not be told, in the words the core gave', async () => {
     api.estimate.mockRejectedValue({ kind: 'invalid', message: 'The PDF is locked.' });
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     await vi.advanceTimersByTimeAsync(0);
     expect(smallerPdf.estimating).toEqual({ state: 'failed', message: 'The PDF is locked.' });
   });
 
   it('closes the dialog and stops what it was asking', async () => {
     api.estimate.mockImplementation(() => new Promise(() => {}));
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     await vi.advanceTimersByTimeAsync(0);
     smallerPdf.close();
     expect(smallerPdf.asking).toBeNull();
@@ -222,7 +222,7 @@ describe('the dialog and the making', () => {
       expect(line.dialogs.stop).toBeTypeOf('function');
       return made();
     });
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     smallerPdf.choose({ resolution: '150', colour: 'grey' });
     await smallerPdf.make();
 
@@ -251,14 +251,14 @@ describe('the dialog and the making', () => {
 
   it('tells nothing of images left as they were where none were', async () => {
     api.make.mockResolvedValue(made({ leftAsTheyAre: 0 }));
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     await smallerPdf.make();
     expect(said.shown[0].detail).toBeUndefined();
   });
 
   it('says when nothing could be made smaller, and keeps nothing', async () => {
     api.make.mockResolvedValue(made({ file: null, after: 48 * MB, changed: 0 }));
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     await smallerPdf.make();
     expect(said.told).toEqual(['Nothing in “scan.pdf” could be made smaller']);
     expect(store.put).not.toHaveBeenCalled();
@@ -267,13 +267,13 @@ describe('the dialog and the making', () => {
 
   it('tells of a failure, but not of a stop', async () => {
     api.make.mockRejectedValue({ kind: 'invalid', message: 'No.' });
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     await smallerPdf.make();
     expect(said.failed).toEqual(['“scan.pdf” could not be made smaller']);
     expect(line.dialogs.working).toBeNull();
 
     api.make.mockRejectedValue({ kind: 'stopped', message: 'Stopped.' });
-    smallerPdf.ask(A);
+    await smallerPdf.ask(A);
     await smallerPdf.make();
     expect(said.failed).toHaveLength(1);
     expect(line.dialogs.working).toBeNull();

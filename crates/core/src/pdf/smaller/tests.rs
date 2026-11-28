@@ -721,3 +721,60 @@ fn otsu_parts_dark_from_light() {
     let flat = GrayImage::from_pixel(10, 10, Luma([128]));
     let _ = otsu(flat.as_raw());
 }
+
+/// The text of every page of a PDF, a line each.
+fn words_of(path: &Path) -> Vec<Vec<String>> {
+    let layer = crate::ocr::layer::read_here(path).unwrap();
+    layer.pages.iter().map(|p| p.iter().flatten().map(|l| l.text.clone()).collect()).collect()
+}
+
+#[test]
+fn a_pdf_set_by_typst_keeps_its_pages_and_words_when_an_image_in_it_is_made_smaller() {
+    // A PDF as Typst writes them, with its objects packed in streams, a cross-reference stream and a
+    // description of itself; an image added to its first page.
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../e2e/fixtures/structure.pdf");
+    let mut doc = Document::load(&fixture).unwrap();
+    let image = doc.add_object(Stream::new(
+        dictionary! {
+            "Type" => "XObject",
+            "Subtype" => "Image",
+            "Width" => 900,
+            "Height" => 1200,
+            "ColorSpace" => "DeviceRGB",
+            "BitsPerComponent" => 8,
+            "Filter" => "DCTDecode",
+        },
+        jpeg_of(&textured(900, 1200), 92),
+    ));
+    let page = *doc.get_pages().get(&1).unwrap();
+    let in_xobjects = |resources: &mut Dictionary| {
+        let mut xobjects = match resources.get(b"XObject") {
+            Ok(Object::Dictionary(d)) => d.clone(),
+            _ => Dictionary::new(),
+        };
+        xobjects.set("Pic", image);
+        resources.set("XObject", xobjects);
+    };
+    match doc.get_dictionary(page).unwrap().get(b"Resources").unwrap().clone() {
+        Object::Reference(id) => in_xobjects(doc.get_dictionary_mut(id).unwrap()),
+        Object::Dictionary(mut resources) => {
+            in_xobjects(&mut resources);
+            doc.get_dictionary_mut(page).unwrap().set("Resources", resources);
+        }
+        other => panic!("the resources of the page are {other:?}"),
+    }
+    doc.add_page_contents(page, b"q 100 0 0 130 50 50 cm /Pic Do Q".to_vec()).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let with = dir.path().join("with-image.pdf");
+    doc.save(&with).unwrap();
+
+    let out = dir.path().join("smaller.pdf");
+    let made =
+        make_here(&with, &settings(Some(150), 60, Colour::AsItIs), &out, &mut |_| {}, &AtomicBool::new(false)).unwrap();
+    assert_eq!((made.images, made.changed, made.written), (1, 1, true));
+    assert!(made.after < made.before / 4, "{} of {}", made.after, made.before);
+    assert_eq!(Document::load(&out).unwrap().get_pages().len(), 2);
+    let words = words_of(&with);
+    assert!(words[0].iter().any(|l| l.contains("A Short Treatise")), "{words:?}");
+    assert_eq!(words_of(&out), words);
+}

@@ -509,7 +509,7 @@
                 label={t('files-make-smaller')}
                 size="sm"
                 data-pdf-smaller={file.name}
-                onclick={() => smallerPdf.ask(file.hash)}
+                onclick={() => void smallerPdf.ask(file.hash)}
               >
                 <Shrink size={13} />
               </IconButton>

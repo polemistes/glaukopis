@@ -38,6 +38,8 @@ The owner: *"we should make the figure labels on images something that can be tu
 
 ## Stage 2 — a PDF made smaller
 
+**Built 2026-11-28, record 0134**, as proposed below, with these differences: JPEG 2000, JBIG2 and CCITT fax are left as they are (hayro's decoders are not public, and the way to them could not be tried here); black and white is one bit packed with Flate, since no encoder of CCITT or JBIG2 is among the dependencies; the line at the foot with Stop is the library's line for long work, and the progress is told as a reading's; the estimate is made on the eight largest images that can be read; nothing is kept where no image came out smaller; the new file has none of the PDF's bookmarks. The off-screen script `e2e/pdf-smaller.mjs` is written and not yet run. What follows is the proposal as it was.
+
 The owner: *"reduce the file size of pdf files by converting the image format and resolution of the embedded image files. Some scans use very large image formats without contributing much to the quality."*
 
 - **Where**: *Make smaller…* in the menu of a PDF wherever its menu stands (Files, the tabs of a side, a file of a reference). A dialog:

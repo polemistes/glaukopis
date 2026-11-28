@@ -68,7 +68,9 @@ export function canMakeSmaller(chosen: readonly Outward[]): boolean {
 export function smallerItems(chosen: readonly Outward[]): MenuItem[] {
   if (!canMakeSmaller(chosen)) return [];
   const hash = chosen[0].hash;
-  return [{ label: t('files-make-smaller'), icon: Shrink, action: () => smallerPdf.ask(hash) }];
+  return [
+    { label: t('files-make-smaller'), icon: Shrink, action: () => void smallerPdf.ask(hash) },
+  ];
 }
 
 /** What making it smaller is said to come to, under the choices. */
@@ -96,8 +98,13 @@ class SmallerPdf {
   #timer: ReturnType<typeof setTimeout> | undefined;
   #ticket: string | null = null;
 
-  /** Opens the dialog for the PDF of the library with this hash. */
-  ask(hash: string) {
+  /**
+   * Opens the dialog for the PDF of the library with this hash, once the
+   * files are known: it may be asked for from where they have not been read.
+   */
+  async ask(hash: string) {
+    if (dialogs.working) return;
+    await files.load();
     const file = files.get(hash);
     if (!file || file.kind !== 'pdf' || !file.exists || dialogs.working) return;
     this.choices = { ...FIRST_CHOICES };
