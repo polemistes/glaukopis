@@ -23,9 +23,12 @@ use glaukopis_core::notebook::firefox;
 use glaukopis_core::notebook::inbox::{self, Stamp};
 use glaukopis_core::notebook::smaller::{self, Setting as Smaller};
 use glaukopis_core::notebook::{self, Facts, Summary};
+use glaukopis_core::ocr::Progress;
+use glaukopis_core::pdf::pages;
 
 use super::projects::{put_part, with_head};
 use super::viewer::blocking;
+use super::work::{self, Work};
 use crate::error::CommandResult;
 use crate::state::AppState;
 
@@ -185,6 +188,92 @@ pub async fn notebook_take_files(app: AppHandle, paths: Vec<String>) -> CommandR
         Ok(TakenFiles { files: out, problems })
     })
     .await
+}
+
+/// A page of a PDF taken into the notebook as a picture.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PdfPage {
+    /// The page, counted from one in the file.
+    pub number: usize,
+    /// The number it has in print, where the file says one; none where it
+    /// does not, and the page is known by its count.
+    pub label: Option<String>,
+    /// The picture, as `notebook_take_files` gives a file taken in.
+    pub taken: NotebookFile,
+    /// Whether the picture is the one the page is made of, as it is, and not
+    /// the page drawn.
+    pub own: bool,
+    /// The words the page has already, a line to each: those of a searchable
+    /// scan or of a page of text, which read as words. None where it has none.
+    pub words: Option<String>,
+}
+
+/// The pages of a PDF taken into the notebook as pictures, in their order.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PdfPages {
+    pub pages: Vec<PdfPage>,
+    /// The pages, counted from one, that could not be drawn and are not among those made.
+    pub left_out: Vec<usize>,
+}
+
+/// Makes the pages of a PDF of the library pictures, in a process of its own
+/// (`glaukopis_core::pdf::pages`), and takes them into the notebook as
+/// `notebook_take_files` takes files: each page that is a scan as the image
+/// it is, any other drawn at the dots asked for. Nothing is kept where the
+/// work is stopped by `ocr_stop` with its ticket. Tells how far it has come
+/// as a reading does. Run on the threads for blocking work.
+#[tauri::command]
+pub async fn notebook_pdf_pages(
+    app: AppHandle,
+    hash: String,
+    settings: pages::Settings,
+    ticket: Option<String>,
+) -> CommandResult<PdfPages> {
+    blocking(move || {
+        let state = app.state::<AppState>();
+        let path = super::files::pdf_path(&state, &hash)?;
+        let making = Work::begin(ticket);
+        let mut tell = |progress: Progress| making.tell(&app, work::OCR_PROGRESS, progress);
+        let tools = state.tools();
+        let made = pages::make(&path, &settings, tools.pdftoppm.as_ref(), &state.data.work(), &mut tell, &making.stop)?;
+        Ok(take_pages(&state, &made.made)?)
+    })
+    .await
+}
+
+/// Copies the pictures of the pages into the store and enters them as files
+/// the notebook holds, each with what it says of itself read from where it
+/// lies, and what a figure shows of it. A page taken in is the notebook's:
+/// where the pictures lie is not the store.
+fn take_pages(state: &AppState, made: &pages::Made) -> glaukopis_core::Result<PdfPages> {
+    let dir = state.library().dir().to_owned();
+    let keep = state.snippet_images();
+    let mut taken = Vec::with_capacity(made.pages.len());
+    let mut facts = Vec::with_capacity(made.pages.len());
+    for page in &made.pages {
+        // Read where it lies: the copy would lose what it says of itself.
+        facts.push(Facts { time: None, ..notebook::facts_of(&page.file, &page.name) });
+        let stored = attachments::store_file(&dir, &page.file, &page.name)?;
+        taken.push(files::Taken { stored, folders: Vec::new(), origin: page.name.clone() });
+    }
+    let mut library = state.library();
+    library.notebook_take(&taken)?;
+    let mut out = Vec::with_capacity(taken.len());
+    for ((page, taken), facts) in made.pages.iter().zip(&taken).zip(facts) {
+        let hash = attachments::hash_of_path(&taken.stored).ok_or_else(not_found)?;
+        let file = library.file_view(hash).ok_or_else(not_found)?;
+        let shown = shown(&mut library, hash, keep);
+        out.push(PdfPage {
+            number: page.number,
+            label: page.label.clone(),
+            taken: NotebookFile { file, shown, facts },
+            own: page.own,
+            words: page.words.clone(),
+        });
+    }
+    Ok(PdfPages { pages: out, left_out: made.left_out.clone() })
 }
 
 /// Takes a picture into the notebook from what the page holds, in base64:

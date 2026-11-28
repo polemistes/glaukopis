@@ -492,7 +492,7 @@ pub fn file_smaller_copy(state: State<'_, AppState>, hash: String) -> CommandRes
 
 /// Where a PDF of the library lies, by its hash; an error where the file
 /// is not a PDF, or is not in the library.
-fn pdf_path(state: &AppState, hash: &str) -> CommandResult<PathBuf> {
+pub(super) fn pdf_path(state: &AppState, hash: &str) -> CommandResult<PathBuf> {
     let library = state.library();
     let record = library
         .files

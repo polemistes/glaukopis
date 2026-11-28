@@ -53,21 +53,37 @@ export function fileSourceOf(taken: NotebookFile): NewSource {
   };
 }
 
-/** Holds a file taken in, and the copy a figure shows of it where that is another, with one source. */
-export function holdTaken(notebook: Notebook, taken: NotebookFile, source: string | null) {
+/**
+ * Holds a file taken in, and the copy a figure shows of it where that is another, with one source.
+ * `text` is the words the image is already known to hold, where they are: they are kept with the
+ * file an image snippet shows.
+ */
+export function holdTaken(
+  notebook: Notebook,
+  taken: NotebookFile,
+  source: string | null,
+  text?: string,
+) {
   notebook.transact(() => {
     const { file, shown } = taken;
+    const apart = shown && shown.hash !== file.hash;
     notebook.holdFile(
-      { hash: file.hash, name: file.name, extension: fileEnding(file.name) },
+      {
+        hash: file.hash,
+        name: file.name,
+        extension: fileEnding(file.name),
+        ...(!apart && text !== undefined ? { text } : {}),
+      },
       source,
     );
-    if (shown && shown.hash !== file.hash)
+    if (shown && apart)
       notebook.holdFile(
         {
           hash: shown.hash,
           name: shown.name,
           extension: fileEnding(shown.name),
           madeFrom: shown.madeFrom ?? file.hash,
+          ...(text !== undefined ? { text } : {}),
         },
         source,
       );

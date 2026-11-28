@@ -31,6 +31,7 @@
   import { attachmentOpen } from '$lib/api/library';
   import { outwardItems, outwardOf } from './outward';
   import { smallerItems } from './smaller.svelte';
+  import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { fileFacts, type FileFacts } from '$lib/api/viewer';
   import { printFile } from '$lib/print/file';
   import PrintRangeDialog from '$lib/viewer/PrintRangeDialog.svelte';
@@ -337,6 +338,7 @@
               : []),
             ...outwardItems(outwardOf([one])),
             ...smallerItems(outwardOf([one])),
+            ...pagesItems(outwardOf([one])),
             ...(one.kind === 'pdf' || one.kind === 'picture'
               ? [
                   {

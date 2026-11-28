@@ -10,6 +10,7 @@
   import Map from '@lucide/svelte/icons/map';
   import FileStack from '@lucide/svelte/icons/file-stack';
   import Paperclip from '@lucide/svelte/icons/paperclip';
+  import Layers from '@lucide/svelte/icons/layers';
   import Shrink from '@lucide/svelte/icons/shrink';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
@@ -53,6 +54,7 @@
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import { filesAssign } from '$lib/api/files';
   import { smallerPdf } from '$lib/files/smaller.svelte';
+  import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
   import { KIND_ICONS, bringInFile, files as filesState } from '$lib/files/store.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
@@ -512,6 +514,14 @@
                 onclick={() => void smallerPdf.ask(file.hash)}
               >
                 <Shrink size={13} />
+              </IconButton>
+              <IconButton
+                label={t('notebook-pages-to-snippets')}
+                size="sm"
+                data-pdf-pages={file.name}
+                onclick={() => void pdfPages.ask(file.hash)}
+              >
+                <Layers size={13} />
               </IconButton>
               <IconButton
                 label={t('ocr-searchable-button')}

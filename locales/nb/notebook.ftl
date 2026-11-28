@@ -382,3 +382,32 @@ notebook-about-language = Språk
 notebook-about-doi = DOI
 notebook-about-back = Adressen til ordene
 notebook-about-image = Adressen til bildet
+
+## Sidene i en PDF gjort til en bunke (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 3)
+
+notebook-pages-to-snippets = Sider til Snutter …
+notebook-pages-title = Sidene i «{ $name }» til Snutter
+notebook-pages-beside = Det lages en bunke, med en snutt for hver side.
+notebook-pages-range = Sider
+notebook-pages-counting = Teller sidene …
+notebook-pages-all = { $count ->
+    [one] Alle, én side
+   *[other] Alle { $count } sidene
+}
+notebook-pages-from = Fra
+notebook-pages-to = til
+notebook-pages-resolution = Oppløsning, i punkter per tomme
+notebook-pages-scans = En side som er en skanning, beholder bildet den er.
+notebook-pages-go = Lag bunken
+notebook-pages-working = Lager bilder av sidene i «{ $name }» …
+notebook-pages-progress = Lager bilder av sidene i «{ $name }», side { $done } av { $count }
+notebook-page-named = Side { $number }
+notebook-pages-made = { $count ->
+    [one] En bunke med én side er laget
+   *[other] En bunke med { $count } sider er laget
+}
+notebook-pages-left-out = { $count ->
+    [one] Én side kunne ikke tegnes.
+   *[other] { $count } sider kunne ikke tegnes.
+}
+notebook-pages-failed = Sidene i «{ $name }» kunne ikke gjøres til en bunke

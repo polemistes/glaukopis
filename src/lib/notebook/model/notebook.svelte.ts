@@ -1676,7 +1676,14 @@ export class Notebook {
    * keeps when it was taken, and its source where none is given.
    */
   holdFile(
-    file: { hash: string; name: string; extension: string; madeFrom?: string | null },
+    file: {
+      hash: string;
+      name: string;
+      extension: string;
+      madeFrom?: string | null;
+      /** The words read in the image, where they are known as it is held. */
+      text?: string;
+    },
     source: string | null,
   ) {
     const before = this.yFiles.get(file.hash);
@@ -1689,7 +1696,7 @@ export class Notebook {
           source: source ?? before?.source ?? null,
           taken: before?.taken || nowIso(),
           madeFrom: file.madeFrom ?? before?.madeFrom ?? undefined,
-          text: before?.text,
+          text: file.text ?? before?.text,
         }),
       ),
     );

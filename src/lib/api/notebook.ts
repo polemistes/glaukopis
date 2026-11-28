@@ -158,6 +158,45 @@ export async function onNotebookUpdate(heard: (update: Uint8Array) => void): Pro
 export const notebookTakeFiles = (paths: string[]) =>
   call<TakenFiles>('notebook_take_files', { paths });
 
+/** How the pages of a PDF are made pictures. */
+export interface PdfPagesSettings {
+  /** The dots to the inch a page is drawn at, where it has to be drawn: 300 where none. */
+  dpi: number;
+  /** The first and the last page asked for, counted from one; none for the first page and the last. */
+  first: number | null;
+  last: number | null;
+}
+
+/** A page of a PDF taken into the notebook as a picture. */
+export interface PdfPage {
+  /** The page, counted from one in the file. */
+  number: number;
+  /** The number it has in print, where the file says one: `iv`, `A-3`, `12`; none where it does not. */
+  label: string | null;
+  /** The picture, as a file taken in is given. */
+  taken: NotebookFile;
+  /** Whether the picture is the one the page is made of, as it is, and not the page drawn. */
+  own: boolean;
+  /** The words the page has already, a line to each, where they read as words; none where it has none. */
+  words: string | null;
+}
+
+/** The pages of a PDF taken into the notebook, in their order. */
+export interface PdfPages {
+  pages: PdfPage[];
+  /** The pages, counted from one, that could not be drawn and are not among those made. */
+  leftOut: number[];
+}
+
+/**
+ * Makes pictures of the pages of the PDF of the library with this hash and
+ * takes them into the notebook: a page that is a scan as the image it is,
+ * any other drawn at the dots to the inch asked. Tells how far it has come
+ * by `onProgress` with the ticket, and is stopped by `ocrStop`.
+ */
+export const notebookPdfPages = (hash: string, settings: PdfPagesSettings, ticket?: string) =>
+  call<PdfPages>('notebook_pdf_pages', { hash, settings, ticket });
+
 /**
  * What the images Glaukopis cuts out are kept as, the setting `snippetImages`:
  * PNG, which loses nothing, or JPEG of a quality from 1 to 100.

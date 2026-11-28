@@ -5873,6 +5873,94 @@ export const takenFiles: notebook.TakenFiles = {
   ]
 };
 
+export const pdfPages: notebook.PdfPages = {
+  "leftOut": [
+    7
+  ],
+  "pages": [
+    {
+      "label": "iv",
+      "number": 5,
+      "own": true,
+      "taken": {
+        "camera": null,
+        "file": {
+          "added": "2026-01-01T00:00:00Z",
+          "alt": "",
+          "bookmarks": [],
+          "exists": true,
+          "folder": "00000000-0000-4000-8000-000000000000",
+          "hash": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
+          "height": 1,
+          "kind": "picture",
+          "madeFrom": null,
+          "name": "plate.png",
+          "origin": "/data/plate.png",
+          "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
+          "references": [],
+          "size": 70,
+          "width": 1
+        },
+        "pixels": null,
+        "place": null,
+        "shown": {
+          "added": "2026-01-01T00:00:00Z",
+          "alt": "",
+          "bookmarks": [],
+          "exists": true,
+          "folder": "00000000-0000-4000-8000-000000000000",
+          "hash": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
+          "height": 1,
+          "kind": "picture",
+          "madeFrom": null,
+          "name": "plate.png",
+          "origin": "/data/plate.png",
+          "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
+          "references": [],
+          "size": 70,
+          "width": 1
+        },
+        "taken": null,
+        "time": null,
+        "turned": null
+      },
+      "words": "The words\nof the page"
+    },
+    {
+      "label": null,
+      "number": 6,
+      "own": false,
+      "taken": {
+        "camera": null,
+        "file": {
+          "added": "2026-01-01T00:00:00Z",
+          "alt": "",
+          "bookmarks": [],
+          "exists": true,
+          "folder": "00000000-0000-4000-8000-000000000000",
+          "hash": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
+          "height": 1,
+          "kind": "picture",
+          "madeFrom": null,
+          "name": "plate.png",
+          "origin": "/data/plate.png",
+          "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
+          "references": [],
+          "size": 70,
+          "width": 1
+        },
+        "pixels": null,
+        "place": null,
+        "shown": null,
+        "taken": null,
+        "time": null,
+        "turned": null
+      },
+      "words": null
+    }
+  ]
+};
+
 export const notebookUpdate: notebook.NotebookUpdate = {
   "update": "AAA="
 };

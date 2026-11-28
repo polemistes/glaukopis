@@ -628,6 +628,33 @@ fn what_is_sent_is_what_the_interface_declares() {
         }],
         problems: vec!["a.pdf: not there".into()],
     };
+    let pdf_pages = crate::commands::notebook::PdfPages {
+        pages: vec![
+            crate::commands::notebook::PdfPage {
+                number: 5,
+                label: Some("iv".into()),
+                taken: crate::commands::notebook::NotebookFile {
+                    file: taken_in.files[0].clone(),
+                    shown: Some(taken_in.files[0].clone()),
+                    facts: Default::default(),
+                },
+                own: true,
+                words: Some("The words\nof the page".into()),
+            },
+            crate::commands::notebook::PdfPage {
+                number: 6,
+                label: None,
+                taken: crate::commands::notebook::NotebookFile {
+                    file: taken_in.files[0].clone(),
+                    shown: None,
+                    facts: Default::default(),
+                },
+                own: false,
+                words: None,
+            },
+        ],
+        left_out: vec![7],
+    };
     let notebook_update = crate::commands::notebook::NotebookUpdate { update: "AAA=".into() };
     // What the plugin for Firefox handed over: a part of a page as a picture, and a selection.
     let note_doc = serde_json::json!({"type": "doc", "content": [{"type": "paragraph", "content": [
@@ -960,6 +987,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("pasted", "clipboard.Pasted", &pasted);
     put("notebookFile", "notebook.NotebookFile", &notebook_file);
     put("takenFiles", "notebook.TakenFiles", &taken_files);
+    put("pdfPages", "notebook.PdfPages", &pdf_pages);
     put("notebookUpdate", "notebook.NotebookUpdate", &notebook_update);
     put("inboxItems", "notebook.InboxItem[]", &inbox_items);
     put("firefoxSetup", "notebook.FirefoxSetup", &firefox_setup);

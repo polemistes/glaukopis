@@ -412,3 +412,40 @@ notebook-about-doi = DOI
 notebook-about-back = Address of the words
 # Of an image taken from a page in Firefox: the image's own address.
 notebook-about-image = Address of the image
+
+## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of a PDF; a dialog follows.
+notebook-pages-to-snippets = Pages to Snippets…
+notebook-pages-title = Pages of “{ $name }” to Snippets
+# Under the title of the dialog.
+notebook-pages-beside = A stack is made, a snippet to each page.
+notebook-pages-range = Pages
+notebook-pages-counting = Counting the pages…
+# The choice of every page of the PDF, with how many it has.
+notebook-pages-all = { $count ->
+    [one] All, one page
+   *[other] All { $count } pages
+}
+# Before the first page of a range, and before the last: from 4 to 9.
+notebook-pages-from = From
+notebook-pages-to = to
+notebook-pages-resolution = Resolution, in dots to the inch
+# Under the resolution.
+notebook-pages-scans = A page that is a scan keeps the image it is.
+notebook-pages-go = Make the stack
+# In the line at the foot of the window, while the pictures are made.
+notebook-pages-working = Making pictures of the pages of “{ $name }”…
+notebook-pages-progress = Making pictures of the pages of “{ $name }”, page { $done } of { $count }
+# What a snippet made of a page is called where the PDF gives the page no number in print.
+notebook-page-named = Page { $number }
+# The message when the stack is made.
+notebook-pages-made = { $count ->
+    [one] A stack of one page is made
+   *[other] A stack of { $count } pages is made
+}
+notebook-pages-left-out = { $count ->
+    [one] One page could not be drawn.
+   *[other] { $count } pages could not be drawn.
+}
+notebook-pages-failed = The pages of “{ $name }” could not be made a stack
