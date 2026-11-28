@@ -1276,7 +1276,7 @@ fn name_tree(
 
 /// The labels of the pages, as the catalogue of the document gives them;
 /// the number of each page, counted from one, where it gives none.
-fn labels(doc: &Document, pages: usize) -> Vec<String> {
+pub(crate) fn labels(doc: &Document, pages: usize) -> Vec<String> {
     let mut ranges = Vec::new();
     if let Ok(tree) = doc.catalog().and_then(|c| c.get(b"PageLabels")) {
         numberings(doc, tree, &mut ranges, 0, &mut HashSet::new());

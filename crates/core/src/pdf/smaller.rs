@@ -41,6 +41,7 @@ use lopdf::{Dictionary, Document, Object, ObjectId, Stream};
 use serde::{Deserialize, Serialize};
 
 use super::drawn::Drawn;
+use super::work::{Failure, place_in};
 use crate::error::{Error, IoContext, Result};
 use crate::export::tools::STOPPED;
 use crate::isolated::{self, Ended, Limits};
@@ -127,7 +128,7 @@ fn stopped() -> Error {
 
 /// Opens a PDF to have its images made smaller: one that is locked cannot be
 /// written again without being locked in the same way.
-fn open(bytes: &[u8]) -> Result<Document> {
+pub(super) fn open(bytes: &[u8]) -> Result<Document> {
     let doc = std::panic::catch_unwind(|| Document::load_mem(bytes))
         .map_err(|_| unreadable("the file could not be taken apart"))?
         .map_err(unreadable)?;
@@ -165,7 +166,7 @@ fn images_of(doc: &Document) -> Vec<(ObjectId, u64)> {
 
 /// How an image is stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Stored {
+pub(super) enum Stored {
     /// As JPEG.
     Jpeg,
     /// Packed with Flate.
@@ -176,12 +177,12 @@ enum Stored {
 
 /// An image that can be read here.
 #[derive(Debug, Clone, Copy)]
-struct Candidate {
-    stored: Stored,
+pub(super) struct Candidate {
+    pub(super) stored: Stored,
     /// How many colours to a pixel the file says it has: 1 or 3.
-    components: usize,
-    width: u32,
-    height: u32,
+    pub(super) components: usize,
+    pub(super) width: u32,
+    pub(super) height: u32,
 }
 
 /// The value of a key of an image, by its reference where it has one.
@@ -252,7 +253,7 @@ fn filter_of<'a>(
 
 /// Looks at an image to see whether it can be made smaller here: nothing
 /// is decoded. Why not, where it cannot.
-fn screen(doc: &Document, id: ObjectId) -> std::result::Result<Candidate, &'static str> {
+pub(super) fn screen(doc: &Document, id: ObjectId) -> std::result::Result<Candidate, &'static str> {
     let stream = doc.get_object(id).and_then(Object::as_stream).map_err(|_| "not an image")?;
     let dict = &stream.dict;
     if value(doc, dict, b"ImageMask").and_then(|o| o.as_bool().ok()) == Some(true) {
@@ -302,11 +303,11 @@ fn screen(doc: &Document, id: ObjectId) -> std::result::Result<Candidate, &'stat
 
 /// The pixels of an image: its size, how many colours to a pixel, and the
 /// colours of each pixel after another.
-struct Pixels {
-    width: u32,
-    height: u32,
-    components: usize,
-    data: Vec<u8>,
+pub(super) struct Pixels {
+    pub(super) width: u32,
+    pub(super) height: u32,
+    pub(super) components: usize,
+    pub(super) data: Vec<u8>,
 }
 
 fn read_jpeg(bytes: &[u8], components: usize) -> std::result::Result<Pixels, &'static str> {
@@ -389,7 +390,7 @@ fn undo_tiff(mut data: Vec<u8>, row: usize, step: usize) -> Vec<u8> {
     data
 }
 
-fn read_samples(
+pub(super) fn read_samples(
     doc: &Document,
     stream: &Stream,
     candidate: &Candidate,
@@ -732,27 +733,6 @@ enum Done {
     Made(Made),
 }
 
-/// How the work failed, in words that can cross between the processes.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-struct Failure {
-    kind: String,
-    message: String,
-}
-
-impl Failure {
-    fn of(e: &Error) -> Failure {
-        Failure { kind: e.kind().to_owned(), message: e.to_string() }
-    }
-
-    fn error(self) -> Error {
-        match self.kind.as_str() {
-            "locked" => Error::Refused { kind: "locked", message: self.message },
-            STOPPED => Error::Refused { kind: STOPPED, message: self.message },
-            _ => Error::invalid(self.message),
-        }
-    }
-}
-
 fn do_here(job: &Job, told: &mut dyn FnMut(Progress), stop: &AtomicBool) -> std::result::Result<Done, Failure> {
     match &job.task {
         Asked::Estimate => estimate_here(&job.pdf, &job.settings, stop).map(Done::Estimated),
@@ -816,12 +796,6 @@ fn in_child(
             })
         }
     }
-}
-
-/// A folder of its own in `work` for what the child is asked and gives, gone afterwards.
-fn place_in(work: &Path) -> Result<tempfile::TempDir> {
-    std::fs::create_dir_all(work).context(|| tr!("io-creating", path = work))?;
-    tempfile::Builder::new().prefix("pdf-").tempdir_in(work).context(|| tr!("io-creating-directory-in", path = work))
 }
 
 /// What making the PDF at `path` smaller comes to, asked of a child, which

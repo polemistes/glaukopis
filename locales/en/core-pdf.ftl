@@ -9,3 +9,13 @@ core-pdf-memory = Making “{ $file }” smaller took more memory than it may, a
 core-pdf-failed = “{ $file }” could not be made smaller: { $message }
 core-pdf-not-started = “{ $file }” could not be made smaller, since no process could be started to do it in: { $message }
 core-pdf-not-a-pdf = the file is not a PDF
+
+# The pages of a PDF made pictures (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3).
+core-pdf-pages-unreadable = The pages of the PDF could not be made pictures: { $message }
+core-pdf-pages-stopped = Making pictures of the pages was stopped.
+core-pdf-pages-locked = The PDF is locked, and its pages cannot be made pictures.
+core-pdf-pages-none = The PDF has none of the pages asked for.
+core-pdf-pages-time = Making pictures of the pages of “{ $file }” took longer than it may, and was stopped. The file may be damaged, or made in a way that cannot be read.
+core-pdf-pages-memory = Making pictures of the pages of “{ $file }” took more memory than it may, and was stopped. The file may be damaged, or made in a way that cannot be read.
+core-pdf-pages-failed = The pages of “{ $file }” could not be made pictures: { $message }
+core-pdf-pages-not-started = The pages of “{ $file }” could not be made pictures, since no process could be started to do it in: { $message }

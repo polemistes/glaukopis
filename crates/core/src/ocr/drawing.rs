@@ -700,6 +700,73 @@ impl Frame {
     }
 }
 
+// ---------------------------------------------------------------------------
+// A page as it shows, in colour, to be kept
+// ---------------------------------------------------------------------------
+
+/// Draws a page with hayro in colour, at `dots` to the inch (fewer for a
+/// page so large that its picture would be too large), as a PNG. A page it
+/// loses itself in is an error of that page alone.
+pub fn draw_in_colour_with_hayro(pdf: &Pdf, index: usize, dots: f32) -> Result<Vec<u8>> {
+    let not_drawn = || Error::invalid(tr!("ocr-page-not-drawn", page = index + 1));
+    let page = pdf.pages().get(index).ok_or_else(not_drawn)?;
+    let (width, height) = page.render_dimensions();
+    let scale = resolution(width, height, dots).floor() / 72.0;
+    let settings = RenderSettings { x_scale: scale, y_scale: scale, bg_color: WHITE, ..Default::default() };
+    let drawn = catch_unwind(AssertUnwindSafe(|| {
+        let cache = RenderCache::new();
+        hayro::render(page, &cache, &InterpreterSettings::default(), &settings)
+    }))
+    .map_err(|_| not_drawn())?;
+    // Drawn on white, so that every dot is whole: its colours are what is kept.
+    let rgb: Vec<u8> = drawn.data_as_u8_slice().as_chunks::<4>().0.iter().flat_map(|p| [p[0], p[1], p[2]]).collect();
+    let (across, down) = (u32::from(drawn.width()), u32::from(drawn.height()));
+    let mut png = Vec::new();
+    {
+        use image::ImageEncoder;
+        image::codecs::png::PngEncoder::new(&mut png)
+            .write_image(&rgb, across, down, image::ExtendedColorType::Rgb8)
+            .map_err(|e| Error::invalid(tr!("ocr-picture-unreadable", message = e.to_string())))?;
+    }
+    Ok(png)
+}
+
+impl Pages {
+    /// A page, counted from nought, as it shows, in colour, at `dots` to the
+    /// inch, as the bytes of a PNG: to be kept, not read. Poppler draws it, in
+    /// `dir`, where hayro cannot open the file.
+    pub fn in_colour(&self, index: usize, dots: u32, dir: &Path, stop: &AtomicBool) -> Result<Vec<u8>> {
+        match self {
+            Pages::Hayro(pdf) => draw_in_colour_with_hayro(pdf, index, dots as f32),
+            Pages::Poppler { pdftoppm, file, sizes } => {
+                let not_drawn = || Error::invalid(tr!("ocr-page-not-drawn", page = index + 1));
+                let (width, height) = sizes.get(index).copied().ok_or_else(not_drawn)?;
+                let dpi = resolution(width, height, dots as f32).floor();
+                let base = dir.join(format!("colour-{}", index + 1));
+                let number = (index + 1).to_string();
+                let args: Vec<std::ffi::OsString> = vec![
+                    "-png".into(),
+                    "-cropbox".into(),
+                    "-r".into(),
+                    dpi.to_string().into(),
+                    "-f".into(),
+                    number.clone().into(),
+                    "-l".into(),
+                    number.into(),
+                    "-singlefile".into(),
+                    file.into(),
+                    base.clone().into(),
+                ];
+                tools::run_until(pdftoppm, "pdftoppm", &args, None, None, stop)?;
+                let png = base.with_extension("png");
+                let bytes = std::fs::read(&png).map_err(|_| not_drawn());
+                let _ = std::fs::remove_file(&png);
+                bytes
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

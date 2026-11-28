@@ -335,7 +335,7 @@ const SHOWING: [&str; 4] = ["Tj", "TJ", "'", "\""];
 
 /// Whether text shown in a render mode (`Tr`) is unseen: neither filled nor
 /// stroked, whether it clips (7) or not (3).
-fn unseen(render_mode: i64) -> bool {
+pub(crate) fn unseen(render_mode: i64) -> bool {
     matches!(render_mode, 3 | 7)
 }
 

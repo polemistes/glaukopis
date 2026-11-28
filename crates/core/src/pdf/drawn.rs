@@ -13,6 +13,10 @@
 //! An image that is never found drawn (one drawn by a pattern or by a glyph of
 //! a font made of drawings, or on a page whose content could not be read) is
 //! taken to be as large as the largest page.
+//!
+//! The same walk tells, of one page, which images it draws and where, and
+//! whether it draws anything else that is seen ([`Contents`]): what decides
+//! whether a page is one image and no more, as a scan is.
 
 use std::collections::{HashMap, HashSet};
 
@@ -20,7 +24,7 @@ use lopdf::content::Content;
 use lopdf::{Dictionary, Document, Object, ObjectId};
 
 use crate::ocr::layer::{LARGEST_UNPACKED, unpacked_within};
-use crate::ocr::searchable::{decoded_contents, inherited, rectangle, take_inline_images};
+use crate::ocr::searchable::{decoded_contents, inherited, rectangle, take_inline_images, unseen};
 
 /// A transformation matrix, as the six numbers of `cm`: `a b c d e f`.
 pub type Matrix = [f32; 6];
@@ -59,7 +63,7 @@ pub struct Drawn {
 impl Drawn {
     /// Walks every page of the document.
     pub fn of(doc: &Document) -> Drawn {
-        let mut walker = Walker { doc, forms: HashMap::new(), building: HashSet::new(), found: 0 };
+        let mut walker = Walker::new(doc);
         let mut sizes: HashMap<ObjectId, (f32, f32)> = HashMap::new();
         let mut page = (0.0f32, 0.0f32);
         for id in doc.page_iter() {
@@ -95,12 +99,29 @@ impl Drawn {
 
 struct Walker<'a> {
     doc: &'a Document,
-    /// The images each form draws, by the form, in its own space, once known.
-    forms: HashMap<ObjectId, Vec<(ObjectId, Matrix)>>,
+    /// The images each form draws, by the form, in its own space, once known,
+    /// and whether the form draws anything else that is seen.
+    forms: HashMap<ObjectId, (Vec<(ObjectId, Matrix)>, bool)>,
     /// The forms being walked, so that one that draws itself is not walked for ever.
     building: HashSet<ObjectId>,
     /// How many images were found in all.
     found: usize,
+    /// Whether what has been walked since this was last cleared drew anything
+    /// seen besides images: text that is not unseen, a path filled or
+    /// stroked, a shading, a picture within the content.
+    other: bool,
+}
+
+/// The operators that show text.
+const SHOWING: [&str; 4] = ["Tj", "TJ", "'", "\""];
+
+/// The operators that fill or stroke a path.
+const PAINTING: [&str; 9] = ["S", "s", "f", "F", "f*", "B", "B*", "b", "b*"];
+
+impl<'a> Walker<'a> {
+    fn new(doc: &'a Document) -> Walker<'a> {
+        Walker { doc, forms: HashMap::new(), building: HashSet::new(), found: 0, other: false }
+    }
 }
 
 impl Walker<'_> {
@@ -109,18 +130,26 @@ impl Walker<'_> {
     fn uses(&mut self, content: &[u8], resources: Option<&Dictionary>, depth: usize) -> Vec<(ObjectId, Matrix)> {
         let mut out = Vec::new();
         // Pictures within the content are taken out first, as they are where the content is read to lay text over it.
-        let Some((plain, _)) = take_inline_images(content) else { return out };
+        let Some((plain, inline)) = take_inline_images(content) else { return out };
         let Ok(content) = Content::decode(&plain) else { return out };
+        self.other |= !inline.is_empty();
         let mut matrix = IDENTITY;
-        let mut saved: Vec<Matrix> = Vec::new();
+        // How text is drawn (`Tr`), which stands in the graphics state as the matrix does.
+        let mut mode = 0i64;
+        let mut saved: Vec<(Matrix, i64)> = Vec::new();
         for operation in content.operations {
-            match operation.operator.as_str() {
+            let operator = operation.operator.as_str();
+            if PAINTING.contains(&operator) || operator == "sh" || (SHOWING.contains(&operator) && !unseen(mode)) {
+                self.other = true;
+            }
+            match operator {
                 "q" => {
                     if saved.len() < 256 {
-                        saved.push(matrix);
+                        saved.push((matrix, mode));
                     }
                 }
-                "Q" => matrix = saved.pop().unwrap_or(matrix),
+                "Q" => (matrix, mode) = saved.pop().unwrap_or((matrix, mode)),
+                "Tr" => mode = operation.operands.first().and_then(|o| o.as_i64().ok()).unwrap_or(0),
                 "cm" => {
                     let numbers: Vec<f32> = operation.operands.iter().filter_map(|o| o.as_float().ok()).collect();
                     if let Ok(numbers) = <[f32; 6]>::try_from(numbers) {
@@ -137,7 +166,9 @@ impl Walker<'_> {
                             out.push((id, matrix));
                         }
                         Ok(b"Form") => {
-                            for (image, inside) in self.form(id, resources, depth + 1) {
+                            let (inside_form, other) = self.form(id, resources, depth + 1);
+                            self.other |= other;
+                            for (image, inside) in inside_form {
                                 out.push((image, then(inside, matrix)));
                             }
                         }
@@ -163,12 +194,12 @@ impl Walker<'_> {
     /// The images a form draws, in the form's own space, which is where its
     /// matrix puts them. A form that does not say what it draws with draws
     /// with what the one that draws it has.
-    fn form(&mut self, id: ObjectId, outer: Option<&Dictionary>, depth: usize) -> Vec<(ObjectId, Matrix)> {
+    fn form(&mut self, id: ObjectId, outer: Option<&Dictionary>, depth: usize) -> (Vec<(ObjectId, Matrix)>, bool) {
         if let Some(known) = self.forms.get(&id) {
             return known.clone();
         }
         if depth > MOST_DEPTH || !self.building.insert(id) {
-            return Vec::new();
+            return (Vec::new(), false);
         }
         let doc = self.doc;
         let found = (|| {
@@ -191,6 +222,7 @@ impl Walker<'_> {
                 .unwrap_or(IDENTITY);
             Some((content, own, matrix))
         })();
+        let before = std::mem::take(&mut self.other);
         let uses = match found {
             Some((content, own, matrix)) => {
                 let inside = self.uses(&content, own.or(outer), depth);
@@ -198,8 +230,45 @@ impl Walker<'_> {
             }
             None => Vec::new(),
         };
+        // What the form draws is its own: the one that draws it has it only by drawing it.
+        let other = std::mem::replace(&mut self.other, before);
         self.building.remove(&id);
-        self.forms.insert(id, uses.clone());
-        uses
+        self.forms.insert(id, (uses.clone(), other));
+        (uses, other)
+    }
+}
+
+/// What one page draws.
+#[derive(Debug, Default, Clone)]
+pub struct PageContent {
+    /// The images it draws, each time one is drawn, with the matrix that takes
+    /// its unit square to where it stands on the page.
+    pub images: Vec<(ObjectId, Matrix)>,
+    /// Whether it draws anything else that is seen: text that is not unseen,
+    /// a path filled or stroked, a shading, a picture within the content.
+    pub other: bool,
+}
+
+/// The contents of the pages of a document, a form that many pages draw
+/// walked once.
+pub struct Contents<'a> {
+    doc: &'a Document,
+    walker: Walker<'a>,
+}
+
+impl<'a> Contents<'a> {
+    pub fn new(doc: &'a Document) -> Contents<'a> {
+        Contents { doc, walker: Walker::new(doc) }
+    }
+
+    /// What the page draws; nothing where its content cannot be read.
+    pub fn of_page(&mut self, page: ObjectId) -> Option<PageContent> {
+        let dict = self.doc.get_dictionary(page).ok()?;
+        let content = decoded_contents(self.doc, dict)?;
+        let resources = inherited(self.doc, dict, b"Resources").and_then(|r| r.as_dict().ok());
+        self.walker.other = false;
+        self.walker.found = 0;
+        let images = self.walker.uses(&content, resources, 0);
+        Some(PageContent { images, other: std::mem::take(&mut self.walker.other) })
     }
 }

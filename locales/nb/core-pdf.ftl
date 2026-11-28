@@ -9,3 +9,13 @@ core-pdf-memory = Å gjøre «{ $file }» mindre tok mer minne enn den får, og 
 core-pdf-failed = «{ $file }» kunne ikke gjøres mindre: { $message }
 core-pdf-not-started = «{ $file }» kunne ikke gjøres mindre, fordi ingen prosess kunne startes for å gjøre det: { $message }
 core-pdf-not-a-pdf = filen er ikke en PDF
+
+# Sidene i en PDF gjort til bilder (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 3).
+core-pdf-pages-unreadable = Sidene i PDF-en kunne ikke gjøres til bilder: { $message }
+core-pdf-pages-stopped = Å gjøre sidene til bilder ble stoppet.
+core-pdf-pages-locked = PDF-en er låst, og sidene i den kan ikke gjøres til bilder.
+core-pdf-pages-none = PDF-en har ingen av sidene som ble bedt om.
+core-pdf-pages-time = Å gjøre sidene i «{ $file }» til bilder tok lengre tid enn den får, og ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
+core-pdf-pages-memory = Å gjøre sidene i «{ $file }» til bilder tok mer minne enn den får, og ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
+core-pdf-pages-failed = Sidene i «{ $file }» kunne ikke gjøres til bilder: { $message }
+core-pdf-pages-not-started = Sidene i «{ $file }» kunne ikke gjøres til bilder, fordi ingen prosess kunne startes for å gjøre det: { $message }
