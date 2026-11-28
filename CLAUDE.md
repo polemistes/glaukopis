@@ -186,6 +186,16 @@ which starts it where it takes `src-tauri` for the application.
 
 ## How the code is written
 
+- **Nothing written before has to be kept yet** (the owner's standing word,
+  2026-11-28; first said 2026-11-19). Glaukopis is being tried, by two or
+  three people: build as if no project, note, library or setting had been
+  written with an earlier version. No migration, no compatibility shim, no
+  design bent to spare old data, and no feature held back or switched off
+  for people on older versions. Only say it, in the reply and the record,
+  where a new version would **corrupt** what an earlier one wrote (lose it,
+  fail to open it, or damage it), so the owner can decide; old data that
+  merely looks or behaves differently need not be mentioned.
+
 - **Words.** Every word the user sees is a Fluent message in English and
   Bokmål, written together; `t('part-name')` in the interface (reactive: in
   markup or `$derived`, not once at the top of a script), `tr!("core-…")` in
