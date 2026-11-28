@@ -22,3 +22,9 @@ core-pictures-smaller = smaller
 core-pictures-without-details = without details
 core-pictures-not-editable = a drawing has no pixels to edit
 core-pictures-nothing-changed = nothing was changed
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+# Put before the ending of a half's name: "plate (left).jpg", "plate (right).jpg".
+core-pictures-left = left
+core-pictures-right = right
+core-pictures-split-too-narrow = the image is too narrow to be split

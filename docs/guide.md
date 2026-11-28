@@ -2454,7 +2454,7 @@ top of a heading's page.
 ### Editing an image
 
 An image in a view can be edited: **Edit**, at the end of its bar, opens a
-row under it. It does six things, and no more:
+row under it. It does seven things, and no more:
 
 - **Turn left** and **Turn right**, by a quarter.
 - **Flip sideways** and **Flip upside down**.
@@ -2462,6 +2462,8 @@ row under it. It does six things, and no more:
   moved by its inside; what lies outside is shaded, and the row says what
   it cuts to, *Cut to 800 × 600 of 1600 × 1200*. Pressed again, the handles
   go and the crop stays.
+- **Split**, for a scan of two facing pages (see *A double page split in
+  two*, below).
 - **Brightness**, **Contrast** and **Saturation**, each a slider from 0 to
   200 %, 100 % being the image as it is. The small arrow beside one puts it
   back.
@@ -2490,6 +2492,42 @@ is not kept is lost when the view is closed. A drawing (SVG) has no pixels and c
 than 50 MB, the most a figure may hold, cannot be edited as it is; you are
 offered **Make a smaller copy**, whose longer side is 4000 pixels, and that
 copy is edited instead.
+
+#### A double page split in two
+
+A scan of two facing pages is cut in two with **Split**, beside **Crop**.
+A line is drawn from the top of the image to its bottom, put where Glaukopis
+finds the fold of the book: where the page is most even between the two
+blocks of text, or where the shadow of the fold lies. Where it is not sure
+that there is a fold, as in a single page, the line stands in the middle. Drag the
+line to put it right; with it focused, the arrow keys move it, a tenth of a
+per cent of the width at a press and ten times that with **Shift**. Over
+each page its number is drawn, 1 and 2, so that the order can be seen.
+
+Beside it stand two choices:
+
+- **Left page first** or **Right page first**, for a book that is read from
+  right to left.
+- **Cut away**, **None**, **A little** or **More**: a strip on each side of
+  the line is left out, one per cent of the width or two, for the shadow of
+  the fold.
+
+The line is drawn in the picture as it shows, after the turns and the flips:
+a scan that lies on its side is turned first, and the fold is looked for
+again. The line goes to the other side where the picture is flipped sideways.
+Brightness, contrast and saturation are set on both halves alike. **Split**
+and **Crop** are not used together: turning one on puts the other away.
+
+**Keep as two files** makes two new files of the library beside the image,
+each made from it, named after it with *(left)* and *(right)* for the side
+each lay on, and the message says so, with **Show**. The image itself is not
+changed. Where the picture is the picture of a snippet, the button reads
+**Keep as two snippets**, and the snippet **becomes two in its place**, in the
+order chosen, in its stack after the place it held, or beside it where it lay
+loose. They are named as it, with *1* and *2* after, so that *Page 12* becomes
+*Page 12 1* and *Page 12 2*, and they have its sources, its tags and what is
+known of it. The words read in the picture are not carried to them. One
+**Undo** brings the one snippet back.
 
 ## Kinds of elements
 

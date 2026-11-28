@@ -2,21 +2,36 @@
   /**
    * The row of an image being edited (ADR 0071), under the viewer's bar:
    * the turns and the flips, the crop, the three colours in percent with 100
-   * as the image is, and at the end the keeping and the leaving. Six things,
-   * and no more.
+   * as the image is, and at the end the keeping and the leaving. And, beside
+   * the crop, the split of a double page in two (the plan of the pages of a
+   * scan, stage 4), which has the order of the pages and what is cut away
+   * beside it while it is on. The two tools are not on together.
    */
   import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
   import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
+  import Columns2 from '@lucide/svelte/icons/columns-2';
   import CropIcon from '@lucide/svelte/icons/crop';
   import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import Undo2 from '@lucide/svelte/icons/undo-2';
-  import type { Edit, EditFacts } from '$lib/api/files';
+  import type { Edit, EditFacts, Split } from '$lib/api/files';
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
+  import Segmented from '$lib/ui/Segmented.svelte';
+  import Spinner from '$lib/ui/Spinner.svelte';
   import { tooltip } from '$lib/ui/tooltip';
-  import { cutSize, flipped, isNothing, nothing, shownSize, turned } from './editing';
+  import {
+    CUTS,
+    type CutName,
+    cutName,
+    cutSize,
+    flipped,
+    isNothing,
+    nothing,
+    shownSize,
+    turned,
+  } from './editing';
 
   interface Props {
     edit: Edit;
@@ -26,8 +41,14 @@
     keeping: boolean;
     /** Whether the edit is of the image of a snippet, which it takes the place of: it is not kept as a new file of the library. */
     forSnippet?: boolean;
+    /** The split of the image in two, where it is on; none where it is not. */
+    splitting?: Split | null;
+    /** Whether the fold is being looked for. */
+    finding?: boolean;
     onchange: (edit: Edit) => void;
     oncropping: (on: boolean) => void;
+    onsplitting?: (on: boolean) => void;
+    onsplit?: (split: Split) => void;
     onkeep: () => void;
     oncancel: () => void;
   }
@@ -38,8 +59,12 @@
     cropping,
     keeping,
     forSnippet = false,
+    splitting = null,
+    finding = false,
     onchange,
     oncropping,
+    onsplitting = () => {},
+    onsplit = () => {},
     onkeep,
     oncancel,
   }: Props = $props();
@@ -51,9 +76,19 @@
     { key: 'saturation', label: t('viewer-edit-saturation') },
   ]);
 
-  const changed = $derived(!isNothing(edit));
+  const changed = $derived(!isNothing(edit) || !!splitting);
   const cut = $derived(cutSize(edit, facts.width, facts.height));
   const full = $derived(shownSize(edit, facts.width, facts.height));
+
+  const ORDER = $derived([
+    { value: 'left' as const, label: t('viewer-edit-split-left-first') },
+    { value: 'right' as const, label: t('viewer-edit-split-right-first') },
+  ]);
+  const CUT_OPTIONS = $derived<{ value: CutName; label: string }[]>([
+    { value: 'none', label: t('viewer-edit-cut-none') },
+    { value: 'little', label: t('viewer-edit-cut-little') },
+    { value: 'more', label: t('viewer-edit-cut-more') },
+  ]);
 
   function colour(key: Colour, value: number) {
     onchange({ ...edit, [key]: Math.round(Math.min(200, Math.max(0, value))) });
@@ -108,7 +143,39 @@
     >
       <CropIcon size={15} />
     </IconButton>
+    <IconButton
+      size="sm"
+      label={t('viewer-edit-split')}
+      active={!!splitting}
+      disabled={keeping}
+      data-edit-split
+      onclick={() => onsplitting(!splitting)}
+    >
+      <Columns2 size={15} />
+    </IconButton>
   </div>
+  {#if splitting}
+    {@const split = splitting}
+    <span class="rule" role="separator"></span>
+    <span class="split" data-edit-split-choices>
+      <Segmented
+        size="sm"
+        label={t('viewer-edit-split-order')}
+        value={split.leftFirst ? 'left' : 'right'}
+        options={ORDER.map((o) => ({ ...o, disabled: keeping }))}
+        onchange={(v) => onsplit({ ...split, leftFirst: v === 'left' })}
+      />
+      <span class="label">{t('viewer-edit-cut-away')}</span>
+      <Segmented
+        size="sm"
+        label={t('viewer-edit-cut-away')}
+        value={cutName(split.cut)}
+        options={CUT_OPTIONS.map((o) => ({ ...o, disabled: keeping }))}
+        onchange={(v) => onsplit({ ...split, cut: CUTS[v] })}
+      />
+      {#if finding}<Spinner size={12} />{/if}
+    </span>
+  {/if}
   <span class="rule" role="separator"></span>
   {#each COLOURS as c (c.key)}
     <label class="slider" data-edit-slider={c.key}>
@@ -165,7 +232,11 @@
     data-edit-keep
     onclick={onkeep}
   >
-    {t(forSnippet ? 'viewer-edit-keep-in-place' : 'viewer-edit-keep')}
+    {#if splitting}
+      {t(forSnippet ? 'viewer-edit-keep-split-in-place' : 'viewer-edit-keep-split')}
+    {:else}
+      {t(forSnippet ? 'viewer-edit-keep-in-place' : 'viewer-edit-keep')}
+    {/if}
   </Button>
   <Button variant="ghost" size="sm" disabled={keeping} data-edit-cancel onclick={oncancel}>
     {t('common-cancel')}
@@ -196,6 +267,12 @@
     width: 1px;
     height: 16px;
     background: var(--line);
+  }
+  .split {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
   }
   .slider {
     display: inline-flex;

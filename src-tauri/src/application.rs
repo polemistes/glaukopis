@@ -169,6 +169,8 @@ pub fn run() {
             commands::files::file_edit_facts,
             commands::files::file_edit_preview,
             commands::files::file_edit_keep,
+            commands::files::file_edit_fold,
+            commands::files::file_edit_split,
             commands::files::file_smaller_copy,
             commands::files::file_without_details,
             commands::files::file_pdf_smaller_estimate,

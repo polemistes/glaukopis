@@ -24,6 +24,7 @@ import { fileEnding } from '$lib/util/file-name';
 import { showFile } from '$lib/viewer/show';
 import type { Notebook } from './model/notebook.svelte';
 import { theNotebook } from './open.svelte';
+import { replaceByHalves } from './splitting';
 
 /** Whether the image of this snippet can be edited: an image of pixels, not a drawing. */
 export function canEditImage(notebook: Notebook, id: string): boolean {
@@ -105,8 +106,29 @@ class SnippetImageEdit {
     });
   }
 
-  #back(now: Under) {
-    router.go(now.back.view === 'notebook' ? { view: 'notebook', note: now.snippet } : now.back);
+  /**
+   * The edit was kept as two images, in the order they are to be read (the
+   * plan of the pages of a scan, stage 4): the snippet becomes two in its
+   * place, one step of undo, and the window comes back to the first of them,
+   * which says so with Undo. The words read in the image are not carried.
+   */
+  async keptSplit(halves: readonly [FileView, FileView]) {
+    const now = this.now;
+    this.now = null;
+    if (!now) return;
+    const notebook = await theNotebook.open();
+    const made = replaceByHalves(notebook, now.snippet, halves);
+    if (!made) return;
+    this.#back(now, made[0]);
+    toasts.show({
+      kind: 'ok',
+      message: t('notebook-image-split'),
+      action: { label: t('common-undo'), run: () => notebook.undo() },
+    });
+  }
+
+  #back(now: Under, snippet = now.snippet) {
+    router.go(now.back.view === 'notebook' ? { view: 'notebook', note: snippet } : now.back);
   }
 }
 

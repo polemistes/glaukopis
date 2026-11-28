@@ -416,3 +416,6 @@ notebook-pages-failed = Sidene i «{ $name }» kunne ikke gjøres til en bunke
 
 notebook-edit-image = Rediger
 notebook-image-edited = Bildet er redigert
+
+# En bildesnutt delt i to (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 4).
+notebook-image-split = Bildet er delt i to

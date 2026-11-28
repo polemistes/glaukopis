@@ -98,3 +98,17 @@ viewer-print-failed = Sidene kunne ikke tegnes for utskrift
 viewer-to-notebook = Til Snutter
 viewer-mark-part = Merk en del av siden
 viewer-to-notebook-which = Hvilken referanse?
+
+# Et bilde delt i to (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 4).
+viewer-edit-split = Del i to
+viewer-edit-split-line = Linjen bildet deles langs
+viewer-edit-split-order = Rekkefølgen på sidene
+viewer-edit-split-left-first = Venstre side først
+viewer-edit-split-right-first = Høyre side først
+viewer-edit-cut-away = Skjær bort
+viewer-edit-cut-none = Ingenting
+viewer-edit-cut-little = Litt
+viewer-edit-cut-more = Mer
+viewer-edit-keep-split = Behold som to filer
+viewer-edit-keep-split-in-place = Behold som to snutter
+viewer-edit-split-kept = Bildet er delt i to filer

@@ -138,3 +138,66 @@ describe('an image snippet edited', () => {
     expect(said.shown).toEqual([]);
   });
 });
+
+describe('an image snippet split in two', () => {
+  const left = {
+    hash: 'c'.repeat(64),
+    name: 'owl (left).png',
+    width: 800,
+    height: 1200,
+    alt: '',
+  } as FileView;
+  const right = {
+    hash: 'd'.repeat(64),
+    name: 'owl (right).png',
+    width: 790,
+    height: 1200,
+    alt: '',
+  } as FileView;
+
+  it('becomes two in its place, in the order given, and the window comes back to the first with Undo', async () => {
+    const { nb, id } = withImage();
+    const stack = nb.addStack({ name: 'Book' });
+    nb.layInStack(stack, [id]);
+    const name = nb.snippet(id)!.name;
+    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.started();
+    where.router.route = { view: 'file', file: FIRST };
+    // The right page first, as a book read from right to left has it.
+    await snippetImageEdit.keptSplit([right, left]);
+    const [first, second] = nb.stacks.get(stack)!.snippets;
+    expect(nb.snippets.has(id)).toBe(false);
+    expect([nb.snippet(first)!.image!.hash, nb.snippet(second)!.image!.hash]).toEqual([
+      right.hash,
+      left.hash,
+    ]);
+    expect([nb.snippet(first)!.name, nb.snippet(second)!.name]).toEqual([`${name} 1`, `${name} 2`]);
+    // The words read in the whole are not carried; the whole stays held with them.
+    expect(nb.files.get(right.hash)!.text).toBeUndefined();
+    expect(nb.files.get(FIRST)!.text).toBe('Hoo');
+    expect(snippetImageEdit.now).toBeNull();
+    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: first });
+    expect(said.shown).toHaveLength(1);
+    expect(said.shown[0].message).toBe('The image is split in two');
+    said.shown[0].action!.run();
+    expect(nb.snippets.has(id)).toBe(true);
+    expect(nb.stacks.get(stack)!.snippets).toEqual([id]);
+  });
+
+  it('comes back to where it was asked for from, where that was not Snippets', async () => {
+    const { nb, id } = withImage();
+    where.router.route = { view: 'project', project: 'p1' };
+    snippetImageEdit.begin(nb, id);
+    await snippetImageEdit.keptSplit([left, right]);
+    expect(where.router.go).toHaveBeenCalledWith({ view: 'project', project: 'p1' });
+  });
+
+  it('the snippet gone meanwhile, nothing is made', async () => {
+    const { nb, id } = withImage();
+    snippetImageEdit.begin(nb, id);
+    nb.deleteSnippets([id]);
+    await snippetImageEdit.keptSplit([left, right]);
+    expect(nb.files.has(left.hash)).toBe(false);
+    expect(said.shown).toEqual([]);
+  });
+});

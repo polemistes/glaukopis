@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Split } from '$lib/api/files';
 
 // The row is mounted and pressed, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -19,10 +20,12 @@ afterEach(() => {
   done = () => {};
 });
 
-function setUp(forSnippet: boolean) {
+function setUp(forSnippet: boolean, splitting: Split | null = null, finding = false) {
   const target = document.createElement('div');
   document.body.append(target);
   const kept = vi.fn();
+  const onsplitting = vi.fn();
+  const onsplit = vi.fn();
   const row = mount(EditRow, {
     target,
     props: {
@@ -31,8 +34,12 @@ function setUp(forSnippet: boolean) {
       cropping: false,
       keeping: false,
       forSnippet,
+      splitting,
+      finding,
       onchange: () => {},
       oncropping: () => {},
+      onsplitting,
+      onsplit,
       onkeep: kept,
       oncancel: () => {},
     },
@@ -42,8 +49,16 @@ function setUp(forSnippet: boolean) {
     unmount(row);
     target.remove();
   };
-  return { keep: target.querySelector<HTMLButtonElement>('[data-edit-keep]')!, kept };
+  return {
+    target,
+    keep: target.querySelector<HTMLButtonElement>('[data-edit-keep]')!,
+    kept,
+    onsplitting,
+    onsplit,
+  };
 }
+
+const LINE: Split = { at: 0.46, leftFirst: true, cut: 0 };
 
 describe('the row of an image being edited', () => {
   it('keeps the edited image as a new file where it is the image of a file', () => {
@@ -58,5 +73,59 @@ describe('the row of an image being edited', () => {
     expect(keep.textContent?.trim()).toBe('Keep');
     keep.click();
     expect(kept).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the split of an image in two, in the row', () => {
+  it('has a button beside the crop that turns it on and, where it is on, off', () => {
+    const off = setUp(false);
+    const button = off.target.querySelector<HTMLButtonElement>('[data-edit-split]')!;
+    expect(button.getAttribute('aria-label')).toBe('Split');
+    expect(off.target.querySelector('[data-edit-split-choices]')).toBeNull();
+    button.click();
+    expect(off.onsplitting).toHaveBeenCalledWith(true);
+    done();
+    const on = setUp(false, LINE);
+    on.target.querySelector<HTMLButtonElement>('[data-edit-split]')!.click();
+    expect(on.onsplitting).toHaveBeenCalledWith(false);
+  });
+
+  it('offers the order of the pages and what is cut away while it is on, and says what it keeps', () => {
+    const { target, keep, onsplit } = setUp(false, LINE);
+    const choices = target.querySelector('[data-edit-split-choices]')!;
+    const radios = [...choices.querySelectorAll<HTMLButtonElement>('[role=radio]')];
+    expect(radios.map((r) => r.textContent?.trim())).toEqual([
+      'Left page first',
+      'Right page first',
+      'None',
+      'A little',
+      'More',
+    ]);
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual([
+      'true',
+      'false',
+      'true',
+      'false',
+      'false',
+    ]);
+    radios[1].click();
+    expect(onsplit).toHaveBeenLastCalledWith({ ...LINE, leftFirst: false });
+    radios[3].click();
+    expect(onsplit).toHaveBeenLastCalledWith({ ...LINE, cut: 0.01 });
+    radios[4].click();
+    expect(onsplit).toHaveBeenLastCalledWith({ ...LINE, cut: 0.02 });
+    // The split is a change that may be kept, though nothing else is changed.
+    expect(keep.disabled).toBe(false);
+    expect(keep.textContent?.trim()).toBe('Keep as two files');
+  });
+
+  it('keeps two snippets where the image is a snippet’s', () => {
+    expect(setUp(true, LINE).keep.textContent?.trim()).toBe('Keep as two snippets');
+  });
+
+  it('shows that the fold is being looked for', () => {
+    expect(setUp(false, LINE, true).target.querySelector('[role=progressbar]')).not.toBeNull();
+    done();
+    expect(setUp(false, LINE, false).target.querySelector('[role=progressbar]')).toBeNull();
   });
 });

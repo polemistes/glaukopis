@@ -456,3 +456,6 @@ notebook-pages-failed = The pages of “{ $name }” could not be made a stack
 notebook-edit-image = Edit
 # The message when the edited image has taken the place of the snippet's image, with Undo.
 notebook-image-edited = The image is edited
+
+# An image snippet split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+notebook-image-split = The image is split in two

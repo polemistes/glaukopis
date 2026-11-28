@@ -26,7 +26,10 @@ use crate::tr;
 use super::{Library, attachments};
 
 mod details;
+pub mod fold;
+mod split;
 pub use details::without_details;
+pub use split::{Split, halves, split_in_two};
 
 /// An image of the library, as what shows it, sends it or carries it needs it.
 #[derive(Debug, Clone, Default, PartialEq)]

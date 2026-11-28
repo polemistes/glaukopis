@@ -9,6 +9,12 @@ import {
   nothing,
   shownSize,
   turned,
+  CUTS,
+  clampedLine,
+  cutName,
+  firstSplit,
+  splitFlipped,
+  splitFollowing,
 } from './editing';
 
 describe('an image edited', () => {
@@ -62,5 +68,56 @@ describe('an image edited', () => {
     expect(
       cutSize({ ...nothing(), crop: { x: 0, y: 0, width: 0.0001, height: 0.0001 } }, 4, 3),
     ).toEqual([1, 1]);
+  });
+});
+
+describe('an image split in two', () => {
+  it('has the line in the middle, the left page first and nothing cut away, before the fold is found', () => {
+    expect(firstSplit()).toEqual({ at: 0.5, leftFirst: true, cut: 0 });
+  });
+
+  it('keeps the line within the frame, a page being no less than two per cent of it', () => {
+    expect(clampedLine(-1)).toBe(0.02);
+    expect(clampedLine(2)).toBe(0.98);
+    expect(clampedLine(0.37)).toBe(0.37);
+    expect(clampedLine(NaN)).toBe(0.5);
+  });
+
+  it('names what is cut away by the nearest of none, a little and more', () => {
+    expect(Object.values(CUTS)).toEqual([0, 0.01, 0.02]);
+    expect(cutName(0)).toBe('none');
+    expect(cutName(0.004)).toBe('none');
+    expect(cutName(0.01)).toBe('little');
+    expect(cutName(0.02)).toBe('more');
+    expect(cutName(0.5)).toBe('more');
+    expect(cutName(NaN)).toBe('none');
+  });
+
+  it('is mirrored where the image is flipped sideways, and kept within the frame', () => {
+    expect(splitFlipped({ at: 0.46, leftFirst: true, cut: 0.01 })).toEqual({
+      at: 0.54,
+      leftFirst: true,
+      cut: 0.01,
+    });
+    expect(splitFlipped({ at: 0.99, leftFirst: false, cut: 0 }).at).toBe(0.02);
+  });
+
+  it('goes with the frame as the edit changes: looked for again where it is turned, mirrored where it is flipped sideways', () => {
+    const line = { at: 0.4, leftFirst: true, cut: 0 };
+    const turnedRight = turned(nothing(), 1);
+    expect(splitFollowing(nothing(), turnedRight, line)).toEqual({ split: line, find: true });
+    expect(splitFollowing(nothing(), flipped(nothing(), 'x'), line)).toEqual({
+      split: { ...line, at: 0.6 },
+      find: false,
+    });
+    // Flipped upside down, a vertical line stays where it is; so do the colours.
+    expect(splitFollowing(nothing(), flipped(nothing(), 'y'), line)).toEqual({
+      split: line,
+      find: false,
+    });
+    expect(splitFollowing(nothing(), { ...nothing(), brightness: 130 }, line)).toEqual({
+      split: line,
+      find: false,
+    });
   });
 });

@@ -484,6 +484,37 @@ pub fn file_edit_keep(state: State<'_, AppState>, hash: String, edit: Edit) -> C
     Ok(library::edited(state.library_lock(), &hash, &edit)?)
 }
 
+/// Where the fold of an image is, in the frame that shows once it is turned
+/// and flipped as the edit says, and how sure that is (the plan of the pages
+/// of a scan, stage 4). Run on the threads for blocking work: the image is
+/// read whole.
+#[tauri::command]
+pub async fn file_edit_fold(app: AppHandle, hash: String, edit: Edit) -> CommandResult<figures::fold::Fold> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        Ok(library::edit_fold(state.library_lock(), &hash, &edit)?)
+    })
+    .await
+}
+
+/// Keeps the image edited and split in two along a line as two new files
+/// beside it, made from it, in the order they are to be read; the image
+/// itself stays as it was. The library is not held while the pixels are
+/// worked on. Run on the threads for blocking work.
+#[tauri::command]
+pub async fn file_edit_split(
+    app: AppHandle,
+    hash: String,
+    edit: Edit,
+    split: figures::Split,
+) -> CommandResult<[FileView; 2]> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        Ok(library::split_edited(state.library_lock(), &hash, &edit, &split)?)
+    })
+    .await
+}
+
 /// A smaller copy of an image too large to be edited, kept beside it.
 #[tauri::command(async)]
 pub fn file_smaller_copy(state: State<'_, AppState>, hash: String) -> CommandResult<FileView> {

@@ -76,6 +76,8 @@ The owner: *"it should be possible to export the images of a pdf into a stack. I
 
 ## Stage 4 — an image split in two
 
+**Built 2026-11-28, record 0136**, as proposed below, with these differences: Split and Crop are not on together (turning one on puts the other away; the core itself would take both); the fold is looked for in the frame the edit has made (turned and flipped), so that a scan on its side is turned first and the fold looked for again, and flipping sideways mirrors the line; the finder gives a confidence and whether it is sure (one half), calibrated on drawn pages and never on a scan; the files made are named *(left)* and *(right)* by the side each lay on, the snippets *1* and *2* in the order chosen; the halves of a snippet that lay loose lie side by side, the first on its place; the split of a snippet also carries its tags and what is known of it, without the photograph's turn. The off-screen script `e2e/split-image.mjs` is written and not yet run. What follows is the proposal as it was.
+
 The owner: *"we have a pdf with scans of a book, but each page is a double page."*
 
 - **Split** in the editing row of the image editor, beside *Crop*: a line from top to bottom over the image, put where the fold is found, and dragged where it is not. Two choices beside it: *Left page first* / *Right page first* (a book read from right to left), and *Cut away* a strip either side of the line (none chosen) for the shadow of the fold.

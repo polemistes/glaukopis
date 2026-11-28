@@ -1803,6 +1803,48 @@ pub fn edited(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> Res
     held(library).keep_named_copy(hash, made, &tr!("core-pictures-edited"))
 }
 
+/// Where the fold of the image with this hash is, in the frame that shows
+/// once it is turned and flipped as `edit` says (the plan of the pages of a
+/// scan, stage 4): a fraction of its width, and how sure it is. The library
+/// is held only while the file is looked up. An error where it is larger
+/// than an image may be, a drawing, or no image.
+pub fn edit_fold(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> Result<figures::fold::Fold> {
+    let (_, path) = held(library).copy_source(hash)?;
+    let size = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?.len();
+    if size > figures::MAX_BYTES {
+        return Err(figures::too_large());
+    }
+    figures::fold::find_edited(&read_source(&path)?, edit)
+}
+
+/// The image with this hash edited and split in two along a line, kept as
+/// two new files of the library beside it (the plan of the pages of a scan,
+/// stage 4), each made from it: named after it with *left* and *right*, by
+/// where each lay, and given in the order they are to be read, as `split`
+/// says. The other settings of the edit apply to both. The image itself is
+/// never changed. The library is held only while the file is looked up and
+/// while each copy is kept. An error where it is larger than an image may
+/// be, a drawing, or too narrow to be split.
+pub fn split_edited(
+    library: &Mutex<Library>,
+    hash: &str,
+    edit: &figures::Edit,
+    split: &figures::Split,
+) -> Result<[FileView; 2]> {
+    let (_, path) = held(library).copy_source(hash)?;
+    let size = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?.len();
+    if size > figures::MAX_BYTES {
+        return Err(figures::too_large());
+    }
+    let [first, second] = figures::split_in_two(&read_source(&path)?, edit, split)?;
+    // The names are those of the sides, and not of the order.
+    let (left_word, right_word) = (tr!("core-pictures-left"), tr!("core-pictures-right"));
+    let (first_word, second_word) = if split.left_first { (left_word, right_word) } else { (right_word, left_word) };
+    let first = held(library).keep_named_copy(hash, first, &first_word)?;
+    let second = held(library).keep_named_copy(hash, second, &second_word)?;
+    Ok([first, second])
+}
+
 /// A smaller copy of the image with this hash, no larger than 4000 pixels
 /// on its longer side, kept beside it as an edit is and named with
 /// *smaller*: what is offered for an image too large to be edited, so it is
@@ -2671,6 +2713,81 @@ mod tests {
         assert_eq!(edited(&lib, &vase.hash, &figures::Edit::default()).unwrap_err().kind(), "invalid");
         assert_eq!(edited(&lib, &"0".repeat(64), &turn).unwrap_err().kind(), "not-found");
         assert_eq!(held(&lib).edit_facts(&"0".repeat(64)).unwrap_err().kind(), "not-found");
+    }
+
+    #[test]
+    fn an_image_split_in_two_is_two_new_files_beside_it_in_the_order_to_be_read() {
+        // A double page, red at the left and blue at the right, with a green strip for the fold.
+        let double = image::DynamicImage::ImageRgb8(image::RgbImage::from_fn(200, 100, |x, _| {
+            image::Rgb(if x < 90 {
+                [200, 30, 30]
+            } else if x < 110 {
+                [30, 200, 30]
+            } else {
+                [30, 30, 200]
+            })
+        }));
+        let (_tmp, lib, plates, got) =
+            library_with_plates(&[("Book 12.png", encoded(&double, image::ImageFormat::Png))]);
+        let book = got[0].clone();
+        let before = lib.files.get(&book.hash).cloned().unwrap();
+        let lib = Mutex::new(lib);
+
+        let split = figures::Split { at: 0.5, left_first: true, cut: 0.1 };
+        let [first, second] = split_edited(&lib, &book.hash, &figures::Edit::default(), &split).unwrap();
+        assert_eq!((first.name.as_str(), second.name.as_str()), ("Book 12 (left).png", "Book 12 (right).png"));
+        assert_eq!(
+            (first.width, first.height, second.width, second.height),
+            (Some(80), Some(100), Some(80), Some(100))
+        );
+        for half in [&first, &second] {
+            assert_eq!(half.made_from.as_deref(), Some(book.hash.as_str()));
+            assert_eq!(half.folder.as_deref(), Some(plates.as_str()));
+            assert!(half.exists);
+        }
+        assert_eq!(held(&lib).files.get(&book.hash), Some(&before), "the image split stays as it was");
+        let colour = |view: &FileView| {
+            let bytes = fs::read(held(&lib).attachment_path(&view.path).unwrap()).unwrap();
+            image::load_from_memory(&bytes).unwrap().to_rgb8().get_pixel(5, 5).0
+        };
+        assert_eq!((colour(&first), colour(&second)), ([200, 30, 30], [30, 30, 200]));
+
+        // The right page first: the same two files, given the other way round, each named by where it lay.
+        let [first_again, second_again] =
+            split_edited(&lib, &book.hash, &figures::Edit::default(), &figures::Split { left_first: false, ..split })
+                .unwrap();
+        assert_eq!(
+            (first_again.hash.as_str(), second_again.hash.as_str()),
+            (second.hash.as_str(), first.hash.as_str())
+        );
+        assert_eq!(
+            (first_again.name.as_str(), second_again.name.as_str()),
+            ("Book 12 (right).png", "Book 12 (left).png")
+        );
+        assert_eq!(held(&lib).file_views().len(), 3);
+
+        // Made from the file in the record that is kept.
+        let reopened = Library::open_at(held(&lib).dir()).unwrap();
+        assert_eq!(reopened.file_view(&first.hash).unwrap().made_from.as_deref(), Some(book.hash.as_str()));
+
+        let narrow = figures::Split { at: 0.5, ..figures::Split::default() };
+        assert_eq!(
+            split_edited(&lib, &"0".repeat(64), &figures::Edit::default(), &narrow).unwrap_err().kind(),
+            "not-found"
+        );
+    }
+
+    #[test]
+    fn a_drawing_is_not_split_and_the_fold_is_found_in_the_frame_that_shows() {
+        let (_tmp, lib, _, got) = library_with_plates(&[("circle.svg", figures::fixtures::SVG.as_bytes().to_vec())]);
+        let lib = Mutex::new(lib);
+        let nothing = figures::Edit::default();
+        assert_eq!(
+            split_edited(&lib, &got[0].hash, &nothing, &figures::Split::default()).unwrap_err().kind(),
+            "invalid"
+        );
+        assert_eq!(edit_fold(&lib, &got[0].hash, &nothing).unwrap_err().kind(), "invalid");
+        assert_eq!(edit_fold(&lib, &"0".repeat(64), &nothing).unwrap_err().kind(), "not-found");
     }
 
     #[test]

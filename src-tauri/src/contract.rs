@@ -591,6 +591,8 @@ fn what_is_sent_is_what_the_interface_declares() {
         editable: true,
         too_large: false,
     };
+    let fold = glaukopis_core::library::figures::fold::Fold { at: 0.46, confidence: 0.9, sure: true };
+    let split_files = named_files.files.iter().cloned().cycle().take(2).collect::<Vec<_>>();
     let smaller_estimate = glaukopis_core::pdf::smaller::Estimate { before: 48_000_000, about: 6_000_000, images: 120 };
     let made_smaller = crate::commands::files::MadeSmaller {
         file: Some(library.file_view(attachments::hash_of_path(&stored).unwrap()).unwrap()),
@@ -1042,6 +1044,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("filesRemoved", "files.FilesRemoved", &removed);
     put("namedFiles", "files.NamedFiles", &named_files);
     put("editFacts", "files.EditFacts", &edit_facts);
+    put("editFold", "files.Fold", &fold);
+    put("editSplit", "files.FileView[]", &split_files);
     put("smallerEstimate", "files.SmallerEstimate", &smaller_estimate);
     put("madeSmaller", "files.MadeSmaller", &made_smaller);
     // The events that tell of work that goes on (`commands/work.rs`).

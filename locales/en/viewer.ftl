@@ -109,3 +109,18 @@ viewer-to-notebook = To Snippets
 viewer-mark-part = Mark a part of the page
 # The menu at the button, where the file belongs to more than one reference.
 viewer-to-notebook-which = Which reference?
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+viewer-edit-split = Split
+viewer-edit-split-line = The line the image is split along
+viewer-edit-split-order = Order of the pages
+viewer-edit-split-left-first = Left page first
+viewer-edit-split-right-first = Right page first
+viewer-edit-cut-away = Cut away
+viewer-edit-cut-none = None
+viewer-edit-cut-little = A little
+viewer-edit-cut-more = More
+viewer-edit-keep-split = Keep as two files
+# Where the image split is the image of a snippet, which the two take the place of.
+viewer-edit-keep-split-in-place = Keep as two snippets
+viewer-edit-split-kept = The image is split into two files

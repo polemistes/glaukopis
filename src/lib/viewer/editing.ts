@@ -5,7 +5,7 @@
  * the frame that shows, then the colours by the browser's own formulas. What
  * the side shows is what is kept.
  */
-import type { Crop, Edit } from '$lib/api/files';
+import type { Crop, Edit, Split } from '$lib/api/files';
 
 /** The smallest a crop may be, as a fraction of the frame. */
 const LEAST = 1 / 4096;
@@ -115,4 +115,51 @@ export function cutSize(edit: Edit, width: number, height: number): [number, num
     Math.min(w - x, Math.max(1, Math.round(c.width * w))),
     Math.min(h - y, Math.max(1, Math.round(c.height * h))),
   ];
+}
+
+// ---- an image split in two (the plan of the pages of a scan, stage 4) ----
+
+/** What is cut away on each side of the line, by the names the row gives them: as a fraction of the frame's width. */
+export const CUTS = { none: 0, little: 0.01, more: 0.02 } as const;
+export type CutName = keyof typeof CUTS;
+
+/** The name of the nearest of what may be cut away. */
+export function cutName(cut: number): CutName {
+  if (!(cut > 0.005)) return 'none';
+  return cut < 0.015 ? 'little' : 'more';
+}
+
+/** The share of the frame each page has at the least: the line is kept this far from its edges. */
+export const LEAST_PAGE = 0.02;
+
+/** The line as it stands before the fold is found: in the middle, the left page first, nothing cut away. */
+export function firstSplit(): Split {
+  return { at: 0.5, leftFirst: true, cut: 0 };
+}
+
+/** A place for the line kept within the frame. */
+export function clampedLine(at: number): number {
+  return Math.min(1 - LEAST_PAGE, Math.max(LEAST_PAGE, Number.isFinite(at) ? at : 0.5));
+}
+
+/** The line in a frame flipped sideways, which it turns with: where it was, seen from the other side. */
+export function splitFlipped(split: Split): Split {
+  return { ...split, at: clampedLine(1 - split.at) };
+}
+
+/**
+ * What becomes of the line when the edit changes under it: it goes with the
+ * frame it stands in. Where the image is turned the frame is another, and
+ * the fold is to be looked for in it (`find`); where it is flipped sideways
+ * the line is where it was, seen from the other side; anything else leaves
+ * it where it is.
+ */
+export function splitFollowing(
+  before: Edit,
+  after: Edit,
+  split: Split,
+): { split: Split; find: boolean } {
+  if (after.turns !== before.turns) return { split, find: true };
+  if (after.flipX !== before.flipX) return { split: splitFlipped(split), find: false };
+  return { split, find: false };
 }

@@ -282,6 +282,39 @@ export async function fileEditPreview(hash: string): Promise<ArrayBuffer> {
 /** Keeps the image edited as a new file of the library, made from the one edited. */
 export const fileEditKeep = (hash: string, edit: Edit) =>
   call<FileView>('file_edit_keep', { hash, edit });
+
+/**
+ * How an image is split in two: a line down the frame that shows, where the
+ * edit's turns and crop have put it, and what is made of it.
+ */
+export interface Split {
+  /** Where the line stands, as a fraction of the frame's width from its left. */
+  at: number;
+  /** Whether the page at the left comes first; not for a book read from right to left. */
+  leftFirst: boolean;
+  /** What is cut away on each side of the line, as a fraction of the frame's width. */
+  cut: number;
+}
+
+/** Where the fold of an image was found. */
+export interface Fold {
+  /** As a fraction of the frame's width from its left; the middle where none was found. */
+  at: number;
+  /** How sure it is that there is a fold, 0 to 1. */
+  confidence: number;
+  /** Whether it is sure enough to be taken for one. */
+  sure: boolean;
+}
+
+/** Where the fold of an image is, in the frame that shows once it is turned and flipped as the edit says. */
+export const fileEditFold = (hash: string, edit: Edit) =>
+  call<Fold>('file_edit_fold', { hash, edit });
+/**
+ * Keeps the image edited and split along a line as two new files of the library, made from it, in
+ * the order they are to be read.
+ */
+export const fileEditSplit = (hash: string, edit: Edit, split: Split) =>
+  call<[FileView, FileView]>('file_edit_split', { hash, edit, split });
 /** A smaller copy of an image too large to be edited, made from it. */
 export const fileSmallerCopy = (hash: string) => call<FileView>('file_smaller_copy', { hash });
 /**

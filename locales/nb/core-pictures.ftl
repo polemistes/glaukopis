@@ -15,3 +15,8 @@ core-pictures-smaller = mindre
 core-pictures-without-details = uten opplysninger
 core-pictures-not-editable = en tegning har ingen piksler å redigere
 core-pictures-nothing-changed = ingenting ble endret
+
+# Et bilde delt i to (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 4).
+core-pictures-left = venstre
+core-pictures-right = høyre
+core-pictures-split-too-narrow = bildet er for smalt til å deles

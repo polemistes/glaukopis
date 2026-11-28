@@ -6,7 +6,9 @@
    * needs: the page, a field to go to one, and the zoom. An image can be edited in it (ADR
    * 0071): a row of controls under the bar, the image showing the edit over
    * a lighter copy, kept as a new file of the library made from the one in
-   * view, which the side then shows.
+   * view, which the side then shows. A scan of two facing pages is split in
+   * two there too (the plan of the pages of a scan, stage 4): a line over
+   * the image where its fold is found, and what is kept is two files.
    */
   import { onDestroy, onMount, untrack } from 'svelte';
   import { fileEnding } from '$lib/util/file-name';
@@ -15,12 +17,15 @@
   import Lock from '@lucide/svelte/icons/lock';
   import {
     fileEditFacts,
+    fileEditFold,
     fileEditKeep,
     fileEditPreview,
+    fileEditSplit,
     fileSmallerCopy,
     type Crop,
     type Edit,
     type EditFacts,
+    type Split,
   } from '$lib/api/files';
   import { attachmentOpen } from '$lib/api/library';
   import { printFile, printable, type Printed } from '$lib/print/file';
@@ -36,15 +41,17 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { testHook } from '$lib/shell/testing';
   import { confirm } from '$lib/ui/confirm.svelte';
-  import { describeError, notifyError, notifyOk } from '$lib/ui/toast.svelte';
+  import { describeError, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
   import CropFrame from './CropFrame.svelte';
-  import { isNothing, nothing } from './editing';
+  import { clampedLine, firstSplit, isNothing, nothing, splitFollowing } from './editing';
   import EditRow from './EditRow.svelte';
   import ImageView from './ImageView.svelte';
   import MarkPart from './MarkPart.svelte';
   import PdfView from './PdfView.svelte';
   import PlacesPopover from './PlacesPopover.svelte';
   import PrintRangeDialog from './PrintRangeDialog.svelte';
+  import { showFile } from './show';
+  import SplitLine from './SplitLine.svelte';
   import { activeTab, START } from './sources';
   import TabRow from './TabRow.svelte';
   import { ToNotebook } from './to-notebook.svelte';
@@ -118,7 +125,7 @@
   /** Whether the tab shown may be left: an edit not kept is asked about first. */
   async function mayLeave(): Promise<boolean> {
     if (!editing) return true;
-    if (isNothing(editing.edit)) {
+    if (untouched(editing)) {
       dropEditing();
       return true;
     }
@@ -241,6 +248,11 @@
     preview: string;
     cropping: boolean;
     keeping: boolean;
+    /** The line the image is split along, where it is to be split in two; none where it is not. */
+    split: Split | null;
+    /** Whether the fold is being looked for, and which asking is the last, so that an answer that comes late is let go. */
+    finding: boolean;
+    asked: number;
     /** The snippet of Snippets whose image is edited, which the edit takes the place of; none for a file. */
     snippet: string | null;
   }
@@ -308,9 +320,17 @@
       preview,
       cropping: false,
       keeping: false,
+      split: null,
+      finding: false,
+      asked: 0,
       snippet,
     };
     if (tab) sides.setTabZoom(spec.key, tab.id, null);
+  }
+
+  /** Whether nothing was changed: no edit, no split. */
+  function untouched(now: Editing): boolean {
+    return isNothing(now.edit) && !now.split;
   }
 
   /** Ends the editing, keeping nothing. */
@@ -341,7 +361,7 @@
   /** Leaves the editing: after asking, where something was changed. */
   async function cancelEditing() {
     if (!editing || editing.keeping) return;
-    if (!isNothing(editing.edit)) {
+    if (!untouched(editing)) {
       asking = true;
       const leave = await confirm({
         title: t('viewer-edit-leave-title'),
@@ -356,12 +376,13 @@
     if (snippet) snippetImageEdit.leave();
   }
 
-  /** Keeps the edit as a new file of the library, which the side then shows. */
+  /** Keeps the edit as a new file of the library, which the side then shows; or, split, as two. */
   async function keepEditing() {
     const now = editing;
-    if (!now || now.keeping || isNothing(now.edit)) return;
+    if (!now || now.keeping || untouched(now)) return;
     now.keeping = true;
     try {
+      if (now.split) return await keepSplit(now, now.split);
       const made = await fileEditKeep(now.file, $state.snapshot(now.edit));
       await files.reload();
       endEditing();
@@ -375,8 +396,88 @@
     }
   }
 
+  /**
+   * Keeps the edit and the split as two new files of the library, in the
+   * order they are to be read. Of Snippets, they take the place of the
+   * snippet's image, which becomes two snippets; of a file, the image stays
+   * as it was and the message says the two are made, with Show.
+   */
+  async function keepSplit(now: Editing, split: Split) {
+    const [first, second] = await fileEditSplit(
+      now.file,
+      $state.snapshot(now.edit),
+      $state.snapshot(split),
+    );
+    await files.reload();
+    endEditing();
+    if (now.snippet) return await snippetImageEdit.keptSplit([first, second]);
+    toasts.show({
+      kind: 'ok',
+      message: t('viewer-edit-split-kept'),
+      action: { label: t('common-show'), run: () => showFile(first.hash) },
+    });
+  }
+
   function changeEdit(edit: Edit) {
-    if (editing && !editing.keeping) editing.edit = edit;
+    const now = editing;
+    if (!now || now.keeping) return;
+    const before = now.edit;
+    now.edit = edit;
+    // The line goes with the frame it stands in: found anew where the image is turned, mirrored where it is flipped.
+    if (now.split) {
+      const following = splitFollowing(before, edit, $state.snapshot(now.split));
+      now.split = following.split;
+      if (following.find) void findFold();
+    }
+  }
+
+  /** Turns the crop on or off. The crop and the split are not on together: the split is put away. */
+  function setCropping(on: boolean) {
+    if (!editing || editing.keeping) return;
+    editing.cropping = on;
+    if (on) editing.split = null;
+  }
+
+  /** Turns the split on or off; on, the crop is put away and the fold is looked for. */
+  function setSplitting(on: boolean) {
+    const now = editing;
+    if (!now || now.keeping) return;
+    if (!on) {
+      now.split = null;
+      return;
+    }
+    if (now.split) return;
+    now.cropping = false;
+    if (now.edit.crop) now.edit = { ...now.edit, crop: null };
+    now.split = firstSplit();
+    void findFold();
+  }
+
+  function changeSplit(split: Split) {
+    if (editing && !editing.keeping && editing.split) editing.split = split;
+  }
+
+  /**
+   * Looks for the fold in the frame the edit has made, and puts the line
+   * there. A line the writer moved meanwhile, or an image turned again, is
+   * not put back by an answer that comes late; where nothing is found, the
+   * line stays where it is, in the middle.
+   */
+  async function findFold() {
+    const now = editing;
+    if (!now?.split) return;
+    const asking = ++now.asked;
+    const was = now.split.at;
+    now.finding = true;
+    try {
+      const fold = await fileEditFold(now.file, $state.snapshot(now.edit));
+      if (editing === now && now.split && now.asked === asking && now.split.at === was)
+        now.split = { ...now.split, at: clampedLine(fold.at) };
+    } catch (e) {
+      console.error('the fold could not be looked for', e);
+    } finally {
+      if (now.asked === asking) now.finding = false;
+    }
   }
   function changeCrop(crop: Crop) {
     if (editing && !editing.keeping) editing.edit = { ...editing.edit, crop };
@@ -402,7 +503,10 @@
     testHook('__glaukopisImageEditing', {
       begin: () => beginEditing(),
       set: (part: Partial<Edit>) => editing && changeEdit({ ...editing.edit, ...part }),
-      cropping: (on: boolean) => editing && (editing.cropping = on),
+      cropping: (on: boolean) => setCropping(on),
+      splitting: (on: boolean) => setSplitting(on),
+      split: (part: Partial<Split>) => editing?.split && changeSplit({ ...editing.split, ...part }),
+      splitNow: () => (editing?.split ? $state.snapshot(editing.split) : null),
       keep: () => keepEditing(),
       cancel: () => cancelEditing(),
       edit: () => (editing ? $state.snapshot(editing.edit) : null),
@@ -485,8 +589,12 @@
         cropping={editing.cropping}
         keeping={editing.keeping}
         forSnippet={!!editing.snippet}
+        splitting={editing.split}
+        finding={editing.finding}
         onchange={changeEdit}
-        oncropping={(on) => editing && (editing.cropping = on)}
+        oncropping={setCropping}
+        onsplitting={setSplitting}
+        onsplit={changeSplit}
         onkeep={() => void keepEditing()}
         oncancel={() => void cancelEditing()}
       />
@@ -537,6 +645,15 @@
               crop={editing.edit.crop ?? { x: 0, y: 0, width: 1, height: 1 }}
               active={editing.cropping && !editing.keeping}
               onchange={changeCrop}
+            />
+          {/if}
+          {#if editing?.split}
+            <SplitLine
+              at={editing.split.at}
+              cut={editing.split.cut}
+              leftFirst={editing.split.leftFirst}
+              active={!editing.keeping}
+              onchange={(at) => changeSplit({ ...editing!.split!, at })}
             />
           {/if}
           {#if toNotebook.marking}{@render marker()}{/if}
