@@ -210,7 +210,10 @@
     size="sm"
     disabled={keeping || !changed}
     data-edit-start-again
-    onclick={() => onchange(nothing())}
+    onclick={() => {
+      onchange(nothing());
+      if (splitting) onsplitting(false);
+    }}
   >
     {t('viewer-edit-start-again')}
   </Button>

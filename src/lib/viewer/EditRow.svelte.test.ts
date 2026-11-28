@@ -129,3 +129,13 @@ describe('the split of an image in two, in the row', () => {
     expect(setUp(false, LINE, false).target.querySelector('[role=progressbar]')).toBeNull();
   });
 });
+
+describe('Start again, with a split', () => {
+  it('undoes the split too', () => {
+    const { target, onsplitting } = setUp(false, LINE);
+    const again = target.querySelector<HTMLButtonElement>('[data-edit-start-again]')!;
+    expect(again.disabled).toBe(false);
+    again.click();
+    expect(onsplitting).toHaveBeenCalledWith(false);
+  });
+});
