@@ -39,6 +39,8 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = As it was
 viewer-edit-start-again = Start again
 viewer-edit-keep = Keep as a new file
+# Where the image edited is the image of a snippet, which the edited image takes the place of.
+viewer-edit-keep-in-place = Keep
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Cut to { $width } × { $height } of { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Leave without keeping?

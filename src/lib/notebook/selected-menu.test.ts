@@ -127,6 +127,25 @@ describe('the menu of what is selected', () => {
     expect(offered(selectedMenu(nb, [text], act))).not.toContain('Show in the file manager');
   });
 
+  it('offers Edit for one image snippet, and for no other selection', () => {
+    const nb = new Notebook();
+    const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
+    const other = nb.addImageSnippet({ hash: 'b'.repeat(64), extension: 'jpg', name: 'owl.jpg' });
+    const drawing = nb.addImageSnippet({ hash: 'c'.repeat(64), extension: 'svg', name: 'owl.svg' });
+    const text = nb.addTextSnippet({ name: 'Words' });
+    const stack = nb.stack([
+      nb.addImageSnippet({ hash: 'd'.repeat(64), extension: 'png', name: 'd.png' }),
+    ])!;
+    const { act } = acting();
+    const items = (ids: string[]) => offered(selectedMenu(nb, ids, act));
+    expect(items([image])).toContain('Edit');
+    expect(items([image]).indexOf('Edit')).toBeLessThan(items([image]).indexOf('Read the text'));
+    expect(items([image, other])).not.toContain('Edit');
+    expect(items([drawing])).not.toContain('Edit');
+    expect(items([text])).not.toContain('Edit');
+    expect(items([stack])).not.toContain('Edit');
+  });
+
   it('says what was deleted: snippets, stacks, or both', () => {
     const nb = new Notebook();
     const a = nb.addSnippet({ name: 'A' });

@@ -449,3 +449,10 @@ notebook-pages-left-out = { $count ->
    *[other] { $count } pages could not be drawn.
 }
 notebook-pages-failed = The pages of “{ $name }” could not be made a stack
+
+## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of an image snippet and above its image: opens the image in the editor of images.
+notebook-edit-image = Edit
+# The message when the edited image has taken the place of the snippet's image, with Undo.
+notebook-image-edited = The image is edited

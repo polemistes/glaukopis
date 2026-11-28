@@ -1708,8 +1708,13 @@ export class Notebook {
    * notebook then holds with the source and the words read of the one it
    * was made from: one step of undo. What it shows in words stays. Nothing
    * for a snippet that is no image.
+   *
+   * Where the other image is the one edited (`words: false`), what was read
+   * in the first is not carried to it: the words belonged to the image as it
+   * was, and are read again where they are wanted. The first image stays in
+   * the store, as the file the new one was made from.
    */
-  setImage(id: string, image: SnippetImage) {
+  setImage(id: string, image: SnippetImage, { words = true }: { words?: boolean } = {}) {
     const snippet = this.ySnippets.get(id);
     const was = imageOf(snippet?.get('image'));
     const kept = imageOf(image);
@@ -1719,7 +1724,7 @@ export class Notebook {
     this.transact(() => {
       this.holdFile({ ...kept, madeFrom: was.hash }, from?.source ?? null);
       const held = this.yFiles.get(kept.hash);
-      if (held && held.text === undefined && from?.text !== undefined)
+      if (words && held && held.text === undefined && from?.text !== undefined)
         this.yFiles.set(kept.hash, plain({ ...held, text: from.text }));
       snippet.set('image', { ...kept, ...(was.alt ? { alt: was.alt } : {}) });
     });

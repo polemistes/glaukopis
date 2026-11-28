@@ -39,6 +39,7 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = Som det var
 viewer-edit-start-again = Begynn på nytt
 viewer-edit-keep = Behold som ny fil
+viewer-edit-keep-in-place = Behold
 # Størrelsen beskjæringen gir, av hele: «Beskåret til 800 × 600 av 1600 × 1200».
 viewer-edit-cut-to = Beskåret til { $width } × { $height } av { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Gå ut uten å beholde?

@@ -411,3 +411,8 @@ notebook-pages-left-out = { $count ->
    *[other] { $count } sider kunne ikke tegnes.
 }
 notebook-pages-failed = Sidene i «{ $name }» kunne ikke gjøres til en bunke
+
+## Bildet i en snutt redigert (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 3)
+
+notebook-edit-image = Rediger
+notebook-image-edited = Bildet er redigert

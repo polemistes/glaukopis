@@ -24,13 +24,25 @@
     cropping: boolean;
     /** Whether the edit is being kept: everything waits. */
     keeping: boolean;
+    /** Whether the edit is of the image of a snippet, which it takes the place of: it is not kept as a new file of the library. */
+    forSnippet?: boolean;
     onchange: (edit: Edit) => void;
     oncropping: (on: boolean) => void;
     onkeep: () => void;
     oncancel: () => void;
   }
 
-  let { edit, facts, cropping, keeping, onchange, oncropping, onkeep, oncancel }: Props = $props();
+  let {
+    edit,
+    facts,
+    cropping,
+    keeping,
+    forSnippet = false,
+    onchange,
+    oncropping,
+    onkeep,
+    oncancel,
+  }: Props = $props();
 
   type Colour = 'brightness' | 'contrast' | 'saturation';
   const COLOURS: { key: Colour; label: string }[] = $derived([
@@ -153,7 +165,7 @@
     data-edit-keep
     onclick={onkeep}
   >
-    {t('viewer-edit-keep')}
+    {t(forSnippet ? 'viewer-edit-keep-in-place' : 'viewer-edit-keep')}
   </Button>
   <Button variant="ghost" size="sm" disabled={keeping} data-edit-cancel onclick={oncancel}>
     {t('common-cancel')}

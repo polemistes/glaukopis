@@ -4,7 +4,7 @@
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
  * text snippets alone; Rename a stack; Make a reference, of the sources of
- * one snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Make a PDF, of the images of a stack; the images opened in another program, copied, shown in their folder (`files/outward.ts`); Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
+ * one snippet; Edit, of one image snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Make a PDF, of the images of a stack; the images opened in another program, copied, shown in their folder (`files/outward.ts`); Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
 
@@ -25,6 +25,7 @@ import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { bookMaking, imageSnippetsIn, makeTextOf } from './book.svelte';
+import { canEditImage, snippetImageEdit } from './edit-image.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
@@ -121,6 +122,13 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       label: t('notebook-source-make-reference'),
       icon: BookPlus,
       action: () => act.makeReference(ids[0]),
+    });
+  if (ids.length === 1 && canEditImage(notebook, ids[0]))
+    items.push({
+      label: t('notebook-edit-image'),
+      icon: Pencil,
+      disabled: !!snippetImageEdit.now,
+      action: () => snippetImageEdit.begin(notebook, ids[0]),
     });
   const images = imagesIn(notebook, ids);
   if (images.length)

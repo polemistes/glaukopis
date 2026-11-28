@@ -5,16 +5,20 @@
    * window of a source has it for an image (`reading.svelte.ts`): what is
    * read is kept with the file, and not undone; and *Without its details*,
    * which keeps a copy of the image that says nothing of itself and shows
-   * that in the snippet instead, the image itself kept in Files.
+   * that in the snippet instead, the image itself kept in Files. Above the
+   * picture, *Edit* opens it in the editor of images, and what is kept takes
+   * the place of the image (`edit-image.svelte.ts`).
    */
   import { fileWithoutDetails } from '$lib/api/files';
   import { t } from '$lib/i18n';
+  import Pencil from '@lucide/svelte/icons/pencil';
   import { fileEnding } from '$lib/util/file-name';
   import Thumb from '$lib/files/Thumb.svelte';
   import { files } from '$lib/files/store.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
+  import { canEditImage, snippetImageEdit } from './edit-image.svelte';
   import type { Notebook } from './model/notebook.svelte';
   import type { SnippetImage } from './model/types';
   import { imageReading } from './reading.svelte';
@@ -58,6 +62,20 @@
 </script>
 
 <div class="image" data-snippet-image={image.hash}>
+  {#if canEditImage(notebook, snippet)}
+    <div class="head">
+      <Button
+        size="sm"
+        variant="ghost"
+        data-snippet-edit-image
+        disabled={!!snippetImageEdit.now}
+        onclick={() => snippetImageEdit.begin(notebook, snippet)}
+      >
+        <Pencil size={13} />
+        {t('notebook-edit-image')}
+      </Button>
+    </div>
+  {/if}
   <div class="picture">
     <Thumb hash={image.hash} extension={image.extension} whole alt={image.alt ?? ''} />
   </div>
@@ -109,6 +127,11 @@
 <style>
   .image {
     margin-top: 16px;
+  }
+  .head {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 4px;
   }
   .picture {
     border-radius: var(--radius-s);

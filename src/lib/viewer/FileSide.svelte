@@ -26,6 +26,7 @@
   import { printFile, printable, type Printed } from '$lib/print/file';
   import FileChooser from '$lib/files/FileChooser.svelte';
   import { files } from '$lib/files/store.svelte';
+  import { snippetImageEdit } from '$lib/notebook/edit-image.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { t } from '$lib/i18n';
   import type { FileSide } from '$lib/project/sides.svelte';
@@ -118,7 +119,7 @@
   async function mayLeave(): Promise<boolean> {
     if (!editing) return true;
     if (isNothing(editing.edit)) {
-      endEditing();
+      dropEditing();
       return true;
     }
     await cancelEditing();
@@ -240,6 +241,8 @@
     preview: string;
     cropping: boolean;
     keeping: boolean;
+    /** The snippet of Snippets whose image is edited, which the edit takes the place of; none for a file. */
+    snippet: string | null;
   }
   let editing = $state<Editing | null>(null);
   /** Whether a question is being asked: Escape is the question's then. */
@@ -250,8 +253,12 @@
     !!facts?.picture && !(files.get(file)?.name ?? '').toLowerCase().endsWith('.svg'),
   );
 
-  /** Begins to edit the image in view: a smaller copy first, where it is too large. */
-  async function beginEditing() {
+  /**
+   * Begins to edit the image in view: a smaller copy first, where it is too
+   * large. For a snippet of Snippets (`edit-image.svelte.ts`), the edit is
+   * kept in the place of its image.
+   */
+  async function beginEditing(snippet: string | null = null) {
     if (editing) return;
     let hash = file;
     let known: EditFacts;
@@ -301,6 +308,7 @@
       preview,
       cropping: false,
       keeping: false,
+      snippet,
     };
     if (tab) sides.setTabZoom(spec.key, tab.id, null);
   }
@@ -310,6 +318,25 @@
     if (editing) URL.revokeObjectURL(editing.preview);
     editing = null;
   }
+
+  /** Ends the editing as the side goes on to something else: the window is not taken back to Snippets. */
+  function dropEditing() {
+    if (editing?.snippet) snippetImageEdit.drop();
+    endEditing();
+  }
+
+  // An image of Snippets is edited at once where the side shows it: the edit is asked for there.
+  $effect(() => {
+    const snippet = snippetImageEdit.wanted(file);
+    if (!snippet || editing || !facts?.picture || !editable) return;
+    snippetImageEdit.started();
+    untrack(() =>
+      beginEditing(snippet).then(() => {
+        // It could not begin: the window goes back to the snippet.
+        if (!editing) snippetImageEdit.leave();
+      }),
+    );
+  });
 
   /** Leaves the editing: after asking, where something was changed. */
   async function cancelEditing() {
@@ -324,7 +351,9 @@
       }).finally(() => (asking = false));
       if (!leave) return;
     }
+    const snippet = editing.snippet;
     endEditing();
+    if (snippet) snippetImageEdit.leave();
   }
 
   /** Keeps the edit as a new file of the library, which the side then shows. */
@@ -336,6 +365,8 @@
       const made = await fileEditKeep(now.file, $state.snapshot(now.edit));
       await files.reload();
       endEditing();
+      // Of Snippets, the edit takes the place of the snippet's image, and the window goes back to it.
+      if (now.snippet) return await snippetImageEdit.kept(made);
       sides.setFile(spec.key, made.hash);
       notifyOk(t('viewer-edit-kept', { name: made.name }));
     } catch (e) {
@@ -353,9 +384,9 @@
 
   // The side going to another file, or away, drops what was being edited.
   $effect(() => {
-    if (editing && editing.file !== file) untrack(endEditing);
+    if (editing && editing.file !== file) untrack(dropEditing);
   });
-  onDestroy(endEditing);
+  onDestroy(dropEditing);
 
   function onEscape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !editing || asking || event.defaultPrevented) return;
@@ -453,6 +484,7 @@
         facts={editing.facts}
         cropping={editing.cropping}
         keeping={editing.keeping}
+        forSnippet={!!editing.snippet}
         onchange={changeEdit}
         oncropping={(on) => editing && (editing.cropping = on)}
         onkeep={() => void keepEditing()}

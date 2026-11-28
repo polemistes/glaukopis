@@ -152,6 +152,24 @@ describe('another image shown in an image snippet', () => {
     expect(nb.snippet(id)!.image!.hash).toBe(HASH);
   });
 
+  it('carries no words to an image that was edited, which is another image than the one they were read in', () => {
+    const nb = new Notebook();
+    nb.holdFile({ hash: HASH, name: 'harbour.jpg', extension: 'jpg' }, 'src-1');
+    nb.setFileText(HASH, 'Harbour');
+    const id = nb.addImageSnippet({ hash: HASH, extension: 'jpg', name: 'harbour.jpg' });
+    nb.checkpoint();
+    nb.setImage(id, { hash: OTHER, extension: 'png', name: 'harbour.png' }, { words: false });
+    expect(nb.snippet(id)!.image!.hash).toBe(OTHER);
+    const held = nb.files.get(OTHER)!;
+    // It is held with the source and as made from the first, but has not been read.
+    expect([held.source, held.madeFrom, held.text]).toEqual(['src-1', HASH, undefined]);
+    // The first stays held, with what was read in it.
+    expect(nb.files.get(HASH)!.text).toBe('Harbour');
+    nb.undoManager.undo();
+    expect(nb.snippet(id)!.image!.hash).toBe(HASH);
+    expect(nb.files.get(HASH)!.text).toBe('Harbour');
+  });
+
   it('changes nothing of a text snippet', () => {
     const nb = new Notebook();
     const id = nb.addSnippet();
