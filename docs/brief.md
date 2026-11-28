@@ -2295,3 +2295,18 @@ in Look; and that a helper form which sets only ordinary settings can take
 the place of both the choice of columns on an element and the picture
 that fills its page. In the plan under *Under discussion*, with what is
 withdrawn until the owner has answered.
+
+## 2026-11-28 — pictures as they are, and the pages of a scan
+
+> In Glaukopis images are now always seens as figures, and it seems to be impossible to remove the figure lable from them. This is a remnant from when Glaukopis was planned as a mainly academic writing program. That is far from the case now. As a start, we should make the figure lables on images something that can be turned on in Look, instead of something that is there whatever one does. Something else: Now it is possible to convert a stack of images into a pdf. I noticed that the text snippets of the stack did not become part of the pdf. That is unexpected behaviour, and should be fixed. Also, it should be possible to export the images of a pdf into a stack. It should then be possible to edit the images. One practical function would be to have batch processing functions. Let us say we have a pdf with scans of a book, but each page is a double page. If we could somehow semi-automate the process of dividing the pages into single pages, coming in the right order in a new stack, then it could save a lot of work. Another very useful function would be to reduce the file size of pdf files by converting the image format and resolution of the embedded image files. Some scans use very large image formats without contributing much to the quality. Please make a plan for all of these functions, which does one at a time (since the limit is not far off), in this order: 1) figures added, not obligatory 2) reduce size of pdf 3) make an image stack of a pdf 4) splitting images 5) batch splitting. And whatever I forgot in the end.
+
+- **Glaukopis is not mainly for academic writing**: a picture is not a
+  numbered figure unless the writer wants one, set in Look.
+- **The order is the owner's**, one stage at a time: numbered pictures by
+  choice, a PDF made smaller, a stack of a PDF's pages (and its images
+  edited), an image split, the images of a stack split together; then the
+  text snippets in the PDF of a stack, and what else was forgotten.
+
+The plan is `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
+with what was chosen in writing it marked as proposed and five questions.
+Nothing is built.
