@@ -11,10 +11,7 @@
 // and the stack let go on the ground, the image snippet onto the project's
 // own element, under it; each taken back by one Undo. A stack dropped in a
 // text being written is its snippets one after another at the point, taken
-// back by one Undo. Each snippet and stack then says where it went: the
-// snippet as an element of the project, with the element's name, on the page
-// of Snippets; the pane marks what went into the project as used; no errors
-// in the page. Screenshots in e2e/output/snippets-into-map-<n>-<what>.png.
+// back by one Undo; no errors in the page. Screenshots in e2e/output/snippets-into-map-<n>-<what>.png.
 
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -304,39 +301,6 @@ try {
   words = await until(written, (w) => !w.includes('Written line'));
   check('one Undo takes it out, the words written before stay', !words.includes('Written line') && words.includes('Opening words.'), words);
 
-  // ---- where each went ----
-  const used = await until(() => app.count(`${PANE} [data-used]`), (n) => n === 4);
-  check('the pane marks what went into the project as used', used === 4, String(used));
-
-  await app.go(`#/notebook?note=${made.text}`);
-  await app.waitFor('[data-note-went]', 8000);
-  // What the notebook says of each, read as the page of Snippets reads it.
-  const after = await until(read, Boolean);
-  const wentOf = (id) =>
-    (after.snippets.find((s) => s.id === id) ?? after.stacks.find((s) => s.id === id))?.went ?? [];
-  const textWent = wentOf(made.text);
-  check(
-    'the text snippet says it went into the project as an element, with the element’s name',
-    textWent.length === 2 && textWent.every((w) => w.what === 'element' && w.name === PROJECT && w.called === 'Owls 1' && w.element),
-    JSON.stringify(textWent),
-  );
-  check('the image snippet too', wentOf(owl?.id).some((w) => w.what === 'element' && w.called === owl?.name), JSON.stringify(wentOf(owl?.id)));
-  check(
-    'the stack, the stack in it and their snippets say the element each went into',
-    wentOf(made.birds).some((w) => w.what === 'element' && w.called === 'Birds') &&
-      wentOf(made.inner).some((w) => w.what === 'element' && w.called === 'Cranes') &&
-      wentOf(made.herons[0]).some((w) => w.what === 'element' && w.called === 'Birds') &&
-      wentOf(made.cranes[0]).some((w) => w.what === 'element' && w.called === 'Cranes'),
-    JSON.stringify([wentOf(made.birds), wentOf(made.inner)]),
-  );
-  check(
-    'the stack put into the text says it went as text, as its snippets do',
-    wentOf(made.lines).some((w) => w.what === 'text') && after.stacks.find((s) => s.id === made.lines)?.snippets.every((id) => wentOf(id).some((w) => w.what === 'text')),
-    JSON.stringify(wentOf(made.lines)),
-  );
-  const said = await app.text('[data-note-went]');
-  check('on the page, the snippet says it was used in the project, as an element named so', said.includes('Used in') && said.includes(PROJECT) && said.includes('element') && said.includes('Owls 1'), said);
-  await app.screenshot('snippets-into-map-7-went');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

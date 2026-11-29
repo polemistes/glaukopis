@@ -29,9 +29,6 @@ notebook-deleted = { $count ->
 notebook-redo = やり直す
 notebook-name = 名前
 notebook-write = 書くか、見つけたものを貼り付けてください
-# What became of a snippet: "Used in ‹project› · quotation".
-notebook-went = その後どうなったか
-notebook-used-in = 使用先
 notebook-went-text = テキスト
 notebook-went-quotation = 引用文
 notebook-went-figure = 画像
@@ -232,10 +229,6 @@ notebook-filter-file-source = ファイル
 notebook-filter-other = その他
 notebook-filter-no-source = 出典なし
 notebook-filter-unseen = 未読
-notebook-filter-use = 使用
-notebook-filter-use-all = すべて
-notebook-filter-used = プロジェクトで使用済み
-notebook-filter-unused = 未使用
 notebook-filter-clear = 絞り込みを解除
 notebook-nothing-passes = 表示中のスニペットに、絞り込みの条件に合うものはありません。
 # A snippet taken in that has not been looked at: the dot before its name.
@@ -352,7 +345,6 @@ notebook-pane-unread = スニペットを読み込めませんでした
 notebook-pane-empty = スニペットはまだありません
 notebook-pane-nothing-found = この言葉を含むスニペットはありません
 notebook-pane-drag = スニペットやスタックを、要素のあいだか、テキストの中にドラッグしてください。
-notebook-pane-used = このプロジェクトで使用
 notebook-pane-put-into-text = テキストに入れる
 # A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
 notebook-pane-put-quotation = 引用として入れる

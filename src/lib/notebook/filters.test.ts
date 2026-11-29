@@ -61,7 +61,7 @@ describe('how many filters are on', () => {
     expect(activeFilters(only({ from: '2026-01-01' }))).toBe(1);
     expect(activeFilters(only({ from: '2026-01-01', to: '2026-02-01' }))).toBe(1);
     expect(activeFilters(only({ came: ['web', 'none'] }))).toBe(1);
-    expect(activeFilters(only({ unseen: true, use: 'used' }))).toBe(2);
+    expect(activeFilters(only({ unseen: true, kind: 'image' }))).toBe(2);
     expect(
       activeFilters({
         kind: 'text',
@@ -70,9 +70,8 @@ describe('how many filters are on', () => {
         to: '2026-01-01',
         came: ['file'],
         unseen: true,
-        use: 'unused',
       }),
-    ).toBe(6);
+    ).toBe(5);
   });
 });
 
@@ -176,17 +175,6 @@ describe('what passes', () => {
     expect(
       applyFilters([seen, fresh], f, ctx({ lookedNow: new Set(['seen']) })).map((n) => n.id),
     ).toEqual(['seen', 'fresh']);
-  });
-
-  it('tells used snippets from those not used', () => {
-    const used = snippet('used', { went: [{ what: 'text', when: '2026-11-11T00:00:00Z' }] });
-    const unused = snippet('unused');
-    expect(applyFilters([used, unused], only({ use: 'used' }), ctx()).map((n) => n.id)).toEqual([
-      'used',
-    ]);
-    expect(applyFilters([used, unused], only({ use: 'unused' }), ctx()).map((n) => n.id)).toEqual([
-      'unused',
-    ]);
   });
 
   it('holds with the snippets of a notebook as it reads them', () => {

@@ -2,8 +2,8 @@
   /**
    * The filters of the notebook's list, in a window at their button, as the
    * library has its own (`library/FilterPopover.svelte`): whether a snippet is
-   * a text or an image, whether it has a link, when it was collected, where it came from, whether it has been looked
-   * at, whether it has been used. What is chosen holds at once; Clear takes
+   * a text or an image, whether it has a link, when it was collected, where
+   * it came from, whether it has been looked at. What is chosen holds at once; Clear takes
    * it all away, Done closes the window.
    */
   import { t } from '$lib/i18n';
@@ -20,7 +20,6 @@
     type Came,
     type KindAsked,
     type SnippetFilters,
-    type Use,
   } from './filters';
   import type { SnippetRecord } from './model/types';
 
@@ -49,13 +48,6 @@
     file: 'notebook-filter-file-source',
     words: 'notebook-filter-other',
     none: 'notebook-filter-no-source',
-  };
-
-  const USES: readonly Use[] = ['all', 'used', 'unused'];
-  const USE_WORDS: Record<Use, string> = {
-    all: 'notebook-filter-use-all',
-    used: 'notebook-filter-used',
-    unused: 'notebook-filter-unused',
   };
 
   // The days as they are typed, so that half a day does not change the list.
@@ -167,21 +159,6 @@
         <span class="truncate">{t('notebook-filter-unseen')}</span>
       </label>
     </section>
-
-    <div class="group" role="radiogroup" aria-label={t('notebook-filter-use')}>
-      {#each USES as use (use)}
-        <label class="check">
-          <input
-            type="radio"
-            name="notebook-filter-use"
-            data-use={use}
-            checked={filters.use === use}
-            onchange={() => (filters = { ...filters, use })}
-          />
-          <span class="truncate">{t(USE_WORDS[use])}</span>
-        </label>
-      {/each}
-    </div>
 
     <footer>
       <Button

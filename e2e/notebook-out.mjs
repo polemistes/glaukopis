@@ -10,9 +10,8 @@
 // their card, makes paragraphs of the kind Quotation followed by a citation,
 // and the library has a reference of the type Web page with the page's
 // address; the image dragged in is a figure, and the library's files list it;
-// back in Snippets the snippets say they were used in the project, and in the
-// pane they are marked used; the words copied in their snippet and pasted
-// into the text are text; no errors in the page.
+// the words copied in their snippet and pasted into the text are text; no
+// errors in the page.
 //
 // The paste from the page is made as the window makes one after the Rust
 // side has read the clipboard (src/lib/util/paste.ts): a paste event of the
@@ -278,22 +277,6 @@ try {
   check('and the library’s files list it', !!filed);
   await app.screenshot('notebook-out-5-figure');
 
-  // ---- the snippets say where they went ----
-  await until('the marks of snippets used', async () => (await app.count(`${pane} [data-note] .used`)) === 3, 5000).catch(() => {});
-  check('the pane marks the three snippets used in this project', (await app.count(`${pane} [data-note] .used`)) === 3);
-  await app.go('#/notebook');
-  await app.waitFor(page, 8000);
-  try {
-    const row = await app.waitForText(`${page} [data-note]`, TAKEN[0], 4000);
-    await app.click(row);
-    await sleep(400);
-  } catch (error) {
-    passOver('the words from the page chosen by their row', String(error.message ?? error));
-  }
-  await app.waitForText(page, 'Used in', 5000).catch(() => {});
-  const said = await app.text(page);
-  check('back in Snippets, the snippet says it was used in the project', /Used in/.test(said) && said.includes('Birds of the night'), said.slice(0, 300));
-  await app.screenshot('notebook-out-6-used');
 
   // ---- the words copied in their snippet and pasted into the text: text ----
   let copied = false;

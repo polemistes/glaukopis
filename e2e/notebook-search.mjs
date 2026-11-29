@@ -6,8 +6,8 @@
 // notebook; pressing the hit opens that snippet on the notebook's page; a
 // project given the same word is found beside it, the line saying one
 // project and the notebook; and, the notebook left and its whole state
-// saved when it has been still for a while, notebook.org in the notebook's
-// folder of the data folder holds the snippet's heading, its drawer and its
+// saved when it has been still for a while, notebook.org in the folder of the tree of Snippets,
+// snippets/, of the data folder holds the snippet's heading, its drawer and its
 // words. An image added by the hook of Add files is an image snippet: found
 // by its name, with the word *image* before what was found (a find in a text
 // has none), and written into notebook.org as its picture, a figure linking
@@ -246,14 +246,14 @@ try {
   // The notebook is left (the project is in view); its whole state is saved
   // when it has been still for a minute and a half, and the copy a moment
   // after that.
-  const orgFile = join(dataDir, 'notebook', 'notebook.org');
+  const orgFile = join(dataDir, 'snippets', 'notebook.org');
   const org = await until(
     () => (existsSync(orgFile) ? readFileSync(orgFile, 'utf8') : ''),
     (text) => text.includes(WORD),
     150000,
   );
   const lines = org.split('\n');
-  check('notebook.org is written into the notebook’s folder', org.startsWith('#+TITLE: Snippets\n'), org.slice(0, 80));
+  check('notebook.org is written into the folder of Snippets', org.startsWith('#+TITLE: Snippets\n'), org.slice(0, 80));
   check('with the first box as a heading', lines.includes('* Unsorted'), lines.filter((l) => l.startsWith('*')).join(' | '));
   check('the note as a heading under it, by its name', lines.includes(`** ${NOTE_NAME}`), lines.filter((l) => l.startsWith('**')).join(' | '));
   const at = lines.indexOf(`** ${NOTE_NAME}`);

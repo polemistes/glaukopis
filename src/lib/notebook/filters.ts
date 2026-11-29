@@ -2,8 +2,8 @@
  * The filters of the notebook's list (`docs/plans/the-notebook.md`,
  * "Finding"), beside the words searched for, the box and the tags, as the
  * library has its own beside its search: whether a snippet is a text or an
- * image, whether it has a link to another, when it was collected, where it came from, whether it has been looked at, whether it
- * has been used. What is chosen, how many filters are on, and what passes;
+ * image, whether it has a link to another, when it was collected, where it
+ * came from, whether it has been looked at. What is chosen, how many filters are on, and what passes;
  * not kept across runs.
  */
 
@@ -19,9 +19,6 @@ export const KINDS: readonly KindAsked[] = ['all', 'text', 'image'];
 export type Came = Exclude<Source['sort'], 'element'> | 'none';
 export const CAME: readonly Came[] = ['web', 'reference', 'file', 'words', 'none'];
 
-/** Whether a snippet has been used in a project: all, used, or not used. */
-export type Use = 'all' | 'used' | 'unused';
-
 export interface SnippetFilters {
   /** What a snippet must be: a text, an image, or either. */
   kind: KindAsked;
@@ -34,7 +31,6 @@ export interface SnippetFilters {
   came: Came[];
   /** Only the snippets not looked at. */
   unseen: boolean;
-  use: Use;
 }
 
 export const noFilters: SnippetFilters = {
@@ -44,7 +40,6 @@ export const noFilters: SnippetFilters = {
   to: null,
   came: [],
   unseen: false,
-  use: 'all',
 };
 
 /** How many of the filters are on: the days count as one, where it came from as one. */
@@ -54,8 +49,7 @@ export function activeFilters(f: SnippetFilters): number {
     (f.linked ? 1 : 0) +
     (f.from || f.to ? 1 : 0) +
     (f.came.length ? 1 : 0) +
-    (f.unseen ? 1 : 0) +
-    (f.use !== 'all' ? 1 : 0)
+    (f.unseen ? 1 : 0)
   );
 }
 
@@ -150,8 +144,6 @@ export function passes(snippet: SnippetRecord, f: SnippetFilters, ctx: FilterCon
     if (!f.came.some((c) => came.has(c))) return false;
   }
   if (f.unseen && snippet.seen && !ctx.lookedNow?.has(snippet.id)) return false;
-  if (f.use === 'used' && !snippet.went.length) return false;
-  if (f.use === 'unused' && snippet.went.length) return false;
   return true;
 }
 

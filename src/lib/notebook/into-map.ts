@@ -34,9 +34,8 @@ import type { Block, Inline } from '$lib/project/model/text';
 import { notifyError } from '$lib/ui/toast.svelte';
 import type { SnippetTree } from './tree/snippets.svelte';
 import { eachInline } from './model/pieces';
-import type { Went } from './model/types';
 import { theSnippets } from './tree/open.svelte';
-import { blocksOfSnippet, idOf, picturesIntoLibrary, plainBlocks, withoutPictures } from './out';
+import { blocksOfSnippet, picturesIntoLibrary, plainBlocks, withoutPictures } from './out';
 
 /** Snippets and stacks read as elements, with which element each went into. */
 export interface ReadAsElements {
@@ -156,21 +155,6 @@ export async function readAsElements(
   };
 }
 
-/** The ids the elements carried were made with, by the ids they had: the topmost as made, those under them as they stand. */
-function madeIds(project: Project, carried: Portable, made: string[]): Map<string, string> {
-  const tree = project.tree();
-  const out = new Map<string, string>();
-  const walk = (list: PortableElement[], ids: readonly string[]) =>
-    list.forEach((e, i) => {
-      const id = ids[i];
-      if (!id) return;
-      out.set(e.id, id);
-      walk(e.children, tree.children.get(id) ?? []);
-    });
-  walk(carried.elements, made);
-  return out;
-}
-
 /** The works cited in the texts carried, each once. */
 function citedIn(carried: Portable): Set<string> {
   const out = new Set<string>();
@@ -199,7 +183,7 @@ export async function snippetsIntoMap(
 ): Promise<string[]> {
   try {
     const notebook = await theSnippets.open();
-    const { carried, into } = await readAsElements(notebook, ids);
+    const { carried } = await readAsElements(notebook, ids);
     if (!carried.elements.length || !project.node(place.under)) return [];
     project.checkpoint();
     const made = makePortable(project, carried, place);
@@ -207,32 +191,6 @@ export async function snippetsIntoMap(
     if (!made.length) return [];
     for (const id of citedIn(carried)) if (!project.refs.has(id)) void keepReference(project, id);
 
-    const elements = madeIds(project, carried, made);
-    const names = new Map<string, string>();
-    const name = (list: PortableElement[]) => {
-      for (const e of list) {
-        names.set(e.id, e.name.map((i) => (i.kind === 'text' ? i.text : '')).join(''));
-        name(e.children);
-      }
-    };
-    name(carried.elements);
-    const projectId = idOf(project);
-    const told: [string, Omit<Went, 'when'>][] = [];
-    for (const [id, element] of into) {
-      const madeAs = elements.get(element);
-      if (!madeAs) continue;
-      told.push([
-        id,
-        {
-          what: 'element',
-          ...(projectId ? { project: projectId } : {}),
-          ...(project.name ? { name: project.name } : {}),
-          element: madeAs,
-          ...(names.get(element) ? { called: names.get(element) } : {}),
-        },
-      ]);
-    }
-    notebook.wentAll(told);
     return made;
   } catch (error) {
     notifyError(t('notebook-pane-not-into-map'), error);

@@ -39,7 +39,6 @@ import type { CiteItem } from '$lib/editor/schema';
 import { hooksOf, viewsByDom } from '$lib/editor/ui.svelte';
 import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
-import { openProjects } from '$lib/project/open-projects.svelte';
 import { blockElements } from '$lib/project/model/blocks';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline, InlineText, ParagraphBlock } from '$lib/project/model/text';
@@ -746,23 +745,9 @@ export function putInto(project: Project, view: EditorView, at: number | null, a
   return true;
 }
 
-/** The project's id, as the window has it open. */
-export function idOf(project: Project): string | undefined {
-  return openProjects.all().find((o) => o.project === project)?.id;
-}
-
-/** What follows what arrived: the references kept by the project, and the snippets and stacks told where they went. */
-function arrived(notebook: SnippetTree, project: Project, element: string | null, what: Arrival) {
+/** What follows what arrived: the references it cites kept by the project. */
+function arrived(project: Project, what: Arrival) {
   for (const id of what.cited) if (!project.refs.has(id)) void keepReference(project, id);
-  const id = idOf(project);
-  for (const [snippet, became] of what.snippets)
-    for (const kind of became)
-      notebook.went(snippet, {
-        what: kind,
-        ...(id ? { project: id } : {}),
-        ...(project.name ? { name: project.name } : {}),
-        ...(element ? { element } : {}),
-      });
 }
 
 /** Says that nothing arrived, where a file was all there was. */
@@ -798,7 +783,7 @@ export async function snippetsIntoText(
       sayNothing(what);
       return;
     }
-    arrived(notebook, project, elementOf(project, view), what);
+    arrived(project, what);
   } catch (error) {
     notifyError(t('notebook-pane-not-into-text'), error);
   }
@@ -827,7 +812,7 @@ export function receivedFromSnippets(project: Project, slice: Slice): Promise<Sl
     if (!schema) return slice;
     const made = sliceOf(what, schema);
     if (!made.content.size) sayNothing(what);
-    else arrived(notebook, project, into?.element ?? null, what);
+    else arrived(project, what);
     return made;
   })();
 }

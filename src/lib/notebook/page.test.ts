@@ -22,7 +22,6 @@ import {
   takenFrom,
   tagsInView,
   toggledTag,
-  wentLines,
 } from './page.svelte';
 
 const HASH = 'a'.repeat(64);
@@ -304,27 +303,6 @@ describe('the sources of a snippet', () => {
     });
     expect(nb.sources.get(id)).not.toHaveProperty('locator');
     expect(nb.sources.get(id)).not.toHaveProperty('label');
-  });
-});
-
-describe('what became of a snippet', () => {
-  const projects = [{ id: 'p1', name: 'The book' }] as ProjectInfo[];
-
-  it('says each project and kind once, by the name the project has now, and whether it is still there', () => {
-    const lines = wentLines(
-      [
-        { what: 'quotation', project: 'p1', name: 'Old name', element: 'e1', when: '1' },
-        { what: 'quotation', project: 'p1', name: 'Old name', element: 'e2', when: '2' },
-        { what: 'figure', project: 'p1', element: 'e3', when: '3' },
-        { what: 'text', project: 'gone', name: 'A deleted project', when: '4' },
-      ],
-      projects,
-    );
-    expect(lines).toEqual([
-      { what: 'quotation', project: 'p1', name: 'The book', here: true, element: 'e2' },
-      { what: 'figure', project: 'p1', name: 'The book', here: true, element: 'e3' },
-      { what: 'text', project: 'gone', name: 'A deleted project', here: false },
-    ]);
   });
 });
 

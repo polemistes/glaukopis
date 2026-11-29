@@ -21,7 +21,6 @@
    * (`SnippetsPanel.svelte`, stage 4): there it leaves the text being
    * written its cursor, and marks what has gone into the project.
    */
-  import Check from '@lucide/svelte/icons/check';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Layers from '@lucide/svelte/icons/layers';
@@ -30,7 +29,6 @@
   import { keyOf } from '$lib/shell/keys.svelte';
   import { startDrag } from '$lib/ui/drag.svelte';
   import FixedRows from '$lib/ui/FixedRows.svelte';
-  import { tooltip } from '$lib/ui/tooltip';
   import type { ListRow } from './list-rows';
   import type { SnippetRecord, StackRecord } from './model/types';
   import { snippetsDragged } from './dragged';
@@ -53,8 +51,6 @@
     oncontext?: (event: MouseEvent, ids: string[]) => void;
     /** A press leaves the focus where it is: the text being written keeps its cursor. */
     keepFocus?: boolean;
-    /** Whether a snippet or a stack is to be marked as used, where something is. */
-    used?: (of: SnippetRecord | StackRecord) => boolean;
   }
 
   let {
@@ -68,7 +64,6 @@
     ondelete,
     oncontext,
     keepFocus = false,
-    used,
   }: Props = $props();
 
   const ROW = 60;
@@ -230,7 +225,6 @@
           >
         </span>
       </div>
-      {@render usedMark(row.stack)}
     {:else}
       {@const snippet = row.snippet}
       {@const facts = rowOf(snippet)}
@@ -253,7 +247,6 @@
           {/if}
         </span>
       </div>
-      {@render usedMark(snippet)}
       {#if facts.picture}
         <div class="thumb">
           <Thumb hash={facts.picture.hash} extension={facts.picture.extension} small />
@@ -261,20 +254,6 @@
       {/if}
     {/if}
   </div>
-{/snippet}
-
-{#snippet usedMark(of: SnippetRecord | StackRecord)}
-  {#if used?.(of)}
-    <span
-      class="used"
-      role="img"
-      aria-label={t('notebook-pane-used')}
-      data-used
-      use:tooltip={t('notebook-pane-used')}
-    >
-      <Check size={13} strokeWidth={2.2} />
-    </span>
-  {/if}
 {/snippet}
 
 <FixedRows
@@ -393,11 +372,6 @@
     gap: 3px;
     min-width: 0;
     color: var(--ink-3);
-  }
-  .used {
-    display: inline-flex;
-    flex: none;
-    color: var(--accent);
   }
   .thumb {
     flex: none;

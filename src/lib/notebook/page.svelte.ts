@@ -494,52 +494,6 @@ export function aboutWords(known: About): { name: string; value: string }[] {
 }
 
 // =====================================================================
-// What became of a snippet
-// =====================================================================
-
-/** A line of what became of a snippet: what it went into a project as. */
-export interface WentLine {
-  what: Went['what'];
-  /** The project, where it is known. */
-  project: string | null;
-  /** What the project is called now, where it is still there; else what it was called. */
-  name: string;
-  /** Whether the project is still there, to be gone to. */
-  here: boolean;
-  /** The element it went into last. */
-  element?: string;
-  /** Of what became an element, what the element it went into last was called. */
-  called?: string;
-}
-
-/** What became of a snippet: one line to each project and kind, in the order they first went. */
-export function wentLines(went: Went[], projects: ProjectInfo[]): WentLine[] {
-  const lines = new Map<string, WentLine>();
-  for (const w of went) {
-    const key = `${w.project ?? w.name ?? ''}\u0000${w.what}`;
-    const info = w.project ? projects.find((p) => p.id === w.project) : undefined;
-    const line: WentLine = {
-      what: w.what,
-      project: w.project ?? null,
-      name: info?.name ?? w.name ?? '',
-      here: !!info,
-      ...(w.element ? { element: w.element } : {}),
-      ...(w.called ? { called: w.called } : {}),
-    };
-    const before = lines.get(key);
-    // The same project and kind are said once, and lead to where it went last.
-    if (before)
-      lines.set(key, {
-        ...before,
-        element: line.element ?? before.element,
-        called: line.element ? line.called : before.called,
-      });
-    else lines.set(key, line);
-  }
-  return [...lines.values()];
-}
-
-// =====================================================================
 // What is in view: a box or all snippets, and the tags that are on
 // =====================================================================
 

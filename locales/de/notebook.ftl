@@ -29,9 +29,6 @@ notebook-deleted = { $count ->
 notebook-redo = Wiederherstellen
 notebook-name = Name
 notebook-write = Schreiben Sie, oder fügen Sie ein, was Sie gefunden haben
-# What became of a snippet: "Used in ‹project› · quotation".
-notebook-went = Was daraus wurde
-notebook-used-in = Verwendet in
 notebook-went-text = Text
 notebook-went-quotation = Zitat
 notebook-went-figure = Bild
@@ -236,10 +233,6 @@ notebook-filter-file-source = Eine Datei
 notebook-filter-other = Sonstiges
 notebook-filter-no-source = Keine Herkunft
 notebook-filter-unseen = Nicht angesehen
-notebook-filter-use = Verwendet
-notebook-filter-use-all = Alle
-notebook-filter-used = In einem Projekt verwendet
-notebook-filter-unused = Nicht verwendet
 notebook-filter-clear = Filter löschen
 notebook-nothing-passes = Kein Schnipsel in der Ansicht kommt durch die Filter.
 # A snippet taken in that has not been looked at: the dot before its name.
@@ -363,7 +356,6 @@ notebook-pane-unread = Die Schnipsel konnten nicht gelesen werden
 notebook-pane-empty = Noch keine Schnipsel
 notebook-pane-nothing-found = Kein Schnipsel enthält diese Wörter
 notebook-pane-drag = Einen Schnipsel oder einen Stapel zwischen die Elemente oder in einen Text ziehen.
-notebook-pane-used = In diesem Projekt verwendet
 notebook-pane-put-into-text = In den Text einfügen
 # A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
 notebook-pane-put-quotation = Als Zitat einfügen

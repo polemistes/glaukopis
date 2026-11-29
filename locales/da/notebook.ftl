@@ -29,9 +29,6 @@ notebook-deleted = { $count ->
 notebook-redo = Gentag
 notebook-name = Navn
 notebook-write = Skriv, eller sæt ind, hvad du har fundet
-# What became of a snippet: "Used in ‹project› · quotation".
-notebook-went = Hvad det blev til
-notebook-used-in = Brugt i
 notebook-went-text = tekst
 notebook-went-quotation = citat
 notebook-went-figure = billede
@@ -236,10 +233,6 @@ notebook-filter-file-source = En fil
 notebook-filter-other = Andet
 notebook-filter-no-source = Ingen kilde
 notebook-filter-unseen = Ikke set
-notebook-filter-use = Brugt
-notebook-filter-use-all = Alle
-notebook-filter-used = Brugt i et projekt
-notebook-filter-unused = Ikke brugt
 notebook-filter-clear = Ryd filtrene
 notebook-nothing-passes = Intet udklip i visningen slipper gennem filtrene.
 # A snippet taken in that has not been looked at: the dot before its name.
@@ -363,7 +356,6 @@ notebook-pane-unread = Udklippene kunne ikke læses
 notebook-pane-empty = Ingen udklip endnu
 notebook-pane-nothing-found = Intet udklip har disse ord
 notebook-pane-drag = Træk et udklip eller en bunke ind blandt elementerne eller ind i en tekst.
-notebook-pane-used = Brugt i dette projekt
 notebook-pane-put-into-text = Sæt ind i teksten
 # A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
 notebook-pane-put-quotation = Sæt ind som citat

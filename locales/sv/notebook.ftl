@@ -29,9 +29,6 @@ notebook-deleted = { $count ->
 notebook-redo = Gör om
 notebook-name = Namn
 notebook-write = Skriv, eller klistra in det du har hittat
-# What became of a snippet: "Used in ‹project› · quotation".
-notebook-went = Vad som blev av den
-notebook-used-in = Används i
 notebook-went-text = text
 notebook-went-quotation = citat
 notebook-went-figure = bild
@@ -236,10 +233,6 @@ notebook-filter-file-source = En fil
 notebook-filter-other = Annat
 notebook-filter-no-source = Ingen källa
 notebook-filter-unseen = Inte tittad på
-notebook-filter-use = Använda
-notebook-filter-use-all = Alla
-notebook-filter-used = Använda i ett projekt
-notebook-filter-unused = Inte använda
 notebook-filter-clear = Rensa filtren
 notebook-nothing-passes = Ingen snutt som visas passerar filtren.
 # A snippet taken in that has not been looked at: the dot before its name.
@@ -363,7 +356,6 @@ notebook-pane-unread = Snuttarna kunde inte läsas
 notebook-pane-empty = Inga snuttar än
 notebook-pane-nothing-found = Ingen snutt har de orden
 notebook-pane-drag = Dra en snutt eller en bunt bland elementen, eller in i en text.
-notebook-pane-used = Använd i det här projektet
 notebook-pane-put-into-text = Lägg in i texten
 # A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
 notebook-pane-put-quotation = Lägg in som citat

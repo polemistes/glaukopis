@@ -32,7 +32,6 @@
   import SnippetImage from './SnippetImage.svelte';
   import { firstLineEnd } from './starting';
   import TagsField from './TagsField.svelte';
-  import WentList from './WentList.svelte';
 
   interface Props {
     notebook: SnippetTree;
@@ -241,10 +240,6 @@
         {#key snippet.id}
           <SnippetFacts {notebook} {snippet} folded={snippet.kind === 'text'} />
         {/key}
-      {/if}
-
-      {#if snippet}
-        <WentList went={snippet.went} />
       {/if}
     </div>
   </div>

@@ -18,7 +18,7 @@
 
 import * as Y from 'yjs';
 import type { DocumentFormat } from '$lib/api/documents';
-import { notebookLoad } from '$lib/api/notebook';
+import { notebookLoad, snippetsLoad } from '$lib/api/notebook';
 import { projectLoad, type ProjectInfo } from '$lib/api/projects';
 import type { LabelWords } from '$lib/editor/labels';
 import { citationWordsData } from '$lib/editor/references.svelte';
@@ -327,7 +327,9 @@ class Everything {
         this.#notebookHeld = { notebook: live, revision, generation };
     } else {
       this.#notebookHeld = null;
-      const loaded = await notebookLoad();
+      // The tree of Snippets, or the notebook where no tree was made yet.
+      const tree = await snippetsLoad();
+      const loaded = tree.state || tree.updates.length ? tree : await notebookLoad();
       unapplied = await engine.readNotebook(loaded.state, loaded.updates);
     }
     if (unapplied && !this.#notebookTold) {

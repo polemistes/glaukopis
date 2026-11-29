@@ -999,7 +999,7 @@ export class SnippetTree {
   #make(
     options: NewShapedSnippet & { first?: string },
     named: boolean,
-    fill: (body: Y.XmlFragment) => void,
+    fill: (body: Y.XmlFragment, id: string) => void,
   ): string {
     const id = newId();
     const made = options.made ?? new Date().toISOString();
@@ -1015,7 +1015,7 @@ export class SnippetTree {
       });
       this.#facts(n, made, options);
       if (place.at) this.#setPlace(place.parent, id, place.at);
-      fill(n.get('body') as Y.XmlFragment);
+      fill(n.get('body') as Y.XmlFragment, id);
     });
     return id;
   }
@@ -1036,11 +1036,12 @@ export class SnippetTree {
 
   /** Makes an image snippet: an element whose text is one figure of an image of the store, which Snippets is to hold (`holdFile`). */
   addImageSnippet(image: SnippetImage, options: NewShapedSnippet = {}): string {
-    return this.#make(options, true, (body) =>
+    // The figure has the snippet's id, as a snippet made of the notebook's has.
+    return this.#make(options, true, (body, id) =>
       writeBody(body, [
         {
           kind: 'figure',
-          id: newId(),
+          id,
           file: image.hash,
           extension: image.extension,
           name: image.name,

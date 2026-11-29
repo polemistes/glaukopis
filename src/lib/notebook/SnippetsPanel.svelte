@@ -28,7 +28,6 @@
   import { editorUi } from '$lib/editor/ui.svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { openProjects } from '$lib/project/open-projects.svelte';
   import { router } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
@@ -73,7 +72,6 @@
   const searching = $derived(!!query.trim());
   const found = $derived(notebook ? notebook.find(query, { box }) : []);
   const rows = $derived(notebook ? listRows(notebook, found, { flat: searching, box, open }) : []);
-  const projectId = $derived(openProjects.all().find((o) => o.project === project)?.id);
   const boxes = $derived([
     { value: ALL, label: t('notebook-all-notes') },
     ...(notebook?.boxes ?? []).map((b) => ({ value: b.id, label: boxName(b) })),
@@ -98,11 +96,6 @@
   function toggle(id: string, opened: boolean) {
     if (opened) open.add(id);
     else open.delete(id);
-  }
-
-  /** Whether something of a snippet or a stack has gone into this project. */
-  function used(of: SnippetRecord | StackRecord): boolean {
-    return !!projectId && of.went.some((w) => w.project === projectId);
   }
 
   /**
@@ -195,7 +188,6 @@
           {rows}
           {selection}
           keepFocus
-          {used}
           onopen={goTo}
           onopenstack={(id) => toggle(id, !open.has(id))}
           ontoggle={toggle}

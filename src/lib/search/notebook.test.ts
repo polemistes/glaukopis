@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { Notebook } from '$lib/notebook/model/notebook.svelte';
+import { treeKeptNowhere } from '$lib/notebook/tree/snippets.svelte';
 import { Engine } from './engine';
 import { NO_OPTIONS, type SearchOptions } from './matching';
 import { readNotebook, searchNotebook, type NotebookFound } from './notebook';
@@ -178,5 +179,31 @@ describe('the notebook in the search through everything', () => {
     await engine.readNotebook(Y.encodeStateAsUpdate(nb.doc), []);
     expect(await engine.searchNotebook('wrath', options())).toMatchObject({ count: 5 });
     engine.close();
+  });
+});
+
+describe('the tree of Snippets in the search through everything', () => {
+  it('finds what lies under a box with nothing under it, a text by its words and an image by what was read in it', () => {
+    const tree = treeKeptNowhere();
+    const ids = tree.transact(() => {
+      const stack = tree.addStack({ name: 'Wrath' });
+      const text = tree.addTextSnippet({ name: 'On wrath', made: '2026-11-01T10:00:00.000Z' });
+      tree.addText(text, 'The wrath of Achilles is the first word.');
+      const image = tree.addImageSnippet(
+        { hash: HASH, extension: 'png', name: 'sign.png' },
+        { name: 'A sign', made: '2026-11-02T10:00:00.000Z' },
+      );
+      tree.holdFile({ hash: HASH, name: 'sign.png', extension: 'png', text: 'Wrath ahead' }, null);
+      tree.layInStack(stack, [text, image]);
+      return { stack, text, image };
+    });
+    const read = readNotebook(Y.encodeStateAsUpdate(tree.doc), []);
+    expect(read.snippets.map((s) => s.id)).toEqual([ids.image, ids.text]);
+    const result = found(searchNotebook(read, 'wrath', options()));
+    expect(new Set(result.found.map((f) => f.snippet))).toEqual(new Set([ids.text, ids.image]));
+    expect(result.found.find((f) => f.snippet === ids.image)).toMatchObject({
+      kind: 'image',
+      called: 'A sign',
+    });
   });
 });

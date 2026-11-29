@@ -9,11 +9,18 @@
  * searched with; of an image snippet (`docs/plans/snippets-and-stacks.md`,
  * stage 3), which has no text, its name and the words read in its image,
  * which the notebook keeps with the file.
+ *
+ * From stage 5 of `docs/plans/a-general-writing-program.md` Snippets is a tree
+ * of elements: what lies under a box with nothing under it is a snippet, an
+ * image snippet one whose text is one figure. A document that holds no
+ * elements is read as the notebook, as on a computer where Snippets has not
+ * yet been opened and made a tree.
  */
 
 import * as Y from 'yjs';
 import { beginsOf, firstFileName, piecesOf } from '$lib/notebook/model/pieces';
-import type { Block } from '$lib/project/model/text';
+import { inlineText, readTitle, type Block } from '$lib/project/model/text';
+import { PROJECT } from '$lib/project/model/types';
 import { around } from './everything';
 import { Matcher, type SearchOptions } from './matching';
 import { bodyPassages, joined, placeIn, type Joined, type Passage } from './passages';
@@ -94,7 +101,9 @@ export function readNotebook(state: Uint8Array | null, updates: Uint8Array[]): N
   }
   const snippets: SnippetRead[] = [];
   const files = doc.getMap<unknown>('files');
-  for (const [id, n] of doc.getMap<unknown>('notes')) {
+  const nodes = doc.getMap<unknown>('nodes');
+  if (nodes.size) readTree(nodes, files, snippets);
+  for (const [id, n] of nodes.size ? [] : doc.getMap<unknown>('notes')) {
     if (!(n instanceof Y.Map)) continue;
     const kind = n.get('kind') === 'image' ? 'image' : 'text';
     const body = n.get('body');
@@ -126,6 +135,55 @@ export function readNotebook(state: Uint8Array | null, updates: Uint8Array[]): N
   // The newest first, as the notebook lists them.
   snippets.sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1));
   return { snippets, unapplied };
+}
+
+/** The snippets of the tree of Snippets: what lies under a box with nothing under it. */
+function readTree(nodes: Y.Map<unknown>, files: Y.Map<unknown>, into: SnippetRead[]) {
+  const parentOf = new Map<string, string>();
+  const holds = new Set<string>();
+  for (const [id, n] of nodes) {
+    if (!(n instanceof Y.Map)) continue;
+    const parent = str(n.get('parent'));
+    parentOf.set(id, parent);
+    holds.add(parent);
+  }
+  /** Whether an element lies under a box, at any depth. */
+  const underBox = (id: string): boolean => {
+    let at = parentOf.get(id);
+    for (let i = 0; at && i < 1000; i++) {
+      if (parentOf.get(at) === PROJECT) return true;
+      at = parentOf.get(at);
+    }
+    return false;
+  };
+  for (const [id, n] of nodes) {
+    if (!(n instanceof Y.Map) || holds.has(id) || !underBox(id)) continue;
+    const body = n.get('body');
+    const pieces = piecesOf(body instanceof Y.XmlFragment ? body : null);
+    const title = n.get('title');
+    const name = inlineText(readTitle(title instanceof Y.XmlFragment ? title : undefined)).trim();
+    const figures = pieces.filter((p) => p.kind === 'figure');
+    const image =
+      figures.length === 1 && pieces.length === 1 && figures[0].kind === 'figure'
+        ? figures[0]
+        : null;
+    const blocks = pieces.flatMap((p) =>
+      p.kind === 'file'
+        ? [nameParagraph(p.name)]
+        : p.kind === 'figure'
+          ? [...(image ? [] : p.blocks), ...readIn(files.get(p.hash)).map(nameParagraph)]
+          : p.blocks,
+    );
+    into.push({
+      id,
+      name,
+      called: name || image?.name || beginsOf(pieces) || firstFileName(pieces),
+      kind: image ? 'image' : 'text',
+      made: str(n.get('made')),
+      title: linePassage(name),
+      body: bodyPassages(blocks),
+    });
+  }
 }
 
 /** The image of an image snippet, as the document keeps it: the file's hash and its name as it came; none where it holds none. */
