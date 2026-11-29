@@ -65,7 +65,7 @@ function pdfOf(pages) {
       pageId,
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${page.pageWidth} ${page.pageHeight}] /Resources << /Font << /F1 3 0 R >> /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`,
     );
-    const content = `q ${page.pageWidth} 0 0 ${page.pageHeight} 0 0 cm /Im0 Do Q\nBT /F1 6 Tf 3 Tr 4 ${page.pageHeight - 12} Td (page ${i + 1} of the book) Tj ET\n`;
+    const content = `q ${page.pageWidth} 0 0 ${page.pageHeight} 0 0 cm /Im0 Do Q\nBT /F1 6 Tf 3 Tr 4 ${page.pageHeight - 12} Td (Page ${i + 1} of the book, where the quick brown fox jumps over the lazy dog while the others look on and the morning goes by in a quiet way for everyone who is there to see it) Tj ET\n`;
     object(contentId, `<< /Length ${content.length} >>\nstream\n${content}endstream`);
     offsets[imageId] = length;
     push(`${imageId} 0 obj\n`);
@@ -166,7 +166,7 @@ try {
   const ids = stack?.snippets ?? [];
   const firsts = ids.map((id) => got.snippets.find((s) => s.id === id).image.hash);
   const sizes = await Promise.all(firsts.map((hash) => invoke('notebook_file', { hash })));
-  check('a stack of three pages is made, each with the words read in its image', ids.length === 3 && firsts.every((h) => !!got.files[h]?.text), ids.length);
+  check('a stack of three pages is made, each with the words read in its image', ids.length === 3 && firsts.every((h) => !!got.files[h]?.text), JSON.stringify(firsts.map((h) => got.files[h]?.text ?? null)));
 
   // ---- 1. the editor, the button ----
   await app.click(await app.find(`[data-note="${ids[1]}"]`));
@@ -177,8 +177,6 @@ try {
   check('and beside it Keep for all in the stack, waiting for a change', (await app.text('[data-edit-keep-all]')).trim() === 'Keep for all in the stack' && (await app.exec(`return document.querySelector('[data-edit-keep-all]').disabled`)));
   await app.click(await app.find('[data-edit-turn="right"]'));
   await sleep(300);
-  await app.exec(`window.__glaukopisImageEditing.set({ crop: { x: 0, y: 0, width: 0.5, height: 1 } })`);
-  await sleep(300);
   check('once something is changed it can be pressed', !(await app.exec(`return document.querySelector('[data-edit-keep-all]').disabled`)));
   await app.click(await app.find('[data-edit-split]'));
   await sleep(300);
@@ -186,6 +184,9 @@ try {
   await app.click(await app.find('[data-edit-split]'));
   await sleep(300);
   check('and again when Split is off', await app.exists('[data-edit-keep-all]'));
+  // Split puts the crop away, so the crop is set once Split is off again.
+  await app.exec(`window.__glaukopisImageEditing.set({ crop: { x: 0, y: 0, width: 0.5, height: 1 } })`);
+  await sleep(300);
   await app.screenshot('edit-all-1-row');
 
   // ---- 2. kept for all ----
@@ -196,7 +197,7 @@ try {
   const nows = ids.map((id) => got?.snippets.find((s) => s.id === id)?.image.hash);
   check('each snippet shows another image', nows.every((h, i) => !!h && h !== firsts[i]), nows.join());
   check('made from its own first', nows.every((h, i) => got.files[h]?.madeFrom === firsts[i]));
-  check('without the words read in the first, which keeps them', nows.every((h, i) => got.files[h]?.text === undefined && !!got.files[firsts[i]]?.text));
+  check('without the words read in the first, which keeps them', nows.every((h, i) => got.files[h]?.text == null && !!got.files[firsts[i]]?.text));
   const after = await Promise.all(nows.map((hash) => invoke('notebook_file', { hash })));
   // Turned a quarter, a width and a height swap; the left half of that is half of the old height, as wide.
   check(

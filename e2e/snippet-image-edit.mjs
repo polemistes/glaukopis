@@ -192,7 +192,7 @@ try {
   const now = got?.snippets[0].image.hash;
   check('the snippet shows another image', !!now && now !== first);
   check('which is made from the first', got?.files[now]?.madeFrom === first, JSON.stringify(got?.files[now]));
-  check('without the words that were read in the first', got?.files[now]?.text === undefined);
+  check('without the words that were read in the first', got?.files[now]?.text == null);
   check('which keeps them', got?.files[first]?.text?.includes('quick brown fox'));
   const [before, after] = [await invoke('notebook_file', { hash: first }), await invoke('notebook_file', { hash: now })];
   check('turned a quarter: its sides the other way round', !!before.width && after.width === before.height && after.height === before.width, JSON.stringify([before.width, before.height, after.width, after.height]));

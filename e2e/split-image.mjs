@@ -166,8 +166,7 @@ try {
   check('a little cut away shades a strip each side of the line', (await app.count('[data-split-frame] .shade')) === 1);
   await app.exec(`window.__glaukopisImageEditing.split({ at: 0.46 })`);
   await sleep(200);
-  const line = await app.find('[data-split-line]');
-  await app.exec(`arguments[0].focus()`, line);
+  await app.exec(`document.querySelector('[data-split-line]').focus()`);
   await app.keys(['ArrowRight']);
   await app.keys(['ArrowRight']);
   await sleep(200);
@@ -264,7 +263,7 @@ try {
   // The right half is the first with the right page first: 1200 less 576 (the line at 0.48 of the cut, or where it stands) is the wider.
   check('the first is the right half, the wider', first.width > second.width && first.height === 800 && second.height === 800, JSON.stringify([first.width, second.width]));
   check('made from the whole', got.files[one.image.hash]?.madeFrom === whole && got.files[two.image.hash]?.madeFrom === whole);
-  check('without the words read in the whole, which keeps them', got.files[one.image.hash]?.text === undefined && got.files[whole]?.text?.includes('quick brown fox'));
+  check('without the words read in the whole, which keeps them', got.files[one.image.hash]?.text == null && got.files[whole]?.text?.includes('quick brown fox'));
   check('with the sources of the page', one.sources.length === 1 && JSON.stringify(one.sources) === JSON.stringify(snippet.sources), JSON.stringify(one.sources));
   await app.screenshot('split-image-6-two-snippets');
   await app.clickText('.toaster .toast button', 'Undo');

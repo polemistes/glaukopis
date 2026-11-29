@@ -120,8 +120,7 @@ try {
   await app.screenshot('straighten-1-found');
 
   // ---- 3. the keys, the small arrow, the lines ----
-  const input = await app.find('[data-edit-slider="angle"] input');
-  await app.exec(`arguments[0].focus()`, input);
+  await app.exec(`document.querySelector('[data-edit-slider="angle"] input').focus()`);
   await app.keys(['ArrowRight']);
   await sleep(200);
   check('an arrow key moves it a tenth', (await slider(app)) === found + 1, `${found} then ${await slider(app)}`);
@@ -129,10 +128,10 @@ try {
   await app.screenshot('straighten-2-lines');
   await sleep(1200);
   check('and go again', !(await app.exists('[data-straight-guides]')));
-  await app.exec(`arguments[0].dispatchEvent(new Event('pointerdown', { bubbles: true }))`, input);
+  await app.exec(`document.querySelector('[data-edit-slider="angle"] input').dispatchEvent(new Event('pointerdown', { bubbles: true }))`);
   await sleep(150);
   check('held, the lines are drawn', await app.exists('[data-straight-guides]'));
-  await app.exec(`arguments[0].dispatchEvent(new Event('pointerup', { bubbles: true }))`, input);
+  await app.exec(`document.querySelector('[data-edit-slider="angle"] input').dispatchEvent(new Event('pointerup', { bubbles: true }))`);
   await sleep(150);
   check('let go, they go', !(await app.exists('[data-straight-guides]')));
   await app.click(await app.find('[data-edit-slider="angle"] [data-edit-as-it-was]'));

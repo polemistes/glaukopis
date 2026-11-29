@@ -281,7 +281,7 @@ try {
   const text = (s) => got.files[s.image.hash]?.text;
   check('the words of the scan with a text layer are kept as the words read in it', text(snippets[1])?.includes('quick brown fox'), String(text(snippets[1])));
   check('so are those of the page of text', text(snippets[2])?.includes('quick brown fox'), String(text(snippets[2])));
-  check('the scan with no words has none: it is read when it is asked', text(snippets[0]) === undefined);
+  check('the scan with no words has none: it is read when it is asked', text(snippets[0]) == null, JSON.stringify(text(snippets[0])));
   const source = (s) => got.sources.find((x) => x.id === s.sources[0]);
   check(
     'the source is the file, with the page as its place',

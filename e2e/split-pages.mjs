@@ -230,8 +230,7 @@ try {
   // ---- 3. moved, marked, the same place, large ----
   await app.click(await app.find('[data-split-pages-unsure]'));
   await sleep(300);
-  const line = await app.find(`[data-split-card="${wide}"] [data-split-line]`);
-  await app.exec(`arguments[0].focus()`, line);
+  await app.exec(`document.querySelector(arguments[0]).focus()`, `[data-split-card="${wide}"] [data-split-line]`);
   await app.keys(['Shift', 'ArrowRight']);
   await sleep(250);
   const moved = await card(app, wide);
@@ -291,8 +290,9 @@ try {
   await app.keys(['Control', 'z']);
   got = await until(() => read(app), (r) => r?.stacks.length === 1, 8000);
   check('one Undo takes the new stack away, and the old stays', got?.stacks.length === 1 && got.stacks[0].name === 'Book' && got.snippets.length === 5);
-  await app.waitFor('[data-stack-view-menu]', 8000).catch(() => {});
-  if (!(await app.exists('[data-stack-view-menu]'))) await app.go(`#/notebook`);
+  // The new stack, which was shown, is gone: the old one is opened from the column of boxes.
+  await app.waitFor(`[data-box-stack="${old.id}"]`, 8000);
+  await app.click(await app.find(`[data-box-stack="${old.id}"]`));
   await app.waitFor('[data-stack-view-menu]', 8000).catch(() => {});
   if (await app.exists('[data-stack-view-menu]')) {
     await app.click(await app.find('[data-stack-view-menu]'));

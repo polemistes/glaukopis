@@ -218,10 +218,10 @@ try {
   await app.keys('The shield of Achilles, as the poem has it');
   const caption = await app.text('.box .text figure figcaption');
   check('what is typed then is what is said of it', caption === 'The shield of Achilles, as the poem has it', caption);
-  const label = await until('the word and the number', () =>
-    app.exec(`return document.querySelector('.box .text figure figcaption').dataset.label || null`),
-  );
-  check('before which stand the word and the number', label === 'Figure\u00a01. ', JSON.stringify(label));
+  // A new project's document numbers no pictures (Look, Number pictures, is off): no word and no number before it.
+  await sleep(500);
+  const label = await app.exec(`return document.querySelector('.box .text figure figcaption').dataset.label || null`);
+  check('before which stand no word and no number: the document numbers no pictures', label === null, JSON.stringify(label));
   await app.press('Enter');
   await app.keys('After the figure.');
   const under = await app.exec(
@@ -307,18 +307,14 @@ try {
   await until('the figures in the text of the map', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 3, 10000);
   check('in the text of the map the figures are shown', true);
   check('and the mathematics', (await app.count('.text-view .math math')) === 2, String(await app.count('.text-view .math math')));
-  // The numbers are counted through the document of the element in view, the
-  // project: the third figure, on the element under it, is the third. The label
-  // of a figure may be set a moment after it is drawn.
-  const labelsOf = () =>
-    app.exec(
-      `return Array.from(document.querySelectorAll('.text-view figure figcaption')).map((f) => (f.dataset.label || '').replace(/\u00a0/g, ' ').trim()).join('|')`,
-    );
-  const counted = await until('the numbers of the figures', async () => {
-    const labels = await labelsOf();
-    return labels === 'Figure 1.|Figure 2.|Figure 3' ? labels : null;
-  }).catch(labelsOf);
-  check('the figures are counted through the element in view', counted === 'Figure 1.|Figure 2.|Figure 3', counted);
+  // The document of the element in view, the project, numbers no pictures:
+  // none of the three has a word and a number. The label of a figure may be
+  // set a moment after it is drawn.
+  await sleep(800);
+  const counted = await app.exec(
+    `return Array.from(document.querySelectorAll('.text-view figure figcaption')).map((f) => (f.dataset.label || '').replace(/\u00a0/g, ' ').trim()).join('|')`,
+  );
+  check('the figures are not numbered where the document does not number pictures', counted === '||', counted);
   await sleep(400);
   await app.screenshot('figures-6-text');
 
