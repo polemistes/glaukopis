@@ -169,12 +169,7 @@ notebook-joined = { $count } snutter er slått sammen
 
 ## Flaten
 
-notebook-surface-of-box = Flaten i boksen
-notebook-surface-not-placed = Ikke plassert ennå
-notebook-surface-empty-note = Tom snutt
 notebook-surface-new-note-here = Ny snutt her
-notebook-surface-show-all = Vis alt
-notebook-surface-link-handle = Dra til en annen snutt for å lenke dem
 
 ## Bunker (docs/plans/snippets-and-stacks.md, stage 2)
 

@@ -171,12 +171,7 @@ notebook-joined = { $count } Schnipsel zusammengeführt
 
 ## The surface
 
-notebook-surface-of-box = Fläche der Box
-notebook-surface-not-placed = Noch nicht platziert
-notebook-surface-empty-note = Leerer Schnipsel
 notebook-surface-new-note-here = Neuer Schnipsel hier
-notebook-surface-show-all = Alles zeigen
-notebook-surface-link-handle = Auf einen anderen Schnipsel ziehen, um beide zu verknüpfen
 
 ## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
 

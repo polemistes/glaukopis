@@ -169,12 +169,7 @@ notebook-joined = { $count }件のスニペットを結合しました
 
 ## The surface
 
-notebook-surface-of-box = ボックスのキャンバス
-notebook-surface-not-placed = 未配置
-notebook-surface-empty-note = 空のスニペット
 notebook-surface-new-note-here = ここに新しいスニペット
-notebook-surface-show-all = すべて表示
-notebook-surface-link-handle = ほかのスニペットにドラッグしてリンクする
 
 ## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
 

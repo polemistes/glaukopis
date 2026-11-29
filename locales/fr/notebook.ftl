@@ -175,12 +175,7 @@ notebook-joined = { $count } extraits fusionnés
 
 ## The surface
 
-notebook-surface-of-box = Surface de la boîte
-notebook-surface-not-placed = Pas encore placés
-notebook-surface-empty-note = Extrait vide
 notebook-surface-new-note-here = Nouvel extrait ici
-notebook-surface-show-all = Tout afficher
-notebook-surface-link-handle = Faire glisser vers un autre extrait pour les lier
 
 ## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
 

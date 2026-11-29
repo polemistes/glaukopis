@@ -6,3 +6,10 @@ surface-column-count = { $count ->
    *[other] { $count }
 }
 surface-has-text = Det har egen tekst, og tas ikke fra hverandre.
+surface-empty-card = Tomt
+surface-link-handle = Dra til et annet kort for å knytte dem sammen
+surface-fold = Fold sammen
+surface-unfold = Fold ut
+surface-menu = Meny
+surface-unseen = Ikke sett på
+surface-new-here = Nytt element her

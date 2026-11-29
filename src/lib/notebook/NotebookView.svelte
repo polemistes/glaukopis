@@ -94,7 +94,8 @@
   import ReadingLine from './ReadingLine.svelte';
   import StackView from './StackView.svelte';
   import StartsDialog from './StartsDialog.svelte';
-  import Surface from './surface/Surface.svelte';
+  import SurfaceView from '$lib/surface/SurfaceView.svelte';
+  import { draggedSnippets } from './dragged';
   import { takeFiles, takePasted } from './taking';
   import { aboutOf } from './whence.svelte';
 
@@ -505,6 +506,27 @@
   }
 
   /** Opens a snippet: in the list, its text; beside the surface, the snippet itself. */
+  /** Files dropped on the surface of a box: snippets of it, one step of undo, which the surface puts where they were let go. */
+  async function filesOnSurface(paths: string[], box: string): Promise<string[]> {
+    const nb = notebook;
+    if (!nb) return [];
+    nb.checkpoint();
+    const ids = await takeFiles(nb, paths, box);
+    nb.checkpoint();
+    return ids;
+  }
+
+  /** A new snippet of a box, put at a point of its surface, opened to be written. */
+  function newSnippetAt(box: string, at: { x: number; y: number }) {
+    const nb = notebook;
+    if (!nb) return;
+    nb.checkpoint();
+    const id = nb.addTextSnippet({ box, at, about: aboutOf('written') });
+    nb.checkpoint();
+    selection.only(id);
+    openSnippet(id);
+  }
+
   function openSnippet(id: string) {
     looked(id);
     if (mode === 'surface') {
@@ -938,16 +960,23 @@
           {:else if mode === 'surface' && inView !== null}
             {#key inView}
               {@const box = inView}
-              <Surface
-                {notebook}
-                {box}
+              <SurfaceView
+                project={notebook.project}
+                at={box}
                 bind:selection={selection.ids}
                 camera={pageView.cameraOf(box)}
                 oncamera={(camera) => pageView.setCamera(box, camera)}
+                onenter={openStack}
                 onopen={openSnippet}
-                onopenstack={openStack}
                 ondelete={remove}
-                oncontext={(event, ids) => context(event, ids, 'surface')}
+                onmenu={(event, ids) => context(event, ids, 'surface')}
+                onfiles={(paths) => filesOnSurface(paths, box)}
+                onnew={(at) => newSnippetAt(box, at)}
+                newLabel={t('notebook-surface-new-note-here')}
+                nameless={t('notebook-stack')}
+                ongather={(ids) => makeStack(ids, 'surface')}
+                onjoin={(ids) => joinSnippets(ids, 'surface')}
+                dragged={(payload) => draggedSnippets(payload)}
               />
             {/key}
           {:else if rows.length}

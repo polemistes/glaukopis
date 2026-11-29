@@ -1,10 +1,9 @@
 <script lang="ts">
   /**
-   * The pieces of a snippet, each drawn as the text draws it: words of its own,
-   * a passage taken with its source under it, a picture with what is said
-   * of it, a file; on the card of the surface (`surface/`). A snippet is
-   * dragged whole, never a piece of it (stage 4 of
-   * `docs/plans/snippets-and-stacks.md`).
+   * The pieces of the text of an element, each drawn as the text draws it:
+   * words, a picture with what is said of it, a file; on its card on a
+   * surface (`SurfaceCard.svelte`). A card is dragged whole, never a piece of
+   * it (stage 4 of `docs/plans/snippets-and-stacks.md`).
    */
   import { showFormula } from '$lib/figures/math.svelte';
   import { pictures, showPicture } from '$lib/figures/pictures.svelte';
@@ -12,14 +11,11 @@
   import { newTextLanguage } from '$lib/i18n';
   import { blocksHtml } from '$lib/project/model/html';
   import { inlineText } from '$lib/project/model/text';
-  import HeldFile from './HeldFile.svelte';
-  import type { SnippetTree } from './tree/snippets.svelte';
-  import type { SnippetRecord, Piece } from './model/types';
-  import { sourceLabel } from './sources';
+  import HeldFile from '$lib/notebook/HeldFile.svelte';
+  import type { Piece } from '$lib/notebook/model/types';
 
   interface Props {
-    notebook: SnippetTree;
-    snippet: SnippetRecord;
+    pieces: Piece[];
     /**
      * Its pictures as wide as what it is drawn in, each whole: on a card
      * that can be made larger. Else they are small, as in a list.
@@ -27,7 +23,7 @@
     wide?: boolean;
   }
 
-  let { notebook, snippet, wide = false }: Props = $props();
+  let { pieces, wide = false }: Props = $props();
 
   /** The text of a piece of words, as the text draws it. */
   function htmlOf(piece: Piece): string {
@@ -39,13 +35,6 @@
     if (piece.kind !== 'figure') return '';
     const figure = piece.blocks[0];
     return figure?.kind === 'figure' ? inlineText(figure.caption).trim() || figure.alt : '';
-  }
-
-  /** The source of a passage, in a line. */
-  function sourceOf(piece: Piece): string {
-    if (piece.kind !== 'passage') return '';
-    const id = notebook.passages.get(piece.passage)?.source;
-    return sourceLabel(id ? (notebook.sources.get(id) ?? null) : null);
   }
 
   /** Formulas and pictures in what was drawn as HTML are given what they are shown as. */
@@ -71,7 +60,7 @@
 </script>
 
 <div class="pieces">
-  {#each snippet.pieces as piece, index (`${piece.kind}-${piece.from}`)}
+  {#each pieces as piece, index (`${piece.kind}-${piece.from}`)}
     <div class="piece {piece.kind}" data-piece={index}>
       {#if piece.kind === 'figure'}
         {@const said = saidOf(piece)}
@@ -94,10 +83,6 @@
       {:else}
         {@const html = htmlOf(piece)}
         <div class="prose static" use:shown={html}>{@html html}</div>
-        {#if piece.kind === 'passage'}
-          {@const source = sourceOf(piece)}
-          <div class="source truncate" title={source}>{source}</div>
-        {/if}
       {/if}
     </div>
   {/each}
@@ -124,12 +109,6 @@
   .passage .prose {
     padding-left: 9px;
     border-left: 2px solid var(--line-strong);
-  }
-  .source {
-    padding-left: 11px;
-    margin-top: 2px;
-    font-size: var(--text-xs);
-    color: var(--ink-4);
   }
   .picture {
     height: 96px;

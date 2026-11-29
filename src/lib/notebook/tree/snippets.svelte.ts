@@ -52,7 +52,7 @@ import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
 import { blocksText, fillTitle } from '$lib/project/model/text';
 import { PROJECT, type LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
-import { USUAL_HEIGHT } from '../surface/geometry';
+import { USUAL_HEIGHT } from '$lib/surface/layout';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
 import { nameFor, Names } from '../model/names';
 import type {
@@ -1472,15 +1472,7 @@ export class SnippetTree {
   }
 
   #setCard(id: string, which: 'width' | 'height', to: number | null) {
-    const n = this.project.yNodes.get(id);
-    const now = this.project.node(id)?.card;
-    if (!n || !now || now[which] === to) return;
-    const next = { ...now, [which]: to };
-    const kept = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== null));
-    this.transact(() => {
-      if (Object.keys(kept).length) n.set('card', kept);
-      else n.delete('card');
-    });
+    this.project.setCardSize(id, which, to);
   }
 
   /** Where a snippet cut from this one is put: to the right of its card, at the same height; none where it is not put itself. */

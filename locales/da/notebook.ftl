@@ -171,12 +171,7 @@ notebook-joined = { $count } udklip slået sammen
 
 ## The surface
 
-notebook-surface-of-box = Boksens flade
-notebook-surface-not-placed = Endnu ikke placeret
-notebook-surface-empty-note = Tomt udklip
 notebook-surface-new-note-here = Nyt udklip her
-notebook-surface-show-all = Vis alle
-notebook-surface-link-handle = Træk til et andet udklip for at forbinde dem
 
 ## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
 

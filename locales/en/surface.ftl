@@ -10,3 +10,13 @@ surface-column-count = { $count ->
 }
 # Ctrl+Shift+G on an element with text of its own, which taking it apart would lose.
 surface-has-text = It has text of its own, and is not taken apart.
+# A card with neither name nor text.
+surface-empty-card = Empty
+surface-link-handle = Drag to another card to associate them
+surface-fold = Fold
+surface-unfold = Unfold
+surface-menu = Menu
+# The dot at the corner of a card taken in and not yet looked at.
+surface-unseen = Not looked at
+# The menu of the ground of a surface.
+surface-new-here = New element here

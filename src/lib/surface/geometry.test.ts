@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_GAP } from '../model/places';
+const CARD_GAP = 24;
 import {
   bandOf,
   boundsOf,

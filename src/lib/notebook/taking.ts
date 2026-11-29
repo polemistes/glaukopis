@@ -27,6 +27,8 @@ import {
   type ForFiles,
 } from './collecting';
 import type { Snippets } from './tree/snippets.svelte';
+import type { Project } from '$lib/project/model/project.svelte';
+import { intoLibraryOf } from '$lib/pictures/library';
 import type { NewSource, Way } from './model/types';
 import { aboutOf } from './whence.svelte';
 
@@ -59,11 +61,13 @@ export function fileSourceOf(taken: NotebookFile): NewSource {
  * file an image snippet shows.
  */
 export function holdTaken(
-  notebook: Snippets,
+  of: Project | Snippets,
   taken: NotebookFile,
   source: string | null,
   text?: string,
 ) {
+  // Snippets holds its files through its project, as any tree does.
+  const notebook = 'project' in of ? of.project : of;
   notebook.transact(() => {
     const { file, shown } = taken;
     const apart = shown && shown.hash !== file.hash;
@@ -217,6 +221,83 @@ export async function takeFiles(
   const { ids, others } = snippetsOfFiles(notebook, await sorted(taken.files), 'file', box, (f) =>
     notebook.addSource(fileSourceOf(f)),
   );
+  sayProblems(taken.problems);
+  if (others.length) void putInFiles(others);
+  return ids;
+}
+
+/**
+ * Files of this computer dropped on the surface of an element of any tree,
+ * each that is text or an image an element under it, as Snippets makes them
+ * (`takeFiles`), with the file as its source and not yet looked at; in a
+ * project the files are among the library's, as its pictures are
+ * (`pictures/library.ts`). Any other file is put in Files. One step of undo.
+ * Gives the ids of the elements, in the order of the files.
+ */
+export async function elementsOfFiles(
+  project: Project,
+  paths: string[],
+  under: string,
+): Promise<string[]> {
+  if (!paths.length) return [];
+  let taken: Awaited<ReturnType<typeof notebookTakeFiles>>;
+  try {
+    taken = await notebookTakeFiles(paths);
+  } catch (error) {
+    notifyError(t('notebook-files-not-taken'), error);
+    return [];
+  }
+  const files = await sorted(taken.files);
+  await intoLibraryOf(
+    project,
+    files.flatMap((f) =>
+      f.kind === 'image' ? [f.file.file.hash, ...(f.file.shown ? [f.file.shown.hash] : [])] : [],
+    ),
+  );
+  const now = Date.now();
+  const others: ForFiles[] = [];
+  project.checkpoint();
+  const ids = project.transact(() =>
+    files.flatMap((f, i): string[] => {
+      if (f.kind === 'other') {
+        others.push(forFiles(f.file));
+        return [];
+      }
+      const made = new Date(now + files.length - 1 - i).toISOString();
+      const source = project.addSource(fileSourceOf(f.file));
+      const facts = { seen: false, sources: [source] };
+      if (f.kind === 'text') {
+        const words = plainLines(f.words);
+        return [
+          project.addWords(
+            words,
+            { under },
+            { ...facts, made, first: words, about: aboutOf('file') },
+          ),
+        ];
+      }
+      holdTaken(project, f.file, source);
+      const shown = figureOf(f.file.shown!);
+      return [
+        project.addPicture(
+          {
+            hash: shown.hash,
+            extension: shown.extension,
+            name: shown.name,
+            ...(shown.alt ? { alt: shown.alt } : {}),
+          },
+          { under },
+          {
+            ...facts,
+            name: f.file.file.name,
+            made: madeOfFile(f.file, made),
+            about: aboutOf('file', aboutOfFile(f.file)),
+          },
+        ),
+      ];
+    }),
+  );
+  project.checkpoint();
   sayProblems(taken.problems);
   if (others.length) void putInFiles(others);
   return ids;

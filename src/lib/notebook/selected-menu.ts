@@ -24,8 +24,7 @@ import { pictureItems } from '$lib/pictures/items';
 import type { SnippetTree } from './tree/snippets.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
-import { surfaceOrder } from './surface/columns';
-import { edgeOf, partSnippets, partStacks } from './surface/strip';
+import { surfaceOrderOf } from '$lib/surface/order';
 
 /** What the page does for the menu. */
 export interface Actions {
@@ -56,19 +55,9 @@ export function oneStack(notebook: SnippetTree, ids: readonly string[]): string 
   return ids.length === 1 && notebook.stacks.has(ids[0]) ? ids[0] : null;
 }
 
-/**
- * What is on the surface of a box in the order it is read (`surfaceOrder`):
- * what lies on the ground from the top down and from left to right, each
- * stack followed by what it holds, then what stands at its edge.
- */
+/** What is on the surface of a box in the order it is read (`surface/order.ts`). */
 export function surfaceReadOrder(notebook: SnippetTree, box: string): string[] {
-  const snippets = partSnippets(notebook.list, box);
-  const stacks = partStacks(notebook.stacks.values(), box);
-  return surfaceOrder(
-    [...snippets.placed, ...stacks.placed],
-    edgeOf(snippets.unplaced, stacks.unplaced).map((e) => e.id),
-    notebook.stacks,
-  );
+  return surfaceOrderOf(notebook.project, box);
 }
 
 /** What the message says once these are deleted, with Undo. */

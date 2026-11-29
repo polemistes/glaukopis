@@ -179,12 +179,7 @@ notebook-joined = { $count } snippets joined
 
 ## The surface
 
-notebook-surface-of-box = Surface of the box
-notebook-surface-not-placed = Not yet placed
-notebook-surface-empty-note = Empty snippet
 notebook-surface-new-note-here = New snippet here
-notebook-surface-show-all = Show all
-notebook-surface-link-handle = Drag to another snippet to link them
 
 ## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
 

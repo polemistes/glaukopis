@@ -9,7 +9,8 @@ import {
   laySurface,
   LONG,
   PAD,
-  rowIndexAt,
+  readOrder,
+  rowPlaceAt,
   STEP,
   USUAL_HEIGHT,
   type SurfaceSource,
@@ -108,9 +109,41 @@ describe('the surface of an element', () => {
 
   it('finds the place in the row nearest a point', () => {
     const laid = laySurface(source());
-    expect(rowIndexAt(laid.tops, -10)).toBe(0);
-    expect(rowIndexAt(laid.tops, CARD + 2 * PAD + APART + 10)).toBe(1);
-    expect(rowIndexAt(laid.tops, 5000)).toBe(3);
+    expect(rowPlaceAt(laid.tops, { x: -10, y: 0 }).index).toBe(0);
+    expect(rowPlaceAt(laid.tops, { x: CARD + 2 * PAD + APART + 10, y: 0 }).index).toBe(1);
+    expect(rowPlaceAt(laid.tops, { x: 5000, y: 0 }).index).toBe(3);
+  });
+
+  it('wraps the row in lines of no more than eight', () => {
+    const top = Array.from({ length: 10 }, (_, i) => `c${i}`);
+    const laid = laySurface({
+      top,
+      under: () => [],
+      placed: () => null,
+      heightOf: () => 100,
+    });
+    const ys = laid.tops.map((t) => t.at.y);
+    expect(new Set(ys.slice(0, 8)).size).toBe(1);
+    expect(ys[8]).toBe(ys[0] + 100 + APART);
+    expect(laid.tops[8].at.x).toBe(laid.tops[0].at.x);
+    // The place nearest a point in the second line is counted among the whole row.
+    expect(rowPlaceAt(laid.tops, { x: -10, y: ys[8] + 10 }).index).toBe(8);
+  });
+
+  it('reads what was placed from the top down and from the left, then the row, each with what it holds', () => {
+    const at: Record<string, { x: number; y: number }> = {
+      b: { x: 400, y: 10 },
+      a: { x: 0, y: 0 },
+      c: { x: 0, y: 300 },
+    };
+    const tree: Record<string, string[]> = { top: ['c', 'b', 'a', 'd'], a: ['a1'] };
+    const laid = laySurface({
+      top: tree.top,
+      under: (id) => tree[id] ?? [],
+      placed: (id) => at[id] ?? null,
+      heightOf: () => 100,
+    });
+    expect(readOrder(laid, (id) => tree[id] ?? [])).toEqual(['a', 'a1', 'b', 'c', 'd']);
   });
 
   it('counts what stands under an element at every depth', () => {

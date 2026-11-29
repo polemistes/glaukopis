@@ -1,45 +1,47 @@
 <script lang="ts">
   /**
-   * A snippet as a card on the surface of its box: its name where it has one,
-   * and its pieces as the document pane's card draws them
-   * (`SnippetPieces.svelte`), its pictures as wide as the card. It is as wide
-   * as it was made, and as high as what it holds: up to some twenty-two
-   * lines where it was given no height, else up to the height it was given;
-   * under that it is cut with a fade. Its right edge makes it wider or
-   * narrower, its lower edge shows more or less of the snippet, the corner
-   * between them does both, and two presses on any of them give back the
-   * usual; the handle at its foot draws a link. In a stack's column it is
-   * as wide as the column, and only its lower edge is dragged. Its height is
-   * measured with the others of the surface, together (`measuring`). What a
-   * press means is the surface's (`Surface.svelte`).
+   * An element with nothing under it, as a card on a surface (records 0103
+   * and 0143; one card for every tree from stage 8 of
+   * `docs/plans/a-general-writing-program.md`): its name where it has one,
+   * and its text as its pieces are drawn (`CardPieces.svelte`), its pictures
+   * as wide as the card. It is as wide as it was made, and as high as what it
+   * holds: up to some twenty-two lines where it was given no height, else up
+   * to the height it was given; under that it is cut with a fade. Its right
+   * edge makes it wider or narrower, its lower edge shows more or less of
+   * it, the corner between them does both, and two presses on any of them
+   * give back the usual; the handle at its foot draws an association. In a
+   * column it is as wide as the column, and only its lower edge is dragged.
+   * Its height is measured with the others of the surface, together
+   * (`measuring`). What a press means is the surface's (`SurfaceView.svelte`).
    */
   import { t } from '$lib/i18n';
-  import type { SnippetTree } from '../tree/snippets.svelte';
+  import { piecesOf } from '$lib/notebook/model/pieces';
   import type { Measuring } from '$lib/project/diagram/measuring';
-  import type { SnippetRecord, Point } from '../model/types';
-  import SnippetPieces from '../SnippetPieces.svelte';
+  import type { Project } from '$lib/project/model/project.svelte';
+  import CardPieces from './CardPieces.svelte';
   import type { CardEdge } from './geometry';
+  import type { Point } from './layout';
 
   interface Props {
-    notebook: SnippetTree;
-    snippet: SnippetRecord;
+    project: Project;
+    id: string;
     /** Where its top left corner is shown, and how wide: while it is moved or made wider, not yet as kept. */
     at: Point;
     width: number;
     /** The most it is high; none where it is as high as what it holds, up to the usual. */
     height: number | null;
     selected: boolean;
-    /** A link being drawn would end here. */
+    /** An association being drawn would end here. */
     target: boolean;
     /** It is being moved. */
     moving: boolean;
-    /** It stands in a stack's column, as wide as the column. */
+    /** It stands in a column, as wide as the column. */
     inColumn?: boolean;
-    domId: string;
     /** What measures the cards of the surface together, once they are drawn. */
     measuring: Measuring;
     onpress: (event: PointerEvent, id: string) => void;
     onopen: (id: string) => void;
+    onmenu: (event: MouseEvent, id: string) => void;
     /** An edge or the corner pressed, to be dragged. */
     onresize: (event: PointerEvent, id: string, edge: CardEdge) => void;
     /** Two presses on an edge or the corner: the usual again. */
@@ -48,8 +50,8 @@
   }
 
   let {
-    notebook,
-    snippet,
+    project,
+    id,
     at,
     width,
     height,
@@ -57,10 +59,10 @@
     target,
     moving,
     inColumn = false,
-    domId,
     measuring,
     onpress,
     onopen,
+    onmenu,
     onresize,
     onusual,
     onlinkstart,
@@ -72,12 +74,19 @@
   /** Whether it holds more than it is shown to. */
   let cut = $state(false);
 
-  const empty = $derived(!snippet.name && !snippet.pieces.length);
+  const node = $derived(project.node(id));
+  /** The pieces of its text, read anew when the element is. */
+  const pieces = $derived.by(() => {
+    void node;
+    return piecesOf(project.fragment(id, 'body'));
+  });
+  const name = $derived(node?.title ?? '');
+  const empty = $derived(!name && !pieces.length);
 
   // Its height told with the others whenever it changes, pictures that arrive too.
   $effect(() => {
     if (!card) return;
-    return measuring.watch(snippet.id, card);
+    return measuring.watch(id, card);
   });
 
   // Whether what it holds is cut, which is its own and tells nothing.
@@ -119,7 +128,6 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
 <div
   bind:this={card}
-  id={domId}
   class="card"
   class:selected
   class:target
@@ -128,27 +136,32 @@
   class:sized={height !== null}
   role="option"
   aria-selected={selected}
-  aria-label={snippet.name || snippet.begins || t('notebook-surface-empty-note')}
-  data-card={snippet.id}
+  aria-label={name || t('project-untitled')}
+  data-card={id}
   style:transform="translate({at.x}px, {at.y}px)"
   style:width="{width}px"
   style:max-height={height === null ? undefined : `${height}px`}
-  onpointerdown={(e) => onpress(e, snippet.id)}
+  onpointerdown={(e) => onpress(e, id)}
+  oncontextmenu={(e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onmenu(e, id);
+  }}
   ondblclick={(e) => {
     e.stopPropagation();
-    onopen(snippet.id);
+    onopen(id);
   }}
 >
-  {#if !snippet.seen}<span class="unseen" title={t('notebook-unseen')} data-unseen></span>{/if}
-  {#if snippet.name}
-    <div class="name">{snippet.name}</div>
+  {#if node && !node.seen}<span class="unseen" title={t('surface-unseen')} data-unseen></span>{/if}
+  {#if name}
+    <div class="name">{name}</div>
   {/if}
   <div bind:this={frame} class="frame" class:cut>
     <div bind:this={inner}>
       {#if empty}
-        <div class="empty">{t('notebook-surface-empty-note')}</div>
-      {:else if snippet.pieces.length}
-        <SnippetPieces {notebook} {snippet} wide />
+        <div class="empty">{t('surface-empty-card')}</div>
+      {:else if pieces.length}
+        <CardPieces {pieces} wide />
       {/if}
     </div>
   </div>
@@ -161,22 +174,22 @@
       data-card-corner={edge === 'corner' ? '' : undefined}
       onpointerdown={(e) => {
         e.stopPropagation();
-        onresize(e, snippet.id, edge);
+        onresize(e, id, edge);
       }}
       ondblclick={(e) => {
         e.stopPropagation();
-        onusual(snippet.id, edge);
+        onusual(id, edge);
       }}
     ></span>
   {/each}
   <span
     class="link-handle"
     role="presentation"
-    title={t('notebook-surface-link-handle')}
+    title={t('surface-link-handle')}
     data-link-handle
     onpointerdown={(e) => {
       e.stopPropagation();
-      onlinkstart(e, snippet.id);
+      onlinkstart(e, id);
     }}
   ></span>
 </div>
@@ -203,7 +216,7 @@
   .card.in-column {
     box-shadow: none;
   }
-  /* A snippet taken in and not yet looked at: a dot at the corner of its card. */
+  /* An element taken in and not yet looked at: a dot at the corner of its card. */
   .unseen {
     position: absolute;
     top: -5px;
@@ -244,7 +257,7 @@
     overflow: hidden;
     border-radius: 0 0 var(--radius-m) var(--radius-m);
   }
-  /* Given no height: some twenty-two lines of the text of a snippet (14px, at 1.45). */
+  /* Given no height: some twenty-two lines of a text (14px, at 1.45). */
   .card:not(.sized) .frame {
     max-height: calc(22 * 1.45 * 14px);
   }
@@ -272,7 +285,7 @@
     width: 10px;
     cursor: ew-resize;
   }
-  /* The lower edge, which shows more or less of the snippet. */
+  /* The lower edge, which shows more or less of the text. */
   .edge-bottom {
     position: absolute;
     left: 0;

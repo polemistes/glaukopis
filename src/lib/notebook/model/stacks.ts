@@ -34,7 +34,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
-import { USUAL_HEIGHT } from '../surface/geometry';
+import { USUAL_HEIGHT } from '$lib/surface/layout';
 import { FIRST_BOX } from './boxes';
 import { linksTouching } from './links';
 import type { Notebook } from './notebook.svelte';

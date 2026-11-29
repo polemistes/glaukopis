@@ -1,17 +1,17 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { SnippetTree } from '../tree/snippets.svelte';
+import type { SnippetTree } from '$lib/notebook/tree/snippets.svelte';
 
 // The surface is mounted and pressed, so with the browser's Svelte: the
 // tests otherwise run with the server's, in which nothing is followed.
 vi.mock(
   'svelte',
   // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
-  () => import('../../../../node_modules/svelte/src/index-client.js'),
+  () => import('../../../node_modules/svelte/src/index-client.js'),
 );
 vi.mock(
   'svelte/reactivity',
   // @ts-expect-error: the same.
-  () => import('../../../../node_modules/svelte/src/reactivity/index-client.js'),
+  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
 );
 
 globalThis.ResizeObserver ??= class {
@@ -21,10 +21,10 @@ globalThis.ResizeObserver ??= class {
 };
 
 const { flushSync, mount, unmount } = await import('svelte');
-const { treeKeptNowhere } = await import('../tree/snippets.svelte');
-const { FIRST_BOX } = await import('../model/boxes');
+const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
+const { FIRST_BOX } = await import('$lib/notebook/model/boxes');
 const { menuState } = await import('$lib/ui/menu.svelte');
-const { default: Surface } = await import('./Surface.svelte');
+const { default: SurfaceView } = await import('./SurfaceView.svelte');
 
 type NotebookType = InstanceType<typeof SnippetTree>;
 
@@ -48,7 +48,8 @@ afterEach(() => {
 });
 
 /**
- * The surface of the first box, looked at with the origin of the surface in
+ * The surface of the first box of Snippets, given what Snippets' page gives
+ * it (`NotebookView.svelte`), looked at with the origin of the surface in
  * the middle of the viewport at the actual size: a point of the surface is
  * at (500 + x, 400 + y) in the window.
  */
@@ -63,11 +64,11 @@ function setUp(fill: (nb: NotebookType) => void) {
   const deleted: string[][] = [];
   const context: string[][] = [];
   const target = document.body.appendChild(document.createElement('div'));
-  const surface = mount(Surface, {
+  const surface = mount(SurfaceView, {
     target,
     props: {
-      notebook: nb,
-      box: FIRST_BOX,
+      project: nb.project,
+      at: FIRST_BOX,
       get selection() {
         return selection;
       },
@@ -76,9 +77,16 @@ function setUp(fill: (nb: NotebookType) => void) {
       },
       camera: { cx: 0, cy: 0, k: 1 },
       onopen: (id: string) => opened.push(id),
-      onopenstack: (id: string) => openedAlone.push(id),
+      onenter: (id: string) => openedAlone.push(id),
       ondelete: (ids: string[]) => deleted.push(ids),
-      oncontext: (_e: MouseEvent, ids: string[]) => context.push(ids),
+      onmenu: (_e: MouseEvent, ids: string[]) => context.push(ids),
+      onnew: (at: { x: number; y: number }) => {
+        const id = nb.addTextSnippet({ box: FIRST_BOX, at });
+        selection = [id];
+        opened.push(id);
+      },
+      newLabel: 'New snippet here',
+      nameless: 'Stack',
     },
   });
   flushSync();
@@ -122,14 +130,14 @@ function key(el: HTMLElement, k: string, more: KeyboardEventInit = {}) {
   flushSync();
 }
 
-describe('the surface of a box', () => {
-  it('shows the cards put, the snippets not yet put in the strip, newest on top, and draws only what the view shows', () => {
+describe('the one surface, as the surface of a box of Snippets', () => {
+  it('shows the cards put, those not yet put in the row under them in the order of the tree, and draws only what the view shows', () => {
     const s = setUp((nb) => {
       nb.addSnippet({ name: 'Owls', at: { x: 0, y: 0 }, made: '2026-01-01T00:00:00.000Z' });
       nb.addSnippet({ at: { x: 300, y: 0 }, made: '2026-01-02T00:00:00.000Z' });
       nb.addSnippet({
         name: 'Far off',
-        at: { x: 9000, y: 9000 },
+        at: { x: 9000, y: 0 },
         made: '2026-01-03T00:00:00.000Z',
       });
       nb.addSnippet({ name: 'Older', made: '2026-01-04T00:00:00.000Z' });
@@ -143,22 +151,17 @@ describe('the surface of a box', () => {
     const names = Array.from(s.target.querySelectorAll('[data-card]')).map((c) =>
       c.getAttribute('aria-label'),
     );
-    expect(names).toEqual(['Owls', 'Empty snippet']);
-    expect(s.target.querySelector('[data-card] .empty')?.textContent).toBe('Empty snippet');
-    const strip = s.target.querySelector('[data-strip]')!;
-    expect(strip.querySelector('.heading')?.textContent).toBe('Not yet placed');
-    expect(
-      Array.from(strip.querySelectorAll('[data-unplaced] .title')).map((t) => t.textContent),
-    ).toEqual(['Newer', 'Older']);
+    expect(names).toEqual(['Untitled', 'Owls', 'Newer', 'Older']);
+    expect(s.target.querySelector('[data-card] .empty')?.textContent).toBe('Empty');
+    expect(s.target.querySelector('[data-strip]')).toBeNull();
+    // The row stands under what was put, from its left, in the order of the tree.
+    const at = (id: string) => s.card(id)!.style.transform;
+    const newer = s.nb.list.find((n) => n.name === 'Newer')!.id;
+    const older = s.nb.list.find((n) => n.name === 'Older')!.id;
+    expect(at(newer)).toBe('translate(0px, 184px)');
+    expect(at(older)).toBe('translate(312px, 184px)');
     // A card is as wide as it was made, else as wide as usual.
     expect(s.card(s.nb.list.find((n) => n.name === 'Owls')!.id)!.style.width).toBe('280px');
-  });
-
-  it('shows no strip where every snippet is put', () => {
-    const s = setUp((nb) => {
-      nb.addSnippet({ name: 'Owls', at: { x: 0, y: 0 } });
-    });
-    expect(s.target.querySelector('[data-strip]')).toBeNull();
   });
 
   it('selects a card pressed, more with Ctrl, all with Ctrl+A, none with Escape', () => {
@@ -355,7 +358,7 @@ describe('the surface of a box', () => {
     );
     flushSync();
     const items = menuState.current!.items as { label?: string; action?: () => void }[];
-    expect(items.map((i) => i.label).filter(Boolean)).toEqual(['New snippet here', 'Show all']);
+    expect(items.map((i) => i.label).filter(Boolean)).toEqual(['New snippet here', 'Show it all']);
     items[0].action!();
     flushSync();
     const snippet = s.nb.list[0];
@@ -380,7 +383,7 @@ describe('the surface of a box', () => {
     expect(s.context[1].sort()).toEqual([a, b].sort());
   });
 
-  it('selects with Shift every card from the one pressed last, as they are read, the strip after them', () => {
+  it('selects with Shift every card from the one pressed last, as they are read, the row after them', () => {
     let a = '';
     let b = '';
     let c = '';
@@ -396,13 +399,13 @@ describe('the surface of a box', () => {
     pointer(s.card(c)!, 'pointerdown', 510, 710, { shiftKey: true });
     pointer(s.card(c)!, 'pointerup', 510, 710, { shiftKey: true });
     expect(s.selection()).toEqual([a, b, c]);
-    // In the strip too, from the same place.
-    const item = s.target.querySelector<HTMLElement>(`[data-unplaced="${d}"]`)!;
-    pointer(item, 'pointerdown', 20, 20, { shiftKey: true });
-    pointer(item, 'pointerup', 20, 20, { shiftKey: true });
+    // In the row too, from the same place: it stands under what was put.
+    const item = s.card(d)!;
+    pointer(item, 'pointerdown', 510, 400 + 484 + 10, { shiftKey: true });
+    pointer(item, 'pointerup', 510, 400 + 484 + 10, { shiftKey: true });
     expect(s.selection()).toEqual([a, b, c, d]);
     // Ctrl takes one away, and a press without a key selects one alone.
-    pointer(item, 'pointerdown', 20, 20, { ctrlKey: true });
+    pointer(item, 'pointerdown', 510, 400 + 484 + 10, { ctrlKey: true });
     expect(s.selection()).toEqual([a, b, c]);
     pointer(s.card(b)!, 'pointerdown', 910, 410);
     pointer(s.card(b)!, 'pointerup', 910, 410);
@@ -425,7 +428,8 @@ describe('the surface of a box', () => {
     });
     const column = s.column(outer)!;
     expect(column.querySelector('.name')!.textContent).toBe('Owls');
-    expect(column.querySelector('[data-stack-count]')!.textContent).toBe('3');
+    // How many it holds at every depth: the stack in it is counted with what it holds.
+    expect(column.querySelector('[data-stack-count]')!.textContent).toBe('4');
     expect(s.column(inner)!.querySelector('.name')!.textContent).toBe('Stack');
     // Laid where the first lay: its head, then its cards one under another, then the stack in it set in.
     expect(column.style.transform).toBe('translate(0px, 0px)');
@@ -518,7 +522,7 @@ describe('the surface of a box', () => {
     expect(s.nb.snippet(a)!.in).toBeNull();
   });
 
-  it('moves a stack whole by its head, and shows stacks not placed in the strip with their counts', () => {
+  it('moves a stack whole by its head, and shows stacks not placed in the row with their counts', () => {
     let a = '';
     let stack = '';
     let waiting = '';
@@ -534,9 +538,8 @@ describe('the surface of a box', () => {
     pointer(head, 'pointerup', 610, 460);
     expect(s.nb.stacks.get(stack)!.at).toEqual({ x: 100, y: 50 });
     expect(s.nb.snippet(a)!.in).toBe(stack);
-    const item = s.target.querySelector<HTMLElement>(`[data-unplaced="${waiting}"]`)!;
-    expect(item.hasAttribute('data-unplaced-stack')).toBe(true);
-    expect(item.querySelector('.title')!.textContent).toBe('Later');
-    expect(item.querySelector('.count')!.textContent).toBe('2');
+    const column = s.column(waiting)!;
+    expect(column.querySelector('.name')!.textContent).toBe('Later');
+    expect(column.querySelector('[data-stack-count]')!.textContent).toBe('2');
   });
 });

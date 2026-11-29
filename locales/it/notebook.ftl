@@ -183,12 +183,7 @@ notebook-joined = { $count ->
 
 ## The surface
 
-notebook-surface-of-box = Tavolo della scatola
-notebook-surface-not-placed = Non ancora collocati
-notebook-surface-empty-note = Ritaglio vuoto
 notebook-surface-new-note-here = Nuovo ritaglio qui
-notebook-surface-show-all = Mostra tutto
-notebook-surface-link-handle = Trascina su un altro ritaglio per collegarli
 
 ## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
 

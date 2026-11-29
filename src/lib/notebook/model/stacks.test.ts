@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { USUAL_HEIGHT } from '../surface/geometry';
+import { USUAL_HEIGHT } from '$lib/surface/layout';
 import { FIRST_BOX } from './boxes';
 import { Notebook } from './notebook.svelte';
 import { CARD_GAP } from './places';

@@ -171,12 +171,7 @@ notebook-joined = { $count } snuttar er slått saman
 
 ## The surface
 
-notebook-surface-of-box = Flata i boksen
-notebook-surface-not-placed = Ikkje plassert enno
-notebook-surface-empty-note = Tom snutt
 notebook-surface-new-note-here = Ny snutt her
-notebook-surface-show-all = Vis alt
-notebook-surface-link-handle = Dra til ein annan snutt for å lenkje dei saman
 
 ## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
 

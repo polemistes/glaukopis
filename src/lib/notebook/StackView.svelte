@@ -26,7 +26,6 @@
   import { draggedSnippets } from './dragged';
   import { boxName, stackName, type SnippetSelection } from './page.svelte';
   import SnippetList from './SnippetList.svelte';
-  import { droppedBefore } from './surface/columns';
 
   interface Props {
     notebook: SnippetTree;
@@ -80,6 +79,16 @@
     ...stack.snippets.map((id) => ({ id, kind: 'snippet' as const })),
     ...stack.stacks.map((id) => ({ id, kind: 'stack' as const })),
   ]);
+  /**
+   * Before which of what it holds what is dropped at a place of it goes, as
+   * `putInStack` takes it: snippets before the next snippet after the place,
+   * or at the end of the snippets; stacks alone before the next stack, or at
+   * the end.
+   */
+  function droppedBefore(index: number, stacksOnly: boolean): string | null {
+    const kind = stacksOnly ? 'stack' : 'snippet';
+    return children.slice(index).find((c) => c.kind === kind)?.id ?? null;
+  }
   const rows = $derived<ListRow[]>(
     children.flatMap((c): ListRow[] => {
       if (c.kind === 'snippet') {
@@ -142,7 +151,7 @@
     const ids = draggedOf(event.payload);
     if (!ids || !list) return;
     const stacksOnly = ids.every((id) => notebook.stacks.has(id));
-    const before = droppedBefore({ children }, list.gapAt(event.y), stacksOnly);
+    const before = droppedBefore(list.gapAt(event.y), stacksOnly);
     notebook.putInStack(ids, stack.id, before);
   }
 

@@ -75,15 +75,18 @@ describe('the surface of an element', () => {
     expect(p.node(PROJECT)!.surface[two]).toBeUndefined();
   });
 
-  it('gathers what is chosen under a new element, where the first stood', () => {
+  it('gathers what is chosen under a new element, where the first stood, in the order given', () => {
     const { p, one, two } = book();
     p.placeOnSurface(PROJECT, { [one]: { x: 50, y: 60 } });
-    const made = p.gatherOnSurface(PROJECT, [two, one])!;
+    const made = p.gatherOnSurface(PROJECT, [one, two])!;
     expect(under(p, PROJECT)).toEqual([made]);
     expect(under(p, made)).toEqual([one, two]);
     expect(p.node(PROJECT)!.surface).toEqual({ [made]: { x: 50, y: 60 } });
     p.undoManager.undo();
     expect(under(p, PROJECT)).toEqual([one, two]);
+    // Read the other way round on the surface, they are gathered the other way round.
+    const again = p.gatherOnSurface(PROJECT, [two, one])!;
+    expect(under(p, again)).toEqual([two, one]);
   });
 
   it('takes apart an element without text of its own, and not one with', () => {

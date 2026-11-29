@@ -19,8 +19,11 @@ import type { Position } from '../types';
 export type SurfaceTarget =
   /** Into a column, under its element, at a place among what it holds. */
   | { kind: 'column'; parent: string; index: number }
-  /** Onto the surface itself, at a point: the first there, the rest under it. */
-  | { kind: 'ground'; point: Position }
+  /**
+   * Onto the surface itself, at a point: the first there, the rest under it;
+   * or each at a point of its own, as they lay before they were moved together.
+   */
+  | { kind: 'ground'; point: Position; points?: Record<string, Position> }
   /** Into the row of what has not been placed, before the one at a place of it. */
   | { kind: 'row'; index: number };
 
@@ -40,6 +43,22 @@ export function placesOf(value: unknown): Record<string, Position> {
 }
 
 export const surfaceChanges = {
+  /**
+   * Sets how wide a card or a column is drawn on a surface, or how high a
+   * card is at most: a number of pixels, or none for the usual. Undone.
+   */
+  setCardSize(this: Project, id: string, which: 'width' | 'height', to: number | null) {
+    const n = this.yNodes.get(id);
+    const now = this.node(id)?.card;
+    if (!(n instanceof Y.Map) || !now || now[which] === to) return;
+    const next = { ...now, [which]: to === null ? null : Math.round(to) };
+    const kept = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== null));
+    this.transact(() => {
+      if (Object.keys(kept).length) n.set('card', kept);
+      else n.delete('card');
+    });
+  },
+
   /**
    * Places what stands on the surface of an element: a point for each, or
    * none to have it stand in the row again. What does not stand directly
@@ -91,7 +110,10 @@ export const surfaceChanges = {
           Object.fromEntries(
             moving.map((id, i) => [
               id,
-              { x: target.point.x + i * UNDER, y: target.point.y + i * UNDER },
+              target.points?.[id] ?? {
+                x: target.point.x + i * UNDER,
+                y: target.point.y + i * UNDER,
+              },
             ]),
           ),
         );
@@ -113,7 +135,8 @@ export const surfaceChanges = {
   /**
    * Makes a new element over what is chosen on the surface of `at`, where
    * the first of it stood in the tree and on the surface; what is chosen
-   * goes under it in its order. Gives the new element.
+   * goes under it in the order given, which is the order the surface is read
+   * in (`surface/layout.ts`, `readOrder`). Gives the new element.
    */
   gatherOnSurface(this: Project, at: string, ids: string[]): string | null {
     const tree = this.tree();
@@ -123,9 +146,7 @@ export const surfaceChanges = {
       ids.filter((id) => this.node(id) && id !== at && isAncestor(tree, at, id)),
     );
     if (!chosen.length) return null;
-    // Where the first of them, in the tree's order, stands among what is on the surface.
-    const sequence = tree.sequence;
-    chosen.sort((a, b) => sequence.indexOf(a) - sequence.indexOf(b));
+    // Where the first of them stands among what is on the surface.
     const first = chosen.find((id) => top.includes(id));
     const index = first ? top.indexOf(first) : top.length;
     const point = first ? placesOf(this.yNodes.get(at)?.get('surface'))[first] : undefined;

@@ -1,21 +1,23 @@
 /**
- * The geometry of the surface of a box (`docs/plans/the-notebook.md`,
- * stage 2): the box of each card, by its middle and its size, as the
+ * The geometry of a surface (`docs/plans/the-notebook.md`, stage 2, the
+ * surface of a box; any element's from stage 8 of
+ * `docs/plans/a-general-writing-program.md`): the box of each card, by its middle and its size, as the
  * drawing of associations wants it; which cards the view shows; what a band
  * touches; the card nearest in a direction; where files dropped lie. A
  * card's place is its top left corner, in pixels of the surface.
  */
 
 import type { Bounds, View } from '$lib/ui/camera';
-import { CARD_GAP } from '../model/places';
-import type { Point } from '../model/types';
+import { USUAL_HEIGHT, type Point } from './layout';
 
-/** The height a card is reckoned at before it has been measured. */
-export const USUAL_HEIGHT = 120;
+export { USUAL_HEIGHT };
+
+/** The room between cards laid one under another. */
+const CARD_GAP = 24;
 /** How far round the view cards are drawn too, in pixels of the screen. */
 export const AROUND = 240;
 /**
- * Where a snippet let go on the ground lies, from the point it was let go at:
+ * Where a card let go on the ground lies, from the point it was let go at:
  * its card's top left corner a little up and to the left, so that the
  * pointer is over its head.
  */
@@ -175,7 +177,7 @@ export function nearestTo(point: Point, boxes: CardBox[]): string | null {
 }
 
 /**
- * Where snippets made of files dropped at a point lie: the first with its top
+ * Where elements made of files dropped at a point lie: the first with its top
  * left corner there, each of the others under the one before, as high as
  * a card is reckoned before it is measured.
  */
@@ -186,7 +188,7 @@ export function stacked(at: Point, count: number, height = USUAL_HEIGHT): Point[
   }));
 }
 
-/** Where a snippet let go at a point of the surface lies: its top left corner. */
+/** Where a card let go at a point of the surface lies: its top left corner. */
 export function letGoAt(point: Point): Point {
   return { x: Math.round(point.x - LET_GO.x), y: Math.round(point.y - LET_GO.y) };
 }
