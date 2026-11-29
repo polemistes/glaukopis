@@ -23,6 +23,7 @@
   import { applyOwn, clearOwn } from '$lib/theme/own';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
   import PickerHost from '$lib/project/PickerHost.svelte';
+  import ElementFrom from '$lib/project/ElementFrom.svelte';
   import DragGhost from '$lib/ui/DragGhost.svelte';
   import ReferenceHost from '$lib/library/ReferenceHost.svelte';
   import MenuHost from '$lib/ui/MenuHost.svelte';
@@ -438,6 +439,7 @@
   <ReferenceHost />
   <ConfirmHost />
   <PickerHost />
+  <ElementFrom />
   <!-- What is told of a project written in on two computers apart (record 0120). -->
   <ApartHost />
   {#if keysUi.sheet}<KeySheet onclose={() => (keysUi.sheet = false)} />{/if}

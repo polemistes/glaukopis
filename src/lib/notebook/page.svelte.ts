@@ -15,6 +15,7 @@ import { FIRST_BOX } from './model/boxes';
 import { metOf } from './model/pieces';
 import { cleanTag } from './model/tags';
 import type {
+  About,
   AboutPage,
   BoxRecord,
   NewSource,
@@ -473,12 +474,18 @@ export function aboutLines(snippet: SnippetRecord): { name: string; value: strin
   const lines: { name: string; value: string }[] = [];
   const made = timeOf(snippet.made);
   if (made) lines.push({ name: t('notebook-about-made'), value: made });
-  const about = snippet.about as Record<string, unknown>;
+  return [...lines, ...aboutWords(snippet.about)];
+}
+
+/** What is known of a snippet or an element, each a name and a value, as the list *About* says it (record 0142). */
+export function aboutWords(known: About): { name: string; value: string }[] {
+  const lines: { name: string; value: string }[] = [];
+  const about = known as Record<string, unknown>;
   for (const [key, word] of ABOUT_WORDS) {
     const value = aboutValue(key, about[key]);
     if (value) lines.push({ name: t(word), value });
   }
-  const page = snippet.about.page ?? {};
+  const page = known.page ?? {};
   for (const [key, word] of PAGE_WORDS) {
     const value = page[key]?.trim();
     if (value) lines.push({ name: t(word), value });

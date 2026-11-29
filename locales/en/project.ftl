@@ -90,6 +90,9 @@ project-open-beside = Open beside
 project-open-beside-hint = Two maps side by side, to move elements between them
 # The count is of those found in the element in view, and under it.
 project-found-hint = { $count } to go through, and make citations of
+# Where an element came from: its sources and what is known of it, from its menu (record 0142).
+project-from = Where it came from…
+project-from-title = Where “{ $name }” came from
 project-copied-to = Copied to “{ $name }”
 project-moved-to = Moved to “{ $name }”
 project-other-projects = Other projects

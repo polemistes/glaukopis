@@ -2927,8 +2927,10 @@ consumed by the writing:
   kinds, colours and times, and all that is under them; kinds the project
   made for itself go with them, unless the other project has kinds of the
   same names. Comments stay behind, and a copy in another project does not
-  remember its original. A move to another project can be undone here,
-  which brings the elements back, but leaves the copy there.
+  remember its original as a copy within a project does, but it remembers
+  where it came from: see *Where an element came from* below. A move to
+  another project can be undone here, which brings the elements back, but
+  leaves the copy there.
 - An element can be a **clone** of another element: **Clone other
   element…**, in its menu, shows the tree of the project, and the element
   chosen is printed in the clone's place, its text and all under it, under
@@ -2984,6 +2986,21 @@ on a line puts it back.
 A project made before this version, with maps, opens as one tree: each map
 is a tree under the project, folded, with the map's settings on it, and the
 elements that were loose stand after them.
+
+### Where an element came from
+
+An element remembers where it came from, as a snippet does: its sources,
+and what is known of how it came. An element copied from another project
+remembers the project and the element it was copied from, by the names
+they had then, and when; it keeps the sources its original had. A copy
+within the project keeps them too. Two elements joined in the text keep
+the sources of both, and a paragraph or a selection made an element of its
+own has the sources of the element it was taken from. An element written
+where it stands says nothing of where it came from.
+
+**Where it came from…**, in the menu of an element that has anything to
+say of it, shows **From**, its sources, and **About**, what is known of it.
+None of it is printed. It goes into the Org copy of the project.
 
 ### A document you have written
 

@@ -10,6 +10,7 @@ import FileInput from '@lucide/svelte/icons/file-input';
 import GitCompare from '@lucide/svelte/icons/git-compare';
 import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 import Clock from '@lucide/svelte/icons/clock';
+import History from '@lucide/svelte/icons/history';
 import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 import ListTree from '@lucide/svelte/icons/list-tree';
 import Link2 from '@lucide/svelte/icons/link-2';
@@ -53,6 +54,7 @@ import { makePortable, portable } from './model/portable';
 import type { Project } from './model/project.svelte';
 import { PROJECT, STATUSES } from './model/types';
 import { subtree, topmost, type Tree } from './model/tree';
+import { elementFrom, saysWhence } from './from.svelte';
 import { carriedWithin, pickElement } from './picker.svelte';
 import { sideApis } from './side-api.svelte';
 import { sides } from './sides.svelte';
@@ -573,6 +575,13 @@ export function elementMenu(
       icon: Clock,
       action: () => sayWhen(one.id),
     });
+    // Where it came from, where it has anything to say of it (record 0142).
+    if (saysWhence(project, one.id))
+      items.push({
+        label: t('project-from'),
+        icon: History,
+        action: () => elementFrom.show(project, one.id),
+      });
     items.push({ kind: 'separator' });
   }
 
