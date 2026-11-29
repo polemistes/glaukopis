@@ -32,20 +32,7 @@ export interface Passage {
 }
 
 /** A file a snippet holds, by its hash. */
-export interface HeldFile {
-  hash: string;
-  name: string;
-  extension: string;
-  source: string | null;
-  taken: string;
-  /**
-   * Of a copy made to be shown in a figure (turned upright, or made into
-   * PNG), the file it was made from, which the notebook holds with it.
-   */
-  madeFrom?: string;
-  /** Of an image, the words read in it by the reading of text, as plain text, where it has been read. */
-  text?: string;
-}
+export type { HeldFile } from '$lib/project/model/files';
 
 /** What became of a snippet or a stack, or of a piece of a note of the old shape. */
 export interface Went {

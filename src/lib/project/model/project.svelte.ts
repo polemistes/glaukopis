@@ -28,6 +28,9 @@ import { linkChanges, readLink } from './changing/links';
 import { cleanLook, family, passageKindChanges } from './changing/passage-kinds';
 import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
+import { fileChanges } from './changing/files';
+import { heldFileOf, type HeldFile } from './files';
+import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanTemplate, templateChanges } from './changing/templates';
@@ -175,6 +178,8 @@ function printOf(text: string): string {
 type ElementChanges = typeof elementChanges;
 type ReferenceChanges = typeof referenceChanges;
 type SourceChanges = typeof sourceChanges;
+type FileChanges = typeof fileChanges;
+type ThingChanges = typeof thingChanges;
 type SurfaceChanges = typeof surfaceChanges;
 type LinkChanges = typeof linkChanges;
 type CommentChanges = typeof commentChanges;
@@ -204,6 +209,8 @@ export interface Project
     ElementChanges,
     ReferenceChanges,
     SourceChanges,
+    FileChanges,
+    ThingChanges,
     SurfaceChanges,
     LinkChanges,
     CommentChanges,
@@ -220,6 +227,8 @@ export class Project {
   readonly yRefs: Y.Map<RefRecord>;
   /** Where elements came from, each source once, by its id (record 0142). See `changing/sources.ts`. */
   readonly ySources: Y.Map<unknown>;
+  /** What is known of the files the elements hold, each once, by its hash. See `changing/files.ts`. */
+  readonly yFiles: Y.Map<unknown>;
   /** What is written about the works cited, for this project: by the id of the reference. */
   readonly yNotes: Y.Map<Y.Text>;
   /**
@@ -272,6 +281,8 @@ export class Project {
   readonly refs = new SvelteMap<string, RefRecord>();
   /** The sources of the elements, by their id, as this version reads them. */
   readonly sources = new SvelteMap<string, Source>();
+  /** What is known of the files the elements hold, by their hash. */
+  readonly files = new SvelteMap<string, HeldFile>();
   /** The notes on references that belong to this project. Those without text are not among them. */
   readonly notes = new SvelteMap<string, string>();
   /** The words ignored in this project by spelling. A new set whenever they change. */
@@ -320,6 +331,7 @@ export class Project {
     this.yLinks = this.doc.getMap('links');
     this.yRefs = this.doc.getMap('refs');
     this.ySources = this.doc.getMap('sources');
+    this.yFiles = this.doc.getMap('files');
     this.yNotes = this.doc.getMap('notes');
     this.yIgnored = this.doc.getMap('ignored');
     this.yHistory = this.doc.getMap('history');
@@ -398,6 +410,9 @@ export class Project {
     });
     this.ySources.observe((event) => {
       for (const key of event.keysChanged) this.#readSource(key);
+    });
+    this.yFiles.observe((event) => {
+      for (const key of event.keysChanged) this.#readFile(key);
     });
     this.yNodes.observeDeep((events) => this.#nodesChanged(events));
     this.yNotes.observeDeep(() => this.#readNotes());
@@ -597,6 +612,8 @@ export class Project {
     for (const [id, value] of this.yRefs) this.refs.set(id, value);
     this.sources.clear();
     for (const id of this.ySources.keys()) this.#readSource(id);
+    this.files.clear();
+    for (const hash of this.yFiles.keys()) this.#readFile(hash);
     this.#readNotes();
     this.#readIgnored();
     this.#readHistory();
@@ -914,6 +931,12 @@ export class Project {
     const source = sourceOf(id, this.ySources.get(id));
     if (source) this.sources.set(id, source);
     else this.sources.delete(id);
+  }
+
+  #readFile(hash: string) {
+    const file = heldFileOf(hash, this.yFiles.get(hash));
+    if (file) this.files.set(hash, file);
+    else this.files.delete(hash);
   }
 
   /**
@@ -1334,6 +1357,8 @@ Object.assign(
   elementChanges,
   referenceChanges,
   sourceChanges,
+  fileChanges,
+  thingChanges,
   surfaceChanges,
   linkChanges,
   commentChanges,

@@ -44,6 +44,8 @@ import { widthFor } from '$lib/editor/commands';
 import { writeBody } from '$lib/project/model/blocks';
 import { markUnlisted } from '$lib/project/elsewhere';
 import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
+import type { FileToHold } from '$lib/project/model/changing/files';
+import { paragraphWith, pictureIn, type ElementPicture } from '$lib/project/model/changing/things';
 import { nowIso, str } from '$lib/project/model/origins';
 import { Project } from '$lib/project/model/project.svelte';
 import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
@@ -92,9 +94,6 @@ import type {
  */
 const RECORD = 'record';
 
-/** What a file a snippet holds is kept as. */
-type StoredFile = Omit<HeldFile, 'hash'>;
-
 /**
  * What holds snippets: the tree (the notebook a phone held went with stage 6
  * of the plan, when the app that collects took its place).
@@ -113,45 +112,6 @@ function plain<T extends object>(record: T): T {
   ) as T;
 }
 
-/** A paragraph of text, as the editor writes one, with words. */
-function paragraphWith(fragment: Y.XmlFragment, words: string) {
-  const el = new Y.XmlElement('paragraph');
-  el.setAttribute('kind', 'text');
-  el.setAttribute('indent', 0 as unknown as string);
-  const text = new Y.XmlText();
-  el.insert(0, [text]);
-  fragment.insert(fragment.length, [el]);
-  if (words) text.insert(0, words);
-}
-
-/** Whether a part of a text is a paragraph with nothing in it. */
-function isEmptyParagraph(part: Y.XmlElement | Y.XmlText): boolean {
-  if (!(part instanceof Y.XmlElement) || part.nodeName !== 'paragraph') return false;
-  return part.toArray().every((c) => c instanceof Y.XmlText && !c.toString().trim());
-}
-
-/** The picture a text is, where it is one figure and nothing else but empty paragraphs. */
-function imageIn(fragment: Y.XmlFragment | null): { image: SnippetImage; at: Y.XmlElement } | null {
-  if (!fragment) return null;
-  let found: Y.XmlElement | null = null;
-  for (const part of fragment.toArray() as (Y.XmlElement | Y.XmlText)[]) {
-    if (isEmptyParagraph(part)) continue;
-    if (found || !(part instanceof Y.XmlElement) || part.nodeName !== 'figure') return null;
-    found = part;
-  }
-  if (!found) return null;
-  const hash = str(found.getAttribute('file') as unknown);
-  if (!hash) return null;
-  const image: SnippetImage = {
-    hash,
-    extension: str(found.getAttribute('extension') as unknown),
-    name: str(found.getAttribute('name') as unknown),
-  };
-  const alt = str(found.getAttribute('alt') as unknown);
-  if (alt) image.alt = alt;
-  return { image, at: found };
-}
-
 /** The hashes of the files a text holds: what each figure shows, and each file. */
 function hashesIn(parent: Y.XmlElement | Y.XmlFragment, into: Set<string>) {
   for (const child of parent.toArray()) {
@@ -164,6 +124,17 @@ function hashesIn(parent: Y.XmlElement | Y.XmlFragment, into: Set<string>) {
       if (typeof hash === 'string' && hash) into.add(hash);
     } else hashesIn(child, into);
   }
+}
+
+/** The image of a snippet, of the picture its text is. */
+function imageOf(picture: ElementPicture): SnippetImage {
+  const image: SnippetImage = {
+    hash: picture.hash,
+    extension: picture.extension,
+    name: picture.name,
+  };
+  if (picture.alt) image.alt = picture.alt;
+  return image;
 }
 
 /** What is read of an element's text, kept until the text changes. */
@@ -232,7 +203,7 @@ export interface SnippetTree extends StartChanges {}
 export class SnippetTree {
   /** The document, a project's. */
   readonly project: Project;
-  readonly yFiles: Y.Map<StoredFile>;
+  readonly yFiles: Y.Map<unknown>;
   /** What is the same on every device: what names begin with (`prefix`), the box that receives (`receiving`). */
   readonly ySettings: Y.Map<unknown>;
   readonly yStarts: Y.Map<Y.Map<unknown>>;
@@ -243,7 +214,6 @@ export class SnippetTree {
   readonly snippets = new SvelteMap<string, SnippetRecord>();
   /** The stacks: the elements under a box that have elements under them, by their ids. */
   readonly stacks = new SvelteMap<string, StackRecord>();
-  readonly files = new SvelteMap<string, HeldFile>();
   /** Words taken in kept apart from the text, as notes of the old shape had them: none here. */
   readonly passages = new SvelteMap<string, Passage>();
   /** The boxes: the first, then the rest in their order. */
@@ -273,7 +243,7 @@ export class SnippetTree {
     // No project of the list: what goes out of it says no project, and what comes into it remembers its project.
     markUnlisted(project);
     const doc = project.doc;
-    this.yFiles = doc.getMap('files');
+    this.yFiles = project.yFiles;
     this.ySettings = doc.getMap('settings');
     this.yStarts = doc.getMap('starts');
     this.yToFiles = doc.getMap('toFiles');
@@ -282,7 +252,6 @@ export class SnippetTree {
 
     project.yNodes.observeDeep((events, transaction) => this.#nodesChanged(events, transaction));
     this.yFiles.observe((event) => {
-      for (const hash of event.keysChanged) this.#readFile(hash);
       this.#filesChanged(event.keysChanged);
     });
     this.ySettings.observe(() => this.#readSettings());
@@ -297,6 +266,11 @@ export class SnippetTree {
 
   get doc(): Y.Doc {
     return this.project.doc;
+  }
+
+  /** What is known of the files the snippets hold: the project's (`project/model/files.ts`). */
+  get files(): ReadonlyMap<string, HeldFile> {
+    return this.project.files;
   }
 
   get undoManager(): Y.UndoManager {
@@ -442,8 +416,6 @@ export class SnippetTree {
   }
 
   #readAll() {
-    this.files.clear();
-    for (const hash of this.yFiles.keys()) this.#readFile(hash);
     this.#readSettings();
     this.#readToFiles();
     this.starts = startsOf(this.yStarts);
@@ -467,21 +439,6 @@ export class SnippetTree {
     this.toFiles = list.sort(
       (a, b) => a.name.localeCompare(b.name) || (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0),
     );
-  }
-
-  #readFile(hash: string) {
-    const f = this.yFiles.get(hash);
-    if (!f || typeof f !== 'object') this.files.delete(hash);
-    else
-      this.files.set(hash, {
-        hash,
-        name: str(f.name),
-        extension: str(f.extension),
-        source: typeof f.source === 'string' && f.source ? f.source : null,
-        taken: str(f.taken),
-        ...(typeof f.madeFrom === 'string' && f.madeFrom ? { madeFrom: f.madeFrom } : {}),
-        ...(typeof f.text === 'string' ? { text: f.text } : {}),
-      });
   }
 
   /** Files were changed: the snippets that hold them say anew the words read in their images. */
@@ -521,13 +478,13 @@ export class SnippetTree {
     const known = this.#texts.get(id);
     if (known) return known;
     const fragment = this.project.fragment(id, 'body');
-    const picture = imageIn(fragment);
+    const picture = pictureIn(fragment);
     const pieces = piecesOf(fragment);
     const hashes = new Set<string>();
     if (fragment) hashesIn(fragment, hashes);
     const read: TextReading = {
       kind: picture ? 'image' : 'text',
-      image: picture?.image ?? null,
+      image: picture ? imageOf(picture.picture) : null,
       pieces,
       begins: beginsOf(pieces),
       holds: holdsOf(pieces),
@@ -726,13 +683,8 @@ export class SnippetTree {
       };
       visit(fragment);
     }
-    if (!found.size) return;
-    const taken = nowIso();
-    this.doc.transact(() => {
-      for (const [hash, f] of found)
-        this.yFiles.set(hash, plain({ name: f.name, extension: f.extension, source: null, taken }));
-    }, RECORD);
-    this.#told.hold?.([...found.keys()]);
+    const entered = this.project.enterFiles(found);
+    if (entered.length) this.#told.hold?.(entered);
   }
 
   // =====================================================================
@@ -1328,31 +1280,9 @@ export class SnippetTree {
 
   setPassageSource(_passage: string, _source: string | null) {}
 
-  /** Holds a file in Snippets, with its source. A file held already keeps when it was taken, and its source where none is given. */
-  holdFile(
-    file: {
-      hash: string;
-      name: string;
-      extension: string;
-      madeFrom?: string | null;
-      text?: string;
-    },
-    source: string | null,
-  ) {
-    const before = this.yFiles.get(file.hash);
-    this.transact(() =>
-      this.yFiles.set(
-        file.hash,
-        plain({
-          name: file.name,
-          extension: file.extension,
-          source: source ?? before?.source ?? null,
-          taken: before?.taken || nowIso(),
-          madeFrom: file.madeFrom ?? before?.madeFrom ?? undefined,
-          text: file.text ?? before?.text,
-        }),
-      ),
-    );
+  /** Holds a file in Snippets, with its source (the project's, `changing/files.ts`). */
+  holdFile(file: FileToHold, source: string | null) {
+    this.project.holdFile(file, source);
   }
 
   /**
@@ -1361,33 +1291,17 @@ export class SnippetTree {
    * the one edited (`words: false`), the words read of the one it was made
    * from: one step of undo. Nothing for a snippet that is no image.
    */
-  setImage(id: string, image: SnippetImage, { words = true }: { words?: boolean } = {}) {
-    const picture = imageIn(this.project.fragment(id, 'body'));
-    const was = picture?.image;
-    if (!picture || !was || !image.hash || was.hash === image.hash) return;
-    const from = this.yFiles.get(was.hash);
-    this.transact(() => {
-      this.holdFile({ ...image, madeFrom: was.hash }, from?.source ?? null);
-      const held = this.yFiles.get(image.hash);
-      if (words && held && held.text === undefined && from?.text !== undefined)
-        this.yFiles.set(image.hash, plain({ ...held, text: from.text }));
-      picture.at.setAttribute('file', image.hash);
-      picture.at.setAttribute('extension', image.extension);
-      picture.at.setAttribute('name', image.name);
-    });
+  setImage(id: string, image: SnippetImage, options: { words?: boolean } = {}) {
+    this.project.setPicture(id, image, options);
   }
 
   setFileSource(hash: string, source: string | null) {
-    const f = this.yFiles.get(hash);
-    if (!f || (f.source ?? null) === source) return;
-    this.transact(() => this.yFiles.set(hash, plain({ ...f, source })));
+    this.project.setFileSource(hash, source);
   }
 
   /** Keeps what was read in an image a snippet holds, in the place of what was read before: kept, and not undone. */
   setFileText(hash: string, text: string) {
-    const f = this.yFiles.get(hash);
-    if (!f || typeof f !== 'object' || f.text === text) return;
-    this.doc.transact(() => this.yFiles.set(hash, { ...f, text }), RECORD);
+    this.project.setFileText(hash, text);
   }
 
   // ---- words taken in, as notes of the old shape kept them: there are none ----
