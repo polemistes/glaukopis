@@ -8,8 +8,8 @@
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { bookMaking } from './book.svelte';
-  import { imageReading } from './reading.svelte';
+  import { bookMaking } from '$lib/pictures/book.svelte';
+  import { imageReading } from '$lib/pictures/reading.svelte';
 </script>
 
 {#if imageReading.now}

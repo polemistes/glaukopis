@@ -24,11 +24,8 @@ import type { Fold } from '$lib/api/files';
 import type { ImageFold, ImageSplit, ImageToSplit } from '$lib/api/splitting';
 import { t } from '$lib/i18n';
 import { clampedLine } from '$lib/viewer/editing';
-import { FIRST_BOX } from './model/boxes';
-import type { SnippetTree } from './tree/snippets.svelte';
-import type { SnippetRecord } from './model/types';
-import { CARD_GAP, CARD_WIDTH } from './model/places';
-import { stackName } from './page.svelte';
+import type { Project } from '$lib/project/model/project.svelte';
+import { isGroup, nameOf, thingOf, type Thing } from './elements';
 import { addHalf, halfNames } from './splitting';
 
 /** An image of a stack, as the view shows it. */
@@ -77,8 +74,8 @@ export function isAsked(card: SplitCard, straighten: boolean): boolean {
  * middle where it was not; marked where it is to be split and the finding
  * was not sure.
  */
-export function cardOf(snippet: SnippetRecord, found: ImageFold | undefined): SplitCard {
-  const image = snippet.image!;
+export function cardOf(snippet: Thing, found: ImageFold | undefined): SplitCard {
+  const image = snippet.picture!;
   const width = found?.width ?? null;
   const height = found?.height ?? null;
   const fold = found?.fold ?? null;
@@ -87,7 +84,7 @@ export function cardOf(snippet: SnippetRecord, found: ImageFold | undefined): Sp
     id: snippet.id,
     hash: image.hash,
     extension: image.extension,
-    name: snippet.name,
+    name: snippet.name || image.name,
     width,
     height,
     fold,
@@ -153,94 +150,96 @@ export function toSplit(cards: readonly SplitCard[], straighten: boolean): Image
     .map((c) => ({ hash: c.hash, at: c.split ? c.at : null, angle: angleOf(c, straighten) }));
 }
 
-/** What the new stack is called: the old one's name with *(pages)* after it; for images chosen without a stack, *Pages*. */
-export function newStackName(notebook: SnippetTree, ids: readonly string[]): string {
-  const stack = ids.length === 1 ? notebook.stacks.get(ids[0]) : undefined;
-  return stack
-    ? t('notebook-split-pages-stack-named', { name: stackName(stack) })
+/** What the new group is called: the name of the one split with *(pages)* after it; for pictures chosen without a group, *Pages*. */
+export function newStackName(project: Project, ids: readonly string[]): string {
+  return ids.length === 1 && isGroup(project, ids[0])
+    ? t('notebook-split-pages-stack-named', { name: nameOf(project, ids[0]) })
     : t('notebook-split-pages-stack');
 }
 
-/** What came of making the stack. */
+/** What came of making the group. */
 export interface StackOfPages {
   stack: string;
-  /** The snippets in it. */
+  /** The elements in it. */
   count: number;
   /** The images that were to be split and could not be, and lie in it whole. */
   whole: number;
 }
 
 /**
- * The new stack: for each image in its order, its two halves in the order
- * the core gave them, named as the image with 1 and 2 after, or the image
- * itself, as a snippet of its own holding the same file, where it is not
- * split. Sources, tags and what is known of an image go with its halves,
- * the words read in it do not; the whole image's own words stay with its
- * file, which an image not split still holds. The stack lies in the box of
- * the old one, and beside it on the surface where the old one stood there;
- * the old stack is not touched. One step of undo. `results` are the answers
- * of the core for the cards it was asked about (`toSplit`), in their order.
- * An image not split that was straightened is a snippet holding the new
- * file, with its name, sources, tags and what is known of it, but for what
- * was of the image as it lay (`aboutOfHalf`).
+ * The new group: for each picture in its order, its two halves in the order
+ * the core gave them, named as the picture with 1 and 2 after, or the picture
+ * itself, as an element of its own holding the same file, where it is not
+ * split. Sources, tags and what is known of a picture go with its halves, the
+ * words read in it do not; the whole picture's own words stay with its file,
+ * which a picture not split still holds. The group stands after the element
+ * it was made from (the group split, or the first picture chosen), and beside
+ * it where that lies on a surface; nothing of what was split is touched. One
+ * step of undo. `results` are the answers of the core for the cards it was
+ * asked about (`toSplit`), in their order. A picture not split that was
+ * straightened is an element holding the new file, with its name, sources,
+ * tags and what is known of it, but for what was of the image as it lay
+ * (`aboutOfHalf`).
  */
 export function stackOfPages(
-  notebook: SnippetTree,
+  project: Project,
   cards: readonly SplitCard[],
   results: readonly ImageSplit[],
-  make: { name: string; box: string; beside: string | null; straighten: boolean },
+  make: { name: string; after: string; straighten: boolean },
 ): StackOfPages | null {
-  if (!cards.length) return null;
-  notebook.checkpoint();
-  const made = notebook.transact(() => {
-    const stack = notebook.addStack({ name: make.name, box: make.box });
+  if (!cards.length || !project.node(make.after)) return null;
+  project.checkpoint();
+  const made = project.transact(() => {
+    const stack = project.addThing(
+      { after: make.after },
+      { name: make.name, made: new Date().toISOString() },
+      () => {},
+    );
     const ids: string[] = [];
     let whole = 0;
     let answers = 0;
     for (const card of cards) {
       const answer = isAsked(card, make.straighten) ? results[answers++] : undefined;
-      const snippet = notebook.snippets.get(card.id);
-      if (!snippet?.image) continue;
+      const thing = thingOf(project, card.id);
+      if (!thing?.picture) continue;
+      const under = { under: stack };
       if (card.split && !answer?.halves) whole++;
       if (answer?.halves) {
-        const names = halfNames(snippet.name);
+        const names = halfNames(card.name);
         answer.halves.forEach((half, i) =>
-          ids.push(addHalf(notebook, snippet, half, names[i], { box: make.box })),
+          ids.push(addHalf(project, thing, half, names[i], under)),
         );
       } else if (!card.split && answer?.straightened) {
-        ids.push(addHalf(notebook, snippet, answer.straightened, snippet.name, { box: make.box }));
+        ids.push(addHalf(project, thing, answer.straightened, card.name, under));
       } else {
         ids.push(
-          notebook.addImageSnippet(snippet.image, {
-            name: snippet.name,
-            made: snippet.made,
-            box: make.box,
-            tags: snippet.tags,
-            seen: snippet.seen,
-            sources: snippet.sources.filter((s): s is string => s !== null),
-            about: snippet.about,
+          project.addPicture(thing.picture, under, {
+            name: thing.name,
+            made: thing.made,
+            tags: thing.tags,
+            seen: thing.seen,
+            sources: thing.sources,
+            about: thing.about,
           }),
         );
       }
     }
-    notebook.layInStack(stack, ids);
-    const old = make.beside ? notebook.stacks.get(make.beside) : undefined;
-    if (old?.at && old.in === null)
-      notebook.place([
-        { id: stack, at: { x: old.at.x + (old.width ?? CARD_WIDTH) + CARD_GAP, y: old.at.y } },
-      ]);
     return { stack, count: ids.length, whole };
   });
-  notebook.checkpoint();
-  return made.count ? made : null;
+  project.checkpoint();
+  if (!made.count) {
+    project.undo();
+    return null;
+  }
+  return made;
 }
 
-/** The box a new stack lies in: that of the stack or the first of the snippets it is made of. */
-export function boxOfSplit(
-  notebook: SnippetTree,
+/** What the new group is made after: the one group chosen, else the first of the pictures. */
+export function afterOfSplit(
+  project: Project,
   ids: readonly string[],
-  snippets: readonly SnippetRecord[],
-): string {
-  const stack = ids.length === 1 ? notebook.stacks.get(ids[0]) : undefined;
-  return stack?.box ?? snippets[0]?.box ?? FIRST_BOX;
+  pictures: readonly Thing[],
+): string | null {
+  if (ids.length === 1 && isGroup(project, ids[0])) return ids[0];
+  return pictures[0]?.id ?? null;
 }

@@ -18,10 +18,10 @@
   import Button from '$lib/ui/Button.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
-  import { canEditImage, snippetImageEdit } from './edit-image.svelte';
+  import { canEditImage, snippetImageEdit } from '$lib/pictures/edit-image.svelte';
   import type { SnippetTree } from './tree/snippets.svelte';
   import type { SnippetImage } from './model/types';
-  import { imageReading } from './reading.svelte';
+  import { imageReading } from '$lib/pictures/reading.svelte';
 
   interface Props {
     notebook: SnippetTree;
@@ -62,14 +62,14 @@
 </script>
 
 <div class="image" data-snippet-image={image.hash}>
-  {#if canEditImage(notebook, snippet)}
+  {#if canEditImage(notebook.project, snippet)}
     <div class="head">
       <Button
         size="sm"
         variant="ghost"
         data-snippet-edit-image
         disabled={!!snippetImageEdit.now}
-        onclick={() => snippetImageEdit.begin(notebook, snippet)}
+        onclick={() => snippetImageEdit.begin(notebook.project, snippet)}
       >
         <Pencil size={13} />
         {t('notebook-edit-image')}
@@ -106,7 +106,10 @@
           size="sm"
           variant="ghost"
           data-read-text
-          onclick={() => void imageReading.read(notebook, [{ hash: image.hash, name: image.name }])}
+          onclick={() =>
+            void imageReading.read(notebook.project, [
+              { hash: image.hash, name: image.name, extension: image.extension },
+            ])}
         >
           {read !== undefined ? t('notebook-read-again') : t('notebook-read-text')}
         </Button>

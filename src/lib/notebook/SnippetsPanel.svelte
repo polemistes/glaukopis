@@ -44,7 +44,7 @@
   import { listRows } from './list-rows';
   import type { SnippetRecord, StackRecord } from './model/types';
   import { theSnippets } from './tree/open.svelte';
-  import { imagesIn } from './reading.svelte';
+  import { heldPicturesIn } from '$lib/pictures/elements';
   import { outwardItems } from '$lib/files/outward';
   import { elementOf, makeReferences, snippetsIntoText, sourcesToMake } from './out';
   import { boxInView, boxName, SnippetSelection } from './page.svelte';
@@ -149,7 +149,7 @@
         action: () => goTo(one.id),
       });
     // The images themselves, out of Glaukopis (`files/outward.ts`).
-    const files = [...new Map(imagesIn(nb, ids).map((i) => [i.hash, i])).values()];
+    const files = [...new Map(heldPicturesIn(nb.project, ids).map((i) => [i.hash, i])).values()];
     if (files.length)
       items.push(
         { kind: 'separator' },

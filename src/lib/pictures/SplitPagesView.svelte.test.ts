@@ -7,12 +7,12 @@ import type { ImageFold } from '$lib/api/splitting';
 vi.mock(
   'svelte',
   // @ts-expect-error: the browser's Svelte, as a file, has no types of its own.
-  () => import('../../../node_modules/svelte/src/index-client.js'),
+  () => import('$lib/../../node_modules/svelte/src/index-client.js'),
 );
 vi.mock(
   'svelte/reactivity',
   // @ts-expect-error: the same.
-  () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
+  () => import('$lib/../../node_modules/svelte/src/reactivity/index-client.js'),
 );
 // A small picture of the store is asked of the Rust side: here it is none.
 vi.mock('$lib/figures/pictures.svelte', () => ({
@@ -39,6 +39,7 @@ vi.mock('$lib/api/splitting', () => ({
   notebookSplitImages: api.split,
 }));
 vi.mock('$lib/api/ocr', () => ({
+  PICTURE_ENDINGS: ['png', 'jpg', 'jpeg'],
   ocrStop: vi.fn(async () => {}),
   onProgress: async () => () => {},
 }));
@@ -48,13 +49,20 @@ const line = vi.hoisted(() => ({
 vi.mock('$lib/library/references.svelte', () => line);
 vi.mock('$lib/ui/toast.svelte', () => ({ toasts: { show: vi.fn() }, notifyError: vi.fn() }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
-vi.mock('./pdf-pages.svelte', () => ({ showStack: vi.fn() }));
+vi.mock('$lib/notebook/tree/open.svelte', () => ({
+  theSnippets: {
+    open: async () => opened.notebook,
+    get current() {
+      return opened.notebook;
+    },
+  },
+}));
+vi.mock('$lib/notebook/pdf-pages.svelte', () => ({ showStack: vi.fn() }));
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: SplitPagesView } = await import('./SplitPagesView.svelte');
 const { splitPages } = await import('./split-pages.svelte');
-const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const sure = (at: number): Fold => ({ at, confidence: 0.95, sure: true });
@@ -104,7 +112,7 @@ async function setUp() {
     unmount(view);
     target.remove();
   };
-  await splitPages.ask(nb, [stack]);
+  await splitPages.ask(nb.project, [stack]);
   flushSync();
   const q = <T extends Element = HTMLElement>(selector: string) =>
     target.querySelector<T>(selector);
@@ -149,7 +157,7 @@ describe('the view of the images of a stack split together', () => {
       unmount(view);
       target.remove();
     };
-    void splitPages.ask(nb, [id]);
+    void splitPages.ask(nb.project, [id]);
     await Promise.resolve();
     flushSync();
     expect(target.querySelector('[data-split-pages]')!.getAttribute('data-phase')).toBe('looking');

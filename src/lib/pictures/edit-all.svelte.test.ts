@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('$lib/api/splitting', () => ({ notebookEditImages: api.edit }));
 vi.mock('$lib/api/ocr', () => ({
+  PICTURE_ENDINGS: ['png', 'jpg', 'jpeg'],
   ocrStop: api.stop,
   onProgress: async (_ticket: string, told: typeof api.progress) => {
     api.progress = told;
@@ -27,7 +28,7 @@ vi.mock('$lib/ui/toast.svelte', () => ({
 }));
 
 const { editAll, imagesOfStackOf } = await import('./edit-all.svelte');
-const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const newHash = (n: number) => String(n).padStart(64, 'e');
@@ -62,8 +63,7 @@ function withBook() {
   const deep = image(4, 'Plate');
   nb.layInStack(inner, [deep]);
   const stack = nb.addStack({ name: 'Book' });
-  nb.layInStack(stack, [...ids, drawing, text]);
-  nb.layInStack(stack, [inner]);
+  nb.layInStack(stack, [...ids, drawing, text, inner]);
   return { nb, ids, stack, inner, deep, drawing, text };
 }
 
@@ -85,15 +85,15 @@ beforeEach(() => {
 describe('the images of the stack a snippet lies in', () => {
   it('are those of pixels at every depth, in the order they are read, and no drawing and no text', () => {
     const { nb, ids, deep } = withBook();
-    expect(imagesOfStackOf(nb, ids[1]).map((s) => s.id)).toEqual([...ids, deep]);
-    expect(imagesOfStackOf(nb, deep).map((s) => s.id)).toEqual([deep]);
+    expect(imagesOfStackOf(nb.project, ids[1]).map((s) => s.id)).toEqual([...ids, deep]);
+    expect(imagesOfStackOf(nb.project, deep).map((s) => s.id)).toEqual([deep]);
   });
 
   it('are none where the snippet lies in no stack', () => {
     const nb = treeKeptNowhere();
     const loose = nb.addImageSnippet({ hash: hashOf(1), extension: 'jpg', name: 'a.jpg' });
-    expect(imagesOfStackOf(nb, loose)).toEqual([]);
-    expect(imagesOfStackOf(nb, 'gone')).toEqual([]);
+    expect(imagesOfStackOf(nb.project, loose)).toEqual([]);
+    expect(imagesOfStackOf(nb.project, 'gone')).toEqual([]);
   });
 });
 
@@ -107,7 +107,7 @@ describe('one edit to all the images of a stack', () => {
       expect(line.dialogs.working).toBe('Editing the images of “Book”, image 3 of 4');
       return answered(asked);
     });
-    const done = await editAll.run(nb, ids[0], EDIT);
+    const done = await editAll.run(nb.project, ids[0], EDIT);
     expect(done).toEqual({ edited: 4, left: 0 });
     expect(api.edit).toHaveBeenCalledWith(
       [hashOf(1), hashOf(2), hashOf(3), hashOf(4)],
@@ -121,7 +121,7 @@ describe('one edit to all the images of a stack', () => {
   it('replaces the picture of every snippet in place, without the words read in the first, which stay with it', async () => {
     const { nb, ids, deep } = withBook();
     api.edit.mockImplementation(async (asked: string[]) => answered(asked));
-    await editAll.run(nb, ids[1], EDIT);
+    await editAll.run(nb.project, ids[1], EDIT);
     [...ids, deep].forEach((id, i) => {
       const image = nb.snippet(id)!.image!;
       expect([image.hash, image.extension]).toEqual([newHash(i + 1), 'jpg']);
@@ -138,7 +138,7 @@ describe('one edit to all the images of a stack', () => {
     const { nb, ids, deep } = withBook();
     api.edit.mockImplementation(async (asked: string[]) => answered(asked));
     nb.checkpoint();
-    await editAll.run(nb, ids[0], EDIT);
+    await editAll.run(nb.project, ids[0], EDIT);
     expect([...ids, deep].map((id) => nb.snippet(id)!.image!.hash)).toEqual(
       [1, 2, 3, 4].map(newHash),
     );
@@ -156,7 +156,7 @@ describe('one edit to all the images of a stack', () => {
   it('leaves the images that could not be edited as they are, and counts them', async () => {
     const { nb, ids, deep } = withBook();
     api.edit.mockImplementation(async (asked: string[]) => answered(asked, [2, 4]));
-    const done = await editAll.run(nb, ids[0], EDIT);
+    const done = await editAll.run(nb.project, ids[0], EDIT);
     expect(done).toEqual({ edited: 2, left: 2 });
     expect([...ids, deep].map((id) => nb.snippet(id)!.image!.hash)).toEqual([
       newHash(1),
@@ -175,7 +175,7 @@ describe('one edit to all the images of a stack', () => {
     const stack = nb.snippets.get(ids[0])!.in!;
     nb.layInStack(stack, [twin]);
     api.edit.mockImplementation(async (asked: string[]) => answered(asked));
-    const done = await editAll.run(nb, ids[0], EDIT);
+    const done = await editAll.run(nb.project, ids[0], EDIT);
     expect(api.edit.mock.calls[0][0]).toEqual([hashOf(1), hashOf(2), hashOf(3), hashOf(4)]);
     expect(done).toEqual({ edited: 5, left: 0 });
     expect(nb.snippet(twin)!.image!.hash).toBe(newHash(1));
@@ -185,7 +185,7 @@ describe('one edit to all the images of a stack', () => {
     const { nb, ids, deep } = withBook();
     api.edit.mockRejectedValue({ kind: 'stopped', message: 'stopped' });
     nb.checkpoint();
-    expect(await editAll.run(nb, ids[0], EDIT)).toBeNull();
+    expect(await editAll.run(nb.project, ids[0], EDIT)).toBeNull();
     expect([...ids, deep].map((id) => nb.snippet(id)!.image!.hash)).toEqual(
       [1, 2, 3, 4].map(hashOf),
     );
@@ -197,7 +197,7 @@ describe('one edit to all the images of a stack', () => {
   it('says so where it fails, and changes nothing', async () => {
     const { nb, ids } = withBook();
     api.edit.mockRejectedValue({ kind: 'invalid', message: 'no' });
-    expect(await editAll.run(nb, ids[0], EDIT)).toBeNull();
+    expect(await editAll.run(nb.project, ids[0], EDIT)).toBeNull();
     expect(said.failed).toEqual(['The images of “Book” could not be edited']);
     expect(nb.snippet(ids[0])!.image!.hash).toBe(hashOf(1));
   });
@@ -208,7 +208,7 @@ describe('one edit to all the images of a stack', () => {
     api.edit.mockImplementation(
       () => new Promise<ImageEdited[]>((_resolve, reject) => (stopped = reject)),
     );
-    const going = editAll.run(nb, ids[0], EDIT);
+    const going = editAll.run(nb.project, ids[0], EDIT);
     await Promise.resolve();
     await Promise.resolve();
     line.dialogs.stop!();
@@ -222,10 +222,10 @@ describe('one edit to all the images of a stack', () => {
   it('is not begun while another line is at the foot of the window, nor for a snippet in no stack', async () => {
     const { nb, ids } = withBook();
     line.dialogs.working = 'Splitting the pages of “Book”, image 1 of 3';
-    expect(await editAll.run(nb, ids[0], EDIT)).toBeNull();
+    expect(await editAll.run(nb.project, ids[0], EDIT)).toBeNull();
     line.dialogs.working = null;
     const loose = nb.addImageSnippet({ hash: hashOf(7), extension: 'jpg', name: 'a.jpg' });
-    expect(await editAll.run(nb, loose, EDIT)).toBeNull();
+    expect(await editAll.run(nb.project, loose, EDIT)).toBeNull();
     expect(api.edit).not.toHaveBeenCalled();
   });
 });

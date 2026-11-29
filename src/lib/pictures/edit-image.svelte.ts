@@ -23,21 +23,21 @@ import { toasts } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { showFile } from '$lib/viewer/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
-import type { SnippetTree } from './tree/snippets.svelte';
-import { theSnippets } from './tree/open.svelte';
+import type { Project } from '$lib/project/model/project.svelte';
+import { ofPixels } from './elements';
+import { intoLibraryOf } from './library';
 import { replaceByHalves } from './splitting';
 
-/** Whether the image of this snippet can be edited: an image of pixels, not a drawing. */
-export function canEditImage(notebook: SnippetTree, id: string): boolean {
-  const snippet = notebook.snippets.get(id);
-  return (
-    snippet?.kind === 'image' && !!snippet.image && snippet.image.extension.toLowerCase() !== 'svg'
-  );
+/** Whether the picture of this element can be edited: it is a picture of pixels, not a drawing. */
+export function canEditImage(project: Project, id: string): boolean {
+  return ofPixels(project.pictureOf(id));
 }
 
 /** What is being edited, and where it came from. */
 interface Under {
-  /** The snippet whose image is edited. */
+  /** The tree it is in. */
+  project: Project;
+  /** The element whose picture is edited. */
   snippet: string;
   /** The file the snippet showed, which the side is to show. */
   file: string;
@@ -53,15 +53,16 @@ class SnippetImageEdit {
   now = $state<Under | null>(null);
 
   /** Opens the image of a snippet in a side, to be edited there. */
-  begin(notebook: SnippetTree, id: string) {
-    const image = notebook.snippets.get(id)?.image;
-    if (this.now || !image || !canEditImage(notebook, id)) return;
+  begin(project: Project, id: string) {
+    const image = project.pictureOf(id);
+    if (this.now || !image || !canEditImage(project, id)) return;
     this.now = {
+      project,
       snippet: id,
       file: image.hash,
       back: $state.snapshot(router.route),
       begun: false,
-      stackImages: imagesOfStackOf(notebook, id).length,
+      stackImages: imagesOfStackOf(project, id).length,
     };
     showFile(image.hash);
   }
@@ -103,20 +104,21 @@ class SnippetImageEdit {
     const now = this.now;
     this.now = null;
     if (!now) return;
-    const notebook = await theSnippets.open();
-    if (!notebook.snippets.has(now.snippet)) return;
-    notebook.checkpoint();
-    notebook.setImage(
+    const project = now.project;
+    await intoLibraryOf(project, [made.hash]);
+    if (project.closed || !project.pictureOf(now.snippet)) return;
+    project.checkpoint();
+    project.setPicture(
       now.snippet,
       { hash: made.hash, extension: fileEnding(made.name), name: made.name },
       { words: false },
     );
-    notebook.checkpoint();
+    project.checkpoint();
     this.#back(now);
     toasts.show({
       kind: 'ok',
       message: t('notebook-image-edited'),
-      action: { label: t('common-undo'), run: () => notebook.undo() },
+      action: { label: t('common-undo'), run: () => project.undo() },
     });
   }
 
@@ -130,14 +132,19 @@ class SnippetImageEdit {
     const now = this.now;
     this.now = null;
     if (!now) return;
-    const notebook = await theSnippets.open();
-    const made = replaceByHalves(notebook, now.snippet, halves);
+    const project = now.project;
+    await intoLibraryOf(
+      project,
+      halves.map((h) => h.hash),
+    );
+    if (project.closed) return;
+    const made = replaceByHalves(project, now.snippet, halves);
     if (!made) return;
     this.#back(now, made[0]);
     toasts.show({
       kind: 'ok',
       message: t('notebook-image-split'),
-      action: { label: t('common-undo'), run: () => notebook.undo() },
+      action: { label: t('common-undo'), run: () => project.undo() },
     });
   }
 
@@ -151,8 +158,8 @@ class SnippetImageEdit {
   async keptForAll(snippet: string, edit: Edit): Promise<boolean> {
     const now = this.now;
     if (!now || now.snippet !== snippet) return false;
-    const notebook = await theSnippets.open();
-    const done = await editAll.run(notebook, snippet, edit);
+    const project = now.project;
+    const done = await editAll.run(project, snippet, edit);
     if (!done) return false;
     this.now = null;
     this.#back(now);
@@ -160,7 +167,7 @@ class SnippetImageEdit {
       kind: 'ok',
       message: t('notebook-edit-all-done', { count: done.edited }),
       detail: done.left ? t('notebook-edit-all-left', { count: done.left }) : undefined,
-      action: { label: t('common-undo'), run: () => notebook.undo() },
+      action: { label: t('common-undo'), run: () => project.undo() },
     });
     return true;
   }

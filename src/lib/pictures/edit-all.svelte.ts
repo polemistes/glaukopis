@@ -26,19 +26,18 @@ import { dialogs } from '$lib/library/references.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
-import type { SnippetTree } from './tree/snippets.svelte';
-import type { SnippetRecord } from './model/types';
-import { stackName } from './page.svelte';
-import { pixelSnippetsIn } from './reading.svelte';
+import { intoLibraryOf } from './library';
+import type { Project } from '$lib/project/model/project.svelte';
+import { groupOf, nameOf, pixelPicturesIn, type Thing } from './elements';
 
 /**
  * The image snippets of pixels in the stack the snippet lies in, at every
  * depth, in the order they are read, no drawing among them; none where the
  * snippet lies in no stack.
  */
-export function imagesOfStackOf(notebook: SnippetTree, id: string): SnippetRecord[] {
-  const stack = notebook.snippets.get(id)?.in;
-  return stack ? pixelSnippetsIn(notebook, [stack]) : [];
+export function imagesOfStackOf(project: Project, id: string): Thing[] {
+  const group = groupOf(project, id);
+  return group ? pixelPicturesIn(project, [group]) : [];
 }
 
 /** What came of the edit of the images of a stack. */
@@ -57,13 +56,13 @@ class EditAll {
    * and replaces the picture of each snippet in one step of undo. None where
    * it was stopped or failed, and nothing is changed then.
    */
-  async run(notebook: SnippetTree, snippet: string, edit: Edit): Promise<EditedAll | null> {
-    const stack = notebook.snippets.get(snippet)?.in;
-    const images = imagesOfStackOf(notebook, snippet);
-    if (!stack || !images.length || dialogs.working) return null;
-    const name = stackName(notebook.stacks.get(stack) ?? { name: '' });
+  async run(project: Project, snippet: string, edit: Edit): Promise<EditedAll | null> {
+    const group = groupOf(project, snippet);
+    const images = imagesOfStackOf(project, snippet);
+    if (!group || !images.length || dialogs.working) return null;
+    const name = nameOf(project, group);
     // Two snippets that hold one file are given one edit of it, and both the new file.
-    const hashes = [...new Set(images.map((s) => s.image!.hash))];
+    const hashes = [...new Set(images.map((s) => s.picture!.hash))];
     const ticket = newId();
     this.#ticket = ticket;
     const where = (done: number) => ({
@@ -91,15 +90,20 @@ class EditAll {
     }
     const made = new Map(results.map((r) => [r.hash, r.file]));
     const done: EditedAll = { edited: 0, left: 0 };
-    notebook.checkpoint();
-    notebook.transact(() => {
+    await intoLibraryOf(
+      project,
+      [...made.values()].flatMap((f) => (f ? [f.hash] : [])),
+    );
+    if (project.closed) return null;
+    project.checkpoint();
+    project.transact(() => {
       for (const one of images) {
-        const file = made.get(one.image!.hash);
+        const file = made.get(one.picture!.hash);
         if (!file) {
           done.left++;
           continue;
         }
-        notebook.setImage(
+        project.setPicture(
           one.id,
           { hash: file.hash, extension: fileEnding(file.name), name: file.name },
           { words: false },
@@ -107,7 +111,7 @@ class EditAll {
         done.edited++;
       }
     });
-    notebook.checkpoint();
+    project.checkpoint();
     return done;
   }
 

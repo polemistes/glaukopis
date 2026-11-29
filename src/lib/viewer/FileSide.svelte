@@ -32,7 +32,7 @@
   import { printFile, printable, type Printed } from '$lib/print/file';
   import FileChooser from '$lib/files/FileChooser.svelte';
   import { files } from '$lib/files/store.svelte';
-  import { snippetImageEdit } from '$lib/notebook/edit-image.svelte';
+  import { snippetImageEdit } from '$lib/pictures/edit-image.svelte';
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { t } from '$lib/i18n';
   import type { FileSide } from '$lib/project/sides.svelte';

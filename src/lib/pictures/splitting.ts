@@ -1,5 +1,5 @@
 /**
- * An image snippet split in two (the plan
+ * A picture split in two (the plan
  * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stages 4 and
  * 5): the core made two images of the image of a snippet (a scan of two
  * facing pages), and the snippet **becomes two in its place**, in the order
@@ -17,8 +17,10 @@
 
 import type { FileView } from '$lib/api/files';
 import { fileEnding } from '$lib/util/file-name';
-import type { SnippetTree } from './tree/snippets.svelte';
-import type { About, SnippetRecord } from './model/types';
+import type { ThingPlace } from '$lib/project/model/changing/things';
+import type { Project } from '$lib/project/model/project.svelte';
+import { thingOf, type Thing } from './elements';
+import type { About } from '$lib/project/model/sources';
 
 /** An image the core made of half a snippet's image, as the interface needs it. */
 export type Half = Pick<FileView, 'hash' | 'name' | 'width' | 'height' | 'alt'>;
@@ -43,69 +45,64 @@ export function aboutOfHalf(about: About, half: Half): About {
 }
 
 /**
- * Makes the image snippet of one half of the snippet `from`, to be called
- * inside a change: the notebook holds the file of the half as one made from
- * the image of `from`, with its source, and the snippet has the sources, the
- * tags and the box of `from` and what is known of it. Placed as `place`
- * says. Gives its id.
+ * Makes the picture of one half of the element `from`, to be called inside a
+ * change: the project holds the file of the half as one made from the
+ * picture of `from`, with its source, and the element has the sources and
+ * the tags of `from` and what is known of it. Put where `place` says. Gives
+ * its id.
  */
 export function addHalf(
-  notebook: SnippetTree,
-  from: SnippetRecord,
+  project: Project,
+  from: Thing,
   half: Half,
   name: string,
-  place: { at?: SnippetRecord['at']; width?: number | null; after?: string; box?: string },
+  place: ThingPlace,
 ): string {
-  const whole = from.image!;
-  const source = notebook.files.get(whole.hash)?.source ?? null;
+  const whole = from.picture!;
+  const source = project.fileOf(whole.hash)?.source ?? null;
   const extension = fileEnding(half.name);
-  notebook.holdFile({ hash: half.hash, name: half.name, extension, madeFrom: whole.hash }, source);
-  return notebook.addImageSnippet(
+  project.holdFile({ hash: half.hash, name: half.name, extension, madeFrom: whole.hash }, source);
+  return project.addPicture(
     { hash: half.hash, extension, name: half.name, ...(half.alt ? { alt: half.alt } : {}) },
+    place,
     {
       name,
       made: from.made,
-      box: place.box ?? from.box,
-      ...(place.at !== undefined ? { at: place.at } : {}),
-      ...(place.width !== undefined ? { width: place.width } : {}),
-      ...(place.after ? { after: place.after } : {}),
       tags: from.tags,
       seen: from.seen,
-      sources: from.sources.filter((s): s is string => s !== null),
+      sources: from.sources,
       about: aboutOfHalf(from.about, half),
     },
   );
 }
 
 /**
- * The image snippet `id` made two, in its place, with the two images the
- * core made of its image, given in the order they are to be read: a step of
- * undo of its own. Gives the ids of the two, in that order; none where
- * there is no image snippet of that id.
- *
- * Each is made in a change of its own, so that the second can lie after the
- * first, which the notebook knows only once the change that made it has
- * ended; the checkpoints before and after make them one step.
+ * The picture `id` made two, in its place, with the two images the core made
+ * of its image, given in the order they are to be read: a step of undo of its
+ * own. The first stands where it stood, and lies where its card lay on a
+ * surface, as wide; the second after it, beside it. Gives the ids of the two,
+ * in that order; none where there is no picture of that id.
  */
 export function replaceByHalves(
-  notebook: SnippetTree,
+  project: Project,
   id: string,
   halves: readonly [Half, Half],
 ): [string, string] | null {
-  const snippet = notebook.snippets.get(id);
-  if (!snippet || snippet.kind !== 'image' || !snippet.image) return null;
-  const [one, two] = halfNames(snippet.name);
-  notebook.checkpoint();
-  // The first lies where the snippet lay: after it in its stack, else on its place on the surface.
-  const first = addHalf(
-    notebook,
-    snippet,
-    halves[0],
-    one,
-    snippet.in ? { after: id } : { at: snippet.at, width: snippet.width },
-  );
-  const second = addHalf(notebook, snippet, halves[1], two, { after: first });
-  notebook.deleteSnippets([id]);
-  notebook.checkpoint();
-  return [first, second];
+  const thing = thingOf(project, id);
+  if (!thing?.picture) return null;
+  const [one, two] = halfNames(thing.name || thing.picture.name);
+  const parent = project.node(id)?.parent ?? null;
+  const at = parent ? project.node(parent)?.surface[id] : undefined;
+  const width = project.node(id)?.card.width ?? null;
+  project.checkpoint();
+  const made = project.transact(() => {
+    const first = addHalf(project, thing, halves[0], one, { after: id });
+    if (parent && at) project.placeOnSurface(parent, { [first]: at });
+    if (width) project.yNodes.get(first)?.set('card', { width });
+    const second = addHalf(project, thing, halves[1], two, { after: first });
+    project.remove([id]);
+    return [first, second] as [string, string];
+  });
+  project.checkpoint();
+  return made;
 }

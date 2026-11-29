@@ -19,7 +19,7 @@ vi.mock('$lib/state/router.svelte', () => ({
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: SnippetImage } = await import('./SnippetImage.svelte');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
-const { snippetImageEdit } = await import('./edit-image.svelte');
+const { snippetImageEdit } = await import('$lib/pictures/edit-image.svelte');
 const { showFile } = await import('$lib/viewer/show');
 
 let done = () => {};

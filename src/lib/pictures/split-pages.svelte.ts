@@ -24,13 +24,12 @@ import { dialogs } from '$lib/library/references.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import { CUTS, type CutName, clampedAngle, clampedLine } from '$lib/viewer/editing';
-import type { SnippetTree } from './tree/snippets.svelte';
-import { theSnippets } from './tree/open.svelte';
-import { stackName } from './page.svelte';
-import { showStack } from './pdf-pages.svelte';
-import { pixelSnippetsIn } from './reading.svelte';
+import type { Project } from '$lib/project/model/project.svelte';
+import { isGroup, nameOf, pixelPicturesIn } from './elements';
+import { intoLibraryOf } from './library';
+import { showMade } from './show';
 import {
-  boxOfSplit,
+  afterOfSplit,
   cardOf,
   newStackName,
   placeAlike,
@@ -45,9 +44,12 @@ import {
 export interface Splitting {
   /** What the pages are of: the stack's name; none where the images were selected without a stack. */
   name: string | null;
-  /** What was selected: a stack, or snippets. */
+  /** The tree the pictures are in. */
+  project: Project;
+  /** What was selected: a group, or pictures. */
   ids: string[];
-  box: string;
+  /** What the new group is made after. */
+  after: string;
   /** What the new stack is called. */
   stackName: string;
   /** Looking for the folds; choosing; the core splitting. */
@@ -90,17 +92,18 @@ class SplitPages {
    * Begins: the folds of the images of what is selected are looked for. Where
    * that is stopped, or fails, nothing is begun.
    */
-  async ask(notebook: SnippetTree, ids: readonly string[]) {
+  async ask(project: Project, ids: readonly string[]) {
     if (this.now || dialogs.working) return;
-    const snippets = pixelSnippetsIn(notebook, ids);
-    if (!snippets.length) return;
-    const stack = ids.length === 1 ? notebook.stacks.get(ids[0]) : undefined;
-    const name = stack ? stackName(stack) : null;
+    const snippets = pixelPicturesIn(project, ids);
+    const after = afterOfSplit(project, ids, snippets);
+    if (!snippets.length || !after) return;
+    const name = ids.length === 1 && isGroup(project, ids[0]) ? nameOf(project, ids[0]) : null;
     this.now = {
+      project,
       name,
       ids: [...ids],
-      box: boxOfSplit(notebook, ids, snippets),
-      stackName: newStackName(notebook, ids),
+      after,
+      stackName: newStackName(project, ids),
       phase: 'looking',
       done: 0,
       count: snippets.length,
@@ -113,7 +116,7 @@ class SplitPages {
     // As the state holds it, which is not the object it was made of: what is compared and changed is this.
     const now = this.now!;
     const found = await this.#run(now, (ticket) =>
-      notebookImageFolds([...new Set(snippets.map((s) => s.image!.hash))], ticket),
+      notebookImageFolds([...new Set(snippets.map((s) => s.picture!.hash))], ticket),
     );
     if (!found) {
       // Stopped, or failed: nothing is begun.
@@ -122,7 +125,7 @@ class SplitPages {
     }
     if (this.now !== now) return;
     const byHash = new Map<string, ImageFold>(found.map((f) => [f.hash, f]));
-    now.cards = snippets.map((s) => cardOf(s, byHash.get(s.image!.hash)));
+    now.cards = snippets.map((s) => cardOf(s, byHash.get(s.picture!.hash)));
     now.phase = 'choosing';
   }
 
@@ -202,12 +205,17 @@ class SplitPages {
     if (this.now !== now) return;
     now.phase = 'choosing';
     if (!results) return;
-    const notebook = await theSnippets.open();
-    if (notebook.closed || this.now !== now) return;
-    const made = stackOfPages(notebook, asked, results, {
+    const project = now.project;
+    await intoLibraryOf(
+      project,
+      results.flatMap((r) =>
+        [...(r.halves ?? []), ...(r.straightened ? [r.straightened] : [])].map((f) => f.hash),
+      ),
+    );
+    if (project.closed || this.now !== now) return;
+    const made = stackOfPages(project, asked, results, {
       name: now.stackName,
-      box: now.box,
-      beside: now.ids.length === 1 && notebook.stacks.has(now.ids[0]) ? now.ids[0] : null,
+      after: now.after,
       straighten,
     });
     this.now = null;
@@ -219,7 +227,7 @@ class SplitPages {
       kind: 'ok',
       message: t('notebook-split-made', { count: made.count }),
       detail: made.whole ? t('notebook-split-left-whole', { count: made.whole }) : undefined,
-      action: { label: t('common-show'), run: () => showStack(notebook, made.stack) },
+      action: { label: t('common-show'), run: () => showMade(project, made.stack) },
     });
   }
 

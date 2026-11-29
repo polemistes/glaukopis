@@ -32,8 +32,9 @@ vi.mock('$lib/ocr/reader.svelte', () => ({
 }));
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), notifyOk: vi.fn() }));
 
-const { imageReading, imagesIn, imagesOf, textOfTried } = await import('./reading.svelte');
-const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+const { imageReading, textOfTried } = await import('./reading.svelte');
+const { heldPicturesIn } = await import('./elements');
+const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 const { notifyError, notifyOk } = await import('$lib/ui/toast.svelte');
 
 /** What the reading of a picture by its hash gives: paragraphs of words. */
@@ -70,15 +71,15 @@ beforeEach(() => {
 describe('the images of snippets', () => {
   it('are those a reading can read, each once, in the order they stand', () => {
     const { nb, one, two } = withImages();
-    expect(imagesOf([nb.snippet(one)!, nb.snippet(two)!])).toEqual([
-      { hash: HASH, name: 'sign.png' },
-      { hash: OTHER, name: 'board.jpg' },
+    expect(heldPicturesIn(nb.project, [one, two])).toEqual([
+      { hash: HASH, name: 'sign.png', extension: 'png' },
+      { hash: OTHER, name: 'board.jpg', extension: 'jpg' },
     ]);
   });
 });
 
 describe('the images of a stack', () => {
-  it('are those at every depth, its own before those of the stacks in it, each once', () => {
+  it('are those at every depth, in the order of the tree, each once', () => {
     const nb = treeKeptNowhere();
     const image = (hash: string, name: string) => {
       nb.holdFile({ hash, name, extension: 'png' }, null);
@@ -92,12 +93,15 @@ describe('the images of a stack', () => {
     const outer = nb.addStack({ name: 'Outer' });
     const again = image(HASH, 'again.png');
     nb.layInStack(outer, [first, inner, words, again]);
-    expect(imagesIn(nb, [outer])).toEqual([
-      { hash: HASH, name: 'first.png' },
-      { hash: OTHER, name: 'deep.png' },
+    expect(heldPicturesIn(nb.project, [outer])).toEqual([
+      { hash: HASH, name: 'first.png', extension: 'png' },
+      { hash: OTHER, name: 'deep.png', extension: 'png' },
     ]);
-    expect(imagesIn(nb, [deep, outer]).map((i) => i.name)).toEqual(['deep.png', 'first.png']);
-    expect(imagesIn(nb, [words])).toEqual([]);
+    expect(heldPicturesIn(nb.project, [deep, outer]).map((i) => i.name)).toEqual([
+      'deep.png',
+      'first.png',
+    ]);
+    expect(heldPicturesIn(nb.project, [words])).toEqual([]);
   });
 });
 
@@ -107,8 +111,8 @@ describe('reading the text of images', () => {
     api.ocrPicture.mockImplementation((hash: string) =>
       Promise.resolve(hash === HASH ? imported('To the', 'Pnyx') : imported('Agora')),
     );
-    const images = imagesOf([nb.snippet(one)!, nb.snippet(two)!]);
-    expect(await imageReading.read(nb, images)).toBe(2);
+    const images = heldPicturesIn(nb.project, [one, two]);
+    expect(await imageReading.read(nb.project, images)).toBe(2);
     expect(api.ocrPicture).toHaveBeenCalledTimes(2);
     expect(api.ocrPicture.mock.calls[0][1]).toEqual(
       expect.objectContaining({ languages: ['eng'], text: 'keep', shape: false }),
@@ -138,7 +142,7 @@ describe('reading the text of images', () => {
         ],
       ],
     });
-    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!]))).toBe(1);
+    expect(await imageReading.read(nb.project, heldPicturesIn(nb.project, [one]))).toBe(1);
     expect(api.ocrTry).toHaveBeenCalledWith(
       `files/${HASH}.png`,
       true,
@@ -152,7 +156,7 @@ describe('reading the text of images', () => {
   it('says that Tesseract is not installed, and reads nothing', async () => {
     const { nb, one } = withImages();
     api.tools = { tesseract: null, ocrLanguages: [] };
-    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!]))).toBe(0);
+    expect(await imageReading.read(nb.project, heldPicturesIn(nb.project, [one]))).toBe(0);
     expect(notifyError).toHaveBeenCalledWith(
       expect.stringContaining('Tesseract, which reads text in images, is not installed'),
     );
@@ -163,7 +167,7 @@ describe('reading the text of images', () => {
   it('says that Tesseract has no language, and reads nothing', async () => {
     const { nb, one } = withImages();
     api.tools = { tesseract: '5.5.0', ocrLanguages: [] };
-    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!]))).toBe(0);
+    expect(await imageReading.read(nb.project, heldPicturesIn(nb.project, [one]))).toBe(0);
     expect(notifyError).toHaveBeenCalledWith(
       expect.stringContaining('Tesseract has no data for any language'),
     );
@@ -174,7 +178,7 @@ describe('reading the text of images', () => {
     const { nb, one, two } = withImages();
     let release: (value: unknown) => void = () => {};
     api.ocrPicture.mockImplementationOnce(() => new Promise((r) => (release = r)));
-    const reading = imageReading.read(nb, imagesOf([nb.snippet(one)!, nb.snippet(two)!]));
+    const reading = imageReading.read(nb.project, heldPicturesIn(nb.project, [one, two]));
     await vi.waitFor(() => expect(imageReading.now).not.toBeNull());
     expect(imageReading.now).toEqual({ name: 'sign.png', done: 0, count: 2 });
     imageReading.stop();
@@ -191,7 +195,7 @@ describe('reading the text of images', () => {
     api.ocrPicture
       .mockRejectedValueOnce(backendError('failed'))
       .mockResolvedValueOnce(imported('Agora'));
-    expect(await imageReading.read(nb, imagesOf([nb.snippet(one)!, nb.snippet(two)!]))).toBe(1);
+    expect(await imageReading.read(nb.project, heldPicturesIn(nb.project, [one, two]))).toBe(1);
     expect(notifyError).toHaveBeenCalledWith(
       'The text of sign.png could not be read',
       expect.anything(),

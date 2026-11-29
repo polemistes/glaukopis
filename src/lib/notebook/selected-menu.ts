@@ -4,34 +4,26 @@
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
  * two or more are selected or one stack; Take apart, on a stack; Join, for
  * text snippets alone; Rename a stack; Make a reference, of the sources of
- * one snippet; Edit, of one image snippet; Read the text of the images, at every depth of a stack; Make text of it, of the images; Make a PDF, of the images of a stack; the images opened in another program, copied, shown in their folder (`files/outward.ts`); Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
+ * one snippet; the tools of pictures, as on any element (`pictures/items.ts`); Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
 
-import BookImage from '@lucide/svelte/icons/book-image';
 import BookPlus from '@lucide/svelte/icons/book-plus';
 import Box from '@lucide/svelte/icons/box';
-import Columns2 from '@lucide/svelte/icons/columns-2';
 import Combine from '@lucide/svelte/icons/combine';
 import Inbox from '@lucide/svelte/icons/inbox';
 import Layers from '@lucide/svelte/icons/layers';
 import PanelRightOpen from '@lucide/svelte/icons/panel-right-open';
 import Pencil from '@lucide/svelte/icons/pencil';
-import FileText from '@lucide/svelte/icons/file-text';
-import ScanText from '@lucide/svelte/icons/scan-text';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import Ungroup from '@lucide/svelte/icons/ungroup';
-import { outwardItems } from '$lib/files/outward';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { bookItemsIn, bookMaking, imageSnippetsIn, makeTextOf } from './book.svelte';
-import { canEditImage, snippetImageEdit } from './edit-image.svelte';
+import { pictureItems } from '$lib/pictures/items';
 import type { SnippetTree } from './tree/snippets.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
-import { imageReading, imagesIn, pixelSnippetsIn } from './reading.svelte';
-import { splitPages } from './split-pages.svelte';
 import { surfaceOrder } from './surface/columns';
 import { edgeOf, partSnippets, partStacks } from './surface/strip';
 
@@ -125,53 +117,9 @@ export function selectedMenu(notebook: SnippetTree, ids: string[], act: Actions)
       icon: BookPlus,
       action: () => act.makeReference(ids[0]),
     });
-  if (ids.length === 1 && canEditImage(notebook, ids[0]))
-    items.push({
-      label: t('notebook-edit-image'),
-      icon: Pencil,
-      disabled: !!snippetImageEdit.now,
-      action: () => snippetImageEdit.begin(notebook, ids[0]),
-    });
-  const images = imagesIn(notebook, ids);
-  if (images.length)
-    items.push({
-      label: t('notebook-read-text'),
-      icon: ScanText,
-      disabled: imageReading.busy,
-      action: () => void imageReading.read(notebook, images),
-    });
-  const imageSnippets = imageSnippetsIn(notebook, ids).length;
-  if (imageSnippets)
-    items.push({
-      label: t('notebook-make-text'),
-      icon: FileText,
-      disabled: imageReading.busy || bookMaking.busy,
-      action: () => void makeTextOf(notebook, ids),
-    });
-  // A PDF of a stack is offered where any snippet in it makes a page: an image, or a text with words.
-  if (stack && bookItemsIn(notebook, [stack]).length)
-    items.push({
-      label: t('notebook-make-pdf'),
-      icon: BookImage,
-      disabled: imageReading.busy || bookMaking.busy,
-      action: () => void bookMaking.make(notebook, stack),
-    });
-  // The pages of images cut in two, in a new stack beside the old (record 0137): of pixels, no drawing.
-  if (pixelSnippetsIn(notebook, ids).length)
-    items.push({
-      label: t('notebook-split-pages'),
-      icon: Columns2,
-      disabled: splitPages.busy || imageReading.busy || bookMaking.busy,
-      action: () => void splitPages.ask(notebook, ids),
-    });
-  // The images themselves, out of Glaukopis: opened in another program, copied, shown in their folder.
-  const files = [...new Map(images.map((i) => [i.hash, i])).values()];
-  if (files.length)
-    items.push(
-      { kind: 'separator' },
-      ...outwardItems(files, t('files-copy-images', { count: files.length })),
-      { kind: 'separator' },
-    );
+  // The tools of pictures, as on any element (`pictures/items.ts`).
+  const tools = pictureItems(notebook.project, ids);
+  if (tools.length) items.push(...tools, { kind: 'separator' });
   const placeOf = (id: string) => notebook.snippet(id) ?? notebook.stacks.get(id);
   items.push(
     {

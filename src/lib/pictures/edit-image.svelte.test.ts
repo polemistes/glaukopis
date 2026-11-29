@@ -20,7 +20,9 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   toasts: { show: (toast: (typeof said.shown)[number]) => said.shown.push(toast) },
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
+vi.mock('$lib/notebook/tree/open.svelte', () => ({
+  theSnippets: { open: async () => opened.notebook },
+}));
 const all = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock('./edit-all.svelte', async (original) => ({
   ...(await original<typeof import('./edit-all.svelte')>()),
@@ -38,7 +40,7 @@ const NOTHING_EDIT = {
   contrast: 100,
   saturation: 100,
 };
-const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 
 const FIRST = 'a'.repeat(64);
 const EDITED = 'b'.repeat(64);
@@ -70,38 +72,38 @@ describe('which images can be edited', () => {
     const image = nb.addImageSnippet({ hash: FIRST, extension: 'png', name: 'owl.png' });
     const drawing = nb.addImageSnippet({ hash: EDITED, extension: 'SVG', name: 'owl.svg' });
     const text = nb.addTextSnippet({ name: 'Words' });
-    expect(canEditImage(nb, image)).toBe(true);
-    expect(canEditImage(nb, drawing)).toBe(false);
-    expect(canEditImage(nb, text)).toBe(false);
-    expect(canEditImage(nb, 'gone')).toBe(false);
+    expect(canEditImage(nb.project, image)).toBe(true);
+    expect(canEditImage(nb.project, drawing)).toBe(false);
+    expect(canEditImage(nb.project, text)).toBe(false);
+    expect(canEditImage(nb.project, 'gone')).toBe(false);
   });
 });
 
 describe('an image snippet edited', () => {
   it('opens its image in a side, which is to begin editing it once and no other file', () => {
     const { nb, id } = withImage();
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     expect(shown.showFile).toHaveBeenCalledWith(FIRST);
     expect(snippetImageEdit.wanted(FIRST)).toBe(id);
     expect(snippetImageEdit.wanted(EDITED)).toBeNull();
     snippetImageEdit.started();
     expect(snippetImageEdit.wanted(FIRST)).toBeNull();
     // One at a time.
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     expect(shown.showFile).toHaveBeenCalledTimes(1);
   });
 
   it('is not begun for what has no image to edit', () => {
     const nb = treeKeptNowhere();
     const text = nb.addTextSnippet({ name: 'Words' });
-    snippetImageEdit.begin(nb, text);
+    snippetImageEdit.begin(nb.project, text);
     expect(shown.showFile).not.toHaveBeenCalled();
     expect(snippetImageEdit.now).toBeNull();
   });
 
   it('what is kept takes the place of the image, without the words of the first, in one step of undo, and the window comes back to the snippet', async () => {
     const { nb, id } = withImage();
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     snippetImageEdit.started();
     where.router.route = { view: 'file', file: FIRST };
     await snippetImageEdit.kept(edited);
@@ -123,7 +125,7 @@ describe('an image snippet edited', () => {
   it('comes back to where it was asked for from, where that was not Snippets', async () => {
     const { nb, id } = withImage();
     where.router.route = { view: 'project', project: 'p1' };
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     where.router.route = { view: 'file', file: FIRST };
     await snippetImageEdit.kept(edited);
     expect(where.router.go).toHaveBeenCalledWith({ view: 'project', project: 'p1' });
@@ -131,7 +133,7 @@ describe('an image snippet edited', () => {
 
   it('leaving it, or not being able to begin, takes the window back to the snippet and changes nothing', () => {
     const { nb, id } = withImage();
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     where.router.route = { view: 'file', file: FIRST };
     snippetImageEdit.leave();
     expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: id });
@@ -144,7 +146,7 @@ describe('an image snippet edited', () => {
 
   it('a side that goes on to something else drops it, and the window stays where it is', () => {
     const { nb, id } = withImage();
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     snippetImageEdit.drop();
     expect(snippetImageEdit.now).toBeNull();
     expect(where.router.go).not.toHaveBeenCalled();
@@ -152,7 +154,7 @@ describe('an image snippet edited', () => {
 
   it('the snippet gone meanwhile, nothing is changed', async () => {
     const { nb, id } = withImage();
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     nb.deleteSnippets([id]);
     await snippetImageEdit.kept(edited);
     expect(nb.files.has(EDITED)).toBe(false);
@@ -181,7 +183,7 @@ describe('an image snippet split in two', () => {
     const stack = nb.addStack({ name: 'Book' });
     nb.layInStack(stack, [id]);
     const name = nb.snippet(id)!.name;
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     snippetImageEdit.started();
     where.router.route = { view: 'file', file: FIRST };
     // The right page first, as a book read from right to left has it.
@@ -208,14 +210,14 @@ describe('an image snippet split in two', () => {
   it('comes back to where it was asked for from, where that was not Snippets', async () => {
     const { nb, id } = withImage();
     where.router.route = { view: 'project', project: 'p1' };
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     await snippetImageEdit.keptSplit([left, right]);
     expect(where.router.go).toHaveBeenCalledWith({ view: 'project', project: 'p1' });
   });
 
   it('the snippet gone meanwhile, nothing is made', async () => {
     const { nb, id } = withImage();
-    snippetImageEdit.begin(nb, id);
+    snippetImageEdit.begin(nb.project, id);
     nb.deleteSnippets([id]);
     await snippetImageEdit.keptSplit([left, right]);
     expect(nb.files.has(left.hash)).toBe(false);
@@ -242,16 +244,16 @@ describe('the edit kept for all the images of a stack', () => {
 
   it('is offered where the snippet lies in a stack of more than one image, and not where it lies loose or alone', () => {
     const { nb, ids } = withStack(3);
-    snippetImageEdit.begin(nb, ids[0]);
+    snippetImageEdit.begin(nb.project, ids[0]);
     expect(snippetImageEdit.keepsForAll).toBe(true);
     snippetImageEdit.drop();
     expect(snippetImageEdit.keepsForAll).toBe(false);
     const alone = withStack(1);
-    snippetImageEdit.begin(alone.nb, alone.ids[0]);
+    snippetImageEdit.begin(alone.nb.project, alone.ids[0]);
     expect(snippetImageEdit.keepsForAll).toBe(false);
     snippetImageEdit.drop();
     const loose = withImage();
-    snippetImageEdit.begin(loose.nb, loose.id);
+    snippetImageEdit.begin(loose.nb.project, loose.id);
     expect(snippetImageEdit.keepsForAll).toBe(false);
   });
 
@@ -266,18 +268,18 @@ describe('the edit kept for all the images of a stack', () => {
     nb.layInStack(outer, [inner]);
     opened.notebook = nb;
     // The one alone in its own stack is no stack of many; the drawing is none of the images.
-    snippetImageEdit.begin(nb, one);
+    snippetImageEdit.begin(nb.project, one);
     expect(snippetImageEdit.keepsForAll).toBe(false);
   });
 
   it('goes back to the snippet once it is kept, and says how many are edited, with Undo', async () => {
     const { nb, ids } = withStack(3);
-    snippetImageEdit.begin(nb, ids[1]);
+    snippetImageEdit.begin(nb.project, ids[1]);
     snippetImageEdit.started();
     where.router.route = { view: 'file', file: 'a'.repeat(64) };
     all.run.mockResolvedValue({ edited: 2, left: 1 });
     expect(await snippetImageEdit.keptForAll(ids[1], NOTHING_EDIT)).toBe(true);
-    expect(all.run).toHaveBeenCalledWith(nb, ids[1], NOTHING_EDIT);
+    expect(all.run).toHaveBeenCalledWith(nb.project, ids[1], NOTHING_EDIT);
     expect(snippetImageEdit.now).toBeNull();
     expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: ids[1] });
     expect(said.shown).toHaveLength(1);
@@ -288,7 +290,7 @@ describe('the edit kept for all the images of a stack', () => {
 
   it('says One image where it is one, and nothing more where all were edited', async () => {
     const { nb, ids } = withStack(2);
-    snippetImageEdit.begin(nb, ids[0]);
+    snippetImageEdit.begin(nb.project, ids[0]);
     all.run.mockResolvedValue({ edited: 1, left: 0 });
     await snippetImageEdit.keptForAll(ids[0], NOTHING_EDIT);
     expect(said.shown[0].message).toBe('One image is edited');
@@ -297,7 +299,7 @@ describe('the edit kept for all the images of a stack', () => {
 
   it('goes on editing where it is stopped or fails: nothing was changed, and the window is not moved', async () => {
     const { nb, ids } = withStack(3);
-    snippetImageEdit.begin(nb, ids[0]);
+    snippetImageEdit.begin(nb.project, ids[0]);
     snippetImageEdit.started();
     all.run.mockResolvedValue(null);
     expect(await snippetImageEdit.keptForAll(ids[0], NOTHING_EDIT)).toBe(false);
@@ -308,7 +310,7 @@ describe('the edit kept for all the images of a stack', () => {
 
   it('is not done for a snippet that is not the one being edited', async () => {
     const { nb, ids } = withStack(3);
-    snippetImageEdit.begin(nb, ids[0]);
+    snippetImageEdit.begin(nb.project, ids[0]);
     expect(await snippetImageEdit.keptForAll(ids[1], NOTHING_EDIT)).toBe(false);
     expect(all.run).not.toHaveBeenCalled();
   });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { FileView, Fold } from '$lib/api/files';
 import type { ImageFold, ImageSplit } from '$lib/api/splitting';
-import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
-import { pixelSnippetsIn } from './reading.svelte';
+import { treeKeptNowhere, type SnippetTree } from '$lib/notebook/tree/snippets.svelte';
+import { pixelPicturesIn, thingOf } from './elements';
 import {
   angleOf,
   cardOf,
@@ -64,25 +64,28 @@ describe('the images that can be split', () => {
     const drawing = nb.addImageSnippet({ hash: hashOf(9), extension: 'SVG', name: 'owl.svg' });
     const text = nb.addTextSnippet({ name: 'Words' });
     const outer = nb.stack([stack, drawing, text])!;
-    expect(pixelSnippetsIn(nb, [outer]).map((s) => s.id)).toEqual(ids);
-    expect(pixelSnippetsIn(nb, [ids[1], ids[0]]).map((s) => s.id)).toEqual([ids[1], ids[0]]);
-    expect(pixelSnippetsIn(nb, [drawing, text])).toEqual([]);
+    expect(pixelPicturesIn(nb.project, [outer]).map((s) => s.id)).toEqual(ids);
+    expect(pixelPicturesIn(nb.project, [ids[1], ids[0]]).map((s) => s.id)).toEqual([
+      ids[1],
+      ids[0],
+    ]);
+    expect(pixelPicturesIn(nb.project, [drawing, text])).toEqual([]);
   });
 });
 
 describe('the card of an image', () => {
   it('is to be split where it is wider than high, the line where the fold was found', () => {
     const { nb, ids } = withBook(1);
-    const card = cardOf(nb.snippet(ids[0])!, found(1, 2400, 1600, sure(0.47)));
+    const card = cardOf(thingOf(nb.project, ids[0])!, found(1, 2400, 1600, sure(0.47)));
     expect([card.split, card.at, card.unsure, card.name]).toEqual([true, 0.47, false, 'Page 1']);
   });
 
   it('is not to be split where it is higher than wide, as a cover, or as high, or could not be looked into', () => {
     const { nb, ids } = withBook(3);
-    const tall = cardOf(nb.snippet(ids[0])!, found(1, 1200, 1600, unsure()));
+    const tall = cardOf(thingOf(nb.project, ids[0])!, found(1, 1200, 1600, unsure()));
     expect([tall.split, tall.unsure]).toEqual([false, false]);
-    expect(cardOf(nb.snippet(ids[1])!, found(2, 1600, 1600, unsure())).split).toBe(false);
-    const gone = cardOf(nb.snippet(ids[2])!, {
+    expect(cardOf(thingOf(nb.project, ids[1])!, found(2, 1600, 1600, unsure())).split).toBe(false);
+    const gone = cardOf(thingOf(nb.project, ids[2])!, {
       hash: hashOf(3),
       width: null,
       height: null,
@@ -90,18 +93,18 @@ describe('the card of an image', () => {
       angle: 0,
     });
     expect([gone.split, gone.unsure, gone.fold]).toEqual([false, false, null]);
-    expect(cardOf(nb.snippet(ids[2])!, undefined).split).toBe(false);
+    expect(cardOf(thingOf(nb.project, ids[2])!, undefined).split).toBe(false);
   });
 
   it('is marked where it is to be split and the fold was not sure, the line in the middle', () => {
     const { nb, ids } = withBook(1);
-    const card = cardOf(nb.snippet(ids[0])!, found(1, 2400, 1600, unsure()));
+    const card = cardOf(thingOf(nb.project, ids[0])!, found(1, 2400, 1600, unsure()));
     expect([card.split, card.unsure, card.at]).toEqual([true, true, 0.5]);
   });
 
   it('keeps the line within the frame', () => {
     const { nb, ids } = withBook(1);
-    expect(cardOf(nb.snippet(ids[0])!, found(1, 2400, 1600, sure(0.001))).at).toBe(0.02);
+    expect(cardOf(thingOf(nb.project, ids[0])!, found(1, 2400, 1600, sure(0.001))).at).toBe(0.02);
   });
 });
 
@@ -188,17 +191,16 @@ describe('the new stack', () => {
   /** The cards of a stack of four: the second is a cover, not to be split. */
   function fourCards(nb: SnippetTree, ids: string[]): SplitCard[] {
     return ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46))),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46))),
     );
   }
 
   it('holds for each image its two halves in the order the core gave them, or the image itself, named as the old, in order', () => {
     const { nb, ids, stack } = withBook(4);
     const results = [answer(1), answer(3), answer(4)];
-    const made = stackOfPages(nb, fourCards(nb, ids), results, {
+    const made = stackOfPages(nb.project, fourCards(nb, ids), results, {
       name: 'Book (pages)',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     expect(made.count).toBe(7);
@@ -224,10 +226,9 @@ describe('the new stack', () => {
 
   it('leaves the old stack as it was, whole, with its own snippets', () => {
     const { nb, ids, stack } = withBook(4);
-    stackOfPages(nb, fourCards(nb, ids), [answer(1), answer(3), answer(4)], {
+    stackOfPages(nb.project, fourCards(nb, ids), [answer(1), answer(3), answer(4)], {
       name: 'Book (pages)',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     });
     expect(nb.stacks.get(stack)!.snippets).toEqual(ids);
@@ -241,12 +242,11 @@ describe('the new stack', () => {
     nb.setFileText(hashOf(1), 'Words read in both pages');
     const results = [answer(1)];
     const cardList = ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, i === 0 ? 2000 : 800, 1000, sure(0.46))),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, i === 0 ? 2000 : 800, 1000, sure(0.46))),
     );
-    const made = stackOfPages(nb, cardList, results, {
+    const made = stackOfPages(nb.project, cardList, results, {
       name: 'Book (pages)',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     const [left, right, cover] = nb.stacks.get(made.stack)!.snippets.map((id) => nb.snippet(id)!);
@@ -267,12 +267,11 @@ describe('the new stack', () => {
     const { nb, ids, stack } = withBook(3);
     nb.setFileText(hashOf(2), 'A cover with words');
     const cardList = ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46))),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46))),
     );
-    const made = stackOfPages(nb, cardList, [answer(1), answer(3)], {
+    const made = stackOfPages(nb.project, cardList, [answer(1), answer(3)], {
       name: 'x',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     const cover = nb.snippet(nb.stacks.get(made.stack)!.snippets[2])!;
@@ -283,17 +282,16 @@ describe('the new stack', () => {
   it('keeps an image that could not be split whole, and says how many', () => {
     const { nb, ids, stack } = withBook(3);
     const cardList = ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, 2000, 1000, sure(0.46))),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, 2000, 1000, sure(0.46))),
     );
     const results: ImageSplit[] = [
       answer(1),
       { hash: hashOf(2), halves: null, straightened: null },
       answer(3),
     ];
-    const made = stackOfPages(nb, cardList, results, {
+    const made = stackOfPages(nb.project, cardList, results, {
       name: 'x',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     expect(made.count).toBe(5);
@@ -311,12 +309,11 @@ describe('the new stack', () => {
     const { nb, ids, stack } = withBook(2);
     nb.checkpoint();
     const cardList = ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, 2000, 1000, sure(0.46))),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, 2000, 1000, sure(0.46))),
     );
-    const made = stackOfPages(nb, cardList, [answer(1), answer(2)], {
+    const made = stackOfPages(nb.project, cardList, [answer(1), answer(2)], {
       name: 'x',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     expect(nb.stacks.has(made.stack)).toBe(true);
@@ -326,23 +323,21 @@ describe('the new stack', () => {
     expect(nb.stacks.get(stack)!.snippets).toEqual(ids);
   });
 
-  it('lies beside the old stack where that stood on the surface, and in the strip where it did not', () => {
+  it('stands after the old stack, beside it where that lies on the surface, and in the row where it does not', () => {
     const { nb, ids, stack } = withBook(1);
     const cardList = ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, 2000, 1000, sure(0.46))),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, 2000, 1000, sure(0.46))),
     );
-    const loose = stackOfPages(nb, cardList, [answer(1)], {
+    const loose = stackOfPages(nb.project, cardList, [answer(1)], {
       name: 'a',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     expect(nb.stacks.get(loose.stack)!.at).toBeNull();
     nb.place([{ id: stack, at: { x: 100, y: 50 } }]);
-    const placed = stackOfPages(nb, cardList, [answer(1)], {
+    const placed = stackOfPages(nb.project, cardList, [answer(1)], {
       name: 'b',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     const at = nb.stacks.get(placed.stack)!.at!;
@@ -354,35 +349,35 @@ describe('the new stack', () => {
   it('is none where there are no images', () => {
     const { nb, stack } = withBook(1);
     expect(
-      stackOfPages(nb, [], [], { name: 'x', box: 'first', beside: stack, straighten: true }),
+      stackOfPages(nb.project, [], [], { name: 'x', after: stack, straighten: true }),
     ).toBeNull();
   });
 
   it('is named as the old stack with (pages) after it, and Pages for images chosen without one', () => {
     const { nb, ids, stack } = withBook(2);
-    expect(newStackName(nb, [stack])).toBe('Book (pages)');
-    expect(newStackName(nb, [ids[0]])).toBe('Pages');
-    expect(newStackName(nb, ids)).toBe('Pages');
+    expect(newStackName(nb.project, [stack])).toBe('Book (pages)');
+    expect(newStackName(nb.project, [ids[0]])).toBe('Pages');
+    expect(newStackName(nb.project, ids)).toBe('Pages');
     const unnamed = nb.transact(() => {
       const made = nb.addStack({});
       nb.layInStack(made, [nb.addTextSnippet({})]);
       return made;
     });
-    expect(newStackName(nb, [unnamed])).toMatch(/\(pages\)$/);
+    expect(newStackName(nb.project, [unnamed])).toMatch(/\(pages\)$/);
   });
 });
 
 describe('the angle of an image', () => {
   it('is the one the core found for it, none where it found none', () => {
     const { nb, ids } = withBook(2);
-    const card = cardOf(nb.snippet(ids[0])!, found(1, 2400, 1600, sure(0.47), -32));
+    const card = cardOf(thingOf(nb.project, ids[0])!, found(1, 2400, 1600, sure(0.47), -32));
     expect([card.angle, card.own]).toEqual([-32, null]);
-    expect(cardOf(nb.snippet(ids[1])!, undefined).angle).toBe(0);
+    expect(cardOf(thingOf(nb.project, ids[1])!, undefined).angle).toBe(0);
   });
 
   it('is used where the pages are straightened, and not where they are not; one put by hand is always', () => {
     const { nb, ids } = withBook(1);
-    const card = cardOf(nb.snippet(ids[0])!, found(1, 2400, 1600, sure(0.47), -32));
+    const card = cardOf(thingOf(nb.project, ids[0])!, found(1, 2400, 1600, sure(0.47), -32));
     expect([angleOf(card, true), angleOf(card, false)]).toEqual([-32, 0]);
     card.own = 15;
     expect([angleOf(card, true), angleOf(card, false)]).toEqual([15, 15]);
@@ -394,11 +389,11 @@ describe('the angle of an image', () => {
   it('asks the core to make something of an image that is split, or only straightened, and of no other', () => {
     const { nb, ids } = withBook(3);
     const crooked = (n: number, width: number) =>
-      cardOf(nb.snippet(ids[n - 1])!, found(n, width, 1000, sure(0.46), -20 * n));
+      cardOf(thingOf(nb.project, ids[n - 1])!, found(n, width, 1000, sure(0.46), -20 * n));
     const all = [
       crooked(1, 2000),
       crooked(2, 800),
-      cardOf(nb.snippet(ids[2])!, found(3, 800, 1000, null)),
+      cardOf(thingOf(nb.project, ids[2])!, found(3, 800, 1000, null)),
     ];
     expect(all.map((c) => isAsked(c, true))).toEqual([true, true, false]);
     expect(all.map((c) => isAsked(c, false))).toEqual([true, false, false]);
@@ -413,7 +408,7 @@ describe('the angle of an image', () => {
     const { nb, ids, stack, source } = withBook(3);
     const cardList = ids.map((id, i) =>
       cardOf(
-        nb.snippet(id)!,
+        thingOf(nb.project, id)!,
         found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46), i === 1 ? 17 : 0),
       ),
     );
@@ -423,10 +418,9 @@ describe('the angle of an image', () => {
       { hash: hashOf(2), halves: null, straightened: straight },
       answerOf(3),
     ];
-    const made = stackOfPages(nb, cardList, results, {
+    const made = stackOfPages(nb.project, cardList, results, {
       name: 'x',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: true,
     })!;
     expect(made.count).toBe(5);
@@ -451,13 +445,12 @@ describe('the angle of an image', () => {
   it('leaves an image not split as it lay, the same file, where the pages are not straightened', () => {
     const { nb, ids, stack } = withBook(2);
     const cardList = ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46), 17)),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46), 17)),
     );
     // Not asked for the second at all, since its angle is not used.
-    const made = stackOfPages(nb, cardList, [answerOf(1)], {
+    const made = stackOfPages(nb.project, cardList, [answerOf(1)], {
       name: 'x',
-      box: 'first',
-      beside: stack,
+      after: stack,
       straighten: false,
     })!;
     const inNew = nb.stacks.get(made.stack)!.snippets.map((id) => nb.snippet(id)!);
@@ -468,13 +461,13 @@ describe('the angle of an image', () => {
   it('is not a reason to say an image was not split, where one that could not be straightened lies whole', () => {
     const { nb, ids, stack } = withBook(2);
     const cardList = ids.map((id, i) =>
-      cardOf(nb.snippet(id)!, found(i + 1, i === 0 ? 800 : 2000, 1000, sure(0.46), 12)),
+      cardOf(thingOf(nb.project, id)!, found(i + 1, i === 0 ? 800 : 2000, 1000, sure(0.46), 12)),
     );
     const made = stackOfPages(
-      nb,
+      nb.project,
       cardList,
       [{ hash: hashOf(1), halves: null, straightened: null }, answerOf(2)],
-      { name: 'x', box: 'first', beside: stack, straighten: true },
+      { name: 'x', after: stack, straighten: true },
     )!;
     expect(made.whole).toBe(0);
     expect(nb.snippet(nb.stacks.get(made.stack)!.snippets[0])!.image!.hash).toBe(hashOf(1));

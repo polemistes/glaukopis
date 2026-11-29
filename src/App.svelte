@@ -39,8 +39,9 @@
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import NotebookView from '$lib/notebook/NotebookView.svelte';
-  import SplitPagesView from '$lib/notebook/SplitPagesView.svelte';
-  import { splitPages } from '$lib/notebook/split-pages.svelte';
+  import SplitPagesView from '$lib/pictures/SplitPagesView.svelte';
+  import { splitPages } from '$lib/pictures/split-pages.svelte';
+  import { isUnlisted } from '$lib/project/elsewhere';
   import { watchInbox } from '$lib/notebook/arriving.svelte';
   import ProjectView, { viewing } from '$lib/project/ProjectView.svelte';
   import { openProjects } from '$lib/project/open-projects.svelte';
@@ -403,7 +404,7 @@
             <TopRow start={!listPane.shown} />
             <div class="under-row">
               <!-- The pages of a stack split together take the page's place while it goes on (record 0137). -->
-              {#if splitPages.now}
+              {#if splitPages.now && isUnlisted(splitPages.now.project)}
                 <SplitPagesView />
               {:else}
                 <NotebookView />
@@ -426,6 +427,12 @@
           <div class="project-view">
             <!-- Made once while projects are shown: its sides open and close projects as they change. -->
             <ProjectView />
+            <!-- The pictures of a project split together stand over it while it goes on, the view kept under them. -->
+            {#if splitPages.now && !isUnlisted(splitPages.now.project)}
+              <div class="over">
+                <SplitPagesView />
+              </div>
+            {/if}
           </div>
         </div>
       {:else if route.view === 'home' || route.view === 'settings'}
@@ -482,9 +489,18 @@
     display: flex;
   }
   .project-view {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
+  }
+  .over {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
   }
 </style>

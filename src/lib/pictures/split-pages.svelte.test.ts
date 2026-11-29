@@ -14,6 +14,7 @@ vi.mock('$lib/api/splitting', () => ({
   notebookSplitImages: api.split,
 }));
 vi.mock('$lib/api/ocr', () => ({
+  PICTURE_ENDINGS: ['png', 'jpg', 'jpeg'],
   ocrStop: api.stop,
   onProgress: async (_ticket: string, told: typeof api.progress) => {
     api.progress = told;
@@ -38,14 +39,21 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   notifyError: (message: string) => said.failed.push(message),
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
+vi.mock('$lib/notebook/tree/open.svelte', () => ({
+  theSnippets: {
+    open: async () => opened.notebook,
+    get current() {
+      return opened.notebook;
+    },
+  },
+}));
 const shown = vi.hoisted(() => ({ stacks: [] as string[] }));
-vi.mock('./pdf-pages.svelte', () => ({
+vi.mock('$lib/notebook/pdf-pages.svelte', () => ({
   showStack: (_notebook: unknown, stack: string) => shown.stacks.push(stack),
 }));
 
 const { splitPages } = await import('./split-pages.svelte');
-const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const sure = (at: number): Fold => ({ at, confidence: 0.95, sure: true });
@@ -123,7 +131,7 @@ describe('beginning', () => {
       expect(line.dialogs.stop).toBeTypeOf('function');
       return FOLDS;
     });
-    await splitPages.ask(nb, [stack]);
+    await splitPages.ask(nb.project, [stack]);
     expect(told).toBe('Looking for the folds in “Book”, image 1 of 4');
     expect(api.folds).toHaveBeenCalledWith(
       ids.map((_, i) => hashOf(i + 1)),
@@ -146,7 +154,7 @@ describe('beginning', () => {
   it('is begun on images selected, with no name of a stack', async () => {
     const { nb, ids } = withBook();
     api.folds.mockResolvedValue(FOLDS);
-    await splitPages.ask(nb, [ids[1], ids[2]]);
+    await splitPages.ask(nb.project, [ids[1], ids[2]]);
     expect(splitPages.now!.name).toBeNull();
     expect(splitPages.now!.stackName).toBe('Pages');
     expect(splitPages.now!.cards).toHaveLength(2);
@@ -156,24 +164,24 @@ describe('beginning', () => {
     const nb = treeKeptNowhere();
     const text = nb.addTextSnippet({ name: 'Words' });
     const drawing = nb.addImageSnippet({ hash: hashOf(1), extension: 'svg', name: 'owl.svg' });
-    await splitPages.ask(nb, [text, drawing]);
+    await splitPages.ask(nb.project, [text, drawing]);
     expect(splitPages.now).toBeNull();
     expect(api.folds).not.toHaveBeenCalled();
     const { nb: book, stack } = withBook();
     api.folds.mockResolvedValue(FOLDS);
-    await splitPages.ask(book, [stack]);
-    await splitPages.ask(book, [stack]);
+    await splitPages.ask(book.project, [stack]);
+    await splitPages.ask(book.project, [stack]);
     expect(api.folds).toHaveBeenCalledTimes(1);
   });
 
   it('is not begun where the looking is stopped or fails', async () => {
     const { nb, stack } = withBook();
     api.folds.mockRejectedValueOnce({ kind: 'stopped', message: 'stopped' });
-    await splitPages.ask(nb, [stack]);
+    await splitPages.ask(nb.project, [stack]);
     expect(splitPages.now).toBeNull();
     expect(said.failed).toEqual([]);
     api.folds.mockRejectedValueOnce({ kind: 'invalid', message: 'no' });
-    await splitPages.ask(nb, [stack]);
+    await splitPages.ask(nb.project, [stack]);
     expect(splitPages.now).toBeNull();
     expect(said.failed).toEqual(['The pages of “Book” could not be split']);
   });
@@ -183,7 +191,7 @@ describe('what is chosen', () => {
   async function begun() {
     const book = withBook();
     api.folds.mockResolvedValue(FOLDS);
-    await splitPages.ask(book.nb, [book.stack]);
+    await splitPages.ask(book.nb.project, [book.stack]);
     return { ...book, now: splitPages.now! };
   }
 
@@ -249,7 +257,7 @@ describe('splitting', () => {
   async function begun(setting?: () => void) {
     const book = withBook();
     api.folds.mockResolvedValue(FOLDS);
-    await splitPages.ask(book.nb, [book.stack]);
+    await splitPages.ask(book.nb.project, [book.stack]);
     setting?.();
     return book;
   }
@@ -367,7 +375,7 @@ describe('stopped while the folds are looked for', () => {
     const { nb, stack } = withBook();
     let release: (v: ImageFold[]) => void = () => {};
     api.folds.mockImplementation(() => new Promise<ImageFold[]>((r) => (release = r)));
-    const going = splitPages.ask(nb, [stack]);
+    const going = splitPages.ask(nb.project, [stack]);
     await Promise.resolve();
     expect(splitPages.now!.phase).toBe('looking');
     splitPages.cancel();
@@ -391,7 +399,7 @@ describe('straightening each page', () => {
   async function begun() {
     const book = withBook();
     api.folds.mockResolvedValue(CROOKED);
-    await splitPages.ask(book.nb, [book.stack]);
+    await splitPages.ask(book.nb.project, [book.stack]);
     return book;
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FileView } from '$lib/api/files';
-import { treeKeptNowhere } from './tree/snippets.svelte';
+import { treeKeptNowhere } from '$lib/notebook/tree/snippets.svelte';
 import { halfNames, replaceByHalves } from './splitting';
 
 const WHOLE = 'a'.repeat(64);
@@ -43,7 +43,7 @@ describe('a snippet made two', () => {
     const next = nb.addImageSnippet({ hash: 'e'.repeat(64), extension: 'jpg', name: 'next' });
     const stack = nb.addStack({ name: 'Book' });
     nb.layInStack(stack, [before, id, next]);
-    const made = replaceByHalves(nb, id, halves)!;
+    const made = replaceByHalves(nb.project, id, halves)!;
     expect(made).toHaveLength(2);
     expect(nb.stacks.get(stack)!.snippets).toEqual([before, ...made, next]);
     expect(nb.snippets.has(id)).toBe(false);
@@ -53,7 +53,7 @@ describe('a snippet made two', () => {
 
   it('holds the sources and tags of the whole, and what is known of it but for what was of the whole image', () => {
     const { nb, id, source } = withScan();
-    const [first, second] = replaceByHalves(nb, id, halves)!;
+    const [first, second] = replaceByHalves(nb.project, id, halves)!;
     for (const made of [first, second]) {
       const snippet = nb.snippet(made)!;
       expect(snippet.sources).toEqual([source]);
@@ -70,7 +70,7 @@ describe('a snippet made two', () => {
 
   it('has the files held as made from the whole, with its source, and not the words read in the whole', () => {
     const { nb, id, source } = withScan();
-    replaceByHalves(nb, id, halves);
+    replaceByHalves(nb.project, id, halves);
     for (const hash of [LEFT, RIGHT]) {
       const held = nb.files.get(hash)!;
       expect([held.madeFrom, held.source, held.text]).toEqual([WHOLE, source, undefined]);
@@ -83,7 +83,7 @@ describe('a snippet made two', () => {
     const { nb, id } = withScan();
     nb.place([{ id, at: { x: 100, y: 200 } }]);
     const at = nb.snippet(id)!.at;
-    const made = replaceByHalves(nb, id, halves)!;
+    const made = replaceByHalves(nb.project, id, halves)!;
     const [first, second] = made.map((m) => nb.snippet(m)!);
     expect(first.at).toEqual(at);
     expect(first.in).toBeNull();
@@ -96,7 +96,7 @@ describe('a snippet made two', () => {
     const stack = nb.addStack({ name: 'Book' });
     nb.layInStack(stack, [id]);
     nb.checkpoint();
-    const made = replaceByHalves(nb, id, halves)!;
+    const made = replaceByHalves(nb.project, id, halves)!;
     expect(nb.snippets.has(id)).toBe(false);
     nb.undo();
     expect(nb.snippets.has(id)).toBe(true);
@@ -110,8 +110,8 @@ describe('a snippet made two', () => {
   it('is not made of a text snippet or of one that is not there', () => {
     const { nb } = withScan();
     const text = nb.addTextSnippet({ name: 'Words' });
-    expect(replaceByHalves(nb, text, halves)).toBeNull();
-    expect(replaceByHalves(nb, 'gone', halves)).toBeNull();
+    expect(replaceByHalves(nb.project, text, halves)).toBeNull();
+    expect(replaceByHalves(nb.project, 'gone', halves)).toBeNull();
     expect(nb.snippets.has(text)).toBe(true);
   });
 });

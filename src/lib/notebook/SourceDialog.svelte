@@ -26,7 +26,8 @@
   import type { SnippetTree } from './tree/snippets.svelte';
   import type { Source } from './model/types';
   import { dayOf, givesAnything, saveSource, takenFrom, type GivenSource } from './page.svelte';
-  import { imageReading, imagesOf } from './reading.svelte';
+  import { imageReading } from '$lib/pictures/reading.svelte';
+  import { heldPicturesIn } from '$lib/pictures/elements';
   import { draftOf, placeWords, sourceLabel } from './sources';
 
   interface Props {
@@ -101,7 +102,7 @@
   const images = $derived.by(() => {
     if (!record || !isFile) return [];
     const files = new Set(taken.files);
-    return imagesOf([record])
+    return heldPicturesIn(notebook.project, [record.id])
       .filter((image) => files.has(image.hash))
       .map((image) => ({ ...image, text: notebook.files.get(image.hash)?.text }));
   });
@@ -268,7 +269,7 @@
               size="sm"
               variant="ghost"
               data-read-text
-              onclick={() => void imageReading.read(notebook, [image])}
+              onclick={() => void imageReading.read(notebook.project, [image])}
             >
               {image.text !== undefined ? t('notebook-read-again') : t('notebook-read-text')}
             </Button>

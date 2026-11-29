@@ -58,6 +58,7 @@ import { elementFrom, saysWhence } from './from.svelte';
 import { carriedWithin, pickElement } from './picker.svelte';
 import { sideApis } from './side-api.svelte';
 import { sides } from './sides.svelte';
+import { pictureItems } from '$lib/pictures/items';
 
 /** What is dragged when elements are. */
 export interface ElementsPayload {
@@ -585,6 +586,10 @@ export function elementMenu(
       });
     items.push({ kind: 'separator' });
   }
+
+  // The tools of pictures, where any applies to what is chosen (`pictures/items.ts`).
+  const tools = pictureItems(project, ids);
+  if (tools.length) items.push(...tools, { kind: 'separator' });
 
   // What kind of element what is chosen is: a kind of the project; a kind
   // of the catalogue of parts of a document that the template of the
