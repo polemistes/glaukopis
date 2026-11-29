@@ -171,6 +171,11 @@ export const projectSources = (id: string) => call<unknown>('project_sources', {
 /** Keeps the sources of a project, on this computer alone. */
 export const projectSaveSources = (id: string, sources: unknown) =>
   call<void>('project_save_sources', { id, sources });
+/** Where things came from, kept on this computer where it does not follow the project (record 0148); null where nothing is. */
+export const projectKept = (id: string) => call<unknown>('project_kept', { id });
+/** Keeps where things came from for a project on this computer; null where nothing is to be kept. */
+export const projectSaveKept = (id: string, kept: unknown) =>
+  call<void>('project_save_kept', { id, kept });
 export const foldersList = () => call<Folder[]>('folders_list');
 /** The favourite projects, by id, in the order they were made favourites. */
 export const favouritesList = () => call<string[]>('favourites_list');

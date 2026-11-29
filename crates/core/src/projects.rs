@@ -9,6 +9,7 @@
 //! projects/<id>/updates.log    changes since, each in a record (see `history`)
 //! projects/<id>/history/       earlier states, thinned as they age
 //! projects/<id>/changes.log    the full history, where it is on (see `history`)
+//! projects/<id>/kept.json      where things came from, where it does not go to the others
 //! ```
 //!
 //! A deleted project is moved to `projects/.trash/` and can be brought back.
@@ -40,6 +41,9 @@ pub(crate) const LOG: &str = "updates.log";
 pub(crate) const HISTORY: &str = "history";
 const TRASH: &str = ".trash";
 const TOKEN: &str = "sharing.key";
+/// Where things came from, kept on this computer where it does not follow a
+/// shared project to the others (record 0148). The interface owns its shape.
+const KEPT: &str = "kept.json";
 const FOLDERS: &str = "folders.json";
 
 /// The three forms of the page of projects: the last used, as cards; all of
@@ -390,6 +394,30 @@ impl Projects {
         })
     }
 
+    /// Where things came from that is kept on this computer for a project,
+    /// where it does not follow the project to the others (record 0148):
+    /// null where nothing is. A file that cannot be read is set aside, and
+    /// said to be, and nothing is kept until it is written again.
+    pub fn kept(&self, id: &str) -> Result<serde_json::Value> {
+        let dir = self.existing_dir(id)?;
+        Ok(sidefile::read_json::<serde_json::Value>(&dir.join(KEPT))?.value().unwrap_or(serde_json::Value::Null))
+    }
+
+    /// Keeps where things came from for a project on this computer; null
+    /// takes the file away.
+    pub fn save_kept(&self, id: &str, kept: &serde_json::Value) -> Result<()> {
+        let path = self.existing_dir(id)?.join(KEPT);
+        if kept.is_null() {
+            return match fs::remove_file(&path) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                    Err(e).context(|| tr!("io-writing", path = &path))
+                }
+                _ => Ok(()),
+            };
+        }
+        write_atomic(&path, &serde_json::to_vec(kept)?)
+    }
+
     pub fn load(&self, id: &str) -> Result<LoadedProject> {
         let dir = self.existing_dir(id)?;
         let info = Self::read_info(&dir)?;
@@ -644,7 +672,7 @@ impl Projects {
         let source = Self::read_info(&from)?;
         let mut copy = self.create(name)?;
         let to = self.dir(&copy.id)?;
-        for file in [STATE, LOG] {
+        for file in [STATE, LOG, KEPT] {
             let path = from.join(file);
             if path.is_file() {
                 fs::copy(&path, to.join(file)).context(|| tr!("io-copying", path = &path))?;

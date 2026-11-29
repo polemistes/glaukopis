@@ -45,6 +45,8 @@ export const sourceChanges = {
     const n = this.yNodes.get(id);
     if (!(n instanceof Y.Map)) return;
     const given = sourcesIn([...sources]);
+    // Where where things came from stays here, what is kept here is the list.
+    if (!given.length && this.whenceHere) this.dropKept(id, 'sources');
     if (JSON.stringify(given) === JSON.stringify(sourcesIn(n.get('sources')))) return;
     this.transact(() => {
       if (given.length) n.set('sources', given);
@@ -91,6 +93,7 @@ export const sourceChanges = {
     const n = this.yNodes.get(id);
     if (!(n instanceof Y.Map)) return;
     const clean = aboutOf(about);
+    if (!Object.keys(clean).length && this.whenceHere) this.dropKept(id, 'about');
     this.transact(() => {
       if (Object.keys(clean).length) n.set('about', clean);
       else n.delete('about');

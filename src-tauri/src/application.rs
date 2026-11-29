@@ -238,6 +238,8 @@ pub fn run() {
             commands::projects::project_save_view,
             commands::projects::project_sources,
             commands::projects::project_save_sources,
+            commands::projects::project_kept,
+            commands::projects::project_save_kept,
             commands::projectfile::project_file_write,
             commands::projectfile::project_file_read,
             commands::readable::project_readable_write,

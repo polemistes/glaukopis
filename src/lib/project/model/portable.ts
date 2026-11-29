@@ -123,6 +123,10 @@ export function portable(p: Project, ids: string[], from?: string | null): Porta
       if (LEFT.has(key) || value instanceof Y.AbstractType || value === undefined) continue;
       facts[key] = structuredClone(value);
     }
+    // What is known of it and when it came, where it stays here and not in the document.
+    const here = p.keptOf(id);
+    if (here?.about && facts.about === undefined) facts.about = structuredClone(here.about);
+    if (here?.made && facts.made === undefined) facts.made = here.made;
     const sources = p.sourcesOf(id).map((s) => structuredClone(s));
     return {
       id,

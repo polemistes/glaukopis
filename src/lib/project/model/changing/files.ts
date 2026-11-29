@@ -26,7 +26,8 @@ export const fileChanges = {
 
   /** Holds a file, with its source. A file held already keeps when it was taken, and its source where none is given. */
   holdFile(this: Project, file: FileToHold, source: string | null) {
-    const before = this.yFiles.get(file.hash) as StoredFile | undefined;
+    // As it is read: where where things came from stays here, with what is kept of it.
+    const before = this.files.get(file.hash);
     this.transact(() =>
       this.yFiles.set(
         file.hash,
@@ -45,7 +46,9 @@ export const fileChanges = {
   /** Gives a file held another source, or none. */
   setFileSource(this: Project, hash: string, source: string | null) {
     const f = this.yFiles.get(hash) as StoredFile | undefined;
-    if (!f || (f.source ?? null) === source) return;
+    if (!f) return;
+    if (source === null && this.whenceHere) this.dropKeptFile(hash, 'source');
+    if ((this.files.get(hash)?.source ?? null) === source) return;
     this.transact(() => this.yFiles.set(hash, plain({ ...f, source })));
   },
 
@@ -72,7 +75,7 @@ export const fileChanges = {
           taken: nowIso(),
           text,
         });
-    this.doc.transact(() => this.yFiles.set(hash, kept), RECORD);
+    this.transact(() => this.yFiles.set(hash, kept), RECORD);
   },
 
   /** Enters files the texts hold that the project does not know of: with no source, saved and not undone. Gives those entered. */
@@ -83,7 +86,7 @@ export const fileChanges = {
     const fresh = [...found].filter(([hash]) => hash && !this.yFiles.has(hash));
     if (!fresh.length) return [];
     const taken = nowIso();
-    this.doc.transact(() => {
+    this.transact(() => {
       for (const [hash, f] of fresh)
         this.yFiles.set(hash, plain({ name: f.name, extension: f.extension, source: null, taken }));
     }, RECORD);

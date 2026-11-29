@@ -15,10 +15,12 @@ import {
   projectDelete,
   projectDuplicate,
   projectList,
+  projectKept,
   projectLoad,
   projectMoveToFolder,
   projectReadableWrite,
   projectRename,
+  projectSaveKept,
   projectSaveState,
   type Folder,
   type ProjectInfo,
@@ -208,7 +210,7 @@ function heldOpen(id: string, project: Project) {
 
 export async function openProject(id: string): Promise<OpenProject> {
   projects.lastOpened = id;
-  const loaded = await projectLoad(id);
+  const [loaded, kept] = await Promise.all([projectLoad(id), projectKept(id)]);
   // A project of a later form of the texts is not opened: its editors would
   // take out of it what this version does not know (ADR 0111). Asked of
   // what is on disk, before anything is made of it.
@@ -221,8 +223,11 @@ export async function openProject(id: string): Promise<OpenProject> {
       projects.put(info);
     },
     readable: (org, beside) => projectReadableWrite({ id }, beside, org),
+    saveKept: (kept) => projectSaveKept(id, kept),
   };
   const project = new Project(persistence);
+  // Where things came from, where it stays here, read with the document.
+  project.loadKept(kept);
   project.load(loaded.state, loaded.updates);
   heldOpen(id, project);
   // A new project begins with its own element, named after it, and one

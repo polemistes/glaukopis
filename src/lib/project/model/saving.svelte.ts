@@ -6,6 +6,7 @@
  * written.
  */
 
+import type { Kept } from './whence';
 import * as Y from 'yjs';
 import type { RefRecord } from './types';
 
@@ -29,6 +30,12 @@ export interface Persistence<S = Summary> {
    * is given, it is written a little after the whole is saved.
    */
   readable?(org: string, beside: { pictures: string[]; records: RefRecord[] }): Promise<void>;
+  /**
+   * Keeps where things came from with the project on this computer, where it
+   * does not follow the project to the others (record 0148); none where
+   * nothing is kept.
+   */
+  saveKept?(kept: Kept | null): Promise<void>;
 }
 
 /**

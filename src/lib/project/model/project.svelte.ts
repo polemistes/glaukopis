@@ -34,7 +34,19 @@ import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanTemplate, templateChanges } from './changing/templates';
-import { HISTORY, LOAD, LOCAL, str, TIDY, WINDOW, type YNode } from './origins';
+import { HISTORY, LOAD, LOCAL, str, TIDY, WHENCE, WINDOW, type YNode } from './origins';
+import {
+  apart,
+  ELEMENT_KEYS,
+  emptyKept,
+  FILE_KEYS,
+  HERE,
+  keptIsEmpty,
+  readKept,
+  type Kept,
+  type KeptElement,
+  type KeptFile,
+} from './whence';
 import { beforeClose } from '$lib/state/closing';
 import { People, type Me } from './people';
 import { Presence, type Other } from './presence.svelte';
@@ -131,6 +143,22 @@ interface ReadText {
 }
 
 /** When an element is, as the document holds it; nothing where it says nothing that can be read. */
+/** A record of the document as an object; an empty one where it is none. */
+function recordIn(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+/**
+ * Collects what was deleted in a document and is no longer kept for undo:
+ * its content is gone from it, and from what is sent of it. Yjs collects at
+ * the end of each change only what that change deleted.
+ */
+export function collectDeleted(doc: Y.Doc) {
+  Y.tryGc(Y.createDeleteSetFromStructStore(doc.store), doc.store, doc.gcFilter);
+}
+
 function readWhen(value: unknown): When | null {
   if (!value || typeof value !== 'object') return null;
   const given = value as { start?: unknown; end?: unknown };
@@ -309,9 +337,24 @@ export class Project {
   canRedo = $state(false);
   /** How the full history is kept. */
   history = $state.raw<HistorySettings>(HISTORY_GIVEN);
+  /**
+   * Whether where things came from stays with each writer, and does not go
+   * to the others the project is shared with: then it is kept here, and no
+   * change of one's own writes it into the document (`whence.ts`).
+   */
+  whenceHere = $state(false);
 
   readonly #presence: Presence;
   readonly #saving: Saving;
+  readonly #persistence: Persistence | null;
+  /** Where things came from, kept here where it does not follow the project (`whence.ts`). */
+  #kept: Kept = emptyKept();
+  /** What of it is being written to disk: each save after the one before. */
+  #keeping: Promise<void> = Promise.resolve();
+  /** How deep in changes of one's own: what they wrote is held back when the outermost ends. */
+  #depth = 0;
+  /** What a change held back, which the undo is not to keep: see `#holdBack`. */
+  #released: Y.Item[] = [];
   readonly #people: People;
   /** The readable copy in the project's folder, where it has one: see `org/folder.ts`. */
   readonly #copy: ReadableCopy | null;
@@ -325,6 +368,7 @@ export class Project {
   readonly #releaseClose: (() => void) | null;
 
   constructor(persistence: Persistence | null = null) {
+    this.#persistence = persistence;
     this.doc = new Y.Doc();
     this.yMeta = this.doc.getMap('meta');
     this.yNodes = this.doc.getMap('nodes');
@@ -450,6 +494,15 @@ export class Project {
         this.#saving.change(update, transaction.local, origin === HISTORY || origin === TIDY);
       },
     );
+    // What a change held back of where things came from is not kept by the
+    // undo, which keeps whatever a change of one's own deletes, even what it
+    // wrote itself: so it is collected at the end of the change, before what
+    // is sent of it is made. Heard after the undo has kept it.
+    this.doc.on('afterTransaction', () => {
+      if (!this.#released.length) return;
+      for (const item of this.#released) item.keep = false;
+      this.#released = [];
+    });
     // Who deleted what is kept, while the history is on: Yjs does not say it.
     this.doc.on('afterTransaction', (transaction: Y.Transaction) => {
       if (
@@ -611,7 +664,8 @@ export class Project {
     this.refs.clear();
     for (const [id, value] of this.yRefs) this.refs.set(id, value);
     this.sources.clear();
-    for (const id of this.ySources.keys()) this.#readSource(id);
+    for (const id of new Set([...this.ySources.keys(), ...Object.keys(this.#kept.sources)]))
+      this.#readSource(id);
     this.files.clear();
     for (const hash of this.yFiles.keys()) this.#readFile(hash);
     this.#readNotes();
@@ -903,6 +957,7 @@ export class Project {
   // =====================================================================
 
   #readMeta() {
+    this.whenceHere = this.yMeta.get('whence') === HERE;
     // The name is the project element's; until that has arrived, what was written here.
     if (!this.yNodes.has(PROJECT)) this.name = str(this.yMeta.get('name'));
   }
@@ -928,13 +983,18 @@ export class Project {
 
   /** Reads a source anew: gone, or not of a sort this version knows, it is not among them. */
   #readSource(id: string) {
-    const source = sourceOf(id, this.ySources.get(id));
+    const source = sourceOf(id, this.ySources.get(id) ?? this.#kept.sources[id]);
     if (source) this.sources.set(id, source);
     else this.sources.delete(id);
   }
 
   #readFile(hash: string) {
-    const file = heldFileOf(hash, this.yFiles.get(hash));
+    const stored = this.yFiles.get(hash);
+    const here = this.#kept.files[hash];
+    const file = heldFileOf(
+      hash,
+      here && stored && typeof stored === 'object' ? { ...stored, ...here } : stored,
+    );
     if (file) this.files.set(hash, file);
     else this.files.delete(hash);
   }
@@ -966,6 +1026,8 @@ export class Project {
     const facts = text.facts;
     const pos = n.get('pos') as Position | null | undefined;
     const origin = n.get('origin') as NodeRecord['origin'] | undefined;
+    // Where it came from, where that stays here and not in the document.
+    const here: KeptElement | undefined = this.#kept.elements[id];
     const record: NodeRecord = {
       id,
       parent: id === PROJECT ? null : ((n.get('parent') as string | null | undefined) ?? null),
@@ -994,14 +1056,16 @@ export class Project {
       noteWords: facts.noteWords,
       set: facts.set,
       uses: facts.uses,
-      sources: sourcesIn(n.get('sources')),
+      sources: here?.sources
+        ? sourcesIn([...sourcesIn(n.get('sources')), ...here.sources])
+        : sourcesIn(n.get('sources')),
       surface: placesOf(n.get('surface')),
-      made: str(n.get('made')) || null,
+      made: str(n.get('made')) || here?.made || null,
       tags: tagsOf(n.get('tags')),
       seen: n.get('seen') !== false,
       first: typeof n.get('first') === 'string' ? (n.get('first') as string) : null,
       card: cardOf(n.get('card')),
-      about: aboutOf(n.get('about')),
+      about: aboutOf(here?.about ? { ...here.about, ...recordIn(n.get('about')) } : n.get('about')),
     };
     // The text as it was read is kept with the record, which is made anew
     // whenever the element is changed: a document is then made of what was
@@ -1305,8 +1369,188 @@ export class Project {
   // Changing: here what is the project's as a whole; the rest in `changing/`
   // =====================================================================
 
-  transact<T>(change: () => T): T {
-    return this.doc.transact(change, LOCAL);
+  /**
+   * A change of one's own, by `origin`. Where where things came from stays
+   * with each writer, what the change wrote of it is moved here before the
+   * change ends, so that what is sent of it holds none: see `#holdBack`.
+   */
+  transact<T>(change: () => T, origin: unknown = LOCAL): T {
+    return this.doc.transact((transaction) => {
+      this.#depth++;
+      try {
+        return change();
+      } finally {
+        this.#depth--;
+        if (this.#depth === 0 && this.whenceHere) this.#holdBack(transaction);
+      }
+    }, origin);
+  }
+
+  // ---- where things came from, where it stays here: see `whence.ts` ----
+
+  /** What is kept here of where things came from, to be saved; nothing where nothing is. */
+  get kept(): Kept | null {
+    return keptIsEmpty(this.#kept) ? null : structuredClone(this.#kept);
+  }
+
+  /** What is kept here of an element: what is known of it and when it was collected, for what carries it. */
+  keptOf(id: string): KeptElement | undefined {
+    return this.#kept.elements[id];
+  }
+
+  /** Takes what was kept here, read from disk: before the project is loaded, or read again after. */
+  loadKept(value: unknown) {
+    this.#kept = readKept(value);
+    if (this.#loaded) this.#readAll();
+  }
+
+  /** Forgets what is kept here of an element under a key: for a change that takes it away. */
+  dropKept(id: string, key: (typeof ELEMENT_KEYS)[number]) {
+    const e = this.#kept.elements[id];
+    if (!e || !(key in e)) return;
+    delete e[key];
+    if (!Object.keys(e).length) delete this.#kept.elements[id];
+    this.#readNode(id, false);
+    this.#keptChanged();
+  }
+
+  /** Forgets what is kept here of a file under a key: for a change that takes it away. */
+  dropKeptFile(hash: string, key: (typeof FILE_KEYS)[number]) {
+    const f = this.#kept.files[hash];
+    if (!f || !(key in f)) return;
+    delete f[key];
+    if (!Object.keys(f).length) delete this.#kept.files[hash];
+    this.#readFile(hash);
+    this.#keptChanged();
+  }
+
+  /**
+   * Where things came from is taken out of the document and kept here: the
+   * project says so (unless `mark` is false, for a copy that goes nowhere
+   * shared), by a change that is not undone. The undo is cleared and what
+   * was deleted is collected, so that nothing of it is in the document, nor
+   * in what is sent of it, any more.
+   */
+  takeOut({ mark = true }: { mark?: boolean } = {}) {
+    this.undoManager.clear();
+    this.doc.transact(() => {
+      if (mark) this.yMeta.set('whence', HERE);
+      for (const id of [...this.ySources.keys()]) this.#holdSource(id);
+      for (const id of [...this.yNodes.keys()]) this.#holdElement(id);
+      for (const hash of [...this.yFiles.keys()]) this.#holdFile(hash);
+    }, WHENCE);
+    collectDeleted(this.doc);
+    this.#keptChanged();
+  }
+
+  /** What is kept here goes back into the document, which says no more that it stays here. */
+  putBack() {
+    const kept = this.#kept;
+    this.doc.transact(() => {
+      this.yMeta.delete('whence');
+      for (const [id, source] of Object.entries(kept.sources))
+        if (!this.ySources.has(id)) this.ySources.set(id, structuredClone(source));
+      for (const [id, e] of Object.entries(kept.elements)) {
+        const n = this.yNodes.get(id);
+        if (!(n instanceof Y.Map)) continue;
+        if (e.sources?.length)
+          n.set('sources', sourcesIn([...sourcesIn(n.get('sources')), ...e.sources]));
+        if (e.about) n.set('about', { ...structuredClone(e.about), ...recordIn(n.get('about')) });
+        if (e.made && !str(n.get('made'))) n.set('made', e.made);
+      }
+      for (const [hash, f] of Object.entries(kept.files)) {
+        const stored = this.yFiles.get(hash);
+        if (stored && typeof stored === 'object') this.yFiles.set(hash, { ...stored, ...f });
+      }
+    }, WHENCE);
+    this.#kept = emptyKept();
+    this.#readAll();
+    this.#keptChanged();
+  }
+
+  /**
+   * What a change of one's own wrote of where things came from is moved
+   * here, in the same change: what Yjs sends of a change is what it left,
+   * and what was written and taken out again in it goes as nothing.
+   */
+  #holdBack(transaction: Y.Transaction) {
+    const changed = [...transaction.changed].map(
+      ([type, keys]) => [type as Y.AbstractType<unknown>, [...keys]] as const,
+    );
+    let moved = false;
+    for (const [type, keys] of changed) {
+      if (type === this.ySources) {
+        for (const key of keys) if (key) moved = this.#holdSource(key) || moved;
+      } else if (type === this.yFiles) {
+        for (const key of keys) if (key) moved = this.#holdFile(key) || moved;
+      } else if (type === this.yNodes) {
+        for (const key of keys) if (key) moved = this.#holdElement(key) || moved;
+      } else if (type instanceof Y.Map && type.parent === this.yNodes) {
+        const id = type._item?.parentSub;
+        if (id) moved = this.#holdElement(id) || moved;
+      }
+    }
+    if (moved) this.#keptChanged();
+  }
+
+  #holdSource(id: string): boolean {
+    const value = this.ySources.get(id);
+    if (!value || typeof value !== 'object') return false;
+    this.#kept.sources[id] = structuredClone(value) as Record<string, unknown>;
+    this.#release(this.ySources, id);
+    this.ySources.delete(id);
+    return true;
+  }
+
+  /** What of an element is where it came from is moved here, in the place of what was kept of it under those keys. */
+  #holdElement(id: string): boolean {
+    const n = this.yNodes.get(id);
+    if (!(n instanceof Y.Map)) return false;
+    const kept: KeptElement = { ...this.#kept.elements[id] };
+    let moved = false;
+    for (const key of ELEMENT_KEYS) {
+      if (!n.has(key)) continue;
+      const value = n.get(key);
+      this.#release(n, key);
+      n.delete(key);
+      if (value === undefined || value === null || value === '') continue;
+      (kept as Record<string, unknown>)[key] = structuredClone(value);
+      moved = true;
+    }
+    if (moved) this.#kept.elements[id] = kept;
+    return moved;
+  }
+
+  #holdFile(hash: string): boolean {
+    const value = this.yFiles.get(hash);
+    if (!value || typeof value !== 'object') return false;
+    const parts = apart(value as Record<string, unknown>, FILE_KEYS);
+    if (!parts) return false;
+    this.#kept.files[hash] = { ...this.#kept.files[hash], ...(parts.taken as KeptFile) };
+    this.#release(this.yFiles, hash);
+    this.yFiles.set(hash, parts.left);
+    return true;
+  }
+
+  /** The value of a key, about to be taken out: it is not to be kept by the undo. */
+  #release(map: Y.Map<unknown>, key: string) {
+    const item = map._map.get(key);
+    if (item) this.#released.push(item);
+  }
+
+  /** What is kept here has changed: it is written to disk, each time after the time before. */
+  #keptChanged() {
+    const persistence = this.#persistence;
+    if (!persistence?.saveKept || this.#closed) return;
+    const kept = this.kept;
+    this.#keeping = this.#keeping
+      .then(() => persistence.saveKept!(kept))
+      .catch((error) => console.error('where things came from could not be kept', error));
+  }
+
+  /** When what is kept here has been written to disk. */
+  keptSaved(): Promise<void> {
+    return this.#keeping;
   }
 
   /** Ends the current step of undo, so that what follows is undone separately. */

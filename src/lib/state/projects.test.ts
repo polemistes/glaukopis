@@ -18,6 +18,7 @@ function onDisk(id: string): LoadedProject {
 vi.mock('$lib/api/projects', async (original) => ({
   ...(await original<typeof import('$lib/api/projects')>()),
   projectLoad: vi.fn(async (id: string) => onDisk(id)),
+  projectKept: vi.fn(async () => null),
   projectAppend: vi.fn(async () => {}),
   onProjectUpdate: vi.fn(async () => () => {}),
 }));

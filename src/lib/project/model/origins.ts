@@ -54,6 +54,12 @@ export const TEMPLATE_COPY = 'template-copy';
  */
 export const RECORD = 'record';
 
+/**
+ * Origin of where things came from taken out of a project's document and
+ * kept here, or put back (record 0148): saved, and not undone.
+ */
+export const WHENCE = 'whence';
+
 /** An element, or a map, or an association, as the document holds it. */
 export type YNode = Y.Map<unknown>;
 

@@ -234,6 +234,21 @@ pub fn project_save_view(state: State<'_, AppState>, id: String, view: serde_jso
     Ok(())
 }
 
+/// Where things came from that is kept on this computer for a project,
+/// where it does not follow the project to the others (record 0148): null
+/// where nothing is.
+#[tauri::command(async)]
+pub fn project_kept(state: State<'_, AppState>, id: String) -> CommandResult<serde_json::Value> {
+    Ok(state.projects.kept(&id)?)
+}
+
+/// Keeps where things came from for a project on this computer; null where
+/// nothing is to be kept.
+#[tauri::command(async)]
+pub fn project_save_kept(state: State<'_, AppState>, id: String, kept: serde_json::Value) -> CommandResult<()> {
+    Ok(state.projects.save_kept(&id, &kept)?)
+}
+
 /// The sources of a project, as the page kept them (ADR 0072): null where
 /// none were kept.
 #[tauri::command(async)]
