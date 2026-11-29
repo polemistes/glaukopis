@@ -69,7 +69,7 @@ export function inSeries(
   nb: Snippets,
   id: string,
   series: string,
-  stackOptions: { name: string; made: string },
+  stackOptions: { name: string; made: string; id?: string },
 ): string {
   if (nb instanceof SnippetTree) return inSeriesOfTree(nb, id, series, stackOptions);
   if (!series || !nb.ySnippets.has(id)) return id;
@@ -113,7 +113,7 @@ function inSeriesOfTree(
   tree: SnippetTree,
   id: string,
   series: string,
-  stackOptions: { name: string; made: string },
+  stackOptions: { name: string; made: string; id?: string },
 ): string {
   const nodes = tree.project.yNodes;
   if (!series || !nodes.has(id)) return id;
@@ -143,7 +143,7 @@ function inSeriesOfTree(
       tree.putInStack([id], lies);
       return lies;
     }
-    const stack = tree.stack([first, id]);
+    const stack = tree.stack([first, id], { id: stackOptions.id });
     if (!stack) return id;
     tree.renameStack(stack, stackOptions.name || tree.newName(stackOptions.made));
     const made = nodes.get(stack)!;

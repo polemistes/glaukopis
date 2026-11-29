@@ -305,13 +305,19 @@ type SourceOf = (url: string, title: string, read: string) => string | null;
 interface Making {
   notebook: Snippets;
   made: string;
+  /**
+   * The id of the next thing made of it: the thing's own first, then the
+   * thing's with a number, so that a thing taken in on two computers is the
+   * same elements twice (stage 6 of the plan of a general writing program).
+   */
+  next: () => string;
   /** What else is done with what is neither text nor image: put in Files. */
   others: ForFiles[];
 }
 
 /** What every snippet made of the inbox lies in: the box that receives, not looked at. */
 function lying(m: Making) {
-  return { made: m.made, box: m.notebook.receiving, seen: false };
+  return { made: m.made, box: m.notebook.receiving, seen: false, id: m.next() };
 }
 
 /**
@@ -576,7 +582,9 @@ function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
     });
     // The cuts of one marked area lie in one stack, named by the page's title (`series.ts`).
     const series = item.kind === 'region' ? (item.series ?? '').trim() : '';
-    return id && series ? inSeries(m.notebook, id, series, { name: item.title, made: m.made }) : id;
+    return id && series
+      ? inSeries(m.notebook, id, series, { name: item.title, made: m.made, id: m.next() })
+      : id;
   }
   const paragraphs = item.html.trim() ? paragraphsOfHtml(item.html, item.url) : [];
   return textTaken(
@@ -639,10 +647,15 @@ export function madeOfInbox(
   const leftOver: ForFiles[] = [];
   const made = notebook.transact(() =>
     items.flatMap((item, i) => {
+      // Taken in on another computer, and come from it first: it is there.
+      if ('project' in notebook && notebook.project.yNodes.has(item.id))
+        return [{ thing: item.id, snippet: item.id }];
+      let count = 0;
       // Of things with no time, the later stands above.
       const m: Making = {
         notebook,
         made: madeOf(item.when, new Date(now + i).toISOString()),
+        next: () => (count++ ? `${item.id}-${count - 1}` : item.id),
         others: leftOver,
       };
       const id =

@@ -1000,7 +1000,7 @@ export class SnippetTree {
     named: boolean,
     fill: (body: Y.XmlFragment, id: string) => void,
   ): string {
-    const id = newId();
+    const id = options.id || newId();
     const made = options.made ?? new Date().toISOString();
     const name =
       options.name?.trim() || (named ? this.newName(made, options.prefix ?? this.prefix) : '');
@@ -1059,7 +1059,9 @@ export class SnippetTree {
    * Named as given, else by its time; in the box given, the first where none
    * is, not placed.
    */
-  addStack(options: { name?: string; made?: string; box?: string; prefix?: string } = {}): string {
+  addStack(
+    options: { name?: string; made?: string; box?: string; prefix?: string; id?: string } = {},
+  ): string {
     return this.#make({ ...options, at: null }, true, () => {});
   }
 
@@ -1740,7 +1742,7 @@ export class SnippetTree {
    * the surface at its place, or in the stack the first lay in at its
    * place there, or not placed.
    */
-  stack(ids: readonly string[]): string | null {
+  stack(ids: readonly string[], options: { id?: string } = {}): string | null {
     const given = this.#wholes(ids);
     if (!given.length) return null;
     const first = given[0];
@@ -1749,7 +1751,7 @@ export class SnippetTree {
     const surface = this.project.yNodes.get(parent)?.get('surface') as
       Record<string, Point> | undefined;
     const at = this.#isBox(parent) ? pointOf(surface?.[first]) : null;
-    const id = newId();
+    const id = options.id || newId();
     return this.#oneStep(() => {
       const n = makeNode(this.project, id, { parent, order: this.#orderOf(first) });
       n.set('made', new Date().toISOString());

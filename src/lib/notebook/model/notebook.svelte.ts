@@ -248,6 +248,8 @@ interface Reading {
 
 /** What a snippet is made with, beside its text. */
 export interface NewSnippet {
+  /** Its id, where it is given one made of what it came of; else a new one. Read by the tree of Snippets alone. */
+  id?: string;
   name?: string;
   /** When it was collected; now, to the thousandth of a second, where none is given. */
   made?: string;
@@ -1242,7 +1244,9 @@ export class Notebook {
    * numbered after it. In the box given, the first where none is, not
    * placed.
    */
-  addStack(options: { name?: string; made?: string; box?: string; prefix?: string } = {}): string {
+  addStack(
+    options: { name?: string; made?: string; box?: string; prefix?: string; id?: string } = {},
+  ): string {
     const id = newId();
     const made = options.made ?? new Date().toISOString();
     const name = options.name?.trim() || this.newName(made, options.prefix ?? this.prefix);

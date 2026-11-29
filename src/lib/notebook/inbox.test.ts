@@ -40,8 +40,9 @@ const picture: NotebookFile = {
   place: null,
 };
 
+let things = 0;
 const item = (over: Partial<InboxItem>): InboxItem => ({
-  id: 'thing',
+  id: `thing${++things}`,
   kind: 'selection',
   url: 'https://example.org/owls/athena',
   title: 'The owl of Athena',
@@ -767,7 +768,7 @@ describe('what another app handed over on a phone', () => {
   /** A thing shared: words and a subject, as the other app gave them, no address and no HTML of its own. */
   const shared = (over: Partial<InboxItem> = {}): InboxItem =>
     item({
-      id: '1763280000000-abcdefgh',
+      id: `1763280000000-${String(++things).padStart(8, '0')}`,
       kind: 'shared',
       url: '',
       title: '',
@@ -1103,5 +1104,46 @@ describe('the snippets made of the inbox, each with its thing', () => {
     const made = madeOfInbox(nb, things);
     expect(made.map((m) => m.thing)).toEqual(['x', 'y']);
     expect(snippetsOfInbox(treeKeptNowhere(), things).length).toBe(made.length);
+  });
+});
+
+describe('a thing taken in on two computers', () => {
+  it('is the same elements on both, by ids made of its own', () => {
+    const one = treeKeptNowhere();
+    const two = treeKeptNowhere();
+    const page = item({ id: '1764400000000-abcdef12', kind: 'page', text: 'One.\nTwo.' });
+    const [a] = snippetsOfInbox(one, [page]);
+    const [b] = snippetsOfInbox(two, [page]);
+    expect(a).toBe('1764400000000-abcdef12');
+    expect(b).toBe(a);
+    const shared = item({
+      id: '1764400000001-abcdef12',
+      kind: 'shared',
+      text: 'Words',
+      files: [
+        picture,
+        { ...picture, file: view('f'.repeat(64), 'b.png'), shown: view('f'.repeat(64), 'b.png') },
+      ],
+    });
+    snippetsOfInbox(one, [shared]);
+    snippetsOfInbox(two, [shared]);
+    const ids = (nb: typeof one) =>
+      [...nb.project.yNodes.keys()].filter((id) => id.startsWith('1764400000001')).sort();
+    expect(ids(one)).toEqual([
+      '1764400000001-abcdef12',
+      '1764400000001-abcdef12-1',
+      '1764400000001-abcdef12-2',
+      '1764400000001-abcdef12-3',
+    ]);
+    expect(ids(two)).toEqual(ids(one));
+  });
+
+  it('is not made again where it came from the other computer first', () => {
+    const nb = treeKeptNowhere();
+    const thing = item({ id: '1764400000002-abcdef12', kind: 'selection', text: 'Once' });
+    snippetsOfInbox(nb, [thing]);
+    const count = nb.list.length;
+    expect(snippetsOfInbox(nb, [thing])).toEqual(['1764400000002-abcdef12']);
+    expect(nb.list.length).toBe(count);
   });
 });

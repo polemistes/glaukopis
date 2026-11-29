@@ -36,8 +36,9 @@ vi.mock('$lib/state/router.svelte', () => ({ router: went }));
 const { watchInbox, takeInbox, arrivedWords } = await import('./arriving.svelte');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
+let things = 0;
 const item = (over: Partial<InboxItem> = {}): InboxItem => ({
-  id: 'thing',
+  id: `thing${++things}`,
   kind: 'selection',
   url: 'https://example.org/owl',
   title: 'The owl',
