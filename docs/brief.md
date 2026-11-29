@@ -2453,4 +2453,55 @@ The assistant's answer, of which nothing more is decided:
   would first settle whether an element's place on the surface and on the
   diagram are one place or two.
 
+And then, of what an element remembers and of what the surface is for:
+
+> Should not any element remember where it came from? To settle the element's place on the surface, we need to think about the work flow. The main point of the surface is to get an overview of a bunch of things collected over time, some things related, other things not related, move them around to get a feeling of them, and then order them into the correct places. There may be use cases for doing this with trees and elements that are already made too, I guess, for example a tree made through a brainstorming session. Sometimes one would like to spread out snippets from both the snippets not connected to a project and snippets connected to projects on the same surface to get a feel of them, and from that create a new stack/element of things that belongs together, but some perhaps coming from the snippets sent from the phone and others from earlier projects. This is just envisioning possible use cases, not something we should take for granted that anyone will do, but it is the kind of use cases that made me want to have the snippets in Glaukopis. Based on these reflections, how do you propose to build it?
+
+- **Any element is to remember where it came from**: asked as a question,
+  and the assistant's answer is yes.
+- **What the surface is for**: an overview of things collected over time,
+  some related and some not; moving them around to get a feeling of them;
+  and then ordering them into their places.
+- **Uses it is to allow**, "not something we should take for granted that
+  anyone will do", and the kind that made the owner want snippets in
+  Glaukopis: a tree already made, as one from a brainstorm, laid out so;
+  and loose snippets and things of projects on one surface, from which a
+  new stack or element is made of what belongs together, some of it sent
+  from the phone and some from earlier projects.
+
+The assistant's proposal, of which nothing is decided:
+
+- **What an element remembers**: one written where it stands, when and by
+  whom; one collected, the page, the file or the photograph; one copied out
+  of a project, the project and the element, with what the original
+  remembered; one joined, the sources of all it was made of. It goes with
+  the element into a shared project and a project file, so the device, the
+  camera and the place of a photograph would be left behind there.
+- **The place on the surface is the surface's**, apart from the element's
+  place on the diagram, so that arranging the one never disturbs the other.
+- **A surface belongs to an element** and shows what is under it as cards,
+  as a box of Snippets does today. What is loose is moved onto it; what has
+  a place in a project is copied, the copy remembering the project, or
+  moved with a key held. No element is shown in two places, so nothing done
+  on a surface changes an earlier project.
+- **A stack made on a surface is an element under the surface's element**:
+  the same thing is then a map in the diagram, a text in the text view, and
+  a project when it is dragged to the list.
+- **A shorter way than freeing the tree from the project**, which the
+  assistant had proposed earlier that day: the document of Snippets, which
+  is kept on disk as a project's is and whose texts are the same texts,
+  takes the shape of a project's document and is opened by the same code,
+  out of the list of projects.
+- **The stages**: what an element remembers, in projects; the surface as a
+  third view of any element of a project; Snippets on elements, with what
+  arrives made elements, and tags and "looked at" given to elements; the
+  phone's page on elements, released with it; moving and copying between
+  the trees, and the document pane listing the loose tree; Snippets' tools
+  (Join, Divide, reading the text in pictures, splitting pages) on any
+  element.
+- **Told, as the standing rule asks**: the snippets there are now are not
+  read in the new shape without a conversion, which is small and which the
+  assistant would include; and a phone not yet updated says that an update
+  is needed and stops synchronizing.
+
 Nothing is built, and no plan is written.
