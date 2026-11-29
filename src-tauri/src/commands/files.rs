@@ -497,6 +497,20 @@ pub async fn file_edit_fold(app: AppHandle, hash: String, edit: Edit) -> Command
     .await
 }
 
+/// How crooked an image lies, in the frame that shows once it is turned and
+/// flipped as the edit says: the turn in tenths of a degree that straightens
+/// it, where lines of text were found, and how sure that is (the plan of the
+/// pages of a scan, stage 7). Run on the threads for blocking work: the image
+/// is read whole.
+#[tauri::command]
+pub async fn file_edit_skew(app: AppHandle, hash: String, edit: Edit) -> CommandResult<figures::skew::Skew> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        Ok(library::edit_skew(state.library_lock(), &hash, &edit)?)
+    })
+    .await
+}
+
 /// Keeps the image edited and split in two along a line as two new files
 /// beside it, made from it, in the order they are to be read; the image
 /// itself stays as it was. The library is not held while the pixels are

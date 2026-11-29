@@ -1,6 +1,7 @@
-//! The images of a stack split together (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
-//! stage 5): the fold of each of many images found, and each of many images
-//! split in two along the line it was given, one after another.
+//! The images of a stack worked on together (`docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`,
+//! stages 5, 7 and 8): the fold and the angle of each of many images found,
+//! and each of many images edited, and split in two along a line where it was
+//! given one, one after another.
 //!
 //! Both are done in a process of its own ([`isolated`]): an image from
 //! anywhere is decoded, and what decodes it can be led into work without end
@@ -8,8 +9,9 @@
 //! each image, and is killed where the one who asked stops it; what it made
 //! is written in a folder of the caller's, which is gone when the result is
 //! let go, so that **a run that is stopped keeps nothing**. An image that
-//! cannot be read, or is too large, or is too narrow, is no failure of the
-//! whole: it is given as none, and the caller leaves it as it is.
+//! cannot be read, or is too large, or is too narrow, or is edited by an edit
+//! that changes nothing, is no failure of the whole: it is given as none, and
+//! the caller leaves it as it is.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,7 +20,8 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 use super::fold::{self, Fold};
-use super::{Edit, MAX_BYTES, Split, decode, editable_format, split_in_two};
+use super::skew;
+use super::{Edit, MAX_BYTES, Split, decode, editable_format, edited, split_in_two};
 use crate::error::{Error, IoContext, Result};
 use crate::export::tools::STOPPED;
 use crate::isolated::{self, Ended, Limits};
@@ -28,33 +31,51 @@ use crate::tr;
 
 /// The names of the tasks the child does.
 pub const FOLDS_TASK: &str = "images-folds";
-pub const SPLIT_TASK: &str = "images-split";
+pub const EDIT_TASK: &str = "images-edit";
 
 fn stopped() -> Error {
     Error::Refused { kind: STOPPED, message: tr!("core-pictures-batch-stopped") }
 }
 
 /// What was found of one image: how large it is, upright, as it is shown,
-/// and where its fold is.
+/// how crooked it lies, and where its fold is once it is straightened.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Looked {
     pub width: u32,
     pub height: u32,
+    /// The turn that straightens it, in tenths of a degree clockwise, where
+    /// lines of text were found to lie crooked; 0 where none were.
+    pub angle: i16,
     pub fold: Fold,
 }
 
-/// An image to be split, and how: the line, the order and what is cut away.
+/// An image to be made of another: the edit it is given, and where it is
+/// split in two where it is to be, along a line in the frame the edit makes,
+/// with the order and what is cut away.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Item {
     pub path: PathBuf,
-    pub split: Split,
+    pub edit: Edit,
+    pub split: Option<Split>,
 }
 
-/// An image that was a half of another, in the folder it was made in.
+impl Item {
+    /// An image to be split, after the edit.
+    pub fn splitting(path: PathBuf, edit: Edit, split: Split) -> Item {
+        Item { path, edit, split: Some(split) }
+    }
+
+    /// An image to be edited, and kept whole.
+    pub fn editing(path: PathBuf, edit: Edit) -> Item {
+        Item { path, edit, split: None }
+    }
+}
+
+/// An image made of another, in the folder it was made in.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Half {
+pub struct Made {
     pub file: PathBuf,
     /// The ending of what it is kept as: `jpg` or `png`.
     pub ending: String,
@@ -63,18 +84,27 @@ pub struct Half {
 }
 
 /// The images that can be looked into, no larger than an image may be, read by what is at `path`: what is found of it, or none.
+/// The angle is found first, and the fold is looked for in the image straightened by it, where lines of text were found.
 fn look_at(path: &Path) -> Option<Looked> {
     if std::fs::metadata(path).ok()?.len() > MAX_BYTES {
         return None;
     }
     let bytes = std::fs::read(path).ok()?;
     let (picture, _) = decode(&bytes, editable_format(&bytes).ok()?).ok()?;
-    Some(Looked { width: picture.width(), height: picture.height(), fold: fold::find(&picture) })
+    let skew = skew::find(&picture);
+    let angle = if skew.sure { skew.angle } else { 0 };
+    Some(Looked {
+        width: picture.width(),
+        height: picture.height(),
+        angle,
+        fold: fold::find_straightened(&picture, angle),
+    })
 }
 
-/// Looks for the fold of each of the images at `paths`, one after another,
-/// telling how far it has come after each; stopped by `stop`. An image that
-/// cannot be read, a drawing and one too large are given as none.
+/// Looks for how crooked each of the images at `paths` lies and for its fold,
+/// one after another, telling how far it has come after each; stopped by
+/// `stop`. An image that cannot be read, a drawing and one too large are
+/// given as none.
 pub fn find_folds_here(
     paths: &[PathBuf],
     told: &mut dyn FnMut(Progress),
@@ -91,50 +121,57 @@ pub fn find_folds_here(
     Ok(found)
 }
 
-/// Splits each of the images of `items`, one after another, writing the two
-/// halves of each in `place` and telling how far it has come after each;
-/// stopped by `stop`. An image that cannot be read, is too large or is too
-/// narrow to be cut is given as none. The halves of one are given in the
-/// order they are to be read, as the split says.
-pub fn split_here(
+/// Makes an image of each of the images of `items`, one after another,
+/// writing what is made in `place` and telling how far it has come after
+/// each; stopped by `stop`. An image is edited as its edit says, and split in
+/// two where it has a line, the halves given in the order they are to be
+/// read as the split says. An image that cannot be read, is too large, is
+/// too narrow to be cut, or is given an edit that changes nothing is given as
+/// none, and is left as it is.
+pub fn edit_here(
     items: &[Item],
     place: &Path,
     told: &mut dyn FnMut(Progress),
     stop: &AtomicBool,
-) -> Result<Vec<Option<[Half; 2]>>> {
+) -> Result<Vec<Option<Vec<Made>>>> {
     let mut made = Vec::with_capacity(items.len());
     for (done, item) in items.iter().enumerate() {
         if stop.load(Ordering::Relaxed) {
             return Err(stopped());
         }
-        made.push(split_one(done, item, place)?);
+        made.push(edit_one(done, item, place)?);
         told(Progress { done: done + 1, total: items.len(), page: done + 1 });
     }
     Ok(made)
 }
 
-/// One image split, its halves written as files named by its place among the others and by their order.
-fn split_one(index: usize, item: &Item, place: &Path) -> Result<Option<[Half; 2]>> {
+/// One image made, its files written, named by its place among the others and, where there are two, by their order.
+fn edit_one(index: usize, item: &Item, place: &Path) -> Result<Option<Vec<Made>>> {
     let Ok(meta) = std::fs::metadata(&item.path) else { return Ok(None) };
     if meta.len() > MAX_BYTES {
         return Ok(None);
     }
     let Ok(bytes) = std::fs::read(&item.path) else { return Ok(None) };
-    let halves = match split_in_two(&bytes, &Edit::default(), &item.split) {
-        Ok(halves) => halves,
+    let made = match &item.split {
+        Some(split) => split_in_two(&bytes, &item.edit, split).map(Vec::from),
+        None if item.edit.is_nothing() => return Ok(None),
+        None => edited(&bytes, &item.edit).map(|one| vec![one]),
+    };
+    let made = match made {
+        Ok(made) => made,
         Err(e) => {
-            tracing::warn!(%e, path = %item.path.display(), "an image could not be split, and is left as it is");
+            tracing::warn!(%e, path = %item.path.display(), "an image could not be made of another, and is left as it is");
             return Ok(None);
         }
     };
-    let mut written = Vec::with_capacity(2);
-    for (n, (content, ending, size)) in halves.into_iter().enumerate() {
+    let mut written = Vec::with_capacity(made.len());
+    for (n, (content, ending, size)) in made.into_iter().enumerate() {
         let file = place.join(format!("{index:05}-{}.{ending}", n + 1));
         std::fs::write(&file, content).context(|| tr!("io-writing", path = &file))?;
         let (width, height) = size.unwrap_or_default();
-        written.push(Half { file, ending: ending.to_owned(), width, height });
+        written.push(Made { file, ending: ending.to_owned(), width, height });
     }
-    Ok(<[Half; 2]>::try_from(written).ok())
+    Ok(Some(written))
 }
 
 // ---------------------------------------------------------------------------
@@ -146,9 +183,9 @@ fn split_one(index: usize, item: &Item, place: &Path) -> Result<Option<[Half; 2]
 struct Job {
     /// The images whose folds are looked for.
     paths: Vec<PathBuf>,
-    /// The images that are split.
+    /// The images that are edited or split.
     items: Vec<Item>,
-    /// Where the halves are written.
+    /// Where what is made is written.
     place: PathBuf,
     /// The language the child speaks in, as the application does.
     language: String,
@@ -167,10 +204,10 @@ pub(crate) fn folds_task(input: &Path) -> std::result::Result<Vec<u8>, String> {
     serde_json::to_vec(&done).map_err(|e| e.to_string())
 }
 
-/// The task of the child that splits images, as `folds_task` is.
-pub(crate) fn split_task(input: &Path) -> std::result::Result<Vec<u8>, String> {
+/// The task of the child that edits and splits images, as `folds_task` is.
+pub(crate) fn edit_task(input: &Path) -> std::result::Result<Vec<u8>, String> {
     let job = read_job(input)?;
-    let done = split_here(&job.items, &job.place, &mut tell_line, &AtomicBool::new(false)).map_err(|e| Failure::of(&e));
+    let done = edit_here(&job.items, &job.place, &mut tell_line, &AtomicBool::new(false)).map_err(|e| Failure::of(&e));
     serde_json::to_vec(&done).map_err(|e| e.to_string())
 }
 
@@ -230,9 +267,10 @@ fn in_child<T: serde::de::DeserializeOwned>(
     }
 }
 
-/// Looks for the fold of each of the images at `paths`, in a child, one
-/// after another, telling how far it has come; stopped by `stop`. Gives for
-/// each what was found, or none where it could not be looked into.
+/// Looks for how crooked each of the images at `paths` lies and for its
+/// fold, in a child, one after another, telling how far it has come;
+/// stopped by `stop`. Gives for each what was found, or none where it could
+/// not be looked into.
 pub fn find_folds(
     paths: &[PathBuf],
     work: &Path,
@@ -250,20 +288,22 @@ pub fn find_folds(
     in_child(FOLDS_TASK, &job, limits, told, stop, |told, stop| find_folds_here(paths, told, stop))
 }
 
-/// The images split, and where the halves lie, which is where they are until this is let go.
+/// The images made, and where they lie, which is where they are until this is let go.
 #[derive(Debug)]
-pub struct Halved {
-    /// For each image asked for, in the order asked: its two halves, or none
-    /// where it could not be split and is to be left as it is.
-    pub halves: Vec<Option<[Half; 2]>>,
+pub struct Done {
+    /// For each image asked for, in the order asked: what was made of it, one
+    /// image where it was edited, its two halves in the order they are to be
+    /// read where it was split, or none where it could not be and is to be
+    /// left as it is.
+    pub made: Vec<Option<Vec<Made>>>,
     _place: tempfile::TempDir,
 }
 
-/// Splits each of the images of `items`, in a child, one after another,
-/// telling how far it has come; stopped by `stop`, when what was made is not
-/// kept. The halves are written in a folder of their own in `work`, and are
-/// gone when the result is let go.
-pub fn split_all(items: &[Item], work: &Path, told: &mut dyn FnMut(Progress), stop: &AtomicBool) -> Result<Halved> {
+/// Edits and splits each of the images of `items`, in a child, one after
+/// another, telling how far it has come; stopped by `stop`, when what was
+/// made is not kept. What is made is written in a folder of its own in
+/// `work`, and is gone when the result is let go.
+pub fn edit_all(items: &[Item], work: &Path, told: &mut dyn FnMut(Progress), stop: &AtomicBool) -> Result<Done> {
     let place = place_in(work)?;
     let job = Job {
         paths: Vec::new(),
@@ -273,8 +313,8 @@ pub fn split_all(items: &[Item], work: &Path, told: &mut dyn FnMut(Progress), st
     };
     let limits = Limits::for_file(largest(items.iter().map(|i| i.path.clone())), time_for(items.len()));
     let there = place.path().to_owned();
-    let halves = in_child(SPLIT_TASK, &job, limits, told, stop, |told, stop| split_here(items, &there, told, stop))?;
-    Ok(Halved { halves, _place: place })
+    let made = in_child(EDIT_TASK, &job, limits, told, stop, |told, stop| edit_here(items, &there, told, stop))?;
+    Ok(Done { made, _place: place })
 }
 
 #[cfg(test)]

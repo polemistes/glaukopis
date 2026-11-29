@@ -598,16 +598,28 @@ fn what_is_sent_is_what_the_interface_declares() {
             width: Some(2400),
             height: Some(1600),
             fold: Some(fold),
+            angle: -32,
         },
-        crate::commands::splitting::ImageFold { hash: "b".repeat(64), width: None, height: None, fold: None },
+        crate::commands::splitting::ImageFold { hash: "b".repeat(64), width: None, height: None, fold: None, angle: 0 },
     ];
     let image_splits = vec![
         crate::commands::splitting::ImageSplit {
             hash: "a".repeat(64),
             halves: Some([named_files.files[0].clone(), named_files.files[0].clone()]),
+            straightened: None,
         },
-        crate::commands::splitting::ImageSplit { hash: "b".repeat(64), halves: None },
+        crate::commands::splitting::ImageSplit {
+            hash: "b".repeat(64),
+            halves: None,
+            straightened: Some(named_files.files[0].clone()),
+        },
+        crate::commands::splitting::ImageSplit { hash: "c".repeat(64), halves: None, straightened: None },
     ];
+    let image_edits = vec![
+        crate::commands::splitting::ImageEdited { hash: "a".repeat(64), file: Some(named_files.files[0].clone()) },
+        crate::commands::splitting::ImageEdited { hash: "b".repeat(64), file: None },
+    ];
+    let skew = glaukopis_core::library::figures::skew::Skew { angle: -32, confidence: 0.9, sure: true };
     let split_files = named_files.files.iter().cloned().cycle().take(2).collect::<Vec<_>>();
     let smaller_estimate = glaukopis_core::pdf::smaller::Estimate { before: 48_000_000, about: 6_000_000, images: 120 };
     let made_smaller = crate::commands::files::MadeSmaller {
@@ -1063,6 +1075,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("editFold", "files.Fold", &fold);
     put("imageFolds", "splitting.ImageFold[]", &image_folds);
     put("imageSplits", "splitting.ImageSplit[]", &image_splits);
+    put("imageEdits", "splitting.ImageEdited[]", &image_edits);
+    put("editSkew", "files.Skew", &skew);
     put("editSplit", "files.FileView[]", &split_files);
     put("smallerEstimate", "files.SmallerEstimate", &smaller_estimate);
     put("madeSmaller", "files.MadeSmaller", &made_smaller);

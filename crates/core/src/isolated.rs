@@ -659,9 +659,9 @@ fn task(name: &str) -> Option<Task> {
         crate::pdf::smaller::TASK => Some(crate::pdf::smaller::task),
         // The pages of a PDF made pictures (`pdf/pages.rs`).
         crate::pdf::pages::TASK => Some(crate::pdf::pages::task),
-        // The folds of many images looked for, and many images split (`library/figures/batch.rs`).
+        // The folds and angles of many images looked for, and many images edited and split (`library/figures/batch.rs`).
         crate::library::figures::batch::FOLDS_TASK => Some(crate::library::figures::batch::folds_task),
-        crate::library::figures::batch::SPLIT_TASK => Some(crate::library::figures::batch::split_task),
+        crate::library::figures::batch::EDIT_TASK => Some(crate::library::figures::batch::edit_task),
         // The typesetting pane's document, set and kept (`export/served.rs`).
         "typeset-serve" => Some(crate::export::served::serve_task),
         // For the tests of this module, only where they ask for them.

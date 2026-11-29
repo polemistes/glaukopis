@@ -1817,6 +1817,21 @@ pub fn edit_fold(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> 
     figures::fold::find_edited(&read_source(&path)?, edit)
 }
 
+/// How crooked the image with this hash lies, in the frame that shows once
+/// it is turned and flipped as `edit` says (the plan of the pages of a scan,
+/// stage 7): the turn that straightens it, in tenths of a degree, and how
+/// sure it is that there are lines of text to go by. The library is held
+/// only while the file is looked up. An error where it is larger than an
+/// image may be, a drawing, or no image.
+pub fn edit_skew(library: &Mutex<Library>, hash: &str, edit: &figures::Edit) -> Result<figures::skew::Skew> {
+    let (_, path) = held(library).copy_source(hash)?;
+    let size = fs::metadata(&path).context(|| tr!("io-reading", path = &path))?.len();
+    if size > figures::MAX_BYTES {
+        return Err(figures::too_large());
+    }
+    figures::skew::find_edited(&read_source(&path)?, edit)
+}
+
 /// The image with this hash edited and split in two along a line, kept as
 /// two new files of the library beside it (the plan of the pages of a scan,
 /// stage 4), each made from it: named after it with *left* and *right*, by

@@ -211,3 +211,18 @@ fn the_fold_is_looked_for_in_the_frame_the_edit_turns_the_image_into() {
     // A drawing has no pixels to look through.
     assert!(find_edited(crate::library::figures::fixtures::SVG.as_bytes(), &Edit::default()).is_err());
 }
+
+#[test]
+fn the_fold_of_a_crooked_page_is_looked_for_in_the_image_straightened_by_the_edit() {
+    use crate::library::figures::skew::tests::Lines;
+    // A double page lying two degrees clockwise: its gutter leans, and is upright once the edit has turned the page back.
+    let page = Lines::new(&[(0.06, 0.45), (0.55, 0.94)]).size(600, 400).pitch(12.0, 6.0);
+    let mut png = std::io::Cursor::new(Vec::new());
+    DynamicImage::ImageLuma8(page.drawn_turned(2.0)).write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let straightened = find_edited(png.get_ref(), &Edit { angle: -20, ..Edit::default() }).unwrap();
+    assert!(straightened.sure && (straightened.at - 0.5).abs() < 0.03, "{straightened:?}");
+    // The same by a picture and an angle, as the batch looks.
+    let picture = image::load_from_memory(png.get_ref()).unwrap();
+    assert_eq!(find_straightened(&picture, -20), straightened);
+    assert_eq!(find_straightened(&picture, 0), find(&picture));
+}

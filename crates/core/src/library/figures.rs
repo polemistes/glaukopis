@@ -28,6 +28,8 @@ use super::{Library, attachments};
 pub mod batch;
 mod details;
 pub mod fold;
+pub mod rotate;
+pub mod skew;
 mod split;
 pub use details::without_details;
 pub use split::{Split, halves, split_in_two};
@@ -499,14 +501,20 @@ impl Crop {
 
 /// The settings of one editing: what is done to an image, in this order.
 /// Quarter turns clockwise, read modulo four; flips sideways and upside
-/// down in the turned frame; a crop in the frame that shows; brightness,
-/// contrast and saturation in percent, 100 being the image as it is.
+/// down in the turned frame; a slight turn to straighten it (`angle`); a
+/// crop in the frame that shows, which is the straightened one, as large as
+/// the image was turned and flipped; brightness, contrast and saturation in
+/// percent, 100 being the image as it is.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Edit {
     pub turns: u8,
     pub flip_x: bool,
     pub flip_y: bool,
+    /// The slight turn that straightens a crooked scan, in tenths of a
+    /// degree clockwise, −100 to 100, about the middle of the image: whole
+    /// tenths, so that the same angle is the same number everywhere.
+    pub angle: i16,
     pub crop: Option<Crop>,
     pub brightness: u16,
     pub contrast: u16,
@@ -516,7 +524,16 @@ pub struct Edit {
 impl Default for Edit {
     /// Nothing changed.
     fn default() -> Self {
-        Edit { turns: 0, flip_x: false, flip_y: false, crop: None, brightness: 100, contrast: 100, saturation: 100 }
+        Edit {
+            turns: 0,
+            flip_x: false,
+            flip_y: false,
+            angle: 0,
+            crop: None,
+            brightness: 100,
+            contrast: 100,
+            saturation: 100,
+        }
     }
 }
 
@@ -526,6 +543,7 @@ impl Edit {
         self.turns.is_multiple_of(4)
             && !self.flip_x
             && !self.flip_y
+            && self.angle == 0
             && self.crop.is_none_or(|c| c.is_whole())
             && !self.changes_colours()
     }
@@ -632,8 +650,9 @@ fn at_most(picture: DynamicImage, longest: u32) -> DynamicImage {
 }
 
 /// The edit done to an upright image, in the record's order: the turns,
-/// the flips in the turned frame, the crop in the frame that shows, then
-/// the colours. The interface previews it with `scale(fx, fy)
+/// the flips in the turned frame, the slight turn that straightens it (the
+/// image keeps its size), the crop in the frame that shows, then the
+/// colours. The interface previews it with `scale(fx, fy)
 /// rotate(turns × 90deg)`, which the browser applies from the right, the
 /// turn first and then the flip: the two must agree.
 pub fn apply(picture: DynamicImage, edit: &Edit) -> DynamicImage {
@@ -649,6 +668,7 @@ pub fn apply(picture: DynamicImage, edit: &Edit) -> DynamicImage {
     if edit.flip_y {
         picture = picture.flipv();
     }
+    picture = rotate::rotated(picture, edit.angle);
     if let Some(crop) = &edit.crop
         && picture.width() > 0
         && picture.height() > 0

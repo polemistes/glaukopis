@@ -170,3 +170,42 @@ fn the_halves_of_a_picture_are_cut_where_the_line_is() {
     let (left, right) = halves(&picture, &Split { at: 0.3, left_first: true, cut: 0.1 }).unwrap();
     assert_eq!((left.width(), right.width()), (2, 6));
 }
+
+#[test]
+fn the_slight_turn_comes_before_the_line_and_the_halves_keep_the_size_of_the_frame() {
+    let straightened = Edit { angle: -35, ..Edit::default() };
+    let split = Split { at: 0.4, ..Split::default() };
+    let [first, second] = split_in_two(&double_page(), &straightened, &split).unwrap();
+    // The image keeps its size when it is turned, so the line cuts it where it would have.
+    assert_eq!((size(&first), size(&second)), ((80, 100), (120, 100)));
+    // The halves are those of the image turned, with the corners it uncovers in the colour of its border.
+    let turned = crate::library::figures::rotate::rotated(image::load_from_memory(&double_page()).unwrap(), -35);
+    let (left, right) = halves(&turned, &split).unwrap();
+    assert_eq!(read(&first), left.to_rgb8());
+    assert_eq!(read(&second), right.to_rgb8());
+    assert_ne!(read(&first), read(&split_in_two(&double_page(), &Edit::default(), &split).unwrap()[0]), "it is turned");
+}
+
+#[test]
+fn the_slight_turn_comes_before_the_crop_and_the_crop_is_of_the_frame_it_keeps() {
+    use crate::library::figures::rotate::rotated;
+    let turned =
+        Edit { turns: 1, angle: 25, crop: Some(Crop { x: 0.25, y: 0.25, width: 0.5, height: 0.5 }), ..Edit::default() };
+    let made = apply(image::load_from_memory(&double_page()).unwrap(), &turned);
+    // The frame after the quarter turn is 100 by 200, turned a little and cropped from its middle.
+    assert_eq!((made.width(), made.height()), (50, 100));
+    let by_hand = rotated(image::load_from_memory(&double_page()).unwrap().rotate90(), 25).crop_imm(25, 50, 50, 100);
+    assert_eq!(made.to_rgb8(), by_hand.to_rgb8());
+    // And a crop with a split after it, in the frame the crop made.
+    let [first, second] = split_in_two(&double_page(), &turned, &Split::default()).unwrap();
+    assert_eq!((size(&first), size(&second)), ((25, 100), (25, 100)));
+    assert!(!turned.is_nothing());
+    assert!(!Edit { angle: 1, ..Edit::default() }.is_nothing());
+    assert!(Edit { angle: 0, ..Edit::default() }.is_nothing());
+}
+
+#[test]
+fn an_edit_of_the_angle_alone_is_kept_as_an_image_of_the_same_size() {
+    let made = crate::library::figures::edited(&double_page(), &Edit { angle: 12, ..Edit::default() }).unwrap();
+    assert_eq!((size(&made), made.1), ((200, 100), "png"));
+}

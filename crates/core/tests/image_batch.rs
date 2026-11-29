@@ -1,4 +1,4 @@
-//! The folds of many images looked for, and many images split, in a process
+//! The folds and angles of many images looked for, and many images edited and split, in a process
 //! of its own (`src/library/figures/batch.rs`): the parent's own functions
 //! are called, as the application calls them, with the child set. What an
 //! image does to the libraries that decode it is the child's to bear.
@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Once;
 use std::sync::atomic::AtomicBool;
 
-use glaukopis_core::library::figures::Split;
 use glaukopis_core::library::figures::batch::{self, Item};
+use glaukopis_core::library::figures::{Edit, Split};
 use image::{GrayImage, Luma};
 
 /// The child, set once for every test of this file.
@@ -75,16 +75,23 @@ fn the_images_are_split_in_the_child_and_their_halves_are_gone_when_the_result_i
     with_child();
     let dir = tempfile::tempdir().unwrap();
     let items: Vec<Item> = (0..3)
-        .map(|n| Item { path: double_page(dir.path(), n), split: Split { at: 0.46, left_first: n != 1, cut: 0.0 } })
+        .map(|n| {
+            Item::splitting(
+                double_page(dir.path(), n),
+                Edit::default(),
+                Split { at: 0.46, left_first: n != 1, cut: 0.0 },
+            )
+        })
         .collect();
     let mut told = Vec::new();
     let work = dir.path().join("work");
-    let made = batch::split_all(&items, &work, &mut |p| told.push((p.done, p.total)), &AtomicBool::new(false)).unwrap();
+    let made = batch::edit_all(&items, &work, &mut |p| told.push((p.done, p.total)), &AtomicBool::new(false)).unwrap();
     assert_eq!(told, vec![(1, 3), (2, 3), (3, 3)]);
     // The line at 0.46 of 400 is 184: the left half is 184 wide, the right 216.
-    let widths: Vec<_> = made.halves.iter().map(|h| h.as_ref().unwrap().clone().map(|x| x.width)).collect();
-    assert_eq!(widths, vec![[184, 216], [216, 184], [184, 216]]);
-    let one = made.halves[0].as_ref().unwrap()[0].file.clone();
+    let widths: Vec<Vec<u32>> =
+        made.made.iter().map(|h| h.as_ref().unwrap().iter().map(|x| x.width).collect()).collect();
+    assert_eq!(widths, vec![vec![184, 216], vec![216, 184], vec![184, 216]]);
+    let one = made.made[0].as_ref().unwrap()[0].file.clone();
     assert!(one.exists());
     drop(made);
     assert!(!one.exists());
@@ -95,8 +102,8 @@ fn a_stop_ends_the_child_and_keeps_nothing() {
     with_child();
     let dir = tempfile::tempdir().unwrap();
     let work = dir.path().join("work");
-    let items = vec![Item { path: double_page(dir.path(), 0), split: Split::default() }];
-    let err = batch::split_all(&items, &work, &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
+    let items = vec![Item::splitting(double_page(dir.path(), 0), Edit::default(), Split::default())];
+    let err = batch::edit_all(&items, &work, &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
     assert_eq!(err.kind(), "stopped");
     assert_eq!(std::fs::read_dir(&work).unwrap().count(), 0);
     let err = batch::find_folds(&[double_page(dir.path(), 1)], &work, &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
