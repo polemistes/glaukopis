@@ -70,4 +70,4 @@ ocr-why-no-tesseract = Tesseract, som leser tekst i bilder, er ikke installert.
 ocr-remark-fraktur = Bøker med gotisk skrift, slik mange norske, danske, svenske og tyske bøker hadde før omkring 1900, leses med Fraktur (gotisk skrift), tysk, valgt først eller alene, uansett språk. Den kjenner ikke æ, ø og å, og leser dem som e, o og a.
 ocr-remark-fraktur-dan = Norske og danske bøker med gotisk skrift, slik mange hadde før omkring 1900, leses med Fraktur (gotisk skrift), norsk og dansk, hentet fra Glaukopis' tjener og valgt først eller alene, uansett hvilke språk som står ved siden av: den kjenner æ, ø og å, som den tyske ikke gjør.
 
-ocr-book-no-pages = Ingen av bildene kunne gjøres til en side.
+ocr-book-no-pages = Ingenting kunne gjøres til en side.

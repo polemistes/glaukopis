@@ -1,6 +1,7 @@
-//! A PDF made of images, one page each, with the words read in each laid
-//! unseen under it (`docs/plans/snippets-and-stacks.md`, stage 6: a book
-//! from a stack).
+//! A PDF made of images and texts, in their order, with the words read in
+//! each image laid unseen under it (`docs/plans/snippets-and-stacks.md`,
+//! stage 6: a book from a stack; and stage 6 of
+//! `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, the texts).
 //!
 //! Each image is a page of its own size: its pixels at the density it says,
 //! else at 300 dots to the inch, turned upright where it says it is to be
@@ -12,20 +13,31 @@
 //! text alone, unseen, and that is laid over the page as a scanned PDF's
 //! pages are laid over when it is made searchable (`searchable::lay_over`).
 //! Where Tesseract is not installed, the PDF is made without words.
+//!
+//! A text is set into one page or more by Typst, as any document is, with
+//! its name as the heading over it (`texts.rs`), in the size of the image
+//! page before it, else of the one after it, else A4; its pages are taken
+//! into the book as they are. They carry their own words, so only the pages
+//! of images are read by Tesseract.
 
 use std::io::{Cursor, Write as _};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use image::metadata::Orientation;
-use lopdf::{Document, Object, Stream, StringFormat, dictionary};
+use lopdf::{Document, Object, ObjectId, Stream, StringFormat, dictionary};
 
 use super::drawing::Drawn;
 use super::searchable::{self, Layer};
 use super::{Asked, Progress, Reader, place_in, ready, several, stopped, workers};
 use crate::error::{Error, IoContext, Result};
-use crate::export::Tools;
+use crate::export::Context;
+use crate::export::tools;
 use crate::tr;
+
+mod texts;
+
+pub use texts::{A4, Text};
 
 /// The density of an image that says none that can be believed, in dots to the inch.
 pub const USUAL_DPI: f32 = 300.0;
@@ -37,21 +49,36 @@ const LEAST_DPI: f32 = 100.0;
 /// A density said above this is taken as none.
 const MOST_DPI: f32 = 4800.0;
 
-/// What came of making a PDF of images.
+/// What came of making a PDF of images and texts.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Book {
     pub pdf: Vec<u8>,
-    /// The pages made: one for each image that could be laid in.
+    /// The pages made, of images and of texts together.
     pub pages: usize,
-    /// The pages whose words were read and laid under them.
+    /// Of those, the pages set from texts, which carry their own words.
+    pub texts: usize,
+    /// The pages of images whose words were read and laid under them.
     pub read: usize,
-    /// Whether the words were read at all: not where Tesseract is not installed.
+    /// Whether the words of the images were read: not where Tesseract is not
+    /// installed. A book of texts alone has no image to read, and its words
+    /// are all there.
     pub with_words: bool,
-    /// The images that could not be laid in, counted from one among those
-    /// given, with why: they have no page.
+    /// The images and the texts that could not be made pages, each counted
+    /// from one among the items given, with why. A text with no words is no
+    /// page and no fault, and is not among them.
     pub left_out: Vec<(usize, String)>,
-    /// The pages whose words could not be read, counted from one, with why.
+    /// The pages of images whose words could not be read, each counted from
+    /// one among the pages of the whole PDF, with why.
     pub failed: Vec<(usize, String)>,
+}
+
+/// What a book is made of: an image or a text, each a page or more.
+#[derive(Debug, Clone)]
+pub enum Item {
+    /// An image, by where its file is: one page of its own size.
+    Image(PathBuf),
+    /// A text snippet: its name and its words, set into pages by Typst.
+    Text(Text),
 }
 
 /// An image as it is laid in as a page.
@@ -69,54 +96,124 @@ struct Page {
     dots: u64,
 }
 
-/// Makes a PDF of the images at `paths`, in their order, a page each, with
-/// the words read by Tesseract laid unseen under each where it is
-/// installed, in the languages `asked` says. `title` is what the PDF says
-/// it is called. Tells how far the reading has come; stopped by `stop`.
+/// A page of an image that was made, with what reading it needs.
+#[derive(Debug, Clone, Copy)]
+struct Laid {
+    /// The item it was made of, counted from nought.
+    item: usize,
+    /// Where it stands among the pages of the whole PDF, counted from nought.
+    page: usize,
+    /// The density the image said, where one can be believed.
+    dpi: Option<f32>,
+    dots: u64,
+}
+
+/// The size a text is set to, for each item that is a text: that of the
+/// image page before it, else of the one after it, else A4. An image that
+/// could not be made a page is no page before or after anything.
+fn sizes_for_texts(items: &[Item], pages: &[Option<Page>]) -> Vec<(f32, f32)> {
+    let size_of = |i: usize| pages[i].as_ref().map(|p| p.size);
+    let mut before = Vec::with_capacity(items.len());
+    let mut last = None;
+    for i in 0..items.len() {
+        last = size_of(i).or(last);
+        before.push(last);
+    }
+    let mut after = vec![None; items.len()];
+    let mut next = None;
+    for i in (0..items.len()).rev() {
+        after[i] = next;
+        next = size_of(i).or(next);
+    }
+    (0..items.len()).map(|i| before[i].or(after[i]).unwrap_or(A4)).collect()
+}
+
+/// Makes a PDF of the images and texts in `items`, in their order: a page
+/// for each image, with the words read by Tesseract laid unseen under it
+/// where it is installed, in the languages `asked` says; a page or more for
+/// each text that has words, set by Typst, as a document is, under its name.
+/// `title` is what the PDF says it is called. Tells how far the reading of
+/// the images has come; stopped by `stop`. The texts are set with `ctx`;
+/// `ctx.work` is where what is made on the way is kept.
 pub fn make_book(
-    paths: &[PathBuf],
+    items: &[Item],
     title: &str,
-    tools: &Tools,
-    work: &Path,
+    ctx: &Context,
     asked: &Asked,
     told: &mut dyn FnMut(Progress),
     stop: &AtomicBool,
 ) -> Result<Book> {
-    let mut doc = Document::with_version("1.5");
-    let pages_id = doc.new_object_id();
-    let mut kids = Vec::new();
-    // The pages made, with the image each was made of, and the density it said.
-    let mut made: Vec<(usize, Option<f32>, u64)> = Vec::new();
     let mut left_out = Vec::new();
-    for (index, path) in paths.iter().enumerate() {
+    // Each image as a page, or why it is none.
+    let mut laid_in: Vec<Option<Page>> = Vec::with_capacity(items.len());
+    for (index, item) in items.iter().enumerate() {
         if stop.load(Ordering::Relaxed) {
             return Err(stopped());
         }
-        let page = std::fs::read(path).context(|| tr!("io-reading", path = path)).and_then(|bytes| page_of(&bytes));
-        let page = match page {
-            Ok(page) => page,
-            Err(e) => {
-                tracing::warn!(path = %path.display(), %e, "an image could not be laid in as a page");
-                left_out.push((index + 1, e.to_string()));
-                continue;
+        laid_in.push(match item {
+            Item::Image(path) => {
+                let page =
+                    std::fs::read(path).context(|| tr!("io-reading", path = path)).and_then(|bytes| page_of(&bytes));
+                match page {
+                    Ok(page) => Some(page),
+                    Err(e) => {
+                        tracing::warn!(path = %path.display(), %e, "an image could not be laid in as a page");
+                        left_out.push((index + 1, e.to_string()));
+                        None
+                    }
+                }
             }
-        };
-        let image = doc.add_object(page.image);
-        let (width, height) = page.size;
-        let matrix = page.matrix.iter().map(|n| number(*n)).collect::<Vec<_>>().join(" ");
-        let content = format!("q {matrix} cm /Im0 Do Q\n");
-        let content = doc.add_object(Stream::new(dictionary! {}, content.into_bytes()));
-        let kid = doc.add_object(dictionary! {
-            "Type" => "Page",
-            "Parent" => pages_id,
-            "MediaBox" => vec![0.into(), 0.into(), width.into(), height.into()],
-            "Resources" => dictionary! { "XObject" => dictionary! { "Im0" => image } },
-            "Contents" => content,
+            Item::Text(_) => None,
         });
-        kids.push(Object::Reference(kid));
-        made.push((index, page.dpi, page.dots));
     }
-    if made.is_empty() {
+    let sizes = sizes_for_texts(items, &laid_in);
+
+    let mut doc = Document::with_version("1.5");
+    let pages_id = doc.new_object_id();
+    let mut kids: Vec<Object> = Vec::new();
+    let mut images: Vec<Laid> = Vec::new();
+    let mut texts = 0;
+    let place = place_in(&ctx.work)?;
+    for (index, (item, page)) in items.iter().zip(laid_in).enumerate() {
+        if stop.load(Ordering::Relaxed) {
+            return Err(stopped());
+        }
+        match (item, page) {
+            (Item::Image(_), Some(page)) => {
+                let image = doc.add_object(page.image);
+                let (width, height) = page.size;
+                let matrix = page.matrix.iter().map(|n| number(*n)).collect::<Vec<_>>().join(" ");
+                let content = format!("q {matrix} cm /Im0 Do Q\n");
+                let content = doc.add_object(Stream::new(dictionary! {}, content.into_bytes()));
+                let kid = doc.add_object(dictionary! {
+                    "Type" => "Page",
+                    "Parent" => pages_id,
+                    "MediaBox" => vec![0.into(), 0.into(), width.into(), height.into()],
+                    "Resources" => dictionary! { "XObject" => dictionary! { "Im0" => image } },
+                    "Contents" => content,
+                });
+                images.push(Laid { item: index, page: kids.len(), dpi: page.dpi, dots: page.dots });
+                kids.push(Object::Reference(kid));
+            }
+            (Item::Text(text), _) if text.has_words() => {
+                let made = texts::pdf_of(ctx, text, sizes[index], place.path(), index, stop)
+                    .and_then(|pdf| take_pages(&mut doc, pages_id, &pdf));
+                match made {
+                    Ok(taken) => {
+                        texts += taken.len();
+                        kids.extend(taken.into_iter().map(Object::Reference));
+                    }
+                    Err(e) if e.kind() == tools::STOPPED => return Err(e),
+                    Err(e) => {
+                        tracing::warn!(name = %text.name, %e, "a text could not be set into pages");
+                        left_out.push((index + 1, e.to_string()));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if kids.is_empty() {
         return Err(Error::invalid(tr!("ocr-book-no-pages")));
     }
     let count = kids.len();
@@ -128,24 +225,30 @@ pub fn make_book(
     doc.trailer.set("Root", catalog);
     let info = doc.add_object(dictionary! { "Title" => text_string(title), "Producer" => text_string("Glaukopis") });
     doc.trailer.set("Info", info);
+    // What came with the pages of a text and is no page's own: its catalog, its page tree.
+    doc.prune_objects();
     let mut pdf = Vec::new();
     doc.save_to(&mut pdf).map_err(|e| Error::invalid(e.to_string()))?;
     drop(doc);
 
-    let reader = match ready(tools, asked) {
+    if images.is_empty() {
+        tracing::info!(pages = count, "a PDF of texts was made");
+        return Ok(Book { pdf, pages: count, texts, read: 0, with_words: true, left_out, failed: Vec::new() });
+    }
+    let reader = match ready(ctx.tools, asked) {
         Ok(reader) => reader,
         Err(Error::MissingProgram { .. }) => {
-            tracing::info!(pages = count, "a PDF of images was made without words: Tesseract is not installed");
-            return Ok(Book { pdf, pages: count, read: 0, with_words: false, left_out, failed: Vec::new() });
+            tracing::info!(pages = count, "a PDF was made without words under its images: Tesseract is not installed");
+            return Ok(Book { pdf, pages: count, texts, read: 0, with_words: false, left_out, failed: Vec::new() });
         }
         Err(e) => return Err(e),
     };
-    let place = place_in(work)?;
-    let dots = made.iter().map(|(_, _, dots)| *dots).max().unwrap_or(0);
-    let numbers: Vec<usize> = (0..count).collect();
-    let one = |page: usize| {
-        let (index, dpi, _) = made[page];
-        layer_of(&reader, &paths[index], dpi, &place.path().join(format!("page-{page}.pgm")), stop)
+    let dots = images.iter().map(|laid| laid.dots).max().unwrap_or(0);
+    let numbers: Vec<usize> = (0..images.len()).collect();
+    let one = |image: usize| {
+        let Laid { item, dpi, .. } = images[image];
+        let Item::Image(path) = &items[item] else { return Err(Error::invalid("an item that is no image")) };
+        layer_of(&reader, path, dpi, &place.path().join(format!("page-{image}.pgm")), stop)
     };
     let done = several(&numbers, workers(dots), &one, told, stop);
     if stop.load(Ordering::Relaxed) {
@@ -153,7 +256,8 @@ pub fn make_book(
     }
     let mut layers = Vec::new();
     let mut failed = Vec::new();
-    for (page, result) in done {
+    for (image, result) in done {
+        let page = images[image].page;
         match result {
             Ok(pdf) => layers.push(Layer { page, pdf }),
             Err(e) => failed.push((page + 1, e.to_string())),
@@ -164,8 +268,50 @@ pub fn make_book(
         let doc = searchable::open(&pdf)?;
         pdf = searchable::lay_over(pdf, doc, &layers, &[])?;
     }
-    tracing::info!(pages = count, read, failed = failed.len(), "a PDF of images was made");
-    Ok(Book { pdf, pages: count, read, with_words: true, left_out, failed })
+    tracing::info!(pages = count, texts, read, failed = failed.len(), "a PDF was made");
+    Ok(Book { pdf, pages: count, texts, read, with_words: true, left_out, failed })
+}
+
+/// Takes the pages of a PDF made elsewhere into `doc`, under the page tree
+/// `pages_id`, which is not yet told of them: what the pages need goes with
+/// them (fonts, content), renumbered not to meet what `doc` has. Gives the
+/// pages, in their order. What the PDF kept apart from its pages is left
+/// in `doc` unreferenced, for its owner to prune.
+fn take_pages(doc: &mut Document, pages_id: ObjectId, pdf: &[u8]) -> Result<Vec<ObjectId>> {
+    let unreadable = |e: lopdf::Error| Error::invalid(tr!("ocr-picture-unreadable", message = e.to_string()));
+    let mut other = Document::load_mem(pdf).map_err(unreadable)?;
+    // What a page has from the page tree above it must be on the page itself, which is all that is taken.
+    let mut given = Vec::new();
+    for id in other.page_iter() {
+        let Ok(page) = other.get_dictionary(id) else { continue };
+        for key in [&b"Resources"[..], b"MediaBox", b"CropBox", b"Rotate"] {
+            if !page.has(key)
+                && let Some(value) = searchable::inherited(&other, page, key)
+            {
+                given.push((id, key.to_vec(), value.clone()));
+            }
+        }
+    }
+    for (id, key, value) in given {
+        if let Ok(page) = other.get_dictionary_mut(id) {
+            page.set(key, value);
+        }
+    }
+    other.renumber_objects_with(doc.max_id + 1);
+    let pages: Vec<ObjectId> = other.page_iter().collect();
+    for id in &pages {
+        if let Ok(page) = other.get_dictionary_mut(*id) {
+            page.set("Parent", pages_id);
+            // It stood in the structure of the document it came from, which is not taken.
+            page.remove(b"StructParents");
+        }
+    }
+    doc.max_id = doc.max_id.max(other.max_id);
+    if other.version.as_str() > doc.version.as_str() {
+        doc.version = other.version.clone();
+    }
+    doc.objects.extend(other.objects);
+    Ok(pages)
 }
 
 /// Has Tesseract read an image, turned upright and grey on white as an

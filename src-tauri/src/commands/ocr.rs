@@ -17,11 +17,14 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
 
+use glaukopis_core::document::Block;
 use glaukopis_core::error::IoContext;
+use glaukopis_core::export::Context;
 use glaukopis_core::import::document::Imported;
+use glaukopis_core::ocr::book::{Item, Text};
 use glaukopis_core::ocr::text::IsWord;
 use glaukopis_core::ocr::{self, Asked, Looked, Making, Progress};
 
@@ -268,34 +271,46 @@ pub fn ocr_searchable(
     })
 }
 
-/// What came of making a PDF of images.
+/// What came of making a PDF of the images and texts of a stack.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MadeBook {
     /// The PDF, as a file of the library.
     pub file: FileView,
-    /// The pages made, and those whose words were read.
+    /// The pages made, of images and of texts together, and of the images
+    /// those whose words were read.
     pub pages: usize,
     pub read: usize,
-    /// Whether the words were read at all: not where Tesseract is not installed.
+    /// Whether the words of the images were read: not where Tesseract is not
+    /// installed, which a book of texts alone does not need.
     pub with_words: bool,
-    /// How many images could not be made pages.
+    /// How many images and texts could not be made pages.
     pub left_out: usize,
-    /// How many pages' words could not be read.
+    /// How many pages of images had words that could not be read.
     pub failed: usize,
 }
 
-/// Makes a PDF of the images of the store with these hashes, in their
-/// order, a page each, with the words read in each laid unseen under it
-/// (`ocr::book`), and keeps it among the files of the library as `name`
+/// One thing a PDF of a stack is made of, in its place: an image of the
+/// store by its hash, or a text snippet by its name and its text.
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum BookItem {
+    Image { hash: String },
+    Text { name: String, blocks: Vec<Block> },
+}
+
+/// Makes a PDF of the images and texts in `items`, in their order: a page
+/// for each image, with the words read in it laid unseen under it, and a
+/// page or more for each text that has words, set as a document is
+/// (`ocr::book`); and keeps it among the files of the library as `name`
 /// with `.pdf`; where `reference` is given, and is there, it is given to
 /// that reference. Stopped by `ocr_stop` with its ticket, and tells how far
-/// it has come as a reading does. The library is not held while the
-/// images are read.
+/// the reading of the images has come as a reading does. The library is not
+/// held while the pages are made.
 #[tauri::command]
 pub async fn ocr_book(
     app: AppHandle,
-    hashes: Vec<String>,
+    items: Vec<BookItem>,
     name: String,
     reference: Option<String>,
     asked: Asked,
@@ -304,21 +319,34 @@ pub async fn ocr_book(
     blocking(move || {
         let state = app.state::<AppState>();
         let making = Work::begin(ticket);
-        let (paths, missing) = {
+        let (made_of, missing) = {
             let library = state.library();
-            let found: Vec<PathBuf> = hashes.iter().filter_map(|hash| library.stored_path(hash)).collect();
-            let missing = hashes.len() - found.len();
-            (found, missing)
+            let mut missing = 0;
+            let mut made_of = Vec::with_capacity(items.len());
+            for item in items {
+                match item {
+                    BookItem::Image { hash } => match library.stored_path(&hash) {
+                        Some(path) => made_of.push(Item::Image(path)),
+                        None => missing += 1,
+                    },
+                    BookItem::Text { name, blocks } => made_of.push(Item::Text(Text { name, blocks })),
+                }
+            }
+            (made_of, missing)
         };
-        let book = ocr::book::make_book(
-            &paths,
-            &name,
-            &state.tools(),
-            &state.data.work(),
-            &asked,
-            &mut teller(&making, &app),
-            &making.stop,
-        )?;
+        let tools = state.tools();
+        let fonts = state.fonts();
+        let pictures = state.data.library();
+        let ctx = Context {
+            tools: &tools,
+            resources: &state.resources,
+            styles: &state.styles,
+            library: None,
+            work: state.data.work(),
+            fonts: &fonts,
+            pictures: Some(&pictures),
+        };
+        let book = ocr::book::make_book(&made_of, &name, &ctx, &asked, &mut teller(&making, &app), &making.stop)?;
         let mut library = state.library();
         let mut file = library.keep_file(&format!("{}.pdf", name.trim()), &book.pdf, None)?;
         // Gone while the work was done, it is not given: the file was made all the same.

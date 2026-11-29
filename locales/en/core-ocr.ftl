@@ -73,5 +73,5 @@ ocr-remark-fraktur = Books in Gothic type, as many Norwegian, Danish, Swedish an
 # The same, where Norwegian or Danish was read: the Fraktur model of Glaukopis's server that knows æ, ø and å.
 ocr-remark-fraktur-dan = Norwegian and Danish books in Gothic type, as many were before about 1900, are read with Fraktur (Gothic type), Norwegian and Danish, imported from the server of Glaukopis and chosen first or alone, whatever the languages beside it: it knows æ, ø and å, which the German one does not.
 
-# Making a PDF of images: none of them could be laid in as a page.
-ocr-book-no-pages = None of the images could be made a page.
+# Making a PDF of a stack: none of its images or texts could be made a page.
+ocr-book-no-pages = Nothing could be made a page.
