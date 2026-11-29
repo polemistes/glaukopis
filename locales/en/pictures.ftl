@@ -17,3 +17,5 @@ pictures-pdf-left-out = { $count ->
     [one] One element could not be made a page.
    *[other] { $count } elements could not be made pages.
 }
+# In the editor of images, beside Keep: the same edit for every picture under the element the picture stands under.
+pictures-keep-all-under = Keep for all under “{ $name }”

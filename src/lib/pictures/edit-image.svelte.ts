@@ -24,7 +24,8 @@ import { fileEnding } from '$lib/util/file-name';
 import { showFile } from '$lib/viewer/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
-import { ofPixels } from './elements';
+import { isUnlisted } from '$lib/project/elsewhere';
+import { groupOf, nameOf, ofPixels } from './elements';
 import { intoLibraryOf } from './library';
 import { replaceByHalves } from './splitting';
 
@@ -65,6 +66,14 @@ class SnippetImageEdit {
       stackImages: imagesOfStackOf(project, id).length,
     };
     showFile(image.hash);
+  }
+
+  /** What the button that keeps for all says: in Snippets, in the stack; in a project, under the element the picture stands under, by its name. */
+  get keepAllLabel(): string {
+    const now = this.now;
+    if (!now || isUnlisted(now.project)) return t('viewer-edit-keep-all');
+    const group = groupOf(now.project, now.snippet);
+    return t('pictures-keep-all-under', { name: group ? nameOf(now.project, group) : '' });
   }
 
   /** Whether the edit can be kept for all in the stack: the snippet lies in a stack with more than one image of pixels. */

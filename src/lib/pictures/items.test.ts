@@ -85,3 +85,10 @@ describe('the tools of pictures in the menu of an element', () => {
     expect(labels(p, [words])).toContain('Pages to Snippets…');
   });
 });
+
+describe('the top of a tree', () => {
+  it('is offered none of the tools, which would read every element', () => {
+    const { p } = project();
+    expect(pictureItems(p, [PROJECT])).toEqual([]);
+  });
+});

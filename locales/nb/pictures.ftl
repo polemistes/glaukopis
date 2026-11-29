@@ -11,3 +11,4 @@ pictures-pdf-left-out = { $count ->
     [one] Ett element kunne ikke gjøres til en side.
    *[other] { $count } elementer kunne ikke gjøres til sider.
 }
+pictures-keep-all-under = Behold for alle under «{ $name }»

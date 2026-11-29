@@ -30,6 +30,7 @@ import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
 import { isUnlisted } from '$lib/project/elsewhere';
 import type { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
@@ -95,6 +96,8 @@ function busy(): boolean {
 /** The tools of pictures for what is chosen, where any applies; nothing where none does. */
 export function pictureItems(project: Project, ids: readonly string[]): MenuItem[] {
   const items: MenuItem[] = [];
+  // Not on the top of a tree, which holds all of it: what it offers would be read through every element.
+  if (ids.includes(PROJECT)) return items;
   const one = ids.length === 1 ? ids[0] : null;
   if (one && canEditImage(project, one))
     items.push({

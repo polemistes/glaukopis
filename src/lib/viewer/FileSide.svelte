@@ -642,6 +642,7 @@
         keeping={editing.keeping}
         forSnippet={!!editing.snippet}
         keepsForAll={!!editing.snippet && snippetImageEdit.keepsForAll}
+        keepAllLabel={snippetImageEdit.keepAllLabel}
         splitting={editing.split}
         finding={editing.finding}
         onfind={findAngle}

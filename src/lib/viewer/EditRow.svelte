@@ -49,6 +49,8 @@
      * a button beside Keep, not where the image is split, which is two pages of one image.
      */
     keepsForAll?: boolean;
+    /** What the button that keeps for all says; where it is not given, the stack's words. */
+    keepAllLabel?: string;
     /** The split of the image in two, where it is on; none where it is not. */
     splitting?: Split | null;
     /** Whether the fold is being looked for. */
@@ -73,6 +75,7 @@
     keeping,
     forSnippet = false,
     keepsForAll = false,
+    keepAllLabel,
     splitting = null,
     finding = false,
     onfind,
@@ -274,7 +277,7 @@
       data-edit-keep-all
       onclick={onkeepall}
     >
-      {t('viewer-edit-keep-all')}
+      {keepAllLabel ?? t('viewer-edit-keep-all')}
     </Button>
   {/if}
   <Button variant="ghost" size="sm" disabled={keeping} data-edit-cancel onclick={oncancel}>
