@@ -2,9 +2,9 @@
  * What snippets and stacks are dragged as, wherever they are dragged from
  * (`docs/plans/snippets-and-stacks.md`, stage 4): one kind of drag, carrying
  * their ids in the order they stand. The page of Snippets takes it on its
- * boxes, stacks and surface; a project in its tree, on its diagram and in a
- * text being written (`into-map.ts`, `out.ts`). A snippet goes whole, and a
- * stack with all it holds.
+ * boxes, stacks and surface; a project in its tree, on its diagram, on its
+ * row in the list at the left and in a text being written (`between.ts`,
+ * `out.ts`). A snippet goes whole, and a stack with all it holds.
  */
 
 import type { DragPayload } from '$lib/ui/drag.svelte';

@@ -22,6 +22,7 @@
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Folder from '@lucide/svelte/icons/folder';
   import FolderPlus from '@lucide/svelte/icons/folder-plus';
+  import NotebookIcon from '@lucide/svelte/icons/notebook';
   import Star from '@lucide/svelte/icons/star';
   import type { Folder as FolderInfo, ProjectInfo } from '$lib/api/projects';
   import { t } from '$lib/i18n';
@@ -44,7 +45,11 @@
   import { listUi } from './list.svelte';
   import ListField from './ListField.svelte';
   import { pressed, type ListRow, type ListSurface } from './list-keys';
-  import { indent, outdent, shift as shiftElement } from '$lib/project/elements';
+  import { indent, outdent, sendElements, shift as shiftElement } from '$lib/project/elements';
+  import type { ElementsPayload } from '$lib/project/elements';
+  import { elementsIntoSnippets, snippetsToProject } from '$lib/notebook/between';
+  import { draggedSnippets } from '$lib/notebook/dragged';
+  import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
   import ProjectBadge from './ProjectBadge.svelte';
   import { homeUndo } from './undo.svelte';
@@ -81,6 +86,12 @@
     /** Whether the field that finds a project has the cursor when the list is shown. */
     focusField?: boolean;
     /**
+     * Whether Snippets stands at the top, over the projects (record 0146):
+     * the list at the left. It opens the page of Snippets, and takes elements
+     * dragged from a project, copied into the box that receives.
+     */
+    snippets?: boolean;
+    /**
      * Whether the field searches what is written in the projects as well,
      * showing what it found in the place of the tree: the list at the left
      * (record 0098).
@@ -97,6 +108,7 @@
     revealAt,
     focusField = false,
     search = false,
+    snippets = false,
   }: Props = $props();
 
   /** The projects shown in the sides, by id. */
@@ -245,6 +257,58 @@
   function drop(event: DropEvent, target: string | null) {
     const things = thingsOf(event.payload);
     if (things) void moveThings(things, target);
+  }
+
+  // ---- between the trees (record 0146): Snippets and the projects, dropped on their rows ----
+
+  /** The row of Snippets, as the keys know it. */
+  const snippetsKey = 's:snippets';
+  /** Whether Snippets is shown. */
+  const snippetsShown = $derived(router.route.view === 'notebook');
+
+  function openSnippets() {
+    router.go(router.lastNotebook ?? { view: 'notebook' });
+  }
+
+  /** What a project's row takes: snippets and stacks, and elements of another project. */
+  function takesInto(projectId: string) {
+    return (payload: DragPayload) => {
+      if (choose) return false;
+      if (draggedSnippets(payload)) return true;
+      if (payload.kind !== 'elements') return false;
+      return openProjectIdOf(payload.data as ElementsPayload) !== projectId;
+    };
+  }
+
+  /** The id of the project elements are dragged from, where it is a project of the list. */
+  function openProjectIdOf(data: ElementsPayload): string | null {
+    return sides.find((side) => side.project === data.project)?.id ?? null;
+  }
+
+  /**
+   * Snippets and stacks dropped on a project's row are moved to the end of
+   * it, copied with Ctrl; elements of another project are copied there,
+   * moved with Ctrl.
+   */
+  function dropInto(event: DropEvent, projectId: string) {
+    const ids = draggedSnippets(event.payload);
+    if (ids) {
+      void snippetsToProject(projectId, ids, event.copy);
+      return;
+    }
+    if (event.payload.kind !== 'elements') return;
+    const data = event.payload.data as ElementsPayload;
+    sendElements(data.project, data.ids, { project: projectId }, event.copy).catch((error) => {
+      const name = projects.list.find((p) => p.id === projectId)?.name ?? '';
+      notifyError(t('project-send-failed', { project: name }), error);
+    });
+  }
+
+  /** Elements dropped on the row of Snippets are copied into the box that receives, moved with Ctrl. */
+  function dropIntoSnippets(event: DropEvent) {
+    if (event.payload.kind !== 'elements') return;
+    const data = event.payload.data as ElementsPayload;
+    void elementsIntoSnippets(data.project, data.ids, null, event.copy);
   }
 
   // ---- the trees of the projects: the open one, and those unfolded in the pane ----
@@ -494,6 +558,7 @@
       const v = favouriteOf(key);
       // A folder is not entered: it is folded and unfolded; nor the heading of the favourites.
       if (key === favouritesKey) toggle(FAVOURITES);
+      else if (key === snippetsKey) openSnippets();
       else if (v) open(v);
       else if (f) toggle(f.id);
       else if (p) open(p);
@@ -607,6 +672,34 @@
     {/if}
   </div>
 
+  {#if snippets && !choose && !finding}
+    <!-- Snippets, over the projects (record 0146): opens its page, and takes elements dragged from a project. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <div
+      class="row snippets"
+      class:current={snippetsShown}
+      role="treeitem"
+      tabindex={tabOf(snippetsKey)}
+      aria-selected={selected === snippetsKey}
+      aria-current={snippetsShown ? 'page' : undefined}
+      data-row={snippetsKey}
+      data-row-kind="project"
+      data-depth={0}
+      data-snippets-row
+      data-current={snippetsShown ? '' : undefined}
+      style:padding-left="{left}px"
+      onclick={() => {
+        selected = snippetsKey;
+        openSnippets();
+      }}
+      use:dropTarget={{ accepts: ['elements'], ondrop: dropIntoSnippets }}
+    >
+      <span class="fold hidden"></span>
+      <NotebookIcon size={15} strokeWidth={1.6} />
+      <span class="name truncate">{t('home-snippets')}</span>
+    </div>
+  {/if}
+
   {#if finding}
     <FoundList onup={() => listEl?.querySelector<HTMLInputElement>('.tools input')?.focus()} />
   {:else}
@@ -662,6 +755,7 @@
             open(p);
           }}
           oncontextmenu={choose ? undefined : (e) => openContextMenu(e, projectItems(p, false))}
+          use:dropTarget={{ accepts: takesInto(p.id), ondrop: (e) => dropInto(e, p.id) }}
         >
           <span class="fold hidden"></span>
           <ProjectBadge
@@ -776,6 +870,7 @@
           onpointerdown={choose
             ? undefined
             : (e) => startDrag(e, () => ({ kind: 'project', data: p.id, label: p.name }))}
+          use:dropTarget={{ accepts: takesInto(p.id), ondrop: (e) => dropInto(e, p.id) }}
         >
           <button
             type="button"
@@ -973,7 +1068,9 @@
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  .row.folder:global([data-drop-over]) {
+  .row.folder:global([data-drop-over]),
+  .row.project:global([data-drop-over]),
+  .row.snippets:global([data-drop-over]) {
     background: var(--accent-soft);
     box-shadow: inset 0 0 0 1.5px var(--accent);
   }
@@ -1049,10 +1146,16 @@
     text-align: center;
   }
   /* The project of the side that has the focus, as the outline marks the element in view. */
-  .row.project.current {
+  .row.project.current,
+  .row.snippets.current {
     background: var(--accent-soft);
   }
-  .row.project.current .name {
+  .row.snippets .name {
+    color: var(--ink);
+    font-size: var(--text-md);
+  }
+  .row.project.current .name,
+  .row.snippets.current .name {
     color: var(--accent-strong);
     font-weight: 550;
   }

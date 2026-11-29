@@ -348,8 +348,7 @@
       // view has no list, to the projects first.
       'search-everything': () => {
         const view = router.route.view;
-        if (view === 'library' || view === 'files' || view === 'notebook')
-          go(router.lastProject ?? { view: 'home' });
+        if (view === 'library' || view === 'files') go(router.lastProject ?? { view: 'home' });
         settingsUi.hide();
         helpUi.hide();
         toSearch();
@@ -395,15 +394,22 @@
           {/if}
         </div>
       {:else if route.view === 'notebook'}
-        <!-- The notebook stands in the library's place, between its references and its files. -->
-        <TopRow><LibrarySwitch current="notebook" /></TopRow>
-        <div class="under-row">
-          <!-- The pages of a stack split together take the page's place while it goes on (record 0137). -->
-          {#if splitPages.now}
-            <SplitPagesView />
-          {:else}
-            <NotebookView />
+        <!-- Snippets stands with the projects (record 0146): the list at the left, its page beside it. -->
+        <div class="in-project">
+          {#if listPane.shown}
+            <ProjectsPane />
           {/if}
+          <div class="project-view">
+            <TopRow start={!listPane.shown} />
+            <div class="under-row">
+              <!-- The pages of a stack split together take the page's place while it goes on (record 0137). -->
+              {#if splitPages.now}
+                <SplitPagesView />
+              {:else}
+                <NotebookView />
+              {/if}
+            </div>
+          </div>
         </div>
       {:else if route.view === 'project' || route.view === 'file'}
         <!-- The pane of projects stands outside the view of a project, which is made anew for each. -->

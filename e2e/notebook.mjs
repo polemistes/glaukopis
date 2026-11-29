@@ -1,6 +1,6 @@
 // The page of the notebook (record 0101, and stage 3 of
-// docs/plans/snippets-and-stacks.md): its place in the row at the top and
-// Ctrl+3; the empty page with New snippet and Add files; a new snippet written,
+// docs/plans/snippets-and-stacks.md): its row over the projects in the list
+// at the left (record 0146) and Ctrl+3; the empty page with New snippet and Add files; a new snippet written,
 // its name and its text, there again after going to the library and back; a
 // second snippet, named by its time, its first words under its name; the
 // snippets found by words in the field; words pasted from outside Glaukopis
@@ -145,31 +145,28 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
 
-  // Its place is in the library, between the references and the files; and Ctrl+3.
+  // Its place is with the projects, a row over them in the list at the left (record 0146); and Ctrl+3.
   check('the notebook has no place of its own in the row at the top', !(await app.exists('[data-place="notebook"]')));
+  await app.waitFor('[data-projects-pane] [data-snippets-row]', 8000);
+  check(
+    'Snippets is the first row of the list at the left, over the projects',
+    await app.exec(`const row = document.querySelector('[data-projects-pane] [data-row]'); return row?.hasAttribute('data-snippets-row') && row.textContent.trim() === 'Snippets';`),
+  );
+  await app.click('[data-projects-pane] [data-snippets-row]');
+  await app.waitFor('[data-notebook]', 8000);
+  check('which goes to the notebook', (await app.exec('return location.hash')).startsWith('#/notebook'));
+  check(
+    'the list stands beside it, Snippets marked in it, the house lit in the row',
+    (await app.exists('[data-projects-pane] [data-snippets-row][data-current]')) && (await app.exists('[data-place="projects"].current')),
+  );
   await app.click('[data-place="library"]');
   await app.waitFor('[data-top-row] [data-library-switch]', 8000);
   const switched = await app.exec(`return Array.from(document.querySelectorAll('[data-library-switch] [role="radio"]')).map((b) => b.textContent.trim())`);
-  check('the switch of the library has Snippets between References and Files', switched.join(' | ') === 'References | Snippets | Files', switched.join(' | '));
-  await app.clickText('[data-library-switch] [role="radio"]', 'Snippets');
-  await app.waitFor('[data-notebook]', 8000);
-  check('which goes to the notebook', (await app.exec('return location.hash')).startsWith('#/notebook'));
-  await app.click('[data-place="projects"]');
-  await sleep(300);
+  check('the switch of the library is References and Files', switched.join(' | ') === 'References | Files', switched.join(' | '));
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook]', 8000);
   check('Ctrl+3 goes to the notebook', (await app.exec('return location.hash')).startsWith('#/notebook'));
-  check(
-    'the place of the library is lit in the row, and Snippets in its switch',
-    (await app.exists('[data-place="library"].current')) &&
-      (await app.exec(`return document.querySelector('[data-library-switch] [role="radio"][aria-checked="true"]')?.textContent.trim() ?? ''`)) === 'Snippets',
-  );
-  // The book goes back to the notebook, which was shown last of the three.
-  await app.click('[data-place="projects"]');
-  await sleep(300);
-  await app.click('[data-place="library"]');
-  await app.waitFor('[data-notebook]', 8000);
-  check('from elsewhere, the library\'s place goes back to the notebook where it was shown last', (await app.exec('return location.hash')).startsWith('#/notebook'));
+  await app.screenshot('notebook-0-with-the-projects');
 
   // The empty page.
   await app.waitFor('[data-notebook-empty]', 8000);

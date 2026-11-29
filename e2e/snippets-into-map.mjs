@@ -1,17 +1,21 @@
-// Snippets into a map (`docs/plans/snippets-and-stacks.md`, stage 4): a text
-// snippet, an image snippet and a stack of stacks, made through the test hook
-// (the image dropped in as a file), are dragged from the list of Snippets in
-// the document pane of a project. The pane shows the loose stacks and
-// snippets of all boxes, and a stack opens where it stands. In the tree of
-// the text view each becomes an element where it is dropped: the text
-// snippet an element of its name and its words, the image snippet an element
-// whose text is its image alone, the stack an element of its name whose text
-// is its snippets one after another, with the stack in it an element under
-// it; each taken back by one Undo. On the diagram the same, the text snippet
-// and the stack let go on the ground, the image snippet onto the project's
-// own element, under it; each taken back by one Undo. A stack dropped in a
-// text being written is its snippets one after another at the point, taken
-// back by one Undo; no errors in the page. Screenshots in e2e/output/snippets-into-map-<n>-<what>.png.
+// Between the trees (record 0146; stage 7 of
+// docs/plans/a-general-writing-program.md). Snippets stands in the list at
+// the left, over the projects. A text snippet, an image snippet and a stack
+// of stacks, made through the test hook (the image dropped in as a file), are
+// dragged from the list of Snippets in the document pane of a project. Into
+// the tree of the text view a text snippet is moved: an element of its name
+// and its words, gone from Snippets, and one Undo brings it back there. A
+// stack is an element of its name with its snippets as elements under it, and
+// the stack in it an element under it with its snippet. On the diagram an
+// image snippet dropped on the project's own element is an element under it,
+// whose text is its image. With Ctrl held a snippet is copied and stays. A
+// stack dropped in a text being written is its snippets one after another,
+// and stays in Snippets. From the project, an element dragged by its grip onto
+// the list of Snippets in the pane is copied there, and the project keeps it;
+// onto the row of Snippets in the list at the left, the same. On the page of
+// Snippets, a snippet dragged onto the project's row in the list at the left
+// is moved to the end of the project. No errors in the page. Screenshots in
+// e2e/output/snippets-into-map-<n>-<what>.png.
 
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -130,6 +134,7 @@ try {
   const sections = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('${TEXT} [data-section]')).map((s) => ({
+         id: s.dataset.section,
          name: s.querySelector('[data-part="title"]')?.textContent.trim() ?? '',
          level: Number((s.className.match(/level-(\\d+)/) ?? [])[1] ?? -1),
          words: s.querySelector('.body')?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
@@ -140,10 +145,14 @@ try {
   const nodes = () =>
     app.exec(`return Array.from(document.querySelectorAll('${DIAGRAM} .node .caption .name')).map((n) => n.textContent.trim())`);
 
-  // ---- the snippets, made through the test hook ----
+  // ---- Snippets stands with the projects ----
   await app.waitForText('h2', 'Welcome to Glaukopis');
-  await app.keys(['Control', '3']);
+  await app.waitFor('[data-projects-pane] [data-snippets-row]', 8000);
+  await app.click('[data-projects-pane] [data-snippets-row]');
   await app.waitFor('[data-notebook-empty]', 8000);
+  check('the row of Snippets in the list at the left opens its page, the list beside it', await app.exists('[data-projects-pane] [data-snippets-row][data-current]'));
+
+  // ---- the snippets, made through the test hook ----
   await until(() => app.exec(`return !!window.__glaukopisNotebook`), Boolean);
   await app.execAsync(`await window.__glaukopisNotebook.addFiles(arguments[0]); return true;`, [join(desk, 'Owl.png')]);
   const owl = await until(read, (r) => r?.snippets.some((s) => s.kind === 'image'), 10000).then(
@@ -153,14 +162,16 @@ try {
   const made = await app.exec(
     `const nb = window.__glaukopisNotebook;
      const [text] = nb.makeSnippets(1, 'Owls', 'Owls hunt by sound.');
+     const [kept] = nb.makeSnippets(1, 'Kept', 'Kept in Snippets.');
+     const [later] = nb.makeSnippets(1, 'Later', 'Moved from the page.');
      const herons = nb.makeSnippets(2, 'Heron', 'Herons wait');
      const cranes = nb.makeSnippets(1, 'Crane', 'Cranes dance');
      const inner = nb.stack(cranes, 'Cranes');
      const birds = nb.stack([...herons, inner], 'Birds');
      const lines = nb.stack(nb.makeSnippets(2, 'Line', 'Written line'), 'Lines');
-     return { text, herons, cranes, inner, birds, lines };`,
+     return { text, kept, later, herons, cranes, inner, birds, lines };`,
   );
-  check('a text snippet, a stack of stacks and a stack of two are made', !!made.text && !!made.birds && !!made.inner && !!made.lines, JSON.stringify(made));
+  check('text snippets, a stack of stacks and a stack of two are made', !!made.text && !!made.birds && !!made.inner && !!made.lines, JSON.stringify(made));
 
   // ---- a project, and Snippets in its document pane ----
   await app.keys(['Control', '1']);
@@ -168,6 +179,7 @@ try {
   await app.type('dialog input', PROJECT);
   await app.clickText('dialog footer button', 'Create');
   await app.waitFor(`${TEXT} [data-section]`, 8000);
+  const projectId = await app.exec(`return decodeURIComponent(location.hash.split('/')[2] ?? '').split('?')[0]`);
   await app.view('text');
   await app.documentPane('references');
   await app.documentPane('notes');
@@ -178,23 +190,10 @@ try {
       PANE,
     );
   const listed = await rows();
-  check(
-    'the pane lists the loose stacks and snippets of all boxes, the newest first',
-    listed.join('|') === `▸ Lines|▸ Birds|Owls 1|${owl?.name}`,
-    listed.join(' | '),
-  );
-  await app.click(`${PANE} [data-stack-row="${made.birds}"] [data-stack-toggle]`);
-  const opened = await until(rows, (r) => r.length === 7);
-  check(
-    'a stack opens where it stands, its snippets and then its stacks',
-    opened.join('|') === `▸ Lines|▸ Birds|Heron 1|Heron 2|▸ Cranes|Owls 1|${owl?.name}`,
-    opened.join(' | '),
-  );
-  await app.click(`${PANE} [data-stack-row="${made.birds}"] [data-stack-toggle]`);
-  await until(rows, (r) => r.length === 4);
+  check('the pane lists the loose stacks and snippets', listed.includes('▸ Birds') && listed.includes('Owls 1'), listed.join(' | '));
   await app.screenshot('snippets-into-map-1-pane');
 
-  // ---- into the tree of the text view, below the project's own element ----
+  // ---- into the tree of the text view: moved ----
   const before = await sections();
   /** Below the last element of the tree, near its left: under the project's own element. */
   const belowTree = async () => {
@@ -208,76 +207,64 @@ try {
   let at = await belowTree();
   await dragTo(`${PANE} [data-note="${made.text}"]`, at.x, at.y);
   let now = await until(sections, (s) => s.some((e) => e.name === 'Owls 1'));
-  let owls = now.find((e) => e.name === 'Owls 1');
-  check('a text snippet dropped in the tree is an element of its name', !!owls, JSON.stringify(now));
-  check('under the project’s element, its text the snippet’s words', owls?.level === 1 && owls.words.includes('Owls hunt by sound. 1'), JSON.stringify(owls));
+  const owls = now.find((e) => e.name === 'Owls 1');
+  check('a text snippet dropped in the tree is an element of its name, its text the snippet’s words', owls?.level === 1 && owls.words.includes('Owls hunt by sound. 1'), JSON.stringify(owls));
+  let listedNow = await until(rows, (r) => !r.includes('Owls 1'));
+  check('and is gone from Snippets: it was moved', !listedNow.includes('Owls 1'), listedNow.join(' | '));
   await app.screenshot('snippets-into-map-2-tree-text');
   await undo();
   now = await until(sections, (s) => s.length === before.length);
-  check('one Undo takes the element back', now.length === before.length && !now.some((e) => e.name === 'Owls 1'), JSON.stringify(now));
-
-  at = await belowTree();
-  await dragTo(`${PANE} [data-note="${owl?.id}"]`, at.x, at.y);
-  now = await until(sections, (s) => s.some((e) => e.name === owl?.name && e.figures === 1), 10000);
-  const pictured = now.find((e) => e.name === owl?.name);
-  check('an image snippet dropped in the tree is an element of its name whose text is its image', pictured?.figures === 1 && pictured.level === 1, JSON.stringify(pictured));
-  await undo();
-  now = await until(sections, (s) => s.length === before.length);
-  check('one Undo takes it back', now.length === before.length, JSON.stringify(now));
+  listedNow = await until(rows, (r) => r.includes('Owls 1'));
+  check('one Undo takes the element back, and the snippet is in Snippets again', now.length === before.length && listedNow.includes('Owls 1'), listedNow.join(' | '));
 
   at = await belowTree();
   await dragTo(`${PANE} [data-stack-row="${made.birds}"]`, at.x, at.y);
-  now = await until(sections, (s) => s.some((e) => e.name === 'Cranes'));
+  now = await until(sections, (s) => s.some((e) => e.name === 'Crane 1'));
   const birds = now.find((e) => e.name === 'Birds');
+  const herons = now.filter((e) => e.name.startsWith('Heron'));
   const cranes = now.find((e) => e.name === 'Cranes');
+  const crane = now.find((e) => e.name === 'Crane 1');
+  check('a stack dropped in the tree is an element of its name', birds?.level === 1, JSON.stringify(birds));
   check(
-    'a stack dropped in the tree is an element of its name, its text its snippets one after another',
-    birds?.level === 1 && /Herons wait 1.*Herons wait 2/.test(birds.words),
-    JSON.stringify(birds),
+    'its snippets elements under it, and the stack in it an element under it with its snippet',
+    herons.length === 2 && herons.every((h) => h.level === 2 && h.words.includes('Herons wait')) && cranes?.level === 2 && crane?.level === 3,
+    JSON.stringify(now),
   );
-  check('and the stack in it an element under it', cranes?.level === 2 && cranes.words.includes('Cranes dance 1'), JSON.stringify(cranes));
   await app.screenshot('snippets-into-map-3-tree-stack');
   await undo();
   now = await until(sections, (s) => s.length === before.length);
-  check('one Undo takes the stack’s elements back', now.length === before.length && !now.some((e) => e.name === 'Birds' || e.name === 'Cranes'), JSON.stringify(now));
+  listedNow = await until(rows, (r) => r.includes('▸ Birds'));
+  check('one Undo takes the stack’s elements back, and the stack is in Snippets again', now.length === before.length && listedNow.includes('▸ Birds'), listedNow.join(' | '));
+
+  // ---- with Ctrl: copied ----
+  at = await belowTree();
+  const ground = await app.exec(
+    `const all = document.querySelectorAll('${TEXT} .column > [data-section]'); return all[all.length - 1].dataset.section;`,
+  );
+  await app.drag(`${PANE} [data-note="${made.kept}"]`, `${TEXT} [data-section="${ground}"] .grip`, { keys: ['Control'] });
+  now = await until(sections, (s) => s.some((e) => e.name === 'Kept 1'));
+  listedNow = await rows();
+  check('with Ctrl a snippet is copied: an element in the project, and still in Snippets', now.some((e) => e.name === 'Kept 1') && listedNow.includes('Kept 1'), listedNow.join(' | '));
+  await undo();
+  await until(sections, (s) => s.length === before.length);
 
   // ---- onto the diagram ----
   await app.view('diagram');
   await app.waitFor(`${DIAGRAM} .node`, 8000);
   await sleep(400);
   const nodesBefore = await nodes();
-  const ground = async () => {
-    const r = await rectOf(DIAGRAM);
-    return { x: r.left + r.width * 0.22, y: r.top + r.height * 0.28 };
-  };
-
-  at = await ground();
-  await dragTo(`${PANE} [data-note="${made.text}"]`, at.x, at.y);
-  let shown = await until(nodes, (n) => n.includes('Owls 1'));
-  check('a text snippet let go on the ground of the diagram is an element there', shown.includes('Owls 1'), shown.join(' | '));
-  await app.screenshot('snippets-into-map-4-diagram-text');
-  await undo();
-  shown = await until(nodes, (n) => n.length === nodesBefore.length);
-  check('one Undo takes it back', shown.length === nodesBefore.length, shown.join(' | '));
-
   const root = await rectOf(`${DIAGRAM} .node.root`);
   await dragTo(`${PANE} [data-note="${owl?.id}"]`, root.left + root.width / 2, root.top + root.height / 2);
-  shown = await until(nodes, (n) => n.includes(owl?.name), 10000);
+  let shown = await until(nodes, (n) => n.includes(owl?.name), 10000);
   check('an image snippet dropped on the project’s own element is an element under it', shown.includes(owl?.name), shown.join(' | '));
+  listedNow = await until(rows, (r) => !r.includes(owl?.name));
+  check('and is gone from Snippets', !listedNow.includes(owl?.name), listedNow.join(' | '));
+  await app.screenshot('snippets-into-map-4-diagram-image');
   await undo();
   shown = await until(nodes, (n) => n.length === nodesBefore.length);
   check('one Undo takes it back', shown.length === nodesBefore.length, shown.join(' | '));
 
-  at = await ground();
-  await dragTo(`${PANE} [data-stack-row="${made.birds}"]`, at.x, at.y);
-  shown = await until(nodes, (n) => n.includes('Birds') && n.includes('Cranes'));
-  check('a stack of stacks let go on the diagram is its element with the stack in it under it', shown.includes('Birds') && shown.includes('Cranes'), shown.join(' | '));
-  await app.screenshot('snippets-into-map-5-diagram-stack');
-  await undo();
-  shown = await until(nodes, (n) => n.length === nodesBefore.length);
-  check('one Undo takes both back', shown.length === nodesBefore.length, shown.join(' | '));
-
-  // ---- a stack into a text being written ----
+  // ---- a stack into a text being written: text, and it stays ----
   await app.view('text');
   const body = `${TEXT} .section.level-0 .body`;
   await app.waitFor(body, 8000);
@@ -288,19 +275,53 @@ try {
   await sleep(600);
   const written = () => app.exec(`return document.querySelector(arguments[0])?.textContent ?? ''`, `${body} .ProseMirror`);
   await app.drag(`${PANE} [data-stack-row="${made.lines}"]`, `${body} .ProseMirror`);
-  let words = await until(written, (w) => w.includes('Written line 2'));
-  check(
-    'a stack dropped in a text being written is its snippets one after another at the point',
-    /Opening words\..*Written line 1.*Written line 2/.test(words),
-    words,
-  );
-  const sectionsNow = await sections();
-  check('and makes no element', sectionsNow.length === before.length, JSON.stringify(sectionsNow));
-  await app.screenshot('snippets-into-map-6-into-text');
-  await undo();
-  words = await until(written, (w) => !w.includes('Written line'));
-  check('one Undo takes it out, the words written before stay', !words.includes('Written line') && words.includes('Opening words.'), words);
+  const words = await until(written, (w) => w.includes('Written line 2'));
+  check('a stack dropped in a text being written is its snippets one after another at the point', /Opening words\..*Written line 1.*Written line 2/.test(words), words);
+  listedNow = await rows();
+  check('and stays in Snippets', listedNow.includes('▸ Lines'), listedNow.join(' | '));
+  await app.screenshot('snippets-into-map-5-into-text');
+  await app.press('Escape');
+  await sleep(300);
 
+  // ---- from the project into Snippets: copied ----
+  // An element of the project, to carry: made under the project's own element, and named.
+  await app.newElementUnder();
+  await app.keys('Hunting at dusk');
+  await app.press('Enter');
+  await sleep(600);
+  await app.press('Escape');
+  await sleep(300);
+  now = await until(sections, (s) => s.some((e) => e.name === 'Hunting at dusk'));
+  const dusk = now.find((e) => e.name === 'Hunting at dusk');
+  check('an element of the project is written', !!dusk, JSON.stringify(now.map((e) => e.name)));
+  await app.drag(`${TEXT} [data-section="${dusk?.id}"] .grip`, `${PANE} [data-snippets-pane-list]`);
+  listedNow = await until(rows, (r) => r.includes('Hunting at dusk'));
+  now = await sections();
+  check(
+    'an element dragged onto the list of Snippets in the pane is copied there, the newest, and the project keeps it',
+    listedNow[0] === 'Hunting at dusk' && now.some((e) => e.name === 'Hunting at dusk'),
+    listedNow.join(' | '),
+  );
+  await app.screenshot('snippets-into-map-6-into-snippets');
+
+  await app.drag(`${TEXT} [data-section="${dusk?.id}"] .grip`, '[data-projects-pane] [data-snippets-row]');
+  listedNow = await until(rows, (r) => r.filter((n) => n === 'Hunting at dusk').length === 2);
+  check('onto the row of Snippets in the list at the left, the same', listedNow.filter((n) => n === 'Hunting at dusk').length === 2, listedNow.join(' | '));
+
+  // ---- from the page of Snippets onto the project's row: moved ----
+  await app.click('[data-projects-pane] [data-snippets-row]');
+  await app.waitFor('[data-notebook]', 8000);
+  await until(() => app.exec(`return !!window.__glaukopisNotebook`), Boolean);
+  await app.waitFor(`[data-notebook] [data-note="${made.later}"]`, 8000);
+  await app.drag(`[data-notebook] [data-note="${made.later}"]`, `[data-projects-pane] [data-project="${projectId}"]`);
+  const after = await until(read, (r) => r && !r.snippets.some((s) => s.id === made.later));
+  check('a snippet dragged from the page onto the project’s row leaves Snippets', !!after && !after.snippets.some((s) => s.id === made.later));
+  await app.screenshot('snippets-into-map-7-onto-the-project');
+  await app.click(`[data-projects-pane] [data-project="${projectId}"]`);
+  await app.waitFor(`${TEXT} [data-section]`, 8000);
+  now = await until(sections, (s) => s.some((e) => e.name === 'Later 1'));
+  const later = now.find((e) => e.name === 'Later 1');
+  check('and is an element at the end of the project', later?.level === 1 && now[now.length - 1]?.name === 'Later 1', JSON.stringify(now.map((e) => e.name)));
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

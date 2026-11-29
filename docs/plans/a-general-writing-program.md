@@ -172,9 +172,9 @@ Read on 2026-11-29; each to be read again by whoever builds on it.
 
 ### Between the trees
 
-- **Dragged within a tree an element is moved**, as today. **From Snippets into a project it is moved**: it has found its place. **From a project into another tree it is copied**, and the copy remembers the project; with a key held it is moved instead, and Ctrl copies where a move is the rule. Dropped in a text, a card is put there as text, as a snippet is today (`out.ts`).
+- **Dragged within a tree an element is moved**, as today. **From Snippets into a project it is moved**: it has found its place. **From a project into another tree it is copied**, and the copy remembers the project; Ctrl does the other of the two (record 0146). Dropped in a text, a card is put there as text, as a snippet is today (`out.ts`).
 - **The document pane** lists the tree of Snippets, to drag from, where it lists boxes, stacks and snippets today.
-- **Where Snippets stands** (proposal 11, asked first): a row of its own at the top of the list at the left, over the projects, opened in a side as a project is, with the surface as the view it opens in; the switch over the library is then References and Files.
+- **Where Snippets stands** (proposal 11, asked first): a row of its own at the top of the list at the left, over the projects, its page opened beside the list where a project stands (built so in stage 7: not in a side, record 0146); the switch over the library is then References and Files.
 
 ### Snippets' tools on any element
 
@@ -320,6 +320,17 @@ The scripts of Snippets are kept passing, each changed only where what it reads 
 *Built on 2026-11-29* (record 0145): all five steps. Where the building differs: a computer takes the files of a thing off the server once it has taken it in; the app is told apart by its application id alone, the code keeping its namespace; what another app shares is made smaller on the computer, what the app's own camera and picker take, on the phone. The scripts of `e2e/android/` are not yet made anew; the app was tried on the emulator by hand.
 
 **Stage 7 — between the trees, and where Snippets stands. Asks first** (proposal 11). As designed. Read first: `src/lib/notebook/dragged.ts`, `out.ts`; `src/lib/project/drops.ts`, `model/portable.ts`; `src/lib/home/`; `src/lib/files/LibrarySwitch.svelte`; record 0128. Checked by: tests of each drag by where it comes from and goes to; `e2e/snippets-into-map.mjs` made anew. Record.
+
+*Asked and answered on 2026-11-29*: "Let snippets stand with the projects."
+
+*The detailed part of stage 7*, written on 2026-11-29 from what was read then. Snippets is a `Project`, so the carrying between two projects open in the view (`project/elsewhere.ts`, `carryAcross`, with its undo paired across both) carries between Snippets and a project too, once Snippets is known as a tree of no project (`markUnlisted`), so that what goes out of it says no project and what comes into it remembers the project. The steps:
+
+1. **The carrying**: `carryAcross` split so that a portable form made ready first can be carried (`carryCarried`); `notebook/between.ts` with the rule (`movesAcross`) and the three ways: snippets into a project open in the view, at a place; snippets to a project of the list, open or not (`sendElements`); elements of a project into a box of Snippets, given the time they came. What Snippets alone holds of the files is put in the library first (`out.ts`, `heldIntoLibrary`); where that fails nothing is moved. `into-map.ts` goes.
+2. **The drops**: the tree and the diagram of a project take snippets moved, Ctrl copying; a drop between two projects copies, Ctrl moving (`putDragged`, the diagram, the side's words while dragging); the list of Snippets in the document pane takes elements of the project.
+3. **Where Snippets stands**: a row of its own at the top of the list at the left (`home/ProjectList.svelte`), which takes elements dropped on it, the rows of projects taking snippets and elements of another project; the route `notebook` shows the list beside the page; the switch over the library is References and Files; the router, the row at the top and the keys follow.
+4. **Words, guide, record, scripts**: `e2e/snippets-into-map.mjs` made anew; `notebook`, `window-row`, `files`, `languages` changed where what they read changed.
+
+*Built on 2026-11-29* (record 0146): all four steps. Where the building differs from the design above: Ctrl does the other of the rule both ways, since Shift places an element alone on the diagram; Snippets is not opened in a side beside a project, for its page needs the width of the window and the list at the left, beside both, is where they meet.
 
 **Stage 8 — Snippets' tools on any element.** As designed; and the surface of a box becomes the surface of an element (record 0143), with what the notebook's surface has beyond it (the strip, the widths and heights of cards, files dropped, links drawn by dragging) offered on any element, and `src/lib/notebook/surface/` goes (stage 5 left it reading the tree). Read first: `src/lib/notebook/book.svelte.ts`, `split-pages*.ts`, `edit-image.svelte.ts`, `edit-all.svelte.ts`, `pdf-pages*.ts`, `selected-menu.ts`; records 0108, 0130, 0135 to 0139. Checked by the scripts of each tool, run on an element of a project. Record.
 

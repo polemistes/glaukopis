@@ -6,10 +6,10 @@ working out what you think, collecting what you have read, writing, and
 producing the finished text in the form it is to be published in.
 
 It has two places, reached from the row at the top of the window: the **projects**,
-one for each piece of writing, and the **library**, which is the same for
-all projects and holds your references, your files, and **Snippets**,
-where anything that turns up is collected before it has a place in any
-project.
+one for each piece of writing, with **Snippets** over them, where anything
+that turns up is collected before it has a place in any project; and the
+**library**, which is the same for all projects and holds your references
+and your files.
 
 Every window that opens over the others, such as the settings or the window
 that reads a PDF, can be moved by dragging its title, to see what lies under
@@ -59,8 +59,8 @@ printed as a document of its own (see *One tree, entered anywhere*).
 
 Everything is saved as you work. There is nothing to press.
 
-**The list of projects** stands at the left: the folders and the projects in
-them. The chevron before a project unfolds its tree under it, and the
+**The list of projects** stands at the left: **Snippets** at the top (see
+*Snippets*), then the folders and the projects in them. The chevron before a project unfolds its tree under it, and the
 chevron before an element what is under that; nothing unfolds by itself,
 not when a project is opened either, and what you unfold stays so until you
 fold it. The element in view is marked where it is in sight. A click on a
@@ -1729,10 +1729,11 @@ Snippets lie in **boxes**, and those that belong together are put in a
 Snippets is made of elements, as a project is, and belongs to no project:
 a box is an element directly under Snippets, a stack an element with others
 under it, and a snippet one with none. When something in it proves useful,
-it goes into a project: dropped among elements, a snippet or a stack is an
-element; dropped in a text, it is text (see *Into a project*). A text
-snippet is no quotation, and where it came from is no reference, until you
-make it one.
+you move it into a project, where it has found its place: dropped among
+elements, a snippet or a stack is an element there and leaves Snippets;
+dropped in a text, it is text (see *Into a project*). An element of a
+project goes into Snippets the other way, as a copy. A text snippet is no
+quotation, and where it came from is no reference, until you make it one.
 
 The first time Snippets is opened in this version of Glaukopis, what you
 had collected is made elements; nothing of it is lost, and the folder it was
@@ -1741,11 +1742,10 @@ computers, Snippets first waits for them, **Waiting for your other
 computers**, so that what they wrote is in it; **Open without waiting**
 opens it at once.
 
-Snippets is in the library: **Snippets**, between **References** and
-**Files** in the switch at the top of the library, and **Ctrl+3** from
-anywhere. It opens at the snippet you had chosen when you left it, and the
-library's button in the row at the top goes back to whichever of the three
-you were in last.
+Snippets stands with the projects: its row is the first in the list at the
+left, over the projects, and opens its page beside the list; **Ctrl+3** goes
+there from anywhere. It opens at the snippet you had chosen when you left
+it.
 
 ### The page
 
@@ -2209,19 +2209,21 @@ goes to the page, and **Enter** on a snippet, or **Open in Snippets** in its
 menu, opens it there.
 
 Drag a snippet or a stack from the list into the project. One rule says
-what it becomes: dropped among elements, it is an element; dropped in a
-text, it is text.
+what it becomes: dropped among elements, it is an element, and it is
+**moved** there out of Snippets, since it has found its place; dropped in a
+text, it is text, and it stays in Snippets. Hold **Ctrl** as you let go to
+put a copy among the elements and keep the snippet.
 
-- **Among elements**, in the text view or on the diagram, it is a new
-  element where you drop it, as an element dragged there would stand:
-  before, after or under another in the text view; on the diagram onto an
-  element, under it, between two, there, or on the ground, where you let it
-  go. A snippet becomes an element with the snippet's name, its text the
-  snippet's text, or of an image snippet the image alone. A stack becomes
-  an element with the stack's name, its text the texts of its snippets one
-  after another, and each stack in it an element under it, the same way
-  down. Links between what you drag go with it. **Undo** takes it back in
-  one step.
+- **Among elements**, in the text view or on the diagram, it is an element
+  where you drop it, as an element dragged there would stand: before, after
+  or under another in the text view; on the diagram onto an element, under
+  it, between two, there, or on the ground, where you let it go. A snippet
+  becomes an element with the snippet's name and text, or of an image
+  snippet the image alone; a stack becomes an element with the stack's
+  name, its snippets and the stacks in it elements under it, as they lay.
+  What the snippet remembers goes with it: where it came from, what is known
+  of it, its tags. Links between what you drag go with it. **Undo** takes it
+  back in one step, and it is in Snippets again.
 - **In a text you are writing**, it lands where you drop it. **Put into the
   text**, in the menu of the right button, puts what is selected where the
   cursor is, or was last.
@@ -2243,7 +2245,17 @@ commands in the menu of the right button do that when you want it:
   snippet with no source arrives without a citation.
 - **Make a reference**, as on the page (see *Sources*).
 
-A snippet or a stack that has gone into a project stays in Snippets.
+On the page of Snippets the list of projects stands beside it: a snippet or
+a stack dragged onto a project's row there is moved to the end of that
+project, whether it is open or not.
+
+The other way, an element of a project dragged by its grip onto the list of
+Snippets in the document pane is **copied** into the box the list shows, or
+the box that receives where it shows all snippets; dropped on the row of
+Snippets in the list at the left, into the box that receives. The project
+keeps it, and the copy says which project it came from (see *Where an
+element came from*). Hold **Ctrl** to move it instead. An element with others under it
+arrives as a stack.
 
 ### A book from a stack
 
@@ -3013,8 +3025,10 @@ consumed by the writing:
   name twice says one; the list marks both, and the line between the sides
   is doubled. The two sides are alike: each project has its own sharing,
   history and panes. Elements dragged from one to the other are copied
-  there, or moved with a plain drop, as **Copy to** and **Move to** another
-  project do; undo takes a move back in both.
+  there, or moved with **Ctrl** held, as **Copy to** and **Move to** another
+  project do; undo takes a move back in both. Dragged onto a project's row in
+  the list at the left, they are copied to the end of that project in the
+  same way.
 - **A project opened** from the list, from the path or from a link goes into
   the side you are in, where it was left; the other side stays as it was.
 
@@ -3029,8 +3043,8 @@ elements that were loose stand after them.
 ### Where an element came from
 
 An element remembers where it came from, as a snippet does: its sources,
-and what is known of how it came. An element copied from another project
-remembers the project and the element it was copied from, by the names
+and what is known of how it came. An element copied from another project,
+or from a project into Snippets, remembers the project and the element it was copied from, by the names
 they had then, and when; it keeps the sources its original had. A copy
 within the project keeps them too. Two elements joined in the text keep
 the sources of both, and a paragraph or a selection made an element of its
@@ -5030,7 +5044,7 @@ what is to be done by its name, and does it.
 | --- | --- |
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
 | **Ctrl+K** | What is to be done: anything that has a key, and some that have none, found by its name |
-| **Ctrl+1**, **Ctrl+2**, **Ctrl+3**, **Ctrl+4** | The projects; and the three of the library: its references, Snippets, its files |
+| **Ctrl+1**, **Ctrl+2**, **Ctrl+3**, **Ctrl+4** | The projects; the references of the library; Snippets; the files of the library |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
 | **Ctrl+D** | Diagram or text |
 | **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a project, to its row in the list of projects |

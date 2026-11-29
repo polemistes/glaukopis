@@ -195,9 +195,10 @@ export function standsAt(tree: Tree, id: string, parent: string, index: number):
 
 /**
  * Puts elements dragged at a place among what is under an element: moved
- * there, or copied; from the project beside, made here, and with a move
- * taken away there. One element moved to where it stands is left as it is.
- * Returns the topmost of what was put there.
+ * there, or copied where Ctrl was held (`copy`). From the project beside
+ * the other way round (record 0146): copied, and moved where Ctrl was held,
+ * made here and taken away there. One element moved to where it stands is
+ * left as it is. Returns the topmost of what was put there.
  */
 export function putDragged(
   project: Project,
@@ -207,7 +208,7 @@ export function putDragged(
 ): string[] {
   const { parent, index } = place;
   if (payload.project !== project) {
-    return carryAcross(payload.project, payload.ids, project, { under: parent, index }, !copy);
+    return carryAcross(payload.project, payload.ids, project, { under: parent, index }, copy);
   }
   if (!copy && payload.ids.length === 1 && standsAt(project.tree(), payload.ids[0], parent, index))
     return [];

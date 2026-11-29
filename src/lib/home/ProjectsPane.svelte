@@ -79,7 +79,7 @@
   </header>
   <div class="body">
     {#if projects.loaded}
-      <ProjectList {actions} {sides} {onenter} search />
+      <ProjectList {actions} {sides} {onenter} search snippets />
     {:else}
       <div class="centre"><Spinner size={18} /></div>
     {/if}

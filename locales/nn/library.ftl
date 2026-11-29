@@ -524,9 +524,8 @@ library-notes-unsaved = Notatet ditt kunne ikkje lagrast
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = Referansar, Snuttar eller Filer
+library-switch = Referansar eller Filer
 library-switch-references = Referansar
-library-switch-notebook = Snuttar
 library-switch-files = Filer
 
 ## The columns of the library, which can be dragged wider or narrower.

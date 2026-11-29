@@ -3,8 +3,8 @@
  * and stacks dragged into a text being written, or a snippet put in from the
  * menu; and what is copied in a snippet and pasted into a text. Every way
  * goes through one conversion, over the blocks the pieces of a snippet carry
- * (`project/model/text.ts`). Dropped among elements, they are elements
- * instead (`into-map.ts`, stage 4 of `docs/plans/snippets-and-stacks.md`).
+ * (`project/model/text.ts`). Dropped among elements, they are moved there
+ * as elements instead (`between.ts`, record 0146).
  *
  * From stage 3 of `docs/plans/snippets-and-stacks.md` text arrives as text
  * (`plainBlocks`): a text snippet is its paragraphs as they are, an image
@@ -457,10 +457,20 @@ async function picturesToLibrary(notebook: SnippetTree, hashes: Set<string>): Pr
  * are to be left out.
  */
 export function picturesIntoLibrary(notebook: SnippetTree, blocks: Block[]): Promise<Set<string>> {
-  return picturesToLibrary(
-    notebook,
-    new Set([...picturesIn(blocks)].filter((h) => heldAlone(notebook, h))),
-  );
+  return heldIntoLibrary(notebook, picturesIn(blocks));
+}
+
+/**
+ * Puts the files of these hashes that Snippets alone holds among the
+ * library's files, with where they came from: pictures, and files that are
+ * no pictures, which go to Files. Gives those that could not be, which are
+ * said.
+ */
+export function heldIntoLibrary(
+  notebook: SnippetTree,
+  hashes: Iterable<string>,
+): Promise<Set<string>> {
+  return picturesToLibrary(notebook, new Set([...hashes].filter((h) => heldAlone(notebook, h))));
 }
 
 /** The blocks of a snippet as they go out of it: what its pieces hold, files that are no pictures left out. */

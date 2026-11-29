@@ -17,9 +17,13 @@
   import { keysFor } from './keys.svelte';
 
   const view = $derived(router.route.view);
-  /** The list of projects stands beside a project and beside the start screen, and nowhere else. */
+  /** The list of projects stands beside a project, Snippets and the start screen, and nowhere else. */
   const listed = $derived(
-    view === 'project' || view === 'file' || view === 'home' || view === 'settings',
+    view === 'project' ||
+      view === 'file' ||
+      view === 'home' ||
+      view === 'settings' ||
+      view === 'notebook',
   );
 
   /** The house goes back to the project shown last, where it was; else to the start screen. */
@@ -30,7 +34,7 @@
     router.go(router.lastProject ?? { view: 'home' });
   }
 
-  /** The book goes back to the library as it was left: its references, the notebook or its files, where one was. */
+  /** The book goes back to the library as it was left: its references or its files, where one was. */
   function toLibrary(event: MouseEvent) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
@@ -43,7 +47,7 @@
   <a
     href="#/"
     class="place"
-    class:current={view === 'project' || view === 'file' || view === 'home'}
+    class:current={view === 'project' || view === 'file' || view === 'home' || view === 'notebook'}
     aria-label={t('shell-projects')}
     data-place="projects"
     onclick={toProjects}
@@ -54,7 +58,7 @@
   <a
     href="#/library"
     class="place"
-    class:current={view === 'library' || view === 'files' || view === 'notebook'}
+    class:current={view === 'library' || view === 'files'}
     aria-label={t('shell-library')}
     data-place="library"
     onclick={toLibrary}

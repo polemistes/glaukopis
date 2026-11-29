@@ -33,7 +33,7 @@
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
   import { draggedSnippets, SNIPPETS } from '$lib/notebook/dragged';
-  import { snippetsIntoMap } from '$lib/notebook/into-map';
+  import { snippetsIntoProject } from '$lib/notebook/between';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
   import SearchBar from '$lib/search/SearchBar.svelte';
   import { remembered, TextSearch, type Surface } from '$lib/search/text.svelte';
@@ -1319,14 +1319,19 @@
   }
 
   /**
-   * Makes the snippets and stacks dragged elements where the place chosen
-   * says, as elements dragged there would stand: one step of undo.
+   * Moves the snippets and stacks dragged out of Snippets to where the place
+   * chosen says, as elements dragged there would stand; with Ctrl, copies
+   * them. One step of undo.
    */
   function dropSnippets(event: DropEvent, place: DropSlot) {
     const ids = draggedSnippets(event.payload);
     if (!ids) return;
-    const before = (tree.children.get(place.parent) ?? [])[place.index];
-    void snippetsIntoMap(project, ids, { under: place.parent, before }).then(showMade);
+    void snippetsIntoProject(
+      project,
+      ids,
+      { under: place.parent, index: place.index },
+      event.copy,
+    ).then(showMade);
   }
 
   /** The first of the elements put somewhere is the current one, shown where it stands. */

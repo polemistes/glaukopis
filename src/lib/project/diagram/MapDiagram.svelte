@@ -15,7 +15,7 @@
   import { settings as writerSettings } from '$lib/state/settings.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
   import { draggedSnippets, SNIPPETS } from '$lib/notebook/dragged';
-  import { snippetsIntoMap } from '$lib/notebook/into-map';
+  import { snippetsIntoProject } from '$lib/notebook/between';
   import { t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
@@ -580,17 +580,17 @@
 
     const snippets = draggedSnippets(payload);
     if (snippets) {
-      // As an element from elsewhere: onto an element, under it; between
-      // two, there in the order; else under the element in view, where
-      // dropped. One step of undo.
+      // Moved out of Snippets, or copied with Ctrl, as an element from
+      // elsewhere: onto an element, under it; between two, there in the
+      // order; else under the element in view, where dropped. One step of undo.
       const target = hit(world);
       const where = target || event.alone ? null : slotAt(lay, tree, world);
       const place = target
         ? { under: target, keepFolded: true }
         : where
-          ? { under: where.parent, before: (tree.children.get(where.parent) ?? [])[where.index] }
+          ? { under: where.parent, index: where.index }
           : { under: at, pos: world };
-      void snippetsIntoMap(project, snippets, place).then((made) => {
+      void snippetsIntoProject(project, snippets, place, event.copy).then((made) => {
         if (!made.length) return;
         // Onto a folded element: it stays folded, and is itself what is selected.
         select(target && project.node(target)?.collapsed ? [target] : made);
@@ -624,8 +624,9 @@
     const data = payload.data as ElementsPayload;
     if (!takes(data)) return;
     if (data.project !== project) {
-      // From the project beside: onto an element, under it; between two,
-      // there in the order; else under the element in view, where dropped.
+      // From the project beside, copied, or moved with Ctrl (record 0146):
+      // onto an element, under it; between two, there in the order; else
+      // under the element in view, where dropped.
       const target = hit(world);
       const where = target || event.alone ? null : slotAt(lay, tree, world);
       const made = carryAcross(
@@ -637,7 +638,7 @@
           : where
             ? { under: where.parent, index: where.index }
             : { under: at, pos: world },
-        !event.copy,
+        event.copy,
       );
       if (made.length) {
         // Onto a folded element: it stays folded, and is itself what is selected.

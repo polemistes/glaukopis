@@ -376,6 +376,7 @@ notebook-pane-picture-not-moved = { $name } could not be put among the library's
 notebook-pane-file-not-into-text = A file does not go into a text
 notebook-pane-not-into-text = The snippet could not be put into the text
 notebook-pane-not-into-map = The snippets could not be put into the map
+notebook-into-snippets-failed = The elements could not be put into Snippets
 
 ## The window of a snippet of its own (record 0109)
 

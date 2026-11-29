@@ -524,9 +524,8 @@ library-notes-unsaved = Your note could not be kept
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = References, Snippets or Files
+library-switch = References or Files
 library-switch-references = References
-library-switch-notebook = Snippets
 library-switch-files = Files
 
 ## The columns of the library, which can be dragged wider or narrower.

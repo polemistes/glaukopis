@@ -321,6 +321,7 @@ home-mindmap-left-out-references = { $count ->
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favourites
+home-snippets = Snippets
 home-favourite-add = Add to favourites
 home-favourite-remove = Remove from favourites
 

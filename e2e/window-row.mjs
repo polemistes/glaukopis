@@ -196,7 +196,7 @@ try {
   );
   check('in one line at the top of the window', await inOneLine(app));
   check(
-    'the switch References | Snippets | Files stands in the row, after the start of the row, and not in the library\'s own head',
+    'the switch References | Files stands in the row, after the start of the row, and not in the library\'s own head',
     await app.exec(`const row = document.querySelector('[data-top-row]'); const sw = row?.querySelector('[data-library-switch]');
       return !!sw && sw.getBoundingClientRect().left >= row.querySelector('[data-row-start]').getBoundingClientRect().right - 1 && !document.querySelector('.library [data-library-switch]');`),
   );

@@ -494,9 +494,8 @@ library-notes-unsaved = メモを保存できませんでした
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = 文献／スニペット／ファイルの切り替え
+library-switch = 文献／ファイルの切り替え
 library-switch-references = 文献
-library-switch-notebook = スニペット
 library-switch-files = ファイル
 
 ## ライブラリの列。ドラッグして広くも狭くもできる。

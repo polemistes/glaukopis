@@ -352,6 +352,7 @@ notebook-pane-picture-not-moved = { $name } kunne ikke legges blant filene i bib
 notebook-pane-file-not-into-text = En fil kan ikke settes inn i en tekst
 notebook-pane-not-into-text = Snutten kunne ikke settes inn i teksten
 notebook-pane-not-into-map = Snuttene kunne ikke settes inn i kartet
+notebook-into-snippets-failed = Elementene kunne ikke legges i Snutter
 
 ## Vinduet for en egen snutt (record 0109)
 

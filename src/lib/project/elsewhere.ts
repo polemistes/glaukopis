@@ -9,7 +9,7 @@
 
 import { openProject, projects } from '$lib/state/projects.svelte';
 import { router } from '$lib/state/router.svelte';
-import { makePortable, portable, type Place } from './model/portable';
+import { makePortable, portable, type Place, type Portable } from './model/portable';
 import type { Project } from './model/project.svelte';
 import { topmost } from './model/tree';
 import { PROJECT } from './model/types';
@@ -87,6 +87,23 @@ export function openedHere(id: string): Project | undefined {
   return open.get(id);
 }
 
+/**
+ * Trees opened by the project's code that are no project of the list:
+ * Snippets (record 0144). What is carried out of one says it came from no
+ * project, and what is made in one remembers the project it came from.
+ */
+const unlisted = new WeakSet<Project>();
+
+/** A tree is no project of the list: Snippets. */
+export function markUnlisted(project: Project) {
+  unlisted.add(project);
+}
+
+/** Whether a tree is no project of the list. */
+export function isUnlisted(project: Project): boolean {
+  return unlisted.has(project);
+}
+
 /** The id of a project open in the view; none for one that is not. */
 export function idOf(project: Project): string | null {
   for (const [id, p] of open) if (p === project) return id;
@@ -105,6 +122,7 @@ export function routeProjectId(): string | null {
  * among those open. Without a project, the route's alone.
  */
 export function openProjectId(project?: Project): string | null {
+  if (project && unlisted.has(project)) return null;
   return (project && idOf(project)) ?? routeProjectId();
 }
 
@@ -169,7 +187,23 @@ export function carryAcross(
     from.tree(),
     ids.filter((id) => id !== PROJECT && from.node(id)),
   );
-  const carried = portable(from, going, openProjectId(from));
+  return carryCarried(from, going, portable(from, going, openProjectId(from)), to, place, move);
+}
+
+/**
+ * Makes what was carried of `going`, the topmost elements of `from`, in
+ * another tree open in the view, as `carryAcross` does: for a carrying
+ * whose portable form is made ready first, as what goes into Snippets is
+ * given the time it was collected.
+ */
+export function carryCarried(
+  from: Project,
+  going: string[],
+  carried: Portable,
+  to: Project,
+  place: Place & { index?: number },
+  move: boolean,
+): string[] {
   if (!carried.elements.length || !to.node(place.under)) return [];
   to.checkpoint();
   let made = makePortable(

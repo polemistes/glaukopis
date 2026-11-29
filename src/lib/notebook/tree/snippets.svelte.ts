@@ -42,6 +42,7 @@ import * as Y from 'yjs';
 import type { NotebookSummary } from '$lib/api/notebook';
 import { widthFor } from '$lib/editor/commands';
 import { writeBody } from '$lib/project/model/blocks';
+import { markUnlisted } from '$lib/project/elsewhere';
 import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
 import { nowIso, str } from '$lib/project/model/origins';
 import { Project } from '$lib/project/model/project.svelte';
@@ -269,6 +270,8 @@ export class SnippetTree {
   constructor(project: Project, told: TreeTold = {}) {
     this.project = project;
     this.#told = told;
+    // No project of the list: what goes out of it says no project, and what comes into it remembers its project.
+    markUnlisted(project);
     const doc = project.doc;
     this.yFiles = doc.getMap('files');
     this.ySettings = doc.getMap('settings');
@@ -931,6 +934,23 @@ export class SnippetTree {
         if (given.has(up)) return false;
       return true;
     });
+  }
+
+  /** The files an element's text holds, by their hashes: what each figure shows, and each file. */
+  hashesOf(id: string): Set<string> {
+    return new Set(this.#textOf(id).hashes);
+  }
+
+  /** Of the snippets and stacks given, those there are, without one that lies in another of them, in the order given. */
+  wholes(ids: readonly string[]): string[] {
+    return this.#wholes(ids);
+  }
+
+  /** The box what is carried in from a project goes to: the one given, where it is a box, else the box that receives. */
+  boxFor(box: string | null): string {
+    return box && this.project.yNodes.has(box) && this.#isBox(box)
+      ? box
+      : this.#boxOrFirst(this.receiving);
   }
 
   /** Whether `id` lies under `over`, at any depth. */

@@ -14,6 +14,10 @@
    * elements it is an element, in a text it is text. The menu of a row
    * puts it into the text that had the cursor last, as text or, of a text
    * snippet, as a quotation, and has Make a reference of its sources.
+   *
+   * From record 0146 a snippet dragged into the project is moved there, and
+   * elements of the project dropped on the list are copied into the box it
+   * shows (the box that receives, where it shows all), moved with Ctrl.
    */
   import { onMount } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
@@ -28,12 +32,15 @@
   import { editorUi } from '$lib/editor/ui.svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
+  import type { ElementsPayload } from '$lib/project/elements';
   import { router } from '$lib/state/router.svelte';
+  import { dropTarget, type DropEvent } from '$lib/ui/drag.svelte';
   import Button from '$lib/ui/Button.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Select from '$lib/ui/Select.svelte';
+  import { elementsIntoSnippets } from './between';
   import { listRows } from './list-rows';
   import type { SnippetRecord, StackRecord } from './model/types';
   import { theSnippets } from './tree/open.svelte';
@@ -91,6 +98,12 @@
 
   function goTo(snippet?: string) {
     router.go(snippet ? { view: 'notebook', note: snippet } : { view: 'notebook' });
+  }
+
+  /** Elements of the project dropped on the list: copied into the box it shows, moved with Ctrl. */
+  function dropElements(event: DropEvent) {
+    const data = event.payload.data as ElementsPayload;
+    void elementsIntoSnippets(data.project, data.ids, box, event.copy);
   }
 
   function toggle(id: string, opened: boolean) {
@@ -181,7 +194,14 @@
     </div>
   </div>
 
-  <div class="body">
+  <div
+    class="body"
+    data-snippets-pane-list
+    use:dropTarget={{
+      accepts: (p) => p.kind === 'elements' && !!notebook,
+      ondrop: dropElements,
+    }}
+  >
     {#if notebook}
       {#if rows.length}
         <SnippetList
@@ -272,6 +292,9 @@
   .body {
     flex: 1;
     min-height: 0;
+  }
+  .body:global([data-drop-over]) {
+    box-shadow: inset 0 0 0 2px var(--accent);
   }
   footer {
     flex: none;

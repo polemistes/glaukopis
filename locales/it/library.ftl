@@ -556,9 +556,8 @@ library-notes-unsaved = La tua nota non si è potuta conservare
 
 ## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
-library-switch = Riferimenti, Ritagli o File
+library-switch = Riferimenti o File
 library-switch-references = Riferimenti
-library-switch-notebook = Ritagli
 library-switch-files = File
 
 ## The columns of the library, which can be dragged wider or narrower.
