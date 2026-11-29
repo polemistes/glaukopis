@@ -191,3 +191,69 @@ describe('the slight turn, in the row', () => {
     target.remove();
   });
 });
+
+describe('Keep for all in the stack, in the row', () => {
+  function withStack(
+    keepsForAll: boolean,
+    edit = { ...nothing(), brightness: 120 },
+    split: Split | null = null,
+  ) {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const onkeep = vi.fn();
+    const onkeepall = vi.fn();
+    const row = mount(EditRow, {
+      target,
+      props: {
+        edit,
+        facts: { width: 800, height: 600, ending: 'png', editable: true, tooLarge: false },
+        cropping: false,
+        keeping: false,
+        forSnippet: true,
+        keepsForAll,
+        splitting: split,
+        onchange: () => {},
+        oncropping: () => {},
+        onkeep,
+        onkeepall,
+        oncancel: () => {},
+      },
+    });
+    flushSync();
+    done = () => {
+      unmount(row);
+      target.remove();
+    };
+    return {
+      all: target.querySelector<HTMLButtonElement>('[data-edit-keep-all]'),
+      keep: target.querySelector<HTMLButtonElement>('[data-edit-keep]')!,
+      onkeep,
+      onkeepall,
+    };
+  }
+
+  it('is a second button beside Keep where the snippet lies in a stack of images, and Keep is as it was', () => {
+    const { all, keep, onkeep, onkeepall } = withStack(true);
+    expect(all!.textContent?.trim()).toBe('Keep for all in the stack');
+    expect(keep.textContent?.trim()).toBe('Keep');
+    all!.click();
+    expect(onkeepall).toHaveBeenCalledTimes(1);
+    expect(onkeep).not.toHaveBeenCalled();
+    keep.click();
+    expect(onkeep).toHaveBeenCalledTimes(1);
+  });
+
+  it('is not there where the snippet lies loose or alone', () => {
+    expect(withStack(false).all).toBeNull();
+  });
+
+  it('waits for something to be changed', () => {
+    expect(withStack(true, nothing()).all!.disabled).toBe(true);
+    done();
+    expect(withStack(true, { ...nothing(), angle: 5 }).all!.disabled).toBe(false);
+  });
+
+  it('is not offered where the image is split, which is two pages of one image', () => {
+    expect(withStack(true, nothing(), { at: 0.46, leftFirst: true, cut: 0 }).all).toBeNull();
+  });
+});

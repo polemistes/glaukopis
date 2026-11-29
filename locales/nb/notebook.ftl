@@ -462,3 +462,16 @@ notebook-split-left-whole = { $count ->
 
 # Å rette opp hver side i en bunke som deles (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 7).
 notebook-split-pages-straighten = Rett opp hver side
+
+# Én redigering for alle bildene i en bunke (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, senere trinn 8).
+# Linjen nederst i vinduet mens bildene redigeres.
+notebook-edit-all-working = Redigerer bildene i «{ $name }», bilde { $done } av { $count }
+notebook-edit-all-failed = Bildene i «{ $name }» kunne ikke redigeres
+notebook-edit-all-done = { $count ->
+    [one] Ett bilde er redigert
+   *[other] { $count } bilder er redigert
+}
+notebook-edit-all-left = { $count ->
+    [one] Ett bilde kunne ikke redigeres og er som det var.
+   *[other] { $count } bilder kunne ikke redigeres og er som de var.
+}

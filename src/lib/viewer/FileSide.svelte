@@ -403,6 +403,20 @@
   }
 
   /**
+   * Keeps the edit for every image of the stack the snippet lies in (record
+   * 0139): the core edits them one after another, with Stop at the foot of the
+   * window, and the picture of each snippet is replaced, in one step of undo.
+   * Where it is stopped or fails, nothing is changed and the editing goes on.
+   */
+  async function keepForAll() {
+    const now = editing;
+    if (!now?.snippet || now.keeping || now.split || untouched(now)) return;
+    now.keeping = true;
+    if (await snippetImageEdit.keptForAll(now.snippet, $state.snapshot(now.edit))) endEditing();
+    else now.keeping = false;
+  }
+
+  /**
    * Keeps the edit and the split as two new files of the library, in the
    * order they are to be read. Of Snippets, they take the place of the
    * snippet's image, which becomes two snippets; of a file, the image stays
@@ -625,6 +639,7 @@
         cropping={editing.cropping}
         keeping={editing.keeping}
         forSnippet={!!editing.snippet}
+        keepsForAll={!!editing.snippet && snippetImageEdit.keepsForAll}
         splitting={editing.split}
         finding={editing.finding}
         onfind={findAngle}
@@ -634,6 +649,7 @@
         onsplitting={setSplitting}
         onsplit={changeSplit}
         onkeep={() => void keepEditing()}
+        onkeepall={() => void keepForAll()}
         oncancel={() => void cancelEditing()}
       />
     {/if}

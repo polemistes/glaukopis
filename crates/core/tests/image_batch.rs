@@ -8,7 +8,7 @@ use std::sync::Once;
 use std::sync::atomic::AtomicBool;
 
 use glaukopis_core::library::figures::batch::{self, Item};
-use glaukopis_core::library::figures::{Edit, Split};
+use glaukopis_core::library::figures::{Crop, Edit, Split};
 use image::{GrayImage, Luma};
 
 /// The child, set once for every test of this file.
@@ -66,6 +66,7 @@ fn the_folds_are_found_in_the_child_which_tells_how_far_it_has_come() {
     let first = found[0].unwrap();
     assert_eq!((first.width, first.height), (400, 300));
     assert!(first.fold.sure && (first.fold.at - 0.46).abs() < 0.03, "{first:?}");
+    assert!(first.angle.abs() <= 2, "a page that lies straight is found straight: {first:?}");
     assert!(found[1].is_none(), "a damaged image is left out, and ends nothing");
     assert!(found[2].is_some());
 }
@@ -108,4 +109,45 @@ fn a_stop_ends_the_child_and_keeps_nothing() {
     assert_eq!(std::fs::read_dir(&work).unwrap().count(), 0);
     let err = batch::find_folds(&[double_page(dir.path(), 1)], &work, &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
     assert_eq!(err.kind(), "stopped");
+}
+
+#[test]
+fn the_same_edit_is_given_to_many_images_in_the_child_in_order_and_what_cannot_be_edited_is_left_none() {
+    with_child();
+    let dir = tempfile::tempdir().unwrap();
+    let drawing = dir.path().join("owl.svg");
+    std::fs::write(&drawing, "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/>").unwrap();
+    let broken = dir.path().join("broken.png");
+    std::fs::write(&broken, b"this is not an image").unwrap();
+    // A quarter turn and the left half, as fractions of each image's own frame.
+    let edit =
+        Edit { turns: 1, angle: -20, crop: Some(Crop { x: 0.0, y: 0.0, width: 0.5, height: 1.0 }), ..Edit::default() };
+    let paths = [double_page(dir.path(), 0), drawing, double_page(dir.path(), 1), broken];
+    let items: Vec<Item> = paths.iter().map(|p| Item::editing(p.clone(), edit.clone())).collect();
+    let mut told = Vec::new();
+    let work = dir.path().join("work");
+    let made = batch::edit_all(&items, &work, &mut |p| told.push((p.done, p.total)), &AtomicBool::new(false)).unwrap();
+    assert_eq!(told, vec![(1, 4), (2, 4), (3, 4), (4, 4)]);
+    assert_eq!(made.made.len(), 4, "one answer for each, in the order asked");
+    // 400 by 300 turned a quarter is 300 by 400; the left half of that is 150 wide.
+    for n in [0, 2] {
+        let [one] = &made.made[n].as_ref().unwrap()[..] else { panic!("one image") };
+        assert_eq!((one.width, one.height), (150, 400), "image {n}");
+        assert!(one.file.exists());
+    }
+    assert!(made.made[1].is_none() && made.made[3].is_none(), "a drawing and a damaged image are left as they are");
+    let first = made.made[0].as_ref().unwrap()[0].file.clone();
+    drop(made);
+    assert!(!first.exists(), "gone when the result is let go");
+}
+
+#[test]
+fn a_stop_keeps_nothing_of_the_edits_of_many_images_either() {
+    with_child();
+    let dir = tempfile::tempdir().unwrap();
+    let work = dir.path().join("work");
+    let items = vec![Item::editing(double_page(dir.path(), 0), Edit { turns: 2, ..Edit::default() })];
+    let err = batch::edit_all(&items, &work, &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
+    assert_eq!(err.kind(), "stopped");
+    assert_eq!(std::fs::read_dir(&work).unwrap().count(), 0);
 }

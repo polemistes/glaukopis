@@ -9,15 +9,35 @@ vi.mock('$lib/state/router.svelte', () => where);
 const shown = vi.hoisted(() => ({ showFile: vi.fn() }));
 vi.mock('$lib/viewer/show', () => shown);
 const said = vi.hoisted(() => ({
-  shown: [] as { kind: string; message: string; action?: { label: string; run: () => void } }[],
+  shown: [] as {
+    kind: string;
+    message: string;
+    detail?: string;
+    action?: { label: string; run: () => void };
+  }[],
 }));
 vi.mock('$lib/ui/toast.svelte', () => ({
   toasts: { show: (toast: (typeof said.shown)[number]) => said.shown.push(toast) },
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
 vi.mock('./open.svelte', () => ({ theNotebook: { open: async () => opened.notebook } }));
+const all = vi.hoisted(() => ({ run: vi.fn() }));
+vi.mock('./edit-all.svelte', async (original) => ({
+  ...(await original<typeof import('./edit-all.svelte')>()),
+  editAll: all,
+}));
 
 const { canEditImage, snippetImageEdit } = await import('./edit-image.svelte');
+const NOTHING_EDIT = {
+  turns: 1,
+  flipX: false,
+  flipY: false,
+  angle: 0,
+  crop: null,
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+};
 const { Notebook } = await import('./model/notebook.svelte');
 
 const FIRST = 'a'.repeat(64);
@@ -40,6 +60,7 @@ beforeEach(() => {
   where.router.go.mockClear();
   shown.showFile.mockClear();
   said.shown = [];
+  all.run.mockReset();
   snippetImageEdit.drop();
 });
 
@@ -199,5 +220,96 @@ describe('an image snippet split in two', () => {
     await snippetImageEdit.keptSplit([left, right]);
     expect(nb.files.has(left.hash)).toBe(false);
     expect(said.shown).toEqual([]);
+  });
+});
+
+describe('the edit kept for all the images of a stack', () => {
+  /** A stack of three images, the first of them being edited. */
+  function withStack(count = 3) {
+    const nb = new Notebook();
+    const ids = Array.from({ length: count }, (_, n) =>
+      nb.addImageSnippet({
+        hash: String(n + 1).padStart(64, 'a'),
+        extension: 'png',
+        name: `p${n}.png`,
+      }),
+    );
+    const stack = nb.addStack({ name: 'Book' });
+    nb.layInStack(stack, ids);
+    opened.notebook = nb;
+    return { nb, ids, stack };
+  }
+
+  it('is offered where the snippet lies in a stack of more than one image, and not where it lies loose or alone', () => {
+    const { nb, ids } = withStack(3);
+    snippetImageEdit.begin(nb, ids[0]);
+    expect(snippetImageEdit.keepsForAll).toBe(true);
+    snippetImageEdit.drop();
+    expect(snippetImageEdit.keepsForAll).toBe(false);
+    const alone = withStack(1);
+    snippetImageEdit.begin(alone.nb, alone.ids[0]);
+    expect(snippetImageEdit.keepsForAll).toBe(false);
+    snippetImageEdit.drop();
+    const loose = withImage();
+    snippetImageEdit.begin(loose.nb, loose.id);
+    expect(snippetImageEdit.keepsForAll).toBe(false);
+  });
+
+  it('is offered where the other images lie at another depth, a drawing among them not counting', () => {
+    const nb = new Notebook();
+    const one = nb.addImageSnippet({ hash: FIRST, extension: 'png', name: 'a.png' });
+    const drawing = nb.addImageSnippet({ hash: EDITED, extension: 'svg', name: 'b.svg' });
+    const inner = nb.addStack({ name: 'Inner' });
+    nb.layInStack(inner, [one]);
+    const outer = nb.addStack({ name: 'Outer' });
+    nb.layInStack(outer, [drawing]);
+    nb.layInStack(outer, [inner]);
+    opened.notebook = nb;
+    // The one alone in its own stack is no stack of many; the drawing is none of the images.
+    snippetImageEdit.begin(nb, one);
+    expect(snippetImageEdit.keepsForAll).toBe(false);
+  });
+
+  it('goes back to the snippet once it is kept, and says how many are edited, with Undo', async () => {
+    const { nb, ids } = withStack(3);
+    snippetImageEdit.begin(nb, ids[1]);
+    snippetImageEdit.started();
+    where.router.route = { view: 'file', file: 'a'.repeat(64) };
+    all.run.mockResolvedValue({ edited: 2, left: 1 });
+    expect(await snippetImageEdit.keptForAll(ids[1], NOTHING_EDIT)).toBe(true);
+    expect(all.run).toHaveBeenCalledWith(nb, ids[1], NOTHING_EDIT);
+    expect(snippetImageEdit.now).toBeNull();
+    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: ids[1] });
+    expect(said.shown).toHaveLength(1);
+    expect(said.shown[0].message).toBe('2 images are edited');
+    expect(said.shown[0].detail).toBe('One image could not be edited, and is as it was.');
+    expect(said.shown[0].action!.label).toBe('Undo');
+  });
+
+  it('says One image where it is one, and nothing more where all were edited', async () => {
+    const { nb, ids } = withStack(2);
+    snippetImageEdit.begin(nb, ids[0]);
+    all.run.mockResolvedValue({ edited: 1, left: 0 });
+    await snippetImageEdit.keptForAll(ids[0], NOTHING_EDIT);
+    expect(said.shown[0].message).toBe('One image is edited');
+    expect(said.shown[0].detail).toBeUndefined();
+  });
+
+  it('goes on editing where it is stopped or fails: nothing was changed, and the window is not moved', async () => {
+    const { nb, ids } = withStack(3);
+    snippetImageEdit.begin(nb, ids[0]);
+    snippetImageEdit.started();
+    all.run.mockResolvedValue(null);
+    expect(await snippetImageEdit.keptForAll(ids[0], NOTHING_EDIT)).toBe(false);
+    expect(snippetImageEdit.now).not.toBeNull();
+    expect(where.router.go).not.toHaveBeenCalled();
+    expect(said.shown).toEqual([]);
+  });
+
+  it('is not done for a snippet that is not the one being edited', async () => {
+    const { nb, ids } = withStack(3);
+    snippetImageEdit.begin(nb, ids[0]);
+    expect(await snippetImageEdit.keptForAll(ids[1], NOTHING_EDIT)).toBe(false);
+    expect(all.run).not.toHaveBeenCalled();
   });
 });

@@ -2292,6 +2292,21 @@ they were of the picture as it was: **Read the text** reads it anew. **Cancel**
 or **Escape** leaves the editing, and the window comes back to the snippet
 as it was. A drawing (SVG) is not edited.
 
+Where the snippet lies in a **stack of more than one image**, a second button
+stands beside **Keep**: **Keep for all in the stack**. It gives every image of the
+stack, and of the stacks in it, the same edit: the turns, the flips, the slight
+turn that straightens, the crop and brightness, contrast and saturation. The
+crop is given as parts of each image's own frame, so that a page of another size
+is cut by the same part of it. A line at the foot of the window says how far it
+has come, *Editing the images of “Book”, image 3 of 12*, with **Stop**, which ends
+all of it and keeps nothing: the editor stays open, with what was set. Then the
+picture of every snippet is replaced by its edited one, as one edit replaces it,
+and all of it is one step of **Undo**, which the message offers: *12 images are
+edited*. A drawing, or an image that cannot be edited, is left as it is, and the
+message says how many. Where the image is split (see *A double page split in
+two*) the button is not there: a split makes two pages of one image, and is done
+to one.
+
 ### The pages of a stack split together
 
 A stack of scans of double pages is made a stack of single pages with
@@ -2562,6 +2577,8 @@ whether that was itself a copy or not.
 Where the image is the picture of a snippet (see *An image snippet edited*),
 the button reads **Keep**, and what is kept takes the place of the
 snippet's picture.
+Where that snippet lies in a stack of more than one image, there is also **Keep for
+all in the stack**, which gives every image of the stack the same edit.
 
 **Cancel**, or **Escape**, leaves the editing; where something was changed,
 you are asked first, as you are before another tab is shown. An edit that

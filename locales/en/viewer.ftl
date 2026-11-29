@@ -130,3 +130,6 @@ viewer-edit-straighten = Straighten
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Find
 viewer-edit-no-lines = No lines of text found
+
+# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+viewer-edit-keep-all = Keep for all in the stack

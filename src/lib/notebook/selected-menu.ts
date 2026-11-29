@@ -30,8 +30,7 @@ import { canEditImage, snippetImageEdit } from './edit-image.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
-import { imageReading, imagesIn } from './reading.svelte';
-import { splittableIn } from './split-pages';
+import { imageReading, imagesIn, pixelSnippetsIn } from './reading.svelte';
 import { splitPages } from './split-pages.svelte';
 import { surfaceOrder } from './surface/columns';
 import { edgeOf, partSnippets, partStacks } from './surface/strip';
@@ -158,7 +157,7 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       action: () => void bookMaking.make(notebook, stack),
     });
   // The pages of images cut in two, in a new stack beside the old (record 0137): of pixels, no drawing.
-  if (splittableIn(notebook, ids).length)
+  if (pixelSnippetsIn(notebook, ids).length)
     items.push({
       label: t('notebook-split-pages'),
       icon: Columns2,

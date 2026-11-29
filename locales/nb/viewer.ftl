@@ -118,3 +118,6 @@ viewer-edit-straighten = Rett opp
 viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Finn
 viewer-edit-no-lines = Fant ingen tekstlinjer
+
+# Én redigering beholdt for alle bildene i en bunke (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, senere trinn 8).
+viewer-edit-keep-all = Behold for alle i bunken

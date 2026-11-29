@@ -509,3 +509,16 @@ notebook-split-left-whole = { $count ->
 
 # Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
 notebook-split-pages-straighten = Straighten each page
+
+# One edit to all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+# The line at the foot of the window while the images are edited.
+notebook-edit-all-working = Editing the images of “{ $name }”, image { $done } of { $count }
+notebook-edit-all-failed = The images of “{ $name }” could not be edited
+notebook-edit-all-done = { $count ->
+    [one] One image is edited
+   *[other] { $count } images are edited
+}
+notebook-edit-all-left = { $count ->
+    [one] One image could not be edited, and is as it was.
+   *[other] { $count } images could not be edited, and are as they were.
+}

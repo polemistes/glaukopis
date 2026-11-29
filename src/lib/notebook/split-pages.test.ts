@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { FileView, Fold } from '$lib/api/files';
 import type { ImageFold, ImageSplit } from '$lib/api/splitting';
 import { Notebook } from './model/notebook.svelte';
+import { pixelSnippetsIn } from './reading.svelte';
 import {
   angleOf,
   cardOf,
@@ -10,7 +11,6 @@ import {
   newStackName,
   placeAlike,
   splitCount,
-  splittableIn,
   stackOfPages,
   toSplit,
   unsureCount,
@@ -64,9 +64,9 @@ describe('the images that can be split', () => {
     const drawing = nb.addImageSnippet({ hash: hashOf(9), extension: 'SVG', name: 'owl.svg' });
     const text = nb.addTextSnippet({ name: 'Words' });
     const outer = nb.stack([stack, drawing, text])!;
-    expect(splittableIn(nb, [outer]).map((s) => s.id)).toEqual(ids);
-    expect(splittableIn(nb, [ids[1], ids[0]]).map((s) => s.id)).toEqual([ids[1], ids[0]]);
-    expect(splittableIn(nb, [drawing, text])).toEqual([]);
+    expect(pixelSnippetsIn(nb, [outer]).map((s) => s.id)).toEqual(ids);
+    expect(pixelSnippetsIn(nb, [ids[1], ids[0]]).map((s) => s.id)).toEqual([ids[1], ids[0]]);
+    expect(pixelSnippetsIn(nb, [drawing, text])).toEqual([]);
   });
 });
 

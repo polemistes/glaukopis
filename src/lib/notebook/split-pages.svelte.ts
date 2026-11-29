@@ -28,13 +28,13 @@ import type { Notebook } from './model/notebook.svelte';
 import { theNotebook } from './open.svelte';
 import { stackName } from './page.svelte';
 import { showStack } from './pdf-pages.svelte';
+import { pixelSnippetsIn } from './reading.svelte';
 import {
   boxOfSplit,
   cardOf,
   newStackName,
   placeAlike,
   splitCount,
-  splittableIn,
   stackOfPages,
   toSplit,
   unsureCount,
@@ -92,7 +92,7 @@ class SplitPages {
    */
   async ask(notebook: Notebook, ids: readonly string[]) {
     if (this.now || dialogs.working) return;
-    const snippets = splittableIn(notebook, ids);
+    const snippets = pixelSnippetsIn(notebook, ids);
     if (!snippets.length) return;
     const stack = ids.length === 1 ? notebook.stacks.get(ids[0]) : undefined;
     const name = stack ? stackName(stack) : null;

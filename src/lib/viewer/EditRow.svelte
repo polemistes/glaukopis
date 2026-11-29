@@ -44,6 +44,11 @@
     keeping: boolean;
     /** Whether the edit is of the image of a snippet, which it takes the place of: it is not kept as a new file of the library. */
     forSnippet?: boolean;
+    /**
+     * Whether the edit can be kept for every image of the stack the snippet lies in (record 0139):
+     * a button beside Keep, not where the image is split, which is two pages of one image.
+     */
+    keepsForAll?: boolean;
     /** The split of the image in two, where it is on; none where it is not. */
     splitting?: Split | null;
     /** Whether the fold is being looked for. */
@@ -57,6 +62,7 @@
     onsplitting?: (on: boolean) => void;
     onsplit?: (split: Split) => void;
     onkeep: () => void;
+    onkeepall?: () => void;
     oncancel: () => void;
   }
 
@@ -66,6 +72,7 @@
     cropping,
     keeping,
     forSnippet = false,
+    keepsForAll = false,
     splitting = null,
     finding = false,
     onfind,
@@ -75,6 +82,7 @@
     onsplitting = () => {},
     onsplit = () => {},
     onkeep,
+    onkeepall = () => {},
     oncancel,
   }: Props = $props();
 
@@ -258,6 +266,17 @@
       {t(forSnippet ? 'viewer-edit-keep-in-place' : 'viewer-edit-keep')}
     {/if}
   </Button>
+  {#if keepsForAll && !splitting}
+    <Button
+      variant="secondary"
+      size="sm"
+      disabled={keeping || !changed}
+      data-edit-keep-all
+      onclick={onkeepall}
+    >
+      {t('viewer-edit-keep-all')}
+    </Button>
+  {/if}
   <Button variant="ghost" size="sm" disabled={keeping} data-edit-cancel onclick={oncancel}>
     {t('common-cancel')}
   </Button>

@@ -29,7 +29,6 @@ import type { Notebook } from './model/notebook.svelte';
 import type { SnippetRecord } from './model/types';
 import { CARD_GAP, CARD_WIDTH } from './model/places';
 import { stackName } from './page.svelte';
-import { snippetsIn } from './reading.svelte';
 import { addHalf, halfNames } from './splitting';
 
 /** An image of a stack, as the view shows it. */
@@ -69,13 +68,6 @@ export function angleOf(card: SplitCard, straighten: boolean): number {
 /** Whether the core is asked to make something of the image: to split it, or only to straighten it. */
 export function isAsked(card: SplitCard, straighten: boolean): boolean {
   return card.split || angleOf(card, straighten) !== 0;
-}
-
-/** The image snippets among these snippets and stacks, at every depth, in the order they are read: those of pixels, no drawing. */
-export function splittableIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
-  return snippetsIn(notebook, ids).filter(
-    (s) => s.kind === 'image' && !!s.image && s.image.extension.toLowerCase() !== 'svg',
-  );
 }
 
 /**

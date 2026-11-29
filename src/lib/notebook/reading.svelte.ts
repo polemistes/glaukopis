@@ -77,6 +77,16 @@ export function snippetsIn(notebook: Notebook, ids: readonly string[]): SnippetR
   return out;
 }
 
+/**
+ * The image snippets among these snippets and stacks, at every depth, in the order they are read:
+ * those of pixels, no drawing (SVG), which an image is edited or split by.
+ */
+export function pixelSnippetsIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
+  return snippetsIn(notebook, ids).filter(
+    (s) => s.kind === 'image' && !!s.image && s.image.extension.toLowerCase() !== 'svg',
+  );
+}
+
 /** The images that the snippets and stacks given hold at every depth, each once, in the order they are read. */
 export function imagesIn(notebook: Notebook, ids: readonly string[]): SnippetImage[] {
   return imagesOf(snippetsIn(notebook, ids));

@@ -16,12 +16,13 @@
  * been shown something else (`drop`).
  */
 
-import type { FileView } from '$lib/api/files';
+import type { Edit, FileView } from '$lib/api/files';
 import { t } from '$lib/i18n';
 import { router, type Route } from '$lib/state/router.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { showFile } from '$lib/viewer/show';
+import { editAll, imagesOfStackOf } from './edit-all.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { theNotebook } from './open.svelte';
 import { replaceByHalves } from './splitting';
@@ -44,6 +45,8 @@ interface Under {
   back: Route;
   /** Whether a side has begun to edit it. */
   begun: boolean;
+  /** How many images of pixels lie in the stack it lies in, at every depth; none where it lies in no stack. */
+  stackImages: number;
 }
 
 class SnippetImageEdit {
@@ -53,8 +56,19 @@ class SnippetImageEdit {
   begin(notebook: Notebook, id: string) {
     const image = notebook.snippets.get(id)?.image;
     if (this.now || !image || !canEditImage(notebook, id)) return;
-    this.now = { snippet: id, file: image.hash, back: $state.snapshot(router.route), begun: false };
+    this.now = {
+      snippet: id,
+      file: image.hash,
+      back: $state.snapshot(router.route),
+      begun: false,
+      stackImages: imagesOfStackOf(notebook, id).length,
+    };
     showFile(image.hash);
+  }
+
+  /** Whether the edit can be kept for all in the stack: the snippet lies in a stack with more than one image of pixels. */
+  get keepsForAll(): boolean {
+    return (this.now?.stackImages ?? 0) > 1;
   }
 
   /** The snippet to be edited if a side that shows this file begins to edit now; none if none is, or one has begun. */
@@ -125,6 +139,30 @@ class SnippetImageEdit {
       message: t('notebook-image-split'),
       action: { label: t('common-undo'), run: () => notebook.undo() },
     });
+  }
+
+  /**
+   * The edit is kept for every image of the stack: the core edits them one
+   * after another, and the picture of each snippet is replaced, one step of
+   * undo; the window comes back to the snippet, and says how many, with
+   * Undo. Whether it was kept: where it was stopped or failed nothing is
+   * changed, and the editing goes on.
+   */
+  async keptForAll(snippet: string, edit: Edit): Promise<boolean> {
+    const now = this.now;
+    if (!now || now.snippet !== snippet) return false;
+    const notebook = await theNotebook.open();
+    const done = await editAll.run(notebook, snippet, edit);
+    if (!done) return false;
+    this.now = null;
+    this.#back(now);
+    toasts.show({
+      kind: 'ok',
+      message: t('notebook-edit-all-done', { count: done.edited }),
+      detail: done.left ? t('notebook-edit-all-left', { count: done.left }) : undefined,
+      action: { label: t('common-undo'), run: () => notebook.undo() },
+    });
+    return true;
   }
 
   #back(now: Under, snippet = now.snippet) {
