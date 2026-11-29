@@ -14,6 +14,7 @@ export const HEADINGS = {
   diagram: 'The diagram',
   text: 'The text',
   timeline: 'Timelines',
+  surface: 'The surface',
   library: 'The library',
   files: 'The files of the library',
   notebook: 'Snippets',

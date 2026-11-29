@@ -1106,6 +1106,40 @@ the margin beside their line**, the right one. Word and Writer have no room
 in the margin, and raise them; the character style *Reference Mark* can be
 changed there.
 
+## The surface
+
+The surface is the fourth view of an element, beside the diagram, the text
+and the timeline: its button stands with theirs in the bar of a side, and
+**Ctrl+Shift+U** turns to it and back. It shows what stands directly under
+the element in view, to be looked over and moved about, so that a part of a
+project is sorted in place. An element with nothing under it is a **card**:
+its name, and the beginning of its text, or its picture where it begins with
+one. An element with elements under it is a **column**: its name and how
+many it holds, then what is under it in the order of the tree, cards and
+columns set in. A column of more than 24 is its head alone. A double click,
+or **Enter**, enters an element, whose surface is then shown; the path says
+where you are.
+
+What has not yet been put anywhere stands in a row, in the order of the
+tree: a chapter of five sections opens as five columns side by side. Drag a
+card or a column, by its head, and what it holds goes with it:
+
+- **within a column**, to change the order;
+- **into another column**, to put it under that element;
+- **out onto the surface**, to put it directly under the element in view,
+  where it is let go;
+- **into the row**, to change the order there.
+
+Where something lies on the surface is the surface's own: it changes no
+order, and nothing of where it stands in the diagram. Every move is a change
+of the tree itself, which **Ctrl+Z** takes back, and the text and the
+outline follow it. Click to choose, and Shift or Ctrl with a click to choose
+more; **Ctrl+G** puts what is chosen under a new element, where the first of
+it stood, and **Ctrl+Shift+G** takes an element without text of its own
+apart, what was under it standing where it stood. **Alt** with the arrows
+moves what is chosen one place among those beside it. **Ctrl+0**, or the
+button at the corner, shows it all.
+
 ## Images
 
 Images are files of the library, as PDFs and documents are (see *The files

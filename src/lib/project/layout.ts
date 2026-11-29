@@ -90,7 +90,7 @@ export interface Memory {
 }
 
 export const OUTLINE_WIDTH = 240;
-const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline'];
+const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline', 'surface'];
 
 /** Whether an element can be in view: the project itself always can, before its element has arrived. */
 const inView = (elements: Elements, id: string | undefined): id is string =>

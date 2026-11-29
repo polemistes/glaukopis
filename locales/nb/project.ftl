@@ -20,6 +20,7 @@ project-redo = Gjør om
 project-view-this = Visning av dette kartet
 project-diagram = Diagram
 project-text = Tekst
+project-surface = Flate
 project-one-at-a-time = Ett om gangen
 project-side-by-side = Delt visning
 project-beside-this = Dette elementet, som diagram og tekst

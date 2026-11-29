@@ -973,6 +973,12 @@
         },
         when: onMap,
       },
+      surface: {
+        run: () => {
+          if (active) sides.setMode(active.key, active.mode === 'surface' ? 'diagram' : 'surface');
+        },
+        when: onMap,
+      },
       preview: { run: togglePreview, when: shown },
       print: { run: () => void printActive(), when: () => !!sides.active },
       export: {

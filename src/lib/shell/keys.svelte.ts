@@ -113,6 +113,8 @@ const ENTRIES = [
 
   // In a project.
   { id: 'diagram-or-text', keys: 'Ctrl+D', place: 'project', bound: true },
+  // The surface of the element in view, the fourth view (record 0143).
+  { id: 'surface', keys: 'Ctrl+Shift+U', place: 'project', bound: true },
   // L for the list of projects.
   { id: 'projects-pane', keys: 'Ctrl+Shift+L', place: 'project', bound: true },
   // P prints, as in every program (record 0075); the typesetting pane takes T, its first letter.

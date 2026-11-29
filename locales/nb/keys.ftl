@@ -31,6 +31,7 @@ keys-search-everything = Søk gjennom alt
 keys-palette = Hva skal gjøres?
 keys-sheet = Tastene
 keys-diagram-or-text = Diagram eller tekst
+keys-surface = Flaten
 keys-projects-pane = Prosjektlisten til venstre
 keys-preview = Ombrekking
 keys-document-settings = Dokumentegenskaper

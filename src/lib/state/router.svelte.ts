@@ -3,7 +3,7 @@
  * back and forward work, and so that a place can be opened directly.
  */
 
-export type MapMode = 'diagram' | 'text' | 'timeline';
+export type MapMode = 'diagram' | 'text' | 'timeline' | 'surface';
 
 export type Route =
   /** The start screen, while no project is open (ADR 0063). */
@@ -67,7 +67,9 @@ export function parseRoute(hash: string): Route {
         view: 'project',
         project: parts[1],
         at: parts[2],
-        mode: (['text', 'diagram', 'timeline'] as const).find((m) => m === params.get('mode')),
+        mode: (['text', 'diagram', 'timeline', 'surface'] as const).find(
+          (m) => m === params.get('mode'),
+        ),
       };
     case 'file': {
       if (!parts[1]) return { view: 'home' };

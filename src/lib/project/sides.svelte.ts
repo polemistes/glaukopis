@@ -124,7 +124,7 @@ export interface Arrangement {
   zoom: number | null;
 }
 
-const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline'];
+const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline', 'surface'];
 const TABS: readonly DocumentTab[] = [
   'references',
   'images',
