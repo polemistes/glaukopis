@@ -9,7 +9,7 @@ import type { LinkHolder } from '$lib/project/associations';
 import { associationDrawn, type DrawnAssociation } from '$lib/project/diagram/lines';
 import { associationCurve, edgePoint } from '$lib/project/diagram/layout';
 import type { LinkRecord } from '$lib/project/model/types';
-import type { Notebook } from '../model/notebook.svelte';
+import type { SnippetTree } from '../tree/snippets.svelte';
 import type { Point } from '../model/types';
 import type { CardBox } from './geometry';
 
@@ -42,17 +42,17 @@ export function linkBeingDrawn(from: CardBox, pointer: Point, over: CardBox | nu
 }
 
 /** What a snippet or a stack is called where a link names its ends: its name, or how it begins. */
-export function snippetCalled(notebook: Notebook, id: string): string {
+export function snippetCalled(notebook: SnippetTree, id: string): string {
   const snippet = notebook.snippets.get(id);
   if (snippet) return snippet.name || snippet.begins;
   const stack = notebook.stacks.get(id);
   return stack ? stack.name || t('notebook-stack') : '';
 }
 
-const holders = new WeakMap<Notebook, LinkHolder>();
+const holders = new WeakMap<SnippetTree, LinkHolder>();
 
 /** The notebook as what holds the links between its snippets: one for each notebook. */
-export function notebookLinkHolder(notebook: Notebook): LinkHolder {
+export function notebookLinkHolder(notebook: SnippetTree): LinkHolder {
   let holder = holders.get(notebook);
   if (!holder) {
     holder = {

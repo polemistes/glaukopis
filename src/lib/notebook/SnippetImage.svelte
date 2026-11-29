@@ -19,12 +19,12 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import { canEditImage, snippetImageEdit } from './edit-image.svelte';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import type { SnippetImage } from './model/types';
   import { imageReading } from './reading.svelte';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     /** The snippet, by its id. */
     snippet: string;
     image: SnippetImage;

@@ -17,7 +17,7 @@ import { toBase64 } from '$lib/util/base64';
 import { safeFileName } from '$lib/util/file-name';
 import { aboutOfFile } from './collecting';
 import type { NewSource } from './model/types';
-import { theNotebook } from './open.svelte';
+import { theSnippets } from './tree/open.svelte';
 import { figureOf, holdTaken } from './taking';
 import { aboutOf } from './whence.svelte';
 
@@ -250,7 +250,7 @@ export function pictureName(fileName: string, place: string | null): string {
  * read kept with it. One step of undo. Gives the id of the snippet.
  */
 export async function snippetOfWords(text: string, source: NewSource): Promise<string> {
-  const notebook = await theNotebook.open();
+  const notebook = await theSnippets.open();
   const words = text
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -287,7 +287,7 @@ export async function snippetOfPicture(
   const taken = await notebookTakeImage(name, toBase64(png), { ...settings.value.snippetImages });
   const shown = taken.shown;
   if (!shown) throw new Error(`${name} is no picture`);
-  const notebook = await theNotebook.open();
+  const notebook = await theSnippets.open();
   notebook.checkpoint();
   const id = notebook.transact(() => {
     const from = notebook.addSource(source);

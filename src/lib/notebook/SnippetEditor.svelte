@@ -27,7 +27,7 @@
   import { keysFor } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { divideAt, liftOut } from './dividing';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import SnippetFacts from './SnippetFacts.svelte';
   import SnippetImage from './SnippetImage.svelte';
   import { firstLineEnd } from './starting';
@@ -35,7 +35,7 @@
   import WentList from './WentList.svelte';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     holder: TextHolder;
     id: string;
     /** Whether the snippet was just made: the cursor goes into its text. */
@@ -55,7 +55,8 @@
   let text = $state<ReturnType<typeof RichText>>();
 
   const snippet = $derived(notebook.snippet(id));
-  const fragment = $derived(notebook.fragment(id));
+  // Of an image snippet the picture, shown as an image: no text to write in.
+  const fragment = $derived(snippet?.kind === 'image' ? null : notebook.fragment(id));
 
   // The name as it is typed: what is written in the notebook is trimmed, so
   // the field keeps its own words while they are written, and takes the

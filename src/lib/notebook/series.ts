@@ -20,6 +20,7 @@
 import { generateKeyBetween } from 'fractional-indexing';
 import { str } from '$lib/project/model/origins';
 import type { Notebook } from './model/notebook.svelte';
+import { SnippetTree, type Snippets } from './tree/snippets.svelte';
 
 /** The key a snippet or a stack keeps its series under. */
 const SERIES = 'series';
@@ -65,11 +66,12 @@ function atEnd(nb: Notebook, stack: string, id: string) {
  * as: the stack, or the snippet itself.
  */
 export function inSeries(
-  nb: Notebook,
+  nb: Snippets,
   id: string,
   series: string,
   stackOptions: { name: string; made: string },
 ): string {
+  if (nb instanceof SnippetTree) return inSeriesOfTree(nb, id, series, stackOptions);
   if (!series || !nb.ySnippets.has(id)) return id;
   return nb.transact(() => {
     const kept = stackOf(nb, series);
@@ -98,6 +100,55 @@ export function inSeries(
     const at = firstMap.get('at');
     if (at && typeof at === 'object') made.set('at', { ...(at as object) });
     nb.layInStack(stack, [first, id]);
+    return stack;
+  });
+}
+
+/**
+ * The same in the tree of Snippets (stage 5 of the plan of a general writing
+ * program): the series kept on the element of the first cut while it has
+ * nothing under it, and on the stack once there is one.
+ */
+function inSeriesOfTree(
+  tree: SnippetTree,
+  id: string,
+  series: string,
+  stackOptions: { name: string; made: string },
+): string {
+  const nodes = tree.project.yNodes;
+  if (!series || !nodes.has(id)) return id;
+  return tree.transact(() => {
+    const holdsAny = (x: string) => [...nodes.values()].some((n) => n.get('parent') === x);
+    let kept: string | null = null;
+    let first: string | null = null;
+    for (const [other, n] of nodes) {
+      if (other === id || n.get(SERIES) !== series) continue;
+      if (holdsAny(other)) kept ??= other;
+      else first ??= other;
+    }
+    if (kept) {
+      tree.putInStack([id], kept);
+      return kept;
+    }
+    const firstMap = first ? nodes.get(first) : undefined;
+    if (!first || !firstMap) {
+      nodes.get(id)!.set(SERIES, series);
+      return id;
+    }
+    firstMap.delete(SERIES);
+    // The first was put in a stack by the writer since: the series goes on there.
+    const lies = str(firstMap.get('parent'));
+    if (tree.stacks.has(lies)) {
+      nodes.get(lies)!.set(SERIES, series);
+      tree.putInStack([id], lies);
+      return lies;
+    }
+    const stack = tree.stack([first, id]);
+    if (!stack) return id;
+    tree.renameStack(stack, stackOptions.name || tree.newName(stackOptions.made));
+    const made = nodes.get(stack)!;
+    made.set('made', stackOptions.made);
+    made.set(SERIES, series);
     return stack;
   });
 }

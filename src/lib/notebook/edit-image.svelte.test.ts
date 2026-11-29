@@ -20,7 +20,7 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   toasts: { show: (toast: (typeof said.shown)[number]) => said.shown.push(toast) },
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./open.svelte', () => ({ theNotebook: { open: async () => opened.notebook } }));
+vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
 const all = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock('./edit-all.svelte', async (original) => ({
   ...(await original<typeof import('./edit-all.svelte')>()),
@@ -38,7 +38,7 @@ const NOTHING_EDIT = {
   contrast: 100,
   saturation: 100,
 };
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 const FIRST = 'a'.repeat(64);
 const EDITED = 'b'.repeat(64);
@@ -47,7 +47,7 @@ const edited = { hash: EDITED, name: 'owl (edited).png' } as FileView;
 
 /** A notebook with one image snippet whose image was read, and the snippet. */
 function withImage() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   nb.holdFile({ hash: FIRST, name: 'owl.png', extension: 'png' }, 'src-1');
   nb.setFileText(FIRST, 'Hoo');
   const id = nb.addImageSnippet({ hash: FIRST, extension: 'png', name: 'owl.png', alt: 'An owl' });
@@ -66,7 +66,7 @@ beforeEach(() => {
 
 describe('which images can be edited', () => {
   it('an image snippet of pixels, and no text snippet and no drawing', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const image = nb.addImageSnippet({ hash: FIRST, extension: 'png', name: 'owl.png' });
     const drawing = nb.addImageSnippet({ hash: EDITED, extension: 'SVG', name: 'owl.svg' });
     const text = nb.addTextSnippet({ name: 'Words' });
@@ -92,7 +92,7 @@ describe('an image snippet edited', () => {
   });
 
   it('is not begun for what has no image to edit', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const text = nb.addTextSnippet({ name: 'Words' });
     snippetImageEdit.begin(nb, text);
     expect(shown.showFile).not.toHaveBeenCalled();
@@ -226,7 +226,7 @@ describe('an image snippet split in two', () => {
 describe('the edit kept for all the images of a stack', () => {
   /** A stack of three images, the first of them being edited. */
   function withStack(count = 3) {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ids = Array.from({ length: count }, (_, n) =>
       nb.addImageSnippet({
         hash: String(n + 1).padStart(64, 'a'),
@@ -256,7 +256,7 @@ describe('the edit kept for all the images of a stack', () => {
   });
 
   it('is offered where the other images lie at another depth, a drawing among them not counting', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const one = nb.addImageSnippet({ hash: FIRST, extension: 'png', name: 'a.png' });
     const drawing = nb.addImageSnippet({ hash: EDITED, extension: 'svg', name: 'b.svg' });
     const inner = nb.addStack({ name: 'Inner' });

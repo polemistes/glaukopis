@@ -19,7 +19,7 @@ import { notebookToLibrary } from '$lib/api/notebook';
 import { files } from '$lib/files/store.svelte';
 import { isPhone } from '$lib/phone/label';
 import { madeAfterTheFirst } from '$lib/state/window-place';
-import type { Notebook } from './model/notebook.svelte';
+import type { Snippets } from './tree/snippets.svelte';
 import type { ToFile } from './model/types';
 import { originOf } from './sources';
 
@@ -30,7 +30,7 @@ import { originOf } from './sources';
  * from a file on the disk is told nothing of its origin: the library's record
  * of it has the path already, which a bare name would replace by less.
  */
-export function originOfToFile(notebook: Notebook, file: ToFile): string | null {
+export function originOfToFile(notebook: Snippets, file: ToFile): string | null {
   const source = (file.source && notebook.sources.get(file.source)) || null;
   const origin = originOf(source)?.trim();
   if (origin) return origin;
@@ -43,7 +43,7 @@ export function originOfToFile(notebook: Notebook, file: ToFile): string | null 
  * file that could not be put in is left on the list and not asked for again
  * while `failed` has it. Gives whether any was put in.
  */
-async function putThatWait(notebook: Notebook, failed: Set<string>): Promise<boolean> {
+async function putThatWait(notebook: Snippets, failed: Set<string>): Promise<boolean> {
   let moved = false;
   for (const file of notebook.toFiles) {
     if (notebook.closed) break;
@@ -79,7 +79,7 @@ async function putThatWait(notebook: Notebook, failed: Set<string>): Promise<boo
  * core puts a file in Files once however often it is asked, and a file taken
  * off the list is taken off once.
  */
-export function keepToFiles(notebook: Notebook): () => void {
+export function keepToFiles(notebook: Snippets): () => void {
   if (isPhone() || madeAfterTheFirst()) return () => {};
   const failed = new Set<string>();
   let running = false;

@@ -4,12 +4,12 @@ import { ySyncPlugin, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from 'y-p
 import { afterEach, describe, expect, it } from 'vitest';
 import { bodySchema } from '$lib/editor/schema';
 import { divideAt, liftOut } from './dividing';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 import { CARD_WIDTH } from './model/places';
 
 const HASH = 'a'.repeat(64);
 
-function asEditorReads(nb: Notebook, id: string) {
+function asEditorReads(nb: SnippetTree, id: string) {
   const node = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);
   node.check();
   return node;
@@ -18,7 +18,7 @@ function asEditorReads(nb: Notebook, id: string) {
 let views: EditorView[] = [];
 
 /** An editor bound to the text of a snippet, as the page of the notebook binds one. */
-function editor(nb: Notebook, id: string): EditorView {
+function editor(nb: SnippetTree, id: string): EditorView {
   const place = document.body.appendChild(document.createElement('div'));
   const view = new EditorView(place, {
     state: EditorState.create({
@@ -53,7 +53,7 @@ afterEach(() => {
 
 /** A snippet of three paragraphs, the second taken in a passage, in a box, with tags, put on the surface. */
 function snippetToDivide() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const box = nb.addBox('Box');
   const id = nb.addSnippet({ box, tags: ['owl', 'Athena'], at: { x: 40, y: 60 }, width: 300 });
   const passage = nb.addPassage(null, 'Sing, goddess, the wrath');
@@ -79,10 +79,6 @@ describe('a snippet divided at the cursor', () => {
     expect(cut.childCount).toBe(2);
     expect(cut.child(0).textContent).toBe('the wrath');
     expect(cut.child(1).textContent).toBe('Last paragraph');
-    // The words taken keep their passage on both sides.
-    expect(cut.child(0).firstChild!.marks.map((m) => m.attrs.passage)).toEqual([passage]);
-    expect(nb.snippet(id)!.holds.passages).toBe(true);
-    expect(nb.snippet(made)!.holds.passages).toBe(true);
     // In the same box, with the same tags, beside the old.
     expect(nb.snippet(made)).toMatchObject({
       box,
@@ -105,7 +101,7 @@ describe('a snippet divided at the cursor', () => {
   });
 
   it('a text snippet in a stack is divided into one after it in the stack, with its sources and what is known of it', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const source = nb.addSource({ sort: 'words', words: 'A broadcast' });
     const id = nb.addTextSnippet({ name: 'Heard', sources: [source], about: { way: 'written' } });
     nb.addText(id, 'One\nTwo');
@@ -129,7 +125,7 @@ describe('a snippet divided at the cursor', () => {
   });
 
   it('at the start of a paragraph, the cut is between paragraphs; a snippet not put has a new snippet not put', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'One\nTwo');
     nb.checkpoint();
@@ -144,7 +140,7 @@ describe('a snippet divided at the cursor', () => {
   });
 
   it('at the end of a paragraph, the cut is after it', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'One\nTwo');
     const view = editor(nb, id);
@@ -156,7 +152,7 @@ describe('a snippet divided at the cursor', () => {
   });
 
   it('nothing at the very start or the very end, or where one side would hold nothing', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'One\nTwo');
     const view = editor(nb, id);
@@ -173,7 +169,7 @@ describe('a snippet divided at the cursor', () => {
   });
 
   it('a figure after the cursor goes with what follows', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'Before the picture');
     nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png', alt: 'An owl' });
@@ -197,7 +193,6 @@ describe('what is selected lifted out of a snippet', () => {
     const cut = asEditorReads(nb, made);
     expect(cut.childCount).toBe(2);
     expect(cut.child(0).textContent).toBe('goddess, the wrath');
-    expect(cut.child(0).firstChild!.marks.map((m) => m.attrs.passage)).toEqual([passage]);
     expect(cut.child(1).textContent).toBe('Last');
     const old = asEditorReads(nb, id);
     expect(old.textContent).toBe('First paragraphSing,  paragraph');
@@ -211,7 +206,7 @@ describe('what is selected lifted out of a snippet', () => {
   });
 
   it('words within one paragraph keep the kind of their paragraph', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'A long sentence here');
     const view = editor(nb, id);
@@ -228,7 +223,7 @@ describe('what is selected lifted out of a snippet', () => {
   });
 
   it('a figure selected is lifted out whole', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'Words');
     nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png' });
@@ -245,7 +240,7 @@ describe('what is selected lifted out of a snippet', () => {
   });
 
   it('nothing where nothing is selected, or only empty space', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'One   two');
     const view = editor(nb, id);

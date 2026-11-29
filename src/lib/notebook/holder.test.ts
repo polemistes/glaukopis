@@ -16,6 +16,8 @@ vi.mock('$lib/api/notebook', () => api);
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));
 
 const { holderOfNotebook } = await import('./holder');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+// Notes of the old shape are the notebook's alone, which a phone holds until the app that collects takes its place.
 const { Notebook } = await import('./model/notebook.svelte');
 const { CARD_WIDTH } = await import('./model/places');
 const { notifyError } = await import('$lib/ui/toast.svelte');
@@ -56,7 +58,7 @@ beforeEach(() => {
 
 describe('the notebook as the holder of its texts', () => {
   it('is one holder for a notebook, with its history and its presence', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const holder = holderOfNotebook(nb);
     expect(holderOfNotebook(nb)).toBe(holder);
     expect(holder.undoManager).toBe(nb.undoManager);
@@ -69,7 +71,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('a snippet is no element and stands in no document', () => {
-    const holder = holderOfNotebook(new Notebook());
+    const holder = holderOfNotebook(treeKeptNowhere());
     expect(holder.passageKinds).toEqual([]);
     expect(holder.passageKinds).toBe(holder.passageKinds);
     expect(holder.refs.size).toBe(0);
@@ -87,7 +89,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('a picture chosen from a file is held, with the file as its source', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockResolvedValue({ files: [taken()], problems: [] });
     const figure = await holderOfNotebook(nb).pictureFromFile('/home/x/owl.heic');
     expect(figure).toEqual({ hash: SHOWN, extension: 'png', name: 'owl.png', width: 950, alt: '' });
@@ -103,7 +105,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('a file that no figure can show is said, and gives nothing', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockResolvedValue({ files: [taken({ shown: null })], problems: [] });
     expect(await holderOfNotebook(nb).pictureFromFile('/x.pdf')).toBeNull();
     expect(notifyError).toHaveBeenCalled();
@@ -111,7 +113,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('a picture pasted is held with no source', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeImage.mockResolvedValue(taken({ time: null, taken: null, place: null }));
     const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
     const figure = await holderOfNotebook(nb).pictureFromBlob(blob, 'pasted.png');
@@ -121,7 +123,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('words pasted from elsewhere into a note of the old shape are taken in one passage, with the page as its source', () => {
-    const nb = new Notebook();
+    const nb = new Notebook(null);
     const holder = holderOfNotebook(nb);
     const slice = new Slice(
       doc.create(null, [
@@ -151,7 +153,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('what comes from a text of Glaukopis, or holds no words, goes in as it is', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const holder = holderOfNotebook(nb);
     const words = new Slice(
       doc.create(null, [paragraph.create(null, bodySchema.text('mine'))]).content,
@@ -170,7 +172,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('words that carry a passage already keep theirs', () => {
-    const nb = new Notebook();
+    const nb = new Notebook(null);
     const holder = holderOfNotebook(nb);
     const old = bodySchema.marks.taken.create({ passage: 'OLD' });
     const slice = new Slice(
@@ -192,7 +194,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('words pasted from elsewhere into a text snippet carry no mark, and the page is a source of the snippet', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const holder = holderOfNotebook(nb);
     const id = nb.addTextSnippet({ name: 'Iliad' });
     const slice = new Slice(
@@ -211,7 +213,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('a picture among what is pasted into a text snippet is an image snippet beside it, and a file is left out', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const holder = holderOfNotebook(nb);
     const id = nb.addTextSnippet({ name: 'Owls', at: { x: 10, y: 20 } });
     const figure = bodySchema.nodes.figure.create({
@@ -236,7 +238,7 @@ describe('the notebook as the holder of its texts', () => {
   });
 
   it('a picture put into a text snippet lies after it in its stack, with the source of its file, in one step of undo', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const holder = holderOfNotebook(nb);
     const id = nb.addTextSnippet({ name: 'Owls' });
     const next = nb.addTextSnippet({ name: 'Next' });

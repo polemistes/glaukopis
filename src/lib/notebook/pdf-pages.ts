@@ -14,7 +14,7 @@ import type { PdfPage, PdfPages } from '$lib/api/notebook';
 import { t } from '$lib/i18n';
 import { aboutOfFile } from './collecting';
 import { referenceChosen, sourceOf } from './from-file';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { figureOf, holdTaken } from './taking';
 import { aboutOf } from './whence.svelte';
 
@@ -49,7 +49,7 @@ export interface StackMade {
  * to show.
  */
 export function stackOfPages(
-  notebook: Notebook,
+  notebook: SnippetTree,
   made: PdfPages,
   pdf: Pick<FileView, 'hash' | 'name' | 'references'>,
   box: string,

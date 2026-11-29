@@ -26,7 +26,7 @@ import { dialogs } from '$lib/library/references.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { newId } from '$lib/util/id';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import type { SnippetRecord } from './model/types';
 import { stackName } from './page.svelte';
 import { pixelSnippetsIn } from './reading.svelte';
@@ -36,7 +36,7 @@ import { pixelSnippetsIn } from './reading.svelte';
  * depth, in the order they are read, no drawing among them; none where the
  * snippet lies in no stack.
  */
-export function imagesOfStackOf(notebook: Notebook, id: string): SnippetRecord[] {
+export function imagesOfStackOf(notebook: SnippetTree, id: string): SnippetRecord[] {
   const stack = notebook.snippets.get(id)?.in;
   return stack ? pixelSnippetsIn(notebook, [stack]) : [];
 }
@@ -57,7 +57,7 @@ class EditAll {
    * and replaces the picture of each snippet in one step of undo. None where
    * it was stopped or failed, and nothing is changed then.
    */
-  async run(notebook: Notebook, snippet: string, edit: Edit): Promise<EditedAll | null> {
+  async run(notebook: SnippetTree, snippet: string, edit: Edit): Promise<EditedAll | null> {
     const stack = notebook.snippets.get(snippet)?.in;
     const images = imagesOfStackOf(notebook, snippet);
     if (!stack || !images.length || dialogs.working) return null;

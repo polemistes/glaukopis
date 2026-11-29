@@ -34,7 +34,7 @@
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
   import { FIRST_BOX } from './model/boxes';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import { cleanTag } from './model/tags';
   import type { BoxRecord, StackRecord } from './model/types';
   import { boxName, dropBefore, renamedTag, stackName, toggledTag } from './page.svelte';
@@ -44,7 +44,7 @@
   const BOX_DRAGGED = 'notebook-box';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     /** The box in view; null for all snippets. */
     box: string | null;
     /** The tags that are on. */

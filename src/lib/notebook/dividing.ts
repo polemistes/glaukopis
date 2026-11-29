@@ -13,7 +13,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { Selection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { bodySchema } from '$lib/editor/schema';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 /** Whether a document of a text holds nothing but empty paragraphs. */
 function holdsNothing(doc: PMNode): boolean {
@@ -44,7 +44,12 @@ function textOf(content: PMNode['content']): PMNode | null {
 }
 
 /** A new snippet of what is given, beside the old, and what it holds cut from the old by `cut`: one step of undo. */
-function divide(notebook: Notebook, snippet: string, text: PMNode, cut: () => void): string | null {
+function divide(
+  notebook: SnippetTree,
+  snippet: string,
+  text: PMNode,
+  cut: () => void,
+): string | null {
   const old = notebook.snippet(snippet);
   if (!old) return null;
   notebook.checkpoint();
@@ -71,7 +76,7 @@ function divide(notebook: Notebook, snippet: string, text: PMNode, cut: () => vo
  * the very end, or where either side would hold nothing. Gives the id of
  * the new snippet.
  */
-export function divideAt(notebook: Notebook, snippet: string, view: EditorView): string | null {
+export function divideAt(notebook: SnippetTree, snippet: string, view: EditorView): string | null {
   const { state } = view;
   const { doc } = state;
   const $at = state.selection.$head;
@@ -99,7 +104,7 @@ export function divideAt(notebook: Notebook, snippet: string, view: EditorView):
  * from the old. Nothing where nothing is selected, or what is selected
  * holds nothing. Gives the id of the new snippet.
  */
-export function liftOut(notebook: Notebook, snippet: string, view: EditorView): string | null {
+export function liftOut(notebook: SnippetTree, snippet: string, view: EditorView): string | null {
   const { state } = view;
   const { from, to, empty } = state.selection;
   if (empty) return null;

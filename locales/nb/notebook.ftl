@@ -15,6 +15,9 @@ notebook-empty = Ingen snutter ennå
 notebook-unreadable = Snuttene kunne ikke leses
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Snuttene er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne dem.
+# Shown in place of the snippets the first time they are opened in this version, while a round of the synchronization is waited for, so that they are made into elements from what the other computers wrote.
+notebook-waiting = Venter på de andre datamaskinene dine
+notebook-waiting-open = Åpne uten å vente
 notebook-nothing-found = Fant ingen snutter
 notebook-empty-note = Tom snutt
 notebook-stack = Bunke

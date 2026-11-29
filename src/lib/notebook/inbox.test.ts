@@ -1,4 +1,5 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { InboxItem, InboxPart, NotebookFile } from '$lib/api/notebook';
@@ -9,7 +10,7 @@ vi.mock('$lib/api/notebook', () => ({ notebookTakeFiles: vi.fn(), notebookTakeIm
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));
 
 const { snippetsOfInbox, madeOfInbox, addressAlone, cleanHtml } = await import('./inbox');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 const PNG = 'e'.repeat(64);
 
@@ -54,7 +55,7 @@ const item = (over: Partial<InboxItem>): InboxItem => ({
   ...over,
 });
 
-type Book = InstanceType<typeof Notebook>;
+type Book = InstanceType<typeof SnippetTree>;
 
 const docOf = (nb: Book, id: string) => {
   const node = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);
@@ -79,7 +80,7 @@ const timeName = (when: string) => nameFor(when);
 
 describe('things the plugin handed over, made snippets', () => {
   it('a selection is a text snippet named by its time, its words and links with the page as its source', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       item({
         text: 'The owl was hers. See more.',
@@ -115,11 +116,11 @@ describe('things the plugin handed over, made snippets', () => {
       title: 'The owl of Athena',
       read: '2026-11-15T12:00:00.000Z',
     });
-    expect(nb.ySnippets.get(id)!.get('kind')).toBe('text');
+    expect(nb.snippet(id)!.kind).toBe('text');
   });
 
   it('what the page says of itself is known of what was taken from it, an address only where it is one of the web', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [selected, imaged] = snippetsOfInbox(nb, [
       item({
         text: 'The owl was hers.',
@@ -162,7 +163,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('an image keeps its own address, what it says it shows and its caption', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       item({
         kind: 'image',
@@ -181,7 +182,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('the cuts of one marked area lie in one stack named by the page, made at the second and added to after', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const cut = (id: string, series: string, when: string) =>
       item({
         id,
@@ -226,7 +227,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('a stack of a series taken apart is not gathered again: a later cut begins anew', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const cut = (id: string) =>
       item({ id, kind: 'region', title: 'Plates', image: picture, series: 'area-1' });
     const [, stack] = snippetsOfInbox(nb, [cut('one'), cut('two')]);
@@ -243,7 +244,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('a page whole is a stack named by its title of its texts and images in their order', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const part = (over: Partial<InboxPart>): InboxPart => ({
       kind: 'text',
       name: '',
@@ -307,7 +308,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('a page whole of one part is a snippet alone, named by the page, and of none its text as before', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const one: InboxPart = {
       kind: 'text',
       name: 'Owls',
@@ -335,7 +336,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('a page is a text snippet of its text, named by its title', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       item({
         kind: 'page',
@@ -358,7 +359,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('where there is no HTML, the lines of the text are the paragraphs, and its first reading', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [item({ kind: 'page', text: ' First line \n\nSecond ' })]);
     expect(docOf(nb, id).content.content.map((p) => p.textContent)).toEqual([
       'First line',
@@ -368,7 +369,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('HTML that holds no words gives way to the text', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       item({ html: '<script>x()</script><img src="a.png">', text: 'words' }),
     ]);
@@ -376,7 +377,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('an image is an image snippet, held with the page as its source, with what it says it shows', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       item({
         kind: 'image',
@@ -392,7 +393,7 @@ describe('things the plugin handed over, made snippets', () => {
       name: 'owl.png',
       alt: 'A little owl',
     });
-    expect(nb.fragment(id)).toBeNull();
+    expect(nb.snippet(id)!.kind).toBe('image');
     const source = nb.files.get(PNG)!.source!;
     expect(nb.sources.get(source)).toMatchObject({
       sort: 'web',
@@ -407,7 +408,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('a part of a page is an image snippet cut as an area, and an image that did not come makes none', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ids = snippetsOfInbox(nb, [
       item({ kind: 'region', image: picture }),
       item({ kind: 'image', image: null }),
@@ -418,7 +419,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('things from one page share its source; all of them are one step of undo, the last on top', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ids = snippetsOfInbox(nb, [
       item({ text: 'one', when: '2026-11-15T12:00:00.000Z' }),
       item({ text: 'two', when: '2026-11-15T12:00:01.000Z' }),
@@ -433,7 +434,7 @@ describe('things the plugin handed over, made snippets', () => {
   });
 
   it('two things of one second are told apart by a number after the time', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ids = snippetsOfInbox(nb, [
       item({ text: 'one', when: '2026-11-15T12:00:00.100Z' }),
       item({ text: 'two', when: '2026-11-15T12:00:00.200Z' }),
@@ -445,7 +446,7 @@ describe('things the plugin handed over, made snippets', () => {
 
 describe('where what arrives lies', () => {
   it('in the first box, and in the box that receives once one is made that', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [first] = snippetsOfInbox(nb, [item({ text: 'one' })]);
     expect(nb.snippet(first)!.box).toBe(nb.boxes[0].id);
     const box = nb.addBox('From outside');
@@ -508,7 +509,7 @@ describe('a snippet written in a window of its own', () => {
     });
 
   it('of words alone is a text snippet named by its time, with no source and no first reading, its text as it was written', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [snippet()]);
     const made = nb.snippet(id)!;
     expect(made.kind).toBe('text');
@@ -534,7 +535,7 @@ describe('a snippet written in a window of its own', () => {
   });
 
   it('with pictures is a stack named by its time, of its texts and its pictures in their order, each named after it', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const SECOND = 'c'.repeat(64);
     const another: NotebookFile = {
       ...picture,
@@ -584,7 +585,7 @@ describe('a snippet written in a window of its own', () => {
   });
 
   it('of one picture alone is an image snippet, and a file that is neither goes to Files', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const others = vi.fn();
     const [id] = snippetsOfInbox(
       nb,
@@ -604,7 +605,7 @@ describe('a snippet written in a window of its own', () => {
       file: view(PNG, 'scan.png'),
       shown: { ...view(SHOWN, 'scan-shown.jpg'), madeFrom: PNG },
     };
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       snippet({
         doc: { type: 'doc', content: [{ ...owl, attrs: { ...owl.attrs } }] },
@@ -620,7 +621,7 @@ describe('a snippet written in a window of its own', () => {
   });
 
   it('what the window does not make is left out: a citation, a note, a formula, a mark of its own', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const harmful = {
       type: 'doc',
       content: [
@@ -667,7 +668,7 @@ describe('a snippet written in a window of its own', () => {
 
   it('a text that is no document falls back to its words, and then its pictures, a stack of them', () => {
     for (const doc of [null, 'words', { type: 'doc', content: 'no list' }, { type: 'table' }, []]) {
-      const nb = new Notebook();
+      const nb = treeKeptNowhere();
       const others = vi.fn();
       const [id] = snippetsOfInbox(
         nb,
@@ -702,7 +703,7 @@ describe('HTML that tries to do harm', () => {
   it('nothing of it survives: no script, no handler, no link that runs, nothing forged', () => {
     const steal = vi.fn();
     (globalThis as { steal?: unknown }).steal = steal;
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [item({ html: harm })]);
     const doc = docOf(nb, id);
     const all = json(nb, id);
@@ -776,7 +777,7 @@ describe('what another app handed over on a phone', () => {
     });
 
   it('words are a text snippet with no source, named by the time, its first reading the words', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [shared({ text: 'First line\n\nSecond line\r\nThird' })]);
     const snippet = nb.snippet(id)!;
     expect(snippet.kind).toBe('text');
@@ -802,7 +803,7 @@ describe('what another app handed over on a phone', () => {
       'A name the app gave rightly',
       'The owl of Athena',
     ]) {
-      const nb = new Notebook();
+      const nb = treeKeptNowhere();
       const [id] = snippetsOfInbox(nb, [shared({ text: 'Some words', title: subject })]);
       expect(nb.snippet(id)!.name).toBe(timeName('2026-11-23T08:00:00Z'));
       expect(json(nb, id)).not.toContain(subject.trim());
@@ -811,14 +812,14 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('words within straight quotation marks keep them, as Chrome hands a selection over', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [shared({ text: '"select"', title: 'Including link: ' })]);
     expect(docOf(nb, id).textContent).toBe('"select"');
     expect(nb.snippet(id)!.first).toBe('"select"');
   });
 
   it('an address alone is a text snippet whose text is the address and whose source is the page, named by the subject', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       shared({ text: 'https://example.org/owls/athena', title: 'The owl of Athena' }),
     ]);
@@ -839,7 +840,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('an address alone with no subject is named by the time, and its source has no title', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [shared({ text: 'https://example.org/owls', title: '  ' })]);
     const snippet = nb.snippet(id)!;
     expect(snippet.name).toBe(timeName('2026-11-23T08:00:00Z'));
@@ -851,7 +852,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('two things of one address in one taking share their source', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ids = snippetsOfInbox(nb, [
       shared({ id: 'one', text: 'https://example.org/owls', title: 'Owls' }),
       shared({ id: 'two', text: 'https://example.org/owls', title: 'Owls again' }),
@@ -871,7 +872,7 @@ describe('what another app handed over on a phone', () => {
       'javascript:alert(1)',
       'example.org/owls',
     ]) {
-      const nb = new Notebook();
+      const nb = treeKeptNowhere();
       const [id] = snippetsOfInbox(nb, [shared({ text, title: 'A subject' })]);
       expect(nb.snippet(id)!.name, text).not.toBe('A subject');
       expect(nb.snippet(id)!.sources, text).toEqual([]);
@@ -880,7 +881,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('an address with a file beside it is words, and the file goes to Files', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const others = vi.fn();
     const [id] = snippetsOfInbox(
       nb,
@@ -897,7 +898,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('a picture alone is an image snippet with itself as its source, named and timed by when it was taken, with what the photograph says of itself', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       shared({ title: 'Photo from the app', files: [photograph] }),
     ]);
@@ -925,7 +926,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('words and pictures are a stack named by the time, the words first, and a file that is neither goes to Files', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const SECOND = 'c'.repeat(64);
     const another: NotebookFile = {
       ...photograph,
@@ -966,7 +967,7 @@ describe('what another app handed over on a phone', () => {
       file: view(PHOTO, 'scan.tiff'),
       shown: { ...view(SHOWN, 'scan.png'), madeFrom: PHOTO },
     };
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [shared({ files: [tiff] })]);
     expect(nb.snippet(id)!.image).toMatchObject({ hash: SHOWN, name: 'scan.png' });
     expect(nb.files.get(SHOWN)).toMatchObject({ madeFrom: PHOTO });
@@ -974,7 +975,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('the HTML and the document a thing says are not read', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
       shared({
         text: 'plain words',
@@ -990,7 +991,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('a thing with no words and no file makes nothing, a subject alone among them, and a file alone only goes to Files', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const others = vi.fn();
     const ids = snippetsOfInbox(
       nb,
@@ -1010,7 +1011,7 @@ describe('what another app handed over on a phone', () => {
   });
 
   it('is a snippet for each thing, in the box that receives, all in one step of undo', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('From outside');
     nb.receiveIn(box);
     const ids = snippetsOfInbox(nb, [
@@ -1033,10 +1034,10 @@ describe('what is known of what came in', () => {
     settings.value.lastName = 'Athena';
     settings.value.contactEmail = 'pallas@example.org';
     try {
-      const nb = new Notebook();
+      const nb = treeKeptNowhere();
       const [id] = snippetsOfInbox(nb, [item({ text: 'one' })]);
       expect(nb.snippet(id)!.about).toEqual({ way: 'selection', writer: 'Pallas Athena' });
-      expect(JSON.stringify(nb.ySnippets.get(id)!.toJSON())).not.toContain('example.org');
+      expect(JSON.stringify(nb.project.yNodes.get(id)!.toJSON())).not.toContain('example.org');
     } finally {
       settings.value.firstName = '';
       settings.value.lastName = '';
@@ -1075,7 +1076,7 @@ describe('the address words are, where they are one and nothing else', () => {
 
 describe('the snippets made of the inbox, each with its thing', () => {
   it('are given in the order of the things, one for each thing that became a snippet, of every kind', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const made = madeOfInbox(nb, [
       item({ id: 'a', kind: 'selection', text: 'one' }),
       item({ id: 'b', kind: 'page', text: 'two' }),
@@ -1096,11 +1097,11 @@ describe('the snippets made of the inbox, each with its thing', () => {
   });
 
   it('are none where there is nothing, and snippetsOfInbox gives the snippets of them', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     expect(madeOfInbox(nb, [])).toEqual([]);
     const things = [item({ id: 'x', text: 'one' }), item({ id: 'y', text: 'two' })];
     const made = madeOfInbox(nb, things);
     expect(made.map((m) => m.thing)).toEqual(['x', 'y']);
-    expect(snippetsOfInbox(new Notebook(), things).length).toBe(made.length);
+    expect(snippetsOfInbox(treeKeptNowhere(), things).length).toBe(made.length);
   });
 });

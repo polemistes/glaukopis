@@ -26,7 +26,7 @@ import { router } from '$lib/state/router.svelte';
 import { notify, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import type { Block } from '$lib/project/model/text';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { eachBlock, eachInline } from './model/pieces';
 import type { SnippetRecord } from './model/types';
 import { blocksOfSnippet, plainBlocks } from './out';
@@ -35,7 +35,7 @@ import { imageReading, imagesOf, snippetsIn, type ReadingNow } from './reading.s
 import { aboutOf } from './whence.svelte';
 
 /** The image snippets among the snippets and stacks given, at every depth, in the order they are read, each once. */
-export function imageSnippetsIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
+export function imageSnippetsIn(notebook: SnippetTree, ids: readonly string[]): SnippetRecord[] {
   return snippetsIn(notebook, ids).filter((s) => s.kind === 'image' && s.image);
 }
 
@@ -60,13 +60,13 @@ function holdsWords(blocks: Block[]): boolean {
  * left out: its words are already under that image's page. A text read from
  * an image that is not among them is kept, as is any other.
  */
-export function bookItemsIn(notebook: Notebook, ids: readonly string[]): BookItem[] {
+export function bookItemsIn(notebook: SnippetTree, ids: readonly string[]): BookItem[] {
   return bookPartsIn(notebook, ids).map((part) => part.item);
 }
 
 /** What a PDF of the snippets and stacks given is made of (`bookItemsIn`), each item with the snippet it is made of. */
 function bookPartsIn(
-  notebook: Notebook,
+  notebook: SnippetTree,
   ids: readonly string[],
 ): { snippet: SnippetRecord; item: BookItem }[] {
   const snippets = snippetsIn(notebook, ids);
@@ -86,7 +86,7 @@ function bookPartsIn(
 }
 
 /** The words read in the image of an image snippet, trimmed; empty where none were read, or it has not been read. */
-function wordsOf(notebook: Notebook, snippet: SnippetRecord): string {
+function wordsOf(notebook: SnippetTree, snippet: SnippetRecord): string {
   return snippet.image ? (notebook.files.get(snippet.image.hash)?.text?.trim() ?? '') : '';
 }
 
@@ -97,7 +97,7 @@ function wordsOf(notebook: Notebook, snippet: SnippetRecord): string {
  * beside its card where it lies loose. One step of undo. Gives the ids of
  * the text snippets made, in the order of the images.
  */
-export function textOfImages(notebook: Notebook, images: readonly SnippetRecord[]): string[] {
+export function textOfImages(notebook: SnippetTree, images: readonly SnippetRecord[]): string[] {
   const read = images.flatMap((image) => {
     const words = wordsOf(notebook, image);
     return words ? [{ image, words }] : [];
@@ -128,7 +128,7 @@ export function textOfImages(notebook: Notebook, images: readonly SnippetRecord[
  * (`textOfImages`). Nothing is made where the reading was stopped. Gives
  * the ids of the text snippets made.
  */
-export async function makeTextOf(notebook: Notebook, ids: readonly string[]): Promise<string[]> {
+export async function makeTextOf(notebook: SnippetTree, ids: readonly string[]): Promise<string[]> {
   const unread = imagesOf(
     imageSnippetsIn(notebook, ids).filter(
       (s) => s.image && notebook.files.get(s.image.hash)?.text === undefined,
@@ -149,7 +149,10 @@ export async function makeTextOf(notebook: Notebook, ids: readonly string[]): Pr
  * one has, which is a reference of the library. None where they have no
  * source in common, or none of those is a reference.
  */
-export function referenceOf(notebook: Notebook, images: readonly SnippetRecord[]): string | null {
+export function referenceOf(
+  notebook: SnippetTree,
+  images: readonly SnippetRecord[],
+): string | null {
   let common: string[] | null = null;
   for (const image of images) {
     const own = image.sources.filter((s): s is string => s !== null);
@@ -204,7 +207,7 @@ class BookMaking {
   }
 
   /** Makes a PDF of the snippets of a stack; gives what came of it, none where nothing was made. */
-  async make(notebook: Notebook, stack: string): Promise<MadeBook | null> {
+  async make(notebook: SnippetTree, stack: string): Promise<MadeBook | null> {
     const record = notebook.stacks.get(stack);
     if (!record || this.busy || imageReading.busy) return null;
     const parts = bookPartsIn(notebook, [stack]);

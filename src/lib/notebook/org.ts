@@ -32,7 +32,7 @@ import { headlineSign } from '$lib/org/escape';
 import { writeBlocks } from '$lib/org/write';
 import type { Block, Inline } from '$lib/project/model/text';
 import { FIRST_BOX } from './model/boxes';
-import type { Notebook } from './model/notebook.svelte';
+import type { Snippets } from './tree/snippets.svelte';
 import { eachBlock, firstFileName } from './model/pieces';
 import type { SnippetRecord, Piece, Source, StackRecord, Went } from './model/types';
 import { sourceLabel } from './sources';
@@ -106,7 +106,7 @@ function fileName(name: string, hash: string, taken: Set<string>): string {
 }
 
 /** The whole notebook as one Org text, with the pictures and the files to be written beside it. */
-export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWords()): NotebookOrg {
+export function orgOfNotebook(notebook: Snippets, words: OrgWords = interfaceWords()): NotebookOrg {
   const pictures = new Set<string>();
   const files = new Map<string, string>();
   const takenNames = new Set<string>();
@@ -142,11 +142,13 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
 
   /** The links of a snippet or a stack to others, as Org's links to an id, one to a line. */
   const linkLines = (id: string): string[] =>
-    notebook.linksAt(id).map((link) => {
-      const other = link.from === id ? link.to : link.from;
-      const label = oneLine(link.label);
-      return `[[id:${inLink(other)}][${inLink(calledAt(other))}]]${label ? ` ${label}` : ''}`;
-    });
+    notebook.links
+      .filter((l) => l.from === id || l.to === id)
+      .map((link) => {
+        const other = link.from === id ? link.to : link.from;
+        const label = oneLine(link.label);
+        return `[[id:${inLink(other)}][${inLink(calledAt(other))}]]${label ? ` ${label}` : ''}`;
+      });
 
   /** The line of a source: its name, with the address or the key of the reference where it has one. */
   const sourceLineOf = (id: string | null): string => {
@@ -270,9 +272,12 @@ export function orgOfNotebook(notebook: Notebook, words: OrgWords = interfaceWor
   for (const box of notebook.boxes) {
     const name = box.name || (box.id === FIRST_BOX ? words.firstBox : '');
     out.push('', `* ${headingWords(name)}`.trimEnd());
-    for (const snippet of notebook.snippetsIn(box.id))
-      if (snippet.in === null) out.push('', ...snippetLines(snippet, 2));
-    for (const stack of notebook.stacksIn(box.id)) out.push('', ...stackLines(stack, 2));
+    for (const snippet of notebook.list)
+      if (snippet.box === box.id && snippet.in === null) out.push('', ...snippetLines(snippet, 2));
+    const stacks = [...notebook.stacks.values()]
+      .filter((st) => st.box === box.id && st.in === null)
+      .sort((a, b) => (a.made === b.made ? (a.id < b.id ? 1 : -1) : a.made < b.made ? 1 : -1));
+    for (const stack of stacks) out.push('', ...stackLines(stack, 2));
   }
   return {
     org: `${out.join('\n')}\n`,

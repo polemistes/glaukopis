@@ -27,7 +27,7 @@ import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { bookItemsIn, bookMaking, imageSnippetsIn, makeTextOf } from './book.svelte';
 import { canEditImage, snippetImageEdit } from './edit-image.svelte';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
 import { imageReading, imagesIn, pixelSnippetsIn } from './reading.svelte';
@@ -50,17 +50,17 @@ export interface Actions {
 }
 
 /** Whether a stack is made of these: two or more, or one stack (which is then put in a stack of its own). */
-export function canStack(notebook: Notebook, ids: readonly string[]): boolean {
+export function canStack(notebook: SnippetTree, ids: readonly string[]): boolean {
   return ids.length > 1 || (ids.length === 1 && notebook.stacks.has(ids[0]));
 }
 
 /** Whether these are joined: two or more text snippets, and no image or stack among them. */
-export function canJoin(notebook: Notebook, ids: readonly string[]): boolean {
+export function canJoin(notebook: SnippetTree, ids: readonly string[]): boolean {
   return ids.length > 1 && ids.every((id) => notebook.snippets.get(id)?.kind === 'text');
 }
 
 /** The one stack selected, which is taken apart, opened or renamed; none where that is not what is selected. */
-export function oneStack(notebook: Notebook, ids: readonly string[]): string | null {
+export function oneStack(notebook: SnippetTree, ids: readonly string[]): string | null {
   return ids.length === 1 && notebook.stacks.has(ids[0]) ? ids[0] : null;
 }
 
@@ -69,7 +69,7 @@ export function oneStack(notebook: Notebook, ids: readonly string[]): string | n
  * what lies on the ground from the top down and from left to right, each
  * stack followed by what it holds, then what stands at its edge.
  */
-export function surfaceReadOrder(notebook: Notebook, box: string): string[] {
+export function surfaceReadOrder(notebook: SnippetTree, box: string): string[] {
   const snippets = partSnippets(notebook.list, box);
   const stacks = partStacks(notebook.stacks.values(), box);
   return surfaceOrder(
@@ -80,7 +80,7 @@ export function surfaceReadOrder(notebook: Notebook, box: string): string[] {
 }
 
 /** What the message says once these are deleted, with Undo. */
-export function deletedMessage(notebook: Notebook, ids: readonly string[]): string {
+export function deletedMessage(notebook: SnippetTree, ids: readonly string[]): string {
   const stacks = ids.filter((id) => notebook.stacks.has(id)).length;
   if (!stacks) return t('notebook-deleted', { count: ids.length });
   if (stacks === ids.length) return t('notebook-stack-deleted', { count: stacks });
@@ -88,7 +88,7 @@ export function deletedMessage(notebook: Notebook, ids: readonly string[]): stri
 }
 
 /** The menu of what is selected. */
-export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): MenuItem[] {
+export function selectedMenu(notebook: SnippetTree, ids: string[], act: Actions): MenuItem[] {
   const items: MenuItem[] = [];
   const stack = oneStack(notebook, ids);
   if (stack)

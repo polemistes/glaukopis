@@ -7,7 +7,7 @@ vi.mock('$lib/files/store.svelte', () => ({ files: { reload: vi.fn(async () => {
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));
 
 const { stackNameOf, pageName, stackOfPages } = await import('./pdf-pages');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { referenceChosen } = await import('./from-file');
 const { t } = await import('$lib/i18n');
 
@@ -82,7 +82,7 @@ describe('the names of a stack of pages and of each page', () => {
 
 describe('the pages made a stack', () => {
   it('a snippet to each page, in the order of the pages, in a stack named as the file, in the box given', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('Plates');
     const done = stackOfPages(
       nb,
@@ -109,14 +109,14 @@ describe('the pages made a stack', () => {
   });
 
   it('a page the file gives no number in print is called Page and its count', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const done = stackOfPages(nb, made([page(11), page(12)]), book(), 'first')!;
     const names = nb.stacks.get(done.stack)!.snippets.map((id) => nb.snippet(id)!.name);
     expect(names).toEqual(['Page 11', 'Page 12']);
   });
 
   it('the source is the file with the page as its place, where it belongs to no reference', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const done = stackOfPages(nb, made([page(11), page(12, { label: 'iv' })]), book(), 'first')!;
     const [one, two] = nb.stacks.get(done.stack)!.snippets.map((id) => nb.snippet(id)!);
     expect(nb.sources.get(one.sources[0]!)).toMatchObject({
@@ -130,7 +130,7 @@ describe('the pages made a stack', () => {
   });
 
   it('the source is the reference the file belongs to, with the page as its locator', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const done = stackOfPages(
       nb,
       made([page(7, { label: 'vii' })]),
@@ -146,7 +146,7 @@ describe('the pages made a stack', () => {
   });
 
   it('a file of several references gives the one chosen, else itself', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const two = [{ id: 'ref1' }, { id: 'ref2' }];
     const first = stackOfPages(nb, made([page(1)]), book(two), 'first')!;
     const alone = nb.snippet(nb.stacks.get(first.stack)!.snippets[0])!;
@@ -161,7 +161,7 @@ describe('the pages made a stack', () => {
   });
 
   it('the words a page had are the words read in its image, and are what Text of images is made of', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const done = stackOfPages(
       nb,
       made([page(1, { words: 'In the beginning\nwas the word' }), page(2)]),
@@ -175,7 +175,7 @@ describe('the pages made a stack', () => {
   });
 
   it('the words stay with the picture that is shown, where it is a turned copy of the file', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const upright = view(hashOf(90), 'Book 1.jpg');
     const one = page(1, { words: 'Words', turned: 6 });
     one.taken = { ...one.taken, shown: { ...upright, madeFrom: hashOf(1) } };
@@ -189,7 +189,7 @@ describe('the pages made a stack', () => {
   });
 
   it('the whole is one step of undo, and the words go with it', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const earlier = nb.addSnippet({ made: '2020-01-01T00:00:00.000Z' });
     nb.checkpoint();
     stackOfPages(nb, made([page(1, { words: 'Words' }), page(2), page(3)]), book(), 'first');
@@ -205,7 +205,7 @@ describe('the pages made a stack', () => {
   });
 
   it('pages that could not be drawn, or have no picture to show, are said, and nothing is made where none has one', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const bare = page(2);
     bare.taken = { ...bare.taken, shown: null };
     const done = stackOfPages(nb, made([page(1), bare], [3, 4]), book(), 'first')!;
@@ -216,7 +216,7 @@ describe('the pages made a stack', () => {
   });
 
   it('a stack of hundreds of pages is made at once', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const started = performance.now();
     const pages = Array.from({ length: 600 }, (_, i) => page(i + 1));
     const done = stackOfPages(nb, made(pages), book(), 'first')!;

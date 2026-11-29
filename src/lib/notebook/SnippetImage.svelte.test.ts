@@ -18,7 +18,7 @@ vi.mock('$lib/state/router.svelte', () => ({
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: SnippetImage } = await import('./SnippetImage.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { snippetImageEdit } = await import('./edit-image.svelte');
 const { showFile } = await import('$lib/viewer/show');
 
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 function setUp(extension: string) {
-  const notebook = new Notebook();
+  const notebook = treeKeptNowhere();
   const id = notebook.addImageSnippet({
     hash: 'a'.repeat(64),
     extension,

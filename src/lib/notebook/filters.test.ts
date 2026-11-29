@@ -12,7 +12,7 @@ import {
   type FilterContext,
   type SnippetFilters,
 } from './filters';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere } from './tree/snippets.svelte';
 import type { SnippetRecord, Source } from './model/types';
 
 const HASH = 'a'.repeat(64);
@@ -190,7 +190,7 @@ describe('what passes', () => {
   });
 
   it('holds with the snippets of a notebook as it reads them', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const pictured = nb.addImageSnippet(
       { hash: HASH, name: 'owl.png', extension: 'png' },
       { seen: false, sources: [nb.addSource({ sort: 'file', name: 'owl.png' })] },

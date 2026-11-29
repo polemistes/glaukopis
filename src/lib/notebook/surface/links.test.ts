@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { associationMenu } from '$lib/project/associations';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { Notebook } from '../model/notebook.svelte';
+import { treeKeptNowhere } from '../tree/snippets.svelte';
 import { cardBox } from './geometry';
 import { linkBeingDrawn, linksDrawn, notebookLinkHolder, snippetCalled } from './links';
 
@@ -51,7 +51,7 @@ describe('the links of a surface', () => {
 
 describe('the notebook as what holds the links', () => {
   it('names an end by the name of its snippet, or how it begins', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'Owls' });
     const b = nb.addSnippet();
     nb.addText(b, 'The grey-eyed goddess');
@@ -62,7 +62,7 @@ describe('the notebook as what holds the links', () => {
   });
 
   it('answers the menu of an association, each change one step of undo', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'Owls' });
     const b = nb.addSnippet({ name: 'Athens' });
     nb.checkpoint();

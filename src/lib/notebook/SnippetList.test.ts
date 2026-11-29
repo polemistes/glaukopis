@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 // The list is mounted and its selection changed under it, so with the
 // browser's Svelte: the tests otherwise run with the server's, in which
@@ -21,7 +22,7 @@ vi.mock('$lib/figures/pictures.svelte', () => ({
 const { flushSync, mount, unmount } = await import('svelte');
 const { SvelteSet } = await import('svelte/reactivity');
 const { listRows } = await import('./list-rows');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { SnippetSelection } = await import('./page.svelte');
 const { default: SnippetList } = await import('./SnippetList.svelte');
 
@@ -45,7 +46,7 @@ afterEach(() => {
   done = () => {};
 });
 
-function setUp(notebook: InstanceType<typeof Notebook>, height = 600, flat = false) {
+function setUp(notebook: InstanceType<typeof SnippetTree>, height = 600, flat = false) {
   const target = document.createElement('div');
   document.body.append(target);
   const selection = new SnippetSelection();
@@ -88,7 +89,7 @@ function setUp(notebook: InstanceType<typeof Notebook>, height = 600, flat = fal
 
 describe('the list of snippets', () => {
   it('shows each snippet by its name, else how it begins, else as an empty snippet, newest first', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const words = nb.addSnippet({ made: '2026-11-13T10:00:00Z' });
     nb.addText(words, 'Grey-eyed Athena.');
     nb.addSnippet({ made: '2026-11-14T10:00:00Z' });
@@ -101,7 +102,7 @@ describe('the list of snippets', () => {
   });
 
   it('chooses by a press and the keys, selects more with Ctrl and Shift, and deletes what is selected', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ids = [1, 2, 3, 4].map((n) =>
       nb.addSnippet({ name: `Note ${n}`, made: `2026-11-1${n}T10:00:00Z` }),
     );
@@ -126,7 +127,7 @@ describe('the list of snippets', () => {
   });
 
   it('draws only the rows in view of a long list', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     nb.transact(() => {
       for (let i = 0; i < 2000; i++)
         nb.addSnippet({
@@ -140,7 +141,7 @@ describe('the list of snippets', () => {
   });
 
   it('shows a stack as a row with its name and count, opened and closed where it stands, what it holds set in', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'A', made: '2026-11-11T10:00:00Z' });
     const b = nb.addSnippet({ name: 'B', made: '2026-11-12T10:00:00Z' });
     const loose = nb.addSnippet({ name: 'Loose', made: '2026-11-13T10:00:00Z' });
@@ -173,7 +174,7 @@ describe('the list of snippets', () => {
   });
 
   it('is flat where it is searched or filtered, each snippet saying the stack it lies in', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'A', made: '2026-11-11T10:00:00Z' });
     nb.addSnippet({ name: 'Loose', made: '2026-11-13T10:00:00Z' });
     const stack = nb.stack([a])!;

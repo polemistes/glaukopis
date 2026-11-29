@@ -21,7 +21,7 @@ import { blockElements, sayFormOf } from '$lib/project/model/blocks';
 import { inlineText, type Block, type FigureBlock } from '$lib/project/model/text';
 import { aboutOfFile, forFiles, putInFiles, type ForFiles } from './collecting';
 import { cleanBoxName } from './model/boxes';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { eachBlock } from './model/pieces';
 import type { About } from './model/types';
 import { figureOf, holdTaken } from './taking';
@@ -156,7 +156,7 @@ function wordsOfBlocks(blocks: Block[]): string {
 }
 
 /** Writes what was read of a run of a note into the text of its snippet, in place of the empty paragraph it was made with. */
-function writeText(notebook: Notebook, id: string, blocks: Block[]) {
+function writeText(notebook: SnippetTree, id: string, blocks: Block[]) {
   const fragment = notebook.fragment(id);
   if (!fragment) return;
   const elements = blockElements(blocks);
@@ -168,7 +168,7 @@ function writeText(notebook: Notebook, id: string, blocks: Block[]) {
 
 /** What every snippet made of one note is made with. */
 interface OfNote {
-  notebook: Notebook;
+  notebook: SnippetTree;
   note: ReadNote;
   box: string;
   made: string;
@@ -266,7 +266,7 @@ function madeOfNote(of: OfNote, { note, parts, files }: Parted): string {
  * nothing where no note read becomes anything in Snippets.
  */
 export function snippetsOfRead(
-  notebook: Notebook,
+  notebook: SnippetTree,
   read: ReadNotes,
   name: string,
   kind: NotesKind = 'markdown',

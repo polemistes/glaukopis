@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FileView, Fold } from '$lib/api/files';
 import type { ImageFold, ImageSplit } from '$lib/api/splitting';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 import { pixelSnippetsIn } from './reading.svelte';
 import {
   angleOf,
@@ -39,7 +39,7 @@ const found = (
 
 /** A notebook with a stack of image snippets named by their pages, and the source of the book. */
 function withBook(count = 4) {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const source = nb.addSource({ sort: 'file', name: 'Book.pdf', locator: '1' });
   const ids = Array.from({ length: count }, (_, i) => {
     nb.holdFile({ hash: hashOf(i + 1), name: `Book ${i + 1}.jpg`, extension: 'jpg' }, source);
@@ -186,7 +186,7 @@ describe('the new stack', () => {
   });
 
   /** The cards of a stack of four: the second is a cover, not to be split. */
-  function fourCards(nb: Notebook, ids: string[]): SplitCard[] {
+  function fourCards(nb: SnippetTree, ids: string[]): SplitCard[] {
     return ids.map((id, i) =>
       cardOf(nb.snippet(id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46))),
     );
@@ -363,8 +363,11 @@ describe('the new stack', () => {
     expect(newStackName(nb, [stack])).toBe('Book (pages)');
     expect(newStackName(nb, [ids[0]])).toBe('Pages');
     expect(newStackName(nb, ids)).toBe('Pages');
-    const unnamed = nb.addStack({});
-    nb.layInStack(unnamed, []);
+    const unnamed = nb.transact(() => {
+      const made = nb.addStack({});
+      nb.layInStack(made, [nb.addTextSnippet({})]);
+      return made;
+    });
     expect(newStackName(nb, [unnamed])).toMatch(/\(pages\)$/);
   });
 });

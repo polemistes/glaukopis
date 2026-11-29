@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { listRows } from './list-rows';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere } from './tree/snippets.svelte';
 
 describe('the rows of the list of snippets', () => {
   it('stand the loose snippets and the stacks of the box together, newest first, an open stack followed by what it holds', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('Other');
     const a = nb.addSnippet({ name: 'A', made: '2026-01-01T00:00:00Z' });
     const b = nb.addSnippet({ name: 'B', made: '2026-01-02T00:00:00Z' });
@@ -37,7 +37,7 @@ describe('the rows of the list of snippets', () => {
   });
 
   it('sorted by name stand the snippets and stacks at the top by name, the numbers in names as numbers, what a stack holds in its order', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ten = nb.addTextSnippet({ name: 'Owl 10', made: '2026-01-01T00:00:00Z' });
     const nine = nb.addTextSnippet({ name: 'Owl 9', made: '2026-01-02T00:00:00Z' });
     const z = nb.addTextSnippet({ name: 'Zeus', made: '2026-01-03T00:00:00Z' });

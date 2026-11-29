@@ -15,6 +15,9 @@ notebook-empty = No snippets yet
 notebook-unreadable = The snippets could not be read
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.
+# Shown in place of the snippets the first time they are opened in this version, while a round of the synchronization is waited for, so that they are made into elements from what the other computers wrote.
+notebook-waiting = Waiting for your other computers
+notebook-waiting-open = Open without waiting
 notebook-nothing-found = No snippets found
 notebook-empty-note = Empty snippet
 # What a stack is called that has no name.

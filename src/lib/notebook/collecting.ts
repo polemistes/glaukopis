@@ -16,7 +16,7 @@ import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
-import type { Notebook } from './model/notebook.svelte';
+import type { Snippets } from './tree/snippets.svelte';
 import type { About } from './model/types';
 
 /** What the core read of an image taken in as a file, as what is known of its snippet keeps it. */
@@ -74,7 +74,7 @@ export function wordsOfDoc(doc: PMNode): string {
 }
 
 /** Writes paragraphs into a text snippet just made, in the place of the empty one it was made with. */
-export function writeParagraphs(notebook: Notebook, snippet: string, paragraphs: PMNode[]) {
+export function writeParagraphs(notebook: Snippets, snippet: string, paragraphs: PMNode[]) {
   if (!paragraphs.length) return;
   notebook.fillFrom(snippet, bodySchema.topNodeType.create(null, Fragment.from(paragraphs)));
 }

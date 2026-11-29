@@ -1,4 +1,5 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile, ReadNote, ReadNotes } from '$lib/api/notebook';
@@ -9,10 +10,10 @@ vi.mock('$lib/api/notebook', () => ({ notebookTakeFiles: vi.fn(), notebookTakeIm
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));
 
 const { snippetsOfRead, freeBoxName } = await import('./importing');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { FIRST_BOX } = await import('./model/boxes');
 
-type Book = InstanceType<typeof Notebook>;
+type Book = InstanceType<typeof SnippetTree>;
 
 const PNG = 'a'.repeat(64);
 const PDF = 'b'.repeat(64);
@@ -122,7 +123,7 @@ const byName = (nb: Book, name: string) => [...nb.snippets.values()].find((n) =>
 
 describe('notes read from another program, made snippets', () => {
   it('makes a box named after what was imported, with what each note became, not placed and not looked at', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const made = snippetsOfRead(nb, three(), 'Vault', 'obsidian', vi.fn())!;
     expect(made.snippets).toHaveLength(3);
     const box = nb.boxes.find((b) => b.id === made.box)!;
@@ -141,18 +142,18 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('says of each that it came by import, and from which program', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const made = snippetsOfRead(nb, three(), 'Vault', 'joplin', vi.fn())!;
     expect(nb.snippet(made.snippets[0])!.about).toEqual({ way: 'import', program: 'Joplin' });
     const parts = nb.stacks.get(made.snippets[1])!.snippets.map((s) => nb.snippet(s)!);
     expect(parts.every((p) => p.about.way === 'import' && p.about.program === 'Joplin')).toBe(true);
-    const keep = new Notebook();
+    const keep = treeKeptNowhere();
     const [one] = snippetsOfRead(keep, three(), 'Keep', 'keep', vi.fn())!.snippets;
     expect(keep.snippet(one)!.about.program).toBe('Google Keep');
   });
 
   it('keeps when a note was made, and of those that say none, each after the one before', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
     const athena = nb.snippet(made.snippets[0])!;
     const owl = nb.stacks.get(made.snippets[1])!;
@@ -163,7 +164,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('cleans the tags as the notebook cleans them, and gives them to each snippet of a stack', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const read = three();
     read.notes[1].tags = ['birds'];
     const made = snippetsOfRead(nb, read, 'Vault', 'markdown', vi.fn())!;
@@ -177,7 +178,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('gives a note clipped from a page that page as its source and keeps how its words first read; another is the writer’s own', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
     const athena = nb.snippet(made.snippets[0])!;
     expect(athena.kind).toBe('text');
@@ -198,7 +199,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('a note of text and a picture is a stack named as the note, of its text and its picture in order, each named as the note with its number; its other file goes to Files in a folder named as the import', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const others = vi.fn();
     const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', others)!;
     const stack = nb.stacks.get(made.snippets[1])!;
@@ -226,7 +227,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('a note of one picture alone is an image snippet named as the note, with what was said under it', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfRead(
       nb,
       {
@@ -254,7 +255,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('a picture among the files at the end of a note is a snippet of the stack after its text', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const [id] = snippetsOfRead(
       nb,
       {
@@ -279,7 +280,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('holds the pictures of a note clipped from a page with the page as their source', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const read = three();
     read.notes[0].held = [picture];
     read.notes[0].blocks = [...read.notes[0].blocks, figure];
@@ -292,7 +293,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('links what two notes that name each other became once, and none to a note not read with them', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
     const [, owl, glaux] = made.snippets;
     expect(nb.links).toHaveLength(1);
@@ -301,7 +302,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('is one step of undo, apart from what was done before', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     nb.addSnippet({ name: 'Before' });
     const made = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
     expect(nb.snippets.size).toBe(5);
@@ -319,7 +320,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('names the box with a number after it where a box of that name is there', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     nb.addBox('Vault');
     const second = snippetsOfRead(nb, three(), 'Vault', 'markdown', vi.fn())!;
     expect(nb.boxes.find((b) => b.id === second.box)!.name).toBe('Vault 2');
@@ -329,7 +330,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('does not make a snippet with no name, no text and no files; nor a box where nothing is left', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const read = three();
     read.notes.push(note({ key: 'empty.md', blocks: [paragraph('   ')] }));
     const made = snippetsOfRead(nb, read, 'Vault', 'markdown', vi.fn())!;
@@ -347,7 +348,7 @@ describe('notes read from another program, made snippets', () => {
   });
 
   it('makes a text snippet of a name alone; a note of only a file puts it in Files and makes nothing', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const others = vi.fn();
     const made = snippetsOfRead(
       nb,

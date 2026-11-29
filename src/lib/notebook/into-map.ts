@@ -32,10 +32,10 @@ import {
 import type { Project } from '$lib/project/model/project.svelte';
 import type { Block, Inline } from '$lib/project/model/text';
 import { notifyError } from '$lib/ui/toast.svelte';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { eachInline } from './model/pieces';
 import type { Went } from './model/types';
-import { theNotebook } from './open.svelte';
+import { theSnippets } from './tree/open.svelte';
 import { blocksOfSnippet, idOf, picturesIntoLibrary, plainBlocks, withoutPictures } from './out';
 
 /** Snippets and stacks read as elements, with which element each went into. */
@@ -54,7 +54,7 @@ export interface ReadAsElements {
  * dragged, in their order: one that lies in a stack dragged with it goes
  * with the stack, and each goes once.
  */
-export function topmostDragged(notebook: Notebook, ids: readonly string[]): string[] {
+export function topmostDragged(notebook: SnippetTree, ids: readonly string[]): string[] {
   const given = new Set(ids);
   const within = (id: string) => {
     let up = notebook.snippet(id)?.in ?? notebook.stacks.get(id)?.in ?? null;
@@ -84,7 +84,7 @@ function nameOf(name: string): Inline[] {
  * from; one that could not be is left out, and said.
  */
 export async function readAsElements(
-  notebook: Notebook,
+  notebook: SnippetTree,
   ids: readonly string[],
 ): Promise<ReadAsElements> {
   const tops = topmostDragged(notebook, ids);
@@ -198,7 +198,7 @@ export async function snippetsIntoMap(
   place: Place,
 ): Promise<string[]> {
   try {
-    const notebook = await theNotebook.open();
+    const notebook = await theSnippets.open();
     const { carried, into } = await readAsElements(notebook, ids);
     if (!carried.elements.length || !project.node(place.under)) return [];
     project.checkpoint();

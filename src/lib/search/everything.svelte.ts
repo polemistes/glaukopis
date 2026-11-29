@@ -23,8 +23,8 @@ import { projectLoad, type ProjectInfo } from '$lib/api/projects';
 import type { LabelWords } from '$lib/editor/labels';
 import { citationWordsData } from '$lib/editor/references.svelte';
 import { countingOf } from '$lib/figures/numbering.svelte';
-import type { Notebook } from '$lib/notebook/model/notebook.svelte';
-import { theNotebook } from '$lib/notebook/open.svelte';
+import type { SnippetTree } from '$lib/notebook/tree/snippets.svelte';
+import { theSnippets } from '$lib/notebook/tree/open.svelte';
 import { documents } from '$lib/preview/documents.svelte';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
 import { projects } from '$lib/state/projects.svelte';
@@ -155,7 +155,7 @@ class Everything {
    * revision, read by a beginning of the worker. None where what the engine
    * holds was read from disk, which is read again at each search.
    */
-  #notebookHeld: { notebook: Notebook; revision: number; generation: number } | null = null;
+  #notebookHeld: { notebook: SnippetTree; revision: number; generation: number } | null = null;
   /** Whether the notebook was said in the log to be read in part. */
   #notebookTold = false;
 
@@ -313,7 +313,7 @@ class Everything {
    * where this window has not read it.
    */
   async #readNotebook(engine: Engine) {
-    const live = theNotebook.current;
+    const live = theSnippets.current;
     const generation = engine.generation;
     let unapplied: number;
     if (live && !live.closed) {

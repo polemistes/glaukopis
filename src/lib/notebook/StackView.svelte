@@ -21,7 +21,7 @@
   import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import type { ListRow } from './list-rows';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import type { StackRecord } from './model/types';
   import { draggedSnippets } from './dragged';
   import { boxName, stackName, type SnippetSelection } from './page.svelte';
@@ -30,7 +30,7 @@
   import WentList from './WentList.svelte';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     stack: StackRecord;
     selection: SnippetSelection;
     /** A snippet pressed: the writer chose it. */

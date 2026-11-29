@@ -1,4 +1,5 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile } from '$lib/api/notebook';
@@ -10,11 +11,11 @@ const toast = vi.hoisted(() => ({ toasts: { show: vi.fn() }, notifyError: vi.fn(
 vi.mock('$lib/ui/toast.svelte', () => toast);
 const go = vi.hoisted(() => vi.fn());
 vi.mock('$lib/state/router.svelte', () => ({ router: { go } }));
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { settings } = await import('$lib/state/settings.svelte');
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./open.svelte', () => ({
-  theNotebook: { open: () => Promise.resolve(opened.notebook) },
+vi.mock('./tree/open.svelte', () => ({
+  theSnippets: { open: () => Promise.resolve(opened.notebook) },
 }));
 
 const {
@@ -204,7 +205,7 @@ describe('the source of what is taken from a file', () => {
   });
 
   it('is the same source again by its name, its time and its place', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const twelve = nb.addSource({ sort: 'file', name: 'letter.pdf', locator: '12' });
     expect(nb.sources.get(twelve)).toMatchObject({ sort: 'file', locator: '12' });
     expect(nb.addSource({ sort: 'file', name: 'letter.pdf', locator: '12' })).toBe(twelve);
@@ -279,13 +280,13 @@ const view = (hash: string, name: string): FileView => ({
 
 describe('what is sent is a new snippet', () => {
   beforeEach(() => {
-    opened.notebook = new Notebook();
+    opened.notebook = treeKeptNowhere();
     api.notebookTakeImage.mockReset();
     toast.toasts.show.mockReset();
   });
 
   it('of the words, a text snippet with their source, which keeps how they first read, in the first box', async () => {
-    const nb = opened.notebook as InstanceType<typeof Notebook>;
+    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
     const id = await snippetOfWords('First paragraph.\n\nSecond one.', {
       sort: 'reference',
       reference: 'R1',
@@ -321,7 +322,7 @@ describe('what is sent is a new snippet', () => {
   });
 
   it('in the box that receives, where one is made that', async () => {
-    const nb = opened.notebook as InstanceType<typeof Notebook>;
+    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
     const box = nb.addBox('From outside');
     nb.receiveIn(box);
     const id = await snippetOfWords('Words.', { sort: 'reference', reference: 'R1', locator: '1' });
@@ -329,7 +330,7 @@ describe('what is sent is a new snippet', () => {
   });
 
   it('of the picture of a part, an image snippet held with its source', async () => {
-    const nb = opened.notebook as InstanceType<typeof Notebook>;
+    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
     const part = view('e'.repeat(64), 'structure 3.png');
     const taken: NotebookFile = {
       file: part,
@@ -354,7 +355,7 @@ describe('what is sent is a new snippet', () => {
     expect(snippet.kind).toBe('image');
     expect(snippet.image).toEqual({ hash: part.hash, extension: 'png', name: 'structure 3.png' });
     expect(snippet.about).toEqual({ way: 'read', pixels: { width: 640, height: 480 } });
-    expect(nb.fragment(id)).toBeNull();
+    expect(nb.snippet(id)!.kind).toBe('image');
     // The picture of the part is held, and nothing else: not the file it was taken from.
     expect([...nb.files.keys()]).toEqual([part.hash]);
     const source = nb.files.get(part.hash)!.source!;
@@ -391,7 +392,7 @@ describe('what is sent is a new snippet', () => {
         quality: 80,
       });
       // The snippet holds what the store kept, whatever its ending.
-      const nb = opened.notebook as InstanceType<typeof Notebook>;
+      const nb = opened.notebook as InstanceType<typeof SnippetTree>;
       expect(nb.snippet(id)!.image).toEqual({
         hash: part.hash,
         extension: 'jpg',

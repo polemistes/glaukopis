@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 const HASH = 'a'.repeat(64);
 const OTHER = 'b'.repeat(64);
@@ -51,10 +52,10 @@ vi.mock('$lib/state/router.svelte', () => ({ router: { go: api.go } }));
 
 const { bookItemsIn, bookMaking, imageSnippetsIn, makeTextOf, referenceOf, textOfImages } =
   await import('./book.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { notify, notifyOk, toasts } = await import('$lib/ui/toast.svelte');
 
-type Nb = InstanceType<typeof Notebook>;
+type Nb = InstanceType<typeof SnippetTree>;
 
 /** An image snippet of a picture the notebook holds, with a source of its own. */
 function image(nb: Nb, hash: string, name: string, source: string | null = null): string {
@@ -67,7 +68,7 @@ function image(nb: Nb, hash: string, name: string, source: string | null = null)
 
 /** A stack of three pages and a text snippet, the second page not read, the others with words. */
 function aBook() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const source = nb.addSource({ sort: 'words', words: 'The archive, box 4' });
   const one = image(nb, HASH, 'page 1.png', source);
   const two = image(nb, OTHER, 'page 2.png', source);
@@ -132,7 +133,7 @@ describe('text made of the words read in images', () => {
   });
 
   it('puts the text of an image that lies loose beside its card, in its box', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('Letters');
     nb.holdFile({ hash: HASH, name: 'card.png', extension: 'png' }, null);
     const card = nb.addImageSnippet(
@@ -321,7 +322,7 @@ describe('Make a PDF', () => {
   });
 
   it('is made of a stack of texts alone, with no language and without asking where Tesseract is', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const one = text(nb, 'One', 'First words');
     const two = text(nb, 'Two', 'Second words');
     const stack = nb.addStack({ name: 'Notes' });
@@ -337,7 +338,7 @@ describe('Make a PDF', () => {
   });
 
   it('is nothing where nothing in the stack makes a page', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const empty = nb.addTextSnippet({ name: 'Empty' });
     const stack = nb.addStack({ name: 'Nothing' });
     nb.layInStack(stack, [empty]);

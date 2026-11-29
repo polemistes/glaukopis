@@ -19,7 +19,7 @@ import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { snippetsOfInbox } from './inbox';
-import { theNotebook } from './open.svelte';
+import { theSnippets } from './tree/open.svelte';
 
 /** What is said of what arrived: the page's title where one thing came and has one, else how many. */
 export function arrivedWords(items: InboxItem[], count: number): string {
@@ -41,7 +41,7 @@ async function takeOnce() {
   // notebook is there to receive it.
   let notebook;
   try {
-    notebook = await theNotebook.open();
+    notebook = await theSnippets.open();
   } catch (error) {
     notifyError(t('notebook-unreadable'), error);
     return;

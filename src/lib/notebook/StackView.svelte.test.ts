@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 // The stack is mounted and changed under it, so with the browser's Svelte:
 // the tests otherwise run with the server's, in which nothing is followed.
@@ -33,11 +34,11 @@ vi.stubGlobal(
 );
 
 const { flushSync, mount, unmount } = await import('svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { SnippetSelection } = await import('./page.svelte');
 const { default: StackView } = await import('./StackView.svelte');
 
-type NotebookType = InstanceType<typeof Notebook>;
+type NotebookType = InstanceType<typeof SnippetTree>;
 
 let done = () => {};
 afterEach(() => {
@@ -74,7 +75,7 @@ function setUp(nb: NotebookType, id: string) {
 
 describe('a stack opened alone', () => {
   it('shows the path to it, its name and count, and what it holds in its order, its stacks as rows', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('Homer');
     const a = nb.addSnippet({ name: 'A', box });
     const b = nb.addSnippet({ name: 'B', box });
@@ -105,7 +106,7 @@ describe('a stack opened alone', () => {
   });
 
   it('is renamed in place, and left by Back or Escape for the stack it lies in, else its box', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'A' });
     const inner = nb.stack([a])!;
     const outer = nb.stack([inner])!;
@@ -129,7 +130,7 @@ describe('a stack opened alone', () => {
   });
 
   it('draws only the rows in view of a stack of a thousand', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const ids = nb.transact(() =>
       Array.from({ length: 1000 }, (_, i) => nb.addSnippet({ name: `Page ${i + 1}` })),
     );

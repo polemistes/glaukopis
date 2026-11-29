@@ -30,7 +30,7 @@
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
-  import type { Notebook } from '../model/notebook.svelte';
+  import type { SnippetTree } from '../tree/snippets.svelte';
   import { selectionAfter, selectionHow } from '../page.svelte';
   import { CARD_WIDTH, cardHeight, cardWidth } from '../model/places';
   import type { Point } from '../model/types';
@@ -70,7 +70,7 @@
   import { aboutOf } from '../whence.svelte';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     /** The box whose surface this is. */
     box: string;
     /** The snippets and stacks selected, by id: the page's and the surface's alike. */

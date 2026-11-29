@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ProjectInfo } from '$lib/api/projects';
 import { FIRST_BOX } from './model/boxes';
 import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 import {
   aboutLines,
   boxInView,
@@ -33,7 +34,7 @@ const ctrl = { ...none, ctrlKey: true };
 
 describe('a row of the list of snippets', () => {
   it('says a snippet by its name, else by how it begins, else as empty, with the day and what it holds', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const named = nb.addSnippet({ name: 'Owls', made: '2026-11-15T10:00:00Z' });
     const words = nb.addSnippet({ made: '2026-11-14T10:00:00Z' });
     nb.addText(words, 'Athena is grey-eyed.');
@@ -181,7 +182,7 @@ describe('the sources of a snippet', () => {
   }
 
   it('says what was taken in with no source once, as wanting', () => {
-    const nb = new Notebook();
+    const nb = new Notebook(null);
     const { snippet } = pasted(nb);
     expect(chipsOf(nb, nb.snippet(snippet)!)).toEqual([{ id: null, source: null }]);
     const own = nb.addSnippet();
@@ -190,7 +191,7 @@ describe('the sources of a snippet', () => {
   });
 
   it('gives what had no source the source given, passages and files alike', () => {
-    const nb = new Notebook();
+    const nb = new Notebook(null);
     const { snippet, passage } = pasted(nb);
     nb.holdFile({ hash: HASH, name: 'owl.png', extension: 'png' }, null);
     nb.holdFile({ hash: SHOWN, name: 'owl.png', extension: 'png', madeFrom: HASH }, null);
@@ -227,7 +228,7 @@ describe('the sources of a snippet', () => {
   });
 
   it('changes a source that is there for every snippet, and puts a new one in its place for this snippet where its sort is another', () => {
-    const nb = new Notebook();
+    const nb = new Notebook(null);
     const web = nb.addSource({ sort: 'web', url: 'https://a.org', title: 'A', read: '2026-11-01' });
     const first = pasted(nb, 'One');
     const second = pasted(nb, 'Two');
@@ -263,7 +264,7 @@ describe('the sources of a snippet', () => {
   });
 
   it('gives a text snippet of the new shape a source of its own, and one in the place of another, which goes where nothing keeps it', () => {
-    const nb = new Notebook();
+    const nb = new Notebook(null);
     const id = nb.addTextSnippet({ name: 'Heard' });
     const words = saveSource(nb, nb.snippet(id)!, null, { sort: 'words', words: 'A broadcast' });
     expect(nb.snippet(id)!.sources).toEqual([words]);
@@ -286,7 +287,7 @@ describe('the sources of a snippet', () => {
   });
 
   it('keeps the place of a reference only where one is given', () => {
-    const nb = new Notebook();
+    const nb = new Notebook(null);
     const { snippet } = pasted(nb);
     const id = saveSource(nb, nb.snippet(snippet)!, null, {
       sort: 'reference',
@@ -404,7 +405,7 @@ describe('the tags offered as a tag is typed', () => {
 
 describe('what is known of a snippet', () => {
   it('says when it was collected and the way it came, then what else is known, and nothing that is not', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addImageSnippet(
       { hash: HASH, extension: 'png', name: 'owl.png' },
       {

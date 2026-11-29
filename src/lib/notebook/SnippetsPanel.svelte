@@ -37,7 +37,7 @@
   import Select from '$lib/ui/Select.svelte';
   import { listRows } from './list-rows';
   import type { SnippetRecord, StackRecord } from './model/types';
-  import { theNotebook } from './open.svelte';
+  import { theSnippets } from './tree/open.svelte';
   import { imagesIn } from './reading.svelte';
   import { outwardItems } from '$lib/files/outward';
   import { elementOf, makeReferences, snippetsIntoText, sourcesToMake } from './out';
@@ -65,10 +65,10 @@
 
   onMount(() => {
     // Said in the panel where it cannot be read.
-    theNotebook.open().catch(() => {});
+    theSnippets.open().catch(() => {});
   });
 
-  const notebook = $derived(theNotebook.current);
+  const notebook = $derived(theSnippets.current);
   const box = $derived(notebook ? boxInView(keptBox, notebook.boxes) : null);
   const searching = $derived(!!query.trim());
   const found = $derived(notebook ? notebook.find(query, { box }) : []);
@@ -210,8 +210,8 @@
           <Button size="sm" onclick={() => goTo()}>{t('notebook-pane-open')}</Button>
         </EmptyState>
       {/if}
-    {:else if theNotebook.failure}
-      <EmptyState compact title={t('notebook-pane-unread')} text={theNotebook.failure} />
+    {:else if theSnippets.failure}
+      <EmptyState compact title={t('notebook-pane-unread')} text={theSnippets.failure} />
     {/if}
   </div>
 

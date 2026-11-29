@@ -1282,6 +1282,11 @@ export class Notebook {
     );
   }
 
+  /** Takes away a stack made in this change that nothing was laid in: it was made first, to be named before its parts. */
+  dropEmptyStack(id: string) {
+    this.transact(() => this.yStacks.delete(id));
+  }
+
   /** Sets what the names of snippets made without one begin with, on every device; nothing for none. Kept, and not undone. */
   setPrefix(prefix: string) {
     const given = prefix.replace(/\s+/g, ' ').trim();

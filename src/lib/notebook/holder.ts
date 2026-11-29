@@ -28,16 +28,16 @@ import type { PassageKindRecord, RefRecord, Thread } from '$lib/project/model/ty
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
-import type { Notebook } from './model/notebook.svelte';
+import type { Snippets } from './tree/snippets.svelte';
 import type { Way } from './model/types';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
 import { takenLines } from './taken-lines';
 import { aboutOf } from './whence.svelte';
 
-const holders = new WeakMap<Notebook, TextHolder>();
+const holders = new WeakMap<Snippets, TextHolder>();
 
 /** The notebook as what holds the texts of its snippets. */
-export function holderOfNotebook(notebook: Notebook): TextHolder {
+export function holderOfNotebook(notebook: Snippets): TextHolder {
   let holder = holders.get(notebook);
   if (!holder) {
     holder = made(notebook);
@@ -93,7 +93,7 @@ function marked(fragment: Fragment, mark: Mark, parent: NodeType | null): Fragme
  * picture, where that came right before. Gives its id.
  */
 export function pictureBeside(
-  notebook: Notebook,
+  notebook: Snippets,
   snippet: string | null,
   picture: { hash: string; extension: string; name: string; alt?: string },
   way: Way,
@@ -155,7 +155,7 @@ function withoutPictures(content: Fragment): {
  * snippet. Nothing where it goes in as it is.
  */
 function receivedInText(
-  notebook: Notebook,
+  notebook: Snippets,
   snippet: string,
   slice: Slice,
   came: Came,
@@ -182,7 +182,7 @@ function receivedInText(
   return new Slice(kept.content, sameStart ? slice.openStart : 0, sameEnd ? slice.openEnd : 0);
 }
 
-function made(notebook: Notebook): TextHolder {
+function made(notebook: Snippets): TextHolder {
   return {
     undo: () => notebook.undo(),
     redo: () => notebook.redo(),

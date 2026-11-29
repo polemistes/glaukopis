@@ -23,12 +23,12 @@ import { toasts } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { showFile } from '$lib/viewer/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
-import type { Notebook } from './model/notebook.svelte';
-import { theNotebook } from './open.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
+import { theSnippets } from './tree/open.svelte';
 import { replaceByHalves } from './splitting';
 
 /** Whether the image of this snippet can be edited: an image of pixels, not a drawing. */
-export function canEditImage(notebook: Notebook, id: string): boolean {
+export function canEditImage(notebook: SnippetTree, id: string): boolean {
   const snippet = notebook.snippets.get(id);
   return (
     snippet?.kind === 'image' && !!snippet.image && snippet.image.extension.toLowerCase() !== 'svg'
@@ -53,7 +53,7 @@ class SnippetImageEdit {
   now = $state<Under | null>(null);
 
   /** Opens the image of a snippet in a side, to be edited there. */
-  begin(notebook: Notebook, id: string) {
+  begin(notebook: SnippetTree, id: string) {
     const image = notebook.snippets.get(id)?.image;
     if (this.now || !image || !canEditImage(notebook, id)) return;
     this.now = {
@@ -103,7 +103,7 @@ class SnippetImageEdit {
     const now = this.now;
     this.now = null;
     if (!now) return;
-    const notebook = await theNotebook.open();
+    const notebook = await theSnippets.open();
     if (!notebook.snippets.has(now.snippet)) return;
     notebook.checkpoint();
     notebook.setImage(
@@ -130,7 +130,7 @@ class SnippetImageEdit {
     const now = this.now;
     this.now = null;
     if (!now) return;
-    const notebook = await theNotebook.open();
+    const notebook = await theSnippets.open();
     const made = replaceByHalves(notebook, now.snippet, halves);
     if (!made) return;
     this.#back(now, made[0]);
@@ -151,7 +151,7 @@ class SnippetImageEdit {
   async keptForAll(snippet: string, edit: Edit): Promise<boolean> {
     const now = this.now;
     if (!now || now.snippet !== snippet) return false;
-    const notebook = await theNotebook.open();
+    const notebook = await theSnippets.open();
     const done = await editAll.run(notebook, snippet, edit);
     if (!done) return false;
     this.now = null;

@@ -44,15 +44,20 @@ import { widthFor } from '$lib/editor/commands';
 import { writeBody } from '$lib/project/model/blocks';
 import { deleteNodes, makeNode } from '$lib/project/model/changing/elements';
 import { nowIso, str } from '$lib/project/model/origins';
-import type { Project } from '$lib/project/model/project.svelte';
+import { Project } from '$lib/project/model/project.svelte';
 import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
-import { blocksText } from '$lib/project/model/text';
+import { blocksText, fillTitle } from '$lib/project/model/text';
 import { PROJECT, type LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
 import { USUAL_HEIGHT } from '../surface/geometry';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
 import { nameFor, Names } from '../model/names';
-import type { NewShapedSnippet, NewSnippet, NewTextSnippet } from '../model/notebook.svelte';
+import type {
+  NewShapedSnippet,
+  NewSnippet,
+  NewTextSnippet,
+  Notebook,
+} from '../model/notebook.svelte';
 import { beginsOf, holdsNothing, holdsOf, piecesOf, pictureOf, wordsOf } from '../model/pieces';
 import { CARD_GAP, CARD_WIDTH, cardHeight, cardWidth, pointOf } from '../model/places';
 import { LONG_STACK, STACK_HEAD } from '../model/stacks';
@@ -87,6 +92,13 @@ const RECORD = 'record';
 
 /** What a file a snippet holds is kept as. */
 type StoredFile = Omit<HeldFile, 'hash'>;
+
+/**
+ * What holds snippets: the tree, or on a phone the notebook, until the app
+ * that collects takes the phone's place (stage 6 of the plan). What the two
+ * share is asked of either.
+ */
+export type Snippets = Notebook | SnippetTree;
 
 /** What the tree tells of itself as it is changed: that its snippets hold files the store is to keep. */
 export interface TreeTold {
@@ -262,8 +274,8 @@ export class SnippetTree {
     this.ySettings = doc.getMap('settings');
     this.yStarts = doc.getMap('starts');
     this.yToFiles = doc.getMap('toFiles');
-    // What Snippets keeps of its own is undone with the elements: a source made, a file held, a starting text.
-    project.undoManager.addToScope([project.ySources, this.yFiles, this.yStarts]);
+    // What Snippets keeps of its own is undone with the elements: a source made, a file held, a starting text, the box that receives.
+    project.undoManager.addToScope([project.ySources, this.yFiles, this.yStarts, this.ySettings]);
 
     project.yNodes.observeDeep((events, transaction) => this.#nodesChanged(events, transaction));
     this.yFiles.observe((event) => {
@@ -752,11 +764,14 @@ export class SnippetTree {
     return this.snippets.get(id);
   }
 
-  /** The text of a snippet, for an editor to write in; none for an image snippet, whose text is its picture. */
+  /**
+   * The text of a snippet or a stack, asked of the document, within the
+   * change that made it too. Of an image snippet it is its picture: the page
+   * shows it as an image, and what is put into it makes it a text.
+   */
   fragment(id: string): Y.XmlFragment | null {
-    if (!this.snippets.has(id) && !this.stacks.has(id) && !this.project.node(id)) return null;
-    if (this.snippets.get(id)?.kind === 'image') return null;
-    return this.project.fragment(id, 'body');
+    const body = this.project.yNodes.get(id)?.get('body');
+    return body instanceof Y.XmlFragment && id !== PROJECT ? body : null;
   }
 
   /** The snippet whose text a part of the document is; none where it is no snippet's text. */
@@ -1060,6 +1075,11 @@ export class SnippetTree {
         if (id !== stack && this.project.yNodes.has(id)) this.#moveUnder(id, stack, orders[i]);
       }),
     );
+  }
+
+  /** Takes away a stack made in this change that nothing was laid in: it was made first, to be named before its parts. */
+  dropEmptyStack(id: string) {
+    if (!this.#childrenNow(id).length) this.transact(() => this.project.yNodes.delete(id));
   }
 
   /** Sets what the names of snippets made without one begin with, on every device; nothing for none. Kept, and not undone. */
@@ -1507,7 +1527,7 @@ export class SnippetTree {
 
   /** Makes a card at most as high as given, kept between the lowest and the highest; with none, as high as what it holds. */
   setHeight(id: string, height: number | null) {
-    if (!this.snippets.has(id)) return;
+    if (!this.#isThing(id)) return;
     this.#setCard(
       id,
       'height',
@@ -1726,8 +1746,9 @@ export class SnippetTree {
     const first = given[0];
     const parent = this.#parentNow(first);
     if (!parent) return null;
-    const record = this.snippets.get(first) ?? this.stacks.get(first);
-    const at = record?.in === null ? record.at : null;
+    const surface = this.project.yNodes.get(parent)?.get('surface') as
+      Record<string, Point> | undefined;
+    const at = this.#isBox(parent) ? pointOf(surface?.[first]) : null;
     const id = newId();
     return this.#oneStep(() => {
       const n = makeNode(this.project, id, { parent, order: this.#orderOf(first) });
@@ -1745,7 +1766,7 @@ export class SnippetTree {
    * into itself or into one under it.
    */
   putInStack(ids: readonly string[], stack: string, before: string | null = null) {
-    if (!this.stacks.has(stack)) return;
+    if (!this.#isThing(stack)) return;
     const moving = this.#wholes(ids).filter((id) => id !== stack && !this.#liesUnder(stack, id));
     if (!moving.length) return;
     const going = new Set(moving);
@@ -1825,7 +1846,7 @@ export class SnippetTree {
    * step.
    */
   deleteStacks(ids: readonly string[]) {
-    const given = [...new Set(ids)].filter((id) => this.snippets.has(id) || this.stacks.has(id));
+    const given = [...new Set(ids)].filter((id) => this.#isThing(id));
     if (!given.length) return;
     this.#oneStep(() => {
       for (const id of given) this.#unplaceFrom(id);
@@ -1835,10 +1856,12 @@ export class SnippetTree {
 
   /** Names a stack; with nothing it has no name, and the page says what a stack without one is. */
   renameStack(id: string, name: string) {
-    if (!this.stacks.has(id)) return;
+    if (!this.#isThing(id)) return;
     const given = name.replace(/\s+/g, ' ').trim();
-    if (given === this.stacks.get(id)!.name) return;
-    this.#oneStep(() => this.project.setTitle(id, given));
+    const title = this.project.fragment(id, 'title');
+    // The record is not read yet within the change that made the stack: then it is named.
+    if (!title || given === this.project.node(id)?.title) return;
+    this.#oneStep(() => fillTitle(title, given));
   }
 
   /** Folds the head of a stack on the surface, or opens it. */
@@ -1870,3 +1893,10 @@ export class SnippetTree {
 }
 
 Object.assign(SnippetTree.prototype, startChanges);
+
+/** A tree of Snippets with nothing in it but its top, kept nowhere: for what is tried without a disk. */
+export function treeKeptNowhere(): SnippetTree {
+  const project = new Project(null);
+  project.begin('Snippets');
+  return new SnippetTree(project);
+}

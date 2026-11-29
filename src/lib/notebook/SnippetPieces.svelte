@@ -13,12 +13,12 @@
   import { blocksHtml } from '$lib/project/model/html';
   import { inlineText } from '$lib/project/model/text';
   import HeldFile from './HeldFile.svelte';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import type { SnippetRecord, Piece } from './model/types';
   import { sourceLabel } from './sources';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     snippet: SnippetRecord;
     /**
      * Its pictures as wide as what it is drawn in, each whole: on a card

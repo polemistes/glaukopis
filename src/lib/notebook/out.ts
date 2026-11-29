@@ -46,10 +46,10 @@ import type { Block, Inline, InlineText, ParagraphBlock } from '$lib/project/mod
 import { library } from '$lib/state/library.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notify, notifyError, toasts } from '$lib/ui/toast.svelte';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { eachBlock, eachInline, metOf, passageOf, takenWhole } from './model/pieces';
 import type { SnippetRecord, Source, Went } from './model/types';
-import { theNotebook } from './open.svelte';
+import { theSnippets } from './tree/open.svelte';
 import { draftOf, originOf, sourceLabel } from './sources';
 
 /** What may become of a piece in a text. */
@@ -285,7 +285,7 @@ const making = new Map<string, Promise<string | null>>();
  * the library has it; a reference's own; else one made of it now, and said.
  * Nothing where none can be made, which is said.
  */
-export function referenceOf(notebook: Notebook, source: Source): Promise<string | null> {
+export function referenceOf(notebook: SnippetTree, source: Source): Promise<string | null> {
   let made = making.get(source.id);
   if (!made) {
     made = madeReference(notebook, source).finally(() => making.delete(source.id));
@@ -294,7 +294,7 @@ export function referenceOf(notebook: Notebook, source: Source): Promise<string 
   return made;
 }
 
-async function madeReference(notebook: Notebook, source: Source): Promise<string | null> {
+async function madeReference(notebook: SnippetTree, source: Source): Promise<string | null> {
   await library.load();
   if (source.reference && library.get(source.reference)) return source.reference;
   if (source.sort === 'reference') return source.reference;
@@ -322,7 +322,7 @@ async function madeReference(notebook: Notebook, source: Source): Promise<string
 }
 
 /** The sources of a snippet that can be made a reference of the library: any that is not one, and has not been made one. */
-export function sourcesToMake(notebook: Notebook, snippet: string): Source[] {
+export function sourcesToMake(notebook: SnippetTree, snippet: string): Source[] {
   const found: Source[] = [];
   for (const id of notebook.snippet(snippet)?.sources ?? []) {
     const source = id ? notebook.sources.get(id) : undefined;
@@ -333,7 +333,7 @@ export function sourcesToMake(notebook: Notebook, snippet: string): Source[] {
 }
 
 /** Make a reference: each source of a snippet that is none made a reference of the library, each said. */
-export async function makeReferences(notebook: Notebook, snippet: string): Promise<void> {
+export async function makeReferences(notebook: SnippetTree, snippet: string): Promise<void> {
   for (const source of sourcesToMake(notebook, snippet)) await referenceOf(notebook, source);
 }
 
@@ -343,7 +343,7 @@ export async function makeReferences(notebook: Notebook, snippet: string): Promi
  * one. The references cited are given with it.
  */
 async function citationOfSources(
-  notebook: Notebook,
+  notebook: SnippetTree,
   snippet: SnippetRecord,
 ): Promise<{ items: CiteItem[]; cited: string[] }> {
   const items: CiteItem[] = [];
@@ -367,7 +367,7 @@ async function citationOfSources(
  * Whether a picture is the notebook's and not yet among the library's
  * files: one that went into a text before is listed by the library.
  */
-function heldAlone(notebook: Notebook, hash: string): boolean {
+function heldAlone(notebook: SnippetTree, hash: string): boolean {
   return notebook.files.has(hash) && !files.get(hash);
 }
 
@@ -396,7 +396,7 @@ function picturesIn(blocks: Block[]): Set<string> {
  * each source once. The references cited are given with it.
  */
 async function citationsOf(
-  notebook: Notebook,
+  notebook: SnippetTree,
   passages: Set<string>,
 ): Promise<{ cite: CiteOf; cited: string[] }> {
   const sources = new Map<string, Source>();
@@ -432,7 +432,7 @@ async function citationsOf(
  * Puts the pictures the notebook holds among the library's files, with
  * where they came from. Gives those that could not be, which are said.
  */
-async function picturesToLibrary(notebook: Notebook, hashes: Set<string>): Promise<Set<string>> {
+async function picturesToLibrary(notebook: SnippetTree, hashes: Set<string>): Promise<Set<string>> {
   const failed = new Set<string>();
   let moved = false;
   for (const hash of hashes) {
@@ -457,7 +457,7 @@ async function picturesToLibrary(notebook: Notebook, hashes: Set<string>): Promi
  * map). Gives those that could not be, which are said, and whose figures
  * are to be left out.
  */
-export function picturesIntoLibrary(notebook: Notebook, blocks: Block[]): Promise<Set<string>> {
+export function picturesIntoLibrary(notebook: SnippetTree, blocks: Block[]): Promise<Set<string>> {
   return picturesToLibrary(
     notebook,
     new Set([...picturesIn(blocks)].filter((h) => heldAlone(notebook, h))),
@@ -521,7 +521,7 @@ function addWhat(into: Map<string, Set<Became>>, from: Map<string, Set<Became>>)
  * library's files at once, the blocks converted.
  */
 async function arrival(
-  notebook: Notebook,
+  notebook: SnippetTree,
   parts: Part[],
   inline: boolean,
   leftOut: boolean,
@@ -565,7 +565,7 @@ export type PutAs = 'text' | 'quotation';
  * depth.
  */
 export function snippetsIn(
-  notebook: Notebook,
+  notebook: SnippetTree,
   ids: readonly string[],
 ): { snippets: SnippetRecord[]; stacks: Map<string, string[]> } {
   const snippets: SnippetRecord[] = [];
@@ -598,7 +598,7 @@ export function snippetsIn(
  * in as a quotation.
  */
 export async function arrivalOf(
-  notebook: Notebook,
+  notebook: SnippetTree,
   ids: readonly string[],
   as: PutAs = 'text',
 ): Promise<Arrival | null> {
@@ -634,7 +634,7 @@ export async function arrivalOf(
 }
 
 /** Whether what is pasted came from a snippet: words taken, a file, or a picture the notebook holds. */
-export function holdsWhatSnippetsHold(slice: Slice, notebook: Notebook | null): boolean {
+export function holdsWhatSnippetsHold(slice: Slice, notebook: SnippetTree | null): boolean {
   let found = false;
   slice.content.descendants((node) => {
     if (found) return false;
@@ -649,7 +649,7 @@ export function holdsWhatSnippetsHold(slice: Slice, notebook: Notebook | null): 
 
 /** The snippets whose texts hold the passages or the pictures, each with what of it arrived: a passage as text, or as a quotation. */
 function snippetsHolding(
-  notebook: Notebook,
+  notebook: SnippetTree,
   passages: Set<string>,
   pictures: Set<string>,
   passage: Became,
@@ -671,7 +671,7 @@ function snippetsHolding(
  * paragraph goes in where it is pasted; anything more stands as paragraphs
  * of its own.
  */
-export async function arrivalOfSlice(notebook: Notebook, slice: Slice): Promise<Arrival | null> {
+export async function arrivalOfSlice(notebook: SnippetTree, slice: Slice): Promise<Arrival | null> {
   let leftOut = false;
   const kept: Node[] = [];
   slice.content.forEach((node) => {
@@ -752,7 +752,7 @@ export function idOf(project: Project): string | undefined {
 }
 
 /** What follows what arrived: the references kept by the project, and the snippets and stacks told where they went. */
-function arrived(notebook: Notebook, project: Project, element: string | null, what: Arrival) {
+function arrived(notebook: SnippetTree, project: Project, element: string | null, what: Arrival) {
   for (const id of what.cited) if (!project.refs.has(id)) void keepReference(project, id);
   const id = idOf(project);
   for (const [snippet, became] of what.snippets)
@@ -791,7 +791,7 @@ export async function snippetsIntoText(
   as: PutAs = 'text',
 ) {
   try {
-    const notebook = await theNotebook.open();
+    const notebook = await theSnippets.open();
     const what = await arrivalOf(notebook, ids, as);
     if (!what) return;
     if (!what.blocks.length || !putInto(project, view, at, what)) {
@@ -817,10 +817,10 @@ function focusedText(project: Project): { view: EditorView; element: string | nu
  * slice converted, when the sources have been made references.
  */
 export function receivedFromSnippets(project: Project, slice: Slice): Promise<Slice> | null {
-  if (!holdsWhatSnippetsHold(slice, theNotebook.current)) return null;
+  if (!holdsWhatSnippetsHold(slice, theSnippets.current)) return null;
   const into = focusedText(project);
   return (async () => {
-    const notebook = await theNotebook.open();
+    const notebook = await theSnippets.open();
     const what = await arrivalOfSlice(notebook, slice);
     if (!what) return slice;
     const schema = slice.content.firstChild?.type.schema ?? into?.view.state.schema;

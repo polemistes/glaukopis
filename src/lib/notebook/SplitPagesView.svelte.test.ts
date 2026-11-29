@@ -48,13 +48,13 @@ const line = vi.hoisted(() => ({
 vi.mock('$lib/library/references.svelte', () => line);
 vi.mock('$lib/ui/toast.svelte', () => ({ toasts: { show: vi.fn() }, notifyError: vi.fn() }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./open.svelte', () => ({ theNotebook: { open: async () => opened.notebook } }));
+vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
 vi.mock('./pdf-pages.svelte', () => ({ showStack: vi.fn() }));
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: SplitPagesView } = await import('./SplitPagesView.svelte');
 const { splitPages } = await import('./split-pages.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const sure = (at: number): Fold => ({ at, confidence: 0.95, sure: true });
@@ -88,7 +88,7 @@ afterEach(() => {
 });
 
 async function setUp() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const ids = [1, 2, 3, 4].map((n) =>
     nb.addImageSnippet(
       { hash: hashOf(n), extension: 'jpg', name: `Book ${n}.jpg` },
@@ -137,7 +137,7 @@ describe('the view of the images of a stack split together', () => {
 
   it('is shown a moment while the folds are looked for', async () => {
     api.folds.mockReturnValue(new Promise(() => {}));
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = nb.addImageSnippet(
       { hash: hashOf(1), extension: 'jpg', name: 'a.jpg' },
       { name: 'A' },

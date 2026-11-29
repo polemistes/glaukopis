@@ -18,13 +18,13 @@
   import { dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import { cleanStartText } from './model/starts';
   import { dropBefore } from './page.svelte';
   import { startKinds } from './starting';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     onclose: () => void;
   }
 

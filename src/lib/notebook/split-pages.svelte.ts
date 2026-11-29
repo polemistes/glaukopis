@@ -24,8 +24,8 @@ import { dialogs } from '$lib/library/references.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import { CUTS, type CutName, clampedAngle, clampedLine } from '$lib/viewer/editing';
-import type { Notebook } from './model/notebook.svelte';
-import { theNotebook } from './open.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
+import { theSnippets } from './tree/open.svelte';
 import { stackName } from './page.svelte';
 import { showStack } from './pdf-pages.svelte';
 import { pixelSnippetsIn } from './reading.svelte';
@@ -90,7 +90,7 @@ class SplitPages {
    * Begins: the folds of the images of what is selected are looked for. Where
    * that is stopped, or fails, nothing is begun.
    */
-  async ask(notebook: Notebook, ids: readonly string[]) {
+  async ask(notebook: SnippetTree, ids: readonly string[]) {
     if (this.now || dialogs.working) return;
     const snippets = pixelSnippetsIn(notebook, ids);
     if (!snippets.length) return;
@@ -202,7 +202,7 @@ class SplitPages {
     if (this.now !== now) return;
     now.phase = 'choosing';
     if (!results) return;
-    const notebook = await theNotebook.open();
+    const notebook = await theSnippets.open();
     if (notebook.closed || this.now !== now) return;
     const made = stackOfPages(notebook, asked, results, {
       name: now.stackName,

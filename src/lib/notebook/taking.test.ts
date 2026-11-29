@@ -1,4 +1,5 @@
 import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { NotebookFile } from '$lib/api/notebook';
@@ -32,7 +33,7 @@ vi.mock('$lib/files/store.svelte', () => ({ files: { reload: vi.fn(async () => {
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: vi.fn() } }));
 
 const { takeFiles, takePasted, htmlText } = await import('./taking');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { nameFor } = await import('./model/names');
 const { notifyError, toasts } = await import('$lib/ui/toast.svelte');
 const { formatRoute } = await import('$lib/state/router.svelte');
@@ -91,7 +92,7 @@ function paste(parts: Record<string, string>, files: File[] = []): DataTransfer 
   } as unknown as DataTransfer;
 }
 
-const checked = (nb: InstanceType<typeof Notebook>, id: string) => {
+const checked = (nb: InstanceType<typeof SnippetTree>, id: string) => {
   const node = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);
   node.check();
   return node;
@@ -103,7 +104,7 @@ beforeEach(() => {
 
 describe('files taken in as snippets', () => {
   it('an image is an image snippet and a text file a text snippet, each with itself as its source; any other goes to Files; all in one step of undo', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockResolvedValue({
       files: [photo, letter, notes],
       problems: ['x.bin: unreadable'],
@@ -172,7 +173,7 @@ describe('files taken in as snippets', () => {
   });
 
   it('several images are several snippets, no stack', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const second: NotebookFile = {
       ...photo,
       file: view(PASTED, 'b.jpg'),
@@ -186,7 +187,7 @@ describe('files taken in as snippets', () => {
   });
 
   it('a text file that cannot be read, or holds no words, goes to Files', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockResolvedValue({ files: [notes], problems: [] });
     api.notebookToLibrary.mockResolvedValue(notes.file);
     files.filePath.mockResolvedValue('/store/notes');
@@ -201,7 +202,7 @@ describe('files taken in as snippets', () => {
   });
 
   it('files are taken into the box given, else the first', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('Photographs');
     api.notebookTakeFiles.mockResolvedValue({ files: [photo], problems: [] });
     const [inBox] = await takeFiles(nb, ['/p/photo.jpg'], box);
@@ -211,7 +212,7 @@ describe('files taken in as snippets', () => {
   });
 
   it('what is taken in is not looked at, as a paste is not', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockResolvedValue({ files: [photo], problems: [] });
     const [taken] = await takeFiles(nb, ['/p/photo.jpg']);
     const pasted = await takePasted(nb, paste({ 'text/plain': 'Words found' }));
@@ -221,7 +222,7 @@ describe('files taken in as snippets', () => {
   });
 
   it('a failure of the store is said, and makes nothing', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockRejectedValue(new Error('no store'));
     expect(await takeFiles(nb, ['/a'])).toEqual([]);
     expect(notifyError).toHaveBeenCalled();
@@ -231,7 +232,7 @@ describe('files taken in as snippets', () => {
 
 describe('a paste outside any text', () => {
   it('words are a text snippet with the page the paste says as its source, which keeps how they first read', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = await takePasted(
       nb,
       paste({
@@ -255,14 +256,14 @@ describe('a paste outside any text', () => {
   });
 
   it('where there is only HTML, its words are taken; with no page, it has no source', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const id = await takePasted(nb, paste({ 'text/html': '<p>One <b>two</b></p><p>three</p>' }));
     expect(nb.snippet(id!)!.begins).toBe('One two three');
     expect(nb.snippet(id!)!.sources).toEqual([]);
   });
 
   it('pictures are image snippets, one each: one copied as a file from its path, one as a picture from what it holds, which has no source', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     api.notebookTakeFiles.mockResolvedValue({ files: [photo], problems: [] });
     api.notebookTakeImage.mockResolvedValue({
       file: view(PASTED, 'image.png'),
@@ -300,7 +301,7 @@ describe('a paste outside any text', () => {
   });
 
   it('a paste is a snippet in the box given', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('Pasted');
     const words = await takePasted(nb, paste({ 'text/plain': 'Grey-eyed' }), box);
     expect(nb.snippet(words!)!.box).toBe(box);
@@ -317,7 +318,7 @@ describe('a paste outside any text', () => {
   });
 
   it('a paste with neither words nor pictures makes nothing', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     expect(await takePasted(nb, paste({ 'text/plain': '   ' }))).toBeNull();
     expect(nb.list).toEqual([]);
   });

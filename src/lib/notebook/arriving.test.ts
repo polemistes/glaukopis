@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 import type { InboxItem } from '$lib/api/notebook';
 
 const api = vi.hoisted(() => ({
@@ -21,7 +22,7 @@ vi.mock('$lib/api/notebook', () => ({
 }));
 
 const opened = vi.hoisted(() => ({ open: vi.fn() }));
-vi.mock('./open.svelte', () => ({ theNotebook: opened }));
+vi.mock('./tree/open.svelte', () => ({ theSnippets: opened }));
 
 const shown = vi.hoisted(() => ({ show: vi.fn(), notifyError: vi.fn() }));
 vi.mock('$lib/ui/toast.svelte', () => ({
@@ -33,7 +34,7 @@ const went = vi.hoisted(() => ({ go: vi.fn() }));
 vi.mock('$lib/state/router.svelte', () => ({ router: went }));
 
 const { watchInbox, takeInbox, arrivedWords } = await import('./arriving.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 const item = (over: Partial<InboxItem> = {}): InboxItem => ({
   id: 'thing',
@@ -53,11 +54,11 @@ const item = (over: Partial<InboxItem> = {}): InboxItem => ({
 /** Until what was asked has been done. */
 const settled = () => new Promise((r) => setTimeout(r, 0));
 
-let notebook: InstanceType<typeof Notebook>;
+let notebook: InstanceType<typeof SnippetTree>;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  notebook = new Notebook();
+  notebook = treeKeptNowhere();
   opened.open.mockResolvedValue(notebook);
   api.notebookInboxTake.mockResolvedValue([]);
   // Something waits unless a test says nothing does: what is taken says what.

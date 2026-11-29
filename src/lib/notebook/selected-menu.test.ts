@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere } from './tree/snippets.svelte';
 import {
   canJoin,
   canStack,
@@ -40,7 +40,7 @@ function acting() {
 
 describe('the menu of what is selected', () => {
   it('offers Stack for two or more, or one stack; Join for snippets alone; Take apart and Rename on one stack', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'A' });
     const b = nb.addSnippet({ name: 'B' });
     const c = nb.addSnippet({ name: 'C' });
@@ -77,7 +77,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('offers Make a reference for one snippet with a source that is no reference yet', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const web = nb.addSource({ sort: 'web', url: 'https://a.example', title: 'A', read: '' });
     const sourced = nb.addTextSnippet({ name: 'A', sources: [web] });
     const written = nb.addTextSnippet({ name: 'B' });
@@ -92,7 +92,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('offers a box to move to where something would move: to it, or out of the stack it lies in', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     nb.addBox('Other');
     const a = nb.addSnippet({ name: 'A' });
     const b = nb.addSnippet({ name: 'B' });
@@ -109,7 +109,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('takes the images of what is selected out of Glaukopis, at every depth of a stack', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const one = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
     const two = nb.addImageSnippet({ hash: 'b'.repeat(64), extension: 'jpg', name: 'owl.jpg' });
     const text = nb.addTextSnippet({ name: 'Words' });
@@ -128,7 +128,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('offers Edit for one image snippet, and for no other selection', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
     const other = nb.addImageSnippet({ hash: 'b'.repeat(64), extension: 'jpg', name: 'owl.jpg' });
     const drawing = nb.addImageSnippet({ hash: 'c'.repeat(64), extension: 'svg', name: 'owl.svg' });
@@ -147,7 +147,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('offers Split the pages… for a stack that holds images and for image snippets selected, and for nothing else', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
     const other = nb.addImageSnippet({ hash: 'b'.repeat(64), extension: 'jpg', name: 'owl.jpg' });
     const drawing = nb.addImageSnippet({ hash: 'c'.repeat(64), extension: 'svg', name: 'owl.svg' });
@@ -173,7 +173,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('offers Make a PDF for a stack where any snippet in it makes a page: an image, or a text with words', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const written = nb.addTextSnippet({ name: 'Written' });
     nb.addText(written, 'Words to set');
     const empty = nb.addTextSnippet({ name: 'Empty' });
@@ -192,7 +192,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('says what was deleted: snippets, stacks, or both', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'A' });
     const stack = nb.stack([nb.addSnippet({ name: 'B' })])!;
     expect(deletedMessage(nb, [a])).toBe('Snippet deleted');
@@ -201,7 +201,7 @@ describe('the menu of what is selected', () => {
   });
 
   it('reads a surface for a stack made there: from the top down, a stack with what it holds, then the edge', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const top = nb.addSnippet({ name: 'Top', at: { x: 0, y: 0 } });
     const low = nb.addSnippet({ name: 'Low', at: { x: 0, y: 500 } });
     const inner = nb.addSnippet({ name: 'Inner', at: { x: 400, y: 0 } });

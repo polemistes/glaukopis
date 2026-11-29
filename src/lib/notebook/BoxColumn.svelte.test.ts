@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 // The column is mounted and changed under it, so with the browser's Svelte:
 // the tests otherwise run with the server's, in which nothing is followed.
@@ -36,7 +37,7 @@ vi.mock('$lib/ui/menu.svelte', async (original) => ({
 }));
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { FIRST_BOX } = await import('./model/boxes');
 const { default: BoxColumn } = await import('./BoxColumn.svelte');
 
@@ -48,7 +49,7 @@ afterEach(() => {
   asked.questions = [];
 });
 
-function setUp(notebook: InstanceType<typeof Notebook>, inView: string | null = null) {
+function setUp(notebook: InstanceType<typeof SnippetTree>, inView: string | null = null) {
   const target = document.createElement('div');
   document.body.append(target);
   const state = $state({ box: inView, tags: [] as string[], stack: null as string | null });
@@ -109,7 +110,7 @@ function setUp(notebook: InstanceType<typeof Notebook>, inView: string | null = 
 
 describe('the column of boxes and tags', () => {
   it('shows All snippets, then the first box as Unsorted and the others in their order, each with how many snippets it holds', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const homer = nb.addBox('Homer');
     const plato = nb.addBox('Plato');
     nb.addSnippet();
@@ -125,7 +126,7 @@ describe('the column of boxes and tags', () => {
   });
 
   it('makes a box named in place: Enter keeps it and shows it, Escape gives it up', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const { target, naming, type, rows, state } = setUp(nb);
     target.querySelector<HTMLElement>('[data-new-box]')!.click();
     flushSync();
@@ -143,7 +144,7 @@ describe('the column of boxes and tags', () => {
   });
 
   it('renames a box by F2 in place, and the first box back to Unsorted given nothing', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const homer = nb.addBox('Homer');
     const { row, key, type } = setUp(nb);
     key(row('box', homer), 'F2');
@@ -162,7 +163,7 @@ describe('the column of boxes and tags', () => {
   });
 
   it('deletes a box by Delete, asking first where it holds snippets, which go to the first; never the first', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const empty = nb.addBox('Empty');
     const full = nb.addBox('Full');
     const snippet = nb.addSnippet({ box: full });
@@ -188,7 +189,7 @@ describe('the column of boxes and tags', () => {
   });
 
   it('the menu of a box makes it the one where snippets from outside come, marked by the tray; chosen again, the first is', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const homer = nb.addBox('Homer');
     const { row } = setUp(nb);
     const tray = (id: string) => row('box', id).querySelector('svg.lucide-inbox') !== null;
@@ -218,7 +219,7 @@ describe('the column of boxes and tags', () => {
   });
 
   it('shows the tags under the boxes, as words are sorted, with their counts; a press turns one on and off', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ tags: ['owls', 'Athena'] });
     nb.addSnippet({ tags: ['owls'] });
     const { rows, row, state, target } = setUp(nb);
@@ -243,7 +244,7 @@ describe('the column of boxes and tags', () => {
   });
 
   it('renames a tag in place, asking first where a tag of that name is there, and the tag that was on stays on', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const a = nb.addSnippet({ tags: ['owl'] });
     const b = nb.addSnippet({ tags: ['owls'] });
     const { row, key, type, state } = setUp(nb);
@@ -262,7 +263,7 @@ describe('the column of boxes and tags', () => {
   });
 
   it('shows under each box its loose stacks by name, numbers as numbers, and opens one alone when it is pressed', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const homer = nb.addBox('Homer');
     const ten = nb.stack([nb.addSnippet({ box: homer }), nb.addSnippet({ box: homer })])!;
     nb.renameStack(ten, 'Book 10');

@@ -10,7 +10,7 @@
 import type { ProjectInfo } from '$lib/api/projects';
 import { languages, t } from '$lib/i18n';
 import { nowIso } from '$lib/project/model/origins';
-import type { Notebook } from './model/notebook.svelte';
+import type { Snippets } from './tree/snippets.svelte';
 import { FIRST_BOX } from './model/boxes';
 import { metOf } from './model/pieces';
 import { cleanTag } from './model/tags';
@@ -258,7 +258,7 @@ export interface SourceChip {
 }
 
 /** The sources of what a snippet holds, each once, in the order met. */
-export function chipsOf(notebook: Notebook, snippet: SnippetRecord): SourceChip[] {
+export function chipsOf(notebook: Snippets, snippet: SnippetRecord): SourceChip[] {
   const out: SourceChip[] = [];
   const seen = new Set<string | null>();
   for (const id of snippet.sources) {
@@ -273,7 +273,7 @@ export function chipsOf(notebook: Notebook, snippet: SnippetRecord): SourceChip[
 
 /** What in a snippet has a source, or has none: its passages, and the files it holds by their hashes. */
 export function takenFrom(
-  notebook: Notebook,
+  notebook: Snippets,
   snippet: SnippetRecord,
   source: string | null,
 ): { passages: Passage[]; files: string[] } {
@@ -289,7 +289,7 @@ export function takenFrom(
 }
 
 /** When the first of what a snippet took in was taken: the day a page given by hand was read. */
-function firstTaken(notebook: Notebook, taken: { passages: Passage[]; files: string[] }): string {
+function firstTaken(notebook: Snippets, taken: { passages: Passage[]; files: string[] }): string {
   const times = [
     ...taken.passages.map((p) => p.taken),
     ...taken.files.map((h) => notebook.files.get(h)?.taken ?? ''),
@@ -350,7 +350,7 @@ function changeOf(given: GivenSource): SourceChange {
 }
 
 /** Gives a file and the file it was made from, where it is a copy made to be shown, a source. */
-function setFile(notebook: Notebook, hash: string, source: string | null) {
+function setFile(notebook: Snippets, hash: string, source: string | null) {
   notebook.setFileSource(hash, source);
   const from = notebook.files.get(hash)?.madeFrom;
   if (from) notebook.setFileSource(from, source);
@@ -365,7 +365,7 @@ function setFile(notebook: Notebook, hash: string, source: string | null) {
  * snippet, and the old one goes where nothing uses it any more.
  */
 export function saveSource(
-  notebook: Notebook,
+  notebook: Snippets,
   snippet: SnippetRecord,
   from: Source | null,
   given: GivenSource,

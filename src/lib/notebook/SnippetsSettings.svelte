@@ -13,19 +13,19 @@
   import Select from '$lib/ui/Select.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import { nameFor } from './model/names';
-  import { theNotebook } from './open.svelte';
+  import { theSnippets } from './tree/open.svelte';
   import { boxName } from './page.svelte';
 
   onMount(() => {
     // Said in the section where it cannot be read.
-    void theNotebook.open().catch(() => {});
+    void theSnippets.open().catch(() => {});
   });
 
-  const notebook = $derived(theNotebook.current);
+  const notebook = $derived(theSnippets.current);
   const boxes = $derived((notebook?.boxes ?? []).map((b) => ({ value: b.id, label: boxName(b) })));
 
   // What names begin with, as it is typed: kept when the field is left.
-  let prefix = $state(untrack(() => theNotebook.current?.prefix ?? ''));
+  let prefix = $state(untrack(() => theSnippets.current?.prefix ?? ''));
   let typing = false;
   $effect(() => {
     const now = notebook?.prefix ?? '';
@@ -110,8 +110,8 @@
     {/if}
   </div>
 </div>
-{#if !notebook && theNotebook.failure}
-  <p class="failure">{theNotebook.failure}</p>
+{#if !notebook && theSnippets.failure}
+  <p class="failure">{theSnippets.failure}</p>
 {/if}
 
 <style>

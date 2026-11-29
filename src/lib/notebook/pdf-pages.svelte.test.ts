@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 import type { FileView } from '$lib/api/files';
 import type { PdfPage, PdfPages } from '$lib/api/notebook';
 
@@ -50,7 +51,7 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   notifyError: (message: string) => said.failed.push(message),
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./open.svelte', () => ({ theNotebook: { open: async () => opened.notebook } }));
+vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
 const view = vi.hoisted(() => ({
   box: null as string | null,
   stack: null as { stack: string | null; box: string | null | undefined } | null,
@@ -66,7 +67,7 @@ vi.mock('./page-view.svelte', () => ({
 
 const { boxForPages, canMakePages, pagesItems, pdfPages, settingsOf, FIRST_CHOICES, showStack } =
   await import('./pdf-pages.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 const A = 'a'.repeat(64);
 
@@ -149,7 +150,7 @@ describe('where Pages to Snippets is offered', () => {
 
 describe('the box the stack is made in', () => {
   it('the box in view where Snippets is open and shows one, else the box that receives', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const plates = nb.addBox('Plates');
     const inbox = nb.addBox('Inbox');
     nb.receiveIn(inbox);
@@ -187,7 +188,7 @@ describe('the dialog and the making', () => {
     where.router.route = { view: 'files' };
     view.box = null;
     view.stack = null;
-    opened.notebook = new Notebook();
+    opened.notebook = treeKeptNowhere();
     pdfPages.close();
   });
 
@@ -235,7 +236,7 @@ describe('the dialog and the making', () => {
     expect(line.dialogs.working).toBeNull();
     expect(line.dialogs.stop).toBeNull();
     expect(pdfPages.asking).toBeNull();
-    const nb = opened.notebook as InstanceType<typeof Notebook>;
+    const nb = opened.notebook as InstanceType<typeof SnippetTree>;
     expect(nb.stacks.size).toBe(1);
     const [stack] = [...nb.stacks.values()];
     expect(stack.name).toBe('Book');
@@ -268,7 +269,7 @@ describe('the dialog and the making', () => {
     expect(api.stop).toHaveBeenCalledWith(api.make.mock.calls[0][2]);
     expect(said.failed).toEqual([]);
     expect(said.shown).toEqual([]);
-    expect((opened.notebook as InstanceType<typeof Notebook>).stacks.size).toBe(0);
+    expect((opened.notebook as InstanceType<typeof SnippetTree>).stacks.size).toBe(0);
     expect(line.dialogs.working).toBeNull();
   });
 
@@ -289,9 +290,13 @@ describe('the dialog and the making', () => {
   });
 
   it('shows a stack in the box it lies in', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const box = nb.addBox('Plates');
-    const stack = nb.addStack({ name: 'S', box });
+    const stack = nb.transact(() => {
+      const made = nb.addStack({ name: 'S', box });
+      nb.layInStack(made, [nb.addTextSnippet({ box })]);
+      return made;
+    });
     showStack(nb, stack);
     expect(view.stack).toEqual({ stack, box });
   });

@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from '../tree/snippets.svelte';
 
 // The surface is mounted and pressed, so with the browser's Svelte: the
 // tests otherwise run with the server's, in which nothing is followed.
@@ -20,12 +21,12 @@ globalThis.ResizeObserver ??= class {
 };
 
 const { flushSync, mount, unmount } = await import('svelte');
-const { Notebook } = await import('../model/notebook.svelte');
+const { treeKeptNowhere } = await import('../tree/snippets.svelte');
 const { FIRST_BOX } = await import('../model/boxes');
 const { menuState } = await import('$lib/ui/menu.svelte');
 const { default: Surface } = await import('./Surface.svelte');
 
-type NotebookType = InstanceType<typeof Notebook>;
+type NotebookType = InstanceType<typeof SnippetTree>;
 
 // The viewport is a thousand pixels by eight hundred: jsdom lays nothing out.
 beforeAll(() => {
@@ -52,7 +53,7 @@ afterEach(() => {
  * at (500 + x, 400 + y) in the window.
  */
 function setUp(fill: (nb: NotebookType) => void) {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   fill(nb);
   nb.checkpoint();
   // Kept as the page keeps it, so that the surface follows what it is set to.

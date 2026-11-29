@@ -23,14 +23,14 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import TextField from '$lib/ui/TextField.svelte';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import type { Source } from './model/types';
   import { dayOf, givesAnything, saveSource, takenFrom, type GivenSource } from './page.svelte';
   import { imageReading, imagesOf } from './reading.svelte';
   import { draftOf, placeWords, sourceLabel } from './sources';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     /** The snippet whose source it is. */
     snippet: string;
     /** The source; none, for what the snippet took in and has no source. */

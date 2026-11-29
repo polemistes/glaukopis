@@ -25,7 +25,7 @@ import type { ImageFold, ImageSplit, ImageToSplit } from '$lib/api/splitting';
 import { t } from '$lib/i18n';
 import { clampedLine } from '$lib/viewer/editing';
 import { FIRST_BOX } from './model/boxes';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import type { SnippetRecord } from './model/types';
 import { CARD_GAP, CARD_WIDTH } from './model/places';
 import { stackName } from './page.svelte';
@@ -154,7 +154,7 @@ export function toSplit(cards: readonly SplitCard[], straighten: boolean): Image
 }
 
 /** What the new stack is called: the old one's name with *(pages)* after it; for images chosen without a stack, *Pages*. */
-export function newStackName(notebook: Notebook, ids: readonly string[]): string {
+export function newStackName(notebook: SnippetTree, ids: readonly string[]): string {
   const stack = ids.length === 1 ? notebook.stacks.get(ids[0]) : undefined;
   return stack
     ? t('notebook-split-pages-stack-named', { name: stackName(stack) })
@@ -185,7 +185,7 @@ export interface StackOfPages {
  * was of the image as it lay (`aboutOfHalf`).
  */
 export function stackOfPages(
-  notebook: Notebook,
+  notebook: SnippetTree,
   cards: readonly SplitCard[],
   results: readonly ImageSplit[],
   make: { name: string; box: string; beside: string | null; straighten: boolean },
@@ -237,7 +237,7 @@ export function stackOfPages(
 
 /** The box a new stack lies in: that of the stack or the first of the snippets it is made of. */
 export function boxOfSplit(
-  notebook: Notebook,
+  notebook: SnippetTree,
   ids: readonly string[],
   snippets: readonly SnippetRecord[],
 ): string {

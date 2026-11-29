@@ -25,7 +25,7 @@ import { reader } from '$lib/ocr/reader.svelte';
 import { inlineText } from '$lib/project/model/text';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { eachBlock } from './model/pieces';
 import type { SnippetRecord } from './model/types';
 
@@ -57,7 +57,7 @@ export function imagesOf(snippets: readonly SnippetRecord[]): SnippetImage[] {
  * order they are read: what lies directly in a stack before the stacks in it
  * (record 0126), each once.
  */
-export function snippetsIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
+export function snippetsIn(notebook: SnippetTree, ids: readonly string[]): SnippetRecord[] {
   const out: SnippetRecord[] = [];
   const seen = new Set<string>();
   const visit = (id: string) => {
@@ -81,14 +81,14 @@ export function snippetsIn(notebook: Notebook, ids: readonly string[]): SnippetR
  * The image snippets among these snippets and stacks, at every depth, in the order they are read:
  * those of pixels, no drawing (SVG), which an image is edited or split by.
  */
-export function pixelSnippetsIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
+export function pixelSnippetsIn(notebook: SnippetTree, ids: readonly string[]): SnippetRecord[] {
   return snippetsIn(notebook, ids).filter(
     (s) => s.kind === 'image' && !!s.image && s.image.extension.toLowerCase() !== 'svg',
   );
 }
 
 /** The images that the snippets and stacks given hold at every depth, each once, in the order they are read. */
-export function imagesIn(notebook: Notebook, ids: readonly string[]): SnippetImage[] {
+export function imagesIn(notebook: SnippetTree, ids: readonly string[]): SnippetImage[] {
   return imagesOf(snippetsIn(notebook, ids));
 }
 
@@ -159,7 +159,7 @@ class ImageReading {
    * nothing when it is done, for what goes on after it.
    */
   async read(
-    notebook: Notebook,
+    notebook: SnippetTree,
     images: SnippetImage[],
     { quiet = false }: { quiet?: boolean } = {},
   ): Promise<number> {

@@ -38,14 +38,14 @@ vi.mock('$lib/ui/toast.svelte', () => ({
   notifyError: (message: string) => said.failed.push(message),
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./open.svelte', () => ({ theNotebook: { open: async () => opened.notebook } }));
+vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
 const shown = vi.hoisted(() => ({ stacks: [] as string[] }));
 vi.mock('./pdf-pages.svelte', () => ({
   showStack: (_notebook: unknown, stack: string) => shown.stacks.push(stack),
 }));
 
 const { splitPages } = await import('./split-pages.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const sure = (at: number): Fold => ({ at, confidence: 0.95, sure: true });
@@ -79,7 +79,7 @@ const answers = (asked: ImageToSplit[]): ImageSplit[] =>
 
 /** A notebook with a stack of the pages of a book: a cover, then two double pages and one the finder is not sure of. */
 function withBook() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const ids = [1, 2, 3, 4].map((n) =>
     nb.addImageSnippet(
       { hash: hashOf(n), extension: 'jpg', name: `Book ${n}.jpg` },
@@ -153,7 +153,7 @@ describe('beginning', () => {
   });
 
   it('is not begun for what has no image of pixels, nor while another is going on', async () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const text = nb.addTextSnippet({ name: 'Words' });
     const drawing = nb.addImageSnippet({ hash: hashOf(1), extension: 'svg', name: 'owl.svg' });
     await splitPages.ask(nb, [text, drawing]);

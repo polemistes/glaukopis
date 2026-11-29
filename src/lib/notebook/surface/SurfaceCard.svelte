@@ -14,14 +14,14 @@
    * press means is the surface's (`Surface.svelte`).
    */
   import { t } from '$lib/i18n';
-  import type { Notebook } from '../model/notebook.svelte';
+  import type { SnippetTree } from '../tree/snippets.svelte';
   import type { Measuring } from '$lib/project/diagram/measuring';
   import type { SnippetRecord, Point } from '../model/types';
   import SnippetPieces from '../SnippetPieces.svelte';
   import type { CardEdge } from './geometry';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     snippet: SnippetRecord;
     /** Where its top left corner is shown, and how wide: while it is moved or made wider, not yet as kept. */
     at: Point;

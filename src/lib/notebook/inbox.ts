@@ -32,7 +32,8 @@ import {
   writeParagraphs,
   type ForFiles,
 } from './collecting';
-import { PAGE_SAYS, type Notebook } from './model/notebook.svelte';
+import { PAGE_SAYS } from './model/notebook.svelte';
+import type { Snippets } from './tree/snippets.svelte';
 import type { About, AboutPage, Way } from './model/types';
 import { inSeries } from './series';
 import { figureOf, fileSourceOf, holdTaken } from './taking';
@@ -302,7 +303,7 @@ type SourceOf = (url: string, title: string, read: string) => string | null;
 
 /** What every snippet made of one thing of the inbox is made with. */
 interface Making {
-  notebook: Notebook;
+  notebook: Snippets;
   made: string;
   /** What else is done with what is neither text nor image: put in Files. */
   others: ForFiles[];
@@ -394,7 +395,7 @@ function inStack(m: Making, stack: string | null, parts: string[]): Made {
     m.notebook.layInStack(stack, parts);
     return stack;
   }
-  if (stack) m.notebook.yStacks.delete(stack);
+  if (stack) m.notebook.dropEmptyStack(stack);
   return parts[0] ?? null;
 }
 
@@ -602,7 +603,7 @@ export interface MadeOfInbox {
  * Gives the ids of what was made: a snippet, or a stack.
  */
 export function snippetsOfInbox(
-  notebook: Notebook,
+  notebook: Snippets,
   items: InboxItem[],
   others?: (files: ForFiles[]) => unknown,
 ): string[] {
@@ -616,7 +617,7 @@ export function snippetsOfInbox(
  * are given to `others` after: put in Files where nothing else is said.
  */
 export function madeOfInbox(
-  notebook: Notebook,
+  notebook: Snippets,
   items: InboxItem[],
   others: (files: ForFiles[]) => unknown = putInFiles,
 ): MadeOfInbox[] {

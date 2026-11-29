@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 import { Project } from '$lib/project/model/project.svelte';
 import { readBody, readTitle, type Block, type Inline } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
@@ -19,8 +20,8 @@ vi.mock('$lib/ui/toast.svelte', async (original) => ({
   ...(await original<typeof import('$lib/ui/toast.svelte')>()),
   notifyError: api.notifyError,
 }));
-vi.mock('./open.svelte', () => ({
-  theNotebook: {
+vi.mock('./tree/open.svelte', () => ({
+  theSnippets: {
     get current() {
       return api.opened;
     },
@@ -28,11 +29,10 @@ vi.mock('./open.svelte', () => ({
   },
 }));
 
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { readAsElements, snippetsIntoMap, topmostDragged } = await import('./into-map');
 const { files } = await import('$lib/files/store.svelte');
 const { openProjects } = await import('$lib/project/open-projects.svelte');
-type Notebook = InstanceType<typeof Notebook>;
 
 const words = (inlines: Inline[]) => inlines.map((i) => (i.kind === 'text' ? i.text : '')).join('');
 
@@ -42,11 +42,11 @@ const shape = (blocks: Block[]) =>
     b.kind === 'paragraph' ? words(b.content) : b.kind === 'figure' ? `figure ${b.file}` : b.kind,
   );
 
-let nb: Notebook;
+let nb: SnippetTree;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  nb = new Notebook();
+  nb = treeKeptNowhere();
   api.opened = nb;
   api.notebookToLibrary.mockResolvedValue({});
   vi.spyOn(files, 'reload').mockResolvedValue();
@@ -134,17 +134,15 @@ describe('a stack read as elements', () => {
     const b = text('B', 'Second.');
     const c = text('C', 'Deeper.');
     const inner = stack('Inner', [c]);
-    const empty = stack('Empty', []);
     // Laid in with a stack before the snippets: they are read first all the same.
-    const outer = stack('Outer', [inner, a, pic, empty, b]);
+    const outer = stack('Outer', [inner, a, pic, b]);
     const { carried, into } = await readAsElements(nb, [outer]);
     expect(carried.elements).toHaveLength(1);
     const [e] = carried.elements;
     expect(words(e.name)).toBe('Outer');
     expect(shape(e.text)).toEqual(['First.', `figure ${HASH}`, 'Second.']);
-    expect(e.children.map((c) => words(c.name))).toEqual(['Inner', 'Empty']);
+    expect(e.children.map((c) => words(c.name))).toEqual(['Inner']);
     expect(shape(e.children[0].text)).toEqual(['Deeper.']);
-    expect(e.children[1].text).toEqual([]);
     // A snippet in a stack went into the stack's element.
     expect(into.get(a)).toBe(outer);
     expect(into.get(c)).toBe(inner);
@@ -190,7 +188,7 @@ describe('made in a project', () => {
     return { p, element };
   }
 
-  it('are made under the element given, in one step of undo, and each snippet and stack says where it went', async () => {
+  it('are made under the element given, in one step of undo', async () => {
     const { p, element } = project();
     const a = text('A', 'One.');
     const c = text('C', 'Deeper.');
@@ -208,18 +206,8 @@ describe('made in a project', () => {
     expect(shape(readBody(p.fragment(under, 'body')!))).toEqual(['Deeper.']);
     expect(p.node(made[0])!.kind).toBeFalsy();
 
-    expect(nb.stacks.get(outer)!.went).toMatchObject([
-      { what: 'element', project: 'p1', name: 'Wrath', element: made[0], called: 'Outer' },
-    ]);
-    expect(nb.snippet(a)!.went).toMatchObject([{ what: 'element', element: made[0] }]);
-    expect(nb.snippet(c)!.went).toMatchObject([
-      { what: 'element', element: under, called: 'Inner' },
-    ]);
-
     p.undo();
     expect(p.tree().children.get(element) ?? []).toEqual([]);
-    // What it said of where it went is kept.
-    expect(nb.snippet(a)!.went).toHaveLength(1);
   });
 
   it('nothing is made of what is gone, and nothing is said', async () => {

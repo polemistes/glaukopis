@@ -17,14 +17,14 @@
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import type { SnippetRecord, Source } from './model/types';
   import { aboutLines, chipsOf } from './page.svelte';
   import SourceDialog from './SourceDialog.svelte';
   import { sourceLabel, sourceLines } from './sources';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     snippet: SnippetRecord;
     /** Whether the lists stand folded until they are opened. */
     folded?: boolean;

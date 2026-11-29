@@ -17,7 +17,7 @@
 
 import type { FileView } from '$lib/api/files';
 import { fileEnding } from '$lib/util/file-name';
-import type { Notebook } from './model/notebook.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
 import type { About, SnippetRecord } from './model/types';
 
 /** An image the core made of half a snippet's image, as the interface needs it. */
@@ -50,7 +50,7 @@ export function aboutOfHalf(about: About, half: Half): About {
  * says. Gives its id.
  */
 export function addHalf(
-  notebook: Notebook,
+  notebook: SnippetTree,
   from: SnippetRecord,
   half: Half,
   name: string,
@@ -88,7 +88,7 @@ export function addHalf(
  * ended; the checkpoints before and after make them one step.
  */
 export function replaceByHalves(
-  notebook: Notebook,
+  notebook: SnippetTree,
   id: string,
   halves: readonly [Half, Half],
 ): [string, string] | null {

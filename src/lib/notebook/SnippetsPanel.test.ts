@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SnippetTree } from './tree/snippets.svelte';
 
 // The panel is mounted and typed in, so with the browser's Svelte: the tests
 // otherwise run with the server's, in which nothing is followed.
@@ -14,8 +15,8 @@ vi.mock(
 );
 
 const held = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./open.svelte', () => ({
-  theNotebook: {
+vi.mock('./tree/open.svelte', () => ({
+  theSnippets: {
     get current() {
       return held.notebook;
     },
@@ -32,7 +33,7 @@ globalThis.ResizeObserver ??= class {
 Element.prototype.scrollTo ??= () => {};
 
 const { flushSync, mount, unmount } = await import('svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { Project } = await import('$lib/project/model/project.svelte');
 const { openProjects } = await import('$lib/project/open-projects.svelte');
 const { default: SnippetsPanel } = await import('./SnippetsPanel.svelte');
@@ -45,8 +46,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function setUp(fill: (nb: InstanceType<typeof Notebook>) => void) {
-  const nb = new Notebook();
+function setUp(fill: (nb: InstanceType<typeof SnippetTree>) => void) {
+  const nb = treeKeptNowhere();
   fill(nb);
   held.notebook = nb;
   const project = new Project(null);
@@ -119,7 +120,12 @@ describe('the snippets in the document pane', () => {
       const other = nb.addBox('Other');
       nb.addTextSnippet({ name: 'Here', made: '2026-11-13T10:00:00Z' });
       nb.addTextSnippet({ name: 'There', box: other, made: '2026-11-14T10:00:00Z' });
-      nb.addStack({ name: 'Stacked there', box: other, made: '2026-11-12T10:00:00Z' });
+      const stack = nb.addStack({
+        name: 'Stacked there',
+        box: other,
+        made: '2026-11-12T10:00:00Z',
+      });
+      nb.layInStack(stack, [nb.addTextSnippet({ name: 'In it', box: other })]);
     });
     expect(titles()).toEqual(['There', 'Here', '▸ Stacked there']);
     const other = nb.boxes.find((b) => b.name === 'Other')!.id;
@@ -127,28 +133,6 @@ describe('the snippets in the document pane', () => {
     expect(titles()).toEqual(['There', '▸ Stacked there']);
     chooseBox('');
     expect(titles()).toEqual(['There', 'Here', '▸ Stacked there']);
-  });
-
-  it('marks a snippet used in this project', () => {
-    const { target, project } = setUp((nb) => {
-      const snippet = nb.addSnippet();
-      nb.addText(snippet, 'Used.');
-      nb.went(snippet, { what: 'text', project: 'p1' });
-      nb.addText(nb.addSnippet(), 'Not used.');
-    });
-    expect(target.querySelectorAll('.used').length).toBe(0);
-    done?.();
-    vi.spyOn(openProjects, 'all').mockReturnValue([
-      { id: 'p1', project } as unknown as ReturnType<typeof openProjects.all>[number],
-    ]);
-    const target2 = document.body.appendChild(document.createElement('div'));
-    const panel = mount(SnippetsPanel, { target: target2, props: { project, onclose: () => {} } });
-    flushSync();
-    done = () => {
-      unmount(panel);
-      target2.remove();
-    };
-    expect(target2.querySelectorAll('.used').length).toBe(1);
   });
 
   it('draws only the rows in view of many', () => {

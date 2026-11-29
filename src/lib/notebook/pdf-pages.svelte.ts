@@ -26,8 +26,8 @@ import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import { FIRST_BOX } from './model/boxes';
-import type { Notebook } from './model/notebook.svelte';
-import { theNotebook } from './open.svelte';
+import type { SnippetTree } from './tree/snippets.svelte';
+import { theSnippets } from './tree/open.svelte';
 import { boxInView } from './page.svelte';
 import { pageView } from './page-view.svelte';
 import { stackOfPages } from './pdf-pages';
@@ -79,7 +79,7 @@ export function pagesItems(chosen: readonly Outward[]): MenuItem[] {
  * open and shows one, else the box that receives what is made outside the
  * page.
  */
-export function boxForPages(notebook: Notebook): string {
+export function boxForPages(notebook: SnippetTree): string {
   if (router.route.view === 'notebook') {
     const inView = boxInView(pageView.box, notebook.boxes);
     if (inView !== null) return inView;
@@ -88,7 +88,7 @@ export function boxForPages(notebook: Notebook): string {
 }
 
 /** Opens Snippets at a stack of its own, opened alone. */
-export function showStack(notebook: Notebook, stack: string) {
+export function showStack(notebook: SnippetTree, stack: string) {
   pageView.setStack(stack, notebook.stacks.get(stack)?.box ?? FIRST_BOX);
   router.go({ view: 'notebook' });
 }
@@ -149,7 +149,7 @@ class PdfPages {
     });
     try {
       const made = await notebookPdfPages(hash, settings, ticket);
-      const notebook = await theNotebook.open();
+      const notebook = await theSnippets.open();
       const pdf = files.get(hash);
       if (notebook.closed || !pdf) return;
       const stack = stackOfPages(notebook, made, pdf, boxForPages(notebook));

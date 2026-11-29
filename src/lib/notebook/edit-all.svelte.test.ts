@@ -27,7 +27,7 @@ vi.mock('$lib/ui/toast.svelte', () => ({
 }));
 
 const { editAll, imagesOfStackOf } = await import('./edit-all.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const newHash = (n: number) => String(n).padStart(64, 'e');
@@ -46,7 +46,7 @@ const EDIT: Edit = {
 
 /** A notebook with a stack of three scans, a drawing and a text among them, and a stack inside it. */
 function withBook() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const image = (n: number, name = `Page ${n}`) => {
     nb.holdFile({ hash: hashOf(n), name: `Book ${n}.jpg`, extension: 'jpg' }, null);
     nb.setFileText(hashOf(n), `Words of page ${n}`);
@@ -90,7 +90,7 @@ describe('the images of the stack a snippet lies in', () => {
   });
 
   it('are none where the snippet lies in no stack', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const loose = nb.addImageSnippet({ hash: hashOf(1), extension: 'jpg', name: 'a.jpg' });
     expect(imagesOfStackOf(nb, loose)).toEqual([]);
     expect(imagesOfStackOf(nb, 'gone')).toEqual([]);

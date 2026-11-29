@@ -33,7 +33,7 @@ vi.mock('$lib/ocr/reader.svelte', () => ({
 vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), notifyOk: vi.fn() }));
 
 const { imageReading, imagesIn, imagesOf, textOfTried } = await import('./reading.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { notifyError, notifyOk } = await import('$lib/ui/toast.svelte');
 
 /** What the reading of a picture by its hash gives: paragraphs of words. */
@@ -52,7 +52,7 @@ const imported = (...paragraphs: string[]) => ({
 const backendError = (kind: string) => ({ kind, message: kind });
 
 function withImages() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const one = nb.addSnippet();
   nb.addFigure(one, { hash: HASH, name: 'sign.png', extension: 'png' });
   const two = nb.addSnippet();
@@ -79,7 +79,7 @@ describe('the images of snippets', () => {
 
 describe('the images of a stack', () => {
   it('are those at every depth, its own before those of the stacks in it, each once', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const image = (hash: string, name: string) => {
       nb.holdFile({ hash, name, extension: 'png' }, null);
       return nb.addImageSnippet({ hash, name, extension: 'png' });

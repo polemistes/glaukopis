@@ -29,11 +29,11 @@
   import { describeError, notify, toasts } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
   import { snippetsOfRead } from './importing';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import { boxName } from './page.svelte';
 
   interface Props {
-    notebook: Notebook;
+    notebook: SnippetTree;
     /** A folder or a file chosen before the window opened, to be looked at at once. */
     path?: string | null;
     onclose: () => void;

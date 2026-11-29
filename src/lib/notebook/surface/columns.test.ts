@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Notebook } from '../model/notebook.svelte';
+import { treeKeptNowhere, type SnippetTree } from '../tree/snippets.svelte';
 import { STACK_HEAD } from '../model/stacks';
 import {
   COLUMN_GAP,
@@ -15,7 +15,7 @@ import {
 
 /** A stack of two snippets with a stack of one in it, the outer one at (100, 50). */
 function nested() {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const a = nb.addSnippet({ name: 'A', at: { x: 100, y: 50 } });
   const b = nb.addSnippet({ name: 'B' });
   const c = nb.addSnippet({ name: 'C' });
@@ -24,7 +24,7 @@ function nested() {
   return { nb, a, b, c, inner, outer };
 }
 
-function lay(nb: Notebook, tops: string[], heights: Record<string, number> = {}) {
+function lay(nb: SnippetTree, tops: string[], heights: Record<string, number> = {}) {
   return layColumns(
     tops.map((id) => nb.stacks.get(id)!),
     nb.stacks,

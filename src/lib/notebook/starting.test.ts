@@ -2,7 +2,7 @@ import { yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { describe, expect, it } from 'vitest';
 import { specOf } from '$lib/editor/kinds';
 import { bodySchema } from '$lib/editor/schema';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere } from './tree/snippets.svelte';
 import { firstLineEnd, startKinds } from './starting';
 
 describe('the kinds the lines of a starting text may be', () => {
@@ -15,7 +15,7 @@ describe('the kinds the lines of a starting text may be', () => {
 
 describe('the cursor in a snippet begun from a starting text', () => {
   it('goes to the end of its first line', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const s = nb.addStart({ name: 'Plan', text: 'Goal\nSteps', begins: 'item' });
     const id = nb.addSnippetFrom(s);
     const doc = yXmlFragmentToProseMirrorRootNode(nb.fragment(id)!, bodySchema);

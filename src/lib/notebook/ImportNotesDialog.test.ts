@@ -27,7 +27,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: ImportNotesDialog } = await import('./ImportNotesDialog.svelte');
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { toasts } = await import('$lib/ui/toast.svelte');
 const { open } = await import('@tauri-apps/plugin-dialog');
 
@@ -94,7 +94,7 @@ const settle = async () => {
 
 /** The window, mounted with what was chosen before it opened. */
 async function shown(path: string | null = '/notes/Vault') {
-  const notebook = new Notebook();
+  const notebook = treeKeptNowhere();
   const onclose = vi.fn();
   const onshow = vi.fn();
   const target = document.body.appendChild(document.createElement('div'));

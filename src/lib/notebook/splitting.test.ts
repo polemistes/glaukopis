@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FileView } from '$lib/api/files';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere } from './tree/snippets.svelte';
 import { halfNames, replaceByHalves } from './splitting';
 
 const WHOLE = 'a'.repeat(64);
@@ -14,7 +14,7 @@ const halves = [half(LEFT, 'Book 12 (left).jpg'), half(RIGHT, 'Book 12 (right).j
 
 /** A notebook with one scan of a double page held and read, an image snippet of it, and a source. */
 function withScan(name = 'Page 12') {
-  const nb = new Notebook();
+  const nb = treeKeptNowhere();
   const source = nb.addSource({ sort: 'file', name: 'Book.pdf', locator: '12' });
   nb.holdFile({ hash: WHOLE, name: 'Book 12.jpg', extension: 'jpg' }, source);
   nb.setFileText(WHOLE, 'Words read in both pages');

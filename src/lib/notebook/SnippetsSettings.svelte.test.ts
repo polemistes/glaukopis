@@ -18,11 +18,11 @@ vi.mock('$lib/api/system', async (original) => ({
   settingsSet: vi.fn(async () => {}),
 }));
 
-const { Notebook } = await import('./model/notebook.svelte');
+const { treeKeptNowhere } = await import('./tree/snippets.svelte');
 const { settings: theSettings } = await import('$lib/state/settings.svelte');
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
-vi.mock('./open.svelte', () => ({
-  theNotebook: {
+vi.mock('./tree/open.svelte', () => ({
+  theSnippets: {
     get current() {
       return opened.notebook;
     },
@@ -56,7 +56,7 @@ function shown(notebook: unknown) {
 
 describe('Snippets in the settings', () => {
   it('sets the box that receives and what names begin with, in the document of Snippets', () => {
-    const nb = new Notebook();
+    const nb = treeKeptNowhere();
     const other = nb.addBox('Collected');
     opened.notebook = nb;
     const target = document.body.appendChild(document.createElement('div'));
@@ -86,7 +86,7 @@ describe('Snippets in the settings', () => {
   });
 
   it('says what the images cut out are kept as, PNG until JPEG is chosen, and then the quality', () => {
-    const target = shown(new Notebook());
+    const target = shown(treeKeptNowhere());
     const choice = (word: string) =>
       [...target.querySelectorAll<HTMLButtonElement>('[data-snippet-images] [role=radio]')].find(
         (b) => b.textContent?.trim() === word,

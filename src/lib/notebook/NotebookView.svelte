@@ -77,10 +77,10 @@
   import { listRows } from './list-rows';
   import ImportNotesDialog from './ImportNotesDialog.svelte';
   import { FIRST_BOX } from './model/boxes';
-  import type { Notebook } from './model/notebook.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
   import SnippetEditor from './SnippetEditor.svelte';
   import SnippetList from './SnippetList.svelte';
-  import { theNotebook } from './open.svelte';
+  import { theSnippets } from './tree/open.svelte';
   import { boxInView, inListOrder, neighbourOf, SnippetSelection, tagsInView } from './page.svelte';
   import { pageView, type BoxMode } from './page-view.svelte';
   import {
@@ -98,7 +98,7 @@
   import { takeFiles, takePasted } from './taking';
   import { aboutOf } from './whence.svelte';
 
-  const notebook = $derived(theNotebook.current);
+  const notebook = $derived(theSnippets.current);
   const holder = $derived(notebook ? holderOfNotebook(notebook) : null);
 
   let query = $state('');
@@ -178,7 +178,7 @@
   const route = $derived(router.route.view === 'notebook' ? router.route : null);
 
   onMount(() => {
-    void theNotebook.open().catch(() => {});
+    void theSnippets.open().catch(() => {});
     if (!library.loaded) void library.load();
     if (!projects.loaded) void projects.load();
   });
@@ -362,7 +362,7 @@
   }
 
   async function takeIn(paths: string[]): Promise<string[]> {
-    const nb = notebook ?? (await theNotebook.open().catch(() => null));
+    const nb = notebook ?? (await theSnippets.open().catch(() => null));
     if (!nb || !paths.length) return [];
     nb.checkpoint();
     const ids = await takeFiles(nb, paths, intoBox);
@@ -717,7 +717,7 @@
   });
 </script>
 
-{#snippet adding(nb: Notebook | null)}
+{#snippet adding(nb: SnippetTree | null)}
   <span class="new-note">
     <IconButton
       label={t('notebook-new-note')}
@@ -756,7 +756,7 @@
   </IconButton>
 {/snippet}
 
-{#snippet snippetAt(nb: Notebook, id: string, onclose?: () => void)}
+{#snippet snippetAt(nb: SnippetTree, id: string, onclose?: () => void)}
   {#key id}
     <SnippetEditor
       bind:this={editor}
@@ -788,10 +788,16 @@
 >
   {#if !notebook}
     <div class="centre">
-      {#if theNotebook.failure}
-        <EmptyState icon={NotebookPen} title={t('notebook-unreadable')} text={theNotebook.failure}>
-          <Button onclick={() => void theNotebook.open().catch(() => {})}
+      {#if theSnippets.failure}
+        <EmptyState icon={NotebookPen} title={t('notebook-unreadable')} text={theSnippets.failure}>
+          <Button onclick={() => void theSnippets.open().catch(() => {})}
             >{t('common-try-again')}</Button
+          >
+        </EmptyState>
+      {:else if theSnippets.waiting}
+        <EmptyState icon={NotebookPen} title={t('notebook-waiting')}>
+          <Button onclick={() => theSnippets.openWithoutWaiting()}
+            >{t('notebook-waiting-open')}</Button
           >
         </EmptyState>
       {:else}

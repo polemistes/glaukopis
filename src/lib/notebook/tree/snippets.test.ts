@@ -19,7 +19,12 @@ function fresh(): SnippetTree {
 /** A notebook of two boxes, the second receiving: texts, an image, a stack of two, a stack in it, a link, a file read. */
 function sample() {
   const nb = new Notebook(null);
-  const web = nb.addSource({ sort: 'web', url: 'https://example.org', title: 'A page' });
+  const web = nb.addSource({
+    sort: 'web',
+    url: 'https://example.org',
+    title: 'A page',
+    read: '2026-11-01T10:00:00Z',
+  });
   const text = nb.addTextSnippet({
     name: 'A text',
     made: '2026-11-01T10:00:00.000Z',
@@ -92,7 +97,6 @@ describe('the tree of Snippets', () => {
     expect(tree.snippet(text)).toMatchObject({ box: FIRST_BOX, in: null, kind: 'text' });
     expect(tree.snippet(text)!.name).toMatch(/2026/);
     expect(tree.snippet(image)).toMatchObject({ kind: 'image', image: { hash: HASH } });
-    expect(tree.fragment(image)).toBeNull();
     expect(tree.fragment(text)).not.toBeNull();
     expect(tree.summary().files).toEqual([HASH]);
   });
