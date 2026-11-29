@@ -2528,4 +2528,32 @@ project are seen together from the element that holds those parts. Copies
 are made only of what comes from another project. The two other questions
 are not answered yet.
 
+Of what an element remembers, where a project goes to others:
+
+> Great! Could it be an idea that when sharing or exporting a project, the program asks whether source inforamtion should follow or not?
+
+- **The surface as a view of the elements themselves is approved** ("Great!").
+- **Proposed by the owner**: when a project is shared or exported, the
+  program asks whether the source information follows.
+
+The assistant's answer: yes, and better than a fixed rule of what is left
+behind. Three things it added, not decided:
+
+- **For an export the question is asked once; for a shared project the
+  answer is a standing choice of that project**, asked when the sharing
+  begins, shown and changed where the sharing is set, and held for whatever
+  enters the project afterwards. What the others have received is not taken
+  back by changing it.
+- **Where it does not follow, it is not in what is sent**: what the elements
+  remember is then kept with the project on the writer's own devices, as
+  what is written and not yet sent is, and not in the document; held by a
+  test of the bytes sent.
+- **The pictures are part of the question.** Today the pictures of a shared
+  or exported project go as they are, with what a photograph says of itself
+  (where, when, with what); they are taken out only of an anonymized
+  document and by *Without its details*. Where the source information does
+  not follow, the pictures go without it too.
+- One question, all or nothing, with *does not follow* as the answer that
+  stands unless the other is chosen.
+
 Nothing is built, and no plan is written.
