@@ -5,6 +5,8 @@
 //! makes into pages. See ADR 0005.
 
 pub mod after;
+#[cfg(test)]
+mod citations_measured;
 pub mod latex;
 pub mod math;
 pub mod reference;
