@@ -459,3 +459,6 @@ notebook-split-left-whole = { $count ->
     [one] Ett bilde kunne ikke deles, og ligger der helt.
    *[other] { $count } bilder kunne ikke deles, og ligger der helt.
 }
+
+# Å rette opp hver side i en bunke som deles (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 7).
+notebook-split-pages-straighten = Rett opp hver side

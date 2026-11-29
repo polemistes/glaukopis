@@ -1,8 +1,10 @@
 <script lang="ts">
   /**
    * The row of an image being edited (ADR 0071), under the viewer's bar:
-   * the turns and the flips, the crop, the three colours in percent with 100
-   * as the image is, and at the end the keeping and the leaving. And, beside
+   * the turns and the flips, the crop, the slight turn that straightens a
+   * crooked scan (`StraightenControl.svelte`, record 0138), the three colours
+   * in percent with 100 as the image is, and at the end the keeping and the
+   * leaving. And, beside
    * the crop, the split of a double page in two (the plan of the pages of a
    * scan, stage 4), which has the order of the pages and what is cut away
    * beside it while it is on. The two tools are not on together.
@@ -32,6 +34,7 @@
     shownSize,
     turned,
   } from './editing';
+  import StraightenControl from './StraightenControl.svelte';
 
   interface Props {
     edit: Edit;
@@ -45,6 +48,10 @@
     splitting?: Split | null;
     /** Whether the fold is being looked for. */
     finding?: boolean;
+    /** Looks for the angle that straightens the image, and gives whether lines of text were found. */
+    onfind?: () => Promise<boolean>;
+    /** Whether the slider of the slight turn is held or moved, for the lines drawn over the image. */
+    ongrid?: (on: boolean) => void;
     onchange: (edit: Edit) => void;
     oncropping: (on: boolean) => void;
     onsplitting?: (on: boolean) => void;
@@ -61,6 +68,8 @@
     forSnippet = false,
     splitting = null,
     finding = false,
+    onfind,
+    ongrid,
     onchange,
     oncropping,
     onsplitting = () => {},
@@ -176,6 +185,14 @@
       {#if finding}<Spinner size={12} />{/if}
     </span>
   {/if}
+  <span class="rule" role="separator"></span>
+  <StraightenControl
+    angle={edit.angle}
+    disabled={keeping}
+    {onfind}
+    {ongrid}
+    onchange={(angle) => onchange({ ...edit, angle })}
+  />
   <span class="rule" role="separator"></span>
   {#each COLOURS as c (c.key)}
     <label class="slider" data-edit-slider={c.key}>

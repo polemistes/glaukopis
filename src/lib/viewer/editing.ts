@@ -1,9 +1,10 @@
 /**
  * The settings of an image being edited (ADR 0071), and what they mean for
  * the side that shows it. The core applies the same settings to the full
- * image: turns first, then the flips in the turned frame, then the crop in
- * the frame that shows, then the colours by the browser's own formulas. What
- * the side shows is what is kept.
+ * image: turns first, then the flips in the turned frame, then the slight
+ * turn that straightens it (record 0138), then the crop in the frame that
+ * shows, then the colours by the browser's own formulas. What the side shows
+ * is what is kept.
  */
 import type { Crop, Edit, Split } from '$lib/api/files';
 
@@ -16,6 +17,7 @@ export function nothing(): Edit {
     turns: 0,
     flipX: false,
     flipY: false,
+    angle: 0,
     crop: null,
     brightness: 100,
     contrast: 100,
@@ -37,6 +39,7 @@ export function isNothing(edit: Edit): boolean {
     edit.turns % 4 === 0 &&
     !edit.flipX &&
     !edit.flipY &&
+    edit.angle === 0 &&
     whole(edit.crop) &&
     edit.brightness === 100 &&
     edit.contrast === 100 &&
@@ -65,12 +68,17 @@ export function turned(edit: Edit, by: 1 | -1): Edit {
   };
 }
 
-/** Flipped sideways ('x') or upside down ('y'), in the frame that shows; the crop with it. */
+/**
+ * Flipped sideways ('x') or upside down ('y'), in the frame that shows; the crop with it. The
+ * slight turn goes the other way round, since a mirror turns a turn about: the image that was
+ * straightened stays straight.
+ */
 export function flipped(edit: Edit, axis: 'x' | 'y'): Edit {
   const c = edit.crop;
+  const angle = edit.angle === 0 ? 0 : -edit.angle;
   if (axis === 'x')
-    return { ...edit, flipX: !edit.flipX, crop: c && { ...c, x: 1 - c.x - c.width } };
-  return { ...edit, flipY: !edit.flipY, crop: c && { ...c, y: 1 - c.y - c.height } };
+    return { ...edit, angle, flipX: !edit.flipX, crop: c && { ...c, x: 1 - c.x - c.width } };
+  return { ...edit, angle, flipY: !edit.flipY, crop: c && { ...c, y: 1 - c.y - c.height } };
 }
 
 /** The size of the frame that shows: the image's, swapped for an odd number of turns. */
@@ -85,14 +93,39 @@ export function shownSize(edit: Edit, width: number, height: number): [number, n
  */
 export function cssTransform(edit: Edit): string {
   const turns = edit.turns % 4;
-  if (!turns && !edit.flipX && !edit.flipY) return '';
-  return `scale(${edit.flipX ? -1 : 1}, ${edit.flipY ? -1 : 1}) rotate(${turns * 90}deg)`;
+  const shape =
+    !turns && !edit.flipX && !edit.flipY
+      ? ''
+      : `scale(${edit.flipX ? -1 : 1}, ${edit.flipY ? -1 : 1}) rotate(${turns * 90}deg)`;
+  // The slight turn comes last, which is first in the list: it is applied from the right.
+  return edit.angle ? `rotate(${edit.angle / 10}deg) ${shape}`.trim() : shape;
 }
 
 /** The filter of the image: brightness, then contrast, then saturation, as the core applies them. */
 export function cssFilter(edit: Edit): string {
   if (edit.brightness === 100 && edit.contrast === 100 && edit.saturation === 100) return '';
   return `brightness(${edit.brightness / 100}) contrast(${edit.contrast / 100}) saturate(${edit.saturation / 100})`;
+}
+
+// ---- an image straightened (the plan of the pages of a scan, stage 7) ----
+
+/** The most the image is turned by to straighten it, in tenths of a degree, either way. */
+export const ANGLE_MOST = 100;
+
+/** An angle in tenths of a degree, rounded to whole tenths and kept to what an image may be turned by. */
+export function clampedAngle(angle: number): number {
+  return Number.isFinite(angle)
+    ? Math.min(ANGLE_MOST, Math.max(-ANGLE_MOST, Math.round(angle)))
+    : 0;
+}
+
+/** The angle as it is shown, in degrees with one decimal, in the language: *−1.4*. */
+export function degreesOf(angle: number, language?: string): string {
+  return new Intl.NumberFormat(language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+    signDisplay: 'negative',
+  }).format(Math.round(angle) / 10 || 0);
 }
 
 /** A crop kept within the frame, and no smaller than the least. */
@@ -151,15 +184,19 @@ export function splitFlipped(split: Split): Split {
  * What becomes of the line when the edit changes under it: it goes with the
  * frame it stands in. Where the image is turned the frame is another, and
  * the fold is to be looked for in it (`find`); where it is flipped sideways
- * the line is where it was, seen from the other side; anything else leaves
- * it where it is.
+ * the line is where it was, seen from the other side; a slight turn finds it
+ * again, once it rests; anything else leaves it where it is.
  */
 export function splitFollowing(
   before: Edit,
   after: Edit,
   split: Split,
-): { split: Split; find: boolean } {
+): { split: Split; find: boolean; later?: true } {
   if (after.turns !== before.turns) return { split, find: true };
   if (after.flipX !== before.flipX) return { split: splitFlipped(split), find: false };
+  // Flipped upside down, a vertical line stays where it is, and the slight turn that goes the other way with it is no change of the frame.
+  if (after.flipY !== before.flipY) return { split, find: false };
+  // A slight turn changes the frame the fold stands in, and goes on changing it while the slider is moved: looked for when it rests.
+  if (after.angle !== before.angle) return { split, find: true, later: true };
   return { split, find: false };
 }

@@ -49,18 +49,33 @@ const { Notebook } = await import('./model/notebook.svelte');
 
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const sure = (at: number): Fold => ({ at, confidence: 0.95, sure: true });
-const folds = (specs: [number, number, number, Fold | null][]): ImageFold[] =>
-  specs.map(([n, width, height, fold]) => ({ hash: hashOf(n), width, height, fold }));
+const folds = (specs: [number, number, number, Fold | null, number?][]): ImageFold[] =>
+  specs.map(([n, width, height, fold, angle = 0]) => ({
+    hash: hashOf(n),
+    width,
+    height,
+    fold,
+    angle,
+  }));
 const halfOf = (hash: string, name: string): FileView =>
   ({ hash, name, width: 1000, height: 1600, alt: '' }) as FileView;
 const answers = (asked: ImageToSplit[]): ImageSplit[] =>
-  asked.map((a, i) => ({
-    hash: a.hash,
-    halves: [
-      halfOf(`${i}a`.padStart(64, 'a'), 'left.jpg'),
-      halfOf(`${i}b`.padStart(64, 'b'), 'right.jpg'),
-    ],
-  }));
+  asked.map((a, i) =>
+    a.at === null
+      ? {
+          hash: a.hash,
+          halves: null,
+          straightened: halfOf(`${i}c`.padStart(64, 'c'), 'turned.jpg'),
+        }
+      : {
+          hash: a.hash,
+          halves: [
+            halfOf(`${i}a`.padStart(64, 'a'), 'left.jpg'),
+            halfOf(`${i}b`.padStart(64, 'b'), 'right.jpg'),
+          ],
+          straightened: null,
+        },
+  );
 
 /** A notebook with a stack of the pages of a book: a cover, then two double pages and one the finder is not sure of. */
 function withBook() {
@@ -254,9 +269,9 @@ describe('splitting', () => {
     await splitPages.split();
     expect(api.split).toHaveBeenCalledWith(
       [
-        { hash: hashOf(2), at: 0.45 },
-        { hash: hashOf(3), at: 0.48 },
-        { hash: hashOf(4), at: 0.5 },
+        { hash: hashOf(2), at: 0.45, angle: 0 },
+        { hash: hashOf(3), at: 0.48, angle: 0 },
+        { hash: hashOf(4), at: 0.5, angle: 0 },
       ],
       false,
       0.02,
@@ -361,5 +376,118 @@ describe('stopped while the folds are looked for', () => {
     release(FOLDS);
     await going;
     expect(splitPages.now).toBeNull();
+  });
+});
+
+describe('straightening each page', () => {
+  /** A cover the finder found crooked, and three double pages, two of them crooked. */
+  const CROOKED = folds([
+    [1, 1200, 1600, null, 12],
+    [2, 2400, 1600, sure(0.46), -32],
+    [3, 2400, 1600, sure(0.48), 0],
+    [4, 2400, 1600, sure(0.5), 21],
+  ]);
+
+  async function begun() {
+    const book = withBook();
+    api.folds.mockResolvedValue(CROOKED);
+    await splitPages.ask(book.nb, [book.stack]);
+    return book;
+  }
+
+  it('is on at first, the angle found for each image being its own', async () => {
+    await begun();
+    const now = splitPages.now!;
+    expect(now.straighten).toBe(true);
+    expect(now.cards.map((c) => [c.angle, c.own])).toEqual([
+      [12, null],
+      [-32, null],
+      [0, null],
+      [21, null],
+    ]);
+  });
+
+  it('gives the core the angle of each image to be split, and has the one not split straightened alone', async () => {
+    const { nb } = await begun();
+    api.split.mockImplementation(async (asked: ImageToSplit[]) => answers(asked));
+    await splitPages.split();
+    expect(api.split).toHaveBeenCalledWith(
+      [
+        { hash: hashOf(1), at: null, angle: 12 },
+        { hash: hashOf(2), at: 0.46, angle: -32 },
+        { hash: hashOf(3), at: 0.48, angle: 0 },
+        { hash: hashOf(4), at: 0.5, angle: 21 },
+      ],
+      true,
+      0,
+      expect.any(String),
+    );
+    const made = [...nb.stacks.values()].find((s) => s.name === 'Book (pages)')!;
+    // The cover is the file the core made of it, not the file it was.
+    const cover = nb.snippet(made.snippets[0])!;
+    expect(cover.name).toBe('Cover');
+    expect(cover.image!.hash).not.toBe(hashOf(1));
+    expect(made.snippets).toHaveLength(7);
+    // The line at the foot tells of the images the core was asked about.
+    expect(said.shown[0].message).toBe('A stack of 7 pages is made');
+  });
+
+  it('leaves the images as they lie, with no angle asked, where it is off', async () => {
+    const { nb } = await begun();
+    splitPages.setStraighten(false);
+    api.split.mockImplementation(async (asked: ImageToSplit[]) => answers(asked));
+    await splitPages.split();
+    expect(api.split).toHaveBeenCalledWith(
+      [
+        { hash: hashOf(2), at: 0.46, angle: 0 },
+        { hash: hashOf(3), at: 0.48, angle: 0 },
+        { hash: hashOf(4), at: 0.5, angle: 0 },
+      ],
+      true,
+      0,
+      expect.any(String),
+    );
+    const made = [...nb.stacks.values()].find((s) => s.name === 'Book (pages)')!;
+    expect(nb.snippet(made.snippets[0])!.image!.hash).toBe(hashOf(1));
+  });
+
+  it('has the angle put by hand used whether it is on or off, and one by hand to nothing left as it lies', async () => {
+    await begun();
+    const now = splitPages.now!;
+    splitPages.setStraighten(false);
+    splitPages.setAngle(now.cards[2], 15);
+    splitPages.setAngle(now.cards[1], 0);
+    splitPages.setStraighten(true);
+    api.split.mockImplementation(async (asked: ImageToSplit[]) => answers(asked));
+    await splitPages.split();
+    expect(api.split.mock.calls[0][0]).toEqual([
+      { hash: hashOf(1), at: null, angle: 12 },
+      { hash: hashOf(2), at: 0.46, angle: 0 },
+      { hash: hashOf(3), at: 0.48, angle: 15 },
+      { hash: hashOf(4), at: 0.5, angle: 21 },
+    ]);
+  });
+
+  it('keeps an angle put by hand within ten degrees, and changes nothing while the core is at work', async () => {
+    await begun();
+    const now = splitPages.now!;
+    splitPages.setAngle(now.cards[2], 400);
+    expect(now.cards[2].own).toBe(100);
+    now.phase = 'splitting';
+    splitPages.setAngle(now.cards[2], 5);
+    splitPages.setStraighten(false);
+    expect([now.cards[2].own, now.straighten]).toEqual([100, true]);
+    now.phase = 'choosing';
+  });
+
+  it('says how far it has come of the images the core is asked about', async () => {
+    await begun();
+    let told: string | null = null;
+    api.split.mockImplementation(async (asked: ImageToSplit[]) => {
+      told = line.dialogs.working;
+      return answers(asked);
+    });
+    await splitPages.split();
+    expect(told).toBe('Splitting the pages of “Book”, image 1 of 4');
   });
 });

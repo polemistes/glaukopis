@@ -20,6 +20,7 @@
     fileEditFold,
     fileEditKeep,
     fileEditPreview,
+    fileEditSkew,
     fileEditSplit,
     fileSmallerCopy,
     type Crop,
@@ -52,6 +53,7 @@
   import PrintRangeDialog from './PrintRangeDialog.svelte';
   import { showFile } from './show';
   import SplitLine from './SplitLine.svelte';
+  import StraightGuides from './StraightGuides.svelte';
   import { activeTab, START } from './sources';
   import TabRow from './TabRow.svelte';
   import { ToNotebook } from './to-notebook.svelte';
@@ -253,6 +255,8 @@
     /** Whether the fold is being looked for, and which asking is the last, so that an answer that comes late is let go. */
     finding: boolean;
     asked: number;
+    /** Whether the slider of the slight turn is held or moved: lines are drawn over the image. */
+    adjusting: boolean;
     /** The snippet of Snippets whose image is edited, which the edit takes the place of; none for a file. */
     snippet: string | null;
   }
@@ -323,6 +327,7 @@
       split: null,
       finding: false,
       asked: 0,
+      adjusting: false,
       snippet,
     };
     if (tab) sides.setTabZoom(spec.key, tab.id, null);
@@ -335,6 +340,7 @@
 
   /** Ends the editing, keeping nothing. */
   function endEditing() {
+    clearTimeout(foldTimer);
     if (editing) URL.revokeObjectURL(editing.preview);
     editing = null;
   }
@@ -427,7 +433,10 @@
     if (now.split) {
       const following = splitFollowing(before, edit, $state.snapshot(now.split));
       now.split = following.split;
-      if (following.find) void findFold();
+      if (following.find) {
+        if (following.later) findFoldSoon();
+        else void findFold();
+      }
     }
   }
 
@@ -479,6 +488,32 @@
       if (now.asked === asking) now.finding = false;
     }
   }
+  /** Looks for the fold again once the slider of the slight turn has rested: it is asked of the core, which reads the whole image, not at every step. */
+  let foldTimer: ReturnType<typeof setTimeout> | undefined;
+  function findFoldSoon() {
+    clearTimeout(foldTimer);
+    foldTimer = setTimeout(() => void findFold(), 300);
+  }
+
+  /**
+   * Looks for the angle that straightens the image, in the frame its turns
+   * and flips make, and sets it where lines of text were found. Whether they
+   * were.
+   */
+  async function findAngle(): Promise<boolean> {
+    const now = editing;
+    if (!now || now.keeping) return false;
+    try {
+      const skew = await fileEditSkew(now.file, $state.snapshot(now.edit));
+      if (skew.sure && editing === now && !now.keeping)
+        changeEdit({ ...now.edit, angle: skew.angle });
+      return skew.sure;
+    } catch (e) {
+      console.error('the angle could not be looked for', e);
+      return false;
+    }
+  }
+
   function changeCrop(crop: Crop) {
     if (editing && !editing.keeping) editing.edit = { ...editing.edit, crop };
   }
@@ -507,6 +542,7 @@
       splitting: (on: boolean) => setSplitting(on),
       split: (part: Partial<Split>) => editing?.split && changeSplit({ ...editing.split, ...part }),
       splitNow: () => (editing?.split ? $state.snapshot(editing.split) : null),
+      find: () => findAngle(),
       keep: () => keepEditing(),
       cancel: () => cancelEditing(),
       edit: () => (editing ? $state.snapshot(editing.edit) : null),
@@ -591,6 +627,8 @@
         forSnippet={!!editing.snippet}
         splitting={editing.split}
         finding={editing.finding}
+        onfind={findAngle}
+        ongrid={(on) => editing && (editing.adjusting = on)}
         onchange={changeEdit}
         oncropping={setCropping}
         onsplitting={setSplitting}
@@ -656,6 +694,7 @@
               onchange={(at) => changeSplit({ ...editing!.split!, at })}
             />
           {/if}
+          {#if editing?.adjusting}<StraightGuides />{/if}
           {#if toNotebook.marking}{@render marker()}{/if}
         </ImageView>
       </div>

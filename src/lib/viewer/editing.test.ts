@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ANGLE_MOST,
+  clampedAngle,
   clampedCrop,
   cssFilter,
   cssTransform,
@@ -12,6 +14,7 @@ import {
   CUTS,
   clampedLine,
   cutName,
+  degreesOf,
   firstSplit,
   splitFlipped,
   splitFollowing,
@@ -117,6 +120,64 @@ describe('an image split in two', () => {
     });
     expect(splitFollowing(nothing(), { ...nothing(), brightness: 130 }, line)).toEqual({
       split: line,
+      find: false,
+    });
+  });
+});
+
+describe('an image straightened', () => {
+  it('is no change with no angle, and a change with one, which the browser applies after the turn and the flip', () => {
+    expect(nothing().angle).toBe(0);
+    expect(isNothing({ ...nothing(), angle: 1 })).toBe(false);
+    expect(cssTransform({ ...nothing(), angle: -14 })).toBe('rotate(-1.4deg)');
+    // Written first, since the browser applies from the right: the turn, then the flip, then the slight turn.
+    const edit = { ...flipped(turned(nothing(), 1), 'x'), angle: 25 };
+    expect(cssTransform({ ...edit, angle: 25 })).toBe('rotate(2.5deg) scale(-1, 1) rotate(90deg)');
+  });
+
+  it('keeps to whole tenths within ten degrees', () => {
+    expect(ANGLE_MOST).toBe(100);
+    expect(clampedAngle(-250)).toBe(-100);
+    expect(clampedAngle(250)).toBe(100);
+    expect(clampedAngle(13.6)).toBe(14);
+    expect(clampedAngle(NaN)).toBe(0);
+  });
+
+  it('is shown in degrees with one decimal, as the language writes numbers', () => {
+    expect(degreesOf(-14, 'en')).toBe('-1.4');
+    expect(degreesOf(0, 'en')).toBe('0.0');
+    expect(degreesOf(100, 'en')).toBe('10.0');
+    expect(degreesOf(-0.2, 'en')).toBe('0.0');
+    expect(degreesOf(25, 'nb')).toBe('2,5');
+  });
+
+  it('stays through a turn, which it commutes with, and goes the other way through a flip, which a mirror turns about', () => {
+    const slight = { ...nothing(), angle: 30 };
+    expect(turned(slight, 1).angle).toBe(30);
+    expect(turned(slight, -1).angle).toBe(30);
+    expect(flipped(slight, 'x').angle).toBe(-30);
+    expect(flipped(slight, 'y').angle).toBe(-30);
+    expect(flipped(flipped(slight, 'x'), 'x')).toEqual(slight);
+    expect(flipped(nothing(), 'x').angle).toBe(0);
+    expect(Object.is(flipped(nothing(), 'x').angle, 0)).toBe(true);
+  });
+
+  it('asks for the fold again once it rests where it changes the frame the line stands in, and not where it is only mirrored', () => {
+    const line = { at: 0.4, leftFirst: true, cut: 0 };
+    const straightened = { ...nothing(), angle: -14 };
+    expect(splitFollowing(nothing(), straightened, line)).toEqual({
+      split: line,
+      find: true,
+      later: true,
+    });
+    // Flipped sideways or upside down, a straightened image is the same image, mirrored.
+    const slight = { ...nothing(), angle: 30 };
+    expect(splitFollowing(slight, flipped(slight, 'y'), line)).toEqual({
+      split: line,
+      find: false,
+    });
+    expect(splitFollowing(slight, flipped(slight, 'x'), line)).toEqual({
+      split: { ...line, at: 0.6 },
       find: false,
     });
   });

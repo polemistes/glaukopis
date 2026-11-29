@@ -20,12 +20,18 @@ afterEach(() => {
   done = () => {};
 });
 
-function setUp(forSnippet: boolean, splitting: Split | null = null, finding = false) {
+function setUp(
+  forSnippet: boolean,
+  splitting: Split | null = null,
+  finding = false,
+  onfind?: () => Promise<boolean>,
+) {
   const target = document.createElement('div');
   document.body.append(target);
   const kept = vi.fn();
   const onsplitting = vi.fn();
   const onsplit = vi.fn();
+  const onchange = vi.fn();
   const row = mount(EditRow, {
     target,
     props: {
@@ -36,7 +42,8 @@ function setUp(forSnippet: boolean, splitting: Split | null = null, finding = fa
       forSnippet,
       splitting,
       finding,
-      onchange: () => {},
+      onfind,
+      onchange,
       oncropping: () => {},
       onsplitting,
       onsplit,
@@ -55,6 +62,7 @@ function setUp(forSnippet: boolean, splitting: Split | null = null, finding = fa
     kept,
     onsplitting,
     onsplit,
+    onchange,
   };
 }
 
@@ -137,5 +145,49 @@ describe('Start again, with a split', () => {
     expect(again.disabled).toBe(false);
     again.click();
     expect(onsplitting).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('the slight turn, in the row', () => {
+  it('has the slider that straightens beside the colours, which changes the angle of the edit and nothing else', () => {
+    const { target, onchange } = setUp(false);
+    const slider = target.querySelector<HTMLInputElement>('[data-edit-slider=angle] input')!;
+    expect(slider.getAttribute('aria-label')).toBe('Straighten');
+    slider.value = '-14';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(onchange).toHaveBeenLastCalledWith({ ...nothing(), brightness: 120, angle: -14 });
+  });
+
+  it('has Find where the side can look for the angle', () => {
+    expect(setUp(false).target.querySelector('[data-edit-find]')).toBeNull();
+    done();
+    const { target } = setUp(false, null, false, async () => true);
+    expect(target.querySelector('[data-edit-find]')).not.toBeNull();
+  });
+
+  it('is a change that may be kept, though nothing else is changed, and Start again takes it away', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const onchange = vi.fn();
+    const row = mount(EditRow, {
+      target,
+      props: {
+        edit: { ...nothing(), angle: 14 },
+        facts: { width: 800, height: 600, ending: 'png', editable: true, tooLarge: false },
+        cropping: false,
+        keeping: false,
+        onchange,
+        oncropping: () => {},
+        onkeep: () => {},
+        oncancel: () => {},
+      },
+    });
+    flushSync();
+    const keep = target.querySelector<HTMLButtonElement>('[data-edit-keep]')!;
+    expect(keep.disabled).toBe(false);
+    target.querySelector<HTMLButtonElement>('[data-edit-start-again]')!.click();
+    expect(onchange).toHaveBeenCalledWith(nothing());
+    unmount(row);
+    target.remove();
   });
 });

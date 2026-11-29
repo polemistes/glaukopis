@@ -8,9 +8,12 @@
    * transform and nothing laid out anew; once the zoom rests it is laid out
    * at the new size (addendum of 2026-10-31). Its pixels are held in a
    * canvas, a drawing (SVG) alone shown as an image, so that it stays sharp.
-   * While it is edited (ADR 0071), it is shown turned, flipped
-   * and coloured as the edit says, from a lighter copy, with what is drawn
-   * over it (the crop) the size of the frame that shows.
+   * While it is edited (ADR 0071), it is shown turned, flipped, turned
+   * a little to straighten it and coloured as the edit says, from a lighter
+   * copy, with what is drawn over it (the crop) the size of the frame that
+   * shows. The frame keeps its size under a slight turn: what the turn takes
+   * out of it is cut off, and what it uncovers has the colour of the image's
+   * border, as the core fills it (record 0138).
    */
   import { flushSync, onDestroy, onMount, type Snippet } from 'svelte';
   import type { Edit } from '$lib/api/files';
@@ -20,7 +23,7 @@
   import { shortcuts } from '$lib/shell/keys.svelte';
   import { cssFilter, cssTransform, shownSize } from './editing';
   import { AROUND, boxTransform, REST, STILL, turned, under, type Gesture } from './pages';
-  import { picture } from './picture';
+  import { paper, picture } from './picture';
   import type { ImageSource } from './viewers.svelte';
 
   interface Props {
@@ -56,6 +59,8 @@
   let roomWidth = $state(0);
   let roomHeight = $state(0);
   let pointerIn = $state(false);
+  /** The colour of the border of the picture, which a slight turn leaves uncovered in the corners. */
+  let corners = $state<string | null>(null);
 
   $effect(() => {
     const from = source;
@@ -237,26 +242,32 @@
       style:height="{fh * factor}px"
       style:transform={gesture ? boxTransform(gesture, boxAt) : undefined}
     >
-      {#if drawing}
-        <img
-          src={shown}
-          alt={name}
-          style:width="{w * factor}px"
-          style:height="{h * factor}px"
-          style:transform={edit ? cssTransform(edit) || null : null}
-          style:filter={edit ? cssFilter(edit) || null : null}
-          draggable="false"
-        />
-      {:else}
-        <canvas
-          use:picture={shown}
-          aria-label={name}
-          style:width="{w * factor}px"
-          style:height="{h * factor}px"
-          style:transform={edit ? cssTransform(edit) || null : null}
-          style:filter={edit ? cssFilter(edit) || null : null}
-        ></canvas>
-      {/if}
+      <!-- The colours are of the frame as a whole, the corners a slight turn uncovers with it, as the core applies them. -->
+      <div
+        class="frame"
+        style:background={edit?.angle ? corners : null}
+        style:filter={edit ? cssFilter(edit) || null : null}
+      >
+        {#if drawing}
+          <img
+            src={shown}
+            alt={name}
+            style:width="{w * factor}px"
+            style:height="{h * factor}px"
+            style:transform={edit ? cssTransform(edit) || null : null}
+            draggable="false"
+          />
+        {:else}
+          <canvas
+            use:picture={shown}
+            use:paper={{ wanted: !!edit?.angle, onpaper: (colour) => (corners = colour) }}
+            aria-label={name}
+            style:width="{w * factor}px"
+            style:height="{h * factor}px"
+            style:transform={edit ? cssTransform(edit) || null : null}
+          ></canvas>
+        {/if}
+      </div>
       {@render children?.()}
     </div>
   {:else if failed}
@@ -292,6 +303,12 @@
   .box.zooming {
     transform-origin: 0 0;
     will-change: transform;
+  }
+  /* The image is cut off at the frame, which a slight turn takes it out of. */
+  .frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
   }
   img,
   canvas {

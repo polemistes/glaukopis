@@ -21,6 +21,13 @@
 //    with nothing made;
 // 6. no errors in the page.
 //
+// And, for record 0138 (later stage 7): the choice Straighten each page is
+// there, on at first, and can be turned off and on again; the drawn scans
+// lie straight, so no image is drawn turned by an angle far from nothing
+// (each angle found is at most a few tenths of a degree). The crooked pages
+// that give the choice something to do are tried in straighten.mjs and in the
+// tests beside the code.
+//
 // Screenshots in e2e/output/split-pages-<n>-<what>.png.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -209,6 +216,16 @@ try {
   check('the lines stand where the folds are: 0.46, 0.5, 0.46', Math.abs(states[1].at - 0.46) < 0.03 && Math.abs(states[2].at - 0.5) < 0.03 && Math.abs(states[4].at - 0.46) < 0.03, states.map((s) => s?.at).join());
   check('the wide page of text is marked as not sure, the others are not', states.map((s) => s?.unsure).join() === 'false,false,false,true,false', states.map((s) => s?.unsure).join());
   await app.screenshot('split-pages-1-found');
+  const box = '[data-split-pages-straighten]';
+  check('Straighten each page is there, on at first', (await app.exec(`return document.querySelector(arguments[0])?.checked ?? null`, box)) === true);
+  const turns = await app.exec(`return Array.from(document.querySelectorAll('[data-split-turn]')).map((e) => Math.abs(Number(e.dataset.splitTurn)))`);
+  check('the scans lie straight: no image is drawn turned by more than a degree', turns.every((degrees) => degrees <= 1), turns.join());
+  await app.click(await app.find(box));
+  await sleep(200);
+  check('it can be turned off, and the images are then drawn as they lie', (await app.exec(`return document.querySelector(arguments[0]).checked`, box)) === false && (await app.count('[data-split-turn]')) === 0);
+  await app.click(await app.find(box));
+  await sleep(200);
+  check('and on again', (await app.exec(`return document.querySelector(arguments[0]).checked`, box)) === true);
 
   // ---- 3. moved, marked, the same place, large ----
   await app.click(await app.find('[data-split-pages-unsure]'));

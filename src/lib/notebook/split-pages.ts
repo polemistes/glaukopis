@@ -1,8 +1,8 @@
 /**
  * The images of a stack split together (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5):
- * what is decided of each image before the core cuts them, and the new stack
- * made of what the core made. The view is `SplitPagesView.svelte`; what
+ * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stages 5 and
+ * 7): what is decided of each image before the core cuts them, and the new
+ * stack made of what the core made. The view is `SplitPagesView.svelte`; what
  * goes on, with the line at the foot of the window, is
  * `split-pages.svelte.ts`.
  *
@@ -12,6 +12,12 @@
  * goes there first. The line is the writer's to move; a card whose line has
  * been put by hand, or all of them by *Same place for all*, is no longer
  * marked.
+ *
+ * Each image has an angle too (stage 7, record 0138): the one the core found
+ * for it, which is used where *Straighten each page* is on, or the one the
+ * writer put by hand, which is always. An image to be split is straightened
+ * before it is cut, and one that is not split is made again, straightened,
+ * as a new file, where it has an angle.
  */
 
 import type { Fold } from '$lib/api/files';
@@ -46,6 +52,23 @@ export interface SplitCard {
   at: number;
   /** Whether the finding was not sure and the writer has not put the line since. */
   unsure: boolean;
+  /** The turn the core found that straightens it, in tenths of a degree clockwise; 0 where it found none. */
+  angle: number;
+  /** The turn the writer put by hand, in tenths; none where they have not. */
+  own: number | null;
+}
+
+/**
+ * The turn an image is made by, in tenths of a degree: the one put by hand,
+ * else the one the core found where the pages are to be straightened, else none.
+ */
+export function angleOf(card: SplitCard, straighten: boolean): number {
+  return card.own ?? (straighten ? card.angle : 0);
+}
+
+/** Whether the core is asked to make something of the image: to split it, or only to straighten it. */
+export function isAsked(card: SplitCard, straighten: boolean): boolean {
+  return card.split || angleOf(card, straighten) !== 0;
 }
 
 /** The image snippets among these snippets and stacks, at every depth, in the order they are read: those of pixels, no drawing. */
@@ -79,6 +102,8 @@ export function cardOf(snippet: SnippetRecord, found: ImageFold | undefined): Sp
     split,
     at: clampedLine(fold?.at ?? 0.5),
     unsure: split && !fold?.sure,
+    angle: found?.angle ?? 0,
+    own: null,
   };
 }
 
@@ -126,9 +151,14 @@ export function placeAlike(cards: SplitCard[]): number {
   return at;
 }
 
-/** What the core is asked to split: the cards to be split, in their order, each with the place of its line. */
-export function toSplit(cards: readonly SplitCard[]): ImageToSplit[] {
-  return cards.filter((c) => c.split).map((c) => ({ hash: c.hash, at: c.at }));
+/**
+ * What the core is asked to make: the cards to be split, each with the place of its line, and
+ * those not split that are to be straightened, with none, in their order; each with its angle.
+ */
+export function toSplit(cards: readonly SplitCard[], straighten: boolean): ImageToSplit[] {
+  return cards
+    .filter((c) => isAsked(c, straighten))
+    .map((c) => ({ hash: c.hash, at: c.split ? c.at : null, angle: angleOf(c, straighten) }));
 }
 
 /** What the new stack is called: the old one's name with *(pages)* after it; for images chosen without a stack, *Pages*. */
@@ -157,13 +187,16 @@ export interface StackOfPages {
  * file, which an image not split still holds. The stack lies in the box of
  * the old one, and beside it on the surface where the old one stood there;
  * the old stack is not touched. One step of undo. `results` are the answers
- * of the core for the cards to be split, in their order.
+ * of the core for the cards it was asked about (`toSplit`), in their order.
+ * An image not split that was straightened is a snippet holding the new
+ * file, with its name, sources, tags and what is known of it, but for what
+ * was of the image as it lay (`aboutOfHalf`).
  */
 export function stackOfPages(
   notebook: Notebook,
   cards: readonly SplitCard[],
   results: readonly ImageSplit[],
-  make: { name: string; box: string; beside: string | null },
+  make: { name: string; box: string; beside: string | null; straighten: boolean },
 ): StackOfPages | null {
   if (!cards.length) return null;
   notebook.checkpoint();
@@ -173,7 +206,7 @@ export function stackOfPages(
     let whole = 0;
     let answers = 0;
     for (const card of cards) {
-      const answer = card.split ? results[answers++] : undefined;
+      const answer = isAsked(card, make.straighten) ? results[answers++] : undefined;
       const snippet = notebook.snippets.get(card.id);
       if (!snippet?.image) continue;
       if (card.split && !answer?.halves) whole++;
@@ -182,6 +215,8 @@ export function stackOfPages(
         answer.halves.forEach((half, i) =>
           ids.push(addHalf(notebook, snippet, half, names[i], { box: make.box })),
         );
+      } else if (!card.split && answer?.straightened) {
+        ids.push(addHalf(notebook, snippet, answer.straightened, snippet.name, { box: make.box }));
       } else {
         ids.push(
           notebook.addImageSnippet(snippet.image, {

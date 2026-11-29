@@ -84,7 +84,7 @@ try {
   const imageStyle = () =>
     app.exec(`const i = document.querySelector('[data-file-side] [data-viewer-image] .box canvas, [data-file-side] [data-viewer-image] .box img');
       const b = i?.parentElement.getBoundingClientRect();
-      return i ? { transform: i.style.transform, filter: i.style.filter, src: i.dataset.drawn ?? i.src ?? '', w: b.width, h: b.height } : null;`);
+      return i ? { transform: i.style.transform, filter: i.parentElement.style.filter, src: i.dataset.drawn ?? i.src ?? '', w: b.width, h: b.height } : null;`);
 
   // ---- an image of the library, and a project in which it is a figure ----
   const taken = await invoke('files_take_in', { paths: [join(desk, 'The shield.png')], folder: null, structure: false, ticket: null });

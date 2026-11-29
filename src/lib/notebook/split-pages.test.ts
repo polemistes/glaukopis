@@ -3,8 +3,10 @@ import type { FileView, Fold } from '$lib/api/files';
 import type { ImageFold, ImageSplit } from '$lib/api/splitting';
 import { Notebook } from './model/notebook.svelte';
 import {
+  angleOf,
   cardOf,
   commonPlace,
+  isAsked,
   newStackName,
   placeAlike,
   splitCount,
@@ -21,11 +23,18 @@ const halfOf = (hash: string, name: string): FileView =>
 
 const sure = (at: number): Fold => ({ at, confidence: 0.95, sure: true });
 const unsure = (): Fold => ({ at: 0.5, confidence: 0.2, sure: false });
-const found = (n: number, width: number, height: number, fold: Fold | null): ImageFold => ({
+const found = (
+  n: number,
+  width: number,
+  height: number,
+  fold: Fold | null,
+  angle = 0,
+): ImageFold => ({
   hash: hashOf(n),
   width,
   height,
   fold,
+  angle,
 });
 
 /** A notebook with a stack of image snippets named by their pages, and the source of the book. */
@@ -78,6 +87,7 @@ describe('the card of an image', () => {
       width: null,
       height: null,
       fold: null,
+      angle: 0,
     });
     expect([gone.split, gone.unsure, gone.fold]).toEqual([false, false, null]);
     expect(cardOf(nb.snippet(ids[2])!, undefined).split).toBe(false);
@@ -108,6 +118,8 @@ function cards(...specs: [number, Fold | null, boolean?][]): SplitCard[] {
     split,
     at,
     unsure: split && !fold?.sure,
+    angle: 0,
+    own: null,
   }));
 }
 
@@ -156,9 +168,9 @@ describe('the same place for all', () => {
 
   it('is asked for the cards to be split only, in their order', () => {
     const all = cards([0.46, sure(0.46)], [0.5, sure(0.5), false], [0.48, sure(0.48)]);
-    expect(toSplit(all)).toEqual([
-      { hash: hashOf(1), at: 0.46 },
-      { hash: hashOf(3), at: 0.48 },
+    expect(toSplit(all, true)).toEqual([
+      { hash: hashOf(1), at: 0.46, angle: 0 },
+      { hash: hashOf(3), at: 0.48, angle: 0 },
     ]);
   });
 });
@@ -170,6 +182,7 @@ describe('the new stack', () => {
       halfOf(`${n}a`.padStart(64, 'a'), `Book ${n} (left).jpg`),
       halfOf(`${n}b`.padStart(64, 'b'), `Book ${n} (right).jpg`),
     ],
+    straightened: null,
   });
 
   /** The cards of a stack of four: the second is a cover, not to be split. */
@@ -186,6 +199,7 @@ describe('the new stack', () => {
       name: 'Book (pages)',
       box: 'first',
       beside: stack,
+      straighten: true,
     })!;
     expect(made.count).toBe(7);
     expect(made.whole).toBe(0);
@@ -214,6 +228,7 @@ describe('the new stack', () => {
       name: 'Book (pages)',
       box: 'first',
       beside: stack,
+      straighten: true,
     });
     expect(nb.stacks.get(stack)!.snippets).toEqual(ids);
     expect(nb.stacks.get(stack)!.name).toBe('Book');
@@ -232,6 +247,7 @@ describe('the new stack', () => {
       name: 'Book (pages)',
       box: 'first',
       beside: stack,
+      straighten: true,
     })!;
     const [left, right, cover] = nb.stacks.get(made.stack)!.snippets.map((id) => nb.snippet(id)!);
     for (const half of [left, right]) {
@@ -257,6 +273,7 @@ describe('the new stack', () => {
       name: 'x',
       box: 'first',
       beside: stack,
+      straighten: true,
     })!;
     const cover = nb.snippet(nb.stacks.get(made.stack)!.snippets[2])!;
     expect(cover.image!.hash).toBe(hashOf(2));
@@ -268,8 +285,17 @@ describe('the new stack', () => {
     const cardList = ids.map((id, i) =>
       cardOf(nb.snippet(id)!, found(i + 1, 2000, 1000, sure(0.46))),
     );
-    const results: ImageSplit[] = [answer(1), { hash: hashOf(2), halves: null }, answer(3)];
-    const made = stackOfPages(nb, cardList, results, { name: 'x', box: 'first', beside: stack })!;
+    const results: ImageSplit[] = [
+      answer(1),
+      { hash: hashOf(2), halves: null, straightened: null },
+      answer(3),
+    ];
+    const made = stackOfPages(nb, cardList, results, {
+      name: 'x',
+      box: 'first',
+      beside: stack,
+      straighten: true,
+    })!;
     expect(made.count).toBe(5);
     expect(made.whole).toBe(1);
     expect(nb.stacks.get(made.stack)!.snippets.map((id) => nb.snippet(id)!.name)).toEqual([
@@ -291,6 +317,7 @@ describe('the new stack', () => {
       name: 'x',
       box: 'first',
       beside: stack,
+      straighten: true,
     })!;
     expect(nb.stacks.has(made.stack)).toBe(true);
     nb.undo();
@@ -308,6 +335,7 @@ describe('the new stack', () => {
       name: 'a',
       box: 'first',
       beside: stack,
+      straighten: true,
     })!;
     expect(nb.stacks.get(loose.stack)!.at).toBeNull();
     nb.place([{ id: stack, at: { x: 100, y: 50 } }]);
@@ -315,6 +343,7 @@ describe('the new stack', () => {
       name: 'b',
       box: 'first',
       beside: stack,
+      straighten: true,
     })!;
     const at = nb.stacks.get(placed.stack)!.at!;
     expect(at.y).toBe(50);
@@ -324,7 +353,9 @@ describe('the new stack', () => {
 
   it('is none where there are no images', () => {
     const { nb, stack } = withBook(1);
-    expect(stackOfPages(nb, [], [], { name: 'x', box: 'first', beside: stack })).toBeNull();
+    expect(
+      stackOfPages(nb, [], [], { name: 'x', box: 'first', beside: stack, straighten: true }),
+    ).toBeNull();
   });
 
   it('is named as the old stack with (pages) after it, and Pages for images chosen without one', () => {
@@ -337,3 +368,123 @@ describe('the new stack', () => {
     expect(newStackName(nb, [unnamed])).toMatch(/\(pages\)$/);
   });
 });
+
+describe('the angle of an image', () => {
+  it('is the one the core found for it, none where it found none', () => {
+    const { nb, ids } = withBook(2);
+    const card = cardOf(nb.snippet(ids[0])!, found(1, 2400, 1600, sure(0.47), -32));
+    expect([card.angle, card.own]).toEqual([-32, null]);
+    expect(cardOf(nb.snippet(ids[1])!, undefined).angle).toBe(0);
+  });
+
+  it('is used where the pages are straightened, and not where they are not; one put by hand is always', () => {
+    const { nb, ids } = withBook(1);
+    const card = cardOf(nb.snippet(ids[0])!, found(1, 2400, 1600, sure(0.47), -32));
+    expect([angleOf(card, true), angleOf(card, false)]).toEqual([-32, 0]);
+    card.own = 15;
+    expect([angleOf(card, true), angleOf(card, false)]).toEqual([15, 15]);
+    // By hand to nothing: this one is left as it lies, whatever was found.
+    card.own = 0;
+    expect([angleOf(card, true), angleOf(card, false)]).toEqual([0, 0]);
+  });
+
+  it('asks the core to make something of an image that is split, or only straightened, and of no other', () => {
+    const { nb, ids } = withBook(3);
+    const crooked = (n: number, width: number) =>
+      cardOf(nb.snippet(ids[n - 1])!, found(n, width, 1000, sure(0.46), -20 * n));
+    const all = [
+      crooked(1, 2000),
+      crooked(2, 800),
+      cardOf(nb.snippet(ids[2])!, found(3, 800, 1000, null)),
+    ];
+    expect(all.map((c) => isAsked(c, true))).toEqual([true, true, false]);
+    expect(all.map((c) => isAsked(c, false))).toEqual([true, false, false]);
+    expect(toSplit(all, true)).toEqual([
+      { hash: hashOf(1), at: 0.46, angle: -20 },
+      { hash: hashOf(2), at: null, angle: -40 },
+    ]);
+    expect(toSplit(all, false)).toEqual([{ hash: hashOf(1), at: 0.46, angle: 0 }]);
+  });
+
+  it('makes of an image not split a snippet holding the straightened file, named as it, with what is known of it but not what was of the image as it lay', () => {
+    const { nb, ids, stack, source } = withBook(3);
+    const cardList = ids.map((id, i) =>
+      cardOf(
+        nb.snippet(id)!,
+        found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46), i === 1 ? 17 : 0),
+      ),
+    );
+    const straight = halfOf('5'.padStart(64, 'c'), 'Book 2 (edited).jpg');
+    const results: ImageSplit[] = [
+      answerOf(1),
+      { hash: hashOf(2), halves: null, straightened: straight },
+      answerOf(3),
+    ];
+    const made = stackOfPages(nb, cardList, results, {
+      name: 'x',
+      box: 'first',
+      beside: stack,
+      straighten: true,
+    })!;
+    expect(made.count).toBe(5);
+    expect(made.whole).toBe(0);
+    const inNew = nb.stacks.get(made.stack)!.snippets.map((id) => nb.snippet(id)!);
+    expect(inNew.map((s) => s.name)).toEqual([
+      'Page 1 1',
+      'Page 1 2',
+      'Page 2',
+      'Page 3 1',
+      'Page 3 2',
+    ]);
+    const second = inNew[2];
+    expect(second.image!.hash).toBe(straight.hash);
+    expect(second.sources).toEqual([source]);
+    expect(second.tags).toEqual(['iliad']);
+    expect(second.about).toEqual({ way: 'read', pixels: { width: 1000, height: 1600 } });
+    const held = nb.files.get(straight.hash)!;
+    expect([held.madeFrom, held.text]).toEqual([hashOf(2), undefined]);
+  });
+
+  it('leaves an image not split as it lay, the same file, where the pages are not straightened', () => {
+    const { nb, ids, stack } = withBook(2);
+    const cardList = ids.map((id, i) =>
+      cardOf(nb.snippet(id)!, found(i + 1, i === 1 ? 800 : 2000, 1000, sure(0.46), 17)),
+    );
+    // Not asked for the second at all, since its angle is not used.
+    const made = stackOfPages(nb, cardList, [answerOf(1)], {
+      name: 'x',
+      box: 'first',
+      beside: stack,
+      straighten: false,
+    })!;
+    const inNew = nb.stacks.get(made.stack)!.snippets.map((id) => nb.snippet(id)!);
+    expect(inNew.map((s) => s.name)).toEqual(['Page 1 1', 'Page 1 2', 'Page 2']);
+    expect(inNew[2].image!.hash).toBe(hashOf(2));
+  });
+
+  it('is not a reason to say an image was not split, where one that could not be straightened lies whole', () => {
+    const { nb, ids, stack } = withBook(2);
+    const cardList = ids.map((id, i) =>
+      cardOf(nb.snippet(id)!, found(i + 1, i === 0 ? 800 : 2000, 1000, sure(0.46), 12)),
+    );
+    const made = stackOfPages(
+      nb,
+      cardList,
+      [{ hash: hashOf(1), halves: null, straightened: null }, answerOf(2)],
+      { name: 'x', box: 'first', beside: stack, straighten: true },
+    )!;
+    expect(made.whole).toBe(0);
+    expect(nb.snippet(nb.stacks.get(made.stack)!.snippets[0])!.image!.hash).toBe(hashOf(1));
+  });
+});
+
+function answerOf(n: number): ImageSplit {
+  return {
+    hash: hashOf(n),
+    halves: [
+      halfOf(`${n}a`.padStart(64, 'a'), `Book ${n} (left).jpg`),
+      halfOf(`${n}b`.padStart(64, 'b'), `Book ${n} (right).jpg`),
+    ],
+    straightened: null,
+  };
+}

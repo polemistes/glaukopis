@@ -247,13 +247,19 @@ export interface Crop {
 
 /**
  * The settings of one editing of an image: quarter turns clockwise (0–3),
- * flips in the turned frame, a crop in the frame that shows, and the colours
- * in percent, 100 being the image as it is.
+ * flips in the turned frame, a slight turn that straightens it, a crop in the
+ * frame that shows, and the colours in percent, 100 being the image as it is.
  */
 export interface Edit {
   turns: number;
   flipX: boolean;
   flipY: boolean;
+  /**
+   * The slight turn, in whole tenths of a degree, −100 to 100, clockwise where it is positive,
+   * about the middle of the frame, which keeps its size; 0 for none. It comes after the turns and
+   * flips and before the crop, which is given in the frame it keeps.
+   */
+  angle: number;
   crop: Crop | null;
   brightness: number;
   contrast: number;
@@ -306,7 +312,24 @@ export interface Fold {
   sure: boolean;
 }
 
-/** Where the fold of an image is, in the frame that shows once it is turned and flipped as the edit says. */
+/** How crooked an image lies, as the lines of text in it say. */
+export interface Skew {
+  /** The turn that straightens it, in tenths of a degree clockwise; 0 where it was not found. */
+  angle: number;
+  /** How sure it is that there are lines of text to go by, 0 to 1. */
+  confidence: number;
+  /** Whether it is sure enough for the angle to be used. */
+  sure: boolean;
+}
+
+/**
+ * How crooked an image lies, in the frame that shows once it is turned and flipped as the edit
+ * says: the turn that straightens it where lines of text were found.
+ */
+export const fileEditSkew = (hash: string, edit: Edit) =>
+  call<Skew>('file_edit_skew', { hash, edit });
+
+/** Where the fold of an image is, in the frame that shows once it is turned, flipped and straightened as the edit says. */
 export const fileEditFold = (hash: string, edit: Edit) =>
   call<Fold>('file_edit_fold', { hash, edit });
 /**

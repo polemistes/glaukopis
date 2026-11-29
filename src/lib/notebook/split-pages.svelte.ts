@@ -1,7 +1,7 @@
 /**
  * The images of a stack split together (the plan
  * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5; record
- * 0137): *Split the pages…* in the menu of a stack and of image snippets
+ * 0137; and straightened, stage 7, record 0138): *Split the pages…* in the menu of a stack and of image snippets
  * selected begins it. First the core looks for the fold of each image, one
  * after another in a process of its own, said in the line at the foot of
  * the window with Stop (a run that is stopped here ends all of it). Then the
@@ -12,8 +12,8 @@
  * new stack of what came of it beside the old, which is not touched
  * (`stackOfPages`).
  *
- * What the writer sets for all, the order of the pages and what is cut
- * away, is here with the cards. The view shows this state and changes it.
+ * What the writer sets for all, the order of the pages, what is cut away and
+ * whether each page is straightened by the angle found for it, is here with the cards. The view shows this state and changes it.
  */
 
 import { isBackendError } from '$lib/api/backend';
@@ -23,7 +23,7 @@ import { t } from '$lib/i18n';
 import { dialogs } from '$lib/library/references.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
-import { CUTS, type CutName, clampedLine } from '$lib/viewer/editing';
+import { CUTS, type CutName, clampedAngle, clampedLine } from '$lib/viewer/editing';
 import type { Notebook } from './model/notebook.svelte';
 import { theNotebook } from './open.svelte';
 import { stackName } from './page.svelte';
@@ -61,6 +61,8 @@ export interface Splitting {
   leftFirst: boolean;
   /** What is cut away on each side of every line. */
   cut: CutName;
+  /** Whether each image is straightened by the angle found for it. */
+  straighten: boolean;
   /** The image shown large, by its snippet's id; none for all of them small. */
   large: string | null;
 }
@@ -105,6 +107,7 @@ class SplitPages {
       cards: [],
       leftFirst: true,
       cut: 'none',
+      straighten: true,
       large: null,
     };
     // As the state holds it, which is not the object it was made of: what is compared and changed is this.
@@ -188,11 +191,13 @@ class SplitPages {
     if (!now || now.phase !== 'choosing' || !splitCount(now.cards) || dialogs.working) return;
     now.phase = 'splitting';
     now.large = null;
-    // How far it has come is told of the images that are split.
-    now.count = splitCount(now.cards);
     const asked = $state.snapshot(now.cards);
+    const straighten = now.straighten;
+    // How far it has come is told of the images the core is asked to make something of.
+    const items = toSplit(asked, straighten);
+    now.count = items.length;
     const results = await this.#run(now, (ticket) =>
-      notebookSplitImages(toSplit(asked), now.leftFirst, CUTS[now.cut], ticket),
+      notebookSplitImages(items, now.leftFirst, CUTS[now.cut], ticket),
     );
     if (this.now !== now) return;
     now.phase = 'choosing';
@@ -203,6 +208,7 @@ class SplitPages {
       name: now.stackName,
       box: now.box,
       beside: now.ids.length === 1 && notebook.stacks.has(now.ids[0]) ? now.ids[0] : null,
+      straighten,
     });
     this.now = null;
     if (!made) {
@@ -246,6 +252,16 @@ class SplitPages {
 
   setCut(cut: CutName) {
     if (this.now?.phase === 'choosing') this.now.cut = cut;
+  }
+
+  /** *Straighten each page*: the angle found for each image is used, or is not. */
+  setStraighten(on: boolean) {
+    if (this.now?.phase === 'choosing') this.now.straighten = on;
+  }
+
+  /** An image's angle put by hand, in tenths of a degree: used whether the pages are straightened by the angles found or not. */
+  setAngle(card: SplitCard, angle: number) {
+    if (this.now?.phase === 'choosing') card.own = clampedAngle(angle);
   }
 
   /** Shows an image large, to put its line exactly; none for all small again. */

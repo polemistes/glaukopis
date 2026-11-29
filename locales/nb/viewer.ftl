@@ -112,3 +112,9 @@ viewer-edit-cut-more = Mer
 viewer-edit-keep-split = Behold som to filer
 viewer-edit-keep-split-in-place = Behold som to snutter
 viewer-edit-split-kept = Bildet er delt i to filer
+
+# Å rette opp et skeivt skann (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 7).
+viewer-edit-straighten = Rett opp
+viewer-edit-angle = { $degrees }°
+viewer-edit-straighten-find = Finn
+viewer-edit-no-lines = Fant ingen tekstlinjer

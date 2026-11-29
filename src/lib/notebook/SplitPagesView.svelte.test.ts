@@ -59,11 +59,19 @@ const { Notebook } = await import('./model/notebook.svelte');
 const hashOf = (n: number) => String(n).padStart(64, 'f');
 const sure = (at: number): Fold => ({ at, confidence: 0.95, sure: true });
 const FOLDS: ImageFold[] = [
-  { hash: hashOf(1), width: 1200, height: 1600, fold: null },
-  { hash: hashOf(2), width: 2400, height: 1600, fold: sure(0.46) },
-  { hash: hashOf(3), width: 2400, height: 1600, fold: sure(0.48) },
-  { hash: hashOf(4), width: 2400, height: 1600, fold: { at: 0.5, confidence: 0.1, sure: false } },
+  { hash: hashOf(1), width: 1200, height: 1600, fold: null, angle: 0 },
+  { hash: hashOf(2), width: 2400, height: 1600, fold: sure(0.46), angle: 0 },
+  { hash: hashOf(3), width: 2400, height: 1600, fold: sure(0.48), angle: 0 },
+  {
+    hash: hashOf(4),
+    width: 2400,
+    height: 1600,
+    fold: { at: 0.5, confidence: 0.1, sure: false },
+    angle: 0,
+  },
 ];
+/** The same, the second and the cover found crooked. */
+const CROOKED: ImageFold[] = FOLDS.map((f, i) => ({ ...f, angle: [12, -32, 0, 0][i] }));
 
 let done = () => {};
 beforeEach(() => {
@@ -271,5 +279,63 @@ describe('the view of the images of a stack split together', () => {
     q('[data-split-pages-cancel]')!.click();
     flushSync();
     expect(splitPages.now).toBeNull();
+  });
+});
+
+describe('each page straightened, in the view', () => {
+  it('has the choice on at first, which can be changed while the images are chosen', async () => {
+    const { q } = await setUp();
+    const box = q<HTMLInputElement>('[data-split-pages-straighten]')!;
+    expect(box.checked).toBe(true);
+    expect(box.closest('label')!.textContent!.trim()).toBe('Straighten each page');
+    box.click();
+    flushSync();
+    expect(splitPages.now!.straighten).toBe(false);
+    expect(box.checked).toBe(false);
+  });
+
+  it('draws each image turned by the angle found for it, and not turned where the choice is off', async () => {
+    api.folds.mockResolvedValue(CROOKED);
+    const { q, all } = await setUp();
+    const turns = () => all('[data-split-card] .turn').map((t) => t.style.transform);
+    expect(turns()).toEqual(['rotate(1.2deg)', 'rotate(-3.2deg)', '', '']);
+    q('[data-split-pages-straighten]')!.click();
+    flushSync();
+    expect(turns()).toEqual(['', '', '', '']);
+  });
+
+  it('has the angle of the large image set by hand, with the slider of the editor, whichever the choice', async () => {
+    api.folds.mockResolvedValue(CROOKED);
+    const { q, all, ids } = await setUp();
+    q('[data-split-pages-straighten]')!.click();
+    flushSync();
+    all('[data-split-enlarge]')[2].click();
+    flushSync();
+    expect(q('[data-split-large]')!.dataset.splitLarge).toBe(ids[2]);
+    const slider = q<HTMLInputElement>('[data-split-large] [data-edit-slider=angle] input')!;
+    expect(slider.value).toBe('0');
+    // No Find here: the angle was found with the folds.
+    expect(q('[data-split-large] [data-edit-find]')).toBeNull();
+    slider.value = '-14';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    expect(splitPages.now!.cards[2].own).toBe(-14);
+    expect(q('[data-split-large] .turn')!.style.transform).toBe('rotate(-1.4deg)');
+    // Lines are drawn over it while the slider is held.
+    expect(q('[data-straight-guides]')).toBeNull();
+    slider.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    flushSync();
+    expect(q('[data-split-large] [data-straight-guides]')).not.toBeNull();
+    slider.dispatchEvent(new Event('pointerup', { bubbles: true }));
+    flushSync();
+    expect(q('[data-straight-guides]')).toBeNull();
+    q('[data-split-back]')!.click();
+    flushSync();
+    expect(all('[data-split-card] .turn').map((t) => t.style.transform)).toEqual([
+      '',
+      '',
+      'rotate(-1.4deg)',
+      '',
+    ]);
   });
 });

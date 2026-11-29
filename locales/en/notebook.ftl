@@ -506,3 +506,6 @@ notebook-split-left-whole = { $count ->
     [one] One image could not be split, and lies in it whole.
    *[other] { $count } images could not be split, and lie in it whole.
 }
+
+# Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+notebook-split-pages-straighten = Straighten each page

@@ -124,3 +124,9 @@ viewer-edit-keep-split = Keep as two files
 # Where the image split is the image of a snippet, which the two take the place of.
 viewer-edit-keep-split-in-place = Keep as two snippets
 viewer-edit-split-kept = The image is split into two files
+
+# Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+viewer-edit-straighten = Straighten
+viewer-edit-angle = { $degrees }°
+viewer-edit-straighten-find = Find
+viewer-edit-no-lines = No lines of text found

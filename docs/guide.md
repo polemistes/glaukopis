@@ -2327,13 +2327,22 @@ the numbers 1 and 2 over its two pages:
 - **Left page first** or **Right page first**, and **Cut away**, **None**,
   **A little** or **More**, are chosen once, for all, as in the editor of
   images (see *A double page split in two*).
+- **Straighten each page**, on at first. Glaukopis finds how crooked each image
+  lies by its lines of text, before it looks for the fold, and looks for the fold
+  in the image as it is straightened (see *A crooked scan straightened*). Each
+  small image is drawn turned by the angle found for it. Where it is on, every
+  image is straightened by its angle when it is split, and an image that is not
+  split but lies crooked is made again, straightened, as a new file. Where it
+  is off, or the angle is nothing, the images are as they were. Large, an image
+  has the slider of the editor, to set its angle by hand, which is used whether
+  the choice is on or not.
 
 **Split** has Glaukopis cut the images that are to be split, one after
 another, with the same line at the foot of the window and **Stop**: stopped, it
 keeps nothing, and the view is as it was. Then the new stack is made: for
 each image of the old stack in its order, **its two halves**, in the order
 chosen, or **the image itself**, a snippet of its own that holds the same
-picture, where it is not split. Halves are named as the image with *1* and *2*
+picture (or the picture straightened, where it was), where it is not split. Halves are named as the image with *1* and *2*
 after (*Page 12* gives *Page 12 1* and *Page 12 2*) and have its sources, tags
 and what is known of it; the words read in the image are not carried to them,
 but an image that is not split keeps its own words. Text snippets that lay in
@@ -2520,10 +2529,12 @@ top of a heading's page.
 ### Editing an image
 
 An image in a view can be edited: **Edit**, at the end of its bar, opens a
-row under it. It does seven things, and no more:
+row under it. It does these things, and no more:
 
 - **Turn left** and **Turn right**, by a quarter.
 - **Flip sideways** and **Flip upside down**.
+- **Straighten**, for a scan that lies a little crooked (see *A crooked scan
+  straightened*, below).
 - **Crop**: a frame over the image, with handles at its corners and sides,
   moved by its inside; what lies outside is shaded, and the row says what
   it cuts to, *Cut to 800 × 600 of 1600 × 1200*. Pressed again, the handles
@@ -2558,6 +2569,26 @@ is not kept is lost when the view is closed. A drawing (SVG) has no pixels and c
 than 50 MB, the most a figure may hold, cannot be edited as it is; you are
 offered **Make a smaller copy**, whose longer side is 4000 pixels, and that
 copy is edited instead.
+
+#### A crooked scan straightened
+
+A scan of a page is nearly always a little askew. **Straighten** is a slider
+from −10° to 10° in tenths of a degree, with the angle shown beside it, *−1.4°*:
+a positive angle turns the image to the right. The arrow keys move it a tenth
+of a degree, and a degree with **Shift**; the small arrow beside it puts it
+back to nothing. **Find** looks for the lines of text in the image and sets the
+angle at which they lie straightest; where it finds none, in a photograph or on
+an empty page, the slider stays where it was and says *No lines of text found*.
+While the slider is held or moved, thin level lines are drawn over the image,
+so that the eye can see what is straight.
+
+The image keeps its size: what the turn takes out at the edges is cut off, and
+the corners it leaves bare are filled with the colour of the image's border,
+the paper on a scan. The turn comes after the turns by quarters and the flips
+and before the crop and the split, so that a crop and the line of a split are
+put on the straightened image: the fold is looked for again once the slider
+rests. Where the image is flipped, the angle goes the other way with it, so
+that what was straight stays straight. **Start again** takes it away.
 
 #### A double page split in two
 

@@ -13,7 +13,10 @@
    * changes by a press; a sign says the finding was not sure. Two presses on
    * an image, or its button, show it large in the same view, to put the line
    * exactly, with the one before and the one after; back, or Escape, leave it.
-   * What is chosen is `split-pages.svelte.ts`'s.
+   * Where *Straighten each page* is on, each image is drawn turned by the
+   * angle found for it (record 0138), and large its angle can be set by hand
+   * with the slider of the image editor. What is chosen is
+   * `split-pages.svelte.ts`'s.
    */
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -31,7 +34,9 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { CUTS, type CutName } from '$lib/viewer/editing';
   import SplitLine from '$lib/viewer/SplitLine.svelte';
-  import type { SplitCard } from './split-pages';
+  import StraightenControl from '$lib/viewer/StraightenControl.svelte';
+  import StraightGuides from '$lib/viewer/StraightGuides.svelte';
+  import { angleOf, type SplitCard } from './split-pages';
   import { splitPages } from './split-pages.svelte';
 
   /** The room an image has in the grid, and the most of it the picture takes. */
@@ -46,6 +51,10 @@
   const large = $derived(now?.large ? (cards.find((c) => c.id === now.large) ?? null) : null);
   const splitting = $derived(splitPages.splitCount);
   const unsure = $derived(splitPages.unsureCount);
+  /** The turn an image is drawn with, as the core will make it, in degrees. */
+  const turnOf = (card: SplitCard) => angleOf(card, now?.straighten ?? false) / 10;
+  /** Whether the slider of the large image is held or moved: lines are drawn over it. */
+  let adjusting = $state(false);
 
   let room = $state(0);
   const columns = $derived(Math.max(1, Math.floor((room - 12) / CELL_WIDTH)));
@@ -159,6 +168,16 @@
         options={CUT_OPTIONS.map((o) => ({ ...o, disabled: !choosing }))}
         onchange={(v) => splitPages.setCut(v)}
       />
+      <label class="check">
+        <input
+          type="checkbox"
+          data-split-pages-straighten
+          checked={now.straighten}
+          disabled={!choosing}
+          onchange={(e) => splitPages.setStraighten(e.currentTarget.checked)}
+        />
+        <span>{t('notebook-split-pages-straighten')}</span>
+      </label>
       <Button
         size="sm"
         variant="ghost"
@@ -221,6 +240,12 @@
             <ChevronRight size={15} />
           </IconButton>
           <span class="large-name">{large.name}</span>
+          <StraightenControl
+            angle={angleOf(large, now.straighten)}
+            disabled={!choosing}
+            onchange={(angle) => splitPages.setAngle(large, angle)}
+            ongrid={(on) => (adjusting = on)}
+          />
           <IconButton
             size="sm"
             label={t('notebook-split-pages-mark')}
@@ -238,7 +263,15 @@
             style:width="min(100%, calc({aspect} * (100vh - 210px)))"
             data-split-large-page
           >
-            <Thumb hash={large.hash} extension={large.extension} whole alt={large.name} />
+            <div class="clip flow">
+              <div
+                class="turn"
+                style:transform={turnOf(large) ? `rotate(${turnOf(large)}deg)` : null}
+              >
+                <Thumb hash={large.hash} extension={large.extension} whole alt={large.name} />
+              </div>
+            </div>
+            {#if adjusting}<StraightGuides />{/if}
             {#if large.split}
               <SplitLine
                 at={large.at}
@@ -285,7 +318,15 @@
                     style:height="{size.height}px"
                     ondblclick={() => splitPages.showLarge(card.id)}
                   >
-                    <Thumb hash={card.hash} extension={card.extension} small alt={card.name} />
+                    <div class="clip">
+                      <div
+                        class="turn"
+                        data-split-turn={turnOf(card) || undefined}
+                        style:transform={turnOf(card) ? `rotate(${turnOf(card)}deg)` : null}
+                      >
+                        <Thumb hash={card.hash} extension={card.extension} small alt={card.name} />
+                      </div>
+                    </div>
                     {#if card.split}
                       <SplitLine
                         small
@@ -421,6 +462,34 @@
     position: relative;
     flex: none;
     box-shadow: 0 0 0 1px var(--line-strong);
+  }
+  /* An image drawn turned by the angle found for it, cut off at its own frame as the core keeps its size. */
+  .clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+  /* Large, the picture gives the frame its height. */
+  .clip.flow {
+    position: relative;
+    inset: auto;
+  }
+  .turn {
+    width: 100%;
+    height: 100%;
+  }
+  .flow .turn {
+    height: auto;
+  }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .check input {
+    accent-color: var(--accent);
   }
   .cell[data-unsure='true'] .page {
     box-shadow: 0 0 0 2px var(--warn);
