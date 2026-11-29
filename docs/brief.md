@@ -2719,3 +2719,14 @@ bibliography, as Pandoc's citeproc writes them, in the order of the
 document.
 
 - **Pandoc's citeproc does the citations, for now at least.**
+
+### The conversion of Snippets tried on the owner's own
+
+Asked whether the conversion of Snippets onto elements (stage 5) may be
+tried on a copy of the owner's Snippets, as was allowed once on 2026-11-24:
+
+> You may test on my snippets.
+
+- **A read-only copy** of the folder of Snippets is converted in a folder of
+  the assistant's own; the owner's folder is never written, opened in the
+  application or synchronized.
