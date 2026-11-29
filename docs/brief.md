@@ -2607,4 +2607,44 @@ The assistant's answer, of which nothing is decided:
   it); the phone's page as a tree in rows from the start; then the diagram
   and the surface read by finger; the pages decided after the trial.
 
+The owner, of that answer:
+
+> I guess much of Glaukopis will be more useful on a tablet than a phone, but it should not be so different to make it work, or am I wrong? What if a phone/tablet can only export pdf? Then we do not need Pandoc, right? I have aldready made an android app that imports tesseract when it needs it, so that should not be a problem.
+
+- **Much of Glaukopis is expected to be of more use on a tablet than on a
+  phone**, and making it work on the one is not expected to differ much
+  from the other: asked.
+- **Proposed by the owner**: a phone or a tablet makes PDF and nothing
+  else, so that Pandoc is not needed there.
+- **Tesseract on Android is no obstacle**: the owner has made an app for
+  Android that brings Tesseract in when it needs it.
+
+The assistant's answer, of which nothing is decided:
+
+- **The owner is mostly right about tablet and phone**, and the assistant
+  had put it too hard, having taken for granted pages made for the phone
+  alone, as today. The work is of two kinds: the finger in place of the
+  mouse and the keys, which is the larger part and the same for both; and
+  the narrow screen, where the panes are shown one at a time and not beside
+  each other, which is the phone's alone and the smaller part, since many
+  panes are columns already. What needs width (two sides, the workbench of
+  a reading) is offered where there is width. So one interface that fits
+  itself to the screen, and not a page of the phone's own; the cost is a
+  rule for every later change, not every change made twice.
+- **PDF alone does not do without Pandoc as the code stands**: the pages
+  and the PDF are set by Typst, but Pandoc writes the document for it and
+  does the citations and the bibliography. Without Pandoc the core does
+  both. Writing Typst from the core's own document is plain work, checked
+  on a computer by setting the same documents both ways; and it is no
+  longer for Android alone, since arrangements need the core to say what
+  stands where on a page, and the preview on a computer then starts no
+  program. The citations are the open point: Typst has an engine of its own
+  that reads the same styles, and it is not Pandoc's; how they differ on
+  the styles that come with Glaukopis is to be measured. A document that
+  cites nothing is not touched by it. Without Pandoc a tablet makes no
+  Word, Writer, LaTeX, web page or e-book, and brings in no document
+  written elsewhere.
+- **Tesseract**: the unknown is gone. The assistant has not read the
+  owner's other app, which is another project, and asks which it is.
+
 Nothing is built, and no plan is written yet.
