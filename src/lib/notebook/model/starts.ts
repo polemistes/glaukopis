@@ -16,7 +16,7 @@ import * as Y from 'yjs';
 import { fillBody } from '$lib/project/model/text';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
-import type { NewTextSnippet, Notebook } from './notebook.svelte';
+import type { NewTextSnippet } from './notebook.svelte';
 import type { StartRecord } from './types';
 
 /** The starting texts the document holds, in their order. */
@@ -62,9 +62,17 @@ export interface StartChange {
   begins?: string;
 }
 
+/** What keeps starting texts: the notebook, and the tree of Snippets made of it. */
+interface StartsHolder {
+  readonly yStarts: Y.Map<Y.Map<unknown>>;
+  transact<T>(change: () => T): T;
+  addTextSnippet(options?: NewTextSnippet): string;
+  fragment(id: string): Y.XmlFragment | null;
+}
+
 export const startChanges = {
   /** Makes a starting text, the last of them, and gives its id. */
-  addStart(this: Notebook, made: StartChange = {}): string {
+  addStart(this: StartsHolder, made: StartChange = {}): string {
     const id = newId();
     const all = startsOf(this.yStarts);
     const last = all.length ? all[all.length - 1].order : null;
@@ -80,7 +88,7 @@ export const startChanges = {
   },
 
   /** Changes a starting text: what is given and differs is set; a kind of nothing makes its lines text. */
-  changeStart(this: Notebook, id: string, change: StartChange) {
+  changeStart(this: StartsHolder, id: string, change: StartChange) {
     const s = this.yStarts.get(id);
     if (!(s instanceof Y.Map)) return;
     const next: [string, string][] = [];
@@ -98,7 +106,7 @@ export const startChanges = {
   },
 
   /** Moves a starting text before another, or with none to the end. */
-  moveStart(this: Notebook, id: string, before: string | null) {
+  moveStart(this: StartsHolder, id: string, before: string | null) {
     const s = this.yStarts.get(id);
     if (!(s instanceof Y.Map) || before === id) return;
     const rest = startsOf(this.yStarts).filter((x) => x.id !== id);
@@ -117,7 +125,7 @@ export const startChanges = {
     });
   },
 
-  deleteStart(this: Notebook, id: string) {
+  deleteStart(this: StartsHolder, id: string) {
     if (!this.yStarts.has(id)) return;
     this.transact(() => this.yStarts.delete(id));
   },
@@ -127,7 +135,7 @@ export const startChanges = {
    * plain snippet, where the starting text is not there. One step with the
    * making of the snippet.
    */
-  addSnippetFrom(this: Notebook, start: string, options: NewTextSnippet = {}): string {
+  addSnippetFrom(this: StartsHolder, start: string, options: NewTextSnippet = {}): string {
     const s = startsOf(this.yStarts).find((x) => x.id === start);
     // Made first, and filled in a change right after it: the two are one step of undo.
     const id = this.addTextSnippet(options);

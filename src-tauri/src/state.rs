@@ -32,6 +32,10 @@ pub struct AppState {
     /// engine of the synchronization holds it too (`commands::sync`): one
     /// at a time writes to it, whoever it is.
     pub notebook: Arc<Notebook>,
+    /// The tree of elements Snippets became (stage 5 of
+    /// `docs/plans/a-general-writing-program.md`), kept as the notebook is,
+    /// in a folder of its own; the engine holds it too.
+    pub snippets: Arc<Notebook>,
     /// Whether the files the notebook held alone and no note holds have
     /// been swept out of the store in this run: it is done once.
     pub notebook_swept: AtomicBool,
@@ -181,6 +185,7 @@ impl AppState {
         let state = AppState {
             projects,
             notebook: Arc::new(Notebook::new(&data)),
+            snippets: Arc::new(Notebook::at(data.snippets())),
             notebook_swept: AtomicBool::new(false),
             notebook_refused: glaukopis_core::sync::notebook_refused(&data),
             inbox: Inbox::new(&data),

@@ -14,8 +14,9 @@
  * collected, its sources and what is known of it, its tags, whether it has
  * been looked at, its first reading and the size of its card go with it;
  * the links between snippets and stacks keep their ids; the sources, the
- * settings of Snippets, its starting texts and the files waiting for Files
- * are carried as they are. What became of a snippet (`went`) is left, as
+ * files Snippets holds (with what was read in each), the settings of
+ * Snippets, its starting texts and the files waiting for Files are carried
+ * as they are, and the box that receives is a setting (`receiving`). What became of a snippet (`went`) is left, as
  * the plan says (proposal 9), and so is whether a stack's head was folded.
  *
  * Pure: it reads the notebook and writes the project given, and asks
@@ -36,7 +37,7 @@ import type { Notebook } from './notebook.svelte';
 import type { SnippetRecord, StackRecord } from './types';
 
 /** The maps of the notebook's document carried into the tree as they are. */
-const CARRIED = ['settings', 'starts', 'toFiles'] as const;
+const CARRIED = ['files', 'settings', 'starts', 'toFiles'] as const;
 
 /** What a box holds directly, in the order it is read: the surface, then the strip, the newest first. */
 function boxOrder(nb: Notebook, box: string): string[] {
@@ -67,6 +68,7 @@ export function intoElements(nb: Notebook, p: Project, name: string) {
       const to = p.doc.getMap(map);
       for (const [key, value] of from) to.set(key, plainOf(value));
     }
+    if (nb.receiving !== FIRST_BOX) p.doc.getMap('settings').set('receiving', nb.receiving);
 
     const writeSnippet = (s: SnippetRecord, parent: string, order: string) => {
       const n = makeNode(p, s.id, { parent, order, title: s.name });

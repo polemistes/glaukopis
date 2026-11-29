@@ -92,7 +92,22 @@ export interface NotebookUpdate {
 }
 
 export async function notebookLoad(): Promise<LoadedNotebook> {
-  const bytes = new Uint8Array(await call<ArrayBuffer>('notebook_load'));
+  return loadedOf(await call<ArrayBuffer>('notebook_load'));
+}
+
+/**
+ * The tree of elements Snippets became (stage 5 of
+ * `docs/plans/a-general-writing-program.md`), as it is on disk: kept as the
+ * notebook is, in a folder of its own. Nothing written yet is no state and
+ * no changes.
+ */
+export async function snippetsLoad(): Promise<LoadedNotebook> {
+  return loadedOf(await call<ArrayBuffer>('snippets_load'));
+}
+
+/** A document as the shell hands it over: its state, and the changes after it, each with its length before it. */
+function loadedOf(buffer: ArrayBuffer): LoadedNotebook {
+  const bytes = new Uint8Array(buffer);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let at = 0;
   const number = () => {
@@ -117,6 +132,32 @@ export const notebookAppend = (update: Uint8Array, time?: number) =>
 /** Saves the whole state, and empties the log. */
 export const notebookSaveState = (document: Uint8Array, summary: NotebookSummary) =>
   call<void>('notebook_save_state', withHead({ summary }, document));
+
+/** Adds a change to the log of the tree of Snippets, as `notebookAppend` to the notebook's. */
+export const snippetsAppend = (update: Uint8Array, time?: number) =>
+  call<void>('snippets_append', withHead({ time: time ?? null }, update));
+
+/** Saves the whole state of the tree of Snippets, and empties its log. */
+export const snippetsSaveState = (document: Uint8Array, summary: NotebookSummary) =>
+  call<void>('snippets_save_state', withHead({ summary }, document));
+
+/** Says which files the snippets of the tree hold now, as `notebookSayHeld` of the notebook. */
+export const snippetsSayHeld = (files: string[]) => call<void>('snippets_say_held', { files });
+
+/** Writes the readable copy of Snippets into the folder of its tree, as `notebookReadableWrite`. */
+export const snippetsReadableWrite = (
+  org: string,
+  pictures: string[],
+  files: { hash: string; name: string }[],
+) => call<void>('snippets_readable_write', { org, pictures, files });
+
+/** Hears what the other windows, and the writer's other computers, write into the tree of Snippets. */
+export async function onSnippetsUpdate(heard: (update: Uint8Array) => void): Promise<() => void> {
+  if (!inTauri) return () => {};
+  return getCurrentWebviewWindow().listen<NotebookUpdate>('snippets-update', (e) =>
+    heard(fromBase64(e.payload.update)),
+  );
+}
 
 /**
  * Keeps the notebook's folder as it is on disk in `notebook/before-snippets/`,

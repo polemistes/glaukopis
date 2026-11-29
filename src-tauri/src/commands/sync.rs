@@ -19,7 +19,7 @@ use glaukopis_core::sync::kept::Apart;
 use glaukopis_core::sync::remote::{NewCode, Told};
 use glaukopis_core::sync::{self, Hears, Status, Sync, Takes};
 
-use super::notebook::{NOTEBOOK_UPDATE, NotebookUpdate};
+use super::notebook::{NOTEBOOK_UPDATE, NotebookUpdate, SNIPPETS_UPDATE};
 use super::projects::{PROJECT_UPDATE, ProjectUpdate};
 use super::viewer::blocking;
 use crate::error::CommandResult;
@@ -56,7 +56,8 @@ pub fn engine(app: &AppHandle, state: &AppState, takes: Takes) -> Arc<Sync> {
 /// The engine, telling what it has to tell to `windows` at the moment it is
 /// to be told, where they are known by then, and to nobody before.
 pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync> {
-    let (of_status, of_project, of_notebook, of_apart) = (windows.clone(), windows.clone(), windows.clone(), windows);
+    let (of_status, of_project, of_notebook, of_snippets, of_apart) =
+        (windows.clone(), windows.clone(), windows.clone(), windows.clone(), windows);
     let hears = Hears {
         status: Box::new(move |status| tell(&of_status, SYNC, status.clone(), "the status of the synchronization")),
         project: Box::new(move |id, update| {
@@ -67,20 +68,20 @@ pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync>
             let passed = NotebookUpdate { update: B64.encode(update) };
             tell(&of_notebook, NOTEBOOK_UPDATE, passed, "what another computer wrote into the notebook");
         }),
+        snippets: Box::new(move |update| {
+            let passed = NotebookUpdate { update: B64.encode(update) };
+            tell(&of_snippets, SNIPPETS_UPDATE, passed, "what another computer wrote into Snippets");
+        }),
         apart: Box::new(move |id, name| {
             let passed = ProjectApart { id: id.to_owned(), name: name.to_owned() };
             tell(&of_apart, PROJECT_APART, passed, "a project written in apart");
         }),
     };
     // What the role says this device takes of its home.
-    Arc::new(Sync::new(
-        &state.data,
-        state.projects.clone(),
-        state.notebook.clone(),
-        state.library_shared(),
-        takes,
-        hears,
-    ))
+    Arc::new(
+        Sync::new(&state.data, state.projects.clone(), state.notebook.clone(), state.library_shared(), takes, hears)
+            .with_snippets(state.snippets.clone()),
+    )
 }
 
 /// Tells the windows something, where they are known.

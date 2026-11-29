@@ -135,6 +135,14 @@ impl DataDir {
         self.root.join("notebook")
     }
 
+    /// Snippets as a tree of elements, kept as the notebook is (`notebook`),
+    /// made when it is first written to: what the notebook became (stage 5 of
+    /// `docs/plans/a-general-writing-program.md`). The notebook's own folder
+    /// is left as it was, the folder from before.
+    pub fn snippets(&self) -> PathBuf {
+        self.root.join("snippets")
+    }
+
     /// For what can be made again: documents on their way to preview and export.
     pub fn work(&self) -> PathBuf {
         self.root.join("work")

@@ -60,6 +60,8 @@ pub struct TakenFiles {
 
 /// The event by which a change to the notebook is passed to the other windows.
 pub const NOTEBOOK_UPDATE: &str = "notebook-update";
+/// The same of the tree of Snippets.
+pub const SNIPPETS_UPDATE: &str = "snippets-update";
 
 /// A change to the notebook, as one window wrote it, for the others: the
 /// update of its document, in base64.
@@ -97,7 +99,19 @@ fn kept_facts(dir: &std::path::Path, file: &FileView) -> Facts {
 /// the changes their number.
 #[tauri::command(async)]
 pub fn notebook_load(state: State<'_, AppState>) -> CommandResult<Response> {
-    let loaded = state.notebook.load()?;
+    loaded_bytes(&state.notebook)
+}
+
+/// The tree of Snippets as it is on disk, as `notebook_load` gives the notebook.
+#[tauri::command(async)]
+pub fn snippets_load(state: State<'_, AppState>) -> CommandResult<Response> {
+    loaded_bytes(&state.snippets)
+}
+
+/// A document kept as the notebook is, as bytes: its state, empty where
+/// there is none, and the changes after it.
+fn loaded_bytes(notebook: &notebook::Notebook) -> CommandResult<Response> {
+    let loaded = notebook.load()?;
     let size = loaded.state.as_ref().map_or(0, Vec::len) + loaded.updates.iter().map(Vec::len).sum::<usize>();
     let mut out = Vec::with_capacity(size + 4 * (loaded.updates.len() + 2));
     put_part(&mut out, loaded.state.as_deref().unwrap_or_default());
@@ -120,16 +134,34 @@ struct AppendHead {
 /// one document.
 #[tauri::command(async)]
 pub fn notebook_append(window: WebviewWindow, state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
-    let (head, update) = with_head::<AppendHead>(&request)?;
+    append_to(&window, &state.notebook, NOTEBOOK_UPDATE, &request)
+}
+
+/// Adds a change to the log of the tree of Snippets, as `notebook_append`
+/// does to the notebook's.
+#[tauri::command(async)]
+pub fn snippets_append(window: WebviewWindow, state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
+    append_to(&window, &state.snippets, SNIPPETS_UPDATE, &request)
+}
+
+/// Adds a change to a document kept as the notebook is, and passes it to
+/// the other windows by `event` and to the writer's other computers.
+fn append_to(
+    window: &WebviewWindow,
+    notebook: &notebook::Notebook,
+    event: &str,
+    request: &Request<'_>,
+) -> CommandResult<()> {
+    let (head, update) = with_head::<AppendHead>(request)?;
     let time = head.time.unwrap_or_else(glaukopis_core::history::now_ms);
-    state.notebook.append(&update, time)?;
+    notebook.append(&update, time)?;
     if update.is_empty() {
         return Ok(());
     }
     let from = window.label().to_owned();
     let passed = NotebookUpdate { update: B64.encode(&update) };
     let others = |target: &EventTarget| matches!(target, EventTarget::WebviewWindow { label } if *label != from);
-    if let Err(error) = window.emit_filter(NOTEBOOK_UPDATE, passed, others) {
+    if let Err(error) = window.emit_filter(event, passed, others) {
         tracing::warn!(%error, "a change to the notebook was not passed to the other windows");
     }
     // And, in a moment, to the writer's other computers (record 0120).
@@ -149,6 +181,14 @@ struct SaveHead {
 pub fn notebook_save_state(state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
     let (head, document) = with_head::<SaveHead>(&request)?;
     Ok(state.notebook.save_state(&document, &head.summary)?)
+}
+
+/// Saves the whole state of the tree of Snippets, as `notebook_save_state`
+/// does the notebook's.
+#[tauri::command(async)]
+pub fn snippets_save_state(state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
+    let (head, document) = with_head::<SaveHead>(&request)?;
+    Ok(state.snippets.save_state(&document, &head.summary)?)
 }
 
 /// Keeps the notebook's folder as it is on disk, once, before its notes of
@@ -441,8 +481,10 @@ pub(crate) fn sweep(state: &AppState, held: &[String]) -> glaukopis_core::Result
         );
         return Ok(0);
     }
+    // What the notebook held when it was last saved, and the tree of Snippets made of it.
     let saved = state.notebook.held();
-    let held: HashSet<&str> = held.iter().chain(&saved).map(String::as_str).collect();
+    let tree = state.snippets.held();
+    let held: HashSet<&str> = held.iter().chain(&saved).chain(&tree).map(String::as_str).collect();
     // Of the files that were the notebook's when the run began, and that
     // no note was given since: what a note was given in this run before the
     // sweep is in no list the page read (`Library::notebook_sweep_of_run`).
@@ -461,6 +503,13 @@ pub(crate) fn sweep(state: &AppState, held: &[String]) -> glaukopis_core::Result
 #[tauri::command(async)]
 pub fn notebook_say_held(state: State<'_, AppState>, files: Vec<String>) -> CommandResult<()> {
     Ok(state.notebook.say_held(&files)?)
+}
+
+/// Says which files the snippets of the tree hold now, as
+/// `notebook_say_held` says it of the notebook's notes.
+#[tauri::command(async)]
+pub fn snippets_say_held(state: State<'_, AppState>, files: Vec<String>) -> CommandResult<()> {
+    Ok(state.snippets.say_held(&files)?)
 }
 
 // ---- what the plugin for Firefox hands over (record 0102) ----
@@ -658,6 +707,21 @@ pub fn notebook_readable_write(
         files.iter().map(|f| glaukopis_core::notebook::readable::Held { hash: &f.hash, name: &f.name }).collect();
     let library = state.library();
     Ok(glaukopis_core::notebook::readable::write(state.notebook.dir(), &org, &pictures, &held, &library)?)
+}
+
+/// Writes the readable copy of Snippets into the folder of its tree, as
+/// `notebook_readable_write` writes the notebook's into its own.
+#[tauri::command(async)]
+pub fn snippets_readable_write(
+    state: State<'_, AppState>,
+    org: String,
+    pictures: Vec<String>,
+    files: Vec<HeldNamed>,
+) -> CommandResult<()> {
+    let held: Vec<glaukopis_core::notebook::readable::Held<'_>> =
+        files.iter().map(|f| glaukopis_core::notebook::readable::Held { hash: &f.hash, name: &f.name }).collect();
+    let library = state.library();
+    Ok(glaukopis_core::notebook::readable::write(state.snippets.dir(), &org, &pictures, &held, &library)?)
 }
 
 /// How many things lie in the notebook's inbox: one look at a folder. The

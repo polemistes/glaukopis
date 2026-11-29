@@ -12,7 +12,12 @@
 //!    they were at the last exchange, or the server's document is not the
 //!    one last seen; one that was deleted goes to the trash, or is kept
 //!    where this computer holds more of it than the deleter saw.
-//! 4. The notebook.
+//! 4. Snippets: on a computer the tree of elements Snippets became (stage 5
+//!    of `docs/plans/a-general-writing-program.md`), a document of its own,
+//!    `snippets/the`; the notebook's document as it was, `notebook/the`,
+//!    only while this computer has no tree yet, so that what it is made from
+//!    is the latest. A phone exchanges the notebook alone, until the app
+//!    that collects takes its place (stage 6).
 //! 5. The library (`library`): its stores and the library's document, where
 //!    either changed; then the files of the store follow their records
 //!    (`files`), where they are due.
@@ -282,6 +287,10 @@ impl Meeting for OfLibrary<'_> {
 
 /// The notebook's document, as the home keeps it.
 const NOTEBOOK: &str = "notebook/the";
+/// The tree of Snippets, as the home keeps it: a document of another name
+/// than the notebook's, which a version that knows only the notebook never
+/// reads or writes.
+const SNIPPETS: &str = "snippets/the";
 
 /// Under what name the round keeps whether the notebook was refused at its
 /// last exchange (`sync::notebook_refused`).
@@ -328,6 +337,8 @@ pub struct Hears {
     pub project: HearsProject,
     /// The same of the notebook.
     pub notebook: HearsNotebook,
+    /// The same of the tree of Snippets.
+    pub snippets: HearsNotebook,
     /// A project was written in on two computers while they were apart: its id and its name.
     pub apart: HearsApart,
 }
@@ -338,6 +349,7 @@ impl Default for Hears {
             status: Box::new(|_| {}),
             project: Box::new(|_, _| {}),
             notebook: Box::new(|_| {}),
+            snippets: Box::new(|_| {}),
             apart: Box::new(|_, _| {}),
         }
     }
@@ -409,6 +421,8 @@ struct Said {
 pub struct Sync {
     projects: Projects,
     notebook: Arc<Notebook>,
+    /// The tree of Snippets, kept as the notebook is (`DataDir::snippets`).
+    snippets: Arc<Notebook>,
     /// The library: held only while something is looked up or written, never while the network is waited for.
     library: Arc<Mutex<Library>>,
     settings: PathBuf,
@@ -518,6 +532,14 @@ impl Sync {
         Self::of_version(data, projects, notebook, library, takes, hears, Knows::default())
     }
 
+    /// The same, with the tree of Snippets kept where the application keeps
+    /// it, so that a change is never added to it while its whole state is
+    /// written (`Notebook`, one lock for each document).
+    pub fn with_snippets(mut self, snippets: Arc<Notebook>) -> Self {
+        self.snippets = snippets;
+        self
+    }
+
     /// The engine as a version of the application that knows the forms
     /// `knows` would make it: this version's own (`new`), or, for the tests
     /// that try one version against another, those of a version before it
@@ -551,6 +573,7 @@ impl Sync {
         let sync = Sync {
             projects,
             notebook,
+            snippets: Arc::new(Notebook::at(data.snippets())),
             library,
             settings: data.settings_file(),
             styles: data.styles(),
@@ -1150,15 +1173,25 @@ impl Sync {
         // whether the notebook was refused is left as it is kept. Where it
         // ends for a later form, here or anywhere, the device is kept as
         // one whose notebook was refused (`outdate`).
-        let refused = match self.notebook_round(&home, joined, docs) {
-            Ok(()) => false,
-            Err(error) if ends_the_round(&error) => return Err(error),
-            // Too large, not readable here: the notes of others are not on this device.
-            Err(error) => {
-                problems.push(tr!("core-sync-problem-notebook", why = error.to_string()));
-                true
+        // A computer exchanges the notebook only while it has no tree of
+        // Snippets: until then the tree is made from it, after a round.
+        let tree = matches!(takes, Takes::Everything);
+        let notebook = !tree || whole::lies(self.snippets.dir()) == Lies::default();
+        let mut refused = false;
+        for (exchanged, name) in [(notebook, NOTEBOOK), (tree, SNIPPETS)] {
+            if !exchanged {
+                continue;
             }
-        };
+            match self.notebook_round(&home, joined, docs, name) {
+                Ok(()) => {}
+                Err(error) if ends_the_round(&error) => return Err(error),
+                // Too large, not readable here: the notes of others are not on this device.
+                Err(error) => {
+                    problems.push(tr!("core-sync-problem-notebook", why = error.to_string()));
+                    refused = true;
+                }
+            }
+        }
         let was = notebook_refused.unwrap_or_else(|| self.kept.noted::<bool>(NOTEBOOK_REFUSED).unwrap_or(false));
         if refused != was {
             self.kept.note(NOTEBOOK_REFUSED, &refused)?;
@@ -1532,7 +1565,8 @@ impl Sync {
         // Whether something stays here for the notes that is to be told again at the next round.
         let mut again = false;
         if !quiet {
-            let held_by_notes: BTreeSet<String> = self.notebook.held().into_iter().collect();
+            let held_by_notes: BTreeSet<String> =
+                self.notebook.held().into_iter().chain(self.snippets.held()).collect();
             let folders = FileFolders { library: &self.library, written: Cell::new(0) };
             let records = Records {
                 library: &self.library,
@@ -1948,17 +1982,30 @@ impl Sync {
 
     // ---- the notebook ----
 
-    fn notebook_round(&self, home: &Home, joined: &Joined, docs: &mut BTreeMap<String, String>) -> Result<()> {
-        const NAME: &str = NOTEBOOK;
-        let dir = self.notebook.dir().to_owned();
+    /// Exchanges the notebook (`NOTEBOOK`) or the tree of Snippets
+    /// (`SNIPPETS`), each a document kept as the notebook is.
+    fn notebook_round(
+        &self,
+        home: &Home,
+        joined: &Joined,
+        docs: &mut BTreeMap<String, String>,
+        name: &str,
+    ) -> Result<()> {
+        let (notebook, hears) = if name == SNIPPETS {
+            (&self.snippets, &self.hears.snippets)
+        } else {
+            (&self.notebook, &self.hears.notebook)
+        };
+        let (kind, id) = name.split_once('/').expect("a document's name is its kind and its id");
+        let dir = notebook.dir().to_owned();
         // A notebook that nothing was written in, on a server that has none, is nobody's to send.
-        if !docs.contains_key(NAME) && whole::lies(&dir) == Lies::default() {
+        if !docs.contains_key(name) && whole::lies(&dir) == Lies::default() {
             return Ok(());
         }
-        if !self.needs(joined, NAME, &dir, docs) {
+        if !self.needs(joined, name, &dir, docs) {
             return Ok(());
         }
-        let got = self.exchange_doc(home, joined, "notebook", "the", &dir)?;
+        let got = self.exchange_doc(home, joined, kind, id, &dir)?;
         let mut appended = 0;
         if !whole::nothing(&got.answer.news) {
             let news = &got.answer.news;
@@ -1967,11 +2014,11 @@ impl Sync {
             }
             let time = now_ms();
             appended = Record::change(news.clone(), false, time).encode().len() as u64;
-            self.notebook.append_change(news, false, time)?;
-            (self.hears.notebook)(news);
+            notebook.append_change(news, false, time)?;
+            hears(news);
         }
-        self.settle(joined, NAME, &dir, &got, appended)?;
-        docs.insert(NAME.to_owned(), got.answer.digest.clone());
+        self.settle(joined, name, &dir, &got, appended)?;
+        docs.insert(name.to_owned(), got.answer.digest.clone());
         Ok(())
     }
 
