@@ -28,6 +28,7 @@ import { linkChanges, readLink } from './changing/links';
 import { cleanLook, family, passageKindChanges } from './changing/passage-kinds';
 import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
+import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanTemplate, templateChanges } from './changing/templates';
 import { HISTORY, LOAD, LOCAL, str, TIDY, WINDOW, type YNode } from './origins';
@@ -174,6 +175,7 @@ function printOf(text: string): string {
 type ElementChanges = typeof elementChanges;
 type ReferenceChanges = typeof referenceChanges;
 type SourceChanges = typeof sourceChanges;
+type SurfaceChanges = typeof surfaceChanges;
 type LinkChanges = typeof linkChanges;
 type CommentChanges = typeof commentChanges;
 type ChatChanges = typeof chatChanges;
@@ -187,6 +189,7 @@ export interface Project
     ElementChanges,
     ReferenceChanges,
     SourceChanges,
+    SurfaceChanges,
     LinkChanges,
     CommentChanges,
     ChatChanges,
@@ -954,6 +957,7 @@ export class Project {
       set: facts.set,
       uses: facts.uses,
       sources: sourcesIn(n.get('sources')),
+      surface: placesOf(n.get('surface')),
       about: aboutOf(n.get('about')),
     };
     // The text as it was read is kept with the record, which is made anew
@@ -1310,6 +1314,7 @@ Object.assign(
   elementChanges,
   referenceChanges,
   sourceChanges,
+  surfaceChanges,
   linkChanges,
   commentChanges,
   chatChanges,

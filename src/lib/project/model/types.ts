@@ -205,6 +205,8 @@ export interface NodeRecord {
   sources: string[];
   /** What is known of how it came. */
   about: About;
+  /** Where what stands directly under it lies on its surface, by their ids (record 0143). */
+  surface: Record<string, Position>;
 }
 
 /**

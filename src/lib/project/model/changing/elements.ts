@@ -482,6 +482,21 @@ export const elementChanges = {
         }
       }
       cloneLinks(this, map);
+      // Where what is under each copy lies on its surface, by the ids of the copies.
+      for (const id of map.values()) {
+        const n = this.yNodes.get(id);
+        const surface = n?.get('surface');
+        if (surface && typeof surface === 'object')
+          n!.set(
+            'surface',
+            Object.fromEntries(
+              Object.entries(surface as Record<string, unknown>).map(([k, v]) => [
+                map.get(k) ?? k,
+                v,
+              ]),
+            ),
+          );
+      }
       const p = this.yNodes.get(parentId);
       if (p?.get('collapsed') === true) p.delete('collapsed');
     });

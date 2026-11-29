@@ -361,6 +361,13 @@ export function makePortable(
       if (typeof kind === 'string')
         if (kinds.has(kind)) n.set('kind', kinds.get(kind));
         else n.delete('kind');
+      // Where what is under it lies on its surface, by their new ids.
+      const surface = e.facts.surface;
+      if (surface && typeof surface === 'object')
+        n.set(
+          'surface',
+          Object.fromEntries(Object.entries(surface).map(([k, v]) => [point(k), v])),
+        );
       const when = e.facts.when as When | undefined;
       if (when && typeof when === 'object' && when.start) n.set('when', retime(when, point));
       // Its sources as it had them, and, made in another project, that project and the element.

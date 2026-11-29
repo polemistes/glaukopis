@@ -88,6 +88,7 @@ function make(spec: Record<string, Partial<NodeRecord> & { parent: string | null
       uses: [],
       sources: [],
       about: {},
+      surface: {},
       ...s,
     });
     sizes.set(id, { w: 100, h: 40 });
