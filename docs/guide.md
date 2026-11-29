@@ -4501,356 +4501,97 @@ read it. A deletion or a mistake is synchronized as faithfully as anything
 else: what covers it is the trash and the earlier versions, which every
 computer keeps of its own.
 
-## Glaukopis on a phone
+## Glaukopis snippets, on a phone
 
-Glaukopis has an app for Android phones, Android 8.0 or newer:
-Snippets, and what you collect away from your desk, words, pages and
-pictures, which is on your computers the next time you open them. It has no
-projects, no typesetting and no Files; those are the computers'.
+*Glaukopis snippets* is an app for Android phones, Android 8.0 or newer,
+that collects what turns up away from your desk, words, pages, photographs
+and files, and sends it to Snippets on your computers. It holds no Snippets
+of its own, no projects and no library: what you collect arrives on your
+computers, in the box that receives, not yet looked at, and is ordered
+there.
 
-The app is a file, `glaukopis-<version>.apk`, given out beside the other
-packages, and not through Google Play. Open it on the phone, and allow the
-browser or the app of files to install apps where Android asks. A newer file
-is installed the same way, over the older, and what is on the phone is kept.
+The app is a file, `glaukopis-snippets-<version>.apk`, given out beside the
+other packages, and not through Google Play. Open it on the phone, and allow
+the browser or the app of files to install apps where Android asks. A newer
+file is installed the same way, over the older. The app called *Glaukopis*
+that came before it holds Snippets in the old way and no longer
+synchronizes; once *Glaukopis snippets* has sent what you collect, remove
+the older app.
 
 Glaukopis is shown by Android System WebView, a part of Android that is
 updated as an app is. Where a phone has none, or one too old, the app says so
 when it starts, and how to bring it up to date.
 
-### The snippets
+### Collected
 
-On a phone Glaukopis is Snippets alone. It opens at the snippets each time:
-all of them, the newest on top, or those of the box, the kind and the tags you
-chose last. Each row says the snippet's name, with a dot before it where the
-snippet came from outside and has not been looked at yet. Under the name stand
-the first words of a text, or of an image the words read in it, where it has
-been read on a computer; and under that in one line the day it was made, where
-it came from, the stack it lies in where the snippets found stand in one list
-(see below), and its tags. At the right an image shows its picture, small. A
-press on a row opens the snippet.
+The app opens at what you collected, the newest on top: each thing by when it
+was collected, its words, its pictures small and the names of its other
+files. **Not sent** stands beside what has not yet gone to your computers. The
+line under the buttons says where what you collect goes, or that nothing is
+sent until the phone joins your computers. **Delete** takes a thing off the
+phone after it has asked: one that was sent stays in Snippets on your
+computers, one that was not never reaches them. **Settings** is at the right
+end of the row at the top.
 
-A **stack**, which is made on a computer, stands among the snippets as a row of
-its own: its name, or **Stack** where it has none, under it how many snippets it
-holds, and at the right the sign of a stack. A press on it opens the stack, with
-its name at the top and what it holds in its order: the snippets first and then
-the stacks in it, each a row that opens in the same way. A snippet that lies in
-a stack is not in the list itself; open the stack to find it. Where words are
-searched for or a tag is on, the snippets found stand in one list, each
-saying the stack it lies in.
+Three buttons collect:
 
-The field at the top finds snippets by their words, in what is shown; the
-**×** in it shows all again. The button beside it, **Filter**, opens a sheet
-from the foot of the screen: under **Boxes**, **All snippets** and each box,
-the one shown marked; under **Kind**, **Text** and **Image**, pressed to show
-only snippets of that kind and pressed again to let it go; under **Tags**, each
-tag with how many snippets have it, pressed to show only the snippets that have
-it and pressed again to let it go. With more than one tag on, a snippet must
-have them all. **Done** closes the sheet. While a box is shown, a kind is
-chosen or a tag is on, the button says so, and the snippets found stand in one
-list, as they do where words are searched for.
-**Settings**, at the right end of the row, opens the settings.
+- **New snippet** opens a text to write in, with the keyboard up and a row of
+  tools over it: **Bold**, **Italic**, **List** and **To do**, a picture from
+  the phone or a photograph put where the cursor is, and **Undo**. What you
+  write is kept as you write it, and is there when you come back to it.
+  **Done** sends it; where nothing is written it closes. On a computer it is a
+  text snippet, or, with pictures in it, a stack of its texts and pictures.
+- **Photograph** opens the camera. Each press of the shutter takes a
+  photograph, and the count says how many; the last is shown small, and a
+  press on it shows it whole, with **Delete**. **Done** or **Back** keeps what
+  was taken: the photographs are one thing collected, which is one image
+  snippet on a computer, or a stack of them.
+- **Picture or file** opens the phone's picker. What you choose is one thing
+  collected: pictures are image snippets on a computer, and a file that is
+  neither text nor picture goes to Files there.
 
-The row at the foot has the three ways to catch something: **Write**,
-**Photograph** and **Picture**, each told below under **Catching on the
-phone**.
+**Share** in another app, and **Glaukopis snippets** in the menu over words
+selected in another app, collect what is shared without opening the app: words,
+an address, pictures, files. Holding the app's icon gives **New snippet**,
+which opens a text to write in at once; **Back** from it goes back to where
+you were.
 
-A line over the snippets is there only where something needs saying: that
-what you wrote is kept on the phone and sent when the server can be
-reached, or that something is wrong with the synchronization, or that it
-has stopped on this device. A press on the line opens the settings, where
-the section **Synchronization** says the rest. Where the phone is not
-synchronized, or the server merely cannot be reached and nothing waits to
-be sent, there is no line.
+What is collected says, on your computers, which phone it was collected on,
+and of what is shared, the app it came from (**Where it came from…** in its menu).
 
-The phone's **Back**, the button or the gesture, closes what lies over the
-page first, a sheet or a question, and then goes back where you were: from a
-snippet to the list or the stack it was opened from, from a stack to the one
-it lies in or to the snippets, from the settings to the snippets. At the
-snippets it puts Glaukopis behind the other apps, as Back does in any app, and
-it is there as it was when you come back to it. The arrow at the head of a
-snippet, of a stack and of the settings does the same.
+### The settings on the phone
 
-What is written is kept on the phone as you write it, and before Glaukopis
-goes behind the other apps. Snippets that wait for Glaukopis to take them in
-are taken in when it starts and whenever it comes to the front again, and
-stand at the top of the list, not yet looked at.
-
-### Catching on the phone
-
-Each way of catching begins with one press in the row at the foot of the
-snippets, and ends in the snippets again, with what was caught at the top.
-Nothing is asked on the way: no name, no box, no question whether to keep it.
-What is caught lies in the box shown, or, where all snippets are shown, in the
-box that receives snippets from outside, and is named by the time, after what
-names begin with where you have set that (see *The settings*).
-
-**Write** makes a new text snippet and opens it, with the cursor in its text and
-the keyboard up. It has the tags that are on. **Done**, at the top right, leads
-back to the snippets; so does **Back**. What is written is kept as it is
-written, with nothing to save. A snippet left with nothing written in it, no
-name of your own and no tag, is not kept.
-
-**Photograph** opens a camera of Glaukopis's own, which stays open. Each press of
-the round button at the foot takes a photograph, and the camera is ready for
-the next; how many have been taken stands beside the last one, shown small.
-Press that one to see it whole, and **Delete** there to throw it away. **Done**,
-at the top right, leads back to the snippets, and so does **Back**; both keep
-what was taken. One photograph is an image snippet; several are one stack, with
-the photographs in the order they were taken. The first time, Android asks
-whether Glaukopis may use the camera.
-
-Where the phone's camera cannot be used so (where Android was not let give it
-to Glaukopis, or the photographs it gives Glaukopis are small, under 1600
-pixels on their longest side), **Photograph** opens the phone's own camera app
-instead, one photograph at a time, and remembers to do so the next time. Where
-Android lets that app be opened only from a press, **Open the camera** is
-there to be pressed.
-
-**Picture** opens the system's own choice of the pictures on the phone, one or
-several at once. Each one chosen is an image snippet; several at once are one
-stack.
-
-A photograph or a picture is named by the time it was taken, where it says so,
-and has itself as its source, under **From**: its name and, of a photograph,
-when and where it was taken. While pictures are being taken in,
-**Photograph** and **Picture** are dimmed. A file that is no picture is not
-taken in, and a message at the foot says so: a phone has no Files.
-
-### A snippet on the phone
-
-A snippet opens when its row in the list is pressed. The arrow at the top
-left, or the phone's own Back, goes back to the snippets; what is written is
-kept as it is written, with nothing to save.
-
-A snippet is a text or an image, and the phone shows each as it is. From the
-top of a **text** snippet: its **name**, in one line, which is the time it was
-made where you gave none and which you may change; its **tags**; the **box** it
-lies in and, where it lies in a stack, the **stack**; its text; and under the
-text two plain lists, **From** and **About**, told below. The whole of the
-space under the name is the text: press anywhere in it to write.
-
-An **image** snippet has its name in the same place, and under it its picture,
-as wide as the screen; where the words in the image have been read on a
-computer, they stand under the picture. Then come its tags, its box and its
-stack, as for a text, and the same two lists. It has no text to write in: the
-row over the keyboard has **Picture**, **Photograph** and **Undo** alone.
-
-**From** has a line for each place the snippet came from, nearly always one:
-what it is, **Web page**, **Reference**, **File** or **Words**, and its name.
-Press a line to see the source and to change it. **About** says what else is
-known of the snippet, each a name and a value, and only what is known:
-**Collected**, when; **How** it came, as **Written**, **Pasted**, **A file**,
-**Photographed**, **Shared from an app** and so on; and, where Glaukopis has
-them, the **Device** (its name among your devices, else the phone's model),
-the **Writer**, the **App** a thing was shared from, and a **Caption**.
-Nothing of it goes into a project or a document; it stays in Snippets.
-
-Tags are written in their field as on a computer. A comma or **Enter**
-makes a tag of what you typed, a tag offered is taken by a press, and the
-**×** of a tag takes it away.
-
-The button with the name of the box opens the boxes. Press one and the
-snippet moves there. Under them, give a name and press **New box** to make a
-box and move the snippet into it at once. Boxes are renamed, put in order and
-deleted on a computer.
-
-**Put in a stack**, in **More**, opens the stacks of the snippet's box by their
-names, those in a stack set in under it. Press one and the snippet goes to the
-end of it. Where the snippet lies in a stack, the stack stands beside the box as
-a button that opens the same sheet, the stack it lies in is marked, and **Take
-out of the stack**, at the top, takes the snippet out again, loose in its box.
-Stacks are made, named and put in order on a computer.
-
-A text on the phone is written as any text in Glaukopis, with fewer tools.
-The row at the foot, which stands over the keyboard, has **Bold**,
-**Italic**, **List** and **To do**, and **Undo** at its right end. A
-button that is on shows so; press it again to turn it off, and a list or a
-point to tick is ordinary text again. A point to tick is ticked by a press
-on its box. The keyboard stays up and the cursor where it was. What was
-written on a computer with the other tools is shown and can be written in.
-
-A line under **From** opens the source: a **Web page** with its address and
-title, a **Reference**, found in the library by its words and chosen with a
-place in it, or **Other**, in your own words; change it and press **Apply**.
-Making a reference of a source is done on a computer.
-
-**More**, at the top right, has **Put in a stack**, **Redo**, for what
-**Undo** took back, and **Delete**. A snippet deleted goes, and the line at
-the foot of the snippets says so for a few seconds with **Undo**, which brings
-it back. Where a snippet you have open is deleted on another of your devices,
-you are taken back to the snippets.
-
-### A picture or a photograph beside a snippet
-
-**Picture** and **Photograph**, at the right of the row over the keyboard
-before **Undo**, add pictures beside the snippet you have open. A picture is
-not put into a text: it is an image snippet of its own, which lies after the
-one you have open in its stack where that lies in one, and else in its box.
-It is named and given its source as a picture caught from the list is.
-
-**Picture** opens the system's own choice of pictures, several at once. Each one
-chosen is an image snippet; several at once are one stack, named by the time,
-with the pictures in it in the order you chose them. A message at the foot says
-what was added, with **Show**, which opens the snippet or the stack.
-
-**Photograph** here opens the phone's own camera app, not the camera of
-Glaukopis: one photograph, taken and accepted there, is an image snippet as a
-picture chosen is. Where Android ended Glaukopis while the camera was in front,
-which it may on a phone with little memory, the photograph is not lost: it is
-a snippet of its own, not yet looked at, in the list when you come back.
-
-A file is taken in as it is, 50 megabytes at the most. While one is being
-taken in, the two buttons are dimmed. Where a file is too large, is no picture
-or could not be read, it is left out and a message at the foot says so, once
-for all that were chosen, with the reason for each; the others are taken in. A
-picture of a kind the screen cannot show, as a photograph kept in HEIF is
-where the phone is set so, is shown by a copy made of it. What was taken in is
-one step of **Undo**; where there were several, the stack they are in is
-another.
-
-### Sharing to Glaukopis from another app
-
-In a browser, a reader or any app that shares, **Share** offers **Glaukopis**
-among the apps it can share with: a page, words and pictures go to Snippets
-so. Words selected in another app can go there without Share as
-well: the menu over the selection offers **Glaukopis**, in some apps under
-its **⋮**.
-
-What is shared is kept at once, and you stay in the app you shared from:
-nothing of Glaukopis opens, and Android's small message says **Added to
-Snippets**. It is a snippet, or several in a stack, in the box that receives
-snippets from outside, not yet looked at, at the top of the list when you next
-open Glaukopis, and sent to your other devices as anything written on the
-phone is. Its **About** says the app it was shared from, where Android tells
-which it was.
-
-Words shared become a snippet of those words, as they came: nothing is taken
-off them, so that where a browser puts quotation marks around the words you
-selected in a page, they are there. Their source says **No source**, since the
-program cannot know where they are from; give one as for any words taken in.
-The snippet is named by the time, whatever the other app called what it
-shared. An address shared with nothing else is the one case in which it is
-named otherwise: by the title the other app gave, which is the title of the
-page, and its source is that page; nothing is fetched from it. Each picture
-shared is an image snippet of its own, with itself as its source, after the
-words that came with it, and all of them are one stack.
-
-A file shared that is no picture is not kept, and the message says **Only
-pictures and words can be added**. Where nothing could be taken in, no snippet
-is made, and the message says so.
-
-### The icon's New snippet
-
-Held down, the icon of Glaukopis offers **New snippet**. It opens a new snippet
-in the box that receives snippets from outside, with the cursor in its text and
-the keyboard up, ready to be written in, as **Write** does. **Done** or **Back**
-from it puts Glaukopis behind the other apps again, since you came from
-outside, and the snippet is kept as you wrote it; the arrow at the top left
-goes to the snippets instead. A snippet left with nothing written is not kept.
-
-### Sent when Glaukopis is closed
-
-What you write or collect on the phone is sent to your other devices as you
-go, where the phone is in a synchronization. Where the phone had no network
-when you left Glaukopis, it is sent as soon as it has one, without Glaukopis
-being opened: Android runs that once there is a network, at a moment it
-chooses. Where the server cannot be reached though there is a network, it is
-tried again for some two hours, and after that when you next leave Glaukopis.
-Glaukopis asks nothing of you for this, and runs nothing at other times: what
-was written on your other devices comes when you open it.
-
-### The settings
-
-The settings of the phone are one page, reached by the button for them at the
-top of the snippets. **Back** brings you to the snippets again. Under the heading
-**Synchronization**, the page has **Snippets**, **Photographs**, **Language**,
-**Colours** and **About**, one under another.
-
-**Snippets** has the two settings of Snippets. **Snippets from outside go to**
-is the box that receives what comes from outside, as a thing shared from
-another app, and a new snippet made by the icon: choose one of the boxes. **Names
-begin with** is what the name of a snippet that is given none begins with, before
-its time; under the field, a name as one made now would be. Leave it empty and
-the name is the time alone. Both are kept with the snippets themselves, so that
-a change made here is a change on every device, the computers too, and one
-made on a computer is shown here.
-
-**Photographs** says what is done with photographs before they are kept: those
-taken with **Photograph**, photographs chosen with **Picture**, and photographs
-shared to Glaukopis from another app. **As they
-are** keeps them as the camera made them, which is how it stands until you
-change it. **Smaller** keeps each as a smaller JPEG file, of the **Longest
-side, in pixels** and the **Quality, 1 to 100** set under it (3000 and 85 where
-you set nothing), turned the right way up; a photograph already that small is
-kept as it is, and is never made larger. Only the smaller one is kept, not
-the photograph as it came, and so less goes through your server to your other
-devices. When and where the photograph was taken and with what is kept under
-**About** and **From** all the same. A photograph shared from another app is
-made smaller in the same way, though one that the phone shares as a HEIC file
-is kept as it came. A picture that is no photograph, as a screenshot, is kept
-as it is, since its letters would blur. The setting is the phone's own, and
-stays on it.
-
-**Language** is a list of the languages Glaukopis is in, each by its own
-name. The first is **As the system**, with the name of the language that is:
-Glaukopis then speaks the language the phone speaks. Choose another and the
-words change at once, and are kept for the next time.
-
-**Colours** has three choices: **As the system**, **Light** and **Dark**. The
-first follows the phone, so that Glaukopis is dark when the phone is. The
-other colourings of the computer, **Mellow** and your own, are not offered on
-the phone; where the settings of the phone say one of them, none of the three
-is marked until you choose one.
-
-**About** says Glaukopis and its version, and under it that Glaukopis is free
-software and comes without warranty.
+**Synchronization** is where the phone joins your computers, below.
+**Collected** says whether what you collected stays on the phone once it is
+sent: **Keep on the phone**, as it is at first, or **Remove once sent**.
+**Photographs** says whether a photograph is sent as it is, or made smaller
+first, to the longest side and the quality you give; what the photograph says
+of itself, when and where it was taken, is sent with the smaller one. Then
+the language and the colours.
 
 ### Synchronization on the phone
 
-A phone is one of your devices, as a computer is, and what it holds is what
-the others have of Snippets: the snippets, with their pictures, and the
-references of your library, without their files. It has no projects, and the
-settings of your computers stay on the computers. The sentence under
-**Synchronization** says so.
+The phone is one of your devices, as a computer is, and sends what it
+collects to them through the server; nothing of your computers comes to it.
+To join, make a code on a computer that is synchronized already, with **Add
+a device…** under **Synchronization** in its settings. On the phone, enter the
+address of the server and a name for the phone (its model is offered), choose
+**Join with a code**, enter the code, and press **Join**.
 
-**To begin**, make a code on a computer that is synchronized already, with
-**Add a device…** under **Synchronization** in its settings. On the phone,
-enter the address of the server, and a name for the phone: the name the
-phone gives itself, which is its model, is offered, and you may change it.
-Choose **Join with a code**, enter the code, and press **Join**. The snippets of
-your computers come to the phone, and what is written on the phone goes to
-them. Where you have no other device yet, keep **Start here** and press
-**Start synchronizing**, and the phone is the first.
-
-The keyboard is asked for what each field wants: an address, with no capital
-letter and no correction; the code in capitals; the name as you write it.
-
-**From then on**, what you write on the phone reaches your other devices
-within half a minute, and what you write on them comes to the phone without
-your starting it again. While Glaukopis is behind another app, it asks the
-server nothing; it does when you leave it, and when you come back. Without the
-network, or without the server, you write as before, and the line over the
-snippets says that what you wrote is **Kept here, and sent when the server is
-reached**. Where the synchronization says that something is wrong, the line
-says so, and pressing it opens the settings, which say what. **Synchronize
-now** does it at once, and beside it the settings say when it was last done.
+From then on, what you collect is sent within a moment, and with the app
+closed as soon as the phone has a network: Android sends it. Without the
+network it waits, **Not sent**, and goes when it can. On a computer it arrives
+at the computer's next round. Where two computers are open, one of them takes
+it in, and it is in Snippets on both.
 
 **The devices** are listed under **Synchronization**, the phone among them as
-the one you hold. **Add a device…** on the phone shows a code for one more,
-which can be used once, within an hour. Any device can be given another name
-with **Rename**, and another device can be taken out with **Remove**, as one
-that was lost; what is on it stays there.
+the one you hold, and can be renamed or removed as on a computer. **Stop
+synchronizing on this device** takes the phone out, after it has asked; what
+was collected stays on the phone.
 
-**Stop synchronizing on this device** takes the phone out, after it has asked.
-What is on the phone stays as it is, and what is written on your other
-devices no longer comes to it. Where the phone is the last device, nothing is
-left on the server, and the question says what that means: your projects and
-the files of your library are not on the phone, and what the server keeps of
-them is deleted. It can join again later with a code.
-
-**The pictures of snippets deleted** stay on the phone, where they take room
-and are seen nowhere. The phone does not clear them away, as a computer does.
-Nothing is lost by it.
+Every computer of your home is to be updated together with the phone: one
+with an earlier version says that an update is needed and stops
+synchronizing until it is updated.
 
 ## The history of a project
 
