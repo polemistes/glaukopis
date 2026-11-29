@@ -163,6 +163,10 @@ home-file-open-title = Import a project file
 home-file-filter = Glaukopis project
 home-file-save-title = Export the project as a file
 home-file-saved = “{ $name }” was exported as a file
+# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+home-whence-title = Export “{ $name }”
+home-whence = Include where things came from
+home-whence-export = Export
 home-file-save-failed = The project could not be exported as a file
 home-file-open-failed = The project file could not be imported
 home-file-opened = “{ $name }” was made of the file

@@ -14,6 +14,7 @@ import {
   projectFileReferences,
   projectFileSettle,
   projectFileWrite,
+  projectKept,
   projectLoad,
   projectReadableWrite,
   projectSaveState,
@@ -34,6 +35,7 @@ import {
   keepRecords,
   rewriteReferences,
 } from '$lib/project/model/rewrite-refs';
+import { plainPictures } from '$lib/pictures/plain';
 import { library } from '$lib/state/library.svelte';
 import { projects } from '$lib/state/projects.svelte';
 import { safeFileName } from '$lib/util/file-name';
@@ -69,14 +71,47 @@ export function given(finding: Finding): FileChoice | null {
   }
 }
 
-/** A project as it is on disk, read and not written, brought into shape as it is when opened (ADR 0037). */
+/**
+ * A project as it is on disk, read and not written, brought into shape as
+ * it is when opened (ADR 0037), with where things came from that is kept
+ * on this computer (record 0148).
+ */
 export async function read(info: ProjectInfo): Promise<Project> {
   await projects.closed(info.id);
-  const loaded = await projectLoad(info.id);
+  const [loaded, kept] = await Promise.all([projectLoad(info.id), projectKept(info.id)]);
   const project = new Project(null);
+  project.loadKept(kept);
   project.load(loaded.state, loaded.updates);
   project.begin(info.name);
   return project;
+}
+
+/**
+ * Whether a project has anything of where things came from to go with it:
+ * a source, what is known of an element or when it came, the source of a
+ * file, or a picture, which may say where, when and with what it was made.
+ */
+export function hasWhence(project: Project): boolean {
+  if (project.kept || project.sources.size || project.usedPictures().length) return true;
+  for (const n of project.nodes.values()) if (n.made || Object.keys(n.about).length) return true;
+  for (const f of project.files.values()) if (f.source || f.taken || f.madeFrom) return true;
+  return false;
+}
+
+/**
+ * A project read from disk made what goes to others (record 0148): with
+ * where things came from, put back from this computer where it was kept
+ * here, where `whence`; else without it, and with its pictures given copies
+ * without what they say of themselves.
+ */
+export async function forOthers(project: Project, whence: boolean) {
+  if (whence) {
+    project.putBack();
+    return;
+  }
+  // The pictures first, while what is known of their files is still to be taken out with the rest.
+  await plainPictures(project);
+  project.takeOut({ mark: false });
 }
 
 /**
@@ -95,16 +130,19 @@ export async function withLibraryRecords(project: Project) {
  * Writes a project as a file at `path`. What is written is the project as
  * it is on disk: one that is open is written there first (`flush`). The
  * works it cites are written as the library has them; those it lacks, as
- * the project has them.
+ * the project has them. Where things came from goes with it where
+ * `whence`, and not else (`forOthers`).
  */
 export async function writeProjectFile(
   info: ProjectInfo,
   path: string,
   flush?: () => Promise<void>,
+  whence = false,
 ): Promise<void> {
   await flush?.();
   const project = await read(info);
   try {
+    await forOthers(project, whence);
     await withLibraryRecords(project);
     await projectFileWrite(
       path,

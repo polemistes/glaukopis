@@ -15,6 +15,12 @@
 {#if q}
   <Dialog open title={q.title} width={440} onclose={() => confirmations.answer('cancel')}>
     {#if q.message}<p class="message selectable">{q.message}</p>{/if}
+    {#if q.tick}
+      <label class="tick">
+        <input type="checkbox" bind:checked={confirmations.ticked} />
+        <span>{q.tick}</span>
+      </label>
+    {/if}
     {#snippet footer()}
       {#if q.cancel !== ''}
         <Button variant="ghost" onclick={() => confirmations.answer('cancel')}
@@ -34,6 +40,18 @@
 {/if}
 
 <style>
+  .tick {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .tick input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
   .message {
     color: var(--ink-2);
     line-height: 1.55;

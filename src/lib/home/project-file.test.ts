@@ -14,6 +14,8 @@ const api = vi.hoisted(() => ({
   projectFileSettle: vi.fn(),
   projectFileWrite: vi.fn(),
   projectLoad: vi.fn(),
+  projectKept: vi.fn(),
+  fileWithoutDetails: vi.fn(),
   projectSaveState: vi.fn(),
   projectDescribe: vi.fn(),
   libraryGetMany: vi.fn(),
@@ -34,6 +36,7 @@ vi.mock('$lib/api/projects', async (original) => ({
   projectFileSettle: api.projectFileSettle,
   projectFileWrite: api.projectFileWrite,
   projectLoad: api.projectLoad,
+  projectKept: api.projectKept,
   projectSaveState: api.projectSaveState,
   projectDescribe: api.projectDescribe,
 }));
@@ -41,6 +44,11 @@ vi.mock('$lib/api/library', async (original) => ({
   ...(await original<typeof import('$lib/api/library')>()),
   libraryGetMany: api.libraryGetMany,
 }));
+vi.mock('$lib/api/files', async (original) => ({
+  ...(await original<typeof import('$lib/api/files')>()),
+  fileWithoutDetails: api.fileWithoutDetails,
+}));
+vi.mock('$lib/files/store.svelte', () => ({ files: { reload: vi.fn() } }));
 vi.mock('$lib/state/projects.svelte', () => ({ projects: api.projects }));
 vi.mock('$lib/state/library.svelte', () => ({ library: api.library }));
 
@@ -164,6 +172,60 @@ describe('a project file', () => {
     vi.clearAllMocks();
     api.projects.list = [info('a', 'Wrath')];
     api.projects.closed.mockResolvedValue(undefined);
+    api.projectKept.mockResolvedValue(null);
+    api.fileWithoutDetails.mockImplementation(async (hash: string) => ({ hash, name: 'x.png' }));
+  });
+
+  /** A project with where things came from in it, and more of it kept on this computer. */
+  function withWhence(): { state: Uint8Array; kept: unknown; element: string } {
+    const p = new Project(null);
+    p.load(state(), []);
+    const element = p.addChild(PROJECT, { title: 'Harbours' })!;
+    p.addSourcesTo(element, [{ sort: 'words', words: 'Bergen harbour' }]);
+    p.setAbout(element, { device: 'Pixel of Ada' });
+    const here = p.addChild(PROJECT, { title: 'Kept here' })!;
+    // As a shared project whose choice was that it stays here: some of it kept on this computer.
+    p.takeOut();
+    p.addSourcesTo(here, [{ sort: 'words', words: 'Tromsø quay' }]);
+    return { state: Y.encodeStateAsUpdate(p.doc), kept: p.kept, element };
+  }
+
+  const holds = (bytes: Uint8Array, word: string) => new TextDecoder().decode(bytes).includes(word);
+
+  it('is written without where things came from, its pictures given copies that say nothing of themselves', async () => {
+    const { state: written, kept } = withWhence();
+    api.projectLoad.mockResolvedValue({ info: info('p', 'Wrath'), state: written, updates: [] });
+    api.projectKept.mockResolvedValue(kept);
+    api.libraryGetMany.mockResolvedValue([]);
+    api.fileWithoutDetails.mockResolvedValue({
+      hash: 'c'.repeat(64),
+      name: 'shield (without details).png',
+    });
+    await writeProjectFile(info('p', 'Wrath'), '/x/Wrath.glaukopis');
+    const [, writing, bytes] = api.projectFileWrite.mock.calls[0];
+    expect(writing.pictures).toEqual(['c'.repeat(64)]);
+    for (const word of ['Bergen harbour', 'Pixel of Ada', 'Tromsø quay', 'b'.repeat(64)])
+      expect(holds(bytes, word), word).toBe(false);
+    const opened = new Project(null);
+    opened.load(bytes, []);
+    expect(opened.whenceHere).toBe(false);
+  });
+
+  it('is written with where things came from, what was kept on this computer too, where it is asked for', async () => {
+    const { state: written, kept, element } = withWhence();
+    api.projectLoad.mockResolvedValue({ info: info('p', 'Wrath'), state: written, updates: [] });
+    api.projectKept.mockResolvedValue(kept);
+    api.libraryGetMany.mockResolvedValue([]);
+    await writeProjectFile(info('p', 'Wrath'), '/x/Wrath.glaukopis', undefined, true);
+    const [, writing, bytes] = api.projectFileWrite.mock.calls[0];
+    expect(writing.pictures).toEqual(['b'.repeat(64)]);
+    expect(api.fileWithoutDetails).not.toHaveBeenCalled();
+    const opened = new Project(null);
+    opened.load(bytes, []);
+    expect(opened.whenceHere).toBe(false);
+    expect(opened.sourcesOf(element)).toMatchObject([{ words: 'Bergen harbour' }]);
+    expect(opened.node(element)!.about).toEqual({ device: 'Pixel of Ada' });
+    expect(holds(bytes, 'Tromsø quay')).toBe(true);
   });
 
   it('is written with the works as the library has them, and the pictures of the figures', async () => {

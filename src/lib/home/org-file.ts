@@ -21,7 +21,15 @@ import { Project } from '$lib/project/model/project.svelte';
 import type { RefRecord } from '$lib/project/model/types';
 import { projects } from '$lib/state/projects.svelte';
 import { newId } from '$lib/util/id';
-import { baseName, freeName, make, read, withLibraryRecords, type Made } from './project-file';
+import {
+  baseName,
+  forOthers,
+  freeName,
+  make,
+  read,
+  withLibraryRecords,
+  type Made,
+} from './project-file';
 
 /** What the name of an Org file ends in. */
 export const ORG_ENDING = 'org';
@@ -30,16 +38,19 @@ export const ORG_ENDING = 'org';
  * Writes a project's readable copy into the folder `path`: its Org form,
  * the works it cites and the pictures it shows. What is written is the
  * project as it is on disk: one that is open is written there first
- * (`flush`). The works are written as the library has them.
+ * (`flush`). The works are written as the library has them. Where things
+ * came from goes with it where `whence`, and not else (`forOthers`).
  */
 export async function writeOrgFolder(
   info: ProjectInfo,
   path: string,
   flush?: () => Promise<void>,
+  whence = false,
 ): Promise<void> {
   await flush?.();
   const project = await read(info);
   try {
+    await forOthers(project, whence);
     await withLibraryRecords(project);
     const { org, beside } = gather(project);
     await projectReadableWrite({ path }, beside, writeProject(org));

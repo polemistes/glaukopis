@@ -50,6 +50,7 @@ import { keysFor } from '$lib/shell/keys.svelte';
 import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { formatRoute, router, type MapMode } from '$lib/state/router.svelte';
+import { askTicked } from '$lib/ui/confirm.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { describeError, notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { safeFileName } from '$lib/util/file-name';
@@ -74,7 +75,16 @@ import {
   writeMindMap,
 } from './mindmap-file';
 import { makeFromOrg, ORG_ENDING, writeOrgFolder } from './org-file';
-import { ENDING, fileName, given, makeFromFile, writeProjectFile, type Made } from './project-file';
+import {
+  ENDING,
+  fileName,
+  given,
+  hasWhence,
+  makeFromFile,
+  read,
+  writeProjectFile,
+  type Made,
+} from './project-file';
 
 /** What a name is asked for. */
 export type Purpose = 'new' | 'rename' | 'copy' | 'folder' | 'folder-rename';
@@ -403,6 +413,9 @@ export class ProjectActions {
    * project that is open (`here`) is written to disk first.
    */
   async saveAsFile(p: ProjectInfo, here = false) {
+    const open = here ? currentProject() : null;
+    const whence = await this.#askWhence(p, open ? () => open.flush() : undefined);
+    if (whence === null) return;
     const path = await save({
       title: t('home-file-save-title'),
       defaultPath: fileName(p.name),
@@ -413,8 +426,7 @@ export class ProjectActions {
     const target = path.toLowerCase().endsWith(`.${ENDING}`) ? path : `${path}.${ENDING}`;
     this.filing = true;
     try {
-      const open = here ? currentProject() : null;
-      await writeProjectFile(p, target, open ? () => open.flush() : undefined);
+      await writeProjectFile(p, target, open ? () => open.flush() : undefined, whence);
       notifyOk(t('home-file-saved', { name: p.name }));
     } catch (error) {
       notifyError(t('home-file-save-failed'), error);
@@ -424,11 +436,38 @@ export class ProjectActions {
   }
 
   /**
+   * Asks, once, whether where things came from goes with a project that is
+   * exported (record 0148), where it has anything of it: false where it has
+   * not, nothing where the export is not to be done.
+   */
+  async #askWhence(p: ProjectInfo, flush?: () => Promise<void>): Promise<boolean | null> {
+    let any: boolean;
+    try {
+      await flush?.();
+      const project = await read(p);
+      any = hasWhence(project);
+      await project.close();
+    } catch (error) {
+      notifyError(t('home-file-save-failed'), error);
+      return null;
+    }
+    if (!any) return false;
+    return askTicked({
+      title: t('home-whence-title', { name: p.name }),
+      tick: t('home-whence'),
+      confirm: t('home-whence-export'),
+    });
+  }
+
+  /**
    * Saves a project as Org into a folder the user chooses (ADR 0041): its
    * Org form, the works it cites and its pictures. The project that is
    * open (`here`) is written to disk first.
    */
   async saveAsOrg(p: ProjectInfo, here = false) {
+    const open = here ? currentProject() : null;
+    const whence = await this.#askWhence(p, open ? () => open.flush() : undefined);
+    if (whence === null) return;
     const path = await chooseFile({
       title: t('home-org-save-title'),
       directory: true,
@@ -437,8 +476,7 @@ export class ProjectActions {
     if (typeof path !== 'string') return;
     this.filing = true;
     try {
-      const open = here ? currentProject() : null;
-      await writeOrgFolder(p, path, open ? () => open.flush() : undefined);
+      await writeOrgFolder(p, path, open ? () => open.flush() : undefined, whence);
       notifyOk(t('home-org-saved', { name: p.name }));
     } catch (error) {
       notifyError(t('home-org-save-failed'), error);

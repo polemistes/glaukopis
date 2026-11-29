@@ -148,6 +148,10 @@ home-file-open-title = Importer en prosjektfil
 home-file-filter = Glaukopis-prosjekt
 home-file-save-title = Eksporter prosjektet som en fil
 home-file-saved = «{ $name }» ble eksportert som en fil
+# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+home-whence-title = Eksporter «{ $name }»
+home-whence = Ta med hvor ting kom fra
+home-whence-export = Eksporter
 home-file-save-failed = Prosjektet kunne ikke eksporteres som en fil
 home-file-open-failed = Prosjektfilen kunne ikke importeres
 home-file-opened = «{ $name }» ble laget av filen

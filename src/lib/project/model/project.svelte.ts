@@ -1426,8 +1426,8 @@ export class Project {
 
   /**
    * Where things came from is taken out of the document and kept here: the
-   * project says so (unless `mark` is false, for a copy that goes nowhere
-   * shared), by a change that is not undone. The undo is cleared and what
+   * project says so (unless `mark` is false, for a copy that goes to others
+   * as a file, which then says nothing of it), by a change that is not undone. The undo is cleared and what
    * was deleted is collected, so that nothing of it is in the document, nor
    * in what is sent of it, any more.
    */
@@ -1435,6 +1435,7 @@ export class Project {
     this.undoManager.clear();
     this.doc.transact(() => {
       if (mark) this.yMeta.set('whence', HERE);
+      else this.yMeta.delete('whence');
       for (const id of [...this.ySources.keys()]) this.#holdSource(id);
       for (const id of [...this.yNodes.keys()]) this.#holdElement(id);
       for (const hash of [...this.yFiles.keys()]) this.#holdFile(hash);
