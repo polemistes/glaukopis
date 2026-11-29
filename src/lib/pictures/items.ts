@@ -28,6 +28,7 @@ import { fileWithoutDetails } from '$lib/api/files';
 import { outwardItems } from '$lib/files/outward';
 import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
+import { isUnlisted } from '$lib/project/elsewhere';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
@@ -76,7 +77,11 @@ export async function withoutDetails(project: Project, id: string) {
     project.checkpoint();
     // The copy is in Files where the picture is.
     void files.reload();
-    notifyOk(t('notebook-without-details-done', { name: made.name }));
+    notifyOk(
+      t(isUnlisted(project) ? 'notebook-without-details-done' : 'pictures-without-details-done', {
+        name: made.name,
+      }),
+    );
   } catch (error) {
     notifyError(t('notebook-without-details-failed'), error);
   }

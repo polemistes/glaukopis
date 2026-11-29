@@ -39,6 +39,8 @@
     inColumn?: boolean;
     /** What measures the cards of the surface together, once they are drawn. */
     measuring: Measuring;
+    /** It stands in the row of what has not been placed. */
+    inRow?: boolean;
     onpress: (event: PointerEvent, id: string) => void;
     onopen: (id: string) => void;
     onmenu: (event: MouseEvent, id: string) => void;
@@ -60,6 +62,7 @@
     moving,
     inColumn = false,
     measuring,
+    inRow = false,
     onpress,
     onopen,
     onmenu,
@@ -138,6 +141,8 @@
   aria-selected={selected}
   aria-label={name || t('project-untitled')}
   data-card={id}
+  data-row={inRow ? '' : undefined}
+  data-unplaced={inRow ? id : undefined}
   style:transform="translate({at.x}px, {at.y}px)"
   style:width="{width}px"
   style:max-height={height === null ? undefined : `${height}px`}

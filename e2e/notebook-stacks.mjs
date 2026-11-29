@@ -3,8 +3,8 @@
 // snippets, three selected with Shift and made a stack by Ctrl+G (a row with
 // its count, opened where it stands, what it holds set in, in the order
 // listed), and two selected with Ctrl made another; on the surface of the
-// first box, the two stacks and a snippet selected in the strip with Shift
-// and dragged onto the ground at once, laid one under another; two cards
+// first box, the two stacks and a snippet selected in the row with Shift
+// and dragged onto the ground at once, side by side as they stood; two cards
 // selected with Ctrl on the ground made a stack by Ctrl+G; a card dragged
 // from one column into another between two of its cards goes in there; a
 // card dragged within a column to its top is put first; a stack taken apart
@@ -58,10 +58,10 @@ const rowNamed = (app, name) =>
     `return Array.from(document.querySelectorAll('[data-notes] [data-note]')).find((r) => r.querySelector('.title')?.textContent.trim() === arguments[0]) ?? null`,
     name,
   );
-/** What stands in the strip of the surface, top to bottom. */
+/** What stands in the row of the surface, not yet placed, in its order. */
 const stripItems = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${SURFACE} [data-strip] [data-unplaced]')).map((i) => ({
+    `return Array.from(document.querySelectorAll('${SURFACE} [data-unplaced]')).map((i) => ({
        id: i.dataset.unplaced, stack: i.hasAttribute('data-unplaced-stack'), name: i.getAttribute('aria-label'),
        selected: i.getAttribute('aria-selected') === 'true' }))`,
   );
@@ -118,7 +118,7 @@ const boxRow = (app, name) =>
 const pressWith = (app, target, key) => app.drag(target, { dx: 0, dy: 0 }, { keys: [key] });
 /** Shows all of the surface: the button at its corner. */
 async function showAll(app) {
-  await app.click(`${SURFACE} .controls button[aria-label="Show all"]`);
+  await app.click(`${SURFACE} .controls button[aria-label="Show it all"]`);
   await sleep(500);
 }
 /** The items of the menu open now. */
@@ -194,23 +194,26 @@ try {
   const stackB = rows.find((r) => r.stack && r.id !== stackA.id);
   check('Ctrl+G makes a second stack of the two', !!stackB && stackB.count === '2 snippets', JSON.stringify(stackB));
 
-  // ---- the surface: three from the strip put on the ground at once ----
+  // ---- the surface: three from the row put on the ground at once ----
   await app.click('[data-box-row="first"]');
   await sleep(300);
   if (!(await app.exists(SURFACE))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor(SURFACE, 5000);
   await sleep(500);
   let strip = await until(() => stripItems(app), (s) => s.length === 4);
-  check('the stacks not placed stand in the strip with the snippets', strip.filter((s) => s.stack).length === 2 && strip.length === 4, strip.map((s) => s.name).join(' | '));
+  check('the stacks not placed stand in the row with the snippets', strip.filter((s) => s.stack).length === 2 && strip.length === 4, strip.map((s) => s.name).join(' | '));
   const firstStacked = strip[0];
   const third = strip[2];
-  await app.click(`${SURFACE} [data-unplaced="${firstStacked.id}"]`);
+  // What is pressed of one in the row: a stack by its head, over which nothing is drawn.
+  const handleOf = (item) =>
+    item.stack ? `${SURFACE} [data-stack-head="${item.id}"]` : `${SURFACE} [data-card="${item.id}"]`;
+  await app.click(handleOf(firstStacked));
   await sleep(200);
-  await pressWith(app, `${SURFACE} [data-unplaced="${third.id}"]`, 'Shift');
+  await pressWith(app, handleOf(third), 'Shift');
   await sleep(200);
   strip = await stripItems(app);
-  check('Shift selects a range in the strip', strip.filter((s) => s.selected).length === 3, strip.map((s) => `${s.name}${s.selected ? '*' : ''}`).join(' | '));
-  await app.drag(`${SURFACE} [data-unplaced="${firstStacked.id}"]`, { dx: 360, dy: 0 });
+  check('Shift selects a range in the row', strip.filter((s) => s.selected).length === 3, strip.map((s) => `${s.name}${s.selected ? '*' : ''}`).join(' | '));
+  await app.drag(handleOf(firstStacked), { dx: 0, dy: -320 });
   await sleep(600);
   strip = await until(() => stripItems(app), (s) => s.length === 1);
   check('the three selected are dragged onto the ground together', strip.length === 1, strip.map((s) => s.name).join(' | '));
@@ -218,16 +221,28 @@ try {
   let cols = await columns(app);
   const looseThird = await cardNamed(app, third.name);
   const laid = [...cols, ...(looseThird ? [looseThird] : [])].sort((a, b) => a.top - b.top);
+  const sideBySide = [...laid].sort((a, b) => a.left - b.left);
   check(
-    'they lie one under another from where they were let go, in the order they stood',
-    laid.length === 3 && laid.every((x) => Math.abs(x.left - laid[0].left) < 2) && laid[0].id === firstStacked.id,
+    'they lie where they were let go, side by side as they stood in the row, in its order',
+    laid.length === 3 && laid.every((x) => Math.abs(x.top - laid[0].top) < 2) && sideBySide[0].id === firstStacked.id,
     laid.map((x) => `${x.name}@${Math.round(x.left)},${Math.round(x.top)}`).join(' | '),
   );
   await app.screenshot('notebook-stacks-2-three-put');
 
   // ---- the surface: two cards selected with Ctrl, made a stack ----
   const lastInStrip = strip[0];
-  await app.drag(`${SURFACE} [data-unplaced="${lastInStrip.id}"]`, { dx: 760, dy: 40 });
+  // Up out of the row, over what is placed, within the surface.
+  const beside = await app.exec(
+    `const surface = document.querySelector('${SURFACE}').getBoundingClientRect();
+     const placed = Array.from(document.querySelectorAll('${SURFACE} [data-card]:not([data-row]), ${SURFACE} [data-stack-column]:not([data-row])')).map((c) => c.getBoundingClientRect());
+     const it = document.querySelector(arguments[1]).getBoundingClientRect();
+     const left = Math.min(...placed.map((r) => r.left));
+     const top = Math.max(surface.top + 30, Math.min(...placed.map((r) => r.top)) - 220);
+     return { dx: Math.round(left + 20 - it.left), dy: Math.round(top - it.top) };`,
+    lastInStrip.id,
+    handleOf(lastInStrip),
+  );
+  await app.drag(handleOf(lastInStrip), beside);
   await sleep(600);
   await showAll(app);
   const cardThird = await cardNamed(app, third.name);

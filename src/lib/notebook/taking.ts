@@ -265,7 +265,8 @@ export async function elementsOfFiles(
       }
       const made = new Date(now + files.length - 1 - i).toISOString();
       const source = project.addSource(fileSourceOf(f.file));
-      const facts = { seen: false, sources: [source] };
+      // Dropped by the writer on a surface of a project: nothing marks it looked at later, so it is.
+      const facts = { sources: [source] };
       if (f.kind === 'text') {
         const words = plainLines(f.words);
         return [

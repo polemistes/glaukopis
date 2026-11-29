@@ -1,7 +1,8 @@
 // The surface of a box of the notebook (`docs/plans/the-notebook.md`, stage
-// 2): three snippets made on the page stand in the strip of the surface (Not
-// yet placed), newest on top; one dragged from the strip onto the ground
-// lies there, and still there after going to the library and back; a card
+// 2; one surface for every tree from stage 8 of the plan of a general
+// writing program): three snippets made on the page stand in the row of the
+// surface, not yet placed, newest first; one dragged up out of the row onto
+// the ground lies there, and still there after going to the library and back; a card
 // dragged elsewhere lies there; a card made wider by its right edge, lower by
 // its lower edge, and given its own height again by two presses there; two
 // cards selected with Ctrl and moved together; a link drawn from the handle
@@ -9,7 +10,7 @@
 // wheel with Ctrl zooms and the ground dragged pans (read from the transform
 // of the world); New snippet here in the menu of the ground puts a card there
 // and opens the snippet; two presses on a card open the snippet beside; a card
-// dragged onto the strip is not put any more; the map of a project still
+// dragged into the row is not put any more; the map of a project still
 // pans, zooms and draws its associations (the first steps of
 // associations.mjs: that script is run whole on its own); and no errors in
 // the page. Written against the page around the surface as it was being
@@ -44,15 +45,15 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-notebook-surface-'));
 
 // ---- what the script reads of the surface ----
 const SURFACE = '[data-surface]';
-/** The names of the snippets in the strip, top to bottom. */
+/** The names of the snippets in the row of what is not placed, in its order. */
 const stripNames = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${SURFACE} [data-strip] [data-unplaced]')).map((i) => i.getAttribute('aria-label'))`,
+    `return Array.from(document.querySelectorAll('${SURFACE} [data-unplaced]')).map((i) => i.getAttribute('aria-label'))`,
   );
-/** The cards on the ground: by name, where each lies (its top left corner) and how wide. */
+/** The cards placed on the ground: by name, where each lies (its top left corner) and how wide. */
 const cards = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${SURFACE} [data-card]')).map((c) => {
+    `return Array.from(document.querySelectorAll('${SURFACE} [data-card]:not([data-row])')).map((c) => {
        const m = /translate\\(([-\\d.]+)px, ([-\\d.]+)px\\)/.exec(c.style.transform);
        return { id: c.dataset.card, name: c.getAttribute('aria-label'), x: m ? Number(m[1]) : NaN, y: m ? Number(m[2]) : NaN,
          width: parseFloat(c.style.width), selected: c.classList.contains('selected') };
@@ -180,27 +181,42 @@ try {
   await makeNote(app, '[data-new-note]', 'Olives', 'Her tree.');
   await showSurface(app);
   const strip = await until(() => stripNames(app), (s) => s.length === 3);
-  check('the notes made on the page stand in the strip, newest on top', strip.join('|') === 'Olives|Athens|Owls', strip.join(' | '));
-  const heading = await app.exec(`return document.querySelector('${SURFACE} [data-strip] .heading')?.textContent ?? ''`);
-  check('the strip says what they are', heading.trim() === 'Not yet placed', heading);
-  check('nothing lies on the ground yet', (await cards(app)).length === 0);
+  check('the notes made on the page stand in the row, newest first', strip.join('|') === 'Olives|Athens|Owls', strip.join(' | '));
+  check('there is no strip at the edge', !(await app.exists(`${SURFACE} [data-strip]`)));
+  check('nothing is placed yet', (await cards(app)).length === 0);
   await app.screenshot('notebook-surface-1-strip');
 
-  // ---- dragged from the strip onto the ground ----
+  // ---- dragged up out of the row onto the ground ----
   const putOne = async (name, dx, dy) => {
-    const item = await app.findByText(`${SURFACE} [data-strip] [data-unplaced]`, name);
+    const item = await app.findByText(`${SURFACE} [data-unplaced]`, name);
     await app.drag(item, { dx, dy });
     await sleep(400);
   };
-  await putOne('Owls', 220, 40);
+  await putOne('Owls', 0, -300);
   let owls = await until(() => cardNamed(app, 'Owls'), Boolean);
-  check('a note dragged from the strip lies on the ground', !!owls, JSON.stringify(owls));
-  check('and is no longer in the strip', !(await stripNames(app)).includes('Owls'));
-  await putOne('Athens', 540, 40);
-  await putOne('Olives', 220, 300);
+  check('a note dragged out of the row lies on the ground', !!owls, JSON.stringify(owls));
+  check('and is no longer in the row', !(await stripNames(app)).includes('Owls'));
+  // Each of the others from where the row now stands, under what is placed,
+  // up to the height of the first, to its left and to its right, within the surface.
+  for (const [name, side] of [['Athens', -1], ['Olives', 1]]) {
+    const at = await app.exec(
+      `const surface = document.querySelector('${SURFACE}').getBoundingClientRect();
+       const k = Number(/scale\\(([\\d.]+)\\)/.exec(document.querySelector('${SURFACE} .world').style.transform)[1]);
+       const owl = Array.from(document.querySelectorAll('${SURFACE} [data-card]:not([data-row])')).find((c) => c.getAttribute('aria-label') === 'Owls').getBoundingClientRect();
+       const it = Array.from(document.querySelectorAll('${SURFACE} [data-unplaced]')).find((c) => c.getAttribute('aria-label') === arguments[0]).getBoundingClientRect();
+       const x = Math.min(surface.right - 60, Math.max(surface.left + 60, owl.left + owl.width / 2 + arguments[1] * 330 * k));
+       return { dx: Math.round(x - (it.left + it.width / 2)), dy: Math.round(owl.top + 20 - (it.top + 20)) };`,
+      name,
+      side,
+    );
+    await putOne(name, at.dx, at.dy);
+  }
   const all = await until(() => cards(app), (c) => c.length === 3);
   check('the three lie on the ground', all.length === 3, all.map((c) => c.name).join(' | '));
-  check('and the strip is not shown when every note is put', !(await app.exists(`${SURFACE} [data-strip]`)));
+  check('and the row is empty when every note is put', !(await app.exists(`${SURFACE} [data-unplaced]`)));
+  // All of it in view, for what is dragged after.
+  await app.click(`${SURFACE} .controls button[aria-label="Show it all"]`);
+  await sleep(500);
   await app.screenshot('notebook-surface-2-put');
 
   // ---- left and come back to ----
@@ -320,7 +336,7 @@ try {
 
   // ---- two presses open the snippet beside ----
   // The snippet opened beside it has made the surface narrower: all of it is shown again first.
-  await app.click(`${SURFACE} .controls button[aria-label="Show all"]`);
+  await app.click(`${SURFACE} .controls button[aria-label="Show it all"]`);
   await sleep(500);
   await app.doubleClick(`${SURFACE} [data-card="${athens.id}"]`);
   await sleep(500);
@@ -329,18 +345,23 @@ try {
   check('and the surface is still there beside it', await app.exists(SURFACE));
   await app.screenshot('notebook-surface-6-opened');
 
-  // ---- a card dragged onto the strip ----
+  // ---- a card dragged into the row ----
   const ids = (await cards(app)).map((c) => c.id);
   await app.click(`${SURFACE} [data-card="${athens.id}"]`);
   await sleep(150);
-  const leftOfSurface = await app.exec(
-    `const s = document.querySelector('${SURFACE}').getBoundingClientRect();
+  // Under all that is placed, where the row would stand.
+  const intoRow = await app.exec(
+    `const placed = Array.from(document.querySelectorAll('${SURFACE} [data-card]:not([data-row])')).map((c) => c.getBoundingClientRect());
      const c = document.querySelector('${SURFACE} [data-card="${athens.id}"]').getBoundingClientRect();
-     return { dx: Math.round(s.left + 60 - (c.left + c.width / 2)), dy: Math.round(s.top + s.height / 2 - (c.top + c.height / 2)) };`,
+     const bottom = Math.max(...placed.map((r) => r.bottom));
+     const left = Math.min(...placed.map((r) => r.left));
+     const k = Number(/scale\\(([\\d.]+)\\)/.exec(document.querySelector('${SURFACE} .world').style.transform)[1]);
+     // Where the row would stand: four gaps of 32 under what is placed, in pixels of the surface.
+     return { dx: Math.round(left + 40 - (c.left + c.width / 2)), dy: Math.round(bottom + 170 * k - (c.top + c.height / 2)) };`,
   );
-  await app.drag(`${SURFACE} [data-card="${athens.id}"]`, leftOfSurface);
+  await app.drag(`${SURFACE} [data-card="${athens.id}"]`, intoRow);
   await sleep(400);
-  check('a card dragged onto the strip is not put any more', (await stripNames(app)).includes('Athens'), (await stripNames(app)).join(' | '));
+  check('a card dragged into the row is not put any more', (await stripNames(app)).includes('Athens'), (await stripNames(app)).join(' | '));
   check('and lies on the ground no longer', (await cards(app)).length === ids.length - 1);
   await app.screenshot('notebook-surface-7-taken-off');
 

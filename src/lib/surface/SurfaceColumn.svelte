@@ -32,6 +32,8 @@
     /** An association being drawn would end here. */
     target: boolean;
     moving: boolean;
+    /** It stands in the row of what has not been placed. */
+    inRow?: boolean;
     onpress: (event: PointerEvent, id: string) => void;
     /** Two presses on its head: opened. */
     onopen: (id: string) => void;
@@ -53,6 +55,7 @@
     selected,
     target,
     moving,
+    inRow = false,
     onpress,
     onopen,
     onfold,
@@ -76,6 +79,9 @@
   aria-label={name}
   data-stack-column={id}
   data-column={id}
+  data-row={inRow ? '' : undefined}
+  data-unplaced={inRow ? id : undefined}
+  data-unplaced-stack={inRow ? '' : undefined}
   data-depth={column.depth}
   data-folded={column.folded ? '' : undefined}
   style:transform="translate({at.x}px, {at.y}px)"

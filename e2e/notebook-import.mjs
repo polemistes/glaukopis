@@ -113,10 +113,10 @@ const boxes = (app) =>
 /** The tags in the column. */
 const tagRows = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-tag-row]')).map((r) => r.dataset.tagRow)`);
-/** The names of the snippets in the strip of the surface, not placed. */
+/** The names of the snippets in the row of the surface, not placed. */
 const stripNames = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-surface] [data-strip] [data-unplaced]')).map((i) => i.getAttribute('aria-label'))`,
+    `return Array.from(document.querySelectorAll('[data-surface] [data-unplaced]')).map((i) => i.getAttribute('aria-label'))`,
   );
 /**
  * What the snippet shown holds: its words, whether they are taken in, its
@@ -257,7 +257,7 @@ try {
   check('Show brings the box into view', inView?.name === 'Owls', JSON.stringify(inView));
   if ((await app.exec(`return document.querySelector('[data-notebook]')?.dataset.shownAs`)) === 'surface') {
     const strip = await until(() => stripNames(app), (s) => s.length >= 2);
-    check('nothing is placed on its surface', strip.length >= 2 && !(await app.exists('[data-surface] [data-card]')), strip.join(' | '));
+    check('nothing is placed on its surface', strip.length >= 2 && !(await app.exists('[data-surface] [data-card]:not([data-row]):not(.in-column), [data-surface] [data-column][data-depth="0"]:not([data-row])')), strip.join(' | '));
     await app.screenshot('notebook-import-3-surface');
     await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
     await sleep(400);

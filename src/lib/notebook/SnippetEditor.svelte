@@ -109,22 +109,19 @@
 
   /**
    * Alt+Enter in the text divides the snippet, as it makes an element in a
-   * project's text; Escape closes the snippet beside the surface, where the
-   * cursor is not in its text.
+   * project's text: taken before the text's own keys, as the text of a
+   * project takes it.
    */
+  function onkeydowncapture(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || !event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!(event.target as HTMLElement | null)?.closest?.('[data-note-text]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    divide();
+  }
+
+  /** Escape closes the snippet beside the surface, where the cursor is not in its text. */
   function onkeydown(event: KeyboardEvent) {
-    if (
-      event.key === 'Enter' &&
-      event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      textFocused &&
-      !event.defaultPrevented
-    ) {
-      event.preventDefault();
-      divide();
-      return;
-    }
     if (event.key !== 'Escape' || !onclose || event.defaultPrevented) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest?.('.prose, [contenteditable="true"]')) return;
@@ -134,7 +131,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="note" bind:this={scope} data-note-editor={id} {onkeydown}>
+<div class="note" bind:this={scope} data-note-editor={id} {onkeydown} {onkeydowncapture}>
   <div class="bar">
     {#snippet history()}
       <IconButton

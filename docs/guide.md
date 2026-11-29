@@ -1120,25 +1120,85 @@ columns set in. A column of more than 24 is its head alone. A double click,
 or **Enter**, enters an element, whose surface is then shown; the path says
 where you are.
 
-What has not yet been put anywhere stands in a row, in the order of the
-tree: a chapter of five sections opens as five columns side by side. Drag a
-card or a column, by its head, and what it holds goes with it:
+What has not yet been put anywhere stands in a row under what has, in the
+order of the tree, eight to a line: a chapter of five sections opens as five
+columns side by side. Drag a card or a column, by its head, and what it
+holds goes with it, and what else is chosen:
 
 - **within a column**, to change the order;
 - **into another column**, to put it under that element;
 - **out onto the surface**, to put it directly under the element in view,
   where it is let go;
-- **into the row**, to change the order there.
+- **into the row**, to change the order there, or, where the row is empty,
+  just under all that is placed, to take it off the surface again.
 
 Where something lies on the surface is the surface's own: it changes no
 order, and nothing of where it stands in the diagram. Every move is a change
 of the tree itself, which **Ctrl+Z** takes back, and the text and the
-outline follow it. Click to choose, and Shift or Ctrl with a click to choose
-more; **Ctrl+G** puts what is chosen under a new element, where the first of
-it stood, and **Ctrl+Shift+G** takes an element without text of its own
-apart, what was under it standing where it stood. **Alt** with the arrows
-moves what is chosen one place among those beside it. **Ctrl+0**, or the
-button at the corner, shows it all.
+outline follow it.
+
+- **Choosing**: a click chooses, **Ctrl** with a click adds one or takes it
+  away, **Shift** takes all from the one clicked last, in the order the
+  surface is read: what is placed from the top down and from the left, then
+  the row. A band drawn on the ground with **Shift** takes all it touches;
+  **Ctrl+A** takes all; the arrows go to the nearest card that way.
+- **A card's size**: drag its right edge to make it wider or narrower, its
+  lower edge to show more or less of it, its lower right corner to do both;
+  a column is made wider by its right edge. Two presses on an edge give
+  back the usual.
+- **Associations** are drawn from the small handle at the foot of a card to
+  another card; two presses on one write its words, and the right button
+  gives it an arrow or a colour, or removes it.
+- **Ctrl+G** puts what is chosen under a new element, in the order the
+  surface is read, where the first of it stood; **Ctrl+Shift+G** takes an
+  element without text of its own apart, what was under it standing where
+  it stood; **Ctrl+J** joins what is chosen (see *Join*). **Alt** with the
+  arrows moves what is chosen one place among those beside it. **Delete**
+  deletes it.
+- **Files** dropped on the surface become elements where they are let go: a
+  picture an element whose text is the picture, a file of plain text an
+  element of its words, each with the file as where it came from; the
+  pictures go into the library's files. The right button on the ground
+  makes a **New element here**.
+
+**Ctrl+0**, or the button at the corner, shows it all. Snippets' boxes are
+shown by the same surface (see *Snippets › The surface*).
+
+### Join
+
+**Join**, in the menu of two or more elements with nothing under them, or
+**Ctrl+J** in the diagram and on the surface, makes them one: the first keeps
+its name, or takes the first name of the others where it has none, and the
+texts of the others follow its own, in the order of the tree (on a surface,
+as it is read). The name of each of the others stands as a paragraph before
+its text, so that no heading is lost; a name that is only the time it was
+collected, as Snippets names what has no name of its own, goes. The one that
+stands keeps the sources, the tags and the associations of all of them. A
+message says so, with **Undo**.
+
+### Pictures of elements
+
+An element whose text is one picture, as a snippet of an image is, has the
+tools of pictures in the menu of the right button, in the diagram, the text
+and on the surface, and so has an element with such elements under it:
+
+- **Edit** opens the picture in the editor of images, and what is kept
+  takes its place (see *An image snippet edited*); **Keep for all** gives the
+  same edit to every picture under the element it stands under.
+- **Without its details** puts a copy of the picture without what it says
+  of itself in its place.
+- **Read the text** reads the words in the pictures, at any depth, and keeps
+  them with the project; **Make text of it** puts after each picture an
+  element of the words read in it (see *A book from a stack*).
+- **Make a PDF**, on an element with elements under it, makes a PDF of all
+  under it, in the order of the tree.
+- **Split the pages…** splits scans of double pages under an element, or
+  chosen, into single pages, in a new element after it (see *The pages of a
+  stack split together*).
+- **Pages to Snippets…**, on an element whose text holds a PDF, makes its
+  pages a stack in Snippets.
+
+The pictures they make go into the library's files.
 
 ## Images
 
@@ -1834,35 +1894,26 @@ so first; or removes it from all snippets.
 
 ### The surface
 
-A box shown as its surface is a ground on which its snippets lie as cards,
-where you put them. It is for looking at snippets together: laying those that
-belong together near one another, seeing what is there, and gathering them
-into stacks.
+A box shown as its surface is the surface of an element (see *The surface*),
+on which its snippets lie as cards, where you put them, and its stacks as
+columns. It is for looking at snippets together: laying those that belong
+together near one another, seeing what is there, and gathering them into
+stacks.
 
 - **The ground** is moved by dragging it, and comes closer and goes farther
   with **Ctrl** and the wheel, with the buttons at its corner, or with
   **Ctrl+=** and **Ctrl+-**; **Ctrl+0** shows all the cards. It comes back
   as you left it.
-- **Not yet placed**, at the left edge, holds the snippets and stacks of the
-  box that lie nowhere yet, the newest on top: everything new lands there.
-  Drag one onto the ground and it lies where you let go; drag one of several
-  selected there and they all lie one under another. A card dragged back onto
-  that edge lies nowhere again.
+- **What is not yet placed** stands in a row under what is, the newest
+  first, eight to a line: everything new lands there. Drag one up onto the
+  ground and it lies where you let go, and those chosen with it as they
+  stood. A card dragged into the row lies nowhere again.
 - **A card** shows the snippet itself: its name, and what it holds, with its
-  picture as wide as the card. Drag it to move it, and those selected with it.
-  Drag its right edge to make it wider or narrower, its lower edge to show
-  more or less of the snippet, and its lower right corner to do both: a
-  picture grows and shrinks with its card. Two presses on an edge or the
-  corner give the card back the usual width, or its own height, as high as
-  what it holds. A press selects it, **Ctrl** adds another, **Shift** takes
-  all from the one pressed last, and a band drawn on the ground with **Shift**
-  takes all it touches. Two presses, or **Enter**, open the snippet beside the
-  surface to be written.
-- **A link** goes from one snippet to another. A card selected, or under the
-  pointer, has a small handle at its lower edge: drag it to another card.
-  A link has what an association of a map has: two presses on it write
-  its words, and the right button gives it an arrow or a colour, or
-  removes it.
+  picture as wide as the card; its edges make it wider and higher, as any
+  card's do. Two presses, or **Enter**, open the snippet beside the surface
+  to be written; two presses on the head of a stack open it alone.
+- **A link** goes from one snippet to another, drawn from the small handle
+  at the foot of a card, as an association is.
 - The right button on the ground makes a **New snippet here**. Files dropped
   on the ground are snippets that lie where they were dropped.
 
@@ -2143,20 +2194,24 @@ are told so.
 
 ### Join and Divide
 
-**Join** makes one text snippet of several: select them, in the list with
-Shift or Ctrl, and choose **Join** in the menu of the right button, or press
-**Ctrl+J**. Their texts follow one another in the order the list has them,
-or on a surface as it is read, from the top down and from left to right. The
-snippet that stands keeps the tags, the links and the sources of all of them.
-It says so with **Undo**. Join is for texts: where an image is among those
-selected, it is not offered, and **Stack** is.
+**Join** makes one snippet of several, as elements are joined (see *Join*):
+select them, in the list with Shift or Ctrl, and choose **Join** in the menu
+of the right button, or press **Ctrl+J**. Their texts follow one another in
+the order the list has them, or on a surface as it is read, from the top
+down and from left to right. The snippet that stands keeps the tags, the
+links and the sources of all of them. It says so with **Undo**. A stack is
+not joined: **Stack** gathers it.
 
-**Divide**, the scissors in the bar of a snippet, or **Ctrl+Shift+D**, cuts
-the snippet where the cursor is: what follows it becomes a snippet of its own.
-With words selected, those words are lifted out into a snippet of their own.
-The new snippet lies after the old in its stack, where the old lies in one,
-else beside it, in the same box with the same tags and sources, and is
-chosen. Both are undone as one step.
+**Alt+Enter** in the text of a snippet, or the button with the scissors in
+its bar, divides it as a paragraph of a project's text is made an element:
+the paragraph the cursor is in (its line, where it has line breaks) and all
+after it become a snippet of its own; with words selected, those words and
+all after them. Since a snippet is named by its time, the words stay the
+first paragraph of the new snippet's text. Nothing is done in the first
+paragraph, which would leave the snippet empty. The new snippet lies after
+the old in its stack, where the old lies in one, else beside it, in the same
+box with the same tags and sources, and is chosen. Both are undone as one
+step.
 
 ### Stacks
 
@@ -2297,6 +2352,8 @@ in the list, at the end of the path of a stack opened alone):
   snippet that could not be made a page.
 
 Images are read as they are: nothing straightens or mends a photograph.
+The same is offered on the pictures of any project (see *Pictures of
+elements*); there the words read are kept with the project.
 
 The menu of an image snippet has, too, **Open in another program**, **Copy
 the image** and **Show in the file manager**; of several, or of a stack,
@@ -5058,7 +5115,8 @@ what is to be done by its name, and does it.
 | **Ctrl+PageDown**, **Ctrl+PageUp** | In the tabs of files: the next tab, the one before |
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |
 | **Ctrl+Shift+J** | In a file: to Snippets, the words selected, or a part of the page that you then mark |
-| **Ctrl+J**, **Ctrl+Shift+D** | In Snippets: join the snippets selected; divide the snippet at the cursor, or lift out what is selected |
+| **Ctrl+J** | In the diagram, on a surface and in Snippets: join what is chosen |
+| **Alt+Enter** | In the text of a snippet: the paragraph, or the words selected, and all after them a snippet of its own |
 | **Ctrl+G**, **Ctrl+Shift+G** | In Snippets: a stack of what is selected; the stack selected taken apart |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another project beside it, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the project. In the tabs of files, the tab shown, and the side with its last |

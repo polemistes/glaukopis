@@ -166,6 +166,8 @@
   const order = $derived(readOrder(laid, under));
   const drawnOrder = $derived(readOrder(laid, under, true));
   const selected = $derived(new Set(selection));
+  /** What stands in the row of what has not been placed. */
+  const inRow = $derived(new Set(laid.tops.filter((t) => !t.placed).map((t) => t.id)));
 
   /** What is being dragged, by how much, and where it would go. */
   let dragging = $state<{
@@ -331,7 +333,20 @@
     );
   }
 
-  const row = $derived(rowArea(laid.tops));
+  /**
+   * Where the row of what has not been placed stands; where it is empty,
+   * where it would stand, under what is placed, so that something dragged
+   * there is placed no more.
+   */
+  const row = $derived.by(() => {
+    const area = rowArea(laid.tops);
+    if (area || !laid.tops.length) return area;
+    // Further down than a row would begin, so that a card moved down a little is not taken off.
+    const bottom = Math.max(...laid.tops.map((t) => t.at.y + t.height));
+    return { top: bottom + APART * 4, bottom: bottom + APART * 4 + USUAL_HEIGHT };
+  });
+  /** Where the row begins at the left. */
+  const rowLeft = $derived(laid.tops.length ? Math.min(...laid.tops.map((t) => t.at.x)) : 0);
 
   /** Where what is dragged would go, with the pointer at a point of the surface. */
   function targetAt(
@@ -350,12 +365,13 @@
         line: { x: column.at.x + 8, y: gap.y, w: column.width - 16 },
       };
     }
-    if (row && point.y >= row.top - APART && point.y <= row.bottom + APART) {
+    const rowAt = laid.tops.some((t) => !t.placed) ? APART : 0;
+    if (row && point.y >= row.top - rowAt && point.y <= row.bottom + APART) {
       // Counted among the row without what is being moved.
-      const place = rowPlaceAt(
-        laid.tops.filter((t) => !ids.includes(t.id)),
-        point,
-      );
+      const rest = laid.tops.filter((t) => !ids.includes(t.id));
+      const place = rest.some((t) => !t.placed)
+        ? rowPlaceAt(rest, point)
+        : { index: 0, x: rowLeft - APART / 2, y: row.top, height: row.bottom - row.top };
       return {
         target: { kind: 'row', index: place.index },
         line: { x: place.x, y: place.y, w: -place.height },
@@ -882,6 +898,7 @@
           selected={selected.has(column.id)}
           target={linking?.over === column.id}
           moving={!!shiftOf(column.id)}
+          inRow={inRow.has(column.id)}
           onpress={press}
           onopen={onenter}
           onfold={fold}
@@ -907,6 +924,7 @@
           target={linking?.over === card.id}
           moving={!!shiftOf(card.id)}
           inColumn={!!card.in}
+          inRow={inRow.has(card.id)}
           {measuring}
           onpress={press}
           onopen={openCard}

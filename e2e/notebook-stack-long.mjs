@@ -1,6 +1,6 @@
 // A long stack (`docs/plans/snippets-and-stacks.md`, stage 2): a thousand
 // snippets made through the test hook and made one stack; it stands in the
-// strip of the surface with its count, and dragged onto the ground it is
+// row of the surface with its count, and dragged onto the ground it is
 // drawn folded, its head alone with the count, never a card for each; under
 // its box in the column at the left it is pressed and opened alone, and
 // scrolled to its end, where its last snippet is drawn; End in its list
@@ -78,7 +78,7 @@ try {
   check('a thousand snippets are made and stacked through the test hook', made.count === COUNT && !!made.stack, JSON.stringify(made));
   const stack = made.stack;
 
-  // ---- the surface: in the strip, then on the ground, folded ----
+  // ---- the surface: in the row, then on the ground, folded ----
   await app.click('[data-box-row="first"]');
   await sleep(300);
   if (!(await app.exists(SURFACE))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
@@ -87,8 +87,8 @@ try {
     () => app.exec(`const i = document.querySelector('${SURFACE} [data-unplaced="${stack}"]'); return i ? { count: i.querySelector('.count')?.textContent.trim() } : null;`),
     Boolean,
   );
-  check('the stack stands in the strip with its count', item?.count === '1,000', JSON.stringify(item));
-  await app.drag(`${SURFACE} [data-unplaced="${stack}"]`, { dx: 380, dy: 40 });
+  check('the stack stands in the row with its count', item?.count === '1,000', JSON.stringify(item));
+  await app.drag(`${SURFACE} [data-unplaced="${stack}"]`, { dx: 380, dy: -300 });
   const folded = await until(
     () =>
       app.exec(
