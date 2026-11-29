@@ -2681,3 +2681,29 @@ inbox of the home, a map of the home document; and the phone gets no page
 of its own on elements, since the collector takes its place and the full
 app is the application itself. The plan of the presentation is marked as
 taken into it. Nothing is built.
+
+### The citations measured: correct, not the same
+
+Asked whether it matters that Typst's citations look as Pandoc's do, if
+Typst is to make them from now on, or whether it is enough that they are
+correct and look good as Typst makes them:
+
+> If Typst will do the citations from now on, should it matter whether they
+> look the same as the ones from Pandoc? Is it not sufficient that they look
+> correct and nice as they Typst make them?
+
+The assistant answered that sameness is not the aim; that Pandoc's engine
+serves as a yardstick, since where the two differ one of them follows the
+style wrongly; that Word, Writer and the other kinds of document still go
+through Pandoc, so a difference would show between the PDF and Word; and
+that whether Typst's engine reads every style that comes with Glaukopis,
+and the writer's own, must be measured whatever is decided. The owner:
+
+> What matters is that the reference style is followed correctly. That
+> should make them look very similar at least. If there are substantial
+> differences, the problem is not the difference, but the fact that the
+> style is incorrectly implemented.
+
+- **The measure is the style**: a citation is judged by whether it follows
+  its reference style. A difference between the engines is where to look;
+  a substantial one is a fault of the engine that follows the style wrongly.
