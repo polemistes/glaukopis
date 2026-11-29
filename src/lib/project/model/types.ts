@@ -207,6 +207,18 @@ export interface NodeRecord {
   about: About;
   /** Where what stands directly under it lies on its surface, by their ids (record 0143). */
   surface: Record<string, Position>;
+
+  // What a snippet had, and every element now may (stage 5 of the plan of a general writing program).
+  /** When it was collected: an ISO date-time; none for an element written where it stands. */
+  made: string | null;
+  /** Its tags, sorted as words are sorted. */
+  tags: string[];
+  /** Whether it has been looked at: what was taken in from elsewhere is not, until it is chosen. */
+  seen: boolean;
+  /** Of a text taken in, its words as they read when it was collected; none where it has no first reading. */
+  first: string | null;
+  /** The width and the most height of its card on a surface, in pixels; none for the usual. */
+  card: { width: number | null; height: number | null };
 }
 
 /**

@@ -183,6 +183,21 @@ type KindChanges = typeof kindChanges;
 type PassageKindChanges = typeof passageKindChanges;
 type TemplateChanges = typeof templateChanges;
 
+/** Tags as the document holds them: words, each once, sorted as words are sorted. */
+function tagsOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out = [...new Set(value.filter((v): v is string => typeof v === 'string' && !!v.trim()))];
+  return out.sort((a, b) => a.localeCompare(b));
+}
+
+/** The size of a card as the document holds it: each a whole number of pixels above nought, or none. */
+function cardOf(value: unknown): NodeRecord['card'] {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const size = (n: unknown) =>
+    typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+  return { width: size(v.width), height: size(v.height) };
+}
+
 /** What changes a project, in `changing/`: its methods, which it takes in below. */
 export interface Project
   extends
@@ -958,6 +973,11 @@ export class Project {
       uses: facts.uses,
       sources: sourcesIn(n.get('sources')),
       surface: placesOf(n.get('surface')),
+      made: str(n.get('made')) || null,
+      tags: tagsOf(n.get('tags')),
+      seen: n.get('seen') !== false,
+      first: typeof n.get('first') === 'string' ? (n.get('first') as string) : null,
+      card: cardOf(n.get('card')),
       about: aboutOf(n.get('about')),
     };
     // The text as it was read is kept with the record, which is made anew
