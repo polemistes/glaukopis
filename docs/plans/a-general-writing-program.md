@@ -77,7 +77,7 @@ The assistant's, told to the owner on 2026-11-29 and not objected to unless said
 
 *The page*
 
-19. **Citations by Typst's own engine, or by Pandoc where it is installed**: decided by the owner when stage 2 has measured how they differ.
+19. **Citations by Pandoc's citeproc** (decided by the owner on 2026-11-29 after stage 2, "for now at least"): the core's own writer for Typst takes the citations and the bibliography from it, in the order of the document; on Android Pandoc as WebAssembly, measured in stage 19.
 20. **An arrangement is a tree of splits**: a box split across or down into shares, each box saying what it holds and what happens when that is too much. Placing freely is left out.
 21. **What an element holds goes into the boxes in order**: the pieces of its own text, divided by the break that is a column break today, then the elements under it; where there are more things than boxes, the last box takes the rest.
 22. **In an arrangement the name is printed where a box holds the heading**, and not where none does.

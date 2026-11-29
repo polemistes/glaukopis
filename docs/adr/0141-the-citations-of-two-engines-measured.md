@@ -1,6 +1,6 @@
 # 0141 — The citations of two engines measured
 
-Date: 2026-11-29. Status: measured; the choice it leads to is the owner's (proposal 19 of `docs/plans/a-general-writing-program.md`). Stage 2 of that plan. Nothing of the application is changed.
+Date: 2026-11-29. Status: measured; the owner chose the first way the same day, Pandoc's citeproc for the citations, "for now at least" (proposal 19 of `docs/plans/a-general-writing-program.md`). Stage 2 of that plan. Nothing of the application is changed.
 
 ## Context
 
@@ -33,4 +33,4 @@ By the owner's measure, Typst's engine does not follow the reference styles corr
 1. **Pandoc's citeproc does the citations**, on every computer where Pandoc is installed, as now: the core's own writer for Typst (stage 13) asks Pandoc for the citations and the bibliography as they are written, and sets them into what it writes. On Android, where there is no Pandoc (decision 14), Pandoc is also published as WebAssembly, which a web view can run; whether it runs in Android's, at what size and how fast, is measured in stage 19, and until then a document that cites is set there without its citations made, with a remark.
 2. **Typst's engine, made correct**: the faults reported to Hayagriva and mended there, and the references given in its own form. Not in our hands, nor soon.
 
-The assistant advises the first. Of the plan it changes nothing before stage 13, whose writer then takes the citations from Pandoc where the plan had them taken from Typst.
+The assistant advised the first, and the owner chose it: "we use pandoc for now at least". Arrangements are no reason against it: they need the core's own writer, not Typst's engine of citations. Of the plan it changes nothing before stage 13, whose writer then takes the citations from Pandoc where the plan had them taken from Typst.

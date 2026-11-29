@@ -2707,3 +2707,15 @@ and the writer's own, must be measured whatever is decided. The owner:
 - **The measure is the style**: a citation is judged by whether it follows
   its reference style. A difference between the engines is where to look;
   a substantial one is a fault of the engine that follows the style wrongly.
+
+### Pandoc keeps the citations
+
+After the measuring (record 0141) the owner asked whether there was another
+reason, connected to arrangements, for not using Pandoc for the citations,
+and said: "In not, we use pandoc for now at least." There is none:
+arrangements need the core to write the document for Typst itself, not
+Typst's engine of citations; the core's writer takes the citations and the
+bibliography, as Pandoc's citeproc writes them, in the order of the
+document.
+
+- **Pandoc's citeproc does the citations, for now at least.**
