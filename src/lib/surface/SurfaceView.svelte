@@ -22,9 +22,13 @@
   import type { SurfaceTarget } from '$lib/project/model/changing/surface';
   import { keyOf } from '$lib/shell/keys.svelte';
   import type { Bounds, Camera } from '$lib/ui/camera';
+  import { openContextMenu } from '$lib/ui/menu.svelte';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
+  import { elementMenu } from '$lib/project/elements';
   import { notify } from '$lib/ui/toast.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
+  import AssociationCurves from '$lib/project/diagram/AssociationCurves.svelte';
+  import { linksDrawn } from '$lib/notebook/surface/links';
   import ElementCard from './ElementCard.svelte';
   import {
     APART,
@@ -99,6 +103,34 @@
   const cardsShown = $derived(
     laid.cards.filter((c) => inView(c.at.x, c.at.y, c.width, heights.get(c.id) ?? 96)),
   );
+
+  // ---- associations, from card to card ----
+
+  /** The box of each card and column, by its middle and its size. */
+  const boxes = $derived.by(() => {
+    const out = new Map<string, { id: string; x: number; y: number; w: number; h: number }>();
+    for (const c of laid.columns)
+      out.set(c.id, {
+        id: c.id,
+        x: c.at.x + c.width / 2,
+        y: c.at.y + c.height / 2,
+        w: c.width,
+        h: c.height,
+      });
+    for (const c of laid.cards) {
+      const h = heights.get(c.id) ?? 96;
+      out.set(c.id, { id: c.id, x: c.at.x + c.width / 2, y: c.at.y + h / 2, w: c.width, h });
+    }
+    return out;
+  });
+  /** What an end that is not drawn itself is drawn at: what it lies in that is, under the element in view. */
+  function drawnAs(id: string): string | null {
+    let up = tree.parent.get(id) ?? null;
+    while (up && up !== at && !boxes.has(up)) up = tree.parent.get(up) ?? null;
+    return up && up !== at ? up : null;
+  }
+  const curves = $derived(linksDrawn(project.links, boxes, drawnAs));
+  let selectedLink = $state<string | null>(null);
 
   /** All there is, for showing it whole. */
   const bounds = $derived.by<Bounds | null>(() => {
@@ -249,6 +281,23 @@
     );
   }
 
+  /** The menu of an element, as in the diagram and the text: of what is chosen, where it is among it. */
+  function menu(event: MouseEvent, id: string) {
+    if (!selection.has(id)) choose(id, false);
+    const ids = [...selection];
+    openContextMenu(
+      event,
+      elementMenu(project, ids, {
+        at,
+        enter: onenter,
+        select: (chosen) => {
+          selection.clear();
+          for (const c of chosen) selection.add(c);
+        },
+      }),
+    );
+  }
+
   function shiftOf(id: string): Point | null {
     return dragging?.moved.has(id) ? dragging.by : null;
   }
@@ -332,6 +381,14 @@
   {onkeydown}
 >
   <div class="world" style:transform={pan.transform}>
+    <svg class="lines" aria-hidden="true">
+      <AssociationCurves
+        associations={curves}
+        selected={selectedLink}
+        onselect={(id) => (selectedLink = id)}
+        onwrite={() => {}}
+      />
+    </svg>
     {#each columnsShown as column (column.id)}
       {@const by = shiftOf(column.id)}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -351,6 +408,7 @@
           style:height="{HEAD}px"
           onpointerdown={(e) => press(e, column.id)}
           ondblclick={() => onenter(column.id)}
+          oncontextmenu={(e) => menu(e, column.id)}
         >
           <span class="name" class:untitled={!project.node(column.id)?.title}
             >{nameOf(column.id)}</span
@@ -371,6 +429,7 @@
         {measuring}
         onpointerdown={press}
         ondblclick={onenter}
+        oncontextmenu={menu}
       />
     {/each}
     {#if dragging?.line}
@@ -426,6 +485,15 @@
     width: 0;
     height: 0;
     transform-origin: 0 0;
+  }
+  .lines {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
   }
   .column {
     position: absolute;

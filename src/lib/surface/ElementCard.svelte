@@ -23,6 +23,7 @@
     measuring: Measuring;
     onpointerdown: (event: PointerEvent, id: string) => void;
     ondblclick: (id: string) => void;
+    oncontextmenu: (event: MouseEvent, id: string) => void;
   }
 
   let {
@@ -36,6 +37,7 @@
     measuring,
     onpointerdown,
     ondblclick,
+    oncontextmenu,
   }: Props = $props();
 
   let card = $state<HTMLDivElement>();
@@ -73,6 +75,7 @@
   style:transform="translate({at.x + (shift?.x ?? 0)}px, {at.y + (shift?.y ?? 0)}px)"
   onpointerdown={(e) => onpointerdown(e, id)}
   ondblclick={() => ondblclick(id)}
+  oncontextmenu={(e) => oncontextmenu(e, id)}
 >
   <div class="name" class:untitled={!node?.title}>{node?.title || t('project-untitled')}</div>
   {#if picture}
