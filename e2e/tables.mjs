@@ -178,7 +178,10 @@ try {
   await app.lookWrite('Number tables, as “Table 1”', true);
   await sleep(600);
   await app.lookEverything(false);
-  // The typesetting pane closed by its button, so that the text has its width again.
+  // Look and the typesetting pane closed by their buttons, so that the text has its width again
+  // and the pane, opened later, opens without Look.
+  await app.keys(['Control', 'Shift', 'a']);
+  await app.waitGone('.side .look', 3000);
   await app.click('.preview header button[aria-label="Hide the typesetting"]');
   await app.waitGone('.preview .page', 5000);
   await sleep(300);

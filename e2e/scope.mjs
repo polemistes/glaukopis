@@ -105,7 +105,7 @@ try {
   await sleep(800);
   check(
     'the type set larger for Book one is larger in its stretch of the preview, and the document’s before and after',
-    await typstHas(/size: 12pt[\s\S]*size: 14pt[\s\S]*= Book one[\s\S]*size: 12pt[\s\S]*= Book two/),
+    await typstHas(/size: 11.5pt[\s\S]*size: 14pt[\s\S]*= Book one[\s\S]*size: 11.5pt[\s\S]*= Book two/),
   );
   check(
     'the change is Book one’s',

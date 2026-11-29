@@ -33,7 +33,8 @@ const pagesText = (app) =>
 const pagesWith = (app, word, has) =>
   app.waitUntil(
     `const t = Array.from(document.querySelectorAll('.side.typesetting .preview .page .texts span')).map((s) => s.textContent).join(' ');
-     return t.includes(arguments[0]) === arguments[1] && t.length > 0`.replace('arguments[0]', JSON.stringify(word)).replace('arguments[1]', String(has)),
+     // A page there, which may be blank: the plain look has no number on the first page.
+     return t.includes(arguments[0]) === arguments[1] && !!document.querySelector('.side.typesetting .preview .page')`.replace('arguments[0]', JSON.stringify(word)).replace('arguments[1]', String(has)),
     20000,
     `the pages ${has ? 'with' : 'without'} ${word}`,
   );

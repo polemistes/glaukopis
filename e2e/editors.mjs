@@ -70,6 +70,8 @@ try {
   await app.screenshot('editors-2-format-headings');
   // What a figure is called, and where the figures stand.
   await app.lookSection('Figures and tables');
+  // What a figure is called is asked where pictures are numbered (record 0133).
+  await app.lookWrite('Number pictures, as “Figure 1”', true);
   await sleep(300);
   await app.exec(
     `const set = (el, value) => { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -114,7 +116,7 @@ try {
   const saved = JSON.parse(readFileSync(join(app.dataDir, 'formats', `${type.layout}.json`), 'utf8'));
   check(
     'its pages hold the change and remember what they were made from',
-    saved.text.lineSpacing === 1.5 && saved.basedOn === 'manuscript' && saved.kind === 'own',
+    saved.text.lineSpacing === 1.5 && saved.basedOn === 'reading' && saved.kind === 'own',
     `${saved.text.lineSpacing} ${saved.basedOn}`,
   );
   check(

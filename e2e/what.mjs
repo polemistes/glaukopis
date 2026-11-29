@@ -193,6 +193,10 @@ try {
       name,
     );
   const numberLine = '.preview .page .line[data-what="footer"]';
+  // The plain page has no number on the first page, and this document has one page: the number asked for there too.
+  if (!(await app.exists('.side .look'))) await app.openLook();
+  await app.lookSection('Page');
+  await app.lookWrite('On the first page too', true);
   await app.waitFor(numberLine, 15000);
   await app.exec(`document.querySelector(arguments[0]).scrollIntoView({ block: 'center' });`, numberLine);
   await sleep(400);
