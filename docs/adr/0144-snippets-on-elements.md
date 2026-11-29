@@ -1,6 +1,6 @@
 # 0144 — Snippets on elements
 
-Date: 2026-11-29. Status: built the same day; the owner decided that a snippet is an element as a stack is, and that the conversion may be tried on a copy of the owner's Snippets; the rest is proposed and not yet confirmed. Stage 5 of `docs/plans/a-general-writing-program.md`. The trial on a copy of the owner's own Snippets was made with the conversion alone, before the page was moved onto the tree; the page has not been tried on it.
+Date: 2026-11-29. Status: built the same day; the owner decided that a snippet is an element as a stack is, and that the conversion may be tried on a copy of the owner's Snippets; the rest is proposed and not yet confirmed. Stage 5 of `docs/plans/a-general-writing-program.md`. Tried on a read-only copy of the owner's own Snippets, on the owner's leave.
 
 ## Context
 
@@ -41,4 +41,5 @@ Date: 2026-11-29. Status: built the same day; the owner decided that a snippet i
 - `notebook/tree/snippets.test.ts`: a converted notebook read as the notebook read itself, record by record; snippets, stacks and their making in one change; stacks made, taken apart, put into and taken out of; boxes moved and deleted; tags; join; images shown anew; a stack emptied.
 - `notebook/model/to-elements.test.ts`; the tests of the page, moved onto the tree (`*.test.ts` of `notebook/`); `search/notebook.test.ts`, a tree searched.
 - `crates/server/tests/synchronization.rs`: the tree exchanged between two computers with the real server, and the notebook left once a computer has a tree.
+- On a read-only copy of the owner's Snippets (2026-11-29, on the owner's leave): every record of the 42 snippets and the stack the same in the tree as in the notebook, the six boxes, the box that receives, the tags, 49 sources and 65 files with them; the page in the application, on a folder of the copy alone, showing them all, the notebook's folder unchanged, the tree not made again when opened again, no errors. The copy was deleted after.
 - Every script of Snippets on the tree: `notebook`, `notebook-boxes`, `-stacks`, `-surface`, `-plugin`, `-import`, `-out`, `-finding`, `-from-file`, `-kinds`, `-search`, `-stack-long`, `snippets-into-map`, `snippets-book`, `pdf-to-stack`, `snippet-image-edit`, `split-image`, `split-pages`, `straighten`.
