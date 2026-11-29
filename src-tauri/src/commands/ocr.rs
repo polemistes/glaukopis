@@ -523,4 +523,27 @@ mod tests {
         assert!(assemble(&slot, &second, Making::default()).is_err());
         assert!(slot.lock().unwrap().is_none());
     }
+
+    /// What the interface sends for a PDF of a stack: an image by its hash, a text by its name and its blocks.
+    #[test]
+    fn the_items_of_a_book_are_read_as_the_interface_sends_them() {
+        let sent = serde_json::json!([
+            { "kind": "image", "hash": "a".repeat(64) },
+            { "kind": "text", "name": "A note", "blocks": [
+                { "kind": "paragraph", "name": "text", "indent": 0,
+                  "content": [
+                      { "kind": "text", "text": "Bold words", "marks": { "strong": true } },
+                      { "kind": "break" },
+                      { "kind": "math", "tex": "a = b" },
+                  ] },
+                { "kind": "figure", "id": "", "file": "b".repeat(64), "extension": "png", "name": "vase.png",
+                  "caption": [], "alt": "", "width": 100 },
+            ] },
+        ]);
+        let items: Vec<BookItem> = serde_json::from_value(sent).unwrap();
+        assert!(matches!(&items[0], BookItem::Image { hash } if hash.len() == 64));
+        let BookItem::Text { name, blocks } = &items[1] else { panic!("a text") };
+        assert_eq!((name.as_str(), blocks.len()), ("A note", 2));
+        assert!(matches!(&blocks[0], Block::Paragraph { content, .. } if content.len() == 3));
+    }
 }

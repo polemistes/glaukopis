@@ -172,6 +172,25 @@ describe('the menu of what is selected', () => {
     expect(menu.indexOf('Split the pages…')).toBeGreaterThan(menu.indexOf('Make a PDF'));
   });
 
+  it('offers Make a PDF for a stack where any snippet in it makes a page: an image, or a text with words', () => {
+    const nb = new Notebook();
+    const written = nb.addTextSnippet({ name: 'Written' });
+    nb.addText(written, 'Words to set');
+    const empty = nb.addTextSnippet({ name: 'Empty' });
+    const images = nb.stack([
+      nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'a.png' }),
+    ])!;
+    const texts = nb.stack([written, empty])!;
+    const nothing = nb.stack([nb.addTextSnippet({ name: 'Blank' })])!;
+    const { act } = acting();
+    const items = (ids: string[]) => offered(selectedMenu(nb, ids, act));
+    expect(items([images])).toContain('Make a PDF');
+    expect(items([texts])).toContain('Make a PDF');
+    // Of texts alone there is nothing to read.
+    expect(items([texts])).not.toContain('Read the text');
+    expect(items([nothing])).not.toContain('Make a PDF');
+  });
+
   it('says what was deleted: snippets, stacks, or both', () => {
     const nb = new Notebook();
     const a = nb.addSnippet({ name: 'A' });
