@@ -207,3 +207,4 @@ This is the index of the decision records in this folder, with a word on whether
 - 0109 (a note written in a window of its own) → 0110 (the row of buttons over the field), in part.
 - 0096 (the row over the window) → 0097 (the row reordered: the house, the library and the list's button at its start) and 0098 (the search in the list of projects), in part.
 - 0097 (a file of a reference shown in the library) → 0098 (no search in the row, no eye beside the file), in part.
+- 0137 (the pages of a stack split together: the folds found in the images as they lie, the images split as they lie, the batch's task splitting) → 0138 (the angle of each image found with its fold and the fold looked for in the image straightened by it; the images straightened before they are split, or made again straightened; the batch's task edits as well as splits), in part.
