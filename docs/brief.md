@@ -2411,4 +2411,46 @@ and the stacks. Its answer, of which nothing is decided:
   and the document types of the writer's own are kept in the present shape,
   and would be lost without a conversion.
 
+It asked three things: whether a snippet is to be an element too, or only
+the stack; whether arrangements are made by splitting boxes first, with
+placing freely later; and whether the look goes as a thing chosen by itself.
+The owner:
+
+> 1. Snippets can be elements, yes. 2. It should be easy to make one's own arrangements. 3. Could you explain a bit more clearly how this works now, and how you suggest it should be? And another question: When stacks and snippets are elements, could not stacks just be another mode of viewing and working with maps and elements? The snippets and surface page will be a place where it is easy to take separated parts of many kinds and put them together into elements and documents. Agree?
+
+- **A snippet is an element**, as a stack is.
+- **One's own arrangements are to be easy to make**: that is what any way of
+  making them is judged by.
+- **Asked, and not decided**: whether a stack is a way of seeing and working
+  with a map and its elements, the page of Snippets with its surface being
+  where separate things of many kinds are put together into elements and
+  documents.
+
+The assistant's answer, of which nothing more is decided:
+
+- **Arrangements by splitting**, since ease is the measure: one box over the
+  page, split across or down, the divide dragged, and of each box what it
+  holds.
+- **How type and look work now**: a document type names a look and sets a
+  few things over it, and a look is a whole file of settings that names a
+  reference style; an element keeps its type, a look chosen by itself, a
+  reference style chosen by itself and its changes, each inherited by
+  itself; a type of the writer's own is two files, its look a whole copy
+  that no longer follows what it was made from.
+- **How it would be**: one kind of file, the document type, each saying only
+  what it has otherwise than the one it is based on, as documents and
+  elements already do; the reference style a setting among the others; one
+  choice for the writer, *Look taken from* gone, one default for new
+  documents. Given up: another type's pages held as a standing choice, for
+  which a command would take them into the document as its changes.
+- **It agrees about stacks**, and further: with everything an element, a box
+  is the element looked into, a stack an element with elements under it, a
+  snippet one with none; the surface is a third view of any map, beside the
+  diagram and the text, and the page of Snippets that view on the elements
+  in no project yet, where things arrive and remember where they came from.
+  Snippets then belongs with the projects in the list more than in the
+  library, and the word *box* may be free for the boxes of a page. A plan
+  would first settle whether an element's place on the surface and on the
+  diagram are one place or two.
+
 Nothing is built, and no plan is written.
