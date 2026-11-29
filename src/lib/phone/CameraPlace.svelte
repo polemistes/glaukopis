@@ -6,8 +6,9 @@
    * looked at and can be deleted. The camera stays open: each press of the
    * shutter takes a photograph, which is sent to the core at once, so that
    * the page never holds more than the last. Done and Back lead to the list,
-   * and both keep what was taken: one photograph an image snippet, several
-   * one stack, where a new snippet goes. Nothing is asked.
+   * and both keep what was taken: the photographs are one thing collected,
+   * sent to the writer's computers (stage 6 of
+   * `docs/plans/a-general-writing-program.md`). Nothing is asked.
    *
    * Where the web view gives no camera, it is refused, or its photographs are
    * too small (`camera.ts`), the system's camera is opened in its place, one
@@ -19,17 +20,15 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { notebookTakeDropped } from '$lib/api/notebook';
   import { t } from '$lib/i18n';
-  import type { Notebook } from '$lib/notebook/model/notebook.svelte';
+  import { collectedTake } from '$lib/api/collected';
+  import { syncNow } from '$lib/api/sync';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
-  import { cameras, type Camera as OpenCamera } from './camera';
-  import { catchFiles, catchSent } from './catching.svelte';
+  import { cameras, photographName, type Camera as OpenCamera } from './camera';
+  import { collected } from './collected.svelte';
   import { places } from './places.svelte';
-  import { photographFile } from './smaller';
-  import { sendFile, type Sent } from './taking';
+  import { collectFiles, sendFile, type Sent } from './taking';
   import TopBar from './TopBar.svelte';
-
-  let { notebook, box }: { notebook: Notebook; box: string } = $props();
 
   /** What the screen is: the camera opening, open, or the system's camera in its place. */
   let mode = $state<'opening' | 'open' | 'system'>('opening');
@@ -89,7 +88,9 @@
     let file: File;
     try {
       const blob = await open.take();
-      file = await photographFile(blob, photographs.length + 1);
+      file = new File([blob], photographName(new Date(), photographs.length + 1), {
+        type: blob.type || 'image/jpeg',
+      });
     } catch (error) {
       notifyError(t('phone-camera-not-taken'), error);
       return;
@@ -153,7 +154,15 @@
       const taken = photographs;
       if (!taken.length) return;
       const sent = (await Promise.all(taken)).filter((s): s is Sent => s !== null);
-      if (sent.length) await catchSent(notebook, sending, sent, box);
+      if (!sent.length) return;
+      await sending;
+      try {
+        await collectedTake(sent, true);
+        void syncNow().catch(() => {});
+      } catch (error) {
+        notifyError(t('phone-file-not-collected'), error);
+      }
+      await collected.read();
     })();
   }
 
@@ -163,7 +172,15 @@
     const files = Array.from(field.files ?? []);
     field.value = '';
     untrack(() => places.up());
-    if (files.length) void catchFiles(notebook, files, 'camera', box);
+    if (files.length)
+      void collectFiles(files, true).then(
+        ({ failed }) => {
+          for (const why of failed) notifyError(t('phone-file-not-collected'), why);
+          void syncNow().catch(() => {});
+          return collected.read();
+        },
+        (error) => notifyError(t('phone-file-not-collected'), error),
+      );
   }
 </script>
 

@@ -17,8 +17,6 @@ vi.mock('$lib/ui/toast.svelte', () => ({ notifyError: vi.fn(), toasts: { show: v
 
 const { holderOfNotebook } = await import('./holder');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
-// Notes of the old shape are the notebook's alone, which a phone holds until the app that collects takes its place.
-const { Notebook } = await import('./model/notebook.svelte');
 const { CARD_WIDTH } = await import('./model/places');
 const { notifyError } = await import('$lib/ui/toast.svelte');
 
@@ -122,36 +120,6 @@ describe('the notebook as the holder of its texts', () => {
     expect(nb.files.get(SHOWN)!.source).toBeNull();
   });
 
-  it('words pasted from elsewhere into a note of the old shape are taken in one passage, with the page as its source', () => {
-    const nb = new Notebook(null);
-    const holder = holderOfNotebook(nb);
-    const slice = new Slice(
-      doc.create(null, [
-        paragraph.create(null, bodySchema.text('Sing, goddess')),
-        paragraph.create(),
-        paragraph.create(null, bodySchema.text('the wrath')),
-      ]).content,
-      0,
-      0,
-    );
-    const made = holder.received!(slice, {
-      fromGlaukopis: false,
-      page: 'https://a.org/iliad',
-    }) as Slice;
-    const marks = new Set<string>();
-    made.content.descendants((node) => {
-      if (node.isText) for (const m of node.marks) marks.add(`${m.type.name}:${m.attrs.passage}`);
-    });
-    expect(marks.size).toBe(1);
-    const passage = [...marks][0].split(':')[1];
-    expect(nb.passages.get(passage)!.text).toBe('Sing, goddess\nthe wrath');
-    const source = nb.passages.get(passage)!.source!;
-    expect(nb.sources.get(source)).toMatchObject({ sort: 'web', url: 'https://a.org/iliad' });
-    // Another paste from the page shares its source.
-    holder.received!(slice, { fromGlaukopis: false, page: 'https://a.org/iliad' });
-    expect(nb.sources.size).toBe(1);
-  });
-
   it('what comes from a text of Glaukopis, or holds no words, goes in as it is', () => {
     const nb = treeKeptNowhere();
     const holder = holderOfNotebook(nb);
@@ -169,28 +137,6 @@ describe('the notebook as the holder of its texts', () => {
       }),
     ).toBeNull();
     expect(nb.passages.size).toBe(0);
-  });
-
-  it('words that carry a passage already keep theirs', () => {
-    const nb = new Notebook(null);
-    const holder = holderOfNotebook(nb);
-    const old = bodySchema.marks.taken.create({ passage: 'OLD' });
-    const slice = new Slice(
-      doc.create(null, [
-        paragraph.create(null, [bodySchema.text('kept ', [old]), bodySchema.text('new')]),
-      ]).content,
-      0,
-      0,
-    );
-    const made = holder.received!(slice, { fromGlaukopis: false, page: null }) as Slice;
-    const passages: string[] = [];
-    made.content.descendants((node) => {
-      if (node.isText)
-        passages.push(node.marks.find((m) => m.type.name === 'taken')!.attrs.passage);
-    });
-    expect(passages[0]).toBe('OLD');
-    expect(passages[1]).not.toBe('OLD');
-    expect(nb.passages.get(passages[1])!.source).toBeNull();
   });
 
   it('words pasted from elsewhere into a text snippet carry no mark, and the page is a source of the snippet', () => {

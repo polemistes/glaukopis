@@ -5,7 +5,6 @@
 sync-title = Synchronisation
 sync-about = Les projets, la bibliothèque, les extraits et vos réglages seront synchronisés entre vos appareils.
 # Under the heading on a device that takes the snippets only, a phone.
-sync-about-notes = Seuls les extraits sont synchronisés.
 
 ## Before it is on.
 
@@ -53,7 +52,6 @@ sync-stop-title = Cesser de synchroniser sur cet appareil ?
 sync-stop-message = Ce qui se trouve sur cet appareil y reste tel quel. Ce qui est écrit sur vos autres appareils ne vient plus ici, et ce qui est écrit ici ne va plus vers eux.
 sync-stop-message-alone = Ce qui se trouve sur cet appareil y reste tel quel. C’est le seul appareil synchronisé : il ne reste donc rien sur le serveur.
 # Where the device that stops is the last, and takes the notes only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-notes = Ce qui se trouve sur cet appareil y reste tel quel. C’est le seul appareil synchronisé : il ne reste donc rien sur le serveur. Vos projets et les fichiers de votre bibliothèque ne sont pas sur cet appareil : ce que le serveur en garde est supprimé.
 sync-stop-confirm = Cesser de synchroniser
 sync-stop-failed = La synchronisation n’a pas pu être arrêtée
 

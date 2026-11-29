@@ -58,6 +58,7 @@ import type {
   NewTextSnippet,
   Notebook,
 } from '../model/notebook.svelte';
+import { intoElements } from '../model/to-elements';
 import { beginsOf, holdsNothing, holdsOf, piecesOf, pictureOf, wordsOf } from '../model/pieces';
 import { CARD_GAP, CARD_WIDTH, cardHeight, cardWidth, pointOf } from '../model/places';
 import { LONG_STACK, STACK_HEAD } from '../model/stacks';
@@ -94,11 +95,10 @@ const RECORD = 'record';
 type StoredFile = Omit<HeldFile, 'hash'>;
 
 /**
- * What holds snippets: the tree, or on a phone the notebook, until the app
- * that collects takes the phone's place (stage 6 of the plan). What the two
- * share is asked of either.
+ * What holds snippets: the tree (the notebook a phone held went with stage 6
+ * of the plan, when the app that collects took its place).
  */
-export type Snippets = Notebook | SnippetTree;
+export type Snippets = SnippetTree;
 
 /** What the tree tells of itself as it is changed: that its snippets hold files the store is to keep. */
 export interface TreeTold {
@@ -1895,6 +1895,13 @@ export class SnippetTree {
 }
 
 Object.assign(SnippetTree.prototype, startChanges);
+
+/** The tree made of a notebook of before, kept nowhere: as Snippets is first opened, for what is tried without a disk. */
+export function treeOf(notebook: Notebook): SnippetTree {
+  const project = new Project(null);
+  intoElements(notebook, project, 'Snippets');
+  return new SnippetTree(project);
+}
 
 /** A tree of Snippets with nothing in it but its top, kept nowhere: for what is tried without a disk. */
 export function treeKeptNowhere(): SnippetTree {

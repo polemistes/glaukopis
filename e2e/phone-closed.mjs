@@ -1,26 +1,27 @@
 // A round of the synchronization with the phone's app closed (stage 3 of
-// docs/plans/an-app-for-android.md, part C): the door of the shell
+// docs/plans/an-app-for-android.md, part C; stage 6 of
+// docs/plans/a-general-writing-program.md): the door of the shell
 // (src-tauri/src/door.rs), as Android's WorkManager runs it, tried on a
 // computer as `glaukopis --phone --round`, which makes one round of the
 // phone's folder with no window and ends with 0 for done and 1 for to be
 // tried again. With the real server, the application as a computer and the
-// phone's role, each in a folder of the run, as e2e/phone-sync.mjs makes
-// them.
+// phone's role, each in a folder of the run.
 //
 // In a folder that is in no home, the round ends with 0 and the folder holds
 // nothing new. The phone joins the computer's home, and both settle. The
-// server is ended; a snippet is written on the phone (the hook `note`); the
-// phone's role is ended. The round ends with 1: the server was not reached.
-// The server is started again on the same folder and port: the round ends
-// with 0, and the snippet is in the computer's notebook, with the phone's role
-// never started; the log of the phone's folder says the round had no window.
-// With the phone's role running, the round ends with 1 (the folder is the
-// role's, in another process) and harms nothing: the role's page writes a
-// snippet after it, which is on the computer. No errors in either page.
+// server is ended and the role ended; a thing is shared into the phone's
+// inbox as the Android part puts one there. The round ends with 1: the
+// server was not reached. The server is started again on the same folder
+// and port: the round ends with 0, the thing is marked sent, and it is in
+// the computer's Snippets, with the phone's name, the role never started;
+// the log says the round had no window. With the phone's role running, the
+// round ends with 1 (the folder is the role's, in another process) and
+// harms nothing: a thing shared after it is sent by the role's own round
+// and is on the computer. No errors in either page.
 // Screenshots in e2e/output/phone-closed-<n>-<what>.png.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, freePort, root, sleep } from './harness.mjs';
@@ -43,8 +44,6 @@ async function until(what, fn, ms = 15000) {
 
 const invoke = (app, command, args = {}) =>
   app.execAsync(`return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1]);`, command, args);
-const hook = (app, call, ...args) =>
-  app.execAsync(`return await window.__glaukopisPhone.${call}(...arguments);`, ...args);
 
 async function lastSame(app) {
   const status = await invoke(app, 'sync_status');
@@ -119,9 +118,20 @@ async function endServer() {
 let server = startServer();
 await serverAnswers();
 
-const ROWS = '[data-notes] [role="option"]';
-const titles = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`);
+/** The snippets of the computer whose words hold these, as its page reads them. */
+const snippetsWith = async (app, words) => {
+  const read = await app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
+  return (read?.snippets ?? []).filter((s) => s.words.includes(words.toLowerCase()));
+};
+
+/** A thing shared into the phone's inbox, as the Android part lays one there. Its id. */
+function share(dataDir, words) {
+  const id = `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+  const dir = join(dataDir, 'notebook', 'inbox', id);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'item.json'), JSON.stringify({ kind: 'shared', title: '', when: new Date().toISOString(), text: words, app: 'Firefox' }));
+  return id;
+}
 
 /** The computer's notebook shown, so that its list says what came. */
 async function deskNotebook(app) {
@@ -158,13 +168,11 @@ try {
   check('the phone has joined the computer\'s home', (await invoke(phone, 'sync_status')).on);
   const phoneErrors = await phone.pageErrors();
 
-  // ---- 3. the server ended, a snippet written, the role ended ----
+  // ---- 3. the server ended, the role ended, a thing shared ----
   await endServer();
-  await hook(phone, 'note', { name: 'Written with the server away', words: 'Sent when the app was closed.' });
-  await sleep(1500);
-  await phone.screenshot('phone-closed-1-written');
   await phone.close();
   phone = null;
+  const first = share(phoneData, 'Shared with the server away');
   const away = round(phoneData);
   check('with the server away, the round ends with 1: to be tried again', away.code === 1, `${away.code}: ${away.said.slice(-300)}`);
 
@@ -175,11 +183,14 @@ try {
   check('with the server back, the round ends with 0', back.code === 0, `${back.code}: ${back.said.slice(-300)}`);
   check('the round said in its log that it had no window', /a round of the synchronization with no window/.test(back.said), back.said.slice(-400));
   await deskNotebook(desk);
-  await until('the note of the phone on the computer', async () => {
+  check('the thing is marked sent in the phone\'s inbox', existsSync(join(phoneData, 'notebook', 'inbox', first, 'sent')));
+  const arrived = await until('the thing of the phone on the computer', async () => {
     await invoke(desk, 'sync_now');
-    return (await titles(desk)).includes('Written with the server away');
-  }, 45000).catch(() => null);
-  check('the note written before the role ended is on the computer, the role never started again', (await titles(desk)).includes('Written with the server away'), (await titles(desk)).join(' | '));
+    const found = await snippetsWith(desk, 'Shared with the server away');
+    return found.length ? found : null;
+  }, 45000).catch(() => []);
+  check('the thing shared with the role ended is in the computer\'s Snippets, the role never started again', arrived.length === 1, JSON.stringify(arrived));
+  check('it says the phone it was collected on, and the app it was shared from', arrived[0]?.about?.device === 'Phone' && arrived[0]?.about?.app === 'Firefox', JSON.stringify(arrived[0]?.about));
   await desk.screenshot('phone-closed-2-on-the-computer');
 
   // ---- 5. a round while the role runs ----
@@ -188,14 +199,14 @@ try {
   await phone.waitUntil(`return !!window.__glaukopisPhone`, 15000, 'the hooks of the page');
   const beside = round(phoneData);
   check('with the role running, the round ends with 1: the folder is the role\'s', beside.code === 1, `${beside.code}: ${beside.said.slice(-300)}`);
-  await hook(phone, 'note', { name: 'Written after a round beside', words: 'The role went on.' });
-  await sleep(1000);
+  share(phoneData, 'Shared after a round beside');
   await invoke(phone, 'sync_now');
-  await until('the second note on the computer', async () => {
+  const second = await until('the second thing on the computer', async () => {
     await invoke(desk, 'sync_now');
-    return (await titles(desk)).includes('Written after a round beside');
-  }, 45000).catch(() => null);
-  check('and it harmed nothing: a note the role writes after it is on the computer', (await titles(desk)).includes('Written after a round beside'), (await titles(desk)).join(' | '));
+    const found = await snippetsWith(desk, 'Shared after a round beside');
+    return found.length ? found : null;
+  }, 45000).catch(() => []);
+  check('and it harmed nothing: a thing shared after it is sent by the role and is on the computer', second.length === 1, JSON.stringify(second));
   await desk.screenshot('phone-closed-3-after-a-round-beside');
 
   const deskErrors = await desk.pageErrors();

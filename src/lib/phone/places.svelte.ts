@@ -1,9 +1,8 @@
 /**
  * The phone's places, and their steps (stage 2 of
- * `docs/plans/an-app-for-android.md`, part C): the snippets, a snippet, a
- * stack opened to what it holds, the camera screen, the settings. A stack opened from a stack
- * is a step of its own, so that Back leads out of one stack to the one it
- * lies in, and out of that to the snippets. The steps are a list kept here: the places gone to, and over
+ * `docs/plans/an-app-for-android.md`, part C; from stage 6 of
+ * `docs/plans/a-general-writing-program.md` those of the app that collects):
+ * what was collected, a text being written, the camera screen, the settings. The steps are a list kept here: the places gone to, and over
  * them what lies over a place (a sheet, a question). Android's Back, which
  * Tauri tells the page as the event `back-button`, takes the last step
  * away: it closes what lies over the place, or goes to the place before;
@@ -23,12 +22,7 @@ import { onBackButtonPress } from '@tauri-apps/api/app';
 import { inTauri } from '$lib/api/backend';
 import { over } from '$lib/ui/over';
 
-export type Place =
-  | { at: 'notes' }
-  | { at: 'note'; snippet: string; fresh?: boolean }
-  | { at: 'stack'; stack: string }
-  | { at: 'camera'; box: string }
-  | { at: 'settings' };
+export type Place = { at: 'collected' } | { at: 'write' } | { at: 'camera' } | { at: 'settings' };
 
 /**
  * A step: a place gone to, which leaves the app at Back where it was arrived
@@ -36,12 +30,10 @@ export type Place =
  */
 type Step = { place: Place; leaves?: boolean } | { close: () => void };
 
-const SNIPPETS: Place = { at: 'notes' };
+const SNIPPETS: Place = { at: 'collected' };
 
-/** Whether two places are the same: the same snippet, the same stack, or the same of the others. */
+/** Whether two places are the same. */
 function samePlace(a: Place, b: Place): boolean {
-  if (a.at === 'note') return b.at === 'note' && a.snippet === b.snippet;
-  if (a.at === 'stack') return b.at === 'stack' && a.stack === b.stack;
   return a.at === b.at;
 }
 

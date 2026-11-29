@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Notebook } from './model/notebook.svelte';
+import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 
 const PDF = 'a'.repeat(64);
 const ODT = 'b'.repeat(64);
@@ -32,14 +32,13 @@ const notFound = () => ({ kind: 'not-found', message: 'no such file' });
 
 /** A notebook with files waiting, as the rule of reading leaves them. */
 function waiting(entries: [string, { name: string; extension: string; source?: string }][]) {
-  const nb = new Notebook();
-  nb.load(null, []);
+  const nb = treeKeptNowhere();
   put(nb, entries);
   return nb;
 }
 
 function put(
-  nb: Notebook,
+  nb: SnippetTree,
   entries: [string, { name: string; extension: string; source?: string }][],
 ) {
   nb.doc.transact(() => {
@@ -47,7 +46,7 @@ function put(
   });
 }
 
-const hashes = (nb: Notebook) => nb.toFiles.map((f) => f.hash).sort();
+const hashes = (nb: SnippetTree) => nb.toFiles.map((f) => f.hash).sort();
 
 /** Lets what is waiting on promises run. */
 const settle = () => vi.waitFor(() => expect(api.notebookToLibrary).toHaveBeenCalled());
@@ -66,8 +65,7 @@ beforeEach(() => {
 
 describe('the files of old notes put in Files', () => {
   it('puts each file that waits in Files with where it came from, and takes it off the list', async () => {
-    const nb = new Notebook();
-    nb.load(null, []);
+    const nb = treeKeptNowhere();
     const web = nb.addSource({
       sort: 'web',
       url: 'https://example.org/paper',
@@ -92,8 +90,7 @@ describe('the files of old notes put in Files', () => {
   });
 
   it('says the address of a page, else the name of the source, else the name of the file, and nothing of a file from the disk, whose record has its path', () => {
-    const nb = new Notebook();
-    nb.load(null, []);
+    const nb = treeKeptNowhere();
     const web = nb.addSource({ sort: 'web', url: ' https://example.org/p ', title: '', read: '' });
     const words = nb.addSource({ sort: 'words', words: 'A broadcast' });
     const empty = nb.addSource({ sort: 'words', words: '  ' });

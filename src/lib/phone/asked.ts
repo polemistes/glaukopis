@@ -1,21 +1,18 @@
 /**
  * What the Android part of the app asked of the page (stage 3 of
- * `docs/plans/an-app-for-android.md`): that what another app shared while
- * the page ran is taken in from the inbox, with the app it came from, and
- * that a new snippet is made, as the icon's *New snippet* asks for. What is
- * shared is kept silently (stage 5 of `docs/plans/snippets-and-stacks.md`):
- * nothing of it is shown, and the writer stays in the app they were in. The Android part keeps what it was started or brought to the
- * front for until the page asks (`window.glaukopisAndroid.asked()`), and
- * sends the event `glaukopis-asked` to the window where the page runs while
- * it is asked. On a phone nothing but the Android part writes into the
- * inbox, so this is also how the page is told that something came into it:
- * no thread looks at the inbox, and nothing is asked at regular times.
+ * `docs/plans/an-app-for-android.md`): that a new snippet is begun, as the
+ * icon's *New snippet* asks for, and, of what another app shared while the
+ * page ran, that the list of what was collected says it. What is shared is
+ * kept silently (stage 5 of `docs/plans/snippets-and-stacks.md`): the Android
+ * part puts it into the inbox, from where it is sent (stage 6 of
+ * `docs/plans/a-general-writing-program.md`), and the writer stays in the
+ * app they were in. The Android part keeps what it was started or brought to
+ * the front for until the page asks (`window.glaukopisAndroid.asked()`),
+ * and sends the event `glaukopis-asked` to the window where the page runs
+ * while it is asked.
  */
 
-import type { Notebook } from '$lib/notebook/model/notebook.svelte';
-import { theNotebook } from '$lib/notebook/open.svelte';
-import { aboutOf } from '$lib/notebook/whence.svelte';
-import { knownApp, snippetOfThing, takeInbox } from './inbox';
+import { collected } from './collected.svelte';
 import { places } from './places.svelte';
 
 /** What was asked: the things another app shared into the inbox, and whether a new snippet is asked for. */
@@ -48,53 +45,22 @@ export function readAsked(said: unknown): Asked {
 }
 
 /**
- * A new text snippet, named as names are (what names begin with and the
- * time), in the box that receives and with no tag, and the place for it: the
- * writer came from outside, by the icon held down, so Done or Back from it
- * leaves the app (*Catching on the phone*), and the arrow shows the snippets.
+ * A new snippet asked for from the icon: the place where a text is written,
+ * arrived at from outside, and the keyboard asked for once it is drawn.
  */
-async function makeSnippet() {
-  let notebook: Notebook;
-  try {
-    notebook = await theNotebook.open();
-  } catch (error) {
-    console.warn('A new snippet was asked for, and the notebook could not be read', error);
-    return;
-  }
-  notebook.checkpoint();
-  const snippet = notebook.addTextSnippet({
-    box: notebook.receiving,
-    about: aboutOf('written'),
-  });
-  notebook.checkpoint();
-  places.arrive({ at: 'note', snippet, fresh: true });
-  // The editor takes the cursor once the snippet is drawn; Android shows the
-  // keyboard by itself only after a touch, and the icon was the last one.
+function newSnippet() {
+  places.arrive({ at: 'write' });
+  // Android shows the keyboard by itself only after a touch, and the icon was the last one.
   setTimeout(() => window.glaukopisAndroid?.keyboard?.(), KEYBOARD_AFTER);
 }
 
-/** How long after a new snippet is shown the keyboard is asked for: the editor has the cursor by then. */
+/** How long after the place is shown the keyboard is asked for: the editor has the cursor by then. */
 const KEYBOARD_AFTER = 300;
-
-/**
- * Says of what was made of each thing shared the app it came from, where the
- * Android part said one: the inbox holds none. Nothing is shown.
- */
-function sayApps(kept: Record<string, string>) {
-  const notebook = theNotebook.current;
-  if (!notebook) return;
-  for (const [thing, app] of Object.entries(kept)) {
-    const unit = snippetOfThing(thing);
-    if (unit !== undefined && app) knownApp(notebook, unit, app);
-  }
-}
 
 async function answerNow(asked: Asked) {
   try {
-    // Whatever was asked, what lies in the inbox is taken in first.
-    await takeInbox();
-    if (asked.note) await makeSnippet();
-    sayApps(asked.kept);
+    if (asked.note) newSnippet();
+    if (Object.keys(asked.kept).length) await collected.read();
   } catch (error) {
     console.warn('What the app was asked for could not be done', error);
   }
@@ -112,7 +78,7 @@ export function answer(asked: Asked): Promise<void> {
 /**
  * Asks the Android part what the app was started or brought to the front
  * for, and answers it. Where there is no Android part, as on a computer,
- * nothing was asked, and the inbox is taken in all the same.
+ * nothing was asked.
  */
 export function takeAsked(): Promise<void> {
   let said: unknown;

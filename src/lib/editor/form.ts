@@ -8,7 +8,7 @@
  * schema cannot make, the block or the words with the mark, and what it
  * takes out is gone for everyone who shares the project. So a document of a
  * later form is never given to an editor of this version: it is not opened
- * (`state/projects.svelte.ts`, `notebook/open.svelte.ts`), and what the
+ * (`state/projects.svelte.ts`, `notebook/tree/open.svelte.ts`), and what the
  * others send of it is not taken in (`sharing/connection.svelte.ts`).
  *
  * A document says its form in a map of its own, `form`, with the number as

@@ -49,6 +49,8 @@ const item = (over: Partial<InboxItem> = {}): InboxItem => ({
   image: null,
   doc: null,
   files: [],
+  device: '',
+  app: '',
   ...over,
 });
 

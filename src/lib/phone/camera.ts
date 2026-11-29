@@ -220,3 +220,12 @@ export function scriptCamera(longest: number): () => Promise<Opened> {
     };
   };
 }
+
+const two = (n: number) => String(n).padStart(2, '0');
+
+/** The name of a photograph the camera screen took, the `n`th, by when it was taken. */
+export function photographName(at: Date, n: number): string {
+  const day = `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
+  const time = `${two(at.getHours())}${two(at.getMinutes())}${two(at.getSeconds())}`;
+  return `photograph-${day}-${time}-${n}.jpg`;
+}

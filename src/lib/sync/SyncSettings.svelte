@@ -32,7 +32,7 @@
   import { apart, PLACE } from '$lib/util/words';
   import { sync } from './sync.svelte';
 
-  let { takes = 'everything' }: { takes?: 'everything' | 'notes' } = $props();
+  let { takes = 'everything' }: { takes?: 'everything' | 'nothing' } = $props();
 
   const status = $derived(sync.status);
 
@@ -229,8 +229,8 @@
       title: t('sync-stop-title'),
       message: !alone
         ? t('sync-stop-message')
-        : takes === 'notes'
-          ? t('sync-stop-message-alone-notes')
+        : takes === 'nothing'
+          ? t('sync-stop-message-alone-nothing')
           : t('sync-stop-message-alone'),
       confirm: t('sync-stop-confirm'),
       danger: true,
@@ -257,7 +257,7 @@
     <div class="waiting"><Spinner size={16} /></div>
   {:else if !status.on}
     <p class="about" data-sync-about>
-      {takes === 'notes' ? t('sync-about-notes') : t('sync-about')}
+      {takes === 'nothing' ? t('sync-about-nothing') : t('sync-about')}
     </p>
     <form
       class="setup"

@@ -84,6 +84,8 @@ pub const STAY: &[&str] = &[
     "ocrLanguages",
     // What a phone does with its photographs before they go into the store.
     "phonePhotographs",
+    // Whether the app that collects keeps what it sent.
+    "collectorKeep",
     // Where things were left.
     "lastPlace",
     "recentProjects",

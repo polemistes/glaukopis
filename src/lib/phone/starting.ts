@@ -9,7 +9,6 @@ import './phone.css';
 import { languagesInfo } from '$lib/api/system';
 import { files } from '$lib/files/store.svelte';
 import { languages, load } from '$lib/i18n';
-import { theNotebook } from '$lib/notebook/open.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { places } from './places.svelte';
 
@@ -50,8 +49,5 @@ export async function begin(): Promise<void> {
   );
   // Nothing lists the library's files here: the pictures are read from its store.
   files.loaded = true;
-  // A phone writes no readable copy, and sweeps no file out of the store.
-  theNotebook.readable = false;
-  theNotebook.sweeps = false;
   places.begin();
 }

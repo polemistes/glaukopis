@@ -52,7 +52,7 @@ pub struct Entry {
 }
 
 /// The SHA-256 of a file, in small hexadecimal letters, read a piece at a time.
-fn hash_of(path: &Path) -> Result<String> {
+pub fn hash_of(path: &Path) -> Result<String> {
     let mut file = File::open(path).context(|| tr!("io-reading", path = path))?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0; 64 * 1024];
@@ -75,9 +75,16 @@ fn is_place(place: &str) -> bool {
         || place.strip_prefix("files/").is_some_and(is_hash)
 }
 
-/// The thing of the inbox here, as the home is to hold it.
-fn entry_of(inbox: &Inbox, id: &str) -> Result<Entry> {
-    let item = serde_json::from_slice(&inbox.item_bytes(id)?)?;
+/// The thing of the inbox here, as the home is to hold it, saying the
+/// device it was collected on where it says none.
+fn entry_of(inbox: &Inbox, id: &str, device: &str) -> Result<Entry> {
+    let mut item: serde_json::Value = serde_json::from_slice(&inbox.item_bytes(id)?)?;
+    if let Some(fields) = item.as_object_mut()
+        && !device.is_empty()
+        && fields.get("device").and_then(|d| d.as_str()).is_none_or(str::is_empty)
+    {
+        fields.insert("device".to_owned(), device.into());
+    }
     let mut files = BTreeMap::new();
     for (place, path) in inbox.files(id)? {
         let hash = match place.strip_prefix("files/") {
@@ -96,13 +103,13 @@ fn own(inbox: &Inbox) -> impl Iterator<Item = String> + '_ {
 }
 
 /// Writes into the home document each thing of the inbox here that is not
-/// in it yet, and takes out of it each thing withdrawn here. Gives the ids
+/// in it yet, as collected on `device` (this device's name in the home), and takes out of it each thing withdrawn here. Gives the ids
 /// written, which the caller marks once the document is kept; whether
 /// anything changed is whether that, or what was taken out, is not empty.
-pub fn enter(doc: &HomeDoc, inbox: &Inbox) -> Result<(Vec<String>, Vec<String>)> {
+pub fn enter(doc: &HomeDoc, inbox: &Inbox, device: &str) -> Result<(Vec<String>, Vec<String>)> {
     let mut written = Vec::new();
     for id in own(inbox).filter(|id| !inbox.marked(id, Mark::Entered)) {
-        match entry_of(inbox, &id) {
+        match entry_of(inbox, &id, device) {
             Ok(entry) => {
                 doc.put(INBOX, &id, Some(&serde_json::to_string(&entry)?));
                 written.push(id);
@@ -287,17 +294,18 @@ mod tests {
         let inbox = Inbox::at(tmp.path().join("inbox"));
         let id = inbox.put(&note("An owl"), Some(b"a picture")).unwrap();
         let doc = HomeDoc::new();
-        let (written, withdrawn) = enter(&doc, &inbox).unwrap();
+        let (written, withdrawn) = enter(&doc, &inbox, "The phone").unwrap();
         assert_eq!(written, vec![id.clone()]);
         assert!(withdrawn.is_empty());
         let entry: Entry = serde_json::from_str(&doc.get(INBOX, &id).unwrap()).unwrap();
         assert_eq!(entry.item["text"], "An owl");
+        assert_eq!(entry.item["device"], "The phone", "said by the device that collected it");
         assert_eq!(entry.files.keys().collect::<Vec<_>>(), vec!["image"]);
         assert_eq!(entry.files["image"], super::super::hex(&Sha256::digest(b"a picture")));
         inbox.mark(&id, Mark::Entered).unwrap();
-        assert_eq!(enter(&doc, &inbox).unwrap().0, Vec::<String>::new(), "entered once");
+        assert_eq!(enter(&doc, &inbox, "The phone").unwrap().0, Vec::<String>::new(), "entered once");
         inbox.mark(&id, Mark::Withdrawn).unwrap();
-        assert_eq!(enter(&doc, &inbox).unwrap().1, vec![id.clone()]);
+        assert_eq!(enter(&doc, &inbox, "The phone").unwrap().1, vec![id.clone()]);
         assert_eq!(doc.get(INBOX, &id), None);
         assert_eq!(serde_json::from_value::<Collected>(entry.item).unwrap().kind, Kind::Shared);
     }

@@ -106,3 +106,29 @@ phone-photographs-longest = Lengste side, i piksler
 phone-photographs-quality = Kvalitet, 1 til 100
 # Under Mindre: at bildet slik det kom, ikke tas vare på ved siden av det mindre.
 phone-photographs-not-kept = Bare det mindre bildet tas vare på, ikke bildet slik det kom.
+
+## The app that collects (stage 6 of the plan of a general writing program).
+
+# The title of the first place: what was collected on the phone.
+phone-collected-title = Samlet
+phone-new-snippet = Ny snutt
+# Pictures or other files chosen in the system's picker, collected as one thing.
+phone-collect-files = Bilde eller fil
+phone-file-not-collected = Filen ble ikke samlet
+phone-text-not-sent = Teksten ble ikke sendt
+# Said under the buttons where the phone is in no home of synchronization.
+phone-collected-no-home = Ingenting blir sendt før telefonen er koblet til datamaskinene dine, i innstillingene.
+phone-collected-kept = Det du samler, går til Snutter på datamaskinene dine, og blir også her.
+phone-collected-not-kept = Det du samler, går til Snutter på datamaskinene dine, og forsvinner fra telefonen når det er sendt.
+# The mark on something collected that has not yet gone to the server.
+phone-collected-unsent = Ikke sendt
+phone-collected-none = Ingenting samlet ennå
+phone-collected-delete = Slett
+phone-collected-delete-title = Slette fra telefonen?
+phone-collected-delete-sent = Det er sendt, og blir i Snutter på datamaskinene dine.
+phone-collected-delete-unsent = Det er ikke sendt, og kommer ikke fram til datamaskinene dine.
+phone-collected-not-deleted = Det kunne ikke slettes
+# The setting of whether what was collected stays on the phone once it is sent.
+phone-keep = Behold det som er samlet på denne telefonen
+phone-keep-on = Behold på telefonen
+phone-keep-off = Fjern når det er sendt

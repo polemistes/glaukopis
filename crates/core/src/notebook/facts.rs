@@ -11,7 +11,7 @@ use exif::{In, Reader, Tag, Value};
 use serde::Serialize;
 
 /// What a file says of itself.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Facts {
     /// When it was last changed, as the library writes times (RFC 3339, in seconds).
@@ -34,7 +34,7 @@ pub struct Facts {
 
 /// The camera a photograph was taken with: its maker and its model, each
 /// where it says.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, serde::Deserialize)]
 pub struct Camera {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub make: Option<String>,
@@ -43,14 +43,14 @@ pub struct Camera {
 }
 
 /// How large an image is, in its pixels.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
 pub struct Pixels {
     pub width: u32,
     pub height: u32,
 }
 
 /// Where on the earth, in degrees: north and east are positive.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, serde::Deserialize)]
 pub struct Place {
     pub lat: f64,
     pub lon: f64,

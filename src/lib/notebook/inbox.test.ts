@@ -53,6 +53,8 @@ const item = (over: Partial<InboxItem>): InboxItem => ({
   image: null,
   doc: null,
   files: [],
+  device: '',
+  app: '',
   ...over,
 });
 
@@ -1145,5 +1147,25 @@ describe('a thing taken in on two computers', () => {
     const count = nb.list.length;
     expect(snippetsOfInbox(nb, [thing])).toEqual(['1764400000002-abcdef12']);
     expect(nb.list.length).toBe(count);
+  });
+});
+
+describe('a thing collected on another device', () => {
+  it('says that device and the app it was shared from on what it became, not this computer', () => {
+    const nb = treeKeptNowhere();
+    const [id] = snippetsOfInbox(nb, [
+      item({
+        kind: 'shared',
+        url: '',
+        text: 'From the street',
+        device: 'The phone',
+        app: 'Firefox',
+      }),
+    ]);
+    expect(nb.snippet(id)!.about).toMatchObject({
+      way: 'shared',
+      device: 'The phone',
+      app: 'Firefox',
+    });
   });
 });

@@ -5,7 +5,6 @@
 sync-title = 同期
 sync-about = プロジェクト、ライブラリ、スニペット、設定は、デバイス間で同期されます。
 # Under the heading on a device that takes the snippets only, a phone.
-sync-about-notes = スニペットだけが同期されます。
 
 ## Before it is on.
 
@@ -53,7 +52,6 @@ sync-stop-title = このデバイスでの同期をやめますか？
 sync-stop-message = このデバイスにあるものは、そのままここに残ります。ほかのデバイスで書いたものはここに届かなくなり、ここで書いたものもほかのデバイスに送られなくなります。
 sync-stop-message-alone = このデバイスにあるものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。
 # Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-notes = このデバイスにあるものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。プロジェクトとライブラリのファイルはこのデバイスにないため、サーバーにあるそれらは削除されます。
 sync-stop-confirm = 同期をやめる
 sync-stop-failed = 同期をやめられませんでした
 

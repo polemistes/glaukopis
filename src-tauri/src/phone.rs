@@ -1,18 +1,20 @@
 //! The application on a phone (`docs/plans/an-app-for-android.md`, stage 1):
 //! the same core and the same page, in a role of their own, as the window
-//! of a note is one. On Android it is what the app starts; on a computer it
+//! of a note is one. From stage 6 of `docs/plans/a-general-writing-program.md`
+//! it is the app that collects, *Glaukopis snippets*: it holds no Snippets,
+//! and sends what it collected through the inbox of the home. On Android it is what the app starts; on a computer it
 //! is `glaukopis --phone`, the same role in a window as narrow as a phone,
 //! for trying it, in no launcher and not in the guide.
 //!
 //! The data folder is made, claimed and read as the application's is, into
 //! the same state, which the engine of the synchronization shares, told
-//! that this device takes the notes alone. On Android the folder is
+//! that this device takes nothing of its home. On Android the folder is
 //! `files/data` in the app's own, which no other app reads, the log of the
 //! run with it, since a phone has no terminal; on a computer it is never
 //! the application's own (`paths::phone_root`).
 //!
-//! Its page is the phone's own (`src/lib/phone/`): the notes, a note, the
-//! settings. It registers the commands that page calls and no others; a
+//! Its page is the phone's own (`src/lib/phone/`): what was collected, a
+//! text written, the camera, the settings. It registers the commands that page calls and no others; a
 //! test below holds the list.
 
 #[cfg(desktop)]
@@ -102,6 +104,9 @@ pub fn run() {
             match door::FOLDER.for_role(opening) {
                 door::Given::Ready(state, sync, windows) => {
                     let _ = windows.set(app.handle().clone());
+                    // A text is written as the window of a snippet writes one, into the inbox.
+                    let writing = glaukopis_core::notebook::note_window::NoteWindow::new(state.data.clone());
+                    app.manage(commands::notewindow::NoteWindowState(Ok(writing)));
                     app.manage(*state);
                     app.manage(sync.clone());
                     if let Err(error) = make_window(app.handle()) {
@@ -117,7 +122,7 @@ pub fn run() {
             }
             Ok(())
         })
-        // The system's picker, to choose the files added to the note.
+        // The system's picker, to choose the pictures and files collected.
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             // Of the system.
@@ -130,29 +135,20 @@ pub fn run() {
             commands::system::settings_set,
             commands::notices::notices_take,
             commands::clipboard::clipboard_read,
-            // Of the notebook: no sweep on a phone (stage 2, part A), no readable copy.
-            commands::notebook::notebook_load,
-            commands::notebook::notebook_append,
-            commands::notebook::notebook_save_state,
-            commands::notebook::notebook_keep_before,
-            commands::notebook::notebook_take_image,
-            commands::notebook::notebook_file,
-            commands::notebook::notebook_hold,
-            commands::notebook::notebook_say_held,
-            commands::notebook::notebook_inbox_waiting,
-            commands::notebook::notebook_inbox_take,
-            commands::notebook::notebook_device,
-            // A file the page holds, taken in piece by piece; the application's page has paths instead.
+            // What was collected.
+            commands::collected::collected_list,
+            commands::collected::collected_delete,
+            commands::collected::collected_small,
+            commands::collected::collected_take,
+            // A file the page holds, sent piece by piece, and taken in by `collected_take`.
             commands::notebook::notebook_take_piece,
-            commands::notebook::notebook_take_whole,
             commands::notebook::notebook_take_dropped,
-            commands::notebook::notebook_take_facts,
-            // Of the files a note shows.
-            commands::files::file_path,
-            commands::files::file_small,
-            // Of the references, for the line that says a source.
-            commands::library::library_list,
-            commands::library::library_refresh,
+            // A text written, as the window of a snippet writes one.
+            commands::notewindow::note_window_start,
+            commands::notewindow::note_window_keep,
+            commands::notewindow::note_window_send,
+            commands::notewindow::note_window_add_bytes,
+            commands::notewindow::note_window_file_path,
             // Of the server, looked at before a home is started or joined.
             commands::sharing::sharing_server,
             // Of the synchronization.
@@ -265,25 +261,17 @@ mod tests {
             "settings_set",
             "notices_take",
             "clipboard_read",
-            "notebook_load",
-            "notebook_append",
-            "notebook_save_state",
-            "notebook_keep_before",
-            "notebook_take_image",
-            "notebook_file",
-            "notebook_hold",
-            "notebook_say_held",
-            "notebook_inbox_waiting",
-            "notebook_inbox_take",
-            "notebook_device",
+            "collected_list",
+            "collected_delete",
+            "collected_small",
+            "collected_take",
             "notebook_take_piece",
-            "notebook_take_whole",
             "notebook_take_dropped",
-            "notebook_take_facts",
-            "file_path",
-            "file_small",
-            "library_list",
-            "library_refresh",
+            "note_window_start",
+            "note_window_keep",
+            "note_window_send",
+            "note_window_add_bytes",
+            "note_window_file_path",
             "sharing_server",
             "sync_status",
             "sync_device",
@@ -301,8 +289,8 @@ mod tests {
         .to_vec();
         want.sort();
         assert_eq!(have, want);
-        for refused in ["notebook_sweep", "notebook_readable_write", "notebook_take_files", "notebook_to_library"] {
-            assert!(!have.iter().any(|c| c == refused), "{refused} is not the phone's");
+        for refused in ["notebook_load", "notebook_append", "snippets_load", "notebook_sweep", "notebook_inbox_take"] {
+            assert!(!have.iter().any(|c| c == refused), "{refused} is not the phone's: it holds no Snippets");
         }
     }
 

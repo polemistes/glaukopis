@@ -710,6 +710,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             meta: Default::default(),
             series: String::new(),
             parts: Vec::new(),
+            device: String::new(),
+            app: String::new(),
         },
         crate::commands::notebook::InboxItem {
             id: "1763208060000-bcdefghi".into(),
@@ -726,6 +728,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             meta: Default::default(),
             series: String::new(),
             parts: Vec::new(),
+            device: String::new(),
+            app: String::new(),
         },
         // A page whole: its text under a heading, and an image with its picture.
         crate::commands::notebook::InboxItem {
@@ -772,6 +776,8 @@ fn what_is_sent_is_what_the_interface_declares() {
                     }),
                 },
             ],
+            device: String::new(),
+            app: String::new(),
         },
         // A note written in a window of its own (record 0109): a text of a bold word, and a file it holds.
         crate::commands::notebook::InboxItem {
@@ -793,6 +799,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             meta: Default::default(),
             series: String::new(),
             parts: Vec::new(),
+            device: String::new(),
+            app: String::new(),
         },
         // What another app handed over on a phone: words, a subject, and a photograph that says when it was taken.
         crate::commands::notebook::InboxItem {
@@ -817,6 +825,8 @@ fn what_is_sent_is_what_the_interface_declares() {
             meta: Default::default(),
             series: String::new(),
             parts: Vec::new(),
+            device: "The phone".into(),
+            app: "Chrome".into(),
         },
     ];
     // What the window of a note begins with: the settings, and the note not sent;
@@ -824,7 +834,11 @@ fn what_is_sent_is_what_the_interface_declares() {
     let note_text = glaukopis_core::notebook::note_window::NoteText {
         doc: note_doc,
         words: "A bold word.".into(),
-        files: vec![glaukopis_core::notebook::inbox::HeldFile { hash: "a".repeat(64), name: "plate.png".into() }],
+        files: vec![glaukopis_core::notebook::inbox::HeldFile {
+            hash: "a".repeat(64),
+            name: "plate.png".into(),
+            facts: None,
+        }],
     };
     let note_window_start = crate::commands::notewindow::NoteWindowStart {
         settings: serde_json::json!({ "language": "nb", "theme": "dark" }).as_object().unwrap().clone(),

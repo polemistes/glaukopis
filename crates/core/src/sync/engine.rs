@@ -1541,7 +1541,7 @@ impl Sync {
         problems: &mut Vec<String>,
     ) -> Result<()> {
         self.home_read(home, joined, doc, docs)?;
-        let (written, withdrawn) = collected::enter(doc, &self.inbox)?;
+        let (written, withdrawn) = collected::enter(doc, &self.inbox, &joined.name)?;
         if !written.is_empty() || !withdrawn.is_empty() {
             self.raise(HOME, doc)?;
             self.kept.keep_doc(HOME.kind, &doc.whole())?;
@@ -1558,11 +1558,11 @@ impl Sync {
     }
 
     /// Whether what was collected is kept on this device once it is sent:
-    /// the setting `collector.keep`, on where it says nothing.
+    /// the setting `collectorKeep`, on where it says nothing.
     fn keeps_collected(&self) -> bool {
         crate::settings::load(&self.settings)
             .ok()
-            .and_then(|settings| settings.get("collector")?.get("keep")?.as_bool())
+            .and_then(|settings| settings.get("collectorKeep")?.as_bool())
             .unwrap_or(true)
     }
 

@@ -296,7 +296,7 @@ export const notebookSayHeld = (files: string[]) => call<void>('notebook_say_hel
  * window of its own (record 0109); or what another app handed over on a
  * phone (stage 3 of `docs/plans/an-app-for-android.md`).
  */
-export type InboxKind = 'page' | 'selection' | 'image' | 'region' | 'note' | 'shared';
+export type InboxKind = 'page' | 'selection' | 'image' | 'region' | 'note' | 'shared' | 'camera';
 
 /**
  * A thing the plugin for Firefox handed to the helper, a note written in a
@@ -334,6 +334,10 @@ export interface InboxItem {
   series?: string;
   /** Of a page whole, its texts and its images in their order, each image's picture taken into the store. */
   parts?: InboxPart[];
+  /** Of a thing collected on another device, that device by its name; empty for the rest. */
+  device: string;
+  /** Of a thing shared on a phone, the app it was shared from, where Android said it. */
+  app: string;
 }
 
 /** A part of a page whole, as it is taken out of the inbox (the core's `TakenPart`). */

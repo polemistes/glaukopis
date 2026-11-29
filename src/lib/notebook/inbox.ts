@@ -491,7 +491,7 @@ function ofWindow(m: Making, item: InboxItem): Made {
  * Several snippets are one stack, named by the time. Neither `html` nor
  * `doc` of such a thing is looked at.
  */
-function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
+function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf, way: Way = 'shared'): Made {
   const words = plainLines(item.text);
   const address = item.files.length ? null : addressAlone(item.text);
   const subject = item.title.trim();
@@ -516,7 +516,7 @@ function ofShared(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
   }
   for (const taken of images) {
     const source = m.notebook.addSource(fileSourceOf(taken));
-    const id = imageTaken(m, 'shared', taken, source, { made: madeOfFile(taken, m.made) });
+    const id = imageTaken(m, way, taken, source, { made: madeOfFile(taken, m.made) });
     if (id) made.push(id);
   }
   return inStack(m, stack, made);
@@ -661,10 +661,23 @@ export function madeOfInbox(
       const id =
         item.kind === 'shared'
           ? ofShared(m, item, sourceOf)
-          : item.kind === 'note'
-            ? ofWindow(m, item)
-            : ofPlugin(m, item, sourceOf);
-      return id ? [{ thing: item.id, snippet: id }] : [];
+          : item.kind === 'camera'
+            ? ofShared(m, item, sourceOf, 'camera')
+            : item.kind === 'note'
+              ? ofWindow(m, item)
+              : ofPlugin(m, item, sourceOf);
+      if (!id) return [];
+      // Collected on another device, or shared from an app: what is known of each made of it says so.
+      const known = {
+        ...(item.device?.trim() ? { device: item.device.trim() } : {}),
+        ...(item.app?.trim() ? { app: item.app.trim() } : {}),
+      };
+      if (Object.keys(known).length)
+        notebook.addKnown(
+          Array.from({ length: count }, (_, n) => (n ? `${item.id}-${n}` : item.id)),
+          known,
+        );
+      return [{ thing: item.id, snippet: id }];
     }),
   );
   if (leftOver.length) void others(leftOver);

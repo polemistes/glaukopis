@@ -5,7 +5,7 @@
 sync-title = Synkronisering
 sync-about = Prosjekter, biblioteket, snuttene og innstillingene dine blir synkronisert mellom enhetene.
 # Under overskriften på en enhet som bare tar imot snuttene, en telefon.
-sync-about-notes = Bare snuttene blir synkronisert.
+sync-about-nothing = Det du samler her, blir sendt til datamaskinene dine.
 
 ## Før den er slått på.
 
@@ -48,7 +48,7 @@ sync-stop-title = Slutte å synkronisere på denne enheten?
 sync-stop-message = Det som er på denne enheten, blir her som det er. Det som skrives på de andre enhetene dine, kommer ikke lenger hit, og det som skrives her, går ikke lenger til dem.
 sync-stop-message-alone = Det som er på denne enheten, blir her som det er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren.
 # Der enheten som stopper, er den siste og bare tar imot snuttene, en telefon: det serveren har av resten, slettes også.
-sync-stop-message-alone-notes = Det som er på denne enheten, blir her som det er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. Prosjektene dine og filene i biblioteket er ikke på denne enheten: det serveren har av dem, blir slettet.
+sync-stop-message-alone-nothing = Det som er samlet her, blir her. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. Prosjektene dine, snuttene dine og filene i biblioteket er ikke på denne enheten: det serveren har av dem, blir slettet.
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 

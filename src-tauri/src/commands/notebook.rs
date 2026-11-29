@@ -356,59 +356,6 @@ pub fn notebook_take_piece(
     Ok(())
 }
 
-/// Takes the file the pieces of a ticket make into the notebook, as
-/// `notebook_take_files` takes one that lies on this computer: copied into
-/// the store with the library free, entered as a file the notebook holds,
-/// and given with what a figure shows of it and, of a photograph, when and
-/// where it was taken. Of the file's own time nothing is said: a copy's time
-/// is when it was copied. The file of the ticket is removed whether it went
-/// well or not. Run on the threads for blocking work: a file is copied.
-#[tauri::command]
-pub async fn notebook_take_whole(app: AppHandle, ticket: String, name: String) -> CommandResult<NotebookFile> {
-    blocking(move || Ok(take_whole(&app.state::<AppState>(), &ticket, &name)?)).await
-}
-
-/// What `notebook_take_whole` does: the file of the ticket taken in, and
-/// removed whether that went well or not.
-fn take_whole(state: &AppState, ticket: &str, name: &str) -> glaukopis_core::Result<NotebookFile> {
-    let taken = (|| {
-        let path = state.pieces.whole(ticket)?;
-        // Read where it lies: the copy would lose what it says of itself.
-        let facts = notebook::facts_of(&path, name);
-        let dir = state.library().dir().to_owned();
-        let keep = state.snippet_images();
-        let stored = attachments::store_file(&dir, &path, name)?;
-        let mut library = state.library();
-        library.notebook_take(&[files::Taken {
-            stored: stored.clone(),
-            folders: Vec::new(),
-            origin: name.to_owned(),
-        }])?;
-        let hash = attachments::hash_of_path(&stored).ok_or_else(not_found)?;
-        let file = library.file_view(hash).ok_or_else(not_found)?;
-        let shown = shown(&mut library, hash, keep);
-        Ok(NotebookFile { file, shown, facts: Facts { time: None, ..facts } })
-    })();
-    if let Err(error) = state.pieces.drop(ticket) {
-        tracing::warn!(%error, "the pieces of a file taken in could not be removed");
-    }
-    taken
-}
-
-/// What the file the pieces of a ticket make says of itself, read as a
-/// file of that name is read, and the pieces thrown away: nothing is taken
-/// in. The phone sends the head of a photograph it is to make smaller, so
-/// that what the photograph said of itself is kept with the snippet of the
-/// smaller one, which says nothing (stage 5 of the plan for Snippets).
-#[tauri::command(async)]
-pub fn notebook_take_facts(state: State<'_, AppState>, ticket: String, name: String) -> CommandResult<Facts> {
-    let facts = state.pieces.whole(&ticket).map(|path| notebook::facts_of(&path, &name));
-    if let Err(error) = state.pieces.drop(&ticket) {
-        tracing::warn!(%error, "the pieces of a file read for what it says could not be removed");
-    }
-    Ok(Facts { time: None, ..facts? })
-}
-
 /// Throws away what was sent under a ticket: the page gave the file up.
 #[tauri::command(async)]
 pub fn notebook_take_dropped(state: State<'_, AppState>, ticket: String) -> CommandResult<()> {
@@ -550,6 +497,10 @@ pub struct InboxItem {
     /// image's picture taken into the store. An image whose picture could
     /// not be taken in has none, and is logged.
     pub parts: Vec<TakenPart>,
+    /// Of a thing collected on another device, that device by its name; empty for the rest.
+    pub device: String,
+    /// Of a thing shared on a phone, the app it was shared from, where Android said it.
+    pub app: String,
 }
 
 /// A part of a page whole, as it is taken out of the inbox: a text, or an
@@ -598,13 +549,33 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
     // door's writing into the document and for the page that takes it out of the inbox alike.
     let files = match collected.kind {
         inbox::Kind::Note => held(state, id, &collected.files, true, None),
-        inbox::Kind::Shared => held(state, id, &collected.files, false, state.phone_photographs()),
+        inbox::Kind::Shared | inbox::Kind::Camera => {
+            held(state, id, &collected.files, false, state.phone_photographs())
+        }
         _ => Vec::new(),
     };
-    let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _, from_page } = collected;
+    let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _, from_page, device, app } =
+        collected;
     let inbox::FromPage { meta, series, parts } = from_page;
     let parts = parts.into_iter().map(|part| taken_part(state, id, part)).collect();
-    Ok(InboxItem { id: id.to_owned(), kind, url, title, when, text, html, alt, image, doc, files, meta, series, parts })
+    Ok(InboxItem {
+        id: id.to_owned(),
+        kind,
+        url,
+        title,
+        when,
+        text,
+        html,
+        alt,
+        image,
+        doc,
+        files,
+        meta,
+        series,
+        parts,
+        device,
+        app,
+    })
 }
 
 /// A part of a page whole in the inbox, its picture taken into the store
@@ -661,6 +632,11 @@ fn held(
             state.inbox.file_of(id, &file.hash).and_then(|path| smaller::take_in(&dir, &path, &file.name, smaller));
         match stored {
             Ok((stored, said)) => {
+                // What it said where it was collected, before it was made smaller there; its size as it is kept.
+                let said = match &file.facts {
+                    Some(given) => Facts { pixels: said.pixels, ..given.clone() },
+                    None => said,
+                };
                 facts.push(said);
                 taken.push(files::Taken { stored, folders: Vec::new(), origin: file.name.clone() });
             }
@@ -875,6 +851,8 @@ pub(crate) mod tests {
             doc: serde_json::Value::Null,
             files: Vec::new(),
             from_page: Default::default(),
+            device: String::new(),
+            app: String::new(),
         }
     }
 
@@ -899,8 +877,8 @@ pub(crate) mod tests {
             {"type": "file", "attrs": {"hash": file.hash, "name": "letter.pdf", "extension": "pdf"}},
         ]});
         let files = vec![
-            inbox::HeldFile { hash: picture.hash.clone(), name: "owl.png".into() },
-            inbox::HeldFile { hash: file.hash.clone(), name: "letter.pdf".into() },
+            inbox::HeldFile { hash: picture.hash.clone(), name: "owl.png".into(), facts: None },
+            inbox::HeldFile { hash: file.hash.clone(), name: "letter.pdf".into(), facts: None },
         ];
         window.send(&NoteText { doc: doc.clone(), words: "Words".into(), files }).unwrap();
 
@@ -1238,36 +1216,6 @@ pub(crate) mod tests {
         let second = state.inbox.put(&collected(Kind::Selection, ""), None).unwrap();
         let ids: Vec<String> = take_all(&state).into_iter().map(|item| item.id).collect();
         assert_eq!(ids, vec![first, second]);
-    }
-
-    #[test]
-    fn a_file_sent_in_three_pieces_is_taken_in_whole_as_the_notebooks_alone_and_nothing_is_left() {
-        let tmp = tempfile::tempdir().unwrap();
-        let state = run(&tmp.path().join("data"));
-        let photograph = photograph_taken("2026:11:15 14:03:22");
-        let parts = [&photograph[..20], &photograph[20..60], &photograph[60..]];
-        for part in parts {
-            assert!(state.pieces.add("ticket1", "IMG_0002.jpg", part).is_ok());
-        }
-        let taken = take_whole(&state, "ticket1", "IMG_0002.jpg").unwrap();
-        assert_eq!(taken.file.name, "IMG_0002.jpg");
-        assert_eq!(taken.file.hash, glaukopis_core::library::attachments::hash_bytes(&photograph));
-        assert!(taken.shown.is_some());
-        assert_eq!(
-            taken.facts.taken.as_deref(),
-            Some("2026-11-15T14:03:22"),
-            "read where it lay, as the copy would not say"
-        );
-        assert!(taken.facts.time.is_none() && taken.facts.place.is_none());
-        assert!(state.library().file_view(&taken.file.hash).is_some());
-        assert!(state.library().file_views().iter().all(|f| f.hash != taken.file.hash), "the notebook's alone");
-        let leftovers = std::fs::read_dir(tmp.path().join("data").join("notebook").join("taking")).unwrap().count();
-        assert_eq!(leftovers, 0, "nothing is left in notebook/taking");
-        // The same file again is that file; a ticket never given is an error, and nothing is made of it.
-        state.pieces.add("ticket2", "again.jpg", &photograph).unwrap();
-        assert_eq!(take_whole(&state, "ticket2", "again.jpg").unwrap().file.hash, taken.file.hash);
-        assert!(take_whole(&state, "never", "x.jpg").is_err());
-        assert!(state.pieces.whole("ticket2").is_err());
     }
 
     #[test]

@@ -1016,7 +1016,7 @@ async fn of_two_computers_the_first_takes_a_thing_in_and_the_second_does_not() {
 async fn what_is_sent_leaves_the_device_where_the_writer_keeps_nothing_collected_on_it() {
     with_server(|address, _| {
         let (computer, collector) = a_computer_and_a_phone(&address);
-        collector.set("collector", json!({ "keep": false }));
+        collector.set("collectorKeep", json!(false));
         let id = collector.collect("A wren", Some(PICTURE));
         collector.round();
         assert_eq!(collector.thing(&id), None, "gone from the device once sent");

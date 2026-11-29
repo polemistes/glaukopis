@@ -11,8 +11,6 @@
 
 import { mount } from 'svelte';
 import { noticesTake, onNotices } from '$lib/api/notices';
-import { theNotebook } from '$lib/notebook/open.svelte';
-import { library } from '$lib/state/library.svelte';
 import { sync } from '$lib/sync/sync.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { setPhoneHooks } from './hooks';
@@ -38,8 +36,6 @@ export async function mountPhone(target: HTMLElement) {
   }
   setPhoneHooks();
   const page = mount(PhonePage, { target });
-  void theNotebook.open().catch((error) => console.warn('The notebook could not be read', error));
-  void library.load();
   void sync.follow();
   takeNotices();
   onNotices(takeNotices).catch((error) =>

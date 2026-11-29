@@ -5,35 +5,31 @@
    * nothing else of it kept alive; the toasts and the questions. It holds
    * what goes on whatever place is shown: the language, the look and the
    * ground behind the system's bars, what is written when the app leaves
-   * the front and what is done when it comes back, and what changes on disk.
+   * the front and what is done when it comes back. From stage 6 of
+   * `docs/plans/a-general-writing-program.md` the places are those of the
+   * app that collects.
    */
   import { onMount, tick } from 'svelte';
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { inTauri } from '$lib/api/backend';
   import { syncFront } from '$lib/api/sync';
   import { languageSet } from '$lib/api/system';
-  import { pictures } from '$lib/figures/pictures.svelte';
   import { languageName, languages, load, t } from '$lib/i18n';
-  import { theNotebook } from '$lib/notebook/open.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { applyOwn, clearOwn, isDark } from '$lib/theme/own';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
-  import Spinner from '$lib/ui/Spinner.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { followAsked, takeAsked } from './asked';
   import CameraPlace from './CameraPlace.svelte';
-  import { followChanges } from './following';
+  import CollectedPlace from './CollectedPlace.svelte';
+  import { collected } from './collected.svelte';
   import { groundOf } from './ground';
-  import SnippetsPlace from './SnippetsPlace.svelte';
-  import SnippetView from './SnippetView.svelte';
   import { places } from './places.svelte';
   import SettingsPlace from './SettingsPlace.svelte';
-  import StackPlace from './StackPlace.svelte';
   import { interfaceTag } from './starting';
-  import TopBar from './TopBar.svelte';
+  import WritePlace from './WritePlace.svelte';
 
-  const notebook = $derived(theNotebook.current);
   const place = $derived(places.current);
 
   // ---- the language ----
@@ -101,18 +97,15 @@
   let turns: Promise<void> = Promise.resolve();
 
   /**
-   * The app leaves the front: what is not yet written of the notebook, the
-   * settings, then the whole notebook, and only then the engine is told.
-   * Android may end the app at any moment after.
+   * The app leaves the front: the settings written, and only then the
+   * engine told, which sends what was collected. Android may end the app at
+   * any moment after.
    */
   function leave() {
     if (away) return;
     away = true;
     turns = turns.then(async () => {
-      const nb = theNotebook.current;
-      await nb?.flush().catch((error) => console.warn('The notebook was not written', error));
       await settings.flush().catch((error) => console.warn('The settings were not written', error));
-      await nb?.snapshot().catch((error) => console.warn('The notebook was not saved', error));
       await syncFront(false).catch((error) =>
         console.warn('The synchronization was not told the app left the front', error),
       );
@@ -121,8 +114,7 @@
 
   /**
    * The app comes back to the front: the engine told, what was asked of the
-   * page answered (the inbox is taken in with it), the pictures not here
-   * tried again.
+   * page answered, and what was collected read again.
    */
   function come() {
     if (!away) return;
@@ -132,7 +124,7 @@
         console.warn('The synchronization was not told the app is in front', error),
       );
       void takeAsked();
-      void pictures.again();
+      void collected.read();
     });
   }
 
@@ -149,11 +141,7 @@
     };
   });
 
-  // What changes on disk: the references read again, the pictures tried again.
-  onMount(() => followChanges());
-
-  // What the Android part asks of the page, which is also how the page is
-  // told that something came into the inbox: what was asked before the page
+  // What the Android part asks of the page: what was asked before the page
   // ran is answered now, and what is asked while it runs, as it is.
   onMount(() => {
     const ends = followAsked();
@@ -174,39 +162,12 @@
 </script>
 
 <div class="phone" data-phone-page>
-  {#if place.at === 'notes'}
-    <SnippetsPlace {notebook} />
-  {:else if place.at === 'note'}
-    {#key place.snippet}
-      {#if notebook}
-        <SnippetView {notebook} id={place.snippet} fresh={place.fresh} />
-      {:else}
-        <section class="waiting">
-          <TopBar back />
-          <div class="centre"><Spinner size={22} /></div>
-        </section>
-      {/if}
-    {/key}
-  {:else if place.at === 'stack'}
-    {#key place.stack}
-      {#if notebook}
-        <StackPlace {notebook} id={place.stack} />
-      {:else}
-        <section class="waiting">
-          <TopBar back />
-          <div class="centre"><Spinner size={22} /></div>
-        </section>
-      {/if}
-    {/key}
+  {#if place.at === 'collected'}
+    <CollectedPlace />
+  {:else if place.at === 'write'}
+    <WritePlace />
   {:else if place.at === 'camera'}
-    {#if notebook}
-      <CameraPlace {notebook} box={place.box} />
-    {:else}
-      <section class="waiting">
-        <TopBar back />
-        <div class="centre"><Spinner size={22} /></div>
-      </section>
-    {/if}
+    <CameraPlace />
   {:else}
     <SettingsPlace />
   {/if}
@@ -226,15 +187,5 @@
   .phone > :global(*) {
     flex: 1 1 auto;
     min-height: 0;
-  }
-  .waiting {
-    display: flex;
-    flex-direction: column;
-  }
-  .centre {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 </style>

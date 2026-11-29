@@ -5970,6 +5970,8 @@ export const notebookUpdate: notebook.NotebookUpdate = {
 export const inboxItems: notebook.InboxItem[] = [
   {
     "alt": "",
+    "app": "",
+    "device": "",
     "doc": null,
     "files": [],
     "html": "",
@@ -6027,6 +6029,8 @@ export const inboxItems: notebook.InboxItem[] = [
   },
   {
     "alt": "",
+    "app": "",
+    "device": "",
     "doc": null,
     "files": [],
     "html": "<p>What it <em>says</em>.</p>",
@@ -6043,6 +6047,8 @@ export const inboxItems: notebook.InboxItem[] = [
   },
   {
     "alt": "",
+    "app": "",
+    "device": "",
     "doc": null,
     "files": [],
     "html": "<p>What it says.</p>",
@@ -6124,6 +6130,8 @@ export const inboxItems: notebook.InboxItem[] = [
   },
   {
     "alt": "",
+    "app": "",
+    "device": "",
     "doc": {
       "content": [
         {
@@ -6209,6 +6217,8 @@ export const inboxItems: notebook.InboxItem[] = [
   },
   {
     "alt": "",
+    "app": "Chrome",
+    "device": "The phone",
     "doc": null,
     "files": [
       {

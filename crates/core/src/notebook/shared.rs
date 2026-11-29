@@ -54,9 +54,6 @@ pub struct Put {
     pub id: String,
     /// What could not be taken, in words, each a line.
     pub problems: Vec<String>,
-    /// Whether it was written into the notebook's document at once, where
-    /// no page runs to take it from the inbox; else it lies in the inbox.
-    pub kept: bool,
 }
 
 /// The most signs of the name of a file in the folder `put` is given.
@@ -116,7 +113,7 @@ pub fn put(inbox: &Inbox, shared: Shared, from: &Path) -> Result<Put> {
             problems.push(tr!("core-notebook-shared-unread", name = name));
             continue;
         }
-        kept.push(HeldFile { hash, name: name.to_owned() });
+        kept.push(HeldFile { hash, name: name.to_owned(), facts: None });
     }
     if shared.text.trim().is_empty() && kept.is_empty() {
         return Err(Error::invalid(if problems.is_empty() {
@@ -137,9 +134,11 @@ pub fn put(inbox: &Inbox, shared: Shared, from: &Path) -> Result<Put> {
         doc: Value::Null,
         files: kept,
         from_page: Default::default(),
+        device: String::new(),
+        app: shared.app,
     };
     let id = inbox.put_note(&thing, from)?;
-    Ok(Put { id, problems, kept: false })
+    Ok(Put { id, problems })
 }
 
 #[cfg(test)]

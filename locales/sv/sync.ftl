@@ -5,7 +5,6 @@
 sync-title = Synkronisering
 sync-about = Projekten, biblioteket, snuttarna och dina inställningar synkroniseras mellan enheterna.
 # Under the heading on a device that takes the snippets only, a phone.
-sync-about-notes = Bara snuttarna synkroniseras.
 
 ## Before it is on.
 
@@ -53,7 +52,6 @@ sync-stop-title = Sluta synkronisera på den här enheten?
 sync-stop-message = Det som finns på den här enheten blir kvar här som det är. Det som skrivs på dina andra enheter kommer inte längre hit, och det som skrivs här går inte längre till dem.
 sync-stop-message-alone = Det som finns på den här enheten blir kvar här som det är. Det är den enda enheten som synkroniseras, så inget blir kvar på servern.
 # Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-notes = Det som finns på den här enheten blir kvar här som det är. Det är den enda enheten som synkroniseras, så inget blir kvar på servern. Dina projekt och bibliotekets filer finns inte på den här enheten: det servern har av dem raderas.
 sync-stop-confirm = Sluta synkronisera
 sync-stop-failed = Synkroniseringen kunde inte stoppas
 

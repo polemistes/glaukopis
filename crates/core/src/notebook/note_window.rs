@@ -390,6 +390,8 @@ impl NoteWindow {
             doc: text.doc.clone(),
             files: text.files.clone(),
             from_page: Default::default(),
+            device: String::new(),
+            app: String::new(),
         };
         let id = self.inbox.put_note(&note, &self.unsent_dir()?)?;
         // Kept, it would be there to be sent again when the window is next opened.
@@ -434,8 +436,8 @@ mod tests {
             doc,
             words: "First\nCounted\nTo do\nA bold".into(),
             files: vec![
-                HeldFile { hash: picture.hash.clone(), name: picture.name.clone() },
-                HeldFile { hash: file.hash.clone(), name: file.name.clone() },
+                HeldFile { hash: picture.hash.clone(), name: picture.name.clone(), facts: None },
+                HeldFile { hash: file.hash.clone(), name: file.name.clone(), facts: None },
             ],
         }
     }
@@ -559,7 +561,7 @@ mod tests {
         let alone = NoteText {
             doc: serde_json::json!({"type": "doc", "content": [{"type": "figure", "attrs": {"file": picture.hash}}]}),
             words: String::new(),
-            files: vec![HeldFile { hash: picture.hash.clone(), name: picture.name.clone() }],
+            files: vec![HeldFile { hash: picture.hash.clone(), name: picture.name.clone(), facts: None }],
         };
         window.send(&alone).unwrap();
         assert_eq!(window.inbox().ids().len(), 1);

@@ -102,6 +102,10 @@ pub enum Kind {
     /// other app gave in `title`, and nothing else is said: whether the
     /// words are an address is read where the thing is taken in.
     Shared,
+    /// Photographs taken with the camera of the app that collects (stage 6
+    /// of `docs/plans/a-general-writing-program.md`): its files are the
+    /// pictures, as those of a thing shared lie, and it says nothing else.
+    Camera,
 }
 
 /// A thing the plugin collected, as it sends it, or a note written in a
@@ -145,6 +149,14 @@ pub struct Collected {
     /// item written before it was said reads as saying nothing.
     #[serde(flatten)]
     pub from_page: FromPage,
+    /// Of a thing that came through the inbox of the home, the device that
+    /// collected it, by its name in the home; empty for what was collected
+    /// on this one (`sync::collected`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub device: String,
+    /// Of a thing shared on a phone, the app it was shared from, where Android says it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub app: String,
 }
 
 /// What the plugin for Firefox says of a page and of what it took from it,
@@ -263,10 +275,16 @@ impl Meta {
 
 /// A file a note holds: what it holds, as the store of files names it (the
 /// SHA-256 of its bytes, in small hexadecimal letters), and what it is called.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HeldFile {
     pub hash: String,
     pub name: String,
+    /// What it said of itself where it was collected, before it was made
+    /// smaller there (`collected_take` on the app that collects): when and
+    /// where a photograph was taken, which the smaller one does not say.
+    /// None where the file is as it came, and says it itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facts: Option<crate::notebook::Facts>,
 }
 
 /// Whether `hash` names a file as the store does: 64 small hexadecimal
@@ -500,7 +518,7 @@ impl Inbox {
     }
 
     /// The folder of a thing; an id that is no name of one is refused.
-    pub(crate) fn of(&self, id: &str) -> Result<PathBuf> {
+    pub fn of(&self, id: &str) -> Result<PathBuf> {
         let plain = !id.is_empty() && !id.starts_with('.') && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
         if !plain {
             return Err(Error::invalid(tr!("io-reading", path = &self.dir.join(id))));
@@ -672,6 +690,8 @@ mod tests {
             doc: Value::Null,
             files: Vec::new(),
             from_page: FromPage::default(),
+            device: String::new(),
+            app: String::new(),
         }
     }
 
@@ -795,7 +815,7 @@ mod tests {
         fs::create_dir_all(&from).unwrap();
         let hash = "a".repeat(64);
         fs::write(from.join(&hash), b"%PDF-1.4").unwrap();
-        let files = vec![HeldFile { hash: hash.clone(), name: "Letter.pdf".into() }];
+        let files = vec![HeldFile { hash: hash.clone(), name: "Letter.pdf".into(), facts: None }];
         let id = inbox.put_note(&note(files.clone()), &from).unwrap();
         assert!(!from.join(&hash).exists(), "moved, not copied");
         let (read, picture) = inbox.read(&id).unwrap();
@@ -815,19 +835,19 @@ mod tests {
         fs::write(from.join(&there), b"one").unwrap();
         // The second file is not there: nothing is put, and the first is not moved.
         let files = vec![
-            HeldFile { hash: there.clone(), name: "one.txt".into() },
-            HeldFile { hash: "d".repeat(64), name: "two.txt".into() },
+            HeldFile { hash: there.clone(), name: "one.txt".into(), facts: None },
+            HeldFile { hash: "d".repeat(64), name: "two.txt".into(), facts: None },
         ];
         assert!(inbox.put_note(&note(files), &from).is_err());
         assert!(from.join(&there).is_file());
         assert!(inbox.ids().is_empty());
         // A name that is no hash is refused.
-        let files = vec![HeldFile { hash: "../../x".into(), name: "x".into() }];
+        let files = vec![HeldFile { hash: "../../x".into(), name: "x".into(), facts: None }];
         assert!(inbox.put_note(&note(files), &from).is_err());
         // A file too large is refused, and stays.
         let large = "e".repeat(64);
         fs::File::create(from.join(&large)).unwrap().set_len(MAX_FILE as u64 + 1).unwrap();
-        let files = vec![HeldFile { hash: large.clone(), name: "large.bin".into() }];
+        let files = vec![HeldFile { hash: large.clone(), name: "large.bin".into(), facts: None }];
         assert!(inbox.put_note(&note(files), &from).is_err());
         assert!(from.join(&large).is_file());
         assert!(inbox.ids().is_empty());

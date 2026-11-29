@@ -230,6 +230,12 @@ export interface MoreSettings {
    * longest side and quality. A setting of the phone, which stays there.
    */
   phonePhotographs: PhonePhotographs;
+  /**
+   * Whether the app that collects keeps what it collected once it is sent
+   * (stage 6 of `docs/plans/a-general-writing-program.md`). A setting of the
+   * phone, which stays there.
+   */
+  collectorKeep: boolean;
 }
 
 /** What a phone does with its photographs: as they are, or smaller (`phone/smaller.ts`). */
@@ -300,6 +306,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   enterBreaks: kept.enterBreaks === 'line' ? 'line' : 'paragraph',
   snippetImages: snippetImagesOf(kept.snippetImages),
   phonePhotographs: phonePhotographsOf(kept.phonePhotographs),
+  collectorKeep: typeof kept.collectorKeep === 'boolean' ? kept.collectorKeep : true,
 });
 
 /**
