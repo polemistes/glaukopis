@@ -23,6 +23,7 @@
  * the braces passes them over.
  */
 
+import { aboutOf, sourceOf, type About, type Source } from '$lib/project/model/sources';
 import type { Template } from '$lib/api/templates';
 import type { KindFamily, Look } from '$lib/api/documents';
 import { KIND_COLOURS } from '$lib/project/kinds';
@@ -384,6 +385,8 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
         : undefined,
     ],
     ['TIMELINE', e.timeline ? JSON.stringify(e.timeline) : undefined],
+    ['SOURCES', e.sources?.length ? JSON.stringify(e.sources) : undefined],
+    ['ABOUT', e.about && Object.keys(e.about).length ? JSON.stringify(e.about) : undefined],
   ];
   const lines = said.filter((p): p is [string, string] => p[1] !== undefined);
   const width = Math.max(...lines.map(([k]) => k.length)) + 3;
@@ -408,6 +411,8 @@ export interface ReadProperties {
   links: Omit<OrgLink, 'from'>[];
   document: DocumentSettings;
   timeline: TimelineSettings | null;
+  sources: Source[];
+  about: About;
   unknown: string[];
 }
 
@@ -426,6 +431,8 @@ export function readProperties(lines: string[]): ReadProperties {
     links: [],
     document: {},
     timeline: null,
+    sources: [],
+    about: {},
     unknown: [],
   };
   const d = out.document;
@@ -546,6 +553,25 @@ export function readProperties(lines: string[]): ReadProperties {
       case 'TIMELINE': {
         const t = jsonOf(raw);
         if (t && typeof t === 'object' && !Array.isArray(t)) out.timeline = t as TimelineSettings;
+        else if (raw) out.unknown.push(line.trim());
+        break;
+      }
+      case 'SOURCES': {
+        const list = jsonOf(raw);
+        const read = Array.isArray(list)
+          ? list.flatMap((s) => {
+              const id = s && typeof s === 'object' ? str((s as { id?: unknown }).id) : '';
+              const source = id ? sourceOf(id, s) : null;
+              return source ? [source] : [];
+            })
+          : [];
+        if (read.length) out.sources = read;
+        else if (raw) out.unknown.push(line.trim());
+        break;
+      }
+      case 'ABOUT': {
+        const about = aboutOf(jsonOf(raw));
+        if (Object.keys(about).length) out.about = about;
         else if (raw) out.unknown.push(line.trim());
         break;
       }

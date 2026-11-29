@@ -27,6 +27,8 @@ import { elementChanges, elementOf } from './changing/elements';
 import { linkChanges, readLink } from './changing/links';
 import { cleanLook, family, passageKindChanges } from './changing/passage-kinds';
 import { referenceChanges } from './changing/references';
+import { sourceChanges } from './changing/sources';
+import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanTemplate, templateChanges } from './changing/templates';
 import { HISTORY, LOAD, LOCAL, str, TIDY, WINDOW, type YNode } from './origins';
 import { beforeClose } from '$lib/state/closing';
@@ -171,6 +173,7 @@ function printOf(text: string): string {
 
 type ElementChanges = typeof elementChanges;
 type ReferenceChanges = typeof referenceChanges;
+type SourceChanges = typeof sourceChanges;
 type LinkChanges = typeof linkChanges;
 type CommentChanges = typeof commentChanges;
 type ChatChanges = typeof chatChanges;
@@ -183,6 +186,7 @@ export interface Project
   extends
     ElementChanges,
     ReferenceChanges,
+    SourceChanges,
     LinkChanges,
     CommentChanges,
     ChatChanges,
@@ -196,6 +200,8 @@ export class Project {
   readonly yNodes: Y.Map<YNode>;
   readonly yLinks: Y.Map<YNode>;
   readonly yRefs: Y.Map<RefRecord>;
+  /** Where elements came from, each source once, by its id (record 0142). See `changing/sources.ts`. */
+  readonly ySources: Y.Map<unknown>;
   /** What is written about the works cited, for this project: by the id of the reference. */
   readonly yNotes: Y.Map<Y.Text>;
   /**
@@ -246,6 +252,8 @@ export class Project {
   readonly nodes = new SvelteMap<string, NodeRecord>();
   links = $state.raw<LinkRecord[]>([]);
   readonly refs = new SvelteMap<string, RefRecord>();
+  /** The sources of the elements, by their id, as this version reads them. */
+  readonly sources = new SvelteMap<string, Source>();
   /** The notes on references that belong to this project. Those without text are not among them. */
   readonly notes = new SvelteMap<string, string>();
   /** The words ignored in this project by spelling. A new set whenever they change. */
@@ -293,6 +301,7 @@ export class Project {
     this.yNodes = this.doc.getMap('nodes');
     this.yLinks = this.doc.getMap('links');
     this.yRefs = this.doc.getMap('refs');
+    this.ySources = this.doc.getMap('sources');
     this.yNotes = this.doc.getMap('notes');
     this.yIgnored = this.doc.getMap('ignored');
     this.yHistory = this.doc.getMap('history');
@@ -368,6 +377,9 @@ export class Project {
         if (value) this.refs.set(key, value);
         else this.refs.delete(key);
       }
+    });
+    this.ySources.observe((event) => {
+      for (const key of event.keysChanged) this.#readSource(key);
     });
     this.yNodes.observeDeep((events) => this.#nodesChanged(events));
     this.yNotes.observeDeep(() => this.#readNotes());
@@ -565,6 +577,8 @@ export class Project {
     for (const id of this.yNodes.keys()) this.#readNode(id);
     this.refs.clear();
     for (const [id, value] of this.yRefs) this.refs.set(id, value);
+    this.sources.clear();
+    for (const id of this.ySources.keys()) this.#readSource(id);
     this.#readNotes();
     this.#readIgnored();
     this.#readHistory();
@@ -877,6 +891,13 @@ export class Project {
   #reading = new BodyReading();
   #stamped = 0;
 
+  /** Reads a source anew: gone, or not of a sort this version knows, it is not among them. */
+  #readSource(id: string) {
+    const source = sourceOf(id, this.ySources.get(id));
+    if (source) this.sources.set(id, source);
+    else this.sources.delete(id);
+  }
+
   /**
    * Reads an element anew. Its text is read again only where `written`
    * says it was changed, and then only the parts of it that were changed
@@ -932,6 +953,8 @@ export class Project {
       noteWords: facts.noteWords,
       set: facts.set,
       uses: facts.uses,
+      sources: sourcesIn(n.get('sources')),
+      about: aboutOf(n.get('about')),
     };
     // The text as it was read is kept with the record, which is made anew
     // whenever the element is changed: a document is then made of what was
@@ -1286,6 +1309,7 @@ Object.assign(
   Project.prototype,
   elementChanges,
   referenceChanges,
+  sourceChanges,
   linkChanges,
   commentChanges,
   chatChanges,

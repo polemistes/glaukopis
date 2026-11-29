@@ -18,6 +18,7 @@ import type {
   TimelineSettings,
 } from '$lib/project/model/types';
 import type { When } from '$lib/timeline/solve';
+import type { About, Source } from '$lib/project/model/sources';
 import type { Template } from '$lib/api/templates';
 
 /** One element of the project: a headline at the depth it has in the tree. */
@@ -39,6 +40,10 @@ export interface OrgElement {
   collapsed: boolean;
   document: DocumentSettings;
   timeline: TimelineSettings | null;
+  /** Where it came from, its sources in order, with their ids (record 0142). */
+  sources?: Source[];
+  /** What is known of how it came. */
+  about?: About;
 }
 
 /** An association between two elements, written on the element it goes from. */

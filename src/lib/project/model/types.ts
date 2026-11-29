@@ -1,3 +1,4 @@
+import type { About } from './sources';
 import type { KindFamily, Look } from '$lib/api/documents';
 import type { CompositionChanges } from '$lib/document/composition';
 import type { LookChanges } from '$lib/look/changes';
@@ -198,6 +199,12 @@ export interface NodeRecord {
   set: SetOff[];
   /** The ids of the kinds of paragraph and of words the text uses, each once, in the order of first use. */
   uses: string[];
+
+  // Where it came from (record 0142).
+  /** Its sources, by their ids in the document's map `sources`, in order. */
+  sources: string[];
+  /** What is known of how it came. */
+  about: About;
 }
 
 /**

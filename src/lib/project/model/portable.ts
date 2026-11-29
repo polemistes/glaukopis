@@ -9,6 +9,9 @@
  *
  * What does not cross: comments, which are the conversation of a project;
  * that a copy is a copy of an original; and the map an element stands for.
+ * What crosses of where each element came from: its sources, as records,
+ * and what is known of it; and, where it is made in another project, a
+ * source more, the project and the element it was copied from (record 0142).
  * Words that point to an element left behind point to nothing, as when it
  * is deleted. Pictures are in the store, which all projects share.
  */
@@ -21,7 +24,9 @@ import { writeBody, writeName } from './blocks';
 import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
 import type { Project } from './project.svelte';
-import { readTitle, type Block, type Inline } from './text';
+import { nowIso } from './origins';
+import { sourceOf, type NewSource, type Source } from './sources';
+import { inlineText, readTitle, type Block, type Inline } from './text';
 import { topmost } from './tree';
 import {
   PROJECT,
@@ -43,6 +48,8 @@ export interface PortableElement {
    * stands, whether it is a heading or left out.
    */
   facts: Record<string, unknown>;
+  /** Its sources, in order, as records: they are made again where it arrives. */
+  sources?: Source[];
   /** What is under it, in order. */
   children: PortableElement[];
 }
@@ -58,6 +65,8 @@ export interface Portable {
   passageKinds: Omit<PassageKindRecord, 'order'>[];
   /** What the project kept of the works they cite. */
   references: RefRecord[];
+  /** The project they came from, by its id and its name, where it is known: a copy made in another remembers it. */
+  came?: { project: string; name: string };
 }
 
 /**
@@ -75,15 +84,29 @@ export interface Place {
 }
 
 /** What of an element does not cross, or is made anew where it arrives. */
-const LEFT = new Set(['map', 'side', 'parent', 'order', 'title', 'body', 'origin', 'include']);
+const LEFT = new Set([
+  'map',
+  'side',
+  'parent',
+  'order',
+  'title',
+  'body',
+  'origin',
+  'include',
+  'sources',
+]);
 
 /** Names alike, whatever their case and spaces. */
 const alike = (a: string, b: string) =>
   a.replace(/\s+/g, ' ').trim().toLocaleLowerCase() ===
   b.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
 
-/** The elements, each with all under it, in a form another project can take. */
-export function portable(p: Project, ids: string[]): Portable {
+/**
+ * The elements, each with all under it, in a form another project can take;
+ * `from`, the id of the project, so that a copy made in another says where
+ * it came from.
+ */
+export function portable(p: Project, ids: string[], from?: string | null): Portable {
   const empty: Portable = { elements: [], links: [], kinds: [], passageKinds: [], references: [] };
   const tree = p.tree();
   const tops = topmost(
@@ -100,11 +123,13 @@ export function portable(p: Project, ids: string[]): Portable {
       if (LEFT.has(key) || value instanceof Y.AbstractType || value === undefined) continue;
       facts[key] = structuredClone(value);
     }
+    const sources = p.sourcesOf(id).map((s) => structuredClone(s));
     return {
       id,
       name: readTitle(p.fragment(id, 'title') ?? undefined),
       text: structuredClone(p.blocksOf(id)),
       facts,
+      ...(sources.length ? { sources } : {}),
       children: (tree.children.get(id) ?? []).map(read),
     };
   };
@@ -158,6 +183,7 @@ export function portable(p: Project, ids: string[]): Portable {
     kinds: p.kinds.flatMap((k) => kinds.get(k.id) ?? []),
     passageKinds: p.passageKinds.flatMap((k) => passageKinds.get(k.id) ?? []),
     references: [...references.values()],
+    ...(from ? { came: { project: from, name: p.name } } : {}),
   };
 }
 
@@ -292,7 +318,13 @@ function retime(when: When, point: (id: string) => string): When {
  * place when one is given, one under another. The kinds they use are found here or added;
  * the links among them are made again. Returns the ids of the topmost.
  */
-export function makePortable(p: Project, carried: Portable, place: Place): string[] {
+export function makePortable(
+  p: Project,
+  carried: Portable,
+  place: Place,
+  /** The id of the project they are made in: where it is another than they came from, each remembers where it was copied from. */
+  here?: string | null,
+): string[] {
   const parent = p.node(place.under);
   // Nothing goes under a clone, which has no sub-elements of its own.
   if (!parent || parent.include || !carried.elements.length) return [];
@@ -308,6 +340,9 @@ export function makePortable(p: Project, carried: Portable, place: Place): strin
   name(carried.elements);
   const point = (id: string) => ids.get(id) ?? id;
   const made: string[] = [];
+  /** Where they were copied from, where it is another project than this. */
+  const copied =
+    carried.came && carried.came.project !== here ? { ...carried.came, at: nowIso() } : null;
 
   p.transact(() => {
     const passages = takePassageKinds(p, carried);
@@ -328,6 +363,23 @@ export function makePortable(p: Project, carried: Portable, place: Place): strin
         else n.delete('kind');
       const when = e.facts.when as When | undefined;
       if (when && typeof when === 'object' && when.start) n.set('when', retime(when, point));
+      // Its sources as it had them, and, made in another project, that project and the element.
+      const sources: NewSource[] = (e.sources ?? []).flatMap((s) => {
+        const read = sourceOf(s.id, s);
+        if (!read) return [];
+        const { id: _id, ...rest } = read;
+        return [rest];
+      });
+      if (copied)
+        sources.push({
+          sort: 'element',
+          project: copied.project,
+          projectName: copied.name,
+          element: e.id,
+          name: inlineText(e.name).trim(),
+          copied: copied.at,
+        });
+      if (sources.length) p.addSourcesTo(id, sources);
       const { blocks, line } = retold(e.text, kindOf, point);
       writeName(n.get('title') as Y.XmlFragment, line(e.name));
       writeBody(n.get('body') as Y.XmlFragment, blocks);

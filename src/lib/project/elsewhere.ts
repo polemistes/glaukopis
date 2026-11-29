@@ -169,14 +169,15 @@ export function carryAcross(
     from.tree(),
     ids.filter((id) => id !== PROJECT && from.node(id)),
   );
-  const carried = portable(from, going);
+  const carried = portable(from, going, openProjectId(from));
   if (!carried.elements.length || !to.node(place.under)) return [];
   to.checkpoint();
-  let made = makePortable(to, carried, {
-    under: place.under,
-    pos: place.pos,
-    keepFolded: place.keepFolded,
-  });
+  let made = makePortable(
+    to,
+    carried,
+    { under: place.under, pos: place.pos, keepFolded: place.keepFolded },
+    openProjectId(to),
+  );
   if (made.length && place.index !== undefined) {
     made = to.move(made, place.under, place.index, { pos: null, keepFolded: place.keepFolded });
   }

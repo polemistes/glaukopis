@@ -501,6 +501,8 @@
     const made = project.transact(() => {
       const newId = madeFrom(id, under);
       if (!newId) return null;
+      // Divided, both halves keep the sources (record 0142).
+      project.shareSources(id, newId);
       const title = name ? project.fragment(newId, 'title') : null;
       if (name && title) prosemirrorToYXmlFragment(nameDoc(name), title);
       const target = body ? project.fragment(newId, 'body') : null;
@@ -608,6 +610,8 @@
         blocks.unshift(name);
       }
       target.insert(target.length, blocks);
+      // Joined, it keeps the sources of what it was made of (record 0142).
+      project.joinSources(before.id, id);
       project.remove([id]);
     });
     project.checkpoint();

@@ -207,6 +207,39 @@ describe('the Org form of a project as the program has it', () => {
     expect(second.canUndo).toBe(false);
   });
 
+  it('where an element came from goes into its drawer and comes back from it', () => {
+    const first = new Project(null);
+    first.begin('Notes');
+    const a = first.addChild(PROJECT, { title: 'Copied' })!;
+    const b = first.addChild(PROJECT, { title: 'Also' })!;
+    first.addSourcesTo(a, [
+      { sort: 'web', url: 'https://example.org', title: 'A page', read: '2026-11-01T10:00:00Z' },
+      {
+        sort: 'element',
+        project: 'p1',
+        projectName: 'The other book',
+        element: 'e1',
+        name: 'A chapter',
+        copied: '2026-11-29T12:00:00Z',
+      },
+    ]);
+    first.addSourcesTo(b, [
+      { sort: 'web', url: 'https://example.org', title: 'A page', read: '2026-11-01T10:00:00Z' },
+    ]);
+    first.setAbout(a, { way: 'pasted', device: 'Laptop' });
+    const org = orgOf(first);
+    const text = writeProject(org);
+    expect(text).toContain(':SOURCES:');
+    expect(text).toContain(':ABOUT:');
+    const second = new Project(null);
+    intoProject(readProject(text, org.references), second);
+    expect(second.sourcesOf(a)).toEqual(first.sourcesOf(a));
+    expect(second.node(a)!.about).toEqual({ way: 'pasted', device: 'Laptop' });
+    // The same source, named by two elements, is one source in the project read.
+    expect(second.node(b)!.sources).toEqual([second.node(a)!.sources[0]]);
+    expect(second.sources.size).toBe(2);
+  });
+
   it('a comment whose words are gone stands on its element', () => {
     const o = everything();
     o.comments = [

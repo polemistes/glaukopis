@@ -307,7 +307,7 @@ export async function sendElements(
     ids.filter((id) => project.node(id)),
   ).filter((id) => id !== PROJECT);
   const going = move ? movable : movable.length ? movable : ids;
-  const carried = portable(project, going);
+  const carried = portable(project, going, openProjectId(project));
   if (!carried.elements.length) return 0;
 
   const there = await open(to.project);
@@ -320,7 +320,7 @@ export async function sendElements(
       // A project open beside keeps its undo: what was made there is a step
       // of its own, paired below with the step that removes it here.
       if (there.here) there.project.checkpoint();
-      const made = makePortable(there.project, carried, { under });
+      const made = makePortable(there.project, carried, { under }, to.project);
       if (there.here) {
         there.project.checkpoint();
         step = made.length ? lastStep(there.project) : undefined;

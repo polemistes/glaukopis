@@ -59,7 +59,13 @@ export function copyElements(project: Project, ids: string[], cut = false): numb
     ids.filter((id) => project.node(id)),
   ).filter((id) => id !== PROJECT);
   clipboard.held = top.length
-    ? { project, from: openProjectId(project), ids: top, portable: portable(project, top), cut }
+    ? {
+        project,
+        from: openProjectId(project),
+        ids: top,
+        portable: portable(project, top, openProjectId(project)),
+        cut,
+      }
     : null;
   return top.length;
 }
@@ -103,7 +109,8 @@ export function pasteElements(project: Project, place: Place): string[] {
   if (!canPaste(project) || !project.node(place.under)) return [];
   const held = clipboard.held!;
   if (held.cut) return pasteCut(held, project, place);
-  if (!asCopies(held, project)) return makePortable(project, held.portable, place);
+  if (!asCopies(held, project))
+    return makePortable(project, held.portable, place, openProjectId(project));
   return project.copy(held.ids, place.under, undefined, { pos: place.pos });
 }
 
@@ -120,7 +127,7 @@ function pasteCut(held: Held, project: Project, place: Place): string[] {
     return project.move(held.ids, place.under, undefined, { pos: place.pos ?? null });
   }
   project.checkpoint();
-  const made = makePortable(project, held.portable, place);
+  const made = makePortable(project, held.portable, place, openProjectId(project));
   project.checkpoint();
   if (made.length && held.from) {
     const from = held.from;

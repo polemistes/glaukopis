@@ -227,6 +227,8 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
           element.collapsed = got.collapsed;
           element.document = got.document;
           element.timeline = got.timeline;
+          if (got.sources.length) element.sources = got.sources;
+          if (Object.keys(got.about).length) element.about = got.about;
           links.push(...got.links);
           if (got.unknown.length) kept.push([':PROPERTIES:', ...got.unknown, ':END:']);
         } else if (name === 'ELEMENT_KINDS') project.elementKinds.push(...readElementKinds(inner));

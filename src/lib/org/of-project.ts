@@ -65,6 +65,8 @@ export function orgOf(project: Project): OrgProject {
       collapsed: n.collapsed,
       document: { ...n.document },
       timeline: said(n.timeline),
+      ...(n.sources.length ? { sources: project.sourcesOf(id) } : {}),
+      ...(Object.keys(n.about).length ? { about: n.about } : {}),
     });
   }
 
@@ -184,6 +186,15 @@ export function intoProject(org: OrgProject, project: Project) {
       if (document) n.set('document', structuredClone(document));
       const timeline = said(e.timeline);
       if (timeline) n.set('timeline', structuredClone(timeline));
+      // Where it came from: each source once in the document, by its id.
+      if (e.sources?.length) {
+        for (const s of e.sources) project.ySources.set(s.id, structuredClone(s));
+        n.set(
+          'sources',
+          e.sources.map((s) => s.id),
+        );
+      }
+      if (e.about && Object.keys(e.about).length) n.set('about', structuredClone(e.about));
       project.yNodes.set(id, n);
       writeName(title, e.name);
       writeBody(body, e.blocks);
