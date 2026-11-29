@@ -1726,11 +1726,20 @@ as is known of where it came from. A file that is neither goes to Files.
 Snippets lie in **boxes**, and those that belong together are put in a
 **stack**: a name, and snippets in an order.
 
-A snippet is no element and belongs to no document. When something in it
-proves useful, it goes into a project: dropped among elements, a snippet or
-a stack is an element; dropped in a text, it is text (see *Into a
-project*). A text snippet is no quotation, and where it came from is no
-reference, until you make it one.
+Snippets is made of elements, as a project is, and belongs to no project:
+a box is an element directly under Snippets, a stack an element with others
+under it, and a snippet one with none. When something in it proves useful,
+it goes into a project: dropped among elements, a snippet or a stack is an
+element; dropped in a text, it is text (see *Into a project*). A text
+snippet is no quotation, and where it came from is no reference, until you
+make it one.
+
+The first time Snippets is opened in this version of Glaukopis, what you
+had collected is made elements; nothing of it is lost, and the folder it was
+kept in stays as it was. Where this computer is synchronized with your other
+computers, Snippets first waits for them, **Waiting for your other
+computers**, so that what they wrote is in it; **Open without waiting**
+opens it at once.
 
 Snippets is in the library: **Snippets**, between **References** and
 **Files** in the switch at the top of the library, and **Ctrl+3** from
@@ -2107,8 +2116,7 @@ the list; a surface always shows all the snippets of its box.
 - **From**: a web page, a reference, a file, other, no source. A snippet may
   have come from any one that is ticked; **No source** is for what has none,
   your own words among them.
-- **Not looked at**, and whether a snippet has been **Used in a project** or
-  **Not used**.
+- **Not looked at**.
 
 **Clear the filters** takes them all away, and so does the button of the
 same name where nothing passes them. The filters are not kept when
@@ -2163,7 +2171,9 @@ stood: in a list as listed, on a surface as it is read, from the top down
 and from left to right. A stack has no name until you give it one, and is
 called **Stack** till then. **Take apart** (**Ctrl+Shift+G**) leaves what it
 held where it was. **Delete** deletes a stack with all it holds, and says so
-with **Undo**. **Move to** moves a stack to another box with all it holds.
+with **Undo**. **Move to** moves a stack to another box with all it holds. A
+stack whose last snippet is taken out of it is a snippet, with its name and
+nothing written in it.
 
 - **On a surface** a stack is a column: its head, with its name and how many
   snippets it holds, then its snippets one under another, then the stacks in
@@ -2233,11 +2243,7 @@ commands in the menu of the right button do that when you want it:
   snippet with no source arrives without a citation.
 - **Make a reference**, as on the page (see *Sources*).
 
-A snippet or a stack that has gone somewhere stays in Snippets. It says
-where it was used, **Used in** with the name of the project, and of an
-element the element's name; a snippet under its sources, a stack under its
-list when it is opened alone. In the pane of that project it has a small
-tick.
+A snippet or a stack that has gone into a project stays in Snippets.
 
 ### A book from a stack
 
@@ -2409,11 +2415,10 @@ leaves the view with nothing made.
 ### Snippets as Org
 
 Snippets are kept as plain text too, as every project is (see *Your
-project as Org*): `notebook.org` in the folder *notebook*, in the folder
+project as Org*): `notebook.org` in the folder *snippets*, in the folder
 shown under *Settings*, with `pictures/` beside it. Each box is a headline,
 and under it each of its snippets that lie loose, the newest first, with its
-tags at the end of the line and, in a drawer, when it was made and where it
-was used; then its text, or its picture as a figure with the words read in
+tags at the end of the line and, in a drawer, when it was made; then its text, or its picture as a figure with the words read in
 it under it; then its sources, a line each; and at its foot its links to
 other snippets. After them comes each stack of the box, with its snippets
 and the stacks in it a level down, in their order. It is written anew a few

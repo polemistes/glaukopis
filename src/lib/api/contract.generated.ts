@@ -1228,21 +1228,6 @@ export const format: documents.DocumentFormat = {
 
 export const formats: documents.FormatSummary[] = [
   {
-    "checked": "",
-    "confidence": "",
-    "description": "Not for submission: a page that is pleasant to read, for sharing a draft or reading one's own text afresh. Close spacing, justified, with hyphenation.",
-    "font": "Libertinus Serif",
-    "height": "297mm",
-    "id": "reading",
-    "kind": "general",
-    "lineSpacing": 1.25,
-    "name": "For reading",
-    "own": false,
-    "paper": "a4",
-    "size": 11.5,
-    "width": "210mm"
-  },
-  {
     "checked": "2026-09-27",
     "confidence": "high",
     "description": "What most publishers and journals accept where they state no layout of their own: 12-point serif type, double spacing, margins of 2.5 cm, text aligned left.",
@@ -1256,6 +1241,21 @@ export const formats: documents.FormatSummary[] = [
     "paper": "a4",
     "size": 12.0,
     "style": "chicago-notes-bibliography",
+    "width": "210mm"
+  },
+  {
+    "checked": "",
+    "confidence": "",
+    "description": "A plain page, pleasant to read: Libertinus Serif at 11.5 points, close spacing, justified, with hyphenation. What a new document is set in.",
+    "font": "Libertinus Serif",
+    "height": "297mm",
+    "id": "reading",
+    "kind": "general",
+    "lineSpacing": 1.25,
+    "name": "Plain",
+    "own": false,
+    "paper": "a4",
+    "size": 11.5,
     "width": "210mm"
   },
   {

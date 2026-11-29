@@ -704,6 +704,8 @@
             went: s.went,
           })),
           toFiles: nb.toFiles,
+          boxes: nb.boxes.map((b) => ({ id: b.id, name: b.name })),
+          receiving: nb.receiving,
           links: nb.links.length,
           // The files the snippets hold, with the words read in them and what they were made from, and the sources.
           files: Object.fromEntries(

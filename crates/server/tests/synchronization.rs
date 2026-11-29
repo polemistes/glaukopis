@@ -31,6 +31,7 @@ struct Heard {
     /// The projects another computer wrote into, with what it wrote.
     projects: Vec<(String, Vec<u8>)>,
     notebook: Vec<Vec<u8>>,
+    snippets: Vec<Vec<u8>>,
     /// The projects written in apart: their ids and names.
     apart: Vec<(String, String)>,
 }
@@ -52,13 +53,15 @@ impl Computer {
         let projects = Projects::new(&data);
         let notebook = Arc::new(Notebook::new(&data));
         let heard = Arc::new(Mutex::new(Heard::default()));
-        let (of_projects, of_notebook, of_apart) = (heard.clone(), heard.clone(), heard.clone());
+        let (of_projects, of_notebook, of_snippets, of_apart) =
+            (heard.clone(), heard.clone(), heard.clone(), heard.clone());
         let hears = Hears {
             status: Box::new(|_| {}),
             project: Box::new(move |id, update| {
                 of_projects.lock().unwrap().projects.push((id.to_owned(), update.to_vec()))
             }),
             notebook: Box::new(move |update| of_notebook.lock().unwrap().notebook.push(update.to_vec())),
+            snippets: Box::new(move |update| of_snippets.lock().unwrap().snippets.push(update.to_vec())),
             apart: Box::new(move |id, name| of_apart.lock().unwrap().apart.push((id.to_owned(), name.to_owned()))),
         };
         let library = Arc::new(Mutex::new(Library::open(&data).unwrap()));
@@ -155,6 +158,32 @@ impl Computer {
         let notes = doc.get_or_insert_map("notes");
         notes.insert(&mut doc.transact_mut(), uuid(), words);
         self.notebook.append(&doc.transact().encode_state_as_update_v1(&before), now_ms()).unwrap();
+    }
+
+    /// Writes into the tree of Snippets, as its page would.
+    fn snippet(&self, words: &str) {
+        let tree = Notebook::at(self.data.snippets());
+        let doc = Doc::new();
+        if let Some(whole) = whole::read(tree.dir()).unwrap() {
+            doc.transact_mut().apply_update(Update::decode_v1(&whole).unwrap()).unwrap();
+        }
+        let before = doc.transact().state_vector();
+        let nodes = doc.get_or_insert_map("nodes");
+        nodes.insert(&mut doc.transact_mut(), uuid(), words);
+        tree.append(&doc.transact().encode_state_as_update_v1(&before), now_ms()).unwrap();
+    }
+
+    /// What the tree of Snippets holds, sorted.
+    fn snippets(&self) -> Vec<String> {
+        let doc = Doc::new();
+        let nodes = doc.get_or_insert_map("nodes");
+        if let Some(whole) = whole::read(&self.data.snippets()).unwrap() {
+            doc.transact_mut().apply_update(Update::decode_v1(&whole).unwrap()).unwrap();
+        }
+        let txn = doc.transact();
+        let mut out: Vec<String> = nodes.iter(&txn).map(|(_, value)| value.to_string(&txn)).collect();
+        out.sort();
+        out
     }
 
     fn notes(&self) -> Vec<String> {
@@ -410,6 +439,30 @@ async fn the_settings_follow_the_writer_and_the_homes_stand_at_the_first_meeting
             let settings = computer.settings();
             assert_eq!((settings["language"].clone(), settings["theme"].clone()), (json!("nb"), json!("sepia")));
         }
+    })
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_tree_of_snippets_is_exchanged_and_the_notebook_left_once_a_computer_has_one() {
+    with_server(|address, _| {
+        let (a, b) = two(&address);
+        a.note("an old note");
+        a.round();
+        b.round();
+        assert_eq!(b.notes(), vec!["an old note".to_owned()], "without a tree the notebook is exchanged");
+        // The desk makes the tree of Snippets: from then on it exchanges that, and not the notebook.
+        a.snippet("a snippet");
+        a.note("written into the notebook after");
+        a.round();
+        b.round();
+        assert_eq!(b.snippets(), vec!["a snippet".to_owned()], "the tree comes to the laptop, which had none");
+        assert_eq!(b.heard.lock().unwrap().snippets.len(), 1, "and its page is handed it");
+        assert_eq!(b.notes(), vec!["an old note".to_owned()], "the notebook is no longer sent by the desk");
+        b.snippet("from the laptop");
+        b.round();
+        a.round();
+        assert_eq!(a.snippets(), vec!["a snippet".to_owned(), "from the laptop".to_owned()]);
     })
     .await;
 }
