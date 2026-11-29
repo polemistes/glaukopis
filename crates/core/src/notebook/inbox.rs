@@ -11,6 +11,9 @@
 //! notebook/inbox/<id>/image       its picture, as it came, where it has one
 //! notebook/inbox/<id>/image-<n>   of a page whole, the picture of its part that names <n>, from 1
 //! notebook/inbox/<id>/files/<hash> of a note or of a thing shared, each file it holds, by what it holds
+//! notebook/inbox/<id>/entered     on a device that collects (`sync::collected`): written into the home
+//! notebook/inbox/<id>/sent        and its files sent: it is on its way to the writer's computers
+//! notebook/inbox/<id>/withdrawn   deleted here after it was written into the home, and to be taken out of it
 //! notebook/inbox/.tmp-<id>/       a thing being written
 //! notebook/inbox/.unread-<id>/    a thing that could not be read, set aside
 //! ```
@@ -55,6 +58,28 @@ const IMAGE: &str = "image";
 const FILES: &str = "files";
 const WRITING: &str = ".tmp-";
 const UNREAD: &str = ".unread-";
+
+/// What a device that collects keeps of a thing it is sending to the writer's
+/// computers, beside the thing (`sync::collected`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mark {
+    /// Written into the home document.
+    Entered,
+    /// Its files sent as well: on its way.
+    Sent,
+    /// Deleted here after it was written into the home, to be taken out of it.
+    Withdrawn,
+}
+
+impl Mark {
+    fn file(self) -> &'static str {
+        match self {
+            Mark::Entered => "entered",
+            Mark::Sent => "sent",
+            Mark::Withdrawn => "withdrawn",
+        }
+    }
+}
 
 /// What a thing handed over is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -475,7 +500,7 @@ impl Inbox {
     }
 
     /// The folder of a thing; an id that is no name of one is refused.
-    fn of(&self, id: &str) -> Result<PathBuf> {
+    pub(crate) fn of(&self, id: &str) -> Result<PathBuf> {
         let plain = !id.is_empty() && !id.starts_with('.') && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
         if !plain {
             return Err(Error::invalid(tr!("io-reading", path = &self.dir.join(id))));
@@ -518,6 +543,80 @@ impl Inbox {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e).context(|| tr!("io-removing", path = &dir)),
             _ => Ok(()),
         }
+    }
+
+    /// Whether a thing of that id is in the inbox.
+    pub fn has(&self, id: &str) -> bool {
+        self.of(id).is_ok_and(|dir| dir.is_dir())
+    }
+
+    /// The files of a thing, each by its place in its folder (`image`,
+    /// `image-<n>`, `files/<hash>`), with where it lies: all it holds but
+    /// what it is (`item.json`) and the marks a device keeps of it.
+    pub fn files(&self, id: &str) -> Result<Vec<(String, PathBuf)>> {
+        let dir = self.of(id)?;
+        let mut out = Vec::new();
+        for entry in fs::read_dir(&dir).context(|| tr!("io-reading", path = &dir))? {
+            let entry = entry.context(|| tr!("io-reading", path = &dir))?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name == IMAGE || name.strip_prefix("image-").is_some_and(|n| n.parse::<usize>().is_ok()) {
+                out.push((name, entry.path()));
+            }
+        }
+        let held = dir.join(FILES);
+        if held.is_dir() {
+            for entry in fs::read_dir(&held).context(|| tr!("io-reading", path = &held))? {
+                let entry = entry.context(|| tr!("io-reading", path = &held))?;
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if is_hash(&name) {
+                    out.push((format!("{FILES}/{name}"), entry.path()));
+                }
+            }
+        }
+        out.sort();
+        Ok(out)
+    }
+
+    /// What a thing is, as it lies: the bytes of its `item.json`.
+    pub fn item_bytes(&self, id: &str) -> Result<Vec<u8>> {
+        let path = self.of(id)?.join(ITEM);
+        fs::read(&path).context(|| tr!("io-reading", path = &path))
+    }
+
+    /// Whether a thing bears a mark.
+    pub fn marked(&self, id: &str, mark: Mark) -> bool {
+        self.of(id).is_ok_and(|dir| dir.join(mark.file()).exists())
+    }
+
+    /// Puts a mark on a thing.
+    pub fn mark(&self, id: &str, mark: Mark) -> Result<()> {
+        let path = self.of(id)?.join(mark.file());
+        write_whole(&path, b"")
+    }
+
+    /// A folder to write a thing that arrives under its own id into, made
+    /// anew: what was left of an earlier try is taken away first. It is a
+    /// thing of the inbox only when `received` names it.
+    pub fn receiving(&self, id: &str) -> Result<PathBuf> {
+        self.of(id)?;
+        let writing = self.dir.join(format!("{WRITING}{id}"));
+        if writing.exists() {
+            fs::remove_dir_all(&writing).context(|| tr!("io-removing", path = &writing))?;
+        }
+        fs::create_dir_all(writing.join(FILES)).context(|| tr!("io-creating", path = &writing))?;
+        Ok(writing)
+    }
+
+    /// A thing written whole into the folder `receiving` gave is one of the inbox.
+    pub fn received(&self, id: &str) -> Result<()> {
+        let there = self.of(id)?;
+        let writing = self.dir.join(format!("{WRITING}{id}"));
+        fs::rename(&writing, &there).context(|| tr!("io-writing", path = &there))
+    }
+
+    /// Lets go of what `receiving` began, where it could not be ended.
+    pub fn not_received(&self, id: &str) {
+        let _ = fs::remove_dir_all(self.dir.join(format!("{WRITING}{id}")));
     }
 
     /// Sets a thing that cannot be read or taken aside, as `.unread-<id>`:

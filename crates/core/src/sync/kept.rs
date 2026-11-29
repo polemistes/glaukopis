@@ -27,14 +27,11 @@
 //! These two lie with the document so that a project that goes to the trash
 //! and comes back says the right thing of itself.
 //!
-//! A device takes everything of its home (a computer) or the notes (a
-//! phone): the notebook, the files its notes hold, and the references
-//! without their files (`Takes`; the plan `docs/plans/an-app-for-android.md`).
-//! A phone keeps the home document as it came, in `sync/home.bin`, and with
-//! it what was last seen of the server's, in `sync/home/`: `sync.json`, and
-//! `sync.had` beside it, as with every document. Nothing else of the home
-//! document is kept on a phone: no `home.unsent`, and in `sync/base/` only
-//! what the stores of the library agreed on.
+//! A device takes everything of its home (a computer) or nothing (the app
+//! that collects, *Glaukopis snippets*; `Takes`). The app keeps the home
+//! document as it came, in `sync/home.bin`, with what was last seen of the
+//! server's, in `sync/home/`, and writes into its inbox alone
+//! (`collected`); nothing else of the home is kept on it.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -61,18 +58,20 @@ pub enum Takes {
     /// Everything: a computer.
     #[default]
     Everything,
-    /// The notes: a phone. The notebook, the files its notes hold, and the references without their files.
-    Notes,
+    /// Nothing: the app that collects, *Glaukopis snippets* (stage 6 of
+    /// `docs/plans/a-general-writing-program.md`). It writes what it
+    /// collected into the inbox of the home, and holds nothing of the home.
+    Nothing,
 }
 
 impl Takes {
-    /// What two of them both allow: the one where they are the same, the
-    /// notes where they differ. A device does no more than the role it runs
+    /// What two of them both allow: the one where they are the same, nothing
+    /// where they differ. A device does no more than the role it runs
     /// in and what it joined its home as both allow, so that it takes two
     /// things to be wrong, the program and the file, before a phone does
     /// what only a computer may.
     pub fn narrower(self, other: Takes) -> Takes {
-        if self == other { self } else { Takes::Notes }
+        if self == other { self } else { Takes::Nothing }
     }
 }
 
@@ -364,7 +363,8 @@ mod tests {
     fn what_a_device_takes_is_kept_and_read_again() {
         let tmp = tempfile::tempdir().unwrap();
         let kept = Kept::at(tmp.path().join("sync"));
-        for (takes, said) in [(Takes::Notes, "\"takes\": \"notes\""), (Takes::Everything, "\"takes\": \"everything\"")]
+        for (takes, said) in
+            [(Takes::Nothing, "\"takes\": \"nothing\""), (Takes::Everything, "\"takes\": \"everything\"")]
         {
             let device = Joined { takes, ..joined() };
             kept.join(&device, "t").unwrap();
@@ -395,12 +395,12 @@ mod tests {
     }
 
     #[test]
-    fn the_narrower_of_two_is_the_notes_wherever_they_differ() {
-        use Takes::{Everything, Notes};
+    fn the_narrower_of_two_is_nothing_wherever_they_differ() {
+        use Takes::{Everything, Nothing};
         assert_eq!(Everything.narrower(Everything), Everything);
-        assert_eq!(Notes.narrower(Notes), Notes);
-        assert_eq!(Everything.narrower(Notes), Notes);
-        assert_eq!(Notes.narrower(Everything), Notes);
+        assert_eq!(Nothing.narrower(Nothing), Nothing);
+        assert_eq!(Everything.narrower(Nothing), Nothing);
+        assert_eq!(Nothing.narrower(Everything), Nothing);
     }
 
     #[test]

@@ -144,7 +144,7 @@ impl Folder {
         match starting::opening(root.to_owned(), false, None, speak(language)) {
             Opening::Ready(state) => {
                 let windows: Windows = Arc::new(OnceLock::new());
-                let sync = engine_for(windows.clone(), &state, Takes::Notes);
+                let sync = engine_for(windows.clone(), &state, Takes::Nothing);
                 tracing::info!("a round of the synchronization with no window");
                 *held = Held::Door { state, sync: sync.clone(), windows, rounds: 1 };
                 Begin::Round(Begun { sync, of_door: true })
@@ -215,7 +215,7 @@ impl Folder {
             Held::Nothing => match open() {
                 Opening::Ready(state) => {
                     let windows: Windows = Arc::new(OnceLock::new());
-                    let sync = engine_for(windows.clone(), &state, Takes::Notes);
+                    let sync = engine_for(windows.clone(), &state, Takes::Nothing);
                     *held = Held::Role { sync: sync.clone() };
                     Given::Ready(state, sync, windows)
                 }
@@ -402,7 +402,7 @@ mod tests {
             home: "home".into(),
             device: "phone".into(),
             name: "A phone".into(),
-            takes: Takes::Notes,
+            takes: Takes::Nothing,
         };
         Kept::new(&data).join(&joined, "token").unwrap();
     }

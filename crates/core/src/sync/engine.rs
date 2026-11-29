@@ -95,11 +95,13 @@ use crate::history::{Record, now_ms};
 use crate::library::{Library, now};
 use crate::net::Client;
 use crate::notebook::Notebook;
+use crate::notebook::inbox::{Inbox, Mark};
 use crate::paths::DataDir;
 use crate::projects::{Projects, keep_whole};
 use crate::tr;
 
 use super::arrangement::{Favourites, Folders, Places};
+use super::collected;
 use super::facts::{Facts, SharedProjects};
 use super::files;
 use super::home::{HOME_FORM, HomeDoc};
@@ -423,6 +425,10 @@ pub struct Sync {
     notebook: Arc<Notebook>,
     /// The tree of Snippets, kept as the notebook is (`DataDir::snippets`).
     snippets: Arc<Notebook>,
+    /// The inbox on this device's disk: on a computer where what the
+    /// inbox of the home holds is put, on a device that collects what it
+    /// sends (`collected`).
+    inbox: Inbox,
     /// The library: held only while something is looked up or written, never while the network is waited for.
     library: Arc<Mutex<Library>>,
     settings: PathBuf,
@@ -574,6 +580,7 @@ impl Sync {
             projects,
             notebook,
             snippets: Arc::new(Notebook::at(data.snippets())),
+            inbox: Inbox::new(data),
             library,
             settings: data.settings_file(),
             styles: data.styles(),
@@ -1160,15 +1167,19 @@ impl Sync {
         self.known(HOME, doc)?;
         self.known(LIBRARY, library)?;
 
-        match takes {
+        let taken = match takes {
             Takes::Everything => {
                 let met = self.met(joined, docs)?;
                 self.home_round(&home, joined, doc, docs, &met)?;
                 self.projects_round(&home, joined, doc, docs, &mut problems)?;
+                self.take_collected(&home, doc)?
             }
-            // A phone reads the home document and writes nothing into it, and touches no project.
-            Takes::Notes => self.home_read(&home, joined, doc, docs)?,
-        }
+            // The app that collects sends what it collected, and holds nothing of the home.
+            Takes::Nothing => {
+                self.collected_round(&home, joined, doc, docs, &mut problems)?;
+                return Ok(problems);
+            }
+        };
         // Where the round ends here for the server's sake, or ended before,
         // whether the notebook was refused is left as it is kept. Where it
         // ends for a later form, here or anywhere, the device is kept as
@@ -1198,23 +1209,21 @@ impl Sync {
         }
         *notebook_refused = Some(refused);
         // After the notebook, whose notes hold files of the store.
-        if let Err(error) = self.library_round(&home, joined, library, docs, told, files_settled, takes, &mut problems)
-        {
+        if let Err(error) = self.library_round(&home, joined, library, docs, told, files_settled, &mut problems) {
             if ends_the_round(&error) {
                 return Err(error);
             }
             tracing::warn!(%error, "the library could not be synchronized");
             problems.push(tr!("core-sync-problem-library", why = error.to_string()));
         }
-        match takes {
-            // What the projects wrote into the home document, that one is gone or is not, is sent.
-            Takes::Everything => {
-                if self.kept.unsent(HOME.kind) {
-                    self.exchange_maps(&home, joined, HOME, doc, docs, true)?;
-                }
-            }
-            // A phone sends nothing of the home document, also where it is marked as holding something unsent.
-            Takes::Notes => {}
+        // What the projects wrote into the home document, that one is gone or
+        // is not, and the things taken out of its inbox, are sent.
+        if self.kept.unsent(HOME.kind) {
+            self.exchange_maps(&home, joined, HOME, doc, docs, true)?;
+        }
+        // The files of what was taken in, once the home says it was.
+        if !taken.hashes.is_empty() {
+            collected::clear(&home, doc, library, &taken.hashes)?;
         }
         Ok(problems)
     }
@@ -1415,9 +1424,13 @@ impl Sync {
         // Also where nothing was asked: before anything is written into the
         // document here, or from it to the stores.
         self.known(maps, doc)?;
-        // The computer that makes the document says its form.
-        if theirs.is_none() && cursor.is_none() && doc.begin((maps.form)(&self.knows)) {
+        // The computer that makes the document says its form; one of this
+        // version that meets it in an earlier form raises it.
+        let form = (maps.form)(&self.knows);
+        if theirs.is_none() && cursor.is_none() && doc.begin(form) {
             self.kept.mark_unsent(maps.kind, true)?;
+        } else if self.raise(maps, doc)? {
+            changed = true;
         }
         meeting.before(doc, news)?;
         let mut outwards = Vec::with_capacity(stores.len());
@@ -1485,6 +1498,74 @@ impl Sync {
         Ok(())
     }
 
+    /// Raises the form a document of maps says to the one this version
+    /// writes, where it says an earlier one, and keeps it to be sent.
+    /// Whether it was raised.
+    fn raise(&self, maps: Maps, doc: &HomeDoc) -> Result<bool> {
+        let form = (maps.form)(&self.knows);
+        if doc.get("meta", "form").is_none() || doc.form() >= form {
+            return Ok(false);
+        }
+        doc.put("meta", "form", Some(&form.to_string()));
+        self.kept.keep_doc(maps.kind, &doc.whole())?;
+        self.kept.mark_unsent(maps.kind, true)?;
+        Ok(true)
+    }
+
+    // ---- the inbox of the home (`collected`) ----
+
+    /// Takes into this computer's inbox what the inbox of the home holds,
+    /// and keeps the home document, which holds it no more, to be sent.
+    fn take_collected(&self, home: &Home, doc: &HomeDoc) -> Result<collected::Taken> {
+        let taken = collected::take(home, doc, &self.inbox)?;
+        if !taken.ids.is_empty() {
+            tracing::info!(count = taken.ids.len(), "taken in from the inbox of the home");
+            self.kept.keep_doc(HOME.kind, &doc.whole())?;
+            self.kept.mark_unsent(HOME.kind, true)?;
+        }
+        Ok(taken)
+    }
+
+    /// The round of the app that collects, in the place of everything a
+    /// computer does: the home document read where the server's is another
+    /// than last seen, what was collected here and not yet written into its
+    /// inbox written in (and what was withdrawn taken out), the document
+    /// sent, and then the files of each thing. Nothing else of the home is
+    /// read or written.
+    fn collected_round(
+        &self,
+        home: &Home,
+        joined: &Joined,
+        doc: &HomeDoc,
+        docs: &mut BTreeMap<String, String>,
+        problems: &mut Vec<String>,
+    ) -> Result<()> {
+        self.home_read(home, joined, doc, docs)?;
+        let (written, withdrawn) = collected::enter(doc, &self.inbox)?;
+        if !written.is_empty() || !withdrawn.is_empty() {
+            self.raise(HOME, doc)?;
+            self.kept.keep_doc(HOME.kind, &doc.whole())?;
+            self.kept.mark_unsent(HOME.kind, true)?;
+            for id in &written {
+                self.inbox.mark(id, Mark::Entered)?;
+            }
+        }
+        if self.kept.unsent(HOME.kind) {
+            self.exchange_maps(home, joined, HOME, doc, docs, true)?;
+        }
+        problems.extend(collected::send(home, &self.inbox, self.keeps_collected(), &withdrawn)?);
+        Ok(())
+    }
+
+    /// Whether what was collected is kept on this device once it is sent:
+    /// the setting `collector.keep`, on where it says nothing.
+    fn keeps_collected(&self) -> bool {
+        crate::settings::load(&self.settings)
+            .ok()
+            .and_then(|settings| settings.get("collector")?.get("keep")?.as_bool())
+            .unwrap_or(true)
+    }
+
     /// What a phone does with the home document, in the place of
     /// `home_round`: where the server's is not the one last seen, it is
     /// exchanged with nothing sent, and what came is taken in and kept, with
@@ -1530,7 +1611,6 @@ impl Sync {
         docs: &mut BTreeMap<String, String>,
         told: &mut files::Told,
         files_settled: &mut bool,
-        takes: Takes,
         problems: &mut Vec<String>,
     ) -> Result<()> {
         // Before anything is read from the document as it is kept: a round
@@ -1611,7 +1691,7 @@ impl Sync {
         }
         if changed || !*files_settled {
             let note = |hash: &str, size: Option<&str>| self.note(LIBRARY, doc, STORED, hash, size);
-            let done = files::bring(home, &self.library, doc, told, &note, &own, takes)?;
+            let done = files::bring(home, &self.library, doc, told, &note, &own)?;
             problems.extend(done.problems);
             *files_settled = !done.again;
             // A file left to be tried again for its own sake is tried within
@@ -2060,7 +2140,7 @@ mod tests {
             Projects::new(&data),
             Arc::new(Notebook::new(&data)),
             Arc::new(Mutex::new(Library::open(&data).unwrap())),
-            Takes::Notes,
+            Takes::Nothing,
             Hears::default(),
         );
         (tmp, sync)
@@ -2090,7 +2170,7 @@ mod tests {
                 Projects::new(&data),
                 Arc::new(Notebook::new(&data)),
                 library.clone(),
-                Takes::Notes,
+                Takes::Nothing,
                 Hears::default(),
             )
         };
@@ -2173,7 +2253,7 @@ mod tests {
                 Projects::new(&data),
                 Arc::new(Notebook::new(&data)),
                 Arc::new(Mutex::new(Library::open(&data).unwrap())),
-                Takes::Notes,
+                Takes::Nothing,
                 Hears::default(),
                 knows,
             )

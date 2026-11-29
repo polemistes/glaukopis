@@ -10,15 +10,10 @@
 //!   sent;
 //! - one a record names that the home holds and that is not here is fetched.
 //!
-//! So on a device that takes everything of its home, a computer. One that
-//! takes the notes, a phone (`Takes`), holds the files its notes hold and no
-//! others, and does not hold what the home holds:
-//!
-//! - a file is sent as on a computer;
-//! - one is fetched only where its record says, besides, that the notes hold
-//!   it (`<hash>/notebook`, beside the library or alone);
-//! - none is taken off the server, ever: a file no record names lies there
-//!   until a computer of the home makes a round.
+//! Only a device that takes everything of its home, a computer, has the
+//! files: the app that collects (`Takes::Nothing`) sends the files of what
+//! it collected through the inbox of the home (`collected`), which no record
+//! names and this never takes off the server.
 //!
 //! What the home holds is said in the map `stored` of the library's
 //! document, by the computer that sent a file or found it there, so that a
@@ -91,7 +86,6 @@ use crate::tr;
 use super::engine::sentence;
 use super::hex;
 use super::home::HomeDoc;
-use super::kept::Takes;
 use super::library::{RECORD, STORED};
 use super::remote::Home;
 
@@ -323,7 +317,6 @@ pub fn bring(
     told: &mut Told,
     note: &dyn Fn(&str, Option<&str>) -> Result<()>,
     written: &Cell<u64>,
-    takes: Takes,
 ) -> Result<Done> {
     let records = doc.map("files");
     let named: BTreeMap<&str, Named> = records
@@ -357,24 +350,17 @@ pub fn bring(
         }
     };
 
-    match takes {
-        // First, since it makes room in the home for what is to be sent.
-        Takes::Everything => {
-            for hash in stored.keys().filter(|hash| !named.contains_key(hash.as_str())) {
-                match home.delete_file(hash) {
-                    Ok(()) => note(hash, None)?,
-                    Err(error) if of_the_server(&error) => return Err(error),
-                    Err(error) => {
-                        tracing::warn!(%error, hash, "a file no record names could not be taken off the server");
-                        done.again = true;
-                        done.left = true;
-                    }
-                }
+    // First, since it makes room in the home for what is to be sent.
+    for hash in stored.keys().filter(|hash| !named.contains_key(hash.as_str())) {
+        match home.delete_file(hash) {
+            Ok(()) => note(hash, None)?,
+            Err(error) if of_the_server(&error) => return Err(error),
+            Err(error) => {
+                tracing::warn!(%error, hash, "a file no record names could not be taken off the server");
+                done.again = true;
+                done.left = true;
             }
         }
-        // A phone takes nothing off the server: it does not hold what the
-        // home holds, and a record it lacks says nothing of the file.
-        Takes::Notes => {}
     }
 
     let mut due: Vec<Due> = Vec::new();
@@ -413,15 +399,9 @@ pub fn bring(
             due.push(Due { hash, way: Way::Sent, size, notes: named[hash].notes });
         }
     }
-    // Whether a file a record names is one this device fetches: a computer
-    // every one, a phone those whose record says that the notes hold them.
-    let fetched = |file: &Named| match takes {
-        Takes::Everything => true,
-        Takes::Notes => file.notes,
-    };
     for (hash, size) in &stored {
         let hash = hash.as_str();
-        if let Some(file) = named.get(hash).filter(|file| fetched(file))
+        if let Some(file) = named.get(hash)
             && !here.contains_key(hash)
         {
             due.push(Due { hash, way: Way::Fetched, size: size.parse().unwrap_or(u64::MAX), notes: file.notes });

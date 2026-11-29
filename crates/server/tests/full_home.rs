@@ -2,7 +2,7 @@
 //! 2026-11-23 to record 0120; items 8 and 10 of *After stage 2* in the plan
 //! `docs/plans/an-app-for-android.md`), tried with the application's own
 //! engine on each device and the server between them, over HTTP, as
-//! `synchronized_library.rs` and `phone.rs` try the rest.
+//! `synchronized_library.rs` and `collecting.rs` try the rest.
 //!
 //! What was found on the owner's computer: a home that holds less than the
 //! library. The server refused each file that did not fit before all of it
@@ -14,7 +14,7 @@
 //! What is held here: a file that does not fit is not sent, and it is said
 //! that the server is full, at every round and not as a server that is not
 //! reached; the files the notes hold go first and the smaller before the
-//! larger, so that the pictures of the notes reach a phone though the home
+//! larger, so that the pictures of the notes reach another computer though the home
 //! is too full for the library; room that is made is used; a file that a
 //! proxy cuts off is said of that file, and what is to be fetched arrives;
 //! a network that is away still ends the round; and the server's own
@@ -25,9 +25,11 @@
 //! does not fill it and leave none for a picture taken later; a file that
 //! fails at every try waits longer each time, and those as large are sent
 //! meanwhile; a file that cannot be fetched does not hold back what is to
-//! be sent; a phone that is not in front asks nothing at regular times for
-//! a file that failed so; and what was taken off the server in a round
-//! that ended at a file is told by the next.
+//! be sent; and what was taken off the server in a round that ended at a
+//! file is told by the next. (A phone that held the notes was tried here
+//! until the app that collects took its place, stage 6 of
+//! `docs/plans/a-general-writing-program.md`: the pictures of the notes now
+//! reach another computer.)
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -61,11 +63,6 @@ impl Device {
     /// A device that takes everything of its home.
     fn computer() -> Device {
         Self::opened(Takes::Everything)
-    }
-
-    /// A device that takes the notes.
-    fn phone() -> Device {
-        Self::opened(Takes::Notes)
     }
 
     fn opened(takes: Takes) -> Device {
@@ -266,7 +263,8 @@ fn kib(count: usize, with: u8) -> Vec<u8> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_home_too_full_for_the_files_of_the_library_still_takes_the_pictures_of_the_notes_which_reach_a_phone() {
+async fn a_home_too_full_for_the_files_of_the_library_still_takes_the_pictures_of_the_notes_which_reach_another_computer()
+ {
     with_server_set(
         |config| config.max_home_bytes = 64 << 10,
         |address| {
@@ -281,11 +279,11 @@ async fn a_home_too_full_for_the_files_of_the_library_still_takes_the_pictures_o
                 false
             };
             let counted_way = tokio::runtime::Handle::current().block_on(through(&address, counting));
-            let (computer, phone) = (Device::computer(), Device::phone());
+            let (computer, laptop) = (Device::computer(), Device::computer());
             assert!(computer.sync.start(&counted_way, "The desk", None).unwrap().on);
             computer.round();
-            join(&phone, &computer, &address, "The phone");
-            phone.round();
+            join(&laptop, &computer, &address, "The laptop");
+            laptop.round();
 
             // The home holds 64 KiB. A file of the library of 40 is sent.
             let work = computer.add("@book{w, title={A Work}}");
@@ -310,19 +308,19 @@ async fn a_home_too_full_for_the_files_of_the_library_still_takes_the_pictures_o
                 "its sending was not even begun: the server need not refuse it"
             );
 
-            // The phone has the picture.
-            phone.round();
-            assert_eq!(phone.bytes(&sketch).as_deref(), Some(&PNG[..]), "byte for byte");
+            // The laptop has the picture.
+            laptop.round();
+            assert_eq!(laptop.bytes(&sketch).as_deref(), Some(&PNG[..]), "byte for byte");
             // And one taken there reaches the computer: what is to be fetched is not held back.
-            let drawing = phone.take_picture("drawing", SVG.as_bytes());
-            phone.round();
+            let drawing = laptop.take_picture("drawing", SVG.as_bytes());
+            laptop.round();
             // It is said at every round for as long as it is so, also one in which the files are not looked at.
             for _ in 0..2 {
                 let problems = computer.sync.round().expect("the round is made");
                 assert_eq!(problems, vec![full.clone()]);
             }
-            assert_eq!(computer.bytes(&drawing), phone.bytes(&drawing));
-            assert!(computer.bytes(&drawing).is_some(), "the picture taken on the phone is on the computer");
+            assert_eq!(computer.bytes(&drawing), laptop.bytes(&drawing));
+            assert!(computer.bytes(&drawing).is_some(), "the picture taken on the laptop is on the computer");
             let status = computer.once();
             assert_eq!((status.state, status.problem.as_deref()), (State::Idle, Some(full.as_str())));
             assert_eq!(status.last, None, "and not everything is the same");
@@ -358,11 +356,11 @@ async fn the_files_of_the_library_stop_short_of_what_the_home_may_hold_and_a_pic
     with_server_set(
         |config| config.max_home_bytes = 100 << 10,
         |address| {
-            let (computer, phone) = (Device::computer(), Device::phone());
+            let (computer, laptop) = (Device::computer(), Device::computer());
             assert!(computer.sync.start(&address, "The desk", None).unwrap().on);
             computer.round();
-            join(&phone, &computer, &address, "The phone");
-            phone.round();
+            join(&laptop, &computer, &address, "The laptop");
+            laptop.round();
 
             // The home holds 100 KiB, of which a tenth is kept for the files
             // of the notes. A library of one file of 5 KiB and three of 30:
@@ -381,10 +379,10 @@ async fn the_files_of_the_library_stop_short_of_what_the_home_may_hold_and_a_pic
             assert!(there.contains(&small), "{there:?}");
             assert_eq!(large.iter().filter(|file| there.contains(file)).count(), 2, "one of the three waits");
 
-            // A picture taken on the phone after that still fits, and reaches the computer.
-            let photograph = phone.take_picture("photograph", &PNG);
-            phone.round();
-            assert!(phone.home_files().contains(&photograph));
+            // A picture taken on the laptop after that still fits, and reaches the computer.
+            let photograph = laptop.take_picture("photograph", &PNG);
+            laptop.round();
+            assert!(laptop.home_files().contains(&photograph));
             let status = computer.once();
             assert_eq!(computer.bytes(&photograph).as_deref(), Some(&PNG[..]));
             assert_eq!(status.problem.as_deref(), Some(of_the_library.as_str()), "the third volume waits still");
@@ -508,72 +506,6 @@ async fn a_file_that_cannot_be_fetched_is_said_of_the_file_and_what_is_to_be_sen
             assert!(problem.contains("article.pdf") && problem.contains("could not be fetched"), "{problem}");
             assert!(desk.bytes(&article).is_none());
             assert!(desk.home_files().contains(&scan), "what was to be sent was sent, though it is larger");
-        },
-    )
-    .await;
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_phone_that_is_not_in_front_asks_nothing_at_regular_times_for_a_file_that_a_proxy_cuts_off() {
-    with_server_set(
-        |_| {},
-        |direct| {
-            let cut = |asked: &str, _: u64| asked.starts_with("PUT /api/homes/") && asked.contains("/files/");
-            let proxied = tokio::runtime::Handle::current().block_on(through(&direct, cut));
-            let (computer, phone) = (Device::computer(), Device::phone());
-            assert!(computer.sync.start(&direct, "The desk", None).unwrap().on);
-            computer.round();
-            join(&phone, &computer, &proxied, "The phone");
-            phone.round();
-            assert!(!phone.sync.rests(), "in front, it asks every half minute");
-
-            // A picture is taken, and the app goes behind the others: the round it makes then fails for that file.
-            phone.take_picture("photograph", &PNG);
-            phone.sync.front(false);
-            let status = phone.once();
-            assert_eq!(status.state, State::Idle, "the server is reached: {:?}", status.problem);
-            assert!(status.problem.is_some_and(|problem| problem.contains("could not be sent")));
-            // As before such a file was told from a server not reached: behind the others, nothing more is asked.
-            assert!(phone.sync.rests(), "it waits until it is woken");
-            phone.sync.front(true);
-            assert!(!phone.sync.rests());
-        },
-    )
-    .await;
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_picture_whose_sending_failed_once_is_sent_by_the_round_a_phone_makes_when_it_leaves_the_front() {
-    with_server_set(
-        |_| {},
-        |direct| {
-            // The network fails for a moment: the first sending of a file is cut off, and nothing after it.
-            let cut_once = Arc::new(AtomicBool::new(true));
-            let once = cut_once.clone();
-            let cut = move |asked: &str, _: u64| {
-                asked.starts_with("PUT /api/homes/") && asked.contains("/files/") && once.swap(false, Ordering::SeqCst)
-            };
-            let proxied = tokio::runtime::Handle::current().block_on(through(&direct, cut));
-            let (computer, phone) = (Device::computer(), Device::phone());
-            assert!(computer.sync.start(&direct, "The desk", None).unwrap().on);
-            computer.round();
-            join(&phone, &computer, &proxied, "The phone");
-            phone.round();
-
-            // A picture is taken; its sending is cut off, while the home answers when asked.
-            let photograph = phone.take_picture("photograph", &PNG);
-            let status = phone.once();
-            assert!(status.problem.is_some_and(|problem| problem.contains("could not be sent")));
-            assert!(!cut_once.load(Ordering::SeqCst) && !computer.home_files().contains(&photograph));
-
-            // The writer goes to another app. The round the phone makes then
-            // sends it: after that round nothing more is asked, and the
-            // picture would be on the phone alone until the app comes back.
-            phone.sync.front(false);
-            let status = phone.once();
-            assert!(computer.home_files().contains(&photograph), "sent by the round made on leaving the front");
-            assert_eq!((status.state, status.problem), (State::Idle, None));
-            assert!(phone.sync.rests());
         },
     )
     .await;

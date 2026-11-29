@@ -13,6 +13,7 @@
 //! What the computer keeps of all this is in `kept`.
 
 pub mod arrangement;
+pub mod collected;
 pub mod engine;
 pub mod facts;
 pub mod files;
