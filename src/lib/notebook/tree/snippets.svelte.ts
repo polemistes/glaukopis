@@ -549,22 +549,37 @@ export class SnippetTree {
   /**
    * Makes the records anew: of the elements given, or of all where none are
    * given; each given to the page only where it says otherwise than before.
-   * Those that are no snippet or stack any more are taken away.
+   * Those that are no snippet or stack any more are taken away. Elements are
+   * given only where the tree itself did not change, so that how many a
+   * stack holds stays as it was.
    */
   #readRecords(only: Set<string> | null = null) {
     const p = this.project;
     const tree = p.tree();
     this.#readBoxes();
-    const boxes = tree.children.get(PROJECT) ?? [];
-    /** Every element under a box: its box, and its parent where that is no box. */
+    /**
+     * Where an element lies under a box: its box, and its parent where that
+     * is no box. Of all, walked down from the boxes; of a few, where only
+     * they changed, found by going up from each, so that a keystroke in a
+     * snippet does not walk the whole tree.
+     */
     const under = new Map<string, { box: string; in: string | null }>();
-    const visit = (box: string, at: string) => {
-      for (const id of tree.children.get(at) ?? []) {
-        under.set(id, { box, in: at === box ? null : at });
-        visit(box, id);
+    if (only === null) {
+      const visit = (box: string, at: string) => {
+        for (const id of tree.children.get(at) ?? []) {
+          under.set(id, { box, in: at === box ? null : at });
+          visit(box, id);
+        }
+      };
+      for (const box of tree.children.get(PROJECT) ?? []) visit(box, box);
+    } else
+      for (const id of only) {
+        const parent = tree.parent.get(id) ?? null;
+        let box: string | null = id;
+        for (let i = 0; box && i < 10_000 && tree.parent.get(box) !== PROJECT; i++)
+          box = tree.parent.get(box) ?? null;
+        if (box && box !== id && parent) under.set(id, { box, in: parent === box ? null : parent });
       }
-    };
-    for (const box of boxes) visit(box, box);
     // How many snippets lie under each stack, at every depth.
     const counts = new Map<string, number>();
     const countOf = (id: string): number => {
@@ -663,22 +678,6 @@ export class SnippetTree {
       if (!beforeSnippet || !sameSnippet(beforeSnippet, record)) {
         tagsChanged ||= !beforeSnippet || !sameList(beforeSnippet.tags, record.tags);
         this.snippets.set(id, record);
-      }
-    }
-    // The stacks over what changed say anew how many they hold.
-    if (only) {
-      const over = new Set<string>();
-      for (const id of only)
-        for (
-          let up = under.get(id)?.in ?? null;
-          up && !over.has(up);
-          up = under.get(up)?.in ?? null
-        )
-          over.add(up);
-      for (const id of over) {
-        const before = this.stacks.get(id);
-        const count = countOf(id);
-        if (before && before.count !== count) this.stacks.set(id, { ...before, count });
       }
     }
     if (tagsChanged || !only) this.#countTags();
