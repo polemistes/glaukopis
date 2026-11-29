@@ -22,8 +22,8 @@
     angle: number;
     /** Whether nothing can be changed: the edit is being kept. */
     disabled?: boolean;
-    /** Looks for the angle and gives whether lines of text were found; none where there is nothing to look in. */
-    onfind?: () => Promise<boolean>;
+    /** Looks for the angle: the turn found, in tenths of a degree, or none where no lines of text were found. Where it is not given there is no Find. */
+    onfind?: () => Promise<number | null>;
     onchange: (angle: number) => void;
     /** Whether the slider is being held or moved. */
     ongrid?: (on: boolean) => void;
@@ -65,7 +65,9 @@
     finding = true;
     missed = false;
     try {
-      missed = !(await onfind());
+      const found = await onfind();
+      if (found === null) missed = true;
+      else set(found);
     } finally {
       finding = false;
     }

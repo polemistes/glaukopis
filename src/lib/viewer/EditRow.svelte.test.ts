@@ -24,7 +24,7 @@ function setUp(
   forSnippet: boolean,
   splitting: Split | null = null,
   finding = false,
-  onfind?: () => Promise<boolean>,
+  onfind?: () => Promise<number | null>,
 ) {
   const target = document.createElement('div');
   document.body.append(target);
@@ -161,8 +161,15 @@ describe('the slight turn, in the row', () => {
   it('has Find where the side can look for the angle', () => {
     expect(setUp(false).target.querySelector('[data-edit-find]')).toBeNull();
     done();
-    const { target } = setUp(false, null, false, async () => true);
+    const { target } = setUp(false, null, false, async () => -20);
     expect(target.querySelector('[data-edit-find]')).not.toBeNull();
+  });
+
+  it('sets the angle of the edit to what Find finds', async () => {
+    const { target, onchange } = setUp(false, null, false, async () => -32);
+    target.querySelector<HTMLButtonElement>('[data-edit-find]')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(onchange).toHaveBeenLastCalledWith({ ...nothing(), brightness: 120, angle: -32 });
   });
 
   it('is a change that may be kept, though nothing else is changed, and Start again takes it away', () => {

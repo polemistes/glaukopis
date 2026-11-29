@@ -511,20 +511,18 @@
 
   /**
    * Looks for the angle that straightens the image, in the frame its turns
-   * and flips make, and sets it where lines of text were found. Whether they
-   * were.
+   * and flips make: the turn in tenths of a degree, which the slider takes,
+   * or none where no lines of text were found.
    */
-  async function findAngle(): Promise<boolean> {
+  async function findAngle(): Promise<number | null> {
     const now = editing;
-    if (!now || now.keeping) return false;
+    if (!now || now.keeping) return null;
     try {
       const skew = await fileEditSkew(now.file, $state.snapshot(now.edit));
-      if (skew.sure && editing === now && !now.keeping)
-        changeEdit({ ...now.edit, angle: skew.angle });
-      return skew.sure;
+      return skew.sure ? skew.angle : null;
     } catch (e) {
       console.error('the angle could not be looked for', e);
-      return false;
+      return null;
     }
   }
 
@@ -556,7 +554,11 @@
       splitting: (on: boolean) => setSplitting(on),
       split: (part: Partial<Split>) => editing?.split && changeSplit({ ...editing.split, ...part }),
       splitNow: () => (editing?.split ? $state.snapshot(editing.split) : null),
-      find: () => findAngle(),
+      find: async () => {
+        const angle = await findAngle();
+        if (angle !== null && editing) changeEdit({ ...editing.edit, angle });
+        return angle !== null;
+      },
       keep: () => keepEditing(),
       cancel: () => cancelEditing(),
       edit: () => (editing ? $state.snapshot(editing.edit) : null),

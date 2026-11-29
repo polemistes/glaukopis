@@ -53,8 +53,8 @@
     splitting?: Split | null;
     /** Whether the fold is being looked for. */
     finding?: boolean;
-    /** Looks for the angle that straightens the image, and gives whether lines of text were found. */
-    onfind?: () => Promise<boolean>;
+    /** Looks for the angle that straightens the image: the turn in tenths of a degree, or none where no lines of text were found. */
+    onfind?: () => Promise<number | null>;
     /** Whether the slider of the slight turn is held or moved, for the lines drawn over the image. */
     ongrid?: (on: boolean) => void;
     onchange: (edit: Edit) => void;

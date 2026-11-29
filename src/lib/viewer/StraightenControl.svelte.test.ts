@@ -21,7 +21,7 @@ afterEach(() => {
 
 function setUp(
   angle: number,
-  options: { onfind?: () => Promise<boolean>; disabled?: boolean } = {},
+  options: { onfind?: () => Promise<number | null>; disabled?: boolean } = {},
 ) {
   const target = document.createElement('div');
   document.body.append(target);
@@ -124,7 +124,7 @@ describe('the slider that straightens', () => {
   });
 
   it('cannot be moved while the edit is being kept', () => {
-    const { slider, reset, onchange } = setUp(-14, { disabled: true, onfind: async () => true });
+    const { slider, reset, onchange } = setUp(-14, { disabled: true, onfind: async () => -20 });
     expect(slider.disabled).toBe(true);
     expect(reset.disabled).toBe(true);
     press(slider, 'ArrowRight');
@@ -137,25 +137,26 @@ describe('Find', () => {
     expect(setUp(0).find()).toBeNull();
     done();
     expect(
-      setUp(0, { onfind: async () => true })
+      setUp(0, { onfind: async () => -20 })
         .find()
         ?.textContent?.trim(),
     ).toBe('Find');
   });
 
-  it('asks, and says nothing where lines of text were found', async () => {
-    const onfind = vi.fn(async () => true);
-    const { find, target } = setUp(0, { onfind });
+  it('asks, and sets the slider to the angle found, saying nothing', async () => {
+    const onfind = vi.fn(async () => -32);
+    const { find, target, onchange } = setUp(0, { onfind });
     find()!.click();
-    await Promise.resolve();
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve));
     flushSync();
     expect(onfind).toHaveBeenCalledTimes(1);
+    expect(onchange).toHaveBeenCalledTimes(1);
+    expect(onchange).toHaveBeenCalledWith(-32);
     expect(target.querySelector('[data-edit-no-lines]')).toBeNull();
   });
 
   it('says that no lines of text were found, and says it no more once the slider is moved', async () => {
-    const { find, target, slider } = setUp(12, { onfind: async () => false });
+    const { find, target, slider, onchange } = setUp(12, { onfind: async () => null });
     find()!.click();
     await new Promise((resolve) => setTimeout(resolve));
     flushSync();
@@ -164,13 +165,14 @@ describe('Find', () => {
     );
     // The slider stays where it was.
     expect(slider.value).toBe('12');
+    expect(onchange).not.toHaveBeenCalled();
     press(slider, 'ArrowRight');
     expect(target.querySelector('[data-edit-no-lines]')).toBeNull();
   });
 
   it('shows that it is looking, and is not asked again meanwhile', async () => {
-    let answer: (found: boolean) => void = () => {};
-    const onfind = vi.fn(() => new Promise<boolean>((resolve) => (answer = resolve)));
+    let answer: (found: number | null) => void = () => {};
+    const onfind = vi.fn(() => new Promise<number | null>((resolve) => (answer = resolve)));
     const { find, target } = setUp(0, { onfind });
     find()!.click();
     flushSync();
@@ -178,7 +180,7 @@ describe('Find', () => {
     expect(find()!.disabled).toBe(true);
     find()!.click();
     expect(onfind).toHaveBeenCalledTimes(1);
-    answer(true);
+    answer(-5);
     await new Promise((resolve) => setTimeout(resolve));
     flushSync();
     expect(target.querySelector('[role=progressbar]')).toBeNull();
