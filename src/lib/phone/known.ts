@@ -23,6 +23,7 @@ const SORTS: Record<Source['sort'], () => string> = {
   reference: () => t('phone-from-reference'),
   file: () => t('phone-from-file'),
   words: () => t('phone-from-words'),
+  element: () => t('phone-from-element'),
 };
 
 /** What each way a snippet came is called. */

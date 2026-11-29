@@ -45,6 +45,7 @@ phone-from-web = Nettside
 phone-from-reference = Referanse
 phone-from-file = Fil
 phone-from-words = Ord
+phone-from-element = Et prosjekt
 # Foran en verdi i linjene under Om.
 phone-about-collected = Samlet
 phone-about-way = Hvordan

@@ -5,68 +5,22 @@
  * `docs/plans/the-notebook.md`).
  */
 
-import type { Place } from '$lib/api/notebook';
 import type { Block } from '$lib/project/model/text';
+import type { About, Source } from '$lib/project/model/sources';
 
-interface SourceBase {
-  id: string;
-  /** The reference of the library it has been made, or is. */
-  reference?: string;
-}
-
-/** A page of the web. */
-export interface WebSource extends SourceBase {
-  sort: 'web';
-  url: string;
-  title: string;
-  /** When the page was read: an ISO date-time. */
-  read: string;
-}
-
-/** A reference of the library, with a place in it. */
-export interface ReferenceSource extends SourceBase {
-  sort: 'reference';
-  reference: string;
-  /** A place in it: what the locator of a citation takes, and what it counts. */
-  locator?: string;
-  label?: string;
-}
-
-/** A file, as it says of itself. */
-export interface FileSource extends SourceBase {
-  sort: 'file';
-  name: string;
-  /** Its own time, when it was last changed. */
-  time?: string;
-  /** Of a photograph, when it was taken, as it says itself. */
-  taken?: string;
-  /** Of a photograph, where it was taken. */
-  place?: Place;
-  /** A place in it, where something was taken from a page of it read in Glaukopis: a page, as a citation's locator takes one. */
-  locator?: string;
-}
-
-/** Words of the writer's: a broadcast and its day, a place, a person. */
-export interface WordsSource extends SourceBase {
-  sort: 'words';
-  words: string;
-}
-
-export type Source = WebSource | ReferenceSource | FileSource | WordsSource;
-
-/** A source to be made: all but its id. */
-export type NewSource =
-  | Omit<WebSource, 'id'>
-  | Omit<ReferenceSource, 'id'>
-  | Omit<FileSource, 'id'>
-  | Omit<WordsSource, 'id'>;
-
-/** A change to a source: what is given is set, what is given as undefined is taken away. Its sort stays. */
-export type SourceChange =
-  | Partial<Omit<WebSource, 'id' | 'sort'>>
-  | Partial<Omit<ReferenceSource, 'id' | 'sort'>>
-  | Partial<Omit<FileSource, 'id' | 'sort'>>
-  | Partial<Omit<WordsSource, 'id' | 'sort'>>;
+export type {
+  About,
+  AboutPage,
+  ElementSource,
+  FileSource,
+  NewSource,
+  ReferenceSource,
+  Source,
+  SourceChange,
+  WebSource,
+  WordsSource,
+  Way,
+} from '$lib/project/model/sources';
 
 /** Words taken in from elsewhere: where they came from, how they read when they were taken, and when. */
 export interface Passage {
@@ -148,73 +102,6 @@ export interface SnippetImage {
   name: string;
   /** What the writer said the image shows, where a figure it was once said so. */
   alt?: string;
-}
-
-/** The way a snippet came. */
-export type Way =
-  | 'written'
-  | 'pasted'
-  | 'file'
-  | 'selection'
-  | 'area'
-  | 'image'
-  | 'page'
-  | 'window'
-  | 'shared'
-  | 'camera'
-  | 'read'
-  | 'import';
-
-/**
- * What is known of a snippet, collected when it was collected and never
- * asked for: a plain record, of which every part may be missing.
- */
-export interface About {
-  way?: Way;
-  /** Of an import, the program its notes were written in. */
-  program?: string;
-  /** The device it was collected on, by its name. */
-  device?: string;
-  /** The writer's name, as the settings have it. Never the email. */
-  writer?: string;
-  /** Of what was shared on a phone, the app it was shared from, where Android says it. */
-  app?: string;
-  /** Of an image that stood in a figure, or on a page, what was said under it. */
-  caption?: string;
-  /** Of a photograph, the camera it was taken with, each part where it says. */
-  camera?: { make?: string; model?: string };
-  /** Of an image, how large it is in its pixels, as it was kept. */
-  pixels?: { width: number; height: number };
-  /** Of a photograph, which way the camera was held: its Exif orientation, 1 to 8. */
-  turned?: number;
-  /**
-   * Of a text made of the words read in an image, the id of the image
-   * snippet it was read from: its words are those under the image's page
-   * in a PDF made of the stack, and are not made pages of their own
-   * (`book.svelte.ts`).
-   */
-  readFrom?: string;
-  /** Of what came from a page of the web, what the page said of itself, and what more was found of what was taken. */
-  page?: AboutPage;
-}
-
-/**
- * What a page of the web said of itself in its head, and of what was taken
- * from it what more the plugin found: each where it was said.
- */
-export interface AboutPage {
-  author?: string;
-  /** When it was published, as the page wrote it. */
-  published?: string;
-  /** The name of the site. */
-  site?: string;
-  /** Its language, as its tag says it. */
-  language?: string;
-  doi?: string;
-  /** Of a selection, the page's address that leads back to its very words (a text fragment). */
-  back?: string;
-  /** Of an image, its own address. */
-  image?: string;
 }
 
 /**

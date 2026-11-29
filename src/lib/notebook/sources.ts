@@ -47,6 +47,11 @@ export function sourceLabel(source: Source | null): string {
       return source.name;
     case 'words':
       return cut(source.words);
+    case 'element':
+      return t('notebook-source-element-line', {
+        name: source.name.trim() || t('project-untitled'),
+        project: source.projectName.trim() || t('project-untitled'),
+      });
   }
 }
 
@@ -89,6 +94,9 @@ export function sourceDetail(source: Source | null): string {
         parts.push(`${locatorWord('page', newTextLanguage())} ${source.locator.trim()}`);
       parts.push(day(source.taken ?? source.time));
       if (source.place) parts.push(placeWords(source.place));
+      break;
+    case 'element':
+      parts.push(day(source.copied));
       break;
     case 'reference':
     case 'words':
@@ -137,6 +145,13 @@ export function sourceLines(source: Source): SourceLine[] {
     case 'words':
       lines.push(['notebook-source-words', source.words]);
       break;
+    case 'element':
+      lines.push(
+        ['notebook-source-element-project', source.projectName],
+        ['notebook-source-element', source.name],
+        ['notebook-source-copied', day(source.copied)],
+      );
+      break;
   }
   return lines
     .filter((l): l is [string, string] => !!l[1]?.trim())
@@ -179,6 +194,7 @@ export function draftOf(source: Source): Draft | null {
     case 'file':
       return draft('misc', { title: source.name, date: isoDay(source.taken ?? source.time) });
     case 'reference':
+    case 'element':
       return null;
   }
 }
@@ -198,6 +214,7 @@ export function originOf(source: Source | null): string | null {
     case 'words':
       return source.words.trim() || null;
     case 'file':
+    case 'element':
       return null;
   }
 }

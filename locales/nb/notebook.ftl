@@ -96,6 +96,10 @@ notebook-source-passages = Tatt fra den
 notebook-source-changed = Endret siden det ble tatt. Det lød:
 notebook-source-bring-back = Hent tilbake
 notebook-source-own-words = Mine egne ord
+notebook-source-element-line = { $name }, i { $project }
+notebook-source-element-project = Prosjekt
+notebook-source-element = Element
+notebook-source-copied = Kopiert
 
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
 notebook-from = Fra

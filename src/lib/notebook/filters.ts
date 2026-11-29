@@ -15,7 +15,8 @@ export type KindAsked = 'all' | SnippetKind;
 export const KINDS: readonly KindAsked[] = ['all', 'text', 'image'];
 
 /** Where a snippet may have come from: the sorts of its sources, or none. */
-export type Came = Source['sort'] | 'none';
+/** Where a snippet came from, by the sort of its source; an element of a project is no snippet's source yet (record 0142). */
+export type Came = Exclude<Source['sort'], 'element'> | 'none';
 export const CAME: readonly Came[] = ['web', 'reference', 'file', 'words', 'none'];
 
 /** Whether a snippet has been used in a project: all, used, or not used. */
@@ -128,7 +129,8 @@ export function cameFrom(snippet: SnippetRecord, sortOf: FilterContext['sortOf']
   if (!snippet.sources.length) out.add('none');
   for (const id of snippet.sources) {
     const sort = id ? sortOf(id) : undefined;
-    out.add(sort ?? 'none');
+    // A copy of an element is counted as taken from words: there is no filter of its own yet.
+    out.add(sort === 'element' ? 'words' : (sort ?? 'none'));
   }
   return out;
 }

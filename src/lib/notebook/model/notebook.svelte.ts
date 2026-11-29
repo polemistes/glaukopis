@@ -48,6 +48,7 @@ import type { NotebookSummary } from '$lib/api/notebook';
 import { widthFor } from '$lib/editor/commands';
 import { Copying } from '$lib/org/folder';
 import { LOAD, LOCAL, WINDOW, nowIso, str } from '$lib/project/model/origins';
+import { aboutOf, PAGE_SAYS, sameSource, sourceOf, sourcesIn } from '$lib/project/model/sources';
 import { Saving, type Persistence, type SaveStatus } from '$lib/project/model/saving.svelte';
 import type { LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
@@ -149,6 +150,8 @@ export interface NotebookTold {
  */
 const RECORD = 'record';
 
+export { aboutOf, PAGE_SAYS };
+
 /** A snippet as the document holds it. */
 type YSnippet = Y.Map<unknown>;
 
@@ -164,85 +167,6 @@ function plain<T extends object>(record: T): T {
   ) as T;
 }
 
-/** A source from what the document holds; none, where it is no source. */
-function sourceOf(id: string, value: unknown): Source | null {
-  if (!value || typeof value !== 'object') return null;
-  const v = value as Record<string, unknown>;
-  const reference = typeof v.reference === 'string' && v.reference ? v.reference : undefined;
-  const base = reference ? { id, reference } : { id };
-  switch (v.sort) {
-    case 'web':
-      return { ...base, sort: 'web', url: str(v.url), title: str(v.title), read: str(v.read) };
-    case 'reference':
-      if (!reference) return null;
-      return plain({
-        ...base,
-        sort: 'reference' as const,
-        reference,
-        locator: str(v.locator) || undefined,
-        label: str(v.label) || undefined,
-      });
-    case 'file': {
-      const place = v.place as { lat?: unknown; lon?: unknown } | undefined;
-      return plain({
-        ...base,
-        sort: 'file' as const,
-        name: str(v.name),
-        time: str(v.time) || undefined,
-        taken: str(v.taken) || undefined,
-        place:
-          place && Number.isFinite(place.lat) && Number.isFinite(place.lon)
-            ? { lat: place.lat as number, lon: place.lon as number }
-            : undefined,
-        locator: str(v.locator) || undefined,
-      });
-    }
-    case 'words':
-      return { ...base, sort: 'words', words: str(v.words) };
-    default:
-      return null;
-  }
-}
-
-/** Whether two sources are one: of one sort, and the same in what tells them apart. */
-function sameSource(a: Source, b: NewSource): boolean {
-  if (a.sort !== b.sort) return false;
-  const trim = (s: string | undefined) => (s ?? '').trim();
-  switch (b.sort) {
-    case 'web':
-      return trim((a as typeof b).url) === trim(b.url);
-    case 'reference':
-      return (
-        (a as typeof b).reference === b.reference &&
-        trim((a as typeof b).locator) === trim(b.locator) &&
-        trim((a as typeof b).label) === trim(b.label)
-      );
-    case 'file':
-      return (
-        (a as typeof b).name === b.name &&
-        trim((a as typeof b).time) === trim(b.time) &&
-        trim((a as typeof b).locator) === trim(b.locator)
-      );
-    case 'words':
-      return trim((a as typeof b).words) === trim(b.words);
-  }
-}
-
-const WAYS = new Set<Way>([
-  'written',
-  'pasted',
-  'file',
-  'selection',
-  'area',
-  'image',
-  'page',
-  'window',
-  'shared',
-  'camera',
-  'read',
-  'import',
-]);
-
 /** The image of an image snippet, as the document holds it; none where it holds none. */
 export function imageOf(value: unknown): SnippetImage | null {
   if (!value || typeof value !== 'object') return null;
@@ -257,65 +181,6 @@ export function imageOf(value: unknown): SnippetImage | null {
 
 /** Whether a value is a whole number above nought: a count of pixels. */
 const isCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0;
-
-/** What is known of a snippet, as the document holds it: what it says that is known to this version. */
-export function aboutOf(value: unknown): About {
-  if (!value || typeof value !== 'object') return {};
-  const v = value as Record<string, unknown>;
-  const about: About = {};
-  if (WAYS.has(v.way as Way)) about.way = v.way as Way;
-  for (const key of ['program', 'device', 'writer', 'app', 'caption', 'readFrom'] as const) {
-    const said = str(v[key]);
-    if (said) about[key] = said;
-  }
-  if (v.camera && typeof v.camera === 'object') {
-    const c = v.camera as Record<string, unknown>;
-    const camera: NonNullable<About['camera']> = {};
-    if (str(c.make)) camera.make = str(c.make);
-    if (str(c.model)) camera.model = str(c.model);
-    if (camera.make || camera.model) about.camera = camera;
-  }
-  if (v.pixels && typeof v.pixels === 'object') {
-    const { width, height } = v.pixels as Record<string, unknown>;
-    if (isCount(width) && isCount(height)) about.pixels = { width, height };
-  }
-  if (typeof v.turned === 'number' && Number.isInteger(v.turned) && v.turned >= 1 && v.turned <= 8)
-    about.turned = v.turned;
-  const page = aboutPageOf(v.page);
-  if (page) about.page = page;
-  return about;
-}
-
-/** What a page said of itself, as the document holds it: its words, each of those known; none where it says none. */
-function aboutPageOf(value: unknown): AboutPage | null {
-  if (!value || typeof value !== 'object') return null;
-  const v = value as Record<string, unknown>;
-  const page: AboutPage = {};
-  for (const key of PAGE_SAYS) {
-    const said = str(v[key]);
-    if (said) page[key] = said;
-  }
-  return Object.keys(page).length ? page : null;
-}
-
-/** What a page may say of itself, as `About.page` holds it. */
-export const PAGE_SAYS = [
-  'author',
-  'published',
-  'site',
-  'language',
-  'doi',
-  'back',
-  'image',
-] as const satisfies readonly (keyof AboutPage)[];
-
-/** The sources a snippet of the new shape keeps: a plain list of ids, each once. */
-function sourcesIn(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const out: string[] = [];
-  for (const id of value) if (typeof id === 'string' && id && !out.includes(id)) out.push(id);
-  return out;
-}
 
 /** Whether a part of the document is a snippet of the new shape: it says its kind (stage 3). */
 export function isShaped(snippet: Y.Map<unknown>): boolean {

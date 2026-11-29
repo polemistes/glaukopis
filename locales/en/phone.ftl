@@ -45,6 +45,7 @@ phone-from-web = Web page
 phone-from-reference = Reference
 phone-from-file = File
 phone-from-words = Words
+phone-from-element = A project
 # Before a value in the lines under About.
 phone-about-collected = Collected
 phone-about-way = How

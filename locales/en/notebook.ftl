@@ -104,6 +104,11 @@ notebook-source-passages = Taken from it
 notebook-source-changed = Changed since it was taken. It read:
 notebook-source-bring-back = Bring back
 notebook-source-own-words = My own words
+# A source that is an element of another project, which this was copied from (record 0142).
+notebook-source-element-line = { $name }, in { $project }
+notebook-source-element-project = Project
+notebook-source-element = Element
+notebook-source-copied = Copied
 
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
 notebook-from = From
