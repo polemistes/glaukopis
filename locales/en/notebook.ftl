@@ -282,8 +282,8 @@ notebook-pdf-failed-pages = { $count ->
    *[other] The words of { $count } pages could not be read.
 }
 notebook-pdf-left-out = { $count ->
-    [one] One image could not be made a page.
-   *[other] { $count } images could not be made pages.
+    [one] One snippet could not be made a page.
+   *[other] { $count } snippets could not be made pages.
 }
 notebook-pdf-failed = No PDF could be made of { $name }
 

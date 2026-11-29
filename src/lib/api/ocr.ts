@@ -7,6 +7,7 @@ import type { Told } from './backend';
 import type { FileView } from './files';
 import type { Imported } from './imported';
 import type { Reference, StoredFile } from './library';
+import type { Block } from '$lib/project/model/text';
 
 /**
  * How a page is laid out, where Tesseract is told rather than left to judge:
@@ -220,20 +221,28 @@ export interface MadeSearchable {
   poorly: number[];
 }
 
-/** What came of making a PDF of images. */
+/** What came of making a PDF of the images and texts of a stack. */
 export interface MadeBook {
   /** The PDF, as a file of the library. */
   file: FileView;
-  /** The pages made, and those whose words were read. */
+  /** The pages made, of images and of texts together, and of the images those whose words were read. */
   pages: number;
   read: number;
-  /** Whether the words were read at all: not where Tesseract is not installed. */
+  /** Whether the words of the images were read: not where Tesseract is not installed, which a book of texts alone does not need. */
   withWords: boolean;
-  /** How many images could not be made pages. */
+  /** How many images and texts could not be made pages. */
   leftOut: number;
-  /** How many pages' words could not be read. */
+  /** How many pages of images had words that could not be read. */
   failed: number;
 }
+
+/**
+ * One thing a PDF of a stack is made of, in its place: an image of the store
+ * by its hash, one page; or a text snippet by its name and its text, in the
+ * form a document's text is handed over in, a page or more.
+ */
+export type BookItem =
+  { kind: 'image'; hash: string } | { kind: 'text'; name: string; blocks: Block[] };
 
 /** The endings of the names of the pictures whose text is read. */
 export const PICTURE_ENDINGS = ['png', 'jpg', 'jpeg', 'tif', 'tiff', 'webp', 'gif', 'bmp'];
@@ -288,18 +297,20 @@ export const ocrSearchable = (id: string | null, path: string, asked: Asked, tic
   call<MadeSearchable>('ocr_searchable', { id, path, asked, ticket });
 
 /**
- * Makes a PDF of images of the store, by their hashes in their order, a page
- * each with the words read in it laid unseen under it, kept among the files
- * as `name` with `.pdf`, and given to `reference` where one is given. With a
- * ticket, it can be stopped and tells how far it has come.
+ * Makes a PDF of the images and texts of a stack, in their order: a page
+ * for each image with the words read in it laid unseen under it, and a page
+ * or more for each text, set as a document is under its name; kept among the
+ * files as `name` with `.pdf`, and given to `reference` where one is given.
+ * With a ticket, it can be stopped and tells how far the reading of the
+ * images has come.
  */
 export const ocrBook = (
-  hashes: string[],
+  items: BookItem[],
   name: string,
   reference: string | null,
   asked: Asked,
   ticket?: string,
-) => call<MadeBook>('ocr_book', { hashes, name, reference, asked, ticket });
+) => call<MadeBook>('ocr_book', { items, name, reference, asked, ticket });
 
 /** Reads the text of a picture of the store. */
 export const ocrPicture = (hash: string, asked: Asked, ticket?: string) =>

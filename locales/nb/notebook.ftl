@@ -263,8 +263,8 @@ notebook-pdf-failed-pages = { $count ->
    *[other] Ordene på { $count } sider kunne ikke leses.
 }
 notebook-pdf-left-out = { $count ->
-    [one] Ett bilde kunne ikke gjøres til en side.
-   *[other] { $count } bilder kunne ikke gjøres til sider.
+    [one] Én snutt kunne ikke gjøres til en side.
+   *[other] { $count } snutter kunne ikke gjøres til sider.
 }
 notebook-pdf-failed = Det kunne ikke lages noen PDF av { $name }
 

@@ -436,6 +436,11 @@ fn a_text_with_no_words_has_no_page() {
         Item::Image(image),
         text("Spaces", &["  ", "\u{a0}"]),
         Item::Text(Text { name: "Nothing at all".into(), blocks: Vec::new() }),
+        // What points out of a text is not set, and a text of nothing else has no words.
+        Item::Text(Text {
+            name: "Pointer".into(),
+            blocks: vec![Block::paragraph(vec![fixtures::cite("nagy1979", None)])],
+        }),
     ];
     let book = make_book(&empty, "", &kit.ctx(), &Asked::default(), &mut |_| {}, &never()).unwrap();
     assert_eq!((book.pages, book.texts), (1, 0));

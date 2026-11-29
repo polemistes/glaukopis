@@ -49,7 +49,7 @@ vi.mock('$lib/files/store.svelte', () => ({ files: { put: api.put } }));
 vi.mock('$lib/state/library.svelte', () => ({ library: { reload: api.reload } }));
 vi.mock('$lib/state/router.svelte', () => ({ router: { go: api.go } }));
 
-const { bookMaking, imageSnippetsIn, makeTextOf, referenceOf, textOfImages } =
+const { bookItemsIn, bookMaking, imageSnippetsIn, makeTextOf, referenceOf, textOfImages } =
   await import('./book.svelte');
 const { Notebook } = await import('./model/notebook.svelte');
 const { notify, notifyOk, toasts } = await import('$lib/ui/toast.svelte');
@@ -117,6 +117,7 @@ describe('text made of the words read in images', () => {
     expect(nb.readsNowPlain(made[0])).toBe('Dear friend,\nthe owls are well.');
     expect(first.first).toBe('Dear friend,\nthe owls are well.');
     expect(first.about.way).toBe('read');
+    expect(first.about.readFrom).toBe(one);
     expect(nb.snippet(one)!.kind).toBe('image');
     expect(nb.readsNowPlain(made[1])).toBe('Yours ever');
     expect(nb.snippet(three)!.in).toBe(stack);
@@ -188,6 +189,64 @@ describe('Make text of it', () => {
   });
 });
 
+/** A text snippet with words, put in a stack after the snippet given. */
+function text(nb: Nb, name: string, words: string, after?: string): string {
+  const id = nb.addTextSnippet({ name, ...(after ? { after } : {}) });
+  nb.addText(id, words);
+  return id;
+}
+
+describe('what a PDF of a stack is made of', () => {
+  it('is its images and its texts with words, in their order, a text by its name and its text', () => {
+    const { nb, one, stack } = aBook();
+    text(nb, 'The envelope', 'Posted from Athens', one);
+    const items = bookItemsIn(nb, [stack]);
+    expect(items.map((i) => i.kind)).toEqual(['image', 'text', 'image', 'image']);
+    expect(items[0]).toEqual({ kind: 'image', hash: HASH });
+    const note = items[1];
+    if (note.kind !== 'text') throw new Error('a text');
+    expect(note.name).toBe('The envelope');
+    expect(JSON.stringify(note.blocks)).toContain('Posted from Athens');
+  });
+
+  it('leaves out a text with no words', () => {
+    const { nb, stack } = aBook();
+    // The note of the book has an empty paragraph already; this one has only spaces.
+    text(nb, 'Spaces', '   ');
+    expect(bookItemsIn(nb, [stack]).map((i) => i.kind)).toEqual(['image', 'image', 'image']);
+  });
+
+  it('leaves out a text read from an image that is one of those: its words are under the image’s page', () => {
+    const { nb, one, stack } = aBook();
+    const [reading] = textOfImages(nb, imageSnippetsIn(nb, [stack]));
+    expect(nb.snippet(reading)!.about.readFrom).toBe(one);
+    expect(namesIn(nb, stack)).toContain('page 1.png (text)');
+    expect(bookItemsIn(nb, [stack]).map((i) => i.kind)).toEqual(['image', 'image', 'image']);
+  });
+
+  it('keeps a text read from an image that is not among those, and a text of the writer’s own', () => {
+    const { nb, stack } = aBook();
+    const far = image(nb, 'd'.repeat(64), 'far.png');
+    nb.setFileText('d'.repeat(64), 'Words from far away');
+    const [reading] = textOfImages(nb, imageSnippetsIn(nb, [far]));
+    nb.putInStack([reading], stack);
+    text(nb, 'Typed', 'Typed by the writer', reading);
+    const texts = bookItemsIn(nb, [stack]).filter((i) => i.kind === 'text');
+    expect(texts.map((i) => (i.kind === 'text' ? i.name : ''))).toEqual([
+      'far.png (text)',
+      'Typed',
+    ]);
+  });
+
+  it('does not take a text that lies outside the stack', () => {
+    const { nb, stack } = aBook();
+    const loose = text(nb, 'Loose', 'Not in the stack');
+    expect(bookItemsIn(nb, [stack]).some((i) => i.kind === 'text')).toBe(false);
+    nb.putInStack([loose], stack);
+    expect(bookItemsIn(nb, [stack]).filter((i) => i.kind === 'text')).toHaveLength(1);
+  });
+});
+
 describe('the reference a PDF is given to', () => {
   it('is the reference that is a source of every image', () => {
     const { nb, source, stack } = aBook();
@@ -201,7 +260,10 @@ describe('the reference a PDF is given to', () => {
 });
 
 describe('Make a PDF', () => {
-  const made = (pages: number, more: Partial<{ withWords: boolean; failed: number }> = {}) => ({
+  const made = (
+    pages: number,
+    more: Partial<{ withWords: boolean; failed: number; leftOut: number; read: number }> = {},
+  ) => ({
     file: { hash: 'f'.repeat(64), references: [] },
     pages,
     read: pages,
@@ -216,7 +278,11 @@ describe('Make a PDF', () => {
     api.ocrBook.mockResolvedValue(made(3));
     expect(await bookMaking.make(nb, stack)).not.toBeNull();
     expect(api.ocrBook).toHaveBeenCalledWith(
-      [HASH, OTHER, THIRD],
+      [
+        { kind: 'image', hash: HASH },
+        { kind: 'image', hash: OTHER },
+        { kind: 'image', hash: THIRD },
+      ],
       'The letter',
       null,
       expect.objectContaining({ languages: ['eng'] }),
@@ -229,6 +295,63 @@ describe('Make a PDF', () => {
     told.action!.run();
     expect(api.go).toHaveBeenCalledWith({ view: 'files', file: 'f'.repeat(64) });
     expect(bookMaking.busy).toBe(false);
+  });
+
+  it('hands over the texts of the stack among its images, in their order, and counts the pages of both', async () => {
+    const { nb, two, stack } = aBook();
+    text(nb, 'The envelope', 'Posted from Athens', two);
+    api.ocrBook.mockResolvedValue(made(4));
+    await bookMaking.make(nb, stack);
+    const items = api.ocrBook.mock.calls[0][0];
+    expect(items.map((i: { kind: string }) => i.kind)).toEqual(['image', 'image', 'text', 'image']);
+    expect(items[2].name).toBe('The envelope');
+    expect(vi.mocked(toasts.show).mock.calls[0][0].message).toBe('A PDF of 4 pages is made');
+  });
+
+  it('does not hand over the reading of an image of the stack', async () => {
+    const { nb, stack } = aBook();
+    textOfImages(nb, imageSnippetsIn(nb, [stack]));
+    api.ocrBook.mockResolvedValue(made(3));
+    await bookMaking.make(nb, stack);
+    expect(api.ocrBook.mock.calls[0][0].map((i: { kind: string }) => i.kind)).toEqual([
+      'image',
+      'image',
+      'image',
+    ]);
+  });
+
+  it('is made of a stack of texts alone, with no language and without asking where Tesseract is', async () => {
+    const nb = new Notebook();
+    const one = text(nb, 'One', 'First words');
+    const two = text(nb, 'Two', 'Second words');
+    const stack = nb.addStack({ name: 'Notes' });
+    nb.layInStack(stack, [one, two]);
+    api.tools = { tesseract: null, ocrLanguages: [] };
+    api.ocrBook.mockResolvedValue(made(2, { read: 0 }));
+    expect(await bookMaking.make(nb, stack)).not.toBeNull();
+    const [items, name, reference, asked] = api.ocrBook.mock.calls[0];
+    expect(items.map((i: { kind: string }) => i.kind)).toEqual(['text', 'text']);
+    expect([name, reference, asked.languages]).toEqual(['Notes', null, []]);
+    expect(vi.mocked(toasts.show).mock.calls[0][0].detail).toBeUndefined();
+    api.tools = { tesseract: '5.5.0', ocrLanguages: ['eng'] };
+  });
+
+  it('is nothing where nothing in the stack makes a page', async () => {
+    const nb = new Notebook();
+    const empty = nb.addTextSnippet({ name: 'Empty' });
+    const stack = nb.addStack({ name: 'Nothing' });
+    nb.layInStack(stack, [empty]);
+    expect(await bookMaking.make(nb, stack)).toBeNull();
+    expect(api.ocrBook).not.toHaveBeenCalled();
+  });
+
+  it('says how many snippets could not be made pages', async () => {
+    const { nb, stack } = aBook();
+    api.ocrBook.mockResolvedValue(made(2, { leftOut: 2 }));
+    await bookMaking.make(nb, stack);
+    expect(vi.mocked(toasts.show).mock.calls[0][0].detail).toBe(
+      '2 snippets could not be made pages.',
+    );
   });
 
   it('is made without words where Tesseract is not installed, and says so', async () => {

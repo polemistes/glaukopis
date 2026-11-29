@@ -187,6 +187,13 @@ export interface About {
   pixels?: { width: number; height: number };
   /** Of a photograph, which way the camera was held: its Exif orientation, 1 to 8. */
   turned?: number;
+  /**
+   * Of a text made of the words read in an image, the id of the image
+   * snippet it was read from: its words are those under the image's page
+   * in a PDF made of the stack, and are not made pages of their own
+   * (`book.svelte.ts`).
+   */
+  readFrom?: string;
   /** Of what came from a page of the web, what the page said of itself, and what more was found of what was taken. */
   page?: AboutPage;
 }

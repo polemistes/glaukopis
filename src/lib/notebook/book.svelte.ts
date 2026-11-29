@@ -1,13 +1,22 @@
 /**
  * A book from a stack (`docs/plans/snippets-and-stacks.md`, stage 6): the
  * words read in many images made text, a text snippet after each image; and
- * a PDF made of the images of a stack, a page each with the words read in it
- * laid unseen under it, kept among the files of the library (the core's
- * `ocr::book`). The reading of the images is `reading.svelte.ts`.
+ * a PDF made of the snippets of a stack, a page for each image with the words
+ * read in it laid unseen under it and a page or more for each text snippet,
+ * kept among the files of the library (the core's `ocr::book`; the texts are
+ * stage 6 of `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`).
+ * The reading of the images is `reading.svelte.ts`.
  */
 
 import { isBackendError } from '$lib/api/backend';
-import { ocrBook, ocrStop, onProgress, type Asked, type MadeBook } from '$lib/api/ocr';
+import {
+  ocrBook,
+  ocrStop,
+  onProgress,
+  type Asked,
+  type BookItem,
+  type MadeBook,
+} from '$lib/api/ocr';
 import { files } from '$lib/files/store.svelte';
 import { languages, newTextLanguage, t } from '$lib/i18n';
 import { howFromSettings } from '$lib/ocr/how';
@@ -16,8 +25,11 @@ import { library } from '$lib/state/library.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notify, notifyError, notifyOk, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
+import type { Block } from '$lib/project/model/text';
 import type { Notebook } from './model/notebook.svelte';
+import { eachBlock, eachInline } from './model/pieces';
 import type { SnippetRecord } from './model/types';
+import { blocksOfSnippet, plainBlocks } from './out';
 import { stackName } from './page.svelte';
 import { imageReading, imagesOf, snippetsIn, type ReadingNow } from './reading.svelte';
 import { aboutOf } from './whence.svelte';
@@ -25,6 +37,52 @@ import { aboutOf } from './whence.svelte';
 /** The image snippets among the snippets and stacks given, at every depth, in the order they are read, each once. */
 export function imageSnippetsIn(notebook: Notebook, ids: readonly string[]): SnippetRecord[] {
   return snippetsIn(notebook, ids).filter((s) => s.kind === 'image' && s.image);
+}
+
+/** Whether blocks hold anything to set into a page: words, a formula, a picture, a table; as the core sees it (`Text::has_words`). */
+function holdsWords(blocks: Block[]): boolean {
+  let found = false;
+  eachBlock(blocks, (b) => {
+    if (b.kind === 'figure' || b.kind === 'table' || b.kind === 'equation') found = true;
+  });
+  // What points out of a text (a citation, words that point) is not set.
+  eachInline(blocks, (i) => {
+    if ((i.kind === 'text' && i.text.trim()) || i.kind === 'math') found = true;
+  });
+  return found;
+}
+
+/**
+ * What a PDF of the snippets and stacks given is made of, in the order of
+ * their snippets at every depth (`snippetsIn`): an image snippet its image;
+ * a text snippet its name and its text, where it has words. A text made of
+ * the words read in an image that is one of those (`about.readFrom`) is
+ * left out: its words are already under that image's page. A text read from
+ * an image that is not among them is kept, as is any other.
+ */
+export function bookItemsIn(notebook: Notebook, ids: readonly string[]): BookItem[] {
+  return bookPartsIn(notebook, ids).map((part) => part.item);
+}
+
+/** What a PDF of the snippets and stacks given is made of (`bookItemsIn`), each item with the snippet it is made of. */
+function bookPartsIn(
+  notebook: Notebook,
+  ids: readonly string[],
+): { snippet: SnippetRecord; item: BookItem }[] {
+  const snippets = snippetsIn(notebook, ids);
+  const images = new Set(snippets.filter((s) => s.kind === 'image' && s.image).map((s) => s.id));
+  const parts: { snippet: SnippetRecord; item: BookItem }[] = [];
+  for (const snippet of snippets) {
+    if (snippet.kind === 'image') {
+      if (snippet.image) parts.push({ snippet, item: { kind: 'image', hash: snippet.image.hash } });
+      continue;
+    }
+    if (snippet.about.readFrom && images.has(snippet.about.readFrom)) continue;
+    const blocks = plainBlocks(blocksOfSnippet(snippet)).blocks;
+    if (holdsWords(blocks))
+      parts.push({ snippet, item: { kind: 'text', name: snippet.name, blocks } });
+  }
+  return parts;
 }
 
 /** The words read in the image of an image snippet, trimmed; empty where none were read, or it has not been read. */
@@ -53,7 +111,7 @@ export function textOfImages(notebook: Notebook, images: readonly SnippetRecord[
         after: image.id,
         sources: image.sources.filter((s): s is string => s !== null),
         first: words,
-        about: aboutOf('read'),
+        about: aboutOf('read', { readFrom: image.id }),
       });
       notebook.addText(id, words);
       return id;
@@ -87,8 +145,8 @@ export async function makeTextOf(notebook: Notebook, ids: readonly string[]): Pr
 }
 
 /**
- * The reference a PDF of these images is given to: one source that every
- * image has, which is a reference of the library. None where they have no
+ * The reference a PDF of these snippets is given to: one source that every
+ * one has, which is a reference of the library. None where they have no
  * source in common, or none of those is a reference.
  */
 export function referenceOf(notebook: Notebook, images: readonly SnippetRecord[]): string | null {
@@ -116,13 +174,16 @@ function madeDetail(made: MadeBook): string | undefined {
 }
 
 /**
- * *Make a PDF*, on a stack: its images at every depth in their order, a
- * page each, with the words read in each laid unseen under it where
- * Tesseract is installed (and without them where it is not), kept in Files
- * named as the stack and given to the reference that is the source of
- * every image, where there is one. Said in the line at the foot of the
- * window while it goes on, with Stop; the message says how many pages
- * were made, with Show.
+ * *Make a PDF*, on a stack: its snippets at every depth in their order, a
+ * page for each image, with the words read in it laid unseen under it where
+ * Tesseract is installed (and without them where it is not), and a page or
+ * more for each text snippet, set under its name; but no pages for a text
+ * read from an image of the stack, whose words are under the image's page
+ * (`bookItemsIn`). Kept in Files named as the stack and given to the
+ * reference that is the source of every image (of every text, where there
+ * is no image), where there is one. Said in the line at the foot of the
+ * window while it goes on, with Stop, which counts the images read; the
+ * message says how many pages were made, of both, with Show.
  */
 class BookMaking {
   /** What is being made; none while nothing is. */
@@ -142,13 +203,15 @@ class BookMaking {
       ocrStop(ticket).catch((error) => console.error('the PDF could not be stopped', error));
   }
 
-  /** Makes a PDF of the images of a stack; gives what came of it, none where nothing was made. */
+  /** Makes a PDF of the snippets of a stack; gives what came of it, none where nothing was made. */
   async make(notebook: Notebook, stack: string): Promise<MadeBook | null> {
     const record = notebook.stacks.get(stack);
     if (!record || this.busy || imageReading.busy) return null;
-    const images = imageSnippetsIn(notebook, [stack]);
-    if (!images.length) return null;
-    const tools = await reader.load();
+    const parts = bookPartsIn(notebook, [stack]);
+    if (!parts.length) return null;
+    const images = parts.filter((part) => part.item.kind === 'image').map((part) => part.snippet);
+    // Tesseract reads the images only: a book of texts needs neither it nor a language.
+    const tools = images.length ? await reader.load() : null;
     let chosen: string[] = [];
     if (tools?.tesseract) {
       chosen = reader.first(newTextLanguage(), languages.current);
@@ -162,15 +225,15 @@ class BookMaking {
     const ticket = newId();
     this.#ticket = ticket;
     this.#stopped = false;
-    this.now = { name, done: 0, count: images.length };
+    this.now = { name, done: 0, count: Math.max(images.length, 1) };
     const stopListening = await onProgress(ticket, (told) => {
       if (this.now) this.now = { ...this.now, done: Math.min(told.done, told.total - 1) };
     });
     try {
       const made = await ocrBook(
-        images.map((i) => i.image!.hash),
+        parts.map((part) => part.item),
         name,
-        referenceOf(notebook, images),
+        referenceOf(notebook, images.length ? images : parts.map((part) => part.snippet)),
         asked,
         ticket,
       );

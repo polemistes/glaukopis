@@ -264,7 +264,7 @@ export function aboutOf(value: unknown): About {
   const v = value as Record<string, unknown>;
   const about: About = {};
   if (WAYS.has(v.way as Way)) about.way = v.way as Way;
-  for (const key of ['program', 'device', 'writer', 'app', 'caption'] as const) {
+  for (const key of ['program', 'device', 'writer', 'app', 'caption', 'readFrom'] as const) {
     const said = str(v[key]);
     if (said) about[key] = said;
   }

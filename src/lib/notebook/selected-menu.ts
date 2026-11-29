@@ -25,7 +25,7 @@ import { outwardItems } from '$lib/files/outward';
 import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
-import { bookMaking, imageSnippetsIn, makeTextOf } from './book.svelte';
+import { bookItemsIn, bookMaking, imageSnippetsIn, makeTextOf } from './book.svelte';
 import { canEditImage, snippetImageEdit } from './edit-image.svelte';
 import type { Notebook } from './model/notebook.svelte';
 import { sourcesToMake } from './out';
@@ -149,7 +149,8 @@ export function selectedMenu(notebook: Notebook, ids: string[], act: Actions): M
       disabled: imageReading.busy || bookMaking.busy,
       action: () => void makeTextOf(notebook, ids),
     });
-  if (stack && imageSnippets)
+  // A PDF of a stack is offered where any snippet in it makes a page: an image, or a text with words.
+  if (stack && bookItemsIn(notebook, [stack]).length)
     items.push({
       label: t('notebook-make-pdf'),
       icon: BookImage,

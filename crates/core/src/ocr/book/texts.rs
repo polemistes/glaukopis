@@ -58,13 +58,18 @@ impl Text {
     }
 }
 
-/// Whether an inline stands for words: not a break, a mark, or a space.
+/// Whether an inline stands for words: not a break, a mark, a space, or what
+/// points out of the text (`without_pointers`), which is not set.
 fn says_something(inline: &Inline) -> bool {
     match inline {
         Inline::Text { text, .. } => !text.trim().is_empty(),
-        Inline::Math { .. } | Inline::Citation { .. } | Inline::CrossRef { .. } => true,
+        Inline::Math { .. } => true,
         Inline::Footnote { content, .. } => content.iter().any(says_something),
-        Inline::Break | Inline::RefMark { .. } | Inline::LineMark { .. } => false,
+        Inline::Citation { .. }
+        | Inline::CrossRef { .. }
+        | Inline::Break
+        | Inline::RefMark { .. }
+        | Inline::LineMark { .. } => false,
     }
 }
 
