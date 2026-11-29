@@ -2212,17 +2212,32 @@ in the list, at the end of the path of a stack opened alone):
   in it, a paragraph to each line, with the image's sources, named as the
   image with *(text)*. Images not yet read are read first. It is one step of
   **Undo**. On images selected it does the same, each text beside its image.
-- **Make a PDF** makes a PDF of the images of the stack in their order, a
-  page each, as large as the image says it is to be printed, else at 300
-  dots to the inch; the images are laid in as they are, a JPEG unchanged.
-  The words in each image are read again and laid unseen under its page, as
-  in a scanned PDF made searchable, so that the PDF can be searched and its
-  words copied. Text snippets in the stack are passed over. A line at the
-  foot of the window says how far it has come, with **Stop**. The PDF goes
-  to Files, named as the stack; where every image has the same source and it
-  is a reference, the PDF is given to that reference. The message says how
-  many pages were made, with **Show**. Where Tesseract is not installed, the
-  PDF is made without the words, and the message says so.
+- **Make a PDF** makes a PDF of the snippets of the stack in their order.
+  An image is a page of its own, as large as the image says it is to be
+  printed, else at 300 dots to the inch; the images are laid in as they are,
+  a JPEG unchanged. The words in each image are read again and laid unseen
+  under its page, as in a scanned PDF made searchable, so that the PDF can
+  be searched and its words copied. A text snippet with words is a page or
+  more, set as a document is set: its name as a heading over its text, the
+  text as it is written, with its bold, italic and lists, and the pictures
+  in it where their files are kept; a citation in it is left out. Each text
+  begins a page of its own, as large as the image page before it in the
+  stack, else the one after it, else A4. These pages have their words in
+  them, and need no reading. A text snippet with no words has no page. A text
+  made by **Make text of it** from an image of the stack has none either: its
+  words are already under the image's page, as they were read, and what was
+  mended in the text does not reach them there. A text read from an image
+  that is not in the stack is a page like any other text. The menu offers
+  **Make a PDF** where any snippet in the stack makes a page, and a stack of
+  text snippets alone makes a PDF too, without Tesseract. A line at the
+  foot of the window says how far it has come, with **Stop**; it counts the
+  images read. The PDF goes to Files, named as the stack; where every image
+  has the same source and it is a reference, the PDF is given to that
+  reference. The message says how many pages were made, of images and texts
+  together, with **Show**. Where Tesseract is not installed, the images'
+  pages are made without the words, and the message says so. A text that
+  cannot be set (Pandoc, which sets it, is not installed) is told as a
+  snippet that could not be made a page.
 
 Images are read as they are: nothing straightens or mends a photograph.
 

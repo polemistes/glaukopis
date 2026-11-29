@@ -105,6 +105,8 @@ The owner: *"If we could somehow semi-automate the process of dividing the pages
 
 ## Stage 6 — a stack's text snippets in its PDF
 
+**Built 2026-11-29, addendum to record 0130**, as proposed below, with these differences: the interface has no American English (its language is *English* alone), so the size is **A4 always** and Letter is not made; each text is a document of its own, set by Pandoc and Typst through the export, and its pages are taken into the book with lopdf; the margins follow the page where it is smaller than A4 and the type does not; a citation or words that point are left out of a text (set alone they print *[reference not found]*); a text that cannot be set (no Pandoc) is told as a snippet that could not be made a page, as an image that cannot be laid in is; a stack of texts alone makes a PDF with no Tesseract and no language; the reading's link to its image is `about.readFrom`, set by *Make text of it*. **Nothing in the notebook keeps where the words of a reading stood** (an image keeps its words as plain text, `HeldFile.text`, without Tesseract's places), so the corrections of a reading do not reach the words under the page: that is later stage 15. The off-screen script `e2e/snippets-book.mjs` is extended and not yet run. What follows is the proposal as it was.
+
 The owner: *"I noticed that the text snippets of the stack did not become part of the pdf. That is unexpected behaviour, and should be fixed."*
 
 - **Every snippet of the stack becomes pages, in its order**: an image a page, as now; a text snippet one page or more, typeset by Typst (`crates/core/src/export/typeset.rs`) in the document's plain look, its name printed as a heading over it as names are printed in a document (the owner's word of 2026-11-25; a name made of the time is the writer's to mend).
@@ -126,6 +128,7 @@ Added on the owner's word of 2026-11-28 ("Add your suggested things in the plan 
 12. **The choices of stage 2 when a PDF is made of a stack**, so that the PDF is small from the first.
 13. **The page labels of the PDF made of a stack**, from the names of its snippets; and the pages of a stack named anew, numbered from a number the writer gives.
 14. **Tables and equations numbered only where Look says so**, as pictures are after stage 1: a table in a novel needs no "Table 1" either.
+15. **A reading laid as corrected, where its words stood**: the PDF of a stack lays the text of a reading, corrections and all, under the page of its image, each word where Tesseract found it. Stage 6 leaves the reading's words out and reads the image anew, so a correction never reaches the PDF. It needs the places kept (Tesseract's TSV, now thrown away when a picture is read into plain text, `HeldFile.text`) with the image, the corrections of the snippet carried over to them word by word (the edit of a word keeps its place; words added, split or joined get the place of their neighbours), and the owner's word of 2026-11-28, "If there is a record of the placement of the words, yes", which this would make true wherever there is a reading.
 
 ## Answered
 

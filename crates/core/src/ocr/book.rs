@@ -173,7 +173,8 @@ pub fn make_book(
     let mut kids: Vec<Object> = Vec::new();
     let mut images: Vec<Laid> = Vec::new();
     let mut texts = 0;
-    let place = place_in(&ctx.work)?;
+    // A directory for what is made on the way, made when something is first made in it.
+    let mut place: Option<tempfile::TempDir> = None;
     for (index, (item, page)) in items.iter().zip(laid_in).enumerate() {
         if stop.load(Ordering::Relaxed) {
             return Err(stopped());
@@ -196,8 +197,12 @@ pub fn make_book(
                 kids.push(Object::Reference(kid));
             }
             (Item::Text(text), _) if text.has_words() => {
-                let made = texts::pdf_of(ctx, text, sizes[index], place.path(), index, stop)
-                    .and_then(|pdf| take_pages(&mut doc, pages_id, &pdf));
+                let made = match &place {
+                    Some(place) => Ok(place),
+                    None => place_in(&ctx.work).map(|made| &*place.insert(made)),
+                }
+                .and_then(|place| texts::pdf_of(ctx, text, sizes[index], place.path(), index, stop))
+                .and_then(|pdf| take_pages(&mut doc, pages_id, &pdf));
                 match made {
                     Ok(taken) => {
                         texts += taken.len();
@@ -242,6 +247,10 @@ pub fn make_book(
             return Ok(Book { pdf, pages: count, texts, read: 0, with_words: false, left_out, failed: Vec::new() });
         }
         Err(e) => return Err(e),
+    };
+    let place = match place {
+        Some(place) => place,
+        None => place_in(&ctx.work)?,
     };
     let dots = images.iter().map(|laid| laid.dots).max().unwrap_or(0);
     let numbers: Vec<usize> = (0..images.len()).collect();
