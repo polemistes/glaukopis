@@ -2504,4 +2504,28 @@ The assistant's proposal, of which nothing is decided:
   assistant would include; and a phone not yet updated says that an update
   is needed and stops synchronizing.
 
+Asked whether the rule is right (loose things move, things of a project are
+copied), whether device, camera and place are left behind in shared and
+exported projects, and whether this goes before the work on Look:
+
+> 1. This sounds good. But I am wondering how you have envisioned seeing a tree or element as a stack, and whether the elements of a part of a project can be put on a surface and be reorganized in place? Will that then be working only on copies of the elements of the project, so it is not possible to move things around in that way for an existing project?
+
+- **The rule sounds good**: what is loose is moved onto a surface, what has
+  a place in another project is copied.
+- **A part of a project is to be reorganized in place on a surface**, not
+  on copies: asked, and the assistant's answer is that it is so.
+
+The assistant's answer, as proposed: the surface is a third view of the
+element in view, of the elements themselves. Each element directly under it
+with nothing under it is a card, and one with elements under it a column,
+its head and then what is under it in the order of the tree, as a stack is
+drawn today; at first they stand in a row in the order of the tree. A card
+moved within a column changes the order, moved to another column it goes
+under that element, moved out onto the open surface it stands directly
+under the element in view: each a change of the project itself, as a drag
+in the outline is, in the same undo. Elements of several parts of one
+project are seen together from the element that holds those parts. Copies
+are made only of what comes from another project. The two other questions
+are not answered yet.
+
 Nothing is built, and no plan is written.
