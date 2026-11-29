@@ -2647,4 +2647,37 @@ The assistant's answer, of which nothing is decided:
 - **Tesseract**: the unknown is gone. The assistant has not read the
   owner's other app, which is another project, and asks which it is.
 
-Nothing is built, and no plan is written yet.
+And then:
+
+> Make the plan. I think we should have two android apps. One called Glaukopis, which is the almost full app, and one called Glaukopis snippets, which only collects and sends, as we discussed. Let both be part of the plan, but the full Glaukopis Android app should be the very last part of the plan. Make the plan so it can be built by an Opus session.
+
+> By the way the app using tesseract is called oikonomos. You can look inside, but don't touch anything there.
+
+- **Two apps for Android**: *Glaukopis*, the almost full app, and
+  *Glaukopis snippets*, which only collects and sends.
+- **Both are in the plan, and the full app is the very last part of it.**
+- **The plan is written so that an Opus session can build it.**
+- **oikonomos may be read, and nothing in it is touched.** What was found
+  there: Tesseract is the library Tesseract4Android, used in the app's own
+  process, and what is fetched when it is needed is the language models,
+  each checked against a pinned checksum.
+
+The plan is `docs/plans/a-general-writing-program.md`: nineteen stages in
+five parts. Look that shows what a document has, a plain page and tables
+numbered by choice, and the citations of the two engines measured; then
+elements everywhere (what an element remembers, the surface as a view,
+Snippets on elements, *Glaukopis snippets*, between the trees, Snippets'
+tools on any element, the source information at sharing and export); then
+one chain of document types, one form and Look by the thing pointed at;
+then the core's own writer for Typst, arrangements, what was made several
+times, and the presentation; then the interface by finger and on a narrow
+screen, and last *Glaukopis* for Android. It says what the owner decided,
+what the assistant proposed and the owner has not confirmed, and what each
+stage would lose of what is there. Three things in it differ from what the
+assistant had said earlier in the day: two texts side by side and a row of
+figures stay blocks of the text, since that they stand together is content;
+*Glaukopis snippets* holds no document of Snippets and sends through an
+inbox of the home, a map of the home document; and the phone gets no page
+of its own on elements, since the collector takes its place and the full
+app is the application itself. The plan of the presentation is marked as
+taken into it. Nothing is built.
