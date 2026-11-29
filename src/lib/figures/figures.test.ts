@@ -185,7 +185,7 @@ describe('figures and formulas in the text', () => {
     expect(blocks[1]).toMatchObject({
       file: HASH,
       width: 50,
-      numbered: true,
+      numbered: null,
       alt: 'A vase',
       caption: [],
     });

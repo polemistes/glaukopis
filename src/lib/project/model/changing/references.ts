@@ -65,7 +65,6 @@ export const referenceChanges = {
       figure.setAttribute('name', picture.name);
       figure.setAttribute('alt', picture.alt ?? '');
       figure.setAttribute('width', width as unknown as string);
-      figure.setAttribute('numbered', true as unknown as string);
       // What is said of the figure is the document's own, and begins empty.
       body.insert(at, [figure]);
     });

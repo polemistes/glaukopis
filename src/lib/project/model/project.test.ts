@@ -1343,3 +1343,16 @@ describe('what a document sets otherwise than its template', () => {
     });
   });
 });
+
+describe('a picture dropped on an element', () => {
+  it('is numbered as the document says: nothing is set of it', () => {
+    const { p, root } = project();
+    p.addFigure(root, { hash: 'a'.repeat(64), extension: 'png', name: 'Owl.png' });
+    const figure = p
+      .fragment(root, 'body')!
+      .toArray()
+      .find((n) => n instanceof Y.XmlElement && n.nodeName === 'figure') as Y.XmlElement;
+    expect(figure.getAttribute('file')).toBe('a'.repeat(64));
+    expect(figure.getAttribute('numbered')).toBeUndefined();
+  });
+});
