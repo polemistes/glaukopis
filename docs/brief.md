@@ -2556,4 +2556,55 @@ behind. Three things it added, not decided:
 - One question, all or nothing, with *does not follow* as the answer that
   stands unless the other is chosen.
 
-Nothing is built, and no plan is written.
+Asked whether this goes before the work on Look or after:
+
+> We will do it all, so make the most sensible order of it. Make the plan.
+
+- **All of it is to be done**: the look of a document made simple (one
+  chain, one form, Look showing what the document has), arrangements with
+  the presentation, snippets and stacks as elements with the surface as a
+  view, what an element remembers, and the question at sharing and export.
+- **The order is the assistant's to make**, the most sensible one.
+- **A plan is to be written.**
+
+And, before the plan was begun:
+
+> Sorry, one more thing before making the full plan. We have to rethink the android app. It does not really make sense for it to sync snippets as it does now. Either it just sends what is collected, with an option to hold or not hold what it has collected, or we must go much further in what the app does. How diffcult would it be to make it a Glaukopis viewer, with access to the projects, with the ability to navigate in the different views, and even make the document preview? And even further than that, how hard would it be to make an actual full Glaukopis version for Android?
+
+- **The app for Android is to be thought through again**: as it is, holding
+  and showing the snippets, it makes little sense. Either it only sends what
+  is collected, holding it or not as the writer chooses, or it does much
+  more.
+- **Asked, not decided**: how hard a viewer of the projects would be, with
+  the views navigated and the document's pages made; and how hard a full
+  Glaukopis for Android.
+
+The assistant's answer, of which nothing is decided:
+
+- **The rebuilding of Snippets on elements changes it**: the phone's page
+  must be made anew on elements whatever is chosen, and a page that shows a
+  tree of elements as rows and an element's text in the editor is such a
+  page for any project.
+- **Sends only**: small. What is collected is sent as changes of its own,
+  which are taken in without the phone holding the document.
+- **Projects listed, navigated, their texts read and written**: moderate,
+  mostly in the synchronization: a project is fetched when it is opened,
+  with its pictures, as the plan of the app foresaw.
+- **The diagram and the surface by finger**: the view that pans and zooms
+  knows the wheel and dragging and has no zoom by two fingers; menus are by
+  the right button; moderate to read and navigate, larger to change things.
+- **The pages are the one hard point**: Typst is compiled in, but the
+  document is written for it by Pandoc, a program of its own, which is large
+  and not known to run on Android. A trial first. Should it not run, a
+  writer for Typst and a handling of citations of the core's own would be
+  needed, which the assistant would not make for the phone alone.
+- **A full Glaukopis on a phone is advised against**: a second interface
+  for everything, and every later change made twice. On a tablet with a
+  keyboard the interface nearly fits, and what lacks is the programs,
+  printing and memory; to be weighed after the viewer.
+- **Proposed for the plan**: one app that grows, with a setting of what the
+  device takes (nothing, Snippets, or Snippets and the projects opened on
+  it); the phone's page as a tree in rows from the start; then the diagram
+  and the surface read by finger; the pages decided after the trial.
+
+Nothing is built, and no plan is written yet.
