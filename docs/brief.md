@@ -2337,3 +2337,78 @@ And, after the first building of stage 1, of a rule that had not stuck:
   `CLAUDE.md`. Only what would corrupt old data is told.
 - **A picture's number is a choice of three**, as first proposed.
 - **A thesis is an academic text**, and numbers its pictures.
+
+## 2026-11-29 — a general writing program, and what hangs on from the first idea
+
+Asked as an assessment, to be thought over and answered, with nothing to be
+built:
+
+> Glaukopis is now functioning quite well, but some decisions made early in development is making it unnecessary cluncy to use. The first idea was that it should be used mainly for creating academic texts, but this is no longer the case. It is a program for making any kind of text. It should still be a great program for making academic texts, but it should not be built around that function. It is a general purpase writing program. For example the idea that images and tables etc. should always be numbered was one thing that was lingering from old abandoned ideas. It is partly fixed now. I would like you to make an assessment of how we can get rid of the feeling that old abandoned ideas are hanging on to how Glaukopis words, making it more complex and more clunky than necessary. I have a couple of reflexions and wishes. I want to keep the clear separation between content and presentation, so we write text with markup that is styled according to document type etc. But the way things work now is too inflexible and at the same time it is complicated and obscure. As it is now, it would take weeks of learning for a user to even start to understand how they can get a document to look the way they want, and even then there are a lot of limitations. For example, I have been planning to make a new document type for presentations. Then you suggested to make a whole new infrastructure for that, seening that the present document type and look system cannot accomodate presentations in a good way now. I think that is the wrong approach. If the document type and look system cannot accomodate presentations, we need to refine the system, not make a new one beside the old. An idea would be to add the ability to place elements around on a page. We have been dicussing different forms of boxes. We could have a set of predefined arrangements of elements, like a portrait page with a headline and three boxes under, or two boxes, or one box, or six boxes in two rows. I mean not so different from the different layouts you can choose from in Powerpoint or Libreoffice Presenter. It should be easy to make one's own arrangements. There could be a choice of whether the content that flows over is just not shown, or if the content is made smaller to fit. I have also introduced a new type of thing which we first called the notebook and not it is snippets. In that system we can make stacks, which now are basicly the same as elements. We have also just discussed how we can make stacks actually be elements, which is not so difficult. The snippet, surface and stack system would then just be a very practical way of collecting and sorting things that we eventually want to go into a map. You said the stacks had to become projects for this to work. Are you sure. Is it impossible to have elements that have not yet been put into a project? So, I want you to reflect on all of this, and think how we can make things more seamless and streamlined. Make it much simpler to make things look how one wants, and at the same time make it more flexible. I know these two last wishes go against each other, but my gut feeling is that we have a lot to go on, both in flexibility and useability. So contemplate all of this and tell me what you think.
+
+What the owner says in it:
+
+- **Glaukopis is a general purpose writing program.** It is still to be a
+  great program for academic texts, and it is not built around them.
+- **Content and presentation stay apart**: text with markup, styled by what
+  the document is.
+- **How a document is made to look is too inflexible, and at the same time
+  complicated and obscure.** It is to be much simpler, and more flexible.
+- **Where the document types and Look cannot hold a new kind of document,
+  they are refined.** No second system is made beside them. The presentation
+  is the case.
+- **An idea, for the pages**: what a page holds is placed by an arrangement,
+  chosen from a set that comes with the program (a headline with three boxes
+  under it, or two, or one, or six in two rows), and one's own are easy to
+  make; of what a box cannot hold, a choice between not shown and made
+  smaller to fit.
+- **Stacks are to be elements**, and Snippets a way of collecting and sorting
+  what is to go into a map. Asked: whether elements cannot be outside a
+  project.
+
+The assistant read the brief, the plan for presentations, the guide on
+document types and Look, and the code of the looks, the types, the elements
+and the stacks. Its answer, of which nothing is decided:
+
+- **What hangs on.** A new document is set as a journal manuscript (Times
+  New Roman 12 point, double-spaced, Chicago's notes and bibliography), and
+  36 of the 43 looks are journals, publishers and style guides. A look is
+  modelled on a publisher's style sheet: about a hundred settings, all there
+  for every document, in ten parts of Look. Every document type has
+  requirements and a checklist. Tables are numbered unless each is told
+  otherwise. The window is built round the reference library, with Snippets
+  and Files inside it. What stands side by side was made three times
+  (columns, two texts side by side, a row of figures). A heading cannot have
+  a font or a colour of its own, while how a piece of text looks is
+  described in at least six different forms.
+- **One chain.** A document type is the only named thing, and a look is no
+  longer chosen by itself: a type says what it changes of the type it is
+  based on, a document of its type, an element of its document.
+- **One form for how anything looks**: text, each level of heading, a
+  quotation, a caption, a note, the title, the page number, each with the
+  same few settings.
+- **Look shows what the document has, and the thing pointed at.**
+- **A page has an arrangement**, as the owner proposes: boxes, each saying
+  what it holds and what happens when that is too much (runs on, is not
+  shown, is made smaller to fit); the ordinary page is the arrangement of
+  one box that runs on. Columns, texts side by side, the row of figures, the
+  header and the footer, the title page and a picture that fills its page
+  are then arrangements, and a presentation is a document type whose
+  elements are pages. What an element holds goes into the boxes in order:
+  the pieces of its text, divided by the break there is, then the elements
+  under it. One's own arrangement is made by splitting a box and dragging
+  the divide; placing freely is later.
+- **Stacks need not become projects, and elements can be outside one.** The
+  tree of elements is freed of the project as the editor was when Snippets
+  came, and the document of Snippets holds elements as a project's does. The
+  assistant would have a snippet be an element too, with one thing in it and
+  what is known of where it came from, so that going into a map is a move
+  and loses nothing.
+- **The order it proposes**: Look showing what the document has, a plain
+  page for a new document and tables numbered by choice; then one chain and
+  one form; then arrangements, with the presentation as their first type and
+  its plan written anew; then Snippets on elements.
+- **Told, as the standing rule asks**: what documents have changed in Look
+  and the document types of the writer's own are kept in the present shape,
+  and would be lost without a conversion.
+
+Nothing is built, and no plan is written.
