@@ -66,6 +66,7 @@ core-sharing-home-files-full = There is not room for the file: the files that ar
 core-sharing-picture-too-large = { $host } does not take an image as large as this.
 core-sharing-picture-larger = An image is larger than { $host } takes ({ $most } MB at the most), and does not reach the others.
 core-sharing-picture-not-sent = An image could not be sent: { $error }.
+core-sharing-picture-says = An image that says where, when or with what it was made was not sent: { $name }.
 core-sharing-picture-not-fetched = An image could not be fetched: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
 core-sharing-picture-not-as-listed = An image { $host } gave is not the one it listed: it was damaged on its way or where it is kept.

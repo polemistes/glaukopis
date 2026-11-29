@@ -665,10 +665,16 @@ pub fn files_take_in_for_figure(state: State<'_, AppState>, path: PathBuf) -> Co
 }
 
 /// Sends the images of a project that the server lacks and fetches those
-/// that are lacking here. `used` are the images of its figures. Nothing is
+/// that are lacking here. `used` are the images of its figures; with
+/// `plain`, one that says something of itself is not sent. Nothing is
 /// done for a project that is not shared.
 #[tauri::command(async)]
-pub fn files_sync(state: State<'_, AppState>, id: String, used: Vec<Used>) -> CommandResult<Synced> {
+pub fn files_sync(
+    state: State<'_, AppState>,
+    id: String,
+    used: Vec<Used>,
+    plain: Option<bool>,
+) -> CommandResult<Synced> {
     // A project that is not shared, or no longer there, has nothing to
     // bring together; one whose sharing or token cannot be read fails, lest
     // its figures stop being brought together without a word.
@@ -679,6 +685,10 @@ pub fn files_sync(state: State<'_, AppState>, id: String, used: Vec<Used>) -> Co
     };
     let client = state.client();
     let remote = Remote::new(&client, &sharing.server)?;
+    // Where what a picture says of itself does not go to the others, no picture that says something is sent (record 0148).
+    if plain.unwrap_or(false) {
+        return Ok(remote.sync_plain_pictures(&sharing.room, &token, state.library_lock(), &used)?);
+    }
     Ok(remote.sync_pictures(&sharing.room, &token, state.library_lock(), &used)?)
 }
 

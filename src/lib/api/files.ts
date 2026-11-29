@@ -399,8 +399,9 @@ export const filesAddImage = (name: string, content: string, folder: string | nu
 export const filesTakeInForFigure = (path: string) =>
   call<FileView>('files_take_in_for_figure', { path });
 /** For the shared project with this id: sends what the server lacks of `used`, fetches what is lacking here. */
-export const filesSync = (id: string, used: UsedPicture[]) =>
-  call<Synced>('files_sync', { id, used });
+/** With `plain`, no picture that says something of itself is sent (record 0148). */
+export const filesSync = (id: string, used: UsedPicture[], plain = false) =>
+  call<Synced>('files_sync', { id, used, plain });
 
 /** Listens to how far the work on files with a ticket has come. Gives what ends the listening. */
 export async function onFilesProgress(

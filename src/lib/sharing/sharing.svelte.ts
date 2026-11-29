@@ -32,6 +32,11 @@ export class ProjectSharing {
     return this.sharing !== null;
   }
 
+  /** Whether where things came from goes to the others (record 0148). */
+  get whence(): boolean {
+    return !this.#project.whenceHere;
+  }
+
   /** The others who have the project open. */
   get others() {
     return this.#project.others;
@@ -84,6 +89,9 @@ export class ProjectSharing {
     this.connection = null;
     this.sharing = null;
     this.#project.present(null);
+    // Shared no more, it is the writer's own again: where things came from
+    // goes back into it, as it was before it was shared.
+    if (this.#project.whenceHere || this.#project.kept) this.#project.putBack();
   }
 
   async #onEnded(why: Ending) {
@@ -96,14 +104,35 @@ export class ProjectSharing {
     }
   }
 
-  /** Puts the project on a server. */
-  async publish(server: string, password: string | null) {
+  /**
+   * Puts the project on a server. Where `whence` is false, where things
+   * came from does not go to the others: it is taken out first and kept
+   * here (record 0148).
+   */
+  async publish(server: string, password: string | null, whence = false) {
+    this.#whence(whence);
     // What is on the server is what is on disk here, in case another joins at once.
     await this.#project.snapshot();
     const info = await sharingPublish(this.#id, server, password);
     projects.put(info);
     settings.set('server', info.sharing?.server ?? server);
     if (info.sharing) this.#begin(info.sharing);
+  }
+
+  /**
+   * Whether where things came from goes to the others: the owner's to
+   * change while it is shared. Turned on, what was kept here goes into the
+   * project; turned off, it is taken out, and what the others have
+   * received is not taken back.
+   */
+  setWhence(whence: boolean) {
+    this.#whence(whence);
+  }
+
+  #whence(whence: boolean) {
+    const p = this.#project;
+    if (whence && (p.whenceHere || p.kept)) p.putBack();
+    else if (!whence && !p.whenceHere) p.takeOut();
   }
 
   /**

@@ -43,6 +43,8 @@
   let server = $state(settings.value.server ?? '');
   let name = $state(settings.value.displayName ?? '');
   let password = $state('');
+  /** Whether where things came from goes to the others: not, where nothing else is chosen (record 0148). */
+  let whence = $state(false);
   let found = $state<ServerInfo | null>(null);
   let problem = $state<string | null>(null);
   let wrongPassword = $state<string | null>(null);
@@ -70,7 +72,7 @@
       if (!info) return;
       if (info.passwordRequired && !password) return;
       if (name.trim()) settings.set('displayName', name.trim());
-      await shared.publish(info.server, info.passwordRequired ? password : null);
+      await shared.publish(info.server, info.passwordRequired ? password : null, whence);
       password = '';
       await refresh();
     } catch (error) {
@@ -250,6 +252,29 @@
     apart(t('sharing-invite-hint', { join: PLACE, expires: fresh ? expires(fresh) : '' })),
   );
 
+  /** The owner changes whether where things came from goes to the others: asked first. */
+  async function changeWhence(event: Event) {
+    const box = event.currentTarget as HTMLInputElement;
+    const on = box.checked;
+    // Shown as it is until the answer is given.
+    box.checked = !on;
+    const ok = await confirm(
+      on
+        ? {
+            title: t('sharing-whence-on-title'),
+            message: t('sharing-whence-on'),
+            confirm: t('sharing-whence-on-confirm'),
+          }
+        : {
+            title: t('sharing-whence-off-title'),
+            message: t('sharing-whence-off'),
+            confirm: t('sharing-whence-off-confirm'),
+          },
+    );
+    if (ok) shared.setWhence(on);
+    box.checked = shared.whence;
+  }
+
   function commitName() {
     const clean = name.trim();
     if (clean === (settings.value.displayName ?? '')) return;
@@ -316,6 +341,10 @@
         hint={t('sharing-your-name-hint')}
         placeholder={t('sharing-your-name-placeholder')}
       />
+      <label class="check" data-whence>
+        <input type="checkbox" bind:checked={whence} />
+        <span>{t('sharing-whence')}</span>
+      </label>
     </form>
   {:else}
     <div class="shared">
@@ -338,6 +367,16 @@
           {t('sharing-offline')}
         {/if}
       </div>
+
+      <label class="check" data-whence>
+        <input
+          type="checkbox"
+          checked={shared.whence}
+          disabled={!owner}
+          onchange={(e) => void changeWhence(e)}
+        />
+        <span>{t('sharing-whence')}</span>
+      </label>
 
       {#if owner}
         <section>
@@ -502,6 +541,21 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+  .check {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .check:has(input:disabled) {
+    cursor: default;
+  }
+  .check input {
+    accent-color: var(--accent);
+    margin: 0;
   }
   .lead {
     color: var(--ink-2);

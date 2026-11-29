@@ -134,6 +134,12 @@ class Pictures {
   /** The project that is open, if one is, and what it uses. */
   #project: string | null = null;
   #used: () => UsedPicture[] = () => [];
+  /**
+   * Done before the pictures are sent: where what they say of themselves
+   * does not go to the others, each is given a copy without it, and true is
+   * given, so that the core sends none that says something (record 0148).
+   */
+  #plain: () => Promise<boolean> = async () => false;
   /** Whether the project is shared, so that images can come from elsewhere. */
   shared = false;
 
@@ -344,7 +350,12 @@ class Pictures {
    * Says which project is open, and how to ask what pictures it uses: those
    * are what is sent to the others when the project is shared.
    */
-  open(project: string | null, used: () => UsedPicture[] = () => []) {
+  open(
+    project: string | null,
+    used: () => UsedPicture[] = () => [],
+    plain: () => Promise<boolean> = async () => false,
+  ) {
+    this.#plain = plain;
     if (project === this.#project) {
       this.#used = used;
       return;
@@ -373,7 +384,9 @@ class Pictures {
       do {
         this.#again = false;
         try {
-          const done = await filesSync(project, this.#used());
+          const plain = await this.#plain();
+          if (project !== this.#project) return;
+          const done = await filesSync(project, this.#used(), plain);
           if (project !== this.#project) return;
           for (const problem of done.problems) {
             if (this.#said.has(problem)) continue;

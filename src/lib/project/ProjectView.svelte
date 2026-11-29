@@ -61,6 +61,7 @@
   import FoundPanel from '$lib/found/FoundPanel.svelte';
   import { countFound } from '$lib/found/gather';
   import { PictureSync, pictureSet } from './shared-pictures';
+  import { plainPictures } from '$lib/pictures/plain';
   import type { Entry } from '$lib/found/going.svelte';
   import { revealFound } from '$lib/found/reveal';
   import { pictures } from '$lib/figures/pictures.svelte';
@@ -599,7 +600,16 @@
     if (!p || !id) return;
     untrack(() => {
       if (pictures.project === id) return;
-      pictures.open(id, () => p.usedPictures());
+      pictures.open(
+        id,
+        () => p.usedPictures(),
+        // Where what pictures say of themselves stays here, each is given a copy without it first.
+        async () => {
+          if (!p.whenceHere) return false;
+          await plainPictures(p);
+          return true;
+        },
+      );
     });
   });
 

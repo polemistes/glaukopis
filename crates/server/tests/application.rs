@@ -153,3 +153,68 @@ async fn the_pictures_of_a_project_are_brought_to_be_the_same() {
     let _ = stop.send(());
     tokio::time::timeout(Duration::from_secs(10), serving).await.unwrap().unwrap().unwrap();
 }
+
+/// The PNG of four points by three with a text in it that says who made it, before its end.
+fn png_that_says(who: &str) -> Vec<u8> {
+    fn crc(bytes: &[u8]) -> u32 {
+        let mut c = 0xffff_ffffu32;
+        for b in bytes {
+            c ^= u32::from(*b);
+            for _ in 0..8 {
+                c = if c & 1 == 1 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
+            }
+        }
+        !c
+    }
+    let text = [b"tEXt".as_slice(), b"Author\0", who.as_bytes()].concat();
+    let mut chunk = ((text.len() - 4) as u32).to_be_bytes().to_vec();
+    chunk.extend_from_slice(&text);
+    chunk.extend_from_slice(&crc(&text).to_be_bytes());
+    let end = PNG.len() - 12;
+    [&PNG[..end], &chunk, &PNG[end..]].concat()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_picture_that_says_something_of_itself_is_not_sent_where_that_does_not_follow() {
+    let tmp = tempfile::tempdir().unwrap();
+    let server = Server::open(Config::new(tmp.path().join("server"))).unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let (stop, stopped) = oneshot::channel::<()>();
+    let serving = tokio::spawn(serve(server, listener, async {
+        let _ = stopped.await;
+    }));
+
+    let root = tmp.path().to_owned();
+    tokio::task::spawn_blocking(move || {
+        let client = Client::new();
+        let remote = Remote::new(&client, &address).unwrap();
+        let owner = remote.publish(ROOM, "Wrath", None).unwrap();
+        let hers = Mutex::new(Library::open_at(&root.join("hers")).unwrap());
+        let add = |name: &str, bytes: &[u8]| -> FileView {
+            hers.lock().unwrap().add_image(name, bytes, None, None).unwrap().0
+        };
+        let says = add("says.png", &png_that_says("Ada Lovelace"));
+        let plain = add("plain.png", &PNG);
+        let used = [&says, &plain]
+            .map(|f| Used { hash: f.hash.clone(), extension: "png".into(), name: f.name.clone() })
+            .to_vec();
+
+        let done = remote.sync_plain_pictures(ROOM, &owner, &hers, &used).unwrap();
+        assert_eq!(done.sent, 1, "{:?}", done.problems);
+        assert!(done.problems.iter().any(|p| p.contains("says.png")), "{:?}", done.problems);
+        let (there, _) = remote.files(ROOM, &owner).unwrap();
+        assert_eq!(there.iter().map(|f| f.hash.as_str()).collect::<Vec<_>>(), [plain.hash.as_str()]);
+
+        // Its copy without what it says is the picture that says nothing, and is with the others.
+        let copy = glaukopis_core::library::without_details_copy(&hers, &says.hash).unwrap();
+        assert_eq!(copy.hash, plain.hash);
+        let sent = remote.fetch_file(ROOM, &owner, &copy.hash).unwrap();
+        assert!(!sent.windows(12).any(|w| w == b"Ada Lovelace"));
+    })
+    .await
+    .unwrap();
+
+    let _ = stop.send(());
+    tokio::time::timeout(Duration::from_secs(10), serving).await.unwrap().unwrap().unwrap();
+}

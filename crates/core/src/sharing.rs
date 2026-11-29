@@ -629,7 +629,21 @@ impl Remote<'_> {
     /// from being seen to. The library is held only while one is looked up
     /// or kept, never while one is sent or fetched.
     pub fn sync_pictures(&self, room: &str, token: &str, images: &impl KeepImages, used: &[Used]) -> Result<Synced> {
-        self.sync_pictures_in(&Self::room_path(room), token, images, used)
+        self.sync_pictures_in(&Self::room_path(room), token, images, used, false)
+    }
+
+    /// As `sync_pictures`, for a project where what a picture says of
+    /// itself does not go to the others (record 0148): a picture that says
+    /// something is not sent. The interface gives each picture a copy that
+    /// says nothing before it asks; this holds where it could not.
+    pub fn sync_plain_pictures(
+        &self,
+        room: &str,
+        token: &str,
+        images: &impl KeepImages,
+        used: &[Used],
+    ) -> Result<Synced> {
+        self.sync_pictures_in(&Self::room_path(room), token, images, used, true)
     }
 
     /// As `sync_pictures`, with a store of the server by its path (see
@@ -641,6 +655,7 @@ impl Remote<'_> {
         token: &str,
         images: &impl KeepImages,
         used: &[Used],
+        plain: bool,
     ) -> Result<Synced> {
         let (there, most) = self.files_in(store, token)?;
         let mut done = Synced::default();
@@ -668,9 +683,22 @@ impl Remote<'_> {
                 say(tr!("core-sharing-picture-larger", host = net::host(&self.server), most = most >> 20));
                 continue;
             }
-            let sending = std::fs::read(&path)
-                .map_err(|e| Error::io(tr!("io-reading", path = &path), e))
-                .and_then(|content| self.send_file_in(store, token, &picture.hash, &content));
+            let content = match std::fs::read(&path) {
+                Ok(content) => content,
+                Err(e) => {
+                    say(tr!(
+                        "core-sharing-picture-not-sent",
+                        error = Error::io(tr!("io-reading", path = &path), e).to_string()
+                    ));
+                    continue;
+                }
+            };
+            // What cannot be read as a picture says nothing that is known to be taken out of it.
+            if plain && figures::without_details(&content).is_ok_and(|said| said != content) {
+                say(tr!("core-sharing-picture-says", name = shown(&picture.name, &picture.hash)));
+                continue;
+            }
+            let sending = self.send_file_in(store, token, &picture.hash, &content);
             match sending {
                 Ok(()) => done.sent += 1,
                 Err(Error::Refused { message, .. }) => say(message),
@@ -713,6 +741,11 @@ impl Remote<'_> {
         done.problems = problems;
         Ok(done)
     }
+}
+
+/// What a picture is called in what is said of it: its name in the project, else its hash, shortened.
+fn shown(name: &str, hash: &str) -> String {
+    if name.trim().is_empty() { hash.chars().take(12).collect() } else { name.trim().to_owned() }
 }
 
 fn not_a_server(host: &str) -> Error {

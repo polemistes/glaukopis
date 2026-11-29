@@ -4,10 +4,12 @@
  * These are methods of `Project`, which takes them in (see there).
  */
 
-import { nowIso, RECORD } from '../origins';
+import * as Y from 'yjs';
+import { nowIso, RECORD, WHENCE } from '../origins';
 import type { Project } from '../project.svelte';
 import { plain } from '../sources';
 import type { HeldFile, StoredFile } from '../files';
+import type { ElementPicture } from './things';
 
 /** What a file is held with: a file held already keeps when it was taken, and what it says where nothing new is given. */
 export interface FileToHold {
@@ -76,6 +78,47 @@ export const fileChanges = {
           text,
         });
     this.transact(() => this.yFiles.set(hash, kept), RECORD);
+  },
+
+  /**
+   * Every figure of the project that shows the picture `from` shows `to`
+   * in its place, by a change that is not undone: a copy of it without what
+   * it says of itself, where that does not go to the others (record 0148).
+   * What is known of the file follows it. Gives how many figures changed.
+   */
+  swapPicture(this: Project, from: string, to: ElementPicture): number {
+    if (!from || !to.hash || from === to.hash) return 0;
+    const figures: Y.XmlElement[] = [];
+    for (const n of this.yNodes.values()) {
+      const body = n.get('body');
+      if (!(body instanceof Y.XmlFragment)) continue;
+      for (const found of body.createTreeWalker(
+        (e) =>
+          e instanceof Y.XmlElement && e.nodeName === 'figure' && e.getAttribute('file') === from,
+      ))
+        figures.push(found as Y.XmlElement);
+    }
+    if (!figures.length) return 0;
+    const was = this.files.get(from);
+    this.transact(() => {
+      if (was)
+        this.holdFile(
+          {
+            hash: to.hash,
+            name: to.name,
+            extension: to.extension,
+            madeFrom: from,
+            ...(was.text !== undefined ? { text: was.text } : {}),
+          },
+          was.source,
+        );
+      for (const figure of figures) {
+        figure.setAttribute('file', to.hash);
+        figure.setAttribute('extension', to.extension);
+        figure.setAttribute('name', to.name);
+      }
+    }, WHENCE);
+    return figures.length;
   },
 
   /** Enters files the texts hold that the project does not know of: with no source, saved and not undone. Gives those entered. */
