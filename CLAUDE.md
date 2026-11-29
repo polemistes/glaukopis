@@ -5,8 +5,9 @@ elements, read as a diagram, as text and as the finished document, with a
 library of references, files and pictures beside it, and a notebook, outside
 all projects, where anything that turns up is collected as snippets. It is made with Tauri 2
 on the system's web view, a Rust core with no Tauri in it, Svelte 5 with
-runes, TypeScript, ProseMirror for the text and Yjs for the project. Pandoc,
-Typst and Tesseract are used as installed programs. GPL-3.0-or-later.
+runes, TypeScript, ProseMirror for the text and Yjs for the project. Typst
+is compiled into the core; Pandoc and Tesseract are used as installed
+programs. GPL-3.0-or-later.
 
 This file is the map. Read it, then the code of the part you change. The
 records are history, not a map: read the one your work touches, not the rest.

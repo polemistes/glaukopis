@@ -243,7 +243,7 @@ export const defaultSettings: Settings = {
   person: null,
   server: null,
   defaultStyle: 'chicago-notes-bibliography',
-  defaultFormat: 'manuscript',
+  defaultFormat: 'reading',
   defaultTemplate: 'plain',
   found: { years: false, named: false, notes: false, atOnce: true, goThrough: true, inNotes: '' },
   spelling: true,

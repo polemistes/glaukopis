@@ -140,9 +140,9 @@ try {
      return Array.from(through.children).map((e) => e.dataset.part ?? (e.matches('.whole') ? 'whole' : e.matches('.search') ? 'search' : e.matches('.first') ? 'first' : e.matches('.chips') ? 'chips' : e.tagName.toLowerCase()));`,
   );
   check(
-    'then the search, the first rows, the chips, and the parts from the page inwards, with the parts and the document type last',
+    'then the search, the first rows, the chips, and the parts from the page inwards that a document of plain words has, with the parts and the document type last, and Show everything at the foot',
     JSON.stringify(order.filter((o) => o !== 'p')) ===
-      JSON.stringify(['whole', 'search', 'first', 'chips', 'page', 'type', 'paragraphs', 'headings', 'numbers', 'notes', 'figures', 'front', 'contents', 'document-type']),
+      JSON.stringify(['whole', 'search', 'first', 'chips', 'page', 'type', 'paragraphs', 'headings', 'contents', 'document-type', 'label']),
     order.join(' '),
   );
   const first = await app.exec(
@@ -154,6 +154,7 @@ try {
       JSON.stringify(['Font', 'Type size', 'Line spacing', 'Page size', 'Pages are numbered', 'Headings are numbered']),
     first.join(' | '),
   );
+  await app.lookEverything(true);
   check(
     'where the look is taken from and the reference style are chosen in Look, the style under the notes, the look under Document type',
     (await app.lookChosen('Look taken from')) === '' &&
@@ -162,11 +163,12 @@ try {
       (await app.exists('.side .look .part[data-part="document-type"] select[data-taken-from]')),
   );
   check(
-    'the first choice of the look names it with where it is from',
-    (await app.exec(`return document.querySelector('.side .look select[data-taken-from] option')?.textContent.trim()`)) === 'Manuscript, your default',
+    'the first choice of the look names it with where it is from: the plain page, which a new document has',
+    (await app.exec(`return document.querySelector('.side .look select[data-taken-from] option')?.textContent.trim()`)) === 'Plain, your default',
     await app.exec(`return document.querySelector('.side .look select[data-taken-from] option')?.textContent.trim()`),
   );
   await app.screenshot('look-1-panel');
+  await app.lookEverything(false);
 
   // --- A setting found by its words, changed, and said so ---
   await app.type('.side .look .search input', 'font');
@@ -302,7 +304,7 @@ try {
   check(
     'the changes are saved in a document type of one’s own, made from the plain document, its pages based on the look it had',
     keptType?.group === 'own' && keptType?.basedOn === 'plain' &&
-      kept?.kinds?.quote?.italic === true && kept?.basedOn === 'manuscript' && kept?.kind === 'own',
+      kept?.kinds?.quote?.italic === true && kept?.basedOn === 'reading' && kept?.kind === 'own',
     JSON.stringify({ type: keptType?.layout, quote: kept?.kinds?.quote }),
   );
   check('which the document has, with no changes of its own', top.what === 'Mine' && top.changes === 0, JSON.stringify(top));
@@ -330,7 +332,7 @@ try {
   await sleep(300);
   await app.screenshot('look-6-footer');
   await app.lookWrite('On the pages where a chapter or a part begins too', false);
-  check('the footer kept off the openers and the blank pages', await typstHas(/if gk-blank\(at\) or gk-on\(<gk-opener>, at\) \{ none \}/));
+  check('the footer kept off the openers and the blank pages', await typstHas(/if gk-blank\(at\)( or at == 1)? or gk-on\(<gk-opener>, at\) \{ none \}/));
   await app.lookSection('Headings');
   check('a level begins in the text, on a new page or on a right-hand page', (await app.lookChoose('Placement', 'right-page')) === true);
   check('and the level says so', (await app.exec(`return document.querySelector('.side .look details.level[data-level="1"] .said')?.textContent ?? ''`)).includes('on a right-hand page'));

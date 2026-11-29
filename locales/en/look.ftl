@@ -22,6 +22,8 @@ look-reset = Reset
 look-search = Find a setting: font, margins, page numbers…
 look-search-nothing = No setting has these words.
 look-sections = Parts of the look
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = Show everything
 
 look-section-page = Page
 look-section-type = Type

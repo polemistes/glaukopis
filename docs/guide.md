@@ -3617,8 +3617,10 @@ they cite are chosen under *Settings* › *New documents*, as **Default
 document type**, **Default look** and **Default citation style**; each may
 be **From the document type**, so that a new document is a plain
 document, and a document type that brings no look or citation style of its
-own has those Glaukopis begins with, the Manuscript look and Chicago's notes
-and bibliography.
+own has those Glaukopis begins with, the Plain look (Libertinus Serif at
+11.5 points, close spacing) and Chicago's notes and bibliography. Whoever
+sends a manuscript chooses *Manuscript*, with its double spacing, or the
+look of the publisher.
 
 A document type holds what a document consists of and how its pages look.
 The reference style, how citations and the bibliography are written, is
@@ -3934,7 +3936,17 @@ is, the **reference style**. Each of them is also in its part below, where
 it says and sets the same.
 
 The parts follow one after another, in the order of the page from the
-outside in, each under its heading. Where a part sets something the page
+outside in, each under its heading. Look shows the parts of what the
+document has, and not the others: **Page**, **Type**, **Paragraphs**,
+**Headings**, **Parts** and **Document type** are always there; **Line
+numbers** where lines are numbered; **Notes and citations** where there are
+notes, a work is cited or a bibliography stands; **Figures and tables**
+with what of pictures, tables and equations the document has; **Front
+page** where a title page stands. A part that has once been shown stays
+while you are in Look. **Show everything**, at the foot of Look, shows
+every part, so that a look can be set up before the thing is there; it is
+ticked while a document type is edited. The field at the top finds a
+setting whether its part is shown or not. Where a part sets something the page
 carries besides the text, it begins with whether that is shown, and goes on
 to how it looks. Every length is in centimetres: a look that says one in
 another unit has it shown converted, and written in centimetres once you
@@ -4103,8 +4115,8 @@ its row, and is taken back by **Reset**, as a change of the look is.
 
 **Document type**, the last part of Look, begins with **Look taken from**.
 Its first choice names the look the document has and where it is from:
-*Novel, as a book, from Novel*, the look the document type brings; *Manuscript,
-your default* where it brings none; or *Manuscript, from The book* where an
+*Novel, as a book, from Novel*, the look the document type brings; *Plain,
+your default* where it brings none; or *Plain, from The book* where an
 element over this one chose. Then come the looks by kind, your own first.
 Choosing one sets it for this element. Where the requirements of a
 publisher's look were found is said in *Document properties*, under the

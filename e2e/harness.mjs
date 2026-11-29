@@ -1076,6 +1076,12 @@ export class App {
   async lookSection(section) {
     await this.exec(`const q = document.querySelector('.side .look .search input'); if (q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }`);
     await this.waitFor('.side .look .chips', 3000);
+    // A part of what the document does not have is shown by Show everything (record 0140).
+    const chipped = `return Array.from(document.querySelectorAll('.side .look .chips button')).some((b) => b.textContent.trim() === arguments[0])`;
+    if (!(await this.exec(chipped, section))) {
+      await this.lookEverything(true);
+      await this.waitUntil(chipped.replace('arguments[0]', JSON.stringify(section)), 3000, `the chip ${section}`);
+    }
     await this.clickText('.side .look .chips button', section);
     this.lookPart = await this.exec(
       `return Array.from(document.querySelectorAll('.side .look .chips button')).find((b) => b.textContent.trim() === arguments[0])?.dataset.section ?? null`,
@@ -1094,6 +1100,22 @@ export class App {
       await this.waitUntil(there, 6000, 'the part to be brought into view').catch(() => {});
     }
     await sleep(150);
+  }
+
+  /** Ticks or unticks Show everything at the foot of the look (record 0140). */
+  async lookEverything(on) {
+    await this.exec(
+      `const box = document.querySelector('.side .look [data-everything]');
+       if (!box) throw new Error('no Show everything in the look');
+       if (box.checked !== arguments[0]) box.click();`,
+      on,
+    );
+    await sleep(150);
+  }
+
+  /** The parts of the look shown, by the names of their chips' sections. */
+  async lookParts() {
+    return this.exec(`return Array.from(document.querySelectorAll('.side .look .chips button')).map((b) => b.dataset.section)`);
   }
 
   /**

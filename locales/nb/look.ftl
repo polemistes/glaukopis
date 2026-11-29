@@ -18,6 +18,7 @@ look-reset = Tilbakestill
 look-search = Finn en innstilling: skrift, marger, sidetall …
 look-search-nothing = Ingen innstilling har disse ordene.
 look-sections = Delene av utseendet
+look-show-everything = Vis alt
 
 look-section-page = Side
 look-section-type = Skrift

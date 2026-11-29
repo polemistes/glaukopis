@@ -41,6 +41,7 @@
   import { Composition } from './composition.svelte';
   import { changeOwnType } from './to-type';
   import { withoutPart, withPart } from './type-parts';
+  import { requiresAny } from './has';
 
   interface Props {
     project: Project;
@@ -50,9 +51,11 @@
     ongo: (element: string) => void;
     /** The type of the writer's own being edited, whose parts are listed and changed; nothing otherwise. */
     editing?: Template | null;
+    /** Whether Look shows every part: the requirements are shown though nothing is required (record 0140). */
+    everything?: boolean;
   }
 
-  let { project, at, ongo, editing = null }: Props = $props();
+  let { project, at, ongo, editing = null, everything = false }: Props = $props();
 
   $effect(() => {
     documents.load();
@@ -244,41 +247,43 @@
     </div>
   {/if}
 
-  <h4>{t('look-type-requirements')}</h4>
-  {#each LIMITS as limit (limit)}
-    {@const count = u.requirements[limit]}
-    <label class="row">
-      <span class="what">{limitWords[limit]()}</span>
-      <span class="with-unit">
-        <input
-          class="short"
-          type="number"
-          min="0"
-          max={limitRange[limit].max}
-          step={limitRange[limit].step}
-          data-requirement={limit}
-          value={count ?? ''}
-          onchange={(e) => setLimit(limit, e.currentTarget)}
-        />
-        <em>{count ? '' : t('template-no-limit')}</em>
-      </span>
+  {#if everything || requiresAny(u.requirements) || requiresAny(given?.requirements)}
+    <h4>{t('look-type-requirements')}</h4>
+    {#each LIMITS as limit (limit)}
+      {@const count = u.requirements[limit]}
+      <label class="row">
+        <span class="what">{limitWords[limit]()}</span>
+        <span class="with-unit">
+          <input
+            class="short"
+            type="number"
+            min="0"
+            max={limitRange[limit].max}
+            step={limitRange[limit].step}
+            data-requirement={limit}
+            value={count ?? ''}
+            onchange={(e) => setLimit(limit, e.currentTarget)}
+          />
+          <em>{count ? '' : t('template-no-limit')}</em>
+        </span>
+      </label>
+      {@render fromLine(`requirements.${limit}`)}
+    {/each}
+    <label class="row check">
+      <span class="what">{t('template-requirement-anonymity')}</span>
+      <input
+        type="checkbox"
+        data-requirement="anonymous"
+        checked={u.requirements.anonymous}
+        onchange={(e) => setAnonymous(e.currentTarget.checked)}
+      />
     </label>
-    {@render fromLine(`requirements.${limit}`)}
-  {/each}
-  <label class="row check">
-    <span class="what">{t('template-requirement-anonymity')}</span>
-    <input
-      type="checkbox"
-      data-requirement="anonymous"
-      checked={u.requirements.anonymous}
-      onchange={(e) => setAnonymous(e.currentTarget.checked)}
-    />
-  </label>
-  {@render fromLine('requirements.anonymous')}
-  {#if u.requirements.note.trim()}
-    <p class="hint note">
-      {t('look-contents-requirements-note', { note: u.requirements.note.trim() })}
-    </p>
+    {@render fromLine('requirements.anonymous')}
+    {#if u.requirements.note.trim()}
+      <p class="hint note">
+        {t('look-contents-requirements-note', { note: u.requirements.note.trim() })}
+      </p>
+    {/if}
   {/if}
 {/if}
 

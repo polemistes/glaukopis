@@ -73,6 +73,8 @@
   import { layoutName, styleGroups, styleName } from './choosing.svelte';
   import { fonts } from './fonts.svelte';
   import { LOOK_SECTIONS, lookUi, type LookRequest, type LookSection } from './look.svelte';
+  import { documentHas } from './has';
+  import { LookShown } from './shown.svelte';
   import { PAPERS } from './papers';
   import ContentsSection from './ContentsSection.svelte';
   import LookHead from './LookHead.svelte';
@@ -476,6 +478,7 @@
       lookHere();
       // Asked for from a chip on a line of an element under the document's: the changes hold for it.
       if (asked.element) chooseScope(asked.element);
+      shown.bring(asked);
     });
   });
   $effect(() => {
@@ -1299,6 +1302,7 @@
     if (list.join('\n') !== inUse.join('\n')) inUse = list;
     const now = project.usedReferences(at).length > 0;
     if (now !== cites) cites = now;
+    shown.read(documentHas(project, at));
   }
 
   /**
@@ -1316,9 +1320,29 @@
   );
   $effect(() => {
     void at;
+    untrack(() => shown.forget());
     untrack(gatherKinds);
     return project.onChange(gatherKinds, 1000);
   });
+
+  // ---- what is shown (record 0140) ----
+
+  /**
+   * The parts of Look the document has what they set for: line numbers
+   * where lines are numbered, the warning of quotations where it is on in
+   * the type or the document, the reference style where the document
+   * cites or chose one itself; the rest by what stands in it.
+   */
+  const shown = new LookShown(
+    () => ({
+      pageLines: !!(layout?.lineNumbers || effective?.lineNumbers),
+      citing: cites || !!own.style,
+      quotations: !!((layout && warns(layout)) || (effective && warns(effective))),
+    }),
+    () => editingType,
+  );
+  // What is shown stays shown while Look is on this document.
+  $effect(() => shown.keep());
 
   /**
    * Every kind, with its look as resolved: those this document uses first,
@@ -1472,13 +1496,27 @@
     ];
     return parts.map(([key, rows]) => ({ key, rows: found(rows) })).filter((p) => p.rows.length);
   });
+  /** What the search finds of the rows of figures and of tables, which set what is said of each (records 0133, 0140). */
+  const foundCaptioned = $derived(
+    searching
+      ? [
+          { kind: 'figure' as const, rows: found([...figureNaming, ...figurePlacing]) },
+          { kind: 'table' as const, rows: found([...tableNaming, ...tablePlacing]) },
+        ].filter((c) => c.rows.length)
+      : [],
+  );
   const foundFont = $derived(searching && fits(t('format-typeface')));
   const foundKinds = $derived(
     searching ? kindGroups.flatMap((g) => g.kinds).filter((k) => fits(k.label)) : [],
   );
   const foundStyle = $derived(searching && fits(t('look-style')));
   const foundNothing = $derived(
-    searching && !foundRows.length && !foundFont && !foundKinds.length && !foundStyle,
+    searching &&
+      !foundRows.length &&
+      !foundCaptioned.length &&
+      !foundFont &&
+      !foundKinds.length &&
+      !foundStyle,
   );
 
   // ---- what is changed, in words ----
@@ -1831,6 +1869,15 @@
             {#if !(foundFont && part.key === 'type')}<h4>{sectionWords[part.key]}</h4>{/if}
             <Settings target={f} rows={part.rows} {from} />
           {/each}
+          {#each foundCaptioned as c (c.kind)}
+            <h4>{c.kind === 'figure' ? t('format-figures') : t('format-tables')}</h4>
+            <Settings
+              target={c.kind === 'figure' ? f.figures : f.tables}
+              rows={c.rows}
+              {from}
+              prefix={c.kind === 'figure' ? 'figures.' : 'tables.'}
+            />
+          {/each}
           {#each FAMILIES as family (family)}
             {@const kinds = foundKinds.filter((k) => k.family === family)}
             {#if kinds.length}
@@ -1853,7 +1900,7 @@
         </section>
 
         <nav class="chips" aria-label={t('look-sections')}>
-          {#each SHOWN as key (key)}
+          {#each SHOWN.filter((key) => shown.part(key)) as key (key)}
             <button
               type="button"
               class:current={section === key}
@@ -1880,8 +1927,10 @@
         <section class="part" data-part="paragraphs">
           <h3>{sectionWords.paragraphs}</h3>
           <Settings target={f} rows={paragraphRows} {from} />
-          <h4 data-at="quotations">{t('look-at-quotations-warning')}</h4>
-          <Settings target={f} rows={quotationRows} {from} />
+          {#if shown.piece('paragraphs:quotations')}
+            <h4 data-at="quotations">{t('look-at-quotations-warning')}</h4>
+            <Settings target={f} rows={quotationRows} {from} />
+          {/if}
           <!-- The kinds of paragraph, then the kinds of words, each in the groups of the catalogue. -->
           {#each FAMILIES as family (family)}
             <h4 data-at={family === 'paragraph' ? 'kinds' : 'words-kinds'}>
@@ -1927,44 +1976,70 @@
           </div>
         </section>
 
-        <section class="part" data-part="numbers">
-          <h3>{sectionWords.numbers}</h3>
-          <Settings target={f} rows={numbersRows} {from} />
-        </section>
+        {#if shown.part('numbers')}
+          <section class="part" data-part="numbers">
+            <h3>{sectionWords.numbers}</h3>
+            <Settings target={f} rows={numbersRows} {from} />
+          </section>
+        {/if}
 
-        <section class="part" data-part="notes">
-          <h3>{sectionWords.notes}</h3>
-          <Settings target={f} rows={noteRows} {from} />
-          <h4 data-at="citations">{t('look-at-citations')}</h4>
-          {@render styleRow()}
-          <div class="actions">
-            <Button size="sm" onclick={() => (editingStyle = choice.style)}
-              >{t('look-style-change')}</Button
-            >
-          </div>
-          <h4 data-at="bibliography">{t('look-at-bibliography')}</h4>
-          <Settings target={f} rows={bibliographyRows} {from} />
-        </section>
+        {#if shown.part('notes')}
+          <section class="part" data-part="notes">
+            <h3>{sectionWords.notes}</h3>
+            {#if shown.piece('notes:notes')}
+              <Settings target={f} rows={noteRows} {from} />
+            {/if}
+            {#if shown.piece('notes:citations')}
+              <h4 data-at="citations">{t('look-at-citations')}</h4>
+              {@render styleRow()}
+              <div class="actions">
+                <Button size="sm" onclick={() => (editingStyle = choice.style)}
+                  >{t('look-style-change')}</Button
+                >
+              </div>
+            {/if}
+            {#if shown.piece('notes:bibliography')}
+              <h4 data-at="bibliography">{t('look-at-bibliography')}</h4>
+              <Settings target={f} rows={bibliographyRows} {from} />
+            {/if}
+          </section>
+        {/if}
 
-        <section class="part" data-part="figures">
-          <h3>{sectionWords.figures}</h3>
-          <h4>{t('format-figures')}</h4>
-          {@render captioned(f.figures, 'figure', figureNaming, figurePlacing)}
-          <h4>{t('format-tables')}</h4>
-          {@render captioned(f.tables, 'table', tableNaming, tablePlacing)}
-          <Settings target={f} rows={tableRows} {from} />
-          <h4 data-at="equations">{t('format-equations')}</h4>
-          <Settings target={f} rows={equationRows} {from} />
-        </section>
+        {#if shown.part('figures')}
+          <section class="part" data-part="figures">
+            <h3>{sectionWords.figures}</h3>
+            {#if shown.piece('figures:figures')}
+              <h4 data-at="figures">{t('format-figures')}</h4>
+              {@render captioned(f.figures, 'figure', figureNaming, figurePlacing)}
+            {/if}
+            {#if shown.piece('figures:tables')}
+              <h4 data-at="tables">{t('format-tables')}</h4>
+              {@render captioned(f.tables, 'table', tableNaming, tablePlacing)}
+              <Settings target={f} rows={tableRows} {from} />
+            {/if}
+            {#if shown.piece('figures:equations')}
+              <h4 data-at="equations">{t('format-equations')}</h4>
+              <Settings target={f} rows={equationRows} {from} />
+            {/if}
+          </section>
+        {/if}
 
-        <section class="part" data-part="front">
-          <h3>{sectionWords.front}</h3>
-          <Settings target={f} rows={titleRows} {from} />
-        </section>
+        {#if shown.part('front')}
+          <section class="part" data-part="front">
+            <h3>{sectionWords.front}</h3>
+            <Settings target={f} rows={titleRows} {from} />
+          </section>
+        {/if}
 
         <section class="part" data-part="contents">
           <h3>{sectionWords.contents}</h3>
-          <ContentsSection {project} {at} {ongo} editing={editingType ? template : null} />
+          <ContentsSection
+            {project}
+            {at}
+            {ongo}
+            editing={editingType ? template : null}
+            everything={shown.all}
+          />
         </section>
 
         <!-- The document type: where the look is taken from, and what this document changes. -->
@@ -1980,6 +2055,18 @@
             onchoose={(format) => setOwn({ format })}
           />
         </section>
+
+        <!-- Every part, so that a look is set up before the thing is there (record 0140). -->
+        <label class="everything">
+          <input
+            type="checkbox"
+            data-everything
+            checked={shown.all}
+            disabled={editingType}
+            onchange={(e) => (shown.everything = e.currentTarget.checked)}
+          />
+          {t('look-show-everything')}
+        </label>
       {/if}
     {/if}
   </div>
@@ -2217,6 +2304,20 @@
     font-size: var(--text-xs);
     font-weight: 500;
     color: var(--ink-3);
+  }
+  /* Show everything, at the foot, under the last part. */
+  .everything {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .everything input {
+    accent-color: var(--accent);
   }
   .centre {
     display: flex;

@@ -1,8 +1,8 @@
 {
   "id": "reading",
-  "name": "For reading",
+  "name": "Plain",
   "kind": "general",
-  "description": "Not for submission: a page that is pleasant to read, for sharing a draft or reading one's own text afresh. Close spacing, justified, with hyphenation.",
+  "description": "A plain page, pleasant to read: Libertinus Serif at 11.5 points, close spacing, justified, with hyphenation. What a new document is set in.",
   "page": { "size": "a4", "marginTop": "3cm", "marginBottom": "3.2cm", "marginLeft": "3.4cm", "marginRight": "3.4cm", "numbering": "arabic", "restart": false },
   "font": { "family": "Libertinus Serif", "size": 11.5 },
   "text": {

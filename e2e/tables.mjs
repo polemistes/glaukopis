@@ -162,6 +162,27 @@ try {
   await mark();
   const text = `${section('The catalogue')} .ProseMirror.body`;
 
+  // ---- the document numbers its tables, as Look says (record 0140) ----
+  await app.keys(['Control', 't']);
+  await app.waitFor('.preview .page', 30000);
+  await sleep(600);
+  await app.click('.preview header [data-look]');
+  await app.waitFor('.side .look .chips', 15000);
+  await sleep(400);
+  check(
+    'a document without a table has no part Figures and tables in Look',
+    !(await app.lookParts()).includes('figures'),
+    (await app.lookParts()).join(' '),
+  );
+  await app.lookSection('Figures and tables');
+  await app.lookWrite('Number tables, as “Table 1”', true);
+  await sleep(600);
+  await app.lookEverything(false);
+  // The typesetting pane closed by its button, so that the text has its width again.
+  await app.click('.preview header button[aria-label="Hide the typesetting"]');
+  await app.waitGone('.preview .page', 5000);
+  await sleep(300);
+
   // ---- a table, asked for by its size ----
   await app.click(`${section('The catalogue')} .body`);
   await sleep(300);
@@ -431,7 +452,7 @@ try {
   check(
     'the menu on a cell has the same',
     offered ===
-      'A row above | A row below | Remove the row | A column before | A column after | Remove the column | Join the cells | Split the cell | The first row is headings | The first column is headings | To the left | In the middle | To the right | Numbered | The table… | Remove the table',
+      'A row above | A row below | Remove the row | A column before | A column after | Remove the column | Join the cells | Split the cell | The first row is headings | The first column is headings | To the left | In the middle | To the right | As the document says: numbered | Numbered | Not numbered | The table… | Remove the table',
     offered,
   );
   await app.screenshot('tables-4-menu');
@@ -509,17 +530,22 @@ try {
     text,
   );
   check('how wide it is, as a share of the width of the text', wide === '75:75', wide);
-  await app.click('.table-panel .check input');
+  await app.exec(`const s = document.querySelector('#table-number'); s.value = 'no'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
   await sleep(250);
   check(
-    'whether it is numbered',
+    'whether it is numbered: as the document says, numbered, or not',
+    (await app.exec(`return Array.from(document.querySelectorAll('#table-number option')).map((o) => o.textContent.trim()).join(' | ')`)) ===
+      'As the document says: numbered | Numbered, as “Table 1” | Not numbered',
+  );
+  check(
+    'not numbered',
     await app.exec(
       `const f = document.querySelector(arguments[0] + ' figure.tabular'); return f.hasAttribute('data-unnumbered') && !f.querySelector('figcaption').dataset.label`,
       text,
     ),
   );
   await app.screenshot('tables-5-panel');
-  await app.click('.table-panel .check input');
+  await app.exec(`const s = document.querySelector('#table-number'); s.value = 'usual'; s.dispatchEvent(new Event('change', { bubbles: true }));`);
   await app.clickText('.table-panel .choices button', 'As it needs');
   await sleep(250);
   const within = await app.exec(
