@@ -10,8 +10,7 @@ pub mod library;
 pub mod math;
 pub mod notebook;
 pub mod notes;
-// The window of a note is a computer's: the phone has a page of its own.
-#[cfg(desktop)]
+// The window of a note, and the text the app that collects writes as it writes one.
 pub mod notewindow;
 pub mod notices;
 pub mod ocr;

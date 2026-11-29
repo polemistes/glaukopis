@@ -19,7 +19,9 @@ android {
     namespace = "org.glaukopis.app"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "org.glaukopis.app"
+        // The app that collects (stage 6 of docs/plans/a-general-writing-program.md): an app of its
+        // own beside the full Glaukopis, which keeps org.glaukopis.app; the code's namespace stays.
+        applicationId = "org.glaukopis.snippets"
         // Android 8.0. Tauri's part for Android says 7.0, and does not start
         // there: its JSON library (Jackson 2.15) asks for a class of Java
         // that Android has from 8.0 (found on the emulator, 2026-11-22).
