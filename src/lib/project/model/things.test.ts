@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Project } from './project.svelte';
 import { blocksText } from './text';
 import { PROJECT } from './types';
+import { nameFor } from '$lib/notebook/model/names';
 
 /** A project with one element under the top. */
 function project() {
@@ -81,3 +82,48 @@ describe('the elements tools make', () => {
     expect(p.fileOf('h4')).toBeUndefined();
   });
 });
+
+describe('elements joined', () => {
+  it('keeps the first, with the others’ texts after its own, each after its name, in one step of undo', () => {
+    const { p } = project();
+    const one = p.addWords('First', { under: PROJECT }, { name: 'One' });
+    const two = p.addWords('Second', { after: one }, { name: 'Two', sources: ['s2'], tags: ['b'] });
+    const three = p.addWords('Third', { after: two }, { made: '2026-11-29T10:00:00Z' });
+    expect(p.joinElements([one, two])).toBe(one);
+    expect(under(p, PROJECT).slice(1)).toEqual([one, three]);
+    expect(blocksText(p.blocksOf(one)).split('\n').filter(Boolean)).toEqual([
+      'First',
+      'Two',
+      'Second',
+    ]);
+    expect(p.node(one)).toMatchObject({ title: 'One', sources: ['s2'], tags: ['b'] });
+    p.undo();
+    expect(under(p, PROJECT).slice(1)).toEqual([one, two, three]);
+  });
+
+  it('takes a name where the first has none, and leaves out a name of the time', () => {
+    const { p, one } = project();
+    p.setTitle(one, '');
+    const made = '2026-11-29T10:00:00Z';
+    const timed = p.addWords('Collected', { after: one }, { made });
+    p.setTitle(timed, isoName(made));
+    const named = p.addWords('Named', { after: timed }, { name: 'A name' });
+    p.joinElements([one, timed, named]);
+    expect(p.node(one)!.title).toBe('A name');
+    expect(blocksText(p.blocksOf(one))).not.toContain(isoName(made));
+    expect(blocksText(p.blocksOf(one))).not.toContain('A name');
+  });
+
+  it('joins nothing with elements under it, nor fewer than two', () => {
+    const { p, one } = project();
+    const child = p.addWords('x', { under: one }, {});
+    const other = p.addWords('y', { under: PROJECT }, {});
+    expect(p.joinElements([one, other])).toBeNull();
+    expect(p.joinElements([child])).toBeNull();
+  });
+});
+
+/** The name Snippets gives at a time, with what names begin with. */
+function isoName(made: string) {
+  return `Note ${nameFor(made)}`;
+}

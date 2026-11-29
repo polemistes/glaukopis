@@ -172,7 +172,6 @@ notebook-tag-take-away = Retirer { $tag }
 notebook-tags-offered = Étiquettes
 notebook-join = Fusionner
 notebook-joined = { $count } extraits fusionnés
-notebook-divide = Diviser
 
 ## The surface
 

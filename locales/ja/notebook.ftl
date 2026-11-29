@@ -166,7 +166,6 @@ notebook-tag-take-away = 「{ $tag }」を外す
 notebook-tags-offered = タグ
 notebook-join = 結合
 notebook-joined = { $count }件のスニペットを結合しました
-notebook-divide = 分割
 
 ## The surface
 

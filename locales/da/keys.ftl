@@ -126,7 +126,6 @@ keys-notebook-undo = Fortryd
 keys-notebook-redo = Gentag
 keys-notebook-redo-y = Gentag
 keys-notebook-join = Slå de valgte udklip sammen
-keys-notebook-divide = Opdel udklippet ved markøren, eller løft det markerede ud
 keys-notebook-stack = Lav en bunke af det valgte
 keys-notebook-take-apart = Skil den valgte bunke ad
 keys-notebook-whole = Vis hele fladen

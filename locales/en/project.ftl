@@ -108,6 +108,8 @@ project-leave-out = Leave out of the document
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Copy to
 project-cut = Cut
+project-join = Join
+project-joined = { $count } elements joined
 project-cut-not-removed = What was cut was pasted, but could not be taken away from the project it came from
 project-copy = Copy
 # Pasting what was copied under the element the menu is of.

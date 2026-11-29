@@ -168,7 +168,6 @@ notebook-tag-take-away = „{ $tag }“ entfernen
 notebook-tags-offered = Schlagwörter
 notebook-join = Zusammenführen
 notebook-joined = { $count } Schnipsel zusammengeführt
-notebook-divide = Aufteilen
 
 ## The surface
 

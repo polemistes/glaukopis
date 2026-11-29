@@ -638,10 +638,6 @@
         },
         when: () => !!notebook && !!oneStack(notebook, selection.ids),
       },
-      'notebook-divide': {
-        run: () => editor?.divide(),
-        when: () => !!editor?.canDivide(),
-      },
     }),
   );
 

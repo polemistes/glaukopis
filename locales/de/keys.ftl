@@ -126,7 +126,6 @@ keys-notebook-undo = Rückgängig
 keys-notebook-redo = Wiederherstellen
 keys-notebook-redo-y = Wiederherstellen
 keys-notebook-join = Die ausgewählten Schnipsel zusammenführen
-keys-notebook-divide = Den Schnipsel am Cursor aufteilen, oder das Ausgewählte herauslösen
 keys-notebook-stack = Aus dem Ausgewählten einen Stapel machen
 keys-notebook-take-apart = Den ausgewählten Stapel auflösen
 keys-notebook-whole = Die ganze Fläche zeigen

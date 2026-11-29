@@ -166,7 +166,6 @@ notebook-tag-take-away = Fjern { $tag }
 notebook-tags-offered = Merkelapper
 notebook-join = Slå sammen
 notebook-joined = { $count } snutter er slått sammen
-notebook-divide = Del
 
 ## Flaten
 

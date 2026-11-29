@@ -9,6 +9,7 @@
  * yet be written in is the diagram's.
  */
 
+import { canJoinElements, joinChosen } from '../elements';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { indent, outdent, removeElements, shift, type ElementActions } from '../elements';
 import type { Project } from '../model/project.svelte';
@@ -106,6 +107,8 @@ export function pressed(event: KeyboardEvent, d: Diagram): boolean {
     else if (key === '0') d.fit();
     else if (key === '=' || key === '+') d.zoomBy(1.2);
     else if (key === '-') d.zoomBy(1 / 1.2);
+    else if (key === 'j' && !event.shiftKey && canJoinElements(project, selection))
+      joinChosen(project, [...selection], { select: (ids) => d.select(ids) });
     else return false;
     return true;
   }

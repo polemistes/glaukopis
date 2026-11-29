@@ -1,9 +1,9 @@
-import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
+import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { ySyncPlugin, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from 'y-prosemirror';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bodySchema } from '$lib/editor/schema';
-import { divideAt, liftOut } from './dividing';
+import { divideHere } from './dividing';
 import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 import { CARD_WIDTH } from './model/places';
 
@@ -64,21 +64,22 @@ function snippetToDivide() {
   return { nb, box, id, passage, view: editor(nb, id) };
 }
 
-describe('a snippet divided at the cursor', () => {
-  it('what follows the cursor, the paragraph split there, is a new snippet beside the old, in one step of undo', () => {
-    const { nb, box, id, passage, view } = snippetToDivide();
+describe('a snippet divided by Alt+Enter, as an element is', () => {
+  it('the paragraph the cursor is in and all after it are a new snippet beside the old, in one step of undo', () => {
+    const { nb, box, id, view } = snippetToDivide();
     select(view, before(view, 'the wrath'));
-    const made = divideAt(nb, id, view)!;
+    const made = divideHere(nb, id, view)!;
     expect(made).toBeTruthy();
 
     const old = asEditorReads(nb, id);
-    expect(old.childCount).toBe(2);
+    expect(old.childCount).toBe(1);
     expect(old.child(0).textContent).toBe('First paragraph');
-    expect(old.child(1).textContent).toBe('Sing, goddess, ');
     const cut = asEditorReads(nb, made);
     expect(cut.childCount).toBe(2);
-    expect(cut.child(0).textContent).toBe('the wrath');
+    // The paragraph stays a paragraph of the text: Snippets names a snippet by its time.
+    expect(cut.child(0).textContent).toBe('Sing, goddess, the wrath');
     expect(cut.child(1).textContent).toBe('Last paragraph');
+    expect(nb.snippet(made)!.name).toBeTruthy();
     // In the same box, with the same tags, beside the old.
     expect(nb.snippet(made)).toMatchObject({
       box,
@@ -97,7 +98,7 @@ describe('a snippet divided at the cursor', () => {
     );
     nb.redo();
     expect(nb.snippet(made)).toBeDefined();
-    expect(asEditorReads(nb, id).childCount).toBe(2);
+    expect(asEditorReads(nb, id).childCount).toBe(1);
   });
 
   it('a text snippet in a stack is divided into one after it in the stack, with its sources and what is known of it', () => {
@@ -109,8 +110,8 @@ describe('a snippet divided at the cursor', () => {
     const stack = nb.stack([id, next])!;
     nb.checkpoint();
     const view = editor(nb, id);
-    select(view, before(view, 'Two'));
-    const made = divideAt(nb, id, view)!;
+    select(view, before(view, 'Two') + 1);
+    const made = divideHere(nb, id, view)!;
     expect(nb.snippet(made)).toMatchObject({
       kind: 'text',
       in: stack,
@@ -124,130 +125,46 @@ describe('a snippet divided at the cursor', () => {
     expect(nb.stacks.get(stack)!.snippets).toEqual([id, next]);
   });
 
-  it('at the start of a paragraph, the cut is between paragraphs; a snippet not put has a new snippet not put', () => {
-    const nb = treeKeptNowhere();
-    const id = nb.addSnippet();
-    nb.addText(id, 'One\nTwo');
-    nb.checkpoint();
-    const view = editor(nb, id);
-    select(view, before(view, 'Two'));
-    const made = divideAt(nb, id, view)!;
-    expect(asEditorReads(nb, id).childCount).toBe(1);
-    expect(asEditorReads(nb, id).textContent).toBe('One');
-    expect(asEditorReads(nb, made).childCount).toBe(1);
-    expect(asEditorReads(nb, made).textContent).toBe('Two');
-    expect(nb.snippet(made)!.at).toBeNull();
-  });
-
-  it('at the end of a paragraph, the cut is after it', () => {
+  it('nothing in the first paragraph, which would leave the old empty, nor in an empty snippet', () => {
     const nb = treeKeptNowhere();
     const id = nb.addSnippet();
     nb.addText(id, 'One\nTwo');
     const view = editor(nb, id);
-    select(view, before(view, 'One') + 3);
-    const made = divideAt(nb, id, view)!;
-    expect(asEditorReads(nb, id).childCount).toBe(1);
-    expect(asEditorReads(nb, made).textContent).toBe('Two');
-    expect(asEditorReads(nb, made).childCount).toBe(1);
-  });
-
-  it('nothing at the very start or the very end, or where one side would hold nothing', () => {
-    const nb = treeKeptNowhere();
-    const id = nb.addSnippet();
-    nb.addText(id, 'One\nTwo');
-    const view = editor(nb, id);
-    select(view, 1);
-    expect(divideAt(nb, id, view)).toBeNull();
-    select(view, view.state.doc.content.size - 1);
-    expect(divideAt(nb, id, view)).toBeNull();
+    select(view, 2);
+    expect(divideHere(nb, id, view)).toBeNull();
     expect(nb.list.length).toBe(1);
 
     const empty = nb.addSnippet();
     const blank = editor(nb, empty);
     select(blank, 1);
-    expect(divideAt(nb, empty, blank)).toBeNull();
+    expect(divideHere(nb, empty, blank)).toBeNull();
   });
 
-  it('a figure after the cursor goes with what follows', () => {
+  it('a figure after the paragraph goes with what follows', () => {
     const nb = treeKeptNowhere();
     const id = nb.addSnippet();
-    nb.addText(id, 'Before the picture');
+    nb.addText(id, 'Words first\nBefore the picture');
     nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png', alt: 'An owl' });
     const view = editor(nb, id);
     select(view, before(view, 'the picture'));
-    const made = divideAt(nb, id, view)!;
+    const made = divideHere(nb, id, view)!;
     const cut = asEditorReads(nb, made);
-    expect(cut.child(0).textContent).toBe('the picture');
+    expect(cut.child(0).textContent).toBe('Before the picture');
     expect(cut.child(1).type.name).toBe('figure');
     expect(cut.child(1).attrs).toMatchObject({ file: HASH, alt: 'An owl' });
-    expect(nb.snippet(made)!.picture).toEqual({ hash: HASH, extension: 'png' });
-    expect(asEditorReads(nb, id).childCount).toBe(1);
+    expect(asEditorReads(nb, id).textContent).toBe('Words first');
   });
-});
 
-describe('what is selected lifted out of a snippet', () => {
-  it('becomes a new snippet, and is cut from the old, in one step of undo', () => {
-    const { nb, box, id, passage, view } = snippetToDivide();
-    select(view, before(view, 'goddess'), before(view, 'Last') + 4);
-    const made = liftOut(nb, id, view)!;
+  it('with words selected, they and all after them go; what stands before them stays', () => {
+    const { nb, box, id, view } = snippetToDivide();
+    select(view, before(view, 'goddess'), before(view, 'goddess') + 7);
+    const made = divideHere(nb, id, view)!;
     const cut = asEditorReads(nb, made);
     expect(cut.childCount).toBe(2);
     expect(cut.child(0).textContent).toBe('goddess, the wrath');
-    expect(cut.child(1).textContent).toBe('Last');
-    const old = asEditorReads(nb, id);
-    expect(old.textContent).toBe('First paragraphSing,  paragraph');
-    expect(nb.snippet(made)).toMatchObject({ box, tags: ['Athena', 'owl'], at: { x: 364, y: 60 } });
-
-    nb.undo();
-    expect(nb.snippet(made)).toBeUndefined();
-    expect(asEditorReads(nb, id).textContent).toBe(
-      'First paragraphSing, goddess, the wrathLast paragraph',
-    );
-  });
-
-  it('words within one paragraph keep the kind of their paragraph', () => {
-    const nb = treeKeptNowhere();
-    const id = nb.addSnippet();
-    nb.addText(id, 'A long sentence here');
-    const view = editor(nb, id);
-    select(view, before(view, 'long'), before(view, 'long') + 4);
-    const made = liftOut(nb, id, view)!;
-    const cut = asEditorReads(nb, made);
-    expect(cut.childCount).toBe(1);
-    expect(cut.firstChild!.type.name).toBe('paragraph');
-    expect(cut.textContent).toBe('long');
-    expect(asEditorReads(nb, id).textContent).toBe('A  sentence here');
-    expect(nb.snippet(made)!.at).toBeNull();
-    expect(nb.beside(id)).toBeNull();
+    expect(cut.child(1).textContent).toBe('Last paragraph');
+    expect(asEditorReads(nb, id).textContent).toBe('First paragraphSing,');
+    expect(nb.snippet(made)).toMatchObject({ box, at: { x: 364, y: 60 } });
     expect(CARD_WIDTH).toBe(280);
-  });
-
-  it('a figure selected is lifted out whole', () => {
-    const nb = treeKeptNowhere();
-    const id = nb.addSnippet();
-    nb.addText(id, 'Words');
-    nb.addFigure(id, { hash: HASH, name: 'owl.png', extension: 'png' });
-    const view = editor(nb, id);
-    let figureAt = -1;
-    view.state.doc.forEach((node, pos) => {
-      if (node.type.name === 'figure') figureAt = pos;
-    });
-    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, figureAt)));
-    const made = liftOut(nb, id, view)!;
-    expect(asEditorReads(nb, made).firstChild!.type.name).toBe('figure');
-    expect(asEditorReads(nb, id).textContent).toBe('Words');
-    expect(nb.snippet(id)!.holds.pictures).toBe(false);
-  });
-
-  it('nothing where nothing is selected, or only empty space', () => {
-    const nb = treeKeptNowhere();
-    const id = nb.addSnippet();
-    nb.addText(id, 'One   two');
-    const view = editor(nb, id);
-    select(view, 2);
-    expect(liftOut(nb, id, view)).toBeNull();
-    select(view, before(view, '  two'), before(view, 'two'));
-    expect(liftOut(nb, id, view)).toBeNull();
-    expect(nb.list.length).toBe(1);
   });
 });

@@ -26,7 +26,8 @@
   import { t } from '$lib/i18n';
   import { keysFor } from '$lib/shell/keys.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { divideAt, liftOut } from './dividing';
+  import { divideHere } from './dividing';
+  import { selectsWords } from '$lib/project/text/heading';
   import type { SnippetTree } from './tree/snippets.svelte';
   import SnippetFacts from './SnippetFacts.svelte';
   import SnippetImage from './SnippetImage.svelte';
@@ -68,8 +69,18 @@
     });
   });
 
-  /** Whether the text has the cursor: Divide is offered only then. */
+  /** Whether the text has the cursor: dividing is offered only then. */
   let textFocused = $state(false);
+  /** Whether words are selected in the text, which the button of dividing names. */
+  let selecting = $state(false);
+  $effect(() => {
+    const read = () => {
+      const view = text?.getView();
+      selecting = !!view && view.hasFocus() && selectsWords(view.state.selection);
+    };
+    document.addEventListener('selectionchange', read);
+    return () => document.removeEventListener('selectionchange', read);
+  });
 
   /** Gives the name field the focus. */
   export function focusName() {
@@ -82,28 +93,38 @@
     text?.focus('end');
   }
 
-  /** Whether the snippet can be divided now: its text has the cursor. */
-  export function canDivide(): boolean {
-    return textFocused && !!text?.getView();
-  }
-
   /**
-   * Divides the snippet: what is selected in its text lifted out into a snippet
-   * of its own, or with nothing selected, the snippet cut at the cursor. Gives
-   * the new snippet; none where nothing could be done.
+   * Divides the snippet as Alt+Enter divides an element (`divideHere`): the
+   * paragraph the cursor is in, or what is selected, and all after it, a
+   * snippet of its own after this one. Gives the new snippet; none where
+   * nothing could be done.
    */
   export function divide(): string | null {
     const view = text?.getView();
     if (!view || !snippet) return null;
-    const made = view.state.selection.empty
-      ? divideAt(notebook, id, view)
-      : liftOut(notebook, id, view);
+    const made = divideHere(notebook, id, view);
     if (made) ondivided?.(made);
     return made;
   }
 
-  /** Escape closes the snippet beside the surface, where the cursor is not in its text. */
+  /**
+   * Alt+Enter in the text divides the snippet, as it makes an element in a
+   * project's text; Escape closes the snippet beside the surface, where the
+   * cursor is not in its text.
+   */
   function onkeydown(event: KeyboardEvent) {
+    if (
+      event.key === 'Enter' &&
+      event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      textFocused &&
+      !event.defaultPrevented
+    ) {
+      event.preventDefault();
+      divide();
+      return;
+    }
     if (event.key !== 'Escape' || !onclose || event.defaultPrevented) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest?.('.prose, [contenteditable="true"]')) return;
@@ -144,10 +165,10 @@
       <WritingTools project={null} {scope}>
         {#snippet middle()}
           {@render history()}
-          <!-- The text keeps the cursor: Divide acts where it is. -->
+          <!-- The text keeps the cursor: dividing acts where it is. -->
           <IconButton
-            label={t('notebook-divide')}
-            shortcut={keysFor('notebook-divide')}
+            label={t(selecting ? 'text-make-selection-element' : 'text-make-paragraph-element')}
+            shortcut={keysFor('tree-new')}
             size="sm"
             disabled={!textFocused}
             data-divide

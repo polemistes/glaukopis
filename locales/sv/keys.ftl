@@ -126,7 +126,6 @@ keys-notebook-undo = Ångra
 keys-notebook-redo = Gör om
 keys-notebook-redo-y = Gör om
 keys-notebook-join = Slå ihop de markerade snuttarna
-keys-notebook-divide = Dela snutten vid markören, eller lyft ut det markerade
 keys-notebook-stack = Gör en bunt av det markerade
 keys-notebook-take-apart = Ta isär den markerade bunten
 keys-notebook-whole = Visa hela ytan

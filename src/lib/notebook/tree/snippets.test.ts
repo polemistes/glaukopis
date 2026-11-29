@@ -196,8 +196,14 @@ describe('the tree of Snippets', () => {
     expect(tree.join([a, b])).toBe(a);
     expect(tree.snippet(b)).toBeUndefined();
     expect(tree.snippet(a)).toMatchObject({ sources: [s1, s2], first: null });
-    expect(tree.readsNowPlain(a)).toBe('First\nSecond');
+    // A name of its own, not one of the time, stands before the text it named.
+    expect(tree.readsNowPlain(a)).toBe('First\nB\nSecond');
     expect(tree.links.map((l) => [l.from, l.to].sort())).toEqual([[a, c].sort()]);
+    // A name of the time it was collected goes.
+    const d = tree.addTextSnippet({ made: '2026-11-29T10:00:00Z' });
+    tree.addText(d, 'Third');
+    tree.join([a, d]);
+    expect(tree.readsNowPlain(a)).toBe('First\nB\nSecond\nThird');
   });
 
   it('shows another image in an image snippet, held with the words read of the first', () => {

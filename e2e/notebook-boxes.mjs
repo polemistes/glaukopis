@@ -9,9 +9,9 @@
 // only its snippets; renamed in place, made one with another after the
 // question, and removed from all snippets; two snippets joined from the menu are
 // one with both texts and both tags, and Undo in the message makes them two,
-// and the same by Ctrl+J; a snippet divided at the cursor by Ctrl+Shift+D is
-// two, and what was selected lifted out by the button Divide is a snippet of
-// its own; a box shown as its surface on a new installation, Surface | List
+// and the same by Ctrl+J; a snippet divided at the paragraph by Alt+Enter is
+// two, and what was selected with what follows made a snippet of its own by
+// the button of the bar; a box shown as its surface on a new installation, Surface | List
 // kept for a box across going to the library and back; the snippet opened
 // beside the surface by the route and closed by its ×, and by Escape; all of
 // it there after the application is closed and opened again; no errors in
@@ -380,22 +380,22 @@ try {
   await app.clickText('.toaster .toast .action', 'Undo');
   await until(() => titles(app), (t) => t.length === 3);
 
-  // Divide at the cursor, by Ctrl+Shift+D.
+  // Divided at the paragraph of the cursor, by Alt+Enter, as an element is.
   await newNote(app, 'First thought', 'Second thought');
   await app.press('Home');
   await sleep(200);
-  check('Divide is offered while the text has the cursor', await app.exec(`return !document.querySelector('[data-note-editor] [data-divide]').disabled`));
-  await app.keys(['Control', 'Shift', 'd']);
+  check('dividing is offered while the text has the cursor', await app.exec(`return !document.querySelector('[data-note-editor] [data-divide]').disabled`));
+  await app.keys(['Alt', 'Enter']);
   const divided = await until(() => titles(app), (t) => t.length === 5);
   text = await until(() => noteText(app), (t) => t === 'Second thought');
   check(
-    'a note divided at the cursor is two, and the new one is chosen',
+    'a note divided at the paragraph is two, and the new one is chosen',
     divided.includes('First thought') && divided.includes('Second thought') && text === 'Second thought',
     `${divided.join(' | ')} / ${text}`,
   );
   await app.screenshot('notebook-boxes-10-divided');
 
-  // What is selected lifted out, by the button Divide.
+  // What is selected and what follows it made a snippet, by the button of the bar.
   await chooseNote(app, 'Apollo plays');
   await app.click('[data-note-text] .ProseMirror');
   await app.press('End');
@@ -404,7 +404,7 @@ try {
   await app.click('[data-note-editor] [data-divide]');
   const lifted = await until(() => titles(app), (t) => t.length === 6);
   text = await until(() => noteText(app), (t) => t === 'the lyre.');
-  check('what was selected is lifted out into a note of its own, which is chosen', lifted.includes('the lyre.') && text === 'the lyre.', `${lifted.join(' | ')} / ${text}`);
+  check('what was selected is a note of its own, which is chosen', lifted.includes('the lyre.') && text === 'the lyre.', `${lifted.join(' | ')} / ${text}`);
   await chooseNote(app, 'Apollo plays');
   const left = await noteText(app);
   check('and is no longer in the note it was lifted from', left.trim() === 'Apollo plays', left);

@@ -168,7 +168,6 @@ notebook-tag-take-away = Ta bort { $tag }
 notebook-tags-offered = Taggar
 notebook-join = Slå ihop
 notebook-joined = { $count } snuttar slogs ihop
-notebook-divide = Dela
 
 ## The surface
 

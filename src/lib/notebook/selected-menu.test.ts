@@ -39,7 +39,7 @@ function acting() {
 }
 
 describe('the menu of what is selected', () => {
-  it('offers Stack for two or more, or one stack; Join for snippets alone; Take apart and Rename on one stack', () => {
+  it('offers Stack for two or more, or one stack; Join for snippets and no stack; Take apart and Rename on one stack', () => {
     const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'A' });
     const b = nb.addSnippet({ name: 'B' });
@@ -71,7 +71,8 @@ describe('the menu of what is selected', () => {
     const other = nb.addTextSnippet({ name: 'Other' });
     const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
     expect(canJoin(nb, [text, other])).toBe(true);
-    expect(canJoin(nb, [text, image])).toBe(false);
+    // An image is joined as any element with nothing under it is.
+    expect(canJoin(nb, [text, image])).toBe(true);
     expect(oneStack(nb, [stack])).toBe(stack);
     expect(oneStack(nb, [stack, a])).toBeNull();
   });

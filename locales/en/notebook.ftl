@@ -176,7 +176,6 @@ notebook-tag-take-away = Remove { $tag }
 notebook-tags-offered = Tags
 notebook-join = Join
 notebook-joined = { $count } snippets joined
-notebook-divide = Divide
 
 ## The surface
 

@@ -1,6 +1,7 @@
 /** What can be done to elements, wherever they are shown: the menu, and what is dragged. */
 
 import BookOpenText from '@lucide/svelte/icons/book-open-text';
+import Combine from '@lucide/svelte/icons/combine';
 import Copy from '@lucide/svelte/icons/copy';
 import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
 import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
@@ -98,6 +99,42 @@ export interface ElementActions {
   documentInto?: (id: string) => void;
   /** The element marked as the document, and how the mark is set or taken off; where it is not given, the menu has no item for it. */
   document?: DocumentMark;
+  /** The order elements chosen are joined in, as the view reads them; where it is not given, the order of the tree. */
+  joinOrder?: (ids: string[]) => string[];
+}
+
+/** Whether these are joined: two or more elements, none the top and none with elements under it. */
+export function canJoinElements(project: Project, ids: readonly string[]): boolean {
+  if (ids.length < 2) return false;
+  const tree = project.tree();
+  return ids.every((id) => id !== PROJECT && !(tree.children.get(id) ?? []).length);
+}
+
+/** Elements in the order of the tree. */
+function inTreeOrder(project: Project, ids: readonly string[]): string[] {
+  const tree = project.tree();
+  const order = new Map<string, number>();
+  let n = 0;
+  const visit = (id: string) => {
+    order.set(id, n++);
+    for (const c of tree.children.get(id) ?? []) visit(c);
+  };
+  visit(tree.root);
+  return [...ids].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+}
+
+/** Joins the elements chosen, in the order the view reads them, and says so with Undo. */
+export function joinChosen(project: Project, ids: string[], actions: ElementActions = {}) {
+  if (!canJoinElements(project, ids)) return;
+  const order = actions.joinOrder?.(ids) ?? inTreeOrder(project, ids);
+  const kept = project.joinElements(order);
+  if (!kept) return;
+  actions.select?.([kept]);
+  toasts.show({
+    kind: 'ok',
+    message: t('project-joined', { count: order.length }),
+    action: { label: t('common-undo'), run: () => project.undo() },
+  });
 }
 
 /** The element of a project marked as the document, and how the mark is set or taken off (record 0081). */
@@ -733,6 +770,14 @@ export function elementMenu(
         action: () => actions.paste?.(one.id),
       });
   }
+  // Join: two or more elements with nothing under them, the first keeping the rest (stage 8 of the plan of a general writing program).
+  if (canJoinElements(project, ids))
+    items.push({
+      label: t('project-join'),
+      icon: Combine,
+      shortcut: keysFor('tree-join'),
+      action: () => joinChosen(project, ids, actions),
+    });
   if (movable.length) {
     items.push(
       { kind: 'submenu', label: t('project-copy-to'), icon: Copy, items: targets(true) },

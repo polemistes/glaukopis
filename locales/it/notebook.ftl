@@ -180,7 +180,6 @@ notebook-joined = { $count ->
     [many] { $count } ritagli uniti
    *[other] { $count } ritagli uniti
 }
-notebook-divide = Dividi
 
 ## The surface
 

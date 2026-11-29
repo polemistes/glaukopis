@@ -126,7 +126,6 @@ keys-notebook-undo = Annuler
 keys-notebook-redo = Rétablir
 keys-notebook-redo-y = Rétablir
 keys-notebook-join = Fusionner les extraits sélectionnés
-keys-notebook-divide = Diviser l’extrait au curseur, ou en détacher ce qui est sélectionné
 keys-notebook-stack = Faire une pile de ce qui est sélectionné
 keys-notebook-take-apart = Dégrouper la pile sélectionnée
 keys-notebook-whole = Afficher toute la surface

@@ -176,6 +176,7 @@ const ENTRIES = [
   { id: 'tree-more', keys: 'Shift+↑↓←→', place: 'tree' },
   { id: 'tree-menu', keys: 'Shift+F10', place: 'tree' },
   { id: 'tree-all', keys: 'Ctrl+A', place: 'tree' },
+  { id: 'tree-join', keys: 'Ctrl+J', place: 'tree' },
 
   // In the diagram, besides the keys of the tree.
   { id: 'diagram-copy', keys: 'Ctrl+C', place: 'diagram' },
@@ -258,9 +259,8 @@ const ENTRIES = [
   { id: 'notebook-undo', keys: 'Ctrl+Z', place: 'notebook', bound: true, notInFields: true },
   { id: 'notebook-redo', keys: 'Ctrl+Shift+Z', place: 'notebook', bound: true, notInFields: true },
   { id: 'notebook-redo-y', keys: 'Ctrl+Y', place: 'notebook', bound: true, notInFields: true },
-  // Stage 2: J joins the snippets selected; D divides the snippet at the cursor, in its text.
+  // Stage 2: J joins the snippets selected; Alt+Enter divides a snippet in its text, as it makes an element in a project's.
   { id: 'notebook-join', keys: 'Ctrl+J', place: 'notebook', bound: true, notInFields: true },
-  { id: 'notebook-divide', keys: 'Ctrl+Shift+D', place: 'notebook', bound: true },
   // Stacks (docs/plans/snippets-and-stacks.md, stage 2): G gathers what is selected into a stack, Shift takes one apart.
   { id: 'notebook-stack', keys: 'Ctrl+G', place: 'notebook', bound: true, notInFields: true },
   {

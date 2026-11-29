@@ -126,7 +126,6 @@ keys-notebook-undo = Annulla
 keys-notebook-redo = Ripeti
 keys-notebook-redo-y = Ripeti
 keys-notebook-join = Unisci i ritagli selezionati
-keys-notebook-divide = Dividi il ritaglio al cursore, o estrai ciò che è selezionato
 keys-notebook-stack = Impila ciò che è selezionato
 keys-notebook-take-apart = Disfa la pila selezionata
 keys-notebook-whole = Mostra tutto il tavolo

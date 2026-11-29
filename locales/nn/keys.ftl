@@ -126,7 +126,6 @@ keys-notebook-undo = Angre
 keys-notebook-redo = Gjer om
 keys-notebook-redo-y = Gjer om
 keys-notebook-join = Slå saman snuttane som er valde
-keys-notebook-divide = Del opp snutten ved markøren, eller løft ut det som er merkt
 keys-notebook-stack = Lag ein bunke av det som er valt
 keys-notebook-take-apart = Løys opp bunken som er vald
 keys-notebook-whole = Vis heile flata

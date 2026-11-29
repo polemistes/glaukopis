@@ -20,7 +20,9 @@ import { newId } from '$lib/util/id';
 import { writeBody } from '../blocks';
 import { str } from '../origins';
 import type { Project } from '../project.svelte';
+import { PROJECT as PROJECT_ID } from '../types';
 import { aboutOf, sourcesIn, type About } from '../sources';
+import { nameFor } from '$lib/notebook/model/names';
 import { placesOf } from './surface';
 import { makeNode } from './elements';
 
@@ -56,6 +58,25 @@ export interface ThingFacts {
 /** How far to the right of a card one made after it is put, and the width of a card where it has none of its own. */
 const BESIDE_GAP = 24;
 const CARD_WIDTH = 280;
+
+/**
+ * Whether a name is the name of the time an element was collected, which
+ * Snippets gives what has no name of its own: the time to the second, after
+ * what names begin with, and a number where several came in one second.
+ */
+export function isNameOfTime(name: string, made: string | null): boolean {
+  if (!made || !name) return false;
+  const stamp = nameFor(made);
+  if (!stamp) return false;
+  const at = name.indexOf(stamp);
+  if (at < 0 || (at > 0 && name[at - 1] !== ' ')) return false;
+  return /^( \d+)?$/.test(name.slice(at + stamp.length));
+}
+
+/** Whether a text holds nothing but empty paragraphs. */
+function holdsNothing(fragment: Y.XmlFragment): boolean {
+  return (fragment.toArray() as (Y.XmlElement | Y.XmlText)[]).every(isEmptyParagraph);
+}
 
 /** Whether a part of a text is a paragraph with nothing in it. */
 function isEmptyParagraph(part: Y.XmlElement | Y.XmlText): boolean {
@@ -270,5 +291,102 @@ export const thingChanges = {
       found.at.setAttribute('extension', picture.extension);
       found.at.setAttribute('name', picture.name);
     });
+  },
+
+  /**
+   * Joins elements with nothing under them, in the order given: the first
+   * keeps its name, or takes the first name of the others where it has none
+   * (a name of its own before a name of the time);
+   * the texts of the others follow its own, each after its name as a
+   * paragraph where it has a name of its own (not the name of the time it was
+   * collected, nor the one the first took), so that no heading is lost. It
+   * has the sources and tags of all, what is known of the first (of another
+   * where the first knew nothing), and their associations; its first reading
+   * goes. The others go. Gives the one kept; none where fewer than two can be
+   * joined. One step of undo.
+   */
+  joinElements(this: Project, ids: readonly string[]): string | null {
+    const tree = this.tree();
+    const joined = [...new Set(ids)].filter(
+      (id) => id !== PROJECT_ID && this.node(id) && !(tree.children.get(id) ?? []).length,
+    );
+    if (joined.length < 2) return null;
+    const [first, ...others] = joined;
+    const keep = this.yNodes.get(first)!;
+    const nodes = joined.map((id) => this.node(id)!);
+    const own = nodes[0].title;
+    // A name of its own before a name of the time.
+    const named = (id: string, ofTime: boolean) => {
+      const n = this.node(id)!;
+      return !!n.title && isNameOfTime(n.title, n.made) === ofTime;
+    };
+    const taken = own
+      ? null
+      : (others.find((id) => named(id, false)) ?? others.find((id) => named(id, true)) ?? null);
+    this.checkpoint();
+    this.transact(() => {
+      const into = this.fragment(first, 'body')!;
+      const parts: (Y.XmlElement | Y.XmlText)[] = [];
+      for (const id of others) {
+        const node = this.node(id)!;
+        if (node.title && id !== taken && !isNameOfTime(node.title, node.made)) {
+          const name = new Y.XmlElement('paragraph');
+          name.setAttribute('kind', 'text');
+          name.setAttribute('indent', 0 as unknown as string);
+          name.insert(0, [new Y.XmlText(node.title)]);
+          parts.push(name);
+        }
+        const text = this.fragment(id, 'body');
+        if (text && !holdsNothing(text))
+          parts.push(...text.toArray().map((c) => (c as Y.XmlElement | Y.XmlText).clone()));
+      }
+      if (parts.length) {
+        if (holdsNothing(into)) into.delete(0, into.length);
+        into.insert(into.length, parts);
+      }
+      const tags = [...new Set(nodes.flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b));
+      if (tags.length) keep.set('tags', tags);
+      const sources = sourcesIn(nodes.flatMap((n) => n.sources));
+      if (sources.length) keep.set('sources', sources);
+      if (!Object.keys(nodes[0].about).length) {
+        const known = nodes.find((n) => Object.keys(n.about).length)?.about;
+        if (known) keep.set('about', aboutOf(known));
+      }
+      keep.delete('first');
+
+      // The associations: those of the first, then those of each of the others.
+      const all = new Set(joined);
+      const pairs = new Set<string>();
+      const done = new Set<string>();
+      const links = [...this.yLinks].sort(([a], [b]) => (a < b ? -1 : 1));
+      for (const id of joined)
+        for (const [linkId, l] of links) {
+          if (done.has(linkId) || !(l instanceof Y.Map)) continue;
+          const from = str(l.get('from'));
+          const to = str(l.get('to'));
+          if (from !== id && to !== id) continue;
+          done.add(linkId);
+          const ends = [all.has(from) ? first : from, all.has(to) ? first : to];
+          const pair = [...ends].sort().join('\n');
+          if (ends[0] === ends[1] || pairs.has(pair)) {
+            this.yLinks.delete(linkId);
+            continue;
+          }
+          pairs.add(pair);
+          if (ends[0] !== from) l.set('from', ends[0]);
+          if (ends[1] !== to) l.set('to', ends[1]);
+        }
+
+      if (taken) this.setTitle(first, this.node(taken)!.title);
+      // Off the surfaces they lay on.
+      for (const id of others) {
+        const parent = parentNow(this, id);
+        if (parent && placesOf(this.yNodes.get(parent)?.get('surface'))[id])
+          this.placeOnSurface(parent, { [id]: null });
+      }
+      this.remove(others);
+    });
+    this.checkpoint();
+    return first;
   },
 };

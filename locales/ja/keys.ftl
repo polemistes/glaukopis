@@ -126,7 +126,6 @@ keys-notebook-undo = 元に戻す
 keys-notebook-redo = やり直す
 keys-notebook-redo-y = やり直す
 keys-notebook-join = 選択したスニペットを結合
-keys-notebook-divide = カーソルの位置でスニペットを分割、または選択範囲を取り出す
 keys-notebook-stack = 選択したものをスタックにまとめる
 keys-notebook-take-apart = 選択したスタックを解除
 keys-notebook-whole = キャンバス全体を表示

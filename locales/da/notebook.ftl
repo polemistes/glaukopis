@@ -168,7 +168,6 @@ notebook-tag-take-away = Fjern { $tag }
 notebook-tags-offered = Mærkater
 notebook-join = Slå sammen
 notebook-joined = { $count } udklip slået sammen
-notebook-divide = Opdel
 
 ## The surface
 

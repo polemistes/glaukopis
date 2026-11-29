@@ -1597,72 +1597,9 @@ export class SnippetTree {
   // Join
   // =====================================================================
 
-  /**
-   * Joins text snippets into the first of them, in the order given: the
-   * texts of the others after its own; the tags of all; every link of the
-   * others its own from then; the sources of all, in order. It keeps its
-   * place, and its name, or takes the first name among the others where it
-   * has none; it has no first reading any more. The others are gone. One
-   * step of undo. Gives the id of the snippet that stands.
-   */
+  /** Joins snippets, in the order given: as any elements are joined (`Project.joinElements`). Gives the one kept. */
   join(ids: string[]): string | null {
-    const snippets = [...new Set(ids)].filter((id) => this.snippets.get(id)?.kind === 'text');
-    if (snippets.length < 2) return null;
-    const [first, ...others] = snippets;
-    const p = this.project;
-    const keep = p.yNodes.get(first)!;
-    this.#oneStep(() => {
-      const into = p.fragment(first, 'body')!;
-      const parts = others.flatMap((id) => {
-        const text = p.fragment(id, 'body');
-        if (!text || holdsNothing(text)) return [];
-        return text.toArray().map((c) => (c as Y.XmlElement | Y.XmlText).clone());
-      });
-      if (parts.length) {
-        if (holdsNothing(into)) into.delete(0, into.length);
-        into.insert(into.length, parts);
-      }
-      const tags = snippets.flatMap((id) => p.node(id)?.tags ?? []);
-      if (tags.length) this.#setTags(first, tags);
-
-      // The links: those of the first, then those of each of the others.
-      const joined = new Set(snippets);
-      const pairs = new Set<string>();
-      const done = new Set<string>();
-      const links = [...p.yLinks].sort(([a], [b]) => (a < b ? -1 : 1));
-      for (const id of snippets)
-        for (const [linkId, l] of links) {
-          if (done.has(linkId) || !(l instanceof Y.Map)) continue;
-          const from = str(l.get('from'));
-          const to = str(l.get('to'));
-          if (from !== id && to !== id) continue;
-          done.add(linkId);
-          const ends = [joined.has(from) ? first : from, joined.has(to) ? first : to];
-          const pair = [...ends].sort().join('\n');
-          if (ends[0] === ends[1] || pairs.has(pair)) {
-            p.yLinks.delete(linkId);
-            continue;
-          }
-          pairs.add(pair);
-          if (ends[0] !== from) l.set('from', ends[0]);
-          if (ends[1] !== to) l.set('to', ends[1]);
-        }
-
-      const sources: string[] = [];
-      for (const id of snippets)
-        for (const source of this.snippets.get(id)?.sources ?? [])
-          if (source && !sources.includes(source)) sources.push(source);
-      if (sources.length) keep.set('sources', sources);
-      keep.delete('first');
-
-      if (!p.node(first)?.title) {
-        const name = others.map((id) => p.node(id)?.title ?? '').find(Boolean);
-        if (name) p.setTitle(first, name);
-      }
-      for (const id of others) this.#unplaceFrom(id);
-      p.remove(others);
-    });
-    return first;
+    return this.project.joinElements(ids.filter((id) => this.snippets.has(id)));
   }
 
   // =====================================================================
