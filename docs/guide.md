@@ -585,14 +585,19 @@ headings. The cursor then stands in the first cell.
   in the middle or to the right. Drag over cells to select several. The
   same is in the menu that opens by the right button of the mouse.
 - **Table** in the bar opens what can be said of the whole table: how wide
-  it is, as wide as it needs or a share of the width of the text; whether
-  it is numbered; where it stands and whether the text flows around it
+  it is, as wide as it needs or a share of the width of the text; its
+  **number**, as the document says, numbered, or not numbered; where it stands and whether the text flows around it
   (see *Where things stand* below); and the table removed.
 - **Backspace** at the beginning of a table in which nothing is written
   takes the table away.
 
-The tables are numbered through the document, as the figures are, and can be
-pointed to. The word before the number, whether what is said of the table
+A table has no number and no word before what is said of it, unless
+**Number tables** is ticked under *Figures and tables* in Look, as pictures
+have **Number pictures**. A thesis has it ticked, and so do the looks of
+journals, academic publishers and style guides. Whatever the document says,
+one table can be numbered or left without its number by its own **Number**.
+Where tables are numbered they are numbered through the document, and can
+be pointed to. The word before the number, whether what is said of the table
 stands over or under it, the lines of the table and the size of its type are
 said by the look of the document: most have a line over the table, one under its
 headings and one under the table, and no lines between the columns.

@@ -343,3 +343,4 @@ format-verse-annotations-gap = Merknadene fra teksten
 
 # Et bilde nummereres bare der Utseende sier det (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 1).
 format-figures-numbered = Nummerer bilder, som «Figur 1»
+format-tables-numbered = Nummerer tabeller, som «Tabell 1»

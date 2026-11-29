@@ -677,8 +677,9 @@ export function figureLabel(
   counting: Counting | null,
   kind: 'figure' | 'table' = 'figure',
 ): string {
-  // A picture says nothing of it where it is numbered as the document says (record 0133).
-  if (!(numbered ?? (kind === 'figure' && !!counting?.numberedFigures))) return '';
+  // Where a picture or a table says nothing of it, it is numbered as the document says (records 0133, 0140).
+  const usual = kind === 'figure' ? counting?.numberedFigures : counting?.numberedTables;
+  if (!(numbered ?? !!usual)) return '';
   if (kind === 'table') {
     const label = [(counting?.tableLabel ?? 'Table').trim(), number].filter(Boolean).join('\u00a0');
     if (!label) return '';

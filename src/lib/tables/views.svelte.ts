@@ -17,7 +17,7 @@ import {
 import type { EditorView, NodeView } from 'prosemirror-view';
 import { mount, unmount } from 'svelte';
 import { currentProject } from '$lib/editor/references.svelte';
-import { tableWidth, type Stand } from '$lib/editor/schema';
+import { numberedOf, tableWidth, type Stand } from '$lib/editor/schema';
 import { hooksOf } from '$lib/editor/ui.svelte';
 import { numbering, topOf } from '$lib/figures/numbering.svelte';
 import { standAlone, standBeside, usualOf, type Usual } from '$lib/figures/placing';
@@ -90,7 +90,7 @@ export class TabularView implements NodeView {
         void this.#moved;
         const { number, counting } = numberOf(this.#view, 'table', this.#getPos());
         const label = figureLabel(
-          !!this.#node.attrs.numbered,
+          numberedOf(this.#node.attrs.numbered),
           number,
           (this.#node.firstChild?.content.size ?? 0) > 0,
           counting,
@@ -124,7 +124,8 @@ export class TabularView implements NodeView {
     const a = this.#node.attrs;
     const width = tableWidth(a.width);
     say(this.dom, 'data-id', a.id ? String(a.id) : null);
-    say(this.dom, 'data-unnumbered', a.numbered ? null : '');
+    say(this.dom, 'data-numbered', a.numbered === true ? '' : null);
+    say(this.dom, 'data-unnumbered', a.numbered === false ? '' : null);
     say(this.dom, 'data-width', width ? String(width) : null);
     wide(this.dom, width);
     this.#stand();
@@ -384,6 +385,11 @@ export class TableTools {
     this.#follow();
   }
 
+  /** Whether the document numbers tables, where a table says nothing of it (record 0140). */
+  counts(): boolean {
+    return !!numberOf(this.view, 'table', this.now?.pos).counting?.numberedTables;
+  }
+
   /** What the format of the document says of where tables stand. */
   usual(): Usual {
     return usualOf(formatOf(this.view), 'table');
@@ -499,10 +505,21 @@ export class TableTools {
       { label: t('tables-middle'), checked: at === 'center', action: () => this.align('center') },
       { label: t('tables-right'), checked: at === 'right', action: () => this.align('right') },
       { kind: 'separator' },
+      { kind: 'heading', label: t('tables-number') },
+      {
+        label: t('tables-number-usual', { numbered: this.counts() ? 'yes' : 'no' }),
+        checked: now?.numbered === null,
+        action: () => this.run(setTable({ numbered: null })),
+      },
       {
         label: t('tables-numbered'),
-        checked: !!now?.numbered,
-        action: () => this.run(setTable({ numbered: !now?.numbered })),
+        checked: now?.numbered === true,
+        action: () => this.run(setTable({ numbered: true })),
+      },
+      {
+        label: t('tables-number-not'),
+        checked: now?.numbered === false,
+        action: () => this.run(setTable({ numbered: false })),
       },
       {
         label: t('tables-the-table'),

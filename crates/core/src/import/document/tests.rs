@@ -600,7 +600,7 @@ fn tables_with_headings_and_spans() {
     let read = read_json(&doc("{}", &[table]), &none);
     let Block::Table(table) = &read.sections[0].blocks[0] else { panic!("{:?}", read.sections[0].blocks) };
     assert_eq!(table.caption, vec![text("Forms of the word")]);
-    assert!(table.numbered);
+    assert_eq!(table.numbered, Some(true));
     assert_eq!(table.width, 80);
     type Shape = (String, u16, u16, bool, Option<Stand>);
     let shape: Vec<Vec<Shape>> = table
@@ -1434,7 +1434,7 @@ fn a_picture_in_a_frame_with_what_is_said_of_it() {
         assert_eq!(kinds(&read.sections[2].blocks), vec!["table", "paragraph"], "{name}");
         let Block::Table(table) = &read.sections[2].blocks[0] else { panic!("{name}") };
         assert_eq!(table.caption, vec![text("What the shield shows")], "{name}");
-        assert!(table.numbered, "{name}");
+        assert_eq!(table.numbered, Some(true), "{name}");
         assert_eq!(table.rows.len(), 3, "{name}");
         assert!(table.rows[0].iter().all(|c| c.header), "{name}");
         // What names the table is text, and no caption.
@@ -1482,7 +1482,7 @@ fn a_frame_that_holds_text_alone() {
         assert_eq!(kinds(&forms.blocks), vec!["table", "paragraph"], "{name}");
         let Block::Table(table) = &forms.blocks[0] else { panic!("{name}") };
         assert_eq!(table.caption, vec![text("Forms of the word")], "{name}");
-        assert!(table.numbered, "{name}");
+        assert_eq!(table.numbered, Some(true), "{name}");
         let iliad = read.sections.iter().find(|s| document::plain(&s.heading) == "In the Iliad").unwrap();
         assert_eq!(
             iliad.blocks,
@@ -1588,7 +1588,7 @@ Text between.
         .iter()
         .filter_map(|b| match b {
             Block::Figure { caption, numbered, .. } => Some((document::plain(caption), *numbered == Some(true))),
-            Block::Table(table) => Some((document::plain(&table.caption), table.numbered)),
+            Block::Table(table) => Some((document::plain(&table.caption), table.numbered == Some(true))),
             _ => None,
         })
         .collect();
@@ -1649,7 +1649,7 @@ Text between.
     let Block::Figure { caption, numbered, .. } = &blocks[0] else { panic!() };
     assert_eq!((document::plain(caption).as_str(), *numbered), ("Skjoldet", Some(true)));
     let Block::Table(table) = &blocks[1] else { panic!() };
-    assert_eq!((document::plain(&table.caption).as_str(), table.numbered), ("Ringene", true));
+    assert_eq!((document::plain(&table.caption).as_str(), table.numbered), ("Ringene", Some(true)));
     assert_eq!(blocks[2], paragraph(vec![text("Tabell 1 viser ringene.")]));
 }
 

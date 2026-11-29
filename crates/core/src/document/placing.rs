@@ -320,7 +320,8 @@ impl Converter<'_> {
     /// A table with what is said of it.
     pub(super) fn table(&self, table: &Table, place: Place) -> (Parts, Vec<Value>, String) {
         let x = &self.extras;
-        let number = table.numbered.then(|| {
+        // A table is numbered as it says, or as the format says where it says nothing (record 0140).
+        let number = table.numbered.unwrap_or(x.tables.numbered).then(|| {
             x.table.set(x.table.get() + 1);
             x.table.get()
         });

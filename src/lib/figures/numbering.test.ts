@@ -73,6 +73,27 @@ describe('the numbers of a document', () => {
     );
   });
 
+  it('give tables a number as pictures are given one: as the document says, unless one says otherwise', () => {
+    const p = new Project(null);
+    p.begin('Tables');
+    const top = p.addChild(PROJECT, { title: 'Tables' })!;
+    const { tabular, table_caption, table, table_row, table_cell } = bodySchema.nodes;
+    const tab = (id: string, numbered: boolean | null) =>
+      tabular.create({ id, numbered }, [
+        table_caption.create(null, bodySchema.text(`Of ${id}`)),
+        table.create(null, [table_row.create(null, [table_cell.create(null, text('x'))])]),
+      ]);
+    write(p, top, tab('t1', null), tab('t2', true), tab('t3', false), tab('t4', null));
+    const called = (c: Counting) => {
+      const n = count(p, top, c);
+      return ['t1', 't2', 't3', 't4'].map((id) => n.byId.get(id)?.number ?? null);
+    };
+    expect(called(countingOf(undefined))).toEqual([null, '1', null, null]);
+    const tables = countingOf({ tables: { numbered: true } } as DocumentFormat);
+    expect(tables.numberedTables).toBe(true);
+    expect(called(tables)).toEqual(['1', '2', null, '3']);
+  });
+
   it('are counted through the branch, in the order of the document', () => {
     const { p, top, a, a1, b } = sample();
     const n = count(p, top, plain);

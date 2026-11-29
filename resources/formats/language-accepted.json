@@ -73,5 +73,8 @@
   "style": "language",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

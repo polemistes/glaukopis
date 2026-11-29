@@ -137,7 +137,8 @@ describe('a table is put into the text', () => {
     expect($from.pos).toBe(cell(v, 0) + 2);
     // It can be pointed to.
     expect(v.state.doc.child(1).attrs.id).toMatch(/^[0-9A-Za-z]{12}$/);
-    expect(v.state.doc.child(1).attrs.numbered).toBe(true);
+    // It is numbered as the document says (record 0140).
+    expect(v.state.doc.child(1).attrs.numbered).toBeNull();
   });
 
   it('in the place of a paragraph that is empty, and of the size that was asked for', () => {
@@ -337,7 +338,7 @@ describe('the tools of a table', () => {
       headerColumn: false,
       canJoin: false,
       canSplit: false,
-      numbered: true,
+      numbered: null,
       width: 0,
       align: null,
     });
@@ -692,7 +693,7 @@ describe('a table in the project', () => {
     const blocks = readBody(p.fragment(a, 'body')!);
     expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'table', 'paragraph']);
     const table = blocks[1] as TableBlock;
-    expect(table).toMatchObject({ kind: 'table', numbered: true, width: 60 });
+    expect(table).toMatchObject({ kind: 'table', numbered: null, width: 60 });
     expect(table.id).toMatch(/^[0-9A-Za-z]{12}$/);
     expect(table.caption).toEqual([{ kind: 'text', text: 'The poems', marks: {} }]);
     expect(
@@ -715,7 +716,7 @@ describe('a table in the project', () => {
     ]);
 
     expect(p.node(a)?.set).toMatchObject([
-      { kind: 'table', id: table.id, numbered: true, words: 'The poems' },
+      { kind: 'table', id: table.id, numbered: null, words: 'The poems' },
     ]);
     expect(p.node(a)?.cited).toEqual(['r1']);
 

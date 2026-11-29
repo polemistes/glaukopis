@@ -927,6 +927,10 @@ pub struct Figures {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Tables {
+    /// Whether tables are numbered, "Table 1": in the formats of scholarly
+    /// writing, and nowhere a writer has not asked for it. A table can
+    /// still be left unnumbered where they are (record 0140).
+    pub numbered: bool,
     /// What a table is called: "Table", "Tab.", "Tabelle".
     pub label: String,
     pub reference: String,
@@ -955,6 +959,7 @@ pub struct Tables {
 impl Default for Tables {
     fn default() -> Self {
         Tables {
+            numbered: false,
             label: "Table".into(),
             reference: String::new(),
             separator: ". ".into(),

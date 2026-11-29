@@ -311,6 +311,8 @@ impl Converter<'_> {
         struct Counted<'a> {
             /// Whether the format numbers pictures, where a picture says nothing of it.
             pictures: bool,
+            /// Whether the format numbers tables, where a table says nothing of it.
+            tables: bool,
             figure: u32,
             table: u32,
             equation: u32,
@@ -329,7 +331,7 @@ impl Converter<'_> {
                     Block::Row { items } => blocks(items, c),
                     Block::Table(table) => {
                         inlines(&table.caption, c.to);
-                        let number = table.numbered.then(|| {
+                        let number = table.numbered.unwrap_or(c.tables).then(|| {
                             c.table += 1;
                             c.table.to_string()
                         });
@@ -389,6 +391,7 @@ impl Converter<'_> {
         let mut to = HashSet::new();
         let mut counted = Counted {
             pictures: self.extras.figures.numbered,
+            tables: self.extras.tables.numbered,
             figure: 0,
             table: 0,
             equation: 0,

@@ -1158,24 +1158,21 @@
   function namingRows(kind: CaptionedKind, c: Captioned | undefined): Row<Captioned>[] {
     const number = c ? called(c) : '1';
     const at = kind === 'figure' ? 'figures' : 'tables';
-    // What a figure is called is asked only where pictures are numbered as figures.
-    const named = (c: Captioned) => kind === 'table' || !!(c as DocumentFormat['figures']).numbered;
+    // What a figure or a table is called is asked only where they are numbered (records 0133, 0140).
+    const named = (c: Captioned) => !!c.numbered;
     const other = (c: Captioned) => named(c) && between(c.separator, kind) === 'other';
-    const numbering: Row<Captioned>[] =
-      kind === 'figure'
-        ? [
-            captions.toggle(
-              t('format-figures-numbered'),
-              {
-                get: (c) => !!(c as DocumentFormat['figures']).numbered,
-                set: (c, v) => {
-                  (c as DocumentFormat['figures']).numbered = v;
-                },
-              },
-              { path: 'figures.numbered' },
-            ),
-          ]
-        : [];
+    const numbering: Row<Captioned>[] = [
+      captions.toggle(
+        kind === 'figure' ? t('format-figures-numbered') : t('format-tables-numbered'),
+        {
+          get: (c) => !!c.numbered,
+          set: (c, v) => {
+            c.numbered = v;
+          },
+        },
+        { path: `${at}.numbered` },
+      ),
+    ];
     return [
       ...numbering,
       captions.text(t('format-captioned-called', { kind }), 'label', { when: named }),

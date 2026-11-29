@@ -67,5 +67,8 @@
   "style": "plos",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

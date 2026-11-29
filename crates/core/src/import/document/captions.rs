@@ -226,7 +226,7 @@ pub(super) fn attach(blocks: &mut Vec<Block>, taken: &mut Taken) {
             match &mut blocks[at] {
                 Block::Table(table) => {
                     table.caption = line;
-                    table.numbered = true;
+                    table.numbered = Some(true);
                 }
                 Block::Figure { caption, numbered, .. } => {
                     *caption = line;
@@ -318,7 +318,7 @@ mod tests {
         Block::Table(Table {
             caption: if caption.is_empty() { Vec::new() } else { vec![text(caption)] },
             rows: vec![vec![Cell { content: vec![paragraph("In it.")], ..Default::default() }]],
-            numbered: !caption.is_empty(),
+            numbered: Some(!caption.is_empty()),
             ..Default::default()
         })
     }

@@ -349,3 +349,4 @@ format-verse-annotations-gap = Annotations from the text
 
 # A picture numbered only where Look says so (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
 format-figures-numbered = Number pictures, as “Figure 1”
+format-tables-numbered = Number tables, as “Table 1”

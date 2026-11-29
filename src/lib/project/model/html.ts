@@ -335,7 +335,7 @@ function blocks(list: Block[], notes: Notes, own: readonly BasedKind[]): string 
         const said = inlines(b.caption, notes);
         const width = tableWidth(b.width);
         out +=
-          `<figure class="tabular${said ? '' : ' uncaptioned'}" data-table${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${b.numbered ? '' : ' data-unnumbered'}${width ? ` data-width="${width}" style="--table-width: ${width}%"` : ''}>` +
+          `<figure class="tabular${said ? '' : ' uncaptioned'}" data-table${placing(b)}${b.id ? ` data-id="${escape(b.id)}"` : ''}${b.numbered === true ? ' data-numbered' : b.numbered === false ? ' data-unnumbered' : ''}${width ? ` data-width="${width}" style="--table-width: ${width}%"` : ''}>` +
           `<figcaption>${said}</figcaption><table><tbody>` +
           b.rows
             .map(

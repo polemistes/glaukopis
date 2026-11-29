@@ -43,6 +43,12 @@ tables-right = Til høyre
 tables-right-hint = Innholdet i cellen står til høyre
 tables-table-hint = Om den er nummerert, hvor bred den er; fjern den
 tables-numbered = Nummerert
+tables-number = Nummer
+tables-number-usual = { $numbered ->
+    [yes] Slik dokumentet sier: nummerert
+   *[no] Slik dokumentet sier: ikke nummerert
+}
+tables-number-not = Ikke nummerert
 tables-the-table = Tabellen …
 tables-remove = Fjern tabellen
 

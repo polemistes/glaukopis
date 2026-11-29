@@ -262,8 +262,10 @@ pub struct Table {
     pub id: String,
     pub caption: Vec<Inline>,
     pub rows: Vec<Vec<Cell>>,
-    #[serde(default = "yes")]
-    pub numbered: bool,
+    /// Numbered as a table, or not; nothing where it is as the format says
+    /// (record 0140).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub numbered: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub align: Option<Stand>,
     #[serde(skip_serializing_if = "Option::is_none")]

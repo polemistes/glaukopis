@@ -15,7 +15,12 @@
     tools: TableTools;
     /** While the width is being set: shown, and not yet kept. */
     ontry: (width: number) => void;
-    onchange: (change: { width?: number; numbered?: boolean; align?: Stand; flow?: Flow }) => void;
+    onchange: (change: {
+      width?: number;
+      numbered?: boolean | null;
+      align?: Stand;
+      flow?: Flow;
+    }) => void;
     /** It is put beside what is before it, or stands by itself again. */
     onbeside: () => void;
     onalone: () => void;
@@ -30,7 +35,11 @@
 
   /** Nought for as wide as it needs to be. */
   let wide = $state(untrack(() => tools.now?.width ?? 0));
-  let counted = $state(untrack(() => tools.now?.numbered ?? true));
+  /** The choice of the number, as the select has it: as the document says, or said of it (record 0140). */
+  const numberChoice = (n: boolean | null | undefined) =>
+    n === true ? 'yes' : n === false ? 'no' : 'usual';
+  let counted = $state(untrack(() => numberChoice(tools.now?.numbered)));
+  const counts = $derived(now ? tools.counts() : false);
   /** What the bar stands at while the table is as wide as it needs to be. */
   let share = $state(untrack(() => tools.now?.width || 100));
 
@@ -40,7 +49,7 @@
     if (now?.width) share = now.width;
   });
   $effect(() => {
-    counted = now?.numbered ?? true;
+    counted = numberChoice(now?.numbered);
   });
 
   const WIDTHS = $derived([
@@ -112,15 +121,16 @@
   </div>
 
   <div class="row">
-    <span></span>
-    <label class="check">
-      <input
-        type="checkbox"
-        bind:checked={counted}
-        onchange={() => onchange({ numbered: counted })}
-      />
-      {t('tables-numbered-as')}
-    </label>
+    <label for="table-number">{t('tables-number')}</label>
+    <select
+      id="table-number"
+      bind:value={counted}
+      onchange={() => onchange({ numbered: counted === 'usual' ? null : counted === 'yes' })}
+    >
+      <option value="usual">{t('tables-number-usual', { numbered: counts ? 'yes' : 'no' })}</option>
+      <option value="yes">{t('tables-numbered-as')}</option>
+      <option value="no">{t('tables-number-not')}</option>
+    </select>
   </div>
 
   <Placing
@@ -186,6 +196,21 @@
     width: 100%;
     accent-color: var(--accent);
   }
+  select {
+    grid-column: 2 / 4;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+  select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
   .widths {
     margin-top: 2px;
   }
@@ -220,16 +245,6 @@
   }
   .indent {
     margin-left: 64px;
-  }
-  .check input {
-    accent-color: var(--accent);
-  }
-  .check {
-    grid-column: 2 / 4;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
   }
   .actions {
     display: flex;

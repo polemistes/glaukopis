@@ -74,5 +74,8 @@
   "style": "bloomsbury-academic",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

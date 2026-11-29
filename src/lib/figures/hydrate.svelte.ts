@@ -88,7 +88,7 @@ function fill(root: HTMLElement, shown: Shown) {
     const said = table.querySelector<HTMLElement>('figcaption');
     if (!said) return;
     const label = figureLabel(
-      !table.hasAttribute('data-unnumbered'),
+      figureNumbered(table),
       within?.table[i] ?? null,
       !table.classList.contains('uncaptioned'),
       counting,

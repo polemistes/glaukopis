@@ -884,13 +884,13 @@ const figureNodes: Record<string, NodeSpec> = {
   },
 };
 
-/** Whether a figure shown says it is numbered: null where it leaves it to the document (record 0133). */
+/** Whether a figure or a table shown says it is numbered: null where it leaves it to the document (records 0133, 0140). */
 export function figureNumbered(el: HTMLElement): boolean | null {
   if (el.hasAttribute('data-unnumbered')) return false;
   return el.hasAttribute('data-numbered') ? true : null;
 }
 
-/** Whether a figure kept says it is numbered, as a value read from the project: null where it leaves it to the document. */
+/** Whether a figure or a table kept says it is numbered, as a value read from the project: null where it leaves it to the document. */
 export function numberedOf(value: unknown): boolean | null {
   if (value === true || value === 'true') return true;
   return value === false || value === 'false' ? false : null;
@@ -932,7 +932,8 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
     defining: true,
     attrs: {
       id: { default: '' },
-      numbered: { default: true },
+      /** Whether it is numbered as a table: null as the document says (record 0140), or said of it. */
+      numbered: { default: null },
       align: { default: '' },
       flow: { default: '' },
       // In hundredths of the width of the text; nought for as wide as it needs to be.
@@ -945,7 +946,7 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
           const el = node as HTMLElement;
           return {
             id: el.getAttribute('data-id') ?? '',
-            numbered: !el.hasAttribute('data-unnumbered'),
+            numbered: figureNumbered(el),
             align: stand(el.getAttribute('data-align')),
             flow: flow(el.getAttribute('data-flow')),
             width: tableWidth(el.getAttribute('data-width')),
@@ -958,7 +959,8 @@ const tableNodesOfOurs: Record<string, NodeSpec> = {
       {
         'data-table': '',
         'data-id': node.attrs.id || null,
-        'data-unnumbered': node.attrs.numbered ? null : '',
+        'data-numbered': node.attrs.numbered === true ? '' : null,
+        'data-unnumbered': node.attrs.numbered === false ? '' : null,
         'data-align': node.attrs.align || null,
         'data-flow': node.attrs.flow || null,
         'data-width': tableWidth(node.attrs.width) ? String(tableWidth(node.attrs.width)) : null,

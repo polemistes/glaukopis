@@ -76,5 +76,8 @@
   "style": "society-of-biblical-literature-fullnote-bibliography",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

@@ -65,5 +65,8 @@
   "lineNumbers": false,
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

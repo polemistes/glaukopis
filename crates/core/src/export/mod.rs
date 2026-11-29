@@ -4960,6 +4960,32 @@ mod tests {
     }
 
     #[test]
+    fn a_table_is_numbered_as_the_format_says_where_it_says_nothing() {
+        use crate::document::Block;
+        let Some(s) = setup() else { return };
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let mut r = with_figures(&s);
+        let blocks = &mut r.document.sections[1].blocks;
+        blocks.push(Block::Table(crate::document::Table { numbered: None, ..poems("t-a", "As the document says") }));
+        blocks.push(Block::Table(crate::document::Table { numbered: Some(true), ..poems("t-b", "Numbered") }));
+        let typst = |r: &Request, name: &str| {
+            let typ = out.join(name);
+            export(&s.ctx(), r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
+            fs::read_to_string(&typ).unwrap()
+        };
+        r.format.tables.numbered = false;
+        let text = typst(&r, "tables-unnumbered.typ");
+        assert!(!text.contains("Table~1. As the document says"), "{text}");
+        assert!(text.contains("As the document says"), "what is said of it stays: {text}");
+        assert!(text.contains("Table~1. Numbered"), "one that says so is counted alone: {text}");
+        r.format.tables.numbered = true;
+        let text = typst(&r, "tables-numbered.typ");
+        assert!(text.contains("Table~1. As the document says"), "{text}");
+        assert!(text.contains("Table~2. Numbered"), "{text}");
+    }
+
+    #[test]
     fn figures_and_equations() {
         let Some(s) = setup() else { return };
         let out = s.work.join("out");
@@ -5055,7 +5081,7 @@ mod tests {
                 vec![cell("Iliad", false, None), cell("15 693", false, right)],
                 vec![cell("Odyssey", false, None), cell("12 109", false, right)],
             ],
-            numbered: true,
+            numbered: Some(true),
             ..Default::default()
         }
     }

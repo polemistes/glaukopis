@@ -74,5 +74,8 @@
   "style": "past-and-present",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

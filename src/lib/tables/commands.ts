@@ -28,7 +28,7 @@ import {
 } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import { placeForBlock } from '$lib/editor/commands';
-import { flow, stand, tableWidth, type Flow, type Stand } from '$lib/editor/schema';
+import { flow, numberedOf, stand, tableWidth, type Flow, type Stand } from '$lib/editor/schema';
 import { canStandBeside, inRow } from '$lib/figures/placing';
 import { newId } from '$lib/util/id';
 
@@ -223,7 +223,8 @@ export interface TableNow {
   headerColumn: boolean;
   /** Where what the cells that are selected hold stands; nothing, where they differ. */
   align: Stand | 'left' | null;
-  numbered: boolean;
+  /** Whether it is numbered: null as the document says (record 0140). */
+  numbered: boolean | null;
   width: number;
   /** Where the table stands, and whether the text flows around it, where that is said of it. */
   stands: Stand;
@@ -257,7 +258,7 @@ export function tableNow(state: EditorState): TableNow | null {
     headerRow: rowIsHeader(map, inner.table, 0),
     headerColumn: columnIsHeader(map, inner.table, 0),
     align,
-    numbered: !!around.node.attrs.numbered,
+    numbered: numberedOf(around.node.attrs.numbered),
     width: tableWidth(around.node.attrs.width),
     stands: stand(around.node.attrs.align),
     flow: flow(around.node.attrs.flow),

@@ -999,7 +999,7 @@ impl Reading<'_, '_> {
         }
         out.push(Block::Table(Table {
             id: String::new(),
-            numbered: !caption.is_empty(),
+            numbered: Some(!caption.is_empty()),
             caption,
             rows,
             align: None,

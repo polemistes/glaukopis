@@ -242,7 +242,8 @@ export interface TableBlock {
   id: string;
   caption: Inline[];
   rows: TableCell[][];
-  numbered: boolean;
+  /** Numbered as a table, or not; null as the document says (record 0140). */
+  numbered: boolean | null;
   align?: Stand;
   wrap?: boolean;
   /** In hundredths of the width of the text; nought for as wide as it needs to be. */
@@ -259,7 +260,7 @@ export interface TableBlock {
 export interface SetOff {
   kind: 'figure' | 'equation' | 'table';
   id: string;
-  /** Of a figure, null where it is numbered as the document says. */
+  /** Of a figure or a table, null where it is numbered as the document says. */
   numbered: boolean | null;
   /** What tells it from the others, in words: what is said of a figure, the formula of an equation. */
   words: string;
@@ -552,7 +553,7 @@ export function blocksOfElement(child: Y.XmlElement): Block[] {
           id: text(child.getAttribute('id') as unknown),
           caption: said ? inlinesOf(said).filter((i) => i.kind !== 'footnote') : [],
           rows,
-          numbered: (child.getAttribute('numbered') as unknown) !== false,
+          numbered: numberedOf(child.getAttribute('numbered') as unknown),
           width: tableWidth(child.getAttribute('width') as unknown),
           ...(to ? { align: to } : {}),
           ...(around ? { wrap: around === 'around' } : {}),

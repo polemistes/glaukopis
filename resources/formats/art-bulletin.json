@@ -72,5 +72,8 @@
   "style": "chicago-notes-bibliography",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

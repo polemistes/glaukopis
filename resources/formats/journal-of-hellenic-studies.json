@@ -121,5 +121,8 @@
   "style": "the-journal-of-hellenic-studies",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

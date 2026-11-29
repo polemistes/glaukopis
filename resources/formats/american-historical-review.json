@@ -67,5 +67,8 @@
   "style": "chicago-notes-bibliography-17th-edition",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

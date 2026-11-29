@@ -311,7 +311,7 @@ function setOff(block: Block): Y.XmlElement | null {
         'tabular',
         {
           id: block.id || newId(),
-          numbered: block.numbered !== false,
+          numbered: block.numbered ?? null,
           align: block.align ?? '',
           flow: flowOf(block.wrap),
           width: tableWidth(block.width),

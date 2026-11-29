@@ -83,6 +83,7 @@
     "placeholder": "[{} about here]"
   },
   "tables": {
+    "numbered": true,
     "label": "Table",
     "reference": "",
     "separator": ". ",

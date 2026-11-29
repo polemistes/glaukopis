@@ -646,11 +646,14 @@ mod bundled {
     /// A thesis numbers its pictures in whatever layout it is written, and
     /// a type based on another takes what that sets in Look (record 0133).
     #[test]
-    fn a_thesis_numbers_its_pictures() {
+    fn a_thesis_numbers_its_pictures_and_its_tables() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
         let templates = Templates::new(&root, &root.join("nowhere"));
         let thesis = templates.get("thesis").unwrap();
-        assert_eq!(thesis.look, Some(serde_json::json!({ "figures": { "numbered": true } })));
+        assert_eq!(
+            thesis.look,
+            Some(serde_json::json!({ "figures": { "numbered": true }, "tables": { "numbered": true } }))
+        );
         assert_eq!(templates.get("novel").unwrap().look, None);
     }
 

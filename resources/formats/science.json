@@ -67,5 +67,8 @@
   "style": "science",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

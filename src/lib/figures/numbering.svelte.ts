@@ -67,6 +67,8 @@ export interface Counting extends PointerWords {
   numberedHeadings: boolean;
   /** Whether pictures are numbered as figures: where the format says so, and nowhere else. */
   numberedFigures: boolean;
+  /** Whether tables are numbered: where the format says so, and nowhere else (record 0140). */
+  numberedTables: boolean;
   /** The style of each level of heading, null where it is not numbered (record 0058); arabic throughout where empty. */
   numbering: (NumberStyle | null)[];
   /** Which levels are counted on through the document (record 0078). */
@@ -83,6 +85,7 @@ const PLAIN: Counting = {
   ...PLAIN_POINTER,
   numberedHeadings: false,
   numberedFigures: false,
+  numberedTables: false,
   numbering: [],
   through: [],
   runIn: [],
@@ -102,6 +105,7 @@ export function countingOf(format: DocumentFormat | undefined, language?: string
   return {
     numberedHeadings: !!format.headings?.numbered,
     numberedFigures: !!format.figures?.numbered,
+    numberedTables: !!format.tables?.numbered,
     numbering: resolvedNumbering(format.headings),
     through: throughLevels(format.headings),
     runIn: levels.flatMap((l, i) => (l.runIn ? [i + 1] : [])),
@@ -167,8 +171,14 @@ export function count(project: Project, at: string, counting: Counting = PLAIN):
       notes.placed += node.placedNotes;
     }
     for (const s of node.set) {
-      // A picture is numbered as it says, or as the document says where it says nothing.
-      const numbered = s.numbered ?? (s.kind === 'figure' && counting.numberedFigures);
+      // A picture or a table is numbered as it says, or as the document says where it says nothing.
+      const usual =
+        s.kind === 'figure'
+          ? counting.numberedFigures
+          : s.kind === 'table'
+            ? counting.numberedTables
+            : false;
+      const numbered = s.numbered ?? usual;
       const number = numbered ? String(++counted[s.kind]) : null;
       numbers[s.kind].push(number);
       put({
@@ -341,6 +351,6 @@ class Counted {
 
 /** What of the format the numbers depend on. */
 const countingMark = (c: Counting) =>
-  `${c.numberedHeadings}:${c.numberedFigures}:${c.numbering}:${c.through}:${c.runIn}:${c.deepest}:${c.label}:${c.tableLabel}`;
+  `${c.numberedHeadings}:${c.numberedFigures}:${c.numberedTables}:${c.numbering}:${c.through}:${c.runIn}:${c.deepest}:${c.label}:${c.tableLabel}`;
 
 export const numbering = new Numbering();

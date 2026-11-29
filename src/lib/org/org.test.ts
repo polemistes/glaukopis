@@ -654,7 +654,7 @@ describe('the Org form of a text', () => {
               { content: [p([t('Tiphys')])], colspan: 1, rowspan: 1, header: false },
             ],
           ],
-          numbered: true,
+          numbered: null,
           width: 0,
         },
         {
@@ -741,7 +741,7 @@ describe('the Org form of a text', () => {
         [c([p([t('another')])])],
         [c([p([t('across both')])], { colspan: 2 })],
       ],
-      numbered: true,
+      numbered: null,
       width: 0,
     };
     expect(written([table])).toBe(

@@ -75,5 +75,8 @@
   "style": "apa",
   "figures": {
     "numbered": true
+  },
+  "tables": {
+    "numbered": true
   }
 }

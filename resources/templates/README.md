@@ -8,7 +8,8 @@ the citation style it brings, what it requires, and the files it makes (ADR
 
 A template may also set something in Look over its layout, in `look`,
 path by path as a document's own changes are kept: `thesis` numbers its
-pictures as figures in whatever layout it is written (ADR 0133). Where a
+pictures as figures, and its tables, in whatever layout it is written (ADR
+0133, 0140). Where a
 document says otherwise in Look, the document wins.
 
 `plain.json` is the root: a title page, the text, the notes and the

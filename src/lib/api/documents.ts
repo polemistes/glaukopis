@@ -360,6 +360,8 @@ export interface DocumentFormat {
   };
   equations: { beforeNumber: string; afterNumber: string; align: 'left' | 'center' | 'right' };
   tables: {
+    /** Whether tables are numbered, "Table 1": a table can still be left unnumbered where they are (record 0140). */
+    numbered: boolean;
     label: string;
     reference: string;
     /** A line break in it sets the caption on a line of its own. */

@@ -1184,6 +1184,7 @@ export const format: documents.DocumentFormat = {
     "labelBold": false,
     "labelItalic": false,
     "lineSpacing": 1.0,
+    "numbered": false,
     "placeholder": "[{} about here]",
     "placement": "in-text",
     "reference": "",

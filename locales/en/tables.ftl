@@ -43,6 +43,13 @@ tables-right = To the right
 tables-right-hint = What the cell holds stands to the right
 tables-table-hint = Whether it is numbered, how wide it is; remove it
 tables-numbered = Numbered
+# A table's number: as the document says, or said of it (record 0140).
+tables-number = Number
+tables-number-usual = { $numbered ->
+    [yes] As the document says: numbered
+   *[no] As the document says: not numbered
+}
+tables-number-not = Not numbered
 tables-the-table = The table…
 tables-remove = Remove the table
 
