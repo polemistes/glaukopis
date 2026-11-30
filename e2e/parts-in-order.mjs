@@ -1,7 +1,8 @@
 // The order of the tree (record 0118): a document is printed as its tree
 // stands, and what Glaukopis makes itself, a title page, a table of
-// contents, is printed only where an element of that kind stands. A new
-// document has no title page; Parts in Look lists what the type suggests,
+// contents, is printed only where an element of that kind stands; but the
+// title page the type has, which stands at the head where no element places
+// it (record 0155). A new document begins with its title; Parts in Look lists what the type suggests,
 // with Add, which puts the element last under the document; moved first in
 // the tree, the title page is printed first; a table of contents from
 // Another part is headed by the name of its element; and the checklist says
@@ -57,7 +58,11 @@ try {
   const chapterAt = (source) => source.lastIndexOf('The word');
 
   let source = await typWhen((s) => s.includes('The word'));
-  check('a new document has its text and no title page', chapterAt(source) >= 0 && titleAt(source) < 0, `${titleAt(source)}`);
+  check(
+    'a new document begins with the title page its type has, then its text',
+    titleAt(source) >= 0 && chapterAt(source) > titleAt(source),
+    `title at ${titleAt(source)}, chapter at ${chapterAt(source)}`,
+  );
   check('and no table of contents', !/#outline\(/.test(source));
   await app.screenshot('parts-1-nothing-placed');
 
@@ -88,7 +93,7 @@ try {
     parts[0].elements.length === 1 && parts[0].elements[0] === 'Title page' && parts[0].add === null,
     JSON.stringify(parts[0]),
   );
-  source = await typWhen((s) => titleAt(s) >= 0);
+  source = await typWhen((s) => titleAt(s) > chapterAt(s));
   check(
     'it stands last under the document, and is printed there: after the chapter',
     titleAt(source) > chapterAt(source) && chapterAt(source) >= 0,

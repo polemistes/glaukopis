@@ -127,8 +127,15 @@ try {
   await app.click('.preview .page .chip');
   await app.waitFor('.side .look', 8000);
   check('the chip of a heading puts the heading at the top of Look', await pointedAt('heading:1'), JSON.stringify(await pointed()));
-  const top = await pointed();
-  check('named as the chip names it, and said to hold for the whole document', top?.name === 'Heading 1' && top?.where === 'In the whole document', JSON.stringify(top));
+  let top = await pointed();
+  // Pressed in Book one, under the title that stands at the head (record 0155), it holds for Book one (record 0151).
+  check('named as the chip names it, and said to hold for the chapter it was pressed in', top?.name === 'Heading 1' && top?.where === 'In “Book one” and what is under it', JSON.stringify(top));
+  await app.exec(
+    `const s = document.querySelector('.side .look select.scope'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true }));`,
+  );
+  await sleep(500);
+  top = await pointed();
+  check('and, the whole document chosen, said to hold for the whole document', top?.name === 'Heading 1' && top?.where === 'In the whole document', JSON.stringify(top));
   check(
     'with the rows of its look, before the first rows',
     await app.exec(
