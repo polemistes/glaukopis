@@ -345,6 +345,19 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
     if f.page.columns > 1 {
         let _ = writeln!(h, "\\usepackage{{multicol}}\n\\setlength{{\\columnsep}}{{{}}}", f.page.column_gap);
     }
+    // Pages of frames (`export/frames.rs`): the notes of minipages kept for
+    // the foot of the page, and text that runs from frame to frame in columns.
+    let arranged: Vec<&crate::formats::arrangement::Arrangement> =
+        std::iter::once(f).chain(looks.iter().copied()).filter_map(super::arranged::of).collect();
+    if !arranged.is_empty() {
+        let _ = writeln!(
+            h,
+            "\\IfFileExists{{footnotehyper.sty}}{{\\usepackage{{footnotehyper}}}}{{\\usepackage{{footnote}}}}"
+        );
+        if f.page.columns <= 1 && arranged.iter().any(|a| a.frame.runs_anywhere()) {
+            let _ = writeln!(h, "\\usepackage{{multicol}}");
+        }
+    }
     if f.page.columns > 1 || !looks.is_empty() {
         // Whether the body's columns are begun, which a new page of a look
         // ends and begins again (`switch`).

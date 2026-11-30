@@ -11,6 +11,7 @@ mod asked;
 mod both_ways;
 #[cfg(test)]
 mod citations_measured;
+mod frames;
 pub mod latex;
 pub mod math;
 pub mod reference;
@@ -930,10 +931,8 @@ fn write_sections(
         }
         let f = stretches.current();
         converter.extras.opens.set(f.page.each_element && opens_page(sections, i));
-        // A page of frames, in the PDF and in Typst (ADR 0153).
-        if matches!(target, Target::Pdf | Target::Typst)
-            && let Some(arrangement) = arranged::of(f)
-        {
+        // A page of frames (ADR 0153).
+        if let Some(arrangement) = arranged::of(f) {
             let end = arranged::page_end(converter, sections, i, stretches);
             arranged::write_page(converter, &sections[i..end], arrangement, f, stretches, target, p, out);
             i = end;
@@ -2443,7 +2442,8 @@ fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
          .gk-equation.gk-right {{ text-align: right; }}\n\
          .gk-equation .math.display {{ display: inline-block; }}\n\
          th, td {{ padding: 0.25em 0.6em; vertical-align: top; }}\n\
-         {line}",
+         {grid}{line}",
+        grid = frames::GRID_STYLES,
         figure = to(crate::formats::looks::caption(f, false).align),
         table = to(crate::formats::looks::caption(f, true).align),
         figure_letters = letters_css(&crate::formats::looks::caption(f, false), f),
@@ -3614,6 +3614,210 @@ mod tests {
         assert!(pages[1].contains("The note itself."), "on the page of its frame: {pages:?}");
         let t = fs::read_to_string(s.work.join("framed-note/preview/document.typ")).unwrap();
         assert!(t.contains("#gk-note[") && !t.contains("#footnote["), "{t}");
+    }
+
+    /// The splits across of a frame that stand side by side, not as columns
+    /// of one text: how many there are, and how many parts they have.
+    fn splits_across(frame: &crate::formats::arrangement::Frame) -> (usize, usize) {
+        use crate::formats::arrangement::Split;
+        if frame.is_leaf() || frame.runs_across() {
+            return (0, 0);
+        }
+        let own = if frame.split == Split::Across { (1, frame.parts.len()) } else { (0, 0) };
+        frame.parts.iter().map(splits_across).fold(own, |(a, b), (c, d)| (a + c, b + d))
+    }
+
+    /// What the elements under Rome hold, for a page of frames.
+    const UNDER: [&str; 6] = ["Wordsone.", "Wordstwo.", "Wordsthree.", "Wordsfour.", "Wordsfive.", "Wordssix."];
+
+    /// That the page of `arranged` with `UNDER` is read in its order: the
+    /// name, where a frame holds it, Rome's own text, then each under it.
+    fn in_order(text: &str, heading: bool, what: &str) {
+        let mut last = if heading { at(text, "Rome") } else { 0 };
+        for w in std::iter::once("The city.").chain(UNDER) {
+            let here = at(text, w);
+            assert!(here > last, "{w} after what comes before it in {what}:\n{text}");
+            last = here;
+        }
+    }
+
+    #[test]
+    fn a_page_of_frames_is_set_in_every_kind_of_document() {
+        use crate::formats::arrangement::Arrangement;
+        let Some(s) = setup() else { return };
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        for id in Arrangement::GIVEN {
+            let r = arranged(id, &UNDER);
+            let arrangement = Arrangement::given(id).unwrap();
+            let heading = arrangement.has_heading();
+            let (tables, cells) = splits_across(&arrangement.frame);
+            let file = |extension: &str| out.join(format!("{id}.{extension}"));
+
+            // Word: a table without lines for each split across, a cell for each part.
+            let docx = file("docx");
+            let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+            assert!(e.warnings.is_empty(), "{id}: {:?}", e.warnings);
+            let d = unzip(&docx, "word/document.xml");
+            let tree = roxmltree::Document::parse(&d).unwrap();
+            let layout: Vec<roxmltree::Node> = tree
+                .descendants()
+                .filter(|n| {
+                    n.has_tag_name((W, "tbl"))
+                        && n.descendants()
+                            .any(|c| c.has_tag_name((W, "tblStyle")) && c.attribute((W, "val")) == Some("Layout"))
+                })
+                .collect();
+            assert_eq!(layout.len(), tables, "{id}: {d}");
+            let cells_of = |t: &roxmltree::Node| {
+                t.children()
+                    .filter(|r| r.has_tag_name((W, "tr")))
+                    .flat_map(|r| r.children())
+                    .filter(|c| c.has_tag_name((W, "tc")))
+                    .count()
+            };
+            assert_eq!(layout.iter().map(cells_of).sum::<usize>(), cells, "{id}: {d}");
+            in_order(&d, heading, &format!("{id}.docx"));
+
+            // Writer: the same, with its tables.
+            let odt = file("odt");
+            let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+            assert!(e.warnings.is_empty(), "{id}: {:?}", e.warnings);
+            let c = unzip(&odt, "content.xml");
+            roxmltree::Document::parse(&c).unwrap();
+            assert_eq!(c.matches("table:style-name=\"GkFrames\"").count(), tables, "{id}: {c}");
+            assert_eq!(c.matches("table:style-name=\"GkFrameCell").count(), cells, "{id}: {c}");
+            if tables > 0 {
+                assert!(c.contains("style:name=\"GkFrames\"") && c.contains("style:name=\"GkFrameColumn"), "{id}: {c}");
+            }
+            in_order(&c, heading, &format!("{id}.odt"));
+
+            // LaTeX: minipages side by side, columns as `multicols`, the notes kept for the foot of the page.
+            let tex = file("tex");
+            export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+            let l = fs::read_to_string(&tex).unwrap();
+            assert_eq!(l.matches("\\begin{minipage}").count(), cells, "{id}: {l}");
+            assert_eq!(l.contains("\\begin{multicols}"), arrangement.frame.runs_anywhere(), "{id}: {l}");
+            assert_eq!(l.contains("\\begin{savenotes}"), id != "text", "{id}: {l}");
+            assert_eq!(l.contains("footnotehyper"), id != "text", "{id}: {l}");
+            in_order(&l, heading, &format!("{id}.tex"));
+
+            // The web page: a grid, its styles in the page.
+            let html = file("html");
+            export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+            let h = fs::read_to_string(&html).unwrap();
+            assert!(h.contains(".gk-arranged .gk-across { display: grid;"), "{id}");
+            assert_eq!(h.contains("class=\"gk-arranged\""), id != "text", "{id}: {h}");
+            assert_eq!(h.matches("class=\"gk-across\"").count(), tables, "{id}: {h}");
+            in_order(&h, heading, &format!("{id}.html"));
+
+            // Markdown and the e-book: one thing after another, nothing around them.
+            let md = file("md");
+            export(&s.ctx(), &r, Target::Markdown, &md, &ExportOptions::default()).unwrap();
+            let m = fs::read_to_string(&md).unwrap();
+            assert!(!m.contains("gk-arranged") && !m.contains("gk-frame") && !m.contains(":::"), "{id}: {m}");
+            in_order(&m, heading, &format!("{id}.md"));
+            let epub = file("epub");
+            export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+            let book = {
+                use std::io::Read;
+                let mut archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
+                let mut all = String::new();
+                for i in 0..archive.len() {
+                    let mut entry = archive.by_index(i).unwrap();
+                    if entry.name().ends_with(".xhtml") && !entry.name().ends_with("nav.xhtml") {
+                        entry.read_to_string(&mut all).unwrap();
+                    }
+                }
+                all
+            };
+            assert!(!book.contains("gk-arranged"), "{id}: {book}");
+            in_order(&book, heading, &format!("{id}.epub"));
+        }
+    }
+
+    #[test]
+    fn the_frames_of_word_and_writer_are_as_wide_as_their_shares_and_hold_the_words_of_an_item() {
+        use crate::formats::Item;
+        use crate::formats::arrangement::{Frame, Holds, Split};
+        let Some(s) = setup() else { return };
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let mut r = arranged("picture-beside-words", &["Wordsone."]);
+        // The title and the number of the page in a row under the frames: the
+        // number only the PDF sets.
+        let item = |item: Item| Frame { item: Some(item), ..Frame::holding(Holds::Item) };
+        let mut a = r.format.page.arrangement.clone().unwrap();
+        a.frame.parts.push(Frame::split(Split::Across, vec![item(Item::Title), item(Item::PageNumber)]));
+        a.frame.shares.push(0.0);
+        r.format.page.arrangement = Some(a);
+        r.document.title = vec![crate::document::fixtures::text("Zztitlezz")];
+        let docx = out.join("shares.docx");
+        let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+        assert!(e.warnings.is_empty(), "{:?}", e.warnings);
+        let d = unzip(&docx, "word/document.xml");
+        let tree = roxmltree::Document::parse(&d).unwrap();
+        let widths: Vec<i64> = tree
+            .descendants()
+            .filter(|n| n.has_tag_name((W, "gridCol")))
+            .map(|n| n.attribute((W, "w")).unwrap().parse().unwrap())
+            .collect();
+        assert_eq!(widths.len(), 4, "{d}");
+        assert!((widths[0] - 2 * widths[1]).abs() <= widths[0] / 100, "two to one: {widths:?}");
+        assert_eq!(widths[2], widths[3], "{widths:?}");
+        let cells: Vec<String> = tree
+            .descendants()
+            .filter(|n| n.has_tag_name((W, "tc")))
+            .map(|c| c.descendants().filter(|t| t.has_tag_name((W, "t"))).filter_map(|t| t.text()).collect())
+            .collect();
+        assert!(cells[0].contains("The city.") && cells[1].contains("Wordsone."), "{cells:?}");
+        assert!(cells[2].contains("Zztitlezz") && cells[3].trim().is_empty(), "{cells:?}");
+
+        // Writer: its columns two to one, then alike.
+        let odt = out.join("shares.odt");
+        export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
+        let c = unzip(&odt, "content.xml");
+        roxmltree::Document::parse(&c).unwrap();
+        assert!(
+            c.contains("GkFrameColumn667") && c.contains("GkFrameColumn333") && c.contains("GkFrameColumn500"),
+            "{c}"
+        );
+        assert!(c.contains("style:rel-column-width=\"667*\""), "{c}");
+        assert!(c.contains("Zztitlezz"), "{c}");
+    }
+
+    #[test]
+    fn a_note_in_a_frame_of_latex_is_an_ordinary_note() {
+        use crate::document::{Block, Inline};
+        use crate::formats::arrangement::{Frame, Holds, Split};
+        let Some(s) = setup() else { return };
+        if s.tools.latex_engine().is_err() {
+            crate::testing::passed_over("LaTeX is not installed");
+            return;
+        }
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let mut r = arranged("heading-over-two", &["Wordsone.", "Wordstwo.", "Wordsthree."]);
+        let note = Inline::Footnote { content: vec![crate::document::fixtures::text("Zznotezz.")], place: None };
+        if let Block::Paragraph { content, .. } = &mut r.document.sections[1].blocks[0] {
+            content.push(note);
+        }
+        // A third part beside the two, in which the text runs in two columns.
+        let columns = Frame { flows: true, ..Frame::split(Split::Across, vec![Frame::holding(Holds::Next); 2]) };
+        let mut a = r.format.page.arrangement.clone().unwrap();
+        a.frame.parts[1].parts.push(columns);
+        a.frame.parts[1].shares.push(1.0);
+        r.format.page.arrangement = Some(a);
+        let pdf = out.join("frames.pdf");
+        let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
+        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
+        let text = std::process::Command::new("pdftotext").args(["-layout"]).arg(&pdf).arg("-").output();
+        if let Some(text) = text.ok().filter(|t| t.status.success()) {
+            let text = String::from_utf8_lossy(&text.stdout);
+            // Beside each other on one line, and the note numbered, not lettered, at the foot of the page.
+            assert!(text.lines().any(|l| l.contains("The city.") && l.contains("Wordstwo.")), "{text}");
+            assert!(text.contains("Wordsone.1") && at(&text, "Zznotezz.") > at(&text, "Wordsthree."), "{text}");
+        }
     }
 
     #[test]

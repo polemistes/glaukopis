@@ -142,6 +142,11 @@ impl Frame {
             && self.parts.iter().all(|p| p.is_leaf() && p.holds == Holds::Next)
     }
 
+    /// Whether the text runs from part to part in it or in any frame within it.
+    pub fn runs_anywhere(&self) -> bool {
+        self.runs_across() || self.parts.iter().any(Frame::runs_anywhere)
+    }
+
     /// The frames that hold something, in the order they are read: across
     /// from the left, down from the top, each split before what follows it.
     /// A split whose text runs from one part into the next is one of them.

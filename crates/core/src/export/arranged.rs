@@ -1,13 +1,14 @@
-//! Pages of frames in the PDF and in Typst (ADR 0153): where the look that
-//! holds has an arrangement other than the ordinary page, the sections are
-//! gathered into pages, and each page is written as a grid of the frames,
-//! each holding what `document::pages` gives it.
+//! Pages of frames (ADR 0153): where the look that holds has an
+//! arrangement other than the ordinary page, the sections are gathered into
+//! pages, and each page is written as a grid of the frames, each holding
+//! what `document::pages` gives it: here in the PDF and in Typst, and in
+//! the other kinds of document by `export::frames`.
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
-use super::{Particulars, Stretches, Target, look_switch, raw};
+use super::{Particulars, Stretches, Target, frames, look_switch, raw};
 use crate::document::pages::{self, Laid};
-use crate::document::pandoc::Converter;
+use crate::document::pandoc::{Converter, meta_text};
 use crate::document::{Section, typst::FRAMED};
 use crate::formats::DocumentFormat;
 use crate::formats::arrangement::{Arrangement, Frame, Holds, Split, Stands, TooMuch};
@@ -115,7 +116,8 @@ pub(super) fn write_page(
 
     let Laid { heading: heading_at, things: at } = pages::lay(arrangement, things.len());
     let element = holder.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
-    if at.is_empty() && !things.is_empty() {
+    let elsewhere = frames::Way::of(target);
+    if elsewhere.is_none() && at.is_empty() && !things.is_empty() {
         // No frame takes what the element holds: it is told, as what does not fit is.
         out.push(raw("typst", format!("#metadata(\"{element}\") <{}>", crate::formats::typst::TOO_MUCH)));
     }
@@ -129,15 +131,24 @@ pub(super) fn write_page(
             into.extend(thing);
         }
     }
-    // An item of the header and the footer, set as the footer sets its own.
+    // An item of the header and the footer, set as the footer sets its own;
+    // elsewhere its words, where it has words: the number of the page and the
+    // chapter only the PDF can set in a frame.
     let look = crate::formats::looks::margin(f, &f.footer);
     for (leaf, into) in leaves.iter().zip(held.iter_mut()) {
-        if leaf.holds() == Holds::Item
-            && let Some(item) = &leaf.item
-            && let Some(said) = crate::formats::typst::margin_item(item, &look, f, p)
-        {
+        let Some(item) = leaf.item.as_ref().filter(|_| leaf.holds() == Holds::Item) else { continue };
+        if elsewhere.is_some() {
+            if let Some(words) = p.words(item, f) {
+                into.push(json!({"t": "Para", "c": meta_text(&words)["c"]}));
+            }
+        } else if let Some(said) = crate::formats::typst::margin_item(item, &look, f, p) {
             into.push(raw("typst", format!("#({said})")));
         }
+    }
+    if let Some(way) = elsewhere {
+        let width = f.page.dimensions().0 - f.page.margin_left.points() - f.page.margin_right.points();
+        frames::write(converter, arrangement, held, f64::from(width), way, out);
+        return;
     }
 
     // The page is the room it has, unless a frame of what the element holds

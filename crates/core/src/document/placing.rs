@@ -983,5 +983,5 @@ const AFTER_TABLE_WORD: &str = "<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"
                                 <w:rPr><w:sz w:val=\"2\"/></w:rPr></w:pPr></w:p>";
 
 /// The paragraph a cell of Word must end with, given no room.
-const END_OF_CELL: &str = "<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" w:line=\"20\" w:lineRule=\"exact\"/>\
+pub(crate) const END_OF_CELL: &str = "<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" w:line=\"20\" w:lineRule=\"exact\"/>\
                            <w:rPr><w:sz w:val=\"2\"/></w:rPr></w:pPr></w:p>";
