@@ -27,6 +27,10 @@ Asked, the owner chose all four of the plan's steps; and where no element of the
 
 ## Consequences
 
-- **In the PDF a break of the page within a frame is left out**: Typst allows none within a container, and a frame is one. A column break in a frame that runs in columns is followed; where a level or each element begins a page, pages are begun as before. A document that set its text in two columns by the page's row, with a page break in its text, loses that break in the PDF once its columns are an arrangement.
+- ~~In the PDF a break of the page within a frame is left out~~: mended the same day, see the addendum.
 - A document that set its text in columns by the page's row is set in one column until two or three columns are chosen as its arrangement (nothing old is kept: `CLAUDE.md`); a look that said `columns` or `placement` reads them no more, and nothing is damaged.
 - *Anonymize the front page* is *Anonymize the title page*, and the checklist says where it is.
+
+## Addendum, 2026-11-30: a page break in a page of frames
+
+Asked why a page break could not stand in a frame, the owner said to mend it. Typst allows no break of the page within a container, and a frame of the PDF is a cell of a grid; so in the PDF a page of frames is divided at the page breaks written in its text, the text of the element that begins it and of each that follows (`arranged::sheets`): what stands after a break is set on a new page in the same frames, laid again from the first frame that holds the next thing, without the name of the element and without its mark a second time. A page of frames that takes the whole page is a page of its own already, and is not given a break besides. The text of a part, which Typst sets in a block, is not divided, and a page break in it is left out as before, as it is in the text of an element of the kind *Title page* set in frames, which it made an error of. Word, Writer and LaTeX follow a page break in a frame as they did, `multicols` too.

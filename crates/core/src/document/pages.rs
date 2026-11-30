@@ -6,7 +6,8 @@
 //! begins no page, with all under that. The name goes to the first frame
 //! that holds the heading, and nowhere where none does; the things go one
 //! to each frame that holds the next thing, in the order the frames are
-//! read, the last taking the rest.
+//! read, the last taking the rest. In the PDF a page break in what a page
+//! holds begins a page of the same frames (`export::arranged`).
 
 use std::ops::Range;
 

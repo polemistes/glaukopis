@@ -1319,6 +1319,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                         flush(&mut front, &mut blocks, &mut titled);
                         let (heading, mut things) =
                             title_pieces(target, &title, subtitle, (&authors, &affiliations, &roles), date);
+                        // A frame of the PDF allows no break of the page: one in the text is left out.
+                        let contained = converter.extras.contained.replace(converter.extras.contained.get() || typst);
                         for section in &part.sections {
                             for piece in crate::document::pages::pieces(&section.blocks) {
                                 let mut v = Vec::new();
@@ -1326,6 +1328,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                                 things.push(v);
                             }
                         }
+                        converter.extras.contained.set(contained);
                         let laid = crate::document::pages::lay(arrangement, things.len());
                         let element = part.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
                         if typst {
@@ -3762,6 +3765,61 @@ mod tests {
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.count > 2, "{:?}", page_words(&p));
         assert!(p.too_much.is_empty());
+    }
+
+    #[test]
+    fn a_page_break_in_a_page_of_frames_begins_a_page_of_the_same_frames() {
+        use crate::document::fixtures::text;
+        use crate::document::{Block, BreakKind};
+        use crate::formats::arrangement::{Holds, TooMuch};
+        let Some(s) = setup() else { return };
+        let words = |w: &str| Block::paragraph(vec![text(w)]);
+        let page = Block::Break { what: BreakKind::Page };
+        let broken = |arrangement: &str| {
+            let mut r = arranged(arrangement, &["Under one.", "Under two."]);
+            r.document.sections[0].blocks.extend([page.clone(), words("After the city.")]);
+            r.document.sections[2].blocks.extend([page.clone(), words("Last words.")]);
+            r
+        };
+        let on = |pages: &[String], w: &str| pages.iter().position(|p| p.contains(w));
+
+        // In two columns, as the frames run on: the title, Rome's page, the rest
+        // of its text with the two under it, and what follows the second break.
+        let r = broken("two-columns");
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+        let pages = page_words(&p);
+        assert_eq!(p.count, 4, "{pages:?}");
+        assert_eq!(on(&pages, "The city."), Some(1), "{pages:?}");
+        assert_eq!(on(&pages, "After the city."), Some(2), "{pages:?}");
+        assert_eq!(on(&pages, "Under one."), Some(2), "{pages:?}");
+        assert_eq!(on(&pages, "Last words."), Some(3), "{pages:?}");
+        assert!(!pages[2].contains("Rome") && !pages[3].contains("Thing1"), "the name once: {pages:?}");
+        let t = fs::read_to_string(s.work.join("arranged-two-columns/preview/document.typ")).unwrap();
+        assert_eq!(t.matches("#columns(2").count(), 3, "the same frames on each page: {t}");
+        assert_eq!(t.matches("<gk-el-thing1>").count(), 1, "the element marked once: {t}");
+
+        // Frames kept to the room of the page, and frames that take the whole page.
+        let mut r = broken("heading-over-one");
+        let mut a = r.format.page.arrangement.clone().unwrap();
+        for part in &mut a.frame.parts {
+            if part.holds == Holds::Next {
+                part.too_much = TooMuch::NotShown;
+            }
+        }
+        r.format.page.arrangement = Some(a);
+        r.key = "broken-fixed".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+        assert_eq!(p.count, 4, "no page left empty: {:?}", page_words(&p));
+        assert!(p.too_much.is_empty());
+        let r = broken("whole-page");
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+        let pages = page_words(&p);
+        assert_eq!(on(&pages, "After the city."), on(&pages, "The city.").map(|n| n + 1), "{pages:?}");
+        assert_eq!(on(&pages, "Last words."), on(&pages, "After the city.").map(|n| n + 1), "{pages:?}");
+        assert!(!pages.iter().any(String::is_empty), "no page left empty: {pages:?}");
     }
 
     #[test]

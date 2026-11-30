@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use super::{Particulars, Stretches, Target, frames, look_switch, raw};
 use crate::document::pages::{self, Laid};
 use crate::document::pandoc::{Converter, meta_text};
-use crate::document::{Section, typst::FRAMED};
+use crate::document::{Block, BreakKind, Section, typst::FRAMED};
 use crate::formats::DocumentFormat;
 use crate::formats::arrangement::{Arrangement, Frame, Holds, Split, Stands, TooMuch};
 
@@ -60,9 +60,69 @@ pub(super) fn page_end(converter: &Converter, sections: &[Section], i: usize, st
     sections.len()
 }
 
+/// A thing of a page of frames: a piece of the text of the element that
+/// begins it, or an element that follows with all under it, each section
+/// either whole or the rest of its text after a page break.
+enum Thing {
+    Piece(Vec<Block>),
+    Sections(Vec<(Section, bool)>),
+}
+
+/// The text of a section between its page breaks.
+fn between_page_breaks(blocks: &[Block]) -> Vec<Vec<Block>> {
+    blocks.split(|b| matches!(b, Block::Break { what: BreakKind::Page })).map(<[Block]>::to_vec).collect()
+}
+
+/// What a page of frames holds, as sheets: where `divided`, a page break
+/// written in the text of the element that begins it, or of one that
+/// follows, begins a new sheet, which goes on in the same frames on a new
+/// page. The text of a part is set in a block, and is not divided.
+fn sheets(converter: &Converter, page: &[Section], divided: bool) -> Vec<Vec<Thing>> {
+    let holder = &page[0];
+    let mut sheets: Vec<Vec<Thing>> = vec![Vec::new()];
+    let own = if divided { between_page_breaks(&holder.blocks) } else { vec![holder.blocks.clone()] };
+    for (k, text) in own.iter().enumerate() {
+        if k > 0 {
+            sheets.push(Vec::new());
+        }
+        let sheet = sheets.last_mut().expect("a sheet");
+        sheet.extend(pages::pieces(text).into_iter().map(Thing::Piece));
+    }
+    let followers = &page[1..];
+    for range in pages::things(followers) {
+        let mut thing: Vec<(Section, bool)> = Vec::new();
+        for s in &followers[range] {
+            let part = s.kind.as_deref().is_some_and(|k| converter.extras.parts.contains_key(k));
+            if !divided || part {
+                thing.push((s.clone(), false));
+                continue;
+            }
+            for (k, text) in between_page_breaks(&s.blocks).into_iter().enumerate() {
+                if k > 0 {
+                    if !thing.is_empty() {
+                        sheets.last_mut().expect("a sheet").push(Thing::Sections(std::mem::take(&mut thing)));
+                    }
+                    sheets.push(Vec::new());
+                    if text.is_empty() {
+                        continue;
+                    }
+                }
+                thing.push((Section { blocks: text, ..s.clone() }, k > 0));
+            }
+        }
+        if !thing.is_empty() {
+            sheets.last_mut().expect("a sheet").push(Thing::Sections(thing));
+        }
+    }
+    sheets
+}
+
 /// Writes the page of the sections from `holder` on: the holder's name and
 /// the pieces of its text, then each element that follows, into the frames.
-/// The stretches have been brought to the holder.
+/// In the PDF a page break in their text begins a new page of the same
+/// frames, without the name, which what follows fills from the first frame:
+/// Typst allows no break of the page within a frame. The stretches have
+/// been brought to the holder.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn write_page(
     converter: &Converter,
@@ -85,7 +145,7 @@ pub(super) fn write_page(
         head.extend(converter.mark(holder));
     }
     let lead = head.iter().take_while(|v| v["t"] == "RawBlock").count();
-    let heading: Vec<Value> = head.split_off(lead);
+    let mut heading: Vec<Value> = head.split_off(lead);
     if heading.is_empty() && prints(holder) && holder.level > 0 {
         // A holder whose name is not printed begins its page all the same.
         out.extend(converter.begin(level));
@@ -94,51 +154,68 @@ pub(super) fn write_page(
     converter.extras.opens.set(false);
 
     let elsewhere = frames::Way::of(target);
-    // The things: the pieces of the holder's own text, then each element
-    // that follows; laid into the frames before they are written, so that
-    // what stands in columns is written as standing there.
-    let pieces = pages::pieces(&holder.blocks);
-    let followers = &page[1..];
-    let ranges = pages::things(followers);
-    let Laid { heading: heading_at, things: at } = pages::lay(arrangement, pieces.len() + ranges.len());
+    let element = holder.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
     let leaves = arrangement.frame.leaves();
-    let columns_of = |i: usize| {
-        at.get(i)
-            .and_then(|&frame| leaves.get(frame))
-            .filter(|l| l.runs_across())
-            .map_or(0, |l| u8::try_from(l.parts.len()).unwrap_or(u8::MAX))
-    };
-    let mut things: Vec<Vec<Value>> = Vec::with_capacity(pieces.len() + ranges.len());
-    // A frame of the PDF is a cell of a grid, in which Typst allows no break of the page.
+    // A frame of the PDF is a cell of a grid, in which Typst allows no break
+    // of the page: the page is divided at its page breaks instead.
     let contained = converter.extras.contained.replace(converter.extras.contained.get() || elsewhere.is_none());
-    for (i, piece) in pieces.iter().enumerate() {
-        let mut v = Vec::new();
-        let columns = converter.extras.in_columns.replace(columns_of(i));
-        // A column break between two pieces that stand in the same columns breaks the column there.
-        if i > 0 && columns_of(i) > 1 && at.get(i) == at.get(i - 1) {
-            converter.break_block(crate::document::BreakKind::Column, &mut v);
+    for (n, sheet) in sheets(converter, page, elsewhere.is_none()).into_iter().enumerate() {
+        if n > 0 && !arrangement.whole_page {
+            // A page of the whole page is a page of its own already.
+            out.push(raw("typst", "#pagebreak()"));
         }
-        converter.blocks(piece, &mut v);
-        converter.extras.in_columns.set(columns);
-        things.push(v);
-    }
-    for (k, range) in ranges.into_iter().enumerate() {
-        let mut v = Vec::new();
-        let columns = converter.extras.in_columns.replace(columns_of(pieces.len() + k));
-        for s in &followers[range] {
-            if let Some((from, to, entering)) = stretches.before(s) {
-                v.extend(look_switch(target, from, to, entering, p));
+        // The things laid into the frames before they are written, so that
+        // what stands in columns is written as standing there.
+        let Laid { heading: heading_at, things: at } = pages::lay(arrangement, sheet.len());
+        let columns_of = |i: usize| {
+            at.get(i)
+                .and_then(|&frame| leaves.get(frame))
+                .filter(|l| l.runs_across())
+                .map_or(0, |l| u8::try_from(l.parts.len()).unwrap_or(u8::MAX))
+        };
+        let mut things: Vec<Vec<Value>> = Vec::with_capacity(sheet.len());
+        for (i, thing) in sheet.into_iter().enumerate() {
+            let mut v = Vec::new();
+            let columns = converter.extras.in_columns.replace(columns_of(i));
+            match thing {
+                Thing::Piece(piece) => {
+                    // A column break between two pieces that stand in the same columns breaks the column there.
+                    if i > 0 && columns_of(i) > 1 && at.get(i) == at.get(i - 1) {
+                        converter.break_block(BreakKind::Column, &mut v);
+                    }
+                    converter.blocks(&piece, &mut v);
+                }
+                Thing::Sections(sections) => {
+                    for (s, rest) in sections {
+                        if rest {
+                            // The rest of a text after a page break: no name, and no mark again.
+                            converter.blocks(&s.blocks, &mut v);
+                            continue;
+                        }
+                        if let Some((from, to, entering)) = stretches.before(&s) {
+                            v.extend(look_switch(target, from, to, entering, p));
+                        }
+                        converter.section(&s, &mut v);
+                    }
+                }
             }
-            converter.section(s, &mut v);
+            converter.extras.in_columns.set(columns);
+            things.push(v);
         }
-        converter.extras.in_columns.set(columns);
-        things.push(v);
+        let laid = Laid { heading: heading_at, things: at };
+        write_frames(
+            converter,
+            arrangement,
+            f,
+            (std::mem::take(&mut heading), things),
+            &laid,
+            &element,
+            target,
+            p,
+            out,
+        );
     }
     converter.extras.contained.set(contained);
-
-    let element = holder.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
-    let laid = Laid { heading: heading_at, things: at };
-    write_frames(converter, arrangement, f, (heading, things), &laid, &element, target, p, out);
 }
 
 /// Writes the frames of a page: the name, where a frame holds the heading,
