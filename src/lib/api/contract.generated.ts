@@ -1026,7 +1026,6 @@ export const format: documents.DocumentFormat = {
     "size": 0.0,
     "title": "Bibliography"
   },
-  "description": "What most publishers and journals accept where they state no layout of their own: 12-point serif type, double spacing, margins of 2.5 cm, text aligned left.",
   "equations": {
     "afterNumber": ")",
     "align": "center",
@@ -1132,7 +1131,6 @@ export const format: documents.DocumentFormat = {
     "numbered": false
   },
   "id": "manuscript",
-  "kind": "general",
   "lineNumbers": false,
   "name": "Manuscript",
   "notes": {
@@ -1162,13 +1160,6 @@ export const format: documents.DocumentFormat = {
     "italic": false,
     "lineSpacing": 0.0,
     "size": 0.0
-  },
-  "source": {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "name": "What the requirements of publishers and journals have in common",
-    "notes": "See docs/research/formats-publishers.md and formats-journals.md, under Observations. Paragraphs are indented rather than spaced, which is the more common of two conflicting conventions.",
-    "url": ""
   },
   "style": "chicago-notes-bibliography",
   "tables": {
@@ -1225,684 +1216,6 @@ export const format: documents.DocumentFormat = {
     "side": "left"
   }
 };
-
-export const formats: documents.FormatSummary[] = [
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "What most publishers and journals accept where they state no layout of their own: 12-point serif type, double spacing, margins of 2.5 cm, text aligned left.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "manuscript",
-    "kind": "general",
-    "lineSpacing": 2.0,
-    "name": "Manuscript",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "chicago-notes-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "",
-    "confidence": "",
-    "description": "A plain page, pleasant to read: Libertinus Serif at 11.5 points, close spacing, justified, with hyphenation. What a new document is set in.",
-    "font": "Libertinus Serif",
-    "height": "297mm",
-    "id": "reading",
-    "kind": "general",
-    "lineSpacing": 1.25,
-    "name": "Plain",
-    "own": false,
-    "paper": "a4",
-    "size": 11.5,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-10-01",
-    "confidence": "high",
-    "description": "The standard manuscript format that agents and publishers of fiction ask for: 12-point type, double spacing, margins of 2.5 cm, each chapter on a new page, the title and page number at the head of every page.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "novel-manuscript",
-    "kind": "fiction",
-    "lineSpacing": 2.0,
-    "name": "Novel manuscript",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-10-01",
-    "confidence": "medium",
-    "description": "A page as a printed novel has it, for reading one's own book as a book, or for a printing of one's own: a small page, serif type, justified and hyphenated, each chapter on a new page with room above its heading, the page number at the foot.",
-    "font": "Libertinus Serif",
-    "height": "297mm",
-    "id": "novel-book",
-    "kind": "fiction",
-    "lineSpacing": 1.2999999523162842,
-    "name": "Novel, as a book",
-    "own": false,
-    "paper": "a5",
-    "size": 10.5,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-10-01",
-    "confidence": "low",
-    "description": "A stage play for reading and rehearsal: 12-point type, lines set as verse with the speaker above each speech in small capitals and the directions in italics, each act on a new page, the scenes within it headed; wide margins for notes.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "play-script",
-    "kind": "stage",
-    "lineSpacing": 1.5,
-    "name": "Play script",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-10-01",
-    "confidence": "medium",
-    "description": "The standard screenplay page: 12-point Courier, single spacing, a wide margin at the left for binding, scene headings in capitals, the character over the dialogue, the dialogue in a narrow column; a page a minute of film.",
-    "font": "Courier New",
-    "height": "297mm",
-    "id": "screenplay",
-    "kind": "stage",
-    "lineSpacing": 1.0,
-    "name": "Screenplay",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-10-01",
-    "confidence": "low",
-    "description": "A collection of poems: each poem an element, its name the title, its lines written as verse. A narrow page, a quiet serif, lines left as written, no hyphenation, each poem on a page of its own.",
-    "font": "Libertinus Serif",
-    "height": "297mm",
-    "id": "poetry",
-    "kind": "poetry",
-    "lineSpacing": 1.350000023841858,
-    "name": "Poems",
-    "own": false,
-    "paper": "a5",
-    "size": 11.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-18",
-    "confidence": "high",
-    "description": "The professional paper of the APA Publication Manual, 7th edition, for manuscripts sent to journals: a title page with author note, a running head of the shortened title in capitals, an abstract of at most 250 words; double spacing throughout and five levels of unnumbered headings.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "apa-7-professional",
-    "kind": "style-guide",
-    "lineSpacing": 2.0,
-    "name": "APA 7 (professional paper)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "apa",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-18",
-    "confidence": "high",
-    "description": "The student paper of the APA Publication Manual, 7th edition: a title page with course, instructor and due date, no running head and normally no abstract; double spacing throughout, five levels of unnumbered headings, and block quotations from 40 words.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "apa-7-student",
-    "kind": "style-guide",
-    "lineSpacing": 2.0,
-    "name": "APA 7 (student paper)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "apa",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "The paper format of Turabian's Manual for Writers, 9th edition, which follows the Chicago Manual of Style: double-spaced text with single-spaced block quotations, notes and bibliography entries, margins of at least one inch, and a title page of its own.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "chicago-turabian-paper",
-    "kind": "style-guide",
-    "lineSpacing": 2.0,
-    "name": "Chicago / Turabian (paper)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-notes-bibliography-17th-edition",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Copy prepared as the MHRA Style Guide, 4th edition (2024) asks: a serif font in one size throughout, double or one-and-a-half spacing, few levels of heading, and prose quotations of more than forty words set off as a block without quotation marks.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "mhra-4",
-    "kind": "style-guide",
-    "lineSpacing": 2.0,
-    "name": "MHRA Style Guide 4",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "mhra-notes",
-    "width": "210mm"
-  },
-  {
-    "checked": "2025-01-19",
-    "confidence": "high",
-    "description": "The research paper format of the MLA Handbook, 9th edition: everything double-spaced, one-inch margins, no title page, the writer's surname before the page number at the top right, and a list headed Works Cited.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "mla-9",
-    "kind": "style-guide",
-    "lineSpacing": 2.0,
-    "name": "MLA 9 (research paper)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "modern-language-association",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "The term paper of the Student Supplement to the SBL Handbook of Style, 2nd edition: 12-point type, double-spaced text with single-spaced block quotations and bibliography, footnotes, a title page in capitals, and five forms of heading.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "sbl-2-student",
-    "kind": "style-guide",
-    "lineSpacing": 2.0,
-    "name": "SBL Handbook of Style 2 (student paper)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "society-of-biblical-literature-fullnote-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "medium",
-    "description": "Typescripts for Bloomsbury Academic: at least double-spaced throughout, margins of at least 2.5 cm, page numbers centred at the foot in one sequence, endnotes, and quotations of over sixty words set off as a block.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "bloomsbury-academic",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "Bloomsbury Academic (books)",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "bloomsbury-academic",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Book manuscripts for Brill: indented paragraphs, headings numbered decimally in arabic numerals, footnotes numbered anew in every chapter, a separate bibliography, and a manuscript anonymised for review.",
-    "font": "Brill",
-    "height": "297mm",
-    "id": "brill-books",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "Brill (books)",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "The series Kunst og kultur i opplæring from Cappelen Damm Forskning (NOASP): Calibri 11, double-spaced and justified, headings in the APA form in at most three levels, quotations of over 40 words set off, and APA 7 references.",
-    "font": "Calibri",
-    "height": "297mm",
-    "id": "cappelen-damm-kunst-og-kultur",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "Cappelen Damm Forskning: Kunst og kultur i opplæring",
-    "own": false,
-    "paper": "a4",
-    "size": 11.0,
-    "style": "apa",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "The series Libelli from Cappelen Damm Forskning (NOASP): Calibri 12 with spacing of 1.5, headings of 16 and 14 points, endnotes, quotations of over three lines set off in single-spaced 10-point type, and Chicago short notes with a full bibliography.",
-    "font": "Calibri",
-    "height": "297mm",
-    "id": "cappelen-damm-libelli",
-    "kind": "publisher",
-    "lineSpacing": 1.5,
-    "name": "Cappelen Damm Forskning: Libelli",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "chicago-shortened-notes-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Book chapters for Routledge and Taylor & Francis: a blank line between paragraphs and no indent, at most three levels of unnumbered subheading, notes as endnotes numbered by chapter, and an abstract of 100 to 200 words for every chapter.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "routledge-books",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "Routledge / Taylor & Francis (books)",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Book manuscripts for SAGE: Times New Roman 12, double-spaced, paragraphs parted by a blank line without indent, no page numbers, headers or footers, at most four levels of heading, notes at the end of each chapter, and APA references.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "sage-books",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "SAGE (books)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "apa",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "The general layout for articles sent to Taylor & Francis journals: Times New Roman 12, double spacing, margins of at least 2.5 cm, and five levels of heading of which the fourth and fifth run into the paragraph.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "taylor-francis-journals",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "Taylor & Francis journals",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Book manuscripts for Universitetsforlaget (Scandinavian University Press) by its general guide for authors: the simplest possible formatting, a blank line between paragraphs, a ragged right margin, no hyphenation, and quotations of more than two lines set off as paragraphs of their own.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "universitetsforlaget-books",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "Universitetsforlaget (books, general guide)",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "apa",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Chapters for open access monographs and anthologies from Universitetsforlaget (Scandinavian University Press): Times New Roman 12 with spacing of 1.5, at most three levels of unnumbered heading, and for every chapter an English abstract of 150 to 250 words and four or five keywords.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "universitetsforlaget-open-access",
-    "kind": "publisher",
-    "lineSpacing": 1.5,
-    "name": "Universitetsforlaget (open access research books)",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Book manuscripts for the University of Chicago Press: minimal formatting, headings told apart by size (18, 16 and 14 points, bold), notes made with the word processor's note function, a title page, and Chicago style for references.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "university-of-chicago-press-books",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "University of Chicago Press (books)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-notes-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Book manuscripts for Yale University Press: endnotes numbered anew in each chapter, subheads used sparingly and never numbered, quotations set off as a block only from 100 words, and Chicago notes and bibliography.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "yale-university-press",
-    "kind": "publisher",
-    "lineSpacing": 2.0,
-    "name": "Yale University Press (books)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-notes-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Manuscripts for American Anthropologist: Times New Roman 12, double-spaced and aligned left, endnotes and not footnotes, Chicago author-date references; anonymised, and at most 8,000 words at first submission.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "american-anthropologist",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "American Anthropologist",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-author-date",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Manuscripts for the American Economic Review: 11-point type with spacing of 1.5 and one-inch margins, the layout by which the journal measures length; sections numbered in roman numerals, footnotes, no title page, and an abstract of 100 words or fewer.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "american-economic-review",
-    "kind": "journal",
-    "lineSpacing": 1.5,
-    "name": "American Economic Review",
-    "own": false,
-    "paper": "letter",
-    "size": 11.0,
-    "style": "chicago-author-date",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Manuscripts for the American Political Science Review: 12-point type, double-spaced main text, footnotes and not endnotes, page numbers on all pages, Chicago author-date references; anonymised, with an abstract of 150 words or less.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "american-political-science-review",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "American Political Science Review",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-author-date-17th-edition",
-    "width": "210mm"
-  },
-  {
-    "checked": "2025-07-18",
-    "confidence": "medium",
-    "description": "Articles for the American Sociological Review: Times New Roman 12, everything double-spaced, notes and references included, margins of at least one inch, endnotes under the heading NOTES, no page numbers, ASA references; anonymised, at most 15,000 words.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "american-sociological-review",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "American Sociological Review",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "american-sociological-association",
-    "width": "210mm"
-  },
-  {
-    "checked": "2025-07-06",
-    "confidence": "medium",
-    "description": "Articles for Classical Philology: 12-point type, everything double-spaced, footnotes and not endnotes, author-date references given in the notes with a list of literature cited; anonymised, at most 45 pages.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "classical-philology",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "Classical Philology",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Articles for History and Theory: footnotes in a house style based on the Chicago Manual, with no bibliography; quotations of more than seventy words set off; an abstract of 200 to 300 words and six to eight keywords. The journal prescribes no page layout.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "history-and-theory",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "History and Theory",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-notes-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Articles for the Journal of Biblical Literature: a standard 12-point font, double-spaced, footnotes included; block quotations of five or more lines single-spaced; footnotes in SBL style with no bibliography and no cover page; anonymised, at most 10,000 words.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "journal-of-biblical-literature",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "Journal of Biblical Literature",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "society-of-biblical-literature-fullnote-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Accepted manuscripts for Language (Linguistic Society of America) by the LSA Journals Style Sheet: letter paper with one-inch margins, 12-point type and spacing of 1.5 throughout, aligned left, two levels of numbered headings in small capitals that run into the text, and endnotes after the references.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "language-accepted",
-    "kind": "journal",
-    "lineSpacing": 1.5,
-    "name": "Language (accepted manuscript)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "language",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Manuscripts sent to Language (Linguistic Society of America) for review: double-spaced throughout and anonymised, with an abstract of at most 200 words and five to seven keywords; at most 18,000 words.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "language-submission",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "Language (submission for review)",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "language",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Papers for Mind: line spacing of 1.15 or 1.5 and never double, continuous line numbers, sections numbered in arabic numerals with bold headings and italic sub-headings, quotations of about thirty words or more set off; anonymised.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "mind",
-    "kind": "journal",
-    "lineSpacing": 1.149999976158142,
-    "name": "Mind",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Manuscripts for Nature: a standard font, preferably Times New Roman 12, double-spaced, with line numbers; a summary paragraph of ideally no more than 200 words in place of an abstract, and numbered references in the journal's own style.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "nature",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "Nature",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "nature",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Articles for Past & Present: Times New Roman 12, double-spaced, indented paragraphs, sections numbered in roman numerals, footnotes only and no bibliography, quotations of 50 words or more inset from both margins; anonymised.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "past-and-present",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "Past & Present",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "past-and-present",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Manuscripts for PLOS ONE: double-spaced in any standard font, with page numbers and continuous line numbers, a title page as the first page, at most three levels of heading, no footnotes, and an abstract of at most 300 words.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "plos-one",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "PLOS ONE",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "plos",
-    "width": "210mm"
-  },
-  {
-    "checked": "2025-09-06",
-    "confidence": "medium",
-    "description": "Manuscripts for Psychological Review (American Psychological Association): the professional paper of APA 7, double-spaced throughout with five levels of unnumbered headings, an abstract of at most 250 words on a page of its own and up to five keywords.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "psychological-review",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "Psychological Review",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "apa",
-    "width": "210mm"
-  },
-  {
-    "checked": "2025-08-10",
-    "confidence": "medium",
-    "description": "Research articles for Science: letter paper, Times New Roman, single-spaced throughout, references and notes in one numbered list, an abstract of 125 words or less and at most 3,000 words of main text.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "science",
-    "kind": "journal",
-    "lineSpacing": 1.0,
-    "name": "Science",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "science",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Articles for the American Historical Review: Times New Roman 12, double-spaced, on letter paper with one-inch margins; no headings, only section breaks; all references in footnotes of 10 points, with no bibliography; fully anonymised.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "american-historical-review",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "The American Historical Review",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-notes-bibliography-17th-edition",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Articles for The Art Bulletin (College Art Association): Times New Roman 12 for everything, all copy double-spaced and aligned left, endnotes in Chicago style with no bibliography, quotations of 50 words or more set off; anonymised, at most 16,000 words.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "art-bulletin",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "The Art Bulletin",
-    "own": false,
-    "paper": "letter",
-    "size": 12.0,
-    "style": "chicago-notes-bibliography",
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Articles for The Classical Quarterly: Times New Roman 12 throughout, footnotes included, double-spaced and justified; section titles in capitals and centred, sub-section titles in italics, nothing in bold; footnotes and no bibliography; anonymised.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "classical-quarterly",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "The Classical Quarterly",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "width": "210mm"
-  },
-  {
-    "checked": "2026-09-27",
-    "confidence": "high",
-    "description": "Articles for The Journal of Hellenic Studies: a generic font, three levels of heading numbered by hand, footnotes with author-date references and a bibliography, quotations of more than four lines set off; anonymised, at most 9,000 words.",
-    "font": "Times New Roman",
-    "height": "297mm",
-    "id": "journal-of-hellenic-studies",
-    "kind": "journal",
-    "lineSpacing": 2.0,
-    "name": "The Journal of Hellenic Studies",
-    "own": false,
-    "paper": "a4",
-    "size": 12.0,
-    "style": "the-journal-of-hellenic-studies",
-    "width": "210mm"
-  }
-];
 
 export const styles: documents.StyleSummary[] = [
   {
@@ -3093,6 +2406,100 @@ export const template: templates.Template = {
     "7": "attribution"
   },
   "kinds": [],
+  "look": {
+    "bibliography": {
+      "entrySpacing": "3pt",
+      "hangingIndent": "0.8cm",
+      "lineSpacing": 1.2,
+      "size": 10.5
+    },
+    "font": {
+      "family": "Libertinus Serif",
+      "size": 11.5
+    },
+    "footer": {
+      "firstPage": false
+    },
+    "header": {
+      "firstPage": false
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 15,
+          "spaceAfter": "10pt",
+          "spaceBefore": "26pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12.5,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 11.5,
+          "spaceAfter": "4pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1.1,
+      "size": 9.5
+    },
+    "page": {
+      "marginBottom": "3.2cm",
+      "marginLeft": "3.4cm",
+      "marginRight": "3.4cm",
+      "marginTop": "3cm"
+    },
+    "quote": {
+      "indentLeft": "0.8cm",
+      "indentRight": "0.8cm",
+      "lineSpacing": 1.2,
+      "size": 10.5
+    },
+    "style": "chicago-notes-bibliography",
+    "text": {
+      "align": "justified",
+      "hyphenate": true,
+      "indent": "0.5cm",
+      "indentFirst": false,
+      "lineSpacing": 1.25
+    },
+    "title": {
+      "align": "left",
+      "showAffiliations": false,
+      "showDate": true,
+      "size": 22
+    }
+  },
   "name": "Plain document",
   "outputs": [
     {
@@ -3143,6 +2550,15 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "plain",
     "name": "Plain document",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3186,6 +2602,15 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "article",
     "name": "Journal article",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3217,6 +2642,15 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "paper",
     "name": "Paper",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3254,6 +2688,15 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "report",
     "name": "Report",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3318,6 +2761,15 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "book",
     "name": "Academic book",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3364,6 +2816,15 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "thesis",
     "name": "Thesis",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3405,9 +2866,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "fiction",
     "id": "story-collection",
-    "layout": "novel-book",
     "name": "Collection of stories",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.2999999523162842,
+      "paper": "a5",
+      "size": 10.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3455,9 +2924,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "fiction",
     "id": "novel",
-    "layout": "novel-book",
     "name": "Novel",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.2999999523162842,
+      "paper": "a5",
+      "size": 10.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3481,9 +2958,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "fiction",
     "id": "novel-manuscript",
-    "layout": "novel-manuscript",
     "name": "Novel manuscript",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3507,9 +2992,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "fiction",
     "id": "short-story",
-    "layout": "novel-manuscript",
     "name": "Short story",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3539,9 +3032,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "stage",
     "id": "play",
-    "layout": "play-script",
     "name": "Play",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 1.5,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3565,9 +3066,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "stage",
     "id": "screenplay",
-    "layout": "screenplay",
     "name": "Screenplay",
     "own": false,
+    "pages": {
+      "font": "Courier New",
+      "height": "297mm",
+      "lineSpacing": 1.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3603,9 +3112,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "poetry",
     "id": "poems",
-    "layout": "poetry",
     "name": "Poems",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.350000023841858,
+      "paper": "a5",
+      "size": 11.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3626,9 +3143,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "other",
     "id": "blog-post",
-    "layout": "reading",
     "name": "Blog post",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3654,6 +3179,55 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "id": "letter",
     "name": "Letter",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
+    "basedOn": "plain",
+    "checked": "",
+    "confidence": "",
+    "contents": [
+      {
+        "part": "title-page"
+      },
+      {
+        "part": "body"
+      },
+      {
+        "part": "notes"
+      },
+      {
+        "part": "bibliography"
+      }
+    ],
+    "description": "",
+    "group": "other",
+    "id": "manuscript",
+    "name": "Manuscript",
+    "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3677,9 +3251,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "other",
     "id": "news-article",
-    "layout": "reading",
     "name": "News article",
     "own": false,
+    "pages": {
+      "font": "Libertinus Serif",
+      "height": "297mm",
+      "lineSpacing": 1.25,
+      "paper": "a4",
+      "size": 11.5,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -3721,17 +3303,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "american-anthropologist",
-    "layout": "american-anthropologist",
     "name": "American Anthropologist",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-author-date",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
       "keywords": null,
       "note": "Research articles at most 8,000 words at first submission, including figures, tables, references and notes, and excluding transcriptions and the abstract; up to 10,500 after acceptance. Abstract of 200 words.",
       "words": 8000
-    },
-    "style": "chicago-author-date"
+    }
   },
   {
     "basedOn": "article",
@@ -3766,17 +3355,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "american-economic-review",
-    "layout": "american-economic-review",
     "name": "American Economic Review",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 1.5,
+      "paper": "letter",
+      "size": 11.0,
+      "style": "chicago-author-date",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 100,
       "anonymous": false,
       "keywords": null,
       "note": "The limit is stated in pages: it is strongly recommended that manuscripts not exceed 40 pages in 11-point type, or 45 in 12-point, with 1.5 spacing and 1-inch margins, figures, tables, references and appendices included. Abstract of 100 words or fewer.",
       "words": null
-    },
-    "style": "chicago-author-date"
+    }
   },
   {
     "basedOn": "article",
@@ -3811,17 +3407,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "american-political-science-review",
-    "layout": "american-political-science-review",
     "name": "American Political Science Review",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-author-date-17th-edition",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 150,
       "anonymous": true,
       "keywords": null,
       "note": "No strict limit on length: most articles are under 11,000 words and research notes under 7,000. The count includes tables, figures and footnotes, and excludes the reference list and supplementary material. Abstract of 150 words or less.",
       "words": null
-    },
-    "style": "chicago-author-date-17th-edition"
+    }
   },
   {
     "basedOn": "article",
@@ -3853,17 +3456,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "american-sociological-review",
-    "layout": "american-sociological-review",
     "name": "American Sociological Review",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "american-sociological-association",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
       "keywords": 5,
       "note": "At most 15,000 words including text, references and footnotes, excluding tables and figures. Abstract of 150 to 200 words; four or five key words.",
       "words": 15000
-    },
-    "style": "american-sociological-association"
+    }
   },
   {
     "basedOn": "article",
@@ -3895,9 +3505,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "classical-philology",
-    "layout": "classical-philology",
     "name": "Classical Philology",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 100,
       "anonymous": true,
@@ -3939,17 +3557,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "history-and-theory",
-    "layout": "history-and-theory",
     "name": "History and Theory",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 300,
       "anonymous": false,
       "keywords": 8,
       "note": "No word limit as such; successful articles are generally of 8,000-10,000 words, including notes, abstract and keywords. Abstract of 200-300 words; 6 to 8 keywords.",
       "words": null
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   {
     "basedOn": "article",
@@ -3981,17 +3606,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "journal-of-biblical-literature",
-    "layout": "journal-of-biblical-literature",
     "name": "Journal of Biblical Literature",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "society-of-biblical-literature-fullnote-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
       "keywords": null,
       "note": "At most 10,000 words including footnotes, roughly 38-40 pages. Abstract of no more than 200 words.",
       "words": 10000
-    },
-    "style": "society-of-biblical-literature-fullnote-bibliography"
+    }
   },
   {
     "basedOn": "article",
@@ -4026,17 +3658,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "language-accepted",
-    "layout": "language-accepted",
     "name": "Language (accepted manuscript)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 1.5,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "language",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 100,
       "anonymous": false,
       "keywords": 7,
       "note": "Abstract of about 100 words (the Cambridge page: at most 200); 5-7 keywords. Research articles ideally at most 12,000 words and never more than 18,000, including notes, charts, tables and appendices but excluding references.",
       "words": 18000
-    },
-    "style": "language"
+    }
   },
   {
     "basedOn": "article",
@@ -4071,17 +3710,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "language-submission",
-    "layout": "language-submission",
     "name": "Language (submission for review)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "language",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
       "keywords": 7,
       "note": "Research articles ideally at most 12,000 words and never more than 18,000, including notes, charts, tables and appendices but excluding references; research reports under 9,000. Abstract of at most 200 words; 5-7 keywords.",
       "words": 18000
-    },
-    "style": "language"
+    }
   },
   {
     "basedOn": "article",
@@ -4113,9 +3759,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "mind",
-    "layout": "mind",
     "name": "Mind",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 1.149999976158142,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
@@ -4157,17 +3811,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "nature",
-    "layout": "nature",
     "name": "Nature",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "nature",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": false,
       "keywords": null,
       "note": "No word limit is entered: the typical text has 2,500 words for an article of 6 pages and 4,300 for one of 8, not counting title, authors, acknowledgements and references. Methods typically at most 3,000 words; about 50 references. Summary paragraph ideally of no more than 200 words.",
       "words": null
-    },
-    "style": "nature"
+    }
   },
   {
     "basedOn": "article",
@@ -4199,17 +3860,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "past-and-present",
-    "layout": "past-and-present",
     "name": "Past & Present",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "past-and-present",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 250,
       "anonymous": true,
       "keywords": null,
       "note": "The target is 8,000-10,000 words excluding notes; articles should not exceed 12,000 words including footnotes. Abstract of 200-250 words. Up to twelve illustrations.",
       "words": 12000
-    },
-    "style": "past-and-present"
+    }
   },
   {
     "basedOn": "article",
@@ -4241,17 +3909,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "plos-one",
-    "layout": "plos-one",
     "name": "PLOS ONE",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "plos",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 300,
       "anonymous": false,
       "keywords": null,
       "note": "Manuscripts can be of any length. Abstract of at most 300 words.",
       "words": null
-    },
-    "style": "plos"
+    }
   },
   {
     "basedOn": "article",
@@ -4286,17 +3961,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "psychological-review",
-    "layout": "psychological-review",
     "name": "Psychological Review",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "apa",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 250,
       "anonymous": false,
       "keywords": 5,
       "note": "No upper bound on length, but authors of texts longer than 15,000 words are asked to justify it. Abstract of at most 250 words, on a separate page; up to five keywords.",
       "words": null
-    },
-    "style": "apa"
+    }
   },
   {
     "basedOn": "article",
@@ -4331,17 +4013,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "science",
-    "layout": "science",
     "name": "Science",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 1.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "science",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 125,
       "anonymous": false,
       "keywords": null,
       "note": "Research Articles at most 3,000 words of main text, with 3 to 5 display items and about 50 references; up to 6,000 words in the extended online format. Abstract of 125 words or less.",
       "words": 3000
-    },
-    "style": "science"
+    }
   },
   {
     "basedOn": "article",
@@ -4376,17 +4065,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "american-historical-review",
-    "layout": "american-historical-review",
     "name": "The American Historical Review",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography-17th-edition",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
       "keywords": 5,
       "note": "At most 8,000 words, not counting notes, tables and charts; footnotes should be between 4,000 and 5,000 words. Abstract of 150-200 words and four or five keywords, entered in the submission form.",
       "words": 8000
-    },
-    "style": "chicago-notes-bibliography-17th-edition"
+    }
   },
   {
     "basedOn": "article",
@@ -4421,17 +4117,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "art-bulletin",
-    "layout": "art-bulletin",
     "name": "The Art Bulletin",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 100,
       "anonymous": true,
       "keywords": null,
       "note": "At most 16,000 words including endnotes. Abstract of 100 words. The title, subtitle included, has at most 85 characters. At most 20 figures.",
       "words": 16000
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   {
     "basedOn": "article",
@@ -4466,9 +4169,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "classical-quarterly",
-    "layout": "classical-quarterly",
     "name": "The Classical Quarterly",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 250,
       "anonymous": true,
@@ -4510,17 +4221,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "journal",
     "id": "journal-of-hellenic-studies",
-    "layout": "journal-of-hellenic-studies",
     "name": "The Journal of Hellenic Studies",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "the-journal-of-hellenic-studies",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
       "keywords": 5,
       "note": "Normally at most 9,000 words including footnotes. Abstract of at most 200 words; up to 5 keywords.",
       "words": 9000
-    },
-    "style": "the-journal-of-hellenic-studies"
+    }
   },
   {
     "basedOn": "book",
@@ -4576,17 +4294,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "bloomsbury-academic",
-    "layout": "bloomsbury-academic",
     "name": "Bloomsbury Academic (books)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "bloomsbury-academic",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "",
       "words": null
-    },
-    "style": "bloomsbury-academic"
+    }
   },
   {
     "basedOn": "book",
@@ -4642,9 +4367,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "brill-books",
-    "layout": "brill-books",
     "name": "Brill (books)",
     "own": false,
+    "pages": {
+      "font": "Brill",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": true,
@@ -4707,17 +4440,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "cappelen-damm-kunst-og-kultur",
-    "layout": "cappelen-damm-kunst-og-kultur",
     "name": "Cappelen Damm Forskning: Kunst og kultur i opplæring",
     "own": false,
+    "pages": {
+      "font": "Calibri",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 11.0,
+      "style": "apa",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 250,
       "anonymous": false,
       "keywords": 6,
       "note": "Chapters of anthologies 5000-7000 words; monographs up to 300 pages. Abstract of 150-250 words; 4-6 keywords.",
       "words": 7000
-    },
-    "style": "apa"
+    }
   },
   {
     "basedOn": "book",
@@ -4773,17 +4513,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "cappelen-damm-libelli",
-    "layout": "cappelen-damm-libelli",
     "name": "Cappelen Damm Forskning: Libelli",
     "own": false,
+    "pages": {
+      "font": "Calibri",
+      "height": "297mm",
+      "lineSpacing": 1.5,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-shortened-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 250,
       "anonymous": true,
       "keywords": 7,
       "note": "50-100 standard pages (17,500-35,000 words), notes, bibliography and illustrations included. English abstract of 150-250 words; 5-7 English keywords.",
       "words": 35000
-    },
-    "style": "chicago-shortened-notes-bibliography"
+    }
   },
   {
     "basedOn": "book",
@@ -4839,9 +4586,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "routledge-books",
-    "layout": "routledge-books",
     "name": "Routledge / Taylor & Francis (books)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 200,
       "anonymous": false,
@@ -4904,17 +4659,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "sage-books",
-    "layout": "sage-books",
     "name": "SAGE (books)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "apa",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "The word limit and the count of artwork are set in the contract.",
       "words": null
-    },
-    "style": "apa"
+    }
   },
   {
     "basedOn": "article",
@@ -4949,9 +4711,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "taylor-francis-journals",
-    "layout": "taylor-francis-journals",
     "name": "Taylor & Francis journals",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
@@ -5014,17 +4784,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "universitetsforlaget-books",
-    "layout": "universitetsforlaget-books",
     "name": "Universitetsforlaget (books, general guide)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "apa",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "",
       "words": null
-    },
-    "style": "apa"
+    }
   },
   {
     "basedOn": "book",
@@ -5080,9 +4857,17 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "universitetsforlaget-open-access",
-    "layout": "universitetsforlaget-open-access",
     "name": "Universitetsforlaget (open access research books)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 1.5,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 250,
       "anonymous": false,
@@ -5145,17 +4930,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "university-of-chicago-press-books",
-    "layout": "university-of-chicago-press-books",
     "name": "University of Chicago Press (books)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "",
       "words": null
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   {
     "basedOn": "book",
@@ -5211,17 +5003,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "publisher",
     "id": "yale-university-press",
-    "layout": "yale-university-press",
     "name": "Yale University Press (books)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "Length and the number of illustrations are as the contract stipulates.",
       "words": null
-    },
-    "style": "chicago-notes-bibliography"
+    }
   },
   {
     "basedOn": "article",
@@ -5256,17 +5055,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "style-guide",
     "id": "apa-7-professional",
-    "layout": "apa-7-professional",
     "name": "APA 7 (professional paper)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "apa",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": 250,
       "anonymous": false,
       "keywords": 5,
       "note": "Abstract at most 250 words unless the journal says otherwise; three to five keywords. The source sets no limit on length and recommends counting words rather than pages.",
       "words": null
-    },
-    "style": "apa"
+    }
   },
   {
     "basedOn": "paper",
@@ -5289,17 +5095,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "style-guide",
     "id": "apa-7-student",
-    "layout": "apa-7-student",
     "name": "APA 7 (student paper)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "apa",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "Student papers normally have no abstract. Where one is requested: at most 250 words, and three to five keywords.",
       "words": null
-    },
-    "style": "apa"
+    }
   },
   {
     "basedOn": "paper",
@@ -5322,17 +5135,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "style-guide",
     "id": "chicago-turabian-paper",
-    "layout": "chicago-turabian-paper",
     "name": "Chicago / Turabian (paper)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "chicago-notes-bibliography-17th-edition",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "",
       "words": null
-    },
-    "style": "chicago-notes-bibliography-17th-edition"
+    }
   },
   {
     "basedOn": "paper",
@@ -5355,17 +5175,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "style-guide",
     "id": "mhra-4",
-    "layout": "mhra-4",
     "name": "MHRA Style Guide 4",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "a4",
+      "size": 12.0,
+      "style": "mhra-notes",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "",
       "words": null
-    },
-    "style": "mhra-notes"
+    }
   },
   {
     "basedOn": "paper",
@@ -5388,17 +5215,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "style-guide",
     "id": "mla-9",
-    "layout": "mla-9",
     "name": "MLA 9 (research paper)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "modern-language-association",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "",
       "words": null
-    },
-    "style": "modern-language-association"
+    }
   },
   {
     "basedOn": "paper",
@@ -5421,17 +5255,24 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "description": "",
     "group": "style-guide",
     "id": "sbl-2-student",
-    "layout": "sbl-2-student",
     "name": "SBL Handbook of Style 2 (student paper)",
     "own": false,
+    "pages": {
+      "font": "Times New Roman",
+      "height": "297mm",
+      "lineSpacing": 2.0,
+      "paper": "letter",
+      "size": 12.0,
+      "style": "society-of-biblical-literature-fullnote-bibliography",
+      "width": "210mm"
+    },
     "requirements": {
       "abstractWords": null,
       "anonymous": false,
       "keywords": null,
       "note": "",
       "words": null
-    },
-    "style": "society-of-biblical-literature-fullnote-bibliography"
+    }
   }
 ];
 

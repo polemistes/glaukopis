@@ -10,17 +10,134 @@
     "notes": "The submission page was read live and in a snapshot of 2026-07-10, which agree; the style sheet was read in a snapshot of 2026-03-12. The journal uses NO headings or subheadings, only section breaks marked with #: the heading levels here are the general default and should not be used. Not specified, and taken from the general default: alignment, paragraph indent (the source says only that there is no space between paragraphs), the block-quotation threshold and form, the position of page numbers (pages must be numbered), line numbers. The title page is uploaded as a file of its own, before the main document; the abstract and keywords are entered in the submission form and not in the manuscript, so no abstract is shown. No bibliography or list of works cited is wanted: the bibliography values are the general default. One note per sentence, at its end; notes are not for building on the argument. Reference style: a house style that 'generally follows' the Chicago Manual, 17th ed., notes form, which is given here; the house style adds 'here' before the page cited within a range, and says that the publisher is omitted from book citations, though three of its four examples of books include one. Figures and tables go in separate files; at most 8 figures."
   },
   "basedOn": "article",
-  "layout": "american-historical-review",
-  "style": "chicago-notes-bibliography-17th-edition",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "1in",
+      "marginLeft": "1in",
+      "marginRight": "1in",
+      "marginTop": "1in",
+      "size": "letter"
+    },
+    "quote": {
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "style": "chicago-notes-bibliography-17th-edition",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "anonymous": true,
+      "placement": "own-page",
+      "showAbstract": false,
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "part": "keywords" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "acknowledgements" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "part": "keywords"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": ["abstract", "appendix", "acknowledgements"],
   "passageKinds": [],

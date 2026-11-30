@@ -10,16 +10,36 @@
     "notes": "The headline is the element's name, the standfirst the element of that kind under it; the byline is the author in the details. Desks set the length; put it in the requirements of a template of your own."
   },
   "basedOn": "plain",
-  "layout": "reading",
   "contents": [
-    { "kind": "standfirst" },
-    { "part": "body" }
+    {
+      "kind": "standfirst"
+    },
+    {
+      "part": "body"
+    }
   ],
   "kinds": ["standfirst"],
   "passageKinds": [],
-  "kindKeys": { "1": "quote", "2": "line", "3": "item", "4": "numbered", "5": "code", "6": "epigraph", "7": "attribution" },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
-    { "id": "document", "targets": ["html", "markdown", "docx", "odt", "pdf"] }
+    {
+      "id": "document",
+      "targets": ["html", "markdown", "docx", "odt", "pdf"]
+    }
   ]
 }

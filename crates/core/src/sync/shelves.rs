@@ -1,10 +1,11 @@
 //! The small things the writer has made their own, as stores that are
 //! brought to be the same as maps of the home document (`mirror`, record
-//! 0120): the reference styles, the formats and the templates of their own,
+//! 0120): the reference styles and the document types of their own (the
+//! changes of the plain document among them, record 0149),
 //! the words they added to spelling, and the words of the interface they
 //! changed.
 //!
-//! A style, a format or a template is one file, and one name of its map,
+//! A style or a document type is one file, and one name of its map,
 //! holding the file's text: changed on two computers apart, one of the two
 //! stands. The words of spelling are each a name of their own, so that a
 //! word added on one computer and another added on the other are both in
@@ -79,8 +80,7 @@ fn put(dir: &Path, name: &str, text: Option<&str>) -> Result<()> {
 }
 
 /// A folder of the writer's own files of one sort: the reference styles
-/// (`styles/`, `.csl`), the formats (`formats/`, `.json`), the templates
-/// (`templates/`, `.json`). Each file is a name of the map.
+/// (`styles/`, `.csl`), the document types (`templates/`, `.json`). Each file is a name of the map.
 pub struct Folder {
     /// The name of its map.
     pub map: &'static str,

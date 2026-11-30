@@ -10,23 +10,65 @@
     "notes": "Universities differ in the details of the title page and in whether the abstract precedes the acknowledgements; the layout and the citation style are the writer's own or the department's."
   },
   "basedOn": "plain",
-  "look": { "figures": { "numbered": true }, "tables": { "numbered": true } },
+  "look": {
+    "figures": {
+      "numbered": true
+    },
+    "tables": {
+      "numbered": true
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "kind": "acknowledgements" },
-    { "part": "contents" },
-    { "part": "list-of-figures" },
-    { "part": "list-of-tables" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "contents"
+    },
+    {
+      "part": "list-of-figures"
+    },
+    {
+      "part": "list-of-tables"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": ["abstract", "acknowledgements", "dedication", "appendix", "glossary"],
   "passageKinds": [],
-  "kindKeys": { "1": "quote", "2": "line", "3": "item", "4": "numbered", "5": "code", "6": "epigraph", "7": "attribution" },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
-    { "id": "document", "targets": ["pdf", "docx", "odt", "latex", "pdf-latex", "markdown", "html", "epub", "typst"] }
+    {
+      "id": "document",
+      "targets": ["pdf", "docx", "odt", "latex", "pdf-latex", "markdown", "html", "epub", "typst"]
+    }
   ]
 }

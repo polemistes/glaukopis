@@ -53,9 +53,4 @@ core-export-the-style = стил „{ $id }“
 
 ## Document formats.
 
-core-export-format-bad-id = „{ $id }“ не може бити ознака формата
-core-export-format-needs-name = Формату треба назив.
-core-export-format-own-only = Могу се обрисати само сопствени формати.
 core-export-not-a-length = „{ $length }“ није дужина
-# Shown after "not found: ".
-core-export-the-format = формат „{ $id }“

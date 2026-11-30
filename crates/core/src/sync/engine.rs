@@ -432,9 +432,8 @@ pub struct Sync {
     /// The library: held only while something is looked up or written, never while the network is waited for.
     library: Arc<Mutex<Library>>,
     settings: PathBuf,
-    /// The folders of the writer's own reference styles, formats, templates and words.
+    /// The folders of the writer's own reference styles, document types and words.
     styles: PathBuf,
-    formats: PathBuf,
     templates: PathBuf,
     words: PathBuf,
     kept: Kept,
@@ -584,7 +583,6 @@ impl Sync {
             library,
             settings: data.settings_file(),
             styles: data.styles(),
-            formats: data.formats(),
             templates: data.templates(),
             words: data.words(),
             kept,
@@ -1473,27 +1471,15 @@ impl Sync {
         let facts = Facts { projects: &self.projects, met };
         let shared = SharedProjects { projects: &self.projects, met };
         let settings = Settings { path: self.settings.clone() };
-        // What the writer made their own: reference styles, formats, templates, and words.
+        // What the writer made their own: reference styles, document types, and words.
         let styles = Folder { map: "styles", dir: self.styles.clone(), ending: ".csl" };
-        let formats = Folder { map: "formats", dir: self.formats.clone(), ending: ".json" };
         let templates = Folder { map: "templates", dir: self.templates.clone(), ending: ".json" };
         let spelling = SpellingWords { own: crate::spelling::own::OwnWords::new(&self.words) };
         let interface = InterfaceWords { dir: self.words.clone() };
-        // The folders before what is put in them; the styles, formats and
-        // templates before the settings that name those to begin with.
-        let stores: [&dyn Store; 11] = [
-            &folders,
-            &places,
-            &favourites,
-            &facts,
-            &shared,
-            &styles,
-            &formats,
-            &templates,
-            &spelling,
-            &interface,
-            &settings,
-        ];
+        // The folders before what is put in them; the styles and the
+        // document types before the settings that name those to begin with.
+        let stores: [&dyn Store; 10] =
+            [&folders, &places, &favourites, &facts, &shared, &styles, &templates, &spelling, &interface, &settings];
         self.maps_round(home, joined, HOME, doc, docs, &stores, &Plain)?;
         Ok(())
     }
@@ -1573,8 +1559,8 @@ impl Sync {
     /// for the list of projects later. Nothing is written into the
     /// document: a phone does not begin its form, and gives it no store, so
     /// nothing of the folders, the favourites, what the list shows, how a
-    /// project is shared, the settings, the styles, the formats, the
-    /// templates or the words is read from the phone's disk or written to
+    /// project is shared, the settings, the styles, the
+    /// document types or the words is read from the phone's disk or written to
     /// it, and nothing is kept of them as agreed. That a project is said to
     /// be gone is not acted on. A home document in a later form stops the
     /// synchronization on a phone, as it does on a computer (`outdate`).

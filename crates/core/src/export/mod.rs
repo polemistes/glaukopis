@@ -3711,10 +3711,11 @@ mod tests {
     }
 
     #[test]
-    fn every_format_that_comes_with_the_application_makes_pages() {
+    fn every_type_that_comes_with_the_application_makes_pages() {
         let Some(s) = setup() else { return };
-        let formats = crate::formats::Formats::new(&s.resources, &s.work.join("formats"));
-        for (format, _) in formats.all() {
+        let templates = crate::templates::Templates::new(&s.resources, &s.work.join("templates"));
+        for (t, _) in templates.all() {
+            let format = templates.comes_to(&t.id).unwrap();
             let mut r = request(format.style.as_deref().unwrap_or("chicago-notes-bibliography"));
             r.key = format!("format-{}", format.id);
             r.format = format.clone();
@@ -3729,8 +3730,8 @@ mod tests {
         use crate::document::fixtures::text;
         use crate::document::{Block, Section};
         let Some(s) = setup() else { return };
-        let formats = crate::formats::Formats::new(&s.resources, &s.work.join("formats"));
-        let screenplay = formats.all().into_iter().map(|(f, _)| f).find(|f| f.id == "screenplay").unwrap();
+        let templates = crate::templates::Templates::new(&s.resources, &s.work.join("templates"));
+        let screenplay = templates.comes_to("screenplay").unwrap();
         let mut r = request("chicago-notes-bibliography");
         r.format = screenplay;
         let part = |part: &str, words: &str| Block::of_kind(part, vec![text(words)]);
@@ -3775,8 +3776,8 @@ mod tests {
     #[test]
     fn a_chapter_begins_a_new_page_where_the_format_says() {
         let Some(s) = setup() else { return };
-        let formats = crate::formats::Formats::new(&s.resources, &s.work.join("formats"));
-        let novel = formats.all().into_iter().map(|(f, _)| f).find(|f| f.id == "novel-manuscript").unwrap();
+        let templates = crate::templates::Templates::new(&s.resources, &s.work.join("templates"));
+        let novel = templates.comes_to("novel-manuscript").unwrap();
         assert_eq!(novel.headings.levels[0].begins, crate::formats::Begins::Page);
         let mut r = request("chicago-notes-bibliography");
         r.format = novel;

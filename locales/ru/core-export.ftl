@@ -55,9 +55,4 @@ core-export-the-style = стиль «{ $id }»
 
 ## Document formats.
 
-core-export-format-bad-id = «{ $id }» не годится как идентификатор формата
-core-export-format-needs-name = Формату нужно имя.
-core-export-format-own-only = Удалять можно только свои форматы.
 core-export-not-a-length = «{ $length }» — не длина
-# Shown after "not found: ".
-core-export-the-format = формат «{ $id }»

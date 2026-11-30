@@ -1,21 +1,27 @@
 # The templates that come with the application
 
-A template says what a document of its kind consists of: the parts in their
-order, the kinds of elements and of passages it puts in hand, the layout and
-the citation style it brings, what it requires, and the files it makes (ADR
-0038). One JSON file each, named by its id; the fields are those of
-`src/lib/api/templates.ts`.
+A document type says what a document of its kind consists of: the parts in
+their order, the kinds of elements and of passages it puts in hand, what it
+requires, and the files it makes (ADR 0038); and how it looks otherwise than
+the type it is based on (record 0149). One JSON file each, named by its id;
+the fields are those of `src/lib/api/templates.ts`.
 
-A template may also set something in Look over its layout, in `look`,
-path by path as a document's own changes are kept: `thesis` numbers its
-pictures as figures, and its tables, in whatever layout it is written (ADR
-0133, 0140). Where a
-document says otherwise in Look, the document wins.
+`look` is what the type has otherwise than its base in how it looks, path by
+path as a document's own changes are kept: the pages, the font, the
+headings, the reference style (`style`) and every other setting of Look.
+What a type comes to is the look of the plain document with the looks of
+every type down to it laid over each other; the core works it out
+(`Templates::comes_to`). Where a document says otherwise in Look, the
+document wins. The writer's changes of the plain document are kept among
+their own types, as `plain.json` holding only `look`, and hold for every
+type that does not say otherwise.
 
 `plain.json` is the root: a title page, the text, the notes and the
 bibliography, no kinds, no requirements, the document output with every
-target. Every other template names the one it is based on in `basedOn`, and
-what a file leaves out is as its base has it; the core fills the chain in on
+target, and in `look` everything that differs from the bare settings of the
+core (`DocumentFormat::default()`). Every other type names the one it is
+based on in `basedOn`, and what a file leaves out is as its base has it,
+except `look`, which is never filled in; the core fills the chain in on
 reading. The files here are written whole all the same, so that each can be
 read on its own.
 
@@ -32,38 +38,30 @@ based on.
 
 The generic ones are written by hand: `paper`, `article`, `book`, `thesis`,
 `report`, `novel`, `novel-manuscript`, `short-story`, `story-collection`,
-`play`, `screenplay`, `poems`, `news-article`, `blog-post` and `letter`.
-Those that leave `layout` and `style` out take the writer's usual ones from
-the settings. `paper` stands with the articles. The chooser ("What are you
-writing?") shows the plain document alone at its top, as what every document
-begins as, then the generic ones by their groups; the journals, the
-publishers and the style guides are its second step, narrowed to those based
-on the type chosen, and found by its search whatever is chosen. No file
-here has a description: under the name of each the chooser lists what it
-brings, its parts, its pages and its limits, read from the file and its
-layout (ADR 0117); what is said in words of one, where its name does not
-say what it is, is a message of the interface, `template-described-<id>`. The
-layouts of fiction, stage and poetry bring no reference style: a document of
-those kinds that cites does so in the writer's usual style.
+`play`, `screenplay`, `poems`, `news-article`, `blog-post`, `letter` and
+`manuscript` (Times New Roman, double spaced, as manuscripts are sent).
+`paper` stands with the articles. The chooser ("What are you writing?")
+shows the plain document alone at its top, as what every document begins
+as, then the generic ones by their groups; the journals, the publishers and
+the style guides are its second step, narrowed to those based on the type
+chosen, and found by its search whatever is chosen. No file here has a
+description: under the name of each the chooser lists what it brings, its
+parts, its pages and its limits, worked out from what it comes to (ADR
+0117); what is said in words of one, where its name does not say what it
+is, is a message of the interface, `template-described-<id>`.
 
-The templates of the journals, the publishers and the style guides are made
-from the format files of those kinds in `../formats/` by
-
-    node scripts/templates-from-formats.mjs
-
-which bases each on `article`, `book` or `paper`, names its format as its
-layout and its style, and carries the format's limits as its requirements,
-with `anonymous` as the format's title block has it. Where the research
-notes in `docs/research/` say a journal wants no acknowledgements at
-submission, no notes, or its notes after the references, the script says so
-in a table at its head. The limits left the format files when the script
-first ran, on 2026-10-11; since then the requirements are kept as the
-template has them, so the script can be run again at any time, and changes
-only what would differ. Do not edit the generated files by hand: change the
-format, the base template or the script, and run it again.
+The types of the journals, the publishers and the style guides were made
+from looks of their own, kept apart until record 0149, and are written by
+hand now like the others: their `look` holds what the journal asks for,
+otherwise than the type they are based on (`article`, `book` or `paper`).
+Where the research notes in `docs/research/` say what a journal wants, the
+type says it.
 
     node scripts/check-templates.mjs
 
 checks every file here: that it reads, that it uses only the fields there
 are, only the generated parts and the kinds of the catalogue, only the kinds
-of passage of ADR 0029, and that its base, its layout and its style exist.
+of passage of ADR 0029, that its base exists, and that the reference style
+its look names exists. The core's tests hold every path of a look to be a
+setting there is, and every type to come to what it came to before the
+chain (`crates/core/src/templates/chain.rs`).

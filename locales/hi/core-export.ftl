@@ -48,9 +48,4 @@ core-export-the-style = शैली “{ $id }”
 
 ## Document formats.
 
-core-export-format-bad-id = “{ $id }” किसी प्रारूप की पहचान नहीं हो सकती
-core-export-format-needs-name = प्रारूप का एक नाम चाहिए।
-core-export-format-own-only = केवल आपके अपने प्रारूप मिटाए जा सकते हैं।
 core-export-not-a-length = “{ $length }” कोई लंबाई नहीं है
-# Shown after "not found: ".
-core-export-the-format = प्रारूप “{ $id }”

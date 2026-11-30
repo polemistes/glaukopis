@@ -58,12 +58,7 @@ core-export-the-style = stilen ”{ $id }”
 
 ## Document formats.
 
-core-export-format-bad-id = ”{ $id }” kan inte vara id för en layout
-core-export-format-needs-name = En layout behöver ett namn.
-core-export-format-own-only = Bara dina egna layouter kan raderas.
 core-export-not-a-length = ”{ $length }” är inte en längd
-# Shown after "not found: ".
-core-export-the-format = layouten ”{ $id }”
 
 ## Templates.
 

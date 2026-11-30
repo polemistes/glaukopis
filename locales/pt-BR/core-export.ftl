@@ -53,9 +53,4 @@ core-export-the-style = o estilo “{ $id }”
 
 ## Document formats.
 
-core-export-format-bad-id = “{ $id }” não pode ser o identificador de um formato
-core-export-format-needs-name = Um formato precisa de um nome.
-core-export-format-own-only = Só os seus próprios formatos podem ser excluídos.
 core-export-not-a-length = “{ $length }” não é um comprimento
-# Shown after "not found: ".
-core-export-the-format = o formato “{ $id }”

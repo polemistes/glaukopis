@@ -47,9 +47,4 @@ core-export-the-style = 样式“{ $id }”
 
 ## Document formats.
 
-core-export-format-bad-id = “{ $id }”不能作为格式的 ID
-core-export-format-needs-name = 格式需要一个名称。
-core-export-format-own-only = 只能删除你自己的格式。
 core-export-not-a-length = “{ $length }”不是一个长度
-# Shown after "not found: ".
-core-export-the-format = 格式“{ $id }”

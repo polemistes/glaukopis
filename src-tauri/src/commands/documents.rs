@@ -12,8 +12,8 @@ use glaukopis_core::document::{
     Block, CarriedReference, Contributor, Document, ElementLook, Inline, OwnKind, Part, Section,
 };
 use glaukopis_core::export::{self, Context, ExportOptions, Exported, Page, Preview, Request, Target, Tools};
+use glaukopis_core::formats::DocumentFormat;
 use glaukopis_core::formats::kinds::{self, KindLook};
-use glaukopis_core::formats::{DocumentFormat, FormatSummary};
 use glaukopis_core::styles::{Found, StyleSummary};
 use glaukopis_core::templates::{Output, Template};
 
@@ -78,28 +78,6 @@ pub fn styles_save(state: State<'_, AppState>, id: String, title: String, xml: S
 #[tauri::command(async)]
 pub fn styles_delete(state: State<'_, AppState>, id: String) -> CommandResult<()> {
     Ok(state.styles.delete(&id)?)
-}
-
-// ---- document formats ----
-
-#[tauri::command(async)]
-pub fn formats_list(state: State<'_, AppState>) -> CommandResult<Vec<FormatSummary>> {
-    Ok(state.formats.list())
-}
-
-#[tauri::command(async)]
-pub fn formats_get(state: State<'_, AppState>, id: String) -> CommandResult<DocumentFormat> {
-    Ok(state.formats.get_or_default(&id))
-}
-
-#[tauri::command(async)]
-pub fn formats_save(state: State<'_, AppState>, format: DocumentFormat) -> CommandResult<DocumentFormat> {
-    Ok(state.formats.save(format)?)
-}
-
-#[tauri::command(async)]
-pub fn formats_delete(state: State<'_, AppState>, id: String) -> CommandResult<()> {
-    Ok(state.formats.delete(&id)?)
 }
 
 /// The look of every kind as a format resolves it, with the writer's own

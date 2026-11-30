@@ -10,18 +10,148 @@
     "notes": "Theatres and guilds agree on the broad shape (a cast list and the setting before the first act, the speaker above the speech, directions set apart) and differ in the details; none is reproduced here. Acts are headings of the first level, scenes of the second."
   },
   "basedOn": "plain",
-  "layout": "play-script",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "newPage": true,
+      "size": 0,
+      "title": "Sources"
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "center": [],
+      "shown": false
+    },
+    "header": {
+      "left": [
+        {
+          "kind": "title"
+        }
+      ],
+      "right": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "center",
+          "begins": "page",
+          "bold": true,
+          "case": "upper",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "36pt",
+          "spaceBefore": "48pt"
+        },
+        {
+          "align": "center",
+          "begins": "text",
+          "bold": true,
+          "case": "upper",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "18pt",
+          "spaceBefore": "30pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "3.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm"
+    },
+    "quote": {
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0pt",
+      "lineSpacing": 1.5,
+      "spaceBetween": "10pt"
+    },
+    "title": {
+      "align": "center",
+      "placement": "own-page",
+      "showAbstract": false,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "cast" },
-    { "kind": "setting" },
-    { "part": "body" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "cast"
+    },
+    {
+      "kind": "setting"
+    },
+    {
+      "part": "body"
+    }
   ],
   "kinds": ["cast", "setting"],
   "passageKinds": ["verse", "speaker", "direction"],
-  "kindKeys": { "1": "speaker", "2": "direction", "3": "line", "4": "quote", "5": "item", "6": "numbered" },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "kindKeys": {
+    "1": "speaker",
+    "2": "direction",
+    "3": "line",
+    "4": "quote",
+    "5": "item",
+    "6": "numbered"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
-    { "id": "document", "targets": ["pdf", "docx", "odt", "latex", "pdf-latex", "markdown", "html", "epub", "typst"] }
+    {
+      "id": "document",
+      "targets": ["pdf", "docx", "odt", "latex", "pdf-latex", "markdown", "html", "epub", "typst"]
+    }
   ]
 }

@@ -10,17 +10,134 @@
     "notes": "Not specified, and taken from the general default: margins (only 'ample'), font size, line spacing, alignment, hyphenation, the typographic form of headings, the indent of block quotations, size and spacing of notes, the layout of the bibliography, the position of page numbers (the style guide calls pagination 'essential'), line numbers. The page size is not stated: A4 was chosen for a British journal. The source asks for 'a generic font, such as Arial or Times New Roman'. It says that automatic formatting 'such as paragraph indenting' should be avoided and does not say how paragraphs are to be shown: space between them, of 12pt, is our choice. Headings are numbered by hand as 'I.', 'i.', '1.', and only main headings are required; numbering here is in the application's own form. Quotations of more than four lines of typescript (entered as from 5 lines) are indented, without quotation marks. Long footnotes are to be avoided. The file holds, in order: title, abstract and keywords, text, appendices, bibliography, captions. The file's properties must not name the author. Word files only, not PDF. British spelling with -ize; single quotation marks; no serial comma. Of the fonts the source permits, Times New Roman is entered, being the one most manuscripts in the humanities are set in; any of the others may be chosen in its place."
   },
   "basedOn": "article",
-  "layout": "journal-of-hellenic-studies",
-  "style": "the-journal-of-hellenic-studies",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ],
+      "numbered": true
+    },
+    "notes": {
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "2.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm"
+    },
+    "quote": {
+      "fromLines": 5,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "style": "the-journal-of-hellenic-studies",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0cm",
+      "lineSpacing": 2,
+      "spaceBetween": "12pt"
+    },
+    "title": {
+      "align": "center",
+      "anonymous": true,
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "part": "keywords" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "acknowledgements" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "part": "keywords"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": ["abstract", "appendix", "acknowledgements"],
   "passageKinds": [],

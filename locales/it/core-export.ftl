@@ -61,12 +61,7 @@ core-export-the-style = lo stile «{ $id }»
 
 ## Document formats.
 
-core-export-format-bad-id = «{ $id }» non può essere l'identificativo di un'impaginazione
-core-export-format-needs-name = Un'impaginazione ha bisogno di un nome.
-core-export-format-own-only = Si possono eliminare solo le impaginazioni proprie.
 core-export-not-a-length = «{ $length }» non è una lunghezza
-# Shown after "not found: ".
-core-export-the-format = l'impaginazione «{ $id }»
 
 ## Templates.
 

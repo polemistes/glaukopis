@@ -61,12 +61,7 @@ core-export-the-style = le style « { $id } »
 
 ## Document formats.
 
-core-export-format-bad-id = « { $id } » ne peut pas être l’identifiant d’une mise en page
-core-export-format-needs-name = Une mise en page doit avoir un nom.
-core-export-format-own-only = Seules vos propres mises en page peuvent être supprimées.
 core-export-not-a-length = « { $length } » n’est pas une longueur
-# Shown after "not found: ".
-core-export-the-format = la mise en page « { $id } »
 
 ## Templates.
 

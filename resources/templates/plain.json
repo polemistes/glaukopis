@@ -2,11 +2,132 @@
   "id": "plain",
   "name": "Plain document",
   "group": "plain",
-  "contents": [{ "part": "title-page" }, { "part": "body" }, { "part": "notes" }, { "part": "bibliography" }],
+  "look": {
+    "bibliography": {
+      "entrySpacing": "3pt",
+      "hangingIndent": "0.8cm",
+      "lineSpacing": 1.2,
+      "size": 10.5
+    },
+    "font": {
+      "family": "Libertinus Serif",
+      "size": 11.5
+    },
+    "footer": {
+      "firstPage": false
+    },
+    "header": {
+      "firstPage": false
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 15,
+          "spaceAfter": "10pt",
+          "spaceBefore": "26pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12.5,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 11.5,
+          "spaceAfter": "4pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1.1,
+      "size": 9.5
+    },
+    "page": {
+      "marginBottom": "3.2cm",
+      "marginLeft": "3.4cm",
+      "marginRight": "3.4cm",
+      "marginTop": "3cm"
+    },
+    "quote": {
+      "indentLeft": "0.8cm",
+      "indentRight": "0.8cm",
+      "lineSpacing": 1.2,
+      "size": 10.5
+    },
+    "style": "chicago-notes-bibliography",
+    "text": {
+      "align": "justified",
+      "hyphenate": true,
+      "indent": "0.5cm",
+      "indentFirst": false,
+      "lineSpacing": 1.25
+    },
+    "title": {
+      "align": "left",
+      "showAffiliations": false,
+      "showDate": true,
+      "size": 22
+    }
+  },
+  "contents": [
+    {
+      "part": "title-page"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
+  ],
   "kinds": [],
   "passageKinds": [],
-  "kindKeys": { "1": "quote", "2": "line", "3": "item", "4": "numbered", "5": "code", "6": "epigraph", "7": "attribution" },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
     {
       "id": "document",

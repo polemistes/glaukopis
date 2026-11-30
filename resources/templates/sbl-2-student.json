@@ -10,13 +10,158 @@
     "notes": "For student papers only; it says nothing of manuscripts sent to SBL Press. It dates from 2015 and refers onward to Turabian 7th ed. and Chicago 16th ed. Not specified, and taken from the general default: the typeface (only '12-point scalable font' is asked for), hyphenation, whether headings are numbered, space around headings, the hanging indent of the bibliography (shown only in samples), the spacing within footnotes, running head, abstract. The page size is not stated: letter was chosen for a North American source. Footnotes of 10 points are 'acceptable for most term papers', though some institutions require 12. The blank line between bibliography entries is entered as 12pt. Not expressible here: margins of 2 inches at the top and bottom of the title page and at the top of the first page of the bibliography; page numbers at the bottom centre on the first page of the text, of each appendix and of the bibliography, and at the top right elsewhere (top right entered), with none on the title page; the title page also names the institution, the course and the professor."
   },
   "basedOn": "paper",
-  "layout": "sbl-2-student",
-  "style": "society-of-biblical-literature-fullnote-bibliography",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "12pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 1,
+      "newPage": true,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "center": [],
+      "shown": false
+    },
+    "header": {
+      "right": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "center",
+          "begins": "text",
+          "bold": false,
+          "case": "upper",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "center",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "center",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "1in",
+      "marginLeft": "1in",
+      "marginRight": "1in",
+      "marginTop": "1in",
+      "size": "letter"
+    },
+    "quote": {
+      "fromLines": 5,
+      "indentLeft": "0.5in",
+      "indentRight": "0pt",
+      "lineSpacing": 1,
+      "size": 0
+    },
+    "style": "society-of-biblical-literature-fullnote-bibliography",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0.5in",
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "bold": false,
+      "case": "upper",
+      "placement": "own-page",
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 12
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "part": "body" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": [],
   "passageKinds": [],
@@ -29,7 +174,13 @@
     "6": "epigraph",
     "7": "attribution"
   },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
     {
       "id": "document",

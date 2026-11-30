@@ -48,9 +48,4 @@ core-export-the-style = “{ $id }” stili
 
 ## Document formats.
 
-core-export-format-bad-id = “{ $id }” bir formatın kimliği olamaz
-core-export-format-needs-name = Bir formatın adı olmalı.
-core-export-format-own-only = Yalnızca kendi formatlarınız silinebilir.
 core-export-not-a-length = “{ $length }” bir uzunluk değil
-# Shown after "not found: ".
-core-export-the-format = “{ $id }” formatı

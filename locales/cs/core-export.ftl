@@ -53,12 +53,7 @@ core-export-the-style = styl „{ $id }“
 
 ## Document formats.
 
-core-export-format-bad-id = „{ $id }“ nemůže být identifikátorem formátu
-core-export-format-needs-name = Formát potřebuje název.
-core-export-format-own-only = Smazat lze jen vlastní formáty.
 core-export-not-a-length = „{ $length }“ není délka
-# Shown after "not found: ".
-core-export-the-format = formát „{ $id }“
 
 ## Templates.
 

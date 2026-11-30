@@ -41,7 +41,6 @@ impl DataDir {
             dir.library(),
             dir.attachments(),
             dir.styles(),
-            dir.formats(),
             dir.projects(),
             // So that the writer finds where a dictionary of their own goes.
             dir.dictionaries(),
@@ -110,10 +109,6 @@ impl DataDir {
 
     pub fn styles(&self) -> PathBuf {
         self.root.join("styles")
-    }
-
-    pub fn formats(&self) -> PathBuf {
-        self.root.join("formats")
     }
 
     /// The writer's own templates (ADR 0038).

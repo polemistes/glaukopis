@@ -54,12 +54,7 @@ core-export-the-style = スタイル「{ $id }」
 
 ## 文書のレイアウト。
 
-core-export-format-bad-id = 「{ $id }」はレイアウトのIDにできません
-core-export-format-needs-name = レイアウトには名前が必要です。
-core-export-format-own-only = 削除できるのは独自のレイアウトだけです。
 core-export-not-a-length = 「{ $length }」は長さではありません
-# 「見つかりません：」の後に示す。
-core-export-the-format = レイアウト「{ $id }」
 
 ## テンプレート。
 

@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, IoContext, Result};
-use crate::formats::Source;
+use crate::formats::{DocumentFormat, Source};
 use crate::shelf::{self, Shelf, Shelved};
 use crate::tr;
 
@@ -136,9 +136,6 @@ pub struct Output {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     pub targets: Vec<OutputTarget>,
-    /// A layout of its own; nothing for the document's.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub layout: Option<String>,
     /// The places it prints: nothing for front, body and back.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub places: Option<Vec<Place>>,
@@ -168,15 +165,10 @@ pub struct Template {
     /// What it was made from.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub based_on: Option<String>,
-    /// The layout (format) it brings; nothing for the writer's usual.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub layout: Option<String>,
-    /// The reference style it brings; nothing for the writer's usual.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub style: Option<String>,
-    /// What it sets in Look over the layout, path by path as a document's
-    /// own changes are kept: a thesis numbers its pictures in whatever
-    /// layout it is written (record 0133). Nothing where it sets nothing.
+    /// What it has otherwise than its base in how it looks, path by path
+    /// as a document's own changes are kept, the reference style (`style`)
+    /// among them; the plain document says everything (record 0149).
+    /// Nothing where it has nothing otherwise. Never filled in from the base.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub look: Option<serde_json::Value>,
     /// The order of the document.
@@ -201,7 +193,7 @@ pub const KEY_ZERO: &str = "text";
 
 /// The fields of a file that are its own: every other is inherited from
 /// the template it is based on.
-const OWN_FIELDS: [&str; 6] = ["id", "name", "group", "description", "source", "basedOn"];
+const OWN_FIELDS: [&str; 7] = ["id", "name", "group", "description", "source", "basedOn", "look"];
 
 impl Template {
     /// The root template: title page, body, notes, bibliography; no kinds;
@@ -254,10 +246,8 @@ impl Template {
     pub fn sanitise(&mut self) {
         let id_ok = |id: &String| !id.trim().is_empty() && id.len() <= 80;
         self.name = self.name.split_whitespace().collect::<Vec<_>>().join(" ");
-        for s in [&mut self.layout, &mut self.style] {
-            if s.as_deref().is_some_and(|v| v.trim().is_empty() || v.len() > 80) {
-                *s = None;
-            }
+        if self.look.as_ref().is_some_and(|l| !l.is_object()) {
+            self.look = None;
         }
         self.contents.retain(|item| match item {
             ContentsItem::Part { .. } => true,
@@ -290,9 +280,6 @@ impl Template {
             if o.name.as_deref().is_some_and(|n| n.trim().is_empty()) {
                 o.name = None;
             }
-            if o.layout.as_deref().is_some_and(|l| l.trim().is_empty() || l.len() > 80) {
-                o.layout = None;
-            }
         }
         if self.output(Output::DOCUMENT).is_none() {
             self.outputs.insert(0, Output::document());
@@ -315,15 +302,41 @@ pub struct TemplateSummary {
     /// made for.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub based_on: Option<String>,
-    /// What it brings, for a list to say of each: its layout and its
-    /// reference style, nothing for the writer's usual; its parts in their
-    /// order; and what it requires.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub layout: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub style: Option<String>,
+    /// What it brings, for a list to say of each: its pages, as what it
+    /// comes to has them; its parts in their order; and what it requires.
+    pub pages: Pages,
     pub contents: Vec<ContentsItem>,
     pub requirements: Requirements,
+}
+
+/// What a list says of the pages of a type: the paper (a4, letter, a5, b5,
+/// legal, or custom, with its width and height), the font and its size in
+/// points, the line spacing, and the reference style.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Pages {
+    pub paper: String,
+    pub width: crate::formats::Length,
+    pub height: crate::formats::Length,
+    pub font: String,
+    pub size: f32,
+    pub line_spacing: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub style: Option<String>,
+}
+
+impl Pages {
+    fn of(format: &DocumentFormat) -> Self {
+        Pages {
+            paper: format.page.size.clone(),
+            width: format.page.width,
+            height: format.page.height,
+            font: format.font.family.clone(),
+            size: format.font.size,
+            line_spacing: format.text.line_spacing,
+            style: format.style.clone(),
+        }
+    }
 }
 
 pub struct Templates {
@@ -450,14 +463,119 @@ impl Templates {
         Templates { shelf: Shelf::new(resources.join("templates"), own) }
     }
 
+    /// Every type there is, with whether it is the writer's own: the plain
+    /// document with the writer's changes of it, and never those changes
+    /// as a type of their own.
     pub fn all(&self) -> Vec<(Template, bool)> {
-        self.shelf.all()
+        let mut all: Vec<(Template, bool)> = self.shelf.all();
+        all.retain(|(t, own)| !(*own && t.id == PLAIN));
+        for (t, _) in &mut all {
+            if t.id == PLAIN {
+                self.with_plain_changes(t);
+            }
+        }
+        all
+    }
+
+    /// Where the writer's changes of the plain document are kept: among
+    /// their own types, under its id, holding only `look`.
+    fn plain_path(&self) -> std::path::PathBuf {
+        self.shelf.own.join(format!("{PLAIN}.json"))
+    }
+
+    /// The writer's changes of the plain document; nothing where there are none.
+    pub fn plain_changes(&self) -> Option<Value> {
+        let value = raw(&self.plain_path()).ok()?;
+        value.get("look").filter(|l| l.as_object().is_some_and(|o| !o.is_empty())).cloned()
+    }
+
+    /// Keeps the writer's changes of the plain document, in place of those
+    /// kept before; none at all take them away.
+    pub fn save_plain(&self, look: Value) -> Result<()> {
+        if !look.as_object().is_some_and(|o| !o.is_empty()) {
+            return self.reset_plain();
+        }
+        let file = serde_json::json!({ "id": PLAIN, "look": look });
+        crate::fsutil::write_atomic(&self.plain_path(), serde_json::to_string_pretty(&file)?.as_bytes())
+    }
+
+    /// Takes the writer's changes of the plain document away.
+    pub fn reset_plain(&self) -> Result<()> {
+        let path = self.plain_path();
+        if path.is_file() {
+            fs::remove_file(&path).context(|| tr!("io-removing", path = &path))?;
+        }
+        Ok(())
+    }
+
+    /// The plain document with the writer's changes laid over its own look.
+    fn with_plain_changes(&self, plain: &mut Template) {
+        if let Some(changes) = self.plain_changes() {
+            let mut look = plain.look.take().unwrap_or_else(|| Value::Object(Default::default()));
+            chain::laid_over(&mut look, &changes);
+            plain.look = Some(look);
+        }
+    }
+
+    /// The type with an id, whole, as `get` gives it, where the plain
+    /// document is read from the application's file with the writer's
+    /// changes over it.
+    fn read(&self, id: &str) -> Result<Template> {
+        if id != PLAIN {
+            return self.shelf.get(id);
+        }
+        let path = self.shelf.bundled_path(PLAIN);
+        let mut plain = if path.is_file() {
+            <Template as Shelved>::read_bundled(&self.shelf, &path)?
+        } else {
+            let mut t = Template::plain();
+            t.sanitise();
+            t
+        };
+        self.with_plain_changes(&mut plain);
+        Ok(plain)
+    }
+
+    /// What a type comes to: the bare look with the looks of its chain laid
+    /// over it, from the plain document down to it (record 0149). A base
+    /// that cannot be found is the plain document; the type itself must be
+    /// there.
+    pub fn comes_to(&self, id: &str) -> Result<DocumentFormat> {
+        let first = self.read(id)?;
+        let (id, name) = (first.id.clone(), first.name.clone());
+        let mut chain = Vec::new();
+        let mut at = Some(first);
+        for _ in 0..16 {
+            let Some(t) = at.take() else { break };
+            let base = (t.id != PLAIN).then(|| t.based_on.clone().filter(|b| *b != t.id).unwrap_or(PLAIN.into()));
+            chain.push(t.look);
+            at = match base {
+                Some(b) => Some(self.read(&b).or_else(|_| self.read(PLAIN))?),
+                None => None,
+            };
+        }
+        if at.is_some() {
+            // A chain that goes round: the plain document under it.
+            chain.push(self.read(PLAIN)?.look);
+        }
+        let mut look = serde_json::to_value(DocumentFormat::default())?;
+        for over in chain.iter().rev().flatten() {
+            chain::laid_over(&mut look, over);
+        }
+        let mut format: DocumentFormat = serde_json::from_value(look).map_err(|e| {
+            Error::invalid(tr!("core-export-template-bad-look", id = id.as_str(), message = e.to_string()))
+        })?;
+        format.id = id;
+        format.name = name;
+        format.sanitise();
+        Ok(format)
     }
 
     pub fn list(&self) -> Vec<TemplateSummary> {
         self.all()
             .into_iter()
             .map(|(t, own)| TemplateSummary {
+                pages: Pages::of(&self.comes_to(&t.id).unwrap_or_default()),
                 id: t.id,
                 name: t.name,
                 group: t.group,
@@ -466,8 +584,6 @@ impl Templates {
                 confidence: t.source.as_ref().map(|s| s.confidence.clone()).unwrap_or_default(),
                 checked: t.source.as_ref().map(|s| s.checked.clone()).unwrap_or_default(),
                 based_on: t.based_on,
-                layout: t.layout,
-                style: t.style,
                 contents: t.contents,
                 requirements: t.requirements,
             })
@@ -477,12 +593,12 @@ impl Templates {
     /// The template with an id, whole. The writer's own is preferred to one
     /// that comes with the application under the same id.
     pub fn get(&self, id: &str) -> Result<Template> {
-        self.shelf.get(id)
+        self.read(id)
     }
 
     /// The template with an id, or the plain one when it is not there.
     pub fn get_or_default(&self, id: &str) -> Template {
-        self.shelf.get_or(id, PLAIN, || {
+        self.read(id).or_else(|_| self.read(PLAIN)).unwrap_or_else(|_| {
             let mut t = Template::plain();
             t.sanitise();
             t
@@ -565,7 +681,7 @@ mod tests {
         .unwrap();
         fs::write(
             resources.join("templates/journal.json"),
-            r#"{"id":"journal","name":"A Journal","group":"journal","basedOn":"article","layout":"manuscript",
+            r#"{"id":"journal","name":"A Journal","group":"journal","basedOn":"article","look":{"font":{"size":13}},
                 "source":{"name":"The journal","url":"https://example.org","checked":"2026-10-11","confidence":"high","notes":""},
                 "requirements":{"words":8000}}"#,
         )
@@ -575,7 +691,7 @@ mod tests {
         let templates = Templates::new(&resources, &tmp.path().join("own"));
 
         let journal = templates.get("journal").unwrap();
-        assert_eq!(journal.layout.as_deref(), Some("manuscript"));
+        assert_eq!(journal.look, Some(serde_json::json!({"font": {"size": 13}})), "its own look, not filled in");
         assert_eq!(journal.contents.len(), 4, "the contents of the article");
         assert_eq!(journal.kinds, vec!["abstract"]);
         assert_eq!(journal.requirements.words, Some(8000), "its own");
@@ -655,7 +771,7 @@ mod bundled {
             thesis.look,
             Some(serde_json::json!({ "figures": { "numbered": true }, "tables": { "numbered": true } }))
         );
-        assert_eq!(templates.get("novel").unwrap().look, None);
+        assert_eq!(templates.get("article").unwrap().look, None, "a look is not filled in from the base");
     }
 
     /// Every template that comes with the application must be readable, be
@@ -665,7 +781,6 @@ mod bundled {
     fn the_templates_that_come_with_the_application() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
         let templates = Templates::new(&root, &root.join("nowhere"));
-        let index = fs::read_to_string(root.join("csl/index.json")).unwrap();
         let mut count = 0;
         for entry in fs::read_dir(root.join("templates")).unwrap().flatten() {
             let path = entry.path();
@@ -685,12 +800,6 @@ mod bundled {
                     root.join(format!("templates/{base}.json")).is_file(),
                     "{name}: based on “{base}”, which is not there"
                 );
-            }
-            if let Some(layout) = &t.layout {
-                assert!(root.join(format!("formats/{layout}.json")).is_file(), "{name}: there is no layout “{layout}”");
-            }
-            if let Some(style) = &t.style {
-                assert!(index.contains(&format!("\"i\":\"{style}\"")), "{name}: there is no reference style “{style}”");
             }
             let kinds = t.contents.iter().filter_map(|i| match i {
                 ContentsItem::Kind { kind } => Some(kind),
@@ -727,7 +836,7 @@ mod bundled {
         }
         assert!(count >= 1);
         assert_eq!(
-            templates.get(PLAIN).unwrap(),
+            Template { look: None, ..templates.get(PLAIN).unwrap() },
             Template::plain(),
             "plain.json is the root template as the code has it"
         );

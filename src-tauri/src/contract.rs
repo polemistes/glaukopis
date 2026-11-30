@@ -23,7 +23,6 @@ use serde_json::Value;
 
 use glaukopis_core::export::tools::{Tool, Tools};
 use glaukopis_core::export::{Page, Place, Preview, Spot, TextRun};
-use glaukopis_core::formats::Formats;
 use glaukopis_core::import::{self, bibfile};
 use glaukopis_core::library::{Library, attachments, draft_from_source};
 use glaukopis_core::paths::DataDir;
@@ -187,7 +186,6 @@ fn what_is_sent_is_what_the_interface_declares() {
     let project = projects
         .update_info(&project.id, |info| info.sources = serde_json::json!({ "tabs": [], "active": null }))
         .unwrap();
-    let formats = Formats::new(&resources, &data.formats());
     let styles = Styles::new(&resources, &data.styles());
     let templates = Templates::new(&resources, &data.templates());
     let tools = ToolsInfo {
@@ -1006,15 +1004,14 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("project", "projects.ProjectInfo", &project);
     put("folder", "projects.Folder", &folder);
     put("tools", "documents.ToolsInfo", &tools);
-    put("format", "documents.DocumentFormat", &formats.get("manuscript").unwrap());
-    put("formats", "documents.FormatSummary[]", &formats.list());
+    put("format", "documents.DocumentFormat", &templates.comes_to("manuscript").unwrap());
     put("styles", "documents.StyleSummary[]", &styles.list());
     put("preview", "documents.Preview", &preview);
     put("kinds", "documents.KindEntry[]", &glaukopis_core::formats::kinds::catalogue());
     put(
         "kindLooks",
         "documents.KindLooks",
-        &glaukopis_core::formats::kinds::looks(&formats.get("manuscript").unwrap(), &[]),
+        &glaukopis_core::formats::kinds::looks(&templates.comes_to("manuscript").unwrap(), &[]),
     );
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());

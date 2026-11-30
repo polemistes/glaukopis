@@ -1,44 +1,20 @@
-//! Document formats: how a manuscript is to look.
-//!
-//! A format is a set of parameters, kept as JSON. Those that come with the
-//! application are in `resources/formats/`, each naming the published
-//! requirements it follows and the day they were read. The user's own are in
-//! the data directory. From a format are made a Typst preamble (for preview
-//! and PDF), settings for LaTeX, and reference documents for DOCX and ODT.
+//! How a document looks: every setting of its pages and its text, as what a
+//! document type comes to (`templates::Templates::comes_to`, record 0149)
+//! with the document's own changes over it. From it are made a Typst
+//! preamble (for preview and PDF), settings for LaTeX, and reference
+//! documents for DOCX and ODT.
 
 pub mod kinds;
 pub mod length;
 pub mod typst;
 
 use std::collections::BTreeMap;
-use std::fs;
-use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
 use crate::document::Side;
-use crate::error::{Error, IoContext, Result};
-use crate::shelf::{self, Shelf, Shelved};
-use crate::tr;
 
 pub use length::Length;
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum Kind {
-    #[default]
-    General,
-    StyleGuide,
-    Publisher,
-    Journal,
-    /// Novels and stories.
-    Fiction,
-    /// Plays and screenplays.
-    Stage,
-    Poetry,
-    /// Made by the user.
-    Own,
-}
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -1084,13 +1060,6 @@ impl Default for Equations {
 pub struct DocumentFormat {
     pub id: String,
     pub name: String,
-    pub kind: Kind,
-    pub description: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub source: Option<Source>,
-    /// The format this one was made from, when it is the user's own.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub based_on: Option<String>,
     pub page: Page,
     pub font: Font,
     pub text: Text,
@@ -1109,7 +1078,7 @@ pub struct DocumentFormat {
     /// What stands at the foot of the pages: the page number in the middle, unless the layout says otherwise.
     pub footer: Margin,
     pub line_numbers: bool,
-    /// The reference style that goes with the format, by id.
+    /// The reference style, by id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<String>,
     /// How the kinds of paragraph and of words are set, where the format
@@ -1137,10 +1106,6 @@ impl Default for DocumentFormat {
         DocumentFormat {
             id: String::new(),
             name: String::new(),
-            kind: Kind::default(),
-            description: String::new(),
-            source: None,
-            based_on: None,
             page: Page::default(),
             font: Font::default(),
             text: Text::default(),
@@ -1407,162 +1372,6 @@ pub const MATH_FONTS: [&str; 9] = [
     "DejaVu Math TeX Gyre",
     "Noto Sans Math",
 ];
-
-// ---- where formats are kept ----
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct FormatSummary {
-    pub id: String,
-    pub name: String,
-    pub kind: Kind,
-    pub description: String,
-    pub own: bool,
-    pub confidence: String,
-    pub checked: String,
-    /// What a list says of it: the paper (a4, letter, a5, b5, legal, or
-    /// custom, with its width and height), the font and its size in points,
-    /// the line spacing, and the reference style that goes with it.
-    pub paper: String,
-    pub width: Length,
-    pub height: Length,
-    pub font: String,
-    pub size: f32,
-    pub line_spacing: f32,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub style: Option<String>,
-}
-
-pub struct Formats {
-    shelf: Shelf,
-}
-
-/// A format read from its file, put right where it says nonsense.
-fn read(path: &Path) -> Result<DocumentFormat> {
-    let text = fs::read_to_string(path).context(|| tr!("io-reading", path = path))?;
-    let mut format: DocumentFormat =
-        serde_json::from_str(&text).map_err(|e| Error::Parse { path: path.to_owned(), message: e.to_string() })?;
-    if format.id.is_empty() {
-        format.id = shelf::stem(path);
-    }
-    format.sanitise();
-    Ok(format)
-}
-
-impl Shelved for DocumentFormat {
-    const CALLED: &'static str = "a format";
-
-    fn read_bundled(_: &Shelf, path: &Path) -> Result<Self> {
-        read(path)
-    }
-
-    fn read_own(path: &Path) -> Result<Self> {
-        let mut format = read(path)?;
-        format.kind = Kind::Own;
-        Ok(format)
-    }
-
-    fn id(&self) -> &str {
-        &self.id
-    }
-    fn set_id(&mut self, id: String) {
-        self.id = id;
-    }
-    fn name_mut(&mut self) -> &mut String {
-        &mut self.name
-    }
-    fn based_on_mut(&mut self) -> &mut Option<String> {
-        &mut self.based_on
-    }
-    fn readied_as_own(&mut self) {
-        self.kind = Kind::Own;
-        self.sanitise();
-    }
-    fn rank(&self) -> u8 {
-        match self.kind {
-            Kind::Own => 0,
-            Kind::General => 1,
-            Kind::Fiction => 2,
-            Kind::Stage => 3,
-            Kind::Poetry => 4,
-            Kind::StyleGuide => 5,
-            Kind::Publisher => 6,
-            Kind::Journal => 7,
-        }
-    }
-    fn name(&self) -> &str {
-        &self.name
-    }
-
-    fn bad_id(id: &str) -> Error {
-        Error::invalid(tr!("core-export-format-bad-id", id = id))
-    }
-    fn needs_name() -> Error {
-        Error::invalid(tr!("core-export-format-needs-name"))
-    }
-    fn own_only() -> Error {
-        Error::invalid(tr!("core-export-format-own-only"))
-    }
-    fn not_found(id: &str) -> Error {
-        Error::not_found(tr!("core-export-the-format", id = id))
-    }
-}
-
-impl Formats {
-    pub fn new(resources: &Path, own: &Path) -> Self {
-        Formats { shelf: Shelf::new(resources.join("formats"), own) }
-    }
-
-    pub fn all(&self) -> Vec<(DocumentFormat, bool)> {
-        self.shelf.all()
-    }
-
-    pub fn list(&self) -> Vec<FormatSummary> {
-        self.all()
-            .into_iter()
-            .map(|(f, own)| FormatSummary {
-                id: f.id,
-                name: f.name,
-                kind: f.kind,
-                description: f.description,
-                own,
-                confidence: f.source.as_ref().map(|s| s.confidence.clone()).unwrap_or_default(),
-                checked: f.source.as_ref().map(|s| s.checked.clone()).unwrap_or_default(),
-                paper: f.page.size,
-                width: f.page.width,
-                height: f.page.height,
-                font: f.font.family,
-                size: f.font.size,
-                line_spacing: f.text.line_spacing,
-                style: f.style,
-            })
-            .collect()
-    }
-
-    /// The format with an id. The user's own is preferred to one that comes
-    /// with the application under the same id.
-    pub fn get(&self, id: &str) -> Result<DocumentFormat> {
-        self.shelf.get(id)
-    }
-
-    /// The format with an id, or the general one when it is not there.
-    pub fn get_or_default(&self, id: &str) -> DocumentFormat {
-        self.shelf.get_or(id, "manuscript", || {
-            let mut f = DocumentFormat { id: "manuscript".into(), name: "Manuscript".into(), ..Default::default() };
-            f.sanitise();
-            f
-        })
-    }
-
-    /// Saves a format as the user's own. Returns it as saved.
-    pub fn save(&self, format: DocumentFormat) -> Result<DocumentFormat> {
-        self.shelf.save(format)
-    }
-
-    pub fn delete(&self, id: &str) -> Result<()> {
-        self.shelf.delete::<DocumentFormat>(id)
-    }
-}
 
 pub fn slug(name: &str) -> String {
     let mut out = String::new();
@@ -1835,116 +1644,5 @@ mod tests {
         // Written as the interface reads it.
         let page = serde_json::to_value(&none.page).unwrap();
         assert_eq!((page["columns"].as_u64(), page["columnGap"].as_str()), (Some(1), Some("1cm")));
-    }
-
-    #[test]
-    fn own_formats() {
-        let tmp = tempfile::tempdir().unwrap();
-        let resources = tmp.path().join("resources");
-        fs::create_dir_all(resources.join("formats")).unwrap();
-        fs::write(
-            resources.join("formats/manuscript.json"),
-            r#"{"id":"manuscript","name":"Manuscript","kind":"general"}"#,
-        )
-        .unwrap();
-        fs::write(resources.join("formats/broken.json"), "{").unwrap();
-        let formats = Formats::new(&resources, &tmp.path().join("own"));
-        assert_eq!(formats.list().len(), 1);
-
-        // Changing one that comes with the application makes a new one of the user's own.
-        let mut f = formats.get("manuscript").unwrap();
-        f.name = "My Publisher’s Wishes".into();
-        f.font.size = 11.0;
-        let saved = formats.save(f).unwrap();
-        assert_eq!(saved.id, "my-publisher-s-wishes");
-        assert_eq!(saved.based_on.as_deref(), Some("manuscript"));
-        assert_eq!(saved.kind, Kind::Own);
-        assert_eq!(formats.get("manuscript").unwrap().font.size, 12.0);
-
-        // Saving it again changes it in place.
-        let mut again = saved.clone();
-        again.font.size = 10.0;
-        assert_eq!(formats.save(again).unwrap().id, saved.id);
-        assert_eq!(formats.get(&saved.id).unwrap().font.size, 10.0);
-        assert_eq!(formats.list().len(), 2);
-        assert_eq!(formats.list()[0].id, saved.id, "the user's own come first");
-
-        assert!(formats.delete("manuscript").is_err());
-        formats.delete(&saved.id).unwrap();
-        assert!(formats.get("../x").is_err());
-        assert_eq!(formats.get_or_default("gone").id, "manuscript");
-    }
-}
-
-#[cfg(test)]
-mod bundled {
-    use super::*;
-
-    /// Every format that comes with the application must be readable, name its
-    /// source if it claims to follow one, and ask for a reference style that exists.
-    #[test]
-    fn the_formats_that_come_with_the_application() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
-        let dir = root.join("formats");
-        let mut seen = std::collections::HashSet::new();
-        let mut count = 0;
-        for entry in fs::read_dir(&dir).unwrap().flatten() {
-            let path = entry.path();
-            if path.extension().is_none_or(|e| e != "json") {
-                continue;
-            }
-            count += 1;
-            let text = fs::read_to_string(&path).unwrap();
-            let raw: serde_json::Value =
-                serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-            let format: DocumentFormat =
-                serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
-            assert_eq!(format.id, name, "{}: the id must be the name of the file", path.display());
-            assert!(seen.insert(format.id.clone()));
-            assert!(!format.name.trim().is_empty(), "{name}: no name");
-            assert!(!format.description.trim().is_empty(), "{name}: no description");
-            assert_ne!(format.kind, Kind::Own, "{name}");
-
-            // Nothing in it is changed by being put within bounds.
-            let mut clean = format.clone();
-            clean.sanitise();
-            assert_eq!(clean, format, "{name}: holds values out of bounds");
-
-            // No key is misspelt: what is written is what is read.
-            let back = serde_json::to_value(&format).unwrap();
-            fn keys(a: &serde_json::Value, b: &serde_json::Value, at: &str, name: &str) {
-                if let (Some(x), Some(y)) = (a.as_object(), b.as_object()) {
-                    for (k, v) in x {
-                        let here = format!("{at}.{k}");
-                        assert!(y.contains_key(k), "{name}: “{here}” is not a parameter of a format");
-                        keys(v, &y[k], &here, name);
-                    }
-                } else if let (Some(x), Some(y)) = (a.as_array(), b.as_array()) {
-                    for (i, v) in x.iter().enumerate() {
-                        if let Some(w) = y.get(i) {
-                            keys(v, w, &format!("{at}[{i}]"), name);
-                        }
-                    }
-                }
-            }
-            keys(&raw, &back, "", &name);
-
-            if format.kind != Kind::General {
-                let source = format.source.as_ref().unwrap_or_else(|| panic!("{name}: names no source"));
-                assert!(!source.name.trim().is_empty(), "{name}: the source has no name");
-                assert!(
-                    source.url.starts_with("https://") || source.url.starts_with("http://"),
-                    "{name}: the source has no address"
-                );
-                assert!(source.checked.len() == 10, "{name}: no date on which the source was read");
-                assert!(matches!(source.confidence.as_str(), "high" | "medium" | "low"), "{name}: confidence");
-            }
-            if let Some(style) = &format.style {
-                let index = fs::read_to_string(root.join("csl/index.json")).unwrap();
-                assert!(index.contains(&format!("\"i\":\"{style}\"")), "{name}: there is no reference style “{style}”");
-            }
-        }
-        assert!(count >= 2);
     }
 }

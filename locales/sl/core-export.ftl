@@ -55,9 +55,4 @@ core-export-the-style = slog »{ $id }«
 
 ## Document formats.
 
-core-export-format-bad-id = »{ $id }« ne more biti ID formata
-core-export-format-needs-name = Format potrebuje ime.
-core-export-format-own-only = Izbrisati je mogoče le lastne formate.
 core-export-not-a-length = »{ $length }« ni dolžina
-# Shown after "not found: ".
-core-export-the-format = format »{ $id }«

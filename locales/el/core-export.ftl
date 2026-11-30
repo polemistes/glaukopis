@@ -48,9 +48,4 @@ core-export-the-style = το στυλ «{ $id }»
 
 ## Document formats.
 
-core-export-format-bad-id = Το «{ $id }» δεν μπορεί να είναι αναγνωριστικό μορφής
-core-export-format-needs-name = Μια μορφή χρειάζεται όνομα.
-core-export-format-own-only = Μόνο οι δικές σας μορφές μπορούν να διαγραφούν.
 core-export-not-a-length = Το «{ $length }» δεν είναι μήκος
-# Shown after "not found: ".
-core-export-the-format = η μορφή «{ $id }»

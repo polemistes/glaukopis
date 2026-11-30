@@ -5,9 +5,10 @@
 // kinds of passage only those of ADR 0029, the keys of its kinds digits that
 // give kinds of paragraph of the catalogue or of its own (0 only text,
 // ADR 0066), its group one of the groups, its
-// outputs only the targets there are, and that what it is based on, its
-// layout and its style exist. The root, plain, is valid as a base whether
-// or not its file is present.
+// outputs only the targets there are, that what it is based on exists, and
+// that its look is an object whose reference style exists (record 0149;
+// the core's tests hold every path of it to be a setting of a look). The
+// root, plain, is valid as a base whether or not its file is present.
 //
 //   node scripts/check-templates.mjs
 //
@@ -19,12 +20,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'resources');
 const templatesDir = join(root, 'templates');
-const formatsDir = join(root, 'formats');
 const cslDir = join(root, 'csl');
 
 const ROOT = 'plain';
 const FIELDS = new Set([
-  'id', 'name', 'group', 'source', 'basedOn', 'layout', 'style', 'look',
+  'id', 'name', 'group', 'source', 'basedOn', 'look',
   'contents', 'kinds', 'passageKinds', 'kindKeys', 'requirements', 'outputs',
 ]);
 const REQUIRED = ['id', 'name', 'group', 'contents', 'kinds', 'passageKinds', 'requirements', 'outputs'];
@@ -49,7 +49,7 @@ const PARAGRAPH_KINDS = new Set([
 ]);
 const REQUIREMENT_FIELDS = ['words', 'abstractWords', 'keywords', 'anonymous', 'note'];
 const TARGETS = new Set(['pdf', 'pdf-latex', 'docx', 'odt', 'latex', 'typst', 'markdown', 'html', 'epub']);
-const OUTPUT_FIELDS = new Set(['id', 'name', 'targets', 'layout', 'places']);
+const OUTPUT_FIELDS = new Set(['id', 'name', 'targets', 'places']);
 const PLACES = new Set(['front', 'back', 'here', 'cover', 'none']);
 
 /** The ids of the reference styles there are: those bundled, and those the index can fetch. */
@@ -114,11 +114,11 @@ for (const file of files) {
   } else if (template.id !== ROOT) {
     fault(file, `is based on nothing, and only ${ROOT} is`);
   }
-  if (template.layout !== undefined && !existsSync(join(formatsDir, `${template.layout}.json`))) {
-    fault(file, `names a layout that is not in resources/formats: ${template.layout}`);
-  }
-  if (template.style !== undefined && !STYLES.has(template.style)) {
-    fault(file, `names a reference style that is neither bundled nor in the index: ${template.style}`);
+  if (template.look !== undefined) {
+    if (!template.look || typeof template.look !== 'object' || Array.isArray(template.look)) fault(file, 'the look is not an object');
+    else if (template.look.style !== undefined && !STYLES.has(template.look.style)) {
+      fault(file, `names a reference style that is neither bundled nor in the index: ${template.look.style}`);
+    }
   }
 
   const inContents = new Set();
@@ -185,9 +185,6 @@ for (const file of files) {
       if (!isWord(output.id)) fault(file, 'an output has no id');
       if (!Array.isArray(output.targets) || output.targets.length === 0) fault(file, `the output ${output.id} has no targets`);
       else for (const t of output.targets) if (!TARGETS.has(t)) fault(file, `not a target: ${t}`);
-      if (output.layout !== undefined && !existsSync(join(formatsDir, `${output.layout}.json`))) {
-        fault(file, `the output ${output.id} names a layout that is not in resources/formats: ${output.layout}`);
-      }
       if (output.places !== undefined) {
         if (!Array.isArray(output.places)) fault(file, `the places of the output ${output.id} are not a list`);
         else for (const p of output.places) if (!PLACES.has(p)) fault(file, `not a place: ${p}`);

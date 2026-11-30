@@ -6,7 +6,6 @@ use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 
 use glaukopis_core::export::Tools;
 use glaukopis_core::export::tools::{self, Configured};
-use glaukopis_core::formats::Formats;
 use glaukopis_core::import::zotero::ZoteroCopy;
 use glaukopis_core::library::Library;
 use glaukopis_core::library::figures::Keep;
@@ -55,7 +54,6 @@ pub struct AppState {
     /// What comes with the application: styles, formats, filters.
     pub resources: PathBuf,
     pub styles: Styles,
-    pub formats: Formats,
     pub templates: Templates,
     /// The dictionaries, and the writer's own words.
     pub spelling: Spelling,
@@ -168,7 +166,6 @@ impl AppState {
         let resources = find_resources(installed_resources);
         tracing::info!(resources = %resources.display(), "resources");
         let styles = Styles::new(&resources, &data.styles());
-        let formats = Formats::new(&resources, &data.formats());
         let templates = Templates::new(&resources, &data.templates());
         let spelling = Spelling::open(&data, &resources);
         // Copies of Zotero's databases that a run which ended without
@@ -193,7 +190,6 @@ impl AppState {
             pieces,
             resources,
             styles,
-            formats,
             templates,
             spelling,
             library: Arc::new(Mutex::new(library)),

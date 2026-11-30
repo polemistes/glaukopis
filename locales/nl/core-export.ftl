@@ -48,12 +48,7 @@ core-export-the-style = de stijl ‘{ $id }’
 
 ## Document formats.
 
-core-export-format-bad-id = ‘{ $id }’ kan niet het id van een lay-out zijn
-core-export-format-needs-name = Een lay-out heeft een naam nodig.
-core-export-format-own-only = Alleen je eigen lay-outs kunnen worden gewist.
 core-export-not-a-length = ‘{ $length }’ is geen lengte
-# Shown after "not found: ".
-core-export-the-format = de lay-out ‘{ $id }’
 
 ## Templates.
 

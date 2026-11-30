@@ -54,12 +54,7 @@ core-export-the-style = stil „{ $id }”
 
 ## Document formats.
 
-core-export-format-bad-id = „{ $id }” ne može biti oznaka oblikovanja
-core-export-format-needs-name = Oblikovanju treba naziv.
-core-export-format-own-only = Izbrisati se mogu samo vlastita oblikovanja.
 core-export-not-a-length = „{ $length }” nije duljina
-# Shown after "not found: ".
-core-export-the-format = oblikovanje „{ $id }”
 
 ## Templates.
 

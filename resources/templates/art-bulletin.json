@@ -10,17 +10,105 @@
     "notes": "Not specified, and taken from the general default: margins, paragraph indent, the number, size and numbering of heading levels, the weight of the title, the indent of block quotations, the position of page numbers (all pages must be numbered), keywords, line numbers. The page size is not stated: letter was chosen for a North American journal. Headings: the source says only that bold may be used for section subheads, and that 'Introduction' and 'Conclusion' are not used as subheads; one level is entered. Everything is double-spaced: abstract, text, block quotations, notes, captions. Notes are always endnotes. No bibliography is wanted: the bibliography values are the general default. The author's name stands only on a separate cover sheet (with a biography of 50 words, addresses and the word count); the title is repeated on the first page of the text, so the title is placed at the top. Reference style: the Chicago Manual, notes form, with CAA's exceptions. The two CAA documents disagree on the edition: the preparation page, which is the newer, names the 18th, the style guide of 2021 the 17th; the 18th is given. Word files only. American spelling."
   },
   "basedOn": "article",
-  "layout": "art-bulletin",
-  "style": "chicago-notes-bibliography",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        }
+      ]
+    },
+    "notes": {
+      "kind": "endnotes",
+      "lineSpacing": 2,
+      "size": 12
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "2.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm",
+      "size": "letter"
+    },
+    "quote": {
+      "fromWords": 50,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 2,
+      "size": 0
+    },
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "anonymous": true,
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 12
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "part": "keywords" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "acknowledgements" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "part": "keywords"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": ["abstract", "appendix", "acknowledgements"],
   "passageKinds": [],

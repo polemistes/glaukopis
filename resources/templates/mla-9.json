@@ -10,13 +10,141 @@
     "notes": "Read from Internet Archive snapshots of the official pages, taken between 2025-01-19 and 2026-02-15 (the live site refuses automated requests); the date given is that of the snapshot of sections 1.1-1.2. Only chapter 1 is free; chapters 6 and 7 were not read. The block-quotation threshold (more than four lines, entered as from five lines) is therefore from 8th-edition material and of low confidence, and the form and placement of notes are not known: footnotes are the general default, in the size and spacing of the text as section 1.2 requires for the whole paper. The source asks for an easily readable typeface at 11 to 13 points and names Times New Roman as one example; 12 is entered. Letter is the size named for printed papers. Headings: the source gives only the principle (flush left, descending prominence by size and style, no capitals, generally not numbered, a line space above and below); the three levels are the general default, which keeps to that principle, with the line space entered as 24pt. Not specified, and taken from the general default: abstract and keywords. Not expressible here: the first page begins, flush left, with the writer's name, the instructor's name, the course and the date, before the centred title; and the running head is the surname only. Figures are set as the MLA Handbook has them, which the pages named here do not cover: labelled Fig. with a number, the caption directly below the illustration. Tables are set as the MLA Handbook has them, which the pages named here do not cover: labelled Table with a number, the title on the line beneath, both above the table and flush left."
   },
   "basedOn": "paper",
-  "layout": "mla-9",
-  "style": "modern-language-association",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "0.5in",
+      "lineSpacing": 2,
+      "newPage": true,
+      "size": 0,
+      "title": "Works Cited"
+    },
+    "figures": {
+      "captionAlign": "left",
+      "captionLineSpacing": 2,
+      "label": "Fig.",
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "center": [],
+      "firstPage": true,
+      "shown": false
+    },
+    "header": {
+      "firstPage": true,
+      "right": [
+        {
+          "kind": "author"
+        },
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "24pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "24pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "24pt",
+          "spaceBefore": "24pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 2,
+      "size": 12
+    },
+    "page": {
+      "marginBottom": "1in",
+      "marginLeft": "1in",
+      "marginRight": "1in",
+      "marginTop": "1in",
+      "size": "letter"
+    },
+    "quote": {
+      "fromLines": 5,
+      "indentLeft": "0.5in",
+      "indentRight": "0pt",
+      "lineSpacing": 2,
+      "size": 0
+    },
+    "style": "modern-language-association",
+    "tables": {
+      "align": "left",
+      "captionAlign": "left",
+      "captionLineSpacing": 2,
+      "lineSpacing": 0,
+      "numbered": true,
+      "separator": "\n"
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0.5in",
+      "indentFirst": true,
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "bold": false,
+      "size": 12
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "part": "body" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": [],
   "passageKinds": [],
@@ -29,7 +157,13 @@
     "6": "epigraph",
     "7": "attribution"
   },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
     {
       "id": "document",

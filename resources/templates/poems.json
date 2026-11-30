@@ -10,20 +10,133 @@
     "notes": "Each poem is an element under the collection, its name the title; the acknowledgements name where the poems first appeared. No publisher's page is reproduced."
   },
   "basedOn": "plain",
-  "layout": "poetry",
+  "look": {
+    "bibliography": {
+      "newPage": true,
+      "size": 9.5,
+      "title": "Sources"
+    },
+    "font": {
+      "size": 11
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "page",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "24pt",
+          "spaceBefore": "36pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 11,
+          "spaceAfter": "12pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 11,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "kind": "endnotes",
+      "size": 9
+    },
+    "page": {
+      "marginBottom": "2.4cm",
+      "marginLeft": "2.4cm",
+      "marginRight": "2cm",
+      "marginTop": "2.4cm",
+      "size": "a5"
+    },
+    "quote": {
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0pt",
+      "lineSpacing": 1.35,
+      "spaceBetween": "9pt"
+    },
+    "title": {
+      "bold": false,
+      "placement": "own-page",
+      "showAbstract": false,
+      "showDate": false
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "dedication" },
-    { "part": "contents" },
-    { "part": "body" },
-    { "kind": "acknowledgements" },
-    { "kind": "about-the-author" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "dedication"
+    },
+    {
+      "part": "contents"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "kind": "about-the-author"
+    }
   ],
   "kinds": ["dedication", "epigraph", "acknowledgements", "about-the-author"],
   "passageKinds": ["verse"],
-  "kindKeys": { "1": "quote", "2": "line", "3": "item", "4": "numbered", "5": "code", "6": "epigraph", "7": "attribution" },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
-    { "id": "document", "targets": ["pdf", "docx", "odt", "latex", "pdf-latex", "markdown", "html", "epub", "typst"] }
+    {
+      "id": "document",
+      "targets": ["pdf", "docx", "odt", "latex", "pdf-latex", "markdown", "html", "epub", "typst"]
+    }
   ]
 }

@@ -10,17 +10,132 @@
     "notes": "Not specified, and taken from the general default: margins, alignment, paragraph indent, hyphenation, the form and numbering of headings (subheadings have at most 40 characters, spaces included; short bold headings in Methods), block quotations, notes, the layout of the reference list (the source speaks of 'references'; 'References' is entered), page numbers, keywords, anonymisation. The page size is not stated: A4 was chosen for a British journal. There are no footnotes in the sense of the humanities: the values for notes are the general default. The summary paragraph is the first paragraph, in bold and with references, and has no label of its own, which cannot be expressed here. The title has at most 75 characters, spaces included. Linked fields from reference managers are to be removed. Word is preferred; LaTeX is accepted. Spelling as the Oxford English Dictionary."
   },
   "basedOn": "article",
-  "layout": "nature",
-  "style": "nature",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0,
+      "title": "References"
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "lineNumbers": true,
+    "notes": {
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "2.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm"
+    },
+    "quote": {
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "style": "nature",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "part": "keywords" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "acknowledgements" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "part": "keywords"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": ["abstract", "appendix", "acknowledgements"],
   "passageKinds": [],

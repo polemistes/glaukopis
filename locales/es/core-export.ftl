@@ -53,12 +53,7 @@ core-export-the-style = el estilo «{ $id }»
 
 ## Document formats.
 
-core-export-format-bad-id = «{ $id }» no puede ser el identificador de un diseño
-core-export-format-needs-name = Un diseño necesita un nombre.
-core-export-format-own-only = Solo se pueden eliminar los diseños propios.
 core-export-not-a-length = «{ $length }» no es una medida
-# Shown after "not found: ".
-core-export-the-format = el diseño «{ $id }»
 
 ## Templates.
 

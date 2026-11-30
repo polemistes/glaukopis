@@ -53,12 +53,7 @@ core-export-the-style = stilul „{ $id }”
 
 ## Document formats.
 
-core-export-format-bad-id = „{ $id }” nu poate fi identificatorul unui format
-core-export-format-needs-name = Un format are nevoie de un nume.
-core-export-format-own-only = Numai formatele proprii pot fi șterse.
 core-export-not-a-length = „{ $length }” nu este o lungime
-# Shown after "not found: ".
-core-export-the-format = formatul „{ $id }”
 
 ## Templates.
 

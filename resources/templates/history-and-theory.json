@@ -10,17 +10,131 @@
     "notes": "The journal states no page layout. Not specified, and taken from the general default: margins, typeface and size, line spacing, alignment, paragraph indent, hyphenation, headings, the indent of block quotations, size and spacing of notes, page numbers, line numbers. The page size is not stated: letter was chosen for a North American journal. Quotations are set off when they 'exceed seventy words' (entered as from 71), run to two or more paragraphs, or are more than three lines of poetry. Discursive footnotes are allowed; the field codes of citation managers are to be removed. There is no bibliography: the bibliography values are the general default. The manuscript begins with the title and the names and contact details of all authors; whether it is anonymised for review the source does not say, and it is entered as not. Reference style: a house style based on the Chicago Manual, 18th ed., notes form (publisher and year without place); the journal says it 'does not maintain a CSL style', and the style the index holds under its name dates from 2012, so Chicago 18th ed. notes is given instead. American spelling; dates as 1 January 1900."
   },
   "basedOn": "article",
-  "layout": "history-and-theory",
-  "style": "chicago-notes-bibliography",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "2.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm",
+      "size": "letter"
+    },
+    "quote": {
+      "fromWords": 71,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "part": "keywords" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "acknowledgements" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "part": "keywords"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": ["abstract", "appendix", "acknowledgements"],
   "passageKinds": [],

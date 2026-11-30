@@ -58,12 +58,7 @@ core-export-the-style = stilen »{ $id }«
 
 ## Document formats.
 
-core-export-format-bad-id = »{ $id }« kan ikke være id for et format
-core-export-format-needs-name = Et format skal have et navn.
-core-export-format-own-only = Kun dine egne formater kan slettes.
 core-export-not-a-length = »{ $length }« er ikke en længde
-# Shown after "not found: ".
-core-export-the-format = formatet »{ $id }«
 
 ## Templates.
 

@@ -10,17 +10,130 @@
     "notes": "For the manuscript after acceptance; for review see the format 'Language (submission for review)', which is double-spaced and anonymised. The order of pages is: page 0 with title, authors, affiliations and e-mail addresses; page 1 with the title only; page 2 with abstract and keywords; then text, appendix, references, notes. Of this only the separate title page can be expressed. The two sources differ on the abstract: the style sheet asks for 'about 100 words' (entered here), the Cambridge page allows at most 200. Keywords and length are from the Cambridge page. Not specified, and taken from the general default: typeface (the style sheet asks for a simple roman face and prefers Doulos SIL for phonetic symbols), paragraph indent, hyphenation, the weight of the title, the indent of block quotations, the layout of the reference list, line numbers. Headings: at most two numbered levels (1, 2.3); the number and its period are bold, the heading itself is in small capitals with only the first word capitalised, and it runs into the first line of the section. Quotations of 'more than about forty words' are indented, without quotation marks (entered as from 40). Notes are endnotes, placed after the references, and not for citations alone. Pages are numbered at the upper right, with no other headers or footers. Reference style: the journal's pages call it the 'LSA Journals Referencing Style'; the style the index holds under the title 'Language' is given. Whether it is the same as the Unified Style Sheet for Linguistics was not checked. American spelling; single quotation marks. Figures and tables stand on separate pages at the end or in separate files."
   },
   "basedOn": "article",
-  "layout": "language-accepted",
-  "style": "language",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0,
+      "title": "References"
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "center": [],
+      "firstPage": true,
+      "shown": false
+    },
+    "header": {
+      "firstPage": true,
+      "right": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "smallcaps",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": true,
+          "size": 12,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "smallcaps",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": true,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        }
+      ],
+      "numbered": true
+    },
+    "notes": {
+      "kind": "endnotes",
+      "lineSpacing": 1.5,
+      "size": 12
+    },
+    "page": {
+      "marginBottom": "1in",
+      "marginLeft": "1in",
+      "marginRight": "1in",
+      "marginTop": "1in",
+      "size": "letter"
+    },
+    "quote": {
+      "fromWords": 40,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "style": "language",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 1.5
+    },
+    "title": {
+      "align": "center",
+      "placement": "own-page",
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 12
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "part": "keywords" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "acknowledgements" },
-    { "part": "bibliography" },
-    { "part": "notes" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "part": "keywords"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "bibliography"
+    },
+    {
+      "part": "notes"
+    }
   ],
   "kinds": ["abstract", "appendix", "acknowledgements"],
   "passageKinds": [],

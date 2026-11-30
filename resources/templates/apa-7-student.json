@@ -10,13 +10,173 @@
     "notes": "Read from Internet Archive snapshots of the official APA Style pages, taken between 2026-03-30 (margins) and 2026-09-21 (the live site refuses automated requests); the date given is that of the snapshot of the main page. The page size is not stated: letter was chosen for a North American source. APA permits several fonts: sans serif 12 pt Aptos, 11 pt Calibri, 11 pt Arial, 10 pt Lucida Sans Unicode; serif 12 pt Times New Roman, 11 pt Georgia, 10 pt Computer Modern. Headings are in the type of the text; the source forbids extra blank lines above or below them, which is entered as 16.8pt, the distance between double-spaced lines of 12-point type. Footnotes are left by the source to the word processor's defaults ('usually single-spaced and a slightly smaller font'): 10 pt and single spacing are the general default. They may also be gathered on a page after the references. Not specified: file format, anonymisation. The student title page also bears the course number and name, the instructor's name and the assignment due date, of which only the date can be shown here. Student papers 'generally do not include an abstract unless requested', so none is shown. Of the fonts the source permits, Times New Roman is entered, being the one most manuscripts in the humanities are set in; any of the others may be chosen in its place. Figures are set as the Publication Manual has them in its chapter on tables and figures, which the page named here does not cover: the number in bold above the figure, and the title in italics on the line beneath the number. Tables are set as the same chapter of the manual has them: the number in bold above the table, the title in italics on the line beneath it, the table at the left margin, with lines over it, under its headings and under it, and none between its columns."
   },
   "basedOn": "paper",
-  "layout": "apa-7-student",
-  "style": "apa",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "0.5in",
+      "lineSpacing": 2,
+      "newPage": true,
+      "size": 0,
+      "title": "References"
+    },
+    "figures": {
+      "captionAlign": "left",
+      "captionItalic": true,
+      "captionLineSpacing": 2,
+      "captionPosition": "above",
+      "labelBold": true,
+      "numbered": true,
+      "separator": "\n"
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "center": [],
+      "firstPage": true,
+      "shown": false
+    },
+    "header": {
+      "firstPage": true,
+      "right": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "center",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "16.8pt",
+          "spaceBefore": "16.8pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "16.8pt",
+          "spaceBefore": "16.8pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "16.8pt",
+          "spaceBefore": "16.8pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": true,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": true,
+          "size": 12,
+          "spaceAfter": "16.8pt",
+          "spaceBefore": "16.8pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": true,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": true,
+          "size": 12,
+          "spaceAfter": "16.8pt",
+          "spaceBefore": "16.8pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "1in",
+      "marginLeft": "1in",
+      "marginRight": "1in",
+      "marginTop": "1in",
+      "size": "letter"
+    },
+    "quote": {
+      "fromWords": 40,
+      "indentLeft": "0.5in",
+      "indentRight": "0pt",
+      "lineSpacing": 2,
+      "size": 0
+    },
+    "style": "apa",
+    "tables": {
+      "align": "left",
+      "captionAlign": "left",
+      "captionItalic": true,
+      "captionLineSpacing": 2,
+      "labelBold": true,
+      "lineSpacing": 0,
+      "numbered": true,
+      "separator": "\n"
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0.5in",
+      "indentFirst": true,
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "placement": "own-page",
+      "showAbstract": false,
+      "showAffiliations": true,
+      "size": 12
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "part": "body" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": [],
   "passageKinds": [],

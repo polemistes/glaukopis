@@ -53,17 +53,14 @@ core-export-the-style = stilen «{ $id }»
 
 ## Dokumentformater.
 
-core-export-format-bad-id = «{ $id }» kan ikke være id-en til et dokumentformat
-core-export-format-needs-name = Et dokumentformat må ha et navn.
-core-export-format-own-only = Bare dine egne dokumentformater kan slettes.
 core-export-not-a-length = «{ $length }» er ikke en lengde
-core-export-the-format = dokumentformatet «{ $id }»
 
 ## Maler.
 
 core-export-template-bad-id = «{ $id }» kan ikke være id-en til en dokumenttype
 core-export-template-needs-name = En dokumenttype må ha et navn.
 core-export-template-own-only = Bare dine egne dokumenttyper kan slettes.
+core-export-template-bad-look = Utseendet til dokumenttypen «{ $id }» kan ikke leses: { $message }
 core-export-the-template = dokumenttypen «{ $id }»
 core-export-output-not-yet = Utdataen «{ $id }» i dokumenttypen kan ikke lages ennå: bare dokumentet kan.
 core-export-output-unknown = Dokumenttypen har ingen utdata «{ $id }».

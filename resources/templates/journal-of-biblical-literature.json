@@ -10,16 +10,130 @@
     "notes": "Not specified, and taken from the general default: alignment, paragraph indent, hyphenation, headings, the indent of block quotations, keywords, page numbers, line numbers. The page size is not stated: letter was chosen for a North American journal. Margins are '1 to 1.25 inches on all sides' (1 inch entered). The font is 'a standard 12-point font ... such as Times New Roman'. Block quotations are in the font and size of the text, without quotation marks. One note per sentence, at its end; no endnotes. No bibliography is sent in with the submission, full details being given at the first citation of each source: the bibliography values are the general default. The abstract is entered at submission. The author's own work is not cited and acknowledgements are left out. Reference style: the SBL Handbook of Style, 2nd ed., traditional footnote style, supplemented by the Chicago Manual, 17th ed.; manuscripts using author-date are returned. Hebrew and Greek in Unicode fonts such as SBL Hebrew and SBL Greek. Submission as searchable PDF, not Word. American spelling."
   },
   "basedOn": "article",
-  "layout": "journal-of-biblical-literature",
-  "style": "society-of-biblical-literature-fullnote-bibliography",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 2,
+      "size": 12
+    },
+    "page": {
+      "marginBottom": "1in",
+      "marginLeft": "1in",
+      "marginRight": "1in",
+      "marginTop": "1in",
+      "size": "letter"
+    },
+    "quote": {
+      "fromLines": 5,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 1,
+      "size": 0
+    },
+    "style": "society-of-biblical-literature-fullnote-bibliography",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "anonymous": true,
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "title-page" },
-    { "kind": "abstract" },
-    { "part": "keywords" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "part": "notes" },
-    { "part": "bibliography" }
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "abstract"
+    },
+    {
+      "part": "keywords"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    }
   ],
   "kinds": ["abstract", "appendix"],
   "passageKinds": [],

@@ -10,24 +10,140 @@
     "notes": "These are the rules of one series. The publisher's general guide for authors prescribes no layout, and its other series (Kunst og kultur i opplæring) differs on almost every value. Not specified, and taken from the general default: margins, the amount of indentation, hyphenation, the weight and numbering of headings (only their sizes are stated: headings 16, subheadings 14), the indent of block quotations, size and spacing of notes, layout of the bibliography, the position of page numbers (pages must be numbered). The page size is not stated: A4 was chosen for a Norwegian publisher. The font is 'Calibri or equivalent'. The left margin is straight. Every new paragraph is indented, but not the one after a heading. Quotations of over three lines, unless a single sentence, are set off (entered as from 4 lines). An anonymised manuscript is sent in together with the original. The abstract is in English, in italics, before the introduction. Double quotation marks for the titles of articles; single for a quotation within a quotation."
   },
   "basedOn": "book",
-  "layout": "cappelen-damm-libelli",
-  "style": "chicago-shortened-notes-bibliography",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Calibri",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 16,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        }
+      ]
+    },
+    "notes": {
+      "kind": "endnotes",
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "2.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm"
+    },
+    "quote": {
+      "fromLines": 4,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 1,
+      "size": 10
+    },
+    "style": "chicago-shortened-notes-bibliography",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 1.5
+    },
+    "title": {
+      "align": "center",
+      "anonymous": true,
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "half-title" },
-    { "part": "title-page" },
-    { "kind": "copyright" },
-    { "kind": "dedication" },
-    { "kind": "epigraph" },
-    { "part": "contents" },
-    { "kind": "foreword" },
-    { "kind": "preface" },
-    { "kind": "acknowledgements" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "glossary" },
-    { "part": "notes" },
-    { "part": "bibliography" },
-    { "kind": "about-the-author" }
+    {
+      "part": "half-title"
+    },
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "copyright"
+    },
+    {
+      "kind": "dedication"
+    },
+    {
+      "kind": "epigraph"
+    },
+    {
+      "part": "contents"
+    },
+    {
+      "kind": "foreword"
+    },
+    {
+      "kind": "preface"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "glossary"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    },
+    {
+      "kind": "about-the-author"
+    }
   ],
   "kinds": [
     "abstract",

@@ -10,24 +10,157 @@
     "notes": "Not specified, and taken from the general default: margins, alignment, hyphenation, size of headings and of notes, the indent of block quotations, the heading and layout of the reference list, title page, abstract and keywords. The page size is not stated: letter was chosen, SAGE being a North American publisher, though the guide's punctuation is British. The blank line between paragraphs is entered as 12pt. Headings: at most four levels, of which the source describes three (bold; bold italic; italic), with capitals only for the first word and proper nouns; numbering is optional and must not go beyond the second level. Quotations of more than 50 words (entered as from 51) are set off, indented, with space above and below and no quotation marks; short ones take single quotation marks. Notes are double-spaced and gathered at the end of each chapter. No special formatting is to be applied, and bibliographic software such as EndNote is not to be used. Word files only. SAGE journals are not covered: they follow each journal's own guidelines."
   },
   "basedOn": "book",
-  "layout": "sage-books",
-  "style": "apa",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "center": [],
+      "firstPage": true,
+      "shown": false
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "kind": "endnotes",
+      "lineSpacing": 2,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "2.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm",
+      "size": "letter"
+    },
+    "quote": {
+      "fromWords": 51,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "style": "apa",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0cm",
+      "lineSpacing": 2,
+      "spaceBetween": "12pt"
+    },
+    "title": {
+      "align": "center",
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "half-title" },
-    { "part": "title-page" },
-    { "kind": "copyright" },
-    { "kind": "dedication" },
-    { "kind": "epigraph" },
-    { "part": "contents" },
-    { "kind": "foreword" },
-    { "kind": "preface" },
-    { "kind": "acknowledgements" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "glossary" },
-    { "part": "notes" },
-    { "part": "bibliography" },
-    { "kind": "about-the-author" }
+    {
+      "part": "half-title"
+    },
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "copyright"
+    },
+    {
+      "kind": "dedication"
+    },
+    {
+      "kind": "epigraph"
+    },
+    {
+      "part": "contents"
+    },
+    {
+      "kind": "foreword"
+    },
+    {
+      "kind": "preface"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "glossary"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    },
+    {
+      "kind": "about-the-author"
+    }
   ],
   "kinds": [
     "copyright",

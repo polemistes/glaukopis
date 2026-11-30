@@ -55,18 +55,14 @@ core-export-the-style = the style “{ $id }”
 
 ## Document formats.
 
-core-export-format-bad-id = “{ $id }” cannot be the id of a format
-core-export-format-needs-name = A format needs a name.
-core-export-format-own-only = Only your own formats can be deleted.
 core-export-not-a-length = “{ $length }” is not a length
-# Shown after "not found: ".
-core-export-the-format = the format “{ $id }”
 
 ## Templates.
 
 core-export-template-bad-id = “{ $id }” cannot be the id of a document type
 core-export-template-needs-name = A document type needs a name.
 core-export-template-own-only = Only your own document types can be deleted.
+core-export-template-bad-look = The look of the document type “{ $id }” cannot be read: { $message }
 core-export-the-template = the document type “{ $id }”
 core-export-output-not-yet = The output “{ $id }” of the document type cannot be made yet: only the document can.
 core-export-output-unknown = The document type has no output “{ $id }”.

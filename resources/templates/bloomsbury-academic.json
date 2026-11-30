@@ -10,24 +10,154 @@
     "notes": "The document dates from 2016 and cites the Chicago Manual's 16th edition, but is still the one Bloomsbury serves; the page that links to it could be confirmed only in an archived copy of 2025-02-19. Lists and imprints 'may have more detailed specifications'. Not specified, and taken from the general default: typeface and size (a Unicode font where possible), alignment, hyphenation, the amount of indentation, the form and numbering of headings (three kinds are named: chapter headings, subheadings, sub-subheadings, with a minimum of capitals), size of notes, layout of the reference list, title page, abstract, keywords. The page size is not stated: A4 was chosen for a British publisher. Spacing is 'at least double', notes and bibliography included, with about 28 lines to a page. The first line of a paragraph is indented, except after a heading. Quotations over sixty words (entered as from 61; forty for poetry and plays) are indented, with space above and below and no quotation marks. Notes are endnotes at the end of the book, or of the chapter in contributed volumes; footnotes only by agreement. References follow Harvard (author-date), with a list headed 'References', or Chicago (short-title notes), with a 'Bibliography' or 'Select Bibliography'; the first is entered, and the reference style is the one the index holds under Bloomsbury's name, which was not compared with the house style. Spelling is UK or US, with -ize in both."
   },
   "basedOn": "book",
-  "layout": "bloomsbury-academic",
-  "style": "bloomsbury-academic",
+  "look": {
+    "bibliography": {
+      "entrySpacing": "0pt",
+      "hangingIndent": "1.27cm",
+      "lineSpacing": 2,
+      "size": 0,
+      "title": "References"
+    },
+    "figures": {
+      "numbered": true
+    },
+    "font": {
+      "family": "Times New Roman",
+      "size": 12
+    },
+    "footer": {
+      "firstPage": true
+    },
+    "header": {
+      "firstPage": true
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 14,
+          "spaceAfter": "12pt",
+          "spaceBefore": "24pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "18pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": false,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": true,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 12,
+          "spaceAfter": "6pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "kind": "endnotes",
+      "lineSpacing": 2,
+      "size": 10
+    },
+    "page": {
+      "marginBottom": "2.5cm",
+      "marginLeft": "2.5cm",
+      "marginRight": "2.5cm",
+      "marginTop": "2.5cm"
+    },
+    "quote": {
+      "fromWords": 61,
+      "indentLeft": "1.27cm",
+      "indentRight": "0pt",
+      "lineSpacing": 0,
+      "size": 0
+    },
+    "style": "bloomsbury-academic",
+    "tables": {
+      "numbered": true
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "1.27cm",
+      "lineSpacing": 2
+    },
+    "title": {
+      "align": "center",
+      "showAffiliations": true,
+      "showDate": false,
+      "size": 16
+    }
+  },
   "contents": [
-    { "part": "half-title" },
-    { "part": "title-page" },
-    { "kind": "copyright" },
-    { "kind": "dedication" },
-    { "kind": "epigraph" },
-    { "part": "contents" },
-    { "kind": "foreword" },
-    { "kind": "preface" },
-    { "kind": "acknowledgements" },
-    { "part": "body" },
-    { "kind": "appendix" },
-    { "kind": "glossary" },
-    { "part": "notes" },
-    { "part": "bibliography" },
-    { "kind": "about-the-author" }
+    {
+      "part": "half-title"
+    },
+    {
+      "part": "title-page"
+    },
+    {
+      "kind": "copyright"
+    },
+    {
+      "kind": "dedication"
+    },
+    {
+      "kind": "epigraph"
+    },
+    {
+      "part": "contents"
+    },
+    {
+      "kind": "foreword"
+    },
+    {
+      "kind": "preface"
+    },
+    {
+      "kind": "acknowledgements"
+    },
+    {
+      "part": "body"
+    },
+    {
+      "kind": "appendix"
+    },
+    {
+      "kind": "glossary"
+    },
+    {
+      "part": "notes"
+    },
+    {
+      "part": "bibliography"
+    },
+    {
+      "kind": "about-the-author"
+    }
   ],
   "kinds": [
     "copyright",
@@ -53,7 +183,13 @@
     "8": "headword",
     "9": "gloss"
   },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
     {
       "id": "document",

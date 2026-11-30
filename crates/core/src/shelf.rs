@@ -1,7 +1,7 @@
 //! A shelf of things kept as JSON files, one to a file: those that come with
 //! the application in a directory of the resources, and the user's own in a
-//! directory of their data, which are preferred under the same id. Layouts
-//! (formats) and templates are kept so; what is common to keeping them is
+//! directory of their data, which are preferred under the same id. The
+//! document types are kept so; what is common to keeping things so is
 //! here, and each says only how one of its files is read, how it ranks, and
 //! what its messages are.
 
@@ -114,12 +114,6 @@ impl Shelf {
             return T::read_bundled(self, &bundled);
         }
         Err(T::not_found(id))
-    }
-
-    /// The one with an id, or else the one with the id that stands in for
-    /// all, or else what `last` makes when even that cannot be had.
-    pub fn get_or<T: Shelved>(&self, id: &str, standing_in: &str, last: impl FnOnce() -> T) -> T {
-        self.get(id).or_else(|_| self.get(standing_in)).unwrap_or_else(|_| last())
     }
 
     /// Saves one as the user's own, and returns it as saved. A new one, or

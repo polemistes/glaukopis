@@ -48,9 +48,4 @@ core-export-the-style = “{ $id }” শৈলীটি
 
 ## Document formats.
 
-core-export-format-bad-id = “{ $id }” কোনো বিন্যাসের আইডি হতে পারে না
-core-export-format-needs-name = একটি বিন্যাসের একটি নাম দরকার।
-core-export-format-own-only = শুধু আপনার নিজের বিন্যাস মোছা যায়।
 core-export-not-a-length = “{ $length }” কোনো দৈর্ঘ্য নয়
-# Shown after "not found: ".
-core-export-the-format = “{ $id }” বিন্যাসটি

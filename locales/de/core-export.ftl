@@ -55,12 +55,7 @@ core-export-the-style = der Stil „{ $id }“
 
 ## Document formats.
 
-core-export-format-bad-id = „{ $id }“ kann nicht die Kennung eines Layouts sein
-core-export-format-needs-name = Ein Layout braucht einen Namen.
-core-export-format-own-only = Nur eigene Layouts können gelöscht werden.
 core-export-not-a-length = „{ $length }“ ist keine Länge
-# Shown after "not found: ".
-core-export-the-format = das Layout „{ $id }“
 
 ## Templates.
 

@@ -10,15 +10,33 @@
     "notes": "The title is the element's name and the date and author are in the details; both go into the Markdown's metadata, which static site generators read."
   },
   "basedOn": "plain",
-  "layout": "reading",
   "contents": [
-    { "part": "body" }
+    {
+      "part": "body"
+    }
   ],
   "kinds": [],
   "passageKinds": [],
-  "kindKeys": { "1": "quote", "2": "line", "3": "item", "4": "numbered", "5": "code", "6": "epigraph", "7": "attribution" },
-  "requirements": { "words": null, "abstractWords": null, "keywords": null, "anonymous": false, "note": "" },
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
   "outputs": [
-    { "id": "document", "targets": ["html", "markdown"] }
+    {
+      "id": "document",
+      "targets": ["html", "markdown"]
+    }
   ]
 }
