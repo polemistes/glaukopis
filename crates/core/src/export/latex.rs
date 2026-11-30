@@ -357,6 +357,27 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
         if f.page.columns <= 1 && arranged.iter().any(|a| a.frame.runs_anywhere()) {
             let _ = writeln!(h, "\\usepackage{{multicol}}");
         }
+        // The outermost split across of a page (`\gkframes`, `\gkframe` before
+        // each part after the first, `\gkframesend`): the columns of `paracol`,
+        // which run on from page to page and set the notes at the foot of the
+        // page; minipages where it is not there, or where the text is set in
+        // columns, within which `paracol` cannot stand.
+        let minipages = "\\newcommand{\\gkframes}[4]{\\par\\begin{savenotes}\\noindent\\begin{minipage}[t]{#4}}\n\
+                         \\newcommand{\\gkframe}[1]{\\end{minipage}\\hfill\\begin{minipage}[t]{#1}}\n\
+                         \\newcommand{\\gkframesend}{\\end{minipage}\\end{savenotes}\\par}";
+        if f.page.columns > 1 || looks.iter().any(|l| l.page.columns > 1) {
+            let _ = writeln!(h, "{minipages}");
+        } else {
+            let _ = writeln!(
+                h,
+                "\\newif\\ifgkparacol\\IfFileExists{{paracol.sty}}{{\\gkparacoltrue}}{{}}\n\
+                 \\ifgkparacol\\usepackage{{paracol}}\\singlecolumnfootnotes\n\
+                 \\newcommand{{\\gkframes}}[4]{{\\par\\setlength{{\\columnsep}}{{#3}}\\columnratio{{#2}}\\begin{{paracol}}{{#1}}}}\n\
+                 \\newcommand{{\\gkframe}}[1]{{\\switchcolumn}}\n\
+                 \\newcommand{{\\gkframesend}}{{\\end{{paracol}}}}\n\
+                 \\else\n{minipages}\n\\fi"
+            );
+        }
     }
     if f.page.columns > 1 || !looks.is_empty() {
         // Whether the body's columns are begun, which a new page of a look

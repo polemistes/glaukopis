@@ -9,10 +9,16 @@
 //! - **Word**: a split across is a table of one row without lines, a cell
 //!   for each part, as wide as its share; a split down is its parts one
 //!   after another in the cell it stands in; a split within a split is a
-//!   table in a cell. The row breaks across pages.
+//!   table in a cell. The row breaks across pages. Text that runs from
+//!   part to part is one frame, not in columns: Word sets columns only for
+//!   a section of its own.
 //! - **Writer**: the same, with the tables of Writer.
-//! - **LaTeX**: a split across is minipages side by side, a split down its
-//!   parts one after another, text that runs from part to part `multicols`.
+//! - **LaTeX**: the outermost split across is the columns of `paracol`,
+//!   which run on from page to page, or minipages side by side where
+//!   `paracol` is not there or the text is set in columns, which do not; a
+//!   split within it is minipages side by side, which do not either; a
+//!   split down is its parts one after another, text that runs from part to
+//!   part `multicols`.
 //! - **The web page**: a grid, its tracks the shares.
 //! - **The e-book and Markdown**: what the frames hold, one thing after
 //!   another in the order the frames are read.
@@ -78,12 +84,9 @@ pub(super) fn write(
         }
         Way::Writer => writer(converter, &arrangement.frame, &mut held, gap, out),
         Way::Latex => {
-            // A note in a minipage would be set at its foot, lettered: the
-            // notes of the page are kept for the foot of the page instead.
-            let mut pending = String::from("\\begin{savenotes}");
-            latex(&arrangement.frame, &mut held, gap, &mut pending, out);
-            pending.push_str("\\end{savenotes}");
-            out.push(raw("latex", pending));
+            let mut pending = String::new();
+            latex(&arrangement.frame, &mut held, gap, false, &mut pending, out);
+            flush(&mut pending, out);
         }
         Way::Grid => {
             let frames = grid(&arrangement.frame, &mut held);
@@ -234,6 +237,7 @@ fn latex(
     frame: &Frame,
     held: &mut impl Iterator<Item = Vec<Value>>,
     gap: f64,
+    within: bool,
     pending: &mut String,
     out: &mut Vec<Value>,
 ) {
@@ -260,20 +264,45 @@ fn latex(
             if i > 0 {
                 pending.push_str(&format!("\\par\\vspace{{{gap:.1}pt}}"));
             }
-            latex(part, held, gap, pending, out);
+            latex(part, held, gap, within, pending, out);
         }
         return;
     }
     let room = gap * (frame.parts.len().saturating_sub(1)) as f64;
-    for (i, (part, share)) in frame.parts.iter().zip(thousandths(frame)).enumerate() {
+    let shares = thousandths(frame);
+    let width = |share: i64| format!("\\dimexpr(\\linewidth-{room:.1}pt)*{share}/1000\\relax");
+    if !within {
+        // The outermost split across runs on from page to page, in the
+        // columns of `paracol` where LaTeX has it (`latex::settings`).
+        let ratios: Vec<String> = shares.iter().map(|t| format!("{:.3}", *t as f64 / 1000.0)).collect();
         pending.push_str(&format!(
-            "{}\\begin{{minipage}}[t]{{\\dimexpr(\\linewidth-{room:.1}pt)*{share}/1000\\relax}}",
-            if i == 0 { "\\par\\noindent" } else { "\\hfill" }
+            "\\gkframes{{{}}}{{{}}}{{{gap:.1}pt}}{{{}}}",
+            frame.parts.len(),
+            ratios.join(","),
+            width(shares[0])
         ));
-        latex(part, held, gap, pending, out);
+        for (i, (part, share)) in frame.parts.iter().zip(shares.iter().copied()).enumerate() {
+            if i > 0 {
+                pending.push_str(&format!("\\gkframe{{{}}}", width(share)));
+            }
+            latex(part, held, gap, true, pending, out);
+        }
+        pending.push_str("\\gkframesend{}");
+        return;
+    }
+    // Within a frame, minipages side by side, which keep their notes for
+    // after them rather than setting them at their own foot, lettered.
+    pending.push_str("\\par\\begin{savenotes}");
+    for (i, (part, share)) in frame.parts.iter().zip(shares).enumerate() {
+        pending.push_str(&format!(
+            "{}\\begin{{minipage}}[t]{{{}}}",
+            if i == 0 { "\\noindent" } else { "\\hfill" },
+            width(share)
+        ));
+        latex(part, held, gap, true, pending, out);
         pending.push_str("\\end{minipage}%\n");
     }
-    pending.push_str("\\par");
+    pending.push_str("\\end{savenotes}\\par");
 }
 
 fn flush(pending: &mut String, out: &mut Vec<Value>) {

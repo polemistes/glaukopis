@@ -3692,11 +3692,12 @@ mod tests {
             }
             in_order(&c, heading, &format!("{id}.odt"));
 
-            // LaTeX: minipages side by side, columns as `multicols`, the notes kept for the foot of the page.
+            // LaTeX: the columns of `paracol` or minipages side by side, columns of text as `multicols`.
             let tex = file("tex");
             export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
             let l = fs::read_to_string(&tex).unwrap();
-            assert_eq!(l.matches("\\begin{minipage}").count(), cells, "{id}: {l}");
+            assert_eq!(l.matches("\\gkframes{").count(), tables, "{id}: {l}");
+            assert_eq!(l.matches("\\gkframe{").count(), cells - tables, "{id}: {l}");
             assert_eq!(l.contains("\\begin{multicols}"), arrangement.frame.runs_anywhere(), "{id}: {l}");
             assert_eq!(l.contains("\\begin{savenotes}"), id != "text", "{id}: {l}");
             assert_eq!(l.contains("footnotehyper"), id != "text", "{id}: {l}");
@@ -3815,9 +3816,17 @@ mod tests {
         if let Some(text) = text.ok().filter(|t| t.status.success()) {
             let text = String::from_utf8_lossy(&text.stdout);
             // Beside each other on one line, and the note numbered, not lettered, at the foot of the page.
-            assert!(text.lines().any(|l| l.contains("The city.") && l.contains("Wordstwo.")), "{text}");
+            assert!(text.lines().any(|l| l.contains("The city.") && l.contains("Thing0")), "{text}");
             assert!(text.contains("Wordsone.1") && at(&text, "Zznotezz.") > at(&text, "Wordsthree."), "{text}");
         }
+        // Where the text is set in columns, within which `paracol` cannot stand: minipages.
+        r.format.page.columns = 2;
+        let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
+        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
+        let tex = out.join("frames.tex");
+        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let l = fs::read_to_string(&tex).unwrap();
+        assert!(l.contains("\\begin{minipage}") && !l.contains("paracol"), "{l}");
     }
 
     #[test]
