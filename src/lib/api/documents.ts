@@ -260,10 +260,6 @@ export interface DocumentFormat {
     marginBottom: string;
     marginLeft: string;
     marginRight: string;
-    /** How many columns the text is set in: 1 for none. */
-    columns: number;
-    /** The room between two columns. */
-    columnGap: string;
     numbering: NumberStyle;
     /** The pages begin to be counted anew where the element this is set on begins (ADR 0059). */
     restart: boolean;

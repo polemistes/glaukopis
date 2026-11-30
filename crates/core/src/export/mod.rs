@@ -1087,7 +1087,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     converter.extras.verse = f.verse.clone();
     converter.extras.step = f.text.indent_step;
     converter.extras.classes = matches!(target, Target::Html | Target::Epub);
-    converter.extras.columns = f.page.columns;
 
     let mut meta = Map::new();
     if let Some(lang) = doc.language.as_deref().filter(|l| !l.trim().is_empty()) {
@@ -1320,16 +1319,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 }
                 Item::Body(sections) => {
                     flush(&mut front, &mut blocks, &mut titled);
-                    // In LaTeX the columns are an environment around the body.
-                    let columns = crate::export::latex::columns_around(f)
-                        .filter(|_| matches!(target, Target::Latex | Target::PdfLatex));
-                    if let Some((open, _)) = &columns {
-                        blocks.push(json!({"t": "RawBlock", "c": ["latex", open]}));
-                    }
                     write_sections(&converter, sections, &mut stretches, target, &looked, &mut blocks);
-                    if let Some((_, close)) = &columns {
-                        blocks.push(json!({"t": "RawBlock", "c": ["latex", close]}));
-                    }
                 }
                 // The notes are placed by the filter (`resources/pandoc/notes.lua`),
                 // before the bibliography or at the end, as before: the item
@@ -3819,14 +3809,6 @@ mod tests {
             assert!(text.lines().any(|l| l.contains("The city.") && l.contains("Thing0")), "{text}");
             assert!(text.contains("Wordsone.1") && at(&text, "Zznotezz.") > at(&text, "Wordsthree."), "{text}");
         }
-        // Where the text is set in columns, within which `paracol` cannot stand: minipages.
-        r.format.page.columns = 2;
-        let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
-        let tex = out.join("frames.tex");
-        export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
-        let l = fs::read_to_string(&tex).unwrap();
-        assert!(l.contains("\\begin{minipage}") && !l.contains("paracol"), "{l}");
     }
 
     #[test]
@@ -4067,10 +4049,6 @@ mod tests {
                 assert!(words(1).starts_with("i ") && words(1).contains("Two Words of Two."), "{pages:?}");
                 assert!(words(2).contains("Three") && words(2).ends_with('2'), "counted on from Two's one: {pages:?}");
             }
-            // The body in two columns: they are ended for Two's new page and begun again after it.
-            r.format.page.columns = 2;
-            let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
-            assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
         } else {
             eprintln!("LaTeX is not installed: the PDF of the looks by LaTeX is not tested");
         }
@@ -4539,58 +4517,75 @@ mod tests {
     fn breaks_and_columns_in_every_kind_of_document() {
         use crate::document::fixtures::text;
         use crate::document::{Block, BreakKind};
+        use crate::formats::arrangement::Arrangement;
         let Some(s) = setup() else { return };
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
         let mut r = request("chicago-author-date");
-        r.format.page.columns = 2;
-        r.format.page.column_gap = crate::formats::Length::cm(0.8);
+        // Columns are an arrangement (ADR 0154): the heading over two columns, 0.8 cm apart.
+        let mut two = Arrangement::given("two-columns").unwrap();
+        two.gap = crate::formats::Length::cm(0.8);
+        r.format.page.arrangement = Some(two);
         let blocks = &mut r.document.sections[1].blocks;
-        blocks.push(Block::Break { what: BreakKind::Page });
-        blocks.push(Block::paragraph(vec![text("At the top of a page.")]));
+        blocks.push(Block::paragraph(vec![text("At the foot of a column.")]));
         blocks.push(Block::Break { what: BreakKind::Column });
         blocks.push(Block::paragraph(vec![text("At the top of a column.")]));
+        // A break of the page, in a text set on the ordinary page after the columns.
+        let mut after = r.document.sections[1].clone();
+        after.level = 1;
+        after.depth = 1;
+        after.element = Some("after".into());
+        after.heading = Some(vec![text("After")]);
+        after.blocks = vec![
+            Block::paragraph(vec![text("Before a new page.")]),
+            Block::Break { what: BreakKind::Page },
+            Block::paragraph(vec![text("At the top of a page.")]),
+        ];
+        r.document.sections.push(after);
+        let mut ordinary = r.format.clone();
+        ordinary.page.arrangement = None;
+        r.document.looks.push(crate::document::ElementLook { element: "after".into(), format: ordinary });
 
-        // Typst: the page in two columns, and its own breaks; the pages are made.
+        // Typst: the frame in two columns, and the break of the column in it; the pages are made.
         let typ = out.join("columns.typ");
         export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
         let t = fs::read_to_string(&typ).unwrap();
-        assert!(t.contains("\n  columns: 2,\n") && t.contains("#set columns(gutter: 0.8cm)"), "{t}");
-        assert!(t.contains("#pagebreak()") && t.contains("#colbreak()"), "{t}");
+        assert!(t.contains("#columns(2, gutter: 0.8cm)["), "{t}");
+        let (open, column) = (t.find("#columns(2").unwrap(), t.find("#colbreak()").expect("a break of the column"));
+        assert!(open < column, "{t}");
+        assert!(t.contains("#pagebreak()"), "{t}");
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.is_empty(), "{:?}", p.warnings);
         assert!(p.pages.len() >= 2, "a break of the page makes a page");
 
-        // LaTeX: the body in a `multicols`, and its breaks.
+        // LaTeX: the frame in a `multicols`, and its break.
         let tex = out.join("columns.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
-        assert!(l.contains("\\usepackage{multicol}") && l.contains("\\setlength{\\columnsep}{0.8cm}"), "{l}");
-        let open = l.find("\\begin{multicols}{2}").expect("the body in two columns");
-        let close = l.rfind("\\end{multicols}").expect("and their end");
+        assert!(l.contains("\\usepackage{multicol}") && l.contains("\\begin{multicols}{2}"), "{l}");
+        let open = l.find("\\begin{multicols}{2}").unwrap();
+        let close = l.find("\\end{multicols}").expect("and their end");
         let column = l.find("\\columnbreak").expect("a break of the column");
         assert!(open < column && column < close, "{l}");
-        assert!(
-            l.contains("\\end{multicols}\\newpage\\begin{multicols}{2}"),
-            "a new page begun outside the columns: {l}"
-        );
         if s.tools.latex_engine().is_ok() {
             let pdf = out.join("columns.pdf");
             let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();
             assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"), "{:?}", e.warnings);
         }
 
-        // Word: the section in two columns, and breaks of the page and the column.
+        // Word: a section of two columns begun and ended on the page it is on, and the breaks.
         let docx = out.join("columns.docx");
         let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         assert!(e.warnings.is_empty(), "{:?}", e.warnings);
         let document = unzip(&docx, "word/document.xml");
         roxmltree::Document::parse(&document).unwrap();
-        let section = &document[document.rfind("<w:sectPr").unwrap_or(0)..];
-        assert!(section.contains("<w:cols w:num=\"2\""), "{section}");
+        let cols = document.find("<w:cols w:num=\"2\" w:space=\"454\"/>").expect("a section in two columns");
+        // The properties of a section stand at its end: the columns' end after the words in them.
+        assert!(at(&document, "At the top of a column.") < cols, "{document}");
+        assert!(document[..cols].rfind("<w:type w:val=\"continuous\"/>").is_some(), "{document}");
         assert!(document.contains("w:br w:type=\"column\"") && document.contains("w:br w:type=\"page\""), "{document}");
 
-        // Writer: the page style in two columns, and the breaks paragraphs in styles that break.
+        // Writer: a section in two columns, and the breaks paragraphs in styles that break.
         let odt = out.join("columns.odt");
         let e = export(&s.ctx(), &r, Target::Odt, &odt, &ExportOptions::default()).unwrap();
         assert!(e.warnings.is_empty(), "{:?}", e.warnings);
@@ -4598,7 +4593,8 @@ mod tests {
         roxmltree::Document::parse(&content).unwrap();
         let styles = unzip(&odt, "styles.xml");
         roxmltree::Document::parse(&styles).unwrap();
-        assert!(styles.contains("fo:column-count=\"2\""), "{styles}");
+        assert!(content.contains("<text:section text:style-name=\"GkFrameColumns2x2268\""), "{content}");
+        assert!(content.contains("fo:column-count=\"2\" fo:column-gap=\"22.68pt\""), "{content}");
         for (name, what) in [("Page_20_Break", "page"), ("Column_20_Break", "column")] {
             assert!(content.contains(&format!("text:style-name=\"{name}\"")), "{name}: {content}");
             let at = styles.find(&format!("style:name=\"{name}\"")).unwrap_or_else(|| panic!("no {name}"));

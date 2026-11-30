@@ -5,6 +5,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import type { Block } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { checklist, lettersALine, quotationsIn } from './checklist';
+import { given } from '$lib/look/arrangements';
 import { format as manuscriptFile } from '$lib/api/contract.generated';
 
 /** The general manuscript layout, as the document uses it, with what is said of quotations. */
@@ -228,7 +229,7 @@ describe('the checklist of a document', () => {
     expect(checklist(p, article, template(), roomy)).toEqual([]);
     // Two columns halve the measure.
     const columns = layout();
-    columns.page.columns = 2;
+    columns.page.arrangement = given('two-columns');
     expect(lettersALine(columns)).toBeLessThan(lettersALine(layout()) / 2);
   });
 

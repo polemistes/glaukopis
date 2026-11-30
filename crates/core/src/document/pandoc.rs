@@ -145,10 +145,11 @@ pub struct Extras {
     pub classes: bool,
     /// The styles made for what is set by hand, as the document is written for Word or Writer.
     pub hand_styles: RefCell<HandStyles>,
-    /// How many columns the text is set in, as the layout says: 1, or nought for one.
-    pub columns: u8,
+    /// How many columns what is written stands in: those of a frame of a
+    /// page whose text runs from part to part, nought outside one (ADR 0154).
+    pub in_columns: Cell<u8>,
     /// Whether what is written stands within a block, in which Typst allows no break.
-    pub(super) contained: Cell<bool>,
+    pub(crate) contained: Cell<bool>,
     /// The section about to be written begins a page by *Each element on a
     /// new page* (ADR 0153), where it prints anything.
     pub opens: Cell<bool>,

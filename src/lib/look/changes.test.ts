@@ -18,18 +18,18 @@ describe('the changes of a document over its layout', () => {
     const layout = manuscript();
     const effective = laidOver(layout, {
       font: { family: 'EB Garamond' },
-      page: { columns: 2 },
+      page: { marginTop: '3cm' },
       kinds: { quote: { italic: true } },
     });
     expect(effective.font.family).toBe('EB Garamond');
     expect(effective.font.size).toBe(layout.font.size);
-    expect(effective.page.columns).toBe(2);
+    expect(effective.page.marginTop).toBe('3cm');
     expect(effective.kinds?.quote?.italic).toBe(true);
     // The layout itself is not touched.
     expect(layout.font.family).not.toBe('EB Garamond');
     expect(changesBetween(layout, effective)).toEqual({
       font: { family: 'EB Garamond' },
-      page: { columns: 2 },
+      page: { marginTop: '3cm' },
       kinds: { quote: { italic: true } },
     });
     expect(changesBetween(layout, laidOver(layout, {}))).toEqual({});

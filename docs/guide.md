@@ -789,9 +789,9 @@ as a table without lines.
 **Page break** and **Column break**, under *Insert*, begin what follows on a
 new page, or at the top of the next column. Where you write each is a dashed
 line across the text with its name on it; every kind of document sets it.
-How many columns the text is set in, and the gap between them, is part of
-the look of the document: **Columns** and **Gap between columns**, in the
-*Page* part of Look (see *The look of a document*). One column is none.
+The text is set in columns by its arrangement: **Two columns** or **Three
+columns**, in the *Page* part of Look (see *Arrangements*). Where the text
+stands in no columns, a column break begins a new page.
 
 ### Rich text
 
@@ -4149,9 +4149,8 @@ you scroll, mark the part you are in, and go to each:
   stands on that element's page, as the pictures of a stack do: an element
   with three pictures under it is one page with its pictures; the
   **Arrangement** of the page, how it is divided into frames (see
-  *Arrangements* below); the **Columns**, one for none, and the
-  **Gap between columns**, where a column break in the text begins the next
-  column; then the **Header** and the **Footer**, each beginning with
+  *Arrangements* below), where the text is set in columns too; then the
+  **Header** and the **Footer**, each beginning with
   whether it is **Shown**, whether **On the first page too**, and whether
   **On the pages where a chapter or a part begins too**, the pages where a
   heading that begins a page, or a part on a page of its own, begins; and
@@ -4390,7 +4389,8 @@ What each kind of document follows:
 A page can be divided into **frames**, as the pages of a presentation or of
 a magazine are. In Look's part *Page*, under **Arrangement**, those that
 come with Glaukopis are drawn small: **The text alone**, the ordinary page;
-**Two columns** and **Three columns** under the heading; **Heading over
+**Two columns** and **Three columns** under the heading, which are how the
+text is set in columns; **Heading over
 one**, **over two**, **over three** and **over six**, in two rows of three;
 **A picture beside words**, two thirds and one; and **A picture over the
 whole page**, past the margins. Press one, and the document's pages are set
@@ -4420,13 +4420,16 @@ fit**, down to half its size, and cut after that. Where it does not run on,
 **Where it stands** puts what a frame holds at its top, in its middle or at
 its foot, and a note in it stands under what the frame holds. When the
 frames side by side all hold the next thing, **Text runs from one into the
-next** makes them columns. An arrangement of your own has a **Name**, and
-goes into a document type of your own as everything in Look does.
+next** makes them columns, and a column break in the text begins the next
+column. **Gap between frames** is the room between two frames, and between
+two columns. An arrangement of your own has a **Name**, and goes into a
+document type of your own as everything in Look does.
 
 Only the PDF keeps a page to the room it has. Word, Writer and LaTeX set
-the frames side by side, as tables without lines or columns, and let them
-run on; the web page sets them as a grid; the e-book and Markdown set one
-thing after another. Look says so under the arrangement.
+the frames side by side, as tables without lines, and let them run on; text
+that runs from frame to frame they set in columns of their own. The web
+page sets them as a grid; the e-book and Markdown set one thing after
+another. Look says so under the arrangement.
 
 ## Working together
 

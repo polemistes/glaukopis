@@ -608,7 +608,8 @@ pub fn docx_sections(xml: &str, header: bool, footer: bool) -> String {
         match breaks.last_mut() {
             Some(last) if last.whole && whole && bare(&xml[last.end..start]) => {
                 last.end = end;
-                if kind == "oddPage" {
+                // The break that begins a page wins over one that does not.
+                if kind == "oddPage" || last.kind == "continuous" {
                     last.kind = kind;
                 }
                 last.opener |= mark.opener;
@@ -620,17 +621,26 @@ pub fn docx_sections(xml: &str, header: bool, footer: bool) -> String {
     if breaks.is_empty() {
         return xml.to_owned();
     }
-    // The plain new pages beside a break are its own.
+    // The plain new pages beside a break are its own: one that begins on
+    // the page it is on begins a new page then.
     for b in breaks.iter_mut().filter(|b| b.whole) {
+        let mut paged = false;
         while xml[..b.start].trim_end().ends_with(PAGE_BREAK) {
             b.start = xml[..b.start].trim_end().len() - PAGE_BREAK.len();
+            paged = true;
         }
         loop {
             let rest = &xml[b.end..base_at];
             match rest.trim_start().strip_prefix(PAGE_BREAK) {
-                Some(r) => b.end = base_at - r.len(),
+                Some(r) => {
+                    b.end = base_at - r.len();
+                    paged = true;
+                }
                 None => break,
             }
+        }
+        if paged && b.kind == "continuous" {
+            b.kind = "nextPage";
         }
     }
     let body = xml.find("<w:body>").map(|b| b + "<w:body>".len()).unwrap_or(0);

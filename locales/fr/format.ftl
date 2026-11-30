@@ -42,9 +42,6 @@ format-margin-top = Haut
 format-margin-bottom = Bas
 format-margin-left = Gauche
 format-margin-right = Droite
-format-columns-heading = Colonnes
-format-columns = Colonnes
-format-column-gap = Espace entre les colonnes
 format-lengths-hint = Les longueurs s’écrivent avec leur unité : 2.5cm, 1in, 25mm, 12pt.
 ## Numbers belong to what they number (ADR 0041): the lines one numbers
 ## are shown as the layout says where they do not say otherwise; the lines

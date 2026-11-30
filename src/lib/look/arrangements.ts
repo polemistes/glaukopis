@@ -244,6 +244,11 @@ export function tooMuchOf(a: Arrangement): Frame['tooMuch'] {
   return leaves(a.frame).find(holdsNext)?.tooMuch ?? 'runs-on';
 }
 
+/** The room between two frames, as one's own: the gap between columns too. */
+export function setGap(a: Arrangement, gap: string): Arrangement {
+  return { ...copy(a), id: '', gap };
+}
+
 /** Its name, as one's own. */
 export function named(a: Arrangement, name: string): Arrangement {
   return { ...copy(a), id: '', name };

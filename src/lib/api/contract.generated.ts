@@ -1135,8 +1135,6 @@ export const format: documents.DocumentFormat = {
   },
   "page": {
     "arrangement": null,
-    "columnGap": "1cm",
-    "columns": 1,
     "eachElement": false,
     "height": "297mm",
     "marginBottom": "2.5cm",

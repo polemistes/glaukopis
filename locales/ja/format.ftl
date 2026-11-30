@@ -42,9 +42,6 @@ format-margin-top = 上
 format-margin-bottom = 下
 format-margin-left = 左
 format-margin-right = 右
-format-columns-heading = 段組み
-format-columns = 段数
-format-column-gap = 段の間隔
 format-lengths-hint = 長さは単位を付けて書きます：2.5cm、1in、25mm、12pt。
 ## 番号は、それが番号を振るものに属する（ADR 0041）：番号を振った行は、
 ## その行が別に指定しない限りレイアウトのとおりに表示される。ページの行は

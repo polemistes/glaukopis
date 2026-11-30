@@ -10,9 +10,11 @@
 //!   for each part, as wide as its share; a split down is its parts one
 //!   after another in the cell it stands in; a split within a split is a
 //!   table in a cell. The row breaks across pages. Text that runs from
-//!   part to part is one frame, not in columns: Word sets columns only for
-//!   a section of its own.
-//! - **Writer**: the same, with the tables of Writer.
+//!   part to part is a section of its own in columns, begun and ended
+//!   without a new page, where it stands in no table; in a table it is one
+//!   frame, since Word sets columns only for a section.
+//! - **Writer**: the same, with the tables of Writer, and a section of
+//!   Writer in columns for text that runs from part to part.
 //! - **LaTeX**: the outermost split across is the columns of `paracol`,
 //!   which run on from page to page, or minipages side by side where
 //!   `paracol` is not there or the text is set in columns, which do not; a
@@ -32,6 +34,7 @@ use serde_json::{Value, json};
 use super::Target;
 use crate::document::pandoc::Converter;
 use crate::document::placing::END_OF_CELL;
+use crate::formats::DocumentFormat;
 use crate::formats::arrangement::{Arrangement, Frame, Split};
 
 /// How a kind of document writes a page of frames.
@@ -65,10 +68,12 @@ fn raw(format: &str, text: impl Into<String>) -> Value {
 
 /// Writes the frames of a page: `held` is what each frame that holds
 /// something holds, in the order they are read (`Frame::leaves`), and
-/// `width` the width of the text of the page in points.
+/// `width` the width of the text of the page in points; `f` is the look
+/// the page is set in, whose pages a section of Word in columns keeps.
 pub(super) fn write(
     converter: &Converter,
     arrangement: &Arrangement,
+    f: &DocumentFormat,
     held: Vec<Vec<Value>>,
     width: f64,
     way: Way,
@@ -80,9 +85,10 @@ pub(super) fn write(
         Way::InTurn => out.extend(held.flatten()),
         Way::Word => {
             let width = (width.max(72.0) * 20.0).round() as i64;
-            word(&arrangement.frame, &mut held, width, (gap * 20.0).round() as i64, out);
+            let page = Page { f, gap: (gap * 20.0).round() as i64 };
+            word(&arrangement.frame, &mut held, width, &page, false, out);
         }
-        Way::Writer => writer(converter, &arrangement.frame, &mut held, gap, out),
+        Way::Writer => writer(converter, &arrangement.frame, &mut held, gap, false, out),
         Way::Latex => {
             let mut pending = String::new();
             latex(&arrangement.frame, &mut held, gap, false, &mut pending, out);
@@ -125,10 +131,34 @@ fn is_held(frame: &Frame) -> bool {
     frame.is_leaf() || frame.runs_across()
 }
 
-/// Word: `width` is the room of the frame in twips.
-fn word(frame: &Frame, held: &mut impl Iterator<Item = Vec<Value>>, width: i64, gap: i64, out: &mut Vec<Value>) {
+/// What the frames of a page of Word are set in: the look, and the gap between them in twips.
+struct Page<'a> {
+    f: &'a DocumentFormat,
+    gap: i64,
+}
+
+/// Word: `width` is the room of the frame in twips; `in_table` says it
+/// stands in a cell, where no section can begin.
+fn word(
+    frame: &Frame,
+    held: &mut impl Iterator<Item = Vec<Value>>,
+    width: i64,
+    page: &Page,
+    in_table: bool,
+    out: &mut Vec<Value>,
+) {
+    let gap = page.gap;
     if is_held(frame) {
-        out.extend(held.next().unwrap_or_default());
+        let content = held.next().unwrap_or_default();
+        if frame.runs_across() && !in_table {
+            // A section of its own in columns, begun and ended on the page it is on.
+            let columns = Some((frame.parts.len(), gap));
+            out.push(raw("openxml", crate::export::reference::docx_section_mark_as(page.f, "continuous", columns)));
+            out.extend(content);
+            out.push(raw("openxml", crate::export::reference::docx_section_mark_as(page.f, "continuous", None)));
+        } else {
+            out.extend(content);
+        }
         return;
     }
     if frame.split == Split::Down {
@@ -145,7 +175,7 @@ fn word(frame: &Frame, held: &mut impl Iterator<Item = Vec<Value>>, width: i64, 
                     ),
                 ));
             }
-            word(part, held, width, gap, out);
+            word(part, held, width, page, in_table, out);
         }
         return;
     }
@@ -164,7 +194,7 @@ fn word(frame: &Frame, held: &mut impl Iterator<Item = Vec<Value>>, width: i64, 
     ));
     for (part, w) in frame.parts.iter().zip(widths) {
         out.push(raw("openxml", format!("<w:tc><w:tcPr><w:tcW w:w=\"{w}\" w:type=\"dxa\"/></w:tcPr>")));
-        word(part, held, (w - gap).max(1), gap, out);
+        word(part, held, (w - gap).max(1), page, true, out);
         // A cell ends with a paragraph, which is given no room.
         out.push(raw("openxml", format!("{END_OF_CELL}</w:tc>")));
     }
@@ -172,25 +202,44 @@ fn word(frame: &Frame, held: &mut impl Iterator<Item = Vec<Value>>, width: i64, 
 }
 
 /// Writer: the styles of the columns and the cells are named by their
-/// share and their gap, and made by `after::odt_content`.
+/// share and their gap, and made by `after::odt_content`; so is the style of
+/// a section in columns, by their number and their gap. `in_table` says it
+/// stands in a cell.
 fn writer(
     converter: &Converter,
     frame: &Frame,
     held: &mut impl Iterator<Item = Vec<Value>>,
     gap: f64,
+    in_table: bool,
     out: &mut Vec<Value>,
 ) {
+    let x = &converter.extras;
     if is_held(frame) {
-        out.extend(held.next().unwrap_or_default());
+        let content = held.next().unwrap_or_default();
+        if frame.runs_across() && !in_table {
+            x.frames.set(x.frames.get() + 1);
+            out.push(raw(
+                "opendocument",
+                format!(
+                    "<text:section text:style-name=\"{FRAME_SECTION}{}x{}\" text:name=\"GkFrames{}\">",
+                    frame.parts.len().min(10),
+                    (gap * 100.0).round() as i64,
+                    x.frames.get()
+                ),
+            ));
+            out.extend(content);
+            out.push(raw("opendocument", "</text:section>"));
+        } else {
+            out.extend(content);
+        }
         return;
     }
     if frame.split == Split::Down {
         for part in &frame.parts {
-            writer(converter, part, held, gap, out);
+            writer(converter, part, held, gap, in_table, out);
         }
         return;
     }
-    let x = &converter.extras;
     x.frames.set(x.frames.get() + 1);
     let columns: String = thousandths(frame)
         .into_iter()
@@ -211,7 +260,7 @@ fn writer(
             format!("<table:table-cell table:style-name=\"{FRAME_CELL}{padding}\" office:value-type=\"string\">"),
         ));
         let at = out.len();
-        writer(converter, part, held, gap, out);
+        writer(converter, part, held, gap, true, out);
         // A cell of Writer holds a paragraph at least.
         if out.len() == at {
             out.push(raw("opendocument", "<text:p text:style-name=\"GkAnchor\"/>"));
@@ -227,6 +276,9 @@ pub(crate) const FRAME_COLUMN: &str = "GkFrameColumn";
 /// The beginning of the name of the style of a cell of frames in Writer,
 /// its padding at each side in hundredths of a point after it.
 pub(crate) const FRAME_CELL: &str = "GkFrameCell";
+/// The beginning of the name of the style of a section of Writer in
+/// columns: their number, `x`, and the gap in hundredths of a point.
+pub(crate) const FRAME_SECTION: &str = "GkFrameColumns";
 
 /// LaTeX. Pandoc parts the blocks it writes by empty lines, and an empty
 /// line between two minipages would set them one under the other: what is
@@ -366,6 +418,26 @@ pub fn odt_frame_styles(text: &str) -> String {
             "<style:style style:name=\"GkFrames\" style:family=\"table\"><style:table-properties style:rel-width=\"100%\" \
              table:align=\"margins\" style:may-break-between-rows=\"true\"/></style:style>",
         );
+    }
+    let quoted = format!("text:style-name=\"{FRAME_SECTION}");
+    let mut sections: Vec<(usize, i64)> = Vec::new();
+    for piece in text.split(&quoted).skip(1) {
+        let said = piece.split('"').next().unwrap_or("");
+        if let Some((n, gap)) = said.split_once('x')
+            && let (Ok(n), Ok(gap)) = (n.parse::<usize>(), gap.parse::<i64>())
+            && !sections.contains(&(n, gap))
+        {
+            sections.push((n, gap));
+        }
+    }
+    for (n, gap) in sections {
+        let gap = gap as f64 / 100.0;
+        s.push_str(&format!(
+            "<style:style style:name=\"{FRAME_SECTION}{n}x{}\" style:family=\"section\"><style:section-properties \
+             text:dont-balance-text-columns=\"false\"><style:columns fo:column-count=\"{n}\" fo:column-gap=\"{gap}pt\"/>\
+             </style:section-properties></style:style>",
+            (gap * 100.0).round() as i64
+        ));
     }
     for (prefix, n) in named {
         if prefix == FRAME_COLUMN {

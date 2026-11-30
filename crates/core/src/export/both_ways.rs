@@ -310,12 +310,12 @@ mod tests {
             pictures: None,
         };
         // Notes at the foot with a style that cites in the text; notes at the end with a style that
-        // cites in notes; a style that numbers its works; and columns.
-        for (style, endnotes, columns) in [
-            ("chicago-author-date", false, 1),
-            ("chicago-notes-bibliography", true, 1),
-            ("chicago-notes-bibliography", false, 1),
-            ("ieee", true, 2),
+        // cites in notes; and a style that numbers its works.
+        for (style, endnotes) in [
+            ("chicago-author-date", false),
+            ("chicago-notes-bibliography", true),
+            ("chicago-notes-bibliography", false),
+            ("ieee", true),
         ] {
             let mut document = fixtures::sample();
             document.sections.push(Section {
@@ -332,7 +332,6 @@ mod tests {
             if endnotes {
                 format.notes.kind = NoteKind::Endnotes;
             }
-            format.page.columns = columns;
             let request = Request::new(document, style, format, format!("wide-{style}-{endnotes}"));
             let dir = work_dir(&ctx, &request.key, "export").unwrap();
             // The writing holds itself to what Pandoc writes (`held`).

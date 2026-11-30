@@ -42,9 +42,6 @@ format-margin-top = Sopra
 format-margin-bottom = Sotto
 format-margin-left = Sinistra
 format-margin-right = Destra
-format-columns-heading = Colonne
-format-columns = Colonne
-format-column-gap = Spazio tra le colonne
 format-lengths-hint = Le lunghezze si scrivono con la loro unità: 2.5cm, 1in, 25mm, 12pt.
 ## Numbers belong to what they number (ADR 0041): the lines one numbers
 ## are shown as the layout says where they do not say otherwise; the lines

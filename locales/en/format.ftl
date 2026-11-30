@@ -60,6 +60,7 @@ format-arrangement-whole-page = A picture over the whole page
 format-arrangement-no-heading = No frame holds the heading: the names are not printed on these pages.
 # The name of an arrangement of one's own.
 format-arrangement-name = Name
+format-arrangement-gap = Gap between frames
 # What the kinds of document other than the PDF do with frames.
 format-arrangement-elsewhere = Only the PDF keeps a page to the room it has. Word, Writer and LaTeX set the frames side by side and let them run on, the web page as a grid; the e-book and Markdown set one thing after another.
 # A frame of an arrangement, pressed in the drawing of the page.
@@ -82,9 +83,6 @@ format-frame-middle = In the middle
 format-frame-foot = At the foot
 # Of frames side by side: the text runs from one into the next, as columns.
 format-frame-runs-across = Text runs from one into the next
-format-columns-heading = Columns
-format-columns = Columns
-format-column-gap = Gap between columns
 format-lengths-hint = Lengths are written with their unit: 2.5cm, 1in, 25mm, 12pt.
 ## Numbers belong to what they number (ADR 0041): the lines one numbers
 ## are shown as the layout says where they do not say otherwise; the lines

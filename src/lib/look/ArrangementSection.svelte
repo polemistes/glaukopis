@@ -24,6 +24,7 @@
     named,
     runsAcross,
     setFrame,
+    setGap,
     setShares,
     setTooMuch,
     split,
@@ -233,6 +234,21 @@
       >
         {#each tooMuchWords as [value, words] (value)}<option {value}>{words}</option>{/each}
       </select>
+    </label>
+  {/if}
+  {#if arrangement && !isLeaf(now.frame)}
+    <label class="row">
+      <span class="what">{t('format-arrangement-gap')}</span>
+      <input
+        type="text"
+        class="gap"
+        value={now.gap}
+        onchange={(e) => {
+          const said = e.currentTarget.value.trim();
+          if ((points(said) ?? -1) >= 0) change(setGap(now, said));
+          else e.currentTarget.value = now.gap;
+        }}
+      />
     </label>
   {/if}
   {#if path && frame && (isLeaf(frame) || runsAcross(frame))}

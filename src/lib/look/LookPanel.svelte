@@ -1043,24 +1043,6 @@
       },
       { path: 'page.eachElement' },
     ),
-    { subheading: t('format-columns-heading') },
-    // A layout written before there were columns has none to say: one column, and the gap as the core's default.
-    number(
-      t('format-columns'),
-      {
-        get: (f) => f.page.columns ?? 1,
-        set: (f, value) => (f.page.columns = Math.max(1, Math.min(4, Math.round(value ?? 1)))),
-      },
-      { min: 1, max: 4, step: 1, path: 'page.columns' },
-    ),
-    length(
-      t('format-column-gap'),
-      {
-        get: (f) => f.page.columnGap ?? '1cm',
-        set: (f, value) => (f.page.columnGap = value),
-      },
-      { when: (f) => (f.page.columns ?? 1) > 1, path: 'page.columnGap' },
-    ),
   ]);
 
   /** The numbers of the pages: their style. Whether they are shown is the header's or the footer's. */

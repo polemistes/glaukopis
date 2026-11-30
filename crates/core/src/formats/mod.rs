@@ -44,10 +44,6 @@ pub struct Page {
     pub margin_bottom: Length,
     pub margin_left: Length,
     pub margin_right: Length,
-    /// How many columns the text is set in: 1 for none, at most 4.
-    pub columns: u8,
-    /// The room between two columns.
-    pub column_gap: Length,
     /// How the pages are numbered (ADR 0057).
     pub numbering: NumberStyle,
     /// The pages begin to be counted anew where the element this is set on
@@ -72,8 +68,6 @@ impl Default for Page {
             margin_bottom: Length::cm(2.5),
             margin_left: Length::cm(2.5),
             margin_right: Length::cm(2.5),
-            columns: 1,
-            column_gap: Length::cm(1.0),
             numbering: NumberStyle::Arabic,
             restart: false,
             arrangement: None,
@@ -1343,11 +1337,6 @@ impl DocumentFormat {
                 *m = Length::cm(2.5);
             }
         }
-        self.page.columns = self.page.columns.clamp(1, 4);
-        let gap = self.page.column_gap.points();
-        if !gap.is_finite() || !(0.0..=w / 4.0).contains(&gap) {
-            self.page.column_gap = Length::cm(1.0);
-        }
     }
 
     /// Levels of heading that run into the text.
@@ -1628,7 +1617,6 @@ mod tests {
         let f: DocumentFormat = serde_json::from_str(r#"{"id":"x","name":"X"}"#).unwrap();
         assert_eq!(f.font.size, 12.0);
         assert_eq!(f.page.size, "a4");
-        assert_eq!((f.page.columns, f.page.column_gap), (1, Length::cm(1.0)), "one column, where nothing is said");
         assert_eq!(f.headings.levels.len(), 3);
         assert_eq!(f.heading(9), f.heading(3));
         assert_eq!(f.heading(0), f.heading(1));
@@ -1652,7 +1640,7 @@ mod tests {
     fn nonsense_is_put_right() {
         let mut f: DocumentFormat = serde_json::from_str(
             r#"{"font":{"family":" ","size":400},"text":{"lineSpacing":-1},
-                "page":{"size":"a4","marginLeft":"40cm","marginTop":"1in","columns":9,"columnGap":"-2cm"},
+                "page":{"size":"a4","marginLeft":"40cm","marginTop":"1in"},
                 "headings":{"levels":[]}}"#,
         )
         .unwrap();
@@ -1662,13 +1650,6 @@ mod tests {
         assert_eq!(f.text.line_spacing, 1.5);
         assert_eq!(f.page.margin_left, Length::cm(2.5));
         assert_eq!(f.page.margin_top.points(), 72.0);
-        assert_eq!((f.page.columns, f.page.column_gap), (4, Length::cm(1.0)));
         assert!(!f.headings.levels.is_empty());
-        let mut none: DocumentFormat = serde_json::from_str(r#"{"page":{"columns":0}}"#).unwrap();
-        none.sanitise();
-        assert_eq!(none.page.columns, 1);
-        // Written as the interface reads it.
-        let page = serde_json::to_value(&none.page).unwrap();
-        assert_eq!((page["columns"].as_u64(), page["columnGap"].as_str()), (Some(1), Some("1cm")));
     }
 }

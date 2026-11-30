@@ -935,9 +935,9 @@ pub fn empty_relation(kind: &str) -> String {
 }
 
 /// What a section of Word says of its pages: their size and orientation,
-/// their margins, the numbers of the lines, the style of the page numbers
-/// and whether they begin anew at the section, and the columns, in the order
-/// Word wants them.
+/// their margins, the numbers of the lines, and the style of the page
+/// numbers and whether they begin anew at the section, in the order Word
+/// wants them.
 pub fn docx_page(f: &DocumentFormat, restart: bool) -> String {
     let (w, h) = f.page.dimensions();
     let mut out = String::new();
@@ -965,10 +965,6 @@ pub fn docx_page(f: &DocumentFormat, restart: bool) -> String {
         }
         out.push_str(if restart { " w:start=\"1\"/>" } else { "/>" });
     }
-    // The columns the text is set in.
-    if f.page.columns > 1 {
-        let _ = write!(out, "<w:cols w:num=\"{}\" w:space=\"{}\"/>", f.page.columns, f.page.column_gap.twips().max(0));
-    }
     out
 }
 
@@ -989,6 +985,20 @@ pub fn docx_section_mark(f: &DocumentFormat, restart: bool) -> String {
     }
     out.push_str(&docx_page(f, restart));
     out.push_str("</w:sectPr></w:pPr></w:p>");
+    out
+}
+
+/// A mark of a section that begins as `kind` says (`continuous` for one
+/// that begins on the page it is on), its pages as the look has them, in
+/// so many columns so far apart (in twips) where it is set in columns
+/// (ADR 0154): a frame of a page whose text runs from part to part.
+pub fn docx_section_mark_as(f: &DocumentFormat, kind: &str, columns: Option<(usize, i64)>) -> String {
+    let mut out = docx_section_mark(f, false).replacen("w:val=\"nextPage\"", &format!("w:val=\"{kind}\""), 1);
+    if let Some((n, gap)) = columns
+        && let Some(end) = out.rfind("</w:sectPr>")
+    {
+        out.insert_str(end, &format!("<w:cols w:num=\"{}\" w:space=\"{}\"/>", n.min(10), gap.max(0)));
+    }
     out
 }
 
@@ -1915,16 +1925,6 @@ fn odt_pages(f: &DocumentFormat, p: &Particulars, look: Option<&str>) -> (String
             format!("<style:{which}-style/>")
         }
     };
-    // The columns the text is set in, on the style of the page.
-    let columns = if f.page.columns > 1 {
-        format!(
-            "<style:columns fo:column-count=\"{}\" fo:column-gap=\"{}\"/>",
-            f.page.columns,
-            inches(f.page.column_gap)
-        )
-    } else {
-        String::new()
-    };
     let layout = |name: &str, header: bool, footer: bool| {
         // The margins of the page hold the header and footer; their room is taken from them.
         let top_margin = (f.page.margin_top.points() - if header { 32.0 } else { 0.0 }).max(18.0);
@@ -1933,7 +1933,7 @@ fn odt_pages(f: &DocumentFormat, p: &Particulars, look: Option<&str>) -> (String
             "<style:page-layout style:name=\"{name}\"><style:page-layout-properties fo:page-width=\"{}\" fo:page-height=\"{}\" \
              style:num-format=\"{numbers}\" style:print-orientation=\"{orientation}\" fo:margin-top=\"{}\" fo:margin-bottom=\"{}\" \
              fo:margin-left=\"{}\" fo:margin-right=\"{}\" style:writing-mode=\"lr-tb\" style:footnote-max-height=\"0in\">\
-             {}<style:footnote-sep style:width=\"0.0071in\" style:distance-before-sep=\"0.0398in\" style:distance-after-sep=\"0.0398in\" \
+             <style:footnote-sep style:width=\"0.0071in\" style:distance-before-sep=\"0.0398in\" style:distance-after-sep=\"0.0398in\" \
              style:line-style=\"solid\" style:adjustment=\"left\" style:rel-width=\"25%\" style:color=\"#000000\"/>\
              </style:page-layout-properties>{}{}</style:page-layout>",
             inches_pt(w),
@@ -1942,7 +1942,6 @@ fn odt_pages(f: &DocumentFormat, p: &Particulars, look: Option<&str>) -> (String
             inches_pt(bottom_margin),
             inches(f.page.margin_left),
             inches(f.page.margin_right),
-            columns,
             head_style(header, "header"),
             head_style(footer, "footer"),
             numbers = odt_numbers(f.page.numbering),

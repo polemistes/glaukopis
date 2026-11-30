@@ -42,9 +42,6 @@ format-margin-top = Övre
 format-margin-bottom = Nedre
 format-margin-left = Vänster
 format-margin-right = Höger
-format-columns-heading = Spalter
-format-columns = Spalter
-format-column-gap = Mellanrum mellan spalterna
 format-lengths-hint = Längder skrivs med sin enhet: 2.5cm, 1in, 25mm, 12pt.
 ## Numbers belong to what they number (ADR 0041): the lines one numbers
 ## are shown as the layout says where they do not say otherwise; the lines

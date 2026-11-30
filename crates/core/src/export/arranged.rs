@@ -93,35 +93,54 @@ pub(super) fn write_page(
     out.extend(head);
     converter.extras.opens.set(false);
 
-    // The things: the pieces of the holder's own text, then each element that follows.
-    let mut things: Vec<Vec<Value>> = pages::pieces(&holder.blocks)
-        .iter()
-        .map(|piece| {
-            let mut v = Vec::new();
-            converter.blocks(piece, &mut v);
-            v
-        })
-        .collect();
+    let elsewhere = frames::Way::of(target);
+    // The things: the pieces of the holder's own text, then each element
+    // that follows; laid into the frames before they are written, so that
+    // what stands in columns is written as standing there.
+    let pieces = pages::pieces(&holder.blocks);
     let followers = &page[1..];
-    for range in pages::things(followers) {
+    let ranges = pages::things(followers);
+    let Laid { heading: heading_at, things: at } = pages::lay(arrangement, pieces.len() + ranges.len());
+    let leaves = arrangement.frame.leaves();
+    let columns_of = |i: usize| {
+        at.get(i)
+            .and_then(|&frame| leaves.get(frame))
+            .filter(|l| l.runs_across())
+            .map_or(0, |l| u8::try_from(l.parts.len()).unwrap_or(u8::MAX))
+    };
+    let mut things: Vec<Vec<Value>> = Vec::with_capacity(pieces.len() + ranges.len());
+    // A frame of the PDF is a cell of a grid, in which Typst allows no break of the page.
+    let contained = converter.extras.contained.replace(converter.extras.contained.get() || elsewhere.is_none());
+    for (i, piece) in pieces.iter().enumerate() {
         let mut v = Vec::new();
+        let columns = converter.extras.in_columns.replace(columns_of(i));
+        // A column break between two pieces that stand in the same columns breaks the column there.
+        if i > 0 && columns_of(i) > 1 && at.get(i) == at.get(i - 1) {
+            converter.break_block(crate::document::BreakKind::Column, &mut v);
+        }
+        converter.blocks(piece, &mut v);
+        converter.extras.in_columns.set(columns);
+        things.push(v);
+    }
+    for (k, range) in ranges.into_iter().enumerate() {
+        let mut v = Vec::new();
+        let columns = converter.extras.in_columns.replace(columns_of(pieces.len() + k));
         for s in &followers[range] {
             if let Some((from, to, entering)) = stretches.before(s) {
                 v.extend(look_switch(target, from, to, entering, p));
             }
             converter.section(s, &mut v);
         }
+        converter.extras.in_columns.set(columns);
         things.push(v);
     }
+    converter.extras.contained.set(contained);
 
-    let Laid { heading: heading_at, things: at } = pages::lay(arrangement, things.len());
     let element = holder.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
-    let elsewhere = frames::Way::of(target);
     if elsewhere.is_none() && at.is_empty() && !things.is_empty() {
         // No frame takes what the element holds: it is told, as what does not fit is.
         out.push(raw("typst", format!("#metadata(\"{element}\") <{}>", crate::formats::typst::TOO_MUCH)));
     }
-    let leaves = arrangement.frame.leaves();
     let mut held: Vec<Vec<Value>> = vec![Vec::new(); leaves.len()];
     if let Some(h) = heading_at {
         held[h].extend(heading);
@@ -147,7 +166,7 @@ pub(super) fn write_page(
     }
     if let Some(way) = elsewhere {
         let width = f.page.dimensions().0 - f.page.margin_left.points() - f.page.margin_right.points();
-        frames::write(converter, arrangement, held, f64::from(width), way, out);
+        frames::write(converter, arrangement, f, held, f64::from(width), way, out);
         return;
     }
 

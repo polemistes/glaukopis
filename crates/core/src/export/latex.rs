@@ -340,11 +340,6 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
     } else if looks.iter().any(|l| l.line_numbers) {
         let _ = writeln!(h, "\\usepackage{{lineno}}");
     }
-    // The columns the text is set in: the body stands in a `multicols`
-    // environment (`columns_around`), and a break of the column ends one.
-    if f.page.columns > 1 {
-        let _ = writeln!(h, "\\usepackage{{multicol}}\n\\setlength{{\\columnsep}}{{{}}}", f.page.column_gap);
-    }
     // Pages of frames (`export/frames.rs`): the notes of minipages kept for
     // the foot of the page, and text that runs from frame to frame in columns.
     let arranged: Vec<&crate::formats::arrangement::Arrangement> =
@@ -354,38 +349,24 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
             h,
             "\\IfFileExists{{footnotehyper.sty}}{{\\usepackage{{footnotehyper}}}}{{\\usepackage{{footnote}}}}"
         );
-        if f.page.columns <= 1 && arranged.iter().any(|a| a.frame.runs_anywhere()) {
+        if arranged.iter().any(|a| a.frame.runs_anywhere()) {
             let _ = writeln!(h, "\\usepackage{{multicol}}");
         }
         // The outermost split across of a page (`\gkframes`, `\gkframe` before
         // each part after the first, `\gkframesend`): the columns of `paracol`,
         // which run on from page to page and set the notes at the foot of the
-        // page; minipages where it is not there, or where the text is set in
-        // columns, within which `paracol` cannot stand.
+        // page; minipages where it is not there.
         let minipages = "\\newcommand{\\gkframes}[4]{\\par\\begin{savenotes}\\noindent\\begin{minipage}[t]{#4}}\n\
                          \\newcommand{\\gkframe}[1]{\\end{minipage}\\hfill\\begin{minipage}[t]{#1}}\n\
                          \\newcommand{\\gkframesend}{\\end{minipage}\\end{savenotes}\\par}";
-        if f.page.columns > 1 || looks.iter().any(|l| l.page.columns > 1) {
-            let _ = writeln!(h, "{minipages}");
-        } else {
-            let _ = writeln!(
-                h,
-                "\\newif\\ifgkparacol\\IfFileExists{{paracol.sty}}{{\\gkparacoltrue}}{{}}\n\
-                 \\ifgkparacol\\usepackage{{paracol}}\\singlecolumnfootnotes\n\
-                 \\newcommand{{\\gkframes}}[4]{{\\par\\setlength{{\\columnsep}}{{#3}}\\columnratio{{#2}}\\begin{{paracol}}{{#1}}}}\n\
-                 \\newcommand{{\\gkframe}}[1]{{\\switchcolumn}}\n\
-                 \\newcommand{{\\gkframesend}}{{\\end{{paracol}}}}\n\
-                 \\else\n{minipages}\n\\fi"
-            );
-        }
-    }
-    if f.page.columns > 1 || !looks.is_empty() {
-        // Whether the body's columns are begun, which a new page of a look
-        // ends and begins again (`switch`).
         let _ = writeln!(
             h,
-            "\\newif\\ifgkcolumns\n\\newcommand{{\\gkcolumnsend}}{{\\ifgkcolumns\\end{{multicols}}\\fi}}\n\\newcommand{{\\gkcolumnsagain}}{{\\ifgkcolumns\\begin{{multicols}}{{{}}}\\fi}}",
-            f.page.columns.min(4)
+            "\\newif\\ifgkparacol\\IfFileExists{{paracol.sty}}{{\\gkparacoltrue}}{{}}\n\
+             \\ifgkparacol\\usepackage{{paracol}}\\singlecolumnfootnotes\n\
+             \\newcommand{{\\gkframes}}[4]{{\\par\\setlength{{\\columnsep}}{{#3}}\\columnratio{{#2}}\\begin{{paracol}}{{#1}}}}\n\
+             \\newcommand{{\\gkframe}}[1]{{\\switchcolumn}}\n\
+             \\newcommand{{\\gkframesend}}{{\\end{{paracol}}}}\n\
+             \\else\n{minipages}\n\\fi"
         );
     }
     if !looks.is_empty() {
@@ -525,16 +506,13 @@ fn text_commands(f: &DocumentFormat) -> String {
 /// pages differ, or the count begins anew, a new page, with the size, the
 /// margins, the header and the footer and the numbering of the look it
 /// comes to; then the size of its type and its paragraphs. `entering` says
-/// it is the stretch's beginning, where the count may begin anew. The body's
-/// columns are ended for the new page and begun again after it: they are
-/// the document's throughout, since a break of the page within the body
-/// ends and begins them as the document has them.
+/// it is the stretch's beginning, where the count may begin anew.
 pub fn switch(from: &DocumentFormat, to: &DocumentFormat, entering: bool) -> String {
     let mut out = String::new();
     let pages = crate::formats::typst::pages_differ(from, to);
     let restart = entering && to.page.restart;
     if pages || restart {
-        out.push_str("\\gkcolumnsend\n\\clearpage\n");
+        out.push_str("\\clearpage\n");
     }
     if pages {
         let (w, h) = paper(to);
@@ -558,9 +536,6 @@ pub fn switch(from: &DocumentFormat, to: &DocumentFormat, entering: bool) -> Str
         let _ = writeln!(out, "\\pagenumbering{{{}}}", numbering(to.page.numbering));
     } else if from.page.numbering != to.page.numbering {
         let _ = writeln!(out, "\\gdef\\thepage{{\\{}{{page}}}}", numbering(to.page.numbering));
-    }
-    if pages || restart {
-        out.push_str("\\gkcolumnsagain\n");
     }
     out.push_str(&text_commands(to));
     out
@@ -616,17 +591,6 @@ fn margin_commands(f: &DocumentFormat, p: &Particulars, twoside: bool, wanted: i
         }
     }
     out
-}
-
-/// What is written around the body of the document where its text is set
-/// in more than one column: the beginning and the end of `multicols`.
-pub fn columns_around(f: &DocumentFormat) -> Option<(String, String)> {
-    (f.page.columns > 1).then(|| {
-        (
-            format!("\\gkcolumnstrue\\begin{{multicols}}{{{}}}", f.page.columns.min(4)),
-            "\\end{multicols}\\gkcolumnsfalse".to_owned(),
-        )
-    })
 }
 
 /// What is written around a paragraph of a kind, from the kind's look: the
@@ -932,13 +896,10 @@ mod tests {
         appendix.text.space_between = crate::formats::Length::pt(12.0);
         let into = switch(&f, &appendix, true);
         let name = look_style(&appendix);
-        assert!(
-            into.starts_with("\\gkcolumnsend\n\\clearpage\n\\newgeometry{layoutwidth=841.89bp,layoutheight=595.28bp,"),
-            "{into}"
-        );
+        assert!(into.starts_with("\\clearpage\n\\newgeometry{layoutwidth=841.89bp,layoutheight=595.28bp,"), "{into}");
         assert!(into.contains("\\gkpaper{841.89bp}{595.28bp}") && into.contains(",left=1.5cm,right=2.5cm}"), "{into}");
         assert!(into.contains(&format!("\\pagestyle{{{name}}}\\gkopener{{{name}opener}}")), "{into}");
-        assert!(into.contains("\\pagenumbering{roman}\n\\gkcolumnsagain\n"), "{into}");
+        assert!(into.contains("\\pagenumbering{roman}\n"), "{into}");
         assert!(into.contains("\\setlength{\\parindent}{0pt}"), "{into}");
         // Back to the document's: its paper, its style, its numbers counted on.
         let back = switch(&appendix, &f, false);
@@ -964,10 +925,9 @@ mod tests {
         );
         assert!(s.header.contains(&format!("\\fancypagestyle{{{}}}{{\\fancyhf{{}}\\fancyfoot[C]", look_style(&f))));
         assert!(s.header.contains("\\newcommand{\\gkopener}") && s.header.contains("\\newcommand{\\gkpaper}"));
-        assert!(s.header.contains("\\newcommand{\\gkcolumnsagain}{\\ifgkcolumns\\begin{multicols}{1}\\fi}"));
         // Without looks, none of it.
         let s = settings(&f, &[], &Particulars::default());
-        assert!(!s.header.contains("gklook") && !s.header.contains("\\ifgkcolumns"), "{}", s.header);
+        assert!(!s.header.contains("gklook"), "{}", s.header);
     }
 
     #[test]

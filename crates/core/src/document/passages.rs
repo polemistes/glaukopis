@@ -743,17 +743,16 @@ impl Converter<'_> {
     /// is one of the page, as Typst and Word make it; a page of the web and
     /// an e-book are told by their style, and Markdown has a break of the
     /// page as TeX writes it, and none of the column.
-    pub(super) fn break_block(&self, what: BreakKind, out: &mut Vec<Value>) {
+    pub(crate) fn break_block(&self, what: BreakKind, out: &mut Vec<Value>) {
         let column = what == BreakKind::Column;
         let x = &self.extras;
         match x.flavour {
-            // Typst allows no break within a block; there it is left out.
+            // Typst allows no break within a block; there it is left out, but
+            // for a break of the columns a frame of a page stands in.
+            Flavour::Typst if column && x.in_columns.get() > 1 => out.push(raw("typst", "#colbreak()")),
             Flavour::Typst if x.contained.get() => {}
             Flavour::Typst => out.push(raw("typst", if column { "#colbreak()" } else { "#pagebreak()" })),
-            Flavour::Latex if column && x.columns > 1 => out.push(raw("latex", "\\columnbreak")),
-            // Within `multicols` a new page is begun outside it, where the body is not within a group.
-            Flavour::Latex if x.columns > 1 && !x.contained.get() => out
-                .push(raw("latex", format!("\\end{{multicols}}\\newpage\\begin{{multicols}}{{{}}}", x.columns.min(4)))),
+            Flavour::Latex if column && x.in_columns.get() > 1 => out.push(raw("latex", "\\columnbreak")),
             Flavour::Latex => out.push(raw("latex", "\\newpage")),
             Flavour::Docx => out.push(raw(
                 "openxml",
@@ -2130,7 +2129,7 @@ mod tests {
         let said = |flavour: Flavour, classes: bool, columns: u8| -> Vec<(String, String)> {
             let mut c = converter(&keys, flavour);
             c.extras.classes = classes;
-            c.extras.columns = columns;
+            c.extras.in_columns.set(columns);
             written(&c, &breaks)
                 .iter()
                 .map(|v| (v["c"][0].as_str().unwrap().to_owned(), v["c"][1].as_str().unwrap().to_owned()))
@@ -2140,10 +2139,7 @@ mod tests {
             vec![(format.to_owned(), page.to_owned()), (format.to_owned(), column.to_owned())]
         };
         assert_eq!(said(Flavour::Typst, false, 1), pair("typst", "#pagebreak()", "#colbreak()"));
-        assert_eq!(
-            said(Flavour::Latex, false, 2),
-            pair("latex", "\\end{multicols}\\newpage\\begin{multicols}{2}", "\\columnbreak")
-        );
+        assert_eq!(said(Flavour::Latex, false, 2), pair("latex", "\\newpage", "\\columnbreak"));
         // Without columns a break of the column begins a new page, as in Typst and Word.
         assert_eq!(said(Flavour::Latex, false, 1), pair("latex", "\\newpage", "\\newpage"));
         assert_eq!(

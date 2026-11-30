@@ -621,7 +621,7 @@ pub fn opening(format: &DocumentFormat, p: &Particulars) -> String {
     out
 }
 
-/// The page: its size, its margins, its header and footer, its columns. A
+/// The page: its size, its margins, its header and footer. A
 /// `#set page` begins a new page where it stands in the text.
 pub fn page(format: &DocumentFormat, p: &Particulars) -> String {
     let mut out = String::new();
@@ -646,9 +646,8 @@ pub fn page(format: &DocumentFormat, p: &Particulars) -> String {
   margin: (top: {top}, bottom: {bottom}, left: {left}, right: {right}),
   numbering: none,
   header: {header},
-  footer: {footer},{columns}
+  footer: {footer},
 )",
-        columns = if f.page.columns > 1 { format!("\n  columns: {},", f.page.columns) } else { String::new() },
         top = f.page.margin_top,
         bottom = f.page.margin_bottom,
         left = f.page.margin_left,
@@ -656,15 +655,11 @@ pub fn page(format: &DocumentFormat, p: &Particulars) -> String {
         header = header.as_deref().unwrap_or("none"),
         footer = footer.as_deref().unwrap_or("none"),
     );
-    // The room between the columns, where the text is set in more than one.
-    if f.page.columns > 1 {
-        let _ = writeln!(out, "#set columns(gutter: {})", f.page.column_gap);
-    }
     out
 }
 
 /// Whether two layouts set the pages otherwise: their size, margins and
-/// columns, their header and footer. Where they do, the stretch of one
+/// arrangement, their header and footer. Where they do, the stretch of one
 /// begins on a new page (ADR 0059).
 pub fn pages_differ(a: &DocumentFormat, b: &DocumentFormat) -> bool {
     let of = |f: &DocumentFormat| {

@@ -10,6 +10,7 @@ import {
   join,
   leaves,
   setFrame,
+  setGap,
   setShares,
   setTooMuch,
   split,
@@ -61,5 +62,12 @@ describe('the arrangements of a page', () => {
     expect(frameAt(a.frame, [1])?.parts).toEqual([]);
     // The whole page cannot be joined to anything.
     expect(join(a, [])).toBe(a);
+  });
+
+  it('are where columns are chosen, with the gap between them', () => {
+    const wide = setGap(given('three-columns'), '1cm');
+    expect(wide.gap).toBe('1cm');
+    expect(givenOf(wide)).toBeNull();
+    expect(given('three-columns').gap).toBe('0.5cm');
   });
 });

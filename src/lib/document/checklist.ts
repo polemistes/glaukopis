@@ -12,6 +12,7 @@
 
 import type { DocumentFormat } from '$lib/api/documents';
 import type { Template } from '$lib/api/templates';
+import { leaves, runsAcross } from '$lib/look/arrangements';
 import { points, specOf } from '$lib/editor/kinds';
 import { t } from '$lib/i18n';
 import { countWords } from '$lib/project/model/document';
@@ -60,8 +61,12 @@ const PAGES: Record<string, [number, number]> = {
 export function lettersALine(f: DocumentFormat): number {
   const pt = (length: string) => points(length) ?? 0;
   const [width] = f.page.size === 'custom' ? [pt(f.page.width)] : (PAGES[f.page.size] ?? PAGES.a4);
-  const columns = Math.max(1, f.page.columns ?? 1);
-  const gaps = (columns - 1) * pt(f.page.columnGap ?? '1cm');
+  // Columns are a frame of the arrangement whose text runs across (ADR 0154).
+  const flowing = f.page.arrangement
+    ? leaves(f.page.arrangement.frame).find(runsAcross)
+    : undefined;
+  const columns = Math.max(1, flowing?.parts.length ?? 1);
+  const gaps = (columns - 1) * pt(f.page.arrangement?.gap ?? '0.5cm');
   const measure = (width - pt(f.page.marginLeft) - pt(f.page.marginRight) - gaps) / columns;
   return Math.max(10, measure / (0.5 * Math.max(1, f.font.size)));
 }
