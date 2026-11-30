@@ -79,9 +79,6 @@ format-level-remove = 移除最深一级
 
 ## The title and the abstract.
 
-format-title-placement = 题名的位置
-format-title-top = 第一页顶部
-format-title-own-page = 单独一页
 format-title-authors = 作者
 format-title-affiliations = 作者单位
 format-title-date = 日期

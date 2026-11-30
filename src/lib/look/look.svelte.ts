@@ -15,7 +15,6 @@ export type LookSection =
   | 'numbers'
   | 'notes'
   | 'figures'
-  | 'front'
   | 'contents'
   | 'document-type';
 
@@ -27,7 +26,6 @@ export const LOOK_SECTIONS: readonly LookSection[] = [
   'numbers',
   'notes',
   'figures',
-  'front',
   'contents',
   'document-type',
 ];
@@ -41,6 +39,8 @@ export interface LookRequest {
   level?: number;
   /** A heading within a part to bring into view: `quotations`, `kinds`, `citations`, `bibliography`. */
   at?: string;
+  /** A kind of part whose look is opened and brought into view, under Parts: `title-page`. */
+  part?: string;
   /** The element a chip was pressed in, whose look the changes may be set on alone (ADR 0059). */
   element?: string;
   /** What a chip pressed on the pages names (`spots.ts`): it stands at the top of Look, with its rows. */

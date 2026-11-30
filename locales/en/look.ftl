@@ -33,7 +33,6 @@ look-section-paragraphs = Paragraphs
 look-section-headings = Headings
 look-section-notes = Notes and citations
 look-section-figures = Figures and tables
-look-section-front = Front page
 
 look-kinds-in-use = In this document
 look-heading-levels = Levels of headings

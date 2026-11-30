@@ -109,6 +109,7 @@ export interface Arrangement {
 export type MarginItem =
   | { kind: 'page-number' }
   | { kind: 'title' }
+  | { kind: 'subtitle' }
   | { kind: 'author' }
   | { kind: 'editor' }
   | { kind: 'translator' }
@@ -289,7 +290,8 @@ export interface DocumentFormat {
   headings: { numbered: boolean; levels: HeadingLevel[] };
   /** The title and what stands with it: how the title looks, in the one form, and what it shows. */
   title: Look & {
-    placement: 'top' | 'own-page';
+    /** The title is printed, with the subtitle, the contributors and the date; the element printed can say otherwise (record 0154). */
+    printed: boolean;
     showAuthors: boolean;
     showAffiliations: boolean;
     /** The lines of the editors and the translators. */
@@ -443,6 +445,8 @@ export interface ExportReference {
 export interface ExportDocument {
   title: Inline[];
   subtitle?: string;
+  /** Whether the element printed says its name, the title, is printed, which wins over the look (record 0154). */
+  titlePrinted?: boolean;
   /** The authors, the editors and the translators, in their order. */
   contributors: ExportContributor[];
   date?: string;

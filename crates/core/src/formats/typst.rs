@@ -9,7 +9,7 @@ use std::fmt::Write;
 use super::kinds::{self, Family, OwnKind, Resolved};
 use super::{
     Align, Case, DocumentFormat, HeadingLevel, Item, MATH_FONTS, Margin, NoteKind, NumberStyle, RefMarks, Rules, Sides,
-    TitlePlacement, counted_through, fallbacks,
+    counted_through, fallbacks,
 };
 
 /// How a list to tick is set (record 0104). A point to tick is written as
@@ -58,6 +58,7 @@ pub const TOO_MUCH: &str = "gk-too-much";
 #[derive(Debug, Clone, Default)]
 pub struct Particulars {
     pub title: String,
+    pub subtitle: String,
     pub authors: Vec<String>,
     pub editors: Vec<String>,
     pub translators: Vec<String>,
@@ -91,6 +92,7 @@ impl Particulars {
     pub fn words(&self, item: &Item, format: &DocumentFormat) -> Option<String> {
         let words = match item {
             Item::Title => self.title.clone(),
+            Item::Subtitle => self.subtitle.clone(),
             Item::Author | Item::Editor | Item::Translator if format.title.anonymous => String::new(),
             Item::Author => self.authors.join(", "),
             Item::Editor => self.editors.join(", "),
@@ -1115,7 +1117,6 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
     );
 
     // The title block.
-    let t = &f.title;
     let look = super::looks::title(f);
     let block_leading = leading(f.text.line_spacing.min(1.5));
     let _ = writeln!(
@@ -1182,19 +1183,16 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
             if look.underline { format!("underline({body})") } else { body }
         },
     );
-    match t.placement {
-        TitlePlacement::OwnPage => {
-            let _ = writeln!(
-                out,
-                "#show <gk-front>: it => {{ [#metadata(\"opener\") <gk-opener>]; v(18%); block(width: 100%, it.body); pagebreak(weak: true) }}"
-            );
-        }
-        TitlePlacement::Top => {
-            let _ = writeln!(
-                out,
-                "#show <gk-front>: it => {{ block(width: 100%, it.body); v({body_leading} + 1em, weak: true) }}"
-            );
-        }
+    if f.title_own_page() {
+        let _ = writeln!(
+            out,
+            "#show <gk-front>: it => {{ [#metadata(\"opener\") <gk-opener>]; v(18%); block(width: 100%, it.body); pagebreak(weak: true) }}"
+        );
+    } else {
+        let _ = writeln!(
+            out,
+            "#show <gk-front>: it => {{ block(width: 100%, it.body); v({body_leading} + 1em, weak: true) }}"
+        );
     }
     out.push('\n');
     out
@@ -1358,7 +1356,7 @@ mod tests {
         };
         f.headings.numbered = true;
         f.line_numbers = true;
-        f.title.placement = TitlePlacement::OwnPage;
+        f.set_title_own_page(true);
         f.kinds.insert("epigraph".into(), super::kinds::Look { italic: Some(true), ..Default::default() });
         let p = Particulars {
             title: "Wrath \"and\" the hero".into(),

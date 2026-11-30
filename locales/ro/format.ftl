@@ -79,9 +79,6 @@ format-level-remove = Scoate-l pe cel mai adânc
 
 ## The title and the abstract.
 
-format-title-placement = Titlul stă
-format-title-top = În capul primei pagini
-format-title-own-page = Pe o pagină a lui
 format-title-authors = Autorii
 format-title-affiliations = Afilierile lor
 format-title-date = Data

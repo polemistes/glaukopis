@@ -107,9 +107,6 @@ format-level-remove = Die tiefste entfernen
 
 ## The title and the abstract.
 
-format-title-placement = Der Titel steht
-format-title-top = Oben auf der ersten Seite
-format-title-own-page = Auf einer eigenen Seite
 format-title-authors = Autoren
 format-title-affiliations = Ihre Institutionen
 format-title-date = Datum

@@ -457,26 +457,19 @@ pub fn styled_number(n: u32, style: NumberStyle) -> String {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum TitlePlacement {
-    /// At the top of the first page of text.
-    #[default]
-    Top,
-    /// On a page of its own.
-    OwnPage,
-}
-
 /// The title and what stands with it: how the title looks, in the one form
 /// (`looks::title`), the subtitle in its font and colour, all of it where
-/// the title stands across the line; and what is its own: where it stands,
-/// and what it shows.
+/// the title stands across the line; and what is its own: whether it is
+/// printed, and what it shows. Whether it has a page of its own is said of
+/// the part *Title page*, as of the other parts (ADR 0154).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct TitleBlock {
     #[serde(flatten)]
     pub look: kinds::Look,
-    pub placement: TitlePlacement,
+    /// The title is printed, with the subtitle, the contributors and the
+    /// date; the element printed can say otherwise (ADR 0154).
+    pub printed: bool,
     pub show_authors: bool,
     pub show_affiliations: bool,
     /// The lines of the editors and the translators, *Edited by …* and *Translated by …*.
@@ -500,7 +493,7 @@ impl Default for TitleBlock {
                 case: Some(Case::None),
                 ..kinds::Look::default()
             },
-            placement: TitlePlacement::Top,
+            printed: true,
             show_authors: true,
             show_affiliations: true,
             show_roles: true,
@@ -676,6 +669,8 @@ impl BibliographyFormat {
 pub enum Item {
     PageNumber,
     Title,
+    /// The subtitle, where the document has one (ADR 0154).
+    Subtitle,
     Author,
     /// The names of the editors, as `Author` gives the authors'.
     Editor,
@@ -1337,6 +1332,17 @@ impl DocumentFormat {
                 *m = Length::cm(2.5);
             }
         }
+    }
+
+    /// Whether the title page has a page of its own: said of the part *Title
+    /// page*, as of the other parts (ADR 0154).
+    pub fn title_own_page(&self) -> bool {
+        crate::templates::kinds::resolve(self, "title-page").own_page
+    }
+
+    /// The look with the title page on a page of its own, or not.
+    pub fn set_title_own_page(&mut self, own: bool) {
+        self.parts.entry("title-page".into()).or_default().own_page = Some(own);
     }
 
     /// Levels of heading that run into the text.

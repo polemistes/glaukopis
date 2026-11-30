@@ -29,7 +29,6 @@ look-section-paragraphs = Avsnitt
 look-section-headings = Overskrifter
 look-section-notes = Notar og kjeldetilvisingar
 look-section-figures = Figurar og tabellar
-look-section-front = Framsida
 
 look-kinds-in-use = I dette dokumentet
 look-heading-levels = Overskriftsnivå

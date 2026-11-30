@@ -114,6 +114,7 @@
   const items = $derived<[MarginItem['kind'], string][]>([
     ['page-number', t('format-item-page-number')],
     ['title', t('format-item-title')],
+    ['subtitle', t('format-item-subtitle')],
     ['author', t('format-item-author')],
     ['date', t('format-item-date')],
     ['chapter', t('format-item-chapter')],

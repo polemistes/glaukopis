@@ -29,7 +29,6 @@ look-section-paragraphs = Absätze
 look-section-headings = Überschriften
 look-section-notes = Anmerkungen und Zitationen
 look-section-figures = Abbildungen und Tabellen
-look-section-front = Erste Seite
 
 look-kinds-in-use = In diesem Dokument
 look-heading-levels = Ebenen der Überschriften

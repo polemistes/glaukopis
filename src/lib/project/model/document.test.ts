@@ -55,6 +55,11 @@ describe('an element as a document', () => {
     expect(said).toEqual([null, false, null, true]);
     p.setPrinted([idea], null);
     expect(buildDocument(p, PROJECT).sections[1].printed).toBeUndefined();
+    // Of the element printed, it says whether the title is (record 0154).
+    expect(buildDocument(p, PROJECT).titlePrinted).toBeUndefined();
+    p.setPrinted([PROJECT], false);
+    expect(buildDocument(p, PROJECT).titlePrinted).toBe(false);
+    expect(buildDocument(p, a).titlePrinted).toBeUndefined();
   });
 
   it('says how deep each element stands, whatever names there are', () => {

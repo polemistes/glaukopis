@@ -79,9 +79,6 @@ format-level-remove = Remover o mais fundo
 
 ## The title and the abstract.
 
-format-title-placement = O título fica
-format-title-top = No alto da primeira página
-format-title-own-page = Numa página própria
 format-title-authors = Autores
 format-title-affiliations = As suas instituições
 format-title-date = Data

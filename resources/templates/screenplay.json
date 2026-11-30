@@ -105,9 +105,9 @@
       "lineSpacing": 1,
       "spaceBetween": "12pt"
     },
+    "parts": { "title-page": { "ownPage": true } },
     "title": {
       "align": "center",
-      "placement": "own-page",
       "showAbstract": false,
       "showDate": false,
       "size": 14

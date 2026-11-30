@@ -29,7 +29,6 @@ look-section-paragraphs = Stycken
 look-section-headings = Rubriker
 look-section-notes = Noter och källhänvisningar
 look-section-figures = Figurer och tabeller
-look-section-front = Framsida
 
 look-kinds-in-use = I det här dokumentet
 look-heading-levels = Rubriknivåer

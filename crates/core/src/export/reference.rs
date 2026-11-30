@@ -426,7 +426,7 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
     ));
 
     // The title block.
-    let title_page = f.title.placement == crate::formats::TitlePlacement::OwnPage;
+    let title_page = f.title_own_page();
     s.push_str(&paragraph_style(
         "Title",
         "Title",
@@ -1534,11 +1534,10 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         ) + &odt_letters(&bibliography, f),
     });
 
-    let t = &f.title;
     let title = crate::formats::looks::title(f);
     let subtitle = crate::formats::looks::subtitle(f);
     let title_align = title.align;
-    let own_page = t.placement == crate::formats::TitlePlacement::OwnPage;
+    let own_page = f.title_own_page();
     let mut title_text = odt_text(Some(title.size), Some(title.bold), Some(title.italic), title.case);
     if title.underline {
         title_text.push_str(UNDERLINED);

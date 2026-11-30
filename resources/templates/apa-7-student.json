@@ -152,9 +152,9 @@
       "indentFirst": true,
       "lineSpacing": 2
     },
+    "parts": { "title-page": { "ownPage": true } },
     "title": {
       "align": "center",
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": true,
       "size": 12

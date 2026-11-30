@@ -29,8 +29,6 @@ const PIECE_AT: Readonly<Record<string, LookPiece>> = {
   citations: 'notes:citations',
   bibliography: 'notes:bibliography',
   equations: 'figures:equations',
-  'title-shown': 'front',
-  'title-how': 'front',
 };
 
 export class LookShown {

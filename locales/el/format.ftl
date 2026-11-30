@@ -79,9 +79,6 @@ format-level-remove = Αφαίρεση του βαθύτερου
 
 ## The title and the abstract.
 
-format-title-placement = Ο τίτλος μπαίνει
-format-title-top = Στην κορυφή της πρώτης σελίδας
-format-title-own-page = Σε δική του σελίδα
 format-title-authors = Συγγραφείς
 format-title-affiliations = Οι φορείς τους
 format-title-date = Ημερομηνία

@@ -81,10 +81,10 @@
     "text": {
       "lineSpacing": 1.3
     },
+    "parts": { "title-page": { "ownPage": true } },
     "title": {
       "align": "center",
       "bold": false,
-      "placement": "own-page",
       "showAbstract": false,
       "showDate": false,
       "size": 24

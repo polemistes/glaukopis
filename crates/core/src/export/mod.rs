@@ -35,7 +35,7 @@ use crate::document::pandoc::{
 use crate::document::{Block, Contributor, Document, Inline, NotePlace, OwnKind, Part, Role, Section};
 use crate::error::{Error, IoContext, Result};
 use crate::formats::typst::{self, Particulars, preamble};
-use crate::formats::{DocumentFormat, NoteKind, TitlePlacement};
+use crate::formats::{DocumentFormat, NoteKind};
 use crate::fsutil::write_atomic;
 use crate::library::Library;
 use crate::styles::Styles;
@@ -393,6 +393,7 @@ fn particulars(doc: &Document, f: &DocumentFormat) -> Particulars {
     let (flows, tables) = doc.flows_and_tables((f.figures.align, f.figures.wrap), (f.tables.align, f.tables.wrap));
     Particulars {
         title: doc.title_plain(),
+        subtitle: doc.subtitle.as_deref().map(str::trim).unwrap_or_default().to_owned(),
         authors: doc.authors().map(|a| a.name.trim().to_owned()).collect(),
         editors: doc.editors().map(|a| a.name.trim().to_owned()).collect(),
         translators: doc.translators().map(|a| a.name.trim().to_owned()).collect(),
@@ -617,6 +618,73 @@ fn title_page(
         _ => {}
     }
     out
+}
+
+/// The title page in pieces, for its frames (ADR 0154): what the frame of
+/// the heading holds, the title with the subtitle; and in order the things
+/// the frames of the next thing hold, the contributors with their
+/// affiliations and roles, and the date. Each as the target sets the title
+/// page: by labels in Typst, by the styles of Word and Writer, by classes
+/// on the web, in LaTeX by sizes of its own.
+fn title_pieces(
+    target: Target,
+    title: &[Value],
+    subtitle: Option<&str>,
+    (authors, affiliations, roles): Persons,
+    date: Option<&str>,
+) -> (Vec<Value>, Vec<Vec<Value>>) {
+    let marked = |name: &str, blocks: Vec<Value>| -> Vec<Value> {
+        if blocks.is_empty() {
+            return blocks;
+        }
+        match target {
+            Target::Pdf | Target::Typst => vec![div(&format!("gk-{name}"), blocks)],
+            Target::Docx | Target::Odt => {
+                let style = match name {
+                    "title" => "Title",
+                    "subtitle" => "Subtitle",
+                    "authors" => "Author",
+                    "affiliations" => "Affiliation",
+                    "roles" => "Role",
+                    _ => "Date",
+                };
+                vec![styled(style, blocks)]
+            }
+            Target::Latex | Target::PdfLatex => {
+                let size = match name {
+                    "title" => "\\LARGE\\bfseries ",
+                    "subtitle" => "\\large ",
+                    _ => "",
+                };
+                let mut out = vec![raw("latex", format!("{{\\noindent{size}"))];
+                out.extend(blocks);
+                out.push(raw("latex", "\\par}"));
+                out
+            }
+            _ => vec![json!({"t": "Div", "c": [["", [format!("gk-{name}")], []], blocks]})],
+        }
+    };
+    let mut heading = Vec::new();
+    if !title.is_empty() {
+        heading.extend(marked("title", vec![json!({"t": "Para", "c": title})]));
+    }
+    if let Some(s) = subtitle {
+        heading.extend(marked("subtitle", vec![para_text(s)]));
+    }
+    let mut things = Vec::new();
+    let mut persons = Vec::new();
+    if !authors.is_empty() {
+        persons.extend(marked("authors", vec![para_text(&names_of(authors))]));
+        persons.extend(marked("affiliations", affiliations.iter().map(|l| para_text(l)).collect()));
+    }
+    persons.extend(marked("roles", roles.iter().map(|l| para_text(l)).collect()));
+    if !persons.is_empty() {
+        things.push(persons);
+    }
+    if let Some(d) = date {
+        things.push(marked("date", vec![para_text(d)]));
+    }
+    (heading, things)
 }
 
 /// Where the template places a list that Pandoc makes at the head of the
@@ -1144,7 +1212,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     // In every other document what stands with the title page is gathered so
     // too, and ends with a page break where the title has a page of its own,
     // after the abstract and the keywords that follow it, as in the preview.
-    let own_page = f.title.placement == TitlePlacement::OwnPage;
+    let own_page = f.title_own_page();
     let mut titled = false;
     let flush = |front: &mut Vec<Value>, blocks: &mut Vec<Value>, titled: &mut bool| {
         if !front.is_empty() {
@@ -1205,6 +1273,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             Item::Made(_, by) => *by,
             _ => None,
         };
+        // The element's own text is written with what is made, in its frames.
+        let mut own_written = false;
         'item: {
             match item {
                 Item::Made(GeneratedPart::HalfTitle, _) => {
@@ -1221,9 +1291,55 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                         }
                     }
                 }
-                Item::Made(GeneratedPart::TitlePage, _) => {
+                Item::Made(GeneratedPart::TitlePage, by) => {
+                    // The title can be turned off, by the look or by the element printed (ADR 0154).
+                    if !doc.title_printed.unwrap_or(f.title.printed) {
+                        break 'item;
+                    }
                     let subtitle = doc.subtitle.as_deref().map(str::trim).filter(|s| !s.is_empty());
                     let affiliations = if f.title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
+                    // An element of the kind Title page with an arrangement of its own, on a
+                    // page of its own: the title page is set in its frames, with its text.
+                    let arranged = by
+                        .filter(|_| own_page)
+                        .and_then(|part| part.element.as_deref())
+                        .and_then(|element| doc.looks.iter().find(|l| l.element == element))
+                        .and_then(|l| arranged::of(&l.format).map(|a| (a, &l.format)));
+                    if let (Some((arrangement, look)), Some(part)) = (arranged, by) {
+                        flush(&mut front, &mut blocks, &mut titled);
+                        let (heading, mut things) =
+                            title_pieces(target, &title, subtitle, (&authors, &affiliations, &roles), date);
+                        for section in &part.sections {
+                            for piece in crate::document::pages::pieces(&section.blocks) {
+                                let mut v = Vec::new();
+                                converter.blocks(&piece, &mut v);
+                                things.push(v);
+                            }
+                        }
+                        let laid = crate::document::pages::lay(arrangement, things.len());
+                        let element = part.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
+                        if typst {
+                            blocks.push(raw("typst", "#pagebreak(weak: true)\n#[#metadata(\"opener\") <gk-opener>]"));
+                        }
+                        arranged::write_frames(
+                            &converter,
+                            arrangement,
+                            look,
+                            (heading, things),
+                            &laid,
+                            &element,
+                            target,
+                            &looked,
+                            &mut blocks,
+                        );
+                        if typst {
+                            blocks.push(raw("typst", "#pagebreak(weak: true)"));
+                        } else {
+                            blocks.extend(target.page_break());
+                        }
+                        own_written = true;
+                        break 'item;
+                    }
                     if !typst {
                         // The title page where the template puts it, and nowhere where it puts none, as the
                         // preview has it: Pandoc is given no title to set a block of its own from (ADR 0055).
@@ -1374,7 +1490,9 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 }
             }
         }
-        if placing.is_some_and(|part| part.sections.iter().any(|s| !s.blocks.is_empty() || s.heading.is_some())) {
+        if !own_written
+            && placing.is_some_and(|part| part.sections.iter().any(|s| !s.blocks.is_empty() || s.heading.is_some()))
+        {
             flush(&mut front, &mut blocks, &mut titled);
             own_text(placing, &mut stretches, &mut blocks);
         }
@@ -3473,7 +3591,6 @@ mod tests {
             section(2, Some("Held"), None),
             section(3, None, Some("Under held.")),
         ];
-        r.format.title.placement = TitlePlacement::Top;
         r.format.page.each_element = true;
         r.key = "each".into();
         let p = preview(&s.ctx(), &r).unwrap();
@@ -3505,7 +3622,6 @@ mod tests {
             .collect();
         r.document.parts.clear();
         r.document.order = None;
-        r.format.title.placement = TitlePlacement::Top;
         r.format.page.size = "screen-16-9".into();
         r.format.page.each_element = true;
         r.format.page.arrangement = crate::formats::arrangement::Arrangement::given(arrangement);
@@ -3517,6 +3633,57 @@ mod tests {
         (0..p.count)
             .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
             .collect()
+    }
+
+    #[test]
+    fn the_title_page_is_turned_off_or_set_in_the_frames_of_its_element() {
+        use crate::document::{ElementLook, Placed};
+        use crate::formats::arrangement::Arrangement;
+        let Some(s) = setup() else { return };
+        let mut r = request("chicago-author-date");
+        r.document.subtitle = Some("A study".into());
+        r.document.parts = vec![part("title-page", "Title page", "tp", "For the defence.")];
+        let n = r.document.sections.len();
+        r.document.order = Some(vec![Placed::Part(0), Placed::Sections(0, n)]);
+        r.format.set_title_own_page(true);
+        let mut own = r.format.clone();
+        own.page.arrangement = Arrangement::given("heading-over-two");
+        r.document.looks = vec![ElementLook { element: "tp".into(), format: own }];
+        r.key = "title-framed".into();
+        let title = r.document.title_plain();
+
+        // The title page in the frames of its element: the title with the
+        // subtitle in the frame of the heading, the contributors in the first
+        // of the two under it, the text of the element in the second.
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+        let pages = page_words(&p);
+        let first = &pages[0];
+        assert!(first.contains(&title) && first.contains("A study") && first.contains("For the defence."), "{pages:?}");
+        assert!(!pages[1].contains("For the defence."), "the text of the element on the title page: {pages:?}");
+        let t = fs::read_to_string(s.work.join("title-framed/preview/document.typ")).unwrap();
+        let grid = t.find("grid(columns: (1fr, 1fr,)").expect("the frames of the title page");
+        assert!(t.find("<gk-title>").is_some_and(|at| at > t.find("gk-frame(").unwrap()), "{t}");
+        assert!(grid < t.find("For the defence.").unwrap(), "{t}");
+        // Word: the title in its style over the table of the two frames, the authors in their style in it.
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let docx = out.join("title.docx");
+        export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
+        let document = unzip(&docx, "word/document.xml");
+        let table = document.find("<w:tbl>").expect("the frames as a table");
+        assert!(document[..table].contains("w:val=\"Title\""), "{document}");
+        assert!(document[table..].contains("w:val=\"Author\""), "{document}");
+
+        // Turned off by the look, and by the element printed, which wins.
+        for (look, element, shown) in [(false, None, false), (false, Some(true), true), (true, Some(false), false)] {
+            let mut r = request("chicago-author-date");
+            r.format.title.printed = look;
+            r.document.title_printed = element;
+            r.key = format!("title-{look}-{element:?}");
+            let p = preview(&s.ctx(), &r).unwrap();
+            assert_eq!(page_words(&p)[0].contains(&title), shown, "{look} {element:?}: {:?}", page_words(&p));
+        }
     }
 
     #[test]
@@ -3827,7 +3994,6 @@ mod tests {
             depth: 0,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
-        r.format.title.placement = TitlePlacement::Top;
         // Two in larger type, without its footer, its pages counted anew.
         let mut two = r.format.clone();
         two.font.size = 14.0;
@@ -3886,7 +4052,6 @@ mod tests {
             depth: 0,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
-        r.format.title.placement = TitlePlacement::Top;
         // Two in larger type, without its footer, its pages counted anew in small roman numbers.
         let mut two = r.format.clone();
         two.font.size = 14.0;
@@ -4006,7 +4171,6 @@ mod tests {
             depth: 0,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
-        r.format.title.placement = TitlePlacement::Top;
         // Two in larger type, on a page in landscape without its footer, its pages counted anew in roman.
         let mut two = r.format.clone();
         two.font.size = 14.0;
@@ -5356,7 +5520,7 @@ mod tests {
         r.format.footer.shown = false;
         r.format.header.shown = true;
         r.format.header.places.right = vec![crate::formats::Item::PageNumber];
-        r.format.title.placement = TitlePlacement::OwnPage;
+        r.format.set_title_own_page(true);
         r.format.bibliography.look.new_page = Some(true);
 
         let docx = out.join("wrath.docx");

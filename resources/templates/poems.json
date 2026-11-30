@@ -88,9 +88,9 @@
       "lineSpacing": 1.35,
       "spaceBetween": "9pt"
     },
+    "parts": { "title-page": { "ownPage": true } },
     "title": {
       "bold": false,
-      "placement": "own-page",
       "showAbstract": false,
       "showDate": false
     }

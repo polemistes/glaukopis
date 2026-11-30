@@ -108,7 +108,6 @@ describe('the parts of Look a document shows', () => {
       'numbers',
       'notes',
       'figures',
-      'front',
       'contents',
       'document-type',
     ].filter((s) => partShown(s, pieces));

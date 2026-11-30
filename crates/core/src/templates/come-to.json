@@ -58,6 +58,11 @@
     "page": {
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "chicago-author-date",
     "tables": {
       "numbered": true
@@ -66,8 +71,7 @@
       "indentFirst": false
     },
     "title": {
-      "anonymous": true,
-      "placement": "own-page"
+      "anonymous": true
     }
   },
   "american-economic-review": {
@@ -200,6 +204,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "chicago-notes-bibliography-17th-edition",
     "tables": {
       "numbered": true
@@ -209,7 +218,6 @@
     },
     "title": {
       "anonymous": true,
-      "placement": "own-page",
       "showAbstract": false
     }
   },
@@ -351,6 +359,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "american-sociological-association",
     "tables": {
       "numbered": true
@@ -359,8 +372,7 @@
       "indentFirst": false
     },
     "title": {
-      "anonymous": true,
-      "placement": "own-page"
+      "anonymous": true
     }
   },
   "apa-7-professional": {
@@ -480,6 +492,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromWords": 40,
       "indentLeft": "0.5in",
@@ -502,7 +519,6 @@
       "indent": "0.5in"
     },
     "title": {
-      "placement": "own-page",
       "size": 12.0
     }
   },
@@ -617,6 +633,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromWords": 40,
       "indentLeft": "0.5in",
@@ -639,7 +660,6 @@
       "indent": "0.5in"
     },
     "title": {
-      "placement": "own-page",
       "showAbstract": false,
       "showDate": true,
       "size": 12.0
@@ -1301,6 +1321,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromLines": 5,
       "indentLeft": "0.5in",
@@ -1317,7 +1342,6 @@
       "indent": "0.5in"
     },
     "title": {
-      "placement": "own-page",
       "showDate": true,
       "size": 14.0
     }
@@ -1719,6 +1743,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromWords": 40
     },
@@ -1731,7 +1760,6 @@
       "lineSpacing": 1.5
     },
     "title": {
-      "placement": "own-page",
       "size": 12.0
     }
   },
@@ -2426,6 +2454,11 @@
       "marginTop": "2.2cm",
       "size": "a5"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "indentLeft": "0.8cm",
       "indentRight": "0.8cm",
@@ -2442,7 +2475,6 @@
     },
     "title": {
       "bold": false,
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": false,
       "size": 24.0
@@ -2520,12 +2552,16 @@
         }
       ]
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "chicago-notes-bibliography",
     "text": {
       "indentFirst": false
     },
     "title": {
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": false
     }
@@ -2858,6 +2894,11 @@
     "page": {
       "marginLeft": "3.5cm"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "chicago-notes-bibliography",
     "text": {
       "indent": "0pt",
@@ -2866,7 +2907,6 @@
       "spaceBetween": "10pt"
     },
     "title": {
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": false
     }
@@ -2928,15 +2968,17 @@
     "page": {
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "plos",
     "tables": {
       "numbered": true
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "placement": "own-page"
     }
   },
   "poems": {
@@ -3016,6 +3058,11 @@
       "marginTop": "2.4cm",
       "size": "a5"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "indentLeft": "0.8cm"
     },
@@ -3029,7 +3076,6 @@
     "title": {
       "align": "left",
       "bold": false,
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": false,
       "size": 22.0
@@ -3144,6 +3190,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromWords": 40,
       "indentLeft": "0.5in",
@@ -3157,7 +3208,6 @@
       "indent": "0.5in"
     },
     "title": {
-      "placement": "own-page",
       "size": 12.0
     }
   },
@@ -3496,6 +3546,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromLines": 5,
       "indentLeft": "0.5in",
@@ -3512,7 +3567,6 @@
     "title": {
       "bold": false,
       "case": "upper",
-      "placement": "own-page",
       "size": 12.0
     }
   },
@@ -3659,6 +3713,11 @@
     "page": {
       "marginLeft": "3.8cm"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "indentLeft": "2.5cm"
     },
@@ -3670,7 +3729,6 @@
       "spaceBetween": "12pt"
     },
     "title": {
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": false,
       "size": 14.0
@@ -3748,12 +3806,16 @@
         }
       ]
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "chicago-notes-bibliography",
     "text": {
       "indentFirst": false
     },
     "title": {
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": false
     }
@@ -3834,6 +3896,11 @@
       "marginTop": "2.2cm",
       "size": "a5"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "indentLeft": "0.8cm",
       "indentRight": "0.8cm",
@@ -3850,7 +3917,6 @@
     },
     "title": {
       "bold": false,
-      "placement": "own-page",
       "showAbstract": false,
       "showAffiliations": false,
       "size": 24.0
@@ -4225,6 +4291,11 @@
       "marginTop": "1in",
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "lineSpacing": 2.0
     },
@@ -4236,7 +4307,6 @@
       "indentFirst": false
     },
     "title": {
-      "placement": "own-page",
       "showAbstract": false
     }
   },
@@ -4296,6 +4366,11 @@
     "page": {
       "size": "letter"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromWords": 100
     },
@@ -4305,9 +4380,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "placement": "own-page"
     }
   }
 }

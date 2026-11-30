@@ -79,9 +79,6 @@ format-level-remove = Odstrani najglobljo
 
 ## The title and the abstract.
 
-format-title-placement = Naslov stoji
-format-title-top = Na vrhu prve strani
-format-title-own-page = Na svoji strani
 format-title-authors = Avtorji
 format-title-affiliations = Njihove ustanove
 format-title-date = Datum

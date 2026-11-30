@@ -122,7 +122,7 @@ export function lookFor(what: string): LookRequest {
     case 'table':
       return { section: 'figures' };
     case 'front':
-      return { section: 'front' };
+      return { section: 'contents', part: 'title-page' };
     // At the rows that say whether it is shown, and how (ADR 0056).
     case 'header':
       return { section: 'page', at: 'header' };

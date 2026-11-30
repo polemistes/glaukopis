@@ -153,9 +153,6 @@ format-level-remove = Remove the deepest
 
 ## The title and the abstract.
 
-format-title-placement = The title stands
-format-title-top = At the top of the first page
-format-title-own-page = On a page of its own
 format-title-authors = Authors
 format-title-affiliations = Their affiliations
 format-title-date = Date
@@ -339,6 +336,7 @@ format-margin-separator = Between the items
 format-margin-text-placeholder = Your words
 format-item-page-number = Page number
 format-item-title = Title
+format-item-subtitle = Subtitle
 format-item-author = Author
 format-item-chapter = Chapter
 format-item-date = Date
@@ -358,7 +356,9 @@ format-level-begins-paragraph = Begins the paragraph
 format-level-placement = Placement
 format-title-include = Include
 format-title-formatting = Formatting
-format-title-anonymize = Anonymize the front page
+format-title-printed = Title printed
+format-title-anonymize = Anonymize the title page
+format-part-own-page = On a page of its own
 format-table-inside = Inside the table
 
 ## Fewer words, stage 4: the two lengths of paragraphs, and the warning of long quotations.

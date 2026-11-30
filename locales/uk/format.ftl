@@ -79,9 +79,6 @@ format-level-remove = Прибрати найглибший
 
 ## The title and the abstract.
 
-format-title-placement = Назва стоїть
-format-title-top = Угорі першої сторінки
-format-title-own-page = На окремій сторінці
 format-title-authors = Автори
 format-title-affiliations = Їхні установи
 format-title-date = Дата

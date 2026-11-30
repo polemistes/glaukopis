@@ -29,7 +29,6 @@ look-section-paragraphs = 段落
 look-section-headings = 見出し
 look-section-notes = 注と引用
 look-section-figures = 図と表
-look-section-front = 最初のページ
 
 look-kinds-in-use = この文書で使用
 look-heading-levels = 見出しのレベル

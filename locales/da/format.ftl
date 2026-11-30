@@ -108,9 +108,6 @@ format-level-remove = Fjern det dybeste
 
 ## The title and the abstract.
 
-format-title-placement = Titlen står
-format-title-top = Øverst på første side
-format-title-own-page = På en side for sig
 format-title-authors = Forfattere
 format-title-affiliations = Deres tilhørsforhold
 format-title-date = Dato

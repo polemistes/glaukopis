@@ -143,9 +143,6 @@ format-level-remove = Fjern det dypeste
 
 ## Tittelen og sammendraget.
 
-format-title-placement = Tittelen står
-format-title-top = Øverst på første side
-format-title-own-page = På en egen side
 format-title-authors = Forfattere
 format-title-affiliations = Tilknytningen deres
 format-title-date = Dato
@@ -325,6 +322,7 @@ format-margin-separator = Mellom det som står
 format-margin-text-placeholder = Dine egne ord
 format-item-page-number = Sidetall
 format-item-title = Tittel
+format-item-subtitle = Undertittel
 format-item-author = Forfatter
 format-item-chapter = Kapittel
 format-item-date = Dato
@@ -344,7 +342,9 @@ format-level-begins-paragraph = Innleder avsnittet
 format-level-placement = Plassering
 format-title-include = Ta med
 format-title-formatting = Formatering
-format-title-anonymize = Anonymiser forsiden
+format-title-printed = Tittelen skrives ut
+format-title-anonymize = Anonymiser tittelsiden
+format-part-own-page = På en egen side
 format-table-inside = Inne i tabellen
 
 ## Fewer words, stage 4: the two lengths of paragraphs, and the warning of long quotations.

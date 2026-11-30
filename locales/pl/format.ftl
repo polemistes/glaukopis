@@ -79,9 +79,6 @@ format-level-remove = Usuń najgłębszy
 
 ## The title and the abstract.
 
-format-title-placement = Tytuł stoi
-format-title-top = U góry pierwszej strony
-format-title-own-page = Na osobnej stronie
 format-title-authors = Autorzy
 format-title-affiliations = Ich afiliacje
 format-title-date = Data

@@ -709,6 +709,32 @@ export function elementMenu(
     { kind: 'separator' },
   );
 
+  // Whether the name is printed as a heading: as the document says, or said of the element (ADR 0153);
+  // of the element printed, whether the title is (record 0154).
+  const printed = nodes.every((n) => n.printed === nodes[0].printed) ? nodes[0].printed : undefined;
+  items.push({
+    kind: 'submenu',
+    label: t('project-printed'),
+    icon: Heading,
+    items: [
+      {
+        label: t('project-printed-usual'),
+        checked: printed === null,
+        action: () => project.setPrinted(ids, null),
+      },
+      { kind: 'separator' },
+      {
+        label: t('project-printed-yes'),
+        checked: printed === true,
+        action: () => project.setPrinted(ids, true),
+      },
+      {
+        label: t('project-printed-no'),
+        checked: printed === false,
+        action: () => project.setPrinted(ids, false),
+      },
+    ],
+  });
   if (!isProject) {
     const allOut = nodes.every((n) => n.excluded);
     items.push({
@@ -717,33 +743,6 @@ export function elementMenu(
       checked: allOut,
       action: () =>
         project.transact(() => nodes.forEach((n) => project.setExcluded(n.id, !allOut))),
-    });
-    // Whether the name is printed as a heading: as the document says, or said of the element (ADR 0153).
-    const printed = nodes.every((n) => n.printed === nodes[0].printed)
-      ? nodes[0].printed
-      : undefined;
-    items.push({
-      kind: 'submenu',
-      label: t('project-printed'),
-      icon: Heading,
-      items: [
-        {
-          label: t('project-printed-usual'),
-          checked: printed === null,
-          action: () => project.setPrinted(ids, null),
-        },
-        { kind: 'separator' },
-        {
-          label: t('project-printed-yes'),
-          checked: printed === true,
-          action: () => project.setPrinted(ids, true),
-        },
-        {
-          label: t('project-printed-no'),
-          checked: printed === false,
-          action: () => project.setPrinted(ids, false),
-        },
-      ],
     });
     // The arrangement of the element's pages: its own change of Look, which holds for its stretch (record 0153).
     const ownArrangement = (id: string) =>

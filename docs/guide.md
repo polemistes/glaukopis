@@ -3896,7 +3896,7 @@ document type allows, more words in the abstract, more keywords, a second elemen
 of a kind the document has one of, beside the first, elements of the
 kind **Cover** where the document type makes no cover, works cited where the
 document has no bibliography, the order the document type has the parts in
-where they stand otherwise, a front page that names
+where they stand otherwise, a title page that names
 the contributors where the document type asks for an anonymous document, and,
 where the look warns about long inline quotations, every paragraph of
 text with a quotation between quotation marks of so many words or lines.
@@ -3948,7 +3948,7 @@ them (see *The look of a document*).
 Every line of the pages knows what it is. Press one, without dragging, and
 a small chip in the margin beside it names it: *Text*, *Quotation*, *Verse*
 or another kind, *Heading 2*, *Note*, *Bibliography*, *Figure*, *Table*, the
-*Front page*, or a part such as the *Abstract*. What the look puts in the
+*Title page*, or a part such as the *Abstract*. What the look puts in the
 margins has its chip too, *Header* and *Footer*, and pressed on
 the page where no line is, a chip says *Page*. The chip stays until the same
 thing is pressed again, something else is pressed and the chip goes there,
@@ -4113,8 +4113,8 @@ document has, and not the others: **Page**, **Type**, **Paragraphs**,
 **Headings**, **Parts** and **Document type** are always there; **Line
 numbers** where lines are numbered; **Notes and citations** where there are
 notes, a work is cited or a bibliography stands; **Figures and tables**
-with what of pictures, tables and equations the document has; **Front
-page** where a title page stands. A part that has once been shown stays
+with what of pictures, tables and equations the document has. A part that
+has once been shown stays
 while you are in Look. **Show everything**, at the foot of Look, shows
 every part, so that a look can be set up before the thing is there; it is
 ticked while a document type is edited. The field at the top finds a
@@ -4239,20 +4239,8 @@ you scroll, mark the part you are in, and go to each:
   {} stands for its word and number. The label, *Figure 1*, is bold or
   italic as its own rows say; how the caption looks is for what is said
   after it.
-- **Front page**: how the title page looks, where the document has one
-  (it has one where an element of the kind **Title page** stands: see
-  *Parts*). **Include**: **Anonymize the front page**, the authors, their affiliations,
-  the **Editors and translators**, the date, the abstract; then
-  **Formatting**, where the title stands and how it looks. The subtitle is
-  in the title's font and colour. An
-  anonymous front page leaves every contributor out everywhere: the running
-  head, and the properties of every file made. Every image, too, goes into
-  the document, and into the preview, without what its file says of itself:
-  where and when a photograph was taken and with what, who made a picture
-  (see **Without its details** in *The files of the library*). The images of
-  the library are not changed.
-- **Parts**: the parts the document type suggests, and what it requires
-  (below).
+- **Parts**: the parts the document type suggests, how each looks, the
+  title page among them, and what the type requires (below).
 - **Document type**: where the look is taken from, what the document changes
   of it, and, of a document type of your own, what it is (below).
 
@@ -4300,8 +4288,31 @@ the word documents print over it, in the language of the document. It is
 printed where it stands: move it in the tree to where you want it. Of a kind
 a document has one of, **Add** is offered until there is one; where more are
 there, the second and the later say **Only the first is used**. Under a
-kind the document has, **How it looks** opens the rows of its look: a
-dedication is in italics and centred until you say otherwise. **Another
+kind the document has, **How it looks** opens the rows of its look: whether
+it stands **On a page of its own**, as a dedication does until you say
+otherwise, and its letters: a dedication is in italics and centred.
+
+The **title page** has its rows there whether an element of its kind stands
+or the type places it. **Include**: **Title printed**, which turns the title
+off, with the subtitle, the contributors and the date, and **Name as a
+heading** of the element printed, in its menu, says the same of that
+document and wins; **Anonymize the title page**; the authors, their
+affiliations, the **Editors and translators**, the date, the abstract. Then
+how the title looks, and **On a page of its own**; the subtitle is in the
+title's font and colour. An anonymous title page leaves every contributor
+out everywhere: the running head, and the properties of every file made.
+Every image, too, goes into the document, and into the preview, without
+what its file says of itself: where and when a photograph was taken and
+with what, who made a picture (see **Without its details** in *The files of
+the library*). The images of the library are not changed.
+
+An element of the kind **Title page** can have an **Arrangement** of its
+own, from its menu (see *Arrangements*): where the title page stands on a
+page of its own, it is set in its frames. The frame of the heading holds
+the title with the subtitle, and the frames of the next thing, in their
+order, the contributors, the date and the element's own text. A frame can
+hold any one of them by itself as an item: the title, the **Subtitle**, the
+author, the date. **Another
 part…** adds one of any other kind there is; a part the document has that
 the type does not suggest is listed after the others. Nothing is turned on
 or off here: to take a part away, delete its element or leave it out of the

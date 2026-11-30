@@ -107,9 +107,6 @@ format-level-remove = 最も深いレベルを外す
 
 ## タイトルと要旨。
 
-format-title-placement = タイトルの位置
-format-title-top = 最初のページの上部
-format-title-own-page = 独立したページ
 format-title-authors = 著者
 format-title-affiliations = 所属
 format-title-date = 日付

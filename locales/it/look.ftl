@@ -29,7 +29,6 @@ look-section-paragraphs = Paragrafi
 look-section-headings = Titoli
 look-section-notes = Note e citazioni
 look-section-figures = Figure e tabelle
-look-section-front = Prima pagina
 
 look-kinds-in-use = In questo documento
 look-heading-levels = Livelli dei titoli

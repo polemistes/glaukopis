@@ -169,6 +169,8 @@ pub struct LeanSection {
 pub struct LeanDocument {
     pub title: Vec<Inline>,
     pub subtitle: Option<String>,
+    /// Whether the element printed says the title is printed (record 0154).
+    pub title_printed: Option<bool>,
     pub contributors: Vec<Contributor>,
     pub date: Option<String>,
     pub keywords: Vec<String>,
@@ -270,6 +272,7 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
     let document = Document {
         title: request.document.title,
         subtitle: request.document.subtitle,
+        title_printed: request.document.title_printed,
         contributors: request.document.contributors,
         date: request.document.date,
         keywords: request.document.keywords,

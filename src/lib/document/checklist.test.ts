@@ -171,7 +171,7 @@ describe('the checklist of a document', () => {
     named.title.anonymous = false;
     const remarks = checklist(p, article, anonymous, named);
     expect(remarks.map((r) => r.kind)).toEqual(['anonymous']);
-    expect(remarks[0].text).toContain('Anonymize the front page');
+    expect(remarks[0].text).toContain('Anonymize the title page');
     named.title.anonymous = true;
     expect(checklist(p, article, anonymous, named)).toEqual([]);
     named.title.anonymous = false;

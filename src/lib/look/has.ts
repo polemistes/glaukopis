@@ -82,7 +82,6 @@ export type LookPiece =
   | 'figures:figures'
   | 'figures:tables'
   | 'figures:equations'
-  | 'front'
   | 'paragraphs:quotations';
 
 export const LOOK_PIECES: readonly LookPiece[] = [
@@ -93,7 +92,6 @@ export const LOOK_PIECES: readonly LookPiece[] = [
   'figures:figures',
   'figures:tables',
   'figures:equations',
-  'front',
   'paragraphs:quotations',
 ];
 
@@ -118,7 +116,6 @@ export function piecesShown(has: DocumentHas, also: LookAlso): Set<LookPiece> {
   when(has.figures, 'figures:figures');
   when(has.tables, 'figures:tables');
   when(has.equations, 'figures:equations');
-  when(has.titlePage, 'front');
   when(also.quotations, 'paragraphs:quotations');
   return shown;
 }

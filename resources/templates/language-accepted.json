@@ -101,9 +101,9 @@
       "indent": "1.27cm",
       "lineSpacing": 1.5
     },
+    "parts": { "title-page": { "ownPage": true } },
     "title": {
       "align": "center",
-      "placement": "own-page",
       "showAffiliations": true,
       "showDate": false,
       "size": 12

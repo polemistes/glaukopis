@@ -1197,7 +1197,7 @@ export const format: documents.DocumentFormat = {
     "case": "none",
     "italic": false,
     "keywordsLabel": "Keywords",
-    "placement": "top",
+    "printed": true,
     "showAbstract": true,
     "showAffiliations": true,
     "showAuthors": true,

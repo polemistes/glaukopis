@@ -109,7 +109,7 @@ preview-what-note = Note
 preview-what-bibliography = Bibliography
 preview-what-figure = Figure
 preview-what-table = Table
-preview-what-front = Front page
+preview-what-front = Title page
 # What the chip does, as it is told to those who cannot see it; what the line is: Quotation, Heading 1.
 preview-what-open = How “{ $what }” looks…
 # The switch at the foot of the preview, while the chips are not shown and while they are.

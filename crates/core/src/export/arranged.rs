@@ -137,15 +137,38 @@ pub(super) fn write_page(
     converter.extras.contained.set(contained);
 
     let element = holder.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
-    if elsewhere.is_none() && at.is_empty() && !things.is_empty() {
+    let laid = Laid { heading: heading_at, things: at };
+    write_frames(converter, arrangement, f, (heading, things), &laid, &element, target, p, out);
+}
+
+/// Writes the frames of a page: the name, where a frame holds the heading,
+/// and the things laid as `laid` says; the items of the header and the
+/// footer where frames hold them. In the PDF and in Typst a grid of the
+/// frames, elsewhere as `export::frames` writes them. `element` is the
+/// label of the element told where what it holds does not fit.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn write_frames(
+    converter: &Converter,
+    arrangement: &Arrangement,
+    f: &DocumentFormat,
+    (heading, things): (Vec<Value>, Vec<Vec<Value>>),
+    laid: &Laid,
+    element: &str,
+    target: Target,
+    p: &Particulars,
+    out: &mut Vec<Value>,
+) {
+    let elsewhere = frames::Way::of(target);
+    let leaves = arrangement.frame.leaves();
+    if elsewhere.is_none() && laid.things.is_empty() && !things.is_empty() {
         // No frame takes what the element holds: it is told, as what does not fit is.
         out.push(raw("typst", format!("#metadata(\"{element}\") <{}>", crate::formats::typst::TOO_MUCH)));
     }
     let mut held: Vec<Vec<Value>> = vec![Vec::new(); leaves.len()];
-    if let Some(h) = heading_at {
+    if let Some(h) = laid.heading {
         held[h].extend(heading);
     }
-    for (thing, frame) in things.into_iter().zip(at.iter().copied().chain(std::iter::repeat(usize::MAX))) {
+    for (thing, frame) in things.into_iter().zip(laid.things.iter().copied().chain(std::iter::repeat(usize::MAX))) {
         if let Some(into) = held.get_mut(frame) {
             into.extend(thing);
         }
@@ -187,7 +210,7 @@ pub(super) fn write_page(
     };
     out.push(raw("typst", open));
     let mut next = held.into_iter();
-    frame(&arrangement.frame, &mut next, fixed, &gap, &element, out);
+    frame(&arrangement.frame, &mut next, fixed, &gap, element, out);
     out.push(raw("typst", close));
 }
 

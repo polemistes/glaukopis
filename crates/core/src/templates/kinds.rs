@@ -288,21 +288,27 @@ pub struct PartInfo {
     pub look: Resolved,
 }
 
+/// What is known of a kind of the catalogue where the text of its
+/// elements is written. The page of its own of the title page is that of
+/// the title page the core makes (`DocumentFormat::title_own_page`), after
+/// which the text of its element follows as before (ADR 0154).
+fn info(f: &DocumentFormat, e: &Entry) -> PartInfo {
+    let mut look = resolve(f, e.id);
+    if e.id == "title-page" {
+        look.own_page = false;
+    }
+    PartInfo { style: e.style.to_owned(), look }
+}
+
 /// Every kind of the catalogue, with what is known of it under the layout.
 pub fn table(f: &DocumentFormat) -> HashMap<String, PartInfo> {
-    catalogue()
-        .iter()
-        .map(|e| (e.id.to_owned(), PartInfo { style: e.style.to_owned(), look: resolve(f, e.id) }))
-        .collect()
+    catalogue().iter().map(|e| (e.id.to_owned(), info(f, e))).collect()
 }
 
 /// The kinds in a steady order, the catalogue's, each with what is known of
 /// it: for the styles of Word and Writer, and the rules of the other targets.
 pub fn styled(f: &DocumentFormat) -> Vec<(String, PartInfo)> {
-    catalogue()
-        .iter()
-        .map(|e| (e.id.to_owned(), PartInfo { style: e.style.to_owned(), look: resolve(f, e.id) }))
-        .collect()
+    catalogue().iter().map(|e| (e.id.to_owned(), info(f, e))).collect()
 }
 
 /// The looks of the layout's table, kept within bounds.

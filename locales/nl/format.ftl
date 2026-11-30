@@ -79,9 +79,6 @@ format-level-remove = Het diepste verwijderen
 
 ## The title and the abstract.
 
-format-title-placement = De titel staat
-format-title-top = Bovenaan de eerste pagina
-format-title-own-page = Op een eigen pagina
 format-title-authors = Auteurs
 format-title-affiliations = Hun instellingen
 format-title-date = Datum

@@ -117,7 +117,7 @@ describe('where Look opens', () => {
     expect(lookFor('bibliography')).toEqual({ section: 'notes', at: 'bibliography' });
     expect(lookFor('figure')).toEqual({ section: 'figures' });
     expect(lookFor('table')).toEqual({ section: 'figures' });
-    expect(lookFor('front')).toEqual({ section: 'front' });
+    expect(lookFor('front')).toEqual({ section: 'contents', part: 'title-page' });
     expect(lookFor('text')).toEqual({ section: 'type' });
   });
 

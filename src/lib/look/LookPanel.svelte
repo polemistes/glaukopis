@@ -90,6 +90,7 @@
   import { PAPERS } from './papers';
   import ArrangementSection from './ArrangementSection.svelte';
   import ContentsSection from './ContentsSection.svelte';
+  import { partSpec } from '$lib/project/parts';
   import LookHead from './LookHead.svelte';
   import { changesOf, resetDocument, saveToType } from './to-type';
   import TypeSection from './TypeSection.svelte';
@@ -574,6 +575,11 @@
       if (d) d.open = true;
       target = d;
     }
+    if (!target && safe(wanted.part)) {
+      const d = f.querySelector<HTMLDetailsElement>(`details[data-part-look="${wanted.part}"]`);
+      if (d) d.open = true;
+      target = d;
+    }
     if (!target && safe(wanted.at)) target = f.querySelector(`[data-at="${wanted.at}"]`);
     if (!target && wanted.section) target = f.querySelector(`.part[data-part="${wanted.section}"]`);
     if (!target) return;
@@ -642,7 +648,6 @@
     numbers: t('look-section-line-numbers'),
     notes: t('look-section-notes'),
     figures: t('look-section-figures'),
-    front: t('look-section-front'),
     contents: t('look-section-type-parts'),
     'document-type': t('look-section-document-type'),
   });
@@ -825,6 +830,7 @@
   const ITEMS: MarginItem['kind'][] = [
     'page-number',
     'title',
+    'subtitle',
     'author',
     'editor',
     'translator',
@@ -1181,6 +1187,7 @@
   // over these rows; then what the title page shows; then how it is set.
   const titleRows: Row<F>[] = $derived([
     { subheading: t('format-title-include'), at: 'title-shown' },
+    toggle(t('format-title-printed'), 'title.printed'),
     toggle(t('format-title-anonymize'), 'title.anonymous'),
     toggle(t('format-title-authors'), 'title.showAuthors', { when: named }),
     toggle(t('format-title-affiliations'), 'title.showAffiliations', { when: named }),
@@ -1190,10 +1197,6 @@
     text(t('format-title-abstract-label'), 'title.abstractLabel', { when: withAbstract }),
     text(t('format-title-keywords-label'), 'title.keywordsLabel', { when: withAbstract }),
     { subheading: t('format-title-formatting'), at: 'title-how' },
-    chosen(t('format-title-placement'), 'title.placement', [
-      ['top', t('format-title-top')],
-      ['own-page', t('format-title-own-page')],
-    ]),
     ...lookRows<F>(
       'paragraph',
       { get: (f) => f.title, set: (f, key, value) => setLook(f.title, key, value) },
@@ -1294,9 +1297,33 @@
     if (!Object.keys(parts).length) delete f.parts;
   }
 
-  /** The rows of the one form of a kind of part. */
+  /** Whether a kind of part has a page of its own where nothing is said: as the kinds it is based on have it. */
+  function ownPageOf(id: string): boolean {
+    for (let at: string | null | undefined = id, n = 0; at && n < 8; n++) {
+      if (at === 'own-page') return true;
+      at = partSpec(at)?.basedOn;
+    }
+    return false;
+  }
+
+  /**
+   * The rows of a kind of part: whether it has a page of its own, then the
+   * one form; of the title page first what it shows and whether the title
+   * is printed, which were Look's part *Front page* (record 0154).
+   */
   function partRows(id: string): Row<F>[] {
-    return lookRows<F>(
+    const ownPage = toggle(
+      t('format-part-own-page'),
+      {
+        get: (f) => f.parts?.[id]?.ownPage ?? ownPageOf(id),
+        set: (f, on) => {
+          const parts = (f.parts ??= {});
+          (parts[id] ??= {}).ownPage = on;
+        },
+      },
+      { path: `parts.${id}.ownPage` },
+    );
+    const form = lookRows<F>(
       'paragraph',
       { get: (f) => f.parts?.[id], set: (f, key, value) => setPartLook(f, id, key, value) },
       {
@@ -1307,6 +1334,7 @@
         path: (key) => `parts.${id}.${key}`,
       },
     );
+    return id === 'title-page' ? [...titleRows, ownPage] : [ownPage, ...form];
   }
 
   /** The measures of the one form the notes and the entries of the bibliography have: their letters and the spacing of their lines. */
@@ -1750,7 +1778,7 @@
       ['numbers', numbersRows],
       ['notes', [...noteRows, ...bibliographyRows]],
       ['figures', [...tableRows, ...equationRows]],
-      ['front', titleRows],
+      ['contents', titleRows],
     ];
     return parts.map(([key, rows]) => ({ key, rows: found(rows) })).filter((p) => p.rows.length);
   });
@@ -2302,13 +2330,6 @@
               <h4 data-at="equations">{t('format-equations')}</h4>
               <Settings target={f} rows={equationRows} {from} />
             {/if}
-          </section>
-        {/if}
-
-        {#if shown.part('front')}
-          <section class="part" data-part="front">
-            <h3>{sectionWords.front}</h3>
-            <Settings target={f} rows={titleRows} {from} />
           </section>
         {/if}
 
