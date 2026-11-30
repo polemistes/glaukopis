@@ -2787,3 +2787,25 @@ and answered:
   own; the elements directly under the document are pages, all of them. A
   stack dropped in from Snippets is one page. (As recommended: "Holders are
   pages". It refines decision 6 of 2026-11-25 and decision 18 of the plan.)
+
+## 2026-11-30 — what was made several times, and the presentation, asked
+
+Stage 15 of the plan (what was made several times) asks first, and the owner
+was asked the questions of stage 16 with it, before leaving for a while with
+the word that both be built once stage 14 was done. Chosen by the options
+put:
+
+- **All four of stage 15**: columns become arrangements whose text runs from
+  frame to frame; the header and the footer are shown and set as frames
+  that stand on every page; the title page is an arrangement of an element
+  of the kind *Title page*, and *Front page* leaves Look (Anonymize stays);
+  two texts side by side and a row of figures stay blocks of the text, set
+  by the same machinery.
+- **Where a document has no element of the kind *Title page***, the title
+  stands at the top of the first page, as today, "but it can be turned
+  off". (The owner thought this was built in stage 14; what stage 14 built
+  is whether an element's name is printed, which the core did not apply to
+  the title: the switch is built in stage 15, in the same two places.)
+- **A presentation's page is 16:9** (4:3 to be chosen in Look).
+- **A presentation begins with its title on a page of its own** (the title,
+  the subtitle, the author, the date), before the first element.

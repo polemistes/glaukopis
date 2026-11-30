@@ -487,7 +487,7 @@ Asked when each stage is begun; none stands in the way of the stages before it.
 5. **Stage 9**: one question, all or nothing, *does not follow* unless chosen (proposal 12)?
 6. **Stage 10**: no look and no reference style chosen by itself, *Look as in…* in their place (proposal 15); and the plain document yours to change, in the place of the default look and style (proposal 16)? *Answered 2026-11-30: yes to both, and nothing converted.*
 7. **Stage 14**: the word for a box of a page, in English and Bokmål (proposal 24); and a name printed only where a box holds the heading (proposal 22)? *Answered 2026-11-30: a frame (ramme), the whole an arrangement (sideinndeling); whether a name is printed is a setting of every element, by level in Look and on the element; no frame for the heading, no name on that page; where each element begins a page, an element with nothing under it stands on the page of the one it is under.*
-8. **Stage 15**: which of the four are done.
+8. **Stage 15**: which of the four are done. *Answered 2026-11-30: all four; where there is no element of the kind Title page the title stands at the top and can be turned off; the presentation 16:9, beginning with its title on a page of its own.*
 9. **Stage 19**: what the app takes of its home (proposal 26); whether it is offered in Share beside *Glaukopis snippets*; Tesseract4Android as a dependency.
 
 ## What holds throughout
