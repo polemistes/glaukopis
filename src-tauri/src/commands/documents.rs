@@ -1,6 +1,6 @@
 //! Commands for preview and export, reference styles and document formats.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -13,7 +13,7 @@ use glaukopis_core::document::{
 };
 use glaukopis_core::export::{self, Context, ExportOptions, Exported, Page, Preview, Request, Target, Tools};
 use glaukopis_core::formats::DocumentFormat;
-use glaukopis_core::formats::kinds::{self, KindLook};
+use glaukopis_core::formats::looks;
 use glaukopis_core::styles::{Found, StyleSummary};
 use glaukopis_core::templates::{Output, Template};
 
@@ -81,11 +81,12 @@ pub fn styles_delete(state: State<'_, AppState>, id: String) -> CommandResult<()
 }
 
 /// The look of every kind as a format resolves it, with the writer's own
-/// kinds: what the layout editor shows beside each kind (ADR 0040).
+/// kinds, and of every thing printed: what Look shows each measure that
+/// says nothing as (ADR 0040, stage 11 of the plan of a general writing program).
 #[tauri::command(async)]
-pub fn format_kind_looks(mut format: DocumentFormat, own: Vec<OwnKind>) -> CommandResult<BTreeMap<String, KindLook>> {
+pub fn format_looks(mut format: DocumentFormat, own: Vec<OwnKind>) -> CommandResult<looks::Looks> {
     format.sanitise();
-    Ok(kinds::looks(&format, &own))
+    Ok(looks::all(&format, &own))
 }
 
 // ---- documents ----

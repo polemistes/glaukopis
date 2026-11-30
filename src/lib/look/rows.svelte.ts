@@ -92,6 +92,12 @@ export function lookRows<T>(
     path?: (key: keyof Look) => string;
     /** The fonts to choose among; the font is not offered without them. */
     fonts?: FontGroup[];
+    /** The measures a thing can have, in the order of the form; every one where nothing is said. */
+    only?: readonly (keyof Look)[];
+    /** When a measure's row is shown, where it is not always. */
+    when?: Partial<Record<keyof Look, (target: T) => boolean>>;
+    /** What a measure that says nothing is as: the text, for a thing printed; the base, for a kind. */
+    base?: 'text';
   } = {},
 ): Row<T>[] {
   const { text, number, choice, length: measure, font, colour } = rowsOf<T>();
@@ -99,10 +105,15 @@ export function lookRows<T>(
   const { resolved } = options;
   /** A row's words of help, where the rows say them. */
   const help = (words: string) => (options.hints === false ? undefined : words);
-  const asBase = t('format-as-the-base');
+  const asText = options.base === 'text';
+  const asBase = asText ? t('format-as-the-text') : t('format-as-the-base');
   /** "As the base (…)", with what the base comes to, where that is known. */
   const asBaseIs = (value: string | undefined) =>
-    value === undefined ? asBase : t('format-as-the-base-is', { value });
+    value === undefined
+      ? asBase
+      : asText
+        ? t('format-as-the-text-is', { value })
+        : t('format-as-the-base-is', { value });
   const get = (target: T, key: keyof Look) => reach.get(target)?.[key];
 
   /** As the base, yes, or no. */
@@ -188,74 +199,102 @@ export function lookRows<T>(
     },
   );
   const monospace = yesNo(t('format-equal-width'), 'monospace', help(t('format-equal-width-hint')));
-  const letterRows: Row<T>[] = [
-    ...(options.fonts
-      ? [
-          font(
-            t('format-typeface'),
-            {
-              get: (target) => String(get(target, 'font') ?? ''),
-              set: (target, value) => reach.set(target, 'font', value || undefined),
-            },
-            options.fonts,
-            { blank: asBaseIs(resolved?.font || undefined), ...path('font') },
-          ),
-        ]
-      : []),
-    colour(
-      t('format-colour'),
-      {
-        get: (target) => String(get(target, 'colour') ?? ''),
-        set: (target, value) => reach.set(target, 'colour', value || undefined),
-      },
-      {
-        blank: asBaseIs(resolved?.colour ? colourWords(resolved.colour) : undefined),
-        shown: resolved?.colour || undefined,
-        ...path('colour'),
-      },
-    ),
-  ];
+  const fontRow = options.fonts
+    ? font(
+        t('format-typeface'),
+        {
+          get: (target) => String(get(target, 'font') ?? ''),
+          set: (target, value) => reach.set(target, 'font', value || undefined),
+        },
+        options.fonts,
+        { blank: asBaseIs(resolved?.font || undefined), ...path('font') },
+      )
+    : null;
+  const colourRow = colour(
+    t('format-colour'),
+    {
+      get: (target) => String(get(target, 'colour') ?? ''),
+      set: (target, value) => reach.set(target, 'colour', value || undefined),
+    },
+    {
+      blank: asBaseIs(resolved?.colour ? colourWords(resolved.colour) : undefined),
+      shown: resolved?.colour || undefined,
+      ...path('colour'),
+    },
+  );
+  const sign = options.sign
+    ? text(
+        t('format-break-text'),
+        {
+          get: (target) => String(get(target, 'text') ?? ''),
+          set: (target, value) => reach.set(target, 'text', value || undefined),
+        },
+        {
+          hint: help(t('format-break-text-hint')),
+          placeholder: resolved?.text || asBase,
+          literal: true,
+          ...path('text'),
+        },
+      )
+    : null;
 
-  if (family === 'words') return [...letterRows, italic, bold, underline, letters, monospace, size];
-  return [
-    ...letterRows,
-    italic,
-    bold,
-    underline,
-    letters,
-    oneOf(t('format-alignment'), 'align', [
-      ['left', t('format-align-left')],
-      ['center', t('format-align-center')],
-      ['right', t('format-align-right')],
-      ['justified', t('format-align-justified')],
-    ]),
-    length(t('format-indent-left'), 'indentLeft'),
-    length(t('format-indent-right'), 'indentRight'),
-    length(t('format-first-line'), 'firstLine', help(t('format-first-line-hint'))),
-    length(t('format-space-before'), 'spaceBefore'),
-    length(t('format-space-after'), 'spaceAfter'),
-    size,
-    monospace,
-    yesNo(t('format-keep-with-next'), 'keepWithNext', help(t('format-keep-with-next-hint'))),
-    yesNo(t('format-new-page'), 'newPage'),
-    ...(options.sign
+  /** Every row, by the measure it sets, in the order of the form. */
+  const keyed: [keyof Look, Row<T> | null][] =
+    family === 'words'
       ? [
-          text(
-            t('format-break-text'),
-            {
-              get: (target) => String(get(target, 'text') ?? ''),
-              set: (target, value) => reach.set(target, 'text', value || undefined),
-            },
-            {
-              hint: help(t('format-break-text-hint')),
-              placeholder: resolved?.text || asBase,
-              literal: true,
-              ...path('text'),
-            },
-          ),
+          ['font', fontRow],
+          ['colour', colourRow],
+          ['italic', italic],
+          ['bold', bold],
+          ['underline', underline],
+          ['case', letters],
+          ['monospace', monospace],
+          ['size', size],
         ]
-      : []),
-  ];
+      : [
+          ['font', fontRow],
+          ['colour', colourRow],
+          ['italic', italic],
+          ['bold', bold],
+          ['underline', underline],
+          ['case', letters],
+          [
+            'align',
+            oneOf(t('format-alignment'), 'align', [
+              ['left', t('format-align-left')],
+              ['center', t('format-align-center')],
+              ['right', t('format-align-right')],
+              ['justified', t('format-align-justified')],
+            ]),
+          ],
+          ['indentLeft', length(t('format-indent-left'), 'indentLeft')],
+          ['indentRight', length(t('format-indent-right'), 'indentRight')],
+          [
+            'firstLine',
+            length(t('format-first-line'), 'firstLine', help(t('format-first-line-hint'))),
+          ],
+          ['spaceBefore', length(t('format-space-before'), 'spaceBefore')],
+          ['spaceAfter', length(t('format-space-after'), 'spaceAfter')],
+          ['size', size],
+          ['monospace', monospace],
+          [
+            'keepWithNext',
+            yesNo(
+              t('format-keep-with-next'),
+              'keepWithNext',
+              help(t('format-keep-with-next-hint')),
+            ),
+          ],
+          ['newPage', yesNo(t('format-new-page'), 'newPage')],
+          ['text', sign],
+        ];
+  const out: Row<T>[] = [];
+  for (const [key, row] of keyed) {
+    if (!row || (options.only && !options.only.includes(key))) continue;
+    const when = options.when?.[key];
+    out.push(when ? ({ ...row, when } as Row<T>) : row);
+  }
+  return out;
 }
 
 /** A colour in words: the name of a plain one, else its digits. */

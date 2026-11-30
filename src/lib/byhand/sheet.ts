@@ -14,7 +14,7 @@
  */
 
 import type { DocumentFormat } from '$lib/api/documents';
-import { fontOf, lengthOf, pointsOf } from './hand';
+import { colourOf, fontOf, lengthOf, pointsOf } from './hand';
 
 /** A length of a layout in points; nought where it says none. */
 const points = (length: string | undefined): number => {
@@ -105,6 +105,11 @@ function headings(
       `${name}-before: ${round(Math.max(0, over - held))}`,
       `${name}-after: ${round(Math.max(0, under - held))}`,
     );
+    // A font and a colour of its own, where the level says them.
+    const family = h.font ? fontOf(h.font) : null;
+    if (family) said.push(`${name}-font: "${family}", var(--font-editor, var(--font-text))`);
+    const colour = h.colour ? colourOf(h.colour) : null;
+    if (colour) said.push(`${name}-colour: ${colour}`);
   }
   return said;
 }

@@ -149,6 +149,7 @@ format-kind-resolved-failed = How it will stand could not be worked out: { $reas
 format-as-the-base = As the base
 # "As the base", with what the base comes to: "As the base (Yes)", "As the base (11 pt)".
 format-as-the-base-is = As the base ({ $value })
+format-as-the-text-is = As the text ({ $value })
 # In an empty field for a size, in the place of its number.
 format-as-the-base-blank = as the base
 format-yes = Yes

@@ -241,21 +241,23 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
     let _ = writeln!(h, "\\usepackage{{titlesec}}");
     for (i, command) in ["section", "subsection", "subsubsection", "paragraph", "subparagraph"].iter().enumerate() {
         let level = f.heading(i + 1);
+        let look = crate::formats::looks::heading(f, i + 1);
         let numbered = f.headings.plain_numbering();
         let label = if numbered { format!("\\the{command}") } else { String::new() };
         let sep = if numbered { "0.6em" } else { "0pt" };
-        let upper = if level.case == Case::Upper { "\\MakeUppercase" } else { "" };
+        let upper = if look.case == Case::Upper { "\\MakeUppercase" } else { "" };
         let _ = writeln!(
             h,
-            "\\titleformat{{\\{command}}}[block]{{{}}}{{{label}}}{{{sep}}}{{{upper}}}",
-            font_command(level.size, level.bold, level.italic, level.case, level.align),
+            "\\titleformat{{\\{command}}}[block]{{{}{}}}{{{label}}}{{{sep}}}{{{upper}}}",
+            font_command(look.size, look.bold, look.italic, look.case, look.align),
+            letters(&look, &f.font.family, f.font.colour.as_deref().unwrap_or("")),
         );
         let _ = writeln!(
             h,
             "\\titlespacing*{{\\{command}}}{{{}}}{{{}}}{{{}}}",
             if level.indent { f.text.indent.to_string() } else { "0pt".into() },
-            level.space_before,
-            level.space_after
+            look.space_before,
+            look.space_after
         );
     }
 
@@ -730,6 +732,18 @@ mod tests {
         let said = "Error producing PDF.\n! Package babel Error: Unknown option 'norsk'. Either you misspelled it\n(babel)                or the language definition file norsk.ldf\n(babel)                was not found.";
         assert!(lacks_language(said));
         assert!(!lacks_language("! LaTeX Error: File `fontspec.sty' not found."));
+    }
+
+    #[test]
+    fn a_heading_in_another_font_and_colour_than_the_text() {
+        let mut f = DocumentFormat::default();
+        f.headings.levels[0].look.font = Some("EB Garamond".into());
+        f.headings.levels[0].look.colour = Some("#2060a0".into());
+        let header = settings(&f, &[], &Particulars::default()).header;
+        let section = header.lines().find(|l| l.starts_with("\\titleformat{\\section}")).unwrap();
+        assert!(section.contains("\\fontspec{EB Garamond}") && section.contains("\\color[HTML]{2060A0}"), "{section}");
+        let sub = header.lines().find(|l| l.starts_with("\\titleformat{\\subsection}")).unwrap();
+        assert!(!sub.contains("\\color"), "{sub}");
     }
 
     #[test]

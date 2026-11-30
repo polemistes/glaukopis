@@ -274,6 +274,7 @@ fn language(tag: Option<&str>) -> (String, Option<String>) {
 }
 
 fn heading_rule(out: &mut String, level: usize, h: &HeadingLevel, format: &DocumentFormat) {
+    let look = super::looks::heading(format, level);
     let indent = if h.indent { format.text.indent.to_string() } else { "0pt".into() };
     // A level not numbered under a numbering function is given no number, nor the room after one.
     let number = if format.headings.numbered {
@@ -281,26 +282,29 @@ fn heading_rule(out: &mut String, level: usize, h: &HeadingLevel, format: &Docum
     } else {
         ""
     };
+    let body = cased(look.case, family_of(&look, format), "it.body");
     let _ = writeln!(
         out,
         "#show heading.where(level: {level}): it => {{
-  set text(size: {size}, weight: {weight}, style: {style})
-  set par(first-line-indent: 0pt, leading: {leading}, justify: false)
+  set text(size: {size}, weight: {weight}, style: {style}{letters})
+  set par(first-line-indent: 0pt, leading: {leading}, justify: {justify})
   set align({align})
   block(above: {above}, below: {below} + {extra}, sticky: true, inset: (left: {indent}), {{ {number}{body} }})
 }}",
-        size = pt(h.size),
-        weight = if h.bold { "\"bold\"" } else { "\"regular\"" },
-        style = if h.italic { "\"italic\"" } else { "\"normal\"" },
-        leading = leading(1.0),
-        align = align(h.align),
-        above = h.space_before,
-        below = h.space_after,
+        size = pt(look.size),
+        weight = if look.bold { "\"bold\"" } else { "\"regular\"" },
+        style = if look.italic { "\"italic\"" } else { "\"normal\"" },
+        letters = letters(&look, format),
+        leading = leading(look.line_spacing),
+        justify = look.align == Align::Justified,
+        align = align(look.align),
+        above = look.space_before,
+        below = look.space_after,
         // A word processor puts the room that wide line spacing asks for above
         // each line: so the text below a heading stands further from it than
         // the space after the heading alone.
         extra = pt(((format.text.line_spacing - 1.0) * 1.2 * format.font.size).max(0.0)),
-        body = cased(h.case, &format.font.family, "it.body"),
+        body = if look.underline { format!("underline({body})") } else { body },
     );
 }
 
@@ -1145,6 +1149,21 @@ mod tests {
     }
 
     #[test]
+    fn a_heading_in_another_font_and_colour_than_the_text() {
+        let mut f = DocumentFormat::default();
+        f.headings.levels[0].look.font = Some("EB Garamond".into());
+        f.headings.levels[0].look.colour = Some("#2060a0".into());
+        let out = rules(&f, &Particulars::default());
+        let rule = |level: u8| {
+            let at = out.find(&format!("#show heading.where(level: {level}): it => {{\n  set text")).unwrap();
+            out[at..at + out[at..].find("\n}").unwrap()].to_owned()
+        };
+        assert!(rule(1).contains("font: (\"EB Garamond\","), "{}", rule(1));
+        assert!(rule(1).contains("fill: rgb(\"#2060a0\")"), "{}", rule(1));
+        assert!(!rule(2).contains("fill:") && !rule(2).contains("font:"), "{}", rule(2));
+    }
+
+    #[test]
     fn a_kind_in_a_font_and_a_colour_of_its_own() {
         let mut f = DocumentFormat::default();
         let said =
@@ -1294,7 +1313,7 @@ mod tests {
             // Wherever small capitals are asked for: a kind, a heading, the title, the running head.
             let mut f = DocumentFormat { name: "Test".into(), ..Default::default() };
             f.font.family = MONOSPACE.into();
-            f.headings.levels[0].case = Case::Smallcaps;
+            f.headings.levels[0].look.case = Some(Case::Smallcaps);
             f.title.case = Case::Smallcaps;
             f.header = Margin {
                 shown: true,

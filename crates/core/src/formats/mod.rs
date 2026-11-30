@@ -6,6 +6,7 @@
 
 pub mod kinds;
 pub mod length;
+pub mod looks;
 pub mod typst;
 
 use std::collections::BTreeMap;
@@ -196,15 +197,16 @@ pub enum Case {
     Smallcaps,
 }
 
+/// A level of heading: how it looks, in the one form (`looks::heading`),
+/// and what is its own: where it begins, how it is numbered and counted,
+/// whether it runs into the text and is indented as a paragraph is.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct HeadingLevel {
-    /// In points.
-    pub size: f32,
-    pub bold: bool,
-    pub italic: bool,
-    pub align: Align,
-    pub case: Case,
+    /// How it looks: its font, colour, size, letters, alignment and the
+    /// space about it, as a kind of paragraph says them.
+    #[serde(flatten)]
+    pub look: kinds::Look,
     /// The heading begins the paragraph that follows it, and ends with a full stop.
     pub run_in: bool,
     /// Indented as a paragraph is.
@@ -217,12 +219,6 @@ pub struct HeadingLevel {
     /// How the level is counted (ADR 0078): begun anew under each heading
     /// of the level above, or on through the document.
     pub counted: Counted,
-    pub space_before: Length,
-    pub space_after: Length,
-    /// The switch the level had before it had `begins`, read from layouts
-    /// written then; never written.
-    #[serde(default, skip_serializing)]
-    pub new_page: Option<bool>,
 }
 
 impl HeadingLevel {
@@ -275,20 +271,33 @@ pub enum Counted {
 impl Default for HeadingLevel {
     fn default() -> Self {
         HeadingLevel {
-            size: 12.0,
-            bold: true,
-            italic: false,
-            align: Align::Left,
-            case: Case::None,
+            look: kinds::Look {
+                size: Some(12.0),
+                bold: Some(true),
+                italic: Some(false),
+                align: Some(Align::Left),
+                case: Some(Case::None),
+                space_before: Some(Length::pt(24.0)),
+                space_after: Some(Length::pt(12.0)),
+                ..kinds::Look::default()
+            },
             run_in: false,
             indent: false,
             begins: Begins::Text,
             numbering: LevelNumbering::AsAbove,
             counted: Counted::Under,
-            space_before: Length::pt(24.0),
-            space_after: Length::pt(12.0),
-            new_page: None,
         }
+    }
+}
+
+impl HeadingLevel {
+    /// A level of the given size, bold or not, italic or not.
+    fn sized(size: f32, bold: bool, italic: bool) -> Self {
+        let mut level = HeadingLevel::default();
+        level.look.size = Some(size);
+        level.look.bold = Some(bold);
+        level.look.italic = Some(italic);
+        level
     }
 }
 
@@ -305,9 +314,9 @@ impl Default for Headings {
         Headings {
             numbered: false,
             levels: vec![
-                HeadingLevel { size: 14.0, ..Default::default() },
-                HeadingLevel { size: 12.0, ..Default::default() },
-                HeadingLevel { size: 12.0, bold: false, italic: true, ..Default::default() },
+                HeadingLevel::sized(14.0, true, false),
+                HeadingLevel::sized(12.0, true, false),
+                HeadingLevel::sized(12.0, false, true),
             ],
         }
     }
@@ -1192,14 +1201,6 @@ impl DocumentFormat {
             }
             None => {}
         }
-        for l in &mut self.headings.levels {
-            if let Some(old) = l.new_page.take()
-                && l.begins == Begins::Text
-                && old
-            {
-                l.begins = Begins::Page;
-            }
-        }
     }
 
     /// Where the number of the page stands: the footer where it holds it, else the header where that does.
@@ -1288,7 +1289,10 @@ impl DocumentFormat {
             self.figures.placeholder = Figures::default().placeholder;
         }
         for l in &mut self.headings.levels {
-            clamp(&mut l.size, 6.0, 72.0, 12.0);
+            l.look.sanitise();
+            if l.look.size.is_some_and(|s| s < 6.0) {
+                l.look.size = Some(6.0);
+            }
         }
         for m in [&mut self.header, &mut self.footer] {
             clamp(&mut m.size, 0.0, 36.0, 0.0);
@@ -1490,8 +1494,7 @@ mod tests {
     #[test]
     fn a_layout_in_the_old_shape_reads_as_the_new() {
         let old = r#"{"pageNumbers": {"show": true, "position": "top-right", "firstPage": false},
-                      "runningHead": {"content": "author-title", "align": "right", "case": "upper"},
-                      "headings": {"levels": [{"size": 14, "newPage": true}, {"size": 12}]}}"#;
+                      "runningHead": {"content": "author-title", "align": "right", "case": "upper"}}"#;
         let mut f: DocumentFormat = serde_json::from_str(old).unwrap();
         f.sanitise();
         let header = Margin {
@@ -1505,13 +1508,10 @@ mod tests {
         assert_eq!(f.header, header);
         assert_eq!(f.footer, Margin { first_page: false, ..Default::default() });
         assert!(!f.footer.shown);
-        assert_eq!(f.headings.levels[0].begins, Begins::Page);
-        assert_eq!(f.headings.levels[1].begins, Begins::Text);
         let written = serde_json::to_value(&f).unwrap();
         for old in ["pageNumbers", "runningHead"] {
             assert!(written.get(old).is_none(), "{old} is not written");
         }
-        assert!(written["headings"]["levels"][0].get("newPage").is_none());
         assert_eq!(written["header"]["right"][2], serde_json::json!({"kind": "page-number"}));
         // Read again, it is the same.
         let mut again: DocumentFormat = serde_json::from_value(written).unwrap();

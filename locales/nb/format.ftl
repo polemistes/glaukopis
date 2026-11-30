@@ -142,6 +142,7 @@ format-kind-resolved = Slik det blir: { $look }
 format-kind-resolved-nothing = Slik det blir: som teksten rundt
 format-kind-resolved-failed = Hvordan det blir, lot seg ikke regne ut: { $reason }
 format-as-the-base-is = Som grunnlaget ({ $value })
+format-as-the-text-is = Som teksten ({ $value })
 format-kind-based-on = bygger på { $base }
 format-as-the-base = Som grunnlaget
 # I et tomt felt for en størrelse, der tallet ellers står.

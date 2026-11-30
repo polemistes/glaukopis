@@ -1728,6 +1728,8 @@ span.math.selected {
    and a heading there is bold and somewhat larger. What is set by hand of
    the paragraph is laid over it, as over any. */
 .prose .rich p[data-heading]:not([data-kind]) {
+  font-family: var(--sheet-h1-font, inherit);
+  color: var(--sheet-h1-colour, inherit);
   font-size: calc(var(--sheet-point) * var(--sheet-h1-size, 15.4));
   font-weight: var(--sheet-h1-weight, 700);
   font-style: var(--sheet-h1-style, normal);
@@ -1740,6 +1742,8 @@ span.math.selected {
   padding-bottom: calc(var(--sheet-point) * var(--sheet-h1-after, 2));
 }
 .prose .rich p[data-heading='2']:not([data-kind]) {
+  font-family: var(--sheet-h2-font, inherit);
+  color: var(--sheet-h2-colour, inherit);
   font-size: calc(var(--sheet-point) * var(--sheet-h2-size, 12.65));
   font-weight: var(--sheet-h2-weight, 700);
   font-style: var(--sheet-h2-style, normal);

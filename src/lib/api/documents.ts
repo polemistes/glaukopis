@@ -63,20 +63,14 @@ export type Counted = 'under' | 'through';
 /** How the pages are numbered. */
 export type NumberStyle = 'arabic' | 'roman' | 'roman-lower' | 'letters' | 'letters-lower';
 
-export interface HeadingLevel {
-  size: number;
-  bold: boolean;
-  italic: boolean;
-  align: Align;
-  case: Case;
+/** A level of heading: how it looks, in the one form, and what is its own. */
+export interface HeadingLevel extends Look {
   runIn: boolean;
   /** Where the heading begins: a chapter of a book on a new page. */
   begins: Begins;
   numbering: LevelNumbering;
   counted: Counted;
   indent: boolean;
-  spaceBefore: string;
-  spaceAfter: string;
 }
 
 /** What stands in a place of the header or the footer (ADR 0057). */
@@ -602,8 +596,15 @@ export const styleWritten = (
 ) => call<string>('style_written', { style, references, citation, language: language ?? null });
 
 /** The look of every kind as the format resolves it, with the writer's own kinds. */
-export const formatKindLooks = (format: DocumentFormat, own: OwnKind[]) =>
-  call<KindLooks>('format_kind_looks', { format, own });
+/** How every kind and every thing printed looks, as the core resolves it: what Look shows a measure that says nothing as. */
+export interface FormatLooks {
+  kinds: KindLooks;
+  /** By name: `heading-1` and on. */
+  things: Record<string, ResolvedLook>;
+}
+
+export const formatLooks = (format: DocumentFormat, own: OwnKind[]) =>
+  call<FormatLooks>('format_looks', { format, own });
 
 /**
  * The pages of a document: how many there are, and those that are asked

@@ -308,18 +308,29 @@ fn heading_styles(f: &DocumentFormat, body_line: i32) -> String {
     let mut out = String::new();
     for level in 1..=9usize {
         let h: HeadingLevel = f.heading(level);
+        let look = crate::formats::looks::heading(f, level);
         let p = Para {
-            before: h.space_before.twips(),
-            after: h.space_after.twips(),
-            line: Some(line(1.0).max(body_line.min(line(1.15)))),
-            align: Some(if h.align == Align::Justified { Align::Left } else { h.align }),
+            before: look.space_before.twips(),
+            after: look.space_after.twips(),
+            // Where the level says nothing of it, single, or a little more where the text is set wide, as Word's own headings are.
+            line: Some(match h.look.line_spacing {
+                Some(spacing) => line(spacing),
+                None => line(1.0).max(body_line.min(line(1.15))),
+            }),
+            align: Some(look.align),
             left: if h.indent { f.text.indent.twips() } else { 0 },
             keep_next: true,
             outline: Some(level - 1),
             ..Default::default()
         };
-        let r =
-            Run { size: Some(h.size), bold: Some(h.bold), italic: Some(h.italic), case: h.case, ..Default::default() };
+        let r = Run {
+            size: Some(look.size),
+            bold: Some(look.bold),
+            italic: Some(look.italic),
+            case: look.case,
+            underline: look.underline.then_some(true),
+            ..Run::letters(&look, f)
+        };
         out.push_str(&paragraph_style(
             &format!("Heading{level}"),
             &format!("heading {level}"),
@@ -1173,13 +1184,14 @@ fn odt_text_of(look: &Resolved, whole: bool, f: &DocumentFormat) -> String {
     let said = |v: bool| if whole { Some(v) } else { v.then_some(true) };
     let mut s = odt_text((look.size > 0.0).then_some(look.size), said(look.bold), said(look.italic), look.case);
     if look.underline {
-        s.push_str(
-            "style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"font-color\" ",
-        );
+        s.push_str(UNDERLINED);
     }
     s.push_str(&odt_letters(look, f));
     s
 }
+
+/// Underlined, in Writer.
+const UNDERLINED: &str = "style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"font-color\" ";
 
 /// The font and the colour of a look, where they are not the text's: a
 /// font named is declared by `declare_fonts` when the styles are done.
@@ -1400,8 +1412,14 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
     });
     for level in 1..=6usize {
         let h = f.heading(level);
+        let look = crate::formats::looks::heading(f, level);
         let name = format!("Heading_20_{level}");
         let display = format!("Heading {level}");
+        let mut text = odt_text(Some(look.size), Some(look.bold), Some(look.italic), look.case);
+        if look.underline {
+            text.push_str(UNDERLINED);
+        }
+        text.push_str(&odt_letters(&look, f));
         put(OdtStyle {
             name: &name,
             display: Some(&display),
@@ -1409,16 +1427,16 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
             next: Some("First_20_paragraph"),
             outline: Some(level),
             paragraph: odt_paragraph(
-                h.space_before.points(),
-                h.space_after.points(),
-                1.0,
-                if h.align == Align::Justified { Align::Left } else { h.align },
+                look.space_before.points(),
+                look.space_after.points(),
+                look.line_spacing,
+                look.align,
                 if h.indent { indent } else { 0.0 },
                 0.0,
                 0.0,
                 true,
             ),
-            text: odt_text(Some(h.size), Some(h.bold), Some(h.italic), h.case),
+            text,
         });
     }
     let quote_line = if f.quote.line_spacing > 0.0 { f.quote.line_spacing } else { body };
@@ -2360,6 +2378,30 @@ mod tests {
         assert!(styles.contains("<style:font-face style:name=\"EB Garamond\""), "the font is declared");
         assert!(!of("Scene_20_Heading").contains("fo:color"));
         assert!(styles.contains("fo:color=\"#202020\" style:font-name"), "the text's colour");
+    }
+
+    /// A heading in another font and colour than the text: the styles of
+    /// its level say them in Word and in Writer, and the others nothing.
+    #[test]
+    fn a_heading_in_another_font_and_colour_than_the_text() {
+        let mut f = format();
+        f.headings.levels[0].look.font = Some("EB Garamond".into());
+        f.headings.levels[0].look.colour = Some("#2060a0".into());
+        let styles = docx_styles(&f, Some("en-GB"), &[]);
+        roxmltree::Document::parse(&styles).unwrap();
+        let first = style_of(&styles, "w:styleId=\"Heading1\"", "</w:style>");
+        assert!(first.contains("<w:rFonts w:ascii=\"EB Garamond\""), "{first}");
+        assert!(first.contains("<w:color w:val=\"2060a0\"/>"), "{first}");
+        let second = style_of(&styles, "w:styleId=\"Heading2\"", "</w:style>");
+        assert!(!second.contains("<w:rFonts") && !second.contains("<w:color"), "{second}");
+
+        let styles = odt_styles(PATTERN, &f, &particulars());
+        roxmltree::Document::parse(&styles).unwrap();
+        let first = style_of(&styles, "<style:style style:name=\"Heading_20_1\"", "</style:style>");
+        assert!(first.contains("style:font-name=\"EB Garamond\"") && first.contains("fo:color=\"#2060a0\""), "{first}");
+        assert!(styles.contains("<style:font-face style:name=\"EB Garamond\""));
+        let second = style_of(&styles, "<style:style style:name=\"Heading_20_2\"", "</style:style>");
+        assert!(!second.contains("fo:color"), "{second}");
     }
 
     /// The least of a pattern for Writer: what the styles are put into.

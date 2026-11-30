@@ -24,14 +24,16 @@
   import Search from '@lucide/svelte/icons/search';
   import X from '@lucide/svelte/icons/x';
   import {
-    formatKindLooks,
+    formatLooks,
     type DocumentFormat,
+    type Look,
     type HeadingLevel,
     type KindFamily,
     type Margin,
     type MarginItem,
     type Sides,
     type KindLooks,
+    type ResolvedLook,
     type OwnKind,
   } from '$lib/api/documents';
   import { templatesSave, type Template } from '$lib/api/templates';
@@ -85,7 +87,14 @@
   import LookHead from './LookHead.svelte';
   import { changesOf, resetDocument, saveToType } from './to-type';
   import TypeSection from './TypeSection.svelte';
-  import { lookRows, lookWords, resolvedWords, setKindLook } from './rows.svelte';
+  import {
+    colourWords,
+    lookRows,
+    lookWords,
+    resolvedWords,
+    setKindLook,
+    unsaid,
+  } from './rows.svelte';
 
   interface Props {
     project: Project;
@@ -695,7 +704,8 @@
     effective.headings.levels.push({ ...last, bold: false, italic: true });
   }
 
-  function levelWords(l: HeadingLevel): string {
+  /** A level of heading in a few words: how it is numbered and counted, how it looks as it comes to be, where it begins. */
+  function levelWords(l: HeadingLevel, i: number): string {
     const numbering =
       !effective?.headings.numbered || !l.numbering || l.numbering === 'as-above'
         ? ''
@@ -706,20 +716,25 @@
       effective?.headings.numbered && l.numbering !== 'none' && l.counted === 'through'
         ? t('format-level-counted-through-said')
         : '';
+    // As it comes to be where that is known, else as the level says it.
+    const look: Partial<ResolvedLook> = things[`heading-${i + 1}`] ?? l;
+    const text = resolved.text?.look;
     return [
       numbering,
       counted,
-      t('format-level-size', { size: l.size }),
-      l.bold ? t('format-level-bold') : '',
-      l.italic ? t('format-level-italic') : '',
-      l.case === 'upper'
+      look.font && look.font !== text?.font ? look.font : '',
+      look.colour && look.colour !== (text?.colour ?? '') ? colourWords(look.colour) : '',
+      look.size ? t('format-level-size', { size: look.size }) : '',
+      look.bold ? t('format-level-bold') : '',
+      look.italic ? t('format-level-italic') : '',
+      look.case === 'upper'
         ? t('format-level-capitals')
-        : l.case === 'smallcaps'
+        : look.case === 'smallcaps'
           ? t('format-level-small-caps')
           : '',
-      l.align === 'center'
+      look.align === 'center'
         ? t('format-level-centred')
-        : l.align === 'right'
+        : look.align === 'right'
           ? t('format-level-right')
           : '',
       l.runIn ? t('format-level-run-in') : '',
@@ -996,59 +1011,82 @@
 
   const headingRows: Row<F>[] = $derived([toggle(t('format-numbered'), 'headings.numbered')]);
 
-  const levelRows: Row<HeadingLevel>[] = $derived([
-    // First how it is numbered (ADR 0058), where the headings are: then its look.
-    level.choice(
-      t('format-level-numbering'),
-      {
-        get: (l) => l.numbering ?? 'as-above',
-        set: (l, v) => (l.numbering = v as HeadingLevel['numbering']),
-      },
-      [
-        ['as-above', t('format-level-numbering-as-above')],
-        ['none', t('format-level-numbering-none')],
-        ['arabic', t('format-level-numbering-arabic')],
-        ['alpha', t('format-level-numbering-alpha')],
-        ['alpha-lower', t('format-level-numbering-alpha-lower')],
-        ['roman', t('format-level-numbering-roman')],
-        ['roman-lower', t('format-level-numbering-roman-lower')],
-      ],
-      { when: () => !!effective?.headings.numbered },
-    ),
-    // Then how it is counted (ADR 0078): begun anew under the level above, or
-    // on through the document. Not the first level, which nothing begins anew.
-    level.choice(
-      t('format-level-counted'),
-      {
-        get: (l) => l.counted ?? 'under',
-        set: (l, v) => (l.counted = v as HeadingLevel['counted']),
-      },
-      [
-        ['under', t('format-level-counted-under')],
-        ['through', t('format-level-counted-through')],
-      ],
-      {
-        when: (l) =>
-          !!effective?.headings.numbered &&
-          l.numbering !== 'none' &&
-          effective.headings.levels.indexOf(l) > 0,
-      },
-    ),
-    level.number(t('format-size'), 'size', pt()),
-    level.toggle(t('format-bold'), 'bold'),
-    level.toggle(t('format-italic'), 'italic'),
-    level.choice(t('format-letters'), 'case', cases),
-    level.choice(t('format-alignment'), 'align', aligns),
-    level.toggle(t('format-level-indent'), 'indent'),
-    level.toggle(t('format-level-begins-paragraph'), 'runIn'),
-    level.choice(t('format-level-placement'), 'begins', [
-      ['text', t('format-level-begins-text')],
-      ['page', t('format-level-begins-page')],
-      ['right-page', t('format-level-begins-right-page')],
+  /** The measures of the one form a level of heading has: its letters, where it stands across the line, and the space about it. */
+  const HEADING_MEASURES = [
+    'font',
+    'colour',
+    'size',
+    'bold',
+    'italic',
+    'underline',
+    'case',
+    'align',
+    'spaceBefore',
+    'spaceAfter',
+  ] as const;
+
+  /** Sets a measure of a level of heading, or leaves it as the text has it. */
+  const setLevelLook = (l: HeadingLevel, key: keyof Look, value: unknown) => {
+    if (unsaid(value)) delete l[key];
+    else (l as unknown as Record<string, unknown>)[key] = value;
+  };
+
+  /** The rows of each level of heading, by its place: how it is numbered and counted, then the one form, then where it begins. */
+  const levelRows: Row<HeadingLevel>[][] = $derived(
+    (effective?.headings.levels ?? []).map((_, i) => [
+      // First how it is numbered (ADR 0058), where the headings are: then its look.
+      level.choice(
+        t('format-level-numbering'),
+        {
+          get: (l) => l.numbering ?? 'as-above',
+          set: (l, v) => (l.numbering = v as HeadingLevel['numbering']),
+        },
+        [
+          ['as-above', t('format-level-numbering-as-above')],
+          ['none', t('format-level-numbering-none')],
+          ['arabic', t('format-level-numbering-arabic')],
+          ['alpha', t('format-level-numbering-alpha')],
+          ['alpha-lower', t('format-level-numbering-alpha-lower')],
+          ['roman', t('format-level-numbering-roman')],
+          ['roman-lower', t('format-level-numbering-roman-lower')],
+        ],
+        { when: () => !!effective?.headings.numbered },
+      ),
+      // Then how it is counted (ADR 0078): begun anew under the level above, or
+      // on through the document. Not the first level, which nothing begins anew.
+      level.choice(
+        t('format-level-counted'),
+        {
+          get: (l) => l.counted ?? 'under',
+          set: (l, v) => (l.counted = v as HeadingLevel['counted']),
+        },
+        [
+          ['under', t('format-level-counted-under')],
+          ['through', t('format-level-counted-through')],
+        ],
+        { when: (l) => !!effective?.headings.numbered && l.numbering !== 'none' && i > 0 },
+      ),
+      ...lookRows<HeadingLevel>(
+        'paragraph',
+        { get: (l) => l, set: setLevelLook },
+        {
+          only: HEADING_MEASURES,
+          base: 'text',
+          hints: false,
+          resolved: things[`heading-${i + 1}`],
+          fonts: fontGroups,
+          when: { spaceBefore: (l) => !l.runIn, spaceAfter: (l) => !l.runIn },
+        },
+      ),
+      level.toggle(t('format-level-indent'), 'indent'),
+      level.toggle(t('format-level-begins-paragraph'), 'runIn'),
+      level.choice(t('format-level-placement'), 'begins', [
+        ['text', t('format-level-begins-text')],
+        ['page', t('format-level-begins-page')],
+        ['right-page', t('format-level-begins-right-page')],
+      ]),
     ]),
-    level.length(t('format-space-before'), 'spaceBefore', { when: (l) => !l.runIn }),
-    level.length(t('format-space-after'), 'spaceAfter', { when: (l) => !l.runIn }),
-  ]);
+  );
 
   // First whether, then how (ADR 0056): the switch of the title page stands
   // over these rows; then what the title page shows; then how it is set.
@@ -1407,6 +1445,8 @@
   // the base looks, the kinds each is based on and what the layout says;
   // again a moment after each change (ADR 0040).
   let resolved = $state.raw<KindLooks>({});
+  /** What each thing printed comes to, by name: `heading-1` and on. */
+  let things = $state.raw<Record<string, ResolvedLook>>({});
   /** Why the looks could not be resolved, the last time they were asked for. */
   let resolvedProblem = $state<string | null>(null);
   const ownKinds = $derived<OwnKind[]>(
@@ -1423,15 +1463,17 @@
     const snapshot = JSON.stringify($state.snapshot(effective));
     const kinds = ownKinds;
     const timer = setTimeout(() => {
-      formatKindLooks(JSON.parse(snapshot), kinds).then(
+      formatLooks(JSON.parse(snapshot), kinds).then(
         (looks) => {
-          resolved = looks;
+          resolved = looks.kinds;
+          things = looks.things;
           resolvedProblem = null;
         },
         (error) => {
           // Not the looks of the layout before: each kind says it could not be worked out.
           console.error('the looks of the kinds could not be resolved', error);
           resolved = {};
+          things = {};
           resolvedProblem = describeError(error) ?? String(error);
         },
       );
@@ -1961,9 +2003,9 @@
             <details class="level" data-level={i + 1} open={i === 0}>
               <summary>
                 <strong>{t('format-level', { number: i + 1 })}</strong>
-                <span class="said">{levelWords(level)}</span>
+                <span class="said">{levelWords(level, i)}</span>
               </summary>
-              <Settings target={level} rows={levelRows} />
+              <Settings target={level} rows={levelRows[i] ?? []} />
             </details>
           {/each}
           <div class="actions">

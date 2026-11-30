@@ -1010,7 +1010,10 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             .iter()
             .enumerate()
             .filter(|(_, l)| l.run_in)
-            .map(|(i, l)| crate::document::pandoc::RunIn { level: i as u8 + 1, bold: l.bold, italic: l.italic })
+            .map(|(i, _)| {
+                let look = crate::formats::looks::heading(f, i + 1);
+                crate::document::pandoc::RunIn { level: i as u8 + 1, bold: look.bold, italic: look.italic }
+            })
             .collect(),
         begins: target.page_begins(f),
         page_break: target.page_break(),
@@ -2208,8 +2211,8 @@ fn epub_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
         Align::Right => "right",
         Align::Justified => "justify",
     };
-    let h1 = f.heading(1);
-    let h2 = f.heading(2);
+    let h1 = crate::formats::looks::heading(f, 1);
+    let h2 = crate::formats::looks::heading(f, 2);
     let indent = if f.text.indent.is_zero() { "0" } else { "1.2em" };
     let between = if f.text.space_between.is_zero() { "0" } else { "0.8em" };
     let mut css = format!(
@@ -2237,6 +2240,7 @@ table.gk-parallel td {{ vertical-align: top; width: 50%; padding: 0 0.5em; borde
         h2_weight = if h2.bold { "bold" } else { "normal" },
         h2_style = if h2.italic { "italic" } else { "normal" },
     );
+    css.push_str(&heading_letters(f));
     css.push_str(&kind_styles(f, own));
     css.push_str(&part_styles(f));
     css.push_str(&front_styles(f));
@@ -2332,9 +2336,30 @@ fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
     if let Some(colour) = &f.font.colour {
         let _ = writeln!(css, "body {{ color: {colour}; }}");
     }
+    css.push_str(&heading_letters(f));
     css.push_str(&kind_styles(f, own));
     css.push_str(&part_styles(f));
     css.push_str(&front_styles(f));
+    css
+}
+
+/// The font and the colour of each level of heading where they are not the
+/// text's, for a page of the web and a book for e-readers.
+fn heading_letters(f: &DocumentFormat) -> String {
+    let mut css = String::new();
+    for level in 1..=6 {
+        let look = crate::formats::looks::heading(f, level);
+        let mut rules = Vec::new();
+        if let Some(family) = look.own_font(f) {
+            rules.push(format!("font-family: '{family}'"));
+        }
+        if let Some(hex) = look.own_colour(f) {
+            rules.push(format!("color: #{hex}"));
+        }
+        if !rules.is_empty() {
+            let _ = writeln!(css, "h{level} {{ {}; }}", rules.join("; "));
+        }
+    }
     css
 }
 
@@ -4057,15 +4082,15 @@ mod tests {
         while levels.len() < level + 2 {
             levels.push(levels.last().cloned().unwrap_or_default());
         }
-        levels[level].size = 17.0;
-        levels[level].bold = true;
-        levels[level].italic = false;
-        levels[level].align = crate::formats::Align::Center;
-        levels[level].space_before = crate::formats::Length::pt(21.0);
-        levels[level].space_after = crate::formats::Length::pt(7.0);
-        levels[level + 1].size = 13.0;
-        levels[level + 1].bold = false;
-        levels[level + 1].italic = true;
+        levels[level].look.size = Some(17.0);
+        levels[level].look.bold = Some(true);
+        levels[level].look.italic = Some(false);
+        levels[level].look.align = Some(crate::formats::Align::Center);
+        levels[level].look.space_before = Some(crate::formats::Length::pt(21.0));
+        levels[level].look.space_after = Some(crate::formats::Length::pt(7.0));
+        levels[level + 1].look.size = Some(13.0);
+        levels[level + 1].look.bold = Some(false);
+        levels[level + 1].look.italic = Some(true);
         r.format.text.line_spacing = 1.0;
 
         // Typst: a block kept with what follows, with the room of the level; the words in its size and weight; and no heading of the document.

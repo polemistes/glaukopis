@@ -64,10 +64,12 @@ fn set_in_blocks(blocks: &mut [Block], level: u8, f: &DocumentFormat, typst: boo
             said.heading = None;
             continue;
         }
-        let h = f.heading(usize::from(level) + usize::from(under));
+        let at = usize::from(level) + usize::from(under);
+        let h = f.heading(at);
+        let look = crate::formats::looks::heading(f, at);
         if said.align().is_none() {
             said.align = Some(
-                match h.align {
+                match look.align {
                     Align::Center => "center",
                     Align::Right => "right",
                     Align::Left | Align::Justified => "left",
@@ -79,11 +81,11 @@ fn set_in_blocks(blocks: &mut [Block], level: u8, f: &DocumentFormat, typst: boo
             said.line_spacing = Some(1.0);
         }
         if said.space_before().is_none() {
-            said.space_before = Some(h.space_before.to_string());
+            said.space_before = Some(look.space_before.to_string());
         }
         if said.space_after().is_none() {
             let wide = if typst { ((f.text.line_spacing - 1.0) * 1.2 * f.font.size).max(0.0) } else { 0.0 };
-            let after = if wide > 0.0 { Length::pt(h.space_after.points() + wide) } else { h.space_after };
+            let after = if wide > 0.0 { Length::pt(look.space_after.points() + wide) } else { look.space_after };
             said.space_after = Some(after.to_string());
         }
         if said.first_line().is_none() {
@@ -94,16 +96,29 @@ fn set_in_blocks(blocks: &mut [Block], level: u8, f: &DocumentFormat, typst: boo
         }
         for inline in content.iter_mut() {
             let Inline::Text { text, marks } = inline else { continue };
-            if h.bold {
+            if look.bold {
                 marks.insert("strong".into(), json!(true));
             }
-            if h.italic {
+            if look.italic {
                 marks.insert("em".into(), json!(true));
             }
-            if h.size > 0.0 && !marks.contains_key("size") {
-                marks.insert("size".into(), json!({ "pt": h.size }));
+            if look.underline {
+                marks.insert("underline".into(), json!(true));
             }
-            match h.case {
+            if look.size > 0.0 && !marks.contains_key("size") {
+                marks.insert("size".into(), json!({ "pt": look.size }));
+            }
+            if let Some(family) = look.own_font(f)
+                && !marks.contains_key("font")
+            {
+                marks.insert("font".into(), json!({ "family": family }));
+            }
+            if let Some(colour) = look.own_colour(f)
+                && !marks.contains_key("colour")
+            {
+                marks.insert("colour".into(), json!({ "value": format!("#{colour}") }));
+            }
+            match look.case {
                 Case::Upper => *text = text.to_uppercase(),
                 Case::Smallcaps => {
                     marks.insert("smallcaps".into(), json!(true));
@@ -139,14 +154,17 @@ mod tests {
         f.text.line_spacing = 2.0;
         f.text.indent = Length::parse("1cm").unwrap();
         let level = |size: f32, align: Align, case: Case, italic: bool| HeadingLevel {
-            size,
-            bold: !italic,
-            italic,
-            align,
-            case,
+            look: crate::formats::kinds::Look {
+                size: Some(size),
+                bold: Some(!italic),
+                italic: Some(italic),
+                align: Some(align),
+                case: Some(case),
+                space_before: Some(Length::pt(size)),
+                space_after: Some(Length::pt(size / 2.0)),
+                ..Default::default()
+            },
             indent: false,
-            space_before: Length::pt(size),
-            space_after: Length::pt(size / 2.0),
             ..Default::default()
         };
         f.headings.levels = vec![
@@ -254,7 +272,7 @@ mod tests {
     #[test]
     fn under_an_element_with_a_look_of_its_own_it_is_set_as_that_look_sets_headings() {
         let mut own = format();
-        own.headings.levels[1].size = 40.0;
+        own.headings.levels[1].look.size = Some(40.0);
         let top = Section { level: 0, blocks: vec![heading("Top", 2, Hand::default())], ..Default::default() };
         let mut doc = document(1, vec![heading("One", 1, Hand::default())]);
         doc.sections.insert(0, top);

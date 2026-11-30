@@ -1009,9 +1009,9 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("preview", "documents.Preview", &preview);
     put("kinds", "documents.KindEntry[]", &glaukopis_core::formats::kinds::catalogue());
     put(
-        "kindLooks",
-        "documents.KindLooks",
-        &glaukopis_core::formats::kinds::looks(&templates.comes_to("manuscript").unwrap(), &[]),
+        "formatLooks",
+        "documents.FormatLooks",
+        &glaukopis_core::formats::looks::all(&templates.comes_to("manuscript").unwrap(), &[]),
     );
     put("template", "templates.Template", &templates.get("plain").unwrap());
     put("templateSummaries", "templates.TemplateSummary[]", &templates.list());
