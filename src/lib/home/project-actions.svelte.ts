@@ -352,7 +352,15 @@ export class ProjectActions {
     const make = place.make;
     return [
       ...foldItem(place.fold),
-      ...(place.fold ? [{ kind: 'separator' } as MenuItem] : []),
+      {
+        label: t('home-folder-open-at-start'),
+        checked: f.open === true,
+        action: () =>
+          void projects
+            .setFolderOpen(f.id, f.open !== true)
+            .catch((error) => notifyError(t('home-folder-failed'), error)),
+      },
+      { kind: 'separator' },
       {
         label: t('home-owl-new-project'),
         icon: FilePlus,

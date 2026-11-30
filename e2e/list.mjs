@@ -67,7 +67,23 @@ try {
   await sleep(400);
 
   check('the start screen offers a new project, and no project was opened yet', (await app.exists('[data-start-new]')) && !(await app.exists('[data-start-recent]')));
-  check('the list begins with the folders and the projects in none, with no owl row', (await app.exec(`return document.querySelector('${LIST} .row')?.classList.contains('folder')`)) === true);
+  check('the list begins with the folders and the projects in none, with no owl row', (await app.exec(`return document.querySelector('${LIST} .row:not(.snippets)')?.classList.contains('folder')`)) === true);
+  check('the folders are folded at the start', !(await hasRow(app, 'project', 'Iliad')) && (await hasRow(app, 'project', 'Notes')));
+
+  // ---- a folder unfolded at the start, as its menu says ----
+  await app.rightClick(await rowEl(app, 'folder', 'Greek'));
+  await app.waitFor('.menu');
+  await app.clickText('.menu [role="menuitem"]', 'Unfolded at start');
+  await until(async () => (await invoke(app, 'folders_list')).some((f) => f.name === 'Greek' && f.open));
+  await app.exec('location.reload();');
+  await app.waitFor(`${LIST} .row.project`, 10000);
+  await sleep(400);
+  check('a folder said to be unfolded at the start is, and the others are folded', (await hasRow(app, 'project', 'Iliad')) && (await folderOfRow(app, 'Iliad')) === 'Greek' && (await hasRow(app, 'project', 'Odyssey')));
+  await app.rightClick(await rowEl(app, 'folder', 'Greek'));
+  await app.waitFor('.menu');
+  check('its menu says so', await app.exec(`return !![...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.textContent.includes('Unfolded at start'))?.querySelector('.check svg')`));
+  await app.press('Escape');
+  await sleep(150);
   check('a project stands under its folder', (await folderOfRow(app, 'Iliad')) === 'Greek' && (await folderOfRow(app, 'Notes')) === null);
 
   // ---- the head ----

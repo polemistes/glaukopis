@@ -262,7 +262,19 @@ describe('what is done with a project from a list of them', () => {
     const enter = vi.fn();
     const f = { id: 'f', name: 'Greek', parent: null, order: 0 } as never;
     const menu = actions.folderItems(f, { fold: { folded: false, toggle: () => {} } });
-    expect(labels(menu).slice(0, 3)).toEqual([t('home-fold'), '—', t('home-owl-new-project')]);
+    expect(labels(menu).slice(0, 4)).toEqual([
+      t('home-fold'),
+      t('home-folder-open-at-start'),
+      '—',
+      t('home-owl-new-project'),
+    ]);
+    // Folded at the start unless it is said otherwise, and said from here.
+    const atStart = (folder: unknown) =>
+      actions
+        .folderItems(folder as never)
+        .find((item) => 'label' in item && item.label === t('home-folder-open-at-start'));
+    expect(atStart(f)).toMatchObject({ checked: false });
+    expect(atStart({ ...(f as object), open: true })).toMatchObject({ checked: true });
     expect(labels(menu)).not.toContain(t('home-enter'));
     expect(labels(actions.elementItems({ enter }))).toEqual([t('home-enter')]);
     expect(labels(actions.elementItems({ enter, beside: () => {} }))).toEqual([

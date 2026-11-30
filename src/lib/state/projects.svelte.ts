@@ -6,6 +6,7 @@ import {
   folderMove,
   folderRename,
   foldersList,
+  folderSetOpen,
   favouriteSet,
   favouritesList,
   onProjectUpdate,
@@ -140,6 +141,11 @@ class ProjectsState {
 
   async renameFolder(id: string, name: string) {
     const folder = await folderRename(id, name);
+    this.folders = this.folders.map((f) => (f.id === id ? folder : f));
+  }
+
+  async setFolderOpen(id: string, open: boolean) {
+    const folder = await folderSetOpen(id, open);
     this.folders = this.folders.map((f) => (f.id === id ? folder : f));
   }
 

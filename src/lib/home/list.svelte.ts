@@ -1,6 +1,6 @@
 /**
  * What the list of projects at the left keeps while the application runs
- * (ADR 0033, 0063): which folders are closed, and a row it is to put the
+ * (ADR 0033, 0063): which folders are open, and a row it is to put the
  * focus on. And the list itself: whether it is shown and how wide, which
  * is the window's own, since it is a matter of the room the window has
  * (ADR 0085, addendum): a new window begins as the one it came from has it,
@@ -8,19 +8,45 @@
  * next start.
  */
 
+import type { Folder } from '$lib/api/projects';
 import { windowNew, type ListPane } from '$lib/api/system';
+import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { madeAfterTheFirst } from '$lib/state/window-place';
+import { FAVOURITES } from './folders';
+
+/**
+ * The folders that are closed, by id, and `FAVOURITES` where the
+ * favourites are: those folded by hand, and those not unfolded by hand that
+ * are not to be open at the start. The favourites are open at the start.
+ */
+export function closedOf(folders: readonly Folder[], byHand: ReadonlyMap<string, boolean>) {
+  const closed = new Set<string>();
+  for (const f of folders) if (!(byHand.get(f.id) ?? f.open === true)) closed.add(f.id);
+  if (byHand.get(FAVOURITES) === false) closed.add(FAVOURITES);
+  return closed;
+}
 
 class ListUi {
-  /** The folders that are closed, by id. */
-  collapsed = $state(new Set<string>());
+  /**
+   * The folders unfolded (true) or folded (false) by hand while the
+   * application runs, by id; every other folder is as it says it is to be
+   * at the start, folded unless the writer said otherwise.
+   */
+  byHand = $state(new Map<string, boolean>());
+
+  /** The folders that are closed, by id, and `FAVOURITES` where the favourites are. */
+  readonly collapsed = $derived(closedOf(projects.folders, this.byHand));
 
   toggle(id: string) {
-    const next = new Set(this.collapsed);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    this.collapsed = next;
+    this.byHand = new Map(this.byHand).set(id, this.collapsed.has(id));
+  }
+
+  /** Folds everything, or unfolds everything. */
+  setAll(open: boolean) {
+    this.byHand = new Map(
+      [FAVOURITES, ...projects.folders.map((f) => f.id)].map((id) => [id, open]),
+    );
   }
 
   /**
@@ -42,9 +68,9 @@ class ListUi {
   /** Opens the folders given, so that what is in them is seen. */
   reveal(ids: (string | null)[]) {
     if (!ids.some((id) => id && this.collapsed.has(id))) return;
-    const next = new Set(this.collapsed);
-    for (const id of ids) if (id) next.delete(id);
-    this.collapsed = next;
+    const next = new Map(this.byHand);
+    for (const id of ids) if (id) next.set(id, true);
+    this.byHand = next;
   }
 }
 

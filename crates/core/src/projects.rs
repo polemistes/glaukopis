@@ -139,6 +139,10 @@ pub struct Folder {
     pub parent: Option<String>,
     /// Sorts among its siblings as a string; new folders are given one after the last.
     pub order: String,
+    /// Whether the list of projects shows it open when the application
+    /// starts: a folder is closed unless the writer has said so.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub open: bool,
 }
 
 /// How the projects are arranged on this computer: `projects/folders.json`.
@@ -830,7 +834,13 @@ impl Projects {
                 Self::folder_in(a, parent)?;
             }
             let last = a.folders.iter().map(|f| f.order.as_str()).max();
-            let folder = Folder { id: id.to_owned(), name, parent: parent.map(str::to_owned), order: next_order(last) };
+            let folder = Folder {
+                id: id.to_owned(),
+                name,
+                parent: parent.map(str::to_owned),
+                order: next_order(last),
+                open: false,
+            };
             a.folders.push(folder.clone());
             Ok(folder)
         })
@@ -842,6 +852,16 @@ impl Projects {
             Self::folder_in(a, id)?;
             let folder = a.folders.iter_mut().find(|f| f.id == id).expect("found above");
             folder.name = name;
+            Ok(folder.clone())
+        })
+    }
+
+    /// Whether the list of projects shows a folder open when the application starts.
+    pub fn folder_set_open(&self, id: &str, open: bool) -> Result<Folder> {
+        self.change_arrangement(|a| {
+            Self::folder_in(a, id)?;
+            let folder = a.folders.iter_mut().find(|f| f.id == id).expect("found above");
+            folder.open = open;
             Ok(folder.clone())
         })
     }

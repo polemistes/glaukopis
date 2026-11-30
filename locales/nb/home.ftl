@@ -21,6 +21,7 @@ home-folder-name-placeholder = Det mappen rommer
 home-folder-name-missing = Gi mappen et navn.
 home-menu-move = Flytt til mappe
 home-menu-out = Ut av mappene
+home-folder-open-at-start = Brettet ut ved start
 home-folder-delete-title = Slette mappen «{ $name }»?
 home-folder-delete-message = Mappene og prosjektene i den beholdes: de flyttes opp dit mappen var.
 home-folder-delete-confirm = Slett mappen

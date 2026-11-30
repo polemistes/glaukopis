@@ -32,6 +32,7 @@ impl Store for Folders<'_> {
             out.insert(format!("{}/name", folder.id), folder.name);
             out.insert(format!("{}/parent", folder.id), folder.parent.unwrap_or_default());
             out.insert(format!("{}/order", folder.id), folder.order);
+            out.insert(format!("{}/open", folder.id), if folder.open { "1".into() } else { String::new() });
         }
         Ok(out)
     }
@@ -57,6 +58,7 @@ impl Store for Folders<'_> {
                             name: String::new(),
                             parent: None,
                             order: String::new(),
+                            open: false,
                         });
                         folders.len() - 1
                     }
@@ -70,6 +72,7 @@ impl Store for Folders<'_> {
                     }
                     "parent" => folder.parent = Some(value).filter(|p| !p.is_empty()),
                     "order" => folder.order = value,
+                    "open" => folder.open = value == "1",
                     _ => {}
                 }
             }

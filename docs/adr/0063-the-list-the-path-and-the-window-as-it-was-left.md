@@ -144,3 +144,12 @@ The owner, of the list as it was built: when a project is opened its top element
 - **The keys are the same for every project**: Right unfolds and Left folds a project's row, which they did only for a project that was not shown.
 
 One set of folds holds all of it, by project and element, a project's own tree by its top element; the set of *closed projects unfolded* is gone. `e2e/harness.mjs` has `unfoldWay()`, which unfolds the project of the side and the way to the element in view by their chevrons, for the scripts that enter an element by its row.
+
+## Addendum, 2026-12-01: the folders are folded at the start
+
+The owner: whenever the list of projects is shown, its folders are open; they should be closed by default, with a choice in a folder's menu to have it open by default.
+
+- **Every folder is folded when the application starts**, in each new window too, unless it is said otherwise. The favourites stay unfolded at the start, as before: their heading is no folder and has no menu of its own.
+- **A folder's menu has *Unfolded at start***, ticked or not, under *Fold*. It is kept with the folder, as its name is (`open` in `projects/folders.json`), and goes to the writer's other computers with the folders.
+- **What is folded and unfolded by hand stays so while the application runs**, as before; ticking *Unfolded at start* does not fold or unfold the folder now. The folders of the projects shown in the sides are unfolded to show them, and a list opened at a place unfolds the way to it, as before.
+

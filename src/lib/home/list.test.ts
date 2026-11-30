@@ -11,7 +11,10 @@ vi.mock('$lib/state/settings.svelte', () => ({ settings }));
 const { windowNew } = vi.hoisted(() => ({ windowNew: vi.fn(async () => {}) }));
 vi.mock('$lib/api/system', () => ({ windowNew }));
 
+import { projects } from '$lib/state/projects.svelte';
+import { FAVOURITES } from './folders';
 import {
+  closedOf,
   listPane,
   listUi,
   newWindow,
@@ -83,17 +86,37 @@ describe('to the search through the projects', () => {
 });
 
 describe('the folders that are closed', () => {
+  const folder = (id: string, open?: boolean) => ({ id, name: id, order: id, open });
+
+  it('are closed at the start unless they are to be open there; the favourites are open', () => {
+    expect([...closedOf([folder('a'), folder('b', true)], new Map())]).toEqual(['a']);
+    expect([
+      ...closedOf(
+        [folder('a'), folder('b', true)],
+        new Map([
+          ['b', false],
+          ['a', true],
+        ]),
+      ),
+    ]).toEqual(['b']);
+    expect(closedOf([], new Map([[FAVOURITES, false]])).has(FAVOURITES)).toBe(true);
+  });
+
   it('are closed and opened, and opened to show what is in them', () => {
+    projects.folders = [folder('a', true), folder('b', true), folder('c')];
+    expect([...listUi.collapsed]).toEqual(['c']);
     listUi.toggle('a');
     listUi.toggle('b');
-    expect([...listUi.collapsed].sort()).toEqual(['a', 'b']);
+    expect([...listUi.collapsed].sort()).toEqual(['a', 'b', 'c']);
     listUi.toggle('a');
-    expect([...listUi.collapsed]).toEqual(['b']);
-    const before = listUi.collapsed;
+    expect([...listUi.collapsed].sort()).toEqual(['b', 'c']);
+    const before = listUi.byHand;
     // Nothing closed is asked for: nothing changes.
     listUi.reveal(['a', null]);
-    expect(listUi.collapsed).toBe(before);
+    expect(listUi.byHand).toBe(before);
     listUi.reveal(['c', 'b']);
     expect(listUi.collapsed.size).toBe(0);
+    listUi.setAll(false);
+    expect([...listUi.collapsed].sort()).toEqual(['a', 'b', 'c', FAVOURITES]);
   });
 });

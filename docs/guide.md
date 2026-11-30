@@ -81,7 +81,8 @@ what is written in the projects, or, chosen in the menu of its glass, finds a
 project by its name (see *Searching through everything*); the button beside
 it makes a folder.
 
-A folder is opened and closed with a click. Make one inside another from that folder's menu; drag a project onto
+A folder is opened and closed with a click. The folders are closed when Glaukopis starts; tick
+**Unfolded at start** in a folder's menu to have that one open. Make one inside another from that folder's menu; drag a project onto
 a folder, or choose **Move to folder** in its menu, and **Out of folders**
 to take it out again. Deleting a folder keeps what is in it, which moves up
 to where the folder was. The folders are kept on this computer alone, not in
@@ -107,7 +108,7 @@ shows its tree under it, read from the disk for a project that is not open.
 Then come renaming, copying, its earlier versions and exporting it as a file;
 moving it among the folders; and deleting it. A project that is open is
 renamed and deleted from here too: the name goes into its own element, as its
-views show at once, and its sides close before it goes to the trash. A folder's menu has **Fold**, then what is
+views show at once, and its sides close before it goes to the trash. A folder's menu has **Fold** and **Unfolded at start**, then what is
 made in it, renaming, moving and deleting. The menu of an element under a
 project that is not open has **Enter**, which opens the project there, and
 **Enter beside**.

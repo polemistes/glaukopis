@@ -315,6 +315,12 @@ pub fn folder_rename(state: State<'_, AppState>, id: String, name: String) -> Co
     Ok(state.projects.folder_rename(&id, &name)?)
 }
 
+/// Whether the list of projects shows a folder open when the application starts.
+#[tauri::command(async)]
+pub fn folder_set_open(state: State<'_, AppState>, id: String, open: bool) -> CommandResult<Folder> {
+    Ok(state.projects.folder_set_open(&id, open)?)
+}
+
 /// Puts a folder in another, or at the top with no parent. Refused where it would lie under itself.
 #[tauri::command(async)]
 pub fn folder_move(state: State<'_, AppState>, id: String, parent: Option<String>) -> CommandResult<Folder> {

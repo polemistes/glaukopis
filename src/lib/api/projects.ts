@@ -51,6 +51,8 @@ export interface Folder {
   parent?: string;
   /** Sorts among its siblings as a string. */
   order: string;
+  /** Whether the list shows it unfolded when the application starts: folded where this is not said. */
+  open?: boolean;
 }
 
 /**
@@ -198,6 +200,9 @@ export const folderCreate = (name: string, parent: string | null, id?: string) =
   call<Folder>('folder_create', { name, parent, id: id ?? null });
 export const folderRename = (id: string, name: string) =>
   call<Folder>('folder_rename', { id, name });
+/** Whether the list shows the folder unfolded when the application starts. */
+export const folderSetOpen = (id: string, open: boolean) =>
+  call<Folder>('folder_set_open', { id, open });
 /** Refused where the folder would lie under itself. */
 export const folderMove = (id: string, parent: string | null) =>
   call<Folder>('folder_move', { id, parent });

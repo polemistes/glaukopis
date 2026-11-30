@@ -518,10 +518,10 @@
         (projects.favourites.length > 0 && !listUi.collapsed.has(FAVOURITES)) ||
         unfoldedByHand.size > 0;
       if (anyOpen) {
-        listUi.collapsed = new Set([FAVOURITES, ...projects.folders.map((f) => f.id)]);
+        listUi.setAll(false);
         unfoldedByHand.clear();
         foldedByHand.clear();
-      } else listUi.collapsed = new Set();
+      } else listUi.setAll(true);
     },
     make(kind) {
       const key = selected;

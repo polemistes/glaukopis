@@ -254,6 +254,7 @@ pub fn run() {
             commands::projects::folder_create,
             commands::projects::folder_rename,
             commands::projects::folder_move,
+            commands::projects::folder_set_open,
             commands::projects::folder_delete,
             commands::projects::project_move_to_folder,
             commands::projects::projects_shown,
