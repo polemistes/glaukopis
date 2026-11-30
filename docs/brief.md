@@ -2779,3 +2779,11 @@ and answered:
 - **Where an arrangement has no frame that holds the heading, the name is
   not printed on that page**, and Look says so (against the assistant's
   recommendation to print it above the frames).
+- **What is a page, where each element begins one** (asked once the code
+  was read: since stage 5 the snippets of a stack are elements, and every
+  element its own page would never set them side by side): **an element
+  with nothing under it stands on the page of the element it is under**, in
+  that page's frames; an element with elements under it is a page of its
+  own; the elements directly under the document are pages, all of them. A
+  stack dropped in from Snippets is one page. (As recommended: "Holders are
+  pages". It refines decision 6 of 2026-11-25 and decision 18 of the plan.)
