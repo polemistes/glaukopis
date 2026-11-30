@@ -23,10 +23,8 @@
     type Spot,
     type TextRun,
   } from '$lib/api/documents';
-  import { isMade, lookFor, PAGE, readWhat, spotsOn, whatIs } from './spots';
-  import { generatedPartWords } from '$lib/document/templates';
-  import { kindName } from '$lib/editor/kinds';
-  import { partOf } from '$lib/project/parts';
+  import { lookFor, PAGE, spotsOn, whatIs } from './spots';
+  import { whatWords } from './what';
   // The writer's settings; `settings` below are those of the document.
   import { settings as writerSettings } from '$lib/state/settings.svelte';
   import { tooltip } from '$lib/ui/tooltip';
@@ -692,20 +690,7 @@
   }
 
   /** What a line is, in words: the name of its kind or part, or of its level of heading. */
-  function wordsOf(what: string): string {
-    const read = readWhat(what);
-    switch (read.sort) {
-      case 'kind':
-        return kindName(read.id, project.passageKinds);
-      case 'part':
-        if (isMade(read.id)) return generatedPartWords(read.id);
-        return project.kind(read.id)?.name || partOf(project, read.id)?.label() || read.id;
-      case 'heading':
-        return t('preview-what-heading', { level: read.level });
-      default:
-        return t(`preview-what-${read.sort}`);
-    }
-  }
+  const wordsOf = (what: string) => whatWords(what, project);
 
   /** The element a place on a page stands in: the last that begins before it (ADR 0059). */
   function elementAt(page: number, y: number): string | undefined {
@@ -719,7 +704,7 @@
     const at = pointed;
     pointed = null;
     const element = at ? elementAt(at.page, (at.top / 100) * size.height) : undefined;
-    lookUi.open({ ...lookFor(what), ...(element ? { element } : {}) });
+    lookUi.open({ ...lookFor(what), what, ...(element ? { element } : {}) });
   }
 
   // The preview follows the text, a moment behind it: the longer the pages

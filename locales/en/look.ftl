@@ -11,6 +11,8 @@ look-scope = These changes hold for
 look-scope-document = The whole document: { $name }
 # Only one element under the document, by its name.
 look-scope-only = Only { $name }
+look-pointed-whole = In the whole document
+look-pointed-only = In “{ $name }” and what is under it
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = Changed in this document

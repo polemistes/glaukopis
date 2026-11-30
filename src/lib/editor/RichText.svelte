@@ -537,6 +537,8 @@
       rect,
       marks,
       kind,
+      // Whose name or text it is, the name's editor being told no element.
+      element: owner ?? undefined,
     };
   }
 

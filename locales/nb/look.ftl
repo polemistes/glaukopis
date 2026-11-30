@@ -10,6 +10,8 @@ look-scope = Disse endringene gjelder for
 look-scope-document = Hele dokumentet: { $name }
 # Bare ett element under dokumentet, ved navnet.
 look-scope-only = Bare { $name }
+look-pointed-whole = I hele dokumentet
+look-pointed-only = I «{ $name }» og det som står under
 
 look-changed-here = Endret i dette dokumentet
 look-changed-in = Endret i «{ $name }»

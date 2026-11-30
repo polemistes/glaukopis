@@ -389,6 +389,8 @@ What a document changed before of the captions' size, italics, alignment and spa
 
 **Stage 12 — Look by the thing pointed at.** As designed. Read first: the chips (`src/lib/preview/`, record 0056), `src/lib/look/choosing.svelte.ts`, record 0059. Checked by a script: a heading pressed on the pages, its size changed, every heading of the level follows; the same from the cursor in the text. Record.
 
+*Built on 2026-11-30* (record 0151): what a chip names or the cursor is in (whichever came last) stands at the top of Look, under its name and *In the whole document* or *In “…” and what is under it*, with its rows of the one form; the cursor in a name is the heading of the level the document prints it at (`look/pointed.ts`). Chosen in the building: the first rows stay under it, rather than the page alone; it has no button to put it away. New script `e2e/look-pointed.mjs`.
+
 ### Part four — the page
 
 **Stage 13 — the core writes Typst.** After the owner's answer to stage 2. As designed. Read first: `crates/core/src/document/` whole, `export/mod.rs` from `prepare` to `preview_made`, `formats/typst.rs`, `resources/pandoc/`, Pandoc's own writer and template for Typst (for what they write, not to copy them), record 0005 and 0023. Checked by setting both ways, as designed, as a test of the core that runs where Pandoc is installed; `e2e/look.mjs`, the scripts of typesetting and `e2e/huge-shared.mjs` for the time it takes. Record.

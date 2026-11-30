@@ -78,6 +78,11 @@
     type LookPath,
   } from './changes';
   import { styleGroups } from './choosing.svelte';
+  import { kindOf } from '$lib/editor/commands';
+  import { editorUi } from '$lib/editor/ui.svelte';
+  import { readWhat } from '$lib/preview/spots';
+  import { whatWords } from '$lib/preview/what';
+  import { pointedByCursor } from './pointed';
   import { fonts } from './fonts.svelte';
   import { LOOK_SECTIONS, lookUi, type LookRequest, type LookSection } from './look.svelte';
   import { documentHas } from './has';
@@ -471,6 +476,41 @@
     lookUi.editing = null;
   });
 
+  // ---- what is pointed at (stage 12 of the plan of a general writing program) ----
+
+  /**
+   * What is pointed at, in the words a line of the pages is named with
+   * (`preview/spots.ts`): what a chip pressed on the pages named, or where
+   * the cursor is in the text of the document, whichever came last; nothing
+   * until either.
+   */
+  let pointed = $state<string | null>(null);
+  /** Where the cursor is in the text of the document, read as what it points at. */
+  const cursorAt = $derived.by(() => {
+    const s = editorUi.selection;
+    if (!s) return null;
+    return pointedByCursor(project, at, {
+      kind: s.kind,
+      element: s.element,
+      paragraph: s.kind === 'body' ? kindOf(s.view.state) : 'text',
+    });
+  });
+  /** What the cursor pointed at last; nothing said before the panel has looked. */
+  let cursorWas: string | null | undefined;
+  // The cursor moved to another thing: that stands at the top. Where the
+  // panel was opened from a chip, what the cursor was in already does not
+  // take its place; and the cursor that leaves the text for Look leaves it.
+  $effect(() => {
+    const w = cursorAt;
+    untrack(() => {
+      const first = cursorWas === undefined;
+      if (w === cursorWas) return;
+      cursorWas = w;
+      if (!w || (first && pointed)) return;
+      pointed = w;
+    });
+  });
+
   // ---- the parts, and finding a setting ----
 
   /** The parts the panel shows, in their order. */
@@ -495,6 +535,8 @@
     untrack(() => {
       if (asked.section || asked.kind || asked.level || asked.at) query = '';
       if (asked.kind) openKinds.add(asked.kind);
+      // What a chip named stands at the top, with its rows (stage 12).
+      if (asked.what) pointed = asked.what;
       aim = asked;
       lookHere();
       // Asked for from a chip on a line of an element under the document's: the changes hold for it.
@@ -514,6 +556,11 @@
 
   /** Brings what is asked for into view at the top of the panel, under the chips: a kind, a level, a heading, a part. */
   function bring(f: HTMLElement, wanted: LookRequest) {
+    // What a chip named stands at the top: the panel is shown from there.
+    if (wanted.what) {
+      f.scrollTo({ top: 0 });
+      return;
+    }
     const safe = (id: string | undefined) => !!id && /^[\w-]+$/.test(id);
     let target: HTMLElement | null = null;
     if (safe(wanted.kind)) {
@@ -1421,6 +1468,59 @@
     text(t('format-equations-after'), 'equations.afterNumber'),
   ]);
 
+  /**
+   * The rows of what is pointed at, the one form of it, and what they set:
+   * the text's font with its rows, where it is text.
+   */
+  const pointedForm = $derived.by(
+    (): {
+      target: unknown;
+      rows: Row<never>[];
+      prefix?: string;
+      text?: boolean;
+    } | null => {
+      const f = effective;
+      if (!f || !pointed) return null;
+      const read = readWhat(pointed);
+      const as = <T,>(target: T, rows: Row<T>[], prefix?: string) => ({
+        target,
+        rows: rows as Row<never>[],
+        ...(prefix ? { prefix } : {}),
+      });
+      switch (read.sort) {
+        case 'text':
+          return { ...as(f, typeRows), text: true };
+        case 'kind':
+          return read.id === 'text'
+            ? { ...as(f, typeRows), text: true }
+            : as(f, kindRows.get(read.id) ?? []);
+        case 'heading': {
+          const i = Math.min(read.level, f.headings.levels.length) - 1;
+          const level = f.headings.levels[i];
+          return level ? as(level, levelRows[i] ?? []) : null;
+        }
+        case 'note':
+          return as(f, noteRows);
+        case 'bibliography':
+          return as(f, bibliographyRows);
+        case 'front':
+          return as(f, titleRows);
+        case 'header':
+          return as(f, headerLook);
+        case 'footer':
+          return as(f, footerLook);
+        case 'page':
+          return as(f, pageRows);
+        case 'figure':
+          return as(f.figures, figureNaming, 'figures.');
+        case 'table':
+          return as(f.tables, tableNaming, 'tables.');
+        case 'part':
+          return as(f, partRows(read.id));
+      }
+    },
+  );
+
   // ---- the kinds of paragraph and of words ----
 
   /** A kind as the part of the kinds lists it: its name, and what it is based on, by name. */
@@ -2044,6 +2144,26 @@
           {#if foundNothing}<p class="hint">{t('look-search-nothing')}</p>{/if}
         </div>
       {:else}
+        <!-- What is pointed at, on the pages or by the cursor in the text, with its rows (stage 12). -->
+        {#if pointed && pointedForm}
+          {@const form = pointedForm}
+          <section class="pointed" data-pointed={pointed}>
+            <h3>{whatWords(pointed, project)}</h3>
+            <p class="hint" data-pointed-where>
+              {target === at
+                ? t('look-pointed-whole')
+                : t('look-pointed-only', { name: nameOf(target) })}
+            </p>
+            {#if form.text}{@render fontRow(f)}{/if}
+            <Settings
+              target={form.target as never}
+              rows={form.rows}
+              {from}
+              prefix={form.prefix ?? ''}
+            />
+          </section>
+        {/if}
+
         <!-- The rows most writers reach for, each also in its part below. -->
         <section class="first" data-first>
           {@render fontRow(f)}
@@ -2392,6 +2512,20 @@
   /* The first rows, before the parts. */
   .first {
     margin: 0 0 6px;
+  }
+  /* What is pointed at, over everything: its name, where its rows hold, and its rows. */
+  .pointed {
+    margin: 0 0 10px;
+    padding: 4px 0 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pointed h3 {
+    margin: 0;
+  }
+  .pointed .hint {
+    margin: 2px 0 4px;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
   }
   /* The chips that go to each part: one line, which stays at the top of the
      panel as it is scrolled and is moved sideways where it is too long. */

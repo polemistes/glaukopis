@@ -64,6 +64,8 @@ export interface ActiveSelection {
   marks: Record<string, boolean>;
   /** Whether the editor can hold notes and citations: the text of an element can, its name and a note cannot hold notes. */
   kind: 'body' | 'title' | 'note';
+  /** The element whose text or name it is, where it is one's. */
+  element?: string;
 }
 
 class EditorUi {

@@ -3941,9 +3941,8 @@ margins has its chip too, *Header* and *Footer*, and pressed on
 the page where no line is, a chip says *Page*. The chip stays until the same
 thing is pressed again, something else is pressed and the chip goes there,
 the page is left, or Escape is pressed; dragging to select text shows none.
-Pressing the chip opens Look at that line: for what the look or the
-document type puts on the page, at the row that says whether it is shown at all,
-with how it is set under it. The chip knows the element its line stands
+Pressing the chip opens Look with that thing at its top, under its name,
+with the rows of how it looks (see *The look of a document*). The chip knows the element its line stands
 in: pressed on a line of a chapter, Look opens with the changes set to hold
 for that chapter alone (see *Where changes hold*). The chips are turned off and on by the button
 with the tag at the foot of the typesetting, and by **Display look chips in
@@ -4072,6 +4071,16 @@ type…** and **Reset** (see *Your own document types*, under *What you are
 writing*); where there is none, it names no number and has no **Reset**. Then a
 field finds any setting by its words: *font*, *margins*, *page numbers*,
 *citations*.
+
+Over everything else stands what you point at: what a chip pressed on the
+pages names, or where the cursor is in the text of the document, whichever
+you did last. The cursor in a paragraph points at its kind, or at the text;
+in the name of an element, at the heading of the level the document prints
+it at, or at the title for the element at the top; in a note, at the notes.
+Under its name, *Heading 1*, *Quotation*, *Footer*, a line says where the
+rows hold, **In the whole document**, or **In “Book one” and what is under
+it** where the changes are set to hold for one element; then its rows. A
+size changed there for a heading changes every heading of that level.
 
 Then come the few rows most writers reach for: the **font**, the **type
 size**, the **line spacing**, the **page size**, whether **pages are

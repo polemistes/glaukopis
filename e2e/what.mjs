@@ -8,7 +8,8 @@
 // at the foot of the preview turns the chips off, and what each line is
 // stays known; turned on again, the chip is back. What the look puts in
 // the margins, the title page once it is placed, and the page itself have
-// chips too (ADR 0056).
+// chips too (ADR 0056), and a chip pressed puts what it names at the top of
+// Look, with its rows (record 0151).
 
 import { App, sleep } from './harness.mjs';
 
@@ -182,16 +183,7 @@ try {
   shown = await chipAfter();
   check('and the chip is back', shown?.words === 'Quotation', JSON.stringify(shown));
 
-  // --- What the layout puts in the margins has its chip, which lands where it is turned off (ADR 0056) ---
-  /** Whether a heading of Look, by its name, stands at the top of the panel, under its chips. */
-  const atTop = (name) =>
-    app.exec(
-      `const f = document.querySelector('.side .look .through');
-       const h = f?.querySelector('[data-at="' + arguments[0] + '"]');
-       if (!f || !h) return null;
-       return Math.round(h.getBoundingClientRect().top - f.querySelector('.chips').getBoundingClientRect().bottom);`,
-      name,
-    );
+  // --- What the layout puts in the margins has its chip, which puts it at the top of Look (ADR 0056, record 0151) ---
   const numberLine = '.preview .page .line[data-what="footer"]';
   // The plain page has no number on the first page, and this document has one page: the number asked for there too.
   if (!(await app.exists('.side .look'))) await app.openLook();
@@ -205,8 +197,9 @@ try {
   check('the footer, which holds the number of the page, has a chip that names it', shown?.words === 'Footer' && shown?.what === 'footer', JSON.stringify(shown));
   await app.click('.preview .page .chip');
   await sleep(600);
-  let near = await atTop('footer');
-  check('which opens Look at the rows of the footer', near !== null && near >= -4 && near < 120, `${near}`);
+  // What a chip names stands at the top of Look, with its rows (record 0151).
+  const pointedAt = () => app.exec(`return document.querySelector('.side .look .pointed')?.dataset.pointed ?? null`);
+  check('which puts the footer at the top of Look, with its rows', (await pointedAt()) === 'footer', await pointedAt());
 
   // A play: the header with the title, at the top of every page but the first.
   await app.chooseWhat('Play');
@@ -221,8 +214,7 @@ try {
   await app.screenshot('what-6-header');
   await app.click('.preview .page .chip');
   await sleep(600);
-  near = await atTop('header');
-  check('which opens Look at the rows of the header', near !== null && near >= -4 && near < 120, `${near}`);
+  check('which puts the header at the top of Look', (await pointedAt()) === 'header', await pointedAt());
   const shownRow = '.side .look h4[data-at="header"] + label.row input[type="checkbox"]';
   check('the first of which says it is shown', (await app.exec(`return document.querySelector(arguments[0])?.checked ?? null`, shownRow)) === true);
   await app.click(shownRow);
@@ -242,9 +234,8 @@ try {
   await app.click('.preview .page .chip');
   await sleep(600);
   check(
-    'which opens Look at the front page, where nothing turns the title page on or off',
-    (await app.exec(`return document.querySelector('.side .look .chips button.current')?.dataset.section`)) === 'front' &&
-      !(await app.exists('.side .look [data-part-switch]')),
+    'which puts the front page at the top of Look, where nothing turns the title page on or off',
+    (await pointedAt()) === 'front' && !(await app.exists('.side .look [data-part-switch]')),
   );
 
   // The page itself: pressed where no line is, a chip for the page.
@@ -262,8 +253,8 @@ try {
   await app.click('.preview .page .chip');
   await sleep(600);
   check(
-    'which opens Look at the page',
-    (await app.exec(`return document.querySelector('.side .look .chips button.current')?.dataset.section`)) === 'page',
+    'which puts the page at the top of Look',
+    (await pointedAt()) === 'page',
   );
 
   const errors = await app.pageErrors();

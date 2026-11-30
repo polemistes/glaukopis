@@ -43,6 +43,8 @@ export interface LookRequest {
   at?: string;
   /** The element a chip was pressed in, whose look the changes may be set on alone (ADR 0059). */
   element?: string;
+  /** What a chip pressed on the pages names (`spots.ts`): it stands at the top of Look, with its rows. */
+  what?: string;
 }
 
 class LookUi {
