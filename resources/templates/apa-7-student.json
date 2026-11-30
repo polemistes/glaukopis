@@ -16,7 +16,7 @@
       "hangingIndent": "0.5in",
       "lineSpacing": 2,
       "newPage": true,
-      "size": 0,
+      "size": null,
       "title": "References"
     },
     "figures": {

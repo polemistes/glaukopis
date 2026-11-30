@@ -355,7 +355,9 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
     let body_line = line(f.text.line_spacing);
     let (first_line, between) = (f.text.indent.twips(), f.text.space_between.twips());
     let quote_line = if f.quote.line_spacing > 0.0 { line(f.quote.line_spacing) } else { body_line };
-    let bib_line = if f.bibliography.line_spacing > 0.0 { line(f.bibliography.line_spacing) } else { body_line };
+    let bib_line = f.bibliography.look.line_spacing.map(line).unwrap_or(body_line);
+    let bibliography = crate::formats::looks::bibliography(f);
+    let notes = crate::formats::looks::notes(f);
     let none = Run::default;
     let title = crate::formats::looks::title(f);
     let subtitle = crate::formats::looks::subtitle(f);
@@ -607,11 +609,11 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
             ..Default::default()
         },
         &Run {
-            size: (f.bibliography.size > 0.0).then_some(f.bibliography.size),
-            bold: None,
-            italic: None,
-            case: Case::None,
-            ..Default::default()
+            size: f.bibliography.look.size,
+            bold: bibliography.bold.then_some(true),
+            italic: bibliography.italic.then_some(true),
+            case: bibliography.case,
+            ..Run::letters(&bibliography, f)
         },
     ));
 
@@ -640,9 +642,14 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
             ..Default::default()
         },
     ));
-    let note = Para { line: Some(line(f.notes.line_spacing)), align: Some(f.text.align), ..Default::default() };
-    let note_run =
-        || Run { size: Some(f.notes.size), bold: None, italic: None, case: Case::None, ..Default::default() };
+    let note = Para { line: Some(line(notes.line_spacing)), align: Some(notes.align), ..Default::default() };
+    let note_run = || Run {
+        size: Some(notes.size),
+        bold: notes.bold.then_some(true),
+        italic: notes.italic.then_some(true),
+        case: notes.case,
+        ..Run::letters(&notes, f)
+    };
     s.push_str(&paragraph_style("FootnoteText", "footnote text", Some("Normal"), None, None, &note, &note_run()));
     s.push_str(&paragraph_style(
         "FootnoteBlockText",
@@ -650,7 +657,7 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
         Some("FootnoteText"),
         Some("FootnoteText"),
         None,
-        &Para { left: f.quote.indent_left.twips(), line: Some(line(f.notes.line_spacing)), ..Default::default() },
+        &Para { left: f.quote.indent_left.twips(), line: Some(line(notes.line_spacing)), ..Default::default() },
         &note_run(),
     ));
     // Notes gathered at the end (see resources/pandoc/notes.lua).
@@ -664,7 +671,7 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
             left: 360,
             hanging: 360,
             after: 60,
-            line: Some(line(f.notes.line_spacing)),
+            line: Some(line(notes.line_spacing)),
             align: Some(Align::Left),
             ..Default::default()
         },
@@ -1457,6 +1464,9 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         ),
         text: odt_text((f.quote.size > 0.0).then_some(f.quote.size), None, f.quote.italic.then_some(true), Case::None),
     });
+    let notes = crate::formats::looks::notes(f);
+    let notes_text = odt_text(Some(notes.size), notes.bold.then_some(true), notes.italic.then_some(true), notes.case)
+        + &odt_letters(&notes, f);
     put(OdtStyle {
         name: "Footnote",
         display: None,
@@ -1465,9 +1475,9 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         outline: None,
         paragraph: format!(
             "{}text:number-lines=\"false\" text:line-number=\"0\" ",
-            odt_paragraph(0.0, 0.0, f.notes.line_spacing, f.text.align, 14.0, 0.0, -14.0, false)
+            odt_paragraph(0.0, 0.0, notes.line_spacing, notes.align, 14.0, 0.0, -14.0, false)
         ),
-        text: odt_text(Some(f.notes.size), None, None, Case::None),
+        text: notes_text.clone(),
     });
     put(OdtStyle {
         name: "Endnotes",
@@ -1475,10 +1485,11 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         parent: Some("Standard"),
         next: None,
         outline: None,
-        paragraph: odt_paragraph(0.0, 3.0, f.notes.line_spacing, Align::Left, 18.0, 0.0, -18.0, false),
-        text: odt_text(Some(f.notes.size), None, None, Case::None),
+        paragraph: odt_paragraph(0.0, 3.0, notes.line_spacing, Align::Left, 18.0, 0.0, -18.0, false),
+        text: notes_text,
     });
-    let bib_line = if f.bibliography.line_spacing > 0.0 { f.bibliography.line_spacing } else { body };
+    let bibliography = crate::formats::looks::bibliography(f);
+    let bib_line = f.bibliography.look.line_spacing.unwrap_or(body);
     let hang = f.bibliography.hanging_indent.points();
     put(OdtStyle {
         name: "Bibliography",
@@ -1496,7 +1507,12 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
             -hang,
             false,
         ),
-        text: odt_text((f.bibliography.size > 0.0).then_some(f.bibliography.size), None, None, Case::None),
+        text: odt_text(
+            f.bibliography.look.size,
+            bibliography.bold.then_some(true),
+            bibliography.italic.then_some(true),
+            bibliography.case,
+        ) + &odt_letters(&bibliography, f),
     });
 
     let t = &f.title;
@@ -2456,6 +2472,33 @@ mod tests {
             figure.contains("style:font-name=\"EB Garamond\"") && figure.contains("fo:color=\"#2f7a3e\""),
             "{figure}"
         );
+    }
+
+    /// The notes and the bibliography in a font and a colour of their own.
+    #[test]
+    fn the_notes_and_the_bibliography_in_a_font_and_a_colour_of_their_own() {
+        let mut f = format();
+        for look in [&mut f.notes.look, &mut f.bibliography.look] {
+            look.font = Some("EB Garamond".into());
+            look.colour = Some("#666666".into());
+        }
+        let styles = docx_styles(&f, Some("en-GB"), &[]);
+        for id in ["FootnoteText", "Endnotes", "Bibliography"] {
+            let style = style_of(&styles, &format!("w:styleId=\"{id}\""), "</w:style>");
+            assert!(
+                style.contains("<w:rFonts w:ascii=\"EB Garamond\"") && style.contains("<w:color w:val=\"666666\"/>"),
+                "{style}"
+            );
+        }
+        let styles = odt_styles(PATTERN, &f, &particulars());
+        roxmltree::Document::parse(&styles).unwrap();
+        for name in ["Footnote", "Endnotes", "Bibliography"] {
+            let style = style_of(&styles, &format!("<style:style style:name=\"{name}\""), "</style:style>");
+            assert!(
+                style.contains("style:font-name=\"EB Garamond\"") && style.contains("fo:color=\"#666666\""),
+                "{style}"
+            );
+        }
     }
 
     /// The least of a pattern for Writer: what the styles are put into.

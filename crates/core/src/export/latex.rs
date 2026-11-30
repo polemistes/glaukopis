@@ -303,11 +303,13 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
         let _ = writeln!(h, "\\renewcommand{{\\thefootnote}}{{\\alph{{footnote}}}}");
     }
     if f.notes.kind == NoteKind::Footnotes || p.lettered_footnotes {
+        let notes = crate::formats::looks::notes(f);
         let _ = writeln!(
             h,
-            "\\renewcommand{{\\footnotesize}}{{\\fontsize{{{}}}{{{}}}\\selectfont}}",
-            f.notes.size,
-            (f.notes.size * 1.2 * f.notes.line_spacing * 10.0).round() / 10.0
+            "\\renewcommand{{\\footnotesize}}{{\\fontsize{{{}}}{{{}}}\\selectfont{}}}",
+            notes.size,
+            (notes.size * 1.2 * notes.line_spacing * 10.0).round() / 10.0,
+            letters(&notes, &f.font.family, f.font.colour.as_deref().unwrap_or("")),
         );
     }
 
@@ -759,6 +761,15 @@ mod tests {
             pretitle.contains("\\fontspec{EB Garamond}") && pretitle.contains("\\color[HTML]{7A3F98}"),
             "{pretitle}"
         );
+    }
+
+    #[test]
+    fn the_notes_in_a_font_and_a_colour_of_their_own() {
+        let mut f = DocumentFormat::default();
+        f.notes.look.colour = Some("#666666".into());
+        let header = settings(&f, &[], &Particulars::default()).header;
+        let notes = header.lines().find(|l| l.starts_with("\\renewcommand{\\footnotesize}")).unwrap();
+        assert!(notes.contains("\\color[HTML]{666666}"), "{notes}");
     }
 
     #[test]

@@ -1136,7 +1136,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let mut bibliography_placed = false;
     let wants_bibliography = has_citations && style_has_bibliography && !keep_citations;
     let bibliography_blocks = |blocks: &mut Vec<Value>, named: &str| {
-        if f.bibliography.new_page
+        if f.bibliography.new_page()
             && let Some(b) = target.page_break()
         {
             blocks.push(b);
@@ -4798,7 +4798,7 @@ mod tests {
         r.format.header.shown = true;
         r.format.header.places.right = vec![crate::formats::Item::PageNumber];
         r.format.title.placement = TitlePlacement::OwnPage;
-        r.format.bibliography.new_page = true;
+        r.format.bibliography.look.new_page = Some(true);
 
         let docx = out.join("wrath.docx");
         let e = export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();

@@ -1222,23 +1222,47 @@
     toggle(t('format-line-numbers'), 'lineNumbers'),
   ]);
 
+  /** The measures of the one form the notes and the entries of the bibliography have: their letters and the spacing of their lines. */
+  const SET_MEASURES = ['font', 'colour', 'size', 'lineSpacing'] as const;
+
+  /** The rows of the one form of a thing that the format holds whole: the notes, the bibliography. */
+  function formOf(at: 'notes' | 'bibliography'): Row<F>[] {
+    return lookRows<F>(
+      'paragraph',
+      { get: (f) => f[at], set: (f, key, value) => setLook(f[at], key, value) },
+      {
+        only: SET_MEASURES,
+        base: 'text',
+        hints: false,
+        resolved: things[at],
+        fonts: fontGroups,
+        path: (key) => `${at}.${key}`,
+      },
+    );
+  }
+
   const noteRows: Row<F>[] = $derived([
     chosen(t('format-notes-kind'), 'notes.kind', [
       ['footnotes', t('format-notes-footnotes')],
       ['endnotes', t('format-notes-endnotes')],
     ]),
-    number(t('format-size'), 'notes.size', pt(5, 36)),
-    chosen(t('format-line-spacing'), 'notes.lineSpacing', spacings),
+    ...formOf('notes'),
     text(t('format-notes-title'), 'notes.title', { when: (f) => f.notes.kind === 'endnotes' }),
   ]);
 
   const bibliographyRows: Row<F>[] = $derived([
     text(t('format-bibliography-title'), 'bibliography.title'),
-    toggle(t('format-bibliography-new-page'), 'bibliography.newPage'),
+    toggle(
+      t('format-bibliography-new-page'),
+      {
+        get: (f) => f.bibliography.newPage === true,
+        set: (f, on) => (f.bibliography.newPage = on),
+      },
+      { path: 'bibliography.newPage' },
+    ),
     length(t('format-bibliography-hanging-indent'), 'bibliography.hangingIndent'),
-    chosen(t('format-line-spacing'), 'bibliography.lineSpacing', spacingsOrText),
     length(t('format-bibliography-entry-spacing'), 'bibliography.entrySpacing'),
-    number(t('format-size'), 'bibliography.size', ptOrText()),
+    ...formOf('bibliography'),
   ]);
 
   /** How figures or tables are called and told apart from what is said of them. */

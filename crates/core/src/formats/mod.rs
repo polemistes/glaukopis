@@ -604,46 +604,58 @@ pub enum NoteKind {
     Endnotes,
 }
 
+/// The notes: how they look, in the one form (`looks::notes`), and what
+/// is their own: at the foot of the page or at the end, and the heading
+/// over them at the end.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Notes {
+    #[serde(flatten)]
+    pub look: kinds::Look,
     pub kind: NoteKind,
-    pub size: f32,
-    pub line_spacing: f32,
     /// The heading of the notes, when they are endnotes.
     pub title: String,
 }
 
 impl Default for Notes {
     fn default() -> Self {
-        Notes { kind: NoteKind::Footnotes, size: 10.0, line_spacing: 1.0, title: "Notes".into() }
+        Notes {
+            look: kinds::Look { size: Some(10.0), line_spacing: Some(1.0), ..kinds::Look::default() },
+            kind: NoteKind::Footnotes,
+            title: "Notes".into(),
+        }
     }
 }
 
+/// The bibliography: how its entries look, in the one form
+/// (`looks::bibliography`), whether it begins a new page among them; and
+/// what is its own: its heading, the hanging indent, the space between entries.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct BibliographyFormat {
+    #[serde(flatten)]
+    pub look: kinds::Look,
     pub title: String,
     pub hanging_indent: Length,
-    /// 0 for the spacing of the text.
-    pub line_spacing: f32,
     /// Space between entries, beyond that between lines.
     pub entry_spacing: Length,
-    pub new_page: bool,
-    /// In points; 0 for the size of the text.
-    pub size: f32,
 }
 
 impl Default for BibliographyFormat {
     fn default() -> Self {
         BibliographyFormat {
+            look: kinds::Look::default(),
             title: "Bibliography".into(),
             hanging_indent: Length::cm(1.27),
-            line_spacing: 0.0,
             entry_spacing: Length::pt(0.0),
-            new_page: false,
-            size: 0.0,
         }
+    }
+}
+
+impl BibliographyFormat {
+    /// Whether it begins a new page.
+    pub fn new_page(&self) -> bool {
+        self.look.new_page == Some(true)
     }
 }
 
@@ -1250,8 +1262,10 @@ impl DocumentFormat {
         if self.title.look.size.is_some_and(|s| s < 6.0) {
             self.title.look.size = Some(6.0);
         }
-        clamp(&mut self.notes.size, 5.0, 36.0, 10.0);
-        clamp(&mut self.notes.line_spacing, 0.8, 4.0, 1.0);
+        self.notes.look.sanitise();
+        if self.notes.look.size.is_some_and(|s| s < 5.0) {
+            self.notes.look.size = Some(5.0);
+        }
         clamp(&mut self.quote.size, 0.0, 36.0, 0.0);
         clamp(&mut self.quote.line_spacing, 0.0, 4.0, 0.0);
         if self.verse.every == 0 || self.verse.every > 1000 {
@@ -1262,8 +1276,10 @@ impl DocumentFormat {
         if !step.is_finite() || !(0.1..=5.0).contains(&step) {
             self.text.indent_step = Length::cm(0.6);
         }
-        clamp(&mut self.bibliography.size, 0.0, 36.0, 0.0);
-        clamp(&mut self.bibliography.line_spacing, 0.0, 4.0, 0.0);
+        self.bibliography.look.sanitise();
+        // Nought said the text's, as nothing does.
+        self.bibliography.look.size = self.bibliography.look.size.filter(|s| *s > 0.0);
+        self.bibliography.look.line_spacing = self.bibliography.look.line_spacing.filter(|s| *s > 0.0);
         for caption in [&mut self.figures.caption, &mut self.tables.caption] {
             caption.sanitise();
             // Nought said the text's, as nothing does.

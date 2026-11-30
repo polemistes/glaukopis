@@ -14,8 +14,8 @@
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "1.27cm",
-      "lineSpacing": 0,
-      "size": 0,
+      "lineSpacing": null,
+      "size": null,
       "title": "References"
     },
     "figures": {

@@ -83,10 +83,33 @@ pub fn caption(f: &DocumentFormat, table: bool) -> Resolved {
     over_text(f, base, if table { &f.tables.caption } else { &f.figures.caption })
 }
 
+/// The notes: nothing indented of themselves, no room about them but
+/// what each kind of document gives notes.
+pub fn notes(f: &DocumentFormat) -> Resolved {
+    let base = Look { first_line: Some(NONE), space_before: Some(NONE), space_after: Some(NONE), ..Look::default() };
+    over_text(f, base, &f.notes.look)
+}
+
+/// An entry of the bibliography: at the left, its indent hanging as the
+/// bibliography says (`hanging_indent`), not hyphenated.
+pub fn bibliography(f: &DocumentFormat) -> Resolved {
+    let base = Look {
+        align: Some(Align::Left),
+        first_line: Some(NONE),
+        space_before: Some(NONE),
+        space_after: Some(NONE),
+        ..Look::default()
+    };
+    over_text(f, base, &f.bibliography.look)
+}
+
 /// What each thing comes to, by name, for Look: `heading-1` to the last
-/// level of headings the format has, `title`, `figure-caption`, `table-caption`.
+/// level of headings the format has, `title`, `figure-caption`,
+/// `table-caption`, `notes`, `bibliography`.
 pub fn of_things(f: &DocumentFormat) -> BTreeMap<String, Resolved> {
     let mut out = BTreeMap::new();
+    out.insert("notes".into(), notes(f));
+    out.insert("bibliography".into(), bibliography(f));
     out.insert("title".into(), title(f));
     out.insert("figure-caption".into(), caption(f, false));
     out.insert("table-caption".into(), caption(f, true));
@@ -128,6 +151,6 @@ mod tests {
         assert_eq!((second.font.as_str(), second.colour.as_str()), ("EB Garamond", "#a02020"));
         // Deeper than the levels: as the last.
         assert_eq!(heading(&f, 9), heading(&f, 3));
-        assert_eq!(of_things(&f).len(), 6);
+        assert_eq!(of_things(&f).len(), 8);
     }
 }

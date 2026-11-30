@@ -712,39 +712,44 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
     if p.lettered_footnotes {
         let _ = writeln!(out, "#set footnote(numbering: \"a\")");
     }
+    let notes = super::looks::notes(f);
     if f.notes.kind == NoteKind::Footnotes || p.lettered_footnotes {
         let _ = writeln!(
             out,
             "#set footnote.entry(gap: 0.5em, separator: line(length: 30%, stroke: 0.5pt))
-#show footnote.entry: set text(size: {size})
+#show footnote.entry: set text(size: {size}{letters})
 #show footnote.entry: set par(leading: {leading}, spacing: {leading}, first-line-indent: 0pt, justify: {justify})",
-            size = pt(f.notes.size),
-            leading = leading(f.notes.line_spacing),
+            size = pt(notes.size),
+            letters = letters(&notes, f),
+            leading = leading(notes.line_spacing),
+            justify = notes.align == Align::Justified,
         );
     }
     // Notes at the end are made into text before Typst sees them; their form:
     let _ = writeln!(
         out,
         "#show <gk-notes>: it => {{
-  set text(size: {size})
+  set text(size: {size}{letters})
   set par(leading: {leading}, spacing: {leading} + 0.3em, first-line-indent: 0pt, hanging-indent: 1.6em)
   it
 }}",
-        size = pt(f.notes.size),
-        leading = leading(f.notes.line_spacing),
+        size = pt(notes.size),
+        letters = letters(&notes, f),
+        leading = leading(notes.line_spacing),
     );
 
     // The bibliography.
-    let bib_leading =
-        if f.bibliography.line_spacing > 0.0 { leading(f.bibliography.line_spacing) } else { body_leading.clone() };
+    let bibliography = super::looks::bibliography(f);
+    let bib_leading = f.bibliography.look.line_spacing.map(leading).unwrap_or_else(|| body_leading.clone());
     let _ = writeln!(
         out,
         "#show <refs>: it => {{
-  set text({size}hyphenate: false)
+  set text({size}hyphenate: false{letters})
   set par(leading: {bib_leading}, spacing: {bib_leading} + {entry}, first-line-indent: 0pt, hanging-indent: {hanging}, justify: false)
   it
 }}",
-        size = if f.bibliography.size > 0.0 { format!("size: {}, ", pt(f.bibliography.size)) } else { String::new() },
+        size = f.bibliography.look.size.map(|size| format!("size: {}, ", pt(size))).unwrap_or_default(),
+        letters = letters(&bibliography, f),
         entry = f.bibliography.entry_spacing,
         hanging = f.bibliography.hanging_indent,
     );
@@ -1204,6 +1209,23 @@ mod tests {
         }
         let start = out.find("#show <gk-table-caption>").unwrap();
         assert!(!out[start..start + out[start..].find("\n}").unwrap()].contains("fill:"));
+    }
+
+    #[test]
+    fn the_notes_and_the_bibliography_in_a_font_and_a_colour_of_their_own() {
+        let mut f = DocumentFormat::default();
+        for look in [&mut f.notes.look, &mut f.bibliography.look] {
+            look.font = Some("EB Garamond".into());
+            look.colour = Some("#666666".into());
+        }
+        let out = rules(&f, &Particulars::default());
+        let entry = out.lines().find(|l| l.starts_with("#show footnote.entry: set text(")).unwrap();
+        assert!(entry.contains("font: (\"EB Garamond\",") && entry.contains("fill: rgb(\"#666666\")"), "{entry}");
+        for label in ["<gk-notes>", "<refs>"] {
+            let at = out.find(&format!("#show {label}")).unwrap();
+            let rule = &out[at..at + out[at..].find("\n}").unwrap()];
+            assert!(rule.contains("font: (\"EB Garamond\",") && rule.contains("fill: rgb(\"#666666\")"), "{rule}");
+        }
     }
 
     #[test]

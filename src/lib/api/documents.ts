@@ -298,14 +298,13 @@ export interface DocumentFormat {
      */
     annotationsGap?: string | null;
   };
-  notes: { kind: 'footnotes' | 'endnotes'; size: number; lineSpacing: number; title: string };
-  bibliography: {
+  /** The notes: how they look, in the one form, and what is their own. */
+  notes: Look & { kind: 'footnotes' | 'endnotes'; title: string };
+  /** The bibliography: how its entries look, in the one form, whether it begins a page, and what is its own. */
+  bibliography: Look & {
     title: string;
     hangingIndent: string;
-    lineSpacing: number;
     entrySpacing: string;
-    newPage: boolean;
-    size: number;
   };
   figures: {
     /** Whether pictures are numbered as figures, "Figure 1": a picture can still be left unnumbered where they are. */

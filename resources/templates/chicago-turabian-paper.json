@@ -16,7 +16,7 @@
       "hangingIndent": "0.5in",
       "lineSpacing": 1,
       "newPage": true,
-      "size": 0
+      "size": null
     },
     "figures": {
       "caption": { "align": "left" },

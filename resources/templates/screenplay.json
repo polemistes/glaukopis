@@ -14,9 +14,9 @@
     "bibliography": {
       "entrySpacing": "0pt",
       "hangingIndent": "1.27cm",
-      "lineSpacing": 0,
+      "lineSpacing": null,
       "newPage": true,
-      "size": 0,
+      "size": null,
       "title": "Sources"
     },
     "font": {

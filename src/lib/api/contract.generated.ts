@@ -1021,9 +1021,6 @@ export const format: documents.DocumentFormat = {
   "bibliography": {
     "entrySpacing": "0pt",
     "hangingIndent": "1.27cm",
-    "lineSpacing": 0.0,
-    "newPage": false,
-    "size": 0.0,
     "title": "Bibliography"
   },
   "equations": {
@@ -2431,6 +2428,26 @@ export const formatLooks: documents.FormatLooks = {
     }
   },
   "things": {
+    "bibliography": {
+      "align": "left",
+      "bold": false,
+      "case": "none",
+      "colour": "",
+      "firstLine": "0pt",
+      "font": "Times New Roman",
+      "indentLeft": "0pt",
+      "indentRight": "0pt",
+      "italic": false,
+      "keepWithNext": false,
+      "lineSpacing": 2.0,
+      "monospace": false,
+      "newPage": false,
+      "size": 12.0,
+      "spaceAfter": "0pt",
+      "spaceBefore": "0pt",
+      "text": "",
+      "underline": false
+    },
     "figure-caption": {
       "align": "center",
       "bold": false,
@@ -2508,6 +2525,26 @@ export const formatLooks: documents.FormatLooks = {
       "size": 12.0,
       "spaceAfter": "6pt",
       "spaceBefore": "12pt",
+      "text": "",
+      "underline": false
+    },
+    "notes": {
+      "align": "left",
+      "bold": false,
+      "case": "none",
+      "colour": "",
+      "firstLine": "0pt",
+      "font": "Times New Roman",
+      "indentLeft": "0pt",
+      "indentRight": "0pt",
+      "italic": false,
+      "keepWithNext": false,
+      "lineSpacing": 1.0,
+      "monospace": false,
+      "newPage": false,
+      "size": 10.0,
+      "spaceAfter": "0pt",
+      "spaceBefore": "0pt",
       "text": "",
       "underline": false
     },
