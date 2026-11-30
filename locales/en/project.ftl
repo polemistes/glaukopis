@@ -110,6 +110,9 @@ project-printed = Name as a heading
 project-printed-usual = As the document says
 project-printed-yes = Printed
 project-printed-no = Not printed
+# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
+project-arrangement = Arrangement
+project-arrangement-usual = As the document says
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Copy to
 project-cut = Cut

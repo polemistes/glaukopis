@@ -88,6 +88,7 @@
   import { documentHas } from './has';
   import { LookShown } from './shown.svelte';
   import { PAPERS } from './papers';
+  import ArrangementSection from './ArrangementSection.svelte';
   import ContentsSection from './ContentsSection.svelte';
   import LookHead from './LookHead.svelte';
   import { changesOf, resetDocument, saveToType } from './to-type';
@@ -2204,6 +2205,7 @@
         <section class="part" data-part="page">
           <h3>{sectionWords.page}</h3>
           <Settings target={f} rows={pageRows} {from} />
+          <ArrangementSection {f} />
           {@render marginRows(f, 'header', headerSwitches, headerLook)}
           {@render marginRows(f, 'footer', footerSwitches, footerLook)}
           <Settings target={f} rows={numberingRows} {from} />

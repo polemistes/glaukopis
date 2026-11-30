@@ -10,6 +10,7 @@ import FileText from '@lucide/svelte/icons/file-text';
 import FileInput from '@lucide/svelte/icons/file-input';
 import GitCompare from '@lucide/svelte/icons/git-compare';
 import Heading from '@lucide/svelte/icons/heading';
+import LayoutPanelTop from '@lucide/svelte/icons/layout-panel-top';
 import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 import Clock from '@lucide/svelte/icons/clock';
 import History from '@lucide/svelte/icons/history';
@@ -38,6 +39,9 @@ import { manageKinds, newKind } from './kinds.svelte';
 import { PARTS, partsAmong, type PartSpec } from './parts';
 import { documents } from '$lib/preview/documents.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
+import type { Arrangement } from '$lib/api/documents';
+import { GIVEN, given, givenOf } from '$lib/look/arrangements';
+import { changesOver, withoutPath, type LookChanges } from '$lib/look/changes';
 import { compareCopy } from './copies.svelte';
 import { canPaste } from './clipboard.svelte';
 import { notify, notifyError, toasts } from '$lib/ui/toast.svelte';
@@ -739,6 +743,44 @@ export function elementMenu(
           checked: printed === false,
           action: () => project.setPrinted(ids, false),
         },
+      ],
+    });
+    // The arrangement of the element's pages: its own change of Look, which holds for its stretch (record 0153).
+    const ownArrangement = (id: string) =>
+      (
+        project.node(id)?.document.look as
+          { page?: { arrangement?: Arrangement | null } } | undefined
+      )?.page?.arrangement;
+    const saidOf = nodes.map((n) => ownArrangement(n.id));
+    const arrangedSame = saidOf.every((a) => JSON.stringify(a) === JSON.stringify(saidOf[0]));
+    const arrange = (to: Arrangement | null | undefined) =>
+      project.transact(() => {
+        for (const id of ids) {
+          const look = project.node(id)?.document.look;
+          project.setDocument(id, {
+            look:
+              to === undefined
+                ? withoutPath(look, 'page.arrangement')
+                : changesOver(look, { page: { arrangement: to } } as LookChanges),
+          });
+        }
+      });
+    items.push({
+      kind: 'submenu',
+      label: t('project-arrangement'),
+      icon: LayoutPanelTop,
+      items: [
+        {
+          label: t('project-arrangement-usual'),
+          checked: arrangedSame && saidOf[0] === undefined,
+          action: () => arrange(undefined),
+        },
+        { kind: 'separator' },
+        ...GIVEN.map((id): MenuItem => ({
+          label: t(`format-arrangement-${id}`),
+          checked: arrangedSame && saidOf[0] !== undefined && givenOf(saidOf[0]) === id,
+          action: () => arrange(id === 'text' ? null : given(id)),
+        })),
       ],
     });
     if (one?.include) {

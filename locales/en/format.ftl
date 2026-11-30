@@ -46,6 +46,40 @@ format-margin-top = Top
 format-margin-bottom = Bottom
 format-margin-left = Left
 format-margin-right = Right
+# The arrangement of a page (record 0153): how it is divided into frames. Never "layout" or "template".
+format-arrangement = Arrangement
+format-arrangement-text = The text alone
+format-arrangement-two-columns = Two columns
+format-arrangement-three-columns = Three columns
+format-arrangement-heading-over-one = Heading over one
+format-arrangement-heading-over-two = Heading over two
+format-arrangement-heading-over-three = Heading over three
+format-arrangement-heading-over-six = Heading over six
+format-arrangement-picture-beside-words = A picture beside words
+format-arrangement-whole-page = A picture over the whole page
+format-arrangement-no-heading = No frame holds the heading: the names are not printed on these pages.
+# The name of an arrangement of one's own.
+format-arrangement-name = Name
+# A frame of an arrangement, pressed in the drawing of the page.
+format-frame-split-across = Split across
+format-frame-split-down = Split down
+format-frame-join = Join
+format-frame-holds = Holds
+format-frame-heading = The heading
+format-frame-heading-and-next = The heading and the next thing
+format-frame-next = The next thing
+format-frame-item = One of the header's items
+format-frame-item-which = Which
+format-frame-too-much = More than fits
+format-frame-runs-on = Runs on to the next page
+format-frame-not-shown = Is not shown
+format-frame-smaller = Is made smaller to fit
+format-frame-stands = Where it stands
+format-frame-top = At the top
+format-frame-middle = In the middle
+format-frame-foot = At the foot
+# Of frames side by side: the text runs from one into the next, as columns.
+format-frame-runs-across = Text runs from one into the next
 format-columns-heading = Columns
 format-columns = Columns
 format-column-gap = Gap between columns

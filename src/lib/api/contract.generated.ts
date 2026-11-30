@@ -1213,6 +1213,600 @@ export const format: documents.DocumentFormat = {
   }
 };
 
+export const arrangements: documents.Arrangement[] = [
+  {
+    "frame": {
+      "flows": false,
+      "holds": "heading-and-next",
+      "item": null,
+      "parts": [],
+      "shares": [],
+      "smallest": 0.5,
+      "split": "across",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "text",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [
+        {
+          "flows": false,
+          "holds": "heading",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        {
+          "flows": true,
+          "holds": "next",
+          "item": null,
+          "parts": [
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            }
+          ],
+          "shares": [
+            1.0,
+            1.0
+          ],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        }
+      ],
+      "shares": [
+        0.0,
+        1.0
+      ],
+      "smallest": 0.5,
+      "split": "down",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "two-columns",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [
+        {
+          "flows": false,
+          "holds": "heading",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        {
+          "flows": true,
+          "holds": "next",
+          "item": null,
+          "parts": [
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            }
+          ],
+          "shares": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        }
+      ],
+      "shares": [
+        0.0,
+        1.0
+      ],
+      "smallest": 0.5,
+      "split": "down",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "three-columns",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [
+        {
+          "flows": false,
+          "holds": "heading",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        {
+          "flows": false,
+          "holds": "next",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        }
+      ],
+      "shares": [
+        0.0,
+        1.0
+      ],
+      "smallest": 0.5,
+      "split": "down",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "heading-over-one",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [
+        {
+          "flows": false,
+          "holds": "heading",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        {
+          "flows": false,
+          "holds": "next",
+          "item": null,
+          "parts": [
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            }
+          ],
+          "shares": [
+            1.0,
+            1.0
+          ],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        }
+      ],
+      "shares": [
+        0.0,
+        1.0
+      ],
+      "smallest": 0.5,
+      "split": "down",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "heading-over-two",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [
+        {
+          "flows": false,
+          "holds": "heading",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        {
+          "flows": false,
+          "holds": "next",
+          "item": null,
+          "parts": [
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            }
+          ],
+          "shares": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        }
+      ],
+      "shares": [
+        0.0,
+        1.0
+      ],
+      "smallest": 0.5,
+      "split": "down",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "heading-over-three",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [
+        {
+          "flows": false,
+          "holds": "heading",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        {
+          "flows": false,
+          "holds": "next",
+          "item": null,
+          "parts": [
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [
+                {
+                  "flows": false,
+                  "holds": "next",
+                  "item": null,
+                  "parts": [],
+                  "shares": [],
+                  "smallest": 0.5,
+                  "split": "across",
+                  "stands": "top",
+                  "tooMuch": "runs-on"
+                },
+                {
+                  "flows": false,
+                  "holds": "next",
+                  "item": null,
+                  "parts": [],
+                  "shares": [],
+                  "smallest": 0.5,
+                  "split": "across",
+                  "stands": "top",
+                  "tooMuch": "runs-on"
+                },
+                {
+                  "flows": false,
+                  "holds": "next",
+                  "item": null,
+                  "parts": [],
+                  "shares": [],
+                  "smallest": 0.5,
+                  "split": "across",
+                  "stands": "top",
+                  "tooMuch": "runs-on"
+                }
+              ],
+              "shares": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [
+                {
+                  "flows": false,
+                  "holds": "next",
+                  "item": null,
+                  "parts": [],
+                  "shares": [],
+                  "smallest": 0.5,
+                  "split": "across",
+                  "stands": "top",
+                  "tooMuch": "runs-on"
+                },
+                {
+                  "flows": false,
+                  "holds": "next",
+                  "item": null,
+                  "parts": [],
+                  "shares": [],
+                  "smallest": 0.5,
+                  "split": "across",
+                  "stands": "top",
+                  "tooMuch": "runs-on"
+                },
+                {
+                  "flows": false,
+                  "holds": "next",
+                  "item": null,
+                  "parts": [],
+                  "shares": [],
+                  "smallest": 0.5,
+                  "split": "across",
+                  "stands": "top",
+                  "tooMuch": "runs-on"
+                }
+              ],
+              "shares": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            }
+          ],
+          "shares": [
+            1.0,
+            1.0
+          ],
+          "smallest": 0.5,
+          "split": "down",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        }
+      ],
+      "shares": [
+        0.0,
+        1.0
+      ],
+      "smallest": 0.5,
+      "split": "down",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "heading-over-six",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [
+        {
+          "flows": false,
+          "holds": "heading",
+          "item": null,
+          "parts": [],
+          "shares": [],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        {
+          "flows": false,
+          "holds": "next",
+          "item": null,
+          "parts": [
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            }
+          ],
+          "shares": [
+            2.0,
+            1.0
+          ],
+          "smallest": 0.5,
+          "split": "across",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        }
+      ],
+      "shares": [
+        0.0,
+        1.0
+      ],
+      "smallest": 0.5,
+      "split": "down",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "picture-beside-words",
+    "name": "",
+    "wholePage": false
+  },
+  {
+    "frame": {
+      "flows": false,
+      "holds": "next",
+      "item": null,
+      "parts": [],
+      "shares": [],
+      "smallest": 0.5,
+      "split": "across",
+      "stands": "top",
+      "tooMuch": "runs-on"
+    },
+    "gap": "0.5cm",
+    "id": "whole-page",
+    "name": "",
+    "wholePage": true
+  }
+];
+
 export const styles: documents.StyleSummary[] = [
   {
     "bibliography": true,

@@ -288,7 +288,7 @@
     if (!scrolling || !section || !column) return;
     const align = () => {
       heldUntil = performance.now() + 400;
-      section.scrollIntoView({ block: 'start' });
+      toTop(section);
       atTop = id;
     };
     align();
@@ -304,11 +304,24 @@
     for (const name of READING) scrolling.addEventListener(name, stop, { passive: true });
   }
 
+  /**
+   * Brings a section to the top of the view, below the room the text keeps
+   * there, by scrolling the text alone: the browser's own way would scroll
+   * what holds the text too, the whole window, where the text is too short
+   * to be scrolled so far.
+   */
+  function toTop(section: Element | null | undefined) {
+    if (!section || !scroller) return;
+    const room = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+    scroller.scrollTop +=
+      section.getBoundingClientRect().top - scroller.getBoundingClientRect().top - room;
+  }
+
   /** From the outline: the element, at the top of the view, unfolded where it was folded away. */
   export async function goTo(id: string) {
     if (folding.reveal(tree, id)) await tick();
     heldUntil = performance.now() + 400;
-    scroller?.querySelector(`[data-section="${id}"]`)?.scrollIntoView({ block: 'start' });
+    toTop(scroller?.querySelector(`[data-section="${id}"]`));
     atTop = id;
   }
 
@@ -396,7 +409,7 @@
     untrack(async () => {
       folding.reveal(tree, id);
       await tick();
-      scroller?.querySelector(`[data-section="${id}"]`)?.scrollIntoView({ block: 'start' });
+      toTop(scroller?.querySelector(`[data-section="${id}"]`));
       current = id;
     });
   });
