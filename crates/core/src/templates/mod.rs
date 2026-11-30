@@ -7,6 +7,7 @@
 //! Those that come with the application are in `resources/templates/`, the
 //! writer's own in `templates/` of the data directory. See ADR 0038.
 
+pub mod chain;
 pub mod kinds;
 
 use std::collections::BTreeMap;
