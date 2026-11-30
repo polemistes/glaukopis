@@ -34,7 +34,15 @@ flate2 = "1"
 # The same as pdf-text (pdf-extract) reads with, without what is not needed here.
 lopdf = { version = "0.42", default-features = false }
 hayro = "0.7.1"
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
+# The images of a PDF that Make smaller reads beyond what `image` does (JBIG2,
+# CCITT fax, JPEG 2000), and fax written for black and white: the copies
+# hayro and `image` already bring, pinned to them so that there is one of each
+# (Apache-2.0 or MIT; fax MIT). They move when hayro and `image` move.
+hayro-jbig2 = { version = "=0.3.0", default-features = false, features = ["std", "simd"] }
+hayro-ccitt = { version = "=0.3.0", default-features = false }
+hayro-jpeg2000 = { version = "=0.3.5", default-features = false, features = ["std", "simd"] }
+fax = "=0.2.7"
+image ={ version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
 calamine = "0.36"
 # What a photograph says of when and where it was taken, for the notebook (BSD-2-Clause).
 kamadak-exif = "0.6.1"

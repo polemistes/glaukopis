@@ -7,21 +7,28 @@
 //! asked at the largest size it is drawn at anywhere in the file
 //! ([`drawn`](super::drawn)), made grey where it has no colour, or where
 //! grey or black and white is asked, and written again: JPEG for colour and
-//! grey, one bit to the pixel compressed without loss for black and white.
-//! An image that comes out no smaller than it was is left as it was.
+//! grey, fax (CCITT, Group 4) for black and white. An image that is black and
+//! white already (one bit to the pixel, as JBIG2 and fax always are) stays
+//! black and white whatever is asked; made less dense, it is made grey and
+//! less dense first, then black and white again at the threshold that keeps
+//! as much of it black as was. An image that comes out no smaller than it was
+//! is left as it was: a page of JBIG2 at its own resolution, since fax is
+//! larger than JBIG2.
 //!
 //! Only the images are written anew. Text, the content of the pages, fonts,
 //! links, bookmarks, page labels and the unseen words laid under a scanned
 //! page are not touched: the file is read with lopdf, and written again from
 //! what it read.
 //!
-//! What is left as it is, and counted as such: stencils (`ImageMask`), images
-//! with a soft mask or a mask, the masks themselves, JPEG 2000, JBIG2 and
-//! CCITT fax (already as small as they can be made, or not read by what the
-//! application has), colour spaces other than grey and RGB (indexed, CMYK,
-//! separation, Lab), images that do not have eight bits to a colour, those
-//! with a Decode array that turns their colours about, and those that cannot
-//! be read.
+//! What is read: JPEG, Flate and images stored raw, of eight bits to a colour
+//! or one bit to the pixel; JBIG2, with its globals; CCITT fax, Group 3 and 4;
+//! JPEG 2000 ([`packings`]). What is left as it is, and counted as such:
+//! stencils (`ImageMask`), images with a soft mask or a mask (a JPEG 2000 with
+//! its mask in itself, `SMaskInData`, too), the masks themselves, colour
+//! spaces other than grey and RGB (indexed, CMYK, separation, Lab), images of
+//! other bits to a colour than eight or one, those of eight bits with a Decode
+//! array that turns their colours about, more than one filter, and those that
+//! cannot be read.
 //!
 //! It is done in a process of its own ([`isolated`]): a file can lead the
 //! libraries that read it into work without end or memory taken without
@@ -173,6 +180,12 @@ pub(super) enum Stored {
     Flate,
     /// Not packed.
     Raw,
+    /// As JBIG2: black and white.
+    Jbig2,
+    /// As CCITT fax: black and white.
+    Fax,
+    /// As JPEG 2000.
+    Jpeg2000,
 }
 
 /// An image that can be read here.
@@ -183,6 +196,12 @@ pub(super) struct Candidate {
     pub(super) components: usize,
     pub(super) width: u32,
     pub(super) height: u32,
+    /// How many bits a colour has as it is stored: 8, or 1 for an image that
+    /// is black and white already. For a JPEG and a JPEG 2000, 8, what they
+    /// are decoded to.
+    pub(super) bits: u8,
+    /// Whether its Decode array turns black and white about: an image of one bit only.
+    pub(super) turned: bool,
 }
 
 /// The value of a key of an image, by its reference where it has one.
@@ -267,34 +286,55 @@ pub(super) fn screen(doc: &Document, id: ObjectId) -> std::result::Result<Candid
         None => Stored::Raw,
         Some(b"FlateDecode") => Stored::Flate,
         Some(b"DCTDecode") => Stored::Jpeg,
+        Some(b"JBIG2Decode") => Stored::Jbig2,
+        Some(b"CCITTFaxDecode") => Stored::Fax,
+        Some(b"JPXDecode") => Stored::Jpeg2000,
         Some(_) => return Err("a format that is not read here"),
     };
     let width = number(doc, dict, b"Width").and_then(|n| u32::try_from(n).ok()).filter(|n| *n > 0).ok_or("no width")?;
     let height =
         number(doc, dict, b"Height").and_then(|n| u32::try_from(n).ok()).filter(|n| *n > 0).ok_or("no height")?;
-    let components = value(doc, dict, b"ColorSpace")
-        .and_then(|space| components_of(doc, space))
-        .ok_or("a colour space that is not read here")?;
-    if stored == Stored::Jpeg {
+    let components = match value(doc, dict, b"ColorSpace") {
+        Some(space) => components_of(doc, space),
+        // A JPEG 2000 may say its colours in itself alone.
+        None if stored == Stored::Jpeg2000 => packings::jpeg2000_components(&stream.content),
+        None => None,
+    }
+    .ok_or("a colour space that is not read here")?;
+    let bits = match (stored, number(doc, dict, b"BitsPerComponent")) {
+        (Stored::Jpeg | Stored::Jpeg2000, _) => 8,
+        (Stored::Jbig2 | Stored::Fax, None | Some(1)) | (Stored::Raw | Stored::Flate, Some(1)) => 1,
+        (Stored::Raw | Stored::Flate, Some(8)) => 8,
+        _ => return Err("not eight bits to a colour"),
+    };
+    if bits == 1 && components != 1 {
+        return Err("a colour space that is not read here");
+    }
+    match stored {
         // The colours of a JPEG may be given other than as the file says, which the decoder does not know.
-        if parms.is_some_and(|p| p.has(b"ColorTransform")) {
+        Stored::Jpeg if parms.is_some_and(|p| p.has(b"ColorTransform")) => {
             return Err("a JPEG with a transform of its colours");
         }
-    } else if number(doc, dict, b"BitsPerComponent") != Some(8) {
-        return Err("not eight bits to a colour");
+        Stored::Jpeg2000 if number(doc, dict, b"SMaskInData").is_some_and(|n| n != 0) => {
+            return Err("an image with a mask");
+        }
+        _ => {}
     }
-    if let Some(Object::Array(decode)) = value(doc, dict, b"Decode") {
+    let mut turned = false;
+    // The Decode of a JPEG 2000 is not read by a reader, unless it is a stencil.
+    if let Some(Object::Array(decode)) = value(doc, dict, b"Decode").filter(|_| stored != Stored::Jpeg2000) {
         let numbers: Vec<f32> =
             decode.iter().filter_map(|n| doc.dereference(n).ok().and_then(|(_, n)| n.as_float().ok())).collect();
         let plain = numbers.len() == components * 2 && numbers.chunks(2).all(|pair| pair == [0.0, 1.0]);
-        if !plain {
+        turned = bits == 1 && numbers == [1.0, 0.0];
+        if !plain && !turned {
             return Err("colours turned about by Decode");
         }
     }
     if u64::from(width) * u64::from(height) * components as u64 > MOST_BYTES {
         return Err("too large to be read");
     }
-    Ok(Candidate { stored, components, width, height })
+    Ok(Candidate { stored, components, width, height, bits, turned })
 }
 
 // ---------------------------------------------------------------------------
@@ -390,12 +430,17 @@ fn undo_tiff(mut data: Vec<u8>, row: usize, step: usize) -> Vec<u8> {
     data
 }
 
+/// The samples of an image of eight bits to a colour, stored raw or with
+/// Flate; an error for any other ([`read_pixels`] reads them all).
 pub(super) fn read_samples(
     doc: &Document,
     stream: &Stream,
     candidate: &Candidate,
     stored: Stored,
 ) -> std::result::Result<Pixels, &'static str> {
+    if candidate.bits != 8 || !matches!(stored, Stored::Raw | Stored::Flate) {
+        return Err("not eight bits to a colour stored raw or with Flate");
+    }
     let Candidate { width, height, components, .. } = *candidate;
     let (w, h) = (width as usize, height as usize);
     let wanted = w * h * components;
@@ -431,6 +476,33 @@ pub(super) fn read_samples(
     }
     data.truncate(wanted);
     Ok(Pixels { width, height, components, data })
+}
+
+/// The pixels of an image that [`screen`] found can be read, however it is
+/// stored: eight bits to a colour, and an image of one bit as two shades, 0
+/// for black and 255 for white, as the file draws it.
+pub(super) fn read_pixels(
+    doc: &Document,
+    stream: &Stream,
+    candidate: &Candidate,
+) -> std::result::Result<Pixels, &'static str> {
+    let Candidate { stored, width, height, components, bits, turned } = *candidate;
+    let mut pixels = match stored {
+        Stored::Jpeg => read_jpeg(&stream.content, components)?,
+        Stored::Jpeg2000 => packings::read_jpeg2000(&stream.content, components, width, height)?,
+        Stored::Jbig2 => packings::read_jbig2(doc, stream, width, height)?,
+        Stored::Fax => packings::read_fax(doc, stream, width, height)?,
+        Stored::Raw | Stored::Flate if bits == 1 => {
+            packings::read_bits(doc, stream, stored == Stored::Flate, width, height)?
+        }
+        Stored::Raw | Stored::Flate => read_samples(doc, stream, candidate, stored)?,
+    };
+    if turned {
+        for shade in &mut pixels.data {
+            *shade = 255 - *shade;
+        }
+    }
+    Ok(pixels)
 }
 
 // ---------------------------------------------------------------------------
@@ -535,25 +607,6 @@ fn otsu(grey: &[u8]) -> u8 {
     at
 }
 
-/// A grey image as one bit to the pixel, a row to whole bytes, set above the
-/// threshold of Otsu's method, packed with Flate.
-fn black_and_white(grey: &[u8], width: u32, height: u32) -> Vec<u8> {
-    let threshold = otsu(grey);
-    let across = width as usize;
-    let stride = across.div_ceil(8);
-    let mut bits = vec![0xFFu8; stride * height as usize];
-    for (y, row) in grey.chunks(across).enumerate() {
-        for (x, g) in row.iter().enumerate() {
-            if *g <= threshold {
-                bits[y * stride + x / 8] &= !(0x80 >> (x % 8));
-            }
-        }
-    }
-    let mut packer = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::best());
-    let _ = packer.write_all(&bits);
-    packer.finish().unwrap_or_default()
-}
-
 fn jpeg(pixels: &Pixels, quality: u8) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     let colours = if pixels.components == 1 { ExtendedColorType::L8 } else { ExtendedColorType::Rgb8 };
@@ -570,16 +623,15 @@ fn shrink(doc: &Document, id: ObjectId, drawn: &Drawn, settings: &Settings) -> O
         Err(why) => return Outcome::AsItIs(why),
     };
     let Ok(stream) = doc.get_object(id).and_then(Object::as_stream) else { return Outcome::AsItIs("not an image") };
-    let read = match candidate.stored {
-        Stored::Jpeg => read_jpeg(&stream.content, candidate.components),
-        stored => read_samples(doc, stream, &candidate, stored),
-    };
-    let mut pixels = match read {
+    let mut pixels = match read_pixels(doc, stream, &candidate) {
         Ok(pixels) => pixels,
         Err(why) => return Outcome::AsItIs(why),
     };
     let was = pixels.components;
     let size = target(pixels.width, pixels.height, drawn.of_image(id), drawn.page, settings.dpi);
+    // An image of one bit is black and white already, and stays so: what share of it is black is kept.
+    let black = (candidate.bits == 1).then(|| packings::share_of_black(&pixels.data));
+    let less_dense = size != (pixels.width, pixels.height);
     // The colours are lost before the pixels are made fewer: grey is a third of the work.
     if pixels.components == 3 && (settings.colour != Colour::AsItIs || has_no_colour(&pixels.data)) {
         pixels = Pixels { components: 1, data: grey_of(&pixels.data), ..pixels };
@@ -593,16 +645,27 @@ fn shrink(doc: &Document, id: ObjectId, drawn: &Drawn, settings: &Settings) -> O
     dict.set("Height", i64::from(pixels.height));
     dict.remove(b"DecodeParms");
     dict.remove(b"Decode");
-    let content = if settings.colour == Colour::BlackAndWhite {
+    dict.remove(b"SMaskInData");
+    let content = if black.is_some() || settings.colour == Colour::BlackAndWhite {
+        let threshold = match black {
+            Some(share) if less_dense => packings::keeping_share(&pixels.data, share),
+            Some(_) => 127,
+            None => otsu(&pixels.data),
+        };
+        let made = packings::black_and_white(&pixels.data, pixels.width, pixels.height, threshold);
         dict.set("BitsPerComponent", 1);
         dict.set("ColorSpace", "DeviceGray");
-        dict.set("Filter", "FlateDecode");
-        black_and_white(&pixels.data, pixels.width, pixels.height)
+        dict.set("Filter", made.filter);
+        if let Some(parms) = made.parms {
+            dict.set("DecodeParms", parms);
+        }
+        made.content
     } else {
         dict.set("BitsPerComponent", 8);
-        // What it was is kept, a profile with it, where the colours are as they were.
-        if pixels.components != was {
-            dict.set("ColorSpace", "DeviceGray");
+        // What it was is kept, a profile with it, where the colours are as they were; a JPEG 2000
+        // that says its colours in itself alone is given them.
+        if pixels.components != was || !dict.has(b"ColorSpace") {
+            dict.set("ColorSpace", if pixels.components == 1 { "DeviceGray" } else { "DeviceRGB" });
         }
         dict.set("Filter", "DCTDecode");
         match jpeg(&pixels, settings.quality) {
@@ -660,6 +723,24 @@ pub fn estimate_here(path: &Path, settings: &Settings, stop: &AtomicBool) -> Res
     Ok(Estimate { before, about: before.saturating_sub(saved).max(1), images: images.len() })
 }
 
+/// Takes out the streams of JBIG2 globals among `globals` that no image names
+/// any more, now that the images that named them are written otherwise.
+fn drop_unused_globals(doc: &mut Document, mut globals: HashSet<ObjectId>) {
+    if globals.is_empty() {
+        return;
+    }
+    for object in doc.objects.values() {
+        if let Ok(stream) = object.as_stream()
+            && let Some(named) = packings::globals_named(doc, &stream.dict)
+        {
+            globals.remove(&named);
+        }
+    }
+    for id in globals {
+        doc.objects.remove(&id);
+    }
+}
+
 /// Makes the PDF at `path` smaller and writes it at `out`, one image after
 /// another, telling how far it has come; stopped by `stop`. Nothing is
 /// written where no image came out smaller.
@@ -678,12 +759,16 @@ pub fn make_here(
     let drawn = Drawn::of(&doc);
     let total = images.len();
     let mut changed = 0;
+    let mut globals = HashSet::new();
     for (index, (id, _)) in images.iter().enumerate() {
         if stop.load(Ordering::Relaxed) {
             return Err(stopped());
         }
         match shrunk(&doc, *id, &drawn, settings) {
             Outcome::Smaller(made) => {
+                if let Some(named) = doc.get_object(*id).ok().and_then(|o| o.as_stream().ok()) {
+                    globals.extend(packings::globals_named(&doc, &named.dict));
+                }
                 if let Some(stream) = doc.objects.get_mut(id).and_then(|o| o.as_stream_mut().ok()) {
                     stream.dict = made.dict;
                     stream.set_content(made.content);
@@ -697,6 +782,7 @@ pub fn make_here(
     if changed == 0 {
         return Ok(Made { before, after: before, images: total, changed, left_as_they_are: total, written: false });
     }
+    drop_unused_globals(&mut doc, globals);
     let file = std::fs::File::create(out).context(|| tr!("io-writing", path = out))?;
     let mut writer = std::io::BufWriter::new(file);
     doc.save_to(&mut writer).map_err(|e| unreadable(e.to_string()))?;
@@ -853,6 +939,8 @@ pub fn make(
         Done::Estimated(_) => Err(Error::invalid("the work was not what was asked")),
     }
 }
+
+mod packings;
 
 #[cfg(test)]
 mod tests;
