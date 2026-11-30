@@ -40,10 +40,40 @@ pub fn heading(f: &DocumentFormat, level: usize) -> Resolved {
     over_text(f, base, &f.heading(level).look)
 }
 
+/// The title: close lines, nothing indented, kept with what follows.
+pub fn title(f: &DocumentFormat) -> Resolved {
+    let base = Look {
+        line_spacing: Some(1.05),
+        indent_left: Some(NONE),
+        indent_right: Some(NONE),
+        first_line: Some(NONE),
+        space_before: Some(NONE),
+        space_after: Some(NONE),
+        keep_with_next: Some(true),
+        ..Look::default()
+    };
+    over_text(f, base, &f.title.look)
+}
+
+/// The subtitle: in the title's font and colour, where it stands, at four
+/// fifths of its size and no smaller than the text, neither bold nor italic.
+pub fn subtitle(f: &DocumentFormat) -> Resolved {
+    let t = title(f);
+    Resolved {
+        size: (t.size * 0.8).max(f.font.size),
+        bold: false,
+        italic: false,
+        underline: false,
+        case: super::Case::None,
+        ..t
+    }
+}
+
 /// What each thing comes to, by name, for Look: `heading-1` to the last
-/// level of headings the format has.
+/// level of headings the format has, `title`.
 pub fn of_things(f: &DocumentFormat) -> BTreeMap<String, Resolved> {
     let mut out = BTreeMap::new();
+    out.insert("title".into(), title(f));
     for level in 1..=f.headings.levels.len().max(1) {
         out.insert(format!("heading-{level}"), heading(f, level));
     }
@@ -82,6 +112,6 @@ mod tests {
         assert_eq!((second.font.as_str(), second.colour.as_str()), ("EB Garamond", "#a02020"));
         // Deeper than the levels: as the last.
         assert_eq!(heading(&f, 9), heading(&f, 3));
-        assert_eq!(of_things(&f).len(), 3);
+        assert_eq!(of_things(&f).len(), 4);
     }
 }

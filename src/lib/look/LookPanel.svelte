@@ -704,6 +704,9 @@
     effective.headings.levels.push({ ...last, bold: false, italic: true });
   }
 
+  /** What each thing printed comes to, by name: `heading-1` and on. */
+  let things = $state.raw<Record<string, ResolvedLook>>({});
+
   /** A level of heading in a few words: how it is numbered and counted, how it looks as it comes to be, where it begins. */
   function levelWords(l: HeadingLevel, i: number): string {
     const numbering =
@@ -1025,11 +1028,24 @@
     'spaceAfter',
   ] as const;
 
-  /** Sets a measure of a level of heading, or leaves it as the text has it. */
-  const setLevelLook = (l: HeadingLevel, key: keyof Look, value: unknown) => {
-    if (unsaid(value)) delete l[key];
-    else (l as unknown as Record<string, unknown>)[key] = value;
+  /** Sets a measure of a thing's look, or leaves it as the text has it. */
+  const setLook = (look: Look, key: keyof Look, value: unknown) => {
+    if (unsaid(value)) delete look[key];
+    else (look as Record<string, unknown>)[key] = value;
   };
+  const setLevelLook = setLook;
+
+  /** The measures of the one form the title has: its letters and where it stands across the line. */
+  const TITLE_MEASURES = [
+    'font',
+    'colour',
+    'size',
+    'bold',
+    'italic',
+    'underline',
+    'case',
+    'align',
+  ] as const;
 
   /** The rows of each level of heading, by its place: how it is numbered and counted, then the one form, then where it begins. */
   const levelRows: Row<HeadingLevel>[][] = $derived(
@@ -1105,11 +1121,18 @@
       ['top', t('format-title-top')],
       ['own-page', t('format-title-own-page')],
     ]),
-    number(t('format-size'), 'title.size', pt()),
-    toggle(t('format-bold'), 'title.bold'),
-    toggle(t('format-italic'), 'title.italic'),
-    chosen(t('format-letters'), 'title.case', cases),
-    chosen(t('format-alignment'), 'title.align', aligns),
+    ...lookRows<F>(
+      'paragraph',
+      { get: (f) => f.title, set: (f, key, value) => setLook(f.title, key, value) },
+      {
+        only: TITLE_MEASURES,
+        base: 'text',
+        hints: false,
+        resolved: things.title,
+        fonts: fontGroups,
+        path: (key) => `title.${key}`,
+      },
+    ),
   ]);
 
   /**
@@ -1445,8 +1468,6 @@
   // the base looks, the kinds each is based on and what the layout says;
   // again a moment after each change (ADR 0040).
   let resolved = $state.raw<KindLooks>({});
-  /** What each thing printed comes to, by name: `heading-1` and on. */
-  let things = $state.raw<Record<string, ResolvedLook>>({});
   /** Why the looks could not be resolved, the last time they were asked for. */
   let resolvedProblem = $state<string | null>(null);
   const ownKinds = $derived<OwnKind[]>(

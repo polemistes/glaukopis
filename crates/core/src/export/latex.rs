@@ -202,18 +202,20 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
     }
 
     // The title.
-    let around = match f.title.align {
+    let title = crate::formats::looks::title(f);
+    let around = match title.align {
         Align::Center => "center",
         Align::Right => "flushright",
         Align::Left | Align::Justified => "flushleft",
     };
-    let column = match f.title.align {
+    let column = match title.align {
         Align::Center => "c",
         Align::Right => "r",
         Align::Left | Align::Justified => "l",
     };
-    let title_font = font_command(f.title.size, f.title.bold, f.title.italic, f.title.case, Align::Left)
-        .replace("\\raggedright", "");
+    let title_font = font_command(title.size, title.bold, title.italic, title.case, Align::Left)
+        .replace("\\raggedright", "")
+        + &letters(&title, &f.font.family, f.font.colour.as_deref().unwrap_or(""));
     let _ = writeln!(h, "\\usepackage{{titling}}\n\\setlength{{\\droptitle}}{{-3em}}");
     let _ = writeln!(
         h,
@@ -744,6 +746,19 @@ mod tests {
         assert!(section.contains("\\fontspec{EB Garamond}") && section.contains("\\color[HTML]{2060A0}"), "{section}");
         let sub = header.lines().find(|l| l.starts_with("\\titleformat{\\subsection}")).unwrap();
         assert!(!sub.contains("\\color"), "{sub}");
+    }
+
+    #[test]
+    fn the_title_in_a_font_and_a_colour_of_its_own() {
+        let mut f = DocumentFormat::default();
+        f.title.look.font = Some("EB Garamond".into());
+        f.title.look.colour = Some("#7a3f98".into());
+        let header = settings(&f, &[], &Particulars::default()).header;
+        let pretitle = header.lines().find(|l| l.starts_with("\\pretitle")).unwrap();
+        assert!(
+            pretitle.contains("\\fontspec{EB Garamond}") && pretitle.contains("\\color[HTML]{7A3F98}"),
+            "{pretitle}"
+        );
     }
 
     #[test]

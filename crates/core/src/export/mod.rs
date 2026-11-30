@@ -2173,29 +2173,41 @@ pub fn export_until(
 /// where it stands (ADR 0055).
 fn front_styles(f: &DocumentFormat) -> String {
     use crate::formats::{Align, Case};
-    let t = &f.title;
+    let t = crate::formats::looks::title(f);
     let align = match t.align {
         Align::Left | Align::Justified => "left",
         Align::Center => "center",
         Align::Right => "right",
     };
     let text = f.font.size.max(1.0);
-    let letters = match t.case {
+    let mut letters = match t.case {
         Case::Upper => "text-transform: uppercase; ",
         Case::Smallcaps => "font-variant: small-caps; ",
         Case::None => "",
-    };
+    }
+    .to_owned();
+    if t.underline {
+        letters.push_str("text-decoration: underline; ");
+    }
+    // The title's font and colour, which the subtitle has too.
+    let mut own = String::new();
+    if let Some(family) = t.own_font(f) {
+        own.push_str(&format!("font-family: '{family}'; "));
+    }
+    if let Some(hex) = t.own_colour(f) {
+        own.push_str(&format!("color: #{hex}; "));
+    }
     format!(
         ".gk-front {{ margin: 2em 0 2.5em; text-align: {align}; }}\n\
          .gk-front p {{ text-indent: 0; }}\n\
-         .gk-title p {{ font-size: {title:.2}em; font-weight: {weight}; font-style: {slant}; {letters}line-height: 1.2; margin: 0 0 0.4em; }}\n\
-         .gk-subtitle p {{ font-size: {sub:.2}em; margin: 0 0 0.6em; }}\n\
+         .gk-title p {{ font-size: {title:.2}em; font-weight: {weight}; font-style: {slant}; {letters}{own}line-height: 1.2; margin: 0 0 0.4em; }}\n\
+         .gk-subtitle p {{ font-size: {sub:.2}em; {own}margin: 0 0 0.6em; }}\n\
          .gk-authors p {{ margin: 0.8em 0 0.2em; }}\n\
          .gk-affiliations p {{ font-size: 0.85em; margin: 0; }}\n\
          .gk-roles p {{ margin: 0.6em 0 0; }}\n\
          .gk-date p {{ margin: 0.6em 0 0; }}\n",
         title = t.size / text,
-        sub = (t.size * 0.8).max(f.font.size) / text,
+        sub = crate::formats::looks::subtitle(f).size / text,
         weight = if t.bold { "bold" } else { "normal" },
         slant = if t.italic { "italic" } else { "normal" },
     )

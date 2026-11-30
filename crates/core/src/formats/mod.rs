@@ -456,15 +456,16 @@ pub enum TitlePlacement {
     OwnPage,
 }
 
+/// The title and what stands with it: how the title looks, in the one form
+/// (`looks::title`), the subtitle in its font and colour, all of it where
+/// the title stands across the line; and what is its own: where it stands,
+/// and what it shows.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct TitleBlock {
+    #[serde(flatten)]
+    pub look: kinds::Look,
     pub placement: TitlePlacement,
-    pub size: f32,
-    pub bold: bool,
-    pub italic: bool,
-    pub align: Align,
-    pub case: Case,
     pub show_authors: bool,
     pub show_affiliations: bool,
     /// The lines of the editors and the translators, *Edited by …* and *Translated by …*.
@@ -480,12 +481,15 @@ pub struct TitleBlock {
 impl Default for TitleBlock {
     fn default() -> Self {
         TitleBlock {
+            look: kinds::Look {
+                size: Some(16.0),
+                bold: Some(true),
+                italic: Some(false),
+                align: Some(Align::Center),
+                case: Some(Case::None),
+                ..kinds::Look::default()
+            },
             placement: TitlePlacement::Top,
-            size: 16.0,
-            bold: true,
-            italic: false,
-            align: Align::Center,
-            case: Case::None,
             show_authors: true,
             show_affiliations: true,
             show_roles: true,
@@ -1261,7 +1265,10 @@ impl DocumentFormat {
         };
         clamp(&mut self.font.size, 6.0, 36.0, 12.0);
         clamp(&mut self.text.line_spacing, 0.8, 4.0, 1.5);
-        clamp(&mut self.title.size, 6.0, 72.0, 16.0);
+        self.title.look.sanitise();
+        if self.title.look.size.is_some_and(|s| s < 6.0) {
+            self.title.look.size = Some(6.0);
+        }
         clamp(&mut self.notes.size, 5.0, 36.0, 10.0);
         clamp(&mut self.notes.line_spacing, 0.8, 4.0, 1.0);
         clamp(&mut self.quote.size, 0.0, 36.0, 0.0);

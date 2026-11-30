@@ -258,13 +258,9 @@ export interface DocumentFormat {
     refmarks: 'raised' | 'margin';
   };
   headings: { numbered: boolean; levels: HeadingLevel[] };
-  title: {
+  /** The title and what stands with it: how the title looks, in the one form, and what it shows. */
+  title: Look & {
     placement: 'top' | 'own-page';
-    size: number;
-    bold: boolean;
-    italic: boolean;
-    align: Align;
-    case: Case;
     showAuthors: boolean;
     showAffiliations: boolean;
     /** The lines of the editors and the translators. */

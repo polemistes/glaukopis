@@ -357,8 +357,17 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
     let quote_line = if f.quote.line_spacing > 0.0 { line(f.quote.line_spacing) } else { body_line };
     let bib_line = if f.bibliography.line_spacing > 0.0 { line(f.bibliography.line_spacing) } else { body_line };
     let none = Run::default;
-    let t = &f.title;
-    let title_align = Some(if t.align == Align::Justified { Align::Left } else { t.align });
+    let title = crate::formats::looks::title(f);
+    let subtitle = crate::formats::looks::subtitle(f);
+    let title_align = Some(title.align);
+    let title_run = || Run {
+        size: Some(title.size),
+        bold: Some(title.bold),
+        italic: Some(title.italic),
+        case: title.case,
+        underline: title.underline.then_some(true),
+        ..Run::letters(&title, f)
+    };
 
     let mut s = String::new();
     s.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -415,7 +424,7 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
     ));
 
     // The title block.
-    let title_page = t.placement == crate::formats::TitlePlacement::OwnPage;
+    let title_page = f.title.placement == crate::formats::TitlePlacement::OwnPage;
     s.push_str(&paragraph_style(
         "Title",
         "Title",
@@ -430,15 +439,9 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
             keep_next: true,
             ..Default::default()
         },
-        &Run { size: Some(t.size), bold: Some(t.bold), italic: Some(t.italic), case: t.case, ..Default::default() },
+        &title_run(),
     ));
-    s.push_str(&character_style(
-        "TitleChar",
-        "Title Char",
-        Some("Title"),
-        &Run { size: Some(t.size), bold: Some(t.bold), italic: Some(t.italic), case: t.case, ..Default::default() }
-            .inner(),
-    ));
+    s.push_str(&character_style("TitleChar", "Title Char", Some("Title"), &title_run().inner()));
     s.push_str(&paragraph_style(
         "Subtitle",
         "Subtitle",
@@ -447,11 +450,11 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
         Some("SubtitleChar"),
         &Para { after: 240, line: Some(line(1.1)), align: title_align, keep_next: true, ..Default::default() },
         &Run {
-            size: Some((t.size * 0.8).max(f.font.size)),
+            size: Some(subtitle.size),
             bold: Some(false),
             italic: Some(false),
             case: Case::None,
-            ..Default::default()
+            ..Run::letters(&subtitle, f)
         },
     ));
     s.push_str(&character_style("SubtitleChar", "Subtitle Char", Some("Subtitle"), ""));
@@ -1501,8 +1504,15 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
     });
 
     let t = &f.title;
-    let title_align = if t.align == Align::Justified { Align::Left } else { t.align };
+    let title = crate::formats::looks::title(f);
+    let subtitle = crate::formats::looks::subtitle(f);
+    let title_align = title.align;
     let own_page = t.placement == crate::formats::TitlePlacement::OwnPage;
+    let mut title_text = odt_text(Some(title.size), Some(title.bold), Some(title.italic), title.case);
+    if title.underline {
+        title_text.push_str(UNDERLINED);
+    }
+    title_text.push_str(&odt_letters(&title, f));
     put(OdtStyle {
         name: "Title",
         display: None,
@@ -1510,7 +1520,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         next: Some("Subtitle"),
         outline: None,
         paragraph: odt_paragraph(if own_page { 120.0 } else { 0.0 }, 12.0, 1.1, title_align, 0.0, 0.0, 0.0, true),
-        text: odt_text(Some(t.size), Some(t.bold), Some(t.italic), t.case),
+        text: title_text,
     });
     put(OdtStyle {
         name: "Subtitle",
@@ -1519,7 +1529,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         next: Some("Text_20_body"),
         outline: None,
         paragraph: odt_paragraph(0.0, 12.0, 1.1, title_align, 0.0, 0.0, 0.0, true),
-        text: odt_text(Some((t.size * 0.8).max(size)), Some(false), Some(false), Case::None),
+        text: odt_text(Some(subtitle.size), Some(false), Some(false), Case::None) + &odt_letters(&subtitle, f),
     });
     for name in ["Author", "Role", "Date"] {
         put(OdtStyle {
@@ -2402,6 +2412,31 @@ mod tests {
         assert!(styles.contains("<style:font-face style:name=\"EB Garamond\""));
         let second = style_of(&styles, "<style:style style:name=\"Heading_20_2\"", "</style:style>");
         assert!(!second.contains("fo:color"), "{second}");
+    }
+
+    /// The title in a font and a colour of its own, which the subtitle has too.
+    #[test]
+    fn the_title_in_a_font_and_a_colour_of_its_own() {
+        let mut f = format();
+        f.title.look.font = Some("EB Garamond".into());
+        f.title.look.colour = Some("#7a3f98".into());
+        let styles = docx_styles(&f, Some("en-GB"), &[]);
+        for id in ["Title", "Subtitle"] {
+            let style = style_of(&styles, &format!("w:styleId=\"{id}\""), "</w:style>");
+            assert!(
+                style.contains("<w:rFonts w:ascii=\"EB Garamond\"") && style.contains("<w:color w:val=\"7a3f98\"/>"),
+                "{style}"
+            );
+        }
+        let styles = odt_styles(PATTERN, &f, &particulars());
+        roxmltree::Document::parse(&styles).unwrap();
+        for name in ["Title", "Subtitle"] {
+            let style = style_of(&styles, &format!("<style:style style:name=\"{name}\""), "</style:style>");
+            assert!(
+                style.contains("style:font-name=\"EB Garamond\"") && style.contains("fo:color=\"#7a3f98\""),
+                "{style}"
+            );
+        }
     }
 
     /// The least of a pattern for Writer: what the styles are put into.

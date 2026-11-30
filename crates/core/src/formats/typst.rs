@@ -1025,7 +1025,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
     let _ = writeln!(
         out,
         "#show <gk-half-title>: it => {{
-  set text(size: {size}, weight: \"regular\", style: \"normal\", hyphenate: false)
+  set text(size: {size}, weight: \"regular\", style: \"normal\", hyphenate: false{letters})
   set par(first-line-indent: 0pt, justify: false)
   set align(center)
   [#metadata(\"opener\") <gk-opener>]
@@ -1033,22 +1033,24 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
   block(width: 100%, it.body)
   pagebreak(weak: true)
 }}",
-        size = pt(f.title.size),
+        size = pt(super::looks::title(f).size),
+        letters = letters(&super::looks::title(f), f),
     );
 
     // The title block.
     let t = &f.title;
+    let look = super::looks::title(f);
     let block_leading = leading(f.text.line_spacing.min(1.5));
     let _ = writeln!(
         out,
         "#show <gk-title>: it => {{
-  set text(size: {size}, weight: {weight}, style: {style}, hyphenate: false)
-  set par(leading: {title_leading}, first-line-indent: 0pt, justify: false)
+  set text(size: {size}, weight: {weight}, style: {style}, hyphenate: false{letters})
+  set par(leading: {title_leading}, first-line-indent: 0pt, justify: {title_justify})
   set align({align})
   block(width: 100%, below: 0.9em, {body})
 }}
 #show <gk-subtitle>: it => {{
-  set text(size: {sub}, style: \"normal\", hyphenate: false)
+  set text(size: {sub}, style: \"normal\", hyphenate: false{letters})
   set par(leading: {title_leading}, first-line-indent: 0pt, justify: false)
   set align({align})
   block(width: 100%, below: 0.9em, it.body)
@@ -1088,15 +1090,20 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
   set par(first-line-indent: 0pt, justify: false)
   block(width: 100%, above: 1em, below: 1em, it.body)
 }}",
-        size = pt(t.size),
-        sub = pt((t.size * 0.8).max(f.font.size)),
+        size = pt(look.size),
+        sub = pt(super::looks::subtitle(f).size),
         small = pt(f.font.size),
-        weight = if t.bold { "\"bold\"" } else { "\"regular\"" },
-        style = if t.italic { "\"italic\"" } else { "\"normal\"" },
-        title_leading = leading(1.05),
-        align = align(t.align),
-        abstract_align = align(t.align),
-        body = cased(t.case, &f.font.family, "it.body"),
+        weight = if look.bold { "\"bold\"" } else { "\"regular\"" },
+        style = if look.italic { "\"italic\"" } else { "\"normal\"" },
+        letters = letters(&look, f),
+        title_leading = leading(look.line_spacing),
+        title_justify = look.align == Align::Justified,
+        align = align(look.align),
+        abstract_align = align(look.align),
+        body = {
+            let body = cased(look.case, family_of(&look, f), "it.body");
+            if look.underline { format!("underline({body})") } else { body }
+        },
     );
     match t.placement {
         TitlePlacement::OwnPage => {
@@ -1161,6 +1168,21 @@ mod tests {
         assert!(rule(1).contains("font: (\"EB Garamond\","), "{}", rule(1));
         assert!(rule(1).contains("fill: rgb(\"#2060a0\")"), "{}", rule(1));
         assert!(!rule(2).contains("fill:") && !rule(2).contains("font:"), "{}", rule(2));
+    }
+
+    #[test]
+    fn the_title_in_a_font_and_a_colour_of_its_own() {
+        let mut f = DocumentFormat::default();
+        f.title.look.font = Some("EB Garamond".into());
+        f.title.look.colour = Some("#7a3f98".into());
+        let out = rules(&f, &Particulars::default());
+        for label in ["<gk-title>", "<gk-subtitle>", "<gk-half-title>"] {
+            let at = out.find(&format!("#show {label}")).unwrap();
+            let rule = &out[at..at + out[at..].find("\n}").unwrap()];
+            assert!(rule.contains("font: (\"EB Garamond\",") && rule.contains("fill: rgb(\"#7a3f98\")"), "{rule}");
+        }
+        let at = out.find("#show <gk-authors>").unwrap();
+        assert!(!out[at..at + out[at..].find("\n}").unwrap()].contains("fill:"), "the authors are in the text's");
     }
 
     #[test]
@@ -1314,7 +1336,7 @@ mod tests {
             let mut f = DocumentFormat { name: "Test".into(), ..Default::default() };
             f.font.family = MONOSPACE.into();
             f.headings.levels[0].look.case = Some(Case::Smallcaps);
-            f.title.case = Case::Smallcaps;
+            f.title.look.case = Some(Case::Smallcaps);
             f.header = Margin {
                 shown: true,
                 case: Case::Smallcaps,

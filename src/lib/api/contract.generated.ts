@@ -2490,6 +2490,26 @@ export const formatLooks: documents.FormatLooks = {
       "spaceBefore": "12pt",
       "text": "",
       "underline": false
+    },
+    "title": {
+      "align": "center",
+      "bold": true,
+      "case": "none",
+      "colour": "",
+      "firstLine": "0pt",
+      "font": "Times New Roman",
+      "indentLeft": "0pt",
+      "indentRight": "0pt",
+      "italic": false,
+      "keepWithNext": true,
+      "lineSpacing": 1.0499999523162842,
+      "monospace": false,
+      "newPage": false,
+      "size": 16.0,
+      "spaceAfter": "0pt",
+      "spaceBefore": "0pt",
+      "text": "",
+      "underline": false
     }
   }
 };
