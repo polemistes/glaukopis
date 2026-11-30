@@ -1185,6 +1185,20 @@ impl Converter<'_> {
                                     upper(&mut current);
                                 }
                                 current = looked(current, &i.look);
+                                // Its font and its colour, where they are not the text's, as words set by hand are.
+                                let text = x.kinds.get("text").map(|t| &t.look);
+                                let words = HandWords {
+                                    font: i.look.font_beside(text.map_or("", |t| &t.font)).map(str::to_owned),
+                                    size: None,
+                                    colour: i
+                                        .look
+                                        .colour_beside(text.map_or("", |t| &t.colour))
+                                        .map(str::to_ascii_lowercase),
+                                    ground: None,
+                                };
+                                if words.font.is_some() || words.colour.is_some() {
+                                    current = self.letters_of(current, &words);
+                                }
                             }
                         }
                     }
@@ -1212,6 +1226,24 @@ impl Converter<'_> {
             current = vec![node];
         }
         self.by_hand(current, marks)
+    }
+
+    /// Words in a font or a colour of their own, as their kind says: in
+    /// Typst and LaTeX as words set by hand are; a page of the web and a book
+    /// for e-readers have it by the kind's class, Word and Writer by its style.
+    fn letters_of(&self, current: Vec<Value>, said: &HandWords) -> Vec<Value> {
+        let around = |format: &str, open: String, close: &str| {
+            let mut out = Vec::with_capacity(current.len() + 2);
+            out.push(json!({"t": "RawInline", "c": [format, open]}));
+            out.extend(current.iter().cloned());
+            out.push(json!({"t": "RawInline", "c": [format, close]}));
+            out
+        };
+        match self.extras.flavour {
+            Flavour::Typst => around("typst", format!("#text({})[", said.typst()), "];"),
+            Flavour::Latex => around("latex", said.latex(), "}"),
+            _ => current,
+        }
     }
 
     /// Words as they are set by hand, in a box of rich text (ADR 0113):

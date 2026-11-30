@@ -98,6 +98,24 @@
   justify-content: flex-end;
   gap: 6px;
 }
+/* A colour chosen: its swatch, and the system's own chooser, which is opened from the list and not seen. */
+.settings .swatch {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+}
+.settings .swatch.none {
+  background: transparent;
+}
+.settings input.picker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
 .settings .with-unit em {
   min-width: 34px;
   font-style: normal;

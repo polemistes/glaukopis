@@ -168,9 +168,25 @@ fn own_small_caps(family: &str) -> bool {
 }
 
 /// The family that sets a look of a kind: the type of code where it is
-/// set as code, else the text's.
-fn family_of<'a>(look: &Resolved, format: &'a DocumentFormat) -> &'a str {
-    if look.monospace { MONOSPACE } else { &format.font.family }
+/// set as code, else its own, else the text's.
+fn family_of<'a>(look: &'a Resolved, format: &'a DocumentFormat) -> &'a str {
+    if look.monospace { MONOSPACE } else { look.own_font(format).unwrap_or(&format.font.family) }
+}
+
+/// What a look sets of its letters beyond the text's, as the arguments of
+/// `set text` that follow others: `, font: (…), fill: rgb("…")`. Nothing
+/// where its font and its colour are the text's.
+fn letters(look: &Resolved, format: &DocumentFormat) -> String {
+    let mut out = String::new();
+    if look.monospace {
+        let _ = write!(out, ", font: {}", string(MONOSPACE));
+    } else if let Some(family) = look.own_font(format) {
+        let _ = write!(out, ", font: {}", fonts(family));
+    }
+    if let Some(colour) = look.own_colour(format) {
+        let _ = write!(out, ", fill: rgb(\"#{colour}\")");
+    }
+    out
 }
 
 /// The font of code, and of kinds set as code.
@@ -193,8 +209,9 @@ fn worded(look: &Resolved, format: &DocumentFormat, body: &str) -> String {
     if look.size > 0.0 {
         out = format!("text(size: {}, {out})", pt(look.size));
     }
-    if look.monospace {
-        out = format!("text(font: {}, {out})", string(MONOSPACE));
+    let letters = letters(look, format);
+    if !letters.is_empty() {
+        out = format!("text({}, {out})", &letters[2..]);
     }
     if look.bold {
         out = format!("strong({out})");
@@ -213,7 +230,7 @@ fn kind_rule(out: &mut String, id: &str, look: &Resolved, format: &DocumentForma
     let _ = writeln!(
         out,
         "#show <gk-kind-{id}>: it => {{
-  set text(size: {size}, weight: {weight}, style: {style}{font})
+  set text(size: {size}, weight: {weight}, style: {style}{letters})
   set par(first-line-indent: {first}, leading: {leading}, spacing: {leading}, justify: {justify})
   set align({align})
   block(width: 100%, above: {body_leading} + {above}, below: {body_leading} + {below}, inset: (left: {left}, right: {right}), breakable: {breakable}, sticky: {sticky}, {body})
@@ -221,7 +238,7 @@ fn kind_rule(out: &mut String, id: &str, look: &Resolved, format: &DocumentForma
         size = pt(look.size),
         weight = if look.bold { "\"bold\"" } else { "\"regular\"" },
         style = if look.italic { "\"italic\"" } else { "\"normal\"" },
-        font = if look.monospace { format!(", font: {}", string(MONOSPACE)) } else { String::new() },
+        letters = letters(look, format),
         first = look.first_line,
         leading = leading(look.line_spacing.max(0.8)),
         justify = look.align == Align::Justified,
@@ -625,7 +642,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
   font: {fonts},
   size: {size},
   lang: {lang},{region}
-  hyphenate: {hyphenate},
+  hyphenate: {hyphenate},{fill}
   top-edge: 0.8em,
   bottom-edge: -0.2em,
 )
@@ -635,6 +652,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
         lang = string(&lang),
         region = region.map(|r| format!("\n  region: {},", string(&r))).unwrap_or_default(),
         hyphenate = f.text.hyphenate,
+        fill = f.font.colour.as_deref().map(|c| format!("\n  fill: rgb({}),", string(c))).unwrap_or_default(),
     );
     // The small capitals Pandoc writes, of the marks and the kinds of words,
     // made of capitals where the font has none of its own, as the rules here
@@ -672,13 +690,14 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
     let _ = writeln!(
         out,
         "#show quote.where(block: true): it => {{
-  set text({size}style: {style}{weight})
+  set text({size}style: {style}{weight}{letters})
   set par(leading: {quote_leading}, spacing: {quote_leading}, first-line-indent: 0pt)
   block(width: 100%, inset: (left: {left}, right: {right}), above: {gap}, below: {gap}, it.body)
 }}",
         size = if size > 0.0 { format!("size: {}, ", pt(size)) } else { String::new() },
         style = if quote.italic { "\"italic\"" } else { "\"normal\"" },
         weight = if quote.bold { ", weight: \"bold\"" } else { "" },
+        letters = letters(&quote, f),
         left = quote.indent_left,
         right = quote.indent_right,
         gap = format!("{body_leading} + 0.6em"),
@@ -954,11 +973,12 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
     let _ = writeln!(
         out,
         "#show raw.where(block: true): it => {{
-  set text(size: {size})
+  set text(size: {size}{fill})
   set par(first-line-indent: 0pt, leading: {leading}, justify: false)
   block(width: 100%, above: {body_leading} + {above}, below: {body_leading} + {below}, inset: (left: {left}, right: {right}), it)
 }}",
         size = pt(if code.size > 0.0 { code.size } else { f.font.size }),
+        fill = code.own_colour(f).map(|c| format!(", fill: rgb(\"#{c}\")")).unwrap_or_default(),
         leading = leading(code.line_spacing.max(0.8)),
         above = code.space_before,
         below = code.space_after,
@@ -1122,6 +1142,32 @@ mod tests {
         );
         let said = preamble(&f, &Particulars::default());
         assert!(said.contains("set text(size: 10pt, style: \"italic\", weight: \"bold\")"), "{said}");
+    }
+
+    #[test]
+    fn a_kind_in_a_font_and_a_colour_of_its_own() {
+        let mut f = DocumentFormat::default();
+        let said =
+            kinds::Look { font: Some("EB Garamond".into()), colour: Some("#a02020".into()), ..Default::default() };
+        f.kinds.insert("epigraph".into(), said.clone());
+        f.kinds.insert("quote".into(), said);
+        let out = rules(&f, &Particulars::default());
+        let epigraph = &out[out.find("#show <gk-kind-epigraph>").unwrap()..];
+        let epigraph = &epigraph[..epigraph.find("\n}").unwrap()];
+        assert!(epigraph.contains("font: (\"EB Garamond\","), "{epigraph}");
+        assert!(epigraph.contains("fill: rgb(\"#a02020\")"), "{epigraph}");
+        let quote = &out[out.find("#show quote.where(block: true)").unwrap()..];
+        assert!(quote[..quote.find("\n}").unwrap()].contains("fill: rgb(\"#a02020\")"), "{quote}");
+        // What is the text's is not said again.
+        let scene = &out[out.find("#show <gk-kind-scene>").unwrap()..];
+        assert!(!scene[..scene.find("\n}").unwrap()].contains("fill:"));
+        f.kinds.insert("scene".into(), kinds::Look { font: Some(f.font.family.clone()), ..Default::default() });
+        let out = rules(&f, &Particulars::default());
+        let scene = &out[out.find("#show <gk-kind-scene>").unwrap()..];
+        assert!(!scene[..scene.find("\n}").unwrap()].contains("font:"));
+        // The text in a colour.
+        f.font.colour = Some("#202020".into());
+        assert!(rules(&f, &Particulars::default()).contains("fill: rgb(\"#202020\"),"));
     }
 
     #[test]

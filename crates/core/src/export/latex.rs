@@ -175,6 +175,9 @@ pub fn settings(f: &DocumentFormat, looks: &[&DocumentFormat], p: &Particulars) 
         let _ = writeln!(h, "\\AtBeginDocument{{{}}}", fontsize(f.font.size));
     }
     v.push(("mainfont".into(), f.font.family.clone()));
+    if let Some(colour) = &f.font.colour {
+        let _ = writeln!(h, "\\AtBeginDocument{{\\color[HTML]{{{}}}}}", colour[1..].to_ascii_uppercase());
+    }
     v.push(("linestretch".into(), format!("{}", f.text.line_spacing)));
 
     let indented = !f.text.indent.is_zero();
@@ -607,6 +610,21 @@ pub fn around_part(look: &crate::templates::kinds::Resolved) -> (String, String)
     (open, "\\par}".into())
 }
 
+/// The font and the colour of a look where they are not the text's (`font`
+/// and `colour`): the font as words set by hand have theirs, only where
+/// LaTeX can take the fonts of the computer and has this one.
+pub fn letters(look: &Resolved, font: &str, colour: &str) -> String {
+    let mut out = String::new();
+    if let Some(family) = look.font_beside(font).filter(|f| !f.chars().any(|c| "#%&_^~$\\{}".contains(c))) {
+        let _ =
+            write!(out, "\\ifdefined\\IfFontExistsTF\\IfFontExistsTF{{{family}}}{{\\fontspec{{{family}}}}}{{}}\\fi ");
+    }
+    if let Some(hex) = look.colour_beside(colour) {
+        let _ = write!(out, "\\color[HTML]{{{}}}", hex.to_ascii_uppercase());
+    }
+    out
+}
+
 pub fn around(look: &Resolved, text: Option<&Resolved>) -> (String, String) {
     let mut open = String::from("{\\par");
     if look.space_before.points() > 0.0 {
@@ -620,6 +638,7 @@ pub fn around(look: &Resolved, text: Option<&Resolved>) -> (String, String) {
     if look.size > 0.0 && text.is_none_or(|t| (t.size - look.size).abs() > 0.01) {
         open.push_str(&fontsize(look.size));
     }
+    open.push_str(&letters(look, text.map_or("", |t| &t.font), text.map_or("", |t| &t.colour)));
     if look.bold {
         open.push_str("\\bfseries");
     }
@@ -711,6 +730,27 @@ mod tests {
         let said = "Error producing PDF.\n! Package babel Error: Unknown option 'norsk'. Either you misspelled it\n(babel)                or the language definition file norsk.ldf\n(babel)                was not found.";
         assert!(lacks_language(said));
         assert!(!lacks_language("! LaTeX Error: File `fontspec.sty' not found."));
+    }
+
+    #[test]
+    fn a_kind_in_a_font_and_a_colour_of_its_own() {
+        let mut f = DocumentFormat::default();
+        f.kinds.insert(
+            "epigraph".into(),
+            crate::formats::kinds::Look {
+                font: Some("EB Garamond".into()),
+                colour: Some("#a02020".into()),
+                ..Default::default()
+            },
+        );
+        let text = crate::formats::kinds::resolve(&f, "text", &[]);
+        let epigraph = crate::formats::kinds::resolve(&f, "epigraph", &[]);
+        let (open, _) = around(&epigraph, Some(&text));
+        assert!(open.contains("\\IfFontExistsTF{EB Garamond}{\\fontspec{EB Garamond}}{}"), "{open}");
+        assert!(open.contains("\\color[HTML]{A02020}"), "{open}");
+        assert!(!around(&crate::formats::kinds::resolve(&f, "scene", &[]), Some(&text)).0.contains("\\color"));
+        f.font.colour = Some("#202020".into());
+        assert!(settings(&f, &[], &Particulars::default()).header.contains("\\AtBeginDocument{\\color[HTML]{202020}}"));
     }
 
     #[test]

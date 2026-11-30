@@ -141,6 +141,10 @@ export interface Look {
   newPage?: boolean;
   /** What stands in a paragraph that holds no text of its own: the sign of a break. */
   text?: string;
+  /** The family of the font. */
+  font?: string;
+  /** `#rrggbb`. */
+  colour?: string;
 }
 
 /**
@@ -166,6 +170,10 @@ export interface ResolvedLook {
   keepWithNext: boolean;
   newPage: boolean;
   text: string;
+  /** The family of the font; empty for that of the text around. */
+  font: string;
+  /** `#rrggbb`; empty for that of the text around. */
+  colour: string;
 }
 
 /** The look of a kind as the layout editor shows it, and whether the layout's own row says anything of it (ADR 0040). */

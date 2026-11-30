@@ -109,15 +109,17 @@ struct Run {
     italic: Option<bool>,
     case: Case,
     underline: Option<bool>,
-    /// A font of its own: that of code.
-    font: Option<&'static str>,
+    /// A font of its own: that of code, or another than the text's.
+    font: Option<String>,
+    /// Six digits, where it is another than the text's.
+    colour: Option<String>,
 }
 
 impl Run {
     /// The run of a kind, from its look. Of a kind of paragraph everything
     /// is said (`whole`); of a kind of words only what it adds to the words
     /// around it.
-    fn of(look: &Resolved, whole: bool) -> Self {
+    fn of(look: &Resolved, whole: bool, f: &DocumentFormat) -> Self {
         let said = |v: bool| if whole { Some(v) } else { v.then_some(true) };
         Run {
             size: (look.size > 0.0).then_some(look.size),
@@ -125,7 +127,16 @@ impl Run {
             italic: said(look.italic),
             case: look.case,
             underline: look.underline.then_some(true),
-            font: look.monospace.then_some(MONO_WORD),
+            ..Run::letters(look, f)
+        }
+    }
+
+    /// The font and the colour of a look, where they are not the text's.
+    fn letters(look: &Resolved, f: &DocumentFormat) -> Self {
+        Run {
+            font: if look.monospace { Some(MONO_WORD.to_owned()) } else { look.own_font(f).map(xml) },
+            colour: look.own_colour(f).map(str::to_owned),
+            ..Default::default()
         }
     }
 
@@ -137,7 +148,7 @@ impl Run {
     /// The properties alone, for a character style.
     fn inner(&self) -> String {
         let mut s = String::new();
-        if let Some(font) = self.font {
+        if let Some(font) = &self.font {
             let _ = write!(s, "<w:rFonts w:ascii=\"{font}\" w:hAnsi=\"{font}\" w:cs=\"{font}\"/>");
         }
         if let Some(b) = self.bold {
@@ -155,6 +166,9 @@ impl Run {
         }
         if let Some(u) = self.underline {
             let _ = write!(s, "<w:u w:val=\"{}\"/>", if u { "single" } else { "none" });
+        }
+        if let Some(colour) = &self.colour {
+            let _ = write!(s, "<w:color w:val=\"{colour}\"/>");
         }
         if let Some(size) = self.size {
             let _ = write!(s, "<w:sz w:val=\"{0}\"/><w:szCs w:val=\"{0}\"/>", half_points(size));
@@ -341,9 +355,10 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
     let _ = write!(
         s,
         "<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"{font}\" w:hAnsi=\"{font}\" w:eastAsia=\"{font}\" w:cs=\"{font}\"/>\
-         <w:sz w:val=\"{size}\"/><w:szCs w:val=\"{size}\"/><w:lang w:val=\"{lang}\" w:eastAsia=\"zh-CN\" w:bidi=\"ar-SA\"/></w:rPr></w:rPrDefault>\
+         {colour}<w:sz w:val=\"{size}\"/><w:szCs w:val=\"{size}\"/><w:lang w:val=\"{lang}\" w:eastAsia=\"zh-CN\" w:bidi=\"ar-SA\"/></w:rPr></w:rPrDefault>\
          <w:pPrDefault><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" w:line=\"{body_line}\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults>",
         size = half_points(f.font.size),
+        colour = f.font.colour.as_deref().map(|c| format!("<w:color w:val=\"{}\"/>", &c[1..])).unwrap_or_default(),
         lang = xml(&word_language(language)),
     );
     s.push_str("<w:latentStyles w:defLockedState=\"0\" w:defUIPriority=\"0\" w:defSemiHidden=\"0\" w:defUnhideWhenUsed=\"0\" w:defQFormat=\"0\" w:count=\"276\"/>");
@@ -741,18 +756,18 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
                     Some("BodyText"),
                     link.as_deref(),
                     &p,
-                    &Run::of(look, true),
+                    &Run::of(look, true, f),
                 ));
                 if let Some(link) = link {
                     s.push_str(&character_style(
                         &link,
                         &format!("{name} Char"),
                         Some(&id),
-                        &Run::of(look, false).inner(),
+                        &Run::of(look, false, f).inner(),
                     ));
                 }
             }
-            Family::Words => s.push_str(&character_style(&id, &name, None, &Run::of(look, false).inner())),
+            Family::Words => s.push_str(&character_style(&id, &name, None, &Run::of(look, false, f).inner())),
         }
     }
 
@@ -1154,7 +1169,7 @@ fn odt_text(size: Option<f32>, bold: Option<bool>, italic: Option<bool>, case: C
 /// and the letters of equal width a look may ask for. Of a kind of
 /// paragraph everything is said (`whole`); of a kind of words only what it
 /// adds to the words around it.
-fn odt_text_of(look: &Resolved, whole: bool) -> String {
+fn odt_text_of(look: &Resolved, whole: bool, f: &DocumentFormat) -> String {
     let said = |v: bool| if whole { Some(v) } else { v.then_some(true) };
     let mut s = odt_text((look.size > 0.0).then_some(look.size), said(look.bold), said(look.italic), look.case);
     if look.underline {
@@ -1162,13 +1177,40 @@ fn odt_text_of(look: &Resolved, whole: bool) -> String {
             "style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"font-color\" ",
         );
     }
-    if look.monospace {
+    s.push_str(&odt_letters(look, f));
+    s
+}
+
+/// The font and the colour of a look, where they are not the text's: a
+/// font named is declared by `declare_fonts` when the styles are done.
+fn odt_letters(look: &Resolved, f: &DocumentFormat) -> String {
+    let mut s = String::new();
+    let font = if look.monospace { Some(MONO_WRITER.to_owned()) } else { look.own_font(f).map(xml) };
+    if let Some(font) = font {
         let _ = write!(
             s,
-            "style:font-name=\"{MONO_WRITER}\" style:font-name-asian=\"{MONO_WRITER}\" style:font-name-complex=\"{MONO_WRITER}\" "
+            "style:font-name=\"{font}\" style:font-name-asian=\"{font}\" style:font-name-complex=\"{font}\" "
         );
     }
+    if let Some(colour) = look.own_colour(f) {
+        let _ = write!(s, "fo:color=\"#{colour}\" ");
+    }
     s
+}
+
+/// Declares every font the styles name and the pattern does not declare.
+fn declare_fonts(s: &mut String) {
+    let mut named: Vec<String> = Vec::new();
+    let mut rest = s.as_str();
+    while let Some(at) = rest.find("style:font-name=\"") {
+        rest = &rest[at + "style:font-name=\"".len()..];
+        if let Some(end) = rest.find('"') {
+            named.push(rest[..end].to_owned());
+        }
+    }
+    for name in named {
+        declare_font(s, &name, "roman", "variable");
+    }
 }
 
 /// The paragraph of a kind, from its look; `body_line` is the line spacing
@@ -1294,13 +1336,17 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         "<style:default-style style:family=\"paragraph\"><style:paragraph-properties fo:hyphenation-ladder-count=\"no-limit\" \
          style:text-autospace=\"ideograph-alpha\" style:punctuation-wrap=\"hanging\" style:line-break=\"strict\" \
          style:tab-stop-distance=\"0.4925in\" style:writing-mode=\"page\" fo:line-height=\"{line}\"/>\
-         <style:text-properties style:use-window-font-color=\"true\" style:font-name=\"{font}\" fo:font-size=\"{size}pt\" \
+         <style:text-properties {colour}style:font-name=\"{font}\" fo:font-size=\"{size}pt\" \
          fo:language=\"{language}\" fo:country=\"{country}\" style:letter-kerning=\"true\" style:font-name-asian=\"{font}\" \
          style:font-size-asian=\"{size}pt\" style:language-asian=\"zxx\" style:country-asian=\"none\" style:font-name-complex=\"{font}\" \
          style:font-size-complex=\"{size}pt\" style:language-complex=\"zxx\" style:country-complex=\"none\" fo:hyphenate=\"{hyphenate}\" \
          fo:hyphenation-remain-char-count=\"2\" fo:hyphenation-push-char-count=\"2\"/></style:default-style>",
         line = percent(body),
         hyphenate = f.text.hyphenate,
+        colour = match &f.font.colour {
+            Some(c) => format!("fo:color=\"{c}\" "),
+            None => "style:use-window-font-color=\"true\" ".to_owned(),
+        },
     );
     let open = "<style:default-style style:family=\"paragraph\"";
     if let Some(start) = s.find(open)
@@ -1617,7 +1663,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
                     next: Some("Text_20_body"),
                     outline: None,
                     paragraph: odt_paragraph_of(look, body),
-                    text: odt_text_of(look, true),
+                    text: odt_text_of(look, true, f),
                 };
                 replace_style(&mut s, &name, &style.xml());
                 if id == "code" {
@@ -1626,7 +1672,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
                 }
                 // As in Word, a text style beside the paragraph style of every kind that may stand on words.
                 if info.words {
-                    let text = odt_text_of(look, false);
+                    let text = odt_text_of(look, false, f);
                     let properties =
                         if text.is_empty() { String::new() } else { format!("<style:text-properties {text}/>") };
                     let name = format!("{name}_20_Char");
@@ -1641,7 +1687,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
                 }
             }
             Family::Words => {
-                let text = odt_text_of(look, false);
+                let text = odt_text_of(look, false, f);
                 let properties =
                     if text.is_empty() { String::new() } else { format!("<style:text-properties {text}/>") };
                 let display = display.map(|d| format!(" style:display-name=\"{d}\"")).unwrap_or_default();
@@ -1770,6 +1816,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         }
     }
     odt_hand_styles(&mut s, &p.hand_styles);
+    declare_fonts(&mut s);
     s
 }
 
@@ -2273,6 +2320,46 @@ mod tests {
         named[0].name = "Title".into();
         let styles = docx_styles(&f, Some("en-GB"), &named);
         assert_eq!(styles.matches("<w:name w:val=\"Title\"/>").count(), 1);
+    }
+
+    /// A kind in a font and a colour of its own, and the text in a colour:
+    /// Word and Writer are given them in their styles, and nothing where
+    /// they are the text's.
+    #[test]
+    fn a_kind_in_a_font_and_a_colour_of_its_own() {
+        let mut f = format();
+        f.font.colour = Some("#202020".into());
+        let said =
+            kinds::Look { font: Some("EB Garamond".into()), colour: Some("#a02020".into()), ..Default::default() };
+        f.kinds.insert("epigraph".into(), said.clone());
+        f.kinds.insert("term".into(), said);
+        let styles = docx_styles(&f, Some("en-GB"), &[]);
+        roxmltree::Document::parse(&styles).unwrap();
+        let of = |id: &str| style_of(&styles, &format!("w:styleId=\"{id}\""), "</w:style>");
+        for id in ["Epigraph", "Term"] {
+            let style = of(id);
+            assert!(style.contains("<w:rFonts w:ascii=\"EB Garamond\""), "{style}");
+            assert!(style.contains("<w:color w:val=\"a02020\"/>"), "{style}");
+        }
+        assert!(!of("SceneHeading").contains("<w:color") && !of("SceneHeading").contains("<w:rFonts"));
+        assert!(
+            styles.contains("<w:docDefaults><w:rPrDefault><w:rPr>")
+                && styles.contains("<w:color w:val=\"202020\"/><w:sz")
+        );
+
+        let styles = odt_styles(PATTERN, &f, &particulars());
+        roxmltree::Document::parse(&styles).unwrap();
+        let of = |name: &str| style_of(&styles, &format!("<style:style style:name=\"{name}\""), "</style:style>");
+        for name in ["Epigraph", "Term"] {
+            let style = of(name);
+            assert!(
+                style.contains("style:font-name=\"EB Garamond\"") && style.contains("fo:color=\"#a02020\""),
+                "{style}"
+            );
+        }
+        assert!(styles.contains("<style:font-face style:name=\"EB Garamond\""), "the font is declared");
+        assert!(!of("Scene_20_Heading").contains("fo:color"));
+        assert!(styles.contains("fo:color=\"#202020\" style:font-name"), "the text's colour");
     }
 
     /// The least of a pattern for Writer: what the styles are put into.

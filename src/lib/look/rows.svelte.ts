@@ -8,7 +8,16 @@
 import type { DocumentFormat, KindFamily, Look, ResolvedLook } from '$lib/api/documents';
 import { points } from '$lib/editor/kinds';
 import { t } from '$lib/i18n';
-import { lengthOk, rowsOf, shownCm, toCm, type Choices, type Row } from '$lib/ui/settings/rows';
+import { PLAIN_COLOURS } from '$lib/byhand/hand';
+import {
+  lengthOk,
+  rowsOf,
+  shownCm,
+  toCm,
+  type Choices,
+  type FontGroup,
+  type Row,
+} from '$lib/ui/settings/rows';
 
 // ---- the rows of a look ----
 
@@ -81,9 +90,11 @@ export function lookRows<T>(
     resolved?: ResolvedLook;
     /** Where each measure is in what the rows set, for the line that says where its value comes from. */
     path?: (key: keyof Look) => string;
+    /** The fonts to choose among; the font is not offered without them. */
+    fonts?: FontGroup[];
   } = {},
 ): Row<T>[] {
-  const { text, number, choice, length: measure } = rowsOf<T>();
+  const { text, number, choice, length: measure, font, colour } = rowsOf<T>();
   const path = (key: keyof Look) => (options.path ? { path: options.path(key) } : {});
   const { resolved } = options;
   /** A row's words of help, where the rows say them. */
@@ -177,9 +188,37 @@ export function lookRows<T>(
     },
   );
   const monospace = yesNo(t('format-equal-width'), 'monospace', help(t('format-equal-width-hint')));
+  const letterRows: Row<T>[] = [
+    ...(options.fonts
+      ? [
+          font(
+            t('format-typeface'),
+            {
+              get: (target) => String(get(target, 'font') ?? ''),
+              set: (target, value) => reach.set(target, 'font', value || undefined),
+            },
+            options.fonts,
+            { blank: asBaseIs(resolved?.font || undefined), ...path('font') },
+          ),
+        ]
+      : []),
+    colour(
+      t('format-colour'),
+      {
+        get: (target) => String(get(target, 'colour') ?? ''),
+        set: (target, value) => reach.set(target, 'colour', value || undefined),
+      },
+      {
+        blank: asBaseIs(resolved?.colour ? colourWords(resolved.colour) : undefined),
+        shown: resolved?.colour || undefined,
+        ...path('colour'),
+      },
+    ),
+  ];
 
-  if (family === 'words') return [italic, bold, underline, letters, monospace, size];
+  if (family === 'words') return [...letterRows, italic, bold, underline, letters, monospace, size];
   return [
+    ...letterRows,
     italic,
     bold,
     underline,
@@ -219,6 +258,12 @@ export function lookRows<T>(
   ];
 }
 
+/** A colour in words: the name of a plain one, else its digits. */
+export function colourWords(colour: string): string {
+  const plain = PLAIN_COLOURS.find(([, c]) => c === colour);
+  return plain ? t(`byhand-colour-${plain[0]}`) : colour;
+}
+
 /**
  * What a look says, in a few words: "italic, 10 pt, centred". Nothing where
  * nothing is said. For the line that sums up a kind, as `levelWords` does a
@@ -234,6 +279,8 @@ export function lookWords(look: Look | undefined, family: KindFamily): string {
   const measure = (value: string | undefined, id: string) => {
     if (!unsaid(value)) out.push(t(id, { length: String(value) }));
   };
+  if (!unsaid(look.font)) out.push(String(look.font));
+  if (!unsaid(look.colour)) out.push(colourWords(String(look.colour)));
   if (!unsaid(look.size)) out.push(t('format-level-size', { size: look.size as number }));
   said(look.bold, t('format-level-bold'), t('format-look-not-bold'));
   said(look.italic, t('format-level-italic'), t('format-look-not-italic'));
@@ -268,9 +315,16 @@ export function lookWords(look: Look | undefined, family: KindFamily): string {
  * 1cm". For the line under a kind in the layout editor that says how it
  * will stand, whatever says it. Nothing where the look is not known yet.
  */
-export function resolvedWords(look: ResolvedLook | undefined, family: KindFamily): string {
+export function resolvedWords(
+  look: ResolvedLook | undefined,
+  family: KindFamily,
+  text?: ResolvedLook,
+): string {
   if (!look) return '';
   const out: string[] = [];
+  // The font and the colour where they are not the text's.
+  if (look.font && look.font !== text?.font) out.push(look.font);
+  if (look.colour && look.colour !== (text?.colour ?? '')) out.push(colourWords(look.colour));
   const measure = (value: string, id: string) => {
     if (points(value) !== 0) out.push(t(id, { length: value }));
   };

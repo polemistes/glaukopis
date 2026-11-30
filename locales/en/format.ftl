@@ -58,6 +58,7 @@ format-line-numbers = Number the lines
 ## Type and spacing, and paragraphs.
 
 format-typeface = Font
+format-colour = Colour
 format-hyphenate = Divide words at the ends of lines
 format-indent-first = Also after a heading
 format-space-between = Space between paragraphs

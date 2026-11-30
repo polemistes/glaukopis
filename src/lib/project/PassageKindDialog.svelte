@@ -11,6 +11,7 @@
   import { CATALOGUE, GROUPS, specOf } from '$lib/editor/kinds';
   import { rememberPassageKind } from '$lib/editor/own-kinds.svelte';
   import { t } from '$lib/i18n';
+  import { fonts } from '$lib/look/fonts.svelte';
   import { lengthsOk, lookRows, unsaid, type LookReach } from '$lib/look/rows.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -86,7 +87,16 @@
       else (l as Record<string, unknown>)[key] = value;
     },
   };
-  const rows = $derived(lookRows<Look>(family, reach, { sign: rootOf(basedOn) === 'break' }));
+  // The fonts to choose among are listed once for every chooser of them: see `fonts.svelte.ts`.
+  $effect(() => fonts.ask());
+  const rows = $derived(
+    lookRows<Look>(family, reach, {
+      sign: rootOf(basedOn) === 'break',
+      fonts: [
+        { label: t('look-fonts-all'), fonts: [...fonts.all].sort((a, b) => a.localeCompare(b)) },
+      ],
+    }),
+  );
 
   $effect(() => {
     field?.focus();

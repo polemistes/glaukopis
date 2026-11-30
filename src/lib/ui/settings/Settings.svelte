@@ -1,4 +1,6 @@
 <script lang="ts" generics="T">
+  import { PLAIN_COLOURS } from '$lib/byhand/hand';
+  import { t } from '$lib/i18n';
   import {
     fromCm,
     setValue,
@@ -21,6 +23,11 @@
   }
 
   let { target, rows, from, prefix = '' }: Props = $props();
+
+  /** What the chooser of colours says for a value: another colour is chosen by the system's own chooser. */
+  const OTHER = 'other';
+  /** The fields of the system's chooser of colours, one to a row that has one. */
+  const pickers: Record<number, HTMLInputElement> = $state({});
 
   function provenance(row: Setting<T>): Provenance | null {
     if (!from) return null;
@@ -101,6 +108,60 @@
               }}
             />
             <em>{row.zero && !n ? row.zero : (row.unit ?? '')}</em>
+          </span>
+        {:else if row.kind === 'font'}
+          <select
+            value={(value as string) ?? ''}
+            onchange={(e) => setValue(row, target, e.currentTarget.value)}
+            data-font
+          >
+            {#if row.blank !== undefined}<option value="">{row.blank}</option>{/if}
+            {#each row.groups as group (group.label)}
+              <optgroup label={group.label}>
+                {#each group.fonts as family (family)}<option value={family}>{family}</option
+                  >{/each}
+              </optgroup>
+            {/each}
+            {#if value && !row.groups.some((g) => g.fonts.includes(value as string))}
+              <option value={String(value)}>{value}</option>
+            {/if}
+          </select>
+        {:else if row.kind === 'colour'}
+          {@const colour = (value as string) || ''}
+          {@const plain = PLAIN_COLOURS.some(([, c]) => c === colour)}
+          <span class="with-unit">
+            <span
+              class="swatch"
+              class:none={!(colour || row.shown)}
+              style:background={colour || row.shown || null}
+            ></span>
+            <select
+              value={colour}
+              onchange={(e) => {
+                const chosen = e.currentTarget.value;
+                if (chosen === OTHER) {
+                  e.currentTarget.value = colour;
+                  pickers[i]?.click();
+                } else setValue(row, target, chosen);
+              }}
+              data-colour
+            >
+              {#if row.blank !== undefined}<option value="">{row.blank}</option>{/if}
+              {#each PLAIN_COLOURS as [name, c] (c)}
+                <option value={c}>{t(`byhand-colour-${name}`)}</option>
+              {/each}
+              {#if colour && !plain}<option value={colour}>{colour}</option>{/if}
+              <option value={OTHER}>{t('byhand-colour-other')}</option>
+            </select>
+            <input
+              class="picker"
+              type="color"
+              tabindex="-1"
+              aria-hidden="true"
+              value={colour || row.shown || '#000000'}
+              bind:this={pickers[i]}
+              onchange={(e) => setValue(row, target, e.currentTarget.value.toLowerCase())}
+            />
           </span>
         {:else if row.kind === 'choice'}
           <select

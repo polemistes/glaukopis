@@ -75,6 +75,36 @@ pub struct Look {
     /// What stands in a passage that holds no text of its own: the sign of a break.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    /// The family of the font, as a font set by hand is kept (`byhand/hand.ts`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub font: Option<String>,
+    /// `#rrggbb`, in small letters.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub colour: Option<String>,
+}
+
+/// The family of a font as it is kept, as `fontOf` of `src/lib/byhand/hand.ts`
+/// has it: without what a name of a font does not hold and a typesetter
+/// could read as something else; nothing where nothing is left.
+pub fn font_of(given: &str) -> Option<String> {
+    let name: String = given.chars().filter(|c| !c.is_control() && !"\"'\\{}<>;".contains(*c)).collect();
+    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!name.is_empty() && name.chars().count() <= 100).then_some(name)
+}
+
+/// A colour as it is kept, `#rrggbb` in small letters, as `colourOf` of
+/// `src/lib/byhand/hand.ts` has it; the short form is read too.
+pub fn colour_of(given: &str) -> Option<String> {
+    let hex = given.trim().to_ascii_lowercase();
+    let digits = hex.strip_prefix('#')?;
+    if !digits.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    match digits.len() {
+        6 => Some(hex),
+        3 => Some(format!("#{}", digits.chars().flat_map(|c| [c, c]).collect::<String>())),
+        _ => None,
+    }
 }
 
 impl Look {
@@ -109,6 +139,8 @@ impl Look {
         {
             self.text = Some(t.chars().take(40).collect());
         }
+        self.font = self.font.as_deref().and_then(font_of);
+        self.colour = self.colour.as_deref().and_then(colour_of);
     }
 }
 
@@ -134,6 +166,10 @@ pub struct Resolved {
     pub keep_with_next: bool,
     pub new_page: bool,
     pub text: String,
+    /// The family of the font; empty for that of the text around.
+    pub font: String,
+    /// `#rrggbb`; empty for that of the text around.
+    pub colour: String,
 }
 
 impl Resolved {
@@ -157,6 +193,8 @@ impl Resolved {
             keep_with_next: false,
             new_page: false,
             text: String::new(),
+            font: String::new(),
+            colour: String::new(),
         }
     }
 
@@ -169,6 +207,8 @@ impl Resolved {
             align: f.text.align,
             first_line: f.text.indent,
             space_after: f.text.space_between,
+            font: f.font.family.clone(),
+            colour: f.font.colour.clone().unwrap_or_default(),
             ..Resolved::words()
         }
     }
@@ -240,6 +280,34 @@ impl Resolved {
         if let Some(v) = &look.text {
             self.text = v.clone();
         }
+        if let Some(v) = &look.font {
+            self.font = v.clone();
+        }
+        if let Some(v) = &look.colour {
+            self.colour = v.clone();
+        }
+    }
+
+    /// The family of its font where it is another than the text's, as
+    /// `format` has the text: nothing for the text's, or for one not said.
+    pub fn own_font<'a>(&'a self, format: &DocumentFormat) -> Option<&'a str> {
+        self.font_beside(&format.font.family)
+    }
+
+    /// Its colour, without the sign, where it is another than the text's:
+    /// nothing for the text's, or for one not said.
+    pub fn own_colour(&self, format: &DocumentFormat) -> Option<&str> {
+        self.colour_beside(format.font.colour.as_deref().unwrap_or(""))
+    }
+
+    /// The family of its font where it is another than `text`'s.
+    pub fn font_beside<'a>(&'a self, text: &str) -> Option<&'a str> {
+        (!self.font.is_empty() && self.font != text).then_some(self.font.as_str())
+    }
+
+    /// Its colour, without the sign, where it is another than `text`, which is said with the sign or empty.
+    pub fn colour_beside(&self, text: &str) -> Option<&str> {
+        (!self.colour.is_empty() && self.colour != text).then(|| self.colour.trim_start_matches('#'))
     }
 }
 
@@ -967,6 +1035,25 @@ mod tests {
         assert_eq!(quotes(Some("nb")), ("«", "»"));
         assert_eq!(quotes(Some("de-DE")), ("„", "“"));
         assert_eq!(quotes(None), ("“", "”"));
+    }
+
+    #[test]
+    fn a_font_and_a_colour_are_kept_as_set_by_hand() {
+        let mut look =
+            Look { font: Some("  EB   \"Garamond\"; ".into()), colour: Some("#A0B".into()), ..Default::default() };
+        look.sanitise();
+        assert_eq!(look.font.as_deref(), Some("EB Garamond"));
+        assert_eq!(look.colour.as_deref(), Some("#aa00bb"));
+        let mut wrong = Look { font: Some("{}".into()), colour: Some("red".into()), ..Default::default() };
+        wrong.sanitise();
+        assert!(wrong.is_empty());
+        // A kind of paragraph is in the text's font and colour where it says nothing; words in those around them.
+        let mut f = DocumentFormat::default();
+        f.font.colour = Some("#202020".into());
+        let epigraph = resolve(&f, "epigraph", &[]);
+        assert_eq!((epigraph.font.as_str(), epigraph.colour.as_str()), (f.font.family.as_str(), "#202020"));
+        assert_eq!((epigraph.own_font(&f), epigraph.own_colour(&f)), (None, None));
+        assert_eq!(resolve(&f, "term", &[]).font, "");
     }
 
     #[test]

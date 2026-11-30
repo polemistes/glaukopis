@@ -91,11 +91,14 @@ pub struct Font {
     pub family: String,
     /// In points.
     pub size: f32,
+    /// The colour of the text, `#rrggbb`; nothing for the black every kind of document begins with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub colour: Option<String>,
 }
 
 impl Default for Font {
     fn default() -> Self {
-        Font { family: "Times New Roman".into(), size: 12.0 }
+        Font { family: "Times New Roman".into(), size: 12.0, colour: None }
     }
 }
 
@@ -1300,6 +1303,7 @@ impl DocumentFormat {
         if self.font.family.trim().is_empty() {
             self.font.family = "Times New Roman".into();
         }
+        self.font.colour = self.font.colour.as_deref().and_then(kinds::colour_of);
         kinds::sanitise(&mut self.kinds);
         crate::templates::kinds::sanitise(&mut self.parts);
         let (w, h) = self.page.dimensions();

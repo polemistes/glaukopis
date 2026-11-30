@@ -8,6 +8,7 @@
 import { generateKeyBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import type { KindFamily, Look } from '$lib/api/documents';
+import { colourOf, fontOf } from '$lib/byhand/hand';
 import { newId } from '$lib/util/id';
 import type { Project } from '../project.svelte';
 import type { PassageKindRecord } from '../types';
@@ -21,7 +22,10 @@ const CASES = ['none', 'upper', 'smallcaps'];
 const LENGTH = /^-?\d+(?:[.,]\d+)?(?:pt|mm|cm|in)?$/i;
 
 /** The measures of a look, each with what it is. */
-const MEASURES: Record<keyof Look, 'number' | 'length' | 'boolean' | 'align' | 'case' | 'text'> = {
+const MEASURES: Record<
+  keyof Look,
+  'number' | 'length' | 'boolean' | 'align' | 'case' | 'text' | 'font' | 'colour'
+> = {
   size: 'number',
   lineSpacing: 'number',
   align: 'align',
@@ -38,6 +42,8 @@ const MEASURES: Record<keyof Look, 'number' | 'length' | 'boolean' | 'align' | '
   keepWithNext: 'boolean',
   newPage: 'boolean',
   text: 'text',
+  font: 'font',
+  colour: 'colour',
 };
 
 /** A look as the document can carry it: only its measures, each as it should be. */
@@ -67,6 +73,16 @@ export function cleanLook(value: unknown): Look {
       case 'text':
         if (typeof v === 'string') out[key] = v.slice(0, 40);
         break;
+      case 'font': {
+        const family = fontOf(v);
+        if (family) out[key] = family;
+        break;
+      }
+      case 'colour': {
+        const colour = colourOf(v);
+        if (colour) out[key] = colour;
+        break;
+      }
     }
   }
   return out as Look;

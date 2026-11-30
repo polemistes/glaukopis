@@ -79,6 +79,7 @@ describe('the rows of a look', () => {
 
   it('are every measure for a kind of paragraph, and for words those words can have', () => {
     expect(labels('paragraph')).toEqual([
+      'Colour',
       'Italic',
       'Bold',
       'Underlined',
@@ -95,6 +96,7 @@ describe('the rows of a look', () => {
       'Begins a new page',
     ]);
     expect(labels('words')).toEqual([
+      'Colour',
       'Italic',
       'Bold',
       'Underlined',
@@ -136,5 +138,37 @@ describe('the rows of a look', () => {
     expect(look.case).toBe('upper');
     setValue(letters, look, '');
     expect(look).toEqual({});
+
+    const colour = row('words', 'Colour');
+    expect(valueOf(colour, look)).toBe('');
+    setValue(colour, look, '#b0322a');
+    expect(look).toEqual({ colour: '#b0322a' });
+    setValue(colour, look, '');
+    expect(look).toEqual({});
+  });
+
+  it('offer the font where there are fonts to choose among, as the base until one is chosen', () => {
+    const look: Look = {};
+    const withFonts = lookRows<Look>(
+      'paragraph',
+      {
+        get: (l) => l,
+        set: (l, key, value) => {
+          if (unsaid(value)) delete l[key];
+          else (l as Record<string, unknown>)[key] = value;
+        },
+      },
+      { fonts: [{ label: 'All', fonts: ['EB Garamond'] }] },
+    );
+    const font = withFonts[0] as Setting<Look>;
+    expect(font.kind).toBe('font');
+    expect(valueOf(font, look)).toBe('');
+    setValue(font, look, 'EB Garamond');
+    expect(look).toEqual({ font: 'EB Garamond' });
+    setValue(font, look, '');
+    expect(look).toEqual({});
+    expect(lookWords({ font: 'EB Garamond', colour: '#b0322a', italic: true }, 'words')).toBe(
+      'EB Garamond, Red, italic',
+    );
   });
 });

@@ -1457,6 +1457,7 @@
               hints: false,
               resolved: resolved[k.id]?.look,
               path: (key) => `kinds.${k.id}.${key}`,
+              fonts: fontGroups,
             },
           ),
         ]),
@@ -1702,7 +1703,7 @@
       {k.base ? t('format-kind-based-on', { base: k.base }) : t('format-kind-text-note')}
     </p>
     {#if look}
-      {@const words = resolvedWords(look, k.family)}
+      {@const words = resolvedWords(look, k.family, resolved.text?.look)}
       <p class="resolved" data-resolved>
         {words ? t('format-kind-resolved', { look: words }) : t('format-kind-resolved-nothing')}
       </p>

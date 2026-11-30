@@ -78,7 +78,20 @@ export type Row<T> =
       /** Nothing is shown as an empty field with these words in it. */
       blank?: string;
     } & Reach<T, number | null>)
-  | (Named<T> & { kind: 'choice'; options: Choices } & Reach<T, string | number>);
+  | (Named<T> & { kind: 'choice'; options: Choices } & Reach<T, string | number>)
+  /** A font, by its family, from the fonts in groups; with `blank`, nothing said is a choice of its own. */
+  | (Named<T> & { kind: 'font'; groups: FontGroup[]; blank?: string } & Reach<T, string>)
+  /**
+   * A colour, `#rrggbb`, from the plain colours or any other; with `blank`,
+   * nothing said is a choice of its own, and `shown` the colour it comes to.
+   */
+  | (Named<T> & { kind: 'colour'; blank?: string; shown?: string } & Reach<T, string>);
+
+/** Fonts to choose among, under a name. */
+export interface FontGroup {
+  label: string;
+  fonts: string[];
+}
 
 /**
  * Where the value of a row comes from, where something other than the
@@ -136,6 +149,17 @@ export function rowsOf<T>() {
       options: Choices,
       more: More<T> = {},
     ) => ({ kind: 'choice', label, ...reach(where), options, ...more }) as Row<T>,
+    font: (
+      label: string,
+      where: Where<T, string>,
+      groups: FontGroup[],
+      more: More<T> & { blank?: string } = {},
+    ) => ({ kind: 'font', label, ...reach(where), groups, ...more }) as Row<T>,
+    colour: (
+      label: string,
+      where: Where<T, string>,
+      more: More<T> & { blank?: string; shown?: string } = {},
+    ) => ({ kind: 'colour', label, ...reach(where), ...more }) as Row<T>,
   };
 }
 

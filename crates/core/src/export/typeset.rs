@@ -767,7 +767,7 @@ mod tests {
         assert_eq!(has_feature(b"ttcf", 3, b"smcp"), None);
         let format = crate::formats::DocumentFormat {
             name: "Test".into(),
-            font: crate::formats::Font { family: "DejaVu Sans Mono".into(), size: 10.0 },
+            font: crate::formats::Font { family: "DejaVu Sans Mono".into(), size: 10.0, colour: None },
             ..Default::default()
         };
         let mut source = crate::formats::typst::preamble(&format, &Default::default());

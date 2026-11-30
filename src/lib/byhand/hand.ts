@@ -62,6 +62,18 @@ export function sizeOf(value: unknown): number | null {
   return rounded >= SMALLEST && rounded <= LARGEST ? rounded : null;
 }
 
+/** The plain colours offered wherever a colour is chosen, by the last word of their names (`byhand-colour-red`). */
+export const PLAIN_COLOURS: readonly (readonly [string, string])[] = [
+  ['black', '#000000'],
+  ['grey', '#666666'],
+  ['red', '#b0322a'],
+  ['orange', '#c46a16'],
+  ['green', '#2f7a3e'],
+  ['blue', '#2060a0'],
+  ['purple', '#7a3f98'],
+  ['brown', '#7b4a12'],
+];
+
 /** A colour as it is kept: `#rrggbb` in small letters; nothing where it is no such colour. */
 export function colourOf(value: unknown): string | null {
   const given =

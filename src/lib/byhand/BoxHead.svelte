@@ -48,6 +48,7 @@
   import {
     fontOf,
     lengthOf,
+    PLAIN_COLOURS,
     sizeOf,
     type HandAlign,
     type HandHeading,
@@ -118,17 +119,6 @@
     else run(setHandMark('size', pt));
   }
 
-  const COLOURS: [string, string][] = [
-    ['black', '#000000'],
-    ['grey', '#666666'],
-    ['red', '#b0322a'],
-    ['orange', '#c46a16'],
-    ['green', '#2f7a3e'],
-    ['blue', '#2060a0'],
-    ['purple', '#7a3f98'],
-    ['brown', '#7b4a12'],
-  ];
-
   /** The field by which the system's own chooser of colours is opened. */
   let any = $state<HTMLInputElement>();
 
@@ -141,7 +131,7 @@
         action: () => run(setHandMark('colour', null)),
       },
       { kind: 'separator' },
-      ...COLOURS.map(([name, value]): MenuItem => ({
+      ...PLAIN_COLOURS.map(([name, value]): MenuItem => ({
         label: t(`byhand-colour-${name}`),
         colour: value,
         checked: colour === value,

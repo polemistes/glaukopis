@@ -2213,7 +2213,7 @@ fn epub_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
     let indent = if f.text.indent.is_zero() { "0" } else { "1.2em" };
     let between = if f.text.space_between.is_zero() { "0" } else { "0.8em" };
     let mut css = format!(
-        "body {{ text-align: {align}; {hyphens} }}
+        "body {{ text-align: {align}; {hyphens}{colour} }}
 p {{ margin: 0 0 {between} 0; text-indent: {indent}; }}
 h1 {{ text-align: {h1_align}; font-weight: {h1_weight}; font-style: {h1_style}; margin: 2em 0 1em; }}
 h2 {{ text-align: {h2_align}; font-weight: {h2_weight}; font-style: {h2_style}; margin: 1.5em 0 0.8em; }}
@@ -2229,6 +2229,7 @@ table.gk-parallel td {{ vertical-align: top; width: 50%; padding: 0 0.5em; borde
 ",
         align = to(f.text.align),
         hyphens = if f.text.hyphenate { "hyphens: auto;" } else { "hyphens: manual;" },
+        colour = f.font.colour.as_deref().map(|c| format!(" color: {c};")).unwrap_or_default(),
         h1_align = to(h1.align),
         h1_weight = if h1.bold { "bold" } else { "normal" },
         h1_style = if h1.italic { "italic" } else { "normal" },
@@ -2328,6 +2329,9 @@ fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
         figure_above = above(f.figures.caption_position),
         table_above = above(f.tables.caption_position),
     );
+    if let Some(colour) = &f.font.colour {
+        let _ = writeln!(css, "body {{ color: {colour}; }}");
+    }
     css.push_str(&kind_styles(f, own));
     css.push_str(&part_styles(f));
     css.push_str(&front_styles(f));
@@ -2389,6 +2393,11 @@ fn kind_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
         }
         if look.monospace {
             rules.push("font-family: monospace".into());
+        } else if let Some(family) = look.font_beside(&text.font) {
+            rules.push(format!("font-family: '{family}'"));
+        }
+        if let Some(hex) = look.colour_beside(&text.colour) {
+            rules.push(format!("color: #{hex}"));
         }
         if look.size > 0.0 && (look.size - text.size).abs() > 0.01 {
             rules.push(format!("font-size: {}pt", look.size));
