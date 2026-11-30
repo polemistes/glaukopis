@@ -2752,3 +2752,30 @@ asked three things, each with how it is today, and chose by the options put:
   carried into the new shape. Own types made before are gone from the list,
   and a document that chose a look or a style by itself takes its type's.
   ("Start fresh", against the assistant's recommendation to convert.)
+
+## 2026-11-30 — arrangements, asked
+
+Stage 14 of the plan (arrangements: a page divided into boxes) asks first.
+The owner was asked the word for a box of a page and for the whole, and
+whether an element's name is printed only where a box holds the heading,
+and answered:
+
+- **A box of a page is a *frame*, in Bokmål *ramme*** (as proposed; Snippets
+  keeps its boxes).
+- **The whole is an *arrangement*, in Bokmål *sideinndeling*.** The owner
+  first asked: "Could Arrangement / Sideppsett be good choices?"; told that
+  *sideoppsett* is also where Word and Writer set the margins and the paper,
+  chose *sideinndeling*.
+- **Whether a name is printed is a setting of every element, not of
+  arrangements**: "The setting whether the name of the element is printed
+  as a heading or not should apply to all elements, not only elements on
+  pages with arrangments." Asked where, the owner chose **both**: a row for
+  each level of heading in Look (a document or a type says that names at a
+  level are not printed, and one element with what is under it can differ,
+  as Look's changes do), and a switch on the element itself, which wins for
+  that element. This takes back in part "every name of an element is
+  printed as a heading" (2026-10-24, record 0065): it is so wherever
+  nothing says otherwise.
+- **Where an arrangement has no frame that holds the heading, the name is
+  not printed on that page**, and Look says so (against the assistant's
+  recommendation to print it above the frames).
