@@ -2809,3 +2809,47 @@ put:
 - **A presentation's page is 16:9** (4:3 to be chosen in Look).
 - **A presentation begins with its title on a page of its own** (the title,
   the subtitle, the author, the date), before the first element.
+
+## 2026-11-30 — a collection of PDFs handled
+
+Asked first how *Make smaller* writes its images, and why a book of 600
+pages and 80 MB was not made smaller by it whatever was chosen (it is packed
+as JBIG2, which *Make smaller* does not read). Then, in Norwegian, what it
+was all for:
+
+> Jeg har en stor samling med pdfer, og vil finne en hendig måte å håndtere dem på, det er derfor jeg spør om alt dette. Jeg vil gjerne ha det sånn at Glaukopis kan gå gjennom alle filene og gjøre sånt som å fjerne overflødig informasjon i fila, så bare det essensielle står igjen, prøve å avgjøre hva tittelen og forfatteren er, og finne referansen basert på det, endre filnavnet basert på referansen, når fila har en, og se om fila kan bli gjort mye mindre med de måtene vi har tilgjengelig.
+
+And to the answer:
+
+> Just to be clear, just because I use my spesific needs as an example, all of Glaukopis' development will be for general use. It does not matter how many files I have. I am not sure how Glaukopis will know that a stamp is part of the book or made by a website? It should be possible to choose what to remove. All comments and markings should also be removable, since I might want to send the pdf to someone without them. Now it is not possible to find the reference for a single pdf, it seems. That should be possible.
+
+- **A collection of PDFs is to be kept in order from within Glaukopis**: what
+  is superfluous in a file removed, its title and author found and its
+  reference by them, the file named by its reference, and the file made
+  smaller where it can be made much smaller.
+- **The writer chooses what is removed.** Glaukopis does not decide whether a
+  stamp belongs to the book.
+- **Comments and markings can be removed**, for a file to be sent without
+  them.
+- **The reference of a single PDF can be found.**
+- **English is the working language of the project**, also where a message
+  happens to be written in Norwegian.
+
+The plan is
+`docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md`, in the
+order the owner agreed to: the reference of one file and the services
+searched by title, a copy of a PDF without what is chosen, *Make smaller*
+reading more and writing fax, the same over many files. What was measured on
+a book of the owner's is in the plan. Its questions were answered the same
+day:
+
+- **Many files are searched by title only where the writer ticks it**: the
+  box is not ticked from the start.
+- **The words** *Make a copy without…* and *name (copy).pdf*: "For now."
+- **Only what cannot be seen is ticked for removal from the start.**
+- **Nothing is deleted for many files at once**: "Let us not batch delete.
+  So for now, the users must manually delete the big files. Later we might
+  make an interface to do it more efficiently, but not yet."
+- **Black and white is written as fax**: "Just fax for now."
+
+Nothing is built: the plan is for another session to take up.
