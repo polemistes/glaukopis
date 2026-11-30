@@ -108,7 +108,7 @@ Read on 2026-11-29; each to be read again by whoever builds on it.
 
 *The pages*
 
-- **The preview and the PDF go through Pandoc** (`crates/core/src/export/mod.rs`, `preview_ready`, `preview_made`, `arguments`): the core writes the document as Pandoc's JSON (`document/pandoc.rs`, from its own `Document`, `Block`, `Inline`, `Section`), Pandoc writes it as Typst with the citations done by its citeproc and the filters of `resources/pandoc/`, the core puts the opening before it (`formats/typst.rs`), and Typst, compiled in, sets it (`export/typeset.rs`) in a child that keeps the document (`export/served.rs`), or in the core's own process where no child can be started. Pandoc also reads the documents brought in (`import/document/`).
+- **The preview and the PDF go through Pandoc** (until stage 13; `crates/core/src/export/mod.rs`, `preview_ready`, `preview_made`, `arguments`): the core writes the document as Pandoc's JSON (`document/pandoc.rs`, from its own `Document`, `Block`, `Inline`, `Section`), Pandoc writes it as Typst with the citations done by its citeproc and the filters of `resources/pandoc/`, the core puts the opening before it (`formats/typst.rs`), and Typst, compiled in, sets it (`export/typeset.rs`) in a child that keeps the document (`export/served.rs`), or in the core's own process where no child can be started. Pandoc also reads the documents brought in (`import/document/`).
 - **What stands side by side**: the columns of a page (`Page`: 1 to 4, equal, with a gap; a column break is the block `pagebreak` with `what: 'column'`); two texts side by side (`parallel`, two sides of paragraphs); a row of figures, tables and equations (`row`); a figure with the text flowing round it (`flow`); the header and the footer, each of three places that hold lists of items (`RunningHead`, `Item`).
 - **An element's own changes to the page hold for its stretch** and begin a new page (record 0059); Look says *These changes hold for*.
 - **A level of heading begins in the text, on a new page or on a right-hand page**, and the page is begun with the heading, so an element without a name begins none (`document/pandoc.rs`).
@@ -219,10 +219,10 @@ Join and Divide, *Read the text* and *Make text of it*, *Make a PDF*, *Split the
 
 ### The core writes Typst
 
-- **The document is written as Typst by the core**, from its own `Document`, in a writer beside `document/pandoc.rs`; the opening of `formats/typst.rs` stays. What Pandoc's writer, its template and the filters `notes.lua` and `inline-notes.lua` do on the way to Typst is done by the core.
+- **The document is written as Typst by the core**, in a writer beside `document/pandoc.rs`, from the tree that converter makes of a `Document` (so built in stage 13; a second converter from `Document` itself would have doubled it); the opening of `formats/typst.rs` stays. What Pandoc's writer and the filter `notes.lua` do on the way to Typst is done by the core.
 - **Checked by setting the same documents both ways** while both ways are there: for the documents of the export tests and of the scripts, the pages by Pandoc and the pages by the core have the same number, the same words on each page and the same places of the elements. When they agree, Pandoc leaves the way to the pages; it stays for Word, Writer, LaTeX, the web page, the e-book and Markdown, and for documents brought in.
-- **The citations** as the owner decides after stage 2 (proposal 19).
-- The preview and the PDF then ask for no program, on any computer.
+- **The citations** as the owner decides after stage 2 (proposal 19): Pandoc's citeproc. **The formulas**, which are written in TeX, are Pandoc's to turn too (found in stage 13).
+- The preview and the PDF then ask for no program, on any computer, where the document neither cites nor has a formula.
 
 ### Arrangements
 
@@ -394,6 +394,16 @@ What a document changed before of the captions' size, italics, alignment and spa
 ### Part four — the page
 
 **Stage 13 — the core writes Typst.** After the owner's answer to stage 2. As designed. Read first: `crates/core/src/document/` whole, `export/mod.rs` from `prepare` to `preview_made`, `formats/typst.rs`, `resources/pandoc/`, Pandoc's own writer and template for Typst (for what they write, not to copy them), record 0005 and 0023. Checked by setting both ways, as designed, as a test of the core that runs where Pandoc is installed; `e2e/look.mjs`, the scripts of typesetting and `e2e/huge-shared.mjs` for the time it takes. Record.
+
+*The detailed part*, written on 2026-11-30 from the code. What was found there, and changes the design above: Pandoc is given the document as a tree in the shape of its own JSON, which the converter (`document/pandoc.rs`, `passages.rs`, `placing.rs`, `numbers.rs`, `beside.rs`, `headed.rs`: some seven thousand lines) makes once for every kind of document, for Typst with what is Typst's own in it as raw pieces; Pandoc is run without its template, so its writer alone stands between that tree and the pages; `inline-notes.lua` is for the sample of a reference style, which is HTML, and no part of the way to the pages; and the formulas, written in TeX, are turned into Typst's by Pandoc's writer on the way. So:
+
+1. **A writer of the tree** (`document/typst.rs`), not a second converter from `Document`: every node the converter makes for Typst and every node citeproc gives back, written as Typst with the line ends and the empty lines where Typst reads them the same.
+2. **What is asked of Pandoc** (`export/asked.rs`): the citations, the tree from JSON to JSON with `--citeproc`; the formulas, each alone through a filter (`resources/pandoc/formulas.lua`) that gives back what Pandoc's writer makes of it, remembered while the application runs. Neither where a document has neither.
+3. **The notes placed by the core** (`document/notes.rs`), as `notes.lua` places them, after the citations are made.
+4. **Both ways in the tests** (`export/both_ways.rs`): wherever a test makes the Typst of a document, the old way is taken too, both are set, and the pages must be the same to every run of text; and a text with everything a text can hold.
+5. **The scripts**, their documents written both ways once while it is built, by a keeping of the trees that is taken out again (done: the 109 of the scripts of typesetting and the large book, all the same); the guide, the words of the settings, the record.
+
+*Built on 2026-11-30* (record 0152): as detailed. Three things differ from Pandoc's writer on purpose: a typographic apostrophe and the dashes are written as they stand (the apostrophe came out straight in every PDF); what would begin a list or a heading is escaped at the start of anything in brackets, so that an item of a list that begins with a hyphen is no list within the list; a hyphen before a question mark stays. A document that neither cites nor has a formula is set with no program. The formulas are Pandoc's to turn, with the citations: on Android (stage 19) both wait for Pandoc there.
 
 **Stage 14 — arrangements. Asks first** (proposals 22 and 24). As designed, in this order: the data and the ordinary page as one box, with nothing looking otherwise; the page settings of decisions 17 to 19; boxes in the PDF with the three ways of too much and the remark; the choosing; one's own; the other kinds of document. Read first: `crates/core/src/document/placing.rs`, `beside.rs`, `export/typeset.rs` (`places`), `formats/mod.rs` (`Page`); `docs/plans/a-presentation-with-the-looks-there-are.md`; records 0011, 0057, 0059. Checked by tests of what an element holds and which box takes it; of a page with too much in each of the three ways; of each arrangement that comes with the program in each kind of document; and a script that makes an arrangement by splitting and sets a page with it. Record.
 

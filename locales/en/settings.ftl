@@ -81,7 +81,7 @@ settings-chat-read-off = Off
 ## Programs: Pandoc and Typst
 
 settings-programs = Programs
-settings-pandoc-need = Needed for the preview and for every export.
+settings-pandoc-need = Needed for citations and formulas, and for every export but the PDF.
 settings-looking = Looking…
 # "need" is what the program is needed for: settings-pandoc-need.
 settings-program-missing = Not found. { $need } Install it with the package manager of your system, or say below where it is.

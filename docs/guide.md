@@ -2348,8 +2348,8 @@ in the list, at the end of the path of a stack opened alone):
   reference. The message says how many pages were made, of images and texts
   together, with **Show**. Where Tesseract is not installed, the images'
   pages are made without the words, and the message says so. A text that
-  cannot be set (Pandoc, which sets it, is not installed) is told as a
-  snippet that could not be made a page.
+  cannot be set (it has a formula, and Pandoc, which reads formulas, is not
+  installed) is told as a snippet that could not be made a page.
 
 Images are read as they are: nothing straightens or mends a photograph.
 The same is offered on the pictures of any project (see *Pictures of
@@ -4028,9 +4028,12 @@ What there is to remark about a document, such as a font the look asks for
 and the computer does not have, is said at the foot of the typesetting, with
 the words of the text against what the document type allows.
 
-Two programs do the work. Pandoc turns the text into the document, and sets
-every citation and the bibliography in the reference style. Typst sets the
-pages: those of the typesetting, and those of the PDF, which are the same.
+Glaukopis writes the document for Typst itself, and Typst, which is part of
+Glaukopis, sets the pages: those of the typesetting, and those of the PDF,
+which are the same. Pandoc is asked for two things on the way: every
+citation and the bibliography, in the reference style, and the formulas. A
+document that neither cites nor has a formula is set without it. Every
+other kind of document is made by Pandoc.
 
 ### Printing
 
@@ -5279,8 +5282,9 @@ version does not know, is not opened by this one, and neither is
 Snippets: it says that it was written by a later version, and nothing in it
 is changed. Update Glaukopis to open it.
 
-Pandoc makes the documents: Pandoc 3.1.10 or newer. One that is older is said
-to be so under *Settings*. It is installed with Glaukopis when Glaukopis is
+Pandoc makes the citations and reads the formulas of the pages and the PDF,
+and makes every other kind of document: Pandoc 3.1.10 or newer. One that is
+older is said to be so under *Settings*. It is installed with Glaukopis when Glaukopis is
 installed as a package, and where it is found is shown under *Settings*.
 Typst, which sets the pages of the typesetting and of the PDF, is part of
 Glaukopis; it sets with the fonts of the computer, and on Windows and macOS

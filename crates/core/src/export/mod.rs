@@ -4025,6 +4025,60 @@ mod tests {
         assert!(source.contains("reference not found"));
     }
 
+    #[test]
+    fn a_document_that_neither_cites_nor_has_a_formula_asks_for_no_program() {
+        use crate::document::fixtures::{marked, para, text};
+        // No Pandoc on this computer, for all the core knows.
+        let tmp = tempfile::tempdir().unwrap();
+        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let styles = Styles::new(&resources, &tmp.path().join("styles"));
+        let s = Setup {
+            tools: Tools::default(),
+            resources,
+            styles,
+            work: tmp.path().join("work"),
+            pictures: tmp.path().join("library"),
+            _tmp: tmp,
+        };
+        let out = s._tmp.path().join("out");
+        fs::create_dir_all(&out).unwrap();
+        let mut r = request("chicago-author-date");
+        r.document.references.clear();
+        r.document.sections = vec![Section {
+            level: 1,
+            heading: Some(vec![text("The word "), marked("mênis", &["em"])]),
+            blocks: vec![
+                para(vec![
+                    text("A wrath that is *more* than anger."),
+                    Inline::Footnote { content: vec![text("So the scholia.")], place: None },
+                ]),
+                crate::document::fixtures::kind("quote", vec![text("Sing, goddess, the wrath.")]),
+            ],
+            element: Some("e1".into()),
+            kind: None,
+        }];
+        // The pages are made, and the PDF.
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert_eq!(p.count, 1);
+        assert_eq!(p.places.len(), 1);
+        let source = fs::read_to_string(s.work.join("test/preview/document.typ")).unwrap();
+        assert!(source.contains("= The word #emph[mênis]"), "{source}");
+        assert!(source.contains("A wrath that is \\*more\\* than anger.#footnote[So the scholia.]"), "{source}");
+        let pdf = out.join("plain.pdf");
+        export(&s.ctx(), &r, Target::Pdf, &pdf, &ExportOptions::default()).unwrap();
+        assert!(fs::read(&pdf).unwrap().starts_with(b"%PDF"));
+
+        // A formula is Pandoc's to turn (one that is asked for nowhere else, so that it was not
+        // turned before), a citation Pandoc's to make, and every other kind of document Pandoc's to write.
+        let missing = |e: Error| matches!(e, Error::MissingProgram { ref program } if program == "Pandoc");
+        let mut with_formula = r.clone();
+        with_formula.document.sections[0].blocks.push(para(vec![Inline::Math { tex: "n_{o} + p_{rogram}".into() }]));
+        assert!(missing(preview(&s.ctx(), &with_formula).unwrap_err()));
+        assert!(missing(preview(&s.ctx(), &request("chicago-author-date")).unwrap_err()));
+        let docx = out.join("plain.docx");
+        assert!(missing(export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap_err()));
+    }
+
     fn unzip(path: &Path, name: &str) -> String {
         use std::io::Read;
         let mut archive = zip::ZipArchive::new(fs::File::open(path).unwrap()).unwrap();

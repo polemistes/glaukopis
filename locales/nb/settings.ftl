@@ -70,7 +70,7 @@ settings-chat-read-off = Av
 ## Programmer: Pandoc og Typst
 
 settings-programs = Programmer
-settings-pandoc-need = Trengs for forhåndsvisningen og for all eksport.
+settings-pandoc-need = Trengs for kildehenvisninger og formler, og for all eksport unntatt PDF.
 settings-looking = Leter …
 settings-program-missing = Ikke funnet. { $need } Installer det med pakkebehandleren på systemet ditt, eller skriv nedenfor hvor det er.
 settings-program-old = Eldre enn Glaukopis trenger: { $least } eller nyere.

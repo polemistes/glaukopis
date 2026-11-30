@@ -59,10 +59,10 @@ in [docs/server.md](docs/server.md).
 Rust and [Tauri 2](https://tauri.app) for the application, which uses the web
 view of the system and brings no browser of its own; Svelte 5 and TypeScript
 for the interface; ProseMirror for the text; Yjs for the project, which is
-what lets several write in it at once. Pandoc makes the documents, and
-Tesseract reads the text of scans; they are used as they are installed.
-Typst, which sets the pages of the preview and of a PDF, is part of the
-application (ADR 0023). The pages of PDFs are drawn for Tesseract by hayro, in Rust. The
+what lets several write in it at once. Pandoc makes the citations and every
+kind of document but the PDF, and Tesseract reads the text of scans; they are
+used as they are installed. Typst, which sets the pages of the preview and of
+a PDF from what the core writes for it, is part of the application (ADR 0023). The pages of PDFs are drawn for Tesseract by hayro, in Rust. The
 reasons are in `PLAN.md` and `docs/adr/0001-tauri-rust-svelte.md`.
 
 ## Building
