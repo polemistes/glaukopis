@@ -863,15 +863,23 @@ fn docx_numbers(style: NumberStyle) -> &'static str {
 fn docx_margin(kind: &str, sides: Option<&Sides>, m: &Margin, f: &DocumentFormat, p: &Particulars) -> String {
     let (w, _) = f.page.dimensions();
     let text_width = ((w - f.page.margin_left.points() - f.page.margin_right.points()) * 20.0).round() as i32;
-    let size = half_points(if m.size > 0.0 { m.size } else { f.font.size });
-    let italic = if m.italic { "<w:i/>" } else { "" };
-    let case = match m.case {
+    let look = crate::formats::looks::margin(f, m);
+    let size = half_points(look.size);
+    let own = Run::letters(&look, f);
+    let font = own
+        .font
+        .as_ref()
+        .map(|font| format!("<w:rFonts w:ascii=\"{font}\" w:hAnsi=\"{font}\" w:cs=\"{font}\"/>"))
+        .unwrap_or_default();
+    let colour = own.colour.as_ref().map(|c| format!("<w:color w:val=\"{c}\"/>")).unwrap_or_default();
+    let italic = format!("{font}{}{}", if look.bold { "<w:b/>" } else { "" }, if look.italic { "<w:i/>" } else { "" });
+    let case = match look.case {
         Case::None => "",
         Case::Upper => "<w:caps/>",
         Case::Smallcaps => "<w:smallCaps/>",
     };
-    let words = format!("<w:rPr>{italic}{case}<w:sz w:val=\"{size}\"/></w:rPr>");
-    let plain = format!("<w:rPr>{italic}<w:sz w:val=\"{size}\"/></w:rPr>");
+    let words = format!("<w:rPr>{italic}{case}{colour}<w:sz w:val=\"{size}\"/></w:rPr>");
+    let plain = format!("<w:rPr>{italic}{colour}<w:sz w:val=\"{size}\"/></w:rPr>");
     let field = |look: &str, instruction: &str| {
         format!(
             "<w:r>{look}<w:fldChar w:fldCharType=\"begin\"/></w:r>\
@@ -1315,7 +1323,7 @@ fn odt_margin(sides: &Sides, m: &Margin, style: &str, f: &DocumentFormat, p: &Pa
                 odt_numbers(f.page.numbering)
             ),
             Item::Chapter => "<text:chapter text:display=\"name\" text:outline-level=\"1\"/>".to_owned(),
-            _ => xml(&p.words_cased(item, f, m.case)?),
+            _ => xml(&p.words_cased(item, f, crate::formats::looks::margin(f, m).case)?),
         })
     };
     let separator = xml(&m.separator);
@@ -1867,21 +1875,26 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
 /// `Following` where its first page differs; a look's (ADR 0059) is one
 /// master page of the look's name, whose header and footer are the look's.
 fn odt_pages(f: &DocumentFormat, p: &Particulars, look: Option<&str>) -> (String, String) {
-    let size = f.font.size;
     let (w, h) = f.page.dimensions();
     let (top, foot) = (&f.header, &f.footer);
     let text_width = w - f.page.margin_left.points() - f.page.margin_right.points();
+    let look_of = |m: &Margin| crate::formats::looks::margin(f, m);
     let margin_style = |name: &str, m: &Margin| {
         format!(
             "<style:style style:name=\"{name}\" style:family=\"paragraph\" style:parent-style-name=\"Standard\">\
              <style:paragraph-properties fo:text-align=\"start\" fo:text-indent=\"0in\" fo:line-height=\"100%\">\
              <style:tab-stops><style:tab-stop style:position=\"{}\" style:type=\"center\"/><style:tab-stop style:position=\"{}\" style:type=\"right\"/></style:tab-stops>\
-             </style:paragraph-properties><style:text-properties fo:font-size=\"{}pt\"{}{}/></style:style>",
+             </style:paragraph-properties><style:text-properties fo:font-size=\"{}pt\"{}{}{}{}/></style:style>",
             inches_pt(text_width / 2.0),
             inches_pt(text_width),
-            if m.size > 0.0 { m.size } else { size },
-            if m.italic { " fo:font-style=\"italic\"" } else { "" },
-            if m.case == Case::Smallcaps { " fo:font-variant=\"small-caps\"" } else { "" },
+            look_of(m).size,
+            if look_of(m).bold { " fo:font-weight=\"bold\"" } else { "" },
+            if look_of(m).italic { " fo:font-style=\"italic\"" } else { "" },
+            if look_of(m).case == Case::Smallcaps { " fo:font-variant=\"small-caps\"" } else { "" },
+            match odt_letters(&look_of(m), f) {
+                own if own.is_empty() => own,
+                own => format!(" {}", own.trim_end()),
+            },
         )
     };
     let (header_style, footer_style) = match look {
@@ -2261,7 +2274,7 @@ mod tests {
         f.header = Margin {
             shown: true,
             first_page: false,
-            case: Case::Upper,
+            look: crate::formats::kinds::Look { case: Some(Case::Upper), ..Default::default() },
             places: Sides { left: vec![Item::Title], right: vec![Item::PageNumber], ..Default::default() },
             ..Default::default()
         };
@@ -2499,6 +2512,31 @@ mod tests {
                 "{style}"
             );
         }
+    }
+
+    /// What stands in the header in a font and a colour of its own: Word's
+    /// part of the header and Writer's style of it say them.
+    #[test]
+    fn the_header_in_a_font_and_a_colour_of_its_own() {
+        let mut f = format();
+        f.header.look.font = Some("EB Garamond".into());
+        f.header.look.colour = Some("#666666".into());
+        let header = docx_margin("hdr", Some(&f.header.places), &f.header, &f, &particulars());
+        roxmltree::Document::parse(&header).unwrap();
+        assert!(
+            header.contains("<w:rFonts w:ascii=\"EB Garamond\"") && header.contains("<w:color w:val=\"666666\"/>"),
+            "{header}"
+        );
+        let footer = docx_margin("ftr", Some(&f.footer.places), &f.footer, &f, &particulars());
+        assert!(!footer.contains("<w:color"), "{footer}");
+        let styles = odt_styles(PATTERN, &f, &particulars());
+        roxmltree::Document::parse(&styles).unwrap();
+        let header = style_of(&styles, "<style:style style:name=\"GkHeader\"", "</style:style>");
+        assert!(
+            header.contains("style:font-name=\"EB Garamond\"") && header.contains("fo:color=\"#666666\""),
+            "{header}"
+        );
+        assert!(styles.contains("<style:font-face style:name=\"EB Garamond\""));
     }
 
     /// The least of a pattern for Writer: what the styles are put into.

@@ -542,15 +542,21 @@ fn margin_commands(f: &DocumentFormat, p: &Particulars, twoside: bool, wanted: i
         if !m.is_visible() || !wanted(m) {
             continue;
         }
-        let size = if m.size > 0.0 { m.size } else { f.font.size };
-        let look = format!("{}{}", fontsize(size), if m.italic { "\\itshape" } else { "" });
+        let resolved = crate::formats::looks::margin(f, m);
+        let look = format!(
+            "{}{}{}{}",
+            fontsize(resolved.size),
+            if resolved.bold { "\\bfseries" } else { "" },
+            if resolved.italic { "\\itshape" } else { "" },
+            letters(&resolved, &f.font.family, f.font.colour.as_deref().unwrap_or("")),
+        );
         let item = |i: &Item| -> Option<String> {
             let words = match i {
                 Item::PageNumber => return Some("\\thepage".into()),
                 Item::Chapter => "\\leftmark".to_owned(),
                 _ => escape(&p.words(i, f)?),
             };
-            Some(match m.case {
+            Some(match resolved.case {
                 Case::None => words,
                 Case::Upper => format!("\\MakeUppercase{{{words}}}"),
                 Case::Smallcaps => format!("\\textsc{{{words}}}"),
@@ -770,6 +776,17 @@ mod tests {
         let header = settings(&f, &[], &Particulars::default()).header;
         let notes = header.lines().find(|l| l.starts_with("\\renewcommand{\\footnotesize}")).unwrap();
         assert!(notes.contains("\\color[HTML]{666666}"), "{notes}");
+    }
+
+    #[test]
+    fn the_footer_in_a_colour_of_its_own() {
+        let mut f = DocumentFormat::default();
+        f.footer.look.colour = Some("#666666".into());
+        let header = settings(&f, &[], &Particulars::default()).header;
+        assert!(
+            header.contains("\\fancyfoot[C]{{\\fontsize{12}{14.4}\\selectfont\\color[HTML]{666666} \\thepage}}"),
+            "{header}"
+        );
     }
 
     #[test]

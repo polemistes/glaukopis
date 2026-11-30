@@ -1052,33 +1052,27 @@ export const format: documents.DocumentFormat = {
   },
   "footer": {
     "alternate": false,
-    "case": "none",
     "center": [
       {
         "kind": "page-number"
       }
     ],
     "firstPage": true,
-    "italic": false,
     "left": [],
     "openers": true,
     "right": [],
     "separator": " · ",
-    "shown": true,
-    "size": 0.0
+    "shown": true
   },
   "header": {
     "alternate": false,
-    "case": "none",
     "center": [],
     "firstPage": true,
-    "italic": false,
     "left": [],
     "openers": true,
     "right": [],
     "separator": " · ",
-    "shown": false,
-    "size": 0.0
+    "shown": false
   },
   "headings": {
     "levels": [
@@ -2450,6 +2444,46 @@ export const formatLooks: documents.FormatLooks = {
     },
     "figure-caption": {
       "align": "center",
+      "bold": false,
+      "case": "none",
+      "colour": "",
+      "firstLine": "0pt",
+      "font": "Times New Roman",
+      "indentLeft": "0pt",
+      "indentRight": "0pt",
+      "italic": false,
+      "keepWithNext": false,
+      "lineSpacing": 1.0,
+      "monospace": false,
+      "newPage": false,
+      "size": 12.0,
+      "spaceAfter": "0pt",
+      "spaceBefore": "0pt",
+      "text": "",
+      "underline": false
+    },
+    "footer": {
+      "align": "left",
+      "bold": false,
+      "case": "none",
+      "colour": "",
+      "firstLine": "0pt",
+      "font": "Times New Roman",
+      "indentLeft": "0pt",
+      "indentRight": "0pt",
+      "italic": false,
+      "keepWithNext": false,
+      "lineSpacing": 1.0,
+      "monospace": false,
+      "newPage": false,
+      "size": 12.0,
+      "spaceAfter": "0pt",
+      "spaceBefore": "0pt",
+      "text": "",
+      "underline": false
+    },
+    "header": {
+      "align": "left",
       "bold": false,
       "case": "none",
       "colour": "",

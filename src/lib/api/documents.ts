@@ -90,8 +90,8 @@ export interface Sides {
   right: MarginItem[];
 }
 
-/** The header or the footer of the pages (ADR 0057). */
-export interface Margin extends Sides {
+/** The header or the footer of the pages (ADR 0057): how what stands in it looks, in the one form, and what is its own. */
+export interface Margin extends Sides, Look {
   shown: boolean;
   firstPage: boolean;
   /** On the pages where a heading that begins a page, or a part on a page of its own, begins. */
@@ -100,10 +100,6 @@ export interface Margin extends Sides {
   alternate: boolean;
   even?: Sides;
   separator: string;
-  /** In points; nought is the text's. */
-  size: number;
-  italic: boolean;
-  case: Case;
 }
 
 /** See `crates/core/src/formats/mod.rs`, where every parameter is explained. */

@@ -893,7 +893,10 @@
     ];
   }
 
-  /** How a margin is set: what stands between its items, its size, italics and letters. */
+  /** The measures of the one form what stands in the header and the footer has: its letters. */
+  const MARGIN_MEASURES = ['font', 'colour', 'size', 'bold', 'italic', 'case'] as const;
+
+  /** How a margin is set: what stands between its items, and the one form of what stands in it. */
   function marginLook(which: Which): Row<F>[] {
     return [
       text(
@@ -901,21 +904,17 @@
         { get: (f) => f[which].separator, set: (f, v) => (f[which].separator = v) },
         { path: `${which}.separator`, literal: true },
       ),
-      number(
-        t('format-size'),
-        { get: (f) => f[which].size, set: (f, v) => (f[which].size = v ?? 0) },
-        { ...ptOrText(), path: `${which}.size` },
-      ),
-      toggle(
-        t('format-italic'),
-        { get: (f) => f[which].italic, set: (f, v) => (f[which].italic = v) },
-        { path: `${which}.italic` },
-      ),
-      chosen(
-        t('format-letters'),
-        { get: (f) => f[which].case, set: (f, v) => (f[which].case = v as F['header']['case']) },
-        cases,
-        { path: `${which}.case` },
+      ...lookRows<F>(
+        'paragraph',
+        { get: (f) => f[which], set: (f, key, value) => setLook(f[which], key, value) },
+        {
+          only: MARGIN_MEASURES,
+          base: 'text',
+          hints: false,
+          resolved: things[which],
+          fonts: fontGroups,
+          path: (key) => `${which}.${key}`,
+        },
       ),
     ];
   }

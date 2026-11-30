@@ -719,10 +719,9 @@ pub struct Margin {
     pub even: Option<Sides>,
     /// What stands between two items of a place.
     pub separator: String,
-    /// In points; nought is the text's.
-    pub size: f32,
-    pub italic: bool,
-    pub case: Case,
+    /// How what stands in it looks, in the one form (`looks::margin`).
+    #[serde(flatten)]
+    pub look: kinds::Look,
 }
 
 impl Default for Margin {
@@ -735,9 +734,7 @@ impl Default for Margin {
             places: Sides::default(),
             even: None,
             separator: " · ".into(),
-            size: 0.0,
-            italic: false,
-            case: Case::None,
+            look: kinds::Look::default(),
         }
     }
 }
@@ -1173,7 +1170,7 @@ impl DocumentFormat {
                 header.separator = " / ".into();
             }
             at(&mut header.places, head.align).extend(items);
-            header.case = head.case;
+            header.look.case = Some(head.case).filter(|c| *c != Case::None);
             if numbers.show {
                 let margin = if numbers.position.is_top() { &mut header } else { &mut footer };
                 at(&mut margin.places, numbers.position.align()).push(Item::PageNumber);
@@ -1301,7 +1298,9 @@ impl DocumentFormat {
             }
         }
         for m in [&mut self.header, &mut self.footer] {
-            clamp(&mut m.size, 0.0, 36.0, 0.0);
+            m.look.sanitise();
+            // Nought said the text's, as nothing does.
+            m.look.size = m.look.size.filter(|s| *s > 0.0);
             if m.separator.chars().count() > 12 {
                 m.separator = " · ".into();
             }
@@ -1506,7 +1505,7 @@ mod tests {
         let header = Margin {
             shown: true,
             first_page: false,
-            case: Case::Upper,
+            look: kinds::Look { case: Some(Case::Upper), ..Default::default() },
             separator: " / ".into(),
             places: Sides { right: vec![Item::Author, Item::Title, Item::PageNumber], ..Default::default() },
             ..Default::default()

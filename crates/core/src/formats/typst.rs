@@ -395,7 +395,7 @@ pub fn number_pattern(style: NumberStyle) -> &'static str {
 }
 
 /// An item of a margin as Typst content, or None where it stands for nothing.
-fn margin_item(item: &Item, m: &Margin, format: &DocumentFormat, p: &Particulars) -> Option<String> {
+fn margin_item(item: &Item, look: &Resolved, format: &DocumentFormat, p: &Particulars) -> Option<String> {
     Some(match item {
         Item::PageNumber => format!("counter(page).display({})", string(number_pattern(format.page.numbering))),
         // The heading of the first level the page is in: one that begins on
@@ -404,16 +404,18 @@ fn margin_item(item: &Item, m: &Margin, format: &DocumentFormat, p: &Particulars
             "{{ let here = here(); let on = query(heading.where(level: 1).after(here)).filter(h => h.location().page() == here.page()); \
              let before = query(heading.where(level: 1).before(here)); \
              if on.len() > 0 {{ {} }} else if before.len() > 0 {{ {} }} }}",
-            cased(m.case, &format.font.family, "on.first().body"),
-            cased(m.case, &format.font.family, "before.last().body"),
+            cased(look.case, family_of(look, format), "on.first().body"),
+            cased(look.case, family_of(look, format), "before.last().body"),
         ),
-        _ => cased(m.case, &format.font.family, &format!("text({})", string(&p.words(item, format)?))),
+        _ => cased(look.case, family_of(look, format), &format!("text({})", string(&p.words(item, format)?))),
     })
 }
 
 /// The three places of a margin as a row of Typst: None where all are empty.
 fn margin_grid(sides: &Sides, m: &Margin, format: &DocumentFormat, p: &Particulars) -> Option<String> {
-    let place = |items: &[Item]| -> Vec<String> { items.iter().filter_map(|i| margin_item(i, m, format, p)).collect() };
+    let look = super::looks::margin(format, m);
+    let place =
+        |items: &[Item]| -> Vec<String> { items.iter().filter_map(|i| margin_item(i, &look, format, p)).collect() };
     let places = [place(&sides.left), place(&sides.center), place(&sides.right)];
     if places.iter().all(Vec::is_empty) {
         return None;
@@ -475,19 +477,21 @@ fn margin(m: &Margin, format: &DocumentFormat, p: &Particulars) -> Option<String
     if !m.openers {
         skip.push("gk-on(<gk-opener>, at)".into());
     }
-    let size = if m.size > 0.0 { m.size } else { format.font.size };
+    let look = super::looks::margin(format, m);
     Some(format!(
         "context {{
     let at = here().page()
     if {skip} {{ none }} else {{
-      set text(size: {size}{italic})
+      set text(size: {size}{bold}{italic}{letters})
       set par(first-line-indent: 0pt, leading: {leading}, justify: false)
       {body}
     }}
   }}",
         skip = skip.join(" or "),
-        size = pt(size),
-        italic = if m.italic { ", style: \"italic\"" } else { "" },
+        size = pt(look.size),
+        bold = if look.bold { ", weight: \"bold\"" } else { "" },
+        italic = if look.italic { ", style: \"italic\"" } else { "" },
+        letters = letters(&look, format),
         leading = leading(1.0),
     ))
 }
@@ -1229,6 +1233,16 @@ mod tests {
     }
 
     #[test]
+    fn the_header_in_a_font_and_a_colour_of_its_own() {
+        let mut f = DocumentFormat { header: Margin::footer(), ..Default::default() };
+        f.header.look.font = Some("EB Garamond".into());
+        f.header.look.colour = Some("#666666".into());
+        let head = margin(&f.header, &f, &Particulars::default()).unwrap();
+        assert!(head.contains("font: (\"EB Garamond\",") && head.contains("fill: rgb(\"#666666\")"), "{head}");
+        assert!(!margin(&f.footer, &f, &Particulars::default()).unwrap().contains("fill:"));
+    }
+
+    #[test]
     fn a_kind_in_a_font_and_a_colour_of_its_own() {
         let mut f = DocumentFormat::default();
         let said =
@@ -1262,7 +1276,7 @@ mod tests {
         f.header = Margin {
             shown: true,
             first_page: false,
-            case: Case::Upper,
+            look: crate::formats::kinds::Look { case: Some(Case::Upper), ..Default::default() },
             places: Sides { left: vec![Item::Title], right: vec![Item::PageNumber], ..Default::default() },
             ..Default::default()
         };
@@ -1382,7 +1396,7 @@ mod tests {
             f.title.look.case = Some(Case::Smallcaps);
             f.header = Margin {
                 shown: true,
-                case: Case::Smallcaps,
+                look: crate::formats::kinds::Look { case: Some(Case::Smallcaps), ..Default::default() },
                 places: Sides { left: vec![Item::Title], ..Default::default() },
                 ..Default::default()
             };
@@ -1467,8 +1481,7 @@ mod tests {
             shown: true,
             openers: false,
             alternate: true,
-            size: 9.0,
-            italic: true,
+            look: crate::formats::kinds::Look { size: Some(9.0), italic: Some(true), ..Default::default() },
             places: Sides {
                 left: vec![Item::Author, Item::Title],
                 right: vec![Item::PageNumber],
