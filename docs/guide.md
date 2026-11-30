@@ -4095,7 +4095,24 @@ setting whether its part is shown or not. Where a part sets something the page
 carries besides the text, it begins with whether that is shown, and goes on
 to how it looks. Every length is in centimetres: a look that says one in
 another unit has it shown converted, and written in centimetres once you
-change it. The chips over them stay at the top as
+change it.
+
+How a thing printed looks is set with the same rows wherever it is: the
+text, each level of heading, the title, what is said of a figure or a
+table, the notes, the bibliography, what stands in the header and the
+footer, each part, and every kind of paragraph and of words. Each has those
+of **Font**, **Colour**, **Size**, **Italic**, **Bold**, **Underlined**,
+**Letters**, **Alignment**, the spacing and the space about it that it can
+have, and no others. A row that says nothing is as the text, or for a kind
+as the kind it is based on, and says what that comes to: *As the text
+(11.5)*. The colour is one of the plain ones,
+or any other by **Another…**, which opens the computer's own chooser; the
+text's own colour is *Automatic*, the black every document begins with.
+The PDF, Word, Writer, the web page and the e-book follow all of it; LaTeX
+sets a font only where LuaLaTeX or XeLaTeX finds it on the computer, and
+sets the bibliography as the text.
+
+The chips over the parts stay at the top as
 you scroll, mark the part you are in, and go to each:
 
 - **Page**: its size, the margins, the **Columns**, one for none, and the
@@ -4110,14 +4127,14 @@ you scroll, mark the part you are in, and go to each:
   the chapter (the heading of the first level the page is in), the date,
   or words of your own, in the
   order you add them with **Add…**, with what stands **Between the items**
-  (" · " unless you change it); where it differs on left pages, three more
-  places for those. Then the **Page numbers**, with the **Style of the
+  (" · " unless you change it), and how what stands in it looks; where it
+  differs on left pages, three more places for those. Then the **Page numbers**, with the **Style of the
   numbers**: 1, 2, 3, roman or letters. A look that says nothing has the
   page number in the middle of the footer; **Pages are numbered** among the
   first rows shows or hides the margin that holds it. A book puts the
   author on the left pages and the chapter on the right, the number
   outside, and leaves both off the pages where a chapter begins.
-- **Type**: the font, its size, the spacing, how italics and reference
+- **Type**: the font, its size and its colour, the spacing, how italics and reference
   marks are set. A font that is not installed is shown in the nearest one
   in the preview. Reference marks in the margin are raised in Word and
   Writer, which have no room for them there.
@@ -4156,7 +4173,9 @@ you scroll, mark the part you are in, and go to each:
   header or footer, is put in where one is needed. The blank page is
   counted. Word begins such a chapter on an odd page itself; Writer begins
   it on a new page only. Headings deeper than the deepest level are set as
-  that level.
+  that level. Each level has the rows of how it looks besides, between its
+  numbering and where it is placed: a chapter heading in another font and
+  colour than the text is set there.
 - **Line numbers**: how the numbers of lines you number are shown where they do
   not say otherwise, **Show a number every** and **Numbers on the** left or
   the right; **Annotations on the** **Other side from the numbers**, as the
@@ -4171,9 +4190,9 @@ you scroll, mark the part you are in, and go to each:
   an annotation at the left stands outside the bracket of its passage, which
   the page has not. And whether the lines of the page are numbered, as
   some journals ask for review.
-- **Notes and citations**: footnotes or endnotes and how they are set; the
+- **Notes and citations**: footnotes or endnotes and how they look; the
   **reference style**; and the bibliography, with its heading,
-  *Bibliography*, *References* or *Works Cited*.
+  *Bibliography*, *References* or *Works Cited*, and how its entries look.
 - **Figures and tables**: what they are called, how their captions are set,
   and where they stand; then **Inside the table**, its lines and headings;
   then **Equations**. What stands between the number and the caption is
@@ -4181,12 +4200,15 @@ you scroll, mark the part you are in, and go to each:
   holds for every one of which nothing else is said; a caption beside one
   that stands at a side stands at that side. Gathered at the end, as many
   journals ask of a manuscript, each leaves a line in the text, in which
-  {} stands for its word and number. A size of 0 is that of the text.
+  {} stands for its word and number. The label, *Figure 1*, is bold or
+  italic as its own rows say; how the caption looks is for what is said
+  after it.
 - **Front page**: how the title page looks, where the document has one
   (it has one where an element of the kind **Title page** stands: see
   *Parts*). **Include**: **Anonymize the front page**, the authors, their affiliations,
   the **Editors and translators**, the date, the abstract; then
-  **Formatting**, where the title stands, its size and its letters. An
+  **Formatting**, where the title stands and how it looks. The subtitle is
+  in the title's font and colour. An
   anonymous front page leaves every contributor out everywhere: the running
   head, and the properties of every file made. Every image, too, goes into
   the document, and into the preview, without what its file says of itself:
@@ -4205,10 +4227,10 @@ of it, or *as the base* where nothing is. A kind you open stays open while
 you change it, until you close it. Open a kind, and a line says how
 it will stand, **As it will stand**: the base look of the kind, then the
 kinds it is based on, then what the look and the document say, resolved
-into one. The rows under it are size, alignment, indents, the first line,
-space before and after, bold, italic, letters, underlining, letters of
-equal width, whether it keeps with what follows, and whether it begins a
-new page; where a row says nothing it shows what the base comes to, *As the
+into one. The rows under it are font, colour, size, italic, bold,
+underlining, letters, alignment, indents, the first line, space before and
+after, line spacing, letters of equal width, whether it keeps with what follows,
+and whether it begins a new page; where a row says nothing it shows what the base comes to, *As the
 base (1.27cm)*. Small capitals are the font's own where it has them; in a
 font that has none, such as Times New Roman, the small letters are set as
 capitals a fifth smaller, as they are shown where you write. **First
@@ -4241,7 +4263,9 @@ after the kind, and for a table of contents, a list or a bibliography with
 the word documents print over it, in the language of the document. It is
 printed where it stands: move it in the tree to where you want it. Of a kind
 a document has one of, **Add** is offered until there is one; where more are
-there, the second and the later say **Only the first is used**. **Another
+there, the second and the later say **Only the first is used**. Under a
+kind the document has, **How it looks** opens the rows of its look: a
+dedication is in italics and centred until you say otherwise. **Another
 part…** adds one of any other kind there is; a part the document has that
 the type does not suggest is listed after the others. Nothing is turned on
 or off here: to take a part away, delete its element or leave it out of the

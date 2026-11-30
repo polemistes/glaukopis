@@ -58,6 +58,7 @@ format-line-numbers = Nummerer linjene
 
 format-typeface = Skrift
 format-colour = Farge
+format-colour-automatic = Automatisk
 format-hyphenate = Del ord ved linjeslutt
 format-indent-first = Også etter en overskrift
 format-space-between = Luft mellom avsnittene

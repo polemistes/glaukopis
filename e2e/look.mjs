@@ -8,7 +8,9 @@
 // kind the cursor is in; a change there is saved as a document type of the
 // writer's own, which the document then has with no changes. A change
 // made on the project is said in an element under it as made there. The
-// document settings send to Look, and the palette changes the font.
+// document settings send to Look, and the palette changes the font. A level
+// of heading is given a font and a colour of its own in the one form
+// (record 0150), and the preview sets it so.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -172,7 +174,8 @@ try {
   const found = await app.exec(
     `return Array.from(document.querySelectorAll('.side .look .finds .row .what')).map((w) => w.firstChild.textContent.trim())`,
   );
-  check('the search finds the font by its words', found.includes('Font') && found.length <= 3, found.join(' | '));
+  // Every thing printed has a font of its own in the one form (record 0150): the search finds them all, and nothing else.
+  check('the search finds the font by its words', found.length > 1 && found.every((w) => w === 'Font'), found.join(' | '));
   await app.lookChoose('Font', 'Gentium Plus');
   await sleep(800);
   check('the font changed says it is changed in this document', /^Changed in this document · Reset$/.test((await fromOf('Font')) ?? ''), await fromOf('Font'));
@@ -358,6 +361,39 @@ try {
       (await typstHas(/#let gk-through-2 = counter\("gk-through-2"\)\n#show heading\.where\(level: 1\): it => \{\n  it\n  context \{ let t = gk-through-2\.get\(\)\.first\(\); counter\(heading\)\.update/)),
   );
   await app.lookChoose('Count', 'under');
+  // One form for how text looks (record 0150): the first level in another font and colour than the text.
+  const levelForm = (font, colour) =>
+    app.exec(
+      `const d = document.querySelector('.side .look details.level[data-level="1"]');
+       d.open = true;
+       const f = d.querySelector('select[data-font]');
+       f.value = arguments[0];
+       f.dispatchEvent(new Event('change', { bubbles: true }));
+       const c = d.querySelector('select[data-colour]');
+       c.value = arguments[1];
+       c.dispatchEvent(new Event('change', { bubbles: true }));`,
+      font,
+      colour,
+    );
+  check(
+    'a level of heading says it is as the text where its font and colour say nothing',
+    await app.exec(
+      `const d = document.querySelector('.side .look details.level[data-level="1"]');
+       return d.querySelector('select[data-font]').selectedOptions[0].textContent.startsWith('As the text') &&
+         d.querySelector('select[data-colour]').selectedOptions[0].textContent.startsWith('As the text');`,
+    ),
+  );
+  await levelForm('Georgia', '#2060a0');
+  const headingRule = /#show heading\.where\(level: 1\): it => \{\n  set text\(size: [^\n]*font: \("Georgia",[^\n]*fill: rgb\("#2060a0"\)\)/;
+  check('the first level of heading in a font and a colour of its own is set so in the preview', await typstHas(headingRule));
+  check(
+    'and the level says so',
+    /Georgia, Blue/.test(await app.exec(`return document.querySelector('.side .look details.level[data-level="1"] .said')?.textContent ?? ''`)),
+    await app.exec(`return document.querySelector('.side .look details.level[data-level="1"] .said')?.textContent ?? ''`),
+  );
+  await app.screenshot('look-heading-form');
+  await levelForm('', '');
+  check('as the text again, the preview sets the heading in the text’s font and colour', await typstHas(headingRule, false));
   await app.lookWrite('Numbered', false);
 
   // --- A change made on the project is said in an element under it ---

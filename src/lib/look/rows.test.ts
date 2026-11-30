@@ -80,6 +80,7 @@ describe('the rows of a look', () => {
   it('are every measure for a kind of paragraph, and for words those words can have', () => {
     expect(labels('paragraph')).toEqual([
       'Colour',
+      'Size',
       'Italic',
       'Bold',
       'Underlined',
@@ -90,7 +91,6 @@ describe('the rows of a look', () => {
       'First line',
       'Space before',
       'Space after',
-      'Size',
       'Line spacing',
       'Letters of equal width',
       'Kept with the next',
@@ -98,12 +98,12 @@ describe('the rows of a look', () => {
     ]);
     expect(labels('words')).toEqual([
       'Colour',
+      'Size',
       'Italic',
       'Bold',
       'Underlined',
       'Letters',
       'Letters of equal width',
-      'Size',
     ]);
     // A break has a row for its sign besides.
     expect(labels('paragraph')).toHaveLength(rows('paragraph', true).length - 1);

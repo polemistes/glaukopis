@@ -385,6 +385,8 @@ Told: a shared project of a type that does not set a thing shows it as each writ
 
 What a document changed before of the captions' size, italics, alignment and spacing is let go: the new shape does not read those four names (nothing else is lost, and nothing is damaged).
 
+*Built on 2026-11-30* (record 0150): as detailed, the text's colour among the first steps since the core needed it for every other, with four things found or chosen in the building: LaTeX follows a font after all, as rich text does, through `\fontspec` where LuaLaTeX or XeLaTeX has it (it sets the bibliography as the text); the parts, whose looks only the document types could say, have the form in Look under *How it looks* in the part *Parts*; the kinds of paragraph gained a row of their line spacing; and the text keeps its rows as they were, with the colour added. Every one of the 53 types was set byte for byte as before at each step.
+
 **Stage 12 — Look by the thing pointed at.** As designed. Read first: the chips (`src/lib/preview/`, record 0056), `src/lib/look/choosing.svelte.ts`, record 0059. Checked by a script: a heading pressed on the pages, its size changed, every heading of the level follows; the same from the cursor in the text. Record.
 
 ### Part four — the page
@@ -429,7 +431,7 @@ Told as the standing rule asks. The owner decides each when its stage is begun.
 - **A thing collected is taken in twice, or its file is taken off the server before it is fetched** (stage 6): held by the tests against the real server.
 - **What was taken out of a shared project is still in what is sent** (stage 9): held by the test of the bytes.
 - **The chain comes to something else than today** for some type (stage 10): the test written first names it.
-- **One form asks every kind of document to follow a font and a colour for each thing**: LaTeX does not follow fonts today. Said in Look, not hidden.
+- **One form asks every kind of document to follow a font and a colour for each thing**: LaTeX follows a font only where LuaLaTeX or XeLaTeX has it (stage 11), as rich text does. Said in the guide, not hidden.
 - **The interface by finger** is a rule for every later change; a part forgotten is found only on a phone. The widened test and the scripts by touch are what holds it.
 - **Android ends an app that is not in front**: what is written is on disk at every pause, as when a window closes; typesetting a large book may be more than a phone's memory, and is then said, not crashed into.
 

@@ -2382,9 +2382,18 @@ fn letters_css(look: &crate::formats::kinds::Resolved, f: &DocumentFormat) -> St
 }
 
 /// The font and the colour of each level of heading where they are not the
-/// text's, for a page of the web and a book for e-readers.
+/// text's, for a page of the web and a book for e-readers; and those of the
+/// entries of the bibliography, with their size where it is said.
 fn heading_letters(f: &DocumentFormat) -> String {
     let mut css = String::new();
+    let entries = crate::formats::looks::bibliography(f);
+    let mut rules = letters_css(&entries, f);
+    if let Some(size) = f.bibliography.look.size {
+        let _ = write!(rules, " font-size: {size}pt;");
+    }
+    if !rules.is_empty() {
+        let _ = writeln!(css, "#refs .csl-entry {{{rules} }}");
+    }
     for level in 1..=6 {
         let look = crate::formats::looks::heading(f, level);
         let mut rules = Vec::new();

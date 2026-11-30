@@ -236,7 +236,8 @@ export interface DocumentFormat {
     /** The pages begin to be counted anew where the element this is set on begins (ADR 0059). */
     restart: boolean;
   };
-  font: { family: string; size: number };
+  /** The text's font, its size, and its colour (`#rrggbb`), which nothing says for the black every kind of document begins with. */
+  font: { family: string; size: number; colour?: string };
   text: {
     lineSpacing: number;
     align: Align;

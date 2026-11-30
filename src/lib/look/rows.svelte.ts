@@ -274,16 +274,17 @@ export function lookRows<T>(
       ? [
           ['font', fontRow],
           ['colour', colourRow],
+          ['size', size],
           ['italic', italic],
           ['bold', bold],
           ['underline', underline],
           ['case', letters],
           ['monospace', monospace],
-          ['size', size],
         ]
       : [
           ['font', fontRow],
           ['colour', colourRow],
+          ['size', size],
           ['italic', italic],
           ['bold', bold],
           ['underline', underline],
@@ -305,7 +306,6 @@ export function lookRows<T>(
           ],
           ['spaceBefore', length(t('format-space-before'), 'spaceBefore')],
           ['spaceAfter', length(t('format-space-after'), 'spaceAfter')],
-          ['size', size],
           ['lineSpacing', lineSpacing],
           ['monospace', monospace],
           [

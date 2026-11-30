@@ -928,8 +928,20 @@
     footer: t('format-margin-footer'),
   });
 
+  const { colour } = rowsOf<F>();
   const typeRows: Row<F>[] = $derived([
     number(t('format-size'), 'font.size', pt(6, 36)),
+    colour(
+      t('format-colour'),
+      {
+        get: (f) => f.font.colour ?? '',
+        set: (f, value) => {
+          if (value) f.font.colour = value;
+          else delete f.font.colour;
+        },
+      },
+      { blank: t('format-colour-automatic'), path: 'font.colour' },
+    ),
     chosen(t('format-line-spacing'), 'text.lineSpacing', spacings),
     chosen(t('format-alignment'), 'text.align', [
       ['left', t('format-align-ragged')],
