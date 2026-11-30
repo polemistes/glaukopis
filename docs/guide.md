@@ -4408,7 +4408,10 @@ frames: a stack of three pictures dropped into a project is one page with
 three pictures.
 
 Under the small ones, the arrangement in force is drawn as large as Look
-allows, in the shape of the page, to be made your own. Press a frame to
+allows, in the shape of the page, to be made your own. The header and the
+footer stand on it as bands in the margins, each with what its three places
+hold, faint where it is not shown; press one to go to its rows, under the
+drawing. Press a frame to
 choose it: **Split across** and **Split down** make two of it, **Join**
 makes the frames beside it one again, **Holds** says whether it holds the
 heading, the heading and the next thing, the next thing, or one of the

@@ -6,10 +6,12 @@
   what is done with more than it has room for, and where what it holds
   stands; a divide is dragged to change the shares. Every change is the
   whole arrangement written as a change of the document, or of the element
-  Look's changes hold for.
+  Look's changes hold for. The header and the footer stand on the drawing
+  as bands, with what their places hold (record 0154); a band pressed goes
+  to its rows.
 -->
 <script lang="ts">
-  import type { Arrangement, DocumentFormat, Frame, MarginItem } from '$lib/api/documents';
+  import type { Arrangement, DocumentFormat, Frame, Margin, MarginItem } from '$lib/api/documents';
   import { t } from '$lib/i18n';
   import { points } from '$lib/editor/kinds';
   import {
@@ -36,8 +38,20 @@
   interface Props {
     /** The look as the rows set it; the arrangement is written into its page. */
     f: DocumentFormat;
+    /** Goes to the rows of the header or the footer, where its band is pressed. */
+    ongo?: (which: 'header' | 'footer') => void;
   }
-  let { f }: Props = $props();
+  let { f, ongo }: Props = $props();
+
+  /** What a place of the header or the footer holds, in few words: the number of the page as a number. */
+  function placeWords(items: MarginItem[]): string {
+    return items
+      .map((i) =>
+        i.kind === 'page-number' ? '1' : i.kind === 'text' ? i.text : t(`format-item-${i.kind}`),
+      )
+      .filter((w) => w.trim())
+      .join(' · ');
+  }
 
   /** What is in force: none for the ordinary page. */
   const arrangement = $derived(f.page.arrangement ?? null);
@@ -221,9 +235,29 @@
   <p class="told">{t('format-arrangement-elsewhere')}</p>
 {/if}
 
+{#snippet band(which: 'header' | 'footer', m: Margin)}
+  <button
+    type="button"
+    class="band {which}"
+    class:faint={!m.shown}
+    data-band={which}
+    aria-label={t(`format-margin-${which}`)}
+    title={t(`format-margin-${which}`)}
+    onclick={() => ongo?.(which)}
+  >
+    {#if m.shown}
+      {#each [m.left, m.center, m.right] as items, i (i)}<span>{placeWords(items)}</span>{/each}
+    {/if}
+  </button>
+{/snippet}
+
 <div class="own">
   <span class="page large" class:whole={now.wholePage} style:aspect-ratio={ratio}>
     {@render drawn(now.frame, [], true)}
+    {#if !now.wholePage}
+      {@render band('header', f.header)}
+      {@render band('footer', f.footer)}
+    {/if}
   </span>
   {#if arrangement && !isOrdinary(arrangement)}
     <label class="row">
@@ -378,10 +412,55 @@
     padding: 6%;
   }
   .page.large {
+    position: relative;
     width: 100%;
     max-width: 260px;
     max-height: 320px;
     padding: 8%;
+  }
+  /* The header and the footer, in the margins of the page drawn. */
+  .band {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    height: 5.5%;
+    min-height: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding: 0 2px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 2px;
+    background: var(--gold-soft);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 9px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .band.header {
+    top: 1.5%;
+  }
+  .band.footer {
+    bottom: 1.5%;
+  }
+  .band.faint {
+    background: none;
+    opacity: 0.55;
+  }
+  .band:hover {
+    border-color: var(--accent);
+  }
+  .band span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .band span:nth-child(2) {
+    text-align: center;
+  }
+  .band span:nth-child(3) {
+    text-align: right;
   }
   .page.whole {
     padding: 0;

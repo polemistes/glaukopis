@@ -2187,7 +2187,13 @@
         <section class="part" data-part="page">
           <h3>{sectionWords.page}</h3>
           <Settings target={f} rows={pageRows} {from} />
-          <ArrangementSection {f} />
+          <ArrangementSection
+            {f}
+            ongo={(which) => {
+              const at = form?.querySelector<HTMLElement>(`h4[data-at="${which}"]`);
+              if (form && at) scrollTo(form, at, 'smooth');
+            }}
+          />
           {@render marginRows(f, 'header', headerSwitches, headerLook)}
           {@render marginRows(f, 'footer', footerSwitches, footerLook)}
           <Settings target={f} rows={numberingRows} {from} />
