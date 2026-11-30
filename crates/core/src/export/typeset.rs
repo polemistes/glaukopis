@@ -1,4 +1,4 @@
-//! Typst, within the application (ADR 0023): the document that Pandoc wrote
+//! Typst, within the application (ADR 0023): the document that the core wrote
 //! as Typst is set into pages here, not by the program `typst`. The pages
 //! of the preview are then drawn from the document that was set, as they are
 //! looked at, without its being set again; and what is set again is set
@@ -275,7 +275,7 @@ fn runs_in(frame: &Frame, ts: Transform, out: &mut Vec<TextRun>) {
 }
 
 /// Where the elements of the document begin on the pages, in the order of
-/// the text: the marks that Pandoc was given to write before each section
+/// the text: the marks that are written before each section
 /// (`#metadata("ID") <gk-el-ID>`, see `document::pandoc`) are asked where
 /// they came to stand.
 pub fn places(document: &PagedDocument) -> Vec<Place> {
@@ -321,7 +321,7 @@ fn what_of(content: &Content) -> Option<String> {
     // Typst copies what the styles say into an element as it prepares it:
     // the fields of one that was set are read without them.
     let styles = StyleChain::default();
-    // The divisions of the document, which Pandoc writes as blocks with
+    // The divisions of the document, which are written as blocks with
     // labels: `#block[…] <gk-kind-epigraph>`.
     if content.elem() == BlockElem::ELEM {
         let label = content.label()?.resolve();
@@ -361,7 +361,7 @@ fn what_of(content: &Content) -> Option<String> {
     if content.is::<FootnoteEntry>() {
         return Some("note".into());
     }
-    // A quotation set off from the text, as Pandoc writes one; a quotation within a line is not.
+    // A quotation set off from the text, as one is written; a quotation within a line is not.
     if let Some(quote) = content.to_packed::<QuoteElem>() {
         return quote.block.get(styles).then(|| "kind:quote".into());
     }
@@ -606,7 +606,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         // The pages as the opening of a document sets them: margins, a running
         // head, the number at the foot, and the edges of the type. The blocks
-        // with labels as Pandoc writes them, and the rest as Typst has it.
+        // with labels as they are written, and the rest as Typst has it.
         let source = "#set page(width: 100mm, height: 80mm, margin: (top: 30pt, bottom: 30pt, x: 20pt), \
               header: [Running head], footer: context counter(page).display())\n\
             #set text(size: 9pt, top-edge: 0.8em, bottom-edge: -0.2em)\n\

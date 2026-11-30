@@ -36,7 +36,7 @@ pub struct Rendered {
 }
 
 /// What Pandoc says of a formula it could not read, in words for the one who wrote it.
-fn said(warning: &str) -> String {
+pub(super) fn said(warning: &str) -> String {
     let unexpected = warning.lines().map(str::trim).find_map(|l| l.strip_prefix("unexpected "));
     match unexpected {
         Some("eof") | Some("end of input") => tr!("core-export-formula-incomplete"),

@@ -9,10 +9,12 @@ pub mod beside;
 pub mod bibliography;
 pub mod grounds;
 pub mod headed;
+pub mod notes;
 mod numbers;
 pub mod pandoc;
 mod passages;
 mod placing;
+pub mod typst;
 
 use std::collections::BTreeMap;
 

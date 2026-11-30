@@ -455,11 +455,18 @@ fn a_text_with_no_words_has_no_page() {
 #[test]
 fn a_text_that_cannot_be_set_is_left_out_and_counted_among_the_items() {
     let tmp = tempfile::tempdir().unwrap();
-    // No Pandoc: the texts cannot be set, and the image is a page all the same.
+    // No Pandoc, which a text with a formula asks for (and each formula here is asked for nowhere else, so
+    // that none was turned before): the texts cannot be set, and the image is a page all the same.
     let kit = Kit::bare(tmp.path());
     let grey = DynamicImage::ImageLuma8(image::GrayImage::from_pixel(30, 20, Luma([90])));
     let image = write(tmp.path(), "grey.png", &png(&grey));
-    let items = [text("One", &["Some words."]), Item::Image(image), text("Two", &["More words."])];
+    let with_formula = |name: &str, tex: &str| {
+        Item::Text(Text {
+            name: name.into(),
+            blocks: vec![Block::paragraph(vec![fixtures::text("Some words."), Inline::Math { tex: tex.into() }])],
+        })
+    };
+    let items = [with_formula("One", "l_{eft} + o_{ut}"), Item::Image(image), with_formula("Two", "o_{ut} + l_{eft}")];
     let book = make_book(&items, "", &kit.ctx(), &Asked::default(), &mut |_| {}, &never()).unwrap();
     assert_eq!((book.pages, book.texts), (1, 0));
     assert_eq!(book.left_out.iter().map(|(i, _)| *i).collect::<Vec<_>>(), [1, 3]);

@@ -5,6 +5,9 @@
 //! makes into pages. See ADR 0005.
 
 pub mod after;
+mod asked;
+#[cfg(test)]
+mod both_ways;
 #[cfg(test)]
 mod citations_measured;
 pub mod latex;
@@ -1602,6 +1605,50 @@ fn files_beside(ctx: &Context, request: &Request, path: &Path, name: &str, expor
     exported.warnings.extend(placed.remark());
 }
 
+/// What Pandoc is told to make the citations of a document, where it has
+/// any: the works are written where Pandoc reads them, and the style is
+/// looked up. Nothing for a document that cites nothing, which asks for no
+/// program.
+fn citing(ctx: &Context, request: &Request, prepared: &Prepared, dir: &Path) -> Result<Option<Vec<String>>> {
+    if !prepared.has_citations {
+        return Ok(None);
+    }
+    ctx.tools.pandoc()?;
+    let bib = dir.join("references.bib");
+    write_atomic(&bib, prepared.bibliography.text.as_bytes())?;
+    let style = ctx.styles.path_or_default(&request.style)?;
+    Ok(Some(asked::citation_arguments(&style, &bib)))
+}
+
+/// The text of a document as Typst, from the tree that was prepared of it
+/// (record 0152): its formulas turned and its citations made by Pandoc,
+/// where it has any (`asked`); its notes put where they stand
+/// (`document/notes.rs`); and the whole written by the core
+/// (`document/typst.rs`). What was said on the way comes with it. The tree
+/// is used up.
+fn typst_body(
+    ctx: &Context,
+    request: &Request,
+    tree: &mut Value,
+    citing: Option<&[String]>,
+    dir: &Path,
+    stop: &AtomicBool,
+) -> Result<(String, Vec<String>)> {
+    let mut said = asked::formulas(ctx.tools, ctx.resources, tree, stop)?;
+    if let Some(args) = citing {
+        said.extend(warnings_of(&asked::citations(ctx.tools, args, tree, dir, stop)?));
+    }
+    let mut blocks = match tree["blocks"].take() {
+        Value::Array(blocks) => blocks,
+        _ => Vec::new(),
+    };
+    let f = &request.format;
+    if notes_are_placed(&request.document, f) {
+        crate::document::notes::place(&mut blocks, &f.notes.title, f.notes.kind == NoteKind::Endnotes);
+    }
+    Ok((crate::document::typst::written(&blocks), said))
+}
+
 /// The document as Typst, whole.
 fn typst_source(
     ctx: &Context,
@@ -1609,28 +1656,23 @@ fn typst_source(
     dir: &Path,
     files: &str,
     light: bool,
+    stop: &AtomicBool,
 ) -> Result<(String, Prepared, Vec<String>)> {
-    let pandoc = ctx.tools.pandoc()?;
     let began = std::time::Instant::now();
     let placed = place_files(ctx, request, dir, files, light);
-    let prepared = prepare(ctx, request, Target::Typst, false, placed)?;
-    let bib = dir.join("references.bib");
-    write_atomic(&bib, prepared.bibliography.text.as_bytes())?;
-    let args = arguments(ctx, request, Target::Typst, &prepared, &bib, false)?;
-    let input = serde_json::to_vec(&prepared.json)?;
+    let mut prepared = prepare(ctx, request, Target::Typst, false, placed)?;
+    let citing = citing(ctx, request, &prepared, dir)?;
     let readied = began.elapsed();
-    let out = tools::run(&pandoc.path, "Pandoc", &args, Some(&input), Some(dir))?;
-    tracing::debug!(
-        readied = ?readied,
-        pandoc = ?(began.elapsed() - readied),
-        given = input.len(),
-        "the document as Typst"
-    );
-    let body = String::from_utf8_lossy(&out.stdout).into_owned();
+    #[cfg(test)]
+    let tree = prepared.json.clone();
+    let (body, said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), dir, stop)?;
+    tracing::debug!(readied = ?readied, written = ?(began.elapsed() - readied), "the document as Typst");
     let mut source = preamble(&request.format, &particulars(&request.document, &request.format));
     source.push_str(&body);
+    #[cfg(test)]
+    both_ways::held(ctx, request, &tree, &prepared, &source, dir);
     let mut warnings = prepared.remarks.clone();
-    warnings.extend(warnings_of(&out.messages));
+    warnings.extend(said);
     Ok((source, prepared, warnings))
 }
 
@@ -1648,33 +1690,30 @@ pub fn preview(ctx: &Context, request: &Request) -> Result<Preview> {
 pub struct Readied {
     dir: PathBuf,
     prepared: Prepared,
-    args: Vec<String>,
-    input: Vec<u8>,
+    /// What Pandoc is told to make the citations, where the document has any.
+    citing: Option<Vec<String>>,
 }
 
 /// The first part of making the pages: what is cited is looked up, the
-/// pictures are put where they are found, and the document is written as
-/// Pandoc reads it.
+/// pictures are put where they are found, and the tree the document is
+/// written from is made.
 pub fn preview_ready(ctx: &Context, request: &Request) -> Result<Readied> {
-    ctx.tools.pandoc()?;
     let began = std::time::Instant::now();
     let dir = work_dir(ctx, &request.key, "preview")?;
     // The child that sets the pages finds its fonts while the document is readied.
     served::begin(&dir);
     let placed = place_files(ctx, request, &dir, "files", true);
     let prepared = prepare(ctx, request, Target::Typst, false, placed)?;
-    let bib = dir.join("references.bib");
-    write_atomic(&bib, prepared.bibliography.text.as_bytes())?;
-    let args = arguments(ctx, request, Target::Typst, &prepared, &bib, false)?;
-    let input = serde_json::to_vec(&prepared.json)?;
-    tracing::debug!(took = ?began.elapsed(), given = input.len(), "the document is readied for the preview");
-    Ok(Readied { dir, prepared, args, input })
+    let citing = citing(ctx, request, &prepared, &dir)?;
+    tracing::debug!(took = ?began.elapsed(), "the document is readied for the preview");
+    Ok(Readied { dir, prepared, citing })
 }
 
-/// The second part: Pandoc writes the document as Typst, and Typst sets the
-/// pages, of which those that are wanted are given; all of them where none
-/// is named. The library is not needed for it. It ends when `stop` is set,
-/// with an error of the kind [`tools::STOPPED`].
+/// The second part: the document is written as Typst, its citations and its
+/// formulas made by Pandoc where it has any, and Typst sets the pages, of
+/// which those that are wanted are given; all of them where none is named.
+/// The library is not needed for it. It ends when `stop` is set, with an
+/// error of the kind [`tools::STOPPED`].
 pub fn preview_made(
     ctx: &Context,
     request: &Request,
@@ -1682,21 +1721,24 @@ pub fn preview_made(
     wanted: &[u32],
     stop: &AtomicBool,
 ) -> Result<Preview> {
-    let pandoc = ctx.tools.pandoc()?;
-    let Readied { dir, prepared, args, input } = readied;
+    let Readied { dir, mut prepared, citing } = readied;
     let began = std::time::Instant::now();
-    let out = tools::run_until(&pandoc.path, "Pandoc", &args, Some(&input), Some(&dir), stop)?;
+    #[cfg(test)]
+    let tree = prepared.json.clone();
+    let (body, said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), &dir, stop)?;
     let written = began.elapsed();
     let mut source = preamble(&request.format, &particulars(&request.document, &request.format));
-    source.push_str(&String::from_utf8_lossy(&out.stdout));
+    source.push_str(&body);
+    #[cfg(test)]
+    both_ways::held(ctx, request, &tree, &prepared, &source, &dir);
     let mut warnings = prepared.remarks.clone();
-    warnings.extend(warnings_of(&out.messages));
+    warnings.extend(said);
     write_atomic(&dir.join("document.typ"), source.as_bytes())?;
 
     let set = set_for_preview(&dir, stop, margins_of(&request.format))?;
     warnings.extend(set.warnings);
     let (count, pages) = drawn(&dir, wanted)?;
-    tracing::debug!(pandoc = ?written, typst = ?(began.elapsed() - written), count, "the pages of the preview are made");
+    tracing::debug!(written = ?written, typst = ?(began.elapsed() - written), count, "the pages of the preview are made");
     let (width, height) = request.format.page.dimensions();
     Ok(Preview {
         count,
@@ -1926,14 +1968,13 @@ pub fn export_until(
     options: &ExportOptions,
     stop: &AtomicBool,
 ) -> Result<Exported> {
-    let pandoc = ctx.tools.pandoc()?;
     let dir = work_dir(ctx, &request.key, "export")?;
     let mut exported = Exported { path: path.display().to_string(), ..Default::default() };
     let p = particulars(&request.document, &request.format);
 
     if matches!(target, Target::Pdf | Target::Typst) {
         let files = files_name(target, Some(path));
-        let (source, prepared, warnings) = typst_source(ctx, request, &dir, &files, false)?;
+        let (source, prepared, warnings) = typst_source(ctx, request, &dir, &files, false, stop)?;
         exported.warnings = warnings;
         exported.missing = prepared.bibliography.missing;
         if target == Target::Typst {
@@ -1954,6 +1995,8 @@ pub fn export_until(
         return Ok(exported);
     }
 
+    // Every other kind of document is written by Pandoc.
+    let pandoc = ctx.tools.pandoc()?;
     let keep_citations = target == Target::Latex && options.biblatex || target == Target::Markdown;
     let files = files_name(target, Some(path));
     let placed = place_files(ctx, request, &dir, &files, false);

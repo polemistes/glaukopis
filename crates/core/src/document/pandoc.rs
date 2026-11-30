@@ -1,7 +1,11 @@
-//! A document as Pandoc's own JSON, which Pandoc reads without any guessing.
+//! A document as a tree of the shape of Pandoc's own JSON, which Pandoc
+//! reads without any guessing.
 //!
 //! Markdown would have to be escaped; this cannot be misread. Pandoc makes
-//! every output from it.
+//! every kind of document from it but the pages and the PDF: for those the
+//! tree is made with what is Typst's own in it, and the core writes it as
+//! Typst itself (`typst.rs`, record 0152), Pandoc making only the citations
+//! in it and turning its formulas.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};

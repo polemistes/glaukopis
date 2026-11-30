@@ -36,6 +36,7 @@ core-export-formula-unknown = { $command } er ukjent.
 core-export-formula-unexpected = { $what } var ikke ventet der det står.
 core-export-formula-unreadable = Formelen kunne ikke leses.
 core-export-formula-too-long = Formelen er for lang.
+core-export-formula-as-written = «{ $formula }» er satt slik den ble skrevet. { $problem }
 
 ## Referansestiler.
 

@@ -1,6 +1,6 @@
 //! A format as the opening of a Typst document.
 //!
-//! Pandoc writes the text; what is written here says how it is to look. The
+//! The core writes the text (`document/typst.rs`); what is written here says how it is to look. The
 //! parts of the title block reach Typst as blocks with labels (`<gk-title>`
 //! and so on), which are given their form by the rules made here.
 
@@ -12,7 +12,7 @@ use super::{
     TitlePlacement, counted_through, fallbacks,
 };
 
-/// How a list to tick is set (record 0104). Pandoc writes a point to tick as
+/// How a list to tick is set (record 0104). A point to tick is written as
 /// a point of a list whose words begin with a box, `☐` or `☒`; set so, the
 /// list's dot would stand before the box. Here the box stands where the
 /// point's sign would, and is drawn, so that it needs no font that has the
@@ -522,7 +522,7 @@ fn refmark_rule(f: &DocumentFormat) -> String {
     }
 }
 
-/// The opening of the document: everything up to where Pandoc's text begins.
+/// The opening of the document: everything up to where the text begins.
 pub fn preamble(format: &DocumentFormat, p: &Particulars) -> String {
     let mut out = opening(format, p);
     out.push_str(&page(format, p));
@@ -662,7 +662,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
         hyphenate = f.text.hyphenate,
         fill = f.font.colour.as_deref().map(|c| format!("\n  fill: rgb({}),", string(c))).unwrap_or_default(),
     );
-    // The small capitals Pandoc writes, of the marks and the kinds of words,
+    // The small capitals of the text, of the marks and the kinds of words,
     // made of capitals where the font has none of its own, as the rules here
     // make theirs (`cased`).
     if !own_small_caps(&f.font.family) {
@@ -819,7 +819,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
         }
     }
 
-    // Tables. Pandoc writes each as a figure, set in the middle; here it
+    // Tables. Each is written as a figure, set in the middle; here it
     // is the table alone, which stands where it is put.
     let t = &f.tables;
     let line = "0.7pt";
@@ -979,7 +979,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
 
     // The kinds of paragraph, each as its look says: those that come with
     // the application, among them the parts of a script, and the writer's
-    // own. Code is a raw block, which Pandoc writes. See `kinds.rs`.
+    // own. Code is written as a raw block. See `kinds.rs`.
     for (id, info) in kinds::styled(f, &p.own_kinds) {
         if info.family != Family::Paragraph || id == "code" {
             continue;
@@ -1420,7 +1420,7 @@ mod tests {
             assert!(!out.contains("smallcaps("), "{out}");
             assert!(
                 out.contains(&format!("#show smallcaps: it => {{ {MADE_SMALL_CAPS}; it.body }}")),
-                "the small capitals Pandoc writes are made too: {out}"
+                "the small capitals of the text are made too: {out}"
             );
             assert!(out.contains(&format!("{{ {MADE_SMALL_CAPS}; it.body }}")), "{out}");
             assert!(out.contains(&format!("{{ {MADE_SMALL_CAPS}; text(\"Wrath\") }}")), "{out}");

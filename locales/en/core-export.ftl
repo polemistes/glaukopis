@@ -37,6 +37,8 @@ core-export-formula-unknown = { $command } is not known.
 core-export-formula-unexpected = { $what } was not expected where it stands.
 core-export-formula-unreadable = The formula could not be read.
 core-export-formula-too-long = The formula is too long.
+# In what is said of a document that was made: a formula that could not be read. The formula is as it was written, cut where it is long; the problem is one of the sentences above.
+core-export-formula-as-written = “{ $formula }” is set as it was written. { $problem }
 
 ## Reference styles.
 

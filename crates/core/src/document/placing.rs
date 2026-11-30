@@ -583,7 +583,7 @@ impl Converter<'_> {
         match x.flavour {
             Flavour::Typst if place.around => {
                 // What is given to it is given within its brackets, where
-                // it does not matter that Pandoc parts the blocks by empty lines.
+                // it does not matter that the blocks are parted by empty lines.
                 let mut out = vec![raw("typst", format!("#gk-around({}, {:.1}%, [", word(place.stand), share * 100.0))];
                 out.push(named(&format!("gk-{name}-within"), parts.all()));
                 out.push(raw("typst", "], ["));
