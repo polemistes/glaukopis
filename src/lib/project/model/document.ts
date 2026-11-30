@@ -47,8 +47,10 @@ export interface Placed {
   id: string;
   /** The level of its heading; 0 for what stands before the first section. */
   level: number;
-  /** Whether its name is printed as a heading. */
+  /** Whether it has a name, which is its heading. */
   printed: boolean;
+  /** Whether it says its name is printed, which wins over what its level says (ADR 0153). */
+  said?: boolean;
   /** A clone, whose own text is not printed: its original's follows it. */
   clone?: boolean;
   /** The top of a branch: of the document itself, of a part of it, or of one that stands in the place of an element. */
@@ -115,6 +117,7 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
       const printed = !isRoot && node.titleHtml.length > 0;
       const clone = !isRoot && !!node.include;
       visit({
+        ...(node.printed !== null ? { said: node.printed } : {}),
         id: nodeId,
         level: isRoot ? (isTop || isPart ? 0 : Math.max(at, 1)) : Math.min(at, DEEPEST),
         printed,
@@ -179,6 +182,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
           element: placed.id,
           title: readTitle(project.fragment(placed.id, 'title') ?? undefined),
           sections: [],
+          ...(placed.said !== undefined ? { printed: placed.said } : {}),
         });
       }
       into = parts[parts.length - 1].sections;
@@ -200,6 +204,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
       blocks,
       element: placed.id,
       ...(placed.kind ? { kind: placed.kind } : {}),
+      ...(placed.said !== undefined ? { printed: placed.said } : {}),
     });
   });
 
@@ -266,6 +271,9 @@ export function leanDocument(
       level: section.level,
       heading: section.heading,
       element: section.element,
+      ...(section.printed !== undefined && section.printed !== null
+        ? { printed: section.printed }
+        : {}),
       stamp,
       blocks: known ? null : section.blocks,
     };
@@ -283,7 +291,7 @@ export function leanDocument(
 export function documentMark(document: LeanDocument): string {
   const { sections, ...head } = document;
   const parts = sections.map(
-    (s) => `${s.stamp}/${s.level}/${s.heading ? JSON.stringify(s.heading) : ''}`,
+    (s) => `${s.stamp}/${s.level}/${s.printed ?? ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
   );
   return `${JSON.stringify(head)}\n${parts.join('\n')}`;
 }

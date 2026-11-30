@@ -37,19 +37,24 @@ describe('an element as a document', () => {
     expect(outline(p, 'nobody')).toEqual([]);
   });
 
-  it('every element’s name is printed as a heading, one an older project said not to print too', () => {
+  it('an element says whether its name is printed, and keeps its level either way', () => {
     const p = project();
     const a = p.addChild(PROJECT, { title: 'A' })!;
     const idea = p.addChild(a, { title: 'an idea of mine', body: 'A paragraph.' })!;
-    p.setHeading(idea, false);
+    p.setPrinted([idea], false);
     p.addChild(idea, { title: 'Under the idea', body: 'More.' });
-    p.addChild(a, { title: 'A2' });
+    const a2 = p.addChild(a, { title: 'A2' })!;
+    p.setPrinted([a2], true);
     expect(outline(p, PROJECT)).toEqual([
       '1 A',
       '2 an idea of mine +text',
       '3 Under the idea +text',
       '2 A2',
     ]);
+    const said = buildDocument(p, PROJECT).sections.map((s) => s.printed ?? null);
+    expect(said).toEqual([null, false, null, true]);
+    p.setPrinted([idea], null);
+    expect(buildDocument(p, PROJECT).sections[1].printed).toBeUndefined();
   });
 
   it('a clone prints its own name, then its original under it, and nothing of its own', () => {

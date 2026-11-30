@@ -132,7 +132,7 @@
   class:lifted
   class:renaming
   class:excluded
-  class:plain={!node.heading}
+  class:plain={node.printed === false}
   class:pinned={placed.pinned}
   data-node={node.id}
   id={domId}

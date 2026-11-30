@@ -649,9 +649,18 @@ export function readBranch(
           then: was === undefined ? given : was === true,
         };
       };
-      const heading = flag('heading', true);
-      if (heading.now !== heading.then)
-        reading.elements.push({ element: id, kind: 'heading', by: by('heading') });
+      const said = (v: unknown) => (typeof v === 'boolean' ? v : null);
+      const printed = {
+        now: said(valueAt(node, 'printed', after)),
+        then: said(valueAt(node, 'printed', before)),
+      };
+      if (printed.now !== printed.then)
+        reading.elements.push({
+          element: id,
+          kind: 'printed',
+          was: printed.then,
+          by: by('printed'),
+        });
       const excluded = flag('excluded', false);
       if (excluded.now !== excluded.then)
         reading.elements.push({

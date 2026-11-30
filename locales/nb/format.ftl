@@ -83,6 +83,7 @@ format-level-centred = midtstilt
 format-level-right = høyre
 format-level-run-in = går inn i teksten
 format-level-indent = Rykket inn som et avsnitt
+format-level-printed = Navnene skrives ut
 format-level-begins-text = I teksten
 format-level-begins-page = På ny side
 format-level-begins-right-page = På en høyreside

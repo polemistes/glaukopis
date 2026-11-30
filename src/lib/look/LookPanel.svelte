@@ -1121,7 +1121,12 @@
   /** The rows of each level of heading, by its place: how it is numbered and counted, then the one form, then where it begins. */
   const levelRows: Row<HeadingLevel>[][] = $derived(
     (effective?.headings.levels ?? []).map((_, i) => [
-      // First how it is numbered (ADR 0058), where the headings are: then its look.
+      // First whether the names of the level are printed at all (ADR 0153).
+      level.toggle(t('format-level-printed'), {
+        get: (l) => l.printed !== false,
+        set: (l, v) => (l.printed = v),
+      }),
+      // Then how it is numbered (ADR 0058), where the headings are: then its look.
       level.choice(
         t('format-level-numbering'),
         {

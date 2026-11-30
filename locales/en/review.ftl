@@ -54,6 +54,7 @@ review-element-removed = Element deleted
 review-element-moved = Element moved
 review-element-heading = Printed as a heading
 review-element-no-heading = No longer printed as a heading
+review-element-printed-usual = Name printed as the document says
 review-element-excluded = Left out of the document
 review-element-included = Put back into the document
 review-element-other = Element changed

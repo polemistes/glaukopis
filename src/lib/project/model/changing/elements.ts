@@ -266,8 +266,9 @@ export const elementChanges = {
     set(this, id, 'collapsed', collapsed, false);
   },
 
-  setHeading(this: Project, id: string, heading: boolean) {
-    set(this, id, 'heading', heading, true);
+  /** Says whether the names of elements are printed as headings; with nothing, as the document says (ADR 0153). */
+  setPrinted(this: Project, ids: string[], printed: boolean | null) {
+    this.transact(() => ids.forEach((id) => set(this, id, 'printed', printed, null)));
   },
 
   /** Says how far the writing of elements has come; with nothing, no longer says it. */

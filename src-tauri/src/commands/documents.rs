@@ -149,6 +149,9 @@ pub struct LeanSection {
     /// catalogue of parts (ADR 0038).
     #[serde(default)]
     pub kind: Option<String>,
+    /// Whether the element says its name is printed (ADR 0153).
+    #[serde(default)]
+    pub printed: Option<bool>,
     /// Tells this text from every other, and from itself as it was before
     /// it was changed.
     pub stamp: String,
@@ -246,6 +249,7 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
             blocks: blocks.as_ref().clone(),
             element: section.element,
             kind: section.kind,
+            printed: section.printed,
         });
     }
     if lacking > 0 {

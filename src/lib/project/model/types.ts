@@ -158,11 +158,10 @@ export interface NodeRecord {
   pos: Position | null;
   collapsed: boolean;
   /**
-   * Whether the name was to be printed as a heading in the document. Read
-   * from older projects and kept, but nothing acts on it: every element's
-   * name is printed (ADR 0065).
+   * Whether its name is printed as a heading: as the document says where
+   * nothing is said (null), else as said here, which wins (ADR 0153).
    */
-  heading: boolean;
+  printed: boolean | null;
   /** Whether the element is left out of the document. */
   excluded: boolean;
   /** An element whose branch stands in this element's place in the document. */

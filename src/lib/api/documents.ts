@@ -71,6 +71,8 @@ export interface HeadingLevel extends Look {
   numbering: LevelNumbering;
   counted: Counted;
   indent: boolean;
+  /** The names of the elements of the level are printed as headings (ADR 0153). */
+  printed?: boolean;
 }
 
 /** What stands in a place of the header or the footer (ADR 0057). */
@@ -364,6 +366,8 @@ export interface ExportSection {
   element: string | null;
   /** The kind of element the section was made from, where it is a kind of the catalogue (ADR 0038). */
   kind?: string;
+  /** Whether the element says its name is printed, which wins over its level (ADR 0153). */
+  printed?: boolean;
 }
 
 /**
@@ -375,6 +379,8 @@ export interface ExportPart {
   element: string | null;
   title: Inline[];
   sections: ExportSection[];
+  /** Whether the element says its name is printed, which wins over its kind (ADR 0153). */
+  printed?: boolean;
 }
 
 /**
@@ -446,6 +452,7 @@ export interface LeanSection {
   level: number;
   heading: Inline[] | null;
   element: string | null;
+  printed?: boolean;
   /** Tells the text from every other, and from itself as it was before it was changed. */
   stamp: string;
   /** The text. Nothing, where it was sent before. */

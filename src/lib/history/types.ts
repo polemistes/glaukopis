@@ -153,7 +153,9 @@ export interface ObjectChange {
 /** An element changed as an element: not its name or text, which are passages. */
 export interface ElementChange {
   element: string;
-  kind: 'added' | 'removed' | 'moved' | 'heading' | 'excluded' | 'included' | string;
+  kind: 'added' | 'removed' | 'moved' | 'printed' | 'excluded' | 'included' | string;
+  /** Of a change of whether its name is printed: what it said before (ADR 0153). */
+  was?: boolean | null;
   /** Under what it stood, and after what, then and now; of what is added or removed, one of them. */
   before?: { parent: string | null; after: string | null };
   after?: { parent: string | null; after: string | null };

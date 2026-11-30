@@ -32,7 +32,8 @@ export interface OrgElement {
   kind: string | null;
   status: Status | null;
   when: When | null;
-  heading: boolean;
+  /** Whether its name is printed as a heading; null as the document says (ADR 0153). */
+  printed: boolean | null;
   excluded: boolean;
   include: string | null;
   origin: string | null;

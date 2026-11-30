@@ -793,6 +793,12 @@ impl Converter<'_> {
                 };
                 out.push(json!({"t": "Header", "c": [level, named, h]}));
             }
+            // An element whose name is not printed, or that has none, begins
+            // its page where its level begins one all the same, where it has
+            // text: an empty page is never made of it (ADR 0153).
+            (None, _) if section.level > 0 && !body.is_empty() => {
+                out.extend(self.begins.before(level).iter().cloned());
+            }
             _ => {}
         }
         out.extend(mark);
@@ -809,8 +815,12 @@ impl Converter<'_> {
     fn part_section(&self, section: &Section, kind: &str, info: &PartInfo, out: &mut Vec<Value>) {
         let look = &info.look;
         let level = section.level.clamp(1, self.deepest.max(1));
-        let heading =
-            section.heading.as_ref().filter(|_| look.heading).map(|h| self.inlines(h)).filter(|h| !h.is_empty());
+        let heading = section
+            .heading
+            .as_ref()
+            .filter(|_| section.printed.unwrap_or(look.heading))
+            .map(|h| self.inlines(h))
+            .filter(|h| !h.is_empty());
         if look.own_page || look.look.new_page {
             out.extend(self.begins.opener.iter().cloned());
         }
@@ -1531,6 +1541,7 @@ mod tests {
                     blocks: vec![para(vec![text("Text.")])],
                     element: None,
                     kind: None,
+                    printed: None,
                 },
                 Section {
                     level: 3,
@@ -1538,14 +1549,23 @@ mod tests {
                     blocks: vec![para(vec![text("More.")])],
                     element: None,
                     kind: None,
+                    printed: None,
                 },
-                Section { level: 5, heading: Some(vec![text("Deeper?")]), blocks: vec![], element: None, kind: None },
+                Section {
+                    level: 5,
+                    heading: Some(vec![text("Deeper?")]),
+                    blocks: vec![],
+                    element: None,
+                    kind: None,
+                    printed: None,
+                },
                 Section {
                     level: 2,
                     heading: None,
                     blocks: vec![para(vec![text("No heading.")])],
                     element: None,
                     kind: None,
+                    printed: None,
                 },
             ],
             ..Default::default()
@@ -1584,6 +1604,7 @@ mod tests {
             blocks: vec![],
             element: Some(name.to_lowercase()),
             kind: None,
+            printed: None,
         };
         let doc = Document {
             sections: vec![
@@ -1618,6 +1639,38 @@ mod tests {
     }
 
     #[test]
+    fn an_element_whose_name_is_not_printed_begins_its_page_where_it_has_text() {
+        let keys = HashMap::new();
+        let section = |id: &str, blocks: Vec<Block>| Section {
+            level: 1,
+            heading: None,
+            blocks,
+            element: Some(id.into()),
+            ..Section::default()
+        };
+        let doc = Document {
+            sections: vec![
+                section("with-text", vec![para(vec![text("Words.")])]),
+                section("empty", vec![]),
+                section("after", vec![para(vec![text("More.")])]),
+            ],
+            ..Default::default()
+        };
+        let page_break = json!({"t": "RawBlock", "c": ["typst", "#pagebreak(weak: true)"]});
+        let mut c = converter(&keys);
+        c.extras.flavour = Flavour::Typst;
+        c.begins = PageBegins {
+            levels: vec![(1, crate::formats::Begins::Page)],
+            opener: vec![page_break.clone()],
+            right: vec![],
+        };
+        let out = c.document(&doc, &[1, 23, 1], serde_json::Map::new());
+        let breaks = out["blocks"].as_array().unwrap().iter().filter(|b| **b == page_break).count();
+        assert_eq!(breaks, 2, "the empty element begins no page: {out:#}");
+        assert!(!out.to_string().contains("Header"), "{out:#}");
+    }
+
+    #[test]
     fn a_section_made_from_an_element_is_marked_for_typst_alone() {
         let keys = HashMap::new();
         let doc = Document {
@@ -1628,6 +1681,7 @@ mod tests {
                     blocks: vec![para(vec![text("Text.")])],
                     element: Some("e1".into()),
                     kind: None,
+                    printed: None,
                 },
                 Section {
                     level: 2,
@@ -1635,6 +1689,7 @@ mod tests {
                     blocks: vec![para(vec![text("In.")])],
                     element: Some("e2 <x>".into()),
                     kind: None,
+                    printed: None,
                 },
                 Section {
                     level: 0,
@@ -1642,8 +1697,16 @@ mod tests {
                     blocks: vec![para(vec![text("Bare.")])],
                     element: Some("e3".into()),
                     kind: None,
+                    printed: None,
                 },
-                Section { level: 1, heading: Some(vec![text("None")]), blocks: vec![], element: None, kind: None },
+                Section {
+                    level: 1,
+                    heading: Some(vec![text("None")]),
+                    blocks: vec![],
+                    element: None,
+                    kind: None,
+                    printed: None,
+                },
             ],
             ..Default::default()
         };

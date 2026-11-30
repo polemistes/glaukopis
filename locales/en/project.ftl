@@ -105,6 +105,11 @@ project-send-no-element = The element is no longer in that project.
 project-write-text = Write its text
 project-associate = Associate with…
 project-leave-out = Leave out of the document
+# Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
+project-printed = Name as a heading
+project-printed-usual = As the document says
+project-printed-yes = Printed
+project-printed-no = Not printed
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Copy to
 project-cut = Cut

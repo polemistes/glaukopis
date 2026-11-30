@@ -3620,6 +3620,16 @@ thought not yet decided on is kept so, out of every document; or the book is
 one tree under the project, with the thoughts as trees beside it, and that
 tree is what is printed.
 
+An element's name is printed as its heading, unless the document says that
+the names of its level are not (**Names printed**, under each level in
+*Headings* of Look), or the element says otherwise of its own: **Name as a
+heading** in its menu, *As the document says*, *Printed* or *Not printed*.
+What the element says wins. A name not printed is no heading in any kind of
+document, is not in the contents and is not numbered; what is under the
+element stands as deep as it would. Where its level begins a new page, an
+element begins its page whether its name is printed or not, and whether it
+has a name or not; one with neither a name printed nor text makes no page.
+
 What a document is, how its pages look and how it cites, its language,
 contributors, date, keywords and identifiers are set on an element and hold for
 everything under it that sets none of its own: set once on the project,
@@ -4180,6 +4190,9 @@ you scroll, mark the part you are in, and go to each:
   settings hides them in the text view, in the diagram, or in both, where
   the outline keeps them. A level that
   **Begins the paragraph** runs into the text, and ends with a full stop.
+  **Names printed**, first among a level's rows, is whether the names of its
+  elements are printed as headings at all; an element can say otherwise
+  in its menu (see *What goes into the document*).
   Then its **Placement**: *In the text*, *On a new page*, as the chapters of a book do,
   or *On a right-hand page*, where a blank left page, with nothing in its
   header or footer, is put in where one is needed. The blank page is

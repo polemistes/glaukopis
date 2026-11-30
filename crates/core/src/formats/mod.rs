@@ -219,6 +219,9 @@ pub struct HeadingLevel {
     /// How the level is counted (ADR 0078): begun anew under each heading
     /// of the level above, or on through the document.
     pub counted: Counted,
+    /// The names of the elements of the level are printed as headings (ADR
+    /// 0153); an element may say otherwise of its own.
+    pub printed: bool,
 }
 
 impl HeadingLevel {
@@ -286,6 +289,7 @@ impl Default for HeadingLevel {
             begins: Begins::Text,
             numbering: LevelNumbering::AsAbove,
             counted: Counted::Under,
+            printed: true,
         }
     }
 }

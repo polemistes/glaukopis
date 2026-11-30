@@ -466,7 +466,7 @@ export class Review {
     if (!change || !this.history) return false;
     // An element deleted, or a figure, is brought back from the history, not from here.
     if (change.change)
-      return ['added', 'moved', 'heading', 'excluded', 'included'].includes(change.change.kind);
+      return ['added', 'moved', 'printed', 'excluded', 'included'].includes(change.change.kind);
     if (change.object) return change.object.status !== 'removed';
     return true;
   }
@@ -545,8 +545,8 @@ export class Review {
         project.move([e.element], parent, Math.max(0, index), { pos: null });
         break;
       }
-      case 'heading':
-        project.setHeading(e.element, !node.heading);
+      case 'printed':
+        project.setPrinted([e.element], e.was ?? null);
         break;
       case 'excluded':
         project.setExcluded(e.element, false);

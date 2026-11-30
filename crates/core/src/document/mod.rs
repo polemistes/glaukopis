@@ -14,6 +14,7 @@ mod numbers;
 pub mod pandoc;
 mod passages;
 mod placing;
+pub mod printed;
 pub mod typst;
 
 use std::collections::BTreeMap;
@@ -640,6 +641,10 @@ pub struct Section {
     /// kind's look at the level it stands at. See ADR 0038.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
+    /// Whether the element says its name is printed as a heading, which wins
+    /// over what its level says; nothing where it says nothing (ADR 0153).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub printed: Option<bool>,
 }
 
 /// An element of a kind of the catalogue among the direct children of the
@@ -649,6 +654,10 @@ pub struct Section {
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Part {
+    /// Whether the element says its name is printed as a heading, which wins
+    /// over what its kind says; nothing where it says nothing (ADR 0153).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub printed: Option<bool>,
     /// The id of a kind of the catalogue of parts.
     pub kind: String,
     /// The element the part was made from.
@@ -1176,6 +1185,7 @@ pub(crate) mod fixtures {
                     ],
                     element: Some("e1".into()),
                     kind: None,
+                    printed: None,
                 },
             ],
             references: vec![

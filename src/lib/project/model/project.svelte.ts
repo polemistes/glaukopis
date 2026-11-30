@@ -1042,7 +1042,7 @@ export class Project {
       order: str(n.get('order'), 'a0'),
       pos: pos && Number.isFinite(pos.x) && Number.isFinite(pos.y) ? { x: pos.x, y: pos.y } : null,
       collapsed: n.get('collapsed') === true,
-      heading: n.get('heading') !== false,
+      printed: typeof n.get('printed') === 'boolean' ? (n.get('printed') as boolean) : null,
       excluded: n.get('excluded') === true,
       include: (n.get('include') as string | null | undefined) || null,
       origin:

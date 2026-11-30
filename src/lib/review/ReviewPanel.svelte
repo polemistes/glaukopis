@@ -108,10 +108,14 @@
           return t('review-element-removed');
         case 'moved':
           return t('review-element-moved');
-        case 'heading':
-          return project.node(c.element)?.heading
-            ? t('review-element-heading')
-            : t('review-element-no-heading');
+        case 'printed': {
+          const printed = project.node(c.element)?.printed;
+          return printed === null || printed === undefined
+            ? t('review-element-printed-usual')
+            : printed
+              ? t('review-element-heading')
+              : t('review-element-no-heading');
+        }
         case 'excluded':
           return t('review-element-excluded');
         case 'included':

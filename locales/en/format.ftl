@@ -84,6 +84,8 @@ format-level-centred = centred
 format-level-right = right
 format-level-run-in = runs into the text
 format-level-indent = Indented as a paragraph is
+# Whether the names of the elements of a level are printed as headings; an element can say otherwise of its own.
+format-level-printed = Names printed
 format-level-begins-text = In the text
 format-level-begins-page = On a new page
 format-level-begins-right-page = On a right-hand page

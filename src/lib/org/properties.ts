@@ -339,6 +339,10 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ['KIND', e.kind ? w.kindName(e.kind) : undefined],
     ['STATUS', e.status ?? undefined],
     ['WHEN', e.when ? JSON.stringify(e.when) : undefined],
+    [
+      'PRINTED',
+      e.printed === null || e.printed === undefined ? undefined : e.printed ? 't' : 'nil',
+    ],
     ['INCLUDE', e.include ?? undefined],
     ['ORIGIN', e.origin ?? undefined],
     ['POS', e.pos ? `${Math.round(e.pos.x)},${Math.round(e.pos.y)}` : undefined],
@@ -401,7 +405,7 @@ export interface ReadProperties {
   kind: string | null;
   status: Status | null;
   when: When | null;
-  heading: boolean;
+  printed: boolean | null;
   include: string | null;
   origin: string | null;
   pos: Position | null;
@@ -421,7 +425,7 @@ export function readProperties(lines: string[]): ReadProperties {
     kind: null,
     status: null,
     when: null,
-    heading: true,
+    printed: null,
     include: null,
     origin: null,
     pos: null,
@@ -463,8 +467,8 @@ export function readProperties(lines: string[]): ReadProperties {
         else if (raw) out.unknown.push(line.trim());
         break;
       }
-      case 'HEADING':
-        out.heading = bool(v) !== false;
+      case 'PRINTED':
+        out.printed = bool(v) ?? null;
         break;
       case 'INCLUDE':
         out.include = v || null;

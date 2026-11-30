@@ -300,6 +300,7 @@ mod tests {
                 ],
                 element: None,
                 kind: None,
+                printed: None,
             }],
             ..Default::default()
         };

@@ -803,6 +803,7 @@ fn part_sections(converter: &Converter, part: &Part, letters: &mut u32) -> Vec<S
         blocks: own,
         element: part.element.clone(),
         kind: Some(part.kind.clone()),
+        printed: part.printed,
     };
     let mut out = vec![head];
     out.extend(
@@ -986,6 +987,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     // otherwise. Where the citations are kept as they are, for another
     // program to set, they stand as they were written.
     let mut document = request.document.clone();
+    // A name its element or its level says is not printed is no heading, in any kind of document (ADR 0153).
+    crate::document::printed::leave_out(&mut document, &request.format);
     // The headings of rich text are paragraphs, set as the layout sets the headings of their level (`document/headed.rs`).
     crate::document::headed::set_headings(
         &mut document,
@@ -2819,6 +2822,7 @@ mod tests {
                 kind: Some(kind.into()),
                 ..Default::default()
             }],
+            printed: None,
         }
     }
 
@@ -3095,6 +3099,7 @@ mod tests {
                     kind: Some("cover".into()),
                     ..Default::default()
                 }],
+                printed: None,
             });
             let epub = out.join("parts.epub");
             export(&s.ctx(), &with_cover, Target::Epub, &epub, &ExportOptions::default()).unwrap();
@@ -3167,6 +3172,7 @@ mod tests {
             blocks: vec![Block::paragraph(vec![crate::document::fixtures::text("Zzsummaryzz of the chapter.")])],
             element: Some("e-sum".into()),
             kind: Some("abstract".into()),
+            printed: None,
         });
         let typ = out.join("unlisted-3.typ");
         export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
@@ -3210,6 +3216,7 @@ mod tests {
             ],
             element: Some("e3".into()),
             kind: None,
+            printed: None,
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.iter().all(|w| w.contains("lost.jpg")), "{:?}", p.warnings);
@@ -3316,6 +3323,7 @@ mod tests {
             blocks: (0..400).map(|_| Block::paragraph(vec![text(&"Many words follow. ".repeat(20))])).collect(),
             element: Some("e2".into()),
             kind: None,
+            printed: None,
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.count > MOST_PAGES, "{}", p.count);
@@ -3344,6 +3352,7 @@ mod tests {
             blocks: (0..30).map(|_| para("Many words follow. ")).collect(),
             element: Some("e2".into()),
             kind: None,
+            printed: None,
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.is_empty(), "{:?}", p.warnings);
@@ -3410,6 +3419,7 @@ mod tests {
             blocks: vec![Block::paragraph(vec![text(&format!("Words of {heading}."))])],
             element: Some(heading.to_lowercase()),
             kind: None,
+            printed: None,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         r.format.title.placement = TitlePlacement::Top;
@@ -3467,6 +3477,7 @@ mod tests {
             blocks: vec![Block::paragraph(vec![text(&format!("Words of {heading}."))])],
             element: Some(heading.to_lowercase()),
             kind: None,
+            printed: None,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         r.format.title.placement = TitlePlacement::Top;
@@ -3585,6 +3596,7 @@ mod tests {
             blocks: vec![Block::paragraph(vec![text(&format!("Words of {heading}."))])],
             element: Some(heading.to_lowercase()),
             kind: None,
+            printed: None,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         r.format.title.placement = TitlePlacement::Top;
@@ -3652,6 +3664,7 @@ mod tests {
             blocks: vec![Block::paragraph(vec![text("Words.")])],
             element: Some(heading.to_lowercase()),
             kind: None,
+            printed: None,
         };
         r.document.sections = vec![section(1, "One"), section(2, "Inner"), section(1, "Two")];
         r.format.headings.numbered = true;
@@ -3701,6 +3714,7 @@ mod tests {
             blocks: vec![Block::paragraph(vec![text("Words.")])],
             element: Some(heading.to_lowercase()),
             kind: None,
+            printed: None,
         };
         r.document.sections = vec![
             section(1, "One"),
@@ -3770,6 +3784,7 @@ mod tests {
                 },
                 element: Some(format!("c{n}")),
                 kind: None,
+                printed: None,
             })
             .collect();
         r.format.headings.levels[0].begins = Begins::RightPage;
@@ -3872,6 +3887,7 @@ mod tests {
             ],
             element: Some("act".into()),
             kind: None,
+            printed: None,
         });
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
@@ -4056,6 +4072,7 @@ mod tests {
             ],
             element: Some("e1".into()),
             kind: None,
+            printed: None,
         }];
         // The pages are made, and the PDF.
         let p = preview(&s.ctx(), &r).unwrap();
@@ -5478,6 +5495,7 @@ mod tests {
             blocks,
             element: Some("nurse".into()),
             kind: None,
+            printed: None,
         });
 
         // Typst: the lines are blocks the opening sets, numbered; the pages are made.
@@ -5590,6 +5608,7 @@ mod tests {
                     kind: Some("cover".into()),
                     ..Default::default()
                 }],
+                printed: None,
             });
             let epub = out.join("covered.epub");
             export(&s.ctx(), &with_cover, Target::Epub, &epub, &ExportOptions::default()).unwrap();
@@ -5772,6 +5791,7 @@ mod tests {
             ])],
             element: Some("e2".into()),
             kind: None,
+            printed: None,
         });
 
         let typ = out.join("points.typ");
@@ -6082,6 +6102,7 @@ mod tests {
             ],
             element: Some("kinds".into()),
             kind: None,
+            printed: None,
         });
         r
     }
@@ -6486,6 +6507,7 @@ mod tests {
                 kind: Some("cover".into()),
                 ..Default::default()
             }],
+            printed: None,
         });
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();

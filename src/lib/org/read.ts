@@ -220,7 +220,7 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
           kindName = got.kind;
           element.status = got.status;
           element.when = got.when;
-          element.heading = got.heading;
+          element.printed = got.printed;
           element.include = got.include;
           element.origin = got.origin;
           element.pos = got.pos;
@@ -300,7 +300,7 @@ function blankElement(id: string, depth: number): OrgElement {
     kind: null,
     status: null,
     when: null,
-    heading: true,
+    printed: null,
     excluded: false,
     include: null,
     origin: null,

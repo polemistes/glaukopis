@@ -266,7 +266,7 @@ describe('the history of a project', () => {
     b.remove([priam]);
     b.move([hector], root, 0);
     const patroclus = a.addChild(achilles, { title: 'Patroclus' })!;
-    b.setHeading(achilles, false);
+    b.setPrinted([achilles], false);
     await flush();
     const changes = engineOf(ann, 'ann').compare(at, { moment: since.snapshot, accepted: [] });
     const of = (id: string) =>
@@ -274,7 +274,7 @@ describe('the history of a project', () => {
     expect(of(priam)).toEqual([['removed', 'bo']]);
     expect(of(patroclus)).toEqual([['added', 'ann']]);
     expect(of(hector)).toEqual([['moved', 'bo']]);
-    expect(of(achilles)).toEqual([['heading', 'bo']]);
+    expect(of(achilles)).toEqual([['printed', 'bo']]);
     // The text of what was removed is shown removed, where it stood.
     const gone = changes.passages.find(
       (p) => p.place.element === priam && p.place.part === 'body',

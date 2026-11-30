@@ -9,6 +9,7 @@ import EyeOff from '@lucide/svelte/icons/eye-off';
 import FileText from '@lucide/svelte/icons/file-text';
 import FileInput from '@lucide/svelte/icons/file-input';
 import GitCompare from '@lucide/svelte/icons/git-compare';
+import Heading from '@lucide/svelte/icons/heading';
 import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 import Clock from '@lucide/svelte/icons/clock';
 import History from '@lucide/svelte/icons/history';
@@ -712,6 +713,33 @@ export function elementMenu(
       checked: allOut,
       action: () =>
         project.transact(() => nodes.forEach((n) => project.setExcluded(n.id, !allOut))),
+    });
+    // Whether the name is printed as a heading: as the document says, or said of the element (ADR 0153).
+    const printed = nodes.every((n) => n.printed === nodes[0].printed)
+      ? nodes[0].printed
+      : undefined;
+    items.push({
+      kind: 'submenu',
+      label: t('project-printed'),
+      icon: Heading,
+      items: [
+        {
+          label: t('project-printed-usual'),
+          checked: printed === null,
+          action: () => project.setPrinted(ids, null),
+        },
+        { kind: 'separator' },
+        {
+          label: t('project-printed-yes'),
+          checked: printed === true,
+          action: () => project.setPrinted(ids, true),
+        },
+        {
+          label: t('project-printed-no'),
+          checked: printed === false,
+          action: () => project.setPrinted(ids, false),
+        },
+      ],
     });
     if (one?.include) {
       const original = one.include;

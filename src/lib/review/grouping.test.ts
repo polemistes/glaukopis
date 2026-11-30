@@ -338,7 +338,7 @@ describe('a paragraph moved', () => {
 describe('elements', () => {
   const at = (parent: string | null, after: string | null) => ({ parent, after });
 
-  it('each added, removed, moved, set out of the document or given a heading is one', () => {
+  it('each added, removed, moved, set out of the document or said to print its name or not is one', () => {
     const found = group(
       changes(
         [
@@ -359,7 +359,7 @@ describe('elements', () => {
               by: 'bo',
             },
             { element: 'x', kind: 'excluded', by: 'anna' },
-            { element: 'x', kind: 'heading', by: 'anna' },
+            { element: 'x', kind: 'printed', by: 'anna' },
           ],
         },
       ),
@@ -367,7 +367,7 @@ describe('elements', () => {
     );
     expect(found.map((c) => `${c.element}:${c.change?.kind ?? c.kind}`)).toEqual([
       'x:excluded',
-      'x:heading',
+      'x:printed',
       'old:moved',
       'old:changed',
       'gone:removed',

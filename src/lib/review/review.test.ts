@@ -291,7 +291,7 @@ describe('a review', () => {
       at: PROJECT,
       passages: [],
       objects: [],
-      elements: [{ element: second, kind: 'heading', by: 'anna' }],
+      elements: [{ element: second, kind: 'printed', was: null, by: 'anna' }],
     }));
     await review.refresh();
     expect(review.changes.map((c) => c.kind)).toEqual(['element']);

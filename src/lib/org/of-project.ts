@@ -57,7 +57,7 @@ export function orgOf(project: Project): OrgProject {
       kind: n.kind,
       status: n.status,
       when: n.when,
-      heading: n.heading,
+      printed: n.printed,
       excluded: n.excluded,
       include: n.include,
       origin: n.origin?.node ?? null,
@@ -175,6 +175,7 @@ export function intoProject(org: OrgProject, project: Project) {
       if (e.pos) n.set('pos', { x: e.pos.x, y: e.pos.y });
       if (e.collapsed) n.set('collapsed', true);
       if (e.excluded) n.set('excluded', true);
+      if (typeof e.printed === 'boolean') n.set('printed', e.printed);
       const include = known(e.include);
       if (include && include !== id) n.set('include', include);
       const origin = known(e.origin) ?? e.origin;
