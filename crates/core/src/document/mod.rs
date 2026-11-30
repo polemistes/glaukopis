@@ -14,7 +14,7 @@ mod numbers;
 pub mod pages;
 pub mod pandoc;
 mod passages;
-mod placing;
+pub(crate) mod placing;
 pub mod printed;
 pub mod typst;
 

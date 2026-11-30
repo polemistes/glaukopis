@@ -160,7 +160,7 @@ pub struct Extras {
     pub(super) table: Cell<u32>,
     pub(super) equation: Cell<u32>,
     /// How many frames and tables have been made to hold what stands together.
-    pub(super) frames: Cell<u32>,
+    pub(crate) frames: Cell<u32>,
     /// Figures that stand at the end of the document, in their order.
     pub(super) held: RefCell<Vec<Value>>,
     /// Tables that stand at the end of the document.
