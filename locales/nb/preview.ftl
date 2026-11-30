@@ -49,6 +49,8 @@ preview-works-missing = { $count } verk det vises til, ble ikke funnet,
 preview-works-missing-where = verken i biblioteket ditt eller i prosjektet. Stedene er merket i teksten.
 # Over det Pandoc og Typst sa mens de laget dokumentet.
 preview-remarks-warnings = Meldinger mens dokumentet ble laget
+preview-remarks-too-much = Mer enn det er plass til i en ramme
+preview-too-much-unnamed = Et element uten navn
 
 ## Eksporten: filtypene et dokument kan lages som.
 

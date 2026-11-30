@@ -62,6 +62,13 @@ fn kept(old: &str, new: &str, key: &str) -> PathBuf {
 /// Holds the Typst the core wrote of a document to what Pandoc writes of the
 /// same tree. Passed over where Pandoc is not installed.
 pub(super) fn held(ctx: &Context, request: &Request, tree: &Value, prepared: &Prepared, new: &str, dir: &Path) {
+    // Pages of frames came after Pandoc's writer, which never wrote them (ADR 0153).
+    let arranged = std::iter::once(&request.format)
+        .chain(request.document.looks.iter().map(|l| &l.format))
+        .any(|f| super::arranged::of(f).is_some());
+    if arranged {
+        return;
+    }
     let Some(old) = by_pandoc(ctx, request, tree, prepared, dir) else { return };
     fs::write(dir.join("both-ways-pandoc.typ"), &old).unwrap();
     fs::write(dir.join("both-ways-core.typ"), new).unwrap();

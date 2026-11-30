@@ -51,6 +51,9 @@ const LISTS_TO_TICK: &str = r#"#let glaukopis-tick(done) = context {
 }
 "#;
 
+/// The label of the mark a frame that held too much leaves, with its element (ADR 0153).
+pub const TOO_MUCH: &str = "gk-too-much";
+
 /// What the header, the footer and the properties of the file are made from.
 #[derive(Debug, Clone, Default)]
 pub struct Particulars {
@@ -395,7 +398,7 @@ pub fn number_pattern(style: NumberStyle) -> &'static str {
 }
 
 /// An item of a margin as Typst content, or None where it stands for nothing.
-fn margin_item(item: &Item, look: &Resolved, format: &DocumentFormat, p: &Particulars) -> Option<String> {
+pub(crate) fn margin_item(item: &Item, look: &Resolved, format: &DocumentFormat, p: &Particulars) -> Option<String> {
     Some(match item {
         Item::PageNumber => format!("counter(page).display({})", string(number_pattern(format.page.numbering))),
         // The heading of the first level the page is in: one that begins on
@@ -550,6 +553,58 @@ pub fn opening(format: &DocumentFormat, p: &Particulars) -> String {
         out,
         "#let gk-on(label, p) = query(label).any(o => o.location().page() == p)
 #let gk-blank(p) = gk-on(<gk-before-right>, p - 1) and gk-on(<gk-opener>, p + 1) and not gk-on(<gk-opener>, p)"
+    );
+    // A frame of an arrangement (ADR 0153): one that runs on grows with what
+    // it holds; one that does not is the room it was given, and what it holds
+    // stands at its top, in its middle or at its foot, is cut at its foot
+    // where it does not fit, or is made smaller until it fits, down to its
+    // smallest share, by halving. Where it did not fit, the element is told
+    // by a mark. Its notes stand at its foot, numbered on with the others,
+    // since it has no foot of a page of its own.
+    let _ = writeln!(
+        out,
+        "#let gk-frame-notes = state(\"gk-frame-notes\", ())
+#let gk-note(body) = {{
+  counter(footnote).step()
+  context {{
+    let n = counter(footnote).get().first()
+    super(numbering(footnote.numbering, n))
+    gk-frame-notes.update(a => a + ((n, body),))
+  }}
+}}
+#let gk-frame-foot = context {{
+  let notes = gk-frame-notes.get()
+  if notes.len() > 0 {{
+    v(0.5em)
+    line(length: 30%, stroke: 0.5pt)
+    for (n, b) in notes {{ block(above: 0.4em, text(size: 0.8em)[#super(numbering(footnote.numbering, n)) #b]) }}
+  }}
+}}
+#let gk-frame(too-much, smallest, stands, element, given) = {{
+  if too-much == \"runs-on\" {{
+    block(width: 100%, given)
+  }} else {{
+    let body = {{ gk-frame-notes.update(()); given; gk-frame-foot }}
+    layout(room => {{
+      let (w, h) = (room.width, room.height)
+      let fits(s) = measure(block(width: w / s, body)).height * s <= h
+      let at = if stands == \"middle\" {{ horizon }} else if stands == \"foot\" {{ bottom }} else {{ top }}
+      if fits(1.0) {{
+        block(width: w, height: h, align(at, body))
+      }} else if too-much == \"smaller\" and fits(smallest) {{
+        let (lo, hi) = (smallest, 1.0)
+        for _ in range(8) {{
+          let mid = (lo + hi) / 2
+          if fits(mid) {{ lo = mid }} else {{ hi = mid }}
+        }}
+        block(width: w, height: h, align(at, scale(lo * 100%, origin: top + left, reflow: true, block(width: w / lo, body))))
+      }} else {{
+        [#metadata(element) <{TOO_MUCH}>]
+        block(width: w, height: h, clip: true, body)
+      }}
+    }})
+  }}
+}}"
     );
     // A picture is never higher than the room it stands in, kept to its shape (ADR 0153).
     let _ = writeln!(

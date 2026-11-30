@@ -297,6 +297,24 @@ pub fn places(document: &PagedDocument) -> Vec<Place> {
         .collect()
 }
 
+/// The elements of which a frame held more than it had room for, by the
+/// marks `gk-frame` leaves (ADR 0153): once each, in the order of the pages.
+pub fn too_much(document: &PagedDocument) -> Vec<String> {
+    let label = typst::foundations::Label::new(typst::utils::PicoStr::intern(crate::formats::typst::TOO_MUCH));
+    let mut out: Vec<String> = Vec::new();
+    for content in document.introspector().query(&MetadataElem::ELEM.select()) {
+        if content.label() != label {
+            continue;
+        }
+        if let Some(Value::Str(element)) = content.to_packed::<MetadataElem>().map(|m| &m.value)
+            && !out.iter().any(|e| e == element.as_str())
+        {
+            out.push(element.to_string());
+        }
+    }
+    out
+}
+
 /// A stretch of a page and what stands in it, for the preview to say what a
 /// line is and to open its look: the page, the first being 1, the top and
 /// the bottom in points from the top of the page, as the SVG of the page

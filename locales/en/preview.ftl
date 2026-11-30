@@ -58,6 +58,9 @@ preview-works-missing = { $count ->
 preview-works-missing-where = neither in your library nor in the project. They are marked in the text.
 # Over what Pandoc and Typst said while they made the document.
 preview-remarks-warnings = Said while the document was made
+# Over the elements of which a frame of an arrangement was given more than it has room for; each is pressed to go to it.
+preview-remarks-too-much = More than fits in a frame
+preview-too-much-unnamed = An element without a name
 
 ## The export: the kinds of file a document is made as.
 

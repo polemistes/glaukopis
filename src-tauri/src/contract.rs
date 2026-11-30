@@ -211,6 +211,7 @@ fn what_is_sent_is_what_the_interface_declares() {
         substitute: Some("Libertinus Serif".into()),
         places: vec![Place { element: "e1".into(), page: 1, y: 72.0 }],
         spots: vec![Spot { page: 1, top: 90.5, bottom: 130.25, what: "kind:quote".into() }],
+        too_much: vec!["e1".into()],
     };
 
     // What the rest of the commands send: built as they build it, or as

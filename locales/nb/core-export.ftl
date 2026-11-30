@@ -3,6 +3,8 @@
 
 ## Å lage et dokument.
 
+core-export-too-much = Mer enn det er plass til i en ramme: { $name }
+core-export-too-much-unnamed = et element uten navn
 core-export-picture-missing = Bildet «{ $name }» finnes ikke på denne datamaskinen, og er utelatt fra dokumentet.
 core-export-files-not-placed = { $count ->
     [one] Filen til et bilde kunne ikke legges der dokumentet lages, og bildet er utelatt fra det: { $error }

@@ -714,7 +714,7 @@ impl Converter<'_> {
     /// which the place of the section on the pages is asked for afterwards
     /// (`export::typeset::places`). Nothing for the other formats, and
     /// nothing for a section that was made from no element.
-    fn mark(&self, section: &Section) -> Option<Value> {
+    pub(crate) fn mark(&self, section: &Section) -> Option<Value> {
         if self.extras.flavour != Flavour::Typst {
             return None;
         }
@@ -727,7 +727,7 @@ impl Converter<'_> {
 
     /// What begins the page of a section of the level, where one is begun:
     /// by the level, or by each element beginning one (ADR 0153).
-    fn begin(&self, level: u8) -> Vec<Value> {
+    pub(crate) fn begin(&self, level: u8) -> Vec<Value> {
         let by_level = self.begins.before(level);
         if !by_level.is_empty() {
             return by_level.to_vec();

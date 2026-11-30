@@ -120,6 +120,8 @@ enum Answer {
 struct Where {
     places: Vec<Place>,
     spots: Vec<Spot>,
+    #[serde(default)]
+    too_much: Vec<String>,
 }
 
 /// Why the child could not do what was asked, as it crosses.
@@ -207,6 +209,7 @@ fn answer(job: &Job, document: &mut Option<PagedDocument>, ask: Ask, number: u64
                     let found = Where {
                         places: typeset::places(&set.document),
                         spots: typeset::spots(&set.document, &margins.typeset()),
+                        too_much: typeset::too_much(&set.document),
                     };
                     let bytes = serde_json::to_vec(&found).unwrap_or_default();
                     match written("where.json".into(), &bytes) {
@@ -286,6 +289,8 @@ pub struct Setting {
     pub warnings: Vec<String>,
     pub places: Vec<Place>,
     pub spots: Vec<Spot>,
+    /// The elements of which a frame held more than it had room for (ADR 0153).
+    pub too_much: Vec<String>,
 }
 
 /// Starts the child of the pane in `dir`, where none serves it, so that it
@@ -414,7 +419,7 @@ fn set_in(served: &Served, margins: Option<Margins>) -> Result<Setting> {
         }
         None => Where::default(),
     };
-    Ok(Setting { count, warnings, places: found.places, spots: found.spots })
+    Ok(Setting { count, warnings, places: found.places, spots: found.spots, too_much: found.too_much })
 }
 
 /// Sets the document where the child holds none, the turn held.

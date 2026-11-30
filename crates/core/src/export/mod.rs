@@ -5,6 +5,7 @@
 //! makes into pages. See ADR 0005.
 
 pub mod after;
+mod arranged;
 mod asked;
 #[cfg(test)]
 mod both_ways;
@@ -234,6 +235,9 @@ pub struct Preview {
     /// headings, the notes and the rest, page by page, so that the preview
     /// can say what a line is and open its look.
     pub spots: Vec<Spot>,
+    /// The elements of which a frame held more than it had room for, once
+    /// each, in the order of the pages (ADR 0153).
+    pub too_much: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -817,6 +821,7 @@ fn part_sections(converter: &Converter, part: &Part, letters: &mut u32) -> Vec<S
 /// sections are written (ADR 0059): an element's stretch is its section
 /// and the deeper ones after it. A stack, since a chapter within a part
 /// may have a look within the part's.
+#[derive(Clone)]
 struct Stretches<'a> {
     looks: std::collections::HashMap<&'a str, &'a DocumentFormat>,
     base: &'a DocumentFormat,
@@ -917,12 +922,25 @@ fn write_sections(
     p: &Particulars,
     out: &mut Vec<Value>,
 ) {
-    for (i, s) in sections.iter().enumerate() {
+    let mut i = 0;
+    while i < sections.len() {
+        let s = &sections[i];
         if let Some((from, to, entering)) = stretches.before(s) {
             out.extend(look_switch(target, from, to, entering, p));
         }
-        converter.extras.opens.set(stretches.current().page.each_element && opens_page(sections, i));
+        let f = stretches.current();
+        converter.extras.opens.set(f.page.each_element && opens_page(sections, i));
+        // A page of frames, in the PDF and in Typst (ADR 0153).
+        if matches!(target, Target::Pdf | Target::Typst)
+            && let Some(arrangement) = arranged::of(f)
+        {
+            let end = arranged::page_end(converter, sections, i, stretches);
+            arranged::write_page(converter, &sections[i..end], arrangement, f, stretches, target, p, out);
+            i = end;
+            continue;
+        }
         converter.section(s, out);
+        i += 1;
     }
     converter.extras.opens.set(false);
     if let Some((from, to)) = stretches.end() {
@@ -1765,6 +1783,7 @@ pub fn preview_made(
         substitute: reference::substitute(&request.format, ctx.fonts),
         places: set.places,
         spots: set.spots,
+        too_much: set.too_much,
     })
 }
 
@@ -1886,6 +1905,7 @@ struct SetForPreview {
     warnings: Vec<String>,
     places: Vec<Place>,
     spots: Vec<Spot>,
+    too_much: Vec<String>,
 }
 
 /// Sets the document that stands in a place of the preview, by the child
@@ -1905,13 +1925,14 @@ fn set_for_preview(dir: &Path, stop: &AtomicBool, margins: served::Margins) -> R
             if held.as_ref().is_some_and(|(d, _)| d == dir) {
                 *held = None;
             }
-            SetForPreview { warnings: set.warnings, places: set.places, spots: set.spots }
+            SetForPreview { warnings: set.warnings, places: set.places, spots: set.spots, too_much: set.too_much }
         }
         None => {
             let (document, warnings) = set_here(dir)?;
             let places = typeset::places(&document);
             let spots = typeset::spots(&document, &margins.typeset());
-            SetForPreview { warnings, places, spots }
+            let too_much = typeset::too_much(&document);
+            SetForPreview { warnings, places, spots, too_much }
         }
     };
     // What was set is kept all the same, for the pages that are asked for next.
@@ -2001,11 +2022,25 @@ pub fn export_until(
         if stop.load(Ordering::Relaxed) {
             return Err(Error::Refused { kind: tools::STOPPED, message: tr!("program-stopped", program = "Typst") });
         }
-        let made = typeset::pdf_of(&dir, "document.typ");
+        let made = typeset::set(&dir, "document.typ")
+            .and_then(|set| Ok((typeset::pdf(&set.document)?, set.warnings, typeset::too_much(&set.document))));
         // Nothing Typst remembers of a file it set once is kept (record 0087).
         comemo::evict(0);
-        let (bytes, said) = made?;
+        let (bytes, said, too_much) = made?;
         exported.warnings.extend(said);
+        // What did not fit in a frame, by the name of its element (ADR 0153).
+        for id in too_much {
+            let name = request
+                .document
+                .sections
+                .iter()
+                .find(|s| s.element.as_deref().map(crate::document::pandoc::label).as_deref() == Some(id.as_str()))
+                .and_then(|s| s.heading.as_ref())
+                .map(|h| crate::document::plain(h))
+                .filter(|n| !n.trim().is_empty())
+                .unwrap_or_else(|| tr!("core-export-too-much-unnamed"));
+            exported.warnings.push(tr!("core-export-too-much", name = name));
+        }
         write_atomic(path, &bytes)?;
         return Ok(exported);
     }
@@ -3460,6 +3495,125 @@ mod tests {
         assert!(pages[1].contains("Rome") && pages[1].contains("Another picture."), "{pages:?}");
         assert!(pages[2].contains("Alone") && !pages[2].contains("Held"), "{pages:?}");
         assert!(pages[3].contains("Held") && pages[3].contains("Under held."), "{pages:?}");
+    }
+
+    /// A request of a page of frames: Rome, with what it holds under it.
+    fn arranged(arrangement: &str, under: &[&str]) -> Request {
+        use crate::document::fixtures::text;
+        use crate::document::{Block, Section};
+        let mut r = request("chicago-author-date");
+        let section = |depth: u8, heading: &str, words: &str| Section {
+            level: depth,
+            heading: Some(vec![text(heading)]),
+            blocks: vec![Block::paragraph(vec![text(words)])],
+            element: Some(heading.to_lowercase()),
+            depth,
+            ..Section::default()
+        };
+        r.document.sections = std::iter::once(section(1, "Rome", "The city."))
+            .chain(under.iter().enumerate().map(|(i, w)| section(2, &format!("Thing{i}"), w)))
+            .collect();
+        r.document.parts.clear();
+        r.document.order = None;
+        r.format.title.placement = TitlePlacement::Top;
+        r.format.page.size = "screen-16-9".into();
+        r.format.page.each_element = true;
+        r.format.page.arrangement = crate::formats::arrangement::Arrangement::given(arrangement);
+        r.key = format!("arranged-{arrangement}");
+        r
+    }
+
+    fn page_words(p: &Preview) -> Vec<String> {
+        (0..p.count)
+            .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
+            .collect()
+    }
+
+    #[test]
+    fn a_page_of_frames_holds_the_name_and_what_the_element_holds() {
+        use crate::formats::arrangement::{Holds, TooMuch};
+        let Some(s) = setup() else { return };
+        let r = arranged("heading-over-two", &["Left words.", "Right words."]);
+        let p = preview(&s.ctx(), &r).unwrap();
+        let pages = page_words(&p);
+        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+        // The title, then Rome's page with its own text and the two under it.
+        assert_eq!(p.count, 2, "{pages:?}");
+        assert!(pages[1].contains("Rome") && pages[1].contains("Left words.") && pages[1].contains("Right words."));
+        let t = fs::read_to_string(s.work.join("arranged-heading-over-two/preview/document.typ")).unwrap();
+        assert!(t.contains("grid(columns: (1fr, 1fr,)"), "{t}");
+        // The city stands in the first frame, the things after it: Left in the second, Right with it.
+        let at = |w: &str| p.pages[1].texts.iter().find(|r| r.text.contains(w)).map(|r| (r.x, r.baseline)).unwrap();
+        assert!(at("Left").0 > at("city").0, "beside the text of Rome: {:?} {:?}", at("Left"), at("city"));
+        assert!(p.too_much.is_empty());
+
+        // No frame for the heading: the name is not printed.
+        let r = arranged("whole-page", &[]);
+        let p = preview(&s.ctx(), &r).unwrap();
+        let pages = page_words(&p);
+        assert!(
+            pages.iter().any(|w| w.contains("The city.")) && !pages.iter().any(|w| w.contains("Rome")),
+            "{pages:?}"
+        );
+
+        // Too much in a frame: cut and told, made smaller, or run on.
+        let long = "Words that go on. ".repeat(400);
+        let mut r = arranged("heading-over-one", &[&long]);
+        let mut a = r.format.page.arrangement.clone().unwrap();
+        let set = |a: &mut crate::formats::arrangement::Arrangement, how: TooMuch| {
+            for part in &mut a.frame.parts {
+                if part.holds == Holds::Next {
+                    part.too_much = how;
+                    part.smallest = 0.2;
+                }
+            }
+        };
+        set(&mut a, TooMuch::NotShown);
+        r.format.page.arrangement = Some(a.clone());
+        r.key = "cut".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert_eq!(p.count, 2, "{:?}", page_words(&p));
+        assert_eq!(p.too_much, vec!["rome".to_owned()]);
+
+        set(&mut a, TooMuch::Smaller);
+        r.format.page.arrangement = Some(a.clone());
+        r.key = "smaller".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert_eq!(p.count, 2, "{:?}", page_words(&p));
+        assert!(p.too_much.is_empty(), "made small enough: {:?}", p.too_much);
+
+        set(&mut a, TooMuch::RunsOn);
+        r.format.page.arrangement = Some(a);
+        r.key = "runs-on".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert!(p.count > 2, "{:?}", page_words(&p));
+        assert!(p.too_much.is_empty());
+    }
+
+    #[test]
+    fn a_note_in_a_frame_that_does_not_run_on_stands_at_the_foot_of_the_frame() {
+        use crate::document::{Block, Inline};
+        use crate::formats::arrangement::{Holds, TooMuch};
+        let Some(s) = setup() else { return };
+        let mut r = arranged("heading-over-one", &["Before the note."]);
+        let note = Inline::Footnote { content: vec![crate::document::fixtures::text("The note itself.")], place: None };
+        if let Block::Paragraph { content, .. } = &mut r.document.sections[1].blocks[0] {
+            content.push(note);
+        }
+        let mut a = r.format.page.arrangement.clone().unwrap();
+        for part in &mut a.frame.parts {
+            if part.holds == Holds::Next {
+                part.too_much = TooMuch::Smaller;
+            }
+        }
+        r.format.page.arrangement = Some(a);
+        r.key = "framed-note".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        let pages = page_words(&p);
+        assert_eq!(p.count, 2, "{pages:?}");
+        assert!(pages[1].contains("The note itself."), "on the page of its frame: {pages:?}");
+        let t = fs::read_to_string(s.work.join("framed-note/preview/document.typ")).unwrap();
+        assert!(t.contains("#gk-note[") && !t.contains("#footnote["), "{t}");
     }
 
     #[test]

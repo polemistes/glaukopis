@@ -1582,6 +1582,9 @@ export const preview: documents.Preview = {
     }
   ],
   "substitute": "Libertinus Serif",
+  "tooMuch": [
+    "e1"
+  ],
   "warnings": [
     "A remark."
   ],

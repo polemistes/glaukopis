@@ -175,15 +175,21 @@ impl Out {
 
 /// The blocks of a document as Typst.
 pub fn written(blocks: &[Value]) -> String {
-    let mut w = Writer { out: Out::new(), term: false };
+    let mut w = Writer { out: Out::new(), term: false, framed: 0 };
     w.blocks(blocks);
     w.out.finish()
 }
+
+/// The class of what a frame that does not run on holds (ADR 0153).
+pub const FRAMED: &str = "gk-framed";
 
 struct Writer {
     out: Out,
     /// In the term of a list of terms, which a colon would end.
     term: bool,
+    /// Within how many frames that do not run on, where a note stands at
+    /// the foot of the frame and not of the page (ADR 0153).
+    framed: usize,
 }
 
 fn tag(v: &Value) -> &str {
@@ -409,6 +415,12 @@ impl Writer {
             "DefinitionList" => self.terms(list(c)),
             "Table" => self.table(c),
             "Figure" => self.blocks(list(&c[2])),
+            // What a frame that does not run on holds: its notes stand at its foot (ADR 0153).
+            "Div" if has_class(&c[0], FRAMED) => {
+                self.framed += 1;
+                self.blocks(list(&c[1]));
+                self.framed -= 1;
+            }
             "Div" => {
                 let inner = list(&c[1]);
                 let id = text(&c[0][0]);
@@ -783,7 +795,7 @@ impl Writer {
                 self.out.raw(&format!("#gk-picture({said})"));
             }
             "Note" => {
-                self.out.open("#footnote[");
+                self.out.open(if self.framed > 0 { "#gk-note[" } else { "#footnote[" });
                 let mark = self.out.mark();
                 self.blocks(list(c));
                 self.out.trim(mark);

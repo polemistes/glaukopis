@@ -11,6 +11,7 @@ pub mod grounds;
 pub mod headed;
 pub mod notes;
 mod numbers;
+pub mod pages;
 pub mod pandoc;
 mod passages;
 mod placing;

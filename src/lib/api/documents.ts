@@ -570,6 +570,8 @@ export interface Preview {
   warnings: string[];
   missing: string[];
   substitute: string | null;
+  /** The elements of which a frame held more than it had room for (ADR 0153). */
+  tooMuch: string[];
 }
 
 export type Target =

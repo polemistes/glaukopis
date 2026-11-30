@@ -203,6 +203,8 @@
   let status = $state<'waiting' | 'working' | 'shown' | 'failed'>('waiting');
   let error = $state<{ kind: string; message: string } | null>(null);
   let warnings = $state.raw<string[]>([]);
+  /** The elements of which a frame held more than it had room for (ADR 0153). */
+  let tooMuch = $state.raw<string[]>([]);
   let missing = $state.raw<string[]>([]);
   let substitute = $state<string | null>(null);
   let format = $state.raw<DocumentFormat | null>(null);
@@ -425,6 +427,7 @@
         take(preview.pages);
         shownFrom = from;
         warnings = preview.warnings;
+        tooMuch = preview.tooMuch ?? [];
         missing = preview.missing;
         substitute = preview.substitute;
         error = null;
@@ -751,7 +754,9 @@
   /** The button the remarks are shown beside, while they are shown. */
   let remarking = $state<HTMLElement | null>(null);
 
-  const issueCount = $derived(warnings.length + missing.length + (substitute ? 1 : 0));
+  const issueCount = $derived(
+    warnings.length + missing.length + tooMuch.length + (substitute ? 1 : 0),
+  );
 </script>
 
 <svelte:document onpointerdown={leave} onkeydown={leave} />
@@ -985,6 +990,20 @@
         </p>
       </section>
     {/if}
+    {#if tooMuch.length}
+      <section>
+        <h3 class="overline">{t('preview-remarks-too-much')}</h3>
+        {#each tooMuch as element (element)}
+          <button
+            class="too-much"
+            onclick={() => {
+              remarking = null;
+              ongo(element);
+            }}>{project.node(element)?.title || t('preview-too-much-unnamed')}</button
+          >
+        {/each}
+      </section>
+    {/if}
     {#if warnings.length}
       <section>
         <h3 class="overline">{t('preview-remarks-warnings')}</h3>
@@ -1023,6 +1042,19 @@
   }
   .remarks h3 {
     margin: 0 0 2px;
+  }
+  .remarks .too-much {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .remarks .too-much:hover {
+    text-decoration: underline;
   }
   .remarks p {
     margin: 0;
