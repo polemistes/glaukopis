@@ -122,10 +122,15 @@ try {
   check(
     'the search says nothing of what to write in it, and no words of help stand in the tab',
     !(await app.exec(`return document.querySelector('dialog[open] .chooser .search input').placeholder`)) &&
-      !(await app.exists('dialog[open] .chooser .hint, dialog[open] .chooser small, dialog[open] .chooser .from, dialog[open] .chooser .about')),
+      !(await app.exists('dialog[open] .chooser .hint, dialog[open] .chooser small, dialog[open] .chooser .from')),
     await app.exec(
-      `return Array.from(document.querySelectorAll('dialog[open] .chooser .hint, dialog[open] .chooser small, dialog[open] .chooser .from, dialog[open] .chooser .about')).map((e) => e.textContent.trim()).join(' | ')`,
+      `return Array.from(document.querySelectorAll('dialog[open] .chooser .hint, dialog[open] .chooser small, dialog[open] .chooser .from')).map((e) => e.textContent.trim()).join(' | ')`,
     ),
+  );
+  check(
+    'the plain document, chosen, is the writer’s to change: Edit stands under it, and nothing else (record 0149)',
+    (await app.exec(`return document.querySelector('dialog[open] .chooser .about')?.textContent.trim()`)) === 'Edit' &&
+      (await app.exists('dialog[open] .chooser .about [data-edit-type]')),
   );
 
   const names = () =>
@@ -363,7 +368,7 @@ try {
         `const invoke = window.__TAURI_INTERNALS__.invoke;
          const template = await invoke('templates_get', { id: 'article' });
          if (!arguments[1]) template.contents = template.contents.filter((item) => item.part !== 'title-page');
-         const format = await invoke('formats_get', { id: 'manuscript' });
+         const format = await invoke('templates_come_to', { id: 'manuscript' });
          const t = (text) => ({ kind: 'text', text, marks: {} });
          const paragraph = (text) => ({ kind: 'paragraph', content: [t(text)] });
          const document = {
@@ -464,8 +469,8 @@ try {
        groups: Array.from(s.querySelectorAll('optgroup')).map((g) => g.label) };`,
   );
   check(
-    'the settings offer the usual template, plain at first, with none and every template',
-    !!usual && usual.value === 'plain' && usual.options[0] === '' && usual.options.includes('article') && usual.options.includes('classical-quarterly') && usual.groups.includes('Your own'),
+    'the settings offer the usual template, plain at first, with every template and no “none”',
+    !!usual && usual.value === 'plain' && !usual.options.includes('') && usual.options.includes('article') && usual.options.includes('classical-quarterly') && usual.groups.includes('Your own'),
     JSON.stringify(usual && { value: usual.value, options: usual.options.length, groups: usual.groups }),
   );
   await app.screenshot('templates-12-settings');

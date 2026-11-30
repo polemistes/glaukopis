@@ -2,14 +2,6 @@
 
 ## The kinds of document layout, as the layouts are grouped by them.
 
-format-kind-own = Your own
-format-kind-general = General
-format-kind-style-guide = Style guides
-format-kind-publisher = Publishers
-format-kind-journal = Journals
-format-kind-fiction = Fiction
-format-kind-stage = Stage and screen
-format-kind-poetry = Poetry
 
 ## Layouts of the writer's own, kept from the changes of a document.
 

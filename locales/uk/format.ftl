@@ -2,14 +2,6 @@
 
 ## The kinds of document format, as the formats are grouped by them.
 
-format-kind-own = Ваші власні
-format-kind-general = Загальні
-format-kind-style-guide = Стильові настанови
-format-kind-publisher = Видавництва
-format-kind-journal = Журнали
-format-kind-fiction = Проза
-format-kind-stage = Сцена та екран
-format-kind-poetry = Поезія
 
 ## The format editor.
 

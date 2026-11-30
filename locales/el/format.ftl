@@ -2,14 +2,6 @@
 
 ## The kinds of document format, as the formats are grouped by them.
 
-format-kind-own = Δικές σας
-format-kind-general = Γενικές
-format-kind-style-guide = Οδηγοί ύφους
-format-kind-publisher = Εκδότες
-format-kind-journal = Περιοδικά
-format-kind-fiction = Λογοτεχνία
-format-kind-stage = Σκηνή και οθόνη
-format-kind-poetry = Ποίηση
 
 ## The format editor.
 

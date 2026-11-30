@@ -16,3 +16,5 @@ chooser-start-from = Start fra
 chooser-start-nothing = Ingenting
 chooser-create = Lag
 chooser-edit = Rediger
+# Beside Edit on the plain document: takes away what the writer changed of it.
+chooser-reset = Tilbakestill

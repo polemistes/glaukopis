@@ -59,12 +59,6 @@ look-contents-limit-keywords = Nøkkelord, høgst
 # What the limits count, as what the document is says it.
 look-contents-requirements-note = Kva grensene tel: { $note }
 
-# The look or the reference style a document has where its type brings none: the one from the settings, by its name.
-look-your-default = { $name }, standarden din
-# The first choice of a look or a reference style: what the document type brings, by its name, and the type by its name.
-look-from-type = { $name }, frå { $type }
-# The first choice where an element over this one has chosen: what it chose, and the element.
-look-from-with = { $what }, frå { $name }
 look-style = Referansestil
 look-style-change = Endre denne referansestilen …
 
@@ -113,8 +107,6 @@ look-type-name = Namnet på dokumenttypen
 look-editing = Redigerer dokumenttypen «{ $name }»
 look-done = Ferdig
 look-section-document-type = Dokumenttype
-# Where the look of the document is taken from: the type, the writer's default, or another document type's look.
-look-taken-from = Utsjånad henta frå
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = Endra i dette dokumentet
 

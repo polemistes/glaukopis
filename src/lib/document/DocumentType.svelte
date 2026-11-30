@@ -21,7 +21,9 @@
     type Requirements,
     type Template,
     type TemplateGroup,
+    type TemplatePages,
   } from '$lib/api/templates';
+  import type { DocumentFormat } from '$lib/api/documents';
   import { has, t } from '$lib/i18n';
   import { styleName } from '$lib/look/choosing.svelte';
   import { lookUi } from '$lib/look/look.svelte';
@@ -93,15 +95,10 @@
 
   /**
    * Where the requirements of the type in use were found, where that is a
-   * page one can go to: the type's own source, else that of the layout it
-   * brings. What a type with no such page says of where it is from is how
-   * it was thought out, and is not shown.
+   * page one can go to. What a type with no such page says of where it is
+   * from is how it was thought out, and is not shown.
    */
-  const source = $derived.by(() => {
-    if (template?.source?.url) return template.source;
-    const ofLayout = template?.layout ? documents.formatCached(template.layout)?.source : undefined;
-    return ofLayout?.url ? ofLayout : undefined;
-  });
+  const source = $derived(template?.source?.url ? template.source : undefined);
 
   // ---- what is offered ----
 
@@ -112,8 +109,8 @@
     description: string;
     group: TemplateGroup;
     basedOn?: string;
-    layout?: string;
-    style?: string;
+    /** What a list says of its pages; nothing until it has been worked out. */
+    pages?: TemplatePages;
     contents: ContentsItem[];
     requirements: Requirements;
     own?: boolean;
@@ -133,14 +130,30 @@
         description: tp.description,
         group: 'own',
         basedOn: tp.basedOn,
-        layout: tp.layout,
-        style: tp.style,
+        pages: pagesOf(documents.typeFormatCached(project, tp.id)),
         contents: tp.contents,
         requirements: tp.requirements,
         ofProject: true,
       })),
   );
   const all = $derived<Listed[]>([...documents.templates, ...ofProject]);
+
+  /** Whether a type is edited in Look: the writer's own, and the plain document, which is theirs to change. */
+  const editable = (s: Listed) => (s.group === 'own' && !s.ofProject) || s.id === PLAIN_TEMPLATE;
+
+  /** What a list says of the pages of a type, from what it comes to. */
+  function pagesOf(format: DocumentFormat | undefined): TemplatePages | undefined {
+    if (!format) return undefined;
+    return {
+      paper: format.page.size,
+      width: format.page.width,
+      height: format.page.height,
+      font: format.font.family,
+      size: format.font.size,
+      lineSpacing: format.text.lineSpacing,
+      style: format.style,
+    };
+  }
 
   let query = $state('');
   const q = $derived(query.trim().toLocaleLowerCase());
@@ -154,17 +167,19 @@
     if (s.own || s.ofProject) return s.description;
     return has(`template-described-${s.id}`) ? t(`template-described-${s.id}`) : '';
   }
+  /** The reference style of the plain document, which a type that names no other of its own follows. */
+  const plainStyle = $derived(documents.templateSummary(PLAIN_TEMPLATE)?.pages.style);
   /**
    * What a type brings, a line for each: its parts; how its pages are set,
-   * by its layout or the writer's usual, and how it cites, where it or its
-   * layout names a reference style; and what it requires.
+   * by what it comes to, and how it cites, where it has a style of its own
+   * otherwise than the plain document, or is it; and what it requires.
    */
   function brought(s: Listed): string[] {
-    const layout = documents.formatSummary(s.layout || documents.usualFormat());
-    const style = s.style || (s.layout ? layout?.style : undefined);
+    const style =
+      s.id === PLAIN_TEMPLATE || s.pages?.style !== plainStyle ? s.pages?.style : undefined;
     return [
       partsBrought(s.contents),
-      pagesBrought(layout, style && documents.style(style) ? styleName(style) : ''),
+      pagesBrought(s.pages, style && documents.style(style) ? styleName(style) : ''),
       limitsBrought(s.requirements),
     ].filter(Boolean);
   }
@@ -265,9 +280,7 @@
   /**
    * Chooses a template for the element. One of the writer's own is copied
    * into the project, so that a shared project and a file carry it; one
-   * that came with the application is on every computer already. The
-   * element's own layout and style, chosen in Look, go with the choice, in
-   * the same step of undo, so that the type's take hold. Choosing what the
+   * that came with the application is on every computer already. Choosing what the
    * document is without a choice of the element's own, the type of the
    * element over it or the usual, leaves the element saying nothing: it is
    * that type, and follows it.
@@ -275,21 +288,32 @@
   function setTemplate(id: string) {
     const said = typeSaid(id, own.template, unsaid());
     if (said === null) return;
-    write({ template: said, format: undefined, style: undefined });
+    write({ template: said });
     if (said) keep(said);
   }
 
   function keep(id: string) {
     if (!documents.templateSummary(id)?.own) return;
     documents
-      .templateOf(id)
-      .then((tp) => project.keepTemplate($state.snapshot(tp) as Template))
+      .keepType(project, id)
       // Chosen but not kept: the writer is told, since a shared project and a
       // file of it would fall back to the usual template without a word.
       .catch((error) => notifyError(t('template-keep-failed'), error));
   }
 
-  /** Edits a type of the writer's own in Look, on this document: Document properties closes. */
+  /** Takes the writer's changes of the plain document away. */
+  async function resetPlain() {
+    try {
+      await documents.resetPlain();
+    } catch (error) {
+      notifyError(t('template-save-failed'), error);
+    }
+  }
+
+  /**
+   * Edits a type of the writer's own in Look, on this document, or the
+   * writer's changes of the plain document: Document properties closes.
+   */
   function edit(id: string) {
     lookUi.editing = id;
     onclose();
@@ -322,7 +346,6 @@
       documents.forgetTemplate(saved.id);
       await documents.reload();
       setTemplate(saved.id);
-      project.keepTemplate(saved);
       making = null;
       edit(saved.id);
     } catch (e) {
@@ -440,7 +463,7 @@
       {#each brought(s) as line, i (i)}<span class="description" data-brings>{line}</span>{/each}
       {#if s.ofProject}<span class="description">{t('chooser-of-project')}</span>{/if}
     </button>
-    {#if chosen && template && template.id === s.id && (source || (s.group === 'own' && !s.ofProject))}
+    {#if chosen && template && template.id === s.id && (source || editable(s))}
       <div class="about">
         {#if source}
           {@const from = source}
@@ -459,9 +482,12 @@
             {confidenceWords(from.confidence)}
           </p>
         {/if}
-        {#if s.group === 'own' && !s.ofProject}
+        {#if editable(s)}
           <div class="actions">
             <Button size="sm" data-edit-type onclick={() => edit(s.id)}>{t('chooser-edit')}</Button>
+            {#if s.id === PLAIN_TEMPLATE && documents.plainChanges}
+              <Button size="sm" data-reset-plain onclick={resetPlain}>{t('chooser-reset')}</Button>
+            {/if}
           </div>
         {/if}
       </div>

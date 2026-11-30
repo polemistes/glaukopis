@@ -83,22 +83,20 @@ const WAIT = 260;
 
 /**
  * The words a document shows for what stands outside its text, as the text
- * in view shows them: those of its layout and its language, worked out as
- * the editor works them out (`figures/numbering.svelte.ts`,
+ * in view shows them: those of what its type comes to and its language,
+ * worked out as the editor works them out (`figures/numbering.svelte.ts`,
  * `editor/references.svelte.ts`), for the worker, which has neither. A
- * layout that cannot be read is said in the log, and the words of a
+ * type that cannot be worked out is said in the log, and the words of a
  * document without one are taken, as the text in view takes them until its
- * layout is read.
+ * type is worked out.
  */
 export async function labelWordsOf(settings: DocumentSettings): Promise<LabelWords> {
-  const id = documents.choice(settings).format;
+  const id = documents.choice(settings).template;
   let format: DocumentFormat | undefined;
-  if (id) {
-    try {
-      format = await documents.format(id);
-    } catch (error) {
-      console.warn(`The layout ${id} could not be read for the search through everything`, error);
-    }
+  try {
+    format = await documents.typeFormat(null, id);
+  } catch (error) {
+    console.warn(`The type ${id} could not be worked out for the search through everything`, error);
   }
   const c = countingOf(format, settings.language);
   return {

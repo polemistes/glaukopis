@@ -40,8 +40,6 @@ pub const FOLLOW: &[&str] = &[
     // How the writer works.
     "textDepth",
     "newProjectView",
-    "defaultStyle",
-    "defaultFormat",
     "defaultTemplate",
     "kinds",
     "passageKinds",

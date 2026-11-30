@@ -32,7 +32,7 @@
   import { tooltip } from '$lib/ui/tooltip';
   import type { Template } from '$lib/api/templates';
   import { lookUi } from '$lib/look/look.svelte';
-  import { documents } from './documents.svelte';
+  import { documents, FIRST_STYLE } from './documents.svelte';
   import { t } from '$lib/i18n';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import { panes } from '$lib/project/panes.svelte';
@@ -227,7 +227,7 @@
 
   /** What is said of the element as a document, with what it inherits from those over it. */
   const settings = $derived(project.documentOf(at).settings);
-  const choice = $derived(documents.choice(settings, project));
+  const choice = $derived(documents.choice(settings, project, at));
   /**
    * The words of the document, a moment behind the writing: what is shown
    * under the pages is not written anew at every key, which would have the
@@ -386,7 +386,7 @@
         again = false;
         forced = false;
         force = false;
-        // The layout as the document uses it: with its changes, and its lines numbered where it says.
+        // The look as the document uses it: with its changes, and its lines numbered where it says.
         const f = await documents.formatFor(project, at);
         // The template as the document uses it: with what it turns on or off and requires otherwise.
         const tp = $state.snapshot(await templateUsed(project, at)) as Template;
@@ -398,13 +398,14 @@
         });
         let document = lean();
         // With what has been changed under the same name: a style saved anew is made anew.
-        const from = `${documents.changed}\n${choice.style}\n${JSON.stringify(f)}\n${JSON.stringify(tp)}\n${JSON.stringify(looks)}\n${documentMark(document)}`;
+        const style = f.style || FIRST_STYLE;
+        const from = `${documents.changed}\n${style}\n${JSON.stringify(f)}\n${JSON.stringify(tp)}\n${JSON.stringify(looks)}\n${documentMark(document)}`;
         if (!must && from === shownFrom && status === 'shown') continue;
         status = count ? 'working' : 'waiting';
         format = f;
         template = tp;
         const began = performance.now();
-        const asked = { style: choice.style, format: f, template: tp, key: projectId };
+        const asked = { style, format: f, template: tp, key: projectId };
         let preview: Preview;
         try {
           preview = await documentPreview({ ...asked, document }, near());
@@ -730,11 +731,10 @@
     waiting = setTimeout(refresh, count ? Math.max(900, Math.min(2500, took * 0.4)) : 50);
   }
   $effect(() => project.onChange(later));
-  // And it is made anew for another element, template, layout or style.
+  // And it is made anew for another element, type or style.
   $effect(() => {
     void at;
     void choice.style;
-    void choice.format;
     void choice.template;
     void project.templates;
     void documents.loaded;

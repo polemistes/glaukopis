@@ -371,6 +371,8 @@ The scripts of Snippets are kept passing, each changed only where what it reads 
 
 Told: a shared project of a type that does not set a thing shows it as each writer's plain document says, as it shows each writer's default look today.
 
+*Built on 2026-11-30* (record 0149): as detailed, with four things chosen in the building: the chooser names a type's reference style only where it has one of its own otherwise than the plain document (and on the plain document); a journal that names its own style still brings the style row among Look's first rows; *Look as in…* acts and stands at *—* again; *Default document type* has no *none*. The interface asks the core for any type and takes the plain document where the core has none. New script `e2e/document-types.mjs`.
+
 **Stage 11 — one form for how text looks.** As designed, thing by thing. Read first: `crates/core/src/formats/kinds.rs`, `formats/typst.rs`, `export/latex.rs`, `export/reference.rs`; the rows of each part in Look; `src/lib/byhand/hand.ts`. Checked by tests in every kind of document for each thing given the form (a heading in another font and colour than the text, in the PDF, Word and Writer), and `e2e/look.mjs`. Record.
 
 **Stage 12 — Look by the thing pointed at.** As designed. Read first: the chips (`src/lib/preview/`, record 0056), `src/lib/look/choosing.svelte.ts`, record 0059. Checked by a script: a heading pressed on the pages, its size changed, every heading of the level follows; the same from the cursor in the text. Record.
@@ -401,7 +403,7 @@ Told as the standing rule asks. The owner decides each when its stage is begun.
 - **Stage 5**: the snippets, stacks and boxes there are would not be read in the new shape; the stage converts them, on each device the same, and keeps the folder from before. The filter *used* and the saying of where a snippet went are gone.
 - **Stage 6**: the form of the home is raised: every computer of the home is updated together, and one that is not says that an update is needed and stops synchronizing. The app on the phone is replaced by another app.
 - **Stage 9**: nothing is lost; a project shared before the stage is asked the question the first time it is opened shared.
-- **Stage 10**: the writer's own document types and looks, and what documents have changed in Look or chosen by themselves, are kept in the present shape; the stage converts them.
+- **Stage 10**: the writer's own document types and looks, and the looks and styles documents chose by themselves, are not carried into the new shape: the owner chose to start fresh (2026-11-30). What documents changed in Look stays.
 - **Stage 15**: what a document has changed of the title page, the columns, the header and the footer is converted with it.
 - **The server** is not changed by anything here, as far as was read; a stage that finds otherwise stops and says so.
 
@@ -441,7 +443,7 @@ Asked when each stage is begun; none stands in the way of the stages before it.
 3. **Stage 5**: may the conversion be tried on a copy of your Snippets?
 4. **Stage 7**: does Snippets stand with the projects in the list, out of the library (proposal 11)?
 5. **Stage 9**: one question, all or nothing, *does not follow* unless chosen (proposal 12)?
-6. **Stage 10**: no look and no reference style chosen by itself, *Look as in…* in their place (proposal 15); and the plain document yours to change, in the place of the default look and style (proposal 16)?
+6. **Stage 10**: no look and no reference style chosen by itself, *Look as in…* in their place (proposal 15); and the plain document yours to change, in the place of the default look and style (proposal 16)? *Answered 2026-11-30: yes to both, and nothing converted.*
 7. **Stage 14**: the word for a box of a page, in English and Bokmål (proposal 24); and a name printed only where a box holds the heading (proposal 22)?
 8. **Stage 15**: which of the four are done.
 9. **Stage 19**: what the app takes of its home (proposal 26); whether it is offered in Share beside *Glaukopis snippets*; Tesseract4Android as a dependency.

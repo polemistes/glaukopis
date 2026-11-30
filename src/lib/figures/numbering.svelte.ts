@@ -258,12 +258,11 @@ class Numbering {
   #counted = new WeakMap<Project, Map<string, Counted>>();
 
   /**
-   * The format of the document of an element as it is to be used, the
-   * document's own changes laid over its layout (record 0042), when the
-   * layout has been read; it is asked for when it has not.
+   * The look of the document of an element as it is to be used, the
+   * document's own changes laid over what its type comes to (records 0042,
+   * 0149), when that has been worked out; it is asked for when it has not.
    */
   formatOf(project: Project, at: string): DocumentFormat | undefined {
-    if (!documents.choice(project.documentOf(at).settings, project).format) return undefined;
     return documents.formatForCached(project, at);
   }
 

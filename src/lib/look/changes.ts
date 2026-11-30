@@ -16,23 +16,11 @@ import type { DocumentFormat } from '$lib/api/documents';
 import { read } from '$lib/ui/settings/rows';
 
 /**
- * The look fields of a layout: everything but what names and describes it,
- * what it brings (`style`, `suggests`), and `lineNumbers`, which the
- * document sets by a setting of its own.
+ * The look fields of what a type comes to: everything but what names it,
+ * and `lineNumbers`, which the document sets by a setting of its own. The
+ * reference style is one of them (record 0149).
  */
-export type LookFields = Omit<
-  DocumentFormat,
-  | 'id'
-  | 'name'
-  | 'kind'
-  | 'description'
-  | 'source'
-  | 'basedOn'
-  | 'style'
-  | 'suggests'
-  | 'lineNumbers'
-  | 'limits'
->;
+export type LookFields = Omit<DocumentFormat, 'id' | 'name' | 'lineNumbers'>;
 
 /** Objects partial all the way down; lists as they are, taken whole. */
 export type DeepPartial<T> = T extends readonly unknown[]
@@ -47,19 +35,8 @@ export type LookChanges = DeepPartial<LookFields>;
 /** A path into a layout, dotted: `font.family`, `page.marginTop`, `headings.levels`, `kinds.quote.italic`. */
 export type LookPath = string;
 
-/** What a layout has that is not of its look, and is never a change. */
-const NOT_LOOK = new Set([
-  'id',
-  'name',
-  'kind',
-  'description',
-  'source',
-  'basedOn',
-  'style',
-  'suggests',
-  'lineNumbers',
-  'limits',
-]);
+/** What a type comes to that is not of its look, and is never a change of a document. */
+const NOT_LOOK = new Set(['id', 'name', 'lineNumbers']);
 
 /**
  * What layouts said of the margins of the page before the header and the
@@ -208,6 +185,16 @@ export function changesBetween(layout: DocumentFormat, effective: DocumentFormat
     setAt(out, path, is === undefined ? null : copy(is));
   };
   walk(layout, effective, '');
+  return out as LookChanges;
+}
+
+/** Changes laid over other changes, path by path: what the later say stands. Pure. */
+export function changesOver(
+  under: LookChanges | null | undefined,
+  over: LookChanges | undefined,
+): LookChanges {
+  const out = (copy(under) ?? {}) as Record<string, unknown>;
+  for (const path of pathsOf(over)) setAt(out, path, copy(getAt(over, path)));
   return out as LookChanges;
 }
 

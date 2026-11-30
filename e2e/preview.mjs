@@ -27,13 +27,13 @@ try {
     !!tools.pandoc && !('typst' in tools),
     `${tools.pandoc?.version}`,
   );
-  const formats = await app.execAsync(
-    `return await window.__TAURI_INTERNALS__.invoke('formats_list');`,
+  const types = await app.execAsync(
+    `return await window.__TAURI_INTERNALS__.invoke('templates_list');`,
   );
   check(
-    'the formats that come with the application are there',
-    formats.length >= 30,
-    `${formats.length}`,
+    'the document types that come with the application are there, each with its pages',
+    types.length >= 50 && types.every((t) => t.pages && t.pages.font && t.pages.style),
+    `${types.length}`,
   );
 
   await app.beginProject();
@@ -237,18 +237,18 @@ try {
   );
   await app.screenshot('preview-2-apa');
 
-  // --- The looks are in groups, and a novel is a book: chosen under Document type in Look ---
+  // --- Another type's look, Look as in… under Document type in Look (record 0149): a novel is a book ---
   await app.click('.preview header [data-look]');
   await app.openLook();
   const groups = await app.exec(
-    `return Array.from(${app.lookRow('Look taken from')}.querySelectorAll('optgroup')).map((g) => g.label)`,
+    `return Array.from(${app.lookRow('Look as in…')}.querySelectorAll('optgroup')).map((g) => g.label)`,
   );
   check(
-    'the looks are offered by kind',
-    ['Fiction', 'Stage and screen', 'Poetry'].every((g) => groups.includes(g)),
+    'the types are offered by kind',
+    ['Fiction', 'Stage and screen', 'Poetry', 'Journals'].every((g) => groups.includes(g)),
     groups.join(' | '),
   );
-  check('another document type’s look is a choice of its own', await app.lookChoose('Look taken from', 'novel-book'));
+  check('another document type’s look is taken in', await app.lookChoose('Look as in…', 'novel'));
   await sleep(4500);
   typ = source();
   check(
@@ -258,14 +258,18 @@ try {
       /a5/.test(typ),
   );
   await app.screenshot('preview-2b-novel');
-  // The type's own look again.
-  await app.lookChoose('Look taken from', '');
+  check(
+    'what it took in is the document’s own changes, counted at the top of Look',
+    Number(await app.exec(`return document.querySelector('.side .look .whole [data-changes]')?.dataset.changes`)) > 0,
+  );
+  // The type's own look again, by Reset.
+  await app.click('.side .look .whole [data-reset]');
   await sleep(4500);
   typ = source();
   check(
-    'left to the type, the look is the type’s again',
-    (await app.lookChosen('Look taken from')) === '' && /us-letter/.test(typ) && !/a5/.test(typ),
-    typ.match(/paper: "[^"]*"/)?.[0],
+    'reset, the look is the type’s again',
+    /us-letter/.test(typ) && !/a5/.test(typ),
+    `${typ.match(/paper: "[^"]*"/)?.[0]} ${typ.match(/.{40}a5.{40}/s)?.[0]}`,
   );
 
   // --- The particulars of the document, on its title page, which is an element of its own (record 0118) ---
@@ -328,7 +332,7 @@ try {
   const stoppedAt = join(app.dataDir, 'stopped.pdf');
   const stopping = await app.execAsync(`
     const invoke = window.__TAURI_INTERNALS__.invoke;
-    const format = await invoke('formats_get', { id: 'manuscript' });
+    const format = await invoke('templates_come_to', { id: 'manuscript' });
     const document = {
       title: [{ kind: 'text', text: 'Stopped', marks: {} }],
       sections: [{ level: 1, heading: [{ kind: 'text', text: 'One', marks: {} }],
@@ -362,16 +366,16 @@ try {
   await app.waitGone('dialog');
 
   // --- What there is to remark can be read in full ---
-  // A format of the user's own, which asks for a font that no computer has.
+  // A type of the user's own, which asks for a font that no computer has.
   const own = await app.execAsync(
     `const invoke = window.__TAURI_INTERNALS__.invoke;
-     const format = await invoke('formats_get', { id: 'manuscript' });
-     format.id = '';
-     format.name = 'With a font that is not there';
-     format.font.family = 'Porson of the Clarendon Press, 1806';
-     const saved = await invoke('formats_save', { format });
-     const map = JSON.parse(JSON.stringify(saved));
-     return map.id;`,
+     const type = await invoke('templates_get', { id: 'manuscript' });
+     type.id = '';
+     type.basedOn = 'manuscript';
+     type.name = 'With a font that is not there';
+     type.look = { font: { family: 'Porson of the Clarendon Press, 1806' } };
+     const saved = await invoke('templates_save', { template: type });
+     return saved.id;`,
   );
   await app.typeset();
   await sleep(300);
@@ -379,7 +383,7 @@ try {
   await app.waitFor('.preview header [data-look]', 8000);
   await sleep(500);
   await app.openLook();
-  await app.lookChoose('Look taken from', own);
+  await app.lookChoose('Look as in…', own);
   await app.waitFor('.preview footer .issues', 15000);
   {
     await app.click('.preview footer .issues');

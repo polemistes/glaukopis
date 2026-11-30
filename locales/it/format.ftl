@@ -2,14 +2,6 @@
 
 ## The kinds of document layout, as the layouts are grouped by them.
 
-format-kind-own = I tuoi
-format-kind-general = Generali
-format-kind-style-guide = Manuali di stile
-format-kind-publisher = Editori
-format-kind-journal = Riviste
-format-kind-fiction = Narrativa
-format-kind-stage = Teatro e cinema
-format-kind-poetry = Poesia
 
 ## Layouts of the writer's own, kept from the changes of a document.
 

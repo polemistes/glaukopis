@@ -110,21 +110,19 @@ try {
   const type = JSON.parse(readFileSync(join(app.dataDir, 'templates', 'my-publisher.json'), 'utf8'));
   check(
     'a changed look is saved in a document type of one’s own, which the document has with no changes left',
-    kept.what === 'My publisher' && kept.changes === 0 && !!type.layout,
-    JSON.stringify({ kept, layout: type.layout }),
+    kept.what === 'My publisher' && kept.changes === 0 && type.basedOn === 'plain' && !('layout' in type),
+    JSON.stringify({ kept, basedOn: type.basedOn }),
   );
-  const saved = JSON.parse(readFileSync(join(app.dataDir, 'formats', `${type.layout}.json`), 'utf8'));
   check(
-    'its pages hold the change and remember what they were made from',
-    saved.text.lineSpacing === 1.5 && saved.basedOn === 'reading' && saved.kind === 'own',
-    `${saved.text.lineSpacing} ${saved.basedOn}`,
+    'its look holds the change, as what it has otherwise than the plain document (record 0149)',
+    type.look?.text?.lineSpacing === 1.5,
+    JSON.stringify(type.look?.text),
   );
   check(
     'with what was said of figures',
-    saved.figures.label === 'Fig.' &&
-      saved.figures.placement === 'at-end' &&
-      saved.equations.beforeNumber === '(',
-    JSON.stringify(saved.figures),
+    type.look?.figures?.label === 'Fig.' &&
+      type.look?.figures?.placement === 'at-end',
+    JSON.stringify(type.look?.figures),
   );
   const work = join(app.dataDir, 'work');
   const typ = () =>

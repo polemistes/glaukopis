@@ -2,14 +2,6 @@
 
 ## The kinds of document layout, as the layouts are grouped by them.
 
-format-kind-own = Dina egna
-format-kind-general = Allmänna
-format-kind-style-guide = Stilguider
-format-kind-publisher = Förlag
-format-kind-journal = Tidskrifter
-format-kind-fiction = Skönlitteratur
-format-kind-stage = Scen och film
-format-kind-poetry = Poesi
 
 ## Layouts of the writer's own, kept from the changes of a document.
 

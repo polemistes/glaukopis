@@ -9,7 +9,7 @@ const journal: Template = {
   description: '',
   source: { name: 'A journal', url: '', checked: '2026-10-11', confidence: 'high', notes: '' },
   basedOn: 'plain',
-  layout: 'manuscript',
+  look: { font: { size: 12 } },
   contents: [{ part: 'title-page' }, { kind: 'abstract' }, { part: 'body' }],
   kinds: ['abstract'],
   passageKinds: [],

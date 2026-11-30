@@ -59,12 +59,6 @@ look-contents-limit-keywords = キーワードの数の上限
 # 上限が何を数えるか。文書種別が言うとおりに。
 look-contents-requirements-note = 上限の数え方：{ $note }
 
-# The look or the reference style a document has where its type brings none: the one from the settings, by its name.
-look-your-default = { $name }（既定）
-# The first choice of a look or a reference style: what the document type brings, by its name, and the type by its name.
-look-from-type = { $name }（「{ $type }」から）
-# The first choice where an element over this one has chosen: what it chose, and the element.
-look-from-with = { $what }（「{ $name }」から）
 look-style = 引用スタイル
 look-style-change = この引用スタイルを変更…
 
@@ -112,8 +106,6 @@ look-type-name = 文書種別の名前
 look-editing = 文書種別「{ $name }」を編集中
 look-done = 完了
 look-section-document-type = 文書種別
-# Where the look of the document is taken from: the type, the writer's default, or another document type's look.
-look-taken-from = 見た目の取得元
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = この文書で変更
 

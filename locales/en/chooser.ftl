@@ -18,3 +18,5 @@ chooser-start-nothing = Nothing
 chooser-create = Create
 # On a document type of the writer's own in use: edits it in Look.
 chooser-edit = Edit
+# Beside Edit on the plain document: takes away what the writer changed of it.
+chooser-reset = Reset

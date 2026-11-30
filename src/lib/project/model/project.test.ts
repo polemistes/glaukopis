@@ -33,7 +33,6 @@ const own = (id: string, name = 'Letter'): Template => ({
   group: 'own',
   description: 'A letter.',
   basedOn: 'plain',
-  layout: 'manuscript',
   contents: [{ part: 'title-page' }, { part: 'body' }, { kind: 'appendix' }],
   kinds: ['appendix'],
   passageKinds: [],
@@ -245,14 +244,14 @@ describe('working across the trees of the project', () => {
     const a = p.addChild(root, { title: 'A' })!;
     const a1 = p.addChild(a, { title: 'A1', body: 'One two three.' })!;
     p.addLink(a, a1);
-    p.setDocument(a, { style: 'chicago' });
+    p.setDocument(a, { language: 'de' });
     p.setCollapsed(a, true);
 
     const [copy] = p.copy([a], root, 1, { pos: { x: 40.4, y: 0 } });
     expect(copy).not.toBe(a);
     expect(titles(p, p.tree().children.get(root)!)).toEqual(['A', 'A']);
     expect(titles(p, p.tree(copy).sequence)).toEqual(['A', 'A1']);
-    expect(p.node(copy)!.document.style).toBe('chicago');
+    expect(p.node(copy)!.document.language).toBe('de');
     expect(p.node(copy)!.collapsed).toBe(true);
     expect(p.node(copy)!.pos).toEqual({ x: 40, y: 0 });
     expect(p.copyOf(copy)).toMatchObject({ original: { id: a }, changed: false });
@@ -1211,8 +1210,11 @@ describe('the templates the project carries a copy of', () => {
     const before = p.revision;
     p.keepTemplate(own('letter'));
     expect(p.revision).toBe(before);
-    p.keepTemplate({ ...own('letter'), name: 'Epistle', style: 'chicago-notes' });
-    expect(p.templateCopy('letter')).toMatchObject({ name: 'Epistle', style: 'chicago-notes' });
+    p.keepTemplate({ ...own('letter'), name: 'Epistle', look: { style: 'chicago-notes' } });
+    expect(p.templateCopy('letter')).toMatchObject({
+      name: 'Epistle',
+      look: { style: 'chicago-notes' },
+    });
     // With the keys of its kinds, digits only.
     p.keepTemplate({
       ...own('letter'),
@@ -1324,23 +1326,6 @@ describe('what a document sets otherwise than its template', () => {
     // Every change taken back leaves nothing behind.
     p.setDocument(chapter, { composition: {} });
     expect(p.yNodes.get(chapter)!.has('document')).toBe(false);
-  });
-
-  it('a document type chosen drops the own layout and style in the same step of undo', () => {
-    const { p, root } = project();
-    const a = p.addChild(root, { title: 'A' })!;
-    p.setDocument(a, { format: 'manuscript', style: 'chicago', look: { font: { size: 11 } } });
-    p.checkpoint();
-    // As the chooser of document types writes it.
-    p.setDocument(a, { template: 'letter', format: undefined, style: undefined });
-    p.checkpoint();
-    expect(p.node(a)!.document).toEqual({ template: 'letter', look: { font: { size: 11 } } });
-    p.undo();
-    expect(p.node(a)!.document).toEqual({
-      format: 'manuscript',
-      style: 'chicago',
-      look: { font: { size: 11 } },
-    });
   });
 });
 

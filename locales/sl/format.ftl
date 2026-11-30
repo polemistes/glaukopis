@@ -2,14 +2,6 @@
 
 ## The kinds of document format, as the formats are grouped by them.
 
-format-kind-own = Vaši lastni
-format-kind-general = Splošni
-format-kind-style-guide = Slogovni priročniki
-format-kind-publisher = Založbe
-format-kind-journal = Revije
-format-kind-fiction = Leposlovje
-format-kind-stage = Oder in film
-format-kind-poetry = Poezija
 
 ## The format editor.
 

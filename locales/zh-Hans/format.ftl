@@ -2,14 +2,6 @@
 
 ## The kinds of document format, as the formats are grouped by them.
 
-format-kind-own = 自定义
-format-kind-general = 通用
-format-kind-style-guide = 写作规范
-format-kind-publisher = 出版社
-format-kind-journal = 期刊
-format-kind-fiction = 小说
-format-kind-stage = 戏剧与影视
-format-kind-poetry = 诗歌
 
 ## The format editor.
 

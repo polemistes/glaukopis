@@ -49,7 +49,12 @@
     withKindKey,
   } from '$lib/editor/kinds';
   import { languages, t } from '$lib/i18n';
-  import { documents, templateFor, templateName } from '$lib/preview/documents.svelte';
+  import {
+    documents,
+    PLAIN_TEMPLATE,
+    templateFor,
+    templateName,
+  } from '$lib/preview/documents.svelte';
   import StyleBrowser from '$lib/preview/StyleBrowser.svelte';
   import StyleEditor from '$lib/preview/StyleEditor.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -70,7 +75,7 @@
     type LookChanges,
     type LookPath,
   } from './changes';
-  import { layoutName, styleGroups, styleName } from './choosing.svelte';
+  import { styleGroups } from './choosing.svelte';
   import { fonts } from './fonts.svelte';
   import { LOOK_SECTIONS, lookUi, type LookRequest, type LookSection } from './look.svelte';
   import { documentHas } from './has';
@@ -129,19 +134,11 @@
   const own = $derived<DocumentSettings>(node?.document ?? {});
   /** What is said of the element with what it inherits, and which element says each thing. */
   const inherited = $derived(project.documentOf(target));
-  const choice = $derived(documents.choice(inherited.settings, project));
-  /** What the document's type sets in Look over its layout: a thesis numbers its pictures (record 0133). */
-  const typeLook = $derived(
-    (documents.templateCached(choice.template) ?? project.templateCopy(choice.template))?.look,
-  );
-  /** The layout as it comes, with what the type sets over it, before the changes. */
-  const layout = $derived.by(() => {
-    const as = documents.formatCached(choice.format);
-    return as && typeLook ? laidOver($state.snapshot(as) as DocumentFormat, typeLook) : as;
-  });
+  const choice = $derived(documents.choice(inherited.settings, project, target));
+  /** What the type comes to, before the changes (record 0149). */
+  const layout = $derived(documents.typeFormatCached(project, choice.template));
   /** The changes of the document, with the element that makes each. */
   const changes = $derived(project.lookOf(target));
-  const nameOfLayout = $derived(layoutName(choice.format) || layout?.name || choice.format);
 
   $effect(() => {
     documents.load();
@@ -340,25 +337,34 @@
     }
   }
 
-  /** The element over this one that a setting is taken from, by name; nothing where it is this one's. */
-  function fromAbove(key: keyof DocumentSettings): string | null {
-    const who = inherited.from.get(key);
-    if (!who || who === target) return null;
-    return nameOf(who);
-  }
-  // What the first choice of the reference style is, named with where it is
-  // from: the document type, the look in use, or the writer's default.
   const typeName = $derived(templateName(project, choice.template));
-  const broughtStyle = $derived.by(() => {
-    if (template?.style)
-      return t('look-from-type', { name: styleName(template.style), type: typeName });
-    if (layout?.style && template?.layout === layout.id)
-      return t('look-from-type', { name: styleName(layout.style), type: typeName });
-    if (layout?.style)
-      return t('look-from-type', { name: styleName(layout.style), type: nameOfLayout });
-    return t('look-your-default', { name: styleName(documents.choice({}).style) });
-  });
-  const styleFrom = $derived(own.style ? null : fromAbove('style'));
+
+  /** Sets the reference style in the rows: written as a change of the document, as every row is. */
+  function chooseStyle(id: string) {
+    if (effective && id) effective.style = id;
+  }
+
+  /**
+   * Takes what another type comes to into the rows, *Look as in…*: what it
+   * has otherwise than the document's own type with the changes over this
+   * element becomes this element's changes, at once, in one step of undo.
+   */
+  async function lookAs(id: string) {
+    if (pending) write();
+    try {
+      const other = $state.snapshot(await documents.typeFormat(project, id)) as DocumentFormat;
+      if (!effective || !layout) return;
+      effective = {
+        ...other,
+        id: layout.id,
+        name: layout.name,
+        lineNumbers: effective.lineNumbers,
+      };
+      write();
+    } catch (e) {
+      error = describeError(e) ?? t('template-save-failed');
+    }
+  }
 
   let browsing = $state(false);
   let editingStyle = $state<string | null>(null);
@@ -389,8 +395,14 @@
   const ownType = $derived(
     template?.group === 'own' && !!documents.templateSummary(choice.template)?.own,
   );
-  /** Whether the type of the document is being edited: what is set goes into it at once. */
-  const editingType = $derived(ownType && lookUi.editing === choice.template);
+  /**
+   * Whether the type of the document is being edited: what is set goes into
+   * it at once. The plain document is the writer's to change, and is edited
+   * as their own types are (record 0149).
+   */
+  const editingType = $derived(
+    (ownType || choice.template === PLAIN_TEMPLATE) && lookUi.editing === choice.template,
+  );
 
   let saving = $state(false);
   /** A change written while a type was being saved: saved after it, with the parts of the document where one asked for them. */
@@ -431,7 +443,7 @@
   $effect(() => {
     if (!editingType) return;
     const c = changesOf(project, at);
-    if (!c.look && !c.requirements && !c.chosen) return;
+    if (!c.look && (!c.requirements || choice.template === PLAIN_TEMPLATE)) return;
     const timer = setTimeout(() => void saveType(null, false), 250);
     return () => clearTimeout(timer);
   });
@@ -604,8 +616,6 @@
     const elsewhere = new Set<string>();
     for (const node of project.nodes.values()) {
       add(elsewhere, node.document.look?.font?.family);
-      if (node.document.format)
-        add(elsewhere, documents.formatCached(node.document.format)?.font.family);
     }
     for (const n of here) elsewhere.delete(n);
     const by = (a: string, b: string) => a.localeCompare(b, languages.current);
@@ -1307,16 +1317,15 @@
 
   /**
    * Whether the reference style stands among the first rows: where the
-   * document cites a work, where a reference style is chosen for it, or
-   * where what it is, or the layout that brings, names one. A document that
-   * does not cite has the style under the notes only, where it is there
-   * for whoever looks.
+   * document cites a work, where the style is changed for it, or where what
+   * it is names a style of its own otherwise than the plain document. A
+   * document that does not cite has the style under the notes only, where
+   * it is there for whoever looks.
    */
   const citing = $derived(
     cites ||
-      !!inherited.settings.style ||
-      !!template?.style ||
-      !!(template?.layout && documents.formatCached(template.layout)?.style),
+      changes.from.has('style') ||
+      (choice.template !== PLAIN_TEMPLATE && !!template?.look?.style),
   );
   $effect(() => {
     void at;
@@ -1336,7 +1345,7 @@
   const shown = new LookShown(
     () => ({
       pageLines: !!(layout?.lineNumbers || effective?.lineNumbers),
-      citing: cites || !!own.style,
+      citing: cites || changes.from.has('style'),
       quotations: !!((layout && warns(layout)) || (effective && warns(effective))),
     }),
     () => editingType,
@@ -1757,24 +1766,19 @@
   {/if}
 {/snippet}
 
-{#snippet styleRow()}
+{#snippet styleRow(f: F)}
   <label class="row" data-style-row>
     <span class="what">{t('look-style')}</span>
     <select
-      value={own.style ?? ''}
+      value={f.style ?? ''}
       onchange={(e) => {
         const v = e.currentTarget.value;
         if (v === '…') {
-          e.currentTarget.value = own.style ?? '';
+          e.currentTarget.value = f.style ?? '';
           browsing = true;
-        } else setOwn({ style: v || undefined });
+        } else if (v) f.style = v;
       }}
     >
-      <option value="">
-        {styleFrom
-          ? t('look-from-with', { name: styleFrom, what: styleName(choice.style) })
-          : broughtStyle}
-      </option>
       {#each styleGroups() as [name, styles] (name)}
         <optgroup label={name}>
           {#each styles as s (s.id)}
@@ -1782,12 +1786,13 @@
           {/each}
         </optgroup>
       {/each}
-      {#if own.style && !documents.style(own.style)}
-        <option value={own.style}>{own.style}</option>
+      {#if f.style && !documents.style(f.style)}
+        <option value={f.style}>{f.style}</option>
       {/if}
       <option value="…">{t('preview-style-more')}</option>
     </select>
   </label>
+  {@render fromLine('style')}
 {/snippet}
 
 <aside class="panel look" aria-label={t('look-title')}>
@@ -1811,7 +1816,7 @@
       type={choice.template}
       {typeName}
       count={documentChanges.look + documentChanges.requirements}
-      differs={documentChanges.look + documentChanges.requirements > 0 || documentChanges.chosen}
+      differs={documentChanges.look + documentChanges.requirements > 0}
       own={ownType}
       editing={editingType}
       {saving}
@@ -1887,7 +1892,7 @@
           {/each}
           {#if foundStyle}
             <h4>{t('look-at-citations')}</h4>
-            {@render styleRow()}
+            {@render styleRow(f)}
           {/if}
           {#if foundNothing}<p class="hint">{t('look-search-nothing')}</p>{/if}
         </div>
@@ -1896,7 +1901,7 @@
         <section class="first" data-first>
           {@render fontRow(f)}
           <Settings target={f} rows={firstRows} {from} />
-          {#if citing}{@render styleRow()}{/if}
+          {#if citing}{@render styleRow(f)}{/if}
         </section>
 
         <nav class="chips" aria-label={t('look-sections')}>
@@ -1991,9 +1996,9 @@
             {/if}
             {#if shown.piece('notes:citations')}
               <h4 data-at="citations">{t('look-at-citations')}</h4>
-              {@render styleRow()}
+              {@render styleRow(f)}
               <div class="actions">
-                <Button size="sm" onclick={() => (editingStyle = choice.style)}
+                <Button size="sm" onclick={() => (editingStyle = effective?.style ?? choice.style)}
                   >{t('look-style-change')}</Button
                 >
               </div>
@@ -2052,7 +2057,7 @@
             {template}
             changes={changeList}
             onreset={takeAgain}
-            onchoose={(format) => setOwn({ format })}
+            onlookas={(id) => void lookAs(id)}
           />
         </section>
 
@@ -2076,7 +2081,7 @@
   <StyleBrowser
     onchoose={(id) => {
       browsing = false;
-      setOwn({ style: id });
+      chooseStyle(id);
     }}
     onclose={() => (browsing = false)}
   />
@@ -2090,7 +2095,7 @@
       editingStyle = null;
       // What the style holds may have changed under the same name: the pages are made anew.
       documents.changed++;
-      setOwn({ style: id || undefined });
+      if (id) chooseStyle(id);
     }}
     onclose={() => (editingStyle = null)}
   />

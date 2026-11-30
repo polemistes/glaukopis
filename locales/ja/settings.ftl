@@ -133,10 +133,6 @@ settings-page-chips-off = オフ
 # 新しいプロジェクトをダイアグラムで開くかテキストで開くか。選択肢は二つの表示の名前。
 settings-default-view = 新しいプロジェクトの既定の表示
 settings-default-type = 既定の文書種別
-settings-default-look = 既定の見た目
-settings-default-style = 既定の引用スタイル
-# 三つの既定のそれぞれの最初の選択肢：なし。新しい文書は無地の種別になり、その種別の見た目とスタイルに従う。
-settings-default-none = 文書種別のとおり
 # プレビューの行を押したとき、それが何かを言い、そこで見た目の欄を開くラベルをページの端に出すかどうか。
 settings-look-chips = プレビューに見た目ラベルを表示する
 

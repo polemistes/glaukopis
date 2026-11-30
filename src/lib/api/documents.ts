@@ -48,29 +48,6 @@ export interface StyleFound {
   installed: boolean;
 }
 
-export type FormatKind =
-  'general' | 'style-guide' | 'publisher' | 'journal' | 'fiction' | 'stage' | 'poetry' | 'own';
-
-export interface FormatSummary {
-  id: string;
-  name: string;
-  kind: FormatKind;
-  description: string;
-  own: boolean;
-  confidence: string;
-  checked: string;
-  /** The paper: a4, letter, a5, b5, legal, or custom, with its width and height. */
-  paper: string;
-  width: string;
-  height: string;
-  /** The font of the text, and its size in points. */
-  font: string;
-  size: number;
-  lineSpacing: number;
-  /** The reference style that goes with it, by id. */
-  style?: string;
-}
-
 export type Align = 'left' | 'center' | 'right' | 'justified';
 export type Case = 'none' | 'upper' | 'smallcaps';
 /** Where a heading begins: in the text, on a new page, or on a right-hand page (ADR 0057). */
@@ -233,17 +210,16 @@ export interface OwnKind {
   look: Look;
 }
 
+/**
+ * How a document looks: what its type comes to (record 0149), with the
+ * document's own changes over it.
+ */
 export interface DocumentFormat {
+  /** The type it is what that comes to, and its name. */
   id: string;
   name: string;
-  kind: FormatKind;
-  description: string;
-  source?: { name: string; url: string; checked: string; confidence: string; notes: string };
-  basedOn?: string;
   /** How the kinds of paragraph and of words are set, where the format says otherwise than the kind has it: by the id of the kind. */
   kinds?: Record<string, Look>;
-  /** Kinds the format puts in the writer's hand, by id. Moves to the template (ADR 0038). */
-  suggests?: string[];
   /** How the kinds of elements that make a document are set, where the layout says otherwise than the kind has it: by the id of the kind (ADR 0038). */
   parts?: Record<string, PartLook>;
   page: {
@@ -393,13 +369,6 @@ export interface DocumentFormat {
   footer: Margin;
   lineNumbers: boolean;
   style?: string;
-  /** Gone with ADR 0038: limits are the template's requirements. Tolerated in old files. */
-  limits?: {
-    words: number | null;
-    abstractWords: number | null;
-    keywords: number | null;
-    note: string;
-  };
 }
 
 export interface ExportSection {
@@ -624,11 +593,6 @@ export const styleWritten = (
   language?: string,
 ) => call<string>('style_written', { style, references, citation, language: language ?? null });
 
-export const formatsList = () => call<FormatSummary[]>('formats_list');
-export const formatsGet = (id: string) => call<DocumentFormat>('formats_get', { id });
-export const formatsSave = (format: DocumentFormat) =>
-  call<DocumentFormat>('formats_save', { format });
-export const formatsDelete = (id: string) => call<void>('formats_delete', { id });
 /** The look of every kind as the format resolves it, with the writer's own kinds. */
 export const formatKindLooks = (format: DocumentFormat, own: OwnKind[]) =>
   call<KindLooks>('format_kind_looks', { format, own });

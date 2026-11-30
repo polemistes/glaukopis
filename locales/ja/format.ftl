@@ -2,14 +2,6 @@
 
 ## 文書のレイアウトの種類。レイアウトはこれでまとめて示される。
 
-format-kind-own = 独自の見た目
-format-kind-general = 一般
-format-kind-style-guide = スタイルガイド
-format-kind-publisher = 出版社
-format-kind-journal = 学術誌
-format-kind-fiction = 小説
-format-kind-stage = 舞台・映像
-format-kind-poetry = 詩
 
 ## 書き手の独自のレイアウト。文書の変更を保存したもの。
 

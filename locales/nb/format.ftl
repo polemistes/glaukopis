@@ -2,14 +2,6 @@
 
 ## Typene av oppsett, som oppsettene grupperes etter.
 
-format-kind-own = Dine egne
-format-kind-general = Generelle
-format-kind-style-guide = Stilguider
-format-kind-publisher = Forlag
-format-kind-journal = Tidsskrifter
-format-kind-fiction = Skjønnlitteratur
-format-kind-stage = Scene og film
-format-kind-poetry = Lyrikk
 
 ## Redigeringen av et oppsett.
 

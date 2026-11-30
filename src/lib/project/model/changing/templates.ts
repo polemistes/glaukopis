@@ -1,7 +1,8 @@
 /**
  * The templates of the writer's own that the project keeps a copy of (ADR
- * 0038): one is copied in when chosen on an element, so that a shared
- * project and a `.glaukopis` file carry it to a computer that lacks it.
+ * 0038): one is copied in when chosen on an element, with those of the
+ * writer's own it is based on (record 0149), so that a shared project and a
+ * `.glaukopis` file carry the chain to a computer that lacks it.
  * The copies are plain records in the `templates` map of the document, by
  * the template's id. These are methods of `Project`, which takes them in
  * (see there). The templates that come with the application are never
@@ -47,8 +48,9 @@ export function cleanTemplate(value: unknown, id?: string): Template | null {
       description: typeof given.description === 'string' ? given.description : '',
       ...(given.source && typeof given.source === 'object' ? { source: given.source } : {}),
       ...(typeof given.basedOn === 'string' && given.basedOn ? { basedOn: given.basedOn } : {}),
-      ...(typeof given.layout === 'string' && given.layout ? { layout: given.layout } : {}),
-      ...(typeof given.style === 'string' && given.style ? { style: given.style } : {}),
+      ...(given.look && typeof given.look === 'object' && !Array.isArray(given.look)
+        ? { look: given.look }
+        : {}),
       contents: Array.isArray(given.contents)
         ? given.contents.filter((c) => c && typeof c === 'object')
         : [],

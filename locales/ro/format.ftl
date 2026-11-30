@@ -2,14 +2,6 @@
 
 ## The kinds of document format, as the formats are grouped by them.
 
-format-kind-own = Ale dumneavoastră
-format-kind-general = Generale
-format-kind-style-guide = Ghiduri de stil
-format-kind-publisher = Edituri
-format-kind-journal = Reviste
-format-kind-fiction = Ficțiune
-format-kind-stage = Scenă și ecran
-format-kind-poetry = Poezie
 
 ## The format editor.
 

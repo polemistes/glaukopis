@@ -2,14 +2,6 @@
 
 ## The kinds of document layout, as the layouts are grouped by them.
 
-format-kind-own = Eigene
-format-kind-general = Allgemein
-format-kind-style-guide = Richtlinien
-format-kind-publisher = Verlage
-format-kind-journal = Zeitschriften
-format-kind-fiction = Belletristik
-format-kind-stage = Bühne und Film
-format-kind-poetry = Lyrik
 
 ## Layouts of the writer's own, kept from the changes of a document.
 

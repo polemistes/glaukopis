@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
    * The last part of Look, Document type (the plan of one form, stage 2):
-   * where the look of the document is taken from, named with where it is
-   * from and never called a layout; and what the document changes, each
-   * with where it was made and Reset. Then, for a type of the writer's own,
+   * *Look as in…*, which takes what another type comes to into the document
+   * as its changes (record 0149); and what the document changes, each with
+   * where it was made and Reset. Then, for a type of the writer's own,
    * what the type is beside its look and its parts: its name and
    * description, the kinds of paragraph and of words it offers first, the
    * kinds of file it is exported as, and a way to delete it; each change
@@ -15,12 +15,12 @@
   import { TARGETS, targetWords } from '$lib/document/templates';
   import { CATALOGUE, GROUPS } from '$lib/editor/kinds';
   import { t } from '$lib/i18n';
-  import { documents, templateName } from '$lib/preview/documents.svelte';
+  import { documents } from '$lib/preview/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import Button from '$lib/ui/Button.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
-  import { formatGroups, layoutName } from './choosing.svelte';
+  import { typeGroups } from './choosing.svelte';
   import { Composition } from './composition.svelte';
   import { changeOwnType } from './to-type';
 
@@ -43,11 +43,11 @@
     changes: LookChange[];
     /** Takes a change of the look away from the element that makes it. */
     onreset: (who: string, path: string) => void;
-    /** Sets where the look is taken from, on the element; nothing for the first choice. */
-    onchoose: (format: string | undefined) => void;
+    /** Takes what another type comes to into the document, as the changes of the element. */
+    onlookas: (type: string) => void;
   }
 
-  let { project, at, target, template, changes, onreset, onchoose }: Props = $props();
+  let { project, at, target, template, changes, onreset, onlookas }: Props = $props();
 
   /** Whether the type is the writer's own, and the application has it: then it is changed here. */
   const ownType = $derived(
@@ -134,30 +134,6 @@
   }
 
   const nameOf = (id: string) => project.node(id)?.title || t('project-untitled');
-  const own = $derived(project.node(target)?.document ?? {});
-  const inherited = $derived(project.documentOf(target));
-  const choice = $derived(documents.choice(inherited.settings, project));
-  const typeName = $derived(templateName(project, choice.template));
-  const nameOfLayout = $derived(layoutName(choice.format));
-
-  /** The element over this one the look is taken from, by name; nothing where it is this one's, or nobody's. */
-  const chosenAbove = $derived.by(() => {
-    if (own.format) return null;
-    const who = inherited.from.get('format');
-    return who && who !== target ? nameOf(who) : null;
-  });
-  /**
-   * The first choice: the look the type brings, or the writer's default, or
-   * what an element over this one chose. A look saved with a type of the
-   * writer's own has the type's name, and is said by that name alone.
-   */
-  const first = $derived.by(() => {
-    if (chosenAbove) return t('look-from-with', { name: chosenAbove, what: nameOfLayout });
-    if (!template?.layout)
-      return t('look-your-default', { name: layoutName(documents.usualFormat()) });
-    const name = layoutName(template.layout);
-    return name === typeName ? name : t('look-from-type', { name, type: typeName });
-  });
 
   // What the document requires otherwise than its type, beside the changes of the look.
   const composition = new Composition(
@@ -185,23 +161,24 @@
 </script>
 
 <label class="row">
-  <span class="what">{t('look-taken-from')}</span>
+  <span class="what">{t('look-as-in')}</span>
   <select
-    value={own.format ?? ''}
-    data-taken-from
-    onchange={(e) => onchoose(e.currentTarget.value || undefined)}
+    value=""
+    data-look-as
+    onchange={(e) => {
+      const id = e.currentTarget.value;
+      e.currentTarget.value = '';
+      if (id) onlookas(id);
+    }}
   >
-    <option value="">{first}</option>
-    {#each formatGroups() as group (group.name)}
+    <option value="">—</option>
+    {#each typeGroups() as group (group.name)}
       <optgroup label={group.name}>
-        {#each group.formats as fm (fm.id)}
-          <option value={fm.id}>{fm.name}</option>
+        {#each group.types as type (type.id)}
+          <option value={type.id}>{type.name}</option>
         {/each}
       </optgroup>
     {/each}
-    {#if own.format && !documents.formatSummary(own.format)}
-      <option value={own.format}>{own.format}</option>
-    {/if}
   </select>
 </label>
 

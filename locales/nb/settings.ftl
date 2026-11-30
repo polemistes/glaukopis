@@ -117,9 +117,6 @@ settings-page-chips-off = Av
 
 settings-default-view = Standardvisning for nye prosjekter
 settings-default-type = Standard dokumenttype
-settings-default-look = Standardutseende
-settings-default-style = Standard referansestil
-settings-default-none = Fra dokumenttypen
 settings-look-chips = Vis merkelapper for utseende i forhåndsvisningen
 
 ## The data folder chosen by the writer (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).

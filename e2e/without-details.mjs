@@ -148,7 +148,7 @@ try {
   const exportWord = (anonymous, name) =>
     app.execAsync(
       `const invoke = window.__TAURI_INTERNALS__.invoke;
-       const format = await invoke('formats_get', { id: (await invoke('formats_list'))[0].id });
+       const format = await invoke('templates_come_to', { id: 'plain' });
        format.title = { ...format.title, anonymous: arguments[1] };
        const t = (text) => ({ kind: 'text', text, marks: {} });
        const document = {

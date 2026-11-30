@@ -1,29 +1,29 @@
-/** Reference styles, document formats and templates, as the interface holds them. */
+/** Reference styles and document types, as the interface holds them (record 0149). */
 
 import {
-  formatsGet,
-  formatsList,
   stylesList,
   toolsInfo,
   type DocumentFormat,
   type DocumentRequest,
   type ElementLook,
-  type FormatSummary,
   type StyleSummary,
   type ToolsInfo,
 } from '$lib/api/documents';
 import {
+  templatesComeTo,
   templatesGet,
   templatesList,
+  templatesPlainChanges,
+  templatesResetPlain,
+  templatesSavePlain,
   type Template,
   type TemplateSummary,
 } from '$lib/api/templates';
 import { composed, type CompositionChanges } from '$lib/document/composition';
 import { has, t } from '$lib/i18n';
-import { laidOver, pathsOf, type LookChanges } from '$lib/look/changes';
+import { countOf, laidOver, pathsOf, type LookChanges } from '$lib/look/changes';
 import { buildDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
-import { defaultSettings } from '$lib/api/system';
 import { settings } from '$lib/state/settings.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { SvelteMap } from 'svelte/reactivity';
@@ -31,25 +31,29 @@ import { SvelteMap } from 'svelte/reactivity';
 /** The template every document has when none is chosen: title page, body, notes, bibliography. */
 export const PLAIN_TEMPLATE = 'plain';
 
-/** What a document uses, by the settings of its element and the writer's usual (ADR 0038). */
+/** The reference style where nothing says one: the plain document's, as it comes with the application. */
+export const FIRST_STYLE = 'chicago-notes-bibliography';
+
+/** What a document uses: its type, and the reference style its look says. */
 export interface Choice {
-  /** The id of the template. */
+  /** The id of the document type. */
   template: string;
   /** The id of the reference style. */
   style: string;
-  /** The id of the format: the layout. */
-  format: string;
 }
 
 class Documents {
   styles = $state.raw<StyleSummary[]>([]);
-  formats = $state.raw<FormatSummary[]>([]);
   templates = $state.raw<TemplateSummary[]>([]);
   tools = $state.raw<ToolsInfo | null>(null);
   loaded = $state(false);
-  /** Rises when a format or a template has been changed: what was made of it is made anew. */
+  /** Rises when a type has been changed: what was made of it is made anew. */
   changed = $state(0);
-  #formats = new SvelteMap<string, DocumentFormat>();
+  /** The writer's changes of the plain document; nothing where there are none. */
+  plainChanges = $state.raw<LookChanges | null>(null);
+  /** What each type the application has comes to, by its id; null for one that could not be worked out. */
+  #comeTo = new SvelteMap<string, DocumentFormat | null>();
+  #working = new Map<string, Promise<DocumentFormat>>();
   /**
    * The templates that have been read, by their ids; null for one that
    * could not be. Reactive, so that what chose by a template not yet read
@@ -67,15 +71,11 @@ class Documents {
 
   async reload() {
     try {
-      const [styles, formats, tools] = await Promise.all([
-        stylesList(),
-        formatsList(),
-        toolsInfo(),
-      ]);
+      const [styles, tools] = await Promise.all([stylesList(), toolsInfo()]);
       this.styles = styles;
-      this.formats = formats;
       this.tools = tools;
-      this.#formats.clear();
+      this.#comeTo.clear();
+      this.#copies.clear();
       this.#templates.clear();
       this.loaded = true;
     } catch (error) {
@@ -85,9 +85,43 @@ class Documents {
     }
     // The templates apart: a document is made without them where they cannot be read.
     try {
-      this.templates = await templatesList();
+      const [templates, plain] = await Promise.all([templatesList(), templatesPlainChanges()]);
+      this.templates = templates;
+      this.plainChanges = plain && countOf(plain) ? plain : null;
     } catch (error) {
       notifyError(t('preview-reading-failed'), error);
+    }
+  }
+
+  /**
+   * Keeps the writer's changes of the plain document, in place of those
+   * before, and works every type out anew: they follow it.
+   */
+  async savePlain(look: LookChanges) {
+    await templatesSavePlain(look);
+    this.changed++;
+    await this.reload();
+  }
+
+  /** Takes the writer's changes of the plain document away. */
+  async resetPlain() {
+    await templatesResetPlain();
+    this.changed++;
+    await this.reload();
+  }
+
+  /**
+   * Keeps a copy of a type of the writer's own in the project, with those
+   * of their own it is based on, so that a shared project and a file carry
+   * the whole chain (record 0149). One that came with the application is
+   * on every computer already.
+   */
+  async keepType(project: Project, id: string) {
+    let at: string | undefined = id;
+    for (let depth = 0; at && depth < 8 && this.templateSummary(at)?.own; depth++) {
+      const type: Template = $state.snapshot(await this.templateOf(at)) as Template;
+      project.keepTemplate(type);
+      at = type.basedOn;
     }
   }
 
@@ -103,87 +137,130 @@ class Documents {
     return this.styles.find((s) => s.id === id);
   }
 
-  formatSummary(id: string | undefined): FormatSummary | undefined {
-    return this.formats.find((f) => f.id === id);
+  /** What a type the application has comes to, worked out by the core once and kept. */
+  comeTo(id: string): Promise<DocumentFormat> {
+    const known = this.#comeTo.get(id);
+    if (known) return Promise.resolve(known);
+    let working = this.#working.get(id);
+    if (!working) {
+      working = templatesComeTo(id).then(
+        (format) => {
+          this.#comeTo.set(id, format);
+          this.#working.delete(id);
+          return format;
+        },
+        (error) => {
+          this.#comeTo.set(id, null);
+          this.#working.delete(id);
+          throw error;
+        },
+      );
+      this.#working.set(id, working);
+    }
+    return working;
   }
 
-  async format(id: string): Promise<DocumentFormat> {
-    const known = this.#formats.get(id);
-    if (known) return known;
-    const format = await formatsGet(id);
-    this.#formats.set(id, format);
+  /** The same, as worked out already, reactive; asked for where it has not been, and nothing until then. */
+  comeToCached(id: string): DocumentFormat | undefined {
+    const known = this.#comeTo.get(id);
+    if (known === undefined) queueMicrotask(() => this.comeTo(id).catch(() => {}));
+    return known ?? undefined;
+  }
+
+  /** Whether what a type comes to is the core's to work out: the application has it, or nothing else has. */
+  #theCores(project: Project | null | undefined, id: string, depth: number): boolean {
+    return !this.loaded || !!this.templateSummary(id) || !project?.templateCopy(id) || depth > 8;
+  }
+
+  /**
+   * What a type comes to for a document of a project: the application's
+   * where it has the type, else the project's copy laid over what its base
+   * comes to, down the chain; a type found nowhere is the plain document.
+   */
+  async typeFormat(
+    project: Project | null | undefined,
+    id: string,
+    depth = 0,
+  ): Promise<DocumentFormat> {
+    await this.load();
+    if (this.#theCores(project, id, depth)) {
+      // A type the core does not have is the plain document.
+      return this.comeTo(id).catch(() => this.comeTo(PLAIN_TEMPLATE));
+    }
+    const copy = project!.templateCopy(id)!;
+    const base = await this.typeFormat(project, copy.basedOn || PLAIN_TEMPLATE, depth + 1);
+    return { ...laidOver(base, copy.look), id: copy.id, name: copy.name };
+  }
+
+  /** The same, as worked out already: reactive; nothing until what it is made of has arrived. */
+  typeFormatCached(
+    project: Project | null | undefined,
+    id: string,
+    depth = 0,
+  ): DocumentFormat | undefined {
+    if (this.#theCores(project, id, depth)) {
+      // A type the core does not have is the plain document.
+      return this.#comeTo.get(id) === null
+        ? this.comeToCached(PLAIN_TEMPLATE)
+        : this.comeToCached(id);
+    }
+    const copy = project!.templateCopy(id)!;
+    const base = this.typeFormatCached(project, copy.basedOn || PLAIN_TEMPLATE, depth + 1);
+    if (!base) return undefined;
+    const key = `${id}\n${JSON.stringify(copy.look ?? null)}`;
+    const kept = this.#copies.get(key);
+    if (kept && kept.base === base) return kept.format;
+    const format = { ...laidOver(base, copy.look), id: copy.id, name: copy.name };
+    this.#copies.set(key, { base, format });
     return format;
   }
 
-  forgetFormat(id: string) {
+  /** What `typeFormatCached` made of a project's copy, so that the same is the same object. */
+  #copies = new Map<string, { base: DocumentFormat; format: DocumentFormat }>();
+
+  /** Forgets what every type came to: one was changed, and those based on it with it. */
+  forgetLooks() {
     this.changed++;
-    this.#formats.delete(id);
+    this.#comeTo.clear();
+    this.#copies.clear();
   }
 
   /**
-   * A format as read already, reactive; one not read yet is asked for, and
-   * what derives from this is made again when it arrives. Nothing until then.
-   */
-  formatCached(id: string): DocumentFormat | undefined {
-    const known = this.#formats.get(id);
-    if (known === undefined) queueMicrotask(() => this.format(id).catch(() => {}));
-    return known;
-  }
-
-  /**
-   * The layout of an element's document as it is to be used (ADR 0042): the
-   * layout chosen, with the document's changes laid over it, and whether the
-   * lines of the page are numbered where the document says so.
+   * The look of an element's document as it is to be used (ADR 0042): what
+   * its type comes to, with the document's changes laid over it, and
+   * whether the lines of the page are numbered where the document says so.
    */
   async formatFor(project: Project, at: string): Promise<DocumentFormat> {
     const { settings } = project.documentOf(at);
-    const choice = this.choice(settings, project);
-    const layout = $state.snapshot(await this.format(choice.format)) as DocumentFormat;
-    const type = await this.templateOf(choice.template).catch(() => undefined);
-    const brings = type ?? project.templateCopy(choice.template);
-    return this.#laid(layout, project, at, settings.lineNumbers, brings?.look);
+    const type = await this.typeFormat(project, this.choice(settings, project).template);
+    return this.#laid($state.snapshot(type) as DocumentFormat, project, at, settings.lineNumbers);
   }
 
-  /** The same, as read already: reactive in the changes; nothing until the layout has arrived. */
+  /** The same, as read already: reactive in the changes; nothing until the type has been worked out. */
   formatForCached(project: Project, at: string): DocumentFormat | undefined {
     const { settings } = project.documentOf(at);
-    const choice = this.choice(settings, project);
-    const layout = this.formatCached(choice.format);
-    if (!layout) return undefined;
-    const look = (this.templateCached(choice.template) ?? project.templateCopy(choice.template))
-      ?.look;
-    const key = `${layout.id}\n${this.changed}\n${settings.lineNumbers}\n${JSON.stringify(look ?? null)}\n${JSON.stringify(project.lookOf(at).changes)}`;
+    const type = this.typeFormatCached(project, this.choice(settings, project).template);
+    if (!type) return undefined;
+    const key = `${type.id}\n${this.changed}\n${settings.lineNumbers}\n${JSON.stringify(project.lookOf(at).changes)}`;
     const kept = this.#laidOut.get(key);
-    if (kept && kept.layout === layout) return kept.format;
+    if (kept && kept.type === type) return kept.format;
     const format = this.#laid(
-      $state.snapshot(layout) as DocumentFormat,
+      $state.snapshot(type) as DocumentFormat,
       project,
       at,
       settings.lineNumbers,
-      look,
     );
     if (this.#laidOut.size > 32) this.#laidOut.clear();
-    this.#laidOut.set(key, { layout, format });
+    this.#laidOut.set(key, { type, format });
     return format;
   }
 
   /** What `formatForCached` has made, by what it was made of, so that the same is the same object. */
-  #laidOut = new Map<string, { layout: DocumentFormat; format: DocumentFormat }>();
+  #laidOut = new Map<string, { type: DocumentFormat; format: DocumentFormat }>();
 
-  /**
-   * The layout with what the document's type sets in Look laid over it
-   * (a thesis numbers its pictures, record 0133), and the document's own
-   * changes over both.
-   */
-  #laid(
-    layout: DocumentFormat,
-    project: Project,
-    at: string,
-    lineNumbers: boolean | undefined,
-    typeLook?: LookChanges,
-  ) {
-    const typed = typeLook ? laidOver(layout, typeLook) : layout;
-    const format = laidOver(typed, project.lookOf(at).changes);
+  /** What the type comes to with the document's own changes over it. */
+  #laid(type: DocumentFormat, project: Project, at: string, lineNumbers: boolean | undefined) {
+    const format = laidOver(type, project.lookOf(at).changes);
     if (lineNumbers !== undefined) format.lineNumbers = lineNumbers;
     return format;
   }
@@ -228,65 +305,46 @@ class Documents {
   }
 
   forgetTemplate(id: string) {
-    this.changed++;
     this.#templates.delete(id);
+    this.forgetLooks();
   }
 
   /**
-   * The template, style and format a document uses: the template its
-   * element says, or the writer's usual; the format its element says, else
-   * what the template brings, else the writer's usual; the style its
-   * element says, else what the template brings, else what the layout
-   * brings (a publisher's layout goes with its style), else the writer's
-   * usual. The template and the layout are read if they have not been, and
-   * the choice made again when they arrive; where the application lacks
-   * the template, the project's copy says what it brings. Where the
-   * settings say none for a usual, a new document is of the plain type,
-   * and the layout and the style are those of a fresh installation.
+   * The type and the reference style a document uses: the type its element
+   * says, or the writer's usual, or the plain document; the style its look
+   * says at `at`, the document's changes over what the type comes to, or
+   * where no element is given what the type comes to. The type is worked
+   * out if it has not been, and the choice made again when it arrives.
    */
-  choice(
-    document: { template?: string; style?: string; format?: string },
-    project?: Project | null,
-  ): Choice {
+  choice(document: { template?: string }, project?: Project | null, at?: string): Choice {
     const template = document.template || settings.value.defaultTemplate || PLAIN_TEMPLATE;
-    const brings = this.templateCached(template) ?? project?.templateCopy(template);
-    const format = document.format || brings?.layout || this.usualFormat();
-    const layoutBrings = this.formatCached(format)?.style;
-    return {
-      template,
-      style:
-        document.style ||
-        brings?.style ||
-        (layoutBrings && this.style(layoutBrings) ? layoutBrings : '') ||
-        settings.value.defaultStyle ||
-        defaultSettings.defaultStyle,
-      format,
-    };
+    const changed = project && at ? project.lookOf(at).changes.style : undefined;
+    const style =
+      (typeof changed === 'string' && changed) ||
+      this.typeFormatCached(project, template)?.style ||
+      FIRST_STYLE;
+    return { template, style };
   }
 
   /**
-   * The same choice, made once the template and the layout it is made by
-   * have been read: for what is done once, as a copy is, and cannot be done
-   * again when they arrive.
+   * The same choice, made once the type has been worked out: for what is
+   * done once, as a copy is, and cannot be done again when it arrives.
    */
   async choiceRead(
-    document: { template?: string; style?: string; format?: string },
+    document: { template?: string },
     project?: Project | null,
+    at?: string,
   ): Promise<Choice> {
     await this.load();
-    await this.templateOf(this.choice(document, project).template).catch(() => {});
-    await this.format(this.choice(document, project).format).catch(() => {});
-    return this.choice(document, project);
+    const { template } = this.choice(document, project, at);
+    await this.typeFormat(project, template).catch(() => {});
+    return this.choice(document, project, at);
   }
 
-  /** The layout of a document whose type brings none: the writer's usual, or a fresh installation's where the settings say none. */
-  usualFormat(): string {
-    return settings.value.defaultFormat || defaultSettings.defaultFormat;
-  }
-
-  /** Whether the writer has chosen a usual layout or style in the settings, rather than none. */
-  chosenUsual(which: 'format' | 'style'): boolean {
-    return !!(which === 'format' ? settings.value.defaultFormat : settings.value.defaultStyle);
+  /** The reference style of the plain document, with the writer's changes of it: what references are copied in. */
+  async plainStyle(): Promise<string> {
+    await this.load();
+    return (await this.comeTo(PLAIN_TEMPLATE).catch(() => null))?.style || FIRST_STYLE;
   }
 }
 
@@ -390,7 +448,7 @@ export async function looksWithin(project: Project, at: string): Promise<Element
     if (id === at) continue;
     const own = project.nodes.get(id)?.document;
     if (!own) continue;
-    if (!pathsOf(own.look).length && !own.format && own.lineNumbers === undefined) continue;
+    if (!pathsOf(own.look).length && own.lineNumbers === undefined) continue;
     out.push({ element: id, format: await documents.formatFor(project, id) });
   }
   return out;
@@ -404,13 +462,11 @@ export async function documentRequest(
   const { settings } = project.documentOf(at);
   // As it is to be used, with the document's changes: a copy of its own, made of plain data.
   const template = await templateUsed(project, at);
-  // The choice again, with the template read: it may bring the style or the format.
-  const choice = documents.choice(settings, project);
   const format = await documents.formatFor(project, at);
   const looks = await looksWithin(project, at);
   return {
     document: { ...buildDocument(project, at), ...(looks.length ? { looks } : {}) },
-    style: choice.style,
+    style: format.style || FIRST_STYLE,
     format,
     template,
     output: 'document',
@@ -429,17 +485,3 @@ const styleKinds: Record<string, () => string> = {
 
 /** A kind of reference style in words, in the language of the interface; nothing for one not known. */
 export const kindWords = (kind: string): string | undefined => styleKinds[kind]?.();
-
-const formatKinds: Record<string, () => string> = {
-  own: () => t('format-kind-own'),
-  general: () => t('format-kind-general'),
-  'style-guide': () => t('format-kind-style-guide'),
-  publisher: () => t('format-kind-publisher'),
-  journal: () => t('format-kind-journal'),
-  fiction: () => t('format-kind-fiction'),
-  stage: () => t('format-kind-stage'),
-  poetry: () => t('format-kind-poetry'),
-};
-
-/** A kind of document format in words, in the language of the interface. */
-export const formatKindWords = (kind: string): string | undefined => formatKinds[kind]?.();

@@ -5,7 +5,7 @@ import { Project } from '$lib/project/model/project.svelte';
 import type { Block } from '$lib/project/model/text';
 import { PROJECT } from '$lib/project/model/types';
 import { checklist, lettersALine, quotationsIn } from './checklist';
-import manuscriptFile from '../../../resources/formats/manuscript.json';
+import { format as manuscriptFile } from '$lib/api/contract.generated';
 
 /** The general manuscript layout, as the document uses it, with what is said of quotations. */
 function layout(

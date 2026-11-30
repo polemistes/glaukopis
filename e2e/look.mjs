@@ -156,16 +156,12 @@ try {
   );
   await app.lookEverything(true);
   check(
-    'where the look is taken from and the reference style are chosen in Look, the style under the notes, the look under Document type',
-    (await app.lookChosen('Look taken from')) === '' &&
-      (await app.lookChosen('Reference style')) === '' &&
+    'the reference style is a row of Look under the notes, the plain document’s, and Look as in… stands under Document type, choosing nothing',
+    (await app.lookChosen('Reference style')) === 'chicago-notes-bibliography' &&
+      (await app.lookChosen('Look as in…')) === '' &&
       (await app.exists('.side .look .part[data-part="notes"] [data-style-row]')) &&
-      (await app.exists('.side .look .part[data-part="document-type"] select[data-taken-from]')),
-  );
-  check(
-    'the first choice of the look names it with where it is from: the plain page, which a new document has',
-    (await app.exec(`return document.querySelector('.side .look select[data-taken-from] option')?.textContent.trim()`)) === 'Plain, your default',
-    await app.exec(`return document.querySelector('.side .look select[data-taken-from] option')?.textContent.trim()`),
+      (await app.exists('.side .look .part[data-part="document-type"] select[data-look-as]')),
+    await app.lookChosen('Reference style'),
   );
   await app.screenshot('look-1-panel');
   await app.lookEverything(false);
@@ -299,13 +295,11 @@ try {
   top = await app.lookTop();
   const mineType = join(app.dataDir, 'templates', 'mine.json');
   const keptType = existsSync(mineType) ? JSON.parse(readFileSync(mineType, 'utf8')) : null;
-  const pagesOf = keptType?.layout ? join(app.dataDir, 'formats', `${keptType.layout}.json`) : '';
-  const kept = pagesOf && existsSync(pagesOf) ? JSON.parse(readFileSync(pagesOf, 'utf8')) : null;
   check(
-    'the changes are saved in a document type of one’s own, made from the plain document, its pages based on the look it had',
-    keptType?.group === 'own' && keptType?.basedOn === 'plain' &&
-      kept?.kinds?.quote?.italic === true && kept?.basedOn === 'reading' && kept?.kind === 'own',
-    JSON.stringify({ type: keptType?.layout, quote: kept?.kinds?.quote }),
+    'the changes are saved in a document type of one’s own, made from the plain document, its look what it has otherwise (record 0149)',
+    keptType?.group === 'own' && keptType?.basedOn === 'plain' && keptType?.look?.kinds?.quote?.italic === true &&
+      !('layout' in keptType) && !existsSync(join(app.dataDir, 'formats')),
+    JSON.stringify({ look: keptType?.look }),
   );
   check('which the document has, with no changes of its own', top.what === 'Mine' && top.changes === 0, JSON.stringify(top));
   check('Look names it as what the document is', (await app.whatIs()) === 'Mine', await app.whatIs());

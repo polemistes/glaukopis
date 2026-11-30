@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { FormatSummary, StyleSummary } from '$lib/api/documents';
+import type { StyleSummary } from '$lib/api/documents';
+import type { TemplateGroup, TemplateSummary } from '$lib/api/templates';
 import { documents } from '$lib/preview/documents.svelte';
-import { formatGroups, layoutName, styleGroups, styleName } from './choosing.svelte';
+import { styleGroups, styleName, typeGroups } from './choosing.svelte';
 
 const style = (id: string, kind: string): StyleSummary => ({
   id,
@@ -10,28 +11,32 @@ const style = (id: string, kind: string): StyleSummary => ({
   own: false,
   bibliography: true,
 });
-const layout = (id: string, kind: FormatSummary['kind']): FormatSummary => ({
+const type = (id: string, group: TemplateGroup): TemplateSummary => ({
   id,
-  name: `Layout ${id}`,
-  kind,
+  name: `Type ${id}`,
+  group,
   description: '',
-  own: false,
+  own: group === 'own',
   confidence: '',
   checked: '',
-  paper: 'a4',
-  width: '21cm',
-  height: '29.7cm',
-  font: 'Times New Roman',
-  size: 12,
-  lineSpacing: 2,
+  pages: {
+    paper: 'a4',
+    width: '21cm',
+    height: '29.7cm',
+    font: 'Times New Roman',
+    size: 12,
+    lineSpacing: 2,
+  },
+  contents: [],
+  requirements: { words: null, abstractWords: null, keywords: null, anonymous: false, note: '' },
 });
 
 afterEach(() => {
   documents.styles = [];
-  documents.formats = [];
+  documents.templates = [];
 });
 
-describe('the layouts and styles offered', () => {
+describe('the types and styles offered', () => {
   it('group the styles by how they cite, in one order whatever order they came in', () => {
     documents.styles = [
       style('odd', ''),
@@ -44,25 +49,23 @@ describe('the layouts and styles offered', () => {
     expect(kinds).toEqual([['chicago'], ['apa'], ['ieee'], ['mla'], ['odd']]);
   });
 
-  it('group the layouts by what they are for, the own first, leaving out empty groups', () => {
-    documents.formats = [
-      layout('novel', 'fiction'),
-      layout('mine', 'own'),
-      layout('a4', 'general'),
+  it('group the types by what they are for, the own first, leaving out empty groups', () => {
+    documents.templates = [
+      type('novel-x', 'fiction'),
+      type('mine', 'own'),
+      type('a-journal', 'journal'),
+      type('plain-x', 'plain'),
     ];
-    expect(formatGroups().map((g) => g.formats.map((f) => f.id))).toEqual([
+    expect(typeGroups().map((g) => g.types.map((f) => f.id))).toEqual([
       ['mine'],
-      ['a4'],
-      ['novel'],
+      ['plain-x'],
+      ['novel-x'],
+      ['a-journal'],
     ]);
   });
 
-  it('name a layout and a style, or give the id of one not known', () => {
-    documents.formats = [layout('a4', 'general')];
+  it('name a style, or give the id of one not known', () => {
     documents.styles = [style('apa', 'author-date')];
-    expect(layoutName('a4')).toBe('Layout a4');
-    expect(layoutName('gone')).toBe('gone');
-    expect(layoutName(undefined)).toBe('');
     expect(styleName('apa')).toBe('APA');
     expect(styleName('gone')).toBe('gone');
   });

@@ -292,7 +292,7 @@ try {
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-out-'));
   const made = await app.execAsync(
     `const invoke = window.__TAURI_INTERNALS__.invoke;
-     const format = await invoke('formats_get', { id: 'manuscript' });
+     const format = await invoke('templates_come_to', { id: 'manuscript' });
      const t = (text, marks = {}) => ({ kind: 'text', text, marks });
      const document = {
        title: [t('Longing')], authors: [], keywords: [], references: [], language: 'en-US',

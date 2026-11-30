@@ -56,7 +56,7 @@
   const own = $derived(node?.document ?? {});
   /** What is said of the element with what it inherits, and which element says each thing. */
   const inherited = $derived(project.documentOf(at));
-  const choice = $derived(documents.choice(inherited.settings, project));
+  const choice = $derived(documents.choice(inherited.settings, project, at));
 
   $effect(() => {
     documents.load();
@@ -68,23 +68,8 @@
    * requires. Nothing until it has been read.
    */
   const template = $derived(templateUsedCached(project, at) ?? null);
-  /** The layout in use, whole. */
-  let format = $state.raw<DocumentFormat | null>(null);
-  $effect(() => {
-    const id = choice.format;
-    void documents.changed;
-    untrack(() =>
-      documents
-        .format(id)
-        .then((loaded) => {
-          if (id === choice.format) format = loaded;
-        })
-        .catch((error) => {
-          console.error(`the layout ${id} could not be read for the document window`, error);
-          if (id === choice.format) format = null;
-        }),
-    );
-  });
+  /** What the type comes to, whole; nothing until it has been worked out. */
+  const format = $derived(documents.typeFormatCached(project, choice.template) ?? null);
 
   /**
    * The name of the element over this one that a setting is taken from;
@@ -217,7 +202,7 @@
 
   // ---- the checklist ----
 
-  /** The layout as the document uses it, with its changes: what the checklist judges the front page and the quotations by. */
+  /** The look as the document uses it, with its changes: what the checklist judges the front page and the quotations by. */
   const used = $derived(format ? laidOver(format, project.lookOf(at).changes) : null);
   /** Whether the reference style of the document lists the works cited: one that has all in its notes asks for no bibliography. */
   const listsWorks = $derived(documents.style(choice.style)?.bibliography ?? true);

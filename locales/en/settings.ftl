@@ -132,10 +132,6 @@ settings-page-chips-off = Off
 # Whether a new project opens in its diagram or in its text; the choices are the names of the two views.
 settings-default-view = Default view for new projects
 settings-default-type = Default document type
-settings-default-look = Default look
-settings-default-style = Default citation style
-# The first choice of each of the three defaults: none, so that a new document is of the plain type, and the type's look and style hold.
-settings-default-none = From the document type
 # Whether a line of the preview, pressed, shows a chip at the edge of the page that says what it is and opens Look at it.
 settings-look-chips = Display look chips in the preview window
 

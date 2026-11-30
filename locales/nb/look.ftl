@@ -51,12 +51,6 @@ look-contents-limit-abstract-words = Ord i sammendraget, høyst
 look-contents-limit-keywords = Nøkkelord, høyst
 look-contents-requirements-note = Hva grensene teller: { $note }
 
-# Utseendet eller referansestilen et dokument har der typen ikke har noen: den fra innstillingene, med navn.
-look-your-default = { $name }, din standard
-# Det første valget av utseende eller stil: det dokumenttypen har med seg, og typen, med navn.
-look-from-type = { $name }, fra { $type }
-# Det første valget der et element over dette har valgt: det det valgte, og elementet.
-look-from-with = { $what }, fra { $name }
 look-style = Referansestil
 look-style-change = Endre denne referansestilen …
 
@@ -99,7 +93,8 @@ look-type-name = Navnet på dokumenttypen
 look-editing = Redigerer dokumenttypen «{ $name }»
 look-done = Ferdig
 look-section-document-type = Dokumenttype
-look-taken-from = Utseende hentet fra
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = Utseende som i…
 look-changed-list = Endret i dette dokumentet
 
 look-type-field-name = Navn

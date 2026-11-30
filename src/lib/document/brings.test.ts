@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { FormatSummary } from '$lib/api/documents';
-import type { Requirements } from '$lib/api/templates';
+import type { Requirements, TemplatePages } from '$lib/api/templates';
 import { limitsBrought, pagesBrought, partsBrought } from './brings';
 
-const layout = (over: Partial<FormatSummary> = {}): FormatSummary => ({
-  id: 'manuscript',
-  name: 'Manuscript',
-  kind: 'general',
-  description: '',
-  own: false,
-  confidence: '',
-  checked: '',
+const layout = (over: Partial<TemplatePages> = {}): TemplatePages => ({
   paper: 'a4',
   width: '21cm',
   height: '29.7cm',

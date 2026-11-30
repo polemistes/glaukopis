@@ -16,16 +16,7 @@
   import { judge, STARTS } from '$lib/theme/own';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { open as chooseFile } from '@tauri-apps/plugin-dialog';
-  import {
-    fontsList,
-    formatsList,
-    openPath,
-    stylesList,
-    toolsInfo,
-    type FormatSummary,
-    type StyleSummary,
-    type ToolsInfo,
-  } from '$lib/api/documents';
+  import { fontsList, openPath, toolsInfo, type ToolsInfo } from '$lib/api/documents';
   import { templatesList, type TemplateSummary } from '$lib/api/templates';
   import { templateGroupWords, TEMPLATE_GROUPS } from '$lib/document/templates';
   import { calledName } from '$lib/preview/documents.svelte';
@@ -63,8 +54,6 @@
 
   let system = $state<SystemInfo | null>(null);
   let tools = $state<ToolsInfo | null>(null);
-  let styles = $state.raw<StyleSummary[]>([]);
-  let formats = $state.raw<FormatSummary[]>([]);
   let templates = $state.raw<TemplateSummary[]>([]);
   let looking = $state(false);
   let fonts = $state.raw<string[]>([]);
@@ -121,11 +110,9 @@
       .then((list) => (fonts = list))
       .catch((error) => notifyError(t('settings-error-fonts'), error));
     try {
-      [system, tools, styles, formats, templates] = await Promise.all([
+      [system, tools, templates] = await Promise.all([
         systemInfo(),
         toolsInfo(),
-        stylesList(),
-        formatsList(),
         // The core always has its list; that it could not be had is said,
         // and the rest of the settings shown without the chooser of templates.
         templatesList().catch((error) => {
@@ -210,16 +197,6 @@
     ...TEXT_LANGUAGES.map((tag) => ({ value: tag, label: languageName(tag) })),
   ]);
 
-  const styleOptions = $derived(
-    [...styles]
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .map((s) => ({ value: s.id, label: s.title })),
-  );
-  const formatOptions = $derived(
-    [...formats]
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((f) => ({ value: f.id, label: f.name })),
-  );
   /** The templates in their groups, as the chooser of the document settings has them. */
   const templateOptions = $derived(
     TEMPLATE_GROUPS.flatMap((group) =>
@@ -229,12 +206,6 @@
         .sort((a, b) => a.label.localeCompare(b.label)),
     ),
   );
-  /**
-   * The first choice of the three defaults of new documents: none, so that
-   * a new document is of the plain type, and the type's own look and style,
-   * or the core's, hold.
-   */
-  const none = $derived({ value: '', label: t('settings-default-none') });
 
   /** How far along a slider a value lies, from 0 to 1. */
   const along = (value: number, min: number, max: number) =>
@@ -440,29 +411,13 @@
           onchange={(view: 'diagram' | 'text') => settings.set('newProjectView', view)}
         />
       </div>
-      <div class="pair three">
+      <div class="pair">
         {#if templateOptions.length}
           <Select
-            value={settings.value.defaultTemplate}
+            value={settings.value.defaultTemplate || 'plain'}
             label={t('settings-default-type')}
-            options={[none, ...templateOptions]}
+            options={templateOptions}
             onchange={(id) => settings.set('defaultTemplate', id)}
-          />
-        {/if}
-        {#if formatOptions.length}
-          <Select
-            value={settings.value.defaultFormat}
-            label={t('settings-default-look')}
-            options={[none, ...formatOptions]}
-            onchange={(id) => settings.set('defaultFormat', id)}
-          />
-        {/if}
-        {#if styleOptions.length}
-          <Select
-            value={settings.value.defaultStyle}
-            label={t('settings-default-style')}
-            options={[none, ...styleOptions]}
-            onchange={(id) => settings.set('defaultStyle', id)}
           />
         {/if}
       </div>
@@ -828,9 +783,6 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-  }
-  .pair.three {
-    grid-template-columns: 1fr 1fr 1fr;
   }
   .size {
     display: flex;

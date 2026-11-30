@@ -367,8 +367,6 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
     ['DATE', d.date !== undefined ? propertyText(d.date) : undefined],
     ['KEYWORDS', d.keywords?.length ? listText(d.keywords) : undefined],
     ['TEMPLATE', d.template !== undefined ? propertyText(d.template) : undefined],
-    ['LAYOUT', d.format !== undefined ? propertyText(d.format) : undefined],
-    ['STYLE', d.style !== undefined ? propertyText(d.style) : undefined],
     ['LANGUAGE', d.language !== undefined ? propertyText(d.language) : undefined],
     [
       'IDENTIFIERS',
@@ -516,12 +514,6 @@ export function readProperties(lines: string[]): ReadProperties {
         break;
       case 'TEMPLATE':
         d.template = v;
-        break;
-      case 'LAYOUT':
-        d.format = v;
-        break;
-      case 'STYLE':
-        d.style = v;
         break;
       case 'LANGUAGE':
         d.language = v;

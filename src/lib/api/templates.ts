@@ -4,7 +4,7 @@
  */
 
 import { call } from './backend';
-import type { Align } from './documents';
+import type { Align, DocumentFormat } from './documents';
 import type { LookChanges } from '$lib/look/changes';
 
 export type TemplateGroup =
@@ -53,10 +53,22 @@ export interface Output {
   /** Nothing for the document itself, which is named by the interface. */
   name?: string;
   targets: OutputTarget[];
-  /** A layout of its own; nothing for the document's. */
-  layout?: string;
   /** The places it prints: nothing for front, body and back. */
   places?: PartPlace[];
+}
+
+/** What a list says of the pages of a type, from what it comes to. */
+export interface TemplatePages {
+  /** The paper: a4, letter, a5, b5, legal, or custom, with its width and height. */
+  paper: string;
+  width: string;
+  height: string;
+  /** The font of the text, and its size in points. */
+  font: string;
+  size: number;
+  lineSpacing: number;
+  /** The reference style, by id. */
+  style?: string;
 }
 
 export interface TemplateSummary {
@@ -69,9 +81,8 @@ export interface TemplateSummary {
   checked: string;
   /** What it was made from: the template it is based on. */
   basedOn?: string;
-  /** What it brings, for a list to say of each: its layout and its reference style, nothing for the writer's usual. */
-  layout?: string;
-  style?: string;
+  /** What it brings, for a list to say of each: its pages, as what it comes to has them. */
+  pages: TemplatePages;
   /** Its parts in their order. */
   contents: ContentsItem[];
   requirements: Requirements;
@@ -86,11 +97,11 @@ export interface Template {
   source?: { name: string; url: string; checked: string; confidence: string; notes: string };
   /** What it was made from. */
   basedOn?: string;
-  /** The layout (format) it brings; nothing for the writer's usual. */
-  layout?: string;
-  /** The reference style it brings; nothing for the writer's usual. */
-  style?: string;
-  /** What it sets in Look over the layout, as a document's own changes are kept: a thesis numbers its pictures (record 0133). */
+  /**
+   * How it looks otherwise than its base, as a document's own changes are
+   * kept, the reference style (`style`) among them (record 0149); the plain
+   * document says everything. Never filled in from the base.
+   */
   look?: LookChanges;
   contents: ContentsItem[];
   /** The kinds of elements it puts in hand, by catalogue id. */
@@ -144,3 +155,12 @@ export const templatesList = () => call<TemplateSummary[]>('templates_list');
 export const templatesGet = (id: string) => call<Template>('templates_get', { id });
 export const templatesSave = (template: Template) => call<Template>('templates_save', { template });
 export const templatesDelete = (id: string) => call<void>('templates_delete', { id });
+/** What a type comes to: the plain document's look with every look down to it laid over each other. */
+export const templatesComeTo = (id: string) => call<DocumentFormat>('templates_come_to', { id });
+/** The writer's changes of the plain document; nothing where there are none. */
+export const templatesPlainChanges = () => call<LookChanges | null>('templates_plain_changes');
+/** Keeps the writer's changes of the plain document, in place of those before; none take them away. */
+export const templatesSavePlain = (look: LookChanges) =>
+  call<void>('templates_save_plain', { look });
+/** Takes the writer's changes of the plain document away. */
+export const templatesResetPlain = () => call<void>('templates_reset_plain');

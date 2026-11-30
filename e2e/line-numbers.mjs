@@ -489,7 +489,7 @@ try {
   const made = await app
     .execAsync(
       `const invoke = window.__TAURI_INTERNALS__.invoke;
-       const format = await invoke('formats_get', { id: 'manuscript' });
+       const format = await invoke('templates_come_to', { id: 'manuscript' });
        format.text.refmarks = 'margin';
        const t = (text) => ({ kind: 'text', text, marks: {} });
        const document = {

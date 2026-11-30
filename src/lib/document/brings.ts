@@ -1,13 +1,12 @@
 /**
  * What a document type brings, to be seen at a glance: its parts in their
  * order, how its pages are set and how it cites, and what it requires.
- * Worked out from the type itself and its layout, in the language of the
+ * Worked out from the type itself and what it comes to, in the language of the
  * interface, so that it is true of every type, a writer's own too, and
  * nothing is described that has to be kept true by hand.
  */
 
-import type { FormatSummary } from '$lib/api/documents';
-import type { ContentsItem, Requirements } from '$lib/api/templates';
+import type { ContentsItem, Requirements, TemplatePages } from '$lib/api/templates';
 import { languages, t } from '$lib/i18n';
 import { paperName } from '$lib/look/papers';
 import { PARTS } from '$lib/project/parts';
@@ -30,11 +29,11 @@ export function partsBrought(contents: readonly ContentsItem[]): string {
 }
 
 /**
- * How the pages of a layout are set, as far as a glance takes in: the
+ * How the pages of a type are set, as far as a glance takes in: the
  * paper, the font with its size, and the line spacing; and after them the
  * reference style, where one is named.
  */
-export function pagesBrought(layout: FormatSummary | undefined, style = ''): string {
+export function pagesBrought(layout: TemplatePages | undefined, style = ''): string {
   const out: string[] = [];
   if (layout) {
     out.push(paperName(layout.paper) ?? `${layout.width} × ${layout.height}`);

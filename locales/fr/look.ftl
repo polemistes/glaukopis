@@ -59,12 +59,6 @@ look-contents-limit-keywords = Mots-clés, au plus
 # What the limits count, as what the document is says it.
 look-contents-requirements-note = Ce que comptent les limites : { $note }
 
-# The look or the reference style a document has where its type brings none: the one from the settings, by its name.
-look-your-default = { $name }, votre choix habituel
-# The first choice of a look or a reference style: what the document type brings, by its name, and the type by its name.
-look-from-type = { $name }, de « { $type } »
-# The first choice where an element over this one has chosen: what it chose, and the element.
-look-from-with = { $what }, de « { $name } »
 look-style = Style de référence
 look-style-change = Modifier ce style de référence…
 
@@ -114,8 +108,6 @@ look-type-name = Nom du type de document
 look-editing = Modification du type de document « { $name } »
 look-done = Terminé
 look-section-document-type = Type de document
-# Where the look of the document is taken from: the type, the writer's default, or another document type's look.
-look-taken-from = Aspect repris de
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = Modifié dans ce document
 

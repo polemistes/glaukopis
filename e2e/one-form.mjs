@@ -126,16 +126,15 @@ try {
   await sleep(1500);
   top = await app.lookTop();
   const book = kept('templates', 'gentium-book');
-  const pages = book?.layout ? kept('formats', book.layout) : null;
   check(
-    'the type is made of the plain document, with the font in pages of its own and the parts the document has, the title page and the text',
+    'the type is made of the plain document, with the font in what it has otherwise and the parts the document has, the title page and the text',
     book?.group === 'own' &&
       book?.basedOn === 'plain' &&
-      pages?.font?.family === 'Gentium Plus' &&
-      pages?.kind === 'own' &&
+      book?.look?.font?.family === 'Gentium Plus' &&
+      !('layout' in book) &&
       book.contents.some((c) => c.part === 'title-page') &&
       book.contents.some((c) => c.part === 'body'),
-    JSON.stringify({ basedOn: book?.basedOn, layout: book?.layout, contents: book?.contents }),
+    JSON.stringify({ basedOn: book?.basedOn, look: book?.look, contents: book?.contents }),
   );
   check(
     'the document has the type, and no changes left',
@@ -152,8 +151,7 @@ try {
   await app.screenshot('one-form-3-saved');
   await app.lookSection('Document type');
   await sleep(300);
-  const taken = await app.exec(`return document.querySelector('.side .look select[data-taken-from] option')?.textContent.trim()`);
-  check('the first choice of Look taken from names the look by the type alone', taken === 'Gentium book', taken);
+  check('Look as in… is offered under Document type', await app.exists('.side .look select[data-look-as]'));
   await app.screenshot('one-form-3b-type-section');
 
   // --- The type is in the chooser, with its parts and its pages ---
@@ -200,10 +198,10 @@ try {
     'it is made of Novel and is the document’s; Document properties closes and Look edits it',
     fresh?.group === 'own' &&
       fresh?.basedOn === 'novel' &&
-      fresh?.layout === 'novel-book' &&
+      !fresh?.look &&
       top.what === 'My novel' &&
       top.editing === 'Editing the document type “My novel”',
-    JSON.stringify({ basedOn: fresh?.basedOn, layout: fresh?.layout, top }),
+    JSON.stringify({ basedOn: fresh?.basedOn, look: fresh?.look, top }),
   );
   await app.screenshot('one-form-6-editing');
 
@@ -213,15 +211,14 @@ try {
   await app.lookChoose('Line spacing', '1.5');
   // The change is saved into the type a moment after it is written.
   const until = Date.now() + 15000;
-  while (Date.now() < until && (kept('templates', 'my-novel')?.layout ?? 'novel-book') === 'novel-book') await sleep(300);
+  while (Date.now() < until && kept('templates', 'my-novel')?.look?.text?.lineSpacing !== 1.5) await sleep(300);
   await sleep(1500);
   top = await app.lookTop();
   const edited = kept('templates', 'my-novel');
-  const editedPages = edited?.layout ? kept('formats', edited.layout) : null;
   check(
-    'the change is in the type, in pages of its own made from those of Novel',
-    edited?.layout && edited.layout !== 'novel-book' && editedPages?.text?.lineSpacing === 1.5 && editedPages?.basedOn === 'novel-book' && editedPages?.kind === 'own',
-    JSON.stringify({ layout: edited?.layout, spacing: editedPages?.text?.lineSpacing, basedOn: editedPages?.basedOn }),
+    'the change is in the type, in what it has otherwise than Novel',
+    edited?.look?.text?.lineSpacing === 1.5 && edited?.basedOn === 'novel',
+    JSON.stringify({ look: edited?.look, basedOn: edited?.basedOn }),
   );
   check(
     'the document carries no change of its own, and is still editing the type',
@@ -257,7 +254,7 @@ try {
   const without = kept('templates', 'my-novel');
   check(
     'a part taken out is gone from the type and from the list, and the look stays',
-    !named(without).includes('dedication') && !without.kinds.includes('dedication') && !places.some((p) => p.kind === 'dedication') && without.layout === edited.layout,
+    !named(without).includes('dedication') && !without.kinds.includes('dedication') && !places.some((p) => p.kind === 'dedication') && JSON.stringify(without.look) === JSON.stringify(edited.look),
     JSON.stringify({ contents: named(without), kinds: without?.kinds, places: places.map((p) => p.kind) }),
   );
   await app.click('.side .look [data-make-another]');
@@ -290,7 +287,7 @@ try {
   top = await app.lookTop();
   check(
     'and a change after it is the document’s, not the type’s',
-    top.changes === 1 && kept('formats', edited.layout)?.text?.lineSpacing === 1.5,
+    top.changes === 1 && kept('templates', 'my-novel')?.look?.text?.lineSpacing === 1.5,
     JSON.stringify(top),
   );
   await app.click('.side .look .whole [data-reset]');

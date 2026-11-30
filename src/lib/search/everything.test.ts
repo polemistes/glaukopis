@@ -231,7 +231,7 @@ describe('what stands outside the text, as each document of a project says it', 
     );
     pr.putReference(nagy);
     pr.setDocument(PROJECT, { language: 'de', title: 'Zorn' });
-    pr.setDocument(elements[1], { format: 'own-layout' });
+    pr.setDocument(elements[1], { template: 'own-type' });
     return { pr, elements };
   }
   const german: LabelWords = {
@@ -244,7 +244,7 @@ describe('what stands outside the text, as each document of a project says it', 
     expect(documentsOf(read(pr))).toEqual([
       { tree: PROJECT, settings: { language: 'de', title: 'Zorn' } },
       { tree: elements[0], settings: { language: 'de' } },
-      { tree: elements[1], settings: { language: 'de', format: 'own-layout' } },
+      { tree: elements[1], settings: { language: 'de', template: 'own-type' } },
     ]);
   });
 

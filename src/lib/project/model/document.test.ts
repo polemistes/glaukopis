@@ -132,14 +132,13 @@ describe('an element as a document', () => {
     expect(inlineText(buildDocument(p, book).title)).toBe('Wrath');
   });
 
-  it('a child printed alone takes contributors, style and language from the project element, but not its title', () => {
+  it('a child printed alone takes contributors, the type and language from the project element, but not its title', () => {
     const p = project();
     p.setDocument(PROJECT, {
       title: 'The wrath of Achilles',
       subtitle: 'A reading',
       contributors: [{ name: 'A. Scholar', role: 'author' }],
       keywords: ['Homer'],
-      style: 'chicago',
       template: 'journal-article',
       language: 'de',
       identifiers: { doi: '10.1/x' },
@@ -159,12 +158,11 @@ describe('an element as a document', () => {
     expect(settings).toEqual({
       contributors: [{ name: 'A. Scholar', role: 'author' }],
       keywords: ['Homer'],
-      style: 'chicago',
       template: 'journal-article',
       language: 'de',
       identifiers: { doi: '10.1/x' },
     });
-    expect(from.get('style')).toBe(PROJECT);
+    expect(from.get('template')).toBe(PROJECT);
     expect(from.has('title')).toBe(false);
 
     // What an element says itself comes first, and it is told where each setting is from.

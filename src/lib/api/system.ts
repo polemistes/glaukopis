@@ -176,9 +176,7 @@ export interface Settings {
   person: string | null;
   /** The server that was last used for sharing a project, or joining one. */
   server: string | null;
-  /** The style, the format and the template a document has where its element says nothing (ADR 0038). */
-  defaultStyle: string;
-  defaultFormat: string;
+  /** The type a document has where its element says nothing (ADR 0038, record 0149). */
   defaultTemplate: string;
   found: FoundSettings;
   /** Whether spelling is checked as one writes. */
@@ -242,8 +240,6 @@ export const defaultSettings: Settings = {
   editorFont: null,
   person: null,
   server: null,
-  defaultStyle: 'chicago-notes-bibliography',
-  defaultFormat: 'reading',
   defaultTemplate: 'plain',
   found: { years: false, named: false, notes: false, atOnce: true, goThrough: true, inNotes: '' },
   spelling: true,

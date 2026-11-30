@@ -2,14 +2,6 @@
 
 ## The kinds of document format, as the formats are grouped by them.
 
-format-kind-own = Eigen
-format-kind-general = Algemeen
-format-kind-style-guide = Stijlgidsen
-format-kind-publisher = Uitgevers
-format-kind-journal = Tijdschriften
-format-kind-fiction = Fictie
-format-kind-stage = Toneel en film
-format-kind-poetry = Poëzie
 
 ## The format editor.
 

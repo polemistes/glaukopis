@@ -1,21 +1,20 @@
 /**
- * A document type made from a document (the plan of one form, stage 2): the
- * writer sets a document up as they want it, in Look, and says where that
- * goes. Underneath nothing changes: the type is a template, its pages a
- * layout of the writer's own, and what the document sets otherwise, its
- * changes over them, is taken off the document as it goes into the type.
+ * A document type made from a document (the plan of one form, stage 2;
+ * record 0149): the writer sets a document up as they want it, in Look,
+ * and says where that goes. A type is what it was made from and what the
+ * document set otherwise, taken off the document as it goes into the type;
+ * the plain document's changes go into the writer's changes of it.
  */
 
-import { formatsSave, type DocumentFormat } from '$lib/api/documents';
 import { templatesSave, type ContentsItem, type Template } from '$lib/api/templates';
 import { compositionPaths, composed, type CompositionChanges } from '$lib/document/composition';
 import { partsStanding } from '$lib/document/stands';
 import { asOwn } from '$lib/document/templates';
-import { documents, templateFor } from '$lib/preview/documents.svelte';
+import { documents, PLAIN_TEMPLATE, templateFor } from '$lib/preview/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DocumentSettings } from '$lib/project/model/types';
 import { partSpec, type PartSpec } from '$lib/project/parts';
-import { countOf, laidOver, type LookChanges } from './changes';
+import { changesOver, countOf } from './changes';
 
 /**
  * What a type's contents and kinds become, made from the parts a document
@@ -75,32 +74,22 @@ export interface DocumentChanges {
   look: number;
   /** The changes of what is required, of the element and those over it. */
   requirements: number;
-  /** Whether the element or one over it chooses a look or a reference style of its own. */
-  chosen: boolean;
 }
 
 /** What is a requirement among the paths of a document's composition changes. */
 const isRequirement = (path: string) => path.startsWith('requirements.');
 
-/** How many changes a document has over its type, and whether it chooses a look or a style. */
+/** How many changes a document has over its type. */
 export function changesOf(project: Project, at: string): DocumentChanges {
   return {
     look: countOf(project.lookOf(at).changes),
     requirements: compositionPaths(project.compositionOf(at).changes).filter(isRequirement).length,
-    chosen: project
-      .pathTo(at)
-      .some((id) => !!project.node(id)?.document.format || !!project.node(id)?.document.style),
   };
 }
 
 /** Whether an element says anything of the document that a type takes in. */
 function setsAny(document: DocumentSettings): boolean {
-  return (
-    countOf(document.look) > 0 ||
-    compositionPaths(document.composition).length > 0 ||
-    !!document.format ||
-    !!document.style
-  );
+  return countOf(document.look) > 0 || compositionPaths(document.composition).length > 0;
 }
 
 /**
@@ -151,17 +140,19 @@ function clone<T>(value: T): T {
  * it off the document: into the type it has, where that is the writer's
  * own and `name` is not given; else into a new type of the writer's own of
  * that name, made from the type in use, which the document is then given.
+ * A document of the plain type with no name given puts what it sets of the
+ * look into the writer's changes of the plain document.
  *
- * 1. The pages: the layout with all the changes is saved as a layout of the
- *    writer's own, over the type's where that is theirs already, else as a
- *    new one named as the type is.
- * 2. The type: the type in use with the document's changes of what is
- *    required, the layout of 1, the reference style where the document or
- *    the type chose one, and the parts the document has (`typeContents`).
- * 3. The project: the type is set where it was set or where the changes
+ * 1. The type: the type in use with the document's changes of what is
+ *    required and the parts the document has (`typeContents`); its look,
+ *    what it has otherwise than its base, is the document's changes laid
+ *    over what the type had otherwise, or for a new type, made from the one
+ *    in use, the document's changes alone.
+ * 2. The project: the type is set where it was set or where the changes
  *    were, the highest of them, and what the elements from there down to
- *    the document set of the look, the style and what is required is taken
- *    away, in one step of undo; the project keeps a copy of the type.
+ *    the document set of the look and what is required is taken away, in
+ *    one step of undo; the project keeps a copy of the type with those of
+ *    the writer's own it is based on.
  *
  * Where `parts` is false the type keeps the parts and the kinds it has:
  * a type that is edited is written as the look is changed, and a look
@@ -174,59 +165,66 @@ export async function saveToType(
   parts = true,
 ): Promise<Template> {
   const inherited = project.documentOf(at);
-  const choice = await documents.choiceRead(inherited.settings, project);
-  const type = clone(await templateFor(project, choice.template)) as Template;
+  const { template: inUse } = await documents.choiceRead(inherited.settings, project);
+  const changes = project.lookOf(at).changes;
+  const { on, clear } = makersOf(project, at);
+
+  if (inUse === PLAIN_TEMPLATE && name === null) {
+    await documents.savePlain(changesOver(documents.plainChanges, changes));
+    takeOff(project, clear, on, null, false);
+    return documents.templateOf(PLAIN_TEMPLATE);
+  }
+
+  // 1. The type.
+  const type = clone(await templateFor(project, inUse)) as Template;
   const fresh = name !== null || type.group !== 'own' || !documents.templateSummary(type.id);
   const typeName = fresh ? (name ?? type.name).replace(/\s+/g, ' ').trim() || type.name : type.name;
-
-  // 1. The pages.
-  const layout = clone(await documents.format(choice.format)) as DocumentFormat;
-  const made = laidOver(clone(layout), project.lookOf(at).changes as LookChanges);
-  made.lineNumbers = layout.lineNumbers;
-  const theirs = !fresh && type.layout ? documents.formatSummary(type.layout) : undefined;
-  const pages = await formatsSave(
-    theirs?.own
-      ? { ...made, id: theirs.id, name: theirs.name, kind: 'own' }
-      : { ...made, id: '', name: typeName, basedOn: layout.id, kind: 'own' },
-  );
-  documents.forgetFormat(pages.id);
-
-  // 2. The type.
-  const chose = !!inherited.settings.style || !!type.style;
+  const look = fresh ? changes : changesOver(type.look, changes);
   const { contents, kinds } = parts
     ? typeContents(partsStanding(project, at), type)
     : { contents: type.contents, kinds: type.kinds };
   const next: Template = {
     ...composed(type, project.compositionOf(at).changes),
-    layout: pages.id,
-    style: chose ? choice.style : undefined,
     contents,
     kinds,
   };
   const taken = documents.templates.map((s) => s.id);
-  const saved = await templatesSave(fresh ? asOwn(next, typeName, taken, true) : next);
+  const made = fresh ? asOwn(next, typeName, taken, true) : next;
+  const saved = await templatesSave({ ...made, look: countOf(look) ? look : undefined });
   documents.forgetTemplate(saved.id);
+  await documents.reload();
 
-  // 3. The project.
-  const { on, clear } = makersOf(project, at);
+  // 2. The project.
+  takeOff(project, clear, on, saved.id, true);
+  await documents.keepType(project, saved.id);
+  return saved;
+}
+
+/**
+ * Takes off the elements from `on` down what a type took in, in one step of
+ * undo: the changes of the look, and with `composition` what is required;
+ * gives `on` the type, where one is given.
+ */
+function takeOff(
+  project: Project,
+  clear: string[],
+  on: string,
+  type: string | null,
+  composition: boolean,
+) {
   project.checkpoint();
   project.transact(() => {
     for (const id of clear) {
-      const patch: Partial<DocumentSettings> = {
-        format: undefined,
-        style: undefined,
-        look: undefined,
-        composition: undefined,
-      };
-      if (id === on) patch.template = saved.id;
-      else if (project.node(id)?.document.template !== undefined) patch.template = undefined;
+      const patch: Partial<DocumentSettings> = { look: undefined };
+      if (composition) patch.composition = undefined;
+      if (type !== null) {
+        if (id === on) patch.template = type;
+        else if (project.node(id)?.document.template !== undefined) patch.template = undefined;
+      }
       project.setDocument(id, patch);
     }
   });
   project.checkpoint();
-  project.keepTemplate(saved);
-  await documents.reload();
-  return saved;
 }
 
 /**
@@ -242,6 +240,6 @@ export async function changeOwnType(
   const saved = await templatesSave({ ...clone(type), ...patch });
   documents.forgetTemplate(saved.id);
   await documents.reload();
-  project.keepTemplate(saved);
+  await documents.keepType(project, saved.id);
   return saved;
 }

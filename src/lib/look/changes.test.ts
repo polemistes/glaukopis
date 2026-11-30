@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { DocumentFormat } from '$lib/api/documents';
-import { changesBetween, countOf, laidOver, modernised, pathsOf, withoutPath } from './changes';
-import layout from '../../../resources/formats/manuscript.json';
+import {
+  changesBetween,
+  changesOver,
+  countOf,
+  laidOver,
+  modernised,
+  pathsOf,
+  withoutPath,
+} from './changes';
+import { format as layout } from '$lib/api/contract.generated';
 
 const manuscript = () => JSON.parse(JSON.stringify(layout)) as DocumentFormat;
 
@@ -66,7 +74,10 @@ describe('the changes of a document over its layout', () => {
     });
     expect(effective.header.left).toEqual([{ kind: 'author' }, { kind: 'title' }]);
     expect(effective.header.right).toEqual(layout.header.right);
-    expect(pathsOf(changesBetween(layout, effective))).toEqual(['header.shown', 'header.left']);
+    expect(pathsOf(changesBetween(layout, effective)).sort()).toEqual([
+      'header.left',
+      'header.shown',
+    ]);
   });
 
   it('pass over changes made under the names the margins had before', () => {
@@ -104,10 +115,11 @@ describe('the changes of a document over its layout', () => {
     expect(laidOver(layout, changes).kinds?.epigraph).toEqual({ size: 10 });
   });
 
-  it('never hold what names a layout or what it brings', () => {
+  it('never hold what names a type, nor the line numbers, and hold the reference style (record 0149)', () => {
     const layout = manuscript();
     const other = { ...laidOver(layout, {}), name: 'Another', style: 'apa', lineNumbers: true };
-    expect(changesBetween(layout, other)).toEqual({});
+    expect(changesBetween(layout, other)).toEqual({ style: 'apa' });
+    expect(laidOver(layout, { style: 'apa' }).style).toBe('apa');
   });
 
   it('give every path, kinds within kinds as well', () => {
@@ -131,5 +143,17 @@ describe('the changes of a document over its layout', () => {
     expect(withoutPath(changes, 'page.size')).toEqual(changes);
     // The changes given are not touched.
     expect(changes.font.family).toBe('X');
+  });
+
+  it('are laid over other changes path by path, the later standing', () => {
+    const under = { font: { family: 'A', size: 11 }, kinds: { quote: { italic: true } } };
+    const over = { font: { size: 12 }, kinds: { quote: null }, style: 'apa' } as never;
+    expect(changesOver(under, over)).toEqual({
+      font: { family: 'A', size: 12 },
+      kinds: { quote: null },
+      style: 'apa',
+    });
+    expect(under.font.size).toBe(11);
+    expect(changesOver(null, { style: 'apa' })).toEqual({ style: 'apa' });
   });
 });

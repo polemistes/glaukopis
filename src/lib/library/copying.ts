@@ -8,11 +8,9 @@
  */
 
 import { styleWritten, type Cited, type ExportReference } from '$lib/api/documents';
-import { defaultSettings } from '$lib/api/system';
 import { newTextLanguage, t } from '$lib/i18n';
 import { documents } from '$lib/preview/documents.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
-import { settings } from '$lib/state/settings.svelte';
 import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { citationWritten, entriesWritten, type Written } from './written';
 
@@ -74,12 +72,12 @@ export async function copyWritten(
 const byId = (id: string): ExportReference => ({ id, key: '', type: '', fields: {}, names: {} });
 
 /**
- * References as the writer's usual reference style writes them in a
+ * References as the reference style of the plain document writes them in a
  * bibliography, in the language new texts are given: each a line, in the
  * order the style puts them in.
  */
-export function referencesWritten(ids: string[]): Promise<Written> {
-  const style = settings.value.defaultStyle || defaultSettings.defaultStyle;
+export async function referencesWritten(ids: string[]): Promise<Written> {
+  const style = await documents.plainStyle();
   return styleWritten(style, [...new Set(ids)].map(byId), null, newTextLanguage()).then((html) => {
     const written = entriesWritten(html);
     if (!written) throw new Error(t('library-copy-nothing-written'));
@@ -87,7 +85,7 @@ export function referencesWritten(ids: string[]): Promise<Written> {
   });
 }
 
-/** Copies references as the writer's usual reference style writes them. */
+/** Copies references as the reference style of the plain document writes them. */
 export function copyReferences(ids: string[]): Promise<boolean> {
   return copyWritten(() => referencesWritten(ids), t('library-copied'));
 }
@@ -98,8 +96,8 @@ export function copyReferences(ids: string[]): Promise<boolean> {
  * written, a note where the style makes one. The document is that of the
  * element the citation stands in; the works are the library's, or what the
  * project carries of them. With no project, as in a snippet of the notebook,
- * it is written as the writer's usual reference style writes it, in the
- * language new texts are given, of the library's works.
+ * it is written as the reference style of the plain document writes it, in
+ * the language new texts are given, of the library's works.
  */
 export async function citationWrittenIn(
   project: Project | null,
@@ -110,14 +108,15 @@ export async function citationWrittenIn(
   let html: string;
   if (project) {
     const document = element && project.node(element) ? project.documentOf(element).settings : {};
-    const { style } = await documents.choiceRead(document, project);
+    const at = element && project.node(element) ? element : undefined;
+    const { style } = await documents.choiceRead(document, project, at);
     const carried = ids.flatMap((id): ExportReference[] => {
       const r = project.refs.get(id);
       return r ? [{ id: r.id, key: r.key, type: r.type, fields: r.fields, names: r.names }] : [];
     });
     html = await styleWritten(style, carried, said, document.language);
   } else {
-    const style = settings.value.defaultStyle || defaultSettings.defaultStyle;
+    const style = await documents.plainStyle();
     html = await styleWritten(style, ids.map(byId), said, newTextLanguage());
   }
   const written = citationWritten(html, said);

@@ -1442,9 +1442,9 @@ adding the library has: **New reference**, then **Import Bib(La)TeX…**,
 file dropped on the list goes where its kind belongs (see *Where the file is
 dropped*).
 
-References are copied as your usual reference style writes them in a list
-of references, the one chosen as **Default citation style** in the settings,
-in the language new texts are given: select them and press **Ctrl+C**, or
+References are copied as the reference style of the plain document writes
+them in a list of references, Chicago's unless you have changed it (see
+*Your own document types*), in the language new texts are given: select them and press **Ctrl+C**, or
 choose **Copy** in their menu, in the library and in the panel of references
 of a project alike. Each is a line, in the order the style puts them in; a
 program that takes more than words gets the titles in italics. **Copy
@@ -3671,8 +3671,8 @@ moved.
 
 ## What you are writing
 
-Every document begins as a **plain document**: generic text, its pages as
-your default look has them. Nothing is asked when a
+Every document begins as a **plain document**: generic text, on the plain
+page. Nothing is asked when a
 project is made, since a project may hold a thesis, the letters about it and
 a play, each an element that prints as a document of its own. When you know
 what you are writing, say so, and the parts, the pages and the citations
@@ -3689,8 +3689,8 @@ then the plain document, alone; then the document types in their groups:
 - **Articles and papers**: a **journal article**, with an abstract and
   keywords before the text, and appendices and acknowledgements after it,
   with no limits until a journal's document type sets them; a **paper**, a
-  student's or a conference paper, as the plain document with your default
-  look and reference style; and a **report**, with abstract, contents,
+  student's or a conference paper, set as the plain document is; and a
+  **report**, with abstract, contents,
   text, appendices and bibliography.
 - **Books and theses**: an **academic book**, with half-title and title
   page, copyright page, dedication and epigraph, the contents, foreword,
@@ -3715,24 +3715,21 @@ then the plain document, alone; then the document types in their groups:
 
 Under the name of each stands what it brings, and nothing else: its parts
 in their order; the paper, the font with its size and the line spacing of
-its pages, and the reference style where it brings one; and what it
+its pages, and the reference style where it has one of its own; and what it
 requires, where it requires anything, as *Words of text 12,000 · Words of
-abstract 250 · Keywords 8 · Anonymous*. A document type that brings no look
-of its own shows your default look. Of the plain document it says *Generic
+abstract 250 · Keywords 8 · Anonymous*. Of the plain document it says *Generic
 text*, and of a document type of your own what you have written as its
 description.
 
 The one in use is marked. Choosing takes effect
 at once, as a step of undo, and the typesetting follows; a double click chooses
-and closes. A document type chosen brings its look and its citation style: a
-look or a reference style chosen for the document in Look gives way to the
-type's, in the same step of undo.
+and closes. A document type chosen brings its look and its reference style;
+what the document has changed in Look stays changed.
 
 **Writing for a journal, a publisher or a style guide?**, under the
 groups, is the second step: a document type for each journal, publisher and
-style guide that Glaukopis has a look for, each based on the article, the
-book or the paper, keeping that look, its reference style, and its limits
-as requirements. *The Classical Quarterly* allows twelve thousand words,
+style guide, each based on the article, the book or the paper, with what it
+asks for of the pages and the citations, and its limits as requirements. *The Classical Quarterly* allows twelve thousand words,
 footnotes and abstract included, an abstract of 250 words and eight
 keywords, and asks for an anonymised text. Under a journal article only
 those made for an article are offered, under an academic book those made
@@ -3748,22 +3745,21 @@ stays a book. Where it is taken from an element over this one, the chooser
 says **From** which. To have an element follow the one over it again, choose
 for it the document type the one over it has, and at the top of a project
 the type new documents have: it then says nothing of its own, and is
-whatever that becomes. What new documents are, how their pages look and how
-they cite are chosen under *Settings* › *New documents*, as **Default
-document type**, **Default look** and **Default citation style**; each may
-be **From the document type**, so that a new document is a plain
-document, and a document type that brings no look or citation style of its
-own has those Glaukopis begins with, the Plain look (Libertinus Serif at
-11.5 points, close spacing) and Chicago's notes and bibliography. Whoever
-sends a manuscript chooses *Manuscript*, with its double spacing, or the
-look of the publisher.
+whatever that becomes. What new documents are is chosen under *Settings* ›
+*New documents*, as **Default document type**, the plain document unless
+you choose another. Whoever sends a manuscript chooses *Manuscript*, under
+*Other*, with its double spacing, or the document type of the publisher.
 
-A document type holds what a document consists of and how its pages look.
-The reference style, how citations and the bibliography are written, is
-chosen under **Notes and citations** in Look; a document type may bring
-one, and where it brings none yours is used. The document types of novels,
-plays, screenplays and poems bring no reference style: a novel that cites
-does so in your default style, and one that does not is never shown one.
+A document type holds what a document consists of and how it looks, its
+reference style among the rest, and it says only what it has otherwise
+than the type it is based on: a journal article looks as the plain
+document does, a journal's type says what the journal asks for otherwise,
+and a type of your own says what you set otherwise than the type you made
+it from. The plain document says everything: the plain page, Libertinus
+Serif at 11.5 points with close spacing, and Chicago's notes and
+bibliography. The reference style, how citations and the bibliography are
+written, is a setting of Look under **Notes and citations**, changed as the
+font is.
 
 ### Your own document types
 
@@ -3788,8 +3784,9 @@ otherwise than its type, *3 changes in this document*, with:
 The parts a document type of your own suggests are the parts the document
 has when it is saved, in the order they stand in the tree, with the text
 where it begins; of a document with no part but the text the type keeps
-the parts it had. Its pages, the look, are kept with it, and the changes
-it was made with are no longer the document's. It stands under **Your own**,
+the parts it had. What the document set otherwise is kept with it as what
+it has otherwise than the type it was made from, and is no longer the
+document's: in everything else it follows that type. It stands under **Your own**,
 first in the chooser, with its parts and its pages listed as every type's
 are; those that came with Glaukopis stay as they were.
 
@@ -3805,6 +3802,17 @@ in, a part of the front before the text and one of the back after it.
 **Add** still adds an element to the document. **Done** ends the editing. A document type of your own in use has **Edit** in the
 chooser, which does the same.
 
+**The plain document is yours to change.** Chosen, it has **Edit** in the
+chooser too, which opens Look editing it: what you change there, a font, the
+margins, the reference style, holds for every document of the plain type
+and of every type that does not say otherwise, the journal article, the
+paper, the report and the others, and for those of your own made from them,
+and follows you to your other computers with your own document types. A
+type that says otherwise, as *Manuscript* says its font, keeps what it says.
+**Reset**, beside **Edit** once something is changed, takes your changes of
+the plain document away. A project shared with someone shows what its
+document type does not say as their plain document has it.
+
 Under **Document type**, the last part of Look, a document type of your own
 also has what only it has: its **Name** and its **Description**, which stands
 under its name in the chooser; the **Paragraph and words kinds offered
@@ -3814,7 +3822,8 @@ script belong to a screenplay, each with a box; the kinds of file it is
 the elements that used it use the document type it was made from. The key a
 kind has is set where the kind is, in Look (see *Kinds of paragraph and of
 words*). A document type is copied into the project when it is chosen there,
-so that those you share the project with, and a `.glaukopis` file, have it.
+with the types of your own it was made from, so that those you share the
+project with, and a `.glaukopis` file, have it.
 
 ## Document properties
 
@@ -4067,8 +4076,8 @@ field finds any setting by its words: *font*, *margins*, *page numbers*,
 Then come the few rows most writers reach for: the **font**, the **type
 size**, the **line spacing**, the **page size**, whether **pages are
 numbered** and whether **headings are numbered**; and, where the document
-cites a work, or a reference style is chosen for it or comes with what it
-is, the **reference style**. Each of them is also in its part below, where
+cites a work, or its reference style is changed, or what it is has a style
+of its own, the **reference style**. Each of them is also in its part below, where
 it says and sets the same.
 
 The parts follow one after another, in the order of the page from the
@@ -4211,12 +4220,11 @@ nothing is said, # for a manuscript. A kind of paragraph has a last row,
 (see *Kinds of paragraph and of words*); Text has Ctrl+Alt+0 in every type.
 
 The **reference style** stands under **Notes and citations** in every
-document, for whoever looks for it. Its first choice names the style the
-document has and where it is from: *Chicago, from Novel*, from the document
-type, *Chicago, your default* where the type brings none, or *Chicago, from
-The book* where an element over this one chose it; then come the reference
-styles by kind, with **More styles…**, which fetches any of the ten
-thousand styles of the Citation Style Language by name. **Change this
+document, for whoever looks for it: the style the document has, among the
+reference styles by kind, with **More styles…**, which fetches any of the
+ten thousand styles of the Citation Style Language by name. Another style
+chosen is a change of the document like any other, said under the row and
+taken back by **Reset**. **Change this
 reference style…** has the changes publishers most often ask for as simple
 choices, and the whole style, part by part, for the rest; what you change
 in it is kept as a style of your own.
@@ -4249,14 +4257,14 @@ its row, and is taken back by **Reset**, as a change of the look is.
 
 ### The document type, and what you change
 
-**Document type**, the last part of Look, begins with **Look taken from**.
-Its first choice names the look the document has and where it is from:
-*Novel, as a book, from Novel*, the look the document type brings; *Plain,
-your default* where it brings none; or *Plain, from The book* where an
-element over this one chose. Then come the looks by kind, your own first.
-Choosing one sets it for this element. Where the requirements of a
-publisher's look were found is said in *Document properties*, under the
-document type: **Source:** with its name, which opens the publisher's page.
+**Document type**, the last part of Look, begins with **Look as in…**: the
+document types by their groups, your own first. Choosing one takes how that
+type looks, its pages, its type, its headings, its reference style and the
+rest, into this document as its own changes, in one step of undo; the
+document stays of its own type, with its parts, and **Reset** takes the
+changes away. Where the requirements of a publisher's type were found is
+said in *Document properties*, under the document type: **Source:** with its
+name, which opens the publisher's page.
 
 Under **Changed in this document** stands what this document sets
 otherwise than its type, each change with where it was made, *Changed in

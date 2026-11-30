@@ -52,17 +52,13 @@ export interface DocumentSettings {
   date?: string;
   /** Id of the template: what the document consists of (ADR 0038). */
   template?: string;
-  /** Id of the reference style. */
-  style?: string;
-  /** Id of the document format: the layout. */
-  format?: string;
   /** Language of the text, as a BCP 47 tag: en-GB, nb, de, el. */
   language?: string;
   /** What the file formats carry as metadata: isbn, edition, publisher, place, doi. */
   identifiers?: Record<string, string>;
   /** Whether every line of the page is numbered, over what the layout says (ADR 0040). */
   lineNumbers?: boolean;
-  /** What the document sets otherwise than its layout, laid over the changes of the elements above it (ADR 0042). */
+  /** What the document sets otherwise than what its type comes to, the reference style among it, laid over the changes of the elements above it (ADR 0042, record 0149). */
   look?: LookChanges;
   /**
    * What the document sets otherwise than its template: parts turned on or

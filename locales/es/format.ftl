@@ -2,14 +2,6 @@
 
 ## The kinds of document format, as the formats are grouped by them.
 
-format-kind-own = Propios
-format-kind-general = Generales
-format-kind-style-guide = Manuales de estilo
-format-kind-publisher = Editoriales
-format-kind-journal = Revistas
-format-kind-fiction = Narrativa
-format-kind-stage = Teatro y cine
-format-kind-poetry = Poesía
 
 ## The format editor.
 

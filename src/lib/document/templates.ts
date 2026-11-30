@@ -96,9 +96,10 @@ export function idFromName(name: string, taken: Iterable<string> = []): string {
 
 /**
  * A template as one of the writer's own: in the group of their own, with an
- * id made from its name and `basedOn` what it was made from. One that is
- * their own already keeps its id, and only takes the name, unless a fresh
- * one is wanted from it.
+ * id made from its name and `basedOn` what it was made from, and nothing of
+ * its own in how it looks, since it looks as what it was made from does
+ * (record 0149). One that is their own already keeps its id, and only takes
+ * the name, unless a fresh one is wanted from it.
  */
 export function asOwn(
   template: Template,
@@ -115,5 +116,6 @@ export function asOwn(
     name: clean,
     group: 'own',
     basedOn: template.id,
+    look: undefined,
   };
 }
