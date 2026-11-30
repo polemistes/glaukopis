@@ -47,8 +47,10 @@ const SYSTEM_DIRS: [&str; 2] = ["/usr/lib/mozilla/native-messaging-hosts", "/usr
 
 /// What is shown of the helper, by Firefox's own question in a Snap: one plain English line.
 const DESCRIPTION: &str = "Glaukopis: takes what the Glaukopis plugin collects into Snippets";
-/// The key of the registry on Windows.
-const REGISTRY_KEY: &str = r"HKCU\SOFTWARE\Mozilla\NativeMessagingHosts\org.glaukopis.notebook";
+/// The key of the registry on Windows, under `HKEY_CURRENT_USER`.
+const REGISTRY_KEY: &str = r"SOFTWARE\Mozilla\NativeMessagingHosts\org.glaukopis.notebook";
+/// The key as it is said to the writer.
+const REGISTRY_KEY_SAID: &str = r"HKCU\SOFTWARE\Mozilla\NativeMessagingHosts\org.glaukopis.notebook";
 
 /// Whether Firefox is set up to start the helper for this user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -199,13 +201,26 @@ impl Place {
         }
     }
 
-    /// Writes the file naming `exe`, and on Windows the key that points to it.
+    /// Writes the file naming `exe`, and on Windows the key that points to
+    /// it. Where what was written is not read back so, that is an error, and
+    /// says what was found: never a Set up that does nothing.
     pub fn set_up(&self, exe: &Path) -> Result<Setup> {
         set_up(&self.dir, exe)?;
+        let manifest = manifest_path(&self.dir);
         if self.registry {
-            register(&manifest_path(&self.dir))?;
+            register(&manifest)?;
         }
-        Ok(self.state(exe))
+        let setup = self.state(exe);
+        if setup.installed {
+            return Ok(setup);
+        }
+        let file = state(&self.dir, exe);
+        let found = if !file.installed {
+            file.other.unwrap_or_else(|| manifest.display().to_string())
+        } else {
+            registered().map_or_else(|| REGISTRY_KEY_SAID.to_owned(), |path| path.display().to_string())
+        };
+        Err(Error::invalid(tr!("core-notebook-firefox-not-read-back", found = found)))
     }
 
     /// Removes the file, and on Windows the key.
@@ -234,58 +249,113 @@ fn home() -> PathBuf {
     std::env::var_os(var).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// `reg`, with no window of its own.
-fn reg() -> std::process::Command {
-    crate::export::tools::command(Path::new("reg"))
-}
-
 /// Writes the key of the registry that points to the file (Windows).
 fn register(manifest: &Path) -> Result<()> {
-    let value = manifest.display().to_string();
-    let out = reg()
-        .args(["add", REGISTRY_KEY, "/ve", "/t", "REG_SZ", "/d", &value, "/f"])
-        .output()
-        .map_err(|e| Error::io(tr!("io-writing", path = REGISTRY_KEY), e))?;
-    if !out.status.success() {
-        let said = String::from_utf8_lossy(&out.stderr);
-        return Err(Error::invalid(format!("{}: {}", tr!("io-writing", path = REGISTRY_KEY), said.trim())));
-    }
-    Ok(())
+    registry::set(REGISTRY_KEY, manifest).map_err(|e| Error::io(tr!("io-writing", path = REGISTRY_KEY_SAID), e))
 }
 
 /// Removes the key (Windows); one not there is gone already.
 fn unregister() -> Result<()> {
-    if registered().is_none() {
-        return Ok(());
-    }
-    let out = reg()
-        .args(["delete", REGISTRY_KEY, "/f"])
-        .output()
-        .map_err(|e| Error::io(tr!("io-removing", path = REGISTRY_KEY), e))?;
-    if !out.status.success() {
-        let said = String::from_utf8_lossy(&out.stderr);
-        return Err(Error::invalid(format!("{}: {}", tr!("io-removing", path = REGISTRY_KEY), said.trim())));
-    }
-    Ok(())
+    registry::delete(REGISTRY_KEY).map_err(|e| Error::io(tr!("io-removing", path = REGISTRY_KEY_SAID), e))
 }
 
 /// The path the key holds, where it is there (Windows).
 fn registered() -> Option<PathBuf> {
-    let out = reg().args(["query", REGISTRY_KEY, "/ve"]).output().ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    default_value(&String::from_utf8_lossy(&out.stdout))
+    registry::get(REGISTRY_KEY)
 }
 
-/// The default value in what `reg query <key> /ve` prints: a line of the
-/// name (localised, so not read), the type, and the value after it.
-fn default_value(printed: &str) -> Option<PathBuf> {
-    printed.lines().find_map(|line| {
-        let (_, after) = line.split_once("REG_SZ")?;
-        let value = after.trim();
-        (!value.is_empty()).then(|| PathBuf::from(value))
-    })
+/// The default value of a key under `HKEY_CURRENT_USER`, through the
+/// registry's own calls: the program `reg` was asked before, whose words are
+/// printed in the code page of the console, so that a path with a letter
+/// outside ASCII, as in the name of a user, came back otherwise than it was
+/// written, and Firefox was never said to be set up.
+#[cfg(windows)]
+mod registry {
+    use std::ffi::{OsStr, OsString};
+    use std::io;
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    use std::path::{Path, PathBuf};
+    use std::ptr::{null, null_mut};
+
+    use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
+    use windows_sys::Win32::System::Registry::{
+        HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyW, RegGetValueW, RegSetKeyValueW,
+    };
+
+    fn wide(s: &OsStr) -> Vec<u16> {
+        s.encode_wide().chain(Some(0)).collect()
+    }
+
+    fn done(code: u32) -> io::Result<()> {
+        if code == ERROR_SUCCESS { Ok(()) } else { Err(io::Error::from_raw_os_error(code as i32)) }
+    }
+
+    /// Sets the key's default value to `value`, the key made where it is not there.
+    pub fn set(key: &str, value: &Path) -> io::Result<()> {
+        let key = wide(OsStr::new(key));
+        let data = wide(value.as_os_str());
+        let bytes = u32::try_from(data.len() * 2).map_err(|_| io::Error::from(io::ErrorKind::InvalidInput))?;
+        // SAFETY: both strings end with a nought, and `bytes` is the length of `data` in bytes.
+        done(unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), null(), REG_SZ, data.as_ptr().cast(), bytes) })
+    }
+
+    /// The key's default value, where the key is there and holds a string.
+    pub fn get(key: &str) -> Option<PathBuf> {
+        let key = wide(OsStr::new(key));
+        let mut bytes = 0u32;
+        // SAFETY: asked for the size alone, with no buffer.
+        let found = unsafe {
+            RegGetValueW(HKEY_CURRENT_USER, key.as_ptr(), null(), RRF_RT_REG_SZ, null_mut(), null_mut(), &mut bytes)
+        };
+        if found != ERROR_SUCCESS || bytes == 0 {
+            return None;
+        }
+        let mut data = vec![0u16; (bytes as usize).div_ceil(2)];
+        // SAFETY: `data` holds `bytes` bytes, as the registry said it needs.
+        let found = unsafe {
+            RegGetValueW(
+                HKEY_CURRENT_USER,
+                key.as_ptr(),
+                null(),
+                RRF_RT_REG_SZ,
+                null_mut(),
+                data.as_mut_ptr().cast(),
+                &mut bytes,
+            )
+        };
+        if found != ERROR_SUCCESS {
+            return None;
+        }
+        let end = data.iter().position(|&c| c == 0).unwrap_or(data.len());
+        Some(PathBuf::from(OsString::from_wide(&data[..end]))).filter(|path| !path.as_os_str().is_empty())
+    }
+
+    /// Removes the key; one not there is gone already.
+    pub fn delete(key: &str) -> io::Result<()> {
+        let key = wide(OsStr::new(key));
+        // SAFETY: the string ends with a nought.
+        let code = unsafe { RegDeleteKeyW(HKEY_CURRENT_USER, key.as_ptr()) };
+        if code == ERROR_FILE_NOT_FOUND { Ok(()) } else { done(code) }
+    }
+}
+
+/// No registry but Windows'.
+#[cfg(not(windows))]
+mod registry {
+    use std::io;
+    use std::path::{Path, PathBuf};
+
+    pub fn set(_key: &str, _value: &Path) -> io::Result<()> {
+        Err(io::Error::from(io::ErrorKind::Unsupported))
+    }
+
+    pub fn get(_key: &str) -> Option<PathBuf> {
+        None
+    }
+
+    pub fn delete(_key: &str) -> io::Result<()> {
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -442,16 +512,17 @@ mod tests {
         }
     }
 
+    /// On Windows, a key of the test's own: written, read back as it was
+    /// written with letters outside ASCII in it, and removed.
+    #[cfg(windows)]
     #[test]
-    fn the_default_value_is_read_from_what_reg_prints() {
-        let printed = "\r\nHKEY_CURRENT_USER\\SOFTWARE\\Mozilla\\NativeMessagingHosts\\org.glaukopis.notebook\r\n    (Standard)    REG_SZ    C:\\Users\\A B\\AppData\\Roaming\\glaukopis\\native-messaging-hosts\\org.glaukopis.notebook.json\r\n\r\n";
-        assert_eq!(
-            default_value(printed),
-            Some(PathBuf::from(
-                r"C:\Users\A B\AppData\Roaming\glaukopis\native-messaging-hosts\org.glaukopis.notebook.json"
-            ))
-        );
-        assert_eq!(default_value("    (Default)    REG_SZ    \r\n"), None);
-        assert_eq!(default_value("ERROR: nothing"), None);
+    fn the_registry_gives_back_what_was_written() {
+        let key = format!(r"SOFTWARE\Glaukopis-test-{}", std::process::id());
+        let path = PathBuf::from(r"C:\Users\Åse Ødegård\AppData\Roaming\glaukopis-native-messaging-hosts\x.json");
+        registry::set(&key, &path).unwrap();
+        assert_eq!(registry::get(&key), Some(path));
+        registry::delete(&key).unwrap();
+        assert_eq!(registry::get(&key), None);
+        registry::delete(&key).unwrap();
     }
 }
