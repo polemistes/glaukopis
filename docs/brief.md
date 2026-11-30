@@ -2730,3 +2730,25 @@ tried on a copy of the owner's Snippets, as was allowed once on 2026-11-24:
 - **A read-only copy** of the folder of Snippets is converted in a folder of
   the assistant's own; the owner's folder is never written, opened in the
   application or synchronized.
+
+## 2026-11-30 — one chain of document types, asked
+
+Stage 10 of the plan (one chain of document types) asks first. The owner was
+asked three things, each with how it is today, and chose by the options put:
+
+- **No look and no reference style chosen by themselves**: the document type
+  is the only thing chosen; the reference style is a setting of Look among
+  the others; *Look taken from* goes, and *Look as in…* takes what another
+  type comes to into the document as its own changes, in one step of undo.
+  (Yes, as proposed: proposal 15.)
+- **The plain document is the writer's to change**: *Edit* on it in the
+  chooser, what is changed holds for every type that does not say
+  otherwise, *Reset* brings it back, and it follows the writer to their
+  other computers with their own types; *Settings › New documents* keeps
+  *Default document type* alone, and *Default look* and *Default citation
+  style* go. (Yes, as proposed: proposal 16.)
+- **Nothing is converted**: the writer's own document types and looks, and
+  the looks and reference styles documents chose by themselves, are not
+  carried into the new shape. Own types made before are gone from the list,
+  and a document that chose a look or a style by itself takes its type's.
+  ("Start fresh", against the assistant's recommendation to convert.)
