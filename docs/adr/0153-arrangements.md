@@ -1,0 +1,46 @@
+# 0153 — Arrangements: a page divided into frames, and whether a name is printed
+
+Date: 2026-11-30. Status: built the same day, on the owner's answers of that day (the brief's section *arrangements, asked*). Stage 14 of `docs/plans/a-general-writing-program.md`. Changes 0065 in part (every name of an element printed as a heading: now so where nothing says otherwise); builds on 0059 (an element's changes hold for its stretch), 0057 (where a heading begins a page) and 0152 (the core writes Typst).
+
+## Context
+
+- The owner decided on 2026-11-29 that a page can be an arrangement of boxes, chosen from a set that comes with the program, that one's own are to be easy to make, and that of what a box cannot hold there is a choice between not shown and made smaller to fit (the plan's decision 5); a presentation is to be a document type among the others (decision 17), each element on a new page a setting any type can have (18), what a page cannot hold a setting that is told where the pages are set (19).
+- The core is given a document as a flat list of sections, each an element with its level, its heading or none, and its text (`document/mod.rs`, `Section`), made by the interface, where an element without a name does not deepen what is under it. Where a level begins a page, it began one only where it had a heading. The field of an element that once said whether its name is printed was read and acted on nowhere (0065).
+- Since Snippets became elements (0144), the snippets of a stack are elements: every element a page of its own would never set them side by side.
+
+## Decision
+
+Asked, the owner answered:
+
+1. **A box of a page is a *frame*, in Bokmål *ramme*; the whole is an *arrangement*, in Bokmål *sideinndeling*.** Snippets keeps its boxes. (*Sideoppsett* was the owner's first thought, and dropped, since it is also where Word and Writer set the margins and the paper.)
+2. **Whether an element's name is printed is a setting of every element**, not of arrangements: a row *Names printed* for each level of heading in Look, and *Name as a heading* in an element's menu (*As the document says*, *Printed*, *Not printed*), which wins for that element. A name not printed is no heading in any kind of document, is not in the contents and counts no number; its element keeps its level. An element begins its page where its level begins one whether its name is printed or not, and whether it has a name or not; one with neither a name printed nor text begins none (decision 18's first half).
+3. **Where an arrangement has no frame that holds the heading, the name is not printed on that page**, and Look says so (against the assistant's recommendation to print it over the frames).
+4. **Where each element begins a page, an element with nothing under it stands on the page of the element it is under**, in its frames; an element with elements under it is a page of its own; the elements directly under the document are pages, all of them. A stack dropped in from Snippets is one page.
+
+Built so:
+
+5. **An arrangement is data of the look** (`formats/arrangement.rs`): a frame is split across or down into parts by shares, a share of nought taking what its part needs, or it holds the heading, the heading and the next thing (the ordinary page's one frame), the next thing, or an item of the header and the footer; it says what happens when it is given more than it has room for, and where what it holds stands in its height. The page has none for the ordinary page, which is set exactly as before. A look's changes take an arrangement whole, in the core and in the interface, so that one laid over another never mixes the two.
+6. **Those that come with the program**: the text alone, two and three columns under the heading, the heading over one, two, three and six, a picture beside words (two thirds and one), a picture over the whole page (past the margins, on a page of its own with no header or footer). The interface's list is held to the core's by a test, through the contract.
+7. **What a page holds and which frame takes it** (`document/pages.rs`): a page begins where one is begun (a level, a part on a page of its own, an element's own changes to the page, each element); of each page, the name of the element that begins it goes to the first frame that holds the heading; then its things in order, the pieces of its own text between column breaks and each element that follows it and begins no page, with all under it; one thing to each frame that holds the next thing, in the order the frames are read (across from the left, down from the top, each split before what follows it), the last taking the rest. Frames side by side whose text runs from one into the next are columns, and one frame for this.
+8. **In the PDF and in Typst** (`export/arranged.rs`), a page is a grid of grids, a frame `gk-frame`: a page grows where its frames run on, and is the room it has where they do not; then what a frame holds is cut at its foot, or made smaller by halving until it fits, down to half its size, and cut after that. **More than fits** is said once for all the frames of a page that hold what the element holds, since a page either grows or is the room it has: one frame said otherwise than the others would be ignored.
+9. **A note in a frame that does not run on stands under what the frame holds**, numbered on with the others: Typst sets a note of a block that fills its page at the foot of the next page.
+10. **What did not fit is told** by a mark the frame leaves, read with the places of the elements: among the remarks of the typesetting pane, under *More than fits in a frame*, by the name of the element whose page it is, which is pressed to go to it in the text; and in the remarks of an export to PDF.
+11. **The page settings of decisions 17 to 19**: two sizes shaped as a screen, *Screen 16:9* and *Screen 4:3*; *Each element on a new page* in Look's part Page, by point 4; a picture never higher than the room it stands in, kept to its shape, in every document set by Typst (`gk-picture`). Where what a page holds stands in its height is a frame's setting: Typst cannot centre a flowing page.
+12. **The choosing and one's own** (`look/ArrangementSection.svelte`, `look/arrangements.ts`): in Look's part Page those that come with the program drawn small, the one in force marked; under them the one in force drawn in the page's proportions, where a frame is pressed to split it across or down, join it again, say what it holds and where it stands, and a divide is dragged to change the shares; a name for one's own. Every change is the whole arrangement as a change of the document, or of the element Look's changes hold for, and goes into a type by *Save to*. An element's menu has *Arrangement*, the element's own change (0059: it holds for its stretch and begins a page).
+13. **The other kinds of document** (`export/frames.rs`, built by an agent in a worktree): nothing has a fixed height outside the PDF, so every frame runs on there. Word sets a split across as a table of one row without lines, a cell for each part as wide as its share, a split within a split as a table in a cell, a split down as its parts one after another; Writer the same with its own tables; LaTeX the outermost split across in the columns of `paracol`, which run on from page to page, and minipages within a frame or where `paracol` is missing; the web page a grid whose tracks are the shares; the e-book and Markdown one thing after another. An item of the header gives its words where it has words; the number of the page and the chapter only the PDF can set in a frame. Look says what the others do not follow, under the arrangement.
+
+## Why not otherwise
+
+- *The name printed above the frames where none holds it* (the assistant's recommendation): the owner chose that the arrangement decides.
+- *Every element a page, literally*: the pictures of a stack could never stand side by side; the owner chose that holders are pages.
+- *More than fits for each frame*: Typst's grid either has the room of the page or grows, so a page of mixed frames grows, and a frame said not to would be silently ignored.
+- *The whole arrangement copied into the interface by hand*: kept apart, the two lists would drift; the contract holds them.
+
+## Consequences
+
+- The remarks of typesetting are words, as before, and the elements of which a frame held too much come beside them (`Preview.too_much`); the plan's "remarks with the element" in place of the words is not built.
+- The check that sets each document both ways (0152) passes over documents with pages of frames, which Pandoc's writer never wrote.
+- Going to an element in the text scrolls the text alone; the browser's own way scrolled the whole window where the text was too short.
+- The field `heading` of an element written before 0065 is no longer read; `printed` is a new field, so an old `heading: false` hides nothing. Nothing is lost or damaged.
+- An element without a name now begins its page where its level begins one; before, its text ran on under the page before.
+- Not built: an element's own look inside a page of frames that changes Word's section without beginning a page would put the section's mark in a cell of the table; a split within a frame in LaTeX, and LaTeX without `paracol`, cut a frame longer than a page.

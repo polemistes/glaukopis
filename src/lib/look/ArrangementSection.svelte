@@ -216,6 +216,9 @@
 {#if !hasHeading(arrangement)}
   <p class="told">{t('format-arrangement-no-heading')}</p>
 {/if}
+{#if !isOrdinary(arrangement)}
+  <p class="told">{t('format-arrangement-elsewhere')}</p>
+{/if}
 
 <div class="own">
   <span class="page large" class:whole={now.wholePage} style:aspect-ratio={ratio}>

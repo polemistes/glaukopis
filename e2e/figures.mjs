@@ -350,7 +350,7 @@ try {
     out,
   );
   const typst = readFileSync(join(out, 'wrath.typ'), 'utf8');
-  check('a document that is made has the figure, its picture beside it', /image\("wrath-files\/[0-9a-f]{64}\.png", width: 50/.test(typst) && existsSync(join(out, 'wrath-files')), typst.slice(-600));
+  check('a document that is made has the figure, its picture beside it', /gk-picture\("wrath-files\/[0-9a-f]{64}\.png", width: 50/.test(typst) && existsSync(join(out, 'wrath-files')), typst.slice(-600));
   check('and the mathematics', /\$x_i (lt\.eq|<=) alpha\$/.test(typst) && /numbering: \(\.\.n\) => \[\(1\)\]/.test(typst));
   check('nothing is said to be lacking', made.typst.warnings.every((w) => !/picture/i.test(w)) && made.docx.warnings.every((w) => !/picture/i.test(w)), JSON.stringify(made));
   rmSync(out, { recursive: true, force: true });

@@ -58,6 +58,7 @@ format-arrangement-picture-beside-words = Et bilde ved siden av tekst
 format-arrangement-whole-page = Et bilde over hele siden
 format-arrangement-no-heading = Ingen ramme har overskriften: navnene skrives ikke ut på disse sidene.
 format-arrangement-name = Navn
+format-arrangement-elsewhere = Bare PDF-en holder en side innenfor plassen den har. Word, Writer og LaTeX setter rammene ved siden av hverandre og lar dem fortsette, nettsiden som et rutenett; e-boken og Markdown setter det ene etter det andre.
 format-frame-split-across = Del på tvers
 format-frame-split-down = Del nedover
 format-frame-join = Slå sammen

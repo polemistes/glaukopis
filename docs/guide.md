@@ -4038,7 +4038,10 @@ export says so, and names the package to install.
 
 What there is to remark about a document, such as a font the look asks for
 and the computer does not have, is said at the foot of the typesetting, with
-the words of the text against what the document type allows.
+the words of the text against what the document type allows. Where a frame
+of an arrangement was given more than it has room for and does not run on,
+the element whose page it is is named under **More than fits in a frame**;
+press its name to go to it in the text. An export to PDF says the same.
 
 Glaukopis writes the document for Typst itself, and Typst, which is part of
 Glaukopis, sets the pages: those of the typesetting, and those of the PDF,
@@ -4145,7 +4148,8 @@ you scroll, mark the part you are in, and go to each:
   but one with nothing under it that stands under another element, which
   stands on that element's page, as the pictures of a stack do: an element
   with three pictures under it is one page with its pictures; the
-  **Columns**, one for none, and the
+  **Arrangement** of the page, how it is divided into frames (see
+  *Arrangements* below); the **Columns**, one for none, and the
   **Gap between columns**, where a column break in the text begins the next
   column; then the **Header** and the **Footer**, each beginning with
   whether it is **Shown**, whether **On the first page too**, and whether
@@ -4379,6 +4383,50 @@ What each kind of document follows:
   what stands in them, and the numbers; not other type.
 - The **web page** and the **e-book** have no pages, and follow none of
   it.
+
+
+### Arrangements
+
+A page can be divided into **frames**, as the pages of a presentation or of
+a magazine are. In Look's part *Page*, under **Arrangement**, those that
+come with Glaukopis are drawn small: **The text alone**, the ordinary page;
+**Two columns** and **Three columns** under the heading; **Heading over
+one**, **over two**, **over three** and **over six**, in two rows of three;
+**A picture beside words**, two thirds and one; and **A picture over the
+whole page**, past the margins. Press one, and the document's pages are set
+in it. An element can have its own: **Arrangement** in its menu, as Look's
+changes do where they hold for that element; it begins a page of its own.
+
+What goes into the frames is what the element that begins the page holds,
+in its order: its name in the frame of the heading, then the pieces of its
+own text, divided where a column break stands, then each element under it,
+with all under that, one to each frame, the last frame taking the rest.
+Where no frame holds the heading, the name is not printed on that page, and
+Look says so. With **Each element on a new page**, an element with elements
+under it is a page, and those under it with nothing under them stand in its
+frames: a stack of three pictures dropped into a project is one page with
+three pictures.
+
+Under the small ones, the arrangement in force is drawn as large as Look
+allows, in the shape of the page, to be made your own. Press a frame to
+choose it: **Split across** and **Split down** make two of it, **Join**
+makes the frames beside it one again, **Holds** says whether it holds the
+heading, the heading and the next thing, the next thing, or one of the
+header's items, such as the page number. Drag the line between two frames
+to make one larger. **More than fits** is said once for the page: it
+**Runs on to the next page**, where the frames grow; **Is not shown**, where
+what does not fit is cut at the foot of its frame; or **Is made smaller to
+fit**, down to half its size, and cut after that. Where it does not run on,
+**Where it stands** puts what a frame holds at its top, in its middle or at
+its foot, and a note in it stands under what the frame holds. When the
+frames side by side all hold the next thing, **Text runs from one into the
+next** makes them columns. An arrangement of your own has a **Name**, and
+goes into a document type of your own as everything in Look does.
+
+Only the PDF keeps a page to the room it has. Word, Writer and LaTeX set
+the frames side by side, as tables without lines or columns, and let them
+run on; the web page sets them as a grid; the e-book and Markdown set one
+thing after another. Look says so under the arrangement.
 
 ## Working together
 

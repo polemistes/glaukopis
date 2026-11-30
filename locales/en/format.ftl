@@ -60,6 +60,8 @@ format-arrangement-whole-page = A picture over the whole page
 format-arrangement-no-heading = No frame holds the heading: the names are not printed on these pages.
 # The name of an arrangement of one's own.
 format-arrangement-name = Name
+# What the kinds of document other than the PDF do with frames.
+format-arrangement-elsewhere = Only the PDF keeps a page to the room it has. Word, Writer and LaTeX set the frames side by side and let them run on, the web page as a grid; the e-book and Markdown set one thing after another.
 # A frame of an arrangement, pressed in the drawing of the page.
 format-frame-split-across = Split across
 format-frame-split-down = Split down
