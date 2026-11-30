@@ -265,7 +265,10 @@ try {
   await until('the words written after', async () => (await written(owner)).includes(AFTER));
   await owner.shareWindow();
   await owner.waitForText('dialog h2', 'Shared project', 8000);
-  const state = (await owner.text('dialog .state')).replace(/\s+/g, ' ').trim();
+  // Read once it is shown: the text of what is still fading in is read as none.
+  const state = await until('the state of the sharing', async () =>
+    (await owner.text('dialog .state')).replace(/\s+/g, ' ').trim(),
+  );
   if (EARLIER) check('the sharing window says that the server cannot be reached', state.includes('cannot be reached'), state);
   else check('the sharing window says why', state.includes('has been written in by a later version of Glaukopis'), state);
   await owner.screenshot('later-form-shared-2-window');

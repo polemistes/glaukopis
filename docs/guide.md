@@ -3112,6 +3112,15 @@ where it stands says nothing of where it came from.
 say of it, shows **From**, its sources, and **About**, what is known of it.
 None of it is printed. It goes into the Org copy of the project.
 
+Where it came from goes to others only when you say so. When a project is
+shared, or exported as a file or as Org, **Include where things came from**
+is asked, not ticked. Left so, the others are given the project without the
+sources of its elements, without what is known of them, and with its
+pictures as copies that say nothing of where, when or with what they were
+made; the pictures in your library stay as they were, with the copies
+beside them. You still see where each element came from: it is kept with
+the project on your computer (see *Working together*).
+
 ### A document you have written
 
 A text that was written elsewhere can be brought in, and becomes a tree of
@@ -4336,6 +4345,22 @@ From then on:
 - The one who shared the project can see who has it, remove someone, and stop
   sharing. Those who are removed keep the project as it was then.
 
+**Where things came from.** When you share a project, **Include where things
+came from** is not ticked. Left so, the sources of the elements, what is
+known of them and what the pictures say of themselves are taken out of the
+project before it goes to the server, and kept with it on your computer:
+you still see them, the others do not. What anyone adds afterwards, an
+element copied from another project, a photograph, is kept the same way,
+each on their own computer. Each picture is sent as a copy that says
+nothing of where, when or with what it was made, and the copy is kept
+beside the picture in your library. The one who shared the project can
+change this in its **Share…** window, and the others see how it stands.
+Ticked, what your computer kept goes into the project, and the others see
+it; unticked again, it is taken out, but what the others have received
+already is not taken back. When the sharing ends, it goes back into your
+project. It is kept on this computer only: on another computer of yours the
+shared project says nothing of where things came from.
+
 Those who share a project do best with the same version of Glaukopis. A
 later version may put into a text something an earlier one does not know:
 rich text is such a thing, and a highlight.
@@ -4969,7 +4994,10 @@ on a desk of another shade, so that where the text goes is seen.
   ones are added, and where the file's differs from yours, or looks like a
   work you have, you choose, in one window, which to keep; the citations follow
   your choice. The history of the project, and the files of the library, do
-  not go with it.
+  not go with it. Where the project has sources, what is known of its
+  elements, or pictures, **Include where things came from** is asked first,
+  not ticked: left so, the file holds none of it, and its pictures are
+  copies that say nothing of themselves.
 - **Everything is in one folder**, shown under *Settings*. To keep a copy of
   your work, copy the folder. In it, `library` holds the references
   (`library.bib`), the files of the library (`attachments`, each under a
@@ -5025,7 +5053,9 @@ It is written anew a few seconds after the project is saved, and Glaukopis
 never reads it back: it cannot get your project wrong, and nothing is lost
 if you change it or delete it. To have it somewhere else, right-click a
 project in the list of projects, and choose **Export as
-Org…**, and choose a folder: the same three are written into it.
+Org…**, and choose a folder: the same three are written into it, without
+where things came from unless **Include where things came from** is
+ticked, as for a project file.
 
 **Import an Org file…**, in the **+** at the head of the list of projects, makes a new project of an Org file,
 or of a folder that holds `project.org`, as a project file does: its works

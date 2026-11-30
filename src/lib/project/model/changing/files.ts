@@ -28,8 +28,8 @@ export const fileChanges = {
 
   /** Holds a file, with its source. A file held already keeps when it was taken, and its source where none is given. */
   holdFile(this: Project, file: FileToHold, source: string | null) {
-    // As it is read: where where things came from stays here, with what is kept of it.
-    const before = this.files.get(file.hash);
+    // With what is kept here of where it came from, where that stays here.
+    const before = this.fileNow(file.hash);
     this.transact(() =>
       this.yFiles.set(
         file.hash,
@@ -50,7 +50,7 @@ export const fileChanges = {
     const f = this.yFiles.get(hash) as StoredFile | undefined;
     if (!f) return;
     if (source === null && this.whenceHere) this.dropKeptFile(hash, 'source');
-    if ((this.files.get(hash)?.source ?? null) === source) return;
+    if ((this.fileNow(hash)?.source ?? null) === source) return;
     this.transact(() => this.yFiles.set(hash, plain({ ...f, source })));
   },
 
@@ -99,7 +99,7 @@ export const fileChanges = {
         figures.push(found as Y.XmlElement);
     }
     if (!figures.length) return 0;
-    const was = this.files.get(from);
+    const was = this.fileNow(from);
     this.transact(() => {
       if (was)
         this.holdFile(

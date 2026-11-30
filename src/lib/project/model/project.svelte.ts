@@ -988,13 +988,21 @@ export class Project {
     else this.sources.delete(id);
   }
 
-  #readFile(hash: string) {
+  /**
+   * A file held as it is now, in the middle of a change too, with what is
+   * kept here of where it came from; none where it is not held.
+   */
+  fileNow(hash: string): HeldFile | null {
     const stored = this.yFiles.get(hash);
     const here = this.#kept.files[hash];
-    const file = heldFileOf(
+    return heldFileOf(
       hash,
       here && stored && typeof stored === 'object' ? { ...stored, ...here } : stored,
     );
+  }
+
+  #readFile(hash: string) {
+    const file = this.fileNow(hash);
     if (file) this.files.set(hash, file);
     else this.files.delete(hash);
   }

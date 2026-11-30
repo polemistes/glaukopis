@@ -194,13 +194,15 @@
           },
     );
     if (!ok) return;
+    // Read before the panel is closed, which lets go of what it shows.
+    const ended = owner ? t('sharing-stopped') : t('sharing-left');
     busy = true;
     try {
       await shared.end();
       room = null;
       fresh = null;
+      notifyOk(ended);
       onclose();
-      notifyOk(owner ? t('sharing-stopped') : t('sharing-left'));
     } catch (error) {
       const answer = await ask({
         title: t('sharing-untold-title'),

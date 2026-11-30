@@ -1,16 +1,51 @@
 // Working together: the real server, and the application running twice,
-// each with a data directory of its own.
+// each with a data directory of its own. Where things came from does not go
+// to the others unless it is asked for (record 0148): an element copied
+// from another project, and a picture that says who made it, are shared
+// with the box not ticked, and the one who joins sees the element and no
+// Where it came from…, and is given the picture without what it said; the
+// server holds none of it; the owner still sees it, and has it back in the
+// project when the sharing ends.
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { crc32 } from 'node:zlib';
 import { App, root, sleep, freePort } from './harness.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok });
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+}
+
+/** A picture of four points by three that says, in a text of its own, who made it. */
+function pictureThatSays(who) {
+  const png = Buffer.from(
+    '89504e470d0a1a0a0000000d49484452000000040000000308020000003b963991000000104944415478da633811a00147' +
+      '0c3839002c360f014aa9e8d20000000049454e44ae426082',
+    'hex',
+  );
+  const text = Buffer.concat([Buffer.from('tEXtAuthor\0'), Buffer.from(who)]);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(text.length - 4);
+  const sum = Buffer.alloc(4);
+  sum.writeUInt32BE(crc32(text));
+  const end = png.length - 12;
+  return Buffer.concat([png.subarray(0, end), length, text, sum, png.subarray(end)]);
+}
+const MAKER = 'Ada Lovelace';
+/** Whether any file under a folder holds the words. */
+function anyHolds(dir, words) {
+  if (!existsSync(dir)) return [];
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...anyHolds(path, words));
+    else if (readFileSync(path).includes(words)) found.push(path);
+  }
+  return found;
 }
 
 const titles = (app) =>
@@ -74,6 +109,24 @@ try {
     '@book{lord1960, author={Lord, Albert B.}, title={The Singer of Tales}, date={1960}, annotation={Formula and theme.}}',
   );
 
+  // ---- a project of the owner's notes, with an element to be copied from it ----
+  await owner.beginProject();
+  await owner.waitFor('dialog input');
+  await owner.type('dialog input', 'Notes at home');
+  await owner.clickText('dialog footer button', 'Create');
+  await owner.waitFor('.text-view .section', 8000);
+  await owner.view('diagram');
+  await owner.waitFor('.diagram .node.root', 8000);
+  await sleep(300);
+  await owner.click('.diagram .node.root');
+  await owner.keys(['Alt', 'Shift', 'Enter']);
+  await owner.waitFor('.diagram .node.renaming .prose', 3000);
+  await sleep(120);
+  await owner.keys('A harbour at dawn');
+  await owner.press('Enter');
+  await owner.waitGone('.diagram .node.renaming', 3000);
+  await sleep(300);
+
   // ---- the owner makes a project and shares it ----
   await owner.beginProject();
   await owner.waitFor('dialog input');
@@ -98,6 +151,65 @@ try {
   await add(owner, 'under', 'The word mênis');
   await add(owner, 'after', 'Reception');
 
+  // An element copied from the notes, which remembers where it came from, and a picture that says who made it.
+  const openNamed = async (app, name) => {
+    await app.click(
+      await app.exec(
+        `return Array.from(document.querySelectorAll('[data-projects-pane] [data-project]')).find((r) => r.textContent.includes(arguments[0])) || null`,
+        name,
+      ),
+    );
+    await until(`${name} open`, async () => (await app.exec(`return document.querySelector('[data-projects-pane] [data-current]')?.textContent ?? ''`)).includes(name));
+    await app.waitFor('[data-bar] [data-view]', 8000);
+    await sleep(500);
+    await app.view('diagram');
+    await app.waitFor('.diagram .node.root', 8000);
+    await sleep(400);
+  };
+  await openNamed(owner, 'Notes at home');
+  await owner.click(await owner.findByText('.diagram .node', 'A harbour at dawn'));
+  await sleep(150);
+  await owner.keys(['Control', 'c']);
+  await sleep(200);
+  await openNamed(owner, 'Wrath and the hero');
+  await owner.click('.diagram .node.root');
+  await sleep(150);
+  await owner.keys(['Control', 'v']);
+  await until('the pasted element', async () => (await titles(owner)).includes('A harbour at dawn'));
+  await sleep(300);
+  const whenceIn = async (app, name) => {
+    await app.rightClick(await app.findByText('.diagram .node', name));
+    await app.waitFor('.menu');
+    await sleep(200);
+    const has = await app.exec(
+      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Where it came from…'))`,
+    );
+    await app.press('Escape');
+    await sleep(200);
+    return has;
+  };
+  check('an element copied from the notes says where it came from', await whenceIn(owner, 'A harbour at dawn'));
+  const photoDesk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-desk-'));
+  writeFileSync(join(photoDesk, 'harbour.png'), pictureThatSays(MAKER));
+  {
+    const at = await owner.exec(
+      `const n = Array.from(document.querySelectorAll('.diagram .node')).find((e) => e.textContent.includes('Reception'));
+       const r = n.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`,
+    );
+    await owner.execAsync(
+      `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });
+       const position = { x: arguments[1] * devicePixelRatio, y: arguments[2] * devicePixelRatio };
+       await emit('tauri://drag-enter', { paths: [arguments[0]], position });
+       await emit('tauri://drag-over', { position });
+       await emit('tauri://drag-drop', { paths: [arguments[0]], position });`,
+      join(photoDesk, 'harbour.png'),
+      at.x,
+      at.y,
+    );
+  }
+  await until('the picture in the library', () => anyHolds(join(owner.dataDir, 'library'), MAKER).length > 0, 8000);
+  check('the picture in the project says who made it', true);
+
   await owner.shareWindow();
   await owner.waitForText('dialog h2', 'Share this project');
   await owner.screenshot('sharing-1-share');
@@ -106,6 +218,10 @@ try {
   await owner.waitFor('dialog input[type="password"]', 5000);
   check('the server is found, and asks for its password', await owner.exists('dialog .found'));
   await owner.keys('Robert');
+  check(
+    'Include where things came from is offered, not ticked',
+    (await owner.exec(`const b = document.querySelector('dialog [data-whence] input'); return b ? b.checked : null`)) === false,
+  );
   await owner.type('dialog input[type="password"]', 'wrong');
   await owner.clickText('dialog footer button', 'Share');
   await owner.waitForText('dialog', 'not the one the server asks for', 5000);
@@ -117,6 +233,10 @@ try {
   await owner.waitForText('dialog h2', 'Shared project', 8000);
   await owner.waitForText('dialog .state', 'Connected', 8000);
   check('the project is shared, and connected', true);
+  check(
+    'the panel says that where things came from is left out, and the owner can change it',
+    (await owner.exec(`const b = document.querySelector('dialog [data-whence] input'); return b ? !b.checked && !b.disabled : null`)) === true,
+  );
 
   // ---- an invitation ----
   await owner.clickText('dialog button', 'Make an invitation code');
@@ -132,10 +252,17 @@ try {
     `return JSON.stringify(await window.__TAURI_INTERNALS__.invoke('project_list'));`,
   );
   const token = readFileSync(
-    join(owner.dataDir, 'projects', JSON.parse(told)[0].id, 'sharing.key'),
+    join(owner.dataDir, 'projects', JSON.parse(told).find((p) => p.name === 'Wrath and the hero').id, 'sharing.key'),
     'utf8',
   ).trim();
   check('the token is kept on disk, and not told to the window', token.length === 64 && !told.includes(token));
+  const shared = JSON.parse(told).find((p) => p.name === 'Wrath and the hero').id;
+  const keptHere = join(owner.dataDir, 'projects', shared, 'kept.json');
+  check(
+    'where things came from is kept on the owner’s computer',
+    existsSync(keptHere) && readFileSync(keptHere, 'utf8').includes('Notes at home'),
+  );
+  check('and the owner still sees it', await whenceIn(owner, 'A harbour at dawn'));
 
   // ---- the guest joins ----
   await guest.waitForText('h2', 'Welcome to Glaukopis');
@@ -154,12 +281,32 @@ try {
   await guest.waitFor('.diagram .node.root', 10000);
   const fetched = await until('the map to arrive', async () => {
     const t = await titles(guest);
-    return t.length === 3 ? t : null;
+    return t.length === 4 ? t : null;
   });
   check('the one who joins is given the project', fetched.includes('The word mênis') && fetched.includes('Reception'), fetched.join(' | '));
   const shownName = await guest.exec(`return document.title.replace(/^Glaukopis – /, '')`);
   check('under its name', shownName === 'Wrath and the hero', shownName);
   await guest.screenshot('sharing-5-joined');
+
+  // ---- where things came from did not go ----
+  check('the one who joins has the copied element and no Where it came from…', !(await whenceIn(guest, 'A harbour at dawn')));
+  const room0 = JSON.parse(told).find((p) => p.name === 'Wrath and the hero').id;
+  await until('the server to be given the picture', () => existsSync(join(serverData, 'rooms', room0, 'files')) && readdirSync(join(serverData, 'rooms', room0, 'files')).length > 0, 15000);
+  const onServer = [...anyHolds(join(serverData, 'rooms', room0), 'Notes at home'), ...anyHolds(join(serverData, 'rooms', room0), MAKER)];
+  check('the server holds nothing of where things came from, nor what the picture said', onServer.length === 0, onServer.join(', '));
+  await guest.doubleClick(await guest.findByText('.diagram .node', 'Reception'));
+  await guest.waitFor('.box .text figure.figure', 10000);
+  await until('the picture to be shown to the guest', () =>
+    guest.exec(`const i = document.querySelector('.box .text figure img'); return !!i && i.complete && i.naturalWidth > 0`),
+    30000,
+  );
+  check(
+    'the one who joins is given the picture, which says nothing of who made it',
+    anyHolds(join(guest.dataDir, 'library'), MAKER).length === 0 && anyHolds(join(guest.dataDir, 'projects'), 'Notes at home').length === 0,
+  );
+  await guest.press('Escape');
+  await guest.waitGone('.box');
+  rmSync(photoDesk, { recursive: true, force: true });
 
   // ---- each sees the other ----
   // In the head of the document pane, a small sign of how many others are here, which names them on hover.
@@ -327,10 +474,10 @@ try {
       at.y,
     );
   };
-  const room = JSON.parse(told)[0].id;
+  const room = room0;
   const kept = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')) : []);
   await dropOn(owner, join(desk, 'The shield.svg'), 'Virgil');
-  await until('the server to be given the picture', () => kept(join(serverData, 'rooms', room, 'files')).length === 1, 15000);
+  await until('the server to be given the picture', () => kept(join(serverData, 'rooms', room, 'files')).length === 2, 15000);
   check('a picture put into a shared project is sent to the server', true);
   await guest.doubleClick(await guest.findByText('.diagram .node', 'Virgil'));
   await guest.waitFor('.box .text figure.figure', 10000);
@@ -428,8 +575,17 @@ try {
   await until('the sharing to end', async () => !(await owner.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')));
   const info = await fetch(`http://${address}/api/info`).then((r) => r.json());
   check('the server is still there', info.name === 'glaukopis-server');
-  check('and holds the project no more', !existsSync(join(serverData, 'rooms', JSON.parse(told)[0].id)));
+  check('and holds the project no more', !existsSync(join(serverData, 'rooms', room0)));
   await owner.screenshot('sharing-11-ended');
+  check(
+    'the owner is not told that the one who shared it took it off the server',
+    !(await owner.exists('dialog[open]')) ||
+      !(await owner.exec(`return Array.from(document.querySelectorAll('dialog[open]')).some((d) => d.textContent.includes('no longer shared'))`)),
+  );
+  check(
+    'shared no more, where things came from is in the owner’s project again',
+    !existsSync(keptHere) && (await whenceIn(owner, 'A harbour at dawn')),
+  );
 
   for (const [who, app] of [['owner', owner], ['guest', guest]]) {
     const errors = (await app.pageErrors()).filter((e) => !/WebSocket|websocket|Failed to load resource/.test(e));

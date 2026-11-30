@@ -18,6 +18,8 @@ export class ProjectSharing {
 
   readonly #id: string;
   readonly #project: Project;
+  /** Whether the sharing is being ended here. */
+  #ending = false;
   /** The project's name as the list has it, for a project element made when the project arrives. */
   readonly #name: string;
 
@@ -95,6 +97,8 @@ export class ProjectSharing {
   }
 
   async #onEnded(why: Ending) {
+    // The server closes the connection when the owner ends the sharing here: that is no news.
+    if (this.#ending) return;
     this.#leave();
     this.ended = why;
     try {
@@ -140,9 +144,14 @@ export class ProjectSharing {
    * collaborator leaves. With `anyway`, also when the server cannot be told.
    */
   async end(anyway = false) {
-    const info = await sharingEnd(this.#id, anyway);
-    projects.put(info);
-    this.#leave();
+    this.#ending = true;
+    try {
+      const info = await sharingEnd(this.#id, anyway);
+      projects.put(info);
+      this.#leave();
+    } finally {
+      this.#ending = false;
+    }
   }
 
   /** When the project is closed. */
