@@ -602,9 +602,10 @@ pub fn columns_around(f: &DocumentFormat) -> Option<(String, String)> {
 /// What is written around the text of a part of a document, as its look
 /// says (`templates/kinds.rs`): a page of its own begins a third of the way
 /// down; centred or set right, in italics, in a size of its own.
-pub fn around_part(look: &crate::templates::kinds::Resolved) -> (String, String) {
+pub fn around_part(part: &crate::templates::kinds::Resolved, size: f32, font: &str, colour: &str) -> (String, String) {
+    let look = &part.look;
     let mut open = String::from("{\\par");
-    if look.own_page {
+    if part.own_page {
         open.push_str("\\vspace*{0.3\\textheight}");
     }
     match look.align {
@@ -612,12 +613,16 @@ pub fn around_part(look: &crate::templates::kinds::Resolved) -> (String, String)
         Align::Right => open.push_str("\\raggedleft"),
         Align::Left | Align::Justified => {}
     }
+    if look.bold {
+        open.push_str("\\bfseries");
+    }
     if look.italic {
         open.push_str("\\itshape");
     }
-    if look.size > 0.0 {
+    if (look.size - size).abs() > 0.01 {
         open.push_str(&fontsize(look.size));
     }
+    open.push_str(&letters(look, font, colour));
     open.push('\n');
     (open, "\\par}".into())
 }

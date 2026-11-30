@@ -1017,21 +1017,23 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
     // begins a quarter of the way down; the breaks of the page stand around
     // the block, written by the converter.
     for (id, info) in crate::templates::kinds::styled(f) {
-        let look = &info.look;
+        let look = &info.look.look;
         let _ = writeln!(
             out,
             "#show <gk-part-{id}>: it => {{
-  set text(size: {size}, style: {style})
+  set text(size: {size}, style: {style}{bold}{letters})
   set par(first-line-indent: 0pt, justify: {justify})
   set align({align})
   {down}block(width: 100%, it.body)
 }}",
             id = crate::document::pandoc::label(&id),
-            size = pt(if look.size > 0.0 { look.size } else { f.font.size }),
+            size = pt(look.size),
             style = if look.italic { "\"italic\"" } else { "\"normal\"" },
+            bold = if look.bold { ", weight: \"bold\"" } else { "" },
+            letters = letters(look, f),
             justify = look.align == Align::Justified,
             align = align(look.align),
-            down = if look.own_page { "[#metadata(\"opener\") <gk-opener>]\n  v(25%)\n  " } else { "" },
+            down = if info.look.own_page { "[#metadata(\"opener\") <gk-opener>]\n  v(25%)\n  " } else { "" },
         );
     }
     // The half-title: the title alone on the first leaf.
@@ -1240,6 +1242,18 @@ mod tests {
         let head = margin(&f.header, &f, &Particulars::default()).unwrap();
         assert!(head.contains("font: (\"EB Garamond\",") && head.contains("fill: rgb(\"#666666\")"), "{head}");
         assert!(!margin(&f.footer, &f, &Particulars::default()).unwrap().contains("fill:"));
+    }
+
+    #[test]
+    fn a_part_in_a_font_and_a_colour_of_its_own() {
+        let mut f = DocumentFormat::default();
+        let look =
+            kinds::Look { font: Some("EB Garamond".into()), colour: Some("#7b4a12".into()), ..Default::default() };
+        f.parts.insert("dedication".into(), crate::templates::PartLook { look, ..Default::default() });
+        let out = rules(&f, &Particulars::default());
+        let at = out.find("#show <gk-part-dedication>").unwrap();
+        let rule = &out[at..at + out[at..].find("\n}").unwrap()];
+        assert!(rule.contains("font: (\"EB Garamond\",") && rule.contains("fill: rgb(\"#7b4a12\")"), "{rule}");
     }
 
     #[test]

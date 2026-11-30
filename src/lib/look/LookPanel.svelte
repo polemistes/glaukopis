@@ -1221,6 +1221,33 @@
     toggle(t('format-line-numbers'), 'lineNumbers'),
   ]);
 
+  /** The measures of the one form a part has: its letters and where it stands across the line. */
+  const PART_MEASURES = ['font', 'colour', 'size', 'bold', 'italic', 'align'] as const;
+
+  /** Sets a measure of how a kind of part looks, as a kind of paragraph's is set: the format says nothing of a part of which nothing is left. */
+  function setPartLook(f: F, id: string, key: keyof Look, value: unknown) {
+    const parts = (f.parts ??= {});
+    const look = (parts[id] ??= {});
+    setLook(look, key, value);
+    if (!Object.keys(look).length) delete parts[id];
+    if (!Object.keys(parts).length) delete f.parts;
+  }
+
+  /** The rows of the one form of a kind of part. */
+  function partRows(id: string): Row<F>[] {
+    return lookRows<F>(
+      'paragraph',
+      { get: (f) => f.parts?.[id], set: (f, key, value) => setPartLook(f, id, key, value) },
+      {
+        only: PART_MEASURES,
+        hints: false,
+        resolved: things[`part-${id}`],
+        fonts: fontGroups,
+        path: (key) => `parts.${id}.${key}`,
+      },
+    );
+  }
+
   /** The measures of the one form the notes and the entries of the bibliography have: their letters and the spacing of their lines. */
   const SET_MEASURES = ['font', 'colour', 'size', 'lineSpacing'] as const;
 
@@ -2152,7 +2179,11 @@
             {ongo}
             editing={editingType ? template : null}
             everything={shown.all}
-          />
+          >
+            {#snippet look(kind: string)}
+              <Settings target={f} rows={partRows(kind)} {from} />
+            {/snippet}
+          </ContentsSection>
         </section>
 
         <!-- The document type: where the look is taken from, and what this document changes. -->

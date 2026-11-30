@@ -19,6 +19,7 @@
    * into it (`type-parts.ts`), saved to the type at once. Add still adds an
    * element to the document.
    */
+  import type { Snippet } from 'svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
@@ -53,9 +54,11 @@
     editing?: Template | null;
     /** Whether Look shows every part: the requirements are shown though nothing is required (record 0140). */
     everything?: boolean;
+    /** How a kind of part looks, in the one form: shown under each kind the document has. */
+    look?: Snippet<[string]>;
   }
 
-  let { project, at, ongo, editing = null, everything = false }: Props = $props();
+  let { project, at, ongo, editing = null, everything = false, look }: Props = $props();
 
   $effect(() => {
     documents.load();
@@ -236,6 +239,12 @@
           <ArrowRight size={13} />
         </button>
       {/each}
+      {#if look && elements.length}
+        <details class="look" data-part-look={kind.id}>
+          <summary>{t('look-parts-look')}</summary>
+          {@render look(kind.id)}
+        </details>
+      {/if}
     </div>
   {/each}
   {#if others.length}
@@ -302,6 +311,16 @@
   }
   .place-head strong {
     font-weight: 600;
+  }
+  /* How the kind looks: the one form, folded until it is asked for. */
+  .look {
+    margin-top: 4px;
+  }
+  .look summary {
+    cursor: pointer;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    padding: 2px 8px;
   }
   .place-head .where {
     flex: 1;

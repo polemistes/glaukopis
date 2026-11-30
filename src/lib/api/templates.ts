@@ -4,7 +4,7 @@
  */
 
 import { call } from './backend';
-import type { Align, DocumentFormat } from './documents';
+import type { DocumentFormat, Look } from './documents';
 import type { LookChanges } from '$lib/look/changes';
 
 export type TemplateGroup =
@@ -123,17 +123,12 @@ export interface Template {
 export type PartPlace = 'front' | 'back' | 'here' | 'cover' | 'none';
 export type PartGroup = 'front' | 'back' | 'cover';
 
-/** How a part kind differs from the kind it is based on; what is not said is as the base has it. */
-export interface PartLook {
+/** How a part kind differs from the kind it is based on: how it looks, in the one form, and what is its own; what is not said is as the base has it. */
+export interface PartLook extends Look {
   /** Whether the element's name is printed as a heading. */
   heading?: boolean;
   /** On a page of its own. */
   ownPage?: boolean;
-  newPage?: boolean;
-  align?: Align;
-  italic?: boolean;
-  /** In points; 0 for the size of the text. */
-  size?: number;
   /** Numbered by letters, as appendices are. */
   lettered?: boolean;
 }

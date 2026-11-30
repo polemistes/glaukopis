@@ -119,9 +119,13 @@ pub fn margin(f: &DocumentFormat, m: &super::Margin) -> Resolved {
 
 /// What each thing comes to, by name, for Look: `heading-1` to the last
 /// level of headings the format has, `title`, `figure-caption`,
-/// `table-caption`, `notes`, `bibliography`, `header`, `footer`.
+/// `table-caption`, `notes`, `bibliography`, `header`, `footer`, and
+/// `part-` with the id of each kind of part.
 pub fn of_things(f: &DocumentFormat) -> BTreeMap<String, Resolved> {
     let mut out = BTreeMap::new();
+    for e in crate::templates::kinds::catalogue() {
+        out.insert(format!("part-{}", e.id), crate::templates::kinds::resolve(f, e.id).look);
+    }
     out.insert("notes".into(), notes(f));
     out.insert("header".into(), margin(f, &f.header));
     out.insert("footer".into(), margin(f, &f.footer));
@@ -167,6 +171,6 @@ mod tests {
         assert_eq!((second.font.as_str(), second.colour.as_str()), ("EB Garamond", "#a02020"));
         // Deeper than the levels: as the last.
         assert_eq!(heading(&f, 9), heading(&f, 3));
-        assert_eq!(of_things(&f).len(), 10);
+        assert_eq!(of_things(&f).len(), 10 + crate::templates::kinds::catalogue().len());
     }
 }

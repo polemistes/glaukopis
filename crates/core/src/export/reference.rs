@@ -802,7 +802,8 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
         {
             continue;
         }
-        let look = &info.look;
+        let size = info.look.own_size(f);
+        let look = &info.look.look;
         let p = Para {
             first: if look.align == Align::Left { first_line } else { 0 },
             after: between,
@@ -810,7 +811,7 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
             align: Some(look.align),
             ..Default::default()
         };
-        let r = Run { size: (look.size > 0.0).then_some(look.size), italic: Some(look.italic), ..Default::default() };
+        let r = Run { size, bold: look.bold.then_some(true), italic: Some(look.italic), ..Run::letters(look, f) };
         s.push_str(&paragraph_style(&id, &name, Some("Normal"), Some("BodyText"), None, &p, &r));
     }
 
@@ -1774,7 +1775,8 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         if s.contains(&format!("style:name=\"{name}\"")) {
             continue;
         }
-        let look = &info.look;
+        let size = info.look.own_size(f);
+        let look = &info.look.look;
         let display = (name != info.style).then_some(info.style.as_str());
         let first = if look.align == Align::Left { f.text.indent.points() } else { 0.0 };
         let after = f.text.space_between.points();
@@ -1785,7 +1787,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
             next: Some("Text_20_body"),
             outline: None,
             paragraph: odt_paragraph(0.0, after, body, look.align, 0.0, 0.0, first, false),
-            text: odt_text((look.size > 0.0).then_some(look.size), None, Some(look.italic), Case::None),
+            text: odt_text(size, look.bold.then_some(true), Some(look.italic), Case::None) + &odt_letters(look, f),
         };
         replace_style(&mut s, &name, &style.xml());
     }
@@ -2537,6 +2539,28 @@ mod tests {
             "{header}"
         );
         assert!(styles.contains("<style:font-face style:name=\"EB Garamond\""));
+    }
+
+    /// A part in a font and a colour of its own: its style says them in Word and in Writer.
+    #[test]
+    fn a_part_in_a_font_and_a_colour_of_its_own() {
+        let mut f = format();
+        let look =
+            kinds::Look { font: Some("EB Garamond".into()), colour: Some("#7b4a12".into()), ..Default::default() };
+        f.parts.insert("dedication".into(), crate::templates::PartLook { look, ..Default::default() });
+        let styles = docx_styles(&f, Some("en-GB"), &[]);
+        let dedication = style_of(&styles, "w:styleId=\"Dedication\"", "</w:style>");
+        assert!(
+            dedication.contains("<w:rFonts w:ascii=\"EB Garamond\"")
+                && dedication.contains("<w:color w:val=\"7b4a12\"/>"),
+            "{dedication}"
+        );
+        let styles = odt_styles(PATTERN, &f, &particulars());
+        let dedication = style_of(&styles, "<style:style style:name=\"Dedication\"", "</style:style>");
+        assert!(
+            dedication.contains("style:font-name=\"EB Garamond\"") && dedication.contains("fo:color=\"#7b4a12\""),
+            "{dedication}"
+        );
     }
 
     /// The least of a pattern for Writer: what the styles are put into.

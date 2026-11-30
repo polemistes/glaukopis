@@ -15,7 +15,8 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
-use crate::formats::{Align, DocumentFormat};
+use crate::formats::kinds::{self, Look};
+use crate::formats::{Align, DocumentFormat, Length};
 
 /// Where a part is printed: before the parent's text and body, after its
 /// last child, where it stands among its siblings, in a cover output only,
@@ -41,8 +42,9 @@ pub enum PartGroup {
     Cover,
 }
 
-/// How a part kind differs from the kind it is based on. What is not said
-/// is as the base has it.
+/// How a part kind differs from the kind it is based on: how it looks, in
+/// the one form (`formats::kinds::Look`, whether it begins a new page among
+/// it), and what is its own. What is not said is as the base has it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct PartLook {
@@ -52,18 +54,11 @@ pub struct PartLook {
     /// On a page of its own.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub own_page: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub new_page: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub align: Option<Align>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub italic: Option<bool>,
-    /// In points; 0 for the size of the text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub size: Option<f32>,
     /// Numbered by letters, as appendices are.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lettered: Option<bool>,
+    #[serde(flatten)]
+    pub look: Look,
 }
 
 impl PartLook {
@@ -73,44 +68,31 @@ impl PartLook {
 
     /// Puts values that make no sense back within bounds.
     pub fn sanitise(&mut self) {
-        if let Some(s) = self.size
-            && (!s.is_finite() || !(0.0..=72.0).contains(&s))
-        {
-            self.size = None;
-        }
+        self.look.sanitise();
+        // Nought said the text's, as nothing does.
+        self.look.size = self.look.size.filter(|s| *s > 0.0);
     }
 }
 
-/// The look of a part kind with everything said.
+/// The look of a part kind with everything said: what is its own, and how
+/// it looks, the text's look with what the kinds and the layout say over it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Resolved {
     pub heading: bool,
     pub own_page: bool,
-    pub new_page: bool,
-    pub align: Align,
-    pub italic: bool,
-    /// 0 for the size of the text.
-    pub size: f32,
     pub lettered: bool,
-}
-
-impl Default for Resolved {
-    /// A section as the text has it: with its heading, where the text is,
-    /// set as the text is set.
-    fn default() -> Self {
-        Resolved {
-            heading: true,
-            own_page: false,
-            new_page: false,
-            align: Align::Left,
-            italic: false,
-            size: 0.0,
-            lettered: false,
-        }
-    }
+    pub look: kinds::Resolved,
 }
 
 impl Resolved {
+    /// A section as the text has it: with its heading, where the text is,
+    /// set as the text is set but at the left and with no indent.
+    pub fn of(f: &DocumentFormat) -> Self {
+        let mut look = kinds::Resolved::text(f);
+        look.apply(&Look { align: Some(Align::Left), first_line: Some(Length::pt(0.0)), ..Look::default() });
+        Resolved { heading: true, own_page: false, lettered: false, look }
+    }
+
     /// Takes in what a look says.
     pub fn apply(&mut self, look: &PartLook) {
         if let Some(v) = look.heading {
@@ -119,21 +101,15 @@ impl Resolved {
         if let Some(v) = look.own_page {
             self.own_page = v;
         }
-        if let Some(v) = look.new_page {
-            self.new_page = v;
-        }
-        if let Some(v) = look.align {
-            self.align = v;
-        }
-        if let Some(v) = look.italic {
-            self.italic = v;
-        }
-        if let Some(v) = look.size {
-            self.size = v;
-        }
         if let Some(v) = look.lettered {
             self.lettered = v;
         }
+        self.look.apply(&look.look);
+    }
+
+    /// Its size where it is another than the text's.
+    pub fn own_size(&self, f: &DocumentFormat) -> Option<f32> {
+        ((self.look.size - f.font.size).abs() > 0.01).then_some(self.look.size)
     }
 }
 
@@ -184,7 +160,11 @@ pub fn catalogue() -> &'static [Entry] {
                 Place::Front,
                 false,
                 "Own Page",
-                PartLook { own_page: Some(true), align: Some(Align::Center), ..unheaded() },
+                PartLook {
+                    own_page: Some(true),
+                    look: Look { align: Some(Align::Center), ..Look::default() },
+                    ..unheaded()
+                },
             ),
             entry("cover", Cover, None, Place::Cover, true, "Cover", unheaded()),
             // The front matter. The abstract is set as the layout sets the
@@ -198,7 +178,7 @@ pub fn catalogue() -> &'static [Entry] {
                 Place::Front,
                 false,
                 "Dedication",
-                PartLook { italic: Some(true), ..plain() },
+                PartLook { look: Look { italic: Some(true), ..Look::default() }, ..plain() },
             ),
             // "Epigraph" is the style of the kind of passage; the page is told apart by its name.
             entry("epigraph", Front, Some("own-page"), Place::Front, false, "Epigraph Page", plain()),
@@ -209,7 +189,7 @@ pub fn catalogue() -> &'static [Entry] {
                 Place::Front,
                 true,
                 "Copyright",
-                PartLook { align: Some(Align::Left), size: Some(9.0), ..plain() },
+                PartLook { look: Look { align: Some(Align::Left), size: Some(9.0), ..Look::default() }, ..plain() },
             ),
             entry("foreword", Front, Some("front-section"), Place::Front, false, "Foreword", plain()),
             entry("preface", Front, Some("front-section"), Place::Front, false, "Preface", plain()),
@@ -222,7 +202,7 @@ pub fn catalogue() -> &'static [Entry] {
                 Place::Front,
                 true,
                 "Standfirst",
-                PartLook { italic: Some(true), ..unheaded() },
+                PartLook { look: Look { italic: Some(true), ..Look::default() }, ..unheaded() },
             ),
             // The back matter.
             entry("acknowledgements", Back, Some("back-section"), Place::Back, false, "Acknowledgements", plain()),
@@ -279,18 +259,18 @@ pub fn one_of(id: &str) -> bool {
 pub fn resolve(f: &DocumentFormat, id: &str) -> Resolved {
     fn go(f: &DocumentFormat, id: &str, depth: u8) -> Resolved {
         if depth > 8 {
-            return Resolved::default();
+            return Resolved::of(f);
         }
         let mut r = match entry_of(id) {
             Some(e) => {
                 let mut r = match e.based_on {
                     Some(base) => go(f, base, depth + 1),
-                    None => Resolved::default(),
+                    None => Resolved::of(f),
                 };
                 r.apply(&e.look);
                 r
             }
-            None => Resolved::default(),
+            None => Resolved::of(f),
         };
         if let Some(look) = f.parts.get(id) {
             r.apply(look);
@@ -342,24 +322,33 @@ mod tests {
         let mut f = DocumentFormat::default();
         let dedication = resolve(&f, "dedication");
         assert!(dedication.own_page && !dedication.heading, "as a page of its own");
-        assert_eq!(dedication.align, Align::Center);
-        assert!(dedication.italic, "and in italics");
+        assert_eq!(dedication.look.align, Align::Center);
+        assert!(dedication.look.italic, "and in italics");
         let copyright = resolve(&f, "copyright");
-        assert_eq!(copyright.align, Align::Left);
-        assert_eq!(copyright.size, 9.0);
+        assert_eq!(copyright.look.align, Align::Left);
+        assert_eq!(copyright.look.size, 9.0);
         assert!(copyright.own_page);
         let appendix = resolve(&f, "appendix");
         assert!(appendix.heading && appendix.lettered && !appendix.own_page);
         assert!(!resolve(&f, "standfirst").heading);
         // The layout can say otherwise of any kind, and of a base for every kind on it.
-        f.parts.insert("own-page".into(), PartLook { italic: Some(true), new_page: Some(true), ..Default::default() });
-        f.parts.insert("dedication".into(), PartLook { align: Some(Align::Right), ..Default::default() });
+        f.parts.insert(
+            "own-page".into(),
+            PartLook {
+                look: Look { italic: Some(true), new_page: Some(true), ..Look::default() },
+                ..Default::default()
+            },
+        );
+        f.parts.insert(
+            "dedication".into(),
+            PartLook { look: Look { align: Some(Align::Right), ..Look::default() }, ..Default::default() },
+        );
         let again = resolve(&f, "dedication");
-        assert_eq!(again.align, Align::Right);
-        assert!(again.italic && again.new_page);
-        assert!(resolve(&f, "epigraph").italic, "through the base");
+        assert_eq!(again.look.align, Align::Right);
+        assert!(again.look.italic && again.look.new_page);
+        assert!(resolve(&f, "epigraph").look.italic, "through the base");
         // One that is not known is a plain section.
-        assert_eq!(resolve(&f, "gone"), Resolved::default());
+        assert_eq!(resolve(&f, "gone"), Resolved::of(&f));
         assert_eq!(place_of("gone"), Place::Front);
         assert_eq!(place_of("appendix"), Place::Back);
         assert_eq!(place_of("blurb"), Place::Cover);
@@ -395,7 +384,7 @@ mod tests {
         assert_eq!(look.own_page, Some(true));
         let mut clean = look.clone();
         clean.sanitise();
-        assert_eq!(clean.size, None);
+        assert_eq!(clean.look.size, None);
         assert_eq!(serde_json::to_string(&clean).unwrap(), r#"{"heading":false,"ownPage":true,"align":"center"}"#);
         let entry: serde_json::Value = serde_json::to_value(entry_of("appendix").unwrap()).unwrap();
         assert_eq!(entry["basedOn"], "back-section");

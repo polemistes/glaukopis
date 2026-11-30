@@ -2274,23 +2274,33 @@ fn part_styles(f: &DocumentFormat) -> String {
     };
     let mut css = String::new();
     for (id, info) in crate::templates::kinds::styled(f) {
-        let look = &info.look;
+        let part = &info.look;
+        let look = &part.look;
         let class = format!("gk-part-{}", crate::document::pandoc::label(&id));
         let mut rules: Vec<String> = Vec::new();
         if look.align != Align::Left {
             rules.push(format!("text-align: {}", to(look.align)));
             rules.push("text-indent: 0".into());
         }
+        if look.bold {
+            rules.push("font-weight: bold".into());
+        }
         if look.italic {
             rules.push("font-style: italic".into());
         }
-        if look.size > 0.0 {
-            rules.push(format!("font-size: {}pt", look.size));
+        if let Some(size) = part.own_size(f) {
+            rules.push(format!("font-size: {size}pt"));
         }
-        if look.own_page || look.new_page {
+        if let Some(family) = look.own_font(f) {
+            rules.push(format!("font-family: '{family}'"));
+        }
+        if let Some(hex) = look.own_colour(f) {
+            rules.push(format!("color: #{hex}"));
+        }
+        if part.own_page || look.new_page {
             rules.push("page-break-before: always".into());
         }
-        if look.own_page {
+        if part.own_page {
             rules.push("margin-top: 25vh".into());
         }
         if rules.is_empty() {

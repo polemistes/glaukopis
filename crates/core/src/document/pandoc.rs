@@ -807,7 +807,7 @@ impl Converter<'_> {
         let level = section.level.clamp(1, self.deepest.max(1));
         let heading =
             section.heading.as_ref().filter(|_| look.heading).map(|h| self.inlines(h)).filter(|h| !h.is_empty());
-        if look.own_page || look.new_page {
+        if look.own_page || look.look.new_page {
             out.extend(self.begins.opener.iter().cloned());
         }
         out.extend(self.mark(section));
@@ -826,7 +826,13 @@ impl Converter<'_> {
             match self.extras.flavour {
                 Flavour::Typst => out.push(json!({"t": "Div", "c": [[class, [], []], body]})),
                 Flavour::Latex => {
-                    let (open, close) = crate::export::latex::around_part(look);
+                    let text = self.extras.kinds.get("text").map(|t| &t.look);
+                    let (open, close) = crate::export::latex::around_part(
+                        look,
+                        text.map_or(0.0, |t| t.size),
+                        text.map_or("", |t| &t.font),
+                        text.map_or("", |t| &t.colour),
+                    );
                     out.push(json!({"t": "RawBlock", "c": ["latex", open]}));
                     out.extend(body);
                     out.push(json!({"t": "RawBlock", "c": ["latex", close]}));
