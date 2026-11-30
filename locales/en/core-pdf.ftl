@@ -19,3 +19,13 @@ core-pdf-pages-time = Making pictures of the pages of “{ $file }” took longe
 core-pdf-pages-memory = Making pictures of the pages of “{ $file }” took more memory than it may, and was stopped. The file may be damaged, or made in a way that cannot be read.
 core-pdf-pages-failed = The pages of “{ $file }” could not be made pictures: { $message }
 core-pdf-pages-not-started = The pages of “{ $file }” could not be made pictures, since no process could be started to do it in: { $message }
+
+# What a PDF holds, and a copy of it without what is chosen (record 0157).
+core-pdf-copy-word = copy
+core-pdf-copy-unreadable = The PDF could not be read: { $message }
+core-pdf-copy-stopped = Making the copy was stopped.
+core-pdf-copy-locked = The PDF is locked, and cannot be read.
+core-pdf-copy-time = Reading “{ $file }” took longer than it may, and was stopped. The file may be damaged, or made in a way that cannot be read.
+core-pdf-copy-memory = Reading “{ $file }” took more memory than it may, and was stopped. The file may be damaged, or made in a way that cannot be read.
+core-pdf-copy-failed = “{ $file }” could not be read: { $message }
+core-pdf-copy-not-started = “{ $file }” could not be read, since no process could be started to do it in: { $message }
