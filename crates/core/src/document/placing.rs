@@ -115,6 +115,19 @@ fn inches(points: f64) -> String {
 const GAP: f64 = 0.04;
 
 impl Converter<'_> {
+    /// The format as far as captions go: as the document is made, else
+    /// one that says nothing but of the figures and the tables.
+    fn caption_format(&self) -> std::borrow::Cow<'_, crate::formats::DocumentFormat> {
+        match &self.extras.format {
+            Some(f) => std::borrow::Cow::Borrowed(f),
+            None => std::borrow::Cow::Owned(crate::formats::DocumentFormat {
+                figures: self.extras.figures.clone(),
+                tables: self.extras.tables.clone(),
+                ..Default::default()
+            }),
+        }
+    }
+
     fn captioned(&self, kind: Kind) -> Captioned {
         match kind {
             Kind::Figure => self.extras.figures.captioned(),
@@ -197,9 +210,15 @@ impl Converter<'_> {
                 }
             }
         }
+        let f = self.caption_format();
+        let look = crate::formats::looks::caption(&f, kind == Kind::Table);
+        // What is said is set as the caption's look says; the label as it says of itself.
         let mut said = said;
-        if c.caption_italic && !said.is_empty() {
-            said = vec![json!({"t": "Emph", "c": said})];
+        if !said.is_empty() {
+            if look.case == crate::formats::Case::Upper {
+                super::pandoc::upper(&mut said);
+            }
+            said = super::pandoc::looked(said, &look);
         }
         words.extend(said);
         if label.is_empty() && words.iter().all(|w| w["t"] == "Span") {
@@ -211,16 +230,16 @@ impl Converter<'_> {
         match x.flavour {
             Flavour::Typst => vec![named(&format!("gk-{}-caption{at}", kind.name()), vec![line])],
             Flavour::Latex => {
-                let size = if c.caption_size > 0.0 {
-                    format!(
-                        "\\fontsize{{{}}}{{{}}}\\selectfont",
-                        c.caption_size,
-                        (c.caption_size * 12.0).round() / 10.0
-                    )
-                } else {
-                    String::new()
+                let mut size = match c.caption.size {
+                    Some(pt) => format!("\\fontsize{{{}}}{{{}}}\\selectfont", pt, (pt * 12.0).round() / 10.0),
+                    None => String::new(),
                 };
-                let align = match side.map(|s| s.0).unwrap_or(c.caption_align) {
+                size.push_str(&crate::export::latex::letters(
+                    &look,
+                    &f.font.family,
+                    f.font.colour.as_deref().unwrap_or(""),
+                ));
+                let align = match side.map(|s| s.0).unwrap_or(look.align) {
                     Align::Center => "\\centering",
                     Align::Right => "\\raggedleft",
                     Align::Left => "\\raggedright",

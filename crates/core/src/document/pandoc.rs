@@ -158,6 +158,11 @@ pub struct Extras {
     pub(super) held: RefCell<Vec<Value>>,
     /// Tables that stand at the end of the document.
     pub(super) held_tables: RefCell<Vec<Value>>,
+    /// The format the document is made with, as far as what is said of a
+    /// figure or a table must know it: the text's look, and the looks of the
+    /// captions (`formats::looks::caption`). Where it is not given, the
+    /// format that says nothing, with the figures and the tables above.
+    pub format: Option<Box<crate::formats::DocumentFormat>>,
     /// The names of figures whose files are not there.
     pub(super) absent: RefCell<Vec<String>>,
 }

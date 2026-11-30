@@ -786,20 +786,24 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
 }}"
     );
     for (name, c) in [("figure", f.figures.captioned()), ("table", f.tables.captioned())] {
-        let leading_of_caption =
-            if c.caption_line_spacing > 0.0 { leading(c.caption_line_spacing) } else { body_leading.clone() };
+        let look = super::looks::caption(f, name == "table");
+        let leading_of_caption = match c.caption.line_spacing {
+            Some(spacing) => leading(spacing),
+            None => body_leading.clone(),
+        };
         // What stands at a side has what is said of it at that side.
-        for (at, to) in [("", c.caption_align), ("-left", Align::Left), ("-right", Align::Right)] {
+        for (at, to) in [("", look.align), ("-left", Align::Left), ("-right", Align::Right)] {
             let _ = writeln!(
                 out,
                 "#show <gk-{name}-caption{at}>: it => {{
-  set text({size}hyphenate: false)
+  set text({size}hyphenate: false{letters})
   set par(leading: {leading_of_caption}, spacing: {leading_of_caption}, first-line-indent: 0pt, justify: {justify})
   set align({to})
   block(width: 100%, above: 0.9em, below: 0.9em, sticky: {sticky}, it.body)
 }}",
                 sticky = c.caption_position == super::CaptionPosition::Above,
-                size = if c.caption_size > 0.0 { format!("size: {}, ", pt(c.caption_size)) } else { String::new() },
+                size = c.caption.size.map(|size| format!("size: {}, ", pt(size))).unwrap_or_default(),
+                letters = letters(&look, f),
                 justify = to == Align::Justified,
                 to = align(to),
             );
@@ -1183,6 +1187,23 @@ mod tests {
         }
         let at = out.find("#show <gk-authors>").unwrap();
         assert!(!out[at..at + out[at..].find("\n}").unwrap()].contains("fill:"), "the authors are in the text's");
+    }
+
+    #[test]
+    fn a_caption_in_a_font_and_a_colour_of_its_own() {
+        let mut f = DocumentFormat::default();
+        f.figures.caption.font = Some("EB Garamond".into());
+        f.figures.caption.colour = Some("#2f7a3e".into());
+        f.figures.caption.size = Some(9.0);
+        let out = rules(&f, &Particulars::default());
+        for at in ["", "-left", "-right"] {
+            let start = out.find(&format!("#show <gk-figure-caption{at}>")).unwrap();
+            let rule = &out[start..start + out[start..].find("\n}").unwrap()];
+            assert!(rule.contains("size: 9pt, hyphenate: false, font: (\"EB Garamond\","), "{rule}");
+            assert!(rule.contains("fill: rgb(\"#2f7a3e\")"), "{rule}");
+        }
+        let start = out.find("#show <gk-table-caption>").unwrap();
+        assert!(!out[start..start + out[start..].find("\n}").unwrap()].contains("fill:"));
     }
 
     #[test]

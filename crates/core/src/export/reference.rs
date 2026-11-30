@@ -544,9 +544,10 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
         ));
     }
     for (kind, c) in [("Figure", f.figures.captioned()), ("Table", f.tables.captioned())] {
-        let caption_line = if c.caption_line_spacing > 0.0 { line(c.caption_line_spacing) } else { body_line };
+        let look = crate::formats::looks::caption(f, kind == "Table");
+        let caption_line = c.caption.line_spacing.map(line).unwrap_or(body_line);
         let above = c.caption_position == CaptionPosition::Above;
-        for (side, to) in [("", c.caption_align), (" Left", Align::Left), (" Right", Align::Right)] {
+        for (side, to) in [("", look.align), (" Left", Align::Left), (" Right", Align::Right)] {
             let name = format!("{kind} Caption{side}");
             s.push_str(&paragraph_style(
                 &name.replace(' ', ""),
@@ -562,13 +563,8 @@ pub fn docx_styles(f: &DocumentFormat, language: Option<&str>, own: &[OwnKind]) 
                     keep_next: above,
                     ..Default::default()
                 },
-                &Run {
-                    size: (c.caption_size > 0.0).then_some(c.caption_size),
-                    bold: None,
-                    italic: None,
-                    case: Case::None,
-                    ..Default::default()
-                },
+                // Its slant, weight and letters are set on what is said, and not on the label.
+                &Run { size: c.caption.size, bold: None, italic: None, case: Case::None, ..Run::letters(&look, f) },
             ));
         }
     }
@@ -1599,9 +1595,10 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
         });
     }
     for (kind, c) in [("Figure", f.figures.captioned()), ("Table", f.tables.captioned())] {
-        let caption_line = if c.caption_line_spacing > 0.0 { c.caption_line_spacing } else { body };
+        let look = crate::formats::looks::caption(f, kind == "Table");
+        let caption_line = c.caption.line_spacing.unwrap_or(body);
         let above = c.caption_position == CaptionPosition::Above;
-        for (side, to) in [("", c.caption_align), (" Left", Align::Left), (" Right", Align::Right)] {
+        for (side, to) in [("", look.align), (" Left", Align::Left), (" Right", Align::Right)] {
             let display = format!("{kind} Caption{side}");
             let name = display.replace(' ', "_20_");
             put(OdtStyle {
@@ -1620,7 +1617,7 @@ pub fn odt_styles_with_looks(default: &str, f: &DocumentFormat, p: &Particulars,
                     0.0,
                     above,
                 ),
-                text: odt_text((c.caption_size > 0.0).then_some(c.caption_size), None, None, Case::None),
+                text: odt_text(c.caption.size, None, None, Case::None) + &odt_letters(&look, f),
             });
         }
     }
@@ -2437,6 +2434,28 @@ mod tests {
                 "{style}"
             );
         }
+    }
+
+    /// What is said of a figure in a font and a colour of its own: the
+    /// styles of the captions of figures say them, those of tables not.
+    #[test]
+    fn a_caption_in_a_font_and_a_colour_of_its_own() {
+        let mut f = format();
+        f.figures.caption.font = Some("EB Garamond".into());
+        f.figures.caption.colour = Some("#2f7a3e".into());
+        let styles = docx_styles(&f, Some("en-GB"), &[]);
+        let figure = style_of(&styles, "w:styleId=\"FigureCaption\"", "</w:style>");
+        assert!(
+            figure.contains("<w:rFonts w:ascii=\"EB Garamond\"") && figure.contains("<w:color w:val=\"2f7a3e\"/>"),
+            "{figure}"
+        );
+        assert!(!style_of(&styles, "w:styleId=\"TableCaption\"", "</w:style>").contains("<w:color"));
+        let styles = odt_styles(PATTERN, &f, &particulars());
+        let figure = style_of(&styles, "<style:style style:name=\"Figure_20_Caption\"", "</style:style>");
+        assert!(
+            figure.contains("style:font-name=\"EB Garamond\"") && figure.contains("fo:color=\"#2f7a3e\""),
+            "{figure}"
+        );
     }
 
     /// The least of a pattern for Writer: what the styles are put into.

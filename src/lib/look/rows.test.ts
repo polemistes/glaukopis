@@ -91,6 +91,7 @@ describe('the rows of a look', () => {
       'Space before',
       'Space after',
       'Size',
+      'Line spacing',
       'Letters of equal width',
       'Kept with the next',
       'Begins a new page',

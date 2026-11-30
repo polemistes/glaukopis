@@ -1035,6 +1035,19 @@
   };
   const setLevelLook = setLook;
 
+  /** The measures of the one form what is said of a figure or a table has: its letters, where it stands across the line, the spacing of its lines. */
+  const CAPTION_MEASURES = [
+    'font',
+    'colour',
+    'size',
+    'bold',
+    'italic',
+    'underline',
+    'case',
+    'align',
+    'lineSpacing',
+  ] as const;
+
   /** The measures of the one form the title has: its letters and where it stands across the line. */
   const TITLE_MEASURES = [
     'font',
@@ -1288,13 +1301,21 @@
         ['below', t('format-caption-below', { kind })],
         ['above', t('format-caption-above', { kind })],
       ]),
-      captions.choice(t('format-alignment'), 'captionAlign', [
-        ...aligns,
-        ['justified', t('format-align-justified')],
-      ]),
-      captions.number(t('format-size'), 'captionSize', ptOrText()),
-      captions.toggle(t('format-italic'), 'captionItalic'),
-      captions.choice(t('format-line-spacing'), 'captionLineSpacing', spacingsOrText),
+      ...lookRows<Captioned>(
+        'paragraph',
+        {
+          get: (c) => c.caption,
+          set: (c, key, value) => setLook((c.caption ??= {}), key, value),
+        },
+        {
+          only: CAPTION_MEASURES,
+          base: 'text',
+          hints: false,
+          resolved: things[`${kind}-caption`],
+          fonts: fontGroups,
+          path: (key) => `${at}.caption.${key}`,
+        },
+      ),
     ];
   }
 

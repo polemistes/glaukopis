@@ -895,12 +895,8 @@ pub struct Figures {
     pub label_bold: bool,
     pub label_italic: bool,
     pub caption_position: CaptionPosition,
-    pub caption_align: Align,
-    /// In points; 0 for the size of the text.
-    pub caption_size: f32,
-    pub caption_italic: bool,
-    /// 0 for the spacing of the text.
-    pub caption_line_spacing: f32,
+    /// How what is said of it looks, in the one form (`looks::caption`); the label as it says.
+    pub caption: kinds::Look,
     pub placement: FigurePlacement,
     /// The heading over the figures, when they are gathered at the end.
     pub end_title: String,
@@ -930,10 +926,7 @@ pub struct Tables {
     pub label_bold: bool,
     pub label_italic: bool,
     pub caption_position: CaptionPosition,
-    pub caption_align: Align,
-    pub caption_size: f32,
-    pub caption_italic: bool,
-    pub caption_line_spacing: f32,
+    pub caption: kinds::Look,
     pub placement: FigurePlacement,
     pub end_title: String,
     pub placeholder: String,
@@ -959,10 +952,7 @@ impl Default for Tables {
             label_italic: false,
             // What is said of a table stands over it, by old custom.
             caption_position: CaptionPosition::Above,
-            caption_align: Align::Center,
-            caption_size: 0.0,
-            caption_italic: false,
-            caption_line_spacing: 1.0,
+            caption: Figures::default().caption,
             placement: FigurePlacement::InText,
             end_title: "Tables".into(),
             placeholder: "[{} about here]".into(),
@@ -986,10 +976,7 @@ pub struct Captioned {
     pub label_bold: bool,
     pub label_italic: bool,
     pub caption_position: CaptionPosition,
-    pub caption_align: Align,
-    pub caption_size: f32,
-    pub caption_italic: bool,
-    pub caption_line_spacing: f32,
+    pub caption: kinds::Look,
     pub placement: FigurePlacement,
     pub end_title: String,
     pub placeholder: String,
@@ -1006,10 +993,7 @@ macro_rules! captioned {
             label_bold: $from.label_bold,
             label_italic: $from.label_italic,
             caption_position: $from.caption_position,
-            caption_align: $from.caption_align,
-            caption_size: $from.caption_size,
-            caption_italic: $from.caption_italic,
-            caption_line_spacing: $from.caption_line_spacing,
+            caption: $from.caption.clone(),
             placement: $from.placement,
             end_title: $from.end_title.clone(),
             placeholder: $from.placeholder.clone(),
@@ -1041,10 +1025,7 @@ impl Default for Figures {
             label_bold: false,
             label_italic: false,
             caption_position: CaptionPosition::Below,
-            caption_align: Align::Center,
-            caption_size: 0.0,
-            caption_italic: false,
-            caption_line_spacing: 1.0,
+            caption: kinds::Look { align: Some(Align::Center), line_spacing: Some(1.0), ..kinds::Look::default() },
             placement: FigurePlacement::InText,
             end_title: "Figures".into(),
             placeholder: "[{} about here]".into(),
@@ -1283,10 +1264,12 @@ impl DocumentFormat {
         }
         clamp(&mut self.bibliography.size, 0.0, 36.0, 0.0);
         clamp(&mut self.bibliography.line_spacing, 0.0, 4.0, 0.0);
-        clamp(&mut self.figures.caption_size, 0.0, 36.0, 0.0);
-        clamp(&mut self.figures.caption_line_spacing, 0.0, 4.0, 1.0);
-        clamp(&mut self.tables.caption_size, 0.0, 36.0, 0.0);
-        clamp(&mut self.tables.caption_line_spacing, 0.0, 4.0, 1.0);
+        for caption in [&mut self.figures.caption, &mut self.tables.caption] {
+            caption.sanitise();
+            // Nought said the text's, as nothing does.
+            caption.size = caption.size.filter(|s| *s > 0.0);
+            caption.line_spacing = caption.line_spacing.filter(|s| *s > 0.0);
+        }
         clamp(&mut self.tables.size, 0.0, 36.0, 0.0);
         clamp(&mut self.tables.line_spacing, 0.0, 4.0, 1.0);
         if !self.tables.placeholder.contains("{}") {

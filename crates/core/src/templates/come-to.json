@@ -371,13 +371,15 @@
       "title": "References"
     },
     "figures": {
-      "captionAlign": "left",
-      "captionItalic": true,
-      "captionLineSpacing": 2.0,
       "captionPosition": "above",
       "labelBold": true,
       "numbered": true,
-      "separator": "\n"
+      "separator": "\n",
+      "caption": {
+        "align": "left",
+        "italic": true,
+        "lineSpacing": 2.0
+      }
     },
     "footer": {
       "center": [],
@@ -486,13 +488,15 @@
     "style": "apa",
     "tables": {
       "align": "left",
-      "captionAlign": "left",
-      "captionItalic": true,
-      "captionLineSpacing": 2.0,
       "labelBold": true,
       "lineSpacing": 0.0,
       "numbered": true,
-      "separator": "\n"
+      "separator": "\n",
+      "caption": {
+        "align": "left",
+        "italic": true,
+        "lineSpacing": 2.0
+      }
     },
     "text": {
       "indent": "0.5in"
@@ -510,13 +514,15 @@
       "title": "References"
     },
     "figures": {
-      "captionAlign": "left",
-      "captionItalic": true,
-      "captionLineSpacing": 2.0,
       "captionPosition": "above",
       "labelBold": true,
       "numbered": true,
-      "separator": "\n"
+      "separator": "\n",
+      "caption": {
+        "align": "left",
+        "italic": true,
+        "lineSpacing": 2.0
+      }
     },
     "footer": {
       "center": [],
@@ -619,13 +625,15 @@
     "style": "apa",
     "tables": {
       "align": "left",
-      "captionAlign": "left",
-      "captionItalic": true,
-      "captionLineSpacing": 2.0,
       "labelBold": true,
       "lineSpacing": 0.0,
       "numbered": true,
-      "separator": "\n"
+      "separator": "\n",
+      "caption": {
+        "align": "left",
+        "italic": true,
+        "lineSpacing": 2.0
+      }
     },
     "text": {
       "indent": "0.5in"
@@ -1232,8 +1240,10 @@
       "newPage": true
     },
     "figures": {
-      "captionAlign": "left",
-      "numbered": true
+      "numbered": true,
+      "caption": {
+        "align": "left"
+      }
     },
     "footer": {
       "center": [],
@@ -1298,8 +1308,10 @@
     },
     "style": "chicago-notes-bibliography-17th-edition",
     "tables": {
-      "captionAlign": "left",
-      "numbered": true
+      "numbered": true,
+      "caption": {
+        "align": "left"
+      }
     },
     "text": {
       "indent": "0.5in"
@@ -2077,10 +2089,12 @@
       "title": "Works Cited"
     },
     "figures": {
-      "captionAlign": "left",
-      "captionLineSpacing": 2.0,
       "label": "Fig.",
-      "numbered": true
+      "numbered": true,
+      "caption": {
+        "align": "left",
+        "lineSpacing": 2.0
+      }
     },
     "footer": {
       "center": [],
@@ -2162,11 +2176,13 @@
     "style": "modern-language-association",
     "tables": {
       "align": "left",
-      "captionAlign": "left",
-      "captionLineSpacing": 2.0,
       "lineSpacing": 0.0,
       "numbered": true,
-      "separator": "\n"
+      "separator": "\n",
+      "caption": {
+        "align": "left",
+        "lineSpacing": 2.0
+      }
     },
     "text": {
       "indent": "0.5in"

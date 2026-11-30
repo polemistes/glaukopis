@@ -7,7 +7,7 @@
 
 import type { DocumentFormat, KindFamily, Look, ResolvedLook } from '$lib/api/documents';
 import { points } from '$lib/editor/kinds';
-import { t } from '$lib/i18n';
+import { languages, t } from '$lib/i18n';
 import { PLAIN_COLOURS } from '$lib/byhand/hand';
 import {
   lengthOk,
@@ -199,6 +199,36 @@ export function lookRows<T>(
     },
   );
   const monospace = yesNo(t('format-equal-width'), 'monospace', help(t('format-equal-width-hint')));
+  /** The spacing of its lines: single, a little more, one and a half, double, or as the base. */
+  const spacings: [number, string][] = [
+    [1, t('format-spacing-single')],
+    [1.15, (1.15).toLocaleString(languages.current)],
+    [1.5, t('format-spacing-one-and-a-half')],
+    [2, t('format-spacing-double')],
+  ];
+  const spacingWords = (n: number) =>
+    spacings.find(([v]) => v === n)?.[1] ?? n.toLocaleString(languages.current);
+  const lineSpacing = choice(
+    t('format-line-spacing'),
+    {
+      get: (target) => {
+        const value = get(target, 'lineSpacing');
+        return unsaid(value) ? '' : (value as number);
+      },
+      set: (target, value) =>
+        reach.set(target, 'lineSpacing', value === '' ? undefined : Number(value)),
+    },
+    [
+      [
+        '',
+        asBaseIs(
+          resolved && resolved.lineSpacing > 0 ? spacingWords(resolved.lineSpacing) : undefined,
+        ),
+      ],
+      ...spacings,
+    ],
+    path('lineSpacing'),
+  );
   const fontRow = options.fonts
     ? font(
         t('format-typeface'),
@@ -276,6 +306,7 @@ export function lookRows<T>(
           ['spaceBefore', length(t('format-space-before'), 'spaceBefore')],
           ['spaceAfter', length(t('format-space-after'), 'spaceAfter')],
           ['size', size],
+          ['lineSpacing', lineSpacing],
           ['monospace', monospace],
           [
             'keepWithNext',

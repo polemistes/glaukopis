@@ -1033,11 +1033,11 @@ export const format: documents.DocumentFormat = {
   },
   "figures": {
     "align": "center",
-    "captionAlign": "center",
-    "captionItalic": false,
-    "captionLineSpacing": 1.0,
+    "caption": {
+      "align": "center",
+      "lineSpacing": 1.0
+    },
     "captionPosition": "below",
-    "captionSize": 0.0,
     "endTitle": "Figures",
     "label": "Figure",
     "labelBold": false,
@@ -1164,11 +1164,11 @@ export const format: documents.DocumentFormat = {
   "style": "chicago-notes-bibliography",
   "tables": {
     "align": "center",
-    "captionAlign": "center",
-    "captionItalic": false,
-    "captionLineSpacing": 1.0,
+    "caption": {
+      "align": "center",
+      "lineSpacing": 1.0
+    },
     "captionPosition": "above",
-    "captionSize": 0.0,
     "endTitle": "Tables",
     "headerBold": false,
     "label": "Table",
@@ -2431,6 +2431,26 @@ export const formatLooks: documents.FormatLooks = {
     }
   },
   "things": {
+    "figure-caption": {
+      "align": "center",
+      "bold": false,
+      "case": "none",
+      "colour": "",
+      "firstLine": "0pt",
+      "font": "Times New Roman",
+      "indentLeft": "0pt",
+      "indentRight": "0pt",
+      "italic": false,
+      "keepWithNext": false,
+      "lineSpacing": 1.0,
+      "monospace": false,
+      "newPage": false,
+      "size": 12.0,
+      "spaceAfter": "0pt",
+      "spaceBefore": "0pt",
+      "text": "",
+      "underline": false
+    },
     "heading-1": {
       "align": "left",
       "bold": true,
@@ -2488,6 +2508,26 @@ export const formatLooks: documents.FormatLooks = {
       "size": 12.0,
       "spaceAfter": "6pt",
       "spaceBefore": "12pt",
+      "text": "",
+      "underline": false
+    },
+    "table-caption": {
+      "align": "center",
+      "bold": false,
+      "case": "none",
+      "colour": "",
+      "firstLine": "0pt",
+      "font": "Times New Roman",
+      "indentLeft": "0pt",
+      "indentRight": "0pt",
+      "italic": false,
+      "keepWithNext": false,
+      "lineSpacing": 1.0,
+      "monospace": false,
+      "newPage": false,
+      "size": 12.0,
+      "spaceAfter": "0pt",
+      "spaceBefore": "0pt",
       "text": "",
       "underline": false
     },

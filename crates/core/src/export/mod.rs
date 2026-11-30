@@ -1044,6 +1044,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     converter.extras.through = f.headings.through();
     converter.extras.written_numbers = !matches!(target, Target::Pdf | Target::Typst) && !f.headings.plain_numbering();
     converter.extras.targets = converter.targets(doc, &converter.extras.numbering, &converter.extras.through);
+    converter.extras.format = Some(Box::new(f.clone()));
     converter.extras.kinds = crate::formats::kinds::table(f, &doc.kinds);
     converter.extras.parts = crate::templates::kinds::table(f);
     converter.extras.italics_underlined = f.text.italics == crate::formats::Italics::Underline;
@@ -2328,8 +2329,8 @@ fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
          .gk-around.gk-left {{ float: left; margin-right: 1.4em; }}\n\
          .gk-around.gk-right {{ float: right; margin-left: 1.4em; }}\n\
          .gk-around img {{ width: 100% !important; }}\n\
-         .gk-figure-caption {{ text-align: {figure}; margin-top: {figure_above}; }}\n\
-         .gk-table-caption {{ text-align: {table}; margin-top: {table_above}; }}\n\
+         .gk-figure-caption {{ text-align: {figure}; margin-top: {figure_above};{figure_letters} }}\n\
+         .gk-table-caption {{ text-align: {table}; margin-top: {table_above};{table_letters} }}\n\
          .gk-figure-caption p, .gk-table-caption p {{ margin: 0.3em 0; }}\n\
          .gk-row {{ display: grid; grid-template-columns: repeat(var(--gk-columns, 2), 1fr); gap: 0.5em 4%; \
          margin: 1.5em 0; text-align: center; clear: both; }}\n\
@@ -2340,8 +2341,10 @@ fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
          .gk-equation .math.display {{ display: inline-block; }}\n\
          th, td {{ padding: 0.25em 0.6em; vertical-align: top; }}\n\
          {line}",
-        figure = to(f.figures.caption_align),
-        table = to(f.tables.caption_align),
+        figure = to(crate::formats::looks::caption(f, false).align),
+        table = to(crate::formats::looks::caption(f, true).align),
+        figure_letters = letters_css(&crate::formats::looks::caption(f, false), f),
+        table_letters = letters_css(&crate::formats::looks::caption(f, true), f),
         figure_above = above(f.figures.caption_position),
         table_above = above(f.tables.caption_position),
     );
@@ -2353,6 +2356,19 @@ fn html_styles(f: &DocumentFormat, own: &[OwnKind]) -> String {
     css.push_str(&part_styles(f));
     css.push_str(&front_styles(f));
     css
+}
+
+/// The font and the colour of a look where they are not the text's, as
+/// rules of a style that follow others: ` font-family: '…'; color: #…;`.
+fn letters_css(look: &crate::formats::kinds::Resolved, f: &DocumentFormat) -> String {
+    let mut out = String::new();
+    if let Some(family) = look.own_font(f) {
+        let _ = write!(out, " font-family: '{family}';");
+    }
+    if let Some(hex) = look.own_colour(f) {
+        let _ = write!(out, " color: #{hex};");
+    }
+    out
 }
 
 /// The font and the colour of each level of heading where they are not the
@@ -5076,6 +5092,14 @@ mod tests {
         assert!(text.contains("\\[e^{i\\pi} = -1\\]"));
         assert!(text.contains("\\(x_i \\leq \\alpha\\)"));
         assert!(out.join("figures-files").is_dir());
+        // What is said of a figure in a colour of its own, and in italics.
+        let mut coloured = with_figures(&s);
+        coloured.format.figures.caption.colour = Some("#2f7a3e".into());
+        coloured.format.figures.caption.italic = Some(true);
+        export(&s.ctx(), &coloured, Target::Latex, &tex, &ExportOptions::default()).unwrap();
+        let text = fs::read_to_string(&tex).unwrap();
+        assert!(text.contains("\\color[HTML]{2F7A3E}"), "{text}");
+        assert!(text.contains("\\emph{A vase}"), "{text}");
 
         // For word processors.
         let docx = out.join("figures.docx");

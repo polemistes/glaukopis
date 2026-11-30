@@ -19,7 +19,7 @@
       "size": 0
     },
     "figures": {
-      "captionAlign": "left",
+      "caption": { "align": "left" },
       "numbered": true
     },
     "font": {
@@ -90,7 +90,7 @@
     },
     "style": "chicago-notes-bibliography-17th-edition",
     "tables": {
-      "captionAlign": "left",
+      "caption": { "align": "left" },
       "numbered": true
     },
     "text": {

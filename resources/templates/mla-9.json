@@ -20,8 +20,7 @@
       "title": "Works Cited"
     },
     "figures": {
-      "captionAlign": "left",
-      "captionLineSpacing": 2,
+      "caption": { "align": "left", "lineSpacing": 2 },
       "label": "Fig.",
       "numbered": true
     },
@@ -113,8 +112,7 @@
     "style": "modern-language-association",
     "tables": {
       "align": "left",
-      "captionAlign": "left",
-      "captionLineSpacing": 2,
+      "caption": { "align": "left", "lineSpacing": 2 },
       "lineSpacing": 0,
       "numbered": true,
       "separator": "\n"

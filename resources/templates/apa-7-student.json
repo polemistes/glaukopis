@@ -20,9 +20,7 @@
       "title": "References"
     },
     "figures": {
-      "captionAlign": "left",
-      "captionItalic": true,
-      "captionLineSpacing": 2,
+      "caption": { "align": "left", "italic": true, "lineSpacing": 2 },
       "captionPosition": "above",
       "labelBold": true,
       "numbered": true,
@@ -141,9 +139,7 @@
     "style": "apa",
     "tables": {
       "align": "left",
-      "captionAlign": "left",
-      "captionItalic": true,
-      "captionLineSpacing": 2,
+      "caption": { "align": "left", "italic": true, "lineSpacing": 2 },
       "labelBold": true,
       "lineSpacing": 0,
       "numbered": true,

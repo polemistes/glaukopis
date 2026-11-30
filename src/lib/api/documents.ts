@@ -321,12 +321,8 @@ export interface DocumentFormat {
     labelBold: boolean;
     labelItalic: boolean;
     captionPosition: 'above' | 'below';
-    captionAlign: Align;
-    /** In points; 0 for the size of the text. */
-    captionSize: number;
-    captionItalic: boolean;
-    /** 0 for the spacing of the text. */
-    captionLineSpacing: number;
+    /** How what is said of it looks, in the one form; the label as it says. */
+    caption: Look;
     placement: 'in-text' | 'at-end';
     endTitle: string;
     /** With `{}` for the label and number. */
@@ -343,12 +339,8 @@ export interface DocumentFormat {
     labelBold: boolean;
     labelItalic: boolean;
     captionPosition: 'above' | 'below';
-    captionAlign: Align;
-    /** In points; 0 for the size of the text. */
-    captionSize: number;
-    captionItalic: boolean;
-    /** 0 for the spacing of the text. */
-    captionLineSpacing: number;
+    /** How what is said of it looks, in the one form; the label as it says. */
+    caption: Look;
     placement: 'in-text' | 'at-end';
     endTitle: string;
     /** With `{}` for the label and number. */
