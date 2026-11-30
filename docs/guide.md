@@ -4435,7 +4435,9 @@ fit**, down to half its size, and cut after that. Where it does not run on,
 its foot, and a note in it stands under what the frame holds. When the
 frames side by side all hold the next thing, **Text runs from one into the
 next** makes them columns, and a column break in the text begins the next
-column. **Gap between frames** is the room between two frames, and between
+column. In the PDF a page break written within a frame is not followed:
+a frame cannot be broken by hand there; a level that begins a page, or
+**Each element on a new page**, begins one. **Gap between frames** is the room between two frames, and between
 two columns. An arrangement of your own has a **Name**, and goes into a
 document type of your own as everything in Look does.
 

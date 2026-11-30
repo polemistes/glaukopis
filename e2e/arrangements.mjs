@@ -9,6 +9,8 @@
 // remarks by the name of the element. An element given A picture over the
 // whole page from its menu has a page with no margins and no name printed.
 // A level's Names printed turned off leaves the names of that level out.
+// The header and the footer stand on the page drawn as bands, and a band
+// pressed brings its rows into view (record 0154).
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -110,6 +112,25 @@ try {
   await press('.side .look .given .choice', 'Heading over two');
   check('Heading over two chosen, the pages are set in its frames', await typstHas(/grid\(columns: \(1fr, 1fr,\)/), '');
   check('and the name of each page stands in the frame of the heading', await typstHas(/gk-frame\("runs-on"[^\n]*\)\[\n*(#metadata[^\n]*\n*)?=+ Rome/));
+
+  // --- The header and the footer on the page drawn ---
+  const bands = await app.exec(
+    `return Array.from(document.querySelectorAll('.side .look .own .band')).map((b) => ({ which: b.dataset.band, faint: b.classList.contains('faint'), words: b.textContent.trim() }))`,
+  );
+  check(
+    'the header and the footer stand on the page drawn, the footer with the number of the page',
+    bands.length === 2 && bands.some((b) => b.which === 'footer' && !b.faint && b.words === '1') && bands.some((b) => b.which === 'header'),
+    JSON.stringify(bands),
+  );
+  await app.click('.side .look .own .band[data-band="header"]');
+  await sleep(900);
+  const near = await app.exec(
+    `const h = document.querySelector('.side .look h4[data-at="header"]').getBoundingClientRect();
+     const box = document.querySelector('.side .look .chips').getBoundingClientRect();
+     return Math.round(h.top - box.bottom);`,
+  );
+  check('the header’s band pressed brings its rows to the top of Look', near >= -4 && near < 60, String(near));
+  await app.screenshot('arrangements-1b-bands');
 
   // --- Each element on a new page ---
   await app.lookWrite('Each element on a new page', true);

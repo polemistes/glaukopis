@@ -81,8 +81,7 @@ try {
     'and no parts of them stand below the chips',
     !(await app.exists('.side .look .part[data-part="notes"]')) &&
       !(await app.exists('.side .look .part[data-part="figures"]')) &&
-      !(await app.exists('.side .look .part[data-part="numbers"]')) &&
-      !(await app.exists('.side .look .part[data-part="front"]')),
+      !(await app.exists('.side .look .part[data-part="numbers"]')),
   );
   check(
     'nothing is required of a plain document, and Parts says nothing of requirements',
@@ -146,7 +145,7 @@ try {
   check(
     'Show everything shows every part',
     JSON.stringify(parts) ===
-      JSON.stringify(['page', 'type', 'paragraphs', 'headings', 'numbers', 'notes', 'figures', 'front', 'contents', 'document-type']),
+      JSON.stringify(['page', 'type', 'paragraphs', 'headings', 'numbers', 'notes', 'figures', 'contents', 'document-type']),
     parts.join(' '),
   );
   check(

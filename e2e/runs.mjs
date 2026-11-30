@@ -6,7 +6,8 @@
 // place, the label then saying "numbered"; the Numbers menu's switch for
 // the lines of the page; page and column breaks from Insert, seen in the
 // text and in the preview; and Look, which has a part for the numbers,
-// every kind with its look, and the columns of the page.
+// every kind with its look, and the columns of the page, which are an
+// arrangement (record 0154): Two columns, with the gap between frames.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -347,29 +348,7 @@ try {
   await sleep(200);
   await app.screenshot('runs-8-layout-kinds');
 
-  // The page in two columns: the gap between them is asked for only then.
-  await app.lookSection('Page');
-  await sleep(300);
-  const row = (label) => app.lookRow(label);
-  const gapBefore = await app.exec(`return !!${row('Gap between columns')}`);
-  await app.exec(
-    `const i = ${row('Columns')}.querySelector('input'); i.value = '2'; i.dispatchEvent(new Event('input', { bubbles: true }));`,
-  );
-  await sleep(600);
-  const gapAfter = await app.exec(`return ${row('Gap between columns')}?.querySelector('input')?.value ?? null`);
-  check(
-    'the look has a field for the columns, and the gap between them is asked for where there are more than one',
-    !gapBefore && gapAfter === '1',
-    `${gapBefore} ${gapAfter}`,
-  );
-  const lookTop = await app.lookTop();
-  check('the columns are the document’s change, not a new document type', lookTop.line === '1 change in this document' && lookTop.changes === 1, lookTop.line);
-  await app.exec(`${row('Columns')}.scrollIntoView({ block: 'center' });`);
-  await sleep(150);
-  await app.screenshot('runs-9-layout-columns');
-  await sleep(300);
-
-  // --- The preview: the breaks and the columns set by Typst ---
+  // --- The preview: the breaks set by Typst, on the ordinary page ---
   await app.keys(['Control', 't']);
   const opened = await app.waitFor('.preview', 3000).then(
     () => true,
@@ -383,12 +362,46 @@ try {
   const typ = execFileSync('find', [app.dataDir, '-name', 'document.typ'], { encoding: 'utf8' }).trim().split('\n')[0];
   const typst = typ ? readFileSync(typ, 'utf8') : '';
   check(
-    'the Typst of the preview has the page break, the column break and two columns',
-    typst.includes('#pagebreak()') && typst.includes('#colbreak()') && /columns: 2,/.test(typst) && /#set columns\(gutter: 1cm\)/.test(typst),
+    'the Typst of the preview has the page break and the column break',
+    typst.includes('#pagebreak()') && typst.includes('#colbreak()'),
     typst.slice(typst.indexOf('#set page'), typst.indexOf('#set page') + 300),
   );
   check('the page break begins a new page', pages >= 2, `${pages} pages`);
-  await app.screenshot('runs-10-preview');
+  await app.screenshot('runs-9-preview');
+
+  // The page in two columns: an arrangement, with the gap between its frames, asked for only then.
+  await app.lookSection('Page');
+  await sleep(300);
+  const row = (label) => app.lookRow(label);
+  const gapBefore = await app.exec(`return !!${row('Gap between frames')}`);
+  await app.exec(
+    `const b = Array.from(document.querySelectorAll('.side .look .given button')).find((e) => e.title === 'Two columns'); b.click();`,
+  );
+  await sleep(600);
+  const gapAfter = await app.exec(`return ${row('Gap between frames')}?.querySelector('input')?.value ?? null`);
+  check(
+    'Two columns is chosen among the arrangements, and the gap between frames is asked for only then',
+    !gapBefore && gapAfter === '0.5cm',
+    `${gapBefore} ${gapAfter}`,
+  );
+  const lookTop = await app.lookTop();
+  check('the columns are the document’s change, not a new document type', lookTop.line === '1 change in this document' && lookTop.changes === 1, lookTop.line);
+  await app.screenshot('runs-10-layout-columns');
+  const columned = await (async () => {
+    const until = Date.now() + 20000;
+    while (Date.now() < until) {
+      const t = readFileSync(typ, 'utf8');
+      if (t.includes('#columns(2, gutter: 0.5cm)[')) return t;
+      await sleep(300);
+    }
+    return readFileSync(typ, 'utf8');
+  })();
+  check(
+    'the text is set in two columns, and the column break breaks the column in them',
+    columned.includes('#columns(2, gutter: 0.5cm)[') && columned.indexOf('#colbreak()') > columned.indexOf('#columns(2'),
+    columned.slice(columned.indexOf('gk-frame('), columned.indexOf('gk-frame(') + 200),
+  );
+  await app.screenshot('runs-11-preview-columns');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
