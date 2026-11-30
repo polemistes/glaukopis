@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { arrangements as fromCore } from '$lib/api/contract.generated';
 import {
   GIVEN,
+  choose,
   frameAt,
   given,
   givenOf,
@@ -62,6 +63,16 @@ describe('the arrangements of a page', () => {
     expect(frameAt(a.frame, [1])?.parts).toEqual([]);
     // The whole page cannot be joined to anything.
     expect(join(a, [])).toBe(a);
+  });
+
+  it('chosen where another is in force keep what is done with more than fits', () => {
+    const smaller = setTooMuch(given('heading-over-one'), 'smaller');
+    const beside = choose('picture-beside-words', smaller)!;
+    expect(leaves(beside.frame).map((f) => f.tooMuch)).toEqual(['runs-on', 'smaller', 'smaller']);
+    expect(givenOf(beside)).toBe('picture-beside-words');
+    expect(givenOf({ ...smaller, id: 'heading-over-one' })).toBe('heading-over-one');
+    expect(choose('text', smaller)).toBeNull();
+    expect(choose('two-columns', null)).toEqual(given('two-columns'));
   });
 
   it('are where columns are chosen, with the gap between them', () => {

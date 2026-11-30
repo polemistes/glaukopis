@@ -3653,9 +3653,13 @@ What Glaukopis makes itself is placed the same way, as an element of a kind:
 the **title page**, the **half title**, the **keywords**, the **table of
 contents**, the **list of figures**, the **list of tables** and the
 **bibliography**. Each is printed where its element stands, and **not at all
-where there is none**: a new document is its text and nothing else, with no
-title page until you add one, and no bibliography, though it cites, until
-you add that. The name of the element is the heading over the table of
+where there is none**: no bibliography, though the document cites, until you
+add one. The **title page** is the one that stands without an element, where
+the document type has one: at the head of the document, the title at the top
+of the first page, or on a page of its own where the type says so, until
+**Title printed** among the parts in Look, or **Name as a heading** of the
+document's own element, turns it off; an element of the kind *Title page*
+puts it where that stands instead. The name of the element is the heading over the table of
 contents, the lists and the bibliography, so *Works cited* is a bibliography
 named so; the title page, the half title and the keywords print no name.
 Text written in such an element is printed after what it makes.
@@ -3665,8 +3669,7 @@ the book is the book's, and the abstract under chapter three is chapter
 three's, printed in the chapter where it stands when the book is printed
 and as the abstract of the document when the chapter is printed alone. A
 title page or a bibliography under chapter three is likewise the chapter's:
-it is printed when the chapter is the document, and not in the book. So a
-chapter printed alone has a title page only if it has one of its own. Of a
+it is printed when the chapter is the document, and not in the book. Of a
 kind a document has one of, such as the abstract, the first among the
 elements beside one another is used; the others are marked on their label,
 and the checklist of *Document properties* names them.
@@ -3723,7 +3726,9 @@ then the plain document, alone; then the document types in their groups:
   directions; and a **screenplay**, the script on the standard page.
 - **Other**: a **news article**, with a standfirst over the
   text; a **blog post**, the text alone, as a web page or as Markdown for a
-  site that makes its own pages; and a **letter**, the text and a signature.
+  site that makes its own pages; a **letter**, the text and a signature;
+  and a **presentation**, pages shaped as a screen, each element a page (see
+  *A presentation*).
 
 Under the name of each stands what it brings, and nothing else: its parts
 in their order; the paper, the font with its size and the line spacing of
@@ -4427,7 +4432,8 @@ choose it: **Split across** and **Split down** make two of it, **Join**
 makes the frames beside it one again, **Holds** says whether it holds the
 heading, the heading and the next thing, the next thing, or one of the
 header's items, such as the page number. Drag the line between two frames
-to make one larger. **More than fits** is said once for the page: it
+to make one larger. **More than fits** is said once for the page, and kept when another
+arrangement is chosen: it
 **Runs on to the next page**, where the frames grow; **Is not shown**, where
 what does not fit is cut at the foot of its frame; or **Is made smaller to
 fit**, down to half its size, and cut after that. Where it does not run on,
@@ -4446,6 +4452,28 @@ the frames side by side, as tables without lines, and let them run on; text
 that runs from frame to frame they set in columns of their own. The web
 page sets them as a grid; the e-book and Markdown set one thing after
 another. Look says so under the arrangement.
+
+### A presentation
+
+A **presentation** is a document type among the others, under *Other* in
+Document properties: pages shaped as a screen, 16:9, in large type without
+serifs, its title on a page of its own, and every element directly under it
+a page, its name at the top. An element with elements under it is a page
+of its own too, and those under it with nothing under them stand on its
+page, in its frames: a stack of pictures and words dragged in from Snippets
+is one page, with each of them on it. Pictures and tables have no numbers.
+
+How a page is divided is its **Arrangement**. A presentation's own is
+the heading over one frame, made smaller where it holds more than fits, so
+that each page stays one page; any other can be chosen: the text alone, a
+heading over one, two, three or six frames, a picture beside words, a
+picture over the whole page, or one of your own (see *Arrangements*). Choose one in
+Look's part *Page* for every page, or from an element's menu for its page.
+**Screen 4:3** is among the sizes of the page, for an older projector.
+
+It is made as every document is, into a PDF to be shown in any reader of
+PDFs, and into the other kinds of document, which set the frames as they
+can. Nothing is said to the speaker, and Glaukopis does not show it itself.
 
 ## Working together
 

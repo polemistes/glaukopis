@@ -726,10 +726,20 @@ enum Item<'a> {
 }
 
 /// The order of a document. That of the tree, where the document says it
-/// (`order_of_tree`); else that of the template's contents.
+/// (`order_of_tree`), with the title page at its head where the type has
+/// one and no element of its kind stands (ADR 0154); else that of the
+/// template's contents.
 fn order<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>> {
     match &doc.order {
-        Some(placed) => order_of_tree(doc, placed),
+        Some(placed) => {
+            let mut out = order_of_tree(doc, placed);
+            let typed = template.contents.contains(&ContentsItem::Part { part: GeneratedPart::TitlePage });
+            let placed = out.iter().any(|i| matches!(i, Item::Made(GeneratedPart::TitlePage, _)));
+            if typed && !placed {
+                out.insert(0, Item::Made(GeneratedPart::TitlePage, None));
+            }
+            out
+        }
         None => order_of_template(template, doc),
     }
 }
@@ -3033,7 +3043,9 @@ mod tests {
 
     /// A document of a tree is printed in the order of the tree: every part
     /// where its element stands, the text between them, and what the core
-    /// makes where an element of its kind stands and nowhere else.
+    /// makes where an element of its kind stands and nowhere else; but the
+    /// title page the type has, which stands at the head where no element
+    /// places it (ADR 0154).
     #[test]
     fn the_order_of_a_tree_is_the_documents() {
         use crate::document::Placed;
@@ -3076,10 +3088,15 @@ mod tests {
                 "dedication:p-ded".to_owned(),
             ]
         );
-        // Text no item names is never lost: it stands at the end.
+        // Text no item names is never lost: it stands at the end. Where no element
+        // places the title page the type has, it stands at the head.
         r.document.order = Some(vec![Placed::Part(0)]);
-        let n = order(&r.template, &r.document).len();
-        assert_eq!(n, 2, "the dedication, then the text");
+        let all = order(&r.template, &r.document);
+        assert_eq!(all.len(), 3, "the title page, the dedication, then the text");
+        assert!(matches!(all[0], Item::Made(GeneratedPart::TitlePage, None)));
+        // A type without a title page has none.
+        r.template.contents.retain(|c| *c != ContentsItem::Part { part: GeneratedPart::TitlePage });
+        assert_eq!(order(&r.template, &r.document).len(), 2, "the dedication, then the text");
     }
 
     #[test]

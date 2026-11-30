@@ -40,7 +40,7 @@ import { PARTS, partsAmong, type PartSpec } from './parts';
 import { documents } from '$lib/preview/documents.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Arrangement } from '$lib/api/documents';
-import { GIVEN, given, givenOf } from '$lib/look/arrangements';
+import { GIVEN, choose, givenOf } from '$lib/look/arrangements';
 import { changesOver, withoutPath, type LookChanges } from '$lib/look/changes';
 import { compareCopy } from './copies.svelte';
 import { canPaste } from './clipboard.svelte';
@@ -752,15 +752,17 @@ export function elementMenu(
       )?.page?.arrangement;
     const saidOf = nodes.map((n) => ownArrangement(n.id));
     const arrangedSame = saidOf.every((a) => JSON.stringify(a) === JSON.stringify(saidOf[0]));
-    const arrange = (to: Arrangement | null | undefined) =>
+    // Each element's own, of what is chosen; nothing takes its own away.
+    const arrange = (to: (id: string) => Arrangement | null | undefined) =>
       project.transact(() => {
         for (const id of ids) {
           const look = project.node(id)?.document.look;
+          const own = to(id);
           project.setDocument(id, {
             look:
-              to === undefined
+              own === undefined
                 ? withoutPath(look, 'page.arrangement')
-                : changesOver(look, { page: { arrangement: to } } as LookChanges),
+                : changesOver(look, { page: { arrangement: own } } as LookChanges),
           });
         }
       });
@@ -772,13 +774,15 @@ export function elementMenu(
         {
           label: t('project-arrangement-usual'),
           checked: arrangedSame && saidOf[0] === undefined,
-          action: () => arrange(undefined),
+          action: () => arrange(() => undefined),
         },
         { kind: 'separator' },
         ...GIVEN.map((id): MenuItem => ({
           label: t(`format-arrangement-${id}`),
           checked: arrangedSame && saidOf[0] !== undefined && givenOf(saidOf[0]) === id,
-          action: () => arrange(id === 'text' ? null : given(id)),
+          // What is done with more than fits on the element's page is kept (record 0155).
+          action: () =>
+            arrange((at) => choose(id, documents.formatForCached(project, at)?.page.arrangement)),
         })),
       ],
     });

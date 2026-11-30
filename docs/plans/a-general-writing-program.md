@@ -443,6 +443,17 @@ Told: a document that set its text in columns by the page's row is set in one co
 
 **Stage 16 — the presentation.** As designed. Checked by a new script, `e2e/presentation.mjs`: a project of the type, an element with elements under it dragged in from Snippets, the pages counted and their headings read, one page given another arrangement, the PDF looked at. Record; the earlier plan is marked as closed.
 
+*Asked and answered on 2026-11-30* with stage 15: the page 16:9, and the title on a page of its own before the first element.
+
+*The detailed part*, written on 2026-11-30 from the code as stages 14 and 15 left it. What was found there: the sizes shaped as a screen, *Each element on a new page* with holders as pages, and the arrangements were built in stage 14, and the title page's page of its own is the part's since stage 15; a document of a tree printed the title page only where an element of its kind stood (record 0118), so that a presentation would have begun without its title; on the ordinary page a page that holds more than fits runs on, and an arrangement chosen from an element's menu came whole, running on.
+
+1. **The type** `resources/templates/presentation.json`, under *Other*, based on the plain document, with its name in English and Bokmål (`template-called-presentation`), and what it comes to kept in `templates/come-to.json`; a test of the core holds its page, its arrangement and its sizes.
+2. **Its arrangement** the heading over one frame made smaller where it holds more than fits; **an arrangement chosen keeps what is done with more than fits** (`look/arrangements.ts`, `choose`), in Look and in the element's menu.
+3. **The title page the type has stands at the head** of a document of a tree where no element places it (`export::order`), turned off by *Title printed* or the element's *Name as a heading*.
+4. **The guide**: the presentation among the types and a part of its own; the title page without an element; **record 0155**; the earlier plan closed.
+
+*Built on 2026-11-30* (record 0155). `e2e/presentation.mjs` passes: two stacks from Snippets, a picture with words and two texts, are the second and third of three pages, the title the first; *A picture beside words* chosen for one keeps it one page; the PDF made by the core has three pages of 16:9.
+
 ### Part five — every screen
 
 **Stage 17 — by finger.** As designed. Read first: the counts above, made anew; `src/lib/ui/` (menus, drag, `pan-zoom.svelte.ts`); `src/lib/phone/hover.test.ts`; `e2e/android/`. Checked by the widened test of what is shown under a pointer; scripts that drive the application by touch in the harness; the emulator.

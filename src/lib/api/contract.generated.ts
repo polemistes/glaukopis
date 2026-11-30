@@ -4658,6 +4658,40 @@ export const templateSummaries: templates.TemplateSummary[] = [
     }
   },
   {
+    "basedOn": "plain",
+    "checked": "2026-11-30",
+    "confidence": "medium",
+    "contents": [
+      {
+        "part": "title-page"
+      },
+      {
+        "part": "body"
+      }
+    ],
+    "description": "",
+    "group": "other",
+    "id": "presentation",
+    "name": "Presentation",
+    "own": false,
+    "pages": {
+      "font": "Arial",
+      "height": "297mm",
+      "lineSpacing": 1.2000000476837158,
+      "paper": "screen-16-9",
+      "size": 22.0,
+      "style": "chicago-notes-bibliography",
+      "width": "210mm"
+    },
+    "requirements": {
+      "abstractWords": null,
+      "anonymous": false,
+      "keywords": null,
+      "note": "",
+      "words": null
+    }
+  },
+  {
     "basedOn": "article",
     "checked": "2026-09-27",
     "confidence": "high",

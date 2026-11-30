@@ -145,11 +145,47 @@ export function isOrdinary(a: Arrangement | null | undefined): boolean {
   );
 }
 
-/** Which of those that come with the program it is, where it is one unchanged. */
+/**
+ * Which of those that come with the program it is, where it is one
+ * unchanged but for what is done with more than fits, which is said of the
+ * page and kept when another is chosen (`choose`, record 0155).
+ */
 export function givenOf(a: Arrangement | null | undefined): GivenId | null {
   if (isOrdinary(a)) return 'text';
   const id = GIVEN.find((g) => g === a?.id);
-  return id && JSON.stringify(given(id)) === JSON.stringify(a) ? id : null;
+  return id && a && JSON.stringify(keeping(given(id), a)) === JSON.stringify(a) ? id : null;
+}
+
+/** An arrangement with what is done with more than fits, and how small, as another has it. */
+function keeping(a: Arrangement, from: Arrangement): Arrangement {
+  const first = leaves(from.frame).find(holdsNext);
+  if (!first) return a;
+  const out = copy(a);
+  const walk = (f: Frame) => {
+    if (isLeaf(f) || runsAcross(f)) {
+      if (holdsNext(f)) {
+        f.tooMuch = first.tooMuch;
+        f.smallest = first.smallest;
+        for (const p of f.parts) {
+          p.tooMuch = first.tooMuch;
+          p.smallest = first.smallest;
+        }
+      }
+    } else f.parts.forEach(walk);
+  };
+  walk(out.frame);
+  return out;
+}
+
+/**
+ * One that comes with the program, chosen where another is in force: what
+ * is done with more than fits is kept, so that a page that is made smaller
+ * stays one page in its new arrangement (record 0155). The text alone is
+ * the ordinary page, nothing.
+ */
+export function choose(id: GivenId, inForce: Arrangement | null | undefined): Arrangement | null {
+  if (id === 'text') return null;
+  return inForce && !isOrdinary(inForce) ? keeping(given(id), inForce) : given(id);
 }
 
 /** A path to a frame: the place of each part on the way down. */

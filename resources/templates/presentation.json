@@ -1,0 +1,150 @@
+{
+  "id": "presentation",
+  "name": "Presentation",
+  "group": "other",
+  "source": {
+    "name": "Pages to be shown on a screen: a title page, then a page for each element, set in frames",
+    "url": "",
+    "checked": "2026-11-30",
+    "confidence": "medium",
+    "notes": "A presentation is a document as any other (decision 17 of the plan of a general writing program): it is made into every kind of document a type can be, and shown in any reader of PDFs. Each element directly under the document is a page, and an element with elements under it is a page of its own, those under it standing in its frames; the arrangement of a page is chosen in Look or on the element. Large type without serifs, no first-line indent, pictures and tables without numbers."
+  },
+  "basedOn": "plain",
+  "look": {
+    "bibliography": {
+      "size": 16
+    },
+    "font": {
+      "family": "Arial",
+      "size": 22
+    },
+    "footer": {
+      "center": [],
+      "firstPage": false,
+      "right": [{ "kind": "page-number" }],
+      "shown": true,
+      "size": 12
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 34,
+          "spaceAfter": "14pt",
+          "spaceBefore": "0pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 28,
+          "spaceAfter": "12pt",
+          "spaceBefore": "16pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "runIn": false,
+          "size": 24,
+          "spaceAfter": "8pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "size": 14
+    },
+    "page": {
+      "arrangement": {
+        "id": "heading-over-one",
+        "name": "",
+        "wholePage": false,
+        "gap": "0.5cm",
+        "frame": {
+          "split": "down",
+          "shares": [0, 1],
+          "parts": [
+            { "split": "across", "shares": [], "parts": [], "flows": false, "holds": "heading", "item": null, "tooMuch": "runs-on", "smallest": 0.5, "stands": "top" },
+            { "split": "across", "shares": [], "parts": [], "flows": false, "holds": "next", "item": null, "tooMuch": "smaller", "smallest": 0.3, "stands": "top" }
+          ],
+          "flows": false,
+          "holds": "next",
+          "item": null,
+          "tooMuch": "runs-on",
+          "smallest": 0.5,
+          "stands": "top"
+        }
+      },
+      "eachElement": true,
+      "marginBottom": "1.6cm",
+      "marginLeft": "2cm",
+      "marginRight": "2cm",
+      "marginTop": "1.6cm",
+      "size": "screen-16-9"
+    },
+    "parts": { "title-page": { "ownPage": true } },
+    "quote": {
+      "size": 20
+    },
+    "text": {
+      "align": "left",
+      "hyphenate": false,
+      "indent": "0cm",
+      "lineSpacing": 1.2,
+      "spaceBetween": "10pt"
+    },
+    "title": {
+      "align": "center",
+      "bold": true,
+      "showAbstract": false,
+      "showAffiliations": false,
+      "showDate": true,
+      "size": 40
+    }
+  },
+  "contents": [{ "part": "title-page" }, { "part": "body" }],
+  "kinds": [],
+  "passageKinds": [],
+  "kindKeys": {
+    "1": "quote",
+    "2": "line",
+    "3": "item",
+    "4": "numbered",
+    "5": "code",
+    "6": "epigraph",
+    "7": "attribution"
+  },
+  "requirements": {
+    "words": null,
+    "abstractWords": null,
+    "keywords": null,
+    "anonymous": false,
+    "note": ""
+  },
+  "outputs": [
+    {
+      "id": "document",
+      "targets": ["pdf", "pdf-latex", "docx", "odt", "latex", "typst", "markdown", "html", "epub"]
+    }
+  ]
+}

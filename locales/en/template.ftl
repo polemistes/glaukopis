@@ -79,6 +79,7 @@ template-called-screenplay = Screenplay
 template-called-letter = Letter
 template-called-blog-post = Blog post
 template-called-news-article = News article
+template-called-presentation = Presentation
 
 ## Fewer words, stage 3: the requirement of anonymity, in Look and in the editor of a document type.
 

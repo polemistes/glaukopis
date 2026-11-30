@@ -3081,6 +3081,159 @@
       "size": 22.0
     }
   },
+  "presentation": {
+    "bibliography": {
+      "entrySpacing": "3pt",
+      "hangingIndent": "0.8cm",
+      "lineSpacing": 1.2000000476837158,
+      "size": 16.0
+    },
+    "font": {
+      "family": "Arial",
+      "size": 22.0
+    },
+    "footer": {
+      "center": [],
+      "firstPage": false,
+      "right": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "size": 12.0
+    },
+    "header": {
+      "firstPage": false
+    },
+    "headings": {
+      "levels": [
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "printed": true,
+          "runIn": false,
+          "size": 34.0,
+          "spaceAfter": "14pt",
+          "spaceBefore": "0pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "printed": true,
+          "runIn": false,
+          "size": 28.0,
+          "spaceAfter": "12pt",
+          "spaceBefore": "16pt"
+        },
+        {
+          "align": "left",
+          "begins": "text",
+          "bold": true,
+          "case": "none",
+          "counted": "under",
+          "indent": false,
+          "italic": false,
+          "numbering": "as-above",
+          "printed": true,
+          "runIn": false,
+          "size": 24.0,
+          "spaceAfter": "8pt",
+          "spaceBefore": "12pt"
+        }
+      ]
+    },
+    "notes": {
+      "lineSpacing": 1.100000023841858,
+      "size": 14.0
+    },
+    "page": {
+      "arrangement": {
+        "frame": {
+          "flows": false,
+          "holds": "next",
+          "item": null,
+          "parts": [
+            {
+              "flows": false,
+              "holds": "heading",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.5,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "runs-on"
+            },
+            {
+              "flows": false,
+              "holds": "next",
+              "item": null,
+              "parts": [],
+              "shares": [],
+              "smallest": 0.30000001192092896,
+              "split": "across",
+              "stands": "top",
+              "tooMuch": "smaller"
+            }
+          ],
+          "shares": [
+            0.0,
+            1.0
+          ],
+          "smallest": 0.5,
+          "split": "down",
+          "stands": "top",
+          "tooMuch": "runs-on"
+        },
+        "gap": "0.5cm",
+        "id": "heading-over-one",
+        "name": "",
+        "wholePage": false
+      },
+      "eachElement": true,
+      "marginBottom": "1.6cm",
+      "marginLeft": "2cm",
+      "marginRight": "2cm",
+      "marginTop": "1.6cm",
+      "size": "screen-16-9"
+    },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
+    "quote": {
+      "indentLeft": "0.8cm",
+      "indentRight": "0.8cm",
+      "lineSpacing": 1.2000000476837158,
+      "size": 20.0
+    },
+    "style": "chicago-notes-bibliography",
+    "text": {
+      "indent": "0cm",
+      "indentFirst": false,
+      "lineSpacing": 1.2000000476837158,
+      "spaceBetween": "10pt"
+    },
+    "title": {
+      "showAbstract": false,
+      "showAffiliations": false,
+      "showDate": true,
+      "size": 40.0
+    }
+  },
   "psychological-review": {
     "bibliography": {
       "hangingIndent": "0.5in",

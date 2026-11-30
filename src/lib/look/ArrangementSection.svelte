@@ -16,6 +16,7 @@
   import { points } from '$lib/editor/kinds';
   import {
     GIVEN,
+    choose as chooseGiven,
     frameAt,
     given,
     givenOf,
@@ -78,7 +79,7 @@
   });
 
   function choose(id: GivenId) {
-    f.page.arrangement = id === 'text' ? null : given(id);
+    f.page.arrangement = chooseGiven(id, arrangement);
     path = null;
   }
 

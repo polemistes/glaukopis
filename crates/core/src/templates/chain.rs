@@ -154,6 +154,31 @@ mod tests {
         readied(serde_json::to_value(DocumentFormat::default()).unwrap())
     }
 
+    /// A presentation is a type among the others (ADR 0155): pages shaped as
+    /// a screen, each element a page kept to one page, the title on a page of
+    /// its own, type without serifs larger than a book's, pictures without
+    /// numbers.
+    #[test]
+    fn a_presentation_is_a_type_among_the_others() {
+        let root = resources();
+        let own = tempfile::tempdir().unwrap();
+        let templates = super::super::Templates::new(&root, own.path());
+        let f = templates.comes_to("presentation").unwrap();
+        assert_eq!(f.page.size, "screen-16-9");
+        assert!(f.page.each_element && f.title_own_page());
+        // The heading over one frame, which is made smaller where it holds too much: a page is one page.
+        let a = f.page.arrangement.as_ref().expect("an arrangement of its own");
+        let leaves = a.frame.leaves();
+        assert_eq!(leaves.len(), 2);
+        assert_eq!(leaves[0].holds(), crate::formats::arrangement::Holds::Heading);
+        assert_eq!(leaves[1].too_much, crate::formats::arrangement::TooMuch::Smaller);
+        assert!(crate::formats::fallbacks(&f.font.family).contains(&"DejaVu Sans"), "{}", f.font.family);
+        assert!(f.font.size >= 20.0 && f.quote.size >= 18.0 && f.notes.look.size >= Some(12.0));
+        assert!(!f.figures.numbered && !f.tables.numbered);
+        let t = templates.get("presentation").unwrap();
+        assert_eq!(t.based_on.as_deref(), Some("plain"));
+    }
+
     /// What each type comes to is what it came to before the chain (the
     /// look it named, else `reading`, with what it set over it; the style
     /// it named, else its look's, else Chicago's notes): kept, field for
