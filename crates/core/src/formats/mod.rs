@@ -4,6 +4,7 @@
 //! preamble (for preview and PDF), settings for LaTeX, and reference
 //! documents for DOCX and ODT.
 
+pub mod arrangement;
 pub mod kinds;
 pub mod length;
 pub mod looks;
@@ -52,6 +53,15 @@ pub struct Page {
     /// The pages begin to be counted anew where the element this is set on
     /// begins (ADR 0059).
     pub restart: bool,
+    /// How the page is divided into frames; nothing for the ordinary page
+    /// (ADR 0153).
+    pub arrangement: Option<arrangement::Arrangement>,
+    /// Every element begins a page, but one with nothing under it that
+    /// stands under another element, which stands on that one's page (ADR
+    /// 0153).
+    pub each_element: bool,
+    /// Where what the ordinary page holds stands in its height.
+    pub stands: arrangement::Stands,
 }
 
 impl Default for Page {
@@ -68,6 +78,9 @@ impl Default for Page {
             column_gap: Length::cm(1.0),
             numbering: NumberStyle::Arabic,
             restart: false,
+            arrangement: None,
+            each_element: false,
+            stands: arrangement::Stands::Top,
         }
     }
 }
@@ -81,6 +94,9 @@ impl Page {
             "b5" => (498.9, 708.66),
             "letter" | "us-letter" => (612.0, 792.0),
             "legal" | "us-legal" => (612.0, 1008.0),
+            // Shaped as a screen (ADR 0153), as the programs of presentations make them.
+            "screen-16-9" => (960.0, 540.0),
+            "screen-4-3" => (720.0, 540.0),
             _ => (self.width.points().max(72.0), self.height.points().max(72.0)),
         }
     }

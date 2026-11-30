@@ -75,6 +75,36 @@ export interface HeadingLevel extends Look {
   printed?: boolean;
 }
 
+/** Where what a frame or a page holds stands in its height (ADR 0153). */
+export type Stands = 'top' | 'middle' | 'foot';
+
+/** A frame of an arrangement: split into parts, or holding something (ADR 0153). Every field is always there. */
+export interface Frame {
+  split: 'across' | 'down';
+  /** The share of each part; nought for a part that takes what it needs. */
+  shares: number[];
+  parts: Frame[];
+  /** Of a split across whose parts hold the next thing: the text runs from one into the next, as columns. */
+  flows: boolean;
+  holds: 'heading' | 'heading-and-next' | 'next' | 'item';
+  item: MarginItem | null;
+  tooMuch: 'runs-on' | 'not-shown' | 'smaller';
+  /** The smallest share of its size what it holds is made to. */
+  smallest: number;
+  stands: Stands;
+}
+
+/** How a page is divided into frames (ADR 0153). */
+export interface Arrangement {
+  /** The id of one that comes with the program; empty for one's own. */
+  id: string;
+  name: string;
+  /** The frames take the whole page, past its margins. */
+  wholePage: boolean;
+  gap: string;
+  frame: Frame;
+}
+
 /** What stands in a place of the header or the footer (ADR 0057). */
 export type MarginItem =
   | { kind: 'page-number' }
@@ -237,6 +267,12 @@ export interface DocumentFormat {
     numbering: NumberStyle;
     /** The pages begin to be counted anew where the element this is set on begins (ADR 0059). */
     restart: boolean;
+    /** How the page is divided into frames; nothing for the ordinary page (ADR 0153). */
+    arrangement?: Arrangement | null;
+    /** Every element begins a page, but one with nothing under it that stands under another element (ADR 0153). */
+    eachElement?: boolean;
+    /** Where what the ordinary page holds stands in its height. */
+    stands?: Stands;
   };
   /** The text's font, its size, and its colour (`#rrggbb`), which nothing says for the black every kind of document begins with. */
   font: { family: string; size: number; colour?: string };

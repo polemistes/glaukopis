@@ -48,6 +48,9 @@ const OLD = new Set(['pageNumbers', 'runningHead']);
 /** The changes already said to be passed over, so that the log says it once. */
 const toldOld = new Set<string>();
 
+/** What is taken whole, as a list is: an arrangement of the page, so that one laid over another never mixes the two (ADR 0153). */
+const WHOLE = new Set(['page.arrangement']);
+
 /** Where a change left unsaid takes the measure away: the looks of kinds and of parts. */
 const UNSAID_AWAY = /^(kinds|parts)\./;
 
@@ -63,7 +66,7 @@ function copy<T>(value: T): T {
 export function pathsOf(changes: LookChanges | undefined): LookPath[] {
   const out: LookPath[] = [];
   const walk = (value: unknown, path: string) => {
-    if (isObject(value)) {
+    if (isObject(value) && !WHOLE.has(path)) {
       for (const [key, inner] of Object.entries(value)) {
         if (inner !== undefined) walk(inner, path ? `${path}.${key}` : key);
       }
@@ -172,7 +175,7 @@ export function changesBetween(layout: DocumentFormat, effective: DocumentFormat
   const out: Record<string, unknown> = {};
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
   const walk = (was: unknown, is: unknown, path: string) => {
-    if (isObject(is) || isObject(was)) {
+    if ((isObject(is) || isObject(was)) && !WHOLE.has(path)) {
       const a = isObject(was) ? was : {};
       const b = isObject(is) ? is : {};
       for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {

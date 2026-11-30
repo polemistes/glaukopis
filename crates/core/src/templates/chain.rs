@@ -10,6 +10,10 @@ use serde_json::{Map, Value};
 /// Where a change left unsaid takes the measure away, as `laidOver` has it.
 const UNSAID_AWAY: [&str; 2] = ["kinds", "parts"];
 
+/// What is taken whole, as a list is: an arrangement of the page, so that
+/// one laid over another never mixes the two (ADR 0153).
+const WHOLE: [(&str, &str); 1] = [("page", "arrangement")];
+
 /// What names and describes a look, and is never what a type has otherwise.
 const NOT_LOOK: [&str; 6] = ["id", "name", "kind", "description", "source", "basedOn"];
 
@@ -17,20 +21,29 @@ const NOT_LOOK: [&str; 6] = ["id", "name", "kind", "description", "source", "bas
 /// or a value in place of what was there, `null` under the kinds and the
 /// parts taking that measure away.
 pub fn laid_over(look: &mut Value, changes: &Value) {
-    lay(look, changes, false, 0);
+    lay(look, changes, false, "");
 }
 
-fn lay(at: &mut Value, changes: &Value, away: bool, depth: usize) {
+/// Whether the value under `key`, in what stands under `parent` at the top, is taken whole.
+fn whole(parent: &str, key: &str) -> bool {
+    WHOLE.contains(&(parent, key))
+}
+
+fn lay(at: &mut Value, changes: &Value, away: bool, parent: &str) {
     let Value::Object(changes) = changes else { return };
     if !at.is_object() {
         *at = Value::Object(Map::new());
     }
     let Value::Object(at) = at else { return };
+    let depth = if parent.is_empty() { 0 } else { 1 };
     for (key, value) in changes {
         let away = away || (depth == 0 && UNSAID_AWAY.contains(&key.as_str()));
         match value {
-            Value::Object(inner) if inner.is_empty() => {}
-            Value::Object(_) => lay(at.entry(key.clone()).or_insert(Value::Null), value, away, depth + 1),
+            Value::Object(inner) if inner.is_empty() && !whole(parent, key) => {}
+            Value::Object(_) if !whole(parent, key) => {
+                let below = if depth == 0 { key.as_str() } else { "-" };
+                lay(at.entry(key.clone()).or_insert(Value::Null), value, away, below)
+            }
             Value::Null if away && depth > 0 => {
                 at.remove(key);
             }
@@ -46,11 +59,11 @@ fn lay(at: &mut Value, changes: &Value, away: bool, depth: usize) {
 /// and describes a look is passed over.
 pub fn changes_between(was: &Value, now: &Value) -> Value {
     let mut out = Map::new();
-    walk(was, now, &mut out, 0);
+    walk(was, now, &mut out, 0, "");
     Value::Object(out)
 }
 
-fn walk(was: &Value, now: &Value, out: &mut Map<String, Value>, depth: usize) {
+fn walk(was: &Value, now: &Value, out: &mut Map<String, Value>, depth: usize, parent: &str) {
     let empty = Map::new();
     let a = was.as_object().unwrap_or(&empty);
     let b = now.as_object().unwrap_or(&empty);
@@ -60,9 +73,9 @@ fn walk(was: &Value, now: &Value, out: &mut Map<String, Value>, depth: usize) {
             continue;
         }
         let (x, y) = (a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null));
-        if x.is_object() || y.is_object() {
+        if (x.is_object() || y.is_object()) && !(depth == 1 && whole(parent, key)) {
             let mut inner = Map::new();
-            walk(x, y, &mut inner, depth + 1);
+            walk(x, y, &mut inner, depth + 1, if depth == 0 { key.as_str() } else { "-" });
             if !inner.is_empty() {
                 out.insert(key.clone(), Value::Object(inner));
             }
@@ -90,6 +103,21 @@ mod tests {
             &json!({"font": {"size": 11}, "kinds": {"quote": null}, "headings": {"levels": [3]}, "page": {}}),
         );
         assert_eq!(look, json!({"font": {"family": "A", "size": 11}, "kinds": {}, "headings": {"levels": [3]}}));
+    }
+
+    #[test]
+    fn an_arrangement_is_taken_whole() {
+        let mut look = json!({"page": {"size": "a4", "arrangement": {"frame": {"parts": [1, 2], "holds": "next"}}}});
+        laid_over(&mut look, &json!({"page": {"arrangement": {"frame": {"holds": "heading"}}}}));
+        assert_eq!(look, json!({"page": {"size": "a4", "arrangement": {"frame": {"holds": "heading"}}}}));
+        laid_over(&mut look, &json!({"page": {"arrangement": null}}));
+        assert_eq!(look, json!({"page": {"size": "a4", "arrangement": null}}));
+        let was = json!({"page": {"arrangement": {"id": "a", "frame": {"holds": "next"}}}});
+        let now = json!({"page": {"arrangement": {"id": "a", "frame": {"holds": "heading"}}}});
+        assert_eq!(
+            changes_between(&was, &now),
+            json!({"page": {"arrangement": {"id": "a", "frame": {"holds": "heading"}}}})
+        );
     }
 
     #[test]

@@ -67,6 +67,20 @@ describe('the changes of a document over its layout', () => {
     expect(changesBetween(layout, effective)).toEqual({ headings: { levels } });
   });
 
+  it('take an arrangement of the page whole', () => {
+    const layout = manuscript();
+    const frame = (holds: string, parts: unknown[] = []) => ({ holds, parts }) as never;
+    const under = laidOver(layout, {
+      page: { arrangement: { id: 'a', frame: frame('next', [frame('next'), frame('next')]) } },
+    } as never);
+    const over = laidOver(under, {
+      page: { arrangement: { id: 'b', frame: frame('heading') } },
+    } as never);
+    expect(over.page.arrangement).toEqual({ id: 'b', frame: frame('heading') });
+    expect(pathsOf(changesBetween(under, over))).toEqual(['page.arrangement']);
+    expect(laidOver(over, { page: { arrangement: null } }).page.arrangement).toBeNull();
+  });
+
   it('take the places of the header and the footer whole', () => {
     const layout = manuscript();
     const effective = laidOver(layout, {

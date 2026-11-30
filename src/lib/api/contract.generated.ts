@@ -1134,8 +1134,10 @@ export const format: documents.DocumentFormat = {
     "title": "Notes"
   },
   "page": {
+    "arrangement": null,
     "columnGap": "1cm",
     "columns": 1,
+    "eachElement": false,
     "height": "297mm",
     "marginBottom": "2.5cm",
     "marginLeft": "2.5cm",
@@ -1144,6 +1146,7 @@ export const format: documents.DocumentFormat = {
     "numbering": "arabic",
     "restart": false,
     "size": "a4",
+    "stands": "top",
     "width": "210mm"
   },
   "quote": {
