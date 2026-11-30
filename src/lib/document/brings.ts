@@ -36,7 +36,11 @@ export function partsBrought(contents: readonly ContentsItem[]): string {
 export function pagesBrought(layout: TemplatePages | undefined, style = ''): string {
   const out: string[] = [];
   if (layout) {
-    out.push(paperName(layout.paper) ?? `${layout.width} × ${layout.height}`);
+    const screen =
+      layout.paper === 'screen-16-9' || layout.paper === 'screen-4-3'
+        ? t(`format-page-${layout.paper}`)
+        : undefined;
+    out.push(paperName(layout.paper) ?? screen ?? `${layout.width} × ${layout.height}`);
     out.push(`${layout.font} ${t('format-level-size', { size: layout.size })}`);
     out.push(`${t('format-line-spacing')} ${number(layout.lineSpacing)}`);
   }

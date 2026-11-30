@@ -60,8 +60,6 @@ pub struct Page {
     /// stands under another element, which stands on that one's page (ADR
     /// 0153).
     pub each_element: bool,
-    /// Where what the ordinary page holds stands in its height.
-    pub stands: arrangement::Stands,
 }
 
 impl Default for Page {
@@ -80,7 +78,6 @@ impl Default for Page {
             restart: false,
             arrangement: None,
             each_element: false,
-            stands: arrangement::Stands::Top,
         }
     }
 }

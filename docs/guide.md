@@ -536,6 +536,8 @@ leaves the figure, and the writing goes on under it.
 Pressing the image opens the rest that can be said of it:
 
 - **How wide it is**, as a share of the width of the text in the document.
+  On the pages a picture is never higher than the room it stands in: one
+  that would be is made smaller, keeping its shape.
 - **Where it stands**: to the left, in the middle or to the right; and, of a
   figure at a side, whether **the text flows around it**. See *Where things
   stand* below.
@@ -4137,7 +4139,13 @@ sets the bibliography as the text.
 The chips over the parts stay at the top as
 you scroll, mark the part you are in, and go to each:
 
-- **Page**: its size, the margins, the **Columns**, one for none, and the
+- **Page**: its size, among them **Screen 16:9** and **Screen 4:3**, shaped
+  as a screen for what is shown as a presentation; the margins; **Each
+  element on a new page**, where every element begins a page of its own,
+  but one with nothing under it that stands under another element, which
+  stands on that element's page, as the pictures of a stack do: an element
+  with three pictures under it is one page with its pictures; the
+  **Columns**, one for none, and the
   **Gap between columns**, where a column break in the text begins the next
   column; then the **Header** and the **Footer**, each beginning with
   whether it is **Shown**, whether **On the first page too**, and whether

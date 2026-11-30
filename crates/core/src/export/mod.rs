@@ -804,6 +804,7 @@ fn part_sections(converter: &Converter, part: &Part, letters: &mut u32) -> Vec<S
         element: part.element.clone(),
         kind: Some(part.kind.clone()),
         printed: part.printed,
+        depth: 0,
     };
     let mut out = vec![head];
     out.extend(
@@ -898,6 +899,15 @@ fn look_switch(
     }
 }
 
+/// Whether a section begins a page where each element begins one (ADR
+/// 0153): one directly under the element printed, or one with elements
+/// under it; one with nothing under it that stands under another element
+/// stands on that one's page.
+fn opens_page(sections: &[Section], i: usize) -> bool {
+    let depth = sections[i].depth();
+    depth == 1 || sections.get(i + 1).is_some_and(|next| next.depth() > depth)
+}
+
 /// Writes a run of sections, with the looks of the elements among them.
 fn write_sections(
     converter: &Converter,
@@ -907,12 +917,14 @@ fn write_sections(
     p: &Particulars,
     out: &mut Vec<Value>,
 ) {
-    for s in sections {
+    for (i, s) in sections.iter().enumerate() {
         if let Some((from, to, entering)) = stretches.before(s) {
             out.extend(look_switch(target, from, to, entering, p));
         }
+        converter.extras.opens.set(stretches.current().page.each_element && opens_page(sections, i));
         converter.section(s, out);
     }
+    converter.extras.opens.set(false);
     if let Some((from, to)) = stretches.end() {
         out.extend(look_switch(target, from, to, false, p));
     }
@@ -3173,6 +3185,7 @@ mod tests {
             element: Some("e-sum".into()),
             kind: Some("abstract".into()),
             printed: None,
+            depth: 0,
         });
         let typ = out.join("unlisted-3.typ");
         export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
@@ -3217,6 +3230,7 @@ mod tests {
             element: Some("e3".into()),
             kind: None,
             printed: None,
+            depth: 0,
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.iter().all(|w| w.contains("lost.jpg")), "{:?}", p.warnings);
@@ -3324,6 +3338,7 @@ mod tests {
             element: Some("e2".into()),
             kind: None,
             printed: None,
+            depth: 0,
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.count > MOST_PAGES, "{}", p.count);
@@ -3353,6 +3368,7 @@ mod tests {
             element: Some("e2".into()),
             kind: None,
             printed: None,
+            depth: 0,
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.is_empty(), "{:?}", p.warnings);
@@ -3408,6 +3424,45 @@ mod tests {
     }
 
     #[test]
+    fn where_each_element_begins_a_page_what_has_nothing_under_it_stands_on_the_page_above() {
+        use crate::document::fixtures::text;
+        use crate::document::{Block, Section};
+        let Some(s) = setup() else { return };
+        let mut r = request("chicago-author-date");
+        // Rome, with two pictures under it, which have nothing under them; a page alone; an
+        // element without a name and with no text, which makes no page, holding a page.
+        let section = |depth: u8, heading: Option<&str>, words: Option<&str>| Section {
+            level: depth,
+            heading: heading.map(|h| vec![text(h)]),
+            blocks: words.map(|w| vec![Block::paragraph(vec![text(w)])]).unwrap_or_default(),
+            element: Some(format!("e{depth}{}", heading.or(words).unwrap_or("none"))),
+            depth,
+            ..Section::default()
+        };
+        r.document.sections = vec![
+            section(1, Some("Rome"), None),
+            section(2, Some("Forum"), Some("A picture.")),
+            section(2, None, Some("Another picture.")),
+            section(1, Some("Alone"), Some("Words.")),
+            section(1, None, None),
+            section(2, Some("Held"), None),
+            section(3, None, Some("Under held.")),
+        ];
+        r.format.title.placement = TitlePlacement::Top;
+        r.format.page.each_element = true;
+        r.key = "each".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        let words = |n: usize| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" ");
+        let pages: Vec<String> = (0..p.count).map(words).collect();
+        // The title, then each page.
+        assert_eq!(p.count, 4, "{pages:?}");
+        assert!(!pages[0].contains("Rome"), "{pages:?}");
+        assert!(pages[1].contains("Rome") && pages[1].contains("Another picture."), "{pages:?}");
+        assert!(pages[2].contains("Alone") && !pages[2].contains("Held"), "{pages:?}");
+        assert!(pages[3].contains("Held") && pages[3].contains("Under held."), "{pages:?}");
+    }
+
+    #[test]
     fn an_element_with_a_look_of_its_own_has_it_in_the_document() {
         use crate::document::fixtures::text;
         use crate::document::{Block, ElementLook, Section};
@@ -3420,6 +3475,7 @@ mod tests {
             element: Some(heading.to_lowercase()),
             kind: None,
             printed: None,
+            depth: 0,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         r.format.title.placement = TitlePlacement::Top;
@@ -3478,6 +3534,7 @@ mod tests {
             element: Some(heading.to_lowercase()),
             kind: None,
             printed: None,
+            depth: 0,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         r.format.title.placement = TitlePlacement::Top;
@@ -3597,6 +3654,7 @@ mod tests {
             element: Some(heading.to_lowercase()),
             kind: None,
             printed: None,
+            depth: 0,
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         r.format.title.placement = TitlePlacement::Top;
@@ -3665,6 +3723,7 @@ mod tests {
             element: Some(heading.to_lowercase()),
             kind: None,
             printed: None,
+            depth: 0,
         };
         r.document.sections = vec![section(1, "One"), section(2, "Inner"), section(1, "Two")];
         r.format.headings.numbered = true;
@@ -3715,6 +3774,7 @@ mod tests {
             element: Some(heading.to_lowercase()),
             kind: None,
             printed: None,
+            depth: 0,
         };
         r.document.sections = vec![
             section(1, "One"),
@@ -3785,6 +3845,7 @@ mod tests {
                 element: Some(format!("c{n}")),
                 kind: None,
                 printed: None,
+                depth: 0,
             })
             .collect();
         r.format.headings.levels[0].begins = Begins::RightPage;
@@ -3888,6 +3949,7 @@ mod tests {
             element: Some("act".into()),
             kind: None,
             printed: None,
+            depth: 0,
         });
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
@@ -4073,6 +4135,7 @@ mod tests {
             element: Some("e1".into()),
             kind: None,
             printed: None,
+            depth: 0,
         }];
         // The pages are made, and the PDF.
         let p = preview(&s.ctx(), &r).unwrap();
@@ -5202,7 +5265,7 @@ mod tests {
         let typ = out.join("with figures.typ");
         let e = export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
         let text = fs::read_to_string(&typ).unwrap();
-        assert!(text.contains(&format!("image(\"with-figures-files/{drawing}.svg\", width: 40")), "{text}");
+        assert!(text.contains(&format!("gk-picture(\"with-figures-files/{drawing}.svg\", width: 40")), "{text}");
         assert!(text.contains("alt: \"A circle\""));
         assert!(text.contains("] <gk-figure-center>") && text.contains("] <gk-figure-caption>"));
         assert!(text.contains("Figure~1. The shield, as \\(West 1988) has it"), "{text}");
@@ -5496,6 +5559,7 @@ mod tests {
             element: Some("nurse".into()),
             kind: None,
             printed: None,
+            depth: 0,
         });
 
         // Typst: the lines are blocks the opening sets, numbered; the pages are made.
@@ -5792,6 +5856,7 @@ mod tests {
             element: Some("e2".into()),
             kind: None,
             printed: None,
+            depth: 0,
         });
 
         let typ = out.join("points.typ");
@@ -5961,7 +6026,7 @@ mod tests {
         let text = fs::read_to_string(&typ).unwrap();
         let place = text.find("about here").expect("a line says where the figure belongs");
         let refs = text.find("] <refs>").unwrap();
-        let picture = text.find("image(").unwrap();
+        let picture = text.find("#gk-picture(").unwrap();
         let caption = text.find("#strong[Fig.~1]: The shield").expect("the caption");
         assert!(place < refs && refs < caption && caption < picture, "{text}");
         assert!(text.contains("[Figures]"), "{text}");
@@ -6103,6 +6168,7 @@ mod tests {
             element: Some("kinds".into()),
             kind: None,
             printed: None,
+            depth: 0,
         });
         r
     }

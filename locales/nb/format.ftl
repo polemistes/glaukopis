@@ -36,6 +36,9 @@ format-stands-right = Til høyre
 ## Siden.
 
 format-page-custom = En annen størrelse
+format-page-screen-16-9 = Skjerm 16:9
+format-page-screen-4-3 = Skjerm 4:3
+format-page-each-element = Hvert element på en ny side
 format-page-width = Bredde
 format-page-height = Høyde
 format-margins = Marger

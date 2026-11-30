@@ -551,6 +551,18 @@ pub fn opening(format: &DocumentFormat, p: &Particulars) -> String {
         "#let gk-on(label, p) = query(label).any(o => o.location().page() == p)
 #let gk-blank(p) = gk-on(<gk-before-right>, p - 1) and gk-on(<gk-opener>, p + 1) and not gk-on(<gk-opener>, p)"
     );
+    // A picture is never higher than the room it stands in, kept to its shape (ADR 0153).
+    let _ = writeln!(
+        out,
+        "#let gk-picture(path, ..said) = box(layout(room => {{
+  let picture = image(path, ..said)
+  if room.height > 0pt and measure(picture, width: room.width).height > room.height {{
+    let named = said.named()
+    let _ = named.remove(\"width\", default: none)
+    image(path, ..named, height: room.height)
+  }} else {{ picture }}
+}}))"
+    );
     out
 }
 

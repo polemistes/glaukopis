@@ -149,6 +149,9 @@ pub struct Extras {
     pub columns: u8,
     /// Whether what is written stands within a block, in which Typst allows no break.
     pub(super) contained: Cell<bool>,
+    /// The section about to be written begins a page by *Each element on a
+    /// new page* (ADR 0153), where it prints anything.
+    pub opens: Cell<bool>,
     /// What has been given a place that can be gone to.
     anchored: RefCell<HashSet<String>>,
     /// How many pointers point to nothing that is in the document.
@@ -722,6 +725,19 @@ impl Converter<'_> {
         Some(json!({"t": "RawBlock", "c": ["typst", format!("#metadata(\"{id}\") <{ELEMENT_LABEL}{id}>")]}))
     }
 
+    /// What begins the page of a section of the level, where one is begun:
+    /// by the level, or by each element beginning one (ADR 0153).
+    fn begin(&self, level: u8) -> Vec<Value> {
+        let by_level = self.begins.before(level);
+        if !by_level.is_empty() {
+            return by_level.to_vec();
+        }
+        match &self.page_break {
+            Some(b) if self.extras.opens.get() => vec![b.clone()],
+            _ => Vec::new(),
+        }
+    }
+
     pub fn section(&self, section: &Section, out: &mut Vec<Value>) {
         // A line at the start of a section begins where it begins: none stands before it.
         self.extras.line_before.borrow_mut().take();
@@ -784,7 +800,7 @@ impl Converter<'_> {
                     let span = json!({"t": "Span", "c": [["", ["header-section-number"], []], [{"t": "Str", "c": n}]]});
                     h.splice(0..0, [span, json!({"t": "Space"})]);
                 }
-                out.extend(self.begins.before(level).iter().cloned());
+                out.extend(self.begin(level));
                 out.extend(mark.take());
                 let place = section.element.as_deref().and_then(|id| self.extras.anchor(id));
                 let named = match place.as_ref().and_then(|p| p["c"][0][0].as_str()) {
@@ -797,7 +813,7 @@ impl Converter<'_> {
             // its page where its level begins one all the same, where it has
             // text: an empty page is never made of it (ADR 0153).
             (None, _) if section.level > 0 && !body.is_empty() => {
-                out.extend(self.begins.before(level).iter().cloned());
+                out.extend(self.begin(level));
             }
             _ => {}
         }
@@ -1542,6 +1558,7 @@ mod tests {
                     element: None,
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
                 Section {
                     level: 3,
@@ -1550,6 +1567,7 @@ mod tests {
                     element: None,
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
                 Section {
                     level: 5,
@@ -1558,6 +1576,7 @@ mod tests {
                     element: None,
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
                 Section {
                     level: 2,
@@ -1566,6 +1585,7 @@ mod tests {
                     element: None,
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
             ],
             ..Default::default()
@@ -1605,6 +1625,7 @@ mod tests {
             element: Some(name.to_lowercase()),
             kind: None,
             printed: None,
+            depth: 0,
         };
         let doc = Document {
             sections: vec![
@@ -1682,6 +1703,7 @@ mod tests {
                     element: Some("e1".into()),
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
                 Section {
                     level: 2,
@@ -1690,6 +1712,7 @@ mod tests {
                     element: Some("e2 <x>".into()),
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
                 Section {
                     level: 0,
@@ -1698,6 +1721,7 @@ mod tests {
                     element: Some("e3".into()),
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
                 Section {
                     level: 1,
@@ -1706,6 +1730,7 @@ mod tests {
                     element: None,
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
             ],
             ..Default::default()

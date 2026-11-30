@@ -152,6 +152,9 @@ pub struct LeanSection {
     /// Whether the element says its name is printed (ADR 0153).
     #[serde(default)]
     pub printed: Option<bool>,
+    /// How deep the element stands in the tree of the document (ADR 0153).
+    #[serde(default)]
+    pub depth: u8,
     /// Tells this text from every other, and from itself as it was before
     /// it was changed.
     pub stamp: String,
@@ -250,6 +253,7 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
             element: section.element,
             kind: section.kind,
             printed: section.printed,
+            depth: section.depth,
         });
     }
     if lacking > 0 {

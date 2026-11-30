@@ -1005,7 +1005,12 @@
     ]),
   ]);
 
-  const pageSizes: Choices = $derived([...PAPERS, ['custom', t('format-page-custom')]]);
+  const pageSizes: Choices = $derived([
+    ...PAPERS,
+    ['screen-16-9', t('format-page-screen-16-9')],
+    ['screen-4-3', t('format-page-screen-4-3')],
+    ['custom', t('format-page-custom')],
+  ]);
 
   /**
    * The first rows: the few most writers reach for, each also in its part
@@ -1028,6 +1033,15 @@
     length(t('format-margin-bottom'), 'page.marginBottom'),
     length(t('format-margin-left'), 'page.marginLeft'),
     length(t('format-margin-right'), 'page.marginRight'),
+    // Every element a page, as a presentation has it (ADR 0153).
+    toggle(
+      t('format-page-each-element'),
+      {
+        get: (f) => f.page.eachElement === true,
+        set: (f, v) => (f.page.eachElement = v),
+      },
+      { path: 'page.eachElement' },
+    ),
     { subheading: t('format-columns-heading') },
     // A layout written before there were columns has none to say: one column, and the gap as the core's default.
     number(

@@ -34,6 +34,11 @@ format-stands-right = To the right
 ## The page.
 
 format-page-custom = Another size
+# Sizes of a page shaped as a screen, as a presentation has them.
+format-page-screen-16-9 = Screen 16:9
+format-page-screen-4-3 = Screen 4:3
+# Every element begins a page; one with nothing under it stands on the page of the element it is under.
+format-page-each-element = Each element on a new page
 format-page-width = Width
 format-page-height = Height
 format-margins = Margins

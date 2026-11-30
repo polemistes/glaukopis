@@ -762,6 +762,7 @@ impl Writer {
             }
             "Image" => {
                 let mut said = quoted(text(&c[2][0]));
+                // Never higher than the room it stands in (`gk-picture`, ADR 0153).
                 for (key, name) in [("height", "height"), ("width", "width")] {
                     if let Some(d) = attribute(&c[0], key).and_then(dimension) {
                         said.push_str(&format!(", {name}: {d}"));
@@ -779,7 +780,7 @@ impl Writer {
                     said.push_str(&format!(", alt: {}", quoted(&alt)));
                 }
                 // In a box, without which a picture is a block of its own.
-                self.out.raw(&format!("#box(image({said}))"));
+                self.out.raw(&format!("#gk-picture({said})"));
             }
             "Note" => {
                 self.out.open("#footnote[");
@@ -931,7 +932,7 @@ mod tests {
             out,
             "\u{200B}<gk-to-f1>#strong[b] #text(lang: \"el\")[#emph[μῆνις]]#footnote[So it is.] #link(<gk-to-f1>)[there] \
              #link(\"https://example.org\") \\ `x_1` #gk-refmark(\"12\"); \
-             #box(image(\"files/a.svg\", width: 40.0%, alt: \"A \\\"circle\\\"\"))\n"
+             #gk-picture(\"files/a.svg\", width: 40.0%, alt: \"A \\\"circle\\\"\")\n"
         );
     }
 

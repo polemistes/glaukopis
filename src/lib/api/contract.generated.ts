@@ -1146,7 +1146,6 @@ export const format: documents.DocumentFormat = {
     "numbering": "arabic",
     "restart": false,
     "size": "a4",
-    "stands": "top",
     "width": "210mm"
   },
   "quote": {

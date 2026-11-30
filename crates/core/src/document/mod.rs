@@ -645,6 +645,22 @@ pub struct Section {
     /// over what its level says; nothing where it says nothing (ADR 0153).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub printed: Option<bool>,
+    /// How deep the element stands in the tree of the document, whatever
+    /// names there are: 1 directly under the element printed; nought where
+    /// it is not said, and the level is read for it (ADR 0153).
+    #[serde(skip_serializing_if = "is_nought")]
+    pub depth: u8,
+}
+
+fn is_nought(n: &u8) -> bool {
+    *n == 0
+}
+
+impl Section {
+    /// How deep it stands in the tree of the document.
+    pub fn depth(&self) -> u8 {
+        if self.depth > 0 { self.depth } else { self.level }
+    }
 }
 
 /// An element of a kind of the catalogue among the direct children of the
@@ -1186,6 +1202,7 @@ pub(crate) mod fixtures {
                     element: Some("e1".into()),
                     kind: None,
                     printed: None,
+                    depth: 0,
                 },
             ],
             references: vec![

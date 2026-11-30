@@ -552,6 +552,40 @@ mod tests {
         assert!(pdf(&set.document).unwrap().starts_with(b"%PDF"));
     }
 
+    /// The heights of the pictures on a page, in points.
+    fn picture_heights(frame: &Frame, out: &mut Vec<f64>) {
+        for (_, item) in frame.items() {
+            match item {
+                typst::layout::FrameItem::Group(g) => picture_heights(&g.frame, out),
+                typst::layout::FrameItem::Image(_, size, _) => out.push(size.y.to_pt()),
+                _ => {}
+            }
+        }
+    }
+
+    #[test]
+    fn a_picture_is_never_higher_than_its_room() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(
+            tmp.path().join("tall.svg"),
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="100" viewBox="0 0 10 100"><rect width="10" height="100"/></svg>"#,
+        )
+        .unwrap();
+        let opening = crate::formats::typst::opening(&crate::formats::DocumentFormat::default(), &Default::default());
+        std::fs::write(
+            tmp.path().join("document.typ"),
+            format!("{opening}\n#set page(width: 100mm, height: 80mm, margin: 10mm)\n#gk-picture(\"tall.svg\", width: 100%)\n"),
+        )
+        .unwrap();
+        let set = set(tmp.path(), "document.typ").unwrap();
+        assert_eq!(set.document.pages().len(), 1);
+        let mut heights = Vec::new();
+        picture_heights(&set.document.pages()[0].frame, &mut heights);
+        assert_eq!(heights.len(), 1);
+        // The room is 60 mm high, which is 170 points.
+        assert!(heights[0] <= 170.1 && heights[0] > 160.0, "{heights:?}");
+    }
+
     #[test]
     fn the_text_of_a_page_and_the_places_of_the_elements_are_found() {
         let tmp = tempfile::tempdir().unwrap();

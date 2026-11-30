@@ -57,6 +57,19 @@ describe('an element as a document', () => {
     expect(buildDocument(p, PROJECT).sections[1].printed).toBeUndefined();
   });
 
+  it('says how deep each element stands, whatever names there are', () => {
+    const p = project();
+    const stack = p.addChild(PROJECT, { title: '' })!;
+    const picture = p.addChild(stack, { title: 'A picture', body: 'Words.' })!;
+    p.addChild(picture, { title: 'Under it' });
+    const doc = buildDocument(p, PROJECT);
+    expect(doc.sections.map((s) => [s.level, s.depth])).toEqual([
+      [1, 1],
+      [1, 2],
+      [2, 3],
+    ]);
+  });
+
   it('a clone prints its own name, then its original under it, and nothing of its own', () => {
     const p = project();
     const book = p.addChild(PROJECT, { title: 'The book' })!;

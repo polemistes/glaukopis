@@ -47,6 +47,8 @@ export interface Placed {
   id: string;
   /** The level of its heading; 0 for what stands before the first section. */
   level: number;
+  /** How deep it stands under the top of its branch, whatever names there are (ADR 0153). */
+  depth: number;
   /** Whether it has a name, which is its heading. */
   printed: boolean;
   /** Whether it says its name is printed, which wins over what its level says (ADR 0153). */
@@ -109,9 +111,17 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
     isTop: boolean,
     part: string | undefined,
     kind: string | undefined,
+    /** How deep its top stands. */
+    topDepth = 0,
   ) => {
     const isPart = part === top;
-    const walk = (nodeId: string, at: number, isRoot: boolean, kind: string | undefined) => {
+    const walk = (
+      nodeId: string,
+      at: number,
+      isRoot: boolean,
+      kind: string | undefined,
+      depth: number,
+    ) => {
       const node = project.node(nodeId);
       if (!node || node.excluded) return;
       const printed = !isRoot && node.titleHtml.length > 0;
@@ -120,6 +130,7 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
         ...(node.printed !== null ? { said: node.printed } : {}),
         id: nodeId,
         level: isRoot ? (isTop || isPart ? 0 : Math.max(at, 1)) : Math.min(at, DEEPEST),
+        depth,
         printed,
         ...(clone ? { clone } : {}),
         root: isRoot,
@@ -135,7 +146,7 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
         if (node.include && !within.has(node.include) && project.node(node.include)) {
           const inner = new Set(within);
           inner.add(node.include);
-          walkBranch(node.include, Math.max(next, 1), inner, false, part, undefined);
+          walkBranch(node.include, Math.max(next, 1), inner, false, part, undefined, depth + 1);
         }
         return;
       }
@@ -148,10 +159,10 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
         // Deeper down, what a cover output alone prints is not printed, nor what
         // Glaukopis makes for the element it stands under.
         if (child.part?.place === 'cover' || child.part?.made) continue;
-        walk(child.id, Math.max(next, 1), false, child.part?.id);
+        walk(child.id, Math.max(next, 1), false, child.part?.id, depth + 1);
       }
     };
-    walk(top, level, true, kind);
+    walk(top, level, true, kind, topDepth);
   };
   if (project.node(id)) walkBranch(id, 0, new Set([id]), true, undefined, undefined);
 }
@@ -205,6 +216,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
       element: placed.id,
       ...(placed.kind ? { kind: placed.kind } : {}),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
+      depth: placed.depth,
     });
   });
 
@@ -274,6 +286,7 @@ export function leanDocument(
       ...(section.printed !== undefined && section.printed !== null
         ? { printed: section.printed }
         : {}),
+      ...(section.depth ? { depth: section.depth } : {}),
       stamp,
       blocks: known ? null : section.blocks,
     };
@@ -291,7 +304,8 @@ export function leanDocument(
 export function documentMark(document: LeanDocument): string {
   const { sections, ...head } = document;
   const parts = sections.map(
-    (s) => `${s.stamp}/${s.level}/${s.printed ?? ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
+    (s) =>
+      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
   );
   return `${JSON.stringify(head)}\n${parts.join('\n')}`;
 }

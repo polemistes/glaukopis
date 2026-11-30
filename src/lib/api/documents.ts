@@ -271,8 +271,6 @@ export interface DocumentFormat {
     arrangement?: Arrangement | null;
     /** Every element begins a page, but one with nothing under it that stands under another element (ADR 0153). */
     eachElement?: boolean;
-    /** Where what the ordinary page holds stands in its height. */
-    stands?: Stands;
   };
   /** The text's font, its size, and its colour (`#rrggbb`), which nothing says for the black every kind of document begins with. */
   font: { family: string; size: number; colour?: string };
@@ -404,6 +402,8 @@ export interface ExportSection {
   kind?: string;
   /** Whether the element says its name is printed, which wins over its level (ADR 0153). */
   printed?: boolean;
+  /** How deep the element stands in the tree of the document, whatever names there are (ADR 0153). */
+  depth?: number;
 }
 
 /**
@@ -489,6 +489,7 @@ export interface LeanSection {
   heading: Inline[] | null;
   element: string | null;
   printed?: boolean;
+  depth?: number;
   /** Tells the text from every other, and from itself as it was before it was changed. */
   stamp: string;
   /** The text. Nothing, where it was sent before. */
