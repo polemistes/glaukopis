@@ -10,6 +10,7 @@
   import { TextSelection } from 'prosemirror-state';
   import type { EditorView } from 'prosemirror-view';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { keepPlace } from './place';
   import { prosemirrorToYXmlFragment } from 'y-prosemirror';
   import * as Y from 'yjs';
   import ChevronsDownUp from '@lucide/svelte/icons/chevrons-down-up';
@@ -914,6 +915,9 @@
   });
 
   onDestroy(() => void searching?.close(false));
+
+  // The place in the text is kept as its width changes, as when the outline is closed.
+  onMount(() => (scroller && column ? keepPlace(scroller, column) : undefined));
 
   // What was found by the search through everything is gone to when the map is shown.
   onMount(() => {
