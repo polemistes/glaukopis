@@ -176,6 +176,8 @@ pub fn run() {
             commands::files::file_without_details,
             commands::files::file_pdf_smaller_estimate,
             commands::files::file_pdf_smaller,
+            commands::files::file_pdf_holds,
+            commands::files::file_pdf_copy_without,
             commands::files::files_add_image,
             commands::files::files_take_in_for_figure,
             commands::files::files_sync,

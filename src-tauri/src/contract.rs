@@ -629,6 +629,34 @@ fn what_is_sent_is_what_the_interface_declares() {
         changed: 118,
         left_as_they_are: 2,
     };
+    use glaukopis_core::pdf::holds::{self as pdf_holds, Held, Holds, Repeated};
+    let pdf_holds = Holds {
+        before: 84_000_000,
+        pages: 627,
+        kinds: vec![
+            Held { kind: pdf_holds::Kind::Repeated, count: 1, bytes: 2_400, ticked: false },
+            Held { kind: pdf_holds::Kind::Links, count: 25, bytes: 6_000, ticked: false },
+            Held { kind: pdf_holds::Kind::About, count: 2, bytes: 4_000, ticked: false },
+            Held { kind: pdf_holds::Kind::Programs, count: 37, bytes: 90_000, ticked: true },
+            Held { kind: pdf_holds::Kind::Unseen, count: 622, bytes: 3_000_000, ticked: false },
+        ],
+        repeated: vec![Repeated {
+            key: "12 0".into(),
+            pages: 625,
+            width: 580,
+            height: 70,
+            bytes: 2_400,
+            picture: Some("iVBORw0KGgo=".into()),
+        }],
+        always: 120_000,
+        signed: false,
+        filled: false,
+    };
+    let copied_without = crate::commands::files::CopiedWithout {
+        file: library.file_view(attachments::hash_of_path(&stored).unwrap()).unwrap(),
+        before: 84_000_000,
+        after: 83_800_000,
+    };
     use crate::commands::work::{Count, Told};
     let files_told = Told { ticket: "t".into(), told: Count { done: 1, total: 3, name: "nagy.pdf".into() } };
     let pdfs_told = files_told.clone();
@@ -1098,6 +1126,8 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("editSplit", "files.FileView[]", &split_files);
     put("smallerEstimate", "files.SmallerEstimate", &smaller_estimate);
     put("madeSmaller", "files.MadeSmaller", &made_smaller);
+    put("pdfHolds", "files.PdfHolds", &pdf_holds);
+    put("copiedWithout", "files.CopiedWithout", &copied_without);
     // The events that tell of work that goes on (`commands/work.rs`).
     put("filesProgress", "backend.Told<files.FilesProgress>", &files_told);
     put("pdfsProgress", "backend.Told<sources.PdfsProgress>", &pdfs_told);

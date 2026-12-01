@@ -18,6 +18,7 @@ use glaukopis_core::library::small;
 use glaukopis_core::library::{self, FileView, Library, TakenIn, attachments};
 use glaukopis_core::ocr::Progress;
 use glaukopis_core::pdf::smaller;
+use glaukopis_core::pdf::{holds, without};
 use glaukopis_core::sharing::{Remote, Synced, Used};
 
 use super::work::{self, Work};
@@ -601,7 +602,7 @@ pub async fn file_pdf_smaller(
         let mut tell = |progress: Progress| making.tell(&app, work::OCR_PROGRESS, progress);
         let smaller = smaller::make(&path, &settings, &state.data.work(), &mut tell, &making.stop)?;
         let file = match &smaller.file {
-            Some(made) => Some(state.library().keep_smaller_pdf(&hash, made)?),
+            Some(made) => Some(state.library().keep_made_pdf(&hash, made, &tr!("core-pictures-smaller"))?),
             None => None,
         };
         let made = smaller.made;
@@ -613,6 +614,54 @@ pub async fn file_pdf_smaller(
             changed: made.changed,
             left_as_they_are: made.left_as_they_are,
         })
+    })
+    .await
+}
+
+/// What a PDF of the library holds besides its pages, each kind counted and
+/// weighed, read in a process of its own (record 0157). Stopped by
+/// `ocr_stop` with its ticket.
+#[tauri::command]
+pub async fn file_pdf_holds(app: AppHandle, hash: String, ticket: Option<String>) -> CommandResult<holds::Holds> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        let path = pdf_path(&state, &hash)?;
+        let asking = Work::begin(ticket);
+        Ok(without::holds(&path, &state.data.work(), &asking.stop)?)
+    })
+    .await
+}
+
+/// What came of making a copy of a PDF without what was chosen.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopiedWithout {
+    /// The copy, kept beside the first.
+    pub file: FileView,
+    pub before: u64,
+    pub after: u64,
+}
+
+/// Makes a copy of a PDF of the library without what is chosen, in a
+/// process of its own, and keeps it as a new file beside it, *name
+/// (copy).pdf*, given to the same references; the PDF itself is not
+/// changed. Stopped by `ocr_stop` with its ticket, and tells how far it has
+/// come page by page, as a reading does.
+#[tauri::command]
+pub async fn file_pdf_copy_without(
+    app: AppHandle,
+    hash: String,
+    chosen: holds::Chosen,
+    ticket: Option<String>,
+) -> CommandResult<CopiedWithout> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        let path = pdf_path(&state, &hash)?;
+        let making = Work::begin(ticket);
+        let mut tell = |progress: Progress| making.tell(&app, work::OCR_PROGRESS, progress);
+        let copied = without::copy(&path, &chosen, &state.data.work(), &mut tell, &making.stop)?;
+        let file = state.library().keep_made_pdf(&hash, &copied.file, &tr!("core-pdf-copy-word"))?;
+        Ok(CopiedWithout { file, before: copied.made.before, after: copied.made.after })
     })
     .await
 }

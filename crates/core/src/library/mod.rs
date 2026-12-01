@@ -1236,15 +1236,16 @@ impl Library {
 
     /// Keeps the PDF at `made`, a file outside the store made from the file
     /// with the hash `source`, as a file of the library beside it: named
-    /// after it with *smaller*, in its folder, saying it was made from it,
-    /// and given to every reference that has the file. Copied into the
-    /// store, not read whole, as a PDF may be hundreds of megabytes. The
-    /// file itself is never changed; what the library holds already, by its
-    /// hash, is that file.
-    pub fn keep_smaller_pdf(&mut self, source: &str, made: &Path) -> Result<FileView> {
+    /// after it with `word`, which says what was done (*smaller*, *copy*),
+    /// in its folder, saying it was made from it, and given to every
+    /// reference that has the file. Copied into the store, not read whole,
+    /// as a PDF may be hundreds of megabytes. The file itself is never
+    /// changed; what the library holds already, by its hash, is that file.
+    /// The one way a PDF made from another is kept (records 0134 and 0157).
+    pub fn keep_made_pdf(&mut self, source: &str, made: &Path, word: &str) -> Result<FileView> {
         let (record, _) = self.copy_source(source)?;
         let files = self.files.files();
-        let name = figures::copy_name(&record.name, &tr!("core-pictures-smaller"), "pdf", |n| {
+        let name = figures::copy_name(&record.name, word, "pdf", |n| {
             files.iter().any(|f| f.name == n && f.folder == record.folder)
         });
         let stored = attachments::store_file(&self.dir, made, &name)?;
@@ -2817,7 +2818,7 @@ mod tests {
         let made = tmp.path().join("made.pdf");
         fs::write(&made, b"%PDF-1.4 the scan, small").unwrap();
 
-        let small = lib.keep_smaller_pdf(&scan.hash, &made).unwrap();
+        let small = lib.keep_made_pdf(&scan.hash, &made, "smaller").unwrap();
         assert_ne!(small.hash, scan.hash);
         assert_eq!((small.name.as_str(), small.folder.as_deref()), ("Scan (smaller).pdf", Some(plates.as_str())));
         assert_eq!(small.made_from.as_deref(), Some(scan.hash.as_str()));
@@ -2835,14 +2836,22 @@ mod tests {
         // Made smaller again, a copy of the copy: counted on.
         let more = tmp.path().join("more.pdf");
         fs::write(&more, b"%PDF-1.4 the scan, smaller still").unwrap();
-        let again = lib.keep_smaller_pdf(&small.hash, &more).unwrap();
+        let again = lib.keep_made_pdf(&small.hash, &more, "smaller").unwrap();
         assert_eq!(again.name, "Scan (smaller 2).pdf");
         assert_eq!(again.made_from.as_deref(), Some(small.hash.as_str()));
 
         let reopened = Library::open_at(lib.dir()).unwrap();
         assert_eq!(reopened.file_view(&small.hash).unwrap().made_from.as_deref(), Some(scan.hash.as_str()));
         assert_eq!(reopened.file_view(&small.hash).unwrap().references.len(), 2);
-        assert_eq!(lib.keep_smaller_pdf(&"0".repeat(64), &made).unwrap_err().kind(), "not-found");
+        assert_eq!(lib.keep_made_pdf(&"0".repeat(64), &made, "smaller").unwrap_err().kind(), "not-found");
+
+        // A copy without what was chosen is kept the same way, named for what was done.
+        let copy = tmp.path().join("copy.pdf");
+        fs::write(&copy, b"%PDF-1.4 the scan, without its comments").unwrap();
+        let without = lib.keep_made_pdf(&scan.hash, &copy, "copy").unwrap();
+        assert_eq!((without.name.as_str(), without.folder.as_deref()), ("Scan (copy).pdf", Some(plates.as_str())));
+        assert_eq!(without.made_from.as_deref(), Some(scan.hash.as_str()));
+        assert_eq!(without.references.len(), 2);
     }
 
     #[test]
