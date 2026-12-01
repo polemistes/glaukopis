@@ -1,14 +1,14 @@
 # The columns of files, a file uncluttered, the spelling menu, and bars on one line — the build plan
 
-Asked for by the owner on 2026-12-01: read the last section of `docs/brief.md`, which holds their words and what was decided from them. Five parts. The owner read the plan, and said: "You will build it all yourself": every part is built in the main thread, on `main`, part after part, no agents. Three agents had begun before the owner had read it and were stopped; what two of them committed (`bars`, `unclutter`) is taken over and read as one's own.
+**Built whole on 2026-12-01**, every part in the main thread. Asked for by the owner on 2026-12-01: read the last section of `docs/brief.md`, which holds their words and what was decided from them. Five parts. The owner read the plan, and said: "You will build it all yourself": every part is built in the main thread, on `main`, part after part, no agents. Three agents had begun before the owner had read it and were stopped; what two of them committed (`bars`, `unclutter`) is taken over and read as one's own.
 
 | Part | What | Record |
 | --- | --- | --- |
 | 1 | A project remembers that nothing stood beside it; Snippets and Favourites *Unfolded at start* | addenda to 0073 and 0086 (built, d2319c05) |
-| 2 | The columns of the list of files | 0168 |
-| 3 | *Unclutter file…*, and what a PDF holds shown | 0169 |
-| 4 | The spelling menu; then the bars on one line | 0170, 0171 |
-| 5 | The typesetting pane, with its Look, in a window of its own | 0172 |
+| 2 | The columns of the list of files | 0168 (built, f073841a) |
+| 3 | *Unclutter file…*, and what a PDF holds shown | 0169 (built, db6480f6) |
+| 4 | The spelling menu; then the bars on one line | 0170, 0171 (built, 0275a4b8 and dded0773) |
+| 5 | The typesetting pane, with its Look, in a window of its own | 0172 (built, f438ef9e) |
 
 ## What holds for every part
 
