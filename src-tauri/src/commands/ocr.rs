@@ -27,6 +27,7 @@ use glaukopis_core::import::document::Imported;
 use glaukopis_core::ocr::book::{Item, Text};
 use glaukopis_core::ocr::text::IsWord;
 use glaukopis_core::ocr::{self, Asked, Looked, Making, Progress};
+use glaukopis_core::spelling::Case;
 
 use crate::commands::library::{EntryFull, full};
 use glaukopis_core::library::{FileView, StoredFile};
@@ -87,7 +88,9 @@ fn words_of<'a>(state: &'a AppState, asked: &Asked) -> Option<impl Fn(&str) -> b
     }
     Some(move |word: &str| {
         let words = [word.to_owned()];
-        tags.iter().any(|tag| state.spelling.check(Some(tag), &words).is_ok_and(|known| known.first() == Some(&true)))
+        tags.iter().any(|tag| {
+            state.spelling.check(Some(tag), &words, Case::Kept).is_ok_and(|known| known.first() == Some(&true))
+        })
     })
 }
 

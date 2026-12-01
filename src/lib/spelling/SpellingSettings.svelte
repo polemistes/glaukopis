@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Spelling, under the languages of the settings: whether it is checked,
-   * the dictionaries there are, of the system or imported, the importing of
+   * and whether case is held to, the dictionaries there are, of the system or imported, the importing of
    * more, and the words added to them.
    */
   import { onMount } from 'svelte';
@@ -33,6 +33,12 @@
 
   function turn(on: 'on' | 'off') {
     settings.set('spelling', on === 'on');
+    spelling.anew();
+  }
+
+  /** Whether a word is held to the case the dictionary has it in (record 0170). */
+  function turnCase(on: 'on' | 'off') {
+    settings.set('spellingCaseSensitive', on === 'on');
     spelling.anew();
   }
 
@@ -84,6 +90,20 @@
         { value: 'off', label: t('spelling-off-short') },
       ]}
       onchange={turn}
+    />
+  </div>
+  <div class="row">
+    <div class="what">
+      <div class="label">{t('spelling-case')}</div>
+    </div>
+    <Segmented
+      value={settings.value.spellingCaseSensitive ? 'on' : 'off'}
+      label={t('spelling-case')}
+      options={[
+        { value: 'on', label: t('spelling-on') },
+        { value: 'off', label: t('spelling-off-short') },
+      ]}
+      onchange={turnCase}
     />
   </div>
 

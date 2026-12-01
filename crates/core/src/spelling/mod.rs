@@ -15,6 +15,11 @@
 //! The writer's own words ([`own`]) are taken in by a dictionary when it is
 //! read, and when one is added. What is not checked at all is said in
 //! [`words`].
+//!
+//! Case is the dictionary's to say, unless the writer said otherwise
+//! ([`Case::Any`], record 0170): then a word is right where the dictionary
+//! has it in small letters, with a first capital, or in capitals, as a poem
+//! written in small letters only needs.
 
 pub mod found;
 pub mod own;
@@ -66,6 +71,16 @@ struct Read {
     /// The script its words are written in; the words of other scripts are
     /// not checked with it.
     script: Option<Script>,
+}
+
+/// Whether a word is right only in the case the dictionary has it in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Case {
+    /// As the dictionary has it: `oslo` is wrong where it has `Oslo`.
+    Kept,
+    /// In any of the dictionary's cases: in small letters, with a first
+    /// capital, or in capitals.
+    Any,
 }
 
 /// How a text in a language is checked.
@@ -228,18 +243,22 @@ impl Spelling {
         Ok(Read { tag: found.tag.clone(), dictionary: RwLock::new(dictionary), script })
     }
 
-    /// For each word, whether it is right in the language. Words that are
-    /// not checked (see [`words`]) are right.
-    pub fn check(&self, language: Option<&str>, words: &[String]) -> Result<Vec<bool>> {
+    /// For each word, whether it is right in the language, in the case the
+    /// dictionary has it or in any. Words that are not checked (see
+    /// [`words`]) are right.
+    pub fn check(&self, language: Option<&str>, words: &[String], case: Case) -> Result<Vec<bool>> {
         let read = self.read_for(language)?;
         let script = read[0].script;
         let dictionaries: Vec<_> =
             read.iter().map(|r| r.dictionary.read().unwrap_or_else(PoisonError::into_inner)).collect();
+        let known = |word: &str| dictionaries.iter().any(|d| is_right(d, word));
         Ok(words
             .iter()
             .map(|word| {
                 let word = words::prepared(word);
-                !words::is_checked(&word, script) || dictionaries.iter().any(|d| is_right(d, &word))
+                !words::is_checked(&word, script)
+                    || known(&word)
+                    || (case == Case::Any && other_cases(&word).iter().any(|w| known(w)))
             })
             .collect())
     }
@@ -333,6 +352,22 @@ fn of_language(slot: &Slot, language: &str) -> bool {
 /// as the plain one as well, which is how most dictionaries have it.
 fn is_right(dictionary: &Dictionary, word: &str) -> bool {
     dictionary.check(word) || (word.contains('’') && dictionary.check(&word.replace('’', "'")))
+}
+
+/// A word in the cases other than its own that a dictionary may have it in:
+/// in small letters, with a first capital, and in capitals.
+fn other_cases(word: &str) -> Vec<String> {
+    let small = word.to_lowercase();
+    let mut letters = small.chars();
+    let capital: String = letters.next().map(|first| first.to_uppercase().chain(letters).collect()).unwrap_or_default();
+    let capitals = word.to_uppercase();
+    let mut cases = Vec::with_capacity(3);
+    for case in [small, capital, capitals] {
+        if case != word && !cases.contains(&case) {
+            cases.push(case);
+        }
+    }
+    cases
 }
 
 /// Gives a dictionary one of the writer's words, as a word of its own

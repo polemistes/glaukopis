@@ -50,6 +50,7 @@ pub const FOLLOW: &[&str] = &[
     "headingNumbersText",
     "headingNumbersDiagram",
     "enterBreaks",
+    "spellingCaseSensitive",
     "chatReadShown",
     "newVersions",
     // What the images Glaukopis cuts out are kept as: the writer's to say once, for every computer.

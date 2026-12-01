@@ -40,9 +40,9 @@ export const spellingLanguages = () => call<Dictionary[]>('spelling_languages');
 export const spellingPrepare = (language: string | null) =>
   call<Checking | null>('spelling_prepare', { language });
 
-/** For each word, whether it is right in the language. */
-export const spellingCheck = (language: string | null, words: string[]) =>
-  call<boolean[]>('spelling_check', { language, words });
+/** For each word, whether it is right in the language: in the dictionary's case, or, not case sensitive, in any. */
+export const spellingCheck = (language: string | null, words: string[], caseSensitive: boolean) =>
+  call<boolean[]>('spelling_check', { language, words, caseSensitive });
 
 /** What a misspelt word may be, the likeliest first. */
 export const spellingSuggest = (language: string | null, word: string) =>
