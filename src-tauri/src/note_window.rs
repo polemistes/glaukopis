@@ -87,7 +87,9 @@ pub fn run() {
     });
 }
 
-/// Makes the window of a note, about 480 by 320 and resizable, hidden
+/// Makes the window of a note, about 500 by 320 and resizable (500 wide
+/// so that its row of tools, with Bold and Italic as buttons, stands in
+/// one line: record 0163's addendum of 2026-12-01), hidden
 /// until its page has its words and its look and shows it (`show_late`
 /// shows it all the same after a while). Its title is the page's, in the
 /// language of the settings. Files dropped on it come to the page by their
@@ -96,7 +98,7 @@ pub fn run() {
 fn make_note_window(app: &AppHandle) -> tauri::Result<()> {
     let mut builder = tauri::WebviewWindowBuilder::new(app, NOTE_WINDOW, tauri::WebviewUrl::default())
         .title("Glaukopis")
-        .inner_size(480.0, 320.0)
+        .inner_size(500.0, 320.0)
         .min_inner_size(280.0, 160.0)
         .resizable(true)
         .visible(false);

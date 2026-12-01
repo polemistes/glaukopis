@@ -312,18 +312,20 @@ the map is read off it. The outline has the printed numbers always.
 
 Write as in any editor. Each side has a bar of its own, of icons, each
 named when the pointer rests on it: the outline; **Diagram**, **Text**, and
-**Timeline** where the element has times; then three menus, **Paragraph
-kind**, **Words kind** and **Marks**; undo and redo; spelling, and the marks
-of whitespace; **Insert**; **Typesetting**, **Print…** and **Export…**, which
+**Timeline** where the element has times; then the menus **Paragraph
+kind** and **Words kind**; **Bold** and **Italic**; the menu **Marks**; undo
+and redo; spelling, and the marks of whitespace; **Insert**; **Typesetting**, **Print…** and **Export…**, which
 open the pane of the pages, print the document and make a file of it (see
 *Typesetting*); **Document**, which opens the pane of what goes with it (see
 *The document pane*); and at the right the **×** that closes the side. The
 menus act where the cursor is, or on what is selected, and are greyed while
 the side shows the diagram; the box that opens when an element is
-double-clicked in the diagram has the same three menus and **Insert**.
+double-clicked in the diagram has the same menus, buttons and **Insert**.
 So has every other place a text is written in: a snippet beside the page of
 Snippets, the window of a snippet, and the app on a phone, each with what it
-adds at its end; there **Insert** offers only what such a text can hold.
+adds at its end; there **Insert** offers only what such a text can hold. On
+a phone the row is one line that fits the screen, and what has no room in it
+is under **More** (see *Glaukopis snippets, on a phone*).
 
 - **Paragraph kind** says what the paragraph the cursor is in is, and
   changes it: text, quotation, list, numbered list, verse, and the rest under
@@ -333,9 +335,11 @@ adds at its end; there **Insert** offers only what such a text can hold.
   stage direction within a line; and kinds of your own. The format gives
   each kind its look, so a term is a term in every format. The language of
   a passage is set here too.
-- **Marks** set a look by hand, on any letters: italic, bold, small
-  capitals, underline, superscript, subscript, struck, code, and a
-  highlight. Italic and bold have **Ctrl+I** and **Ctrl+B**.
+- **Bold** and **Italic** set the words selected in bold or in italics, or
+  what you write next, at one press, and are lit where the words are so.
+  They have **Ctrl+B** and **Ctrl+I**.
+- **Marks** set the other looks by hand, on any letters: small capitals,
+  underline, superscript, subscript, struck, code, and a highlight.
 - **The highlighter**, beside Marks, puts a colour behind the words
   selected: **None**, seven colours of marker pens, and **Another…** for
   any colour. **Ctrl+Alt+H** highlights in the colour you chose last, and
@@ -360,7 +364,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Put in an image | **Insert** › **Image**, or **Ctrl+Alt+P**; or drop the file on the text; or paste |
 | Write a formula in the line | **Insert**, or **Ctrl+Alt+M** |
 | Write an equation on a line of its own | **Insert**, or **Ctrl+Alt+E** |
-| Set words in italics or bold | **Marks**, or **Ctrl+I**, **Ctrl+B** |
+| Set words in italics or bold | **Italic** or **Bold**, or **Ctrl+I**, **Ctrl+B** |
 | Underline words | **Marks**, or **Ctrl+U** |
 | Highlight words | The highlighter beside **Marks**, for a colour; or **Ctrl+Alt+H**, for the colour chosen last |
 | Write a space no line breaks at | **Ctrl+Shift+Space** |
@@ -984,10 +988,11 @@ in Word and Writer and on the web alike; in the Org copy they are written
 `- [ ]` and `- [X]`, as Org writes a box, and a list to tick in a document
 brought in, from Markdown or Word, comes in as points to do.
 
-**Marks**, in the bar, are a look set by hand on any letters, from one to
-many paragraphs: **Italic** (**Ctrl+I**), **Bold** (**Ctrl+B**), **Small
-capitals**, **Underlined** (**Ctrl+U**), **Superscript**, **Subscript**,
-**Struck through** and **Code in the line**. They are only looks.
+**Marks** are a look set by hand on any letters, from one to many
+paragraphs: **Italic** (**Ctrl+I**) and **Bold** (**Ctrl+B**), each a button
+of its own in the bar, and, in the menu **Marks**, **Small capitals**,
+**Underlined** (**Ctrl+U**), **Superscript**, **Subscript**, **Struck
+through** and **Code in the line**. They are only looks.
 
 **Words kind**, beside it, has the kinds of words, which say what the words
 are, and whose look the look gives: **Foreign words**, with their language,
@@ -2237,8 +2242,10 @@ The window holds a name and one text, written as the text of a snippet is:
 the same keys, the same marks, lists made by typing `- `, `1. ` or `[ ] ` at
 the start of a line, and undo. The row over it is the row of every text
 (see *The text*): **Paragraph kind**, with the lists and **To do**; **Words
-kind**; **Marks**; the highlighter; undo and redo; **Insert**, which holds an
-**Image** and **Rich text**; and at its end **Add a file…** to choose files.
+kind**; **Bold** and **Italic**; **Marks**; the highlighter; undo and redo;
+**Insert**, which holds an **Image** and **Rich text**; and at its end **Add
+a file…** to choose files. It opens 500 by 320, wide enough for the row to
+stand in one line.
 The window has no tables, formulas or citations: those are written in
 Snippets. A picture or a file can also be pasted, a
 screenshot or what you copied in a file manager, or dropped on the window:
@@ -4980,12 +4987,13 @@ end of the row at the top.
 Three buttons collect:
 
 - **New snippet** opens a text to write in, with the keyboard up and over it
-  the row of tools every text has (see *The text*), made for a finger:
-  **Paragraph kind**, with the lists and **To do**; **Words kind**;
-  **Marks**, with bold and italic; the highlighter; **Undo** and **Redo**;
-  **Insert**, with **Rich text**; and at its end a picture from the phone or
-  a photograph put where the cursor is. A row longer than the screen is
-  moved sideways with a finger. What you
+  the row of tools every text has (see *The text*), made for a finger, in
+  one line that fits the screen: **Paragraph kind**, with the lists and
+  **To do**; **Bold** and **Italic**; **Undo** and **Redo**; **More**, which
+  holds **Words kind**, **Marks**, the colours of the highlighter
+  (**Highlight colour**) and **Insert**, with **Rich text**; and at its end
+  a picture from the phone or a photograph put where the cursor is. The
+  keyboard stays up while a menu of the row is open. What you
   write is kept as you write it, and is there when you come back to it.
   **Done** sends it; where nothing is written it closes. On a computer it is a
   text snippet, or, with pictures in it, a stack of its texts and pictures.
