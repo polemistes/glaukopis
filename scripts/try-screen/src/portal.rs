@@ -27,6 +27,11 @@ pub fn run(r: &mut Report, args: &Args) {
         Ok(conn) => conn,
         Err(e) => return r.say(format!("The session's bus could not be reached: {e}")),
     };
+    // The portal's own log names the caller by this, with the id it took
+    // the caller for.
+    let unique = conn.unique_name().map(|n| n.to_string());
+    r.say(format!("Name on the bus: {}", unique.as_deref().unwrap_or("?")));
+    r.set("unique_name", unique);
     let interfaces = interfaces(&conn);
     let has = |name: &str| interfaces.iter().any(|i| i == name);
     r.set("portal_interfaces", interfaces.clone());
@@ -42,7 +47,10 @@ pub fn run(r: &mut Report, args: &Args) {
     ));
 
     // Registering must come before any call of a portal on this connection.
-    if has(REGISTRY) {
+    if args.no_register {
+        r.set("registered", "not asked (--no-register)");
+        r.say("Registry: not asked, so that the portal names the trial by its unit or not at all.");
+    } else if has(REGISTRY) {
         let options: HashMap<&str, ZValue> = HashMap::new();
         let result = conn.call_method(Some(DESTINATION), PATH, Some(REGISTRY), "Register", &(APP_ID, options));
         let said = match &result {
@@ -128,25 +136,42 @@ fn ask(r: &mut Report, conn: &Connection, interactive: bool, args: &Args) -> Val
         let _ = send.send(answers.next());
     });
 
-    let mut options: HashMap<&str, ZValue> = HashMap::new();
-    options.insert("handle_token", ZValue::from(token.as_str()));
-    options.insert("interactive", ZValue::from(interactive));
-    options.insert("modal", ZValue::from(false));
+    // The call is made apart too: a portal may answer the call itself only
+    // once its desktop has answered, and a trial must not wait for ever.
+    let (sent, replied) = mpsc::channel();
+    let caller = conn.clone();
+    let token_option = token.clone();
     let asked = Instant::now();
-    let reply = conn.call_method(Some(DESTINATION), PATH, Some(SCREENSHOT), "Screenshot", &("", options));
-    let given: Option<OwnedObjectPath> = match reply {
-        Ok(m) => m.body().deserialize().ok(),
-        Err(e) => {
+    std::thread::spawn(move || {
+        let mut options: HashMap<&str, ZValue> = HashMap::new();
+        options.insert("handle_token", ZValue::from(token_option.as_str()));
+        options.insert("interactive", ZValue::from(interactive));
+        options.insert("modal", ZValue::from(false));
+        let reply = caller.call_method(Some(DESTINATION), PATH, Some(SCREENSHOT), "Screenshot", &("", options));
+        let _ = sent.send(reply.and_then(|m| m.body().deserialize::<OwnedObjectPath>()));
+    });
+    let deadline = asked + Duration::from_secs(args.timeout);
+    let left = || deadline.saturating_duration_since(Instant::now());
+    let given = match replied.recv_timeout(left()) {
+        Ok(Ok(path)) => {
+            let call_ms = ms(asked);
+            r.say(format!("Asked {how}: the call was answered in {call_ms} ms"));
+            Some(path.as_str().to_string())
+        }
+        Ok(Err(e)) => {
             r.say(format!("Asked {how}: the call was refused: {e}"));
             return json!({ "error": e.to_string(), "ms": ms(asked) });
         }
+        Err(_) => {
+            r.say(format!("Asked {how}: the call itself was not answered in {} s.", args.timeout));
+            None
+        }
     };
-    let given = given.map(|p| p.as_str().to_string());
-    if given.as_deref() != Some(handle.as_str()) {
+    if given.as_deref().is_some_and(|g| g != handle) {
         r.say(format!("Asked {how}: the request is {given:?}, not the one listened at ({handle})."));
     }
 
-    let answer = match receive.recv_timeout(Duration::from_secs(args.timeout)) {
+    let answer = match receive.recv_timeout(left()) {
         Ok(Some(Ok(message))) => message,
         Ok(other) => {
             let e = format!("{:?}", other.map(|m| m.err()));
@@ -155,19 +180,24 @@ fn ask(r: &mut Report, conn: &Connection, interactive: bool, args: &Args) -> Val
         }
         Err(_) => {
             // Nobody answered in time: the request is closed, so that the
-            // desktop takes its window away.
-            let _ = conn.call_method(
-                Some(DESTINATION),
-                handle.as_str(),
-                Some("org.freedesktop.portal.Request"),
-                "Close",
-                &(),
-            );
+            // desktop takes its window away; the trial does not wait for that.
+            let closer = conn.clone();
+            let request = handle.clone();
+            std::thread::spawn(move || {
+                let _ = closer.call_method(
+                    Some(DESTINATION),
+                    request.as_str(),
+                    Some("org.freedesktop.portal.Request"),
+                    "Close",
+                    &(),
+                );
+            });
+            std::thread::sleep(Duration::from_millis(500));
             r.say(format!(
-                "Asked {how}: no answer in {} s (the desktop's window or question waited for someone to answer it). The request was closed.",
+                "Asked {how}: no answer in {} s (the desktop's window or question waited for someone to answer it, or the desktop never answered). The request was closed.",
                 args.timeout
             ));
-            return json!({ "timed_out": true, "timeout_s": args.timeout, "handle": given });
+            return json!({ "timed_out": true, "timeout_s": args.timeout, "call_answered": given.is_some(), "handle": given });
         }
     };
     let took = ms(asked);

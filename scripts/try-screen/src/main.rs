@@ -3,7 +3,11 @@
 //! system, and writes down what came. Nothing of it goes into the
 //! application.
 //!
-//!     try-screen [--report <path>] [--keep <picture>] [--interactive] [--timeout <seconds>]
+//!     try-screen [--way <way>] [--report <path>] [--keep <picture>] [--interactive] [--no-register] [--timeout <seconds>]
+//!
+//! The way is chosen by the system and, on Linux, by the session, unless
+//! `--way` names it: `portal`, `grim` or `x11` on Linux, `gdi` on Windows,
+//! `screencapture` on macOS.
 //!
 //! The report is printed as readable lines and as JSON; `--report` writes
 //! the JSON to a file too (and the lines beside it, with `.txt`). No picture
@@ -11,6 +15,8 @@
 
 mod report;
 
+#[cfg(target_os = "linux")]
+mod grim;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "linux")]
@@ -27,20 +33,24 @@ use std::path::PathBuf;
 pub use report::Report;
 
 pub struct Args {
+    pub way: Option<String>,
     pub report: Option<PathBuf>,
     pub keep: Option<PathBuf>,
     pub interactive: bool,
+    pub no_register: bool,
     pub timeout: u64,
 }
 
 fn args() -> Result<Args, String> {
-    let mut args = Args { report: None, keep: None, interactive: false, timeout: 20 };
+    let mut args = Args { way: None, report: None, keep: None, interactive: false, no_register: false, timeout: 20 };
     let mut given = std::env::args().skip(1);
     while let Some(arg) = given.next() {
         match arg.as_str() {
+            "--way" => args.way = Some(given.next().ok_or("--way needs a way")?),
             "--report" => args.report = Some(given.next().ok_or("--report needs a path")?.into()),
             "--keep" => args.keep = Some(given.next().ok_or("--keep needs a path")?.into()),
             "--interactive" => args.interactive = true,
+            "--no-register" => args.no_register = true,
             "--timeout" => {
                 args.timeout = given.next().and_then(|s| s.parse().ok()).ok_or("--timeout needs a number of seconds")?
             }
@@ -93,34 +103,51 @@ fn run(r: &mut Report, args: &Args) {
     // an X to ask: a Wayland session has an X server too, for old programs.
     let session = std::env::var("XDG_SESSION_TYPE").unwrap_or_default().to_lowercase();
     let set = |name: &str| std::env::var_os(name).is_some_and(|v| !v.is_empty());
-    let way = match session.as_str() {
+    let by_session = match session.as_str() {
         "wayland" => "portal",
         "x11" => "x11",
         _ if set("WAYLAND_DISPLAY") => "portal",
         _ if set("DISPLAY") => "x11",
         _ => "none",
     };
+    let way = args.way.as_deref().unwrap_or(by_session);
     r.set("way", way);
-    r.say(format!("Way chosen by the session: {way}"));
+    r.set("way_by_session", by_session);
+    r.say(match &args.way {
+        Some(way) => format!("Way named: {way} (the session would choose {by_session})"),
+        None => format!("Way chosen by the session: {way}"),
+    });
     match way {
         "portal" => portal::run(r, args),
+        "grim" => grim::run(r, args),
         "x11" => x11::run(r, args),
-        _ => r.say("No session to ask: neither Wayland nor X11 is named."),
+        "none" => r.say("No session to ask: neither Wayland nor X11 is named."),
+        other => r.say(format!("No way called {other} on Linux.")),
     }
 }
 
 #[cfg(windows)]
 fn run(r: &mut Report, args: &Args) {
-    r.set("way", "gdi");
-    r.say("Way: GDI");
-    windows::run(r, args);
+    match args.way.as_deref() {
+        None | Some("gdi") => {
+            r.set("way", "gdi");
+            r.say("Way: GDI");
+            windows::run(r, args);
+        }
+        Some(other) => r.say(format!("No way called {other} here.")),
+    }
 }
 
 #[cfg(target_os = "macos")]
 fn run(r: &mut Report, args: &Args) {
-    r.set("way", "screencapture");
-    r.say("Way: screencapture");
-    macos::run(r, args);
+    match args.way.as_deref() {
+        None | Some("screencapture") => {
+            r.set("way", "screencapture");
+            r.say("Way: screencapture");
+            macos::run(r, args);
+        }
+        Some(other) => r.say(format!("No way called {other} here.")),
+    }
 }
 
 #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]

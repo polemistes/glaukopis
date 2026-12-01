@@ -1,0 +1,35 @@
+System: linux x86_64; XDG_SESSION_TYPE=Some("wayland"), XDG_CURRENT_DESKTOP=Some("KDE"), WAYLAND_DISPLAY=Some("w0"), DISPLAY=None
+Way chosen by the session: portal
+Windows: not told (a Wayland program is not told what other windows there are).
+Monitors: not read by this trial on Wayland (a program sees them through its own connection to the compositor, which this trial does not make).
+Name on the bus: :1.14
+Portal interfaces at /org/freedesktop/portal/desktop: org.freedesktop.DBus.Properties, org.freedesktop.DBus.Introspectable, org.freedesktop.DBus.Peer, org.freedesktop.portal.Inhibit, org.freedesktop.portal.Background, org.freedesktop.portal.Location, org.freedesktop.portal.Notification, org.freedesktop.portal.Screenshot, org.freedesktop.host.portal.Registry, org.freedesktop.portal.Account, org.freedesktop.portal.NetworkMonitor, org.freedesktop.portal.Print, org.freedesktop.portal.Settings, org.freedesktop.portal.GameMode, org.freedesktop.portal.RemoteDesktop, org.freedesktop.portal.MemoryMonitor, org.freedesktop.portal.OpenURI, org.freedesktop.portal.Realtime, org.freedesktop.portal.DynamicLauncher, org.freedesktop.portal.Usb, org.freedesktop.portal.Wallpaper, org.freedesktop.portal.Camera, org.freedesktop.portal.InputCapture, org.freedesktop.portal.GlobalShortcuts, org.freedesktop.portal.PowerProfileMonitor, org.freedesktop.portal.Clipboard, org.freedesktop.portal.ScreenCast, org.freedesktop.portal.Secret, org.freedesktop.portal.Email, org.freedesktop.portal.Trash, org.freedesktop.portal.ProxyResolver, org.freedesktop.portal.FileChooser
+Screenshot: there; Registry: there; GlobalShortcuts: there
+Registry: org.glaukopis.Glaukopis refused: org.freedesktop.portal.Error.Failed: Could not register app ID: App info not found for 'org.glaukopis.Glaukopis'
+Screenshot version Some(2), AvailableTargets Some(0) (1 screen, 2 window, 4 area, 8 active window)
+Asked plainly: the call was answered in 1 ms
+Asked plainly: no answer in 20 s (the desktop's window or question waited for someone to answer it, or the desktop never answered). The request was closed.
+Asked interactively: the call was answered in 1.1 ms
+Asked interactively: no answer in 20 s (the desktop's window or question waited for someone to answer it, or the desktop never answered). The request was closed.
+
+The portal's log of :1.14:
+Starting permission store
+Adding XdpAppInfo: XdpAppInfoHost app '' for :1.14
+No 'screenshot' permissions found: No entry for screenshot
+Checking background permissions
+No background permissions found: No entry for background
+Checking background permissions
+No background permissions found: No entry for background
+Found XdpAppInfo in cache: XdpAppInfoHost app '' for :1.14
+Calling Screenshot with interactive=1
+Checking background permissions
+No background permissions found: No entry for background
+Checking background permissions
+No background permissions found: No entry for background
+Checking background permissions
+No background permissions found: No entry for background
+Checking background permissions
+No background permissions found: No entry for background
+Failed to show access dialog: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+Deleting XdpAppInfo: XdpAppInfoHost app '' for :1.14
+Name lost.
