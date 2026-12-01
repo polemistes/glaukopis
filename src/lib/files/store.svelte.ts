@@ -37,7 +37,6 @@ import {
 import { open } from '@tauri-apps/plugin-dialog';
 import type { ProjectInfo } from '$lib/api/projects';
 import { revealPath } from '$lib/api/system';
-import { fileEnding } from '$lib/util/file-name';
 import { isBackendError } from '$lib/api/backend';
 import { libraryRemove, type StoredFile, type Summary } from '$lib/api/library';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -348,18 +347,6 @@ export function referenceWords(reference: Summary): string {
 }
 
 /**
- * The people of a reference with their roles (ADR 0073): the authors, or the
- * editors marked as such, as the library marks them; the translators after
- * them, marked, where there are others before them.
- */
-export function peopleWords(reference: Summary): string {
-  const translators = reference.translators
-    ? t('files-translated', { names: reference.translators })
-    : '';
-  return [reference.authors, translators].filter(Boolean).join('; ');
-}
-
-/**
  * The words a file is named by where it stands in for its reference: in a
  * tab, the file chooser, the tree under a side's chevron (ADR 0073). Its
  * reference's short form, the title and the file's name in the tooltip;
@@ -374,28 +361,6 @@ export function fileLabel(
   if (!reference) return { name: file.name, title: file.name, named: false };
   const title = [reference.title, file.name].filter(Boolean).join('\n');
   return { name: referenceWords(reference), title, named: true };
-}
-
-/**
- * The files that the words of their reference do not tell apart (ADR 0074):
- * those whose first reference has another file of the same ending among
- * `files`, two volumes of one book, say. Their own names are shown beside
- * the reference. A PDF and an EPUB of one work are told apart by their
- * endings, and a file of no reference by its name already.
- */
-export function twinsOf(files: readonly FileView[]): Set<string> {
-  const by = new Map<string, string[]>();
-  for (const file of files) {
-    const reference = file.references[0];
-    if (!reference) continue;
-    const key = `${reference.id}\u0000${fileEnding(file.path)}`;
-    const group = by.get(key);
-    if (group) group.push(file.hash);
-    else by.set(key, [file.hash]);
-  }
-  const twins = new Set<string>();
-  for (const group of by.values()) if (group.length > 1) for (const hash of group) twins.add(hash);
-  return twins;
 }
 
 /**

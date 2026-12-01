@@ -1609,23 +1609,35 @@ may be in many; a folder is where a file is kept, one place for each.
 **How the files are shown.** **View**, at the head, shows them as a **List**,
 one line each, or as **Thumbnails**, **Small**, **Medium** or **Large**, an
 image as it is and a PDF by its first page, each named by its reference
-shortly, *Lord 1960*, where it has one. In the list, a file that belongs
-to a reference is shown by it: the people, with editors and translators
-marked as such, the year, the title and the publisher. The file's own name
-is in the tooltip, and in the line only where the work has another file of
-the same kind, two volumes of one book in PDF, say, to tell them apart; a
-file of no reference shows its name, and where it is used, or that it
-belongs to no reference. Each line ends with the size,
-and, where the list is wide enough, when the file was taken in. A narrow
-list says a reference shortly, *Lord 1960*. **Include subfolders**, in the
-same menu, shows a folder's files with those of the folders under it, each
-saying its folder; **All files**, at the top of the tree, shows them all.
-**Sort** orders them by name, by type, by reference (its people), by year,
-by title, by publisher, by the date they were taken in or by size, and then
-which way, in words that fit it: **A to Z** or **Z to A**, **Newest first**
-or **Oldest first**, **Largest first** or **Smallest first**, **PDFs first**
-or **Other files first**; the files whose reference says nothing of it, and
-those of no reference, come last.
+shortly, *Lord 1960*, where it has one.
+
+The list has columns under a row of headings: **Folder**, **File name**,
+**Size** and **Reference** from the start, and **Date added** and **Type**
+to be had. A right press on the headings, or **Columns** in **View**, ticks
+which are shown; one taken out and ticked again comes back at the end. Drag
+a heading to put its column elsewhere, and the border at its right to make
+it wider or narrower (a double press there gives back its first width). The
+last column takes the room that is left; where the columns are wider than
+the list, it scrolls sideways, the headings with it. **Folder** is shown
+only where the list holds the files of several folders: in **All files**, a
+type, a search through all of them, or a folder with **Include subfolders**.
+
+**Reference** says the file's reference as your usual reference style writes
+it in a bibliography (the style of the plain document, as references are
+copied), cut where it is too long; the whole of it, and of every other
+reference the file belongs to, shows when the pointer rests on it. Until it
+is written it shows shortly, *Lord 1960*. A file of no reference says where
+it is used, or that it belongs to none.
+
+A press on a heading sorts the files by it, and another press the other way;
+the arrow in the heading says which. **Sort**, at the head, does the same,
+for the thumbnails too: by folder, by name, by size, by reference (its
+people and year), by the date they were taken in or by type, and then which
+way, in words that fit it: **A to Z** or **Z to A**, **Newest first** or
+**Oldest first**, **Largest first** or **Smallest first**, **PDFs first** or
+**Other files first**; the files of no reference come last.
+**Include subfolders**, in **View**, shows a folder's files with those of
+the folders under it; **All files**, at the top of the tree, shows them all.
 What is chosen is kept for every folder, and the next time.
 
 **Taking files in.** **Add files…** at the head, **Add a folder…** in the

@@ -312,6 +312,7 @@ pub fn run() {
             commands::documents::styles_delete,
             commands::documents::style_sample,
             commands::documents::style_written,
+            commands::documents::style_entries,
             commands::documents::format_looks,
             commands::templates::templates_list,
             commands::templates::templates_get,

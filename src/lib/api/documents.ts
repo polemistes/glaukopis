@@ -625,6 +625,16 @@ export const styleWritten = (
   language?: string,
 ) => call<string>('style_written', { style, references, citation, language: language ?? null });
 
+/** Works as a reference style writes them in a bibliography: the HTML, and the key each was given, by its id (record 0168). */
+export interface StyleEntries {
+  html: string;
+  keys: Record<string, string>;
+}
+
+/** Works as a reference style writes them, each entry the block `ref-<key>` of the HTML; a work by its id alone is the library's. */
+export const styleEntries = (style: string, references: ExportReference[], language?: string) =>
+  call<StyleEntries>('style_entries', { style, references, language: language ?? null });
+
 /** The look of every kind as the format resolves it, with the writer's own kinds. */
 /** How every kind and every thing printed looks, as the core resolves it: what Look shows a measure that says nothing as. */
 export interface FormatLooks {

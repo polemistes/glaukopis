@@ -273,22 +273,41 @@ describe('the writer as an author', () => {
 describe('how the files are shown, as it was kept', () => {
   it('is read with care: what is not one of the choices is the default', async () => {
     const { filesViewOf } = await import('./settings.svelte');
-    expect(filesViewOf(undefined)).toEqual({
+    const first = ['folder', 'name', 'size', 'reference'];
+    const view = filesViewOf(undefined);
+    expect({ ...view, columns: view.columns.map((c) => c.id) }).toEqual({
       mode: 'list',
       size: 'medium',
       sort: 'name',
       descending: false,
       below: false,
+      columns: first,
     });
-    expect(
-      filesViewOf({ mode: 'grid', size: 'large', sort: 'kind', descending: true, below: true }),
-    ).toEqual({ mode: 'grid', size: 'large', sort: 'kind', descending: true, below: true });
-    expect(filesViewOf({ mode: 'tiles', size: 9, sort: 'colour', below: 'yes' })).toEqual({
+    const kept = filesViewOf({
+      mode: 'grid',
+      size: 'large',
+      sort: 'folder',
+      descending: true,
+      below: true,
+      columns: [{ id: 'added', width: 120 }],
+    });
+    expect(kept).toEqual({
+      mode: 'grid',
+      size: 'large',
+      sort: 'folder',
+      descending: true,
+      below: true,
+      columns: [{ id: 'added', width: 120 }],
+    });
+    // The sorts by year, title and publisher went with their columns (record 0168).
+    const wrong = filesViewOf({ mode: 'tiles', size: 9, sort: 'year', below: 'yes', columns: 3 });
+    expect({ ...wrong, columns: wrong.columns.map((c) => c.id) }).toEqual({
       mode: 'list',
       size: 'medium',
       sort: 'name',
       descending: false,
       below: false,
+      columns: first,
     });
   });
 });

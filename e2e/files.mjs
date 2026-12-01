@@ -3,7 +3,11 @@
 //
 // 1. a tree of folders and files dropped on it, taken in with its
 //    structure; the folders, the list, the filters; a file given to a
-//    reference through the pane and the chooser; the pane in order (record
+//    reference through the pane and the chooser; the columns of the list
+//    (record 0168): its headings, Folder left out in one folder, a sort by
+//    a press, columns taken out and put back by the menu of the headings, a
+//    column made wider by its border, and the reference written as the
+//    usual style writes it in a bibliography; the pane in order (record
 //    0161): the name at its head renamed by two presses and by F2, its
 //    sections and its tools in groups, and the file viewed on the side of
 //    the details while the list stays, another file shown in its turn; and
@@ -120,16 +124,13 @@ try {
       `return Array.from(document.querySelectorAll('[data-file-list] [data-hash]')).map((e) => ({
          hash: e.dataset.hash,
          kind: e.dataset.kind,
-         // The file's own name: in the line, or in its tooltip where the reference names it (ADR 0074).
-         name: e.getAttribute('title') || e.querySelector('[data-cell="name"], .name')?.textContent.trim() || '',
-         nameShown: !e.getAttribute('title') && !!e.querySelector('[data-cell="name"], .name'),
-         // The reference as the line says it: in its columns where it has some, the people and the year.
-         reference: e.querySelector('.reference')?.textContent.trim()
-           ?? [e.querySelector('[data-cell="people"]')?.textContent.trim(), e.querySelector('[data-cell="year"]')?.textContent.trim()].filter(Boolean).join(' '),
-         people: e.querySelector('[data-cell="people"]')?.textContent.trim() ?? '',
-         year: e.querySelector('[data-cell="year"]')?.textContent.trim() ?? '',
-         title: e.querySelector('[data-cell="title"]')?.textContent.trim() ?? '',
-         publisher: e.querySelector('[data-cell="publisher"]')?.textContent.trim() ?? '',
+         // The file's own name, in its column (record 0168).
+         name: e.querySelector('[data-cell="name"]')?.textContent.trim() || e.getAttribute('title') || '',
+         nameShown: !!e.querySelector('[data-cell="name"]'),
+         // The reference by its short form, the people and the year, as the line says it until the
+         // style has written it, and keeps it under the entry; and the entry as the style wrote it.
+         reference: (() => { const c = e.querySelector('[data-cell="reference"]'); return c?.dataset.short ?? c?.textContent.trim() ?? ''; })(),
+         written: e.querySelector('[data-cell="reference"][data-written]')?.textContent.trim() ?? '',
        }))`,
     );
   const folders = () =>
@@ -244,13 +245,17 @@ try {
   await sleep(250);
   const inHomer = await rows();
   check('Homer holds the PDF', inHomer.length === 1 && inHomer[0].name === NAGY, inHomer.map((r) => r.name).join(', '));
+  check(
+    'in one folder alone, the column Folder is not drawn (record 0168)',
+    !(await app.exists('[data-file-heads] [data-column="folder"]')) && !(await app.exists('[data-file-list] [data-cell="folder"]')),
+  );
   await app.clickText('[data-file-folders] [data-folder] .name', 'Greek');
   await sleep(250);
   check('Greek holds one, the folders under it not included', (await rows()).length === 1);
   await view('Include subfolders');
   check('and two with them', (await rows()).length === 2);
   const homerShown = await app.exec(`return Array.from(document.querySelectorAll('[data-file-list] [data-hash] .folder')).map((e) => e.textContent.trim()).join('|')`);
-  check('each with its folder said', homerShown.split('|').sort().join('|') === 'Greek|Homer', homerShown);
+  check('each with its folder said, in the column Folder', homerShown.split('|').sort().join('|') === 'Greek|Homer' && (await app.exists('[data-file-heads] [data-column="folder"]')), homerShown);
   await view('Include subfolders');
   await app.clickText('[data-file-folders] .item.all', 'All files');
   await sleep(250);
@@ -317,7 +322,7 @@ try {
 
   // The PDF is given to its reference, through the pane and the chooser.
   const pdf = listed.find((r) => r.kind === 'pdf');
-  await app.click(`[data-file-list] [data-hash="${pdf.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${pdf.hash}"] [data-cell="name"]`);
   await app.waitFor(`.file-pane[data-file="${pdf.hash}"]`, 5000);
   check(
     'the route names the file',
@@ -414,7 +419,7 @@ try {
 
   // ---- the pane of an image, and of a PDF: the file itself, small ----
   const plate = (await rows()).find((r) => r.kind === 'picture');
-  await app.click(`[data-file-list] [data-hash="${plate.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${plate.hash}"] [data-cell="name"]`);
   await app.waitFor(`.file-pane[data-file="${plate.hash}"] [data-preview] img[src^="blob:"]`, 8000);
   check('the pane of an image shows it, small', true);
   const pixels = await app.text('.file-pane [data-pixels]');
@@ -439,13 +444,25 @@ try {
     return /Lord 1960/.test(r?.reference ?? '') ? r : null;
   }, 5000).catch(() => null);
   check('an image is given to a reference as any file is', !!given, given?.reference);
-  // Its line says the reference in its columns, the file's own name after them (ADR 0073).
+  // Its line says the reference as the usual style writes it in a bibliography, once written (record 0168).
+  const writtenRow = await until('the reference to be written in the style', async () => {
+    const r = (await rows()).find((x) => x.hash === plate.hash);
+    return r?.written ? r : null;
+  }, 15000).catch(() => null);
   check(
-    'a file of a reference shows its people, year, title and publisher',
-    given?.people === 'Lord' && given?.year === '1960' && given?.title === 'The Singer of Tales' && given?.publisher === 'Harvard University Press',
-    JSON.stringify(given),
+    'a file of a reference shows it as the style writes it in a bibliography',
+    /Lord/.test(writtenRow?.written ?? '') && /1960/.test(writtenRow?.written ?? '') && /The Singer of Tales/.test(writtenRow?.written ?? '') && /Harvard University Press/.test(writtenRow?.written ?? ''),
+    writtenRow?.written,
   );
-  check('and the file’s own name in the tooltip, not in the line', given?.name === 'plate.png' && given?.nameShown === false, JSON.stringify(given));
+  check(
+    'with the title as the style sets it, slanted',
+    await app.exec(`return !!document.querySelector('[data-file-list] [data-hash="' + arguments[0] + '"] [data-cell="reference"] :is(i, em)')`, plate.hash),
+  );
+  check(
+    'and the whole of it under the pointer',
+    /The Singer of Tales/.test((await app.exec(`return document.querySelector('[data-file-list] [data-hash="' + arguments[0] + '"] [data-cell="reference"]').getAttribute('title')`, plate.hash)) ?? ''),
+  );
+  check('and the file’s own name in its own column', given?.name === 'plate.png' && given?.nameShown === true, JSON.stringify(given));
   // The pane names it by its own name, large, at its head; the reference stands under References (record 0161).
   const head = () => app.exec(`const h = document.querySelector('.file-pane [data-field="heading"]'); return h ? h.textContent.trim() : null`);
   const plateHead = await until('the pane to name the file', async () => ((await head()) === 'plate.png' ? head() : null), 5000).catch(() => null);
@@ -487,7 +504,7 @@ try {
   await sleep(600);
   check('and the name given by hand stays', nameOf(plate.hash) === 'shield plate.png' && (await head()) === 'shield plate.png', `${await head()} ${nameOf(plate.hash)}`);
   // F2 on the file in the list renames it too; Escape gives it up.
-  await app.click(`[data-file-list] [data-hash="${plate.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${plate.hash}"] [data-cell="name"]`);
   await app.press('F2');
   await app.waitFor('.file-pane input[data-field="name"]', 3000).catch(() => {});
   check('F2 on the file in the list renames it at the head of its pane', await app.exists('.file-pane input[data-field="name"]'));
@@ -501,11 +518,53 @@ try {
   check('a file of no reference keeps its name first, and says it has none', noReference?.name.endsWith('.pdf') && noReference?.nameShown && noReference?.reference === 'No reference', JSON.stringify(noReference));
   await sleep(500);
   await app.screenshot('files-2e-columns');
-  await sortBy('By year');
-  const byYear = await rows();
-  check('by year, the file of a reference before those of none', byYear[0]?.hash === plate.hash, byYear.map((r) => r.name).join(' | '));
-  await sortBy('By title');
-  check('by title too', (await rows())[0]?.hash === plate.hash);
+  // ---- the columns (record 0168) ----
+  const headings = () =>
+    app.exec(`return Array.from(document.querySelectorAll('[data-file-heads] [data-column]')).map((h) => h.dataset.column + (h.getAttribute('aria-sort') ? ':' + h.getAttribute('aria-sort') : ''))`);
+  const heads = await headings();
+  check('a row of headings stands over the list: Folder, File name, Size, Reference', JSON.stringify(heads) === JSON.stringify(['folder', 'name:ascending', 'size', 'reference']), JSON.stringify(heads));
+  await app.click('[data-file-heads] [data-column="reference"]');
+  await sleep(400);
+  const byReference = await rows();
+  check(
+    'a press on Reference sorts by it, the file of a reference before those of none',
+    byReference[0]?.hash === plate.hash && (await headings()).includes('reference:ascending'),
+    byReference.map((r) => r.name).join(' | '),
+  );
+  await app.click('[data-file-heads] [data-column="reference"]');
+  await sleep(400);
+  check('pressed again, the other way, those of none still last', (await headings()).includes('reference:descending') && (await rows())[0]?.hash === plate.hash);
+  // A column taken out and put back from the menu of a right press on the headings.
+  await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="size"]')`));
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(150);
+  const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? ' ✓' : ''))`);
+  check('the menu of the headings offers six columns, the four shown ticked', JSON.stringify(offered) === JSON.stringify(['Folder ✓', 'File name ✓', 'Size ✓', 'Reference ✓', 'Date added', 'Type']), JSON.stringify(offered));
+  await app.clickText('.menu [role="menuitem"]', 'Size');
+  await sleep(300);
+  check('Size taken out, it is gone from the headings and the lines', !(await headings()).some((h) => h.startsWith('size')) && !(await app.exists('[data-file-list] [data-cell="size"]')));
+  await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="name"]')`));
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'Date added');
+  await sleep(300);
+  check('Date added put back comes at the end', (await headings()).at(-1) === 'added', JSON.stringify(await headings()));
+  await app.screenshot('files-2h-headings');
+  // Dragged by the border of its heading, a column is wider; kept so after the drag.
+  const widthOf = (id) => app.exec(`return Math.round(document.querySelector('[data-file-heads] [data-column="' + arguments[0] + '"]').getBoundingClientRect().width)`, id);
+  const narrower = await widthOf('name');
+  await app.drag('[data-column-grip="name"]', { dx: 90, dy: 0 });
+  await sleep(400);
+  const wider = await widthOf('name');
+  check('the border of a heading dragged makes its column wider', wider > narrower + 40, `${narrower} → ${wider}`);
+  // The columns as they were for the rest of the script.
+  await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="name"]')`));
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'Date added');
+  await sleep(200);
+  await app.rightClick(await app.exec(`return document.querySelector('[data-file-heads] [data-column="name"]')`));
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'Size');
+  await sleep(200);
   await sortBy('By name');
   // Two files chosen, one of no reference: one is named, the other keeps its name.
   await app.exec(
@@ -525,7 +584,7 @@ try {
   await app.clickText('[role="menuitem"]', 'Name by their references');
   const namedWords = await toastWith(/One file of no reference kept its name/);
   check('one is named, and the other, of no reference, keeps its name', /One file named by its reference/.test(namedWords) && nameOf(plate.hash) === 'Lord 1960 - The Singer of Tales.png' && nameOf(kept.hash) === kept.name, `${namedWords} | ${nameOf(plate.hash)} | ${nameOf(kept.hash)}`);
-  await app.click(`[data-file-list] [data-hash="${kept.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${kept.hash}"] [data-cell="name"]`);
   await app.waitFor(`.file-pane[data-file="${kept.hash}"] [data-preview]`, 5000);
   const pdfShown = await until('the first page of the PDF', () => app.exists('.file-pane [data-preview] img[src^="blob:"]'), 20000).catch(() => false);
   check('the pane of a PDF shows its first page', pdfShown);
@@ -563,14 +622,14 @@ try {
   read = await reader();
   check('its pages are turned as in a view', read?.page >= 1, `page ${read?.page}`);
   // Another file pressed in the list is shown in its turn.
-  await app.click(`[data-file-list] [data-hash="${plate.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${plate.hash}"] [data-cell="name"]`);
   read = await until('the image viewed in its turn', async () => ((await reader())?.file === plate.hash ? reader() : null), 10000).catch(() => null);
   check('another file pressed in the list is shown in its turn', read?.file === plate.hash && read.list, JSON.stringify(read));
   await app.screenshot('files-2f-viewed-next');
   await app.click('[data-reader-back]');
   await until('the details again', async () => !(await reader()) && (await app.exists(`.file-pane[data-file="${plate.hash}"]`)), 5000);
   check('Back to the details brings its pane back, the file still selected', await app.exists(`[data-file-list] [data-hash="${plate.hash}"].selected`));
-  await app.click(`[data-file-list] [data-hash="${kept.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${kept.hash}"] [data-cell="name"]`);
   await app.waitFor(`.file-pane[data-file="${kept.hash}"]`, 5000);
   await app.click('.file-pane [data-action="view"]');
   read = await until('the PDF viewed again', async () => ((await reader())?.file === kept.hash ? reader() : null), 10000).catch(() => null);
@@ -586,7 +645,7 @@ try {
   await until('the details again', async () => await app.exists('.file-pane'), 5000);
   const notesRow = (await rows()).find((r) => r.kind === 'document' || r.kind === 'other');
   if (notesRow) {
-    await app.click(`[data-file-list] [data-hash="${notesRow.hash}"]`);
+    await app.click(`[data-file-list] [data-hash="${notesRow.hash}"] [data-cell="name"]`);
     await app.waitFor(`.file-pane[data-file="${notesRow.hash}"] [data-preview="none"]`, 5000);
     check('a file of another type says it has no preview', /No preview/.test(await app.text('.file-pane [data-preview]')));
   }
@@ -821,7 +880,7 @@ try {
   check('the bar counts it again', (await barCount()) === unassigned, String(await barCount()));
 
   // Given again, through the pane of the one file, for the export to find it so.
-  await app.click(`[data-file-list] [data-hash="${nagyFresh.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${nagyFresh.hash}"] [data-cell="name"]`);
   await app.waitFor(`.file-pane[data-file="${nagyFresh.hash}"]`, 5000);
   await app.click('.file-pane [data-assign]');
   await app.waitFor('dialog [data-chooser]', 3000);
@@ -925,7 +984,7 @@ try {
   await app.waitGone('dialog', 3000);
 
   // The pane of the book: the chapter added from the files of the library.
-  await app.click(`[data-file-list] [data-hash="${nagyFresh.hash}"]`);
+  await app.click(`[data-file-list] [data-hash="${nagyFresh.hash}"] [data-cell="name"]`);
   await app.waitFor(`.file-pane[data-file="${nagyFresh.hash}"] [data-reference] a`, 5000);
   await app.click('.file-pane [data-reference] a');
   await app.waitFor('.pane [data-add-files]', 5000);

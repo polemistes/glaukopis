@@ -449,15 +449,6 @@ files-remove-used = { $count ->
 # En enkel bilderedigering (docs/plans/a-simple-image-editor.md): kopiene laget av en fil, som lenker.
 files-copies = Kopier laget av den
 
-# Fanene åpnet, filer etter referansene sine, en fil lest i biblioteket (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-column-people = Personer
-files-column-year = År
-files-column-title = Tittel
-files-column-publisher = Utgiver
-files-sort-year = Etter år
-files-sort-title = Etter tittel
-files-sort-publisher = Etter utgiver
-files-translated = overs. { $names }
 
 # Filer etter referansene, navn på forespørsel, og en meny av prosjekter for fanene.
 files-tabs-no-project = Ingen prosjekter å legge til i
@@ -696,3 +687,13 @@ files-without-many-not-made = { $count ->
 }
 files-without-many-nothing = Ingen kopi kunne lages
 files-without-many-failed = Kopiene kunne ikke lages
+
+# The columns of the list of files (record 0168): the headings, the menu that chooses them, and the sort by folder.
+files-column-folder = Mappe
+files-column-name = Filnavn
+files-column-size = Størrelse
+files-column-reference = Referanse
+files-column-added = Lagt til
+files-column-kind = Type
+files-columns = Kolonner
+files-sort-folder = Etter mappe

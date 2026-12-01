@@ -488,16 +488,6 @@ files-remove-used = { $count ->
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Copie ricavate da questo file
 
-# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-column-people = Persone
-files-column-year = Anno
-files-column-title = Titolo
-files-column-publisher = Editore
-files-sort-year = Per anno
-files-sort-title = Per titolo
-files-sort-publisher = Per editore
-# The translators after the authors or editors: "Lord; tr. Smith".
-files-translated = trad. { $names }
 
 # Files by their references, named on request, and a menu of projects for the tabs.
 files-tabs-no-project = Nessun progetto a cui aggiungerlo

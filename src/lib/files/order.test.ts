@@ -85,29 +85,27 @@ describe('the order of the files', () => {
     expect(names(list)).toEqual(['b.pdf', 'a10.pdf', 'a9.pdf']);
   });
 
-  it('by year, by title and by publisher, those that say nothing of it last', () => {
-    const work = (authors: string, yearNumber: number | null, title: string, publisher: string) =>
-      ({
-        ...reference(authors, String(yearNumber ?? '')),
-        yearNumber,
-        title,
-        publisher,
-      }) as Summary;
+  it('by folder, by the name the list gives it, then by their own names', () => {
     const list = [
-      file('none.pdf'),
-      file('b.pdf', [work('Parry', 1971, 'The Making', 'Clarendon')]),
-      file('a.pdf', [work('Lord', 1960, 'The Singer', '')]),
-      file('c.pdf', [work('Nagy', null, 'Best of the Achaeans', 'Johns Hopkins')]),
+      file('b.pdf', [], { folder: 'f2' }),
+      file('a.pdf', [], { folder: 'f2' }),
+      file('c.pdf', [], { folder: 'f1' }),
+      file('d.pdf'),
     ];
+    const folderNames: Record<string, string> = { f1: 'Homer', f2: 'Aeschylus' };
+    const of = (f: FileView) => (f.folder ? folderNames[f.folder] : '');
     const names = (fs: FileView[]) => fs.map((f) => f.name);
-    expect(names(sortFiles(list, 'year', false))).toEqual(['a.pdf', 'b.pdf', 'c.pdf', 'none.pdf']);
-    expect(names(sortFiles(list, 'year', true))).toEqual(['b.pdf', 'a.pdf', 'c.pdf', 'none.pdf']);
-    expect(names(sortFiles(list, 'title', false))).toEqual(['c.pdf', 'b.pdf', 'a.pdf', 'none.pdf']);
-    expect(names(sortFiles(list, 'publisher', false))).toEqual([
+    expect(names(sortFiles(list, 'folder', false, of))).toEqual([
+      'd.pdf',
+      'a.pdf',
       'b.pdf',
       'c.pdf',
+    ]);
+    expect(names(sortFiles(list, 'folder', true, of))).toEqual([
+      'c.pdf',
+      'b.pdf',
       'a.pdf',
-      'none.pdf',
+      'd.pdf',
     ]);
   });
 

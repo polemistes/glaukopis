@@ -5,6 +5,7 @@ import {
   type FoundSettings,
   type Settings,
 } from '$lib/api/system';
+import { ALL_COLUMNS, columnsOf, type ColumnSetting, type FileColumn } from '$lib/files/columns';
 import type { KindFamily, Look } from '$lib/api/documents';
 import type { SnippetImages } from '$lib/api/notebook';
 import type { Person } from '$lib/project/model/types';
@@ -32,10 +33,13 @@ export interface FilesViewSettings {
   mode: 'list' | 'grid';
   /** How large the thumbnails are. */
   size: 'small' | 'medium' | 'large';
-  sort: 'name' | 'kind' | 'added' | 'size' | 'reference' | 'year' | 'title' | 'publisher';
+  /** What the files are sorted by: a column (record 0168). */
+  sort: FileColumn;
   descending: boolean;
   /** Whether a folder shows the files of the folders under it as well. */
   below: boolean;
+  /** The columns of the list, in their order, with their widths (record 0168). */
+  columns: ColumnSetting[];
 }
 
 const FILES_VIEW: FilesViewSettings = {
@@ -44,6 +48,7 @@ const FILES_VIEW: FilesViewSettings = {
   sort: 'name',
   descending: false,
   below: false,
+  columns: [],
 };
 
 /** The way the files are shown, as it was kept, read with care: what is not one of the choices is the default. */
@@ -56,13 +61,10 @@ export function filesViewOf(kept: unknown): FilesViewSettings {
   return {
     mode: one(k.mode, ['list', 'grid'], FILES_VIEW.mode),
     size: one(k.size, ['small', 'medium', 'large'], FILES_VIEW.size),
-    sort: one(
-      k.sort,
-      ['name', 'kind', 'added', 'size', 'reference', 'year', 'title', 'publisher'],
-      FILES_VIEW.sort,
-    ),
+    sort: one(k.sort, ALL_COLUMNS, FILES_VIEW.sort),
     descending: typeof k.descending === 'boolean' ? k.descending : FILES_VIEW.descending,
     below: typeof k.below === 'boolean' ? k.below : FILES_VIEW.below,
+    columns: columnsOf(k.columns),
   };
 }
 

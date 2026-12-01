@@ -2754,7 +2754,7 @@ pub fn style_sample(
     let dir = work_dir(ctx, "style-sample", "sample")?;
     let style = dir.join("style.csl");
     write_atomic(&style, xml.as_bytes())?;
-    let (html, _) = written_by(ctx, &style, &dir, &samples::document(references, language))?;
+    let html = written_by(ctx, &style, &dir, &samples::document(references, language))?.html;
     Ok(html)
 }
 
@@ -2807,17 +2807,74 @@ pub fn style_written(
     };
     let csl = ctx.styles.path_or_default(style)?;
     let dir = work_dir(ctx, "style-written", "written")?;
-    let (html, missing) = written_by(ctx, &csl, &dir, &document)?;
-    if !missing.is_empty() {
+    let written = written_by(ctx, &csl, &dir, &document)?;
+    if !written.missing.is_empty() {
         return Err(Error::not_found(tr!("core-export-a-reference-cited")));
     }
-    Ok(html)
+    Ok(written.html)
+}
+
+/// Works as a reference style writes them in a bibliography, each told
+/// apart: the HTML Pandoc makes, in which each entry is the block
+/// `ref-<key>`, and the key each work was given there, by its id. A work by
+/// its id alone is the library's; one nothing has is left out, with no key
+/// (record 0168: the column Reference of the list of files).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StyleEntries {
+    pub html: String,
+    pub keys: std::collections::HashMap<String, String>,
+}
+
+pub fn style_entries(
+    ctx: &Context,
+    style: &str,
+    references: &[crate::document::CarriedReference],
+    language: Option<&str>,
+) -> Result<StyleEntries> {
+    use crate::document::{CiteItem, CiteMode};
+    let sections = references
+        .iter()
+        .map(|r| &r.id)
+        .map(|id| Section {
+            level: 0,
+            heading: None,
+            blocks: vec![Block::paragraph(vec![Inline::Citation {
+                items: vec![CiteItem { id: id.clone(), ..Default::default() }],
+                mode: CiteMode::Normal,
+            }])],
+            ..Default::default()
+        })
+        .collect();
+    let document = Document {
+        language: language.map(str::to_owned),
+        sections,
+        // A work given by its id alone is the library's, or lacking.
+        references: references.iter().filter(|r| !r.entry_type.is_empty()).cloned().collect(),
+        ..Default::default()
+    };
+    let csl = ctx.styles.path_or_default(style)?;
+    let dir = work_dir(ctx, "style-written", "entries")?;
+    let written = written_by(ctx, &csl, &dir, &document)?;
+    let mut keys = written.keys;
+    for id in &written.missing {
+        keys.remove(id);
+    }
+    Ok(StyleEntries { html: written.html, keys })
+}
+
+/// What a reference style made of a document: the HTML, the works cited
+/// that were not found, and the key each work cited was given, by its id.
+struct WrittenBy {
+    html: String,
+    missing: Vec<String>,
+    keys: std::collections::HashMap<String, String>,
 }
 
 /// What a reference style makes of a document: each of its sections in a
 /// block named `gk-sample-…`, the notes shown where they are made, and its
 /// works in `refs`, as HTML; and the works cited that were not found.
-fn written_by(ctx: &Context, csl: &Path, dir: &Path, document: &Document) -> Result<(String, Vec<String>)> {
+fn written_by(ctx: &Context, csl: &Path, dir: &Path, document: &Document) -> Result<WrittenBy> {
     let pandoc = ctx.tools.pandoc()?;
     let language = document.language.as_deref();
     let bibliography = gather(document, ctx.library);
@@ -2862,7 +2919,11 @@ fn written_by(ctx: &Context, csl: &Path, dir: &Path, document: &Document) -> Res
         ctx.resources.join("pandoc").join("inline-notes.lua").display().to_string(),
     ];
     let out = tools::run(&pandoc.path, "Pandoc", &args, Some(&serde_json::to_vec(&json)?), Some(dir))?;
-    Ok((String::from_utf8_lossy(&out.stdout).into_owned(), bibliography.missing))
+    Ok(WrittenBy {
+        html: String::from_utf8_lossy(&out.stdout).into_owned(),
+        missing: bibliography.missing,
+        keys: bibliography.keys,
+    })
 }
 
 /// Counts the words of a document as it would be printed: the text, with
@@ -6703,6 +6764,23 @@ mod tests {
         let bare = [crate::document::CarriedReference { id: "nowhere".into(), ..Default::default() }];
         let e = style_written(&s.ctx(), "chicago-author-date", &bare, None, None).unwrap_err();
         assert_eq!(e.kind(), "not-found", "{e}");
+    }
+
+    #[test]
+    fn works_as_entries_each_told_apart_by_its_key() {
+        let Some(s) = setup() else { return };
+        let mut references = sample().references;
+        references.push(crate::document::CarriedReference { id: "nowhere".into(), ..Default::default() });
+        let entries = style_entries(&s.ctx(), "chicago-author-date", &references, Some("en-GB")).unwrap();
+        // Each work that something has, by the key that names its block; the one nothing has, left out.
+        assert_eq!(entries.keys.len(), references.len() - 1, "{:?}", entries.keys);
+        assert!(!entries.keys.contains_key("nowhere"));
+        for (id, key) in &entries.keys {
+            assert!(entries.html.contains(&format!("id=\"ref-{key}\"")), "{id} as {key}: {}", entries.html);
+        }
+        let nagy = &entries.keys[&references[0].id];
+        let at = entries.html.find(&format!("id=\"ref-{nagy}\"")).unwrap();
+        assert!(entries.html[at..].contains("Nagy, Gregory. 1979."), "{}", entries.html);
     }
 
     /// The sample with the kinds of passage and of words in it: an epigraph

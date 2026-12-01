@@ -435,6 +435,21 @@ pub fn style_written(
     })
 }
 
+/// Works of the library as a reference style writes them in a bibliography,
+/// each told apart by the key it was given (record 0168): for the column
+/// Reference of the list of files.
+#[tauri::command(async)]
+pub fn style_entries(
+    state: State<'_, AppState>,
+    style: String,
+    references: Vec<glaukopis_core::document::CarriedReference>,
+    language: Option<String>,
+) -> CommandResult<export::StyleEntries> {
+    with_context(&state, Of::Held, &state.writing, |ctx| {
+        export::style_entries(ctx, &style, &references, language.as_deref())
+    })
+}
+
 /// Opens a file that was made, in the program the system uses for its kind.
 #[tauri::command(async)]
 pub fn open_path(app: tauri::AppHandle, path: String, reveal: Option<bool>) -> CommandResult<()> {

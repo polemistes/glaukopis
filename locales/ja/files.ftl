@@ -347,16 +347,6 @@ files-remove-used = このファイルは{ $count }件のプロジェクトで�
 # 簡単な画像の編集（docs/plans/a-simple-image-editor.md）：ファイルから作ったコピー。リンクとして。
 files-copies = このファイルから作ったコピー
 
-# タブを開く、文献によるファイル、ライブラリの中で読むファイル（docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md）。
-files-column-people = 著者等
-files-column-year = 年
-files-column-title = タイトル
-files-column-publisher = 出版社
-files-sort-year = 年順
-files-sort-title = タイトル順
-files-sort-publisher = 出版社順
-# 著者や編者の後の訳者：「Lord; Smith訳」。
-files-translated = { $names }訳
 
 # 文献によるファイルに、求めに応じて名前を付ける。タブのためのプロジェクトのメニュー。
 files-tabs-no-project = 追加先のプロジェクトがありません

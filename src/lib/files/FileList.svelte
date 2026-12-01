@@ -1,14 +1,16 @@
 <script lang="ts">
   /**
    * The files of the folder in view (ADR 0043, 0070, 0073): one line each,
-   * with the kind; where the file belongs to a reference, the reference's
-   * people with their roles, its year, title and publisher, the file's own
-   * name small after them only where its work has another file of the same
-   * ending (ADR 0074), else in the tooltip; a file of no reference by its name
-   * and where it is used; when it
-   * was taken in and its size, and its folder where those under the folder
-   * are shown too. A narrow list says the reference by its short form, and
-   * leaves out when the file was taken in. Or a grid
+   * the icon of its kind and then the columns the writer arranged under the
+   * row of headings (record 0168): Folder, File name, Size, Reference, Date
+   * added, Type, in their order and at their widths. A press on a heading
+   * sorts by it, again the other way; its right border is dragged to make it
+   * wider; a heading is dragged among the others; a right press on the row
+   * chooses the columns. The reference is written as the usual reference
+   * style writes it in a bibliography (`entries.svelte.ts`), its short form
+   * until it is, whole under the pointer. Folder is drawn only where files of
+   * several folders are listed. Where the columns are wider than the list, it
+   * scrolls sideways with its headings. Or a grid
    * of thumbnails, an image as it is and a PDF by its first page, in three
    * sizes, each named as the tabs name it. Several are selected as references are in their list, and
    * dragged onto a folder together. Only the lines or rows of tiles that are
@@ -26,12 +28,14 @@
     KIND_ICONS,
     fileLabel,
     kindWords,
-    peopleWords,
     referenceWords,
-    twinsOf,
     files as store,
   } from './store.svelte';
   import { keyOf } from '$lib/shell/keys.svelte';
+  import ArrowDown from '@lucide/svelte/icons/arrow-down';
+  import ArrowUp from '@lucide/svelte/icons/arrow-up';
+  import { drawn, moved, resized, WIDTHS, type ColumnSetting, type FileColumn } from './columns';
+  import { entries } from './entries.svelte';
   import Thumb from './Thumb.svelte';
 
   interface Props {
@@ -52,6 +56,16 @@
     folders?: boolean;
     /** The projects in which a file is a figure, by name, where it is one. */
     figuresIn?: (hash: string) => string[];
+    /** The columns of the list, in their order, with their widths (record 0168). */
+    columns?: ColumnSetting[];
+    /** What the files are sorted by, and which way. */
+    sort?: { key: FileColumn; descending: boolean };
+    /** A heading pressed: the files are to be sorted by it. */
+    onsort?: (key: FileColumn) => void;
+    /** The columns arranged anew: moved, or made wider or narrower. */
+    oncolumns?: (columns: ColumnSetting[]) => void;
+    /** A right press on the row of headings: the menu of the columns. */
+    oncolumnsmenu?: (event: MouseEvent) => void;
   }
 
   let {
@@ -66,9 +80,19 @@
     size = 'medium',
     folders = false,
     figuresIn = () => [],
+    columns = [],
+    sort,
+    onsort,
+    oncolumns,
+    oncolumnsmenu,
   }: Props = $props();
 
   const ROW = 38;
+  /** The row of headings over the lines, in the list form. */
+  const HEAD = 30;
+  /** The column of the icon of a file's kind, at the head of every line, and the room at either end. */
+  const ICON = 26;
+  const ENDS = 30;
   const OVERSCAN = 8;
   /** The side of a thumbnail, and the room around a tile and between tiles, in pixels. */
   const SIDES = { small: 96, medium: 160, large: 240 } as const;
@@ -83,10 +107,34 @@
   let anchor = $state<string | null>(null);
 
   const grid = $derived(mode === 'grid');
-  /** Whether the list is wide enough for the columns of a reference: else its short form. */
-  const wide = $derived(width >= 560);
-  /** Whether it is wide enough for when each file was taken in too: that is in the pane and the order. */
-  const roomy = $derived(width >= 900);
+  /** How far down the lines begin: under the row of headings, in the list form. */
+  const head = $derived(grid ? 0 : HEAD);
+  /** The columns while one is dragged wider or among the others, before they are given back. */
+  let dragging = $state<ColumnSetting[] | null>(null);
+  /** The columns drawn: Folder only where files of several folders are listed. */
+  const shownColumns = $derived(drawn(dragging ?? columns, folders));
+  /**
+   * One template for the headings and the lines: the icon, then each column
+   * at its width, the last taking what room is left, and giving up room down
+   * to its least width before the list scrolls sideways.
+   */
+  const last = (i: number) => i === shownColumns.length - 1;
+  const template = $derived(
+    [
+      `${ICON}px`,
+      ...shownColumns.map((c, i) =>
+        last(i) ? `minmax(${WIDTHS[c.id].min}px, 1fr)` : `${c.width}px`,
+      ),
+    ].join(' '),
+  );
+  /** How wide the lines are at least: where that is more than the list, it scrolls sideways. */
+  const tableWidth = $derived(
+    ICON +
+      ENDS +
+      shownColumns.reduce((sum, c, i) => sum + (last(i) ? WIDTHS[c.id].min : c.width), 0) +
+      10 * shownColumns.length,
+  );
+  const referenceShown = $derived(!grid && shownColumns.some((c) => c.id === 'reference'));
   const side = $derived(SIDES[size]);
   /** A tile: the thumbnail, and its name under it, with its folder where that is said. */
   const tileHeight = $derived(side + (folders ? 52 : 34));
@@ -96,18 +144,34 @@
   );
   const rowHeight = $derived(grid ? tileHeight + GAP : ROW);
   const rows = $derived(Math.ceil(files.length / across));
-  const firstRow = $derived(Math.max(0, Math.floor(scrollTop / rowHeight) - (grid ? 2 : OVERSCAN)));
+  const firstRow = $derived(
+    Math.max(0, Math.floor((scrollTop - head) / rowHeight) - (grid ? 2 : OVERSCAN)),
+  );
   const lastRow = $derived(
-    Math.min(rows, Math.ceil((scrollTop + height) / rowHeight) + (grid ? 2 : OVERSCAN)),
+    Math.min(rows, Math.ceil((scrollTop - head + height) / rowHeight) + (grid ? 2 : OVERSCAN)),
   );
   const visible = $derived(files.slice(firstRow * across, lastRow * across));
   const selected = $derived(new Set(selection));
-  /** The files whose own names tell them from another file of their work: of the whole library. */
-  const twins = $derived(twinsOf(store.files));
 
-  /** Whether a file's line or tile says its name; where it does not, its tooltip does. */
-  function nameShown(file: FileView): boolean {
-    return !grid && (!file.references.length || twins.has(file.hash));
+  // The references of the lines drawn are asked to be written in the usual style, once the list rests.
+  $effect(() => {
+    if (!referenceShown) return;
+    entries.want(
+      visible.flatMap((f) => f.references.map((r) => ({ id: r.id, modified: r.modified }))),
+    );
+  });
+
+  /** A reference as the style wrote it, where it has: its HTML, made only of what type can look like. */
+  function entryOf(file: FileView): { html: string; text: string } | null {
+    const r = file.references[0];
+    return r ? (entries.of(r.id, r.modified) ?? null) : null;
+  }
+
+  /** Every reference of a file in words, a line each: as the style wrote it, else its short form. */
+  function referencesWhole(file: FileView): string {
+    return file.references
+      .map((r) => entries.of(r.id, r.modified)?.text ?? referenceWords(r))
+      .join('\n');
   }
   const focused = $derived(selection.length ? selection[selection.length - 1] : null);
 
@@ -159,8 +223,9 @@
 
   function reveal(index: number) {
     if (!viewport) return;
-    const top = Math.floor(index / across) * rowHeight + (grid ? PAD : 0);
-    if (top < viewport.scrollTop) viewport.scrollTop = Math.max(0, top - (grid ? PAD : 0));
+    const top = Math.floor(index / across) * rowHeight + (grid ? PAD : 0) + head;
+    if (top - head < viewport.scrollTop)
+      viewport.scrollTop = Math.max(0, top - head - (grid ? PAD : 0));
     else if (top + rowHeight > viewport.scrollTop + viewport.clientHeight) {
       viewport.scrollTop = top + rowHeight - viewport.clientHeight;
     }
@@ -307,6 +372,70 @@
     reveal(next);
   }
 
+  // ---- the row of headings (record 0168) ----
+
+  let heads = $state<HTMLDivElement>();
+
+  /**
+   * A heading pressed and perhaps dragged: moved further than a few pixels,
+   * it is dragged among the others, and put where it is let go, before the
+   * heading whose middle it is left of; else the press sorts by it.
+   */
+  function onheadpointerdown(event: PointerEvent, id: FileColumn) {
+    if (event.button !== 0 || !heads) return;
+    const x0 = event.clientX;
+    // Where each heading's middle is, measured once, as the drag begins.
+    const middles = Array.from(heads.querySelectorAll<HTMLElement>('[data-column]')).map((h) => {
+      const r = h.getBoundingClientRect();
+      return { id: h.dataset.column as FileColumn, middle: r.left + r.width / 2 };
+    });
+    let moving = false;
+    const before = (x: number): FileColumn | null =>
+      middles.find((m) => m.id !== id && x < m.middle)?.id ?? null;
+    const move = (e: PointerEvent) => {
+      if (!moving && Math.abs(e.clientX - x0) < 5) return;
+      moving = true;
+      dropBefore = before(e.clientX);
+      draggedColumn = id;
+    };
+    const up = (e: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      draggedColumn = null;
+      dropBefore = null;
+      if (moving) oncolumns?.(moved(columns, id, before(e.clientX)));
+      else onsort?.(id);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+  /** The heading being dragged among the others, and the one it would be put before. */
+  let draggedColumn = $state<FileColumn | null>(null);
+  let dropBefore = $state<FileColumn | null>(null);
+
+  /** The right border of a heading dragged: the column made wider or narrower, given back when let go. */
+  function ongrippointerdown(event: PointerEvent, column: ColumnSetting) {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    event.preventDefault();
+    const x0 = event.clientX;
+    const from = column.width;
+    const move = (e: PointerEvent) => {
+      dragging = resized(columns, column.id, from + e.clientX - x0);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      if (dragging) oncolumns?.(dragging);
+      dragging = null;
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  /** The words of a column's heading. */
+  const columnName = (id: FileColumn) => t(`files-column-${id}`);
+
   /** Brings a file into view. */
   export function scrollTo(hash: string) {
     const i = indexOf(hash);
@@ -328,9 +457,63 @@
   style:--tile="{tileHeight}px"
   style:--gap="{GAP}px"
   style:--pad="{PAD}px"
+  style:--template={template}
+  style:--table="{tableWidth}px"
   onscroll={() => (scrollTop = filesUi.scrollTop = viewport!.scrollTop)}
   {onkeydown}
 >
+  {#if !grid}
+    <!-- The row of headings: stays at the top while the lines scroll, and goes sideways with them. -->
+    <div
+      bind:this={heads}
+      class="heads"
+      role="row"
+      tabindex="-1"
+      data-file-heads
+      oncontextmenu={(e) => {
+        if (!oncolumnsmenu) return;
+        e.preventDefault();
+        oncolumnsmenu(e);
+      }}
+    >
+      <span class="icon-head"></span>
+      {#each shownColumns as column (column.id)}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <div
+          class="head"
+          class:sorted={sort?.key === column.id}
+          class:dragged={draggedColumn === column.id}
+          class:drop={dropBefore === column.id}
+          class:right={column.id === 'size' || column.id === 'added'}
+          role="columnheader"
+          tabindex="-1"
+          aria-sort={sort?.key === column.id
+            ? sort.descending
+              ? 'descending'
+              : 'ascending'
+            : undefined}
+          data-column={column.id}
+          onpointerdown={(e) => onheadpointerdown(e, column.id)}
+        >
+          <span class="truncate">{columnName(column.id)}</span>
+          {#if sort?.key === column.id}
+            {#if sort.descending}<ArrowDown size={12} />{:else}<ArrowUp size={12} />{/if}
+          {/if}
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <span
+            class="grip"
+            data-column-grip={column.id}
+            onpointerdown={(e) => ongrippointerdown(e, column)}
+            ondblclick={(e) => {
+              e.stopPropagation();
+              oncolumns?.(resized(columns, column.id, WIDTHS[column.id].width));
+            }}
+          ></span>
+        </div>
+      {/each}
+      {#if draggedColumn && !dropBefore}<span class="drop-end"></span>{/if}
+    </div>
+  {/if}
   <div class="sizer" style:height="{rows * rowHeight + (grid ? 2 * PAD : 0)}px">
     <div
       class="window"
@@ -351,7 +534,7 @@
           data-hash={file.hash}
           data-kind={file.kind}
           style:height={grid ? undefined : `${ROW}px`}
-          title={nameShown(file) ? undefined : file.name}
+          title={grid ? file.name : undefined}
           onpointerdown={(e) => onpointerdown(e, file)}
           ondblclick={() => onopen?.(file)}
           oncontextmenu={(e) => oncontextmenu(e, file)}
@@ -370,31 +553,48 @@
             <span class="name truncate">{fileLabel(file).name}</span>
             {#if folders}<span class="folder truncate">{folderName(file)}</span>{/if}
           {:else}
-            {@const ref = file.references[0]}
             <span class="icon" title={kindWords(file.kind)}
               ><Icon size={16} strokeWidth={1.6} /></span
             >
-            {#if ref && wide}
-              {@const more = file.references.length > 1 ? ` +${file.references.length - 1}` : ''}
-              <span class="people truncate" data-cell="people">{peopleWords(ref) + more}</span>
-              <span class="year" data-cell="year">{ref.year}</span>
-              <span class="title truncate" data-cell="title">{ref.title}</span>
-              <span class="publisher truncate" data-cell="publisher">{ref.publisher}</span>
-              {#if twins.has(file.hash)}
-                <span class="file-name truncate" data-cell="name">{file.name}</span>
+            {#each shownColumns as column (column.id)}
+              {#if column.id === 'folder'}
+                <span class="cell folder truncate" data-cell="folder">{folderName(file)}</span>
+              {:else if column.id === 'name'}
+                <span class="cell name truncate" data-cell="name" title={file.name}
+                  >{file.name}</span
+                >
+              {:else if column.id === 'size'}
+                <span class="cell size" data-cell="size"
+                  >{file.exists ? fileSize(file.size) : t('files-missing')}</span
+                >
+              {:else if column.id === 'reference'}
+                {@const entry = entryOf(file)}
+                {@const more = file.references.length > 1 ? ` +${file.references.length - 1}` : ''}
+                {#if entry}
+                  <span
+                    class="cell reference truncate"
+                    data-cell="reference"
+                    data-short={used(file).words}
+                    data-written=""
+                    title={referencesWhole(file)}>{@html entry.html}{more}</span
+                  >
+                {:else}
+                  {@const where = used(file)}
+                  <span
+                    class="cell reference truncate"
+                    class:none={where.none}
+                    data-cell="reference"
+                    title={file.references.length ? referencesWhole(file) : undefined}
+                    >{where.words}</span
+                  >
+                {/if}
+              {:else if column.id === 'added'}
+                <span class="cell added" data-cell="added">{added(file)}</span>
+              {:else}
+                <span class="cell kind-words truncate" data-cell="kind">{kindWords(file.kind)}</span
+                >
               {/if}
-            {:else if ref}
-              <span class="short truncate" data-cell="people">{where.words}</span>
-              {#if twins.has(file.hash)}
-                <span class="file-name truncate" data-cell="name">{file.name}</span>
-              {/if}
-            {:else}
-              <span class="name truncate" data-cell="name">{file.name}</span>
-              <span class="reference truncate" class:none={where.none}>{where.words}</span>
-            {/if}
-            {#if folders}<span class="folder truncate">{folderName(file)}</span>{/if}
-            {#if roomy}<span class="added">{added(file)}</span>{/if}
-            <span class="size">{file.exists ? fileSize(file.size) : t('files-missing')}</span>
+            {/each}
           {/if}
         </div>
       {/each}
@@ -405,8 +605,12 @@
 <style>
   .list {
     height: 100%;
-    overflow-y: auto;
+    overflow: auto;
     outline: none;
+  }
+  .list:not(.grid) .sizer,
+  .list:not(.grid) .heads {
+    min-width: var(--table);
   }
   .sizer {
     position: relative;
@@ -417,10 +621,77 @@
     right: 0;
     top: 0;
   }
-  .item {
+  /* The row of headings, and the lines under it, on one template of columns. */
+  .heads {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--template);
+    column-gap: 10px;
+    align-items: stretch;
+    height: 30px;
+    padding: 0 14px 0 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+    user-select: none;
+  }
+  .head {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
+    min-width: 0;
+    cursor: default;
+  }
+  .head.right {
+    justify-content: flex-end;
+  }
+  .head:hover {
+    color: var(--ink);
+  }
+  .head.sorted {
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .head.dragged {
+    opacity: 0.5;
+  }
+  /* Where a heading dragged would be put: before this one, or at the end. */
+  .head.drop::before,
+  .drop-end {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: -6px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+  .drop-end {
+    position: relative;
+    left: 0;
+  }
+  .grip {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    right: -8px;
+    width: 6px;
+    border-right: 1px solid var(--line);
+    cursor: col-resize;
+  }
+  .grip:hover {
+    border-right: 2px solid var(--accent);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: var(--template);
+    column-gap: 10px;
+    align-items: center;
     padding: 0 14px 0 16px;
     border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
     color: var(--ink);
@@ -437,65 +708,26 @@
   }
   .icon {
     display: inline-flex;
-    flex: none;
     color: var(--ink-3);
   }
   .selected .icon {
     color: var(--accent);
   }
-  .name {
-    flex: 1 1 50%;
+  .cell {
     min-width: 0;
   }
   .reference {
-    flex: 0 1 34%;
-    min-width: 0;
     color: var(--ink-2);
-    font-size: var(--text-sm);
+    font-family: var(--font-text);
   }
   .reference.none {
     color: var(--ink-4);
+    font-family: inherit;
+    font-size: var(--text-sm);
     font-style: italic;
   }
-  /* The columns of a reference (ADR 0073). */
-  .people {
-    flex: 0 1 18%;
-    min-width: 0;
-  }
-  .year {
-    flex: none;
-    width: 44px;
-    color: var(--ink-2);
-    font-size: var(--text-sm);
-    font-variant-numeric: tabular-nums;
-  }
-  .title {
-    flex: 1 1 34%;
-    min-width: 0;
-    font-family: var(--font-text);
-  }
-  .publisher {
-    flex: 0 1 14%;
-    min-width: 0;
-    color: var(--ink-2);
-    font-size: var(--text-sm);
-  }
-  .short {
-    flex: 1 1 50%;
-    min-width: 0;
-  }
-  .file-name {
-    flex: 0 1 14%;
-    min-width: 0;
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-  }
-  .missing .file-name {
-    text-decoration: line-through;
-  }
-  .size {
-    flex: none;
-    width: 64px;
+  .size,
+  .added {
     text-align: right;
     color: var(--ink-3);
     font-size: var(--text-xs);
@@ -505,19 +737,10 @@
     color: var(--ink-3);
     text-decoration: line-through;
   }
-  .folder {
-    flex: 0 1 18%;
-    min-width: 0;
+  .folder,
+  .kind-words {
     color: var(--ink-3);
     font-size: var(--text-xs);
-  }
-  .added {
-    flex: none;
-    width: 92px;
-    text-align: right;
-    color: var(--ink-3);
-    font-size: var(--text-xs);
-    font-variant-numeric: tabular-nums;
   }
 
   /* The grid: tiles of the thumbnail and its name, a row at a time. */

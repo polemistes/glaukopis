@@ -97,6 +97,24 @@ export function entriesWritten(html: string): Written | null {
 }
 
 /**
+ * Each work's entry in what a style wrote of a bibliography, by the id of
+ * the work: the entry is the block `ref-<key>`, the key the one it was given
+ * (`keys`, by id). A number in the margin is left out: it is the work's place
+ * in a bibliography that does not exist (record 0168).
+ */
+export function entriesApart(html: string, keys: Record<string, string>): Map<string, Written> {
+  const doc = parsed(html);
+  for (const n of Array.from(doc.querySelectorAll('.csl-left-margin'))) n.remove();
+  const apart = new Map<string, Written>();
+  for (const [id, key] of Object.entries(keys)) {
+    const entry = doc.getElementById(`ref-${key}`);
+    const written = entry ? read(entry, true) : null;
+    if (written?.text) apart.set(id, written);
+  }
+  return apart;
+}
+
+/**
  * A citation as the style writes it. Its HTML says which citation it is, as
  * the HTML of a text that is copied does, so that pasted into a text here it
  * is the citation again, and elsewhere the words.

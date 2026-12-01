@@ -471,17 +471,6 @@ files-remove-used = { $count ->
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Copies made from it
 
-# The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-column-people = People
-files-column-year = Year
-files-column-title = Title
-files-column-publisher = Publisher
-files-sort-year = By year
-files-sort-title = By title
-files-sort-publisher = By publisher
-# The translators after the authors or editors: "Lord; tr. Smith".
-files-translated = tr. { $names }
-
 # Files by their references, named on request, and a menu of projects for the tabs.
 files-tabs-no-project = No project to add to
 files-added-to-tabs = Added to the tabs of { $project }
@@ -751,3 +740,13 @@ files-without-many-not-made = { $count ->
 }
 files-without-many-nothing = No copy could be made
 files-without-many-failed = The copies could not be made
+
+# The columns of the list of files (record 0168): the headings, the menu that chooses them, and the sort by folder.
+files-column-folder = Folder
+files-column-name = File name
+files-column-size = Size
+files-column-reference = Reference
+files-column-added = Date added
+files-column-kind = Type
+files-columns = Columns
+files-sort-folder = By folder

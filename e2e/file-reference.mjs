@@ -64,9 +64,9 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('[data-file-list] [data-hash]')).map((e) => ({
          hash: e.dataset.hash,
-         name: e.getAttribute('title') || e.querySelector('[data-cell="name"], .name')?.textContent.trim() || '',
-         reference: e.querySelector('.reference')?.textContent.trim()
-           ?? [e.querySelector('[data-cell="people"]')?.textContent.trim(), e.querySelector('[data-cell="year"]')?.textContent.trim()].filter(Boolean).join(' '),
+         name: e.querySelector('[data-cell="name"]')?.textContent.trim() || e.getAttribute('title') || '',
+         // The reference by its short form, also once the style has written it (record 0168).
+         reference: (() => { const c = e.querySelector('[data-cell="reference"]'); return c?.dataset.short ?? c?.textContent.trim() ?? ''; })(),
        }))`,
     );
   const toasts = () =>

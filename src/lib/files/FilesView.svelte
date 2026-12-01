@@ -62,6 +62,7 @@
   import Divider from '$lib/ui/Divider.svelte';
   import ExportDialog from './ExportDialog.svelte';
   import { sortFiles, type FileSortKey } from './order';
+  import { ALL_COLUMNS, canTakeOut, firstDescending, toggled } from './columns';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import FileReader from './FileReader.svelte';
   import { anyProject, tabsItems } from '$lib/viewer/show';
@@ -95,6 +96,8 @@
   let size = $state(kept.size);
   let sortKey = $state<SortKey>(kept.sort);
   let descending = $state(kept.descending);
+  /** The columns of the list, in their order, with their widths (record 0168). */
+  let listColumns = $state(kept.columns);
   let selection = $state<string[]>([]);
   let searchField = $state<HTMLInputElement>();
   let list = $state<ReturnType<typeof FileList>>();
@@ -142,7 +145,9 @@
   );
   // Sorted when the files or the order change; what is searched for is
   // filtered out of that, in the same order, with every letter typed.
-  const sorted = $derived(sortFiles(scoped, sortKey, descending));
+  const sorted = $derived(
+    sortFiles(scoped, sortKey, descending, (f) => files.folder(files.folderOf(f))?.name ?? ''),
+  );
   const shown = $derived(
     sorted.filter(
       (f) =>
@@ -154,15 +159,37 @@
   );
   const single = $derived(selection.length === 1 ? selection[0] : null);
 
-  // What is chosen of the way the files are shown is kept. It depends on the five choices.
+  // What is chosen of the way the files are shown is kept. It depends on the six choices.
   $effect(() => {
-    const now = { mode, size, sort: sortKey, descending, below };
+    const now = { mode, size, sort: sortKey, descending, below, columns: listColumns };
     untrack(() => {
       const was = settings.value.filesView;
       if ((Object.keys(now) as (keyof typeof now)[]).some((k) => now[k] !== was[k]))
         settings.set('filesView', now);
     });
   });
+
+  /** A heading pressed (record 0168): sorted by it, or, sorted by it already, the other way. */
+  function sortBy(key: SortKey) {
+    if (sortKey === key) descending = !descending;
+    else {
+      sortKey = key;
+      descending = firstDescending(key);
+    }
+  }
+
+  /** The columns, each ticked where it is shown; the last that shows anything cannot be taken out. */
+  function columnItems(): MenuItem[] {
+    return ALL_COLUMNS.map((id) => {
+      const shown = listColumns.some((c) => c.id === id);
+      return {
+        label: t(`files-column-${id}`),
+        checked: shown,
+        disabled: shown && !canTakeOut(listColumns, id),
+        action: () => (listColumns = toggled(listColumns, id)),
+      };
+    });
+  }
 
   /**
    * Where each file is used, by name: Snippets, where it holds it (record
@@ -519,7 +546,7 @@
    * the descending way.
    */
   function whichWay(key: SortKey): [string, boolean][] {
-    if (key === 'added' || key === 'year')
+    if (key === 'added')
       return [
         [t('files-sort-newest'), true],
         [t('files-sort-oldest'), false],
@@ -548,21 +575,19 @@
         // Which way is chosen under the line; what is chosen already stays as it is.
         if (sortKey !== key) {
           sortKey = key;
-          descending = key === 'added' || key === 'size';
+          descending = firstDescending(key);
         }
       },
     });
     openMenu(
       event.currentTarget as HTMLElement,
       [
+        option('folder', t('files-sort-folder')),
         option('name', t('files-sort-name')),
-        option('kind', t('files-sort-kind')),
-        option('reference', t('files-sort-reference')),
-        option('year', t('files-sort-year')),
-        option('title', t('files-sort-title')),
-        option('publisher', t('files-sort-publisher')),
-        option('added', t('files-sort-added')),
         option('size', t('files-sort-size')),
+        option('reference', t('files-sort-reference')),
+        option('added', t('files-sort-added')),
+        option('kind', t('files-sort-kind')),
         { kind: 'separator' },
         ...whichWay(sortKey).map(([label, down]) => ({
           label,
@@ -592,6 +617,8 @@
         shape('grid', 'small', t('files-size-small')),
         shape('grid', 'medium', t('files-size-medium')),
         shape('grid', 'large', t('files-size-large')),
+        { kind: 'separator' },
+        { kind: 'submenu', label: t('files-columns'), items: columnItems() },
         { kind: 'separator' },
         {
           label: t('files-include-subfolders'),
@@ -776,6 +803,11 @@
           {size}
           folders={below || searchingAll || folderId === null}
           figuresIn={(hash) => figureUse.get(hash) ?? []}
+          columns={listColumns}
+          sort={{ key: sortKey, descending }}
+          onsort={sortBy}
+          oncolumns={(next) => (listColumns = next)}
+          oncolumnsmenu={(e) => openContextMenu(e, columnItems())}
         />
       {/if}
     </div>
