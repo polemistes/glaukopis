@@ -224,7 +224,6 @@ library-sort-year = Anno
 library-sort-title = Titolo
 library-sort-added = Data di aggiunta
 library-sort-modified = Data di modifica
-library-sort-descending = Decrescente
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

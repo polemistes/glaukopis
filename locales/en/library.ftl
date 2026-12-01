@@ -210,12 +210,16 @@ library-search = Search the library
 library-search-in = Search in { $name }
 library-search-clear = Clear the search
 library-sort = Sort
-library-sort-author = Author
-library-sort-year = Year
-library-sort-title = Title
-library-sort-added = Date added
-library-sort-modified = Date changed
-library-sort-descending = Descending
+library-sort-author = By author
+library-sort-year = By year
+library-sort-title = By title
+library-sort-added = By date added
+library-sort-modified = By date changed
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = A to Z
+library-sort-z-a = Z to A
+library-sort-newest = Newest first
+library-sort-oldest = Oldest first
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

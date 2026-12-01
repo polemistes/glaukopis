@@ -78,8 +78,8 @@ project from a document…**, **Import a project file…** and **Import an Org
 file…**; the **⋯** beside it has the deleted projects, with their number,
 and **A project of all the projects…**. Under the head, a field searches
 what is written in the projects, or, chosen in the menu of its glass, finds a
-project by its name (see *Searching through everything*); the button beside
-it makes a folder.
+project by its name (see *Searching through everything*); beside it are
+**Sort** and the button that makes a folder.
 
 A folder is opened and closed with a click. The folders are closed when Glaukopis starts; tick
 **Unfolded at start** in a folder's menu to have that one open. Make one inside another from that folder's menu; drag a project onto
@@ -87,7 +87,12 @@ a folder, or choose **Move to folder** in its menu, and **Out of folders**
 to take it out again. Deleting a folder keeps what is in it, which moves up
 to where the folder was. The folders are kept on this computer alone, not in
 the projects: a project you share is in your folders, not in the others'.
-Folders and projects stand in the order of their names.
+In each folder its folders stand first, by name, and then its projects, by
+name unless **Sort** says otherwise: **By name** or **By date changed**, and
+then which way, **A to Z** or **Z to A**, **Newest first** or **Oldest
+first**. A project is dragged into a folder, whatever the order; it is not
+put in a place of its own among the others. The order is kept on this
+computer.
 
 **Favourites** are the projects you work in most, kept at the top of the
 list. **Add to favourites** in a project's menu puts it there, under the
@@ -1164,7 +1169,7 @@ outline follow it.
   pictures go into the library's files. The right button on the ground
   makes a **New element here**.
 
-**Ctrl+0**, or the button at the corner, shows it all. Snippets' boxes are
+**Ctrl+0**, or the button at the corner, shows it all. Snippets' folders are
 shown by the same surface (see *Snippets › The surface*).
 
 ### Join
@@ -1467,11 +1472,14 @@ them all.
 ### Finding references
 
 The search field finds references that hold every word typed, in any field,
-without regard to case or accents. Beside it, the **filter** button narrows
-the list by the **kind** of publication, by the **publisher** and by the
-**year**, from one year to another. The filters work together with the
-search and with the collection in view; the button says how many are on, and
-**Clear the filters** takes them all off.
+without regard to case or accents. **Sort**, beside it, orders them **By
+author**, **By year**, **By title**, **By date added** or **By date changed**,
+and then which way: **A to Z** or **Z to A** for an author or a title,
+**Newest first** or **Oldest first** for a year or a date. The **filter**
+button narrows the list by the **kind** of publication, by the **publisher**
+and by the **year**, from one year to another. The filters work together
+with the search and with the collection in view; the button says how many
+are on, and **Clear the filters** takes them all off.
 
 ### A map of the library
 
@@ -1582,9 +1590,12 @@ and, where the list is wide enough, when the file was taken in. A narrow
 list says a reference shortly, *Lord 1960*. **Include subfolders**, in the
 same menu, shows a folder's files with those of the folders under it, each
 saying its folder; **All files**, at the top of the tree, shows them all.
-**Sort** orders them by name, by kind, by reference (its people), by year,
-by title, by publisher, by the date they were taken in or by size; the files
-whose reference says nothing of it, and those of no reference, come last.
+**Sort** orders them by name, by type, by reference (its people), by year,
+by title, by publisher, by the date they were taken in or by size, and then
+which way, in words that fit it: **A to Z** or **Z to A**, **Newest first**
+or **Oldest first**, **Largest first** or **Smallest first**, **PDFs first**
+or **Other files first**; the files whose reference says nothing of it, and
+those of no reference, come last.
 What is chosen is kept for every folder, and the next time.
 
 **Taking files in.** **Add files…** at the head, **Add a folder…** in the
@@ -1890,11 +1901,11 @@ a page of the web, a picture taken on a walk, a thought. It stands outside
 all projects, and there is one. What is put in it is a **snippet**: a piece
 of text or an image, and nothing else, always with a name, and with as much
 as is known of where it came from. A file that is neither goes to Files.
-Snippets lie in **boxes**, and those that belong together are put in a
+Snippets lie in **folders**, and those that belong together are put in a
 **stack**: a name, and snippets in an order.
 
 Snippets is made of elements, as a project is, and belongs to no project:
-a box is an element directly under Snippets, a stack an element with others
+a folder is an element directly under Snippets, a stack an element with others
 under it, and a snippet one with none. When something in it proves useful,
 you move it into a project, where it has found its place: dropped among
 elements, a snippet or a stack is an element there and leaves Snippets;
@@ -1910,26 +1921,29 @@ computers**, so that what they wrote is in it; **Open without waiting**
 opens it at once.
 
 Snippets stands with the projects: its row is the first in the list at the
-left, over the projects, and opens its page beside the list; **Ctrl+3** goes
-there from anywhere. It opens at the snippet you had chosen when you left
-it.
+left, over the projects, and under it stand its folders, and under each
+folder its stacks (see *Folders and tags* below). A press on **Snippets**
+opens its page beside the list with all snippets; a press on a folder shows
+that folder, and on a stack the stack alone. What is shown is marked in the
+list. **Ctrl+3** goes to Snippets from anywhere, at the snippet you had
+chosen when you left it.
 
 ### The page
 
-The page is made as the library's is. At the left is a narrow column with
-**All snippets**, the boxes and the tags (see *Boxes and tags* below). In the
-middle are the snippets of what is chosen there. All snippets are a list, the
-newest on top, each by its name, and under the name the day it was
-collected and the first words of a text, or the picture of an image small
-beside it. **Sort**, beside the filters, sorts the list **By name** instead,
-the numbers in names as numbers, or **Newest first** again; what a stack
-holds stays in its order. A box is shown as its **surface** or as a list, by the
-choice **Surface** | **List** over it; each box is shown as it was last,
-and as its surface until you choose otherwise. Over the snippets is one field
-that finds snippets by their words (**Ctrl+F**) in what is chosen at the left,
-and beside it **New snippet** (**Ctrl+N**) and **Add files…**, which put
-what they make in the box in view, or in the first box where all snippets
-are in view. The edges between the parts can be dragged.
+The page is made as the library's is. At the left are the snippets of what
+is chosen in the list at the left. All snippets are a list, the newest on
+top, each by its name, and under the name the day it was collected and the
+first words of a text, or the picture of an image small beside it. **Sort**,
+beside the filters, sorts the list **By date collected** or **By name**, the
+numbers in names as numbers, and then which way: **Newest first** or
+**Oldest first**, **A to Z** or **Z to A**; what a stack holds stays in its
+order. A folder is shown as its **surface** or as a list, by the choice
+**Surface** | **List** over it; each folder is shown as it was last, and as
+its surface until you choose otherwise. Over the snippets is one field that
+finds snippets by their words (**Ctrl+F**) in what is chosen, and beside it
+**New snippet** (**Ctrl+N**) and **Add files…**, which put what they make in
+the folder in view, or in the first folder where all snippets are in view.
+The edges between the parts can be dragged.
 
 At the right is the snippet chosen in the list. Beside a surface, a snippet is
 opened to be written and closed again by the **×** at its head, or by
@@ -1958,31 +1972,39 @@ to be edited (see *An image snippet edited*).
 
 The right button on snippets opens the menu of what is selected: **Open**,
 **Stack**, **Join**, **Make a reference**, **Edit**, **Read the text**, **Make text
-of it**, **Move to** another box and **Delete**, each where it can be done,
+of it**, **Move to** another folder and **Delete**, each where it can be done,
 and of a stack **Take apart**, **Rename** and **Make a PDF**; each is told
 below. **Delete** deletes the snippets selected, more than one with Shift
 and Ctrl as in other lists, and says so with **Undo**. **Ctrl+Z** and
 **Ctrl+Shift+Z** undo and redo what was done in Snippets: in a text they are
 the text's, elsewhere on the page those of Snippets.
 
-### Boxes and tags
+### Folders and tags
 
-A snippet lies in one **box**. The first box, **Unsorted** until you give it a
-name, is where everything lands; it is always there. Beside each box stands
-how many snippets it holds. The **+** over the boxes makes a box, named where
-it stands: **Enter** keeps the name, **Escape** gives it up. A box is renamed
-by two presses or **F2**, put elsewhere among the others by dragging it, and
-deleted from its menu or by **Delete**; where it holds snippets you are asked
-first, and they go to the first box, which is never deleted. Snippets dragged
-from the list onto a box move to it; **Move to** in the menu of the right
-button does the same.
+A snippet lies in one **folder**. The folders stand under **Snippets** in the
+list at the left, in their order, each with how many snippets it holds, and
+under each the stacks that lie in it, by name. The arrow before **Snippets**
+folds them away and shows them again, and the arrow before a folder its
+stacks; the list remembers it. The first folder, **Unsorted** until you give
+it a name, is where everything lands; it is always there.
+
+The **+** on the row of Snippets, or **New folder** in its menu, makes a
+folder, named where it stands: **Enter** keeps the name, **Escape** gives it
+up. A folder is renamed by two presses or **F2**, put elsewhere among the
+others by dragging it or by **Alt+Up** and **Alt+Down**, and deleted from its
+menu or by **Delete**; where it holds snippets you are asked first, and they
+go to the first folder, which is never deleted. Snippets and stacks dragged
+from the page onto a folder move to it, and onto a stack go into it; **Move
+to** in the menu of the right button does the same. Elements of a project
+dragged onto a folder are copied into it (see *Into a project*). **Ctrl+Z**
+on a row of Snippets in the list undoes what was last done in Snippets.
 
 Snippets that come from outside, from the window of a snippet, the plugin
 for Firefox, a file read in Glaukopis or what is shared on a phone, come
-into the first box.
+into the first folder.
 To have them in another, choose **Snippets from outside come here** in the
-menu of that box: it has the tray for its mark then, and the menu a tick.
-Choose it again, or delete the box, and they come into the first box as
+menu of that folder: it has the tray for its mark then, and the menu a tick.
+Choose it again, or delete the folder, and they come into the first folder as
 before. The same is chosen in the settings (see *The settings of
 Snippets*).
 
@@ -1992,16 +2014,17 @@ arrows choose one and **Enter** takes it; **Enter** or a comma with none
 chosen makes a new tag of what you typed. **Backspace** in the empty field
 takes the last tag away, and the **×** of a tag takes that one away.
 
-Under the boxes stand all the tags, with how many snippets have each. A press
-on a tag shows only the snippets that have it, and a press again lets it go;
-with more than one on, a snippet must have them all. A new snippet made while
-tags are on has them. The menu of a tag renames it on every snippet, which
-makes it one with a tag of the new name if there is one, and you are told
-so first; or removes it from all snippets.
+The tags stand in **Filter**, over the list, with how many snippets have
+each. A press on a tag shows only the snippets that have it, and a press
+again lets it go; with more than one on, a snippet must have them all, and
+the filter counts them as one. A new snippet made while tags are on has
+them. The menu of a tag, by the right button or its **…**, renames it on
+every snippet, which makes it one with a tag of the new name if there is
+one, and you are told so first; or removes it from all snippets.
 
 ### The surface
 
-A box shown as its surface is the surface of an element (see *The surface*),
+A folder shown as its surface is the surface of an element (see *The surface*),
 on which its snippets lie as cards, where you put them, and its stacks as
 columns. It is for looking at snippets together: laying those that belong
 together near one another, seeing what is there, and gathering them into
@@ -2024,8 +2047,8 @@ stacks.
 - The right button on the ground makes a **New snippet here**. Files dropped
   on the ground are snippets that lie where they were dropped.
 
-The field that finds, and the tags chosen at the left, hold in the list;
-on a surface every snippet of the box is shown.
+The field that finds, and the tags chosen in the filter, hold in the list;
+on a surface every snippet of the folder is shown.
 
 ### What is taken in
 
@@ -2198,7 +2221,7 @@ and files lie with them, and under **To know** anything you should know
 before reading them. **Import** reads them; the window says how far it has
 come, and **Stop** stops it, with nothing made.
 
-They come into Snippets in a **box of their own**, named after what was
+They come into Snippets in a **folder of their own**, named after what was
 imported, not yet placed on its surface, each **not looked at**. A note of
 text alone is a text snippet, a note of a picture alone an image snippet,
 and a note of text and pictures a stack of its texts and its pictures in
@@ -2264,10 +2287,12 @@ from. It stays in Snippets: nothing of it goes into a project.
 
 Beside the field that finds is **Filter**, as in the library: it opens a
 small window, and the button shows how many filters are on. What is chosen
-there holds together with the words searched for, the box and the tags, in
-the list; a surface always shows all the snippets of its box.
+there holds together with the words searched for and the folder, in the
+list; a surface always shows all the snippets of its folder.
 
-- **Kind**: **All**, **Text** or **Image**; and **A link to another snippet**.
+- **Tags**: the tags, each with how many snippets have it (see *Folders and
+  tags*).
+- **Type**: **All**, **Text** or **Image**; and **A link to another snippet**.
 - **Collected**: from a day, to a day. A year (`2026`) or a month
   (`2026-11`) may be written for a day: the first of it in **From**, the last
   in **To**.
@@ -2317,14 +2342,14 @@ all after them. Since a snippet is named by its time, the words stay the
 first paragraph of the new snippet's text. Nothing is done in the first
 paragraph, which would leave the snippet empty. The new snippet lies after
 the old in its stack, where the old lies in one, else beside it, in the same
-box with the same tags and sources, and is chosen. Both are undone as one
+folder with the same tags and sources, and is chosen. Both are undone as one
 step.
 
 ### Stacks
 
 Snippets that belong together are put in a **stack**: a name, and the
 snippets in an order, with stacks in it if you like. A snippet lies in one
-place, loose in its box or in one stack.
+place, loose in its folder or in one stack.
 
 Select the snippets, with **Ctrl** and **Shift** as in other lists, on a
 surface and at its edge too, and choose **Stack** in the menu of the right
@@ -2333,7 +2358,7 @@ stood: in a list as listed, on a surface as it is read, from the top down
 and from left to right. A stack has no name until you give it one, and is
 called **Stack** till then. **Take apart** (**Ctrl+Shift+G**) leaves what it
 held where it was. **Delete** deletes a stack with all it holds, and says so
-with **Undo**. **Move to** moves a stack to another box with all it holds. A
+with **Undo**. **Move to** moves a stack to another folder with all it holds. A
 stack whose last snippet is taken out of it is a snippet, with its name and
 nothing written in it.
 
@@ -2349,23 +2374,24 @@ nothing written in it.
   arrow before it, or the arrow keys, open and close it where it stands.
   Where the list is searched or filtered, every snippet found stands in it,
   with the stack it lies in on its line.
-- **Under each box**, in the column at the left, stand its stacks by name.
+- **Under each folder**, in the list at the left, stand its stacks by name;
+  a press on one opens it alone.
 
 **Open** in the menu, two presses on a stack, or **Enter**, open it alone,
 where the surface or the list is. At its top are the way back and the path
-to it, its box and each stack it lies in; its name is written there in
+to it, its folder and each stack it lies in; its name is written there in
 place. Under that is what it holds, in its order: drag snippets to another
-place in it, onto a part of the path to take them out, or onto a box.
+place in it, onto a part of the path to take them out, or onto a folder.
 **Back**, a part of the path or **Escape** leave it. The button at the end
 of the path opens the stack's menu, as its head has it on a surface.
 
 ### Into a project
 
 In a project, **Snippets** is the third tab of the document pane, after the
-references and the images. Over its list you choose a box, or **All
+references and the images. Over its list you choose a folder, or **All
 snippets**; the list shows the stacks and the snippets that lie loose in it,
 the newest first, as the list of the page does. A stack opens where it
-stands, by the arrow before it. The field finds snippets in the box chosen,
+stands, by the arrow before it. The field finds snippets in the folder chosen,
 those in its stacks too, in one list. **Open Snippets** beside the field
 goes to the page, and **Enter** on a snippet, or **Open in Snippets** in its
 menu, opens it there.
@@ -2412,9 +2438,9 @@ a stack dragged onto a project's row there is moved to the end of that
 project, whether it is open or not.
 
 The other way, an element of a project dragged by its grip onto the list of
-Snippets in the document pane is **copied** into the box the list shows, or
-the box that receives where it shows all snippets; dropped on the row of
-Snippets in the list at the left, into the box that receives. The project
+Snippets in the document pane is **copied** into the folder the list shows, or
+the folder that receives where it shows all snippets; dropped on the row of
+Snippets in the list at the left, into the folder that receives. The project
 keeps it, and the copy says which project it came from (see *Where an
 element came from*). Hold **Ctrl** to move it instead. An element with others under it
 arrives as a stack.
@@ -2487,8 +2513,8 @@ chose. Where the PDF has the words of a page already, as a scan made
 searchable has, they are kept with its picture as the words read in it, so
 that **Make text of it** has them at once and nothing is read again.
 
-The stack is named as the file, in the box in view where Snippets is open,
-else in the box that receives. Each snippet is named by its page: the number
+The stack is named as the file, in the folder in view where Snippets is open,
+else in the folder that receives. Each snippet is named by its page: the number
 the PDF gives it in print (*iv*, *A-3*, *12*), else **Page** and its count,
 *Page 12*. Its source is the reference the PDF belongs to, or the PDF
 itself, with the page as the place. All of it is one step of **Undo**. The
@@ -2535,7 +2561,7 @@ A stack of scans of double pages is made a stack of single pages with
 image snippets selected (not on a drawing, SVG). Nothing is done to what is
 there: the pages are made in **a new stack beside the old one**, named as it
 with *(pages)* after (where the images were selected and are in no one stack,
-*Pages*), in its box, and beside it on the surface where the old one stands
+*Pages*), in its folder, and beside it on the surface where the old one stands
 there. The old stack stays as it was.
 
 First Glaukopis looks for the fold of every image, one after another; a line
@@ -2592,11 +2618,11 @@ leaves the view with nothing made.
 
 Snippets are kept as plain text too, as every project is (see *Your
 project as Org*): `notebook.org` in the folder *snippets*, in the folder
-shown under *Settings*, with `pictures/` beside it. Each box is a headline,
+shown under *Settings*, with `pictures/` beside it. Each folder is a headline,
 and under it each of its snippets that lie loose, the newest first, with its
 tags at the end of the line and, in a drawer, when it was made; then its text, or its picture as a figure with the words read in
 it under it; then its sources, a line each; and at its foot its links to
-other snippets. After them comes each stack of the box, with its snippets
+other snippets. After them comes each stack of the folder, with its snippets
 and the stacks in it a level down, in their order. It is written anew a few
 seconds after the last change, and Glaukopis never reads it back.
 
@@ -2606,7 +2632,7 @@ seconds after the last change, and Glaukopis never reads it back.
 the snippets so that they are the same on every device that has them, the
 phone too:
 
-- **Snippets from outside come into**: the box that receives, as its menu
+- **Snippets from outside come into**: the folder that receives, as its menu
   says it.
 - **Names begin with**: what the name of a snippet made without one begins
   with, before its time; nothing, and the name is the time alone. Under the

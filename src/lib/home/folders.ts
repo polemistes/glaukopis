@@ -161,13 +161,31 @@ export interface RowsOptions {
   favourites?: readonly string[];
   /** Words a project's name must hold to be shown; nothing shows all. */
   filter?: string;
+  /** How the projects in each folder are sorted (record 0160): by name from A to Z where nothing is said. */
+  sort?: ProjectsSort;
+}
+
+/** What the projects of the list are sorted by, and which way. */
+export interface ProjectsSort {
+  by: 'name' | 'changed';
+  /** By name from Z to A, or the last changed first. */
+  descending: boolean;
+}
+
+/** The order of the projects of one folder: by name, or by when each was last changed, the name telling those of one time apart. */
+export function projectOrder(sort: ProjectsSort): (a: ProjectInfo, b: ProjectInfo) => number {
+  const way = sort.descending ? -1 : 1;
+  if (sort.by === 'name') return (a, b) => way * byName(a, b);
+  return (a, b) =>
+    way * (a.modified < b.modified ? -1 : a.modified > b.modified ? 1 : 0) || byName(a, b);
 }
 
 /**
  * The rows of the list: first the favourites under their heading, in the
- * order they were made favourites; then under each folder its folders, then
- * its projects, each by name. With a filter, only the projects whose name
- * holds the words, and the folders they are in, open.
+ * order they were made favourites; then under each folder its folders, by
+ * name, then its projects, as `sort` says, by name where it says nothing.
+ * With a filter, only the projects whose name holds the words, and the
+ * folders they are in, open.
  */
 export function rows(folders: Folder[], projects: ProjectInfo[], options: RowsOptions): Row[] {
   const filter = options.filter?.trim().toLocaleLowerCase() ?? '';
@@ -180,7 +198,8 @@ export function rows(folders: Folder[], projects: ProjectInfo[], options: RowsOp
     if (list) list.push(p);
     else inFolder.set(id, [p]);
   }
-  for (const list of inFolder.values()) list.sort(byName);
+  const order = projectOrder(options.sort ?? { by: 'name', descending: false });
+  for (const list of inFolder.values()) list.sort(order);
 
   // How many projects each folder holds, with those of the folders under it.
   const counts = new Map<string, number>();

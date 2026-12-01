@@ -198,12 +198,15 @@ library-search = Søk i biblioteket
 library-search-in = Søk i { $name }
 library-search-clear = Tøm søket
 library-sort = Sorter
-library-sort-author = Forfatter
-library-sort-year = År
-library-sort-title = Tittel
-library-sort-added = Dato lagt til
-library-sort-modified = Dato endret
-library-sort-descending = Synkende
+library-sort-author = Etter forfatter
+library-sort-year = Etter år
+library-sort-title = Etter tittel
+library-sort-added = Etter dato lagt til
+library-sort-modified = Etter dato endret
+library-sort-a-z = A til Å
+library-sort-z-a = Å til A
+library-sort-newest = Nyeste først
+library-sort-oldest = Eldste først
 
 ## Filtrene, ved siden av søket: hva slags publikasjon, hvem som ga den ut, og når.
 

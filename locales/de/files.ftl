@@ -87,7 +87,6 @@ files-sort-name = Nach Name
 files-sort-reference = Nach Quelle
 files-sort-added = Nach Hinzufügedatum
 files-sort-size = Nach Größe
-files-sort-descending = Absteigend
 
 ## The list.
 

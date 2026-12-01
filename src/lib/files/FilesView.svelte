@@ -483,6 +483,33 @@
     );
   }
 
+  /**
+   * Which way the files are sorted, in words that fit what they are sorted
+   * by (record 0160), as every list's menu says it: each with whether it is
+   * the descending way.
+   */
+  function whichWay(key: SortKey): [string, boolean][] {
+    if (key === 'added' || key === 'year')
+      return [
+        [t('files-sort-newest'), true],
+        [t('files-sort-oldest'), false],
+      ];
+    if (key === 'size')
+      return [
+        [t('files-sort-largest'), true],
+        [t('files-sort-smallest'), false],
+      ];
+    if (key === 'kind')
+      return [
+        [t('files-sort-pdfs-first'), false],
+        [t('files-sort-others-first'), true],
+      ];
+    return [
+      [t('files-sort-a-z'), false],
+      [t('files-sort-z-a'), true],
+    ];
+  }
+
   function sortMenu(event: MouseEvent) {
     const option = (key: SortKey, label: string): MenuItem => ({
       label,
@@ -507,11 +534,11 @@
         option('added', t('files-sort-added')),
         option('size', t('files-sort-size')),
         { kind: 'separator' },
-        {
-          label: t('files-sort-descending'),
-          checked: descending,
-          action: () => (descending = !descending),
-        },
+        ...whichWay(sortKey).map(([label, down]) => ({
+          label,
+          checked: descending === down,
+          action: () => (descending = down),
+        })),
       ],
       { align: 'end' },
     );

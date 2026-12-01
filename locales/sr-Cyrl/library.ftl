@@ -224,7 +224,6 @@ library-sort-year = Година
 library-sort-title = Наслов
 library-sort-added = Датум додавања
 library-sort-modified = Датум измене
-library-sort-descending = Опадајуће
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

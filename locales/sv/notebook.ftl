@@ -40,7 +40,6 @@ notebook-shown-as = Visas som
 notebook-surface = Yta
 notebook-list = Lista
 notebook-close-note = Stäng snutten
-notebook-resize-column = Bredden på lådorna
 notebook-resize-note = Bredden på snutten
 notebook-box-empty = Inga snuttar i den här lådan
 # What the plugin for Firefox handed over has arrived.

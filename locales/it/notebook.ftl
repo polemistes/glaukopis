@@ -45,7 +45,6 @@ notebook-shown-as = Mostrata come
 notebook-surface = Tavolo
 notebook-list = Elenco
 notebook-close-note = Chiudi il ritaglio
-notebook-resize-column = Larghezza delle scatole
 notebook-resize-note = Larghezza del ritaglio
 notebook-box-empty = Nessun ritaglio in questa scatola
 # What the plugin for Firefox handed over has arrived.

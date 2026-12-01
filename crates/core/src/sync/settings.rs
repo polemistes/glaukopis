@@ -89,6 +89,8 @@ pub const STAY: &[&str] = &[
     "recentProjects",
     "recentEmojis",
     "notebookView",
+    "snippetsList",
+    "projectsSort",
     "filesView",
     "versionTold",
 ];

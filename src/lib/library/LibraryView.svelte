@@ -353,6 +353,11 @@
   }
 
   function sortMenu(event: MouseEvent) {
+    const way = (label: string, down: boolean): MenuItem => ({
+      label,
+      checked: libraryUi.descending === down,
+      action: () => (libraryUi.descending = down),
+    });
     const option = (key: SortKey, label: string): MenuItem => ({
       label,
       checked: libraryUi.sortKey === key,
@@ -373,11 +378,10 @@
         option('added', t('library-sort-added')),
         option('modified', t('library-sort-modified')),
         { kind: 'separator' },
-        {
-          label: t('library-sort-descending'),
-          checked: libraryUi.descending,
-          action: () => (libraryUi.descending = !libraryUi.descending),
-        },
+        // Which way, in words that fit what it is sorted by (record 0160).
+        ...(libraryUi.sortKey === 'authors' || libraryUi.sortKey === 'title'
+          ? [way(t('library-sort-a-z'), false), way(t('library-sort-z-a'), true)]
+          : [way(t('library-sort-newest'), true), way(t('library-sort-oldest'), false)]),
       ],
       { align: 'end' },
     );

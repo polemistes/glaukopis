@@ -290,7 +290,7 @@ try {
   await app.keys(['Control', 'z']);
   got = await until(() => read(app), (r) => r?.stacks.length === 1, 8000);
   check('one Undo takes the new stack away, and the old stays', got?.stacks.length === 1 && got.stacks[0].name === 'Book' && got.snippets.length === 5);
-  // The new stack, which was shown, is gone: the old one is opened from the column of boxes.
+  // The new stack, which was shown, is gone: the old one is opened from under its folder in the list at the left.
   await app.waitFor(`[data-box-stack="${old.id}"]`, 8000);
   await app.click(await app.find(`[data-box-stack="${old.id}"]`));
   await app.waitFor('[data-stack-view-menu]', 8000).catch(() => {});

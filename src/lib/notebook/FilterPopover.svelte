@@ -3,8 +3,9 @@
    * The filters of the notebook's list, in a window at their button, as the
    * library has its own (`library/FilterPopover.svelte`): whether a snippet is
    * a text or an image, whether it has a link, when it was collected, where
-   * it came from, whether it has been looked at. What is chosen holds at once; Clear takes
-   * it all away, Done closes the window.
+   * it came from, whether it has been looked at; and its tags (`TagFilter`,
+   * record 0159). What is chosen holds at once; Clear takes it all away,
+   * the tags too; Done closes the window.
    */
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
@@ -22,6 +23,8 @@
     type SnippetFilters,
   } from './filters';
   import type { SnippetRecord } from './model/types';
+  import TagFilter from './TagFilter.svelte';
+  import type { SnippetTree } from './tree/snippets.svelte';
 
   interface Props {
     open: boolean;
@@ -29,12 +32,26 @@
     /** The snippets the filters choose among: those in view, for the days offered. */
     snippets: SnippetRecord[];
     filters: SnippetFilters;
+    /** Snippets, whose tags are offered. */
+    notebook: SnippetTree;
+    /** The tags that are on. */
+    tags: readonly string[];
+    ontags: (tags: string[]) => void;
     onclose: () => void;
   }
 
-  let { open, anchor, snippets, filters = $bindable(), onclose }: Props = $props();
+  let {
+    open,
+    anchor,
+    snippets,
+    filters = $bindable(),
+    notebook,
+    tags,
+    ontags,
+    onclose,
+  }: Props = $props();
 
-  const active = $derived(activeFilters(filters));
+  const active = $derived(activeFilters(filters) + (tags.length ? 1 : 0));
   const span = $derived(daySpan(snippets));
 
   const KIND_WORDS: Record<KindAsked, string> = {
@@ -80,6 +97,8 @@
   {onclose}
 >
   <div class="filters" data-notebook-filters>
+    <TagFilter {notebook} on={tags} {ontags} />
+
     <section>
       <div class="overline">{t('notebook-filter-kind')}</div>
       <div class="group" role="radiogroup" aria-label={t('notebook-filter-kind')}>
@@ -166,7 +185,10 @@
         variant="ghost"
         data-action="clear"
         disabled={!active}
-        onclick={() => (filters = { ...noFilters })}
+        onclick={() => {
+          filters = { ...noFilters };
+          if (tags.length) ontags([]);
+        }}
       >
         {t('notebook-filter-clear')}
       </Button>

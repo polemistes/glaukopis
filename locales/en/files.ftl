@@ -87,7 +87,15 @@ files-sort-name = By name
 files-sort-reference = By reference
 files-sort-added = By date added
 files-sort-size = By size
-files-sort-descending = Descending
+# Which way the files are sorted, in the menu of Sort under what they are sorted by: the words fit what that is.
+files-sort-a-z = A to Z
+files-sort-z-a = Z to A
+files-sort-newest = Newest first
+files-sort-oldest = Oldest first
+files-sort-largest = Largest first
+files-sort-smallest = Smallest first
+files-sort-pdfs-first = PDFs first
+files-sort-others-first = Other files first
 
 ## The list.
 

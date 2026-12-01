@@ -310,6 +310,13 @@ home-mindmap-left-out-references = { $count ->
 
 home-favourites = Favoritter
 home-snippets = Snutter
+home-sort = Sorter
+home-sort-name = Etter navn
+home-sort-changed = Etter dato endret
+home-sort-a-z = A til Å
+home-sort-z-a = Å til A
+home-sort-newest = Nyeste først
+home-sort-oldest = Eldste først
 home-favourite-add = Legg til i favoritter
 home-favourite-remove = Fjern fra favoritter
 

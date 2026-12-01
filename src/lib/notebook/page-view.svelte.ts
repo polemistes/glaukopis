@@ -2,14 +2,14 @@
  * How the page of the notebook is looked at, kept on this computer as one
  * setting (`notebookView`): the box in view or all snippets, the stack opened
  * alone where one is, the tags that are on, each box as a list or as its surface with where its surface was
- * looked at, whether the list is sorted by name, and how wide the column of the boxes, the list and the snippet
- * beside the surface are, each within the limits of a column.
+ * looked at, what the list is sorted by and which way, and how wide the list and the snippet beside the
+ * surface are, each within the limits of a column. The folders and the stacks themselves stand in the list
+ * at the left (record 0159), which chooses among them through this.
  */
 import { within, type Limits } from '$lib/library/columns.svelte';
 import { settings, type NotebookViewSettings } from '$lib/state/settings.svelte';
 import type { Camera } from '$lib/ui/camera';
 
-export const COLUMN: Limits = { width: 200, min: 150, max: 400 };
 export const LIST: Limits = { width: 320, min: 220, max: 640 };
 export const SNIPPET: Limits = { width: 460, min: 320, max: 900 };
 
@@ -41,9 +41,13 @@ export const pageView = {
   modeOf(box: string): BoxMode {
     return current().boxes[box]?.list ? 'list' : 'surface';
   },
-  /** Whether the list is sorted by name, and not by when each was collected. */
-  get byName(): boolean {
-    return current().byName;
+  /** What the list is sorted by: when each was collected, or its name. */
+  get sortBy(): 'made' | 'name' {
+    return current().sortBy;
+  },
+  /** Whether the list is sorted the other way: the newest first, or by name from Z to A. */
+  get descending(): boolean {
+    return current().descending;
   },
   /** Where the surface of a box was looked at; none where it never was. */
   cameraOf(box: string): Camera | null {
@@ -59,8 +63,10 @@ export const pageView = {
     if (stack === now.stack && (box === undefined || box === now.box)) return;
     change(box === undefined ? { stack } : { stack, box });
   },
-  setByName(byName: boolean) {
-    if (byName !== current().byName) change({ byName });
+  /** Sorts by when each was collected, or by name: the newest first, or from A to Z, unless the way is given. */
+  setSort(sortBy: 'made' | 'name', descending = sortBy === 'made') {
+    const now = current();
+    if (sortBy !== now.sortBy || descending !== now.descending) change({ sortBy, descending });
   },
   setTags(tags: string[]) {
     change({ tags: [...tags] });
@@ -86,18 +92,11 @@ export const pageView = {
     change({ boxes });
   },
 
-  get column(): number {
-    return within(current().column, 0, COLUMN);
-  },
   get list(): number {
     return within(current().list, 0, LIST);
   },
   get snippet(): number {
     return within(current().note, 0, SNIPPET);
-  },
-  /** The column of the boxes after a drag: rightwards widens it. */
-  moveColumn(dx: number) {
-    change({ column: within(this.column, dx, COLUMN) });
   },
   /** The list after a drag: rightwards widens it. */
   moveList(dx: number) {
@@ -106,9 +105,6 @@ export const pageView = {
   /** The snippet beside the surface after a drag: leftwards widens it. */
   moveSnippet(dx: number) {
     change({ note: within(this.snippet, -dx, SNIPPET) });
-  },
-  resetColumn() {
-    change({ column: COLUMN.width });
   },
   resetList() {
     change({ list: LIST.width });

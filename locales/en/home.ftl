@@ -327,6 +327,14 @@ home-mindmap-left-out-references = { $count ->
 
 home-favourites = Favourites
 home-snippets = Snippets
+# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+home-sort = Sort
+home-sort-name = By name
+home-sort-changed = By date changed
+home-sort-a-z = A to Z
+home-sort-z-a = Z to A
+home-sort-newest = Newest first
+home-sort-oldest = Oldest first
 home-favourite-add = Add to favourites
 home-favourite-remove = Remove from favourites
 

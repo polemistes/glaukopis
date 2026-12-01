@@ -227,7 +227,6 @@ library-sort-year = Год
 library-sort-title = Название
 library-sort-added = Дата добавления
 library-sort-modified = Дата изменения
-library-sort-descending = По убыванию
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

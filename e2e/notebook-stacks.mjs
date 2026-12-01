@@ -97,21 +97,21 @@ const columnCards = (app, id) =>
        .map((c) => c.name);`,
     id,
   );
-/** The stacks under each box in the column at the left: box name → [{ name, count }]. */
+/** The stacks under each folder in the list at the left (record 0159): folder name → [{ name, count }]. */
 const boxStacks = (app) =>
   app.exec(
     `const out = {};
      let box = null;
-     for (const el of document.querySelectorAll('[data-box-column] [data-box-row], [data-box-column] [data-box-stack]')) {
+     for (const el of document.querySelectorAll('[data-snippets-folders] [data-box-row], [data-snippets-folders] [data-box-stack]')) {
        if (el.hasAttribute('data-box-row')) { box = el.querySelector('.name')?.textContent.trim(); out[box] = []; }
        else if (box) out[box].push({ id: el.dataset.boxStack, name: el.querySelector('.name')?.textContent.trim(), count: el.querySelector('.count')?.textContent.trim() });
      }
      return out;`,
   );
-/** The row of a box by its name. */
+/** The row of a folder by its name, in the list at the left. */
 const boxRow = (app, name) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-box-row]')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
+    `return Array.from(document.querySelectorAll('[data-snippets-folders] [data-box-row]')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
     name,
   );
 /** A press with a key held, where nothing moves: as notebook-surface.mjs presses with Ctrl. */
@@ -299,8 +299,8 @@ try {
   await app.screenshot('notebook-stacks-5-undone');
 
   // ---- moved to another box ----
-  await app.click('[data-new-box]');
-  await app.waitFor('[data-box-column] [data-naming]', 3000);
+  await app.exec(`document.querySelector('[data-projects-pane] [data-new-box]').click(); return null;`);
+  await app.waitFor('[data-snippets-folders] [data-naming]', 3000);
   await app.keys('Other');
   await app.press('Enter');
   await sleep(500);

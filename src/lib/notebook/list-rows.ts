@@ -42,22 +42,45 @@ function byName(
   return nameOrder.compare(a.name, b.name) || newestFirst(a, b);
 }
 
+/** How the list is sorted (record 0160): by when each was collected or by name, and which way. */
+export interface ListSort {
+  by: 'made' | 'name';
+  /** The newest first, or by name from Z to A. */
+  descending: boolean;
+}
+
+/** The newest first, as the list stands where nothing else is chosen. */
+export const NEWEST_FIRST: ListSort = { by: 'made', descending: true };
+
+/** The order of a sort: the newest first is the order by time turned round, A to Z the order by name as it is. */
+export function sortOrder(
+  sort: ListSort,
+): (
+  a: { name: string; made: string; id: string },
+  b: { name: string; made: string; id: string },
+) => number {
+  if (sort.by === 'made') return sort.descending ? newestFirst : (a, b) => newestFirst(b, a);
+  return sort.descending ? (a, b) => byName(b, a) : byName;
+}
+
 /**
  * The rows of the list. `shown` is what the list shows of the snippets, the
  * newest first. Flat, each is a row. Else the loose ones of them stand with
  * the stacks that lie loose in the box in view (`box`; in every box where it
  * is none), the newest first, each stack that is open (`open`) followed by
- * what it holds. With `byName`, what stands at the top, or in a flat list
- * every snippet, is sorted by name instead; what a stack holds stands in
- * its order.
+ * what it holds. With `sort`, what stands at the top, or in a flat list
+ * every snippet, is sorted as it says, the oldest first or by name; what a
+ * stack holds stands in its order.
  */
 export function listRows(
   source: RowSource,
   shown: readonly SnippetRecord[],
-  options: { flat: boolean; box: string | null; open: ReadonlySet<string>; byName?: boolean },
+  options: { flat: boolean; box: string | null; open: ReadonlySet<string>; sort?: ListSort },
 ): ListRow[] {
+  const sort = options.sort ?? NEWEST_FIRST;
+  const asShown = sort.by === 'made' && sort.descending;
   if (options.flat)
-    return (options.byName ? [...shown].sort(byName) : shown).map((snippet) => ({
+    return (asShown ? shown : [...shown].sort(sortOrder(sort))).map((snippet) => ({
       kind: 'snippet',
       id: snippet.id,
       snippet,
@@ -67,7 +90,7 @@ export function listRows(
   const tops: (SnippetRecord | StackRecord)[] = shown.filter((n) => n.in === null);
   for (const stack of source.stacks.values())
     if (stack.in === null && (options.box === null || stack.box === options.box)) tops.push(stack);
-  tops.sort(options.byName ? byName : newestFirst);
+  tops.sort(sortOrder(sort));
   const rows: ListRow[] = [];
   const seen = new Set<string>();
   const addStack = (stack: StackRecord, depth: number) => {

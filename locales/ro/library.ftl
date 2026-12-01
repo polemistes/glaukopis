@@ -224,7 +224,6 @@ library-sort-year = An
 library-sort-title = Titlu
 library-sort-added = Data adăugării
 library-sort-modified = Data modificării
-library-sort-descending = Descrescător
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

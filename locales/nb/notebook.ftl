@@ -41,9 +41,8 @@ notebook-shown-as = Vises som
 notebook-surface = Flate
 notebook-list = Liste
 notebook-close-note = Lukk snutten
-notebook-resize-column = Bredden på boksene
 notebook-resize-note = Bredden på snutten
-notebook-box-empty = Ingen snutter i denne boksen
+notebook-box-empty = Ingen snutter i denne mappen
 notebook-arrived = Lagt i Snutter
 notebook-arrived-from = Lagt i Snutter: { $title }
 notebook-arrived-many = { $count ->
@@ -53,7 +52,7 @@ notebook-arrived-many = { $count ->
 
 ## En snutt og teksten i den
 
-# Den første boksen i Snutter, kalt slik i kopien av Snutter skrevet som Org til den får et navn.
+# Den første mappen i Snutter, kalt slik i kopien av Snutter skrevet som Org til den får et navn.
 notebook-org-first-box = Usortert
 
 notebook-file-open-named = Åpne { $name }
@@ -136,13 +135,13 @@ notebook-way-camera = Kamera på en telefon
 notebook-way-read = Lest i en fil
 notebook-way-import = Importert
 
-## Bokser og merkelapper
+## Mapper og merkelapper
 
 notebook-all-notes = Alle snutter
-notebook-boxes = Bokser
+notebook-boxes = Mapper
 notebook-box-unsorted = Usortert
-notebook-box-new = Ny boks
-notebook-box-name = Navn på boksen
+notebook-box-new = Ny mappe
+notebook-box-name = Navn på mappen
 notebook-box-receives = Snutter utenfra kommer hit
 notebook-box-delete-title = Slette { $name }?
 notebook-box-delete-message = { $count ->
@@ -163,6 +162,8 @@ notebook-tag-merge-message = { $from } og { $to } blir én merkelapp.
 notebook-tags-off = Vis alle, uansett merkelapper
 notebook-tag-add = Legg til en merkelapp
 notebook-tag-take-away = Fjern { $tag }
+# Knappen ved en merkelapp i filteret, som åpner menyen dens.
+notebook-tag-menu = Flere valg for { $tag }
 notebook-tags-offered = Merkelapper
 notebook-join = Slå sammen
 notebook-joined = { $count } snutter er slått sammen
@@ -197,8 +198,12 @@ notebook-stack-empty = Ingenting i denne bunken
 
 # How the list of snippets is sorted, in a menu at a button beside the filters.
 notebook-sort = Sorter
-notebook-sort-made = Nyeste først
+notebook-sort-made = Etter dato samlet
 notebook-sort-name = Etter navn
+notebook-sort-newest = Nyeste først
+notebook-sort-oldest = Eldste først
+notebook-sort-a-z = A til Å
+notebook-sort-z-a = Å til A
 
 notebook-filters = Filtrer
 notebook-filters-on = { $count ->

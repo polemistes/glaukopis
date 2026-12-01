@@ -105,12 +105,12 @@ const ROWS = '[data-notes] [role="option"]';
 /** The titles of the rows of the list, as they stand. */
 const titles = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`);
-/** The boxes in the column, in their order: name, count, and whether in view. */
+/** The folders of Snippets in the list at the left (record 0159), in their order: name, count, and whether in view. */
 const boxes = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-box-row]')).filter((r) => r.dataset.boxRow !== 'all').map((r) => ({ id: r.dataset.boxRow, name: r.querySelector('.name').textContent.trim(), count: r.querySelector('.count')?.textContent.trim() ?? '', on: r.getAttribute('aria-pressed') === 'true' }))`,
+    `return Array.from(document.querySelectorAll('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]')).map((r) => ({ id: r.dataset.boxRow, name: r.querySelector('.name').textContent.trim(), count: r.querySelector('.count')?.textContent.trim() ?? '', on: r.hasAttribute('data-current') }))`,
   );
-/** The tags in the column. */
+/** The tags in the filter, which is open. */
 const tagRows = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-tag-row]')).map((r) => r.dataset.tagRow)`);
 /** The names of the snippets in the row of the surface, not placed. */
@@ -305,12 +305,16 @@ try {
 
   await app.screenshot('notebook-import-6-linked');
 
-  // ---- the tags in the column ----
+  // ---- the tags in the filter ----
+  await app.click('[data-notebook-filter]');
+  await app.waitFor('[data-tag-filter]', 3000).catch(() => {});
   const tags = await tagRows(app);
-  check('the tags stand in the column', ['owls', 'greek', 'little-owl'].every((t) => tags.includes(t)), tags.join(' | '));
+  check('the tags stand in the filter', ['owls', 'greek', 'little-owl'].every((t) => tags.includes(t)), tags.join(' | '));
+  await app.press('Escape');
+  await app.waitGone('[data-notebook-filters]', 3000).catch(() => {});
 
-  // ---- Undo ----
-  await app.click('[data-box-row="all"]');
+  // ---- Undo: the row of Snippets in the list has the focus, and its Ctrl+Z is Snippets' ----
+  await app.click('[data-projects-pane] [data-snippets-row]');
   await sleep(300);
   await app.keys(['Control', 'z']);
   await sleep(600);

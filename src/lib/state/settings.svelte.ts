@@ -82,14 +82,14 @@ export interface NotebookViewSettings {
   tags: string[];
   /** Each box as it was looked at, by its id; a box not here is shown as its surface. */
   boxes: Record<string, NotebookBoxView>;
-  /** How wide the column of the boxes and the tags is, in pixels. */
-  column: number;
   /** How wide the list of snippets is, where a snippet stands beside it. */
   list: number;
   /** How wide the snippet is, where it stands beside the surface. */
   note: number;
-  /** Whether the list is sorted by name, and not by when each was collected, the newest first. */
-  byName: boolean;
+  /** What the list is sorted by: when each was collected, or its name. */
+  sortBy: 'made' | 'name';
+  /** Whether it is sorted the other way: the newest first, or by name from Z to A. */
+  descending: boolean;
 }
 
 export const NOTEBOOK_VIEW: NotebookViewSettings = {
@@ -97,10 +97,10 @@ export const NOTEBOOK_VIEW: NotebookViewSettings = {
   stack: null,
   tags: [],
   boxes: {},
-  column: 200,
   list: 320,
   note: 460,
-  byName: false,
+  sortBy: 'made',
+  descending: true,
 };
 
 /** A camera as it was kept, or none where it is not one. */
@@ -139,10 +139,53 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
       ? k.tags.filter((t): t is string => typeof t === 'string' && !!t)
       : [],
     boxes,
-    column: width(k.column) ?? NOTEBOOK_VIEW.column,
     list: width(k.list, listWidth) ?? NOTEBOOK_VIEW.list,
     note: width(k.note) ?? NOTEBOOK_VIEW.note,
-    byName: k.byName === true,
+    sortBy: k.sortBy === 'name' ? 'name' : 'made',
+    descending: typeof k.descending === 'boolean' ? k.descending : k.sortBy !== 'name',
+  };
+}
+
+/**
+ * How Snippets stands in the list at the left, on this computer (record
+ * 0159): whether its folders are shown under its row, which they are where
+ * nothing else was said, and the folders whose stacks were folded away by
+ * hand.
+ */
+export interface SnippetsListSettings {
+  open: boolean;
+  folded: string[];
+}
+
+/** The row of Snippets as it was kept, read with care: unfolded, nothing folded, where nothing is kept. */
+export function snippetsListOf(kept: unknown): SnippetsListSettings {
+  const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
+    Record<keyof SnippetsListSettings, unknown>
+  >;
+  return {
+    open: k.open !== false,
+    folded: Array.isArray(k.folded)
+      ? k.folded.filter((id): id is string => typeof id === 'string' && !!id)
+      : [],
+  };
+}
+
+/** What the projects of the list are sorted by (record 0160): their names, or when each was last changed. */
+export interface ProjectsSortSettings {
+  by: 'name' | 'changed';
+  /** Whether the other way: by name from Z to A, or the last changed first. */
+  descending: boolean;
+}
+
+/** How the projects were sorted, read with care: by name from A to Z where nothing is kept. */
+export function projectsSortOf(kept: unknown): ProjectsSortSettings {
+  const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
+    Record<keyof ProjectsSortSettings, unknown>
+  >;
+  const by = k.by === 'changed' ? 'changed' : 'name';
+  return {
+    by,
+    descending: typeof k.descending === 'boolean' ? k.descending : by === 'changed',
   };
 }
 
@@ -201,6 +244,10 @@ export interface MoreSettings {
   versionTold: string;
   /** How the page of the notebook was left. */
   notebookView: NotebookViewSettings;
+  /** How Snippets stands in the list at the left: unfolded or not, and what of it was folded. */
+  snippetsList: SnippetsListSettings;
+  /** How the projects of the list at the left are sorted. */
+  projectsSort: ProjectsSortSettings;
   /** The emojis chosen last, the newest first: the picker offers them first (`ui/EmojiPicker.svelte`). */
   recentEmojis: string[];
   /**
@@ -301,6 +348,8 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
     kept.notebookView,
     (kept as { notebookListWidth?: unknown }).notebookListWidth,
   ),
+  snippetsList: snippetsListOf(kept.snippetsList),
+  projectsSort: projectsSortOf(kept.projectsSort),
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,
   enterBreaks: kept.enterBreaks === 'line' ? 'line' : 'paragraph',

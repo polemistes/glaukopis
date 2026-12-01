@@ -38,14 +38,13 @@ notebook-went-figure = image
 notebook-went-reference = reference
 notebook-went-file = file
 notebook-went-element = element
-# How a box is shown: as its surface, or as a list.
+# How a folder is shown: as its surface, or as a list.
 notebook-shown-as = Shown as
 notebook-surface = Surface
 notebook-list = List
 notebook-close-note = Close the snippet
-notebook-resize-column = Width of the boxes
 notebook-resize-note = Width of the snippet
-notebook-box-empty = No snippets in this box
+notebook-box-empty = No snippets in this folder
 # What the plugin for Firefox handed over has arrived.
 notebook-arrived = Added to Snippets
 notebook-arrived-from = Added to Snippets: { $title }
@@ -56,7 +55,7 @@ notebook-arrived-many = { $count ->
 
 ## A snippet and its text
 
-# The first box of Snippets, named so in the copy of Snippets written as Org until it is given a name.
+# The first folder of Snippets, named so in the copy of Snippets written as Org until it is given a name.
 notebook-org-first-box = Unsorted
 
 # A file a snippet holds, as it stands in the snippet: opened by two presses.
@@ -144,14 +143,14 @@ notebook-way-camera = Camera of a phone
 notebook-way-read = Read in a file
 notebook-way-import = Imported
 
-## Boxes and tags
+## Folders and tags (the folders are the boxes of the code: record 0159)
 
 notebook-all-notes = All snippets
-notebook-boxes = Boxes
-# The first box, where everything lands, until it is given a name.
+notebook-boxes = Folders
+# The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Unsorted
-notebook-box-new = New box
-notebook-box-name = Name of the box
+notebook-box-new = New folder
+notebook-box-name = Name of the folder
 notebook-box-receives = Snippets from outside come here
 notebook-box-delete-title = Delete { $name }?
 notebook-box-delete-message = { $count ->
@@ -173,6 +172,8 @@ notebook-tags-off = Show all, whatever their tags
 # The field under the name of a snippet, where a tag is added.
 notebook-tag-add = Add a tag
 notebook-tag-take-away = Remove { $tag }
+# The button beside a tag in the filter, which opens its menu.
+notebook-tag-menu = More for { $tag }
 notebook-tags-offered = Tags
 notebook-join = Join
 notebook-joined = { $count } snippets joined
@@ -209,10 +210,14 @@ notebook-stack-empty = Nothing in this stack
 
 ## Finding, and starting texts
 
-# How the list of snippets is sorted, in a menu at a button beside the filters.
+# How the list of snippets is sorted, in a menu at a button beside the filters: what it is sorted by, then which way.
 notebook-sort = Sort
-notebook-sort-made = Newest first
+notebook-sort-made = By date collected
 notebook-sort-name = By name
+notebook-sort-newest = Newest first
+notebook-sort-oldest = Oldest first
+notebook-sort-a-z = A to Z
+notebook-sort-z-a = Z to A
 
 # The filters of the list, in a window at a button beside the field that finds.
 notebook-filters = Filter
@@ -220,7 +225,7 @@ notebook-filters-on = { $count ->
     [one] Filter: { $count } on
    *[other] Filter: { $count } on
 }
-notebook-filter-kind = Kind
+notebook-filter-kind = Type
 notebook-filter-kind-all = All
 notebook-filter-text = Text
 notebook-filter-image = Image

@@ -200,7 +200,6 @@ library-sort-year = 年
 library-sort-title = タイトル
 library-sort-added = 追加日
 library-sort-modified = 変更日
-library-sort-descending = 降順
 
 ## 検索の隣の絞り込み：出版物の種類、出版社、出版年。
 

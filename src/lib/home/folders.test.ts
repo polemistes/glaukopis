@@ -59,6 +59,49 @@ describe('the rows of the list of projects', () => {
     ]);
   });
 
+  it('sort the projects of each folder by name either way, or by when each was last changed, the folders first by name', () => {
+    const changed = (p: ProjectInfo, modified: string) => ({ ...p, modified });
+    const some = [
+      changed(project('odyssey', 'Odyssey', 'e'), '2026-03-01T00:00:00Z'),
+      changed(project('iliad', 'Iliad', 'e'), '2026-02-01T00:00:00Z'),
+      changed(project('notes', 'Notes'), '2026-01-01T00:00:00Z'),
+      changed(project('alpha', 'Alpha'), '2026-04-01T00:00:00Z'),
+      changed(project('beta', 'Beta'), '2026-01-01T00:00:00Z'),
+    ];
+    const sorted = (sort: { by: 'name' | 'changed'; descending: boolean }) =>
+      shape(rows(folders, some, { collapsed: new Set(), sort }));
+    expect(sorted({ by: 'name', descending: true })).toEqual([
+      'Greek/2',
+      '  Epic/2',
+      '    Odyssey',
+      '    Iliad',
+      'Latin/0',
+      'Notes',
+      'Beta',
+      'Alpha',
+    ]);
+    expect(sorted({ by: 'changed', descending: true })).toEqual([
+      'Greek/2',
+      '  Epic/2',
+      '    Odyssey',
+      '    Iliad',
+      'Latin/0',
+      'Alpha',
+      'Beta',
+      'Notes',
+    ]);
+    expect(sorted({ by: 'changed', descending: false })).toEqual([
+      'Greek/2',
+      '  Epic/2',
+      '    Iliad',
+      '    Odyssey',
+      'Latin/0',
+      'Beta',
+      'Notes',
+      'Alpha',
+    ]);
+  });
+
   it('leave out what lies under a closed folder', () => {
     const list = rows(folders, projects, { collapsed: new Set(['g']) });
     expect(shape(list)).toEqual(['Greek/2', 'Latin/1', '  Aeneid', 'Lost', 'Notes']);

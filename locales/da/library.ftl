@@ -213,7 +213,6 @@ library-sort-year = År
 library-sort-title = Titel
 library-sort-added = Dato tilføjet
 library-sort-modified = Dato ændret
-library-sort-descending = Faldende
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

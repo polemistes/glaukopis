@@ -237,7 +237,6 @@ library-sort-year = Leto
 library-sort-title = Naslov
 library-sort-added = Datum dodajanja
 library-sort-modified = Datum spremembe
-library-sort-descending = Padajoče
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

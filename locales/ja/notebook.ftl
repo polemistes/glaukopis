@@ -40,7 +40,6 @@ notebook-shown-as = 表示形式
 notebook-surface = キャンバス
 notebook-list = リスト
 notebook-close-note = スニペットを閉じる
-notebook-resize-column = ボックスの幅
 notebook-resize-note = スニペットの幅
 notebook-box-empty = このボックスにはスニペットがありません
 # What the plugin for Firefox handed over has arrived.

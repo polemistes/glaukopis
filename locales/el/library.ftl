@@ -205,7 +205,6 @@ library-sort-year = Έτος
 library-sort-title = Τίτλος
 library-sort-added = Ημερομηνία προσθήκης
 library-sort-modified = Ημερομηνία αλλαγής
-library-sort-descending = Φθίνουσα
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

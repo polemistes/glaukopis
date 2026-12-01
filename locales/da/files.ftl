@@ -87,7 +87,6 @@ files-sort-name = Efter navn
 files-sort-reference = Efter reference
 files-sort-added = Efter tilføjelsesdato
 files-sort-size = Efter størrelse
-files-sort-descending = Faldende
 
 ## The list.
 

@@ -242,7 +242,6 @@ library-sort-year = Rok
 library-sort-title = Tytuł
 library-sort-added = Data dodania
 library-sort-modified = Data zmiany
-library-sort-descending = Malejąco
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

@@ -224,7 +224,6 @@ library-sort-year = Godina
 library-sort-title = Naslov
 library-sort-added = Datum dodavanja
 library-sort-modified = Datum izmjene
-library-sort-descending = Opadajuće
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

@@ -103,7 +103,6 @@ files-sort-name = Per nome
 files-sort-reference = Per riferimento
 files-sort-added = Per data di aggiunta
 files-sort-size = Per dimensione
-files-sort-descending = Decrescente
 
 ## The list.
 

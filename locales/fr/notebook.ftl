@@ -41,7 +41,6 @@ notebook-shown-as = Affichage
 notebook-surface = Surface
 notebook-list = Liste
 notebook-close-note = Fermer l’extrait
-notebook-resize-column = Largeur des boîtes
 notebook-resize-note = Largeur de l’extrait
 notebook-box-empty = Aucun extrait dans cette boîte
 # What the plugin for Firefox handed over has arrived.

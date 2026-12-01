@@ -150,7 +150,7 @@ try {
   await app.waitFor('[data-projects-pane] [data-snippets-row]', 8000);
   check(
     'Snippets is the first row of the list at the left, over the projects',
-    await app.exec(`const row = document.querySelector('[data-projects-pane] [data-row]'); return row?.hasAttribute('data-snippets-row') && row.textContent.trim() === 'Snippets';`),
+    await app.exec(`const row = document.querySelector('[data-projects-pane] [data-row]'); return row?.hasAttribute('data-snippets-row') && row.querySelector('.name')?.textContent.trim() === 'Snippets';`),
   );
   await app.click('[data-projects-pane] [data-snippets-row]');
   await app.waitFor('[data-notebook]', 8000);

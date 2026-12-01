@@ -1,10 +1,11 @@
 <script lang="ts">
   /**
    * The page of the notebook (records 0101 and stage 2), shaped as the
-   * library is: at the left the boxes and the tags (`BoxColumn`); in the
-   * middle the snippets of what is chosen there, found by words, with New
-   * snippet and Add files over them, a box shown as its surface or as a list;
-   * at the right the snippet: in the list whenever one is chosen, beside the
+   * library is. The folders (the boxes of the code) and their stacks are
+   * chosen in the list at the left (record 0159, `home/SnippetsRows`), the
+   * tags in the filter. At the left the snippets of what is chosen, found by
+   * words, with New snippet and Add files over them, a folder shown as its
+   * surface or as a list; at the right the snippet: in the list whenever one is chosen, beside the
    * surface when one is opened, until it is closed. Files dropped anywhere
    * on the page are a snippet each, and a paste while no text and no field
    * has the focus is a new snippet, in the box in view. The snippet chosen is
@@ -23,7 +24,7 @@
    * of their own.
    *
    * Stacks (`docs/plans/snippets-and-stacks.md`, stage 2): on the surface,
-   * in the list and under the boxes; a stack opened alone stands in the
+   * in the list and under the folders in the list at the left; a stack opened alone stands in the
    * middle where the surface or the list is (`StackView`), with the snippet
    * chosen in it at the right as the list has it, and is kept with the rest
    * of how the page is looked at. The menu of what is selected makes a stack
@@ -61,7 +62,6 @@
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { toasts } from '$lib/ui/toast.svelte';
-  import BoxColumn from './BoxColumn.svelte';
   import FilterPopover from './FilterPopover.svelte';
   import {
     activeFilters,
@@ -153,6 +153,8 @@
     lookedNow,
   });
   const active = $derived(activeFilters(filters));
+  /** How many filters are on, the tags counted as one. */
+  const filtersOn = $derived(active + (tagsOn.length ? 1 : 0));
   const found = $derived(notebook ? notebook.find(query, { box: inView, tags: tagsOn }) : []);
   const shown = $derived(applyFilters(found, filters, filterContext));
   /** The stacks opened in the list, where they stand. */
@@ -161,7 +163,12 @@
   const flat = $derived(!!query || tagsOn.length > 0 || active > 0);
   const rows = $derived(
     notebook
-      ? listRows(notebook, shown, { flat, box: inView, open: openInList, byName: pageView.byName })
+      ? listRows(notebook, shown, {
+          flat,
+          box: inView,
+          open: openInList,
+          sort: { by: pageView.sortBy, descending: pageView.descending },
+        })
       : [],
   );
   /** The ids in the order the list has them: of the stack opened alone, what it holds. */
@@ -259,6 +266,21 @@
     selection.keep((id) => snippets.has(id) || stacks.has(id));
   });
 
+  // What is selected lies in what is shown: a folder, or a stack opened
+  // alone, chosen in the list at the left lets go of what lies elsewhere.
+  $effect(() => {
+    const nb = notebook;
+    const box = inView;
+    const stack = openedStack?.id ?? null;
+    if (!nb) return;
+    untrack(() =>
+      selection.keep((id) => {
+        if (stack !== null) return id === stack || liesIn(id, stack);
+        return box === null || (nb.snippet(id)?.box ?? nb.stacks.get(id)?.box) === box;
+      }),
+    );
+  });
+
   // The snippet opened beside the surface must be there, in the box in view.
   $effect(() => {
     if (!opened || !notebook) return;
@@ -333,20 +355,38 @@
     choose(id, { fresh: true });
   }
 
-  /** The menu of how the list is sorted: the newest first, or by name. */
+  /**
+   * The menu of how the list is sorted (record 0160), as every list's is:
+   * what it is sorted by, and then which way, in words that fit it.
+   */
   function sortMenu(event: MouseEvent) {
-    openMenu(event.currentTarget as HTMLElement, [
-      {
-        label: t('notebook-sort-made'),
-        checked: !pageView.byName,
-        action: () => pageView.setByName(false),
-      },
-      {
-        label: t('notebook-sort-name'),
-        checked: pageView.byName,
-        action: () => pageView.setByName(true),
-      },
-    ]);
+    const by = pageView.sortBy;
+    const down = pageView.descending;
+    const way = (label: string, descending: boolean): MenuItem => ({
+      label,
+      checked: down === descending,
+      action: () => pageView.setSort(by, descending),
+    });
+    openMenu(
+      event.currentTarget as HTMLElement,
+      [
+        {
+          label: t('notebook-sort-made'),
+          checked: by === 'made',
+          action: () => pageView.setSort('made'),
+        },
+        {
+          label: t('notebook-sort-name'),
+          checked: by === 'name',
+          action: () => pageView.setSort('name'),
+        },
+        { kind: 'separator' },
+        ...(by === 'made'
+          ? [way(t('notebook-sort-newest'), true), way(t('notebook-sort-oldest'), false)]
+          : [way(t('notebook-sort-a-z'), false), way(t('notebook-sort-z-a'), true)]),
+      ],
+      { align: 'end' },
+    );
   }
 
   /** The menu of the arrow beside New snippet: each starting text, then the window of them. */
@@ -796,7 +836,6 @@
   class:surface={mode === 'surface'}
   class:beside={mode === 'surface' && !!inEditor}
   class:empty={!!notebook && !all.length}
-  style:--column="{pageView.column}px"
   style:--list="{pageView.list}px"
   style:--note="{pageView.snippet}px"
   data-notebook
@@ -825,25 +864,6 @@
       {/if}
     </div>
   {:else}
-    <nav class="boxes" aria-label={t('notebook-boxes')}>
-      <BoxColumn
-        {notebook}
-        box={inView}
-        tags={tagsOn}
-        onchoose={showBox}
-        ontags={(tags) => pageView.setTags(tags)}
-        onmoveto={moveTo}
-        ondeleted={(box) => pageView.forget(box)}
-        stack={openedStack?.id ?? null}
-        onopenstack={openStack}
-      />
-    </nav>
-    <Divider
-      label={t('notebook-resize-column')}
-      onmove={(dx) => pageView.moveColumn(dx)}
-      onreset={() => pageView.resetColumn()}
-    />
-
     <section class="middle" aria-label={t('notebook-notes')}>
       {#if !all.length}
         <div class="centre" data-notebook-empty>
@@ -896,15 +916,18 @@
           {#if !openedStack}
             <span class="filter" bind:this={filterButton}>
               <IconButton
-                label={active ? t('notebook-filters-on', { count: active }) : t('notebook-filters')}
-                active={active > 0 || filtering}
+                label={filtersOn
+                  ? t('notebook-filters-on', { count: filtersOn })
+                  : t('notebook-filters')}
+                active={filtersOn > 0 || filtering}
                 aria-expanded={filtering}
                 data-notebook-filter
                 onclick={() => (filtering = !filtering)}
               >
                 <ListFilter size={15} />
               </IconButton>
-              {#if active}<span class="badge" aria-hidden="true" data-filter-count>{active}</span
+              {#if filtersOn}<span class="badge" aria-hidden="true" data-filter-count
+                  >{filtersOn}</span
                 >{/if}
             </span>
             <div class="search">
@@ -1066,6 +1089,9 @@
     anchor={filterButton}
     snippets={found}
     bind:filters
+    {notebook}
+    tags={tagsOn}
+    ontags={(tags) => pageView.setTags(tags)}
     onclose={() => (filtering = false)}
   />
   {#if startsOpen}
@@ -1085,26 +1111,22 @@
 <ReadingLine />
 
 <style>
-  /* The boxes, the snippets and the snippet, as the library has its collections,
-     its list and its pane: the list as wide as it was dragged to be, the
-     snippet taking the rest; beside a surface, the surface takes the rest. */
+  /* The snippets and the snippet, as the library has its list and its pane:
+     the list as wide as it was dragged to be, the snippet taking the rest;
+     beside a surface, the surface takes the rest. */
   .notebook {
     display: grid;
-    grid-template-columns:
-      minmax(0, var(--column)) auto minmax(0, var(--list)) auto
-      minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--list)) auto minmax(0, 1fr);
     flex: 1;
     height: 100%;
     min-height: 0;
   }
   .notebook.surface,
   .notebook.empty {
-    grid-template-columns: minmax(0, var(--column)) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .notebook.surface.beside {
-    grid-template-columns:
-      minmax(0, var(--column)) auto minmax(0, 1fr) auto
-      minmax(0, var(--note));
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, var(--note));
   }
   .notebook:global([data-drop-over]) {
     box-shadow: inset 0 0 0 2px var(--accent);
@@ -1115,12 +1137,6 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-  }
-  .boxes {
-    min-width: 0;
-    min-height: 0;
-    overflow-y: auto;
-    background: var(--paper-sunken);
   }
   .middle {
     display: flex;
@@ -1248,26 +1264,21 @@
     margin: 0;
     color: var(--ink-4);
   }
-  /* In a narrow window the boxes stand over the snippets as a strip, and the
-     snippets over the snippet. */
+  /* In a narrow window the snippets stand over the snippet. */
   @media (max-width: 640px) {
     .notebook,
     .notebook.surface,
     .notebook.empty,
     .notebook.surface.beside {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 40%) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 40%) minmax(0, 1fr);
     }
     .notebook.empty,
     .notebook.surface:not(.beside) {
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
     }
     .notebook > :global(.divider) {
       display: none;
-    }
-    .boxes {
-      max-height: 28vh;
-      border-bottom: 1px solid var(--line);
     }
     .middle {
       border-bottom: 1px solid var(--line);

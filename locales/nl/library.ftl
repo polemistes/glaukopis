@@ -205,7 +205,6 @@ library-sort-year = Jaar
 library-sort-title = Titel
 library-sort-added = Datum toegevoegd
 library-sort-modified = Datum gewijzigd
-library-sort-descending = Aflopend
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

@@ -213,7 +213,6 @@ library-sort-year = Jahr
 library-sort-title = Titel
 library-sort-added = Hinzugefügt am
 library-sort-modified = Geändert am
-library-sort-descending = Absteigend
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

@@ -49,10 +49,29 @@ describe('the rows of the list of snippets', () => {
       flat: false,
       box: null,
       open: new Set([stack]),
-      byName: true,
+      sort: { by: 'name', descending: false },
     });
     expect(rows.map((r) => r.id)).toEqual([stack, z, a, nine, ten]);
-    const flat = listRows(nb, shown, { flat: true, box: null, open: new Set(), byName: true });
+    const byName = { by: 'name', descending: false } as const;
+    const flat = listRows(nb, shown, { flat: true, box: null, open: new Set(), sort: byName });
     expect(flat.map((r) => r.id)).toEqual([a, nine, ten, z]);
+    const back = { by: 'name', descending: true } as const;
+    const zToA = listRows(nb, shown, { flat: true, box: null, open: new Set(), sort: back });
+    expect(zToA.map((r) => r.id)).toEqual([z, ten, nine, a]);
+  });
+
+  it('sorted the oldest first stand the snippets and stacks at the top in the order they were collected', () => {
+    const nb = treeKeptNowhere();
+    const first = nb.addTextSnippet({ name: 'B', made: '2026-01-01T00:00:00Z' });
+    const second = nb.addTextSnippet({ name: 'A', made: '2026-01-02T00:00:00Z' });
+    const third = nb.addTextSnippet({ name: 'C', made: '2026-01-03T00:00:00Z' });
+    const shown = nb.find('');
+    const oldest = { by: 'made', descending: false } as const;
+    const rows = listRows(nb, shown, { flat: false, box: null, open: new Set(), sort: oldest });
+    expect(rows.map((r) => r.id)).toEqual([first, second, third]);
+    const flat = listRows(nb, shown, { flat: true, box: null, open: new Set(), sort: oldest });
+    expect(flat.map((r) => r.id)).toEqual([first, second, third]);
+    const newest = listRows(nb, shown, { flat: true, box: null, open: new Set() });
+    expect(newest.map((r) => r.id)).toEqual([third, second, first]);
   });
 });

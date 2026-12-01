@@ -66,7 +66,6 @@ files-sort-name = 名前順
 files-sort-reference = 文献順
 files-sort-added = 追加日順
 files-sort-size = サイズ順
-files-sort-descending = 降順
 
 ## ファイルの一覧。
 

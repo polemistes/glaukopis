@@ -23,12 +23,12 @@ phone-stack-count = { $count ->
 }
 # Said in the place of a stack that holds nothing.
 phone-stack-empty = Nothing in this stack
-# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
 phone-stack-put = Put in a stack
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
 phone-stack-take-out = Take out of the stack
-# Said in the sheet of the stacks where its box has none.
-phone-stack-none = No stacks in this box
+# Said in the sheet of the stacks where its folder has none.
+phone-stack-none = No stacks in this folder
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
 phone-not-a-picture = { $name } is not a picture. Only pictures can be added here.
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
@@ -68,10 +68,10 @@ phone-way-camera = Photographed
 phone-way-read = Read in a file
 phone-way-import = Imported
 # Over the choices in the filter that narrow the snippets to a kind: text or image.
-phone-kind = Kind
+phone-kind = Type
 phone-kind-text = Text
 phone-kind-image = Image
-# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
 phone-receives = Snippets from outside go to
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = Names begin with

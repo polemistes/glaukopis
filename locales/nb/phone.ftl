@@ -23,12 +23,12 @@ phone-stack-count = { $count ->
 }
 # Sagt der en bunke som ikke rommer noe, står.
 phone-stack-empty = Ingenting i denne bunken
-# I menyen til en snutt: åpner arket med bunkene i boksen den ligger i, for å legge den i en. Tittelen på arket også.
+# I menyen til en snutt: åpner arket med bunkene i mappen den ligger i, for å legge den i en. Tittelen på arket også.
 phone-stack-put = Legg i en bunke
-# I arket med bunkene, der snutten ligger i en: tar den ut, løs i boksen sin.
+# I arket med bunkene, der snutten ligger i en: tar den ut, løs i mappen sin.
 phone-stack-take-out = Ta ut av bunken
-# Sagt i arket med bunkene der boksen ikke har noen.
-phone-stack-none = Ingen bunker i denne boksen
+# Sagt i arket med bunkene der mappen ikke har noen.
+phone-stack-none = Ingen bunker i denne mappen
 # Sagt under overskriften om at noen filer ikke kunne tas inn, om en valgt fil som ikke er et bilde: en snutt er en tekst eller et bilde, og en telefon har ingen Filer å legge den i. $name er filens navn.
 phone-not-a-picture = { $name } er ikke et bilde. Bare bilder kan legges til her.
 # Sagt når bilder er lagt ved siden av en snutt, med Vis for å gå til dem; $count er hvor mange.
@@ -71,7 +71,7 @@ phone-way-import = Importert
 phone-kind = Type
 phone-kind-text = Tekst
 phone-kind-image = Bilde
-# I innstillingene, under Snutter, navnet på valget av boksen som tar imot det som kommer utenfra, slik en snutt delt fra en annen app gjør.
+# I innstillingene, under Snutter, navnet på valget av mappen som tar imot det som kommer utenfra, slik en snutt delt fra en annen app gjør.
 phone-receives = Snutter utenfra havner i
 # I innstillingene, under Snutter, navnet på feltet for hva navnene på snutter som ikke får noe navn begynner med.
 phone-prefix = Navn begynner med

@@ -87,7 +87,14 @@ files-sort-name = Etter navn
 files-sort-reference = Etter referanse
 files-sort-added = Etter dato lagt til
 files-sort-size = Etter størrelse
-files-sort-descending = Synkende
+files-sort-a-z = A til Å
+files-sort-z-a = Å til A
+files-sort-newest = Nyeste først
+files-sort-oldest = Eldste først
+files-sort-largest = Største først
+files-sort-smallest = Minste først
+files-sort-pdfs-first = PDF-er først
+files-sort-others-first = Andre filer først
 
 ## Listen.
 

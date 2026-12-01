@@ -228,7 +228,6 @@ library-sort-year = Rok
 library-sort-title = Název
 library-sort-added = Datum přidání
 library-sort-modified = Datum změny
-library-sort-descending = Sestupně
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

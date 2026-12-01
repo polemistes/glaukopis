@@ -309,10 +309,9 @@ describe('how the page of the notebook was left, as it was kept', () => {
             b2: { camera: { cx: 'x', cy: 0, k: 1 } },
             b3: 'list',
           },
-          column: 240,
           list: 300,
           note: -2,
-          byName: true,
+          sortBy: 'name',
         },
         410,
       ),
@@ -324,10 +323,32 @@ describe('how the page of the notebook was left, as it was kept', () => {
         b1: { list: true, camera: { cx: 10, cy: -4, k: 1.5 } },
         b2: { list: false, camera: null },
       },
-      column: 240,
       list: 300,
       note: NOTEBOOK_VIEW.note,
-      byName: true,
+      sortBy: 'name',
+      descending: false,
     });
+  });
+});
+
+describe('how Snippets stands in the list, and how the projects are sorted, as it was kept', () => {
+  it('has Snippets unfolded and nothing folded where nothing is kept, and reads what was', async () => {
+    const { snippetsListOf } = await import('./settings.svelte');
+    expect(snippetsListOf(undefined)).toEqual({ open: true, folded: [] });
+    expect(snippetsListOf({ open: false, folded: ['b1', 3, ''] })).toEqual({
+      open: false,
+      folded: ['b1'],
+    });
+  });
+
+  it('sorts the projects by name from A to Z where nothing is kept, the last changed first by date', async () => {
+    const { projectsSortOf } = await import('./settings.svelte');
+    expect(projectsSortOf(undefined)).toEqual({ by: 'name', descending: false });
+    expect(projectsSortOf({ by: 'changed' })).toEqual({ by: 'changed', descending: true });
+    expect(projectsSortOf({ by: 'changed', descending: false })).toEqual({
+      by: 'changed',
+      descending: false,
+    });
+    expect(projectsSortOf({ by: 'size' })).toEqual({ by: 'name', descending: false });
   });
 });

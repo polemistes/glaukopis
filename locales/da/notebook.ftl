@@ -40,7 +40,6 @@ notebook-shown-as = Vist som
 notebook-surface = Flade
 notebook-list = Liste
 notebook-close-note = Luk udklippet
-notebook-resize-column = Boksenes bredde
 notebook-resize-note = Udklippets bredde
 notebook-box-empty = Ingen udklip i denne boks
 # What the plugin for Firefox handed over has arrived.

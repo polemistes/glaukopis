@@ -40,7 +40,6 @@ notebook-shown-as = Angezeigt als
 notebook-surface = Fläche
 notebook-list = Liste
 notebook-close-note = Den Schnipsel schließen
-notebook-resize-column = Breite der Boxen
 notebook-resize-note = Breite des Schnipsels
 notebook-box-empty = Keine Schnipsel in dieser Box
 # What the plugin for Firefox handed over has arrived.

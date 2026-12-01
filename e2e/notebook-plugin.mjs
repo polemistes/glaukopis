@@ -145,15 +145,15 @@ async function chips(app) {
     `return Array.from(document.querySelectorAll('[data-snippet-from] [data-source]')).map((c) => c.textContent.replace(/\\s+/g, ' ').trim())`,
   );
 }
-/** The boxes of the column, as their rows say them: the name, how many snippets, whether it is in view and whether it has the tray. */
+/** The folders of Snippets in the list at the left (record 0159), as their rows say them: the name, how many snippets, whether it is in view and whether it has the tray. */
 const boxes = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-box-row]')).filter((r) => r.dataset.boxRow !== 'all').map((r) => ({ name: r.querySelector('.name').textContent.trim(), count: r.querySelector('.count').textContent.trim(), on: r.getAttribute('aria-pressed') === 'true', tray: !!r.querySelector('svg.lucide-inbox') }))`,
+    `return Array.from(document.querySelectorAll('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]')).map((r) => ({ name: r.querySelector('.name').textContent.trim(), count: r.querySelector('.count').textContent.trim(), on: r.hasAttribute('data-current'), tray: !!r.querySelector('svg.lucide-inbox') }))`,
   );
-/** The row of a box by its name. */
+/** The row of a folder by its name. */
 const boxRow = (app, name) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-box-row]')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
+    `return Array.from(document.querySelectorAll('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
     name,
   );
 const toastText = (app) =>
@@ -364,8 +364,8 @@ try {
   await app.screenshot('notebook-plugin-6-page');
 
   // ---- The box where snippets from outside come ----
-  await app.click('[data-new-box]');
-  await app.waitFor('[data-box-column] [data-naming]', 3000);
+  await app.exec(`document.querySelector('[data-projects-pane] [data-new-box]').click(); return null;`);
+  await app.waitFor('[data-snippets-folders] [data-naming]', 3000);
   await app.keys('From the web');
   await app.press('Enter');
   let column = await until(() => boxes(app), (b) => b.some((x) => x.name === 'From the web'));

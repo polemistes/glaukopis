@@ -17,12 +17,12 @@
 </script>
 
 <script lang="ts">
+  import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import BookOpenText from '@lucide/svelte/icons/book-open-text';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Folder from '@lucide/svelte/icons/folder';
   import FolderPlus from '@lucide/svelte/icons/folder-plus';
-  import NotebookIcon from '@lucide/svelte/icons/notebook';
   import Star from '@lucide/svelte/icons/star';
   import type { Folder as FolderInfo, ProjectInfo } from '$lib/api/projects';
   import { t } from '$lib/i18n';
@@ -33,6 +33,7 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { PROJECT } from '$lib/project/model/types';
   import { projects } from '$lib/state/projects.svelte';
+  import { settings } from '$lib/state/settings.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { dropTarget, startDrag, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -47,11 +48,12 @@
   import { pressed, type ListRow, type ListSurface } from './list-keys';
   import { indent, outdent, sendElements, shift as shiftElement } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
-  import { elementsIntoSnippets, snippetsToProject } from '$lib/notebook/between';
+  import { snippetsToProject } from '$lib/notebook/between';
   import { draggedSnippets } from '$lib/notebook/dragged';
   import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
   import ProjectBadge from './ProjectBadge.svelte';
+  import SnippetsRows from './SnippetsRows.svelte';
   import { homeUndo } from './undo.svelte';
 
   interface Props {
@@ -132,8 +134,42 @@
       collapsed: listUi.collapsed,
       favourites: projects.favourites,
       filter: named,
+      sort: settings.value.projectsSort,
     }),
   );
+
+  /**
+   * The menu of how the projects are sorted (record 0160), as every list's
+   * is: what they are sorted by, and then which way, in words that fit it.
+   * The folders stand first in each folder, by name, and the favourites in
+   * the order they were made favourites.
+   */
+  function sortMenu(event: MouseEvent) {
+    const { by, descending } = settings.value.projectsSort;
+    const sortBy = (next: 'name' | 'changed') =>
+      settings.set('projectsSort', { by: next, descending: next === 'changed' });
+    const way = (label: string, down: boolean): MenuItem => ({
+      label,
+      checked: descending === down,
+      action: () => settings.set('projectsSort', { by, descending: down }),
+    });
+    openMenu(
+      event.currentTarget as HTMLElement,
+      [
+        { label: t('home-sort-name'), checked: by === 'name', action: () => sortBy('name') },
+        {
+          label: t('home-sort-changed'),
+          checked: by === 'changed',
+          action: () => sortBy('changed'),
+        },
+        { kind: 'separator' },
+        ...(by === 'changed'
+          ? [way(t('home-sort-newest'), true), way(t('home-sort-oldest'), false)]
+          : [way(t('home-sort-a-z'), false), way(t('home-sort-z-a'), true)]),
+      ],
+      { align: 'end' },
+    );
+  }
   /** How far each step deeper is drawn in. */
   const step = 14;
   /** Where the folders and projects at the top begin. */
@@ -261,14 +297,10 @@
 
   // ---- between the trees (record 0146): Snippets and the projects, dropped on their rows ----
 
-  /** The row of Snippets, as the keys know it. */
-  const snippetsKey = 's:snippets';
-  /** Whether Snippets is shown. */
-  const snippetsShown = $derived(router.route.view === 'notebook');
-
-  function openSnippets() {
-    router.go(router.lastNotebook ?? { view: 'notebook' });
-  }
+  /** The rows of Snippets, which answer the keys of their own rows (record 0159). */
+  let snippetsRows = $state<ReturnType<typeof SnippetsRows>>();
+  /** The rows of Snippets, where a key names one of them. */
+  const snippetsOf = (key: string) => (snippetsRows?.owns(key) ? snippetsRows : null);
 
   /** What a project's row takes: snippets and stacks, and elements of another project. */
   function takesInto(projectId: string) {
@@ -302,13 +334,6 @@
       const name = projects.list.find((p) => p.id === projectId)?.name ?? '';
       notifyError(t('project-send-failed', { project: name }), error);
     });
-  }
-
-  /** Elements dropped on the row of Snippets are copied into the box that receives, moved with Ctrl. */
-  function dropIntoSnippets(event: DropEvent) {
-    if (event.payload.kind !== 'elements') return;
-    const data = event.payload.data as ElementsPayload;
-    void elementsIntoSnippets(data.project, data.ids, null, event.copy);
   }
 
   // ---- the trees of the projects: the open one, and those unfolded in the pane ----
@@ -505,6 +530,8 @@
     },
     toggle(key) {
       if (key === favouritesKey) return toggle(FAVOURITES);
+      const own = snippetsOf(key);
+      if (own) return own.toggle(key);
       const f = folderOfRow(key);
       const p = projectOf(key);
       const e = elementOf(key);
@@ -525,15 +552,22 @@
     },
     make(kind) {
       const key = selected;
+      // A new folder, where a row of Snippets is selected, is a folder of Snippets.
+      const own = key ? snippetsOf(key) : null;
+      if (own && kind === 'folder') return own.newFolder();
       const into = key ? (folderOfRow(key)?.id ?? holderOf(key)) : null;
       if (kind === 'project') actions.newProject(into);
       else actions.newFolder(into);
     },
     shift(key, by) {
+      const own = snippetsOf(key);
+      if (own) return own.shift(key, by);
       const e = elementOf(key);
       if (e?.src.live) shiftElement(e.src.live, e.src.tree, e.id, by);
     },
     deeper(key) {
+      // A folder of Snippets lies in Snippets alone.
+      if (snippetsOf(key)) return;
       const e = elementOf(key);
       if (e) {
         if (e.src.live) indent(e.src.live, e.src.tree, e.id);
@@ -543,6 +577,7 @@
       if (into) void moveThings(thingOf(key), into);
     },
     shallower(key) {
+      if (snippetsOf(key)) return;
       const e = elementOf(key);
       if (e) {
         if (e.src.live) outdent(e.src.live, e.src.tree, e.id);
@@ -557,8 +592,9 @@
       const e = elementOf(key);
       const v = favouriteOf(key);
       // A folder is not entered: it is folded and unfolded; nor the heading of the favourites.
+      const own = snippetsOf(key);
       if (key === favouritesKey) toggle(FAVOURITES);
-      else if (key === snippetsKey) openSnippets();
+      else if (own) own.open(key);
       else if (v) open(v);
       else if (f) toggle(f.id);
       else if (p) open(p);
@@ -572,13 +608,17 @@
       if (at === PROJECT) surface.select(`p:${current}`);
       else live.enter(live.tree.parent.get(at) ?? PROJECT);
     },
-    rename(key) {
+    rename(key, startingWith) {
+      const own = snippetsOf(key);
+      if (own) return own.rename(key, startingWith);
       const f = folderOfRow(key);
       const p = projectOf(key);
       if (f) actions.renameFolder(f);
       else if (p) actions.rename(p);
     },
     remove(key) {
+      const own = snippetsOf(key);
+      if (own) return own.remove(key);
       const f = folderOfRow(key);
       const p = projectOf(key);
       if (f) void actions.removeFolder(f);
@@ -586,6 +626,11 @@
     },
     menu(key) {
       const el = rowEl(key);
+      const own = snippetsOf(key);
+      if (own) {
+        if (el) own.menu(key, el);
+        return;
+      }
       const f = folderOfRow(key);
       const p = projectOf(key);
       const e = elementOf(key);
@@ -623,11 +668,15 @@
       )
     )
       return;
-    // The changes of folders and projects are undone here, not those of the project beside.
+    // The changes of folders and projects are undone here, not those of the
+    // project beside; on a row of Snippets, those of Snippets.
     if (!choose && (event.ctrlKey || event.metaKey) && !event.altKey && event.code === 'KeyZ') {
       event.preventDefault();
       event.stopPropagation();
-      void (event.shiftKey ? homeUndo.redo() : homeUndo.undo());
+      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-row]')?.dataset.row;
+      const own = row ? snippetsOf(row) : null;
+      if (own) own.undo(event.shiftKey);
+      else void (event.shiftKey ? homeUndo.redo() : homeUndo.undo());
       return;
     }
     // Where the list chooses, it is gone through, folded and chosen from, and nothing is changed.
@@ -666,6 +715,9 @@
         listEl?.querySelector<HTMLElement>(finding ? '[data-hit]' : '[data-row]')?.focus()}
     />
     {#if !choose}
+      <IconButton label={t('home-sort')} size="sm" data-projects-sort onclick={sortMenu}>
+        <ArrowDownUp size={15} />
+      </IconButton>
       <IconButton label={t('home-new-folder')} size="sm" onclick={() => actions.newFolder(null)}>
         <FolderPlus size={15} />
       </IconButton>
@@ -673,31 +725,15 @@
   </div>
 
   {#if snippets && !choose && !finding}
-    <!-- Snippets, over the projects (record 0146): opens its page, and takes elements dragged from a project. -->
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <div
-      class="row snippets"
-      class:current={snippetsShown}
-      role="treeitem"
-      tabindex={tabOf(snippetsKey)}
-      aria-selected={selected === snippetsKey}
-      aria-current={snippetsShown ? 'page' : undefined}
-      data-row={snippetsKey}
-      data-row-kind="project"
-      data-depth={0}
-      data-snippets-row
-      data-current={snippetsShown ? '' : undefined}
-      style:padding-left="{left}px"
-      onclick={() => {
-        selected = snippetsKey;
-        openSnippets();
-      }}
-      use:dropTarget={{ accepts: ['elements'], ondrop: dropIntoSnippets }}
-    >
-      <span class="fold hidden"></span>
-      <NotebookIcon size={15} strokeWidth={1.6} />
-      <span class="name truncate">{t('home-snippets')}</span>
-    </div>
+    <!-- Snippets, over the projects (records 0146, 0159): its row, and under it its folders and their stacks. -->
+    <SnippetsRows
+      bind:this={snippetsRows}
+      {selected}
+      {tabOf}
+      {left}
+      {step}
+      onselect={(key) => surface.select(key)}
+    />
   {/if}
 
   {#if finding}
@@ -1069,8 +1105,7 @@
     outline-offset: -2px;
   }
   .row.folder:global([data-drop-over]),
-  .row.project:global([data-drop-over]),
-  .row.snippets:global([data-drop-over]) {
+  .row.project:global([data-drop-over]) {
     background: var(--accent-soft);
     box-shadow: inset 0 0 0 1.5px var(--accent);
   }
@@ -1146,16 +1181,10 @@
     text-align: center;
   }
   /* The project of the side that has the focus, as the outline marks the element in view. */
-  .row.project.current,
-  .row.snippets.current {
+  .row.project.current {
     background: var(--accent-soft);
   }
-  .row.snippets .name {
-    color: var(--ink);
-    font-size: var(--text-md);
-  }
-  .row.project.current .name,
-  .row.snippets.current .name {
+  .row.project.current .name {
     color: var(--accent-strong);
     font-weight: 550;
   }
