@@ -94,6 +94,8 @@ Today only a number printed in the file leaves the computer. Words of a first pa
 
 ## Stage 2 — what a PDF holds, and a copy without what is chosen
 
+**Built 2026-12-01** (record 0157, which says what was found where this stage left it to be found: the numbers of a picture repeated, the words under a scan taken out safely, object streams written).
+
 The owner: *"remove superfluous information in the file, so only the essential remains"*; then *"It should be possible to choose what to remove. All comments and markings should also be removable, since I might want to send the pdf to someone without them."*
 
 ### What a PDF holds
@@ -127,7 +129,7 @@ The kinds are *proposed*. What is ticked from the start is *the owner's word* (2
 
 - **A new entry in the menu of a PDF**, wherever *Make smaller…* stands: that entry is made in one place, `src/lib/files/smaller.svelte.ts`, for every menu of a PDF, with a button in `library/ReferencePane.svelte`, and the new entry is made beside it. The words are **Make a copy without…** (*Lag en kopi uten …*), which the owner took "for now" (2026-11-30).
 - **The window** lists the kinds the file holds, each with how many and how large, each with a box; a kind the file does not hold is not listed; the repeated pictures are shown. At its foot what the copy comes to. One button, **Make the copy**.
-- **A new file beside the original**, as `Library::keep_smaller_pdf` keeps one (make that the one way a PDF made from another is kept, named by what was done): same folder, same references, `made_from`, the original never changed. It is named *name (copy).pdf*, for now likewise. The message after has **Show**; from there *Copy* and *Show in the file manager* send it on.
+- **A new file beside the original**, kept by `Library::keep_made_pdf(source, made, word)`, which `keep_smaller_pdf` became, the one way a PDF made from another is kept, named by what was done: same folder, same references, `made_from`, the original never changed. It is named *name (copy).pdf*, for now likewise. The message after has **Show**; from there *Copy* and *Show in the file manager* send it on.
 - The reader's own bookmarks and places are Glaukopis's, outside the file (`FileRecord`), and are not what this removes.
 - **Checks**: core tests on PDFs made in the test, one for each kind, that it is counted and gone in the copy; that the text (`pdf-text`), the count of pages and their numbers are as they were; **that the pages drawn by hayro before and after are the same picture, dot for dot, wherever only what cannot be seen was removed**; that a damaged PDF fails in the child and not the application. Vitest for the window. A new script `e2e/pdf-copy-without.mjs`, and `languages`. The guide's part on files. Record: *What a PDF holds, and a copy without what is chosen*.
 
