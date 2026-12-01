@@ -10,6 +10,7 @@
 # XDG_DATA_HOME; restricted: the same with X-KDE-DBUS-Restricted-Interfaces.
 # GRANT: the id to which screenshots are allowed in the permission store
 # before the trial (set and empty: the empty id).
+# EXTRA: a command run in the environment before the trial (extra.log).
 # QT_LOGGING_RULES: passed to KDE's programs, for their own words.
 # UNIT: run inside a systemd scope of this name (the portal may take the
 # program's id from its unit). BIN: the trial (built by cargo build).
@@ -53,6 +54,7 @@ if [ -n "${GRANT+set}" ]; then
     -m org.freedesktop.impl.portal.PermissionStore.SetPermission \\
     screenshot true screenshot "${GRANT:-}" "['yes']"
 fi
+${EXTRA:+( $EXTRA ) > "$RUN/extra.log" 2>&1}
 cd "$RUN"
 "$BIN" --report "$RUN/report.json" --keep shot.png $* > "$RUN/out.txt" 2> "$RUN/err.txt"
 echo "trial exit \$?"
@@ -65,7 +67,8 @@ E=(env -i PATH=/usr/bin:/bin HOME="$RUN/home" XDG_RUNTIME_DIR="$RT"
   XDG_CONFIG_HOME="$RUN/config" XDG_DATA_HOME="$RUN/data" XDG_CACHE_HOME="$RUN/cache"
   XDG_STATE_HOME="$RUN/state" XDG_DATA_DIRS=/usr/local/share:/usr/share XDG_CONFIG_DIRS=/etc/xdg
   XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=w0
-  QT_QPA_PLATFORM=wayland LANG=C.UTF-8 G_MESSAGES_DEBUG=all QT_LOGGING_RULES="${QT_LOGGING_RULES:-}")
+  QT_QPA_PLATFORM=wayland LANG=C.UTF-8 G_MESSAGES_DEBUG=all QT_LOGGING_RULES="${QT_LOGGING_RULES:-}"
+  QT_FORCE_STDERR_LOGGING=1)
 if [ -n "${UNIT:-}" ]; then
   systemd-run --user --scope -q --unit="$UNIT" -p MemoryMax=3G -- "${E[@]}" dbus-run-session -- "$RUN/inner.sh" > "$RUN/bus.log" 2>&1
 else

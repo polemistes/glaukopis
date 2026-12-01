@@ -1,0 +1,4 @@
+System: linux x86_64; XDG_SESSION_TYPE=Some("wayland"), XDG_CURRENT_DESKTOP=Some("KDE"), WAYLAND_DISPLAY=Some("w0"), DISPLAY=None
+Way named: grim (the session would choose portal)
+Windows: not told (a Wayland program is not told what other windows there are).
+grim -: exit Some(1) in 10 ms, 0 bytes on its output, no PNG; stderr: compositor doesn't support the screen capture protocol

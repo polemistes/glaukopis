@@ -58,18 +58,24 @@ wait 2>/dev/null
 EOF
 chmod +x "$RT/inner.sh"
 
+# Appended to, since the trial's steps mark their place in it too.
+: > "$OUT/bus.log"
 env -i PATH=/usr/bin:/bin HOME="$H" XDG_RUNTIME_DIR="$RT" \
   XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=wayland-0 \
   XDG_DATA_DIRS=/usr/local/share:/usr/share LANG=C.UTF-8 G_MESSAGES_DEBUG=all \
-  dbus-run-session -- "$RT/inner.sh" > "$OUT/bus.log" 2>&1
+  dbus-run-session -- "$RT/inner.sh" >> "$OUT/bus.log" 2>&1
 
-# What the portal took the trial for, from its own log, after each report.
+# What the portal took the trial for, from its own log while it was asked,
+# after each report.
 for report in "$OUT"/report-*.json; do
   [ -f "$report" ] || continue
   name=$(grep -o '"unique_name": "[^"]*"' "$report" | cut -d'"' -f4)
   [ -n "$name" ] || continue
-  { echo; echo "The portal's log of $name:"
-    grep -E "XdpAppInfo.* for $name\$|app id|permission|Calling Screenshot|access dialog" "$OUT/bus.log" | sed 's/^.*xdg-desktop-portal[^:]*: [0-9:.]*: //'
+  step=${report##*/report-}; step=${step%.json}
+  { echo; echo "The portal's log of $name, while it was asked:"
+    awk -v s="=== $step" '$0 == s { on = 1; next } /^=== / { on = 0 } on' "$OUT/bus.log" |
+      grep -E "XdpAppInfo.* for $name\$|app id|ermission|Calling Screenshot|access dialog|creenshot" |
+      sed 's/^.*xdg-desktop-portal[^:]*: [0-9:.]*: //'
   } >> "${report%.json}.txt"
 done
 cat "$OUT"/report-*.txt

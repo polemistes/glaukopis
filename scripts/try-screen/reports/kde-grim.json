@@ -1,0 +1,32 @@
+{
+  "arch": "x86_64",
+  "env_DISPLAY": null,
+  "env_WAYLAND_DISPLAY": "w0",
+  "env_XDG_CURRENT_DESKTOP": "KDE",
+  "env_XDG_SESSION_TYPE": "wayland",
+  "grim": {
+    "bytes": 0,
+    "exit": 1,
+    "found": true,
+    "height": null,
+    "ms": 10.0,
+    "stderr": "compositor doesn't support the screen capture protocol",
+    "width": null
+  },
+  "lines": [
+    "System: linux x86_64; XDG_SESSION_TYPE=Some(\"wayland\"), XDG_CURRENT_DESKTOP=Some(\"KDE\"), WAYLAND_DISPLAY=Some(\"w0\"), DISPLAY=None",
+    "Way named: grim (the session would choose portal)",
+    "Windows: not told (a Wayland program is not told what other windows there are).",
+    "grim -: exit Some(1) in 10 ms, 0 bytes on its output, no PNG; stderr: compositor doesn't support the screen capture protocol"
+  ],
+  "os": "linux",
+  "total_ms": 10.0,
+  "way": "grim",
+  "way_by_session": "portal",
+  "when_unix": 1796134239,
+  "windows": {
+    "list": [],
+    "titles_given": false,
+    "told": false
+  }
+}
