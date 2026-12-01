@@ -450,7 +450,12 @@ try {
   const head = () => app.exec(`const h = document.querySelector('.file-pane [data-field="heading"]'); return h ? h.textContent.trim() : null`);
   const plateHead = await until('the pane to name the file', async () => ((await head()) === 'plate.png' ? head() : null), 5000).catch(() => null);
   check('the pane names the file by its own name at its head', plateHead === 'plate.png', JSON.stringify(plateHead));
-  check('and its reference under References', /The Singer of Tales/.test(await app.text('.file-pane [data-references]')));
+  const referenced = await until(
+    'the reference under References',
+    async () => app.exec(`const r = document.querySelector('.file-pane [data-references] [data-reference]'); return r ? r.textContent.replace(/\\s+/g, ' ').trim() : null`),
+    5000,
+  ).catch(() => '');
+  check('and its reference under References', /The Singer of Tales/.test(referenced), referenced);
   const order = await app.exec(`return Array.from(document.querySelectorAll('.file-pane h3')).map((h) => h.textContent.trim())`);
   check('the pane of an image: Description, Used in, References, File details, in that order', JSON.stringify(order) === JSON.stringify(['Description', 'Used in', 'References', 'File details']), JSON.stringify(order));
   const details = await app.exec(`return Array.from(document.querySelectorAll('.file-pane [data-details] dt')).map((d) => d.textContent.trim())`);
@@ -489,6 +494,7 @@ try {
   await app.press('Escape');
   await until('the name again', async () => !(await app.exists('.file-pane input[data-field="name"]')), 3000).catch(() => {});
   check('and Escape gives it up', nameOf(plate.hash) === 'shield plate.png' && (await head()) === 'shield plate.png', `${await head()}`);
+  const pointer = await app.exec(`const p = document.querySelector('.file-pane [data-preview]'); return p ? getComputedStyle(p).cursor : null`);
   check('the preview shows the hand: a press shows the file', pointer === 'pointer', pointer);
   await app.screenshot('files-2g-by-reference');
   const noReference = (await rows()).find((r) => r.hash === kept.hash);
