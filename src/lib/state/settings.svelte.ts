@@ -271,6 +271,13 @@ export interface MoreSettings {
    */
   enterBreaks: 'paragraph' | 'line';
   /**
+   * Whether spelling holds a word to the case the dictionary has it in: on,
+   * unless turned off, and then a word is right where the dictionary has it
+   * in small letters, with a first capital or in capitals, as a poem written
+   * in small letters only needs (record 0170).
+   */
+  spellingCaseSensitive: boolean;
+  /**
    * What the images Glaukopis cuts out, a part of a page or of a picture,
    * are kept as: PNG, unless JPEG is chosen, with its quality. What came as
    * a file is kept as it came.
@@ -387,6 +394,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,
   enterBreaks: kept.enterBreaks === 'line' ? 'line' : 'paragraph',
+  spellingCaseSensitive: kept.spellingCaseSensitive !== false,
   snippetImages: snippetImagesOf(kept.snippetImages),
   phonePhotographs: phonePhotographsOf(kept.phonePhotographs),
   collectorKeep: typeof kept.collectorKeep === 'boolean' ? kept.collectorKeep : true,

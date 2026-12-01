@@ -41,7 +41,6 @@
   import Drama from '@lucide/svelte/icons/drama';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileMinus from '@lucide/svelte/icons/file-minus';
-  import Globe from '@lucide/svelte/icons/globe';
   import Highlighter from '@lucide/svelte/icons/highlighter';
   import Images from '@lucide/svelte/icons/images';
   import Italic from '@lucide/svelte/icons/italic';
@@ -75,14 +74,15 @@
   import type { EditorView } from 'prosemirror-view';
   import { selectedPassage } from '$lib/comments/marks';
   import { commentsUi } from '$lib/comments/ui.svelte';
-  import { languageName, t, TEXT_LANGUAGES } from '$lib/i18n';
+  import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
   import { documents, templateUsedCached } from '$lib/preview/documents.svelte';
   import { lookUi } from '$lib/look/look.svelte';
   import { panes } from '$lib/project/panes.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import type { PassageKindRecord } from '$lib/project/model/types';
+  import { PROJECT, type PassageKindRecord } from '$lib/project/model/types';
+  import { spellingRowItems } from '$lib/spelling/row-menu';
   import { spelling } from '$lib/spelling/spelling.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { askForTable, chooseTable } from '$lib/tables/ask';
@@ -116,7 +116,6 @@
     type KindGroup,
   } from './kinds';
   import LanguageDialog from './LanguageDialog.svelte';
-  import { languageItems } from './language-menu';
   import { editPassageKind, newPassageKind } from './own-kinds.svelte';
   import { editorUi, hooksOf } from './ui.svelte';
   import { askRefMark } from './refmarks';
@@ -610,6 +609,58 @@
     spelling.anew();
   }
 
+  /** Turns the holding of words to their case off or on, as the settings do (record 0170). */
+  function turnCase() {
+    settings.set('spellingCaseSensitive', !spelling.caseSensitive);
+    spelling.anew();
+  }
+
+  /**
+   * Gives the document of the cursor's text a language: where the language
+   * in force is set, the element or the project, so that what the menu
+   * ticks is what it changes (record 0170). As Document properties sets it.
+   */
+  function setDocumentLanguage(tag: string) {
+    if (!project || !ofDocument) return;
+    project.checkpoint();
+    project.setDocument(ofDocument.from.get('language') ?? PROJECT, { language: tag });
+    project.checkpoint();
+  }
+
+  /** The language of the document, by its tag, asked for in a dialog. */
+  let askingDocument = $state(false);
+
+  /**
+   * The menu of spelling (record 0170): whether it is checked, whether case
+   * is held to, the language of the document and that of what is selected.
+   */
+  function spellingItems(): MenuItem[] {
+    const view = s?.view;
+    const selected = view && body && !view.state.selection.empty ? view : null;
+    return spellingRowItems({
+      on: spelling.on,
+      caseSensitive: spelling.caseSensitive,
+      turn: turnSpelling,
+      turnCase,
+      document:
+        project && ofDocument
+          ? {
+              language: ofDocument.settings.language ?? newTextLanguage(),
+              set: setDocumentLanguage,
+              other: () => (askingDocument = true),
+            }
+          : null,
+      selection: selected
+        ? {
+            language: ofDocument?.settings.language,
+            current: passageLanguage,
+            set: (tag) => run(setLanguage(tag), selected),
+            other: () => (asking = { view: selected, tag: passageLanguage }),
+          }
+        : null,
+    });
+  }
+
   // ---- the kind of paragraph ----
 
   /** An item of the kind menu, which makes the paragraphs that are selected of the kind. */
@@ -738,8 +789,9 @@
   /**
    * The kinds of words: roles whose look the format gives, so that a term
    * is a term in every format. Foreign words with their language, those of
-   * the catalogue, the writer's own; then the language of the passage, which
-   * is no kind but is said of words as well; then the making of a kind.
+   * the catalogue, the writer's own; then the making of a kind. The language
+   * of a passage is no kind, and is set from the menu of spelling (record
+   * 0170).
    */
   function wordsItems(view: EditorView): MenuItem[] {
     const ofWords = (id: string): MenuItem => ({
@@ -763,26 +815,12 @@
         action: () => run(toggleKind('foreign', tag), view),
       })),
     };
-    // The language of what is selected: the languages of texts but the text's own, and any other by its tag.
-    const ofPassage: MenuItem = {
-      kind: 'submenu',
-      label: t('editor-language'),
-      icon: Globe,
-      items: languageItems({
-        language,
-        current: passageLanguage,
-        set: (tag) => run(setLanguage(tag), view),
-        other: () => (asking = { view, tag: passageLanguage }),
-      }),
-    };
     return [
       foreign,
       // The kinds of words, then a speaker and a direction within a line.
       // The highlight that was a kind of words is a mark with a colour now (ADR 0116).
       ...WORD_KINDS.filter((id) => id !== 'foreign' && id !== 'highlight').map((id) => ofWords(id)),
       ...ownWords.map((k) => ofWords(k.id)),
-      { kind: 'separator' },
-      ofPassage,
       ...(project
         ? [
             { kind: 'separator' as const },
@@ -927,20 +965,23 @@
   {#if !alone}
     <span class="rule" role="separator"></span>
 
-    <!-- Spelling is turned off and on from here as from the settings: it holds everywhere, cursor or no cursor. -->
+    <!-- The menu of spelling (record 0170): on or off and case hold everywhere, cursor or no cursor; the
+       languages are of the document and of what is selected. The button shows whether it is on. -->
     <button
       type="button"
-      class="always"
+      class="always opens"
       class:on={spelling.on}
-      aria-pressed={spelling.on}
-      aria-label={t('spelling-check')}
+      aria-label={t('spelling-menu')}
+      aria-haspopup="menu"
+      data-spelling
       use:tooltip={{
-        text: spelling.on ? t('editor-spelling-on') : t('editor-spelling-off'),
+        text: spelling.on ? t('editor-spelling-checked') : t('editor-spelling-unchecked'),
         side: 'bottom',
       }}
-      onclick={turnSpelling}
+      onclick={(e) => open(e, spellingItems())}
     >
       <SpellCheck size={15} />
+      <ChevronDown size={12} />
     </button>
     <!-- The breaks of a text: the marks of whitespace, ¶ ↵ and the ring of a hard space, shown or not in
        every text of the window; and which of the two breaks the Enter key makes. -->
@@ -996,6 +1037,14 @@
   {/if}
 </div>
 
+{#if askingDocument}
+  <LanguageDialog
+    tag={ofDocument?.settings.language ?? null}
+    of="document"
+    onclose={() => (askingDocument = false)}
+    onset={setDocumentLanguage}
+  />
+{/if}
 {#if asking}
   <LanguageDialog
     tag={asking.tag}

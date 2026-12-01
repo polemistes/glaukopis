@@ -157,8 +157,8 @@ editor-cite-here = Cite a work here
 editor-note = Note
 editor-note-selection = Make the selection a note
 editor-insert = Insert
-editor-spelling-on = Spelling is checked as you write · press to stop
-editor-spelling-off = Spelling is not checked · press to check it
+editor-spelling-checked = Spelling · checked as you write
+editor-spelling-unchecked = Spelling · not checked
 editor-equation = Equation
 editor-table = Table…
 editor-table-file = Table from a file…
@@ -302,3 +302,6 @@ editor-highlight-grey = Grey
 editor-highlight-other = Another…
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Highlight colour
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
+editor-language-document-title = The language of the document

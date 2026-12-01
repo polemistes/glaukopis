@@ -946,8 +946,8 @@ pointer rests on the first, the head of the bracket names their kind:
 is said there: press the name for its menu. **Line numbering…** numbers
 their lines, from the first of them (see *Lines and paragraphs, verse, and
 texts side by side*);
-**Language** gives them all a language of its own, as *Language* under
-*Words kind* gives one to what is selected; **Select these paragraphs** selects
+**Language** gives them all a language of its own, as *Language of the
+selection* in the menu of spelling gives one to what is selected; **Select these paragraphs** selects
 them; **Make it text** makes the paragraphs of the kind text, and changes
 nothing else, so that a poem keeps its lines; **Begin a new run here** makes
 the paragraph the cursor is in begin a bracket of its own, though the one
@@ -1006,8 +1006,9 @@ direction** within a line, as an edition sets *Me.* before the words of
 Medea or *aside* among them. Select the words first; with nothing selected,
 what you type next is of the kind.
 
-**Language**, under **Words kind**, gives what is selected a language of its
-own, from one word to many paragraphs: a Greek quotation, a Latin phrase, a
+**Language of the selection**, in the menu of the spelling button in the
+bar, gives what is selected a language of its own, from one word to many
+paragraphs. A language is no kind of words, and is not under **Words kind**: a Greek quotation, a Latin phrase, a
 German paragraph in a Norwegian text; from a bracket it is given to all the
 paragraphs beside it at once. It has no look: the words keep their
 italics, their kind and all else, and have only a faint dotted line
@@ -5351,6 +5352,21 @@ paragraph and of words*) are checked in their own language where there is a
 dictionary for it, and left alone where there is none. A word that the dictionary does not know has a wavy line
 under it, in the text you are writing and in the text that is only shown.
 The word you are in the middle of writing is left alone until you leave it.
+
+The spelling button in the bar over the text opens a menu, and is lit while
+spelling is checked:
+
+- **Check spelling** turns the checking on and off, everywhere.
+- **Case sensitive**: a word is right only in the case the dictionary has
+  it in, so that *london* is wrong where it has *London*. Untick it for a
+  poem written in small letters only: a word is then right where the
+  dictionary has it in small letters, with a capital or in capitals. Both
+  stand in the settings too, under *Settings* › *Language* › *Spelling*.
+- **Language of the document**: the language the document of the text is
+  written in, as *Document properties* sets it: where it is set, on the
+  element or for the whole project.
+- **Language of the selection**: a language of its own for what is
+  selected (see *Kinds of paragraph and of words*).
 
 Right-click an underlined word, or press **F7**, which goes to the next one
 after the cursor (**Shift+F7**, to the one before), and its menu has:

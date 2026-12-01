@@ -157,8 +157,8 @@ editor-cite-here = Henvis til et verk her
 editor-note = Note
 editor-note-selection = Gjør det merkede til en note
 editor-insert = Sett inn
-editor-spelling-on = Stavingen kontrolleres mens du skriver · trykk for å slutte
-editor-spelling-off = Stavingen kontrolleres ikke · trykk for å kontrollere den
+editor-spelling-checked = Staving · kontrolleres mens du skriver
+editor-spelling-unchecked = Staving · kontrolleres ikke
 editor-equation = Ligning
 editor-table = Tabell …
 editor-table-file = Tabell fra en fil …
@@ -300,3 +300,6 @@ editor-highlight-grey = Grå
 editor-highlight-other = En annen …
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Uthevingsfarge
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
+editor-language-document-title = Språket i dokumentet

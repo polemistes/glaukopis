@@ -45,3 +45,11 @@ spelling-settings-failed = Ordbøkene kunne ikke listes opp
 spelling-remove-failed = Ordet kunne ikke tas bort
 # $language er navnet på et språk: tysk. $reason er hvorfor, slik loggen har det.
 spelling-dictionary-failed = Ordboken for { $language } kunne ikke leses: { $reason }
+
+## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.
+
+spelling-menu = Staving
+spelling-menu-check = Kontroller stavingen
+spelling-case = Skill mellom store og små bokstaver
+spelling-menu-document-language = Språket i dokumentet
+spelling-menu-selection-language = Språket i det som er merket

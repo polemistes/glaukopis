@@ -24,7 +24,7 @@ fn shared() -> &'static Spelling {
 
 fn right(spelling: &Spelling, language: Option<&str>, words: &[&str]) -> Vec<bool> {
     let words: Vec<String> = words.iter().map(|w| w.to_string()).collect();
-    spelling.check(language, &words).unwrap()
+    spelling.check(language, &words, Case::Kept).unwrap()
 }
 
 #[test]
@@ -91,7 +91,7 @@ fn how_a_language_is_checked() {
     assert_eq!(british.words, "en");
 
     assert!(spelling.prepare(Some("la")).unwrap().is_none());
-    let error = spelling.check(Some("la"), &["verbum".to_owned()]).unwrap_err();
+    let error = spelling.check(Some("la"), &["verbum".to_owned()], Case::Kept).unwrap_err();
     assert_eq!(error.kind(), "not-found");
 }
 
@@ -170,4 +170,25 @@ fn a_dictionary_of_another_script_leaves_the_words_of_others_alone() {
     let spelling = Spelling::new(vec![Place::new(&dir, Source::Own)], tmp.path().join("words"));
     assert_eq!(spelling.prepare(Some("el")).unwrap().unwrap().script.as_deref(), Some("Grek"));
     assert_eq!(right(&spelling, Some("el"), &["λόγος", "λόγοι", "logos"]), [true, false, true]);
+}
+
+#[test]
+fn a_word_is_right_in_any_case_where_case_is_not_kept() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("dictionaries");
+    small_dictionary(&dir, "nb_NO", "SET UTF-8\nTRY eao\n", "4\nOslo\nNATO\ndikt\nhav\n", encoding_rs::UTF_8);
+    let spelling = Spelling::new(vec![Place::new(&dir, Source::Own)], tmp.path().join("words"));
+    let words: Vec<String> =
+        ["oslo", "nato", "Nato", "dIKT", "Hav", "hva", "osl"].iter().map(|w| w.to_string()).collect();
+    // As the dictionary has them: a name in small letters is wrong, and so
+    // is one written otherwise than in capitals; a word with a first
+    // capital is right, as Hunspell has it.
+    assert_eq!(
+        spelling.check(Some("nb"), &words, Case::Kept).unwrap(),
+        [false, false, false, false, true, false, false]
+    );
+    // In any case: in small letters where the dictionary has a first
+    // capital or capitals, and a word written in a case of its own where it
+    // has small letters. A word it does not have is wrong still.
+    assert_eq!(spelling.check(Some("nb"), &words, Case::Any).unwrap(), [true, true, true, true, true, false, false]);
 }

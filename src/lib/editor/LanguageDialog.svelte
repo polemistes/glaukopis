@@ -13,11 +13,13 @@
   interface Props {
     /** The language the passage has, if any. */
     tag: string | null;
+    /** Whose language it is: a passage's, or the document's (record 0170). */
+    of?: 'passage' | 'document';
     onclose: () => void;
     onset: (tag: string) => void;
   }
 
-  let { tag, onclose, onset }: Props = $props();
+  let { tag, of = 'passage', onclose, onset }: Props = $props();
 
   /** Languages a scholar may quote, which the menu does not offer. */
   const SUGGESTED = [
@@ -70,7 +72,12 @@
   }
 </script>
 
-<Dialog open title={t('editor-language-other-title')} width={440} {onclose}>
+<Dialog
+  open
+  title={of === 'document' ? t('editor-language-document-title') : t('editor-language-other-title')}
+  width={440}
+  {onclose}
+>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), keep())}>
     <TextField

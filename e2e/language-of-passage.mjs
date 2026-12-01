@@ -1,4 +1,5 @@
-// The language of a passage: a word given German from Words › Language,
+// The language of a passage: a word given German from the menu of spelling,
+// Language of the selection (record 0170; it was under Words kind),
 // a Greek word given Ancient Greek by its tag in "Other language…", and two
 // paragraphs given German at once. Each is a span with its language and its
 // name on hover, and the menu checks the language of the passage the
@@ -73,12 +74,12 @@ async function choose(label) {
   await sleep(250);
 }
 
-/** Opens Words kind › Language over the text. */
+/** Opens the menu of spelling › Language of the selection over the text. */
 async function languageMenu() {
-  await app.click('.pane-bar [data-words-kind]');
+  await app.click('.pane-bar [data-spelling]');
   await app.waitFor('.menu');
   await sleep(150);
-  await choose('Language');
+  await choose('Language of the selection');
 }
 
 /** Selects text, from where these words first stand to where those end. */

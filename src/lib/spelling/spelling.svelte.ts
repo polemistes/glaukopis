@@ -49,7 +49,12 @@ class Spelling {
   readonly failed = new SvelteMap<string, string>();
 
   #preparing = new Map<string, Promise<Checking | null>>();
-  /** What is known of words, by the dictionaries that were asked: `en-US+en-GB`. */
+  /**
+   * What is known of words, by the dictionaries that were asked and whether
+   * case was held to: `en-US+en-GB` and `en-US+en-GB any case`. A word can
+   * be right in one and wrong in the other, and the setting can be turned
+   * back: both are kept.
+   */
   #known = new Map<string, Map<string, boolean>>();
   /** Words to be asked about, and those that are being asked about, by language. */
   #waiting = new Map<string, Set<string>>();
@@ -61,6 +66,11 @@ class Spelling {
   /** Whether spelling is checked: the setting, which is on at first. */
   get on(): boolean {
     return settings.value.spelling !== false;
+  }
+
+  /** Whether a word is right only in the case the dictionary has it in: the setting, which is on at first (record 0170). */
+  get caseSensitive(): boolean {
+    return settings.value.spellingCaseSensitive !== false;
   }
 
   /** Tells what has changed to what shows the words. Returns what stops it. */
@@ -121,8 +131,10 @@ class Spelling {
     return ready;
   }
 
-  #knownOf(checking: Checking): Map<string, boolean> {
-    const by = checking.dictionaries.map((d) => d.tag).join('+');
+  /** What is known of words checked so, case held to or not; by default, as the setting is now. */
+  #knownOf(checking: Checking, caseSensitive = this.caseSensitive): Map<string, boolean> {
+    const by =
+      checking.dictionaries.map((d) => d.tag).join('+') + (caseSensitive ? '' : ' any case');
     let known = this.#known.get(by);
     if (!known) {
       known = new Map();
@@ -171,7 +183,9 @@ class Spelling {
   async #askAll(key: string, words: string[]) {
     const checking = await this.prepare(key);
     if (!checking) return;
-    const known = this.#knownOf(checking);
+    // The answers are kept as they were asked for, should the setting be turned meanwhile.
+    const caseSensitive = this.caseSensitive;
+    const known = this.#knownOf(checking, caseSensitive);
     let asked = this.#asked.get(key);
     if (!asked) {
       asked = new Set();
@@ -182,7 +196,7 @@ class Spelling {
     for (let i = 0; i < todo.length; i += BATCH) {
       const batch = todo.slice(i, i + BATCH);
       try {
-        const right = await spellingCheck(key || null, batch);
+        const right = await spellingCheck(key || null, batch, caseSensitive);
         batch.forEach((w, n) => known.set(w, right[n] !== false));
       } catch (error) {
         // Not known, and so not shown as wrong.
@@ -221,8 +235,8 @@ class Spelling {
     const folded = fold(word);
     for (const checking of this.checking.values()) {
       if (!checking || checking.words !== words) continue;
-      const known = this.#knownOf(checking);
-      for (const w of [...known.keys()]) if (fold(w) === folded) known.delete(w);
+      for (const known of [this.#knownOf(checking, true), this.#knownOf(checking, false)])
+        for (const w of [...known.keys()]) if (fold(w) === folded) known.delete(w);
     }
     for (const key of [...this.#suggested.keys()]) this.#suggested.delete(key);
   }

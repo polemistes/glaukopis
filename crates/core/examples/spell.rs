@@ -10,7 +10,7 @@
 use std::path::Path;
 use std::time::Instant;
 
-use glaukopis_core::spelling::{Place, Source, Spelling, found};
+use glaukopis_core::spelling::{Case, Place, Source, Spelling, found};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{} read in {} ms; script {:?}", names.join(" and "), started.elapsed().as_millis(), checking.script);
 
     let started = Instant::now();
-    let right = spelling.check(Some(language), words)?;
+    let right = spelling.check(Some(language), words, Case::Kept)?;
     let each = started.elapsed().as_secs_f64() * 1e6 / words.len().max(1) as f64;
     println!("{} words checked, {each:.1} µs each", words.len());
     for (word, right) in words.iter().zip(right) {

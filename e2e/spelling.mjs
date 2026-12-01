@@ -2,7 +2,9 @@
 // in Norwegian, and not those that are right; the menu of a word puts in what
 // it may be, adds it to one's words, or ignores it in the project; F7 finds
 // the next; a note is checked; and the underline is there in text that is
-// drawn without an editor.
+// drawn without an editor. The button of spelling in the bar opens its menu
+// (record 0170): Check spelling turns it off and on, and Case sensitive
+// turned off lets a name written in small letters be right.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -300,32 +302,69 @@ try {
     again.join(' '),
   );
 
-  // The button in the bar of the side turns it off and on as well.
-  const toggle = '[data-bar] button[aria-label="Check spelling as you write"]';
+  // The menu of spelling in the bar of the side (record 0170) turns it off and on as well.
+  const button = '[data-bar] button[data-spelling]';
+  /** The items of the menu of spelling, each with ✓ where it is ticked. */
+  const spellingMenu = async () => {
+    await app.click(button);
+    await app.waitFor('.menu [role="menuitem"]', 3000);
+    await sleep(150);
+    return app.exec(
+      `return Array.from(document.querySelector('.menu').querySelectorAll(':scope [role="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? ' ✓' : ''))`,
+    );
+  };
+  const offered = await spellingMenu();
   check(
-    'the bar of the side has the button, pressed in',
-    (await app.exec(
-      `return document.querySelector(arguments[0])?.getAttribute('aria-pressed')`,
-      toggle,
-    )) === 'true',
+    'the button of spelling in the bar opens a menu: on, case sensitive, the two languages',
+    ['Check spelling ✓', 'Case sensitive ✓', 'Language of the document', 'Language of the selection'].every((w) => offered.includes(w)),
+    JSON.stringify(offered),
   );
-  await app.click(toggle);
+  check(
+    'the button is lit while spelling is on',
+    await app.exec(`return document.querySelector(arguments[0]).classList.contains('on')`, button),
+  );
+  await app.clickText('.menu [role="menuitem"]', 'Check spelling');
   await until(
     'nothing to be underlined',
     async () => (await drawnUnderlined()).length === 0 && (await underlined()).length === 0,
   );
   check(
-    'pressed, it turns the checking off',
-    (await app.exec(
-      `return document.querySelector(arguments[0])?.getAttribute('aria-pressed')`,
-      toggle,
-    )) === 'false',
+    'Check spelling turns the checking off, and the button is no longer lit',
+    !(await app.exec(`return document.querySelector(arguments[0]).classList.contains('on')`, button)),
   );
-  await app.click(toggle);
+  await spellingMenu();
+  await app.clickText('.menu [role="menuitem"]', 'Check spelling');
   await until('the words to be marked again', async () =>
     (await drawnUnderlined()).includes('Achilees'),
   );
-  check('and pressed again, on', true);
+  check('and on again', true);
+
+  // Case: a name written in small letters is wrong, held to case; not held to it, right (a poem in small letters).
+  // The text is drawn without an editor until it is clicked: the editor is waited for.
+  await app.click('.text-view .section .body');
+  await app.waitFor('.text-view .section .body .ProseMirror', 8000);
+  await sleep(400);
+  await app.exec(`document.querySelector('.text-view .section .body .ProseMirror').focus(); return null;`);
+  await app.keys(['Control', 'End']);
+  await app.keys(' london ');
+  await until('london underlined', async () => (await underlined()).includes('london'), 15000);
+  check('held to case, a name in small letters is wrong', (await underlined()).includes('london'));
+  await spellingMenu();
+  await app.clickText('.menu [role="menuitem"]', 'Case sensitive');
+  // The words are asked anew: what is wrong still comes back underlined, the name does not.
+  await until('london no longer underlined', async () => {
+    const words = await underlined();
+    return !words.includes('london') && words.includes('Achilees');
+  }, 15000).catch(() => {});
+  check(
+    'not held to case, it is right, and a word misspelt is wrong still',
+    !(await underlined()).includes('london') && (await underlined()).includes('Achilees'),
+    (await underlined()).join(' '),
+  );
+  await spellingMenu();
+  await app.clickText('.menu [role="menuitem"]', 'Case sensitive');
+  await until('london underlined again', async () => (await underlined()).includes('london'), 15000);
+  check('held to case again, it is wrong again', (await underlined()).includes('london'));
 
   // ---- Norwegian ----
   await newProject('Vreden');

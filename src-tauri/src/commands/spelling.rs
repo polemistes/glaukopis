@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use tauri::State;
 
-use glaukopis_core::spelling::{Checking, Found};
+use glaukopis_core::spelling::{Case, Checking, Found};
 
 use crate::error::CommandResult;
 use crate::state::AppState;
@@ -24,14 +24,17 @@ pub fn spelling_prepare(state: State<'_, AppState>, language: Option<String>) ->
     Ok(state.spelling.prepare(language.as_deref())?)
 }
 
-/// For each word, whether it is right in the language.
+/// For each word, whether it is right in the language: in the case the
+/// dictionary has it, or, where the writer does not check case, in any.
 #[tauri::command(async)]
 pub fn spelling_check(
     state: State<'_, AppState>,
     language: Option<String>,
     words: Vec<String>,
+    case_sensitive: bool,
 ) -> CommandResult<Vec<bool>> {
-    Ok(state.spelling.check(language.as_deref(), &words)?)
+    let case = if case_sensitive { Case::Kept } else { Case::Any };
+    Ok(state.spelling.check(language.as_deref(), &words, case)?)
 }
 
 /// What a misspelt word may be, the likeliest first.
