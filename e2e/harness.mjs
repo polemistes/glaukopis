@@ -153,7 +153,13 @@ export class App {
     );
     await sleep(500);
     // What a script sets on the display before the program starts (`onDisplay`): monitors, a background.
-    if (options.onDisplay) await options.onDisplay(display);
+    if (options.onDisplay)
+      try {
+        await options.onDisplay(display);
+      } catch (error) {
+        app.xvfb.kill('SIGTERM');
+        throw error;
+      }
 
     // A session bus of the run's own, for a script that needs one: the
     // program's address is its, and nothing of the computer answers there.

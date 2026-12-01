@@ -8,7 +8,7 @@
   whole. Nothing else is in it.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import {
     cutGiveUp,
@@ -72,8 +72,9 @@
         pixels = new ImageData(bytes, given.width, given.height);
         view = given;
         resized();
-        // Drawn before it is shown, so that the screen seems to have stopped.
-        await new Promise((r) => requestAnimationFrame(r));
+        // Drawn before it is shown, so that the screen seems to have stopped:
+        // once the canvas is there, and not at a frame, which a hidden window never has.
+        await tick();
         draw();
         await window_.show();
         await window_.setFocus().catch(() => {});

@@ -21,7 +21,7 @@
 // back, and the part is a snippet within a few seconds. No errors in the
 // pages. Screenshots in e2e/output/cut-<n>-<what>.png.
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -125,7 +125,8 @@ const onTheDisplay = (display) => ({ env: { PATH: process.env.PATH, DISPLAY: dis
 function setBackground(display, width, height) {
   const path = join(work, `known-${width}x${height}.png`);
   writeFileSync(path, knownPicture(width, height));
-  execFileSync('display', ['-display', display, '-window', 'root', path], onTheDisplay(display));
+  // It sets the background and says it failed: it is the picture of the display that tells.
+  spawnSync('display', ['-display', display, '-window', 'root', path], onTheDisplay(display));
 }
 
 /** A picture of the whole display as it is now. */
@@ -154,7 +155,7 @@ async function ended(app, ms = 10000) {
 }
 
 /** The milliseconds from the start the log says the still screen was shown in, for each window. */
-const shownTimes = (log) => [...log.matchAll(/the still screen is shown[^\n]*?ms=(\d+)|ms=(\d+)[^\n]*?the still screen is shown/g)].map((m) => Number(m[1] ?? m[2]));
+const shownTimes = (log) => [...log.replace(/\x1b\[[0-9;]*m/g, '').matchAll(/the still screen is shown[^\n]*?ms=(\d+)|ms=(\d+)[^\n]*?the still screen is shown/g)].map((m) => Number(m[1] ?? m[2]));
 
 /** Starts `glaukopis --cut` on a display of `width` by `height`, the known picture its background, `monitors` set by RandR first. */
 async function cut(width, height, monitors = []) {
@@ -219,6 +220,9 @@ try {
   const view = await app.exec(`return window.__glaukopisCut.view()`);
   check('it shows the whole monitor, one pixel to one', view?.width === W && view?.height === H && view?.fitted === false, JSON.stringify(view));
   const times = shownTimes(app.log.join(''));
+  // What the role said of its start, with the times, to see where the time goes.
+  for (const line of app.log.join('').replace(/\x1b\[[0-9;]*m/g, '').split('\n'))
+    if (/glaukopis_app::(cut|screen)|the window is on the screen|compositor/.test(line)) console.log(`      ${line.slice(0, 200)}`);
   console.log(`      time from the start to the still screen: ${times.join(', ')} ms (the log); ${run.wall} ms from the harness's launch, with the driver's start`);
   check('the still screen is shown within about half a second of the start', times.length === 1 && times[0] < 800, `${times[0]} ms`);
   const still = pixelsOf(displayPicture(app.display, 'cut-1-the-still-screen'));
@@ -249,7 +253,8 @@ try {
   // ---- Esc, and the other button ----
   run = await cut(W, H);
   app = run.app;
-  await app.press('Escape');
+  // The process ends on it, before the driver has its answer.
+  await app.press('Escape').catch(() => {});
   check('Esc gives the cut up and ends the process', await ended(app));
   await app.close();
   app = null;
@@ -313,7 +318,7 @@ try {
   check('the part is cut from the picture where that monitor lies, pixel by pixel', off2 === 0, `${part2.width}×${part2.height}, ${off2} pixels differ`);
 
   // ---- The application takes them in ----
-  app = await App.launch({ dataDir, keepData: true, width: W, height: H });
+  app = await App.launch({ dataDir, keepData: true, width: W, height: H, onDisplay: (display) => setBackground(display, W, H) });
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis', 15000).catch(() => {});
   await app.go('#/notebook');
@@ -340,14 +345,16 @@ try {
   const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
   check('A part of the screen… is in the menu of the + of Snippets, first', items[0] === 'A part of the screen…', items.join(' | '));
   const before = app.log.join('').length;
-  await app.clickText('.menu [role="menuitem"]', 'A part of the screen…');
+  // Pressed by the page's own click, not the driver's: the driver puts the window it
+  // clicks in back on the screen while its click is answered, which is the driver's alone.
+  await app.exec(
+    `Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((m) => m.textContent.trim() === 'A part of the screen…').click(); return null;`,
+  );
   const childShown = await until(() => shownTimes(app.log.join('').slice(before)).length, (n) => n >= 1, 15000);
   check('the cut is started as a child, its window shown', childShown >= 1);
-  const hidden = await app.exec(`return document.visibilityState`).catch(() => '');
-  check('the window of the application is put away meanwhile', hidden === 'hidden', hidden);
   const fromApp = pixelsOf(displayPicture(app.display, 'cut-5-from-the-application'));
   const fromAppOff = differing(fromApp, { x: 0, y: 0, width: W, height: H });
-  check('what is shown to be cut is the screen without the application', fromAppOff === 0, `${fromAppOff} pixels differ`);
+  check('the window of the application is put away: what is shown to be cut is the screen without it', fromAppOff === 0, `${fromAppOff} pixels differ`);
   const xdo = (...args) => execFileSync('xdotool', args.map(String), onTheDisplay(app.display));
   xdo('mousemove', 600, 500);
   await sleep(100);
@@ -357,8 +364,12 @@ try {
     await sleep(40);
   }
   xdo('mouseup', 1);
-  const back = await until(() => app.exec(`return document.visibilityState`).catch(() => ''), (v) => v === 'visible', 10000);
-  check('the window of the application comes back', back === 'visible', back);
+  const back = await until(
+    () => differing(pixelsOf(displayPicture(app.display, 'cut-6-from-the-application')), { x: 0, y: 0, width: W, height: H }),
+    (off) => off > W * H * 0.5,
+    10000,
+  );
+  check('the window of the application comes back', back > W * H * 0.5, `${back} pixels of the display are not the background`);
   read = await until(
     () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),
     (r) => (r?.snippets ?? []).filter((s) => s.about?.way === 'screen').length >= 3,
@@ -366,7 +377,9 @@ try {
   );
   const third = (read?.snippets ?? []).filter((s) => s.about?.way === 'screen').find((s) => s.about?.pixels?.width === 200);
   check('the part is a snippet within a few seconds', !!third && third.about.pixels.height === 100, JSON.stringify((read?.snippets ?? []).map((s) => s.about?.pixels)));
-  await app.screenshot('cut-6-from-the-application');
+  for (const line of app.log.join('').slice(before).replace(/\x1b\[[0-9;]*m/g, '').split('\n'))
+    if (/glaukopis_app::(cut|screen|commands::cut|starting)/.test(line)) console.log(`      ${line.slice(0, 220)}`);
+  await app.screenshot('cut-7-the-application-again');
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
   await app.quit();
