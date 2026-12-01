@@ -592,9 +592,30 @@ mod tests {
             let truth = truth.and_then(|o| o.hits.into_iter().next());
             let bare = without_numbers(&facts);
             let named = super::super::pdf::from_name(path.file_stem().unwrap().to_str().unwrap());
-            let mut ask = |asking: &Asking| match asking {
-                Asking::Words(w) => lookup::lookup(&client, &Query::Text(w.clone()), Scope::Any),
-                Asking::Page(p) => lookup::by_page(&client, p),
+            let only_none = std::env::var("GLAUKOPIS_TRIAL_ONLY").ok();
+            if only_none.as_deref().is_some_and(|o| !o.split(',').any(|n| name.contains(n))) {
+                continue;
+            }
+            let truth_doi = truth.as_ref().and_then(|t| t.draft.get("doi").map(str::to_owned));
+            let mut ask = |asking: &Asking| {
+                let outcome = match asking {
+                    Asking::Words(w) => lookup::lookup(&client, &Query::Text(w.clone()), Scope::Any),
+                    Asking::Page(p) => lookup::by_page(&client, p),
+                };
+                if let Ok(o) = &outcome {
+                    let at = o.hits.iter().position(|h| h.draft.get("doi").is_some() && h.draft.get("doi").map(str::to_owned) == truth_doi);
+                    println!(
+                        "  ASKED {:?}: {} hits, the truth at {at:?}; first: {:?}",
+                        asking.words().chars().take(90).collect::<String>(),
+                        o.hits.len(),
+                        o.hits.iter().take(3).map(|h| h.draft.get("title").unwrap_or("").chars().take(60).collect::<String>()).collect::<Vec<_>>()
+                    );
+                    if let Some(at) = at {
+                        println!("  PAGE {:?}", bare.first_page.chars().take(400).collect::<String>());
+                        println!("  TRUTH HIT {:?} {:?}", o.hits[at].draft.get("title"), o.hits[at].draft.names.get("author").map(|a| a.iter().map(|p| p.family.clone()).collect::<Vec<_>>()));
+                    }
+                }
+                outcome
             };
             let searched = search_file(&mut ask, Some(&bare), named.as_ref());
             let first = searched.as_ref().and_then(|s| s.hits.first());

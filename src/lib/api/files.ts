@@ -5,7 +5,7 @@ import { listen } from '@tauri-apps/api/event';
 import { t } from '$lib/i18n';
 import { call, inTauri } from './backend';
 import type { Count, Told } from './backend';
-import type { Candidate, Match, Summary } from './library';
+import type { Candidate, Match, Reason, Summary, SummaryLite } from './library';
 
 /** What can be done with a file, by the ending of its name. */
 export type FileKind = 'pdf' | 'picture' | 'document' | 'other';
@@ -115,6 +115,38 @@ export interface Proposal {
   named: Named | null;
   /** What was said in finding out: a number the services do not know, a service that failed, a file that could not be read. */
   notes: string[];
+  /**
+   * What the services describe, searched in words where no number in the
+   * file answered and no work of the library is certain (record 0156): new
+   * references, the nearest first, at most five; empty where it was not
+   * searched. A work of the library that a hit is stands among `matches`.
+   */
+  found: Described[];
+  /** The words sent in that search, where it was made. */
+  searched: string | null;
+  /** What was read of the file: of a PDF, what it says of itself; else what its name says. */
+  read: FileRead | null;
+}
+
+/** A work the services describe, proposed as a new reference for a file (record 0156). */
+export interface Described {
+  /** What the reference is made of: its `files` name the file in the store. */
+  candidate: Candidate;
+  summary: SummaryLite;
+  /** The service that described it. */
+  source: string;
+  /** `'searched'` where the file's own words found it and the file bears it out; `'words'` where the writer's words did. */
+  reasons: Reason[];
+}
+
+/** What was read of a file, as the writer is shown it. */
+export interface FileRead {
+  /** Empty where neither the metadata nor the name says one. */
+  title: string;
+  people: string[];
+  year: number | null;
+  /** The number printed in it, with its kind: `DOI 10.1086/599247`. */
+  number: string | null;
 }
 
 export const filesList = () => call<FilesListing>('files_list');
@@ -203,8 +235,18 @@ export const filesTakeIn = (
  * comes as `onFilesProgress`, and `filesStop` stops it: what was found out
  * before is given, and the files not finished are left out.
  */
-export const filesIdentify = (hashes: string[], ask = true, ticket?: string) =>
-  call<Proposal[]>('files_identify', { hashes, ask, ticket });
+export const filesIdentify = (hashes: string[], ask = true, ticket?: string, words = false) =>
+  call<Proposal[]>('files_identify', { hashes, ask, ticket, words });
+/**
+ * Finds the reference of one file (record 0156): as `filesIdentify` finds
+ * it out, and where no number answered and no work of the library is
+ * certain, searched for at the services by the file's own words, what the
+ * file bears out kept. With `words`, those are searched for as typed, and
+ * what they find is kept as it is. Stopped by `filesStop` with the ticket:
+ * it then fails with the kind `stopped`.
+ */
+export const fileFindReference = (hash: string, words: string | null, ticket?: string) =>
+  call<Proposal>('file_find_reference', { hash, words, ticket });
 /** Stops the work on files with this ticket: taking in, finding out, exporting. */
 export const filesStop = (ticket: string) => call<void>('files_stop', { ticket });
 

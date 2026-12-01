@@ -141,6 +141,45 @@ fn what_is_sent_is_what_the_interface_declares() {
         },
     )];
     assert!(!proposals[0].matches.is_empty() && proposals[0].lookup.is_some());
+    // And one searched for in words (record 0156): what was read of it, and a work the services describe.
+    let mut proposals = proposals;
+    let mut searched = glaukopis_core::import::proposals::propose(
+        library.entries(),
+        library.duplicates_index(),
+        glaukopis_core::import::proposals::Known {
+            hash: taken_in.files[0].hash.clone(),
+            name: "scan0001.pdf".into(),
+            facts: Some(glaukopis_core::import::pdf::PdfFacts {
+                doi: Some("10.1000/unknown".into()),
+                title: Some("The Rise of the Greek Epic".into()),
+                authors: vec!["M. L. West".into()],
+                year: Some(1988),
+                pages: 22,
+                has_text: true,
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+    );
+    glaukopis_core::import::searched::propose_searched(
+        &mut searched,
+        library.entries(),
+        library.duplicates_index(),
+        glaukopis_core::import::searched::Searched {
+            words: "Rise Greek Epic West 1988".into(),
+            typed: false,
+            hits: vec![glaukopis_core::lookup::Hit {
+                draft: plan.items[1].candidate.draft.clone(),
+                source: "Crossref".into(),
+                url: None,
+                remarks: Vec::new(),
+            }],
+            failures: Vec::new(),
+        },
+        &tmp.path().join("scan0001.pdf"),
+    );
+    assert!(!searched.found.is_empty() && searched.read.as_ref().is_some_and(|r| r.number.is_some()));
+    proposals.push(searched);
     let groups = glaukopis_core::duplicates::find_groups(library.entries());
     assert!(!groups.is_empty() && again.id != work.id);
 

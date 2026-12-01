@@ -510,3 +510,30 @@ files-smaller-left = { $count ->
 }
 files-smaller-nothing = Nothing in “{ $name }” could be made smaller
 files-smaller-failed = “{ $name }” could not be made smaller
+
+## The reference of one file, and the services searched by title (record 0156).
+
+files-find = Find its reference…
+files-find-title = The reference of “{ $name }”
+files-find-finding = Finding the reference…
+files-find-read = Read in the file
+files-find-read-title = Title
+files-find-read-people = People
+files-find-read-year = Year
+files-find-read-number = Number
+files-find-read-nothing = Nothing could be read in it.
+files-find-proposals = Proposals
+files-find-words = Search for
+files-find-search = Search
+files-find-stop = Stop
+files-find-this = This one
+files-find-other = Another reference…
+files-find-new = New reference
+files-find-given = Given to { $reference }
+files-find-failed = The reference could not be found
+files-find-give-failed = The file could not be given to the reference
+files-proposed-searched = A new reference · from { $source }, by its title
+files-proposed-words = A new reference · from { $source }, by the words searched
+files-proposed-sent = Searched for: { $words }
+files-going-search-titles = Search by title where no number is found
+files-going-searching = Searching by title…

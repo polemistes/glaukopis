@@ -55,6 +55,7 @@
   import FolderTree from './FolderTree.svelte';
   import ReferenceChooser from './ReferenceChooser.svelte';
   import UnassignedBar from './UnassignedBar.svelte';
+  import FindReferenceDialog from './FindReferenceDialog.svelte';
   import GoThroughDialog from './GoThroughDialog.svelte';
   import { columns } from '$lib/library/columns.svelte';
   import Divider from '$lib/ui/Divider.svelte';
@@ -70,6 +71,7 @@
     fileMatches,
     files,
     filesUi,
+    findReference,
     goThrough,
     moveFiles,
     nameByReference,
@@ -270,11 +272,14 @@
   function fileItems(chosen: FileView[]): MenuItem[] {
     const one = chosen.length === 1 ? chosen[0] : null;
     const hashes = chosen.map((f) => f.hash);
-    const goingThrough: MenuItem = {
-      label: t('files-go-through-chosen', { count: chosen.length }),
-      icon: ListChecks,
-      action: () => goThrough(hashes),
-    };
+    // One file has its reference found as one file (record 0156); several are gone through.
+    const goingThrough: MenuItem = one
+      ? { label: t('files-find'), icon: ListChecks, action: () => findReference(one.hash) }
+      : {
+          label: t('files-go-through-chosen', { count: chosen.length }),
+          icon: ListChecks,
+          action: () => goThrough(hashes),
+        };
     const moving: MenuItem = {
       kind: 'submenu',
       label: t('files-move-to'),
@@ -790,6 +795,12 @@
     onpick={(id) => void assign(chosen, id)}
     onclose={() => (choosing = null)}
   />
+{/if}
+
+{#if filesUi.finding}
+  {#key filesUi.finding}
+    <FindReferenceDialog hash={filesUi.finding} onclose={() => (filesUi.finding = null)} />
+  {/key}
 {/if}
 
 {#if filesUi.going}

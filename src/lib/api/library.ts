@@ -95,6 +95,10 @@ export type Reason =
   | 'first-page'
   /** The folder it stands in is named as files are, with a year, and says it. */
   | 'folder'
+  /** Found by the services, searched by the file's own words, and borne out by the file (record 0156). */
+  | 'searched'
+  /** Found by the services, searched by the words the writer typed. */
+  | 'words'
   | { alike: { title: Agreement; author: Agreement; year: Agreement } };
 
 export interface SummaryLite {
