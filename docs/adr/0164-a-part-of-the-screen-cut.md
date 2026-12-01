@@ -31,8 +31,8 @@ Date: 2026-12-01. Status: built the same day; stage 2 of `docs/plans/a-part-of-t
 
 ## What was found in building it
 
-- **Time to the still screen** (Xvfb, 1920×1080, one monitor, a debug build): see the plan's stage 2, *Found*.
-- **A window over each monitor** on X11: placed and sized as the monitor, with no window manager (Xvfb) as with one.
+- **Time to the still screen** (Xvfb, 1920×1080, one monitor, a build for trying): under half a second from the start of the process; the numbers are in the plan, under stage 2, *Built*.
+- **A window over each monitor** on X11: placed and sized as its monitor, with no window manager (Xvfb), exactly over each of two monitors of RandR.
 
 ## Untried
 

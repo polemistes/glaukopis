@@ -542,7 +542,13 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
     let keep = state.snippet_images();
     let image = match picture {
         Some(bytes) => {
-            let name = if collected.name.trim().is_empty() { PICTURE_NAME } else { collected.name.as_str() };
+            // A part of the screen is named by its one file.
+            let held = collected.files.first().filter(|_| collected.kind == inbox::Kind::Screen);
+            let name = match held {
+                Some(file) if !file.name.trim().is_empty() => file.name.as_str(),
+                _ if collected.name.trim().is_empty() => PICTURE_NAME,
+                _ => collected.name.as_str(),
+            };
             let mut library = state.library();
             let file = library.notebook_take_image_as(name, &bytes, keep)?;
             let shown = shown(&mut library, &file.hash, keep);
