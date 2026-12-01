@@ -250,6 +250,8 @@ editor-note-placeholder = The text of the note
 editor-words-kind = Words kind
 editor-words-kind-now = Words kind: { $kind }
 editor-marks = Marks
+# The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
+editor-more = More
 editor-marks-shown = Marks of whitespace
 editor-breaks = Breaks and whitespace
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.

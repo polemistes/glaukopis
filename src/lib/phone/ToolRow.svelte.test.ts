@@ -22,6 +22,10 @@ const { editorUi } = await import('$lib/editor/ui.svelte');
 const { closeMenu, menuState } = await import('$lib/ui/menu.svelte');
 const { default: MenuHost } = await import('$lib/ui/MenuHost.svelte');
 const { default: ToolRow } = await import('./ToolRow.svelte');
+// The row's own rules, as they are written.
+const { default: writingTools } = (await import('$lib/editor/WritingTools.svelte?raw')) as {
+  default: string;
+};
 
 let done = () => {};
 afterEach(() => {
@@ -113,56 +117,158 @@ const menuItems = () =>
 const plate = () => new File([new Uint8Array([1, 2, 3])], 'plate.png', { type: 'image/png' });
 const paper = () => new File([new Uint8Array([4, 5])], 'paper.pdf', { type: 'application/pdf' });
 
+/** The menus open, the first opened first: a submenu is a menu of its own. */
+const menus = () => [...document.querySelectorAll<HTMLElement>('.menu')];
+/** The words of the items of a menu. */
+const itemsOf = (menu: HTMLElement) =>
+  [...menu.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')].map((i) =>
+    i.textContent!.trim(),
+  );
+/** Presses the item of a menu that begins with these words. */
+function pressItem(menu: HTMLElement, words: string) {
+  const item = [...menu.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')].find((i) =>
+    i.textContent?.trim().startsWith(words),
+  );
+  if (!item) throw new Error(`no ${words} in ${itemsOf(menu).join(' | ')}`);
+  item.click();
+  flushSync();
+}
+
+/** The marks on the words of a text, by the words they are on. */
+function marked(view: InstanceType<typeof EditorView>, mark: string): string {
+  let words = '';
+  view.state.doc.descendants((n) => {
+    if (n.marks.some((m) => m.type.name === mark)) words += n.text!;
+  });
+  return words;
+}
+
 describe('the row of tools over the keyboard', () => {
-  it('is the one row of every text, for a finger in little room, with the two of the phone at its end', () => {
+  it('is the one row of every text, for a finger in little room: the kinds, Bold, Italic, Undo, Redo, More, and the two of the phone at its end', () => {
     const { target } = setUp();
     const row = target.querySelector<HTMLElement>('[role="toolbar"]')!;
     expect(row.classList.contains('finger')).toBe(true);
     expect(row.classList.contains('narrow')).toBe(true);
-    for (const tool of [
-      '[data-paragraph-kind]',
+    // Every control of the row, in its order: nothing else stands in it.
+    const controls = [...row.querySelectorAll<HTMLElement>('button, input, select')].map(
+      (b) =>
+        b.dataset.phoneTool ??
+        b.dataset.mark ??
+        (b.hasAttribute('data-paragraph-kind') ? 'kinds' : null) ??
+        (b.hasAttribute('data-more') ? 'more' : null) ??
+        b.outerHTML,
+    );
+    expect(controls).toEqual([
+      'kinds',
+      'strong',
+      'em',
+      'undo',
+      'redo',
+      'more',
+      'file',
+      'photograph',
+    ]);
+    const tools = [...row.querySelectorAll<HTMLElement>('[data-phone-tool]')];
+    expect(tools[2].getAttribute('aria-label')).toBe('Picture');
+    expect(tools[3].getAttribute('aria-label')).toBe('Photograph');
+    expect(row.querySelector('[data-more]')!.getAttribute('aria-label')).toBe('More');
+    // The phone writes no settings of writing and checks no spelling; the other menus are under More.
+    for (const not of [
+      '[data-whitespace]',
       '[data-words-kind]',
       '[data-marks]',
       '[data-highlight]',
       '[data-insert]',
     ])
-      expect(row.querySelector(tool), tool).toBeTruthy();
-    const tools = [...row.querySelectorAll<HTMLElement>('[data-phone-tool]')];
-    expect(tools.map((b) => b.dataset.phoneTool)).toEqual(['undo', 'redo', 'file', 'photograph']);
-    expect(tools[2].getAttribute('aria-label')).toBe('Picture');
-    expect(tools[3].getAttribute('aria-label')).toBe('Photograph');
-    // The phone writes no settings of writing and checks no spelling.
-    expect(row.querySelector('[data-whitespace]')).toBeNull();
+      expect(row.querySelector(not), not).toBeNull();
+  });
+
+  it('never scrolls sideways, nor anything of the row', () => {
+    // The rules of the row as written: nothing in them scrolls, and the row for a finger is one line.
+    expect(writingTools).not.toMatch(/overflow-x/);
+    expect(writingTools).toMatch(/\.finger \{\s*flex-wrap: nowrap;\s*\}/);
   });
 
   it('has the tools of the text there to be pressed only while the text has the cursor', () => {
     const { target } = setUp();
-    const marks = () => target.querySelector<HTMLButtonElement>('[data-marks]')!;
-    expect(marks().disabled).toBe(true);
+    const bold = () => target.querySelector<HTMLButtonElement>('[data-mark="strong"]')!;
+    const more = () => target.querySelector<HTMLButtonElement>('[data-more]')!;
+    expect(bold().disabled).toBe(true);
+    expect(more().disabled).toBe(true);
     const view = written('Bold');
-    expect(marks().disabled).toBe(false);
+    expect(bold().disabled).toBe(false);
+    expect(more().disabled).toBe(false);
     view.destroy();
   });
 
-  it('makes words bold from its menu, which leaves the focus where it is', () => {
+  it('makes words bold and italic at one press each, keeping the cursor, and shows that they are', () => {
     const { target } = setUp();
     const view = written('Bold');
-    target.querySelector<HTMLButtonElement>('[data-marks]')!.click();
+    const bold = target.querySelector<HTMLButtonElement>('[data-mark="strong"]')!;
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    bold.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    bold.click();
+    flushSync();
+    expect(marked(view, 'strong')).toBe('Bold');
+    expect(menuState.current).toBeNull();
+    // The row knows the marks as the editor tells them.
+    editorUi.selection = { ...editorUi.selection!, marks: { strong: true } };
+    flushSync();
+    expect(bold.classList.contains('on')).toBe(true);
+    expect(bold.getAttribute('aria-pressed')).toBe('true');
+    target.querySelector<HTMLButtonElement>('[data-mark="em"]')!.click();
+    flushSync();
+    expect(marked(view, 'em')).toBe('Bold');
+    view.destroy();
+  });
+
+  it('has under More the words kind, the marks, the colours of the highlight and Insert, each opened by a press, leaving the focus where it is', () => {
+    const { target } = setUp();
+    const view = written('Under');
+    target.querySelector<HTMLButtonElement>('[data-more]')!.click();
     flushSync();
     expect(menuState.current?.keepFocus).toBe(true);
-    const menu = document.querySelector<HTMLElement>('.menu')!;
+    const [more] = menus();
+    expect(itemsOf(more)).toEqual(['Words kind', 'Marks', 'Highlight colour', 'Insert']);
     const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    menu.querySelector('[role="menuitem"]')!.dispatchEvent(down);
+    more.querySelector('[role="menuitem"]')!.dispatchEvent(down);
     expect(down.defaultPrevented).toBe(true);
-    [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-      .find((item) => item.textContent?.trim().startsWith('Bold'))!
-      .click();
-    flushSync();
-    let bold = '';
-    view.state.doc.descendants((n) => {
-      if (n.marks.some((m) => m.type.name === 'strong')) bold = n.text!;
-    });
-    expect(bold).toBe('Bold');
+    // A press opens the submenu at once, not only a pointer resting on it.
+    pressItem(more, 'Marks');
+    expect(menus()).toHaveLength(2);
+    const marks = menus()[1];
+    const words = itemsOf(marks);
+    expect(words.some((i) => i.startsWith('Underlined'))).toBe(true);
+    expect(words.some((i) => i.startsWith('Highlight'))).toBe(true);
+    for (const not of ['Bold', 'Italic'])
+      expect(
+        words.some((i) => i.startsWith(not)),
+        not,
+      ).toBe(false);
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    marks.querySelector('[role="menuitem"]')!.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+    pressItem(marks, 'Underlined');
+    expect(marked(view, 'underline')).toBe('Under');
+    expect(menuState.current).toBeNull();
+    // The others, each with what its own menu holds elsewhere.
+    for (const [submenu, holds] of [
+      ['Words kind', 'Foreign words'],
+      ['Highlight colour', 'None'],
+      ['Insert', 'Rich text'],
+    ]) {
+      target.querySelector<HTMLButtonElement>('[data-more]')!.click();
+      flushSync();
+      pressItem(menus()[0], submenu);
+      expect(menus(), submenu).toHaveLength(2);
+      expect(
+        itemsOf(menus()[1]).some((i) => i.startsWith(holds)),
+        `${submenu}: ${holds}`,
+      ).toBe(true);
+      closeMenu();
+      flushSync();
+    }
     view.destroy();
   });
 
@@ -183,11 +289,15 @@ describe('the row of tools over the keyboard', () => {
   it('offers no picture in Insert, the phone having its own at the end', () => {
     const { target } = setUp();
     const view = written('Words');
-    target.querySelector<HTMLButtonElement>('[data-insert]')!.click();
+    target.querySelector<HTMLButtonElement>('[data-more]')!.click();
     flushSync();
-    const items = menuItems();
+    pressItem(menus()[0], 'Insert');
+    const insert = menus()[1];
+    const items = itemsOf(insert);
     expect(items.some((i) => i.startsWith('Image'))).toBe(false);
     expect(items.some((i) => i.startsWith('Rich text'))).toBe(true);
+    // What leads a submenu is an item, not a line.
+    expect(insert.firstElementChild?.getAttribute('role')).toBe('menuitem');
     view.destroy();
   });
 

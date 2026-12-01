@@ -484,11 +484,9 @@ try {
     /\*Iliad\* 1 has it/.test(await written()),
     await written(),
   );
-  await app.click('.pane-bar [data-marks]');
-  await app.clickText('.menu [role="menuitem"]', 'Italic');
+  await app.click('.pane-bar [data-mark="em"]');
   await app.keys('kleos');
-  await app.click('.pane-bar [data-marks]');
-  await app.clickText('.menu [role="menuitem"]', 'Italic');
+  await app.click('.pane-bar [data-mark="em"]');
   await app.keys(' is what is at stake.');
   check(
     'the tools set what is typed next',

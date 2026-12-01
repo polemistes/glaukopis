@@ -121,14 +121,14 @@ export function closeMenu() {
   menuState.close();
 }
 
-/** Removes separators that lead, trail or repeat, so callers can build lists freely. */
+/** Removes separators that lead, trail or repeat, in submenus too, so callers can build lists freely. */
 function tidy(items: MenuItem[]): MenuItem[] {
   const out: MenuItem[] = [];
   for (const item of items) {
     if (item.kind === 'separator') {
       if (out.length === 0 || out[out.length - 1].kind === 'separator') continue;
     }
-    out.push(item);
+    out.push(item.kind === 'submenu' ? { ...item, items: tidy(item.items) } : item);
   }
   while (out.length && out[out.length - 1].kind === 'separator') out.pop();
   return out;

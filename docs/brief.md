@@ -2886,3 +2886,13 @@ of a part of the screen tried first; *folder* and *mappe* for a box, with
 The plan is
 `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, five
 stages, with the answers written into them. Nothing is built.
+
+Of the one row of tools, as built that day (bold and italic under *Marks*,
+and the row over a phone's keyboard moved sideways where it did not fit):
+
+> Is there any reason for bold and italics to need two presses? I would not like the buttons to scroll. Consider whether two rows or a menu is a better solution.
+
+- **Bold and italic are one press in every place a text is written in.**
+- **The row never scrolls.** Where it has too little room, what is used
+  least stands in a menu, *More*, not in a second row: a second row over a
+  phone's keyboard takes room from the text for good.

@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * The tools for writing, where they can be seen: in a side's bar and in
-   * the box of an element (ADR 0064). Three menus, Paragraph kind, Words
-   * kind and Marks, the first two naming the kind the cursor is in; what
+   * the box of an element (ADR 0064). The menus Paragraph kind and Words
+   * kind, naming the kind the cursor is in; Bold and Italic, a press each;
+   * the menu Marks, with the other marks, and the highlighter; what
    * stands between them and the rest, where the bar gives it (undo and
    * redo); spelling and the marks of whitespace; and Insert, which holds
    * citing, notes, comments and what stands in the text and is not text.
@@ -21,7 +22,11 @@
    * is told what it stands in: how much room it has, a finger or a pointer,
    * whether the place may change the settings, and what the place adds at
    * its end; what the text can hold, the place's holder says (`cites`,
-   * `tablesAndFormulas`), and Insert offers that alone.
+   * `tablesAndFormulas`), and Insert offers that alone. For a finger the row
+   * never scrolls and never takes a second line: the menu of paragraph
+   * kinds, Bold, Italic, what the place puts between, More, and what the
+   * place adds at its end; More holds the other menus, each as a submenu
+   * (the addendum of 2026-12-01 to record 0163).
    */
   import type { Snippet } from 'svelte';
   import ALargeSmall from '@lucide/svelte/icons/a-large-small';
@@ -34,6 +39,7 @@
   import Columns2 from '@lucide/svelte/icons/columns-2';
   import Columns3 from '@lucide/svelte/icons/columns-3';
   import Drama from '@lucide/svelte/icons/drama';
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileMinus from '@lucide/svelte/icons/file-minus';
   import Globe from '@lucide/svelte/icons/globe';
   import Highlighter from '@lucide/svelte/icons/highlighter';
@@ -135,9 +141,12 @@
     /** Little room, as in a small window or on a phone: the two menus of kinds show the icon of the kind, not its name. */
     narrow?: boolean;
     /**
-     * Pressed by a finger, as on a phone: the buttons are larger, the row is
-     * one line, scrolled sideways where it does not fit, and a menu opened
-     * from it leaves the cursor in the text and the keyboard up.
+     * Pressed by a finger, as on a phone: the buttons are larger and the
+     * row is one line that never scrolls, whole within a phone 360 pixels
+     * wide: the menu of paragraph kinds, Bold, Italic, what the place puts
+     * between, More with the other menus in it, and what the place adds at
+     * its end; the menus of kinds are their icon, as in little room. A menu
+     * opened from it leaves the cursor in the text and the keyboard up.
      */
     finger?: boolean;
     /**
@@ -166,6 +175,8 @@
 
   /** How large the icons are: larger for a finger. */
   const size = $derived(finger ? 20 : 15);
+  /** Whether the menus of kinds are their icon: in little room, and always for a finger. */
+  const little = $derived(narrow || finger);
 
   /** Opens a menu of the row under its button; by a finger, the focus stays in the text. */
   function open(event: MouseEvent, items: MenuItem[]) {
@@ -209,10 +220,17 @@
   /** The language of the passage at the cursor, or the first in what is selected, where it has one of its own. */
   const passageLanguage = $derived(s ? languageOf(s.view.state) : null);
 
-  /** The marks, in the order of their menu, each with its icon and its key. */
+  /**
+   * Bold and italic, the marks most used: a button each in the row, a press
+   * each, in every place (the addendum of 2026-12-01 to record 0163).
+   */
+  const BUTTON_MARKS = [
+    { name: 'strong', label: () => t('editor-bold'), icon: Bold, key: 'writing-bold' },
+    { name: 'em', label: () => t('editor-italic'), icon: Italic, key: 'writing-italic' },
+  ] as const;
+
+  /** The other marks, in the order of their menu, each with its icon and its key. */
   const MARKS = [
-    { name: 'em', label: () => t('editor-italic'), icon: Italic, key: keysFor('writing-italic') },
-    { name: 'strong', label: () => t('editor-bold'), icon: Bold, key: keysFor('writing-bold') },
     {
       name: 'smallcaps',
       label: () => t('editor-small-capitals'),
@@ -245,7 +263,7 @@
     },
     { name: 'code', label: () => t('editor-code-words'), icon: Code, key: undefined },
   ] as const;
-  /** Whether what is selected has any of the marks. */
+  /** Whether what is selected has any of the marks of the menu Marks: bold and italic have their own buttons. */
   const marked = $derived(!!s && MARKS.some((m) => s.marks[m.name]));
 
   /** The element whose text has the cursor, or, where none has it, the one in view: its document sets the tools. */
@@ -338,15 +356,13 @@
    * and not what only a document has; an image from a file only where its
    * text keeps pictures, which a text snippet does not.
    */
-  function insert(event: MouseEvent) {
-    const view = s?.view;
-    if (!view) return;
+  function insertItems(view: EditorView): MenuItem[] {
     const hooks = hooksOf.get(view);
     const ofDocuments = (items: MenuItem[]): MenuItem[] => (project ? items : []);
     // Not where the text holds none, as a snippet of the window of a snippet or of the phone does not.
     const ofFormal = (items: MenuItem[]): MenuItem[] =>
       hooks?.tablesAndFormulas === false ? [] : items;
-    open(event, [
+    return [
       // Not where the text cites nothing.
       ...(hooks?.cite
         ? [
@@ -464,14 +480,19 @@
         disabled: !body || !insertBox(view.state),
         action: () => putBox(view),
       },
-    ]);
+    ];
   }
 
-  /** The marks: a look chosen by hand, on any run of letters. Those a name cannot have are disabled in a name. */
-  function marks(event: MouseEvent) {
+  function insert(event: MouseEvent) {
     const view = s?.view;
-    const on = s?.marks;
-    if (!view || !on) return;
+    if (view) open(event, insertItems(view));
+  }
+
+  /**
+   * The marks but bold and italic, which are buttons: a look chosen by hand,
+   * on any run of letters. Those a name cannot have are disabled in a name.
+   */
+  function marksItems(view: EditorView, on: Record<string, boolean>): MenuItem[] {
     const schema = view.state.schema;
     // The highlight, turned on in the colour last chosen and off, as the marks above are (ADR 0116); its colours are beside the menu.
     const highlight: MenuItem[] = schema.marks.ground
@@ -485,7 +506,7 @@
           },
         ]
       : [];
-    open(event, [
+    return [
       ...MARKS.map((m): MenuItem => ({
         label: m.label(),
         icon: m.icon,
@@ -495,7 +516,11 @@
         action: () => run(toggle(m.name), view),
       })),
       ...highlight,
-    ]);
+    ];
+  }
+
+  function marks(event: MouseEvent) {
+    if (s) open(event, marksItems(s.view, s.marks));
   }
 
   /** The colours of the highlight, for the words selected. */
@@ -504,6 +529,52 @@
     if (!view) return;
     groundsOpenedIn(view);
     open(event, groundItems(view));
+  }
+
+  /** Whether a mark of a button can be put where the cursor is: not where the text has no such mark. */
+  function markable(name: string): boolean {
+    return !!s && !!s.view.state.schema.marks[name];
+  }
+
+  /**
+   * For a finger, what the row has no room for: the menus of the words kind,
+   * the marks, the colours of the highlight and Insert, each a submenu that
+   * holds what its own menu holds elsewhere, and opens at a press.
+   */
+  function more(event: MouseEvent) {
+    if (!s) return;
+    const view = s.view;
+    const name = s.kind === 'title';
+    groundsOpenedIn(view);
+    open(event, [
+      {
+        kind: 'submenu',
+        label: t('editor-words-kind'),
+        icon: WholeWord,
+        disabled: name,
+        items: wordsItems(view),
+      },
+      {
+        kind: 'submenu',
+        label: t('editor-marks'),
+        icon: Underline,
+        items: marksItems(view, s.marks),
+      },
+      {
+        kind: 'submenu',
+        label: t('editor-highlight-colour'),
+        icon: Highlighter,
+        disabled: name,
+        items: groundItems(view),
+      },
+      {
+        kind: 'submenu',
+        label: t('editor-insert'),
+        icon: Plus,
+        disabled: name,
+        items: insertItems(view),
+      },
+    ]);
   }
   /** The ground of what is selected, for the button to show: a colour, none, or several. */
   const ground = $derived(s && s.kind !== 'title' ? groundAt(s.view.state) : null);
@@ -670,9 +741,7 @@
    * the catalogue, the writer's own; then the language of the passage, which
    * is no kind but is said of words as well; then the making of a kind.
    */
-  function wordsKind(event: MouseEvent) {
-    const view = s?.view;
-    if (!view) return;
+  function wordsItems(view: EditorView): MenuItem[] {
     const ofWords = (id: string): MenuItem => ({
       label: nameOf(id),
       hint: specOf(id)?.hint(),
@@ -706,7 +775,7 @@
         other: () => (asking = { view, tag: passageLanguage }),
       }),
     };
-    open(event, [
+    return [
       foreign,
       // The kinds of words, then a speaker and a direction within a line.
       // The highlight that was a kind of words is a mark with a colour now (ADR 0116).
@@ -726,7 +795,12 @@
             ...changeOwn(ownWords, 'words'),
           ]
         : []),
-    ]);
+    ];
+  }
+
+  function wordsKind(event: MouseEvent) {
+    const view = s?.view;
+    if (view) open(event, wordsItems(view));
   }
 </script>
 
@@ -734,7 +808,7 @@
 <div
   class="tools"
   class:idle={!s}
-  class:narrow
+  class:narrow={little}
   class:finger
   role="toolbar"
   aria-label={t('editor-writing')}
@@ -748,14 +822,14 @@
     data-paragraph-kind
     aria-label={t('editor-paragraph-kind-now', { kind: kindLabel })}
     use:tooltip={{
-      text: narrow
+      text: little
         ? t('editor-paragraph-kind-now', { kind: kindLabel })
         : t('editor-paragraph-kind'),
       side: 'bottom',
     }}
     onclick={kinds}
   >
-    {#if narrow}
+    {#if little}
       {@const Icon = mixed ? Pilcrow : iconOf(kind)}
       <Icon {size} />
     {:else}
@@ -763,63 +837,87 @@
     {/if}
     <ChevronDown size={13} />
   </button>
-  <button
-    type="button"
-    class="kind"
-    class:on={!!wordKind}
-    disabled={!s || s.kind === 'title'}
-    data-words-kind
-    aria-label={wordKind
-      ? t('editor-words-kind-now', { kind: wordsLabel })
-      : t('editor-words-kind')}
-    use:tooltip={{ text: narrow ? wordsLabel : t('editor-words-kind'), side: 'bottom' }}
-    onclick={wordsKind}
-  >
-    {#if narrow}
-      {@const Icon = wordKind ? iconOf(wordKind.name) : WholeWord}
-      <Icon {size} />
-    {:else}
-      <span class="truncate">{wordsLabel}</span>
-    {/if}
-    <ChevronDown size={13} />
-  </button>
-  <button
-    type="button"
-    class="opens"
-    class:on={marked}
-    disabled={!s}
-    data-marks
-    aria-haspopup="menu"
-    aria-label={t('editor-marks')}
-    use:tooltip={{ text: t('editor-marks'), side: 'bottom' }}
-    onclick={marks}
-  >
-    <Italic {size} />
-    <ChevronDown size={12} />
-  </button>
-  <!-- The highlight: the colour behind the words selected (ADR 0116). -->
-  <button
-    type="button"
-    class="opens"
-    class:on={typeof ground === 'string'}
-    disabled={!s || s.kind === 'title'}
-    data-highlight
-    data-ground={typeof ground === 'string' ? ground : ''}
-    aria-haspopup="menu"
-    aria-label={t('editor-highlight-colour')}
-    use:tooltip={{ text: t('editor-highlight-colour'), side: 'bottom' }}
-    onclick={grounds}
-  >
-    <span class="ground">
-      <Highlighter {size} />
-      <span
-        class="swatch"
-        class:none={typeof ground !== 'string'}
-        style:background={typeof ground === 'string' ? ground : 'transparent'}
-      ></span>
-    </span>
-    <ChevronDown size={12} />
-  </button>
+  {#if !finger}
+    <button
+      type="button"
+      class="kind"
+      class:on={!!wordKind}
+      disabled={!s || s.kind === 'title'}
+      data-words-kind
+      aria-label={wordKind
+        ? t('editor-words-kind-now', { kind: wordsLabel })
+        : t('editor-words-kind')}
+      use:tooltip={{ text: little ? wordsLabel : t('editor-words-kind'), side: 'bottom' }}
+      onclick={wordsKind}
+    >
+      {#if little}
+        {@const Icon = wordKind ? iconOf(wordKind.name) : WholeWord}
+        <Icon {size} />
+      {:else}
+        <span class="truncate">{wordsLabel}</span>
+      {/if}
+      <ChevronDown size={13} />
+    </button>
+  {/if}
+  <!-- Bold and italic, a press each (the addendum of 2026-12-01 to record 0163); with their keys, where the place has keys. -->
+  {#each BUTTON_MARKS as m (m.name)}
+    {@const on = !!s?.marks[m.name]}
+    <button
+      type="button"
+      class:on
+      disabled={!markable(m.name)}
+      data-mark={m.name}
+      aria-pressed={on}
+      aria-label={m.label()}
+      use:tooltip={{
+        text: m.label(),
+        shortcut: finger ? undefined : keysFor(m.key),
+        side: 'bottom',
+      }}
+      onclick={() => run(toggle(m.name))}
+    >
+      <m.icon {size} />
+    </button>
+  {/each}
+  {#if !finger}
+    <button
+      type="button"
+      class="opens"
+      class:on={marked}
+      disabled={!s}
+      data-marks
+      aria-haspopup="menu"
+      aria-label={t('editor-marks')}
+      use:tooltip={{ text: t('editor-marks'), side: 'bottom' }}
+      onclick={marks}
+    >
+      <Underline {size} />
+      <ChevronDown size={12} />
+    </button>
+    <!-- The highlight: the colour behind the words selected (ADR 0116). -->
+    <button
+      type="button"
+      class="opens"
+      class:on={typeof ground === 'string'}
+      disabled={!s || s.kind === 'title'}
+      data-highlight
+      data-ground={typeof ground === 'string' ? ground : ''}
+      aria-haspopup="menu"
+      aria-label={t('editor-highlight-colour')}
+      use:tooltip={{ text: t('editor-highlight-colour'), side: 'bottom' }}
+      onclick={grounds}
+    >
+      <span class="ground">
+        <Highlighter {size} />
+        <span
+          class="swatch"
+          class:none={typeof ground !== 'string'}
+          style:background={typeof ground === 'string' ? ground : 'transparent'}
+        ></span>
+      </span>
+      <ChevronDown size={12} />
+    </button>
+  {/if}
 
   {#if middle}
     <span class="rule" role="separator"></span>
@@ -864,19 +962,34 @@
 
   <span class="rule" role="separator"></span>
 
-  <button
-    type="button"
-    class="opens"
-    disabled={!s || s.kind === 'title'}
-    data-insert
-    aria-haspopup="menu"
-    aria-label={t('editor-insert')}
-    use:tooltip={{ text: t('editor-insert'), side: 'bottom' }}
-    onclick={insert}
-  >
-    <Plus {size} />
-    <ChevronDown size={12} />
-  </button>
+  {#if finger}
+    <!-- For a finger, the menus the row has no room for, each a submenu: so the row is whole and never scrolls. -->
+    <button
+      type="button"
+      disabled={!s}
+      data-more
+      aria-haspopup="menu"
+      aria-label={t('editor-more')}
+      use:tooltip={{ text: t('editor-more'), side: 'bottom' }}
+      onclick={more}
+    >
+      <Ellipsis {size} />
+    </button>
+  {:else}
+    <button
+      type="button"
+      class="opens"
+      disabled={!s || s.kind === 'title'}
+      data-insert
+      aria-haspopup="menu"
+      aria-label={t('editor-insert')}
+      use:tooltip={{ text: t('editor-insert'), side: 'bottom' }}
+      onclick={insert}
+    >
+      <Plus {size} />
+      <ChevronDown size={12} />
+    </button>
+  {/if}
 
   {#if end}
     {@render end()}
@@ -978,16 +1091,22 @@
     gap: 1px;
     padding: 0 3px 0 5px;
   }
-  /* For a finger: buttons a finger meets, in one line over the keyboard, scrolled sideways where they do not fit. */
+  /*
+   * For a finger: buttons a finger meets, in one line over the keyboard that
+   * never scrolls. Eight of 40 pixels, with the gaps, the two plain gaps
+   * between the groups and the padding of the phone's row, come to 354: whole
+   * on a phone 360 pixels wide. What has no room is under More.
+   */
   .finger {
     flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .finger button {
     flex: none;
     min-width: 40px;
     height: 40px;
+  }
+  .finger .kind {
+    padding: 0 2px 0 4px;
   }
   .rule {
     flex: none;
@@ -995,5 +1114,11 @@
     height: 16px;
     margin: 0 4px;
     background: var(--line);
+  }
+  /* Between the groups of a finger's row a plain gap, not a line: the room is the buttons'. */
+  .finger .rule {
+    width: 2px;
+    margin: 0;
+    background: none;
   }
 </style>

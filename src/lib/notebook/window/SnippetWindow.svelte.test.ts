@@ -138,11 +138,21 @@ describe('the window of a snippet', () => {
     for (const tool of [
       '[data-paragraph-kind]',
       '[data-words-kind]',
+      '[data-mark="strong"]',
+      '[data-mark="em"]',
       '[data-marks]',
       '[data-highlight]',
       '[data-insert]',
     ])
       expect(row.querySelector(tool), tool).toBeTruthy();
+    // Bold and Italic stand after the menus of kinds and before Marks.
+    const order = [...row.querySelectorAll<HTMLElement>('button')].map(
+      (b) => b.dataset.mark ?? (b.hasAttribute('data-marks') ? 'marks' : null),
+    );
+    expect(order.filter(Boolean)).toEqual(['strong', 'em', 'marks']);
+    expect(order.indexOf('strong')).toBe(2);
+    // A pointer's row, which wraps where it must and is no finger's.
+    expect(row.querySelector('[data-more]')).toBeNull();
     expect(row.querySelector('[data-note-window-undo]')).toBeTruthy();
     expect(row.querySelector('[data-note-window-add]')).toBeTruthy();
     expect(row.querySelector('[data-note-window-send]')).toBeTruthy();
@@ -298,17 +308,39 @@ describe('the window of a snippet', () => {
     expect(button().disabled).toBe(false);
   });
 
-  it('marks words and makes lists and points to tick by the menus of the row', async () => {
-    const { view, write, focused, choose } = await setUp();
+  it('marks words bold at one press, the other marks from Marks, and makes lists and points to tick by the menus of the row', async () => {
+    const { target, view, write, focused, choose } = await setUp();
     write('Bold words');
     view.dispatch(view.state.tr.setSelection(textSelection(view, 1, 5)));
     focused();
-    choose('[data-marks]', 'Bold');
-    let bold = '';
-    view.state.doc.descendants((n) => {
-      if (n.marks.some((m) => m.type.name === 'strong')) bold = n.text!;
-    });
-    expect(bold).toBe('Bold');
+    const marked = (mark: string) => {
+      let words = '';
+      view.state.doc.descendants((n) => {
+        if (n.marks.some((m) => m.type.name === mark)) words += n.text!;
+      });
+      return words;
+    };
+    target.querySelector<HTMLButtonElement>('[data-mark="strong"]')!.click();
+    flushSync();
+    expect(marked('strong')).toBe('Bold');
+    target.querySelector<HTMLButtonElement>('[data-mark="em"]')!.click();
+    flushSync();
+    expect(marked('em')).toBe('Bold');
+    // Marks holds the other marks, and not bold and italic, which are buttons.
+    target.querySelector<HTMLButtonElement>('[data-marks]')!.click();
+    flushSync();
+    const marks = [...document.querySelectorAll('.menu [role="menuitem"]')].map((i) =>
+      i.textContent!.trim(),
+    );
+    for (const not of ['Bold', 'Italic'])
+      expect(
+        marks.some((i) => i.startsWith(not)),
+        not,
+      ).toBe(false);
+    closeMenu();
+    focused();
+    choose('[data-marks]', 'Underlined');
+    expect(marked('underline')).toBe('Bold');
     focused();
     choose('[data-paragraph-kind]', 'Numbered');
     expect(view.state.doc.firstChild!.attrs.kind).toBe('numbered');
