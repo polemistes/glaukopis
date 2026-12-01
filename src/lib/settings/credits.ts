@@ -197,6 +197,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'The Hayro Authors',
       },
       {
+        name: 'fax',
+        what: 'credits-what-fax',
+        licence: 'MIT',
+        url: 'https://github.com/pdf-rs/fax',
+        by: 'Sebastian K',
+      },
+      {
         name: 'lopdf',
         what: 'credits-what-lopdf',
         licence: 'MIT',
