@@ -15,12 +15,14 @@ export interface HeldFile {
 /**
  * The text of a note as the window hands it over: as the texts of the
  * notebook are written (ProseMirror's JSON of the body schema), its plain
- * words beside it, and the files it holds.
+ * words beside it, and the files it holds; and the name written over it,
+ * empty where none was (record 0163).
  */
 export interface NoteText {
   doc: unknown;
   words: string;
   files: HeldFile[];
+  title: string;
 }
 
 /** What the window begins with: the settings, read and never written, and the note not sent before. */

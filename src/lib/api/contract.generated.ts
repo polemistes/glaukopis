@@ -7649,6 +7649,7 @@ export const noteWindowStart: notewindow.NoteWindowStart = {
         "name": "plate.png"
       }
     ],
+    "title": "A walk",
     "words": "A bold word."
   }
 };

@@ -4,8 +4,11 @@
 // inbox as the Android part lays what is shared: words, and a picture under
 // files/ by the SHA-256 of what it holds. The role starts: the thing is
 // listed with its words and its picture small, *Not sent*. New snippet:
-// words written, Done: back at the list, the text is the newest thing, a
-// thing of the kind `note` in the inbox. A picture collected as the picker
+// words written; the row over the keyboard is the one row of every text
+// (record 0163), for a finger, in one line, with Undo, Redo, Picture and
+// Photograph; a word made bold from the menu Marks, the text keeping the
+// cursor while the menu is open. Done: back at the list, the text is the
+// newest thing, a thing of the kind `note` in the inbox, the word bold. A picture collected as the picker
 // hands one over (the hook `collect`): listed with its picture small. The
 // thing shared deleted, after the question: gone from the list and the
 // inbox. The settings: *Remove once sent* is kept in the settings file.
@@ -84,6 +87,34 @@ try {
   await phone.click('[data-phone-write-place] .ProseMirror');
   await phone.keys('Grey-eyed Athena');
   await sleep(600);
+  // The row over the keyboard is the one row of every text (record 0163), for a finger, with the phone's two at its end.
+  const row = await phone.exec(
+    `const row = document.querySelector('[data-phone-tools] [role="toolbar"]');
+     const r = row.getBoundingClientRect();
+     return { finger: row.classList.contains('finger'), height: r.height, right: r.right, width: innerWidth,
+       tools: ['[data-paragraph-kind]', '[data-words-kind]', '[data-marks]', '[data-highlight]', '[data-insert]'].every((s) => row.querySelector(s)),
+       phone: Array.from(row.querySelectorAll('[data-phone-tool]')).map((b) => b.dataset.phoneTool).join(' '),
+       spelling: !!row.querySelector('[data-whitespace]') }`,
+  );
+  check('the row over the keyboard is the one row of the texts, for a finger', row.finger && row.tools && !row.spelling, JSON.stringify(row));
+  check('with Undo, Redo, Picture and Photograph of the phone', row.phone === 'undo redo file photograph', row.phone);
+  check('in one line that lies within the window', row.height < 60 && row.right <= row.width + 1, JSON.stringify(row));
+  // A word made bold from the menu Marks: the text keeps the cursor while the menu is open, so a phone's keyboard stays up.
+  await phone.exec(
+    `const p = document.querySelector('[data-phone-write-place] .ProseMirror p');
+     const n = p.firstChild; const at = n.data.indexOf('Athena');
+     const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + 6);
+     const s = getSelection(); s.removeAllRanges(); s.addRange(r);`,
+  );
+  await sleep(300);
+  await phone.click('[data-phone-tools] [data-marks]');
+  await phone.waitFor('.menu', 3000).catch(() => {});
+  check('the menu of marks opens, and the text keeps the cursor', await phone.exec(`return !!document.querySelector('.menu') && document.activeElement?.closest('[data-phone-write-place] .ProseMirror') != null`));
+  await phone.clickText('.menu [role="menuitem"]', 'Bold');
+  await sleep(300);
+  check('Bold from it makes the word bold, and the text still has the cursor',
+    (await phone.exec(`return document.querySelector('[data-phone-write-place] .ProseMirror strong')?.textContent ?? ''`)) === 'Athena' &&
+      (await phone.exec(`return document.activeElement?.closest('[data-phone-write-place] .ProseMirror') != null`)));
   await phone.screenshot('phone-collect-2-written');
   await phone.click('[data-phone-done]');
   await phone.waitFor('[data-phone-collected]', 8000);
@@ -94,6 +125,7 @@ try {
   check('the text is the newest thing in the list, not sent', afterText[0].unsent, afterText[0].text);
   const note = inboxIds().find((id) => id !== shared && JSON.parse(readFileSync(join(inbox, id, 'item.json'), 'utf8')).kind === 'note');
   check('it is a thing of the kind note in the inbox', !!note, inboxIds().join(', '));
+  check('with the word bold in its text', !!note && JSON.stringify(JSON.parse(readFileSync(join(inbox, note, 'item.json'), 'utf8')).doc ?? {}).includes('"strong"'));
 
   // ---- a picture, as the picker hands one over ----
   const picked = await phone.execAsync(

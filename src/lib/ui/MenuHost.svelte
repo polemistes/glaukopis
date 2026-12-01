@@ -53,6 +53,8 @@
         side={menu.side}
         align={menu.align}
         minWidth={menu.minWidth}
+        autofocus={!menu.keepFocus}
+        keepFocus={menu.keepFocus}
         onchoose={() => menuState.close()}
       />
     {/key}

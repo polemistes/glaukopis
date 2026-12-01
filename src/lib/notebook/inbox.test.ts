@@ -587,6 +587,31 @@ describe('a snippet written in a window of its own', () => {
     expect(nb.files.get(SECOND)).toBeTruthy();
   });
 
+  it('named in the window, is a snippet of that name, or a stack of it with its parts named by their time', () => {
+    const nb = treeKeptNowhere();
+    const [alone] = snippetsOfInbox(nb, [snippet({ title: 'A walk by the sea' })]);
+    expect(nb.snippet(alone)!.name).toBe('A walk by the sea');
+    const doc = { type: 'doc', content: [words[0], owl] };
+    const [id] = snippetsOfInbox(nb, [
+      snippet({ id: 'named-stack', title: 'Plates', doc, files: [picture] }),
+    ]);
+    const stack = nb.stacks.get(id)!;
+    expect(stack.name).toBe('Plates');
+    const name = timeName('2026-11-15T12:00:00.000Z');
+    expect(stack.snippets.map((s) => nb.snippet(s)!.name)).toEqual([name, `${name} 2`]);
+    // A picture alone takes the name too.
+    const [image] = snippetsOfInbox(nb, [
+      snippet({
+        id: 'named-image',
+        title: 'An owl',
+        doc: { type: 'doc', content: [owl] },
+        text: '',
+        files: [picture],
+      }),
+    ]);
+    expect(nb.snippet(image)!.name).toBe('An owl');
+  });
+
   it('of one picture alone is an image snippet, and a file that is neither goes to Files', () => {
     const nb = treeKeptNowhere();
     const others = vi.fn();

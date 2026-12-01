@@ -880,7 +880,7 @@ pub(crate) mod tests {
             inbox::HeldFile { hash: picture.hash.clone(), name: "owl.png".into(), facts: None },
             inbox::HeldFile { hash: file.hash.clone(), name: "letter.pdf".into(), facts: None },
         ];
-        window.send(&NoteText { doc: doc.clone(), words: "Words".into(), files }).unwrap();
+        window.send(&NoteText { doc: doc.clone(), words: "Words".into(), files, title: String::new() }).unwrap();
 
         let items = take_all(&state);
         assert_eq!(items.len(), 1);

@@ -63,11 +63,21 @@ export async function addBlob(blob: Blob, name: string): Promise<Added | null> {
   }
 }
 
-/** The holder of the one text of the window, kept in `fragment` of `doc`. */
-export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment): TextHolder {
+/**
+ * What the snippet is cleared by in its name (record 0163): the name is typed
+ * in a field, with its own undo, and is undone with the text only where the
+ * whole snippet was cleared.
+ */
+export const CLEARED = Symbol('the snippet cleared');
+
+/**
+ * The holder of the one text of the window, kept in `fragment` of `doc`; with
+ * `name`, the name written over it, of which the clearing alone is undone.
+ */
+export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment, name?: Y.Text): TextHolder {
   // What the editor writes is undone; what was there when the window opened is not.
-  const undoManager = new Y.UndoManager(fragment, {
-    trackedOrigins: new Set<unknown>([ySyncPluginKey]),
+  const undoManager = new Y.UndoManager(name ? [fragment, name] : fragment, {
+    trackedOrigins: new Set<unknown>([ySyncPluginKey, CLEARED]),
     captureTimeout: 600,
   });
   const awareness = new Awareness(doc);
@@ -97,6 +107,8 @@ export function snippetHolder(doc: Y.Doc, fragment: Y.XmlFragment): TextHolder {
     // Nothing is cited here, and so nothing is copied as a style writes it.
     citationWritten: () => Promise.reject(new Error('a snippet of its own window cites nothing')),
     cites: false,
+    // What the window makes, and so what is read of a snippet (`text.ts`): no table and no formula.
+    tablesAndFormulas: false,
     pictureFromFile: async (path) => pictured((await addPaths([path]))[0] ?? null),
     pictureFromBlob: async (blob, name) => pictured(await addBlob(blob, name)),
   };

@@ -14,6 +14,14 @@
    * and at its foot names the layout that sets them (ADR 0041). The bar that
    * appears over a selection does the same as the marks for what is
    * selected; the keys do it without either.
+   *
+   * It is the one row of every place a text is written in (record 0163): a
+   * side's bar, the box of an element, a snippet beside the page of
+   * Snippets, the window of a snippet and the phone's place for writing. It
+   * is told what it stands in: how much room it has, a finger or a pointer,
+   * whether the place may change the settings, and what the place adds at
+   * its end; what the text can hold, the place's holder says (`cites`,
+   * `tablesAndFormulas`), and Insert offers that alone.
    */
   import type { Snippet } from 'svelte';
   import ALargeSmall from '@lucide/svelte/icons/a-large-small';
@@ -122,9 +130,50 @@
     disabled?: boolean;
     /** What stands between the menus and spelling, where the bar has it: undo and redo. */
     middle?: Snippet;
+    /** What the place adds after the tools: in the window of a snippet *Add a file…* and *To Snippets*. */
+    end?: Snippet;
+    /** Little room, as in a small window or on a phone: the two menus of kinds show the icon of the kind, not its name. */
+    narrow?: boolean;
+    /**
+     * Pressed by a finger, as on a phone: the buttons are larger, the row is
+     * one line, scrolled sideways where it does not fit, and a menu opened
+     * from it leaves the cursor in the text and the keyboard up.
+     */
+    finger?: boolean;
+    /**
+     * The text is written outside the application, in the window of a
+     * snippet or on the phone: the settings are read there and never
+     * written, and spelling is not checked, so the tools that change them,
+     * spelling and the breaks, are not in the row.
+     */
+    alone?: boolean;
+    /** Whether Insert offers a picture: not where the place has a way of its own to pictures at its end, as the phone has. */
+    pictures?: boolean;
   }
 
-  let { project, scope = null, at = null, disabled = false, middle }: Props = $props();
+  let {
+    project,
+    scope = null,
+    at = null,
+    disabled = false,
+    middle,
+    end,
+    narrow = false,
+    finger = false,
+    alone = false,
+    pictures = true,
+  }: Props = $props();
+
+  /** How large the icons are: larger for a finger. */
+  const size = $derived(finger ? 20 : 15);
+
+  /** Opens a menu of the row under its button; by a finger, the focus stays in the text. */
+  function open(event: MouseEvent, items: MenuItem[]) {
+    openMenu(event.currentTarget as HTMLElement, items, { align: 'start', keepFocus: finger });
+  }
+
+  /** The kinds at hand in a text of no project, a snippet's: the plain kinds, and points to tick. */
+  const SNIPPET_KINDS: readonly string[] = [...PLAIN_KINDS, 'todo'];
 
   const NO_KINDS: PassageKindRecord[] = [];
 
@@ -205,9 +254,9 @@
   const ofDocument = $derived(
     element && project?.node(element) ? project.documentOf(element) : null,
   );
-  // What the document is made with: for the kinds its type suggests.
+  // What the document is made with: for the kinds its type suggests. A text of no project has no document.
   $effect(() => {
-    documents.load();
+    if (project) documents.load();
   });
   const choice = $derived(documents.choice(ofDocument?.settings ?? {}, project));
   // The kinds Ctrl+Alt with a digit gives in the document type of the element, for the menu to show (ADR 0066).
@@ -294,50 +343,57 @@
     if (!view) return;
     const hooks = hooksOf.get(view);
     const ofDocuments = (items: MenuItem[]): MenuItem[] => (project ? items : []);
-    openMenu(
-      event.currentTarget as HTMLElement,
-      [
+    // Not where the text holds none, as a snippet of the window of a snippet or of the phone does not.
+    const ofFormal = (items: MenuItem[]): MenuItem[] =>
+      hooks?.tablesAndFormulas === false ? [] : items;
+    open(event, [
+      // Not where the text cites nothing.
+      ...(hooks?.cite
+        ? [
+            {
+              label: t('editor-citation'),
+              icon: Quote,
+              shortcut: keysFor('writing-cite-keys'),
+              action: () => hooks.cite?.(view, false),
+            },
+          ]
+        : []),
+      ...ofDocuments([
         {
-          label: t('editor-citation'),
-          icon: Quote,
-          shortcut: keysFor('writing-cite-keys'),
-          action: () => hooks?.cite?.(view, false),
+          label: t('editor-note'),
+          icon: StickyNote,
+          shortcut: keysFor('writing-note'),
+          disabled: !body,
+          // A note opens a panel of its own, which takes the cursor: it is not taken back.
+          action: () => insertFootnote(view.state, view.dispatch, view),
         },
-        ...ofDocuments([
-          {
-            label: t('editor-note'),
-            icon: StickyNote,
-            shortcut: keysFor('writing-note'),
-            disabled: !body,
-            // A note opens a panel of its own, which takes the cursor: it is not taken back.
-            action: () => insertFootnote(view.state, view.dispatch, view),
-          },
-          {
-            label: t('editor-comment'),
-            icon: MessageSquare,
-            shortcut: keysFor('comment'),
-            disabled: !body || !elementOf(view),
-            action: () => comment(view),
-          },
-        ]),
-        { kind: 'separator' },
-        // Not where the text keeps no pictures, as a text snippet does not.
-        ...(project || hooks?.picture
-          ? [
-              {
-                label: t('editor-image'),
-                icon: Images,
-                disabled: !body,
-                action: () => {
-                  // Where there is no project, there is no pane of images: one is asked for among the files.
-                  if (!project) return hooks?.picture?.(view);
-                  // The cursor stays where the image is to go.
-                  showPictures('library');
-                  view.focus();
-                },
+        {
+          label: t('editor-comment'),
+          icon: MessageSquare,
+          shortcut: keysFor('comment'),
+          disabled: !body || !elementOf(view),
+          action: () => comment(view),
+        },
+      ]),
+      { kind: 'separator' },
+      // Not where the text keeps no pictures, as a text snippet does not, nor where the place has its own way to them.
+      ...(pictures && (project || hooks?.picture)
+        ? [
+            {
+              label: t('editor-image'),
+              icon: Images,
+              disabled: !body,
+              action: () => {
+                // Where there is no project, there is no pane of images: one is asked for among the files.
+                if (!project) return hooks?.picture?.(view);
+                // The cursor stays where the image is to go.
+                showPictures('library');
+                view.focus();
               },
-            ]
-          : []),
+            },
+          ]
+        : []),
+      ...ofFormal([
         {
           label: t('editor-table'),
           icon: Table,
@@ -365,51 +421,50 @@
           // It opens a panel of its own, which takes the cursor.
           action: () => void insertEquation(view.state, view.dispatch, view),
         },
-        ...ofDocuments([
-          {
-            label: t('editor-pointer'),
-            icon: Link2,
-            shortcut: keysFor('writing-crossref'),
-            disabled: !hooks?.point,
-            action: () => hooks?.point?.(view),
-          },
-          {
-            label: t('editor-inline-number'),
-            icon: Milestone,
-            shortcut: keysFor('writing-refmark'),
-            action: () => void askRefMark(view),
-          },
-          {
-            label: t('editor-parallel'),
-            icon: Columns2,
-            disabled: !body,
-            action: () => run(insertParallel, view),
-          },
-          { kind: 'separator' },
-          {
-            label: t('editor-page-break'),
-            icon: FileMinus,
-            disabled: !body,
-            action: () => run(insertBreak('page'), view),
-          },
-          {
-            label: t('editor-column-break'),
-            icon: Columns3,
-            disabled: !body,
-            action: () => run(insertBreak('column'), view),
-          },
-        ]),
-        // A box of rich text (ADR 0112): in a text of a project and in a note alike.
+      ]),
+      ...ofDocuments([
+        {
+          label: t('editor-pointer'),
+          icon: Link2,
+          shortcut: keysFor('writing-crossref'),
+          disabled: !hooks?.point,
+          action: () => hooks?.point?.(view),
+        },
+        {
+          label: t('editor-inline-number'),
+          icon: Milestone,
+          shortcut: keysFor('writing-refmark'),
+          action: () => void askRefMark(view),
+        },
+        {
+          label: t('editor-parallel'),
+          icon: Columns2,
+          disabled: !body,
+          action: () => run(insertParallel, view),
+        },
         { kind: 'separator' },
         {
-          label: t('byhand-name'),
-          icon: ALargeSmall,
-          disabled: !body || !insertBox(view.state),
-          action: () => putBox(view),
+          label: t('editor-page-break'),
+          icon: FileMinus,
+          disabled: !body,
+          action: () => run(insertBreak('page'), view),
         },
-      ],
-      { align: 'start' },
-    );
+        {
+          label: t('editor-column-break'),
+          icon: Columns3,
+          disabled: !body,
+          action: () => run(insertBreak('column'), view),
+        },
+      ]),
+      // A box of rich text (ADR 0112): in a text of a project and in a note alike.
+      { kind: 'separator' },
+      {
+        label: t('byhand-name'),
+        icon: ALargeSmall,
+        disabled: !body || !insertBox(view.state),
+        action: () => putBox(view),
+      },
+    ]);
   }
 
   /** The marks: a look chosen by hand, on any run of letters. Those a name cannot have are disabled in a name. */
@@ -430,21 +485,17 @@
           },
         ]
       : [];
-    openMenu(
-      event.currentTarget as HTMLElement,
-      [
-        ...MARKS.map((m): MenuItem => ({
-          label: m.label(),
-          icon: m.icon,
-          shortcut: m.key,
-          checked: !!on[m.name],
-          disabled: !schema.marks[m.name],
-          action: () => run(toggle(m.name), view),
-        })),
-        ...highlight,
-      ],
-      { align: 'start' },
-    );
+    open(event, [
+      ...MARKS.map((m): MenuItem => ({
+        label: m.label(),
+        icon: m.icon,
+        shortcut: m.key,
+        checked: !!on[m.name],
+        disabled: !schema.marks[m.name],
+        action: () => run(toggle(m.name), view),
+      })),
+      ...highlight,
+    ]);
   }
 
   /** The colours of the highlight, for the words selected. */
@@ -452,7 +503,7 @@
     const view = s?.view;
     if (!view) return;
     groundsOpenedIn(view);
-    openMenu(event.currentTarget as HTMLElement, groundItems(view), { align: 'start' });
+    open(event, groundItems(view));
   }
   /** The ground of what is selected, for the button to show: a colour, none, or several. */
   const ground = $derived(s && s.kind !== 'title' ? groundAt(s.view.state) : null);
@@ -460,30 +511,26 @@
   /** The menu of the breaks: the marks of whitespace shown or not, and what the Enter key makes. */
   function breaks(event: MouseEvent) {
     const lines = settings.value.enterBreaks === 'line';
-    openMenu(
-      event.currentTarget as HTMLElement,
-      [
-        {
-          label: t('editor-marks-shown'),
-          shortcut: keysFor('writing-marks'),
-          checked: panes.marks,
-          action: () => (panes.marks = !panes.marks),
-        },
-        { kind: 'separator' },
-        { kind: 'heading', label: t('editor-enter-key') },
-        {
-          label: t('editor-enter-paragraph'),
-          checked: !lines,
-          action: () => settings.set('enterBreaks', 'paragraph'),
-        },
-        {
-          label: t('editor-enter-line'),
-          checked: lines,
-          action: () => settings.set('enterBreaks', 'line'),
-        },
-      ],
-      { align: 'start' },
-    );
+    open(event, [
+      {
+        label: t('editor-marks-shown'),
+        shortcut: keysFor('writing-marks'),
+        checked: panes.marks,
+        action: () => (panes.marks = !panes.marks),
+      },
+      { kind: 'separator' },
+      { kind: 'heading', label: t('editor-enter-key') },
+      {
+        label: t('editor-enter-paragraph'),
+        checked: !lines,
+        action: () => settings.set('enterBreaks', 'paragraph'),
+      },
+      {
+        label: t('editor-enter-line'),
+        checked: lines,
+        action: () => settings.set('enterBreaks', 'line'),
+      },
+    ]);
   }
 
   /** Turns the checking of spelling off or on, for everything, as the settings do. */
@@ -591,32 +638,28 @@
     // stage direction in verse, every part of a script in one; then the kinds
     // at hand, less those shown already.
     const roles = rolesOf(view);
-    const hand = (project ? inHand(project, suggests) : [...PLAIN_KINDS]).filter(
+    const hand = (project ? inHand(project, suggests) : [...SNIPPET_KINDS]).filter(
       (id) => ofParagraphs(id) && !roles.includes(id),
     );
-    openMenu(
-      event.currentTarget as HTMLElement,
-      [
-        ...roles.map((id) => kindItem(id, view)),
-        ...(roles.length && hand.length ? [{ kind: 'separator' as const }] : []),
-        ...hand.map((id) => kindItem(id, view)),
-        { kind: 'separator' },
-        { kind: 'submenu', label: t('editor-kinds-menu-more'), items: moreItems(view) },
-        // The look of a kind is the document's: a text in no project has none to change.
-        ...(project
-          ? [
-              { kind: 'separator' as const },
-              {
-                label: t('editor-kinds-change-look', { kind: nameOf(kind) }),
-                icon: Palette,
-                disabled: !element,
-                action: changeLook,
-              },
-            ]
-          : []),
-      ],
-      { align: 'start' },
-    );
+    open(event, [
+      ...roles.map((id) => kindItem(id, view)),
+      ...(roles.length && hand.length ? [{ kind: 'separator' as const }] : []),
+      ...hand.map((id) => kindItem(id, view)),
+      { kind: 'separator' },
+      { kind: 'submenu', label: t('editor-kinds-menu-more'), items: moreItems(view) },
+      // The look of a kind is the document's: a text in no project has none to change.
+      ...(project
+        ? [
+            { kind: 'separator' as const },
+            {
+              label: t('editor-kinds-change-look', { kind: nameOf(kind) }),
+              icon: Palette,
+              disabled: !element,
+              action: changeLook,
+            },
+          ]
+        : []),
+    ]);
   }
 
   // ---- the kinds of words ----
@@ -663,33 +706,27 @@
         other: () => (asking = { view, tag: passageLanguage }),
       }),
     };
-    openMenu(
-      event.currentTarget as HTMLElement,
-      [
-        foreign,
-        // The kinds of words, then a speaker and a direction within a line.
-        // The highlight that was a kind of words is a mark with a colour now (ADR 0116).
-        ...WORD_KINDS.filter((id) => id !== 'foreign' && id !== 'highlight').map((id) =>
-          ofWords(id),
-        ),
-        ...ownWords.map((k) => ofWords(k.id)),
-        { kind: 'separator' },
-        ofPassage,
-        ...(project
-          ? [
-              { kind: 'separator' as const },
-              {
-                label: t('editor-words-make'),
-                icon: Plus,
-                // The kind is put on the words that were selected when it is made.
-                action: () => newPassageKind('words', (id) => run(toggleKind(id), view)),
-              },
-              ...changeOwn(ownWords, 'words'),
-            ]
-          : []),
-      ],
-      { align: 'start' },
-    );
+    open(event, [
+      foreign,
+      // The kinds of words, then a speaker and a direction within a line.
+      // The highlight that was a kind of words is a mark with a colour now (ADR 0116).
+      ...WORD_KINDS.filter((id) => id !== 'foreign' && id !== 'highlight').map((id) => ofWords(id)),
+      ...ownWords.map((k) => ofWords(k.id)),
+      { kind: 'separator' },
+      ofPassage,
+      ...(project
+        ? [
+            { kind: 'separator' as const },
+            {
+              label: t('editor-words-make'),
+              icon: Plus,
+              // The kind is put on the words that were selected when it is made.
+              action: () => newPassageKind('words', (id) => run(toggleKind(id), view)),
+            },
+            ...changeOwn(ownWords, 'words'),
+          ]
+        : []),
+    ]);
   }
 </script>
 
@@ -697,6 +734,8 @@
 <div
   class="tools"
   class:idle={!s}
+  class:narrow
+  class:finger
   role="toolbar"
   aria-label={t('editor-writing')}
   tabindex="-1"
@@ -708,10 +747,20 @@
     disabled={!body}
     data-paragraph-kind
     aria-label={t('editor-paragraph-kind-now', { kind: kindLabel })}
-    use:tooltip={{ text: t('editor-paragraph-kind'), side: 'bottom' }}
+    use:tooltip={{
+      text: narrow
+        ? t('editor-paragraph-kind-now', { kind: kindLabel })
+        : t('editor-paragraph-kind'),
+      side: 'bottom',
+    }}
     onclick={kinds}
   >
-    <span class="truncate">{kindLabel}</span>
+    {#if narrow}
+      {@const Icon = mixed ? Pilcrow : iconOf(kind)}
+      <Icon {size} />
+    {:else}
+      <span class="truncate">{kindLabel}</span>
+    {/if}
     <ChevronDown size={13} />
   </button>
   <button
@@ -723,10 +772,15 @@
     aria-label={wordKind
       ? t('editor-words-kind-now', { kind: wordsLabel })
       : t('editor-words-kind')}
-    use:tooltip={{ text: t('editor-words-kind'), side: 'bottom' }}
+    use:tooltip={{ text: narrow ? wordsLabel : t('editor-words-kind'), side: 'bottom' }}
     onclick={wordsKind}
   >
-    <span class="truncate">{wordsLabel}</span>
+    {#if narrow}
+      {@const Icon = wordKind ? iconOf(wordKind.name) : WholeWord}
+      <Icon {size} />
+    {:else}
+      <span class="truncate">{wordsLabel}</span>
+    {/if}
     <ChevronDown size={13} />
   </button>
   <button
@@ -740,7 +794,7 @@
     use:tooltip={{ text: t('editor-marks'), side: 'bottom' }}
     onclick={marks}
   >
-    <Italic size={15} />
+    <Italic {size} />
     <ChevronDown size={12} />
   </button>
   <!-- The highlight: the colour behind the words selected (ADR 0116). -->
@@ -757,7 +811,7 @@
     onclick={grounds}
   >
     <span class="ground">
-      <Highlighter size={15} />
+      <Highlighter {size} />
       <span
         class="swatch"
         class:none={typeof ground !== 'string'}
@@ -772,39 +826,41 @@
     {@render middle()}
   {/if}
 
-  <span class="rule" role="separator"></span>
+  {#if !alone}
+    <span class="rule" role="separator"></span>
 
-  <!-- Spelling is turned off and on from here as from the settings: it holds everywhere, cursor or no cursor. -->
-  <button
-    type="button"
-    class="always"
-    class:on={spelling.on}
-    aria-pressed={spelling.on}
-    aria-label={t('spelling-check')}
-    use:tooltip={{
-      text: spelling.on ? t('editor-spelling-on') : t('editor-spelling-off'),
-      side: 'bottom',
-    }}
-    onclick={turnSpelling}
-  >
-    <SpellCheck size={15} />
-  </button>
-  <!-- The breaks of a text: the marks of whitespace, ¶ ↵ and the ring of a hard space, shown or not in
+    <!-- Spelling is turned off and on from here as from the settings: it holds everywhere, cursor or no cursor. -->
+    <button
+      type="button"
+      class="always"
+      class:on={spelling.on}
+      aria-pressed={spelling.on}
+      aria-label={t('spelling-check')}
+      use:tooltip={{
+        text: spelling.on ? t('editor-spelling-on') : t('editor-spelling-off'),
+        side: 'bottom',
+      }}
+      onclick={turnSpelling}
+    >
+      <SpellCheck size={15} />
+    </button>
+    <!-- The breaks of a text: the marks of whitespace, ¶ ↵ and the ring of a hard space, shown or not in
        every text of the window; and which of the two breaks the Enter key makes. -->
-  <button
-    type="button"
-    class="always opens"
-    class:on={panes.marks}
-    aria-label={t('editor-breaks')}
-    aria-haspopup="menu"
-    data-whitespace
-    {disabled}
-    use:tooltip={{ text: t('editor-breaks'), side: 'bottom' }}
-    onclick={breaks}
-  >
-    <Pilcrow size={15} />
-    <ChevronDown size={12} />
-  </button>
+    <button
+      type="button"
+      class="always opens"
+      class:on={panes.marks}
+      aria-label={t('editor-breaks')}
+      aria-haspopup="menu"
+      data-whitespace
+      {disabled}
+      use:tooltip={{ text: t('editor-breaks'), side: 'bottom' }}
+      onclick={breaks}
+    >
+      <Pilcrow size={15} />
+      <ChevronDown size={12} />
+    </button>
+  {/if}
 
   <span class="rule" role="separator"></span>
 
@@ -818,9 +874,13 @@
     use:tooltip={{ text: t('editor-insert'), side: 'bottom' }}
     onclick={insert}
   >
-    <Plus size={15} />
+    <Plus {size} />
     <ChevronDown size={12} />
   </button>
+
+  {#if end}
+    {@render end()}
+  {/if}
 </div>
 
 {#if asking}
@@ -876,9 +936,12 @@
       color var(--fast) var(--ease),
       opacity var(--fast) var(--ease);
   }
-  button:hover:not(:disabled) {
-    background: var(--paper-hover);
-    color: var(--ink);
+  /* Only where a pointer can rest on a button without pressing it: under a finger it left a tool looking lit. */
+  @media (hover: hover) {
+    button:hover:not(:disabled) {
+      background: var(--paper-hover);
+      color: var(--ink);
+    }
   }
   button.on {
     background: var(--accent-soft);
@@ -907,6 +970,24 @@
   /* Not about the cursor: as plain while there is none as while there is. */
   .tools.idle .always:not(:disabled) {
     opacity: 1;
+  }
+  /* In little room the menus of kinds are their icon. */
+  .narrow .kind {
+    justify-content: center;
+    width: auto;
+    gap: 1px;
+    padding: 0 3px 0 5px;
+  }
+  /* For a finger: buttons a finger meets, in one line over the keyboard, scrolled sideways where they do not fit. */
+  .finger {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .finger button {
+    flex: none;
+    min-width: 40px;
+    height: 40px;
   }
   .rule {
     flex: none;

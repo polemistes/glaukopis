@@ -96,17 +96,20 @@ fn root_in(place: &Path, environment: Option<PathBuf>, usual: impl FnOnce() -> P
 
 /// The text of a note as the window hands it over: as the texts of the
 /// notebook are written (ProseMirror's JSON of the body schema), its plain
-/// words beside it, and the files it holds.
+/// words beside it, and the files it holds; and the name written over it,
+/// empty where none was (record 0163).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct NoteText {
     pub doc: Value,
     pub words: String,
     pub files: Vec<HeldFile>,
+    pub title: String,
 }
 
 impl NoteText {
-    /// Whether it holds nothing: no words and no file.
+    /// Whether it holds nothing: no words and no file. A name alone is no
+    /// note: it names nothing.
     pub fn is_empty(&self) -> bool {
         self.words.trim().is_empty() && self.files.is_empty()
     }
@@ -381,7 +384,8 @@ impl NoteWindow {
         let note = Collected {
             kind: Kind::Note,
             url: String::new(),
-            title: String::new(),
+            // The name written over the text, where one was: the snippet's, or the stack's (record 0163).
+            title: text.title.trim().to_owned(),
             when: crate::library::now(),
             text: text.words.clone(),
             html: String::new(),
@@ -439,6 +443,7 @@ mod tests {
                 HeldFile { hash: picture.hash.clone(), name: picture.name.clone(), facts: None },
                 HeldFile { hash: file.hash.clone(), name: file.name.clone(), facts: None },
             ],
+            title: String::new(),
         }
     }
 
@@ -562,8 +567,21 @@ mod tests {
             doc: serde_json::json!({"type": "doc", "content": [{"type": "figure", "attrs": {"file": picture.hash}}]}),
             words: String::new(),
             files: vec![HeldFile { hash: picture.hash.clone(), name: picture.name.clone(), facts: None }],
+            title: String::new(),
         };
         window.send(&alone).unwrap();
+        assert_eq!(window.inbox().ids().len(), 1);
+    }
+
+    #[test]
+    fn the_name_written_over_a_note_is_its_title_in_the_inbox_and_a_name_alone_is_no_note() {
+        let (_tmp, window) = window();
+        let named = NoteText { words: "Words".into(), title: "  A walk by the sea ".into(), ..NoteText::default() };
+        let id = window.send(&named).unwrap();
+        let (note, _) = window.inbox().read(&id).unwrap();
+        assert_eq!(note.title, "A walk by the sea");
+        let name_alone = NoteText { title: "Only a name".into(), ..NoteText::default() };
+        assert!(window.send(&name_alone).is_err());
         assert_eq!(window.inbox().ids().len(), 1);
     }
 
@@ -571,7 +589,12 @@ mod tests {
     fn the_note_not_sent_is_kept_read_replaced_and_removed() {
         let (tmp, window) = window();
         assert_eq!(window.unsent(), None);
-        let first = NoteText { doc: serde_json::json!({"type": "doc"}), words: "First".into(), files: Vec::new() };
+        let first = NoteText {
+            doc: serde_json::json!({"type": "doc"}),
+            words: "First".into(),
+            title: "A name".into(),
+            ..NoteText::default()
+        };
         window.keep(&first).unwrap();
         assert_eq!(window.unsent(), Some(first));
         let source = tmp.path().join("plate.png");

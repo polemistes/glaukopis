@@ -569,6 +569,7 @@
       cite: kind === 'body' && holder.cites !== false ? cite : undefined,
       // Not where the holder keeps pictures apart from its texts.
       picture: kind === 'body' && !holder.pictureElsewhere ? picture : undefined,
+      tablesAndFormulas: kind === 'body' && holder.tablesAndFormulas !== false,
       takePicture: (path: string) => holder.pictureFromFile(path),
       point: kind === 'body' ? point : undefined,
       element: untrack(() => element),

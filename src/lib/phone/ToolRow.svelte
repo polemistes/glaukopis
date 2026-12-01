@@ -1,69 +1,44 @@
 <script lang="ts">
   /**
-   * The row of tools at the foot of a snippet on the phone, and so over the
-   * keyboard (stage 2 of `docs/plans/an-app-for-android.md`, part D, and
-   * stage 3): Bold, Italic, List and To do at the left, Picture,
-   * Photograph and Undo at the right, so that the seven stand within 320
-   * pixels. A press keeps the cursor in the text and the keyboard up: the
-   * button refuses the press its usual effect, as the row of the window of
-   * a snippet did under a phone's keyboard in the trial. The four of the text
-   * are there to be pressed while the text has the cursor, and are not there
-   * at all for an image snippet, which has no text; Undo while there is
-   * something to undo; Picture and Photograph whether the text has the
-   * cursor or not, and not while a file is being taken in.
+   * The row of tools at the foot of a text written on the phone, and so over
+   * the keyboard: the one row of every place a text is written in
+   * (`editor/WritingTools.svelte`, record 0163), told that it is pressed by a
+   * finger in little room, that the phone writes no settings and checks no
+   * spelling, and that pictures come by the phone's own way. Undo and Redo
+   * stand where the page of Snippets has them; *Picture* and *Photograph* at
+   * its end. A press keeps the cursor in the text and the keyboard up: the
+   * buttons refuse the press its usual effect, and a menu of the row leaves
+   * the focus where it is. Picture and Photograph are there to be pressed
+   * whether the text has the cursor or not, and not while a file is being
+   * taken in.
    *
    * Those two press a hidden field of files: the system's picker of
    * pictures, several at once, and the phone's camera, which on a computer
    * is the dialog of files, since nothing there takes a photograph for a
    * page. The files are handed on with the tool they came by; what is made
-   * of them, an image snippet each, is the snippet's (`taking.ts`).
+   * of them, a picture in the text each, is the place's (`WritePlace`).
    */
-  import type { EditorState } from 'prosemirror-state';
-  import Bold from '@lucide/svelte/icons/bold';
   import Camera from '@lucide/svelte/icons/camera';
-  import Italic from '@lucide/svelte/icons/italic';
-  import List from '@lucide/svelte/icons/list';
-  import ListTodo from '@lucide/svelte/icons/list-todo';
   import ImageIcon from '@lucide/svelte/icons/image';
+  import Redo2 from '@lucide/svelte/icons/redo-2';
   import Undo2 from '@lucide/svelte/icons/undo-2';
+  import WritingTools from '$lib/editor/WritingTools.svelte';
   import { t } from '$lib/i18n';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { toolOn, type FileTool, type TextTool } from './tools';
+  import type { FileTool } from './tools';
 
   interface Props {
-    /** The state of the text, for what is on; none where the editor is not there. */
-    state: EditorState | null;
-    /** Whether the text has the cursor. */
-    focused: boolean;
     canUndo: boolean;
+    canRedo: boolean;
     /** Whether a file is being taken in: the two that take files are not there to be pressed. */
     taking?: boolean;
-    /** Whether the snippet has a text, whose tools are in the row; an image snippet has not. */
-    text?: boolean;
-    /** A tool of the text pressed. */
-    onrun: (tool: TextTool) => void;
     onundo: () => void;
+    onredo: () => void;
     /** Files chosen or photographed. */
     ontake: (files: File[], from: FileTool) => void;
   }
 
-  let {
-    state,
-    focused,
-    canUndo,
-    taking = false,
-    text = true,
-    onrun,
-    onundo,
-    ontake,
-  }: Props = $props();
-
-  const TEXT = [
-    { tool: 'bold', label: () => t('editor-bold'), icon: Bold },
-    { tool: 'italic', label: () => t('editor-italic'), icon: Italic },
-    { tool: 'list', label: () => t('editor-list'), icon: List },
-    { tool: 'todo', label: () => t('editor-todo'), icon: ListTodo },
-  ] as const;
+  let { canUndo, canRedo, taking = false, onundo, onredo, ontake }: Props = $props();
 
   /** The hidden fields of files, by the tool that presses them. */
   const fields: Record<FileTool, HTMLInputElement | undefined> = {
@@ -87,45 +62,45 @@
   }
 </script>
 
-<div class="tools" role="toolbar" aria-label={t('notebook-note')} data-phone-tools>
-  {#if text}
-    {#each TEXT as item (item.tool)}
+<div class="tools" data-phone-tools>
+  <WritingTools project={null} narrow finger alone pictures={false}>
+    {#snippet middle()}
       <IconButton
-        label={item.label()}
+        label={t('common-undo')}
         side="top"
-        active={focused && toolOn(state, item.tool)}
-        disabled={!focused}
-        data-phone-tool={item.tool}
+        disabled={!canUndo}
+        data-phone-tool="undo"
         onmousedown={keep}
-        onclick={() => onrun(item.tool)}><item.icon size={20} /></IconButton
+        onclick={onundo}><Undo2 size={20} /></IconButton
       >
-    {/each}
-  {/if}
-  <span class="gap"></span>
-  <IconButton
-    label={t('phone-picture-or-file')}
-    side="top"
-    disabled={taking}
-    data-phone-tool="file"
-    onmousedown={keep}
-    onclick={() => open('file')}><ImageIcon size={20} /></IconButton
-  >
-  <IconButton
-    label={t('phone-photograph')}
-    side="top"
-    disabled={taking}
-    data-phone-tool="photograph"
-    onmousedown={keep}
-    onclick={() => open('photograph')}><Camera size={20} /></IconButton
-  >
-  <IconButton
-    label={t('common-undo')}
-    side="top"
-    disabled={!canUndo}
-    data-phone-tool="undo"
-    onmousedown={keep}
-    onclick={onundo}><Undo2 size={20} /></IconButton
-  >
+      <IconButton
+        label={t('notebook-redo')}
+        side="top"
+        disabled={!canRedo}
+        data-phone-tool="redo"
+        onmousedown={keep}
+        onclick={onredo}><Redo2 size={20} /></IconButton
+      >
+    {/snippet}
+    {#snippet end()}
+      <IconButton
+        label={t('phone-picture-or-file')}
+        side="top"
+        disabled={taking}
+        data-phone-tool="file"
+        onmousedown={keep}
+        onclick={() => open('file')}><ImageIcon size={20} /></IconButton
+      >
+      <IconButton
+        label={t('phone-photograph')}
+        side="top"
+        disabled={taking}
+        data-phone-tool="photograph"
+        onmousedown={keep}
+        onclick={() => open('photograph')}><Camera size={20} /></IconButton
+      >
+    {/snippet}
+  </WritingTools>
   <input
     bind:this={fields.file}
     type="file"
@@ -148,14 +123,9 @@
 
 <style>
   .tools {
-    display: flex;
-    align-items: center;
     flex: none;
     padding: 0 6px;
     border-top: 1px solid var(--line);
     background: var(--paper);
-  }
-  .gap {
-    flex: 1;
   }
 </style>

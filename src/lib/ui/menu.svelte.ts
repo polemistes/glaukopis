@@ -40,6 +40,8 @@ export interface OpenMenu {
   side: Side;
   align: Align;
   minWidth?: number;
+  /** Whether the focus stays where it is while the menu is open: see `MenuOptions.keepFocus`. */
+  keepFocus?: boolean;
   onclose?: () => void;
 }
 
@@ -75,6 +77,13 @@ export interface MenuOptions {
   side?: Side;
   align?: Align;
   minWidth?: number;
+  /**
+   * The menu leaves the focus where it is, and a press on it does not take
+   * it: for a menu pressed by a finger over a text, so that the cursor stays
+   * in the text and a phone's keyboard stays up (record 0163). Its keys are
+   * then not its own.
+   */
+  keepFocus?: boolean;
   onclose?: () => void;
 }
 
@@ -91,6 +100,7 @@ export function openMenu(
     side: options.side ?? 'bottom',
     align: options.align ?? 'start',
     minWidth: options.minWidth,
+    keepFocus: options.keepFocus,
     onclose: options.onclose,
   });
 }

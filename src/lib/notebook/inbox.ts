@@ -408,9 +408,9 @@ function inStack(m: Making, stack: string | null, parts: string[]): Made {
 /**
  * Of a snippet written in a window of its own (record 0109): its text read
  * with care (`window/text.ts`), parted into its texts and its pictures in
- * their order. One text, or one picture, is a snippet alone; several are a
- * stack, named as the window named it, else by its time, its parts named by
- * theirs. A text is the writer's own, with no source; a picture has none
+ * their order. One text, or one picture, is a snippet alone, named as the
+ * window named it, else by its time; several are a stack, named so, its
+ * parts named by their time. A text is the writer's own, with no source; a picture has none
  * either, and what the core read of it; a file that is neither goes to
  * Files. Where the text cannot be read, its words are one text, and its
  * pictures follow.
@@ -443,6 +443,8 @@ function ofWindow(m: Making, item: InboxItem): Made {
   }
   if (!parts.length) return null;
   const stack = parts.length > 1 ? m.notebook.addStack({ ...lying(m), name: item.title }) : null;
+  // The name written in the window is the stack's where there is one, else the one snippet's (record 0163).
+  const name = stack ? undefined : item.title;
   const made = parts.flatMap((part): string[] => {
     if (part.kind === 'picture') {
       holdTaken(m.notebook, part.taken, null);
@@ -456,6 +458,7 @@ function ofWindow(m: Making, item: InboxItem): Made {
         },
         {
           ...lying(m),
+          name,
           about: aboutOf('window', {
             ...aboutOfFile(part.taken),
             ...(part.caption ? { caption: part.caption } : {}),
@@ -464,7 +467,7 @@ function ofWindow(m: Making, item: InboxItem): Made {
       );
       return [id];
     }
-    const id = m.notebook.addTextSnippet({ ...lying(m), about: aboutOf('window') });
+    const id = m.notebook.addTextSnippet({ ...lying(m), name, about: aboutOf('window') });
     if (part.doc) {
       // The notebook says the form of what the snippet holds, before it is written (ADR 0111).
       raiseForm(m.notebook.doc, formOfText(part.doc));

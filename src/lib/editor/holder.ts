@@ -83,6 +83,8 @@ export interface TextHolder {
   citationWritten(element: string | null | undefined, said: Cited): Promise<Written>;
   /** Whether its texts cite works: they do, where it does not say they do not. */
   readonly cites?: boolean;
+  /** Whether its texts hold tables and formulas: they do, where it does not say they do not. */
+  readonly tablesAndFormulas?: boolean;
 
   // ---- what comes into a text ----
 
