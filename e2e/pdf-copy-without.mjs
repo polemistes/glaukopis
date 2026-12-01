@@ -251,6 +251,11 @@ try {
   await invoke('file_assign', { hash: pdf.hash, id: entry.id });
   await app.go(`#/library?entry=${entry.id}`);
   await sleep(1000);
+  // The reference was added behind the list's back: it is chosen by its row where the route did not choose it.
+  if (!(await app.exists('[data-pdf-copy-without]'))) {
+    await app.waitFor(`[data-id="${entry.id}"]`, 5000);
+    await app.click(`[data-id="${entry.id}"]`);
+  }
   const button = await until(() => app.exists('[data-pdf-copy-without]'), (x) => x, 8000);
   check('the pane of the reference has Make a copy without… for its PDF', button);
   await app.screenshot('pdf-copy-without-5-reference');
