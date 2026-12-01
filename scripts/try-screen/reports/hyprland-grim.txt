@@ -1,0 +1,4 @@
+System: linux x86_64; XDG_SESSION_TYPE=Some("wayland"), XDG_CURRENT_DESKTOP=Some("Hyprland"), WAYLAND_DISPLAY=Some("wayland-1"), DISPLAY=Some(":0")
+Way named: grim (the session would choose portal)
+Windows: not told (a Wayland program is not told what other windows there are).
+grim -: exit Some(0) in 652.6 ms, 2208309 bytes on its output, 7680x1200 pixels

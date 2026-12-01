@@ -1,0 +1,199 @@
+{
+  "arch": "x86_64",
+  "env_DISPLAY": null,
+  "env_WAYLAND_DISPLAY": null,
+  "env_XDG_CURRENT_DESKTOP": null,
+  "env_XDG_SESSION_TYPE": null,
+  "lines": [
+    "System: macos x86_64; XDG_SESSION_TYPE=None, XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=None",
+    "Way: screencapture",
+    "Display 25165824: 1920x1080 points at 0,0; Some((1920, 1080)) pixels, main",
+    "  window: \"Item-0\" of \"Spotlight\" layer Some(25) at 1711,0 31x24",
+    "  window: \"BentoBox\" of \"Control Center\" layer Some(25) at 1742,0 34x24",
+    "  window: \"Clock\" of \"Control Center\" layer Some(25) at 1776,0 144x24",
+    "  window: \"Menubar\" of \"Window Server\" layer Some(24) at 0,0 1920x24",
+    "  window: \"Dock\" of \"Dock\" layer Some(20) at 0,0 1920x1080",
+    "  window: \"Calculator\" of \"Calculator\" layer Some(0) at 510,496 198x350",
+    "Windows told: 6 on screen, 6 with a title (titles are given only with Screen Recording allowed), front first, in 179.5 ms",
+    "screencapture (one file): exit Some(0) in 357.9 ms",
+    "  /var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/one.png: 179447 bytes, 1920x1080 pixels",
+    "  kept as shot.png",
+    "screencapture (a file for each display): exit Some(0) in 226 ms",
+    "  /var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/each-1.png: 179504 bytes, 1920x1080 pixels",
+    "screencapture (-D 1): exit Some(0) in 195.7 ms",
+    "  /var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/d1.png: 179552 bytes, 1920x1080 pixels"
+  ],
+  "monitors": [
+    {
+      "height_pixels": 1080,
+      "height_points": 1080.0,
+      "id": 25165824,
+      "main": true,
+      "width_pixels": 1920,
+      "width_points": 1920.0,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "os": "macos",
+  "screencapture": {
+    "display_1": {
+      "exit": 0,
+      "files": [
+        {
+          "bytes": 179552,
+          "file": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/d1.png",
+          "height": 1080,
+          "width": 1920,
+          "written": true
+        }
+      ],
+      "ms": 195.7,
+      "pointer_drawn": false,
+      "stderr": ""
+    },
+    "file_each": {
+      "exit": 0,
+      "files": [
+        {
+          "bytes": 179504,
+          "file": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/each-1.png",
+          "height": 1080,
+          "width": 1920,
+          "written": true
+        }
+      ],
+      "ms": 226.0,
+      "pointer_drawn": false,
+      "stderr": ""
+    },
+    "one_file": {
+      "exit": 0,
+      "files": [
+        {
+          "bytes": 179447,
+          "file": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/one.png",
+          "height": 1080,
+          "width": 1920,
+          "written": true
+        }
+      ],
+      "ms": 357.9,
+      "pointer_drawn": false,
+      "stderr": ""
+    }
+  },
+  "system_profiler_displays": {
+    "SPDisplaysDataType": [
+      {
+        "_metal_path": "IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/display@1D/AppleParavirtAccelerator",
+        "_name": "Apple Paravirtualized Graphics Device",
+        "_spdisplays_metal_slot": "0",
+        "_spdisplays_regid": "1000002ef",
+        "spdisplays_device-id": "0xeeee",
+        "spdisplays_mtlgpufamilysupport": "spdisplays_metal2",
+        "spdisplays_ndrvs": [
+          {
+            "_IODisplayEDID": "{length = 256, bytes = 0x00ffffff ffffff00 10060000 01000000 ... 00000000 0000db90 }",
+            "_name": "Unknown Display",
+            "_spdisplays_display-product-id": "0",
+            "_spdisplays_display-serial-number": "1",
+            "_spdisplays_display-serial-number2": "1",
+            "_spdisplays_display-vendor-id": "1006",
+            "_spdisplays_display-week": "26",
+            "_spdisplays_display-year": "2020",
+            "_spdisplays_displayID": "1800000",
+            "_spdisplays_displayPath": "IOService:/AppleACPIPlatformExpert/PC00@0/AppleACPIPCI/display@1D/AppleParavirtGPUControl",
+            "_spdisplays_displayRegID": "7a1b",
+            "_spdisplays_edid": "0x00ffffffffffff0010060000010000001a1e0103804326780ade50a3544c99260f505400000001010101010101010101010101010101000000fc000a202020202020202020202020000000100000000000000000000000000000000000100000000000000000000000000000000000100000000000000000000000000000019e7010790200030114bc0b06887f070f270000000037040f27000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000db90",
+            "_spdisplays_pixels": "1920 x 1080",
+            "_spdisplays_resolution": "1920 x 1080 @ 30.00Hz",
+            "spdisplays_connection_type": "spdisplays_internal",
+            "spdisplays_depth": "CGSThirtytwoBitColor",
+            "spdisplays_main": "spdisplays_yes",
+            "spdisplays_mirror": "spdisplays_off",
+            "spdisplays_online": "spdisplays_yes",
+            "spdisplays_pixelresolution": "spdisplays_1080p",
+            "spdisplays_resolution": "1920 x 1080 @ 30.00Hz"
+          }
+        ],
+        "spdisplays_revision-id": "0x0000",
+        "spdisplays_vendor": "sppci_vendor_Apple",
+        "spdisplays_vram": "64 MB",
+        "sppci_device_type": "spdisplays_gpu",
+        "sppci_model": "Apple Paravirtualized Graphics Device"
+      }
+    ]
+  },
+  "total_ms": 1840.6,
+  "way": "screencapture",
+  "when_unix": 1796134779,
+  "windows": {
+    "from": "CGWindowListCopyWindowInfo",
+    "list": [
+      {
+        "height": 24.0,
+        "layer": 25,
+        "owner": "Spotlight",
+        "pid": 469,
+        "title": "Item-0",
+        "width": 31.0,
+        "x": 1711.0,
+        "y": 0.0
+      },
+      {
+        "height": 24.0,
+        "layer": 25,
+        "owner": "Control Center",
+        "pid": 346,
+        "title": "BentoBox",
+        "width": 34.0,
+        "x": 1742.0,
+        "y": 0.0
+      },
+      {
+        "height": 24.0,
+        "layer": 25,
+        "owner": "Control Center",
+        "pid": 346,
+        "title": "Clock",
+        "width": 144.0,
+        "x": 1776.0,
+        "y": 0.0
+      },
+      {
+        "height": 24.0,
+        "layer": 24,
+        "owner": "Window Server",
+        "pid": 155,
+        "title": "Menubar",
+        "width": 1920.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "height": 1080.0,
+        "layer": 20,
+        "owner": "Dock",
+        "pid": 345,
+        "title": "Dock",
+        "width": 1920.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "height": 350.0,
+        "layer": 0,
+        "owner": "Calculator",
+        "pid": 8008,
+        "title": "Calculator",
+        "width": 198.0,
+        "x": 510.0,
+        "y": 496.0
+      }
+    ],
+    "ms": 179.6,
+    "titles_given": true,
+    "told": true
+  }
+}

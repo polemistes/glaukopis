@@ -1,0 +1,10 @@
+System: linux x86_64; XDG_SESSION_TYPE=Some("x11"), XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=Some(":91")
+Way chosen by the session: x11
+Root window: 1920x1080
+RandR monitor screen: 1920x1080 at 0,0 (508x286 mm)
+Xinerama screen 0: 1920x1080 at 0,0
+  window 0x600024: "Trial window two" class "xmessage / Xmessage" pid None at 1201,620 192x68
+  window 0x40000c: "Iliad.pdf - Okular" class "xterm / XTerm" pid Some(4426) at 101,120 484x316
+Windows told: 2 shown, 2 with a title, from _NET_CLIENT_LIST_STACKING, front first, in 0.3 ms
+Picture: 1920x1080 at 32 bits a pixel, read in 8.1 ms (XGetImage, ZPixmap). The pointer is not in it: X draws it apart from the windows.
+Kept as shot-one-screen.png

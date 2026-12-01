@@ -1,0 +1,16 @@
+System: linux x86_64; XDG_SESSION_TYPE=Some("wayland"), XDG_CURRENT_DESKTOP=Some("GNOME"), WAYLAND_DISPLAY=Some("wayland-0"), DISPLAY=None
+Way chosen by the session: portal
+Windows: not told (a Wayland program is not told what other windows there are).
+Monitors: not read by this trial on Wayland (a program sees them through its own connection to the compositor, which this trial does not make).
+Name on the bus: :1.46
+Portal interfaces at /org/freedesktop/portal/desktop: org.freedesktop.DBus.Properties, org.freedesktop.DBus.Introspectable, org.freedesktop.DBus.Peer, org.freedesktop.portal.Inhibit, org.freedesktop.portal.Background, org.freedesktop.portal.Location, org.freedesktop.portal.Notification, org.freedesktop.portal.Screenshot, org.freedesktop.portal.Account, org.freedesktop.portal.NetworkMonitor, org.freedesktop.portal.Print, org.freedesktop.portal.Settings, org.freedesktop.portal.GameMode, org.freedesktop.portal.RemoteDesktop, org.freedesktop.portal.MemoryMonitor, org.freedesktop.portal.OpenURI, org.freedesktop.portal.Realtime, org.freedesktop.portal.Secret, org.freedesktop.portal.WebExtensions, org.freedesktop.portal.Wallpaper, org.freedesktop.portal.Camera, org.freedesktop.portal.InputCapture, org.freedesktop.portal.Device, org.freedesktop.portal.PowerProfileMonitor, org.freedesktop.portal.DynamicLauncher, org.freedesktop.portal.ScreenCast, org.freedesktop.portal.Clipboard, org.freedesktop.portal.Email, org.freedesktop.portal.Trash, org.freedesktop.portal.ProxyResolver, org.freedesktop.portal.FileChooser
+Screenshot: there; Registry: not there; GlobalShortcuts: not there
+Registry: not there, so the portal knows the trial by its unit or not at all.
+Screenshot version Some(2), AvailableTargets None (1 screen, 2 window, 4 area, 8 active window)
+Asked plainly: the call was answered in 0.8 ms
+Asked plainly: response 2 (refused or ended otherwise) in 2.1 ms, uri None
+
+The portal's log of :1.46, while it was asked:
+Handle Screenshot
+No permissions stored for: screenshot screenshot, app 
+Failed to show access dialog: GDBus.Error:org.freedesktop.DBus.Error.LimitsExceeded: GDBus.Error:org.freedesktop.DBus.Error.LimitsExceeded: Already showing a system access dialog

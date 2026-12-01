@@ -1,0 +1,13 @@
+System: linux x86_64; XDG_SESSION_TYPE=Some("wayland"), XDG_CURRENT_DESKTOP=Some("Hyprland"), WAYLAND_DISPLAY=Some("wayland-1"), DISPLAY=Some(":0")
+Way named: portal (the session would choose portal)
+Windows: not told (a Wayland program is not told what other windows there are).
+Monitors: not read by this trial on Wayland (a program sees them through its own connection to the compositor, which this trial does not make).
+Name on the bus: :1.5417
+Portal interfaces at /org/freedesktop/portal/desktop: org.freedesktop.DBus.Properties, org.freedesktop.DBus.Introspectable, org.freedesktop.DBus.Peer, org.freedesktop.portal.Inhibit, org.freedesktop.portal.Location, org.freedesktop.portal.Notification, org.freedesktop.portal.Screenshot, org.freedesktop.host.portal.Registry, org.freedesktop.portal.Account, org.freedesktop.portal.NetworkMonitor, org.freedesktop.portal.Print, org.freedesktop.portal.Settings, org.freedesktop.portal.GameMode, org.freedesktop.portal.MemoryMonitor, org.freedesktop.portal.OpenURI, org.freedesktop.portal.Realtime, org.freedesktop.portal.DynamicLauncher, org.freedesktop.portal.Camera, org.freedesktop.portal.InputCapture, org.freedesktop.portal.GlobalShortcuts, org.freedesktop.portal.PowerProfileMonitor, org.freedesktop.portal.ScreenCast, org.freedesktop.portal.Email, org.freedesktop.portal.Trash, org.freedesktop.portal.ProxyResolver, org.freedesktop.portal.FileChooser
+Screenshot: there; Registry: there; GlobalShortcuts: there
+Registry: org.glaukopis.Glaukopis refused: org.freedesktop.portal.Error.Failed: Could not register app ID: App info not found for 'org.glaukopis.Glaukopis'
+Screenshot version Some(2), AvailableTargets Some(0) (1 screen, 2 window, 4 area, 8 active window)
+Asked plainly: the call was answered in 0.6 ms
+Asked plainly: response 0 (given) in 507.3 ms, uri Some("file:///run/user/1000/hypr/xdph_screenshot_37adcd3b.png")
+  file /run/user/1000/hypr/xdph_screenshot_37adcd3b.png, 2277227 bytes, 7680x1200 pixels
+  deleted by the trial: yes

@@ -1,0 +1,160 @@
+{
+  "arch": "aarch64",
+  "env_DISPLAY": null,
+  "env_WAYLAND_DISPLAY": null,
+  "env_XDG_CURRENT_DESKTOP": null,
+  "env_XDG_SESSION_TYPE": null,
+  "lines": [
+    "System: macos aarch64; XDG_SESSION_TYPE=None, XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=None",
+    "Way: screencapture",
+    "Display 1: 1024x768 points at 0,0; Some((1024, 768)) pixels, main",
+    "  window: \"Item-0\" of \"Control Center\" layer Some(25) at 807,0 31x30",
+    "  window: \"BentoBox-0\" of \"Control Center\" layer Some(25) at 838,0 42x30",
+    "  window: \"Clock\" of \"Control Center\" layer Some(25) at 880,0 144x30",
+    "  window: \"Menubar\" of \"Window Server\" layer Some(24) at 0,0 1024x30",
+    "  window: \"Dock\" of \"Dock\" layer Some(20) at 0,0 1024x768",
+    "  window: \"Calculator\" of \"Calculator\" layer Some(0) at 62,352 230x408",
+    "Windows told: 6 on screen, 6 with a title (titles are given only with Screen Recording allowed), front first, in 10.3 ms",
+    "screencapture (one file): exit Some(0) in 321.7 ms",
+    "  /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/try-screen-1606/one.png: 109658 bytes, 1024x768 pixels",
+    "  kept as shot.png",
+    "screencapture (a file for each display): exit Some(0) in 387.2 ms",
+    "  /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/try-screen-1606/each-1.png: 109694 bytes, 1024x768 pixels",
+    "screencapture (-D 1): exit Some(0) in 136.1 ms",
+    "  /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/try-screen-1606/d1.png: 109705 bytes, 1024x768 pixels"
+  ],
+  "monitors": [
+    {
+      "height_pixels": 768,
+      "height_points": 768.0,
+      "id": 1,
+      "main": true,
+      "width_pixels": 1024,
+      "width_points": 1024.0,
+      "x": 0.0,
+      "y": 0.0
+    }
+  ],
+  "os": "macos",
+  "screencapture": {
+    "display_1": {
+      "exit": 0,
+      "files": [
+        {
+          "bytes": 109705,
+          "file": "/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/try-screen-1606/d1.png",
+          "height": 768,
+          "width": 1024,
+          "written": true
+        }
+      ],
+      "ms": 136.1,
+      "pointer_drawn": false,
+      "stderr": ""
+    },
+    "file_each": {
+      "exit": 0,
+      "files": [
+        {
+          "bytes": 109694,
+          "file": "/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/try-screen-1606/each-1.png",
+          "height": 768,
+          "width": 1024,
+          "written": true
+        }
+      ],
+      "ms": 387.2,
+      "pointer_drawn": false,
+      "stderr": ""
+    },
+    "one_file": {
+      "exit": 0,
+      "files": [
+        {
+          "bytes": 109658,
+          "file": "/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/try-screen-1606/one.png",
+          "height": 768,
+          "width": 1024,
+          "written": true
+        }
+      ],
+      "ms": 321.7,
+      "pointer_drawn": false,
+      "stderr": ""
+    }
+  },
+  "system_profiler_displays": {
+    "SPDisplaysDataType": []
+  },
+  "total_ms": 1723.6,
+  "way": "screencapture",
+  "when_unix": 1796135036,
+  "windows": {
+    "from": "CGWindowListCopyWindowInfo",
+    "list": [
+      {
+        "height": 30.0,
+        "layer": 25,
+        "owner": "Control Center",
+        "pid": 336,
+        "title": "Item-0",
+        "width": 31.0,
+        "x": 807.0,
+        "y": 0.0
+      },
+      {
+        "height": 30.0,
+        "layer": 25,
+        "owner": "Control Center",
+        "pid": 336,
+        "title": "BentoBox-0",
+        "width": 42.0,
+        "x": 838.0,
+        "y": 0.0
+      },
+      {
+        "height": 30.0,
+        "layer": 25,
+        "owner": "Control Center",
+        "pid": 336,
+        "title": "Clock",
+        "width": 144.0,
+        "x": 880.0,
+        "y": 0.0
+      },
+      {
+        "height": 30.0,
+        "layer": 24,
+        "owner": "Window Server",
+        "pid": 159,
+        "title": "Menubar",
+        "width": 1024.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "height": 768.0,
+        "layer": 20,
+        "owner": "Dock",
+        "pid": 334,
+        "title": "Dock",
+        "width": 1024.0,
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "height": 408.0,
+        "layer": 0,
+        "owner": "Calculator",
+        "pid": 1581,
+        "title": "Calculator",
+        "width": 230.0,
+        "x": 62.0,
+        "y": 352.0
+      }
+    ],
+    "ms": 10.3,
+    "titles_given": true,
+    "told": true
+  }
+}

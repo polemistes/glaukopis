@@ -1,0 +1,17 @@
+System: macos x86_64; XDG_SESSION_TYPE=None, XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=None
+Way: screencapture
+Display 25165824: 1920x1080 points at 0,0; Some((1920, 1080)) pixels, main
+  window: "Item-0" of "Spotlight" layer Some(25) at 1711,0 31x24
+  window: "BentoBox" of "Control Center" layer Some(25) at 1742,0 34x24
+  window: "Clock" of "Control Center" layer Some(25) at 1776,0 144x24
+  window: "Menubar" of "Window Server" layer Some(24) at 0,0 1920x24
+  window: "Dock" of "Dock" layer Some(20) at 0,0 1920x1080
+  window: "Calculator" of "Calculator" layer Some(0) at 510,496 198x350
+Windows told: 6 on screen, 6 with a title (titles are given only with Screen Recording allowed), front first, in 179.5 ms
+screencapture (one file): exit Some(0) in 357.9 ms
+  /var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/one.png: 179447 bytes, 1920x1080 pixels
+  kept as shot.png
+screencapture (a file for each display): exit Some(0) in 226 ms
+  /var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/each-1.png: 179504 bytes, 1920x1080 pixels
+screencapture (-D 1): exit Some(0) in 195.7 ms
+  /var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/try-screen-8025/d1.png: 179552 bytes, 1920x1080 pixels

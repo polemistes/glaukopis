@@ -1,0 +1,219 @@
+{
+  "arch": "x86_64",
+  "env_DISPLAY": null,
+  "env_WAYLAND_DISPLAY": null,
+  "env_XDG_CURRENT_DESKTOP": null,
+  "env_XDG_SESSION_TYPE": null,
+  "lines": [
+    "System: windows x86_64; XDG_SESSION_TYPE=None, XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=None",
+    "Way: GDI",
+    "Virtual screen, unaware of scale: 1024x768 at 0,0",
+    "Virtual screen, aware of each monitor's scale (set): 1024x768 at 0,0; 1 monitors",
+    "Monitor \\\\.\\DISPLAY1: 1024x768 at 0,0, primary, scale Some(1.0)",
+    "  window z4: \"\" class \"Shell_TrayWnd\" program Some(\"C:\\\\Windows\\\\explorer.exe\") at 0,720 1024x48",
+    "  window z5: \"Untitled - Notepad\" class \"Notepad\" program Some(\"C:\\\\Windows\\\\System32\\\\notepad.exe\") at 104,104 768x519",
+    "  window z12: \"C:\\\\ProgramData\\\\GitHub\\\\HostedComputeAgent\\\\hosted-compute-agent\" class \"CASCADIA_HOSTING_WINDOW_CLASS\" program Some(\"C:\\\\Program Files\\\\WindowsApps\\\\Microsoft.WindowsTerminal_1.23.20211.0_x64__8wekyb3d8bbwe\\\\WindowsTerminal.exe\") at 44,52 1044x635",
+    "  window z13: \"\" class \"PseudoConsoleWindow\" program Some(\"C:\\\\ProgramData\\\\GitHub\\\\HostedComputeAgent\\\\hosted-compute-agent\") at 0,0 0x0",
+    "  window z25: \"System Properties\" class \"#32770\" program Some(\"C:\\\\Windows\\\\System32\\\\SystemPropertiesPerformance.exe\") at 311,319 420x192",
+    "  window z44: \"\" class \"DummyDWMListenerWindow\" program Some(\"C:\\\\Windows\\\\explorer.exe\") (cloaked) at 0,0 0x0",
+    "  window z45: \"\" class \"EdgeUiInputTopWndClass\" program Some(\"C:\\\\Windows\\\\explorer.exe\") (cloaked) at 15,0 1009x4",
+    "  window z46: \"\" class \"DummyDWMListenerWindow\" program Some(\"C:\\\\Windows\\\\explorer.exe\") (cloaked) at 0,0 0x0",
+    "  window z47: \"\" class \"DummyDWMListenerWindow\" program Some(\"C:\\\\Windows\\\\explorer.exe\") (cloaked) at 0,0 0x0",
+    "  window z48: \"\" class \"DummyDWMListenerWindow\" program Some(\"C:\\\\Windows\\\\explorer.exe\") (cloaked) at 0,0 0x0",
+    "  window z49: \"\" class \"DummyDWMListenerWindow\" program Some(\"C:\\\\Windows\\\\explorer.exe\") (cloaked) at 0,0 0x0",
+    "  window z52: \"Program Manager\" class \"Progman\" program Some(\"C:\\\\Windows\\\\explorer.exe\") at 0,0 1024x768",
+    "Windows told: 12 visible, 4 with a title, front first, in 0.7 ms",
+    "Picture: 1024x768, read in 17.6 ms (BitBlt of the virtual screen). The pointer is not in it: BitBlt does not draw it.",
+    "Kept as shot.png"
+  ],
+  "monitors": [
+    {
+      "dpi": 96,
+      "height": 768,
+      "name": "\\\\.\\DISPLAY1",
+      "primary": true,
+      "scale": 1.0,
+      "width": 1024,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "os": "windows",
+  "picture": {
+    "height": 768,
+    "pointer_drawn": false,
+    "read_ms": 17.6,
+    "width": 1024
+  },
+  "total_ms": 100.8,
+  "virtual_screen": {
+    "aware": {
+      "height": 768,
+      "width": 1024,
+      "x": 0,
+      "y": 0
+    },
+    "monitor_count": 1,
+    "per_monitor_aware_set": true,
+    "unaware": {
+      "height": 768,
+      "width": 1024,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "way": "gdi",
+  "when_unix": 1796134738,
+  "windows": {
+    "from": "EnumWindows",
+    "list": [
+      {
+        "class": "Shell_TrayWnd",
+        "cloaked": false,
+        "height": 48,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "",
+        "width": 1024,
+        "x": 0,
+        "y": 720,
+        "z": 4
+      },
+      {
+        "class": "Notepad",
+        "cloaked": false,
+        "height": 519,
+        "pid": 8564,
+        "program": "C:\\Windows\\System32\\notepad.exe",
+        "title": "Untitled - Notepad",
+        "width": 768,
+        "x": 104,
+        "y": 104,
+        "z": 5
+      },
+      {
+        "class": "CASCADIA_HOSTING_WINDOW_CLASS",
+        "cloaked": false,
+        "height": 635,
+        "pid": 4316,
+        "program": "C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.23.20211.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe",
+        "title": "C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent",
+        "width": 1044,
+        "x": 44,
+        "y": 52,
+        "z": 12
+      },
+      {
+        "class": "PseudoConsoleWindow",
+        "cloaked": false,
+        "height": 0,
+        "pid": 7072,
+        "program": "C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent",
+        "title": "",
+        "width": 0,
+        "x": 0,
+        "y": 0,
+        "z": 13
+      },
+      {
+        "class": "#32770",
+        "cloaked": false,
+        "height": 192,
+        "pid": 6268,
+        "program": "C:\\Windows\\System32\\SystemPropertiesPerformance.exe",
+        "title": "System Properties",
+        "width": 420,
+        "x": 311,
+        "y": 319,
+        "z": 25
+      },
+      {
+        "class": "DummyDWMListenerWindow",
+        "cloaked": true,
+        "height": 0,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "",
+        "width": 0,
+        "x": 0,
+        "y": 0,
+        "z": 44
+      },
+      {
+        "class": "EdgeUiInputTopWndClass",
+        "cloaked": true,
+        "height": 4,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "",
+        "width": 1009,
+        "x": 15,
+        "y": 0,
+        "z": 45
+      },
+      {
+        "class": "DummyDWMListenerWindow",
+        "cloaked": true,
+        "height": 0,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "",
+        "width": 0,
+        "x": 0,
+        "y": 0,
+        "z": 46
+      },
+      {
+        "class": "DummyDWMListenerWindow",
+        "cloaked": true,
+        "height": 0,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "",
+        "width": 0,
+        "x": 0,
+        "y": 0,
+        "z": 47
+      },
+      {
+        "class": "DummyDWMListenerWindow",
+        "cloaked": true,
+        "height": 0,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "",
+        "width": 0,
+        "x": 0,
+        "y": 0,
+        "z": 48
+      },
+      {
+        "class": "DummyDWMListenerWindow",
+        "cloaked": true,
+        "height": 0,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "",
+        "width": 0,
+        "x": 0,
+        "y": 0,
+        "z": 49
+      },
+      {
+        "class": "Progman",
+        "cloaked": false,
+        "height": 768,
+        "pid": 5820,
+        "program": "C:\\Windows\\explorer.exe",
+        "title": "Program Manager",
+        "width": 1024,
+        "x": 0,
+        "y": 0,
+        "z": 52
+      }
+    ],
+    "ms": 0.8,
+    "titles_given": true,
+    "told": true
+  }
+}

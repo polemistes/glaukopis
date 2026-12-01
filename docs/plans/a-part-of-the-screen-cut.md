@@ -94,13 +94,41 @@ Written 2026-12-01. The trial is `scripts/try-screen/` (`try-screen --report <fi
 - The windows are not told, and the monitors are not read without a connection of the program's own to the compositor.
 - **`grim`** (`--way grim`) fails at once on KDE, as expected: exit 1 in 10 ms, *compositor doesn't support the screen capture protocol*, nothing on its output. KWin offers none of wlroots' protocols for the screen.
 
-**GNOME on Wayland**: *awaiting the run* of the workflow's job `gnome` (Ubuntu 24.04, `gnome-shell --headless`): plainly, then allowed in the store to `org.glaukopis.Glaukopis` and to the empty id, then interactively, with the portal's own log of the id it took the trial for.
+**GNOME on Wayland** (the workflow's job `gnome`: Ubuntu 24.04, `gnome-shell --headless`, the portal 1.18; reports `gnome-*`):
 
-**Windows**: *awaiting the run* (job `windows`: GDI, the virtual screen aware and unaware of scale, each monitor with its scale, the windows with titles and programs).
+- The door is there, version 2, with no `AvailableTargets`; no registry (it came with the portals of 2025), no `GlobalShortcuts` (GNOME 48).
+- **Asked plainly, the portal asks the user**: *Allow Applications to Take Screenshots? An application wants to be able to take screenshots at any time.* It names no program, since the trial had no name of its own; no one answered, and after 20 s the trial gave up. **The question stays on the screen after the program has given up**: it was still there in the next picture.
+- **Allowed in the store to `org.glaukopis.Glaukopis`**: refused at once (response 2 in 2 ms): the portal took the trial for the empty id (*No permissions stored for: screenshot screenshot, app* with nothing after it), since it was started in no unit of that name.
+- **Allowed to the empty id**: the screen given, 1920×1080, in 0.6 s. The file was written in the program's own temporary folder and was its to delete.
+- **Asked interactively**: GNOME's own window shown, and no answer in 20 s.
 
-**macOS**: *awaiting the run* (jobs `macos`, Apple silicon and Intel: `screencapture` with one file, a file for each display, and `-D 1`; its exit code and what it says when *Screen Recording* is refused; the windows from Core Graphics).
+**Windows** (job `windows`, Windows Server on GitHub's runner; report `windows`):
 
-**Hyprland**: *awaiting the run* on the owner's computer, by the main thread.
+- The screen is given at once with nothing asked: 1024×768 by BitBlt of the virtual screen in 17.6 ms; one monitor, with its place and scale (1.0), aware of scale and not alike.
+- The windows are told, the one in front first, each with its title, class and program (*Untitled - Notepad*, `notepad.exe`, at 104,104), in 0.7 ms; windows that are hidden from the user (*cloaked*) are told as such.
+- The pointer is not in the picture.
+
+**macOS** (jobs `macos`, Apple silicon and Intel; reports `macos-*`):
+
+- `screencapture -x` gave the screen on both, at once, with exit 0: in one file, in a file for each display (one display here), and by `-D 1`, in 0.14 to 0.39 s; 1024×768 on Apple silicon, 1920×1080 on Intel, in points and pixels alike (no runner has a screen of Retina).
+- The windows are told with their titles and programs (*Calculator*, the Dock, the menu bar), the one in front first.
+- **GitHub's runners allow *Screen Recording* beforehand**, so the system's question to a person the first time, and what `screencapture` says where it is refused, could not be seen. It is for a tester on a Mac, with the one command.
+
+**Hyprland** (the owner's computer, 2026-12-01: three monitors side by side, 1920×1080, 1920×1080 and 1920×1200, at 0, 1920 and 5760; `xdg-desktop-portal-hyprland` 1.5.0, installed that day; reports `hyprland-*`; no picture kept):
+
+- The door is there, version 2, no `AvailableTargets`; the registry and `GlobalShortcuts` are there too.
+- **The registry refused `org.glaukopis.Glaukopis`**: *App info not found*, since the desktop file the packages install is `org.glaukopis.app.desktop`.
+- **Asked plainly, the portal asked the owner**, by GTK's piece of the portal, in a window on the screen, under the empty id; the trial gave up after 20 s, the owner allowed it after, and the *yes* was stored for the empty id, which every program outside a sandbox shares. Asked again, **the screen was given in 0.5 s**: one picture of 7680×1200, the three monitors in their places in their own pixels (with the stretch between 3840 and 5760 where no monitor is), as a file in `/run/user/1000/hypr/`, deleted by the trial. The *yes* was removed after, on the owner's word.
+- **`grim -`** gave the same picture, 7680×1200, in 0.65 s, with nothing asked and no file.
+
+**What follows for the stages after**
+
+1. **Every Wayland desktop asks once**, by the portal's own question, before it gives a program its screen without a window of its own; Windows and X11 never; macOS once, by the system. Glaukopis waits for the answer as long as it stands, with no time limit (a cut is begun by the writer, who is there to answer), and shows nothing of its own until it is answered. Where it is refused, the *no* is stored and holds; the cut then asks the portal interactively (stage 2, 4), and the guide says where the *no* is taken back.
+2. **Glaukopis is to be known to the portal by its own name**, so that the question names it and the answer is its alone: it says who it is at the portal's registry by the name of its desktop file (`org.glaukopis.app`), where the registry is there; where it is not (the portals before 2025, as Ubuntu 24.04's), it is known by the unit it was started in, which a launcher of the desktop file names after the desktop file. Started from a terminal it is the empty id, and says so to no one. *Proposed*: the name the packages install the desktop file under is left as it is, and the registry is told that name.
+3. **The picture of several monitors lies on them exactly**, on X11 (RandR places), Windows (the virtual screen and each monitor's place) and Hyprland (one picture, the monitors in their places); the window that marks can lay each monitor's part on it (stage 2, 3). Where monitors are of different scale this is still to be seen; none of the trials had one.
+4. **`grim` is the second way, where the portal has no piece for the screen**, as the owner said: it gives the same picture, asks nothing, and fails at once and plainly where the compositor does not offer its protocol (KDE).
+5. **KDE asks, and then failed headless** (*Found*, KDE): one run on a real Plasma is wanted before stage 2 counts on it, by a tester with the one command.
+6. **The program a cut is taken from** is told on Windows, macOS and X11, with titles and programs, the one in front first, as stage 4 needs; on Wayland never.
 
 ## Stage 2 — the cut
 

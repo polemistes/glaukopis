@@ -1,0 +1,20 @@
+System: windows x86_64; XDG_SESSION_TYPE=None, XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=None
+Way: GDI
+Virtual screen, unaware of scale: 1024x768 at 0,0
+Virtual screen, aware of each monitor's scale (set): 1024x768 at 0,0; 1 monitors
+Monitor \\.\DISPLAY1: 1024x768 at 0,0, primary, scale Some(1.0)
+  window z4: "" class "Shell_TrayWnd" program Some("C:\\Windows\\explorer.exe") at 0,720 1024x48
+  window z5: "Untitled - Notepad" class "Notepad" program Some("C:\\Windows\\System32\\notepad.exe") at 104,104 768x519
+  window z12: "C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent" class "CASCADIA_HOSTING_WINDOW_CLASS" program Some("C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.23.20211.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe") at 44,52 1044x635
+  window z13: "" class "PseudoConsoleWindow" program Some("C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent") at 0,0 0x0
+  window z25: "System Properties" class "#32770" program Some("C:\\Windows\\System32\\SystemPropertiesPerformance.exe") at 311,319 420x192
+  window z44: "" class "DummyDWMListenerWindow" program Some("C:\\Windows\\explorer.exe") (cloaked) at 0,0 0x0
+  window z45: "" class "EdgeUiInputTopWndClass" program Some("C:\\Windows\\explorer.exe") (cloaked) at 15,0 1009x4
+  window z46: "" class "DummyDWMListenerWindow" program Some("C:\\Windows\\explorer.exe") (cloaked) at 0,0 0x0
+  window z47: "" class "DummyDWMListenerWindow" program Some("C:\\Windows\\explorer.exe") (cloaked) at 0,0 0x0
+  window z48: "" class "DummyDWMListenerWindow" program Some("C:\\Windows\\explorer.exe") (cloaked) at 0,0 0x0
+  window z49: "" class "DummyDWMListenerWindow" program Some("C:\\Windows\\explorer.exe") (cloaked) at 0,0 0x0
+  window z52: "Program Manager" class "Progman" program Some("C:\\Windows\\explorer.exe") at 0,0 1024x768
+Windows told: 12 visible, 4 with a title, front first, in 0.7 ms
+Picture: 1024x768, read in 17.6 ms (BitBlt of the virtual screen). The pointer is not in it: BitBlt does not draw it.
+Kept as shot.png
