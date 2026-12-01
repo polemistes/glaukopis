@@ -451,6 +451,41 @@ fn a_stencil_repeated_is_shown_as_its_picture() {
     assert!(holds.repeated[0].picture.is_some());
 }
 
+#[test]
+fn a_jpeg_repeated_is_shown_as_its_picture_and_one_with_a_mask_too() {
+    let picture = image::RgbImage::from_fn(300, 60, |x, y| image::Rgb([(x % 256) as u8, (y * 4) as u8, 90]));
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 80).encode_image(&picture).unwrap();
+    for masked in [false, true] {
+        let mut book = Book::new();
+        let mut dict = dictionary! {
+            "Type" => "XObject", "Subtype" => "Image", "Width" => 300, "Height" => 60,
+            "ColorSpace" => "DeviceRGB", "BitsPerComponent" => 8,
+            "Filter" => vec![Object::Name(b"DCTDecode".to_vec())],
+        };
+        if masked {
+            let mask = book.doc.add_object(Stream::new(
+                dictionary! { "Type" => "XObject", "Subtype" => "Image", "Width" => 1, "Height" => 1, "ColorSpace" => "DeviceGray", "BitsPerComponent" => 8 },
+                vec![255],
+            ));
+            dict.set("SMask", mask);
+        }
+        book.stamp = Some(book.doc.add_object(Stream::new(dict, jpeg.clone())));
+        for n in 1..=3 {
+            book.page(n, false, Some((100.0, 20.0)));
+        }
+        let holds = holds_of(&book.finish(Dictionary::new()));
+        assert_eq!(holds.repeated.len(), 1, "masked: {masked}");
+        let png = base64::Engine::decode(
+            &base64::engine::general_purpose::STANDARD,
+            holds.repeated[0].picture.as_ref().expect("a picture"),
+        )
+        .unwrap();
+        let shown = image::load_from_memory(&png).unwrap();
+        assert_eq!((shown.width(), shown.height()), (240, 48), "masked: {masked}");
+    }
+}
+
 // ---------------------------------------------------------------------------
 // The copy
 // ---------------------------------------------------------------------------

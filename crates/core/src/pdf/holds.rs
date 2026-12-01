@@ -27,7 +27,7 @@ use lopdf::{Document, Object, ObjectId, Stream};
 use serde::{Deserialize, Serialize};
 
 use super::drawn::Contents;
-use super::smaller::{read_samples, screen};
+use super::smaller::{Stored, read_samples, screen};
 use super::without::{self, bookkeeping, reachable, same_streams};
 use crate::error::{IoContext, Result};
 use crate::ocr::searchable::{inherited, rectangle};
@@ -311,6 +311,12 @@ fn picture_of(doc: &mut Document, id: ObjectId) -> Option<String> {
             image::load_from_memory_with_format(&stream.content, image::ImageFormat::Jpeg).ok()?
         } else {
             let candidate = screen(doc, id).ok()?;
+            if candidate.stored == Stored::Jpeg {
+                // A JPEG named in a list of one filter.
+                return picture_png(
+                    image::load_from_memory_with_format(&stream.content, image::ImageFormat::Jpeg).ok()?,
+                );
+            }
             let pixels = read_samples(doc, stream, &candidate, candidate.stored).ok()?;
             match pixels.components {
                 1 => image::DynamicImage::ImageLuma8(GrayImage::from_raw(pixels.width, pixels.height, pixels.data)?),
@@ -320,6 +326,11 @@ fn picture_of(doc: &mut Document, id: ObjectId) -> Option<String> {
             }
         }
     };
+    picture_png(picture)
+}
+
+/// A picture made small enough to be shown, as a PNG in base64.
+fn picture_png(picture: image::DynamicImage) -> Option<String> {
     let scale = (SHOWN.0 as f32 / picture.width() as f32).min(SHOWN.1 as f32 / picture.height() as f32).min(1.0);
     let across = ((picture.width() as f32 * scale).round() as u32).max(1);
     let up = ((picture.height() as f32 * scale).round() as u32).max(1);
