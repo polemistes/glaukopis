@@ -30,6 +30,9 @@ try {
       DISPLAY: app.display,
       GDK_BACKEND: 'x11',
       WAYLAND_DISPLAY: '',
+      // The run's session, never the computer's (as the harness gives it).
+      XDG_SESSION_TYPE: 'x11',
+      DBUS_SESSION_BUS_ADDRESS: app.busAddress,
       LIBGL_ALWAYS_SOFTWARE: '1',
       WEBKIT_DISABLE_DMABUF_RENDERER: '1',
       NO_AT_BRIDGE: '1',

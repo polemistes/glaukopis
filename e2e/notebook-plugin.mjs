@@ -244,6 +244,10 @@ try {
     ...process.env,
     GLAUKOPIS_DATA_DIR: app.dataDir,
     XDG_CONFIG_HOME: app.configDir,
+    // The run's session, never the computer's (as the harness gives it).
+    WAYLAND_DISPLAY: '',
+    XDG_SESSION_TYPE: 'x11',
+    DBUS_SESSION_BUS_ADDRESS: app.busAddress,
   });
   const hello = await helper.say({ kind: 'hello' });
   check('hello is answered with the version', hello?.ok === true && typeof hello.version === 'string' && hello.version.length > 0, JSON.stringify(hello));

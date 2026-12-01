@@ -104,9 +104,10 @@ function alive(pid) {
 
 export class App {
   /**
-   * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[] }} options
+   * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[], sessionBus?: boolean }} options
    *
    * `args` are given to the program, as `--snippet` for the window of a snippet (record 0109).
+   * `sessionBus: true` starts a session bus of the run's own at the address the program is given.
    */
   static async launch(options = {}) {
     const app = new App();
@@ -140,12 +141,25 @@ export class App {
     app.display = display;
     app.xvfb = spawn(
       'Xvfb',
-      [display, '-screen', '0', `${width}x${height}x24`, '-nolisten', 'tcp'],
+      // -noreset: the server keeps what was set on it (monitors set by
+      // RandR, a background) when its last client leaves, as between a
+      // script's setting and the program's start.
+      [display, '-screen', '0', `${width}x${height}x24`, '-nolisten', 'tcp', '-noreset'],
       {
         stdio: 'ignore',
       },
     );
     await sleep(500);
+
+    // A session bus of the run's own, for a script that needs one: the
+    // program's address is its, and nothing of the computer answers there.
+    app.busAddress = `unix:path=${app.dataDir}-bus`;
+    if (options.sessionBus) {
+      app.bus = spawn('dbus-daemon', ['--session', '--nofork', `--address=${app.busAddress}`], {
+        stdio: 'ignore',
+      });
+      for (let i = 0; i < 50 && !existsSync(`${app.dataDir}-bus`); i++) await sleep(100);
+    }
 
     const port = await freePort();
     const env = {
@@ -153,6 +167,15 @@ export class App {
       DISPLAY: display,
       GDK_BACKEND: 'x11',
       WAYLAND_DISPLAY: '',
+      // The session the program is in is the X display of the run, and no
+      // other: never the Wayland session of the computer it runs on, whose
+      // screen the cut (and anything else that asks the session) would
+      // reach. Nor the computer's session bus, behind which its desktop's
+      // portal answers: the program gets an address of its own where
+      // nothing listens, unless a script starts a bus there
+      // (`options.sessionBus`).
+      XDG_SESSION_TYPE: 'x11',
+      DBUS_SESSION_BUS_ADDRESS: app.busAddress,
       TAURI_WEBVIEW_AUTOMATION: 'true',
       TAURI_AUTOMATION: 'true',
       WEBKIT_DISABLE_DMABUF_RENDERER: '1',
@@ -1356,7 +1379,9 @@ export class App {
     } catch {}
     this.driver?.kill('SIGTERM');
     this.xvfb?.kill('SIGTERM');
+    this.bus?.kill('SIGTERM');
     await sleep(200);
+    if (this.dataDir) rmSync(`${this.dataDir}-bus`, { force: true });
     if (this.ownsData && this.dataDir && !process.env.GLAUKOPIS_E2E_KEEP) {
       rmSync(this.dataDir, { recursive: true, force: true });
       rmSync(this.configDir, { recursive: true, force: true });
