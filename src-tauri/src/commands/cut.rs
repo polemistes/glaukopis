@@ -1,16 +1,11 @@
 //! Commands of a part of the screen cut (record 0164): those of the windows
-//! that mark, in the role `glaukopis --cut` (`crate::cut`), and the one by
-//! which the application starts that role for its own window. Mirrors
+//! that mark, in the role `glaukopis --cut` (`crate::cut`). Mirrors
 //! `src/lib/api/cut.ts`.
 
-use std::process::Command;
-use std::time::Duration;
-
-use glaukopis_core::notebook::cut::{FLAG, Rect};
+use glaukopis_core::notebook::cut::Rect;
 use tauri::ipc::Response;
-use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Manager, State, WebviewWindow};
 
-use super::notebook::NOTEBOOK_INBOX;
 use super::viewer::blocking;
 use crate::cut::{Cutting, View};
 use crate::error::{CommandError, CommandResult};
@@ -73,32 +68,4 @@ pub async fn cut_make(app: AppHandle, window: WebviewWindow, rect: Rect) -> Comm
 pub fn cut_give_up(app: AppHandle, state: State<'_, Cutting>) {
     state.give_up();
     app.exit(0);
-}
-
-/// A part of the screen cut from the application: its window that asks is
-/// put away first (hidden, which every desktop does, where some cannot
-/// minimise), so that it is not what is cut; the role `--cut` is started as
-/// a child, the same that a key of the system starts, and waited for; the
-/// window is brought back, and told that something may lie in the inbox.
-#[tauri::command]
-pub async fn cut_from_window(window: WebviewWindow) -> CommandResult<()> {
-    blocking(move || {
-        let program = std::env::current_exe().map_err(|e| glaukopis_core::Error::io("the program", e))?;
-        if let Err(error) = window.hide() {
-            tracing::warn!(%error, "the window was not put away before the cut");
-        }
-        // The desktop takes it off the screen, and draws what was under it, before the screen is read.
-        std::thread::sleep(Duration::from_millis(350));
-        let ended = Command::new(program).arg(FLAG).status();
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-        let status = ended.map_err(|e| glaukopis_core::Error::io("the program", e))?;
-        tracing::info!(code = ?status.code(), "the cut of a part of the screen ended");
-        if let Err(error) = window.emit(NOTEBOOK_INBOX, ()) {
-            tracing::warn!(%error, "the window was not told of what lies in the notebook's inbox");
-        }
-        Ok(())
-    })
-    .await
 }

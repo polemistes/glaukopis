@@ -1,7 +1,6 @@
 /**
  * A part of the screen cut (record 0164): the windows that mark, in the
- * role `glaukopis --cut`, and the starting of that role from the
- * application. Mirrors `src-tauri/src/commands/cut.rs`.
+ * role `glaukopis --cut`. Mirrors `src-tauri/src/commands/cut.rs`.
  */
 
 import { call } from './backend';
@@ -44,4 +43,3 @@ export const cutGiveUp = () => call<void>('cut_give_up');
  * Cuts a part of the screen from the application: its window is put away,
  * the role is started and waited for, and the window brought back.
  */
-export const cutFromWindow = () => call<void>('cut_from_window');

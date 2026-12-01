@@ -251,10 +251,10 @@ try {
   );
   await filtersDone(app);
 
-  // Starting texts: while there are none, the menu of the arrow holds A part of the screen… (record 0164) and Starting texts….
+  // Starting texts: while there are none, the menu of the arrow holds only Starting texts….
   await app.click('[data-new-note-from]');
   let items = await menuItems(app);
-  check('with no starting text, the arrow beside New snippet offers A part of the screen… and Starting texts…', items.length === 2 && items[0] === 'A part of the screen…' && items[1].startsWith('Starting texts'), items.join(' | '));
+  check('with no starting text, the arrow beside New snippet offers only Starting texts…', items.length === 1 && items[0].startsWith('Starting texts'), items.join(' | '));
   await app.clickText('.menu [role="menuitem"]', 'Starting texts');
   await app.waitFor('[data-starts-dialog]', 3000);
   await app.click('[data-starts-dialog] [data-start-new]');
@@ -285,7 +285,7 @@ try {
   // A snippet begun from it: its lines as points of a list, the cursor at the end of the first.
   await app.click('[data-new-note-from]');
   items = await menuItems(app);
-  check('the menu offers the starting text, then Starting texts…', items.length === 3 && items[1] === 'Plan' && items[2].startsWith('Starting texts'), items.join(' | '));
+  check('the menu offers the starting text, then Starting texts…', items.length === 2 && items[0] === 'Plan' && items[1].startsWith('Starting texts'), items.join(' | '));
   await app.clickText('.menu [role="menuitem"]', 'Plan');
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the note begun');
   const paragraphs = await until(() => noteParagraphs(app), (p) => p.length === 3);

@@ -2272,9 +2272,8 @@ once each keep their own snippet.
 
 A part of whatever is on the screen, cut as an image snippet, as the plugin
 for Firefox cuts a part of a page: a page of a book in any viewer, a figure,
-a table, a menu. **A part of the screen…**, in the menu of the arrow beside
-**New snippet**, puts the window of Glaukopis away while you cut, and brings
-it back after. Without Glaukopis open:
+a table, a menu. It is started by a command, whether Glaukopis is open or
+not; give it a key in your system's own settings:
 
 | On | Cut with |
 | --- | --- |

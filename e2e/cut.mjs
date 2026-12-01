@@ -14,12 +14,8 @@
 // trial sets them), a window lies over each, showing its part, and a
 // rectangle marked on the second is cut from the picture where that monitor
 // lies. The application started in the same folder takes the parts in as
-// image snippets cut from the screen, with no source, of the parts' size;
-// and A part of the screen… in the menu of the + of Snippets hides the
-// window, starts the cut as a child (marked with xdotool on the run's
-// display, since the child is no window of the driver's), brings the window
-// back, and the part is a snippet within a few seconds. No errors in the
-// pages. Screenshots in e2e/output/cut-<n>-<what>.png.
+// image snippets cut from the screen, with no source, of the parts' size.
+// No errors in the pages. Screenshots in e2e/output/cut-<n>-<what>.png.
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -339,47 +335,6 @@ try {
   check('the inbox is empty, the parts taken', inbox().length === 0);
   await app.screenshot('cut-4-in-snippets');
 
-  // ---- From the application ----
-  await app.click('[data-new-note-from]');
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  const items = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
-  check('A part of the screen… is in the menu of the + of Snippets, first', items[0] === 'A part of the screen…', items.join(' | '));
-  const before = app.log.join('').length;
-  // Pressed by the page's own click, not the driver's: the driver puts the window it
-  // clicks in back on the screen while its click is answered, which is the driver's alone.
-  await app.exec(
-    `Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((m) => m.textContent.trim() === 'A part of the screen…').click(); return null;`,
-  );
-  const childShown = await until(() => shownTimes(app.log.join('').slice(before)).length, (n) => n >= 1, 15000);
-  check('the cut is started as a child, its window shown', childShown >= 1);
-  const fromApp = pixelsOf(displayPicture(app.display, 'cut-5-from-the-application'));
-  const fromAppOff = differing(fromApp, { x: 0, y: 0, width: W, height: H });
-  check('the window of the application is put away: what is shown to be cut is the screen without it', fromAppOff === 0, `${fromAppOff} pixels differ`);
-  const xdo = (...args) => execFileSync('xdotool', args.map(String), onTheDisplay(app.display));
-  xdo('mousemove', 600, 500);
-  await sleep(100);
-  xdo('mousedown', 1);
-  for (let i = 1; i <= 5; i++) {
-    xdo('mousemove', 600 + i * 40, 500 + i * 20);
-    await sleep(40);
-  }
-  xdo('mouseup', 1);
-  const back = await until(
-    () => differing(pixelsOf(displayPicture(app.display, 'cut-6-from-the-application')), { x: 0, y: 0, width: W, height: H }),
-    (off) => off > W * H * 0.5,
-    10000,
-  );
-  check('the window of the application comes back', back > W * H * 0.5, `${back} pixels of the display are not the background`);
-  read = await until(
-    () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),
-    (r) => (r?.snippets ?? []).filter((s) => s.about?.way === 'screen').length >= 3,
-    10000,
-  );
-  const third = (read?.snippets ?? []).filter((s) => s.about?.way === 'screen').find((s) => s.about?.pixels?.width === 200);
-  check('the part is a snippet within a few seconds', !!third && third.about.pixels.height === 100, JSON.stringify((read?.snippets ?? []).map((s) => s.about?.pixels)));
-  for (const line of app.log.join('').slice(before).replace(/\x1b\[[0-9;]*m/g, '').split('\n'))
-    if (/glaukopis_app::(cut|screen|commands::cut|starting)/.test(line)) console.log(`      ${line.slice(0, 220)}`);
-  await app.screenshot('cut-7-the-application-again');
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
   await app.quit();
