@@ -21,7 +21,7 @@ Asked for by the owner on 2026-12-01: read the section of that day in `docs/brie
 - Pictures made larger and smaller on the surface.
 - A picture edited beside the surface, not beside a project.
 - A picture is split in the editor, by *Edit*, and gives its two halves. *Split the pages…* is for a stack of pictures alone, and makes a new stack, the old left as it is.
-- No lines between cards.
+- The lines of association between cards stay, and the handle that draws one shows only on the card chosen.
 
 ## Why it was chaos, so that it is not built again
 
@@ -100,7 +100,7 @@ A drag does one of three things, and **the surface shows which before it is let 
 
 The plan asked six things; the owner answered them on 2026-12-01, and the parts below are written by the answers.
 
-1. **No lines between cards.** Associations are not drawn on the surface and not made there; the handle goes. Those there are stay in the document, and are seen where a diagram is (in a project's diagram, and in the diagram of a stack opened, part 4).
+1. **The lines of association stay, and the handle shows only on the card chosen.** The owner first said that no lines were needed, and changed their mind the same day. Associations are drawn from card to card as today; one is drawn from the handle at the foot of a card, which stands only on the card that is chosen, not on every card.
 2. **A project's surface goes by the same rules**: cards, stacks and the pile *Not placed* on the ground of the element in view, no frames.
 3. **A card dropped on a card does the same in a project as in Snippets**: the two become a new stack. In a project that is a new element without a name over the two, as Ctrl+G makes one. To put an element under another that holds nothing yet, the writer uses the diagram or the text, as before.
 4. **The wheel over a stack** scrolls the stack only where the stack is chosen; otherwise it moves the surface. The bar at the stack's edge is always dragged.
@@ -116,7 +116,7 @@ The plan asked six things; the owner answered them on 2026-12-01, and the parts 
 - `surface/SurfaceView.svelte` is 1038 lines. Do not grow it: the dragging, the choosing and the keys are seams (modules of their own beside it).
 - Words in `locales/en/` and `locales/nb/` together, few, no hints. Never *box* or *basket* in the interface: a folder is a *folder* (*mappe*), a stack a *stack* (*bunke*).
 - Each part carries its tests, the guide, and its script in `e2e/`, run and its screenshots looked at. The checks and their order are in `CLAUDE.md`.
-- Records: two, with the next free numbers when you begin (0172 is spoken for by another plan; look in `docs/adr/` first). One for the surface, stacks, frames and a stack opened three ways, which changes 0143, 0147, 0126 and 0159 in part, and 0103 and 0093 where they draw associations on a surface (read their lines in `docs/adr/README.md` first); one for the picture edited beside the surface and the splitting, which changes 0135, 0136 and 0137 in part. Each with its line in `docs/adr/README.md`, and the lines of the records changed brought up to date there.
+- Records: two, with the next free numbers when you begin (0172 is spoken for by another plan; look in `docs/adr/` first). One for the surface, stacks, frames and a stack opened three ways, which changes 0143, 0147, 0126 and 0159 in part; one for the picture edited beside the surface and the splitting, which changes 0135, 0136 and 0137 in part. Each with its line in `docs/adr/README.md`, and the lines of the records changed brought up to date there.
 
 ## Part 1 — the rules: what lies where, and what a drop does
 
@@ -138,14 +138,14 @@ Verify: `layout.test.ts` and `surface.test.ts` written anew for the above; `pnpm
 
 ## Part 2 — the surface drawn
 
-The code: `src/lib/surface/SurfaceView.svelte`, `SurfaceCard.svelte`, `CardPieces.svelte`; `SurfaceColumn.svelte` goes, and a stack is a component of its own in its place; `links.ts` and what draws associations on the surface go. Built and tried first in a project (`project/SideView.svelte` shows it; `e2e/surface.mjs`), where there are no frames.
+The code: `src/lib/surface/SurfaceView.svelte`, `SurfaceCard.svelte`, `CardPieces.svelte`; `SurfaceColumn.svelte` goes, and a stack is a component of its own in its place, `links.ts`. Built and tried first in a project (`project/SideView.svelte` shows it; `e2e/surface.mjs`), where there are no frames.
 
 1. **A card** of a definite size, its text cut and its picture whole, resized at its edges and corner when chosen, a picture by its proportions (read from the picture once it is shown, not kept anywhere). `Measuring` is no longer used here.
 2. **A stack**: its head (name, count, menu, *Fold* gone), the edges of a pile behind it, its lines by `FixedRows`, a line dragged, a line shown where a card would go in. The wheel scrolls it only where it is chosen, and otherwise moves the surface; the bar at its edge is always dragged.
 3. **The pile**: a stack with the surface's own name for it (given by whoever shows the surface, as `nameless` and `newLabel` are today) and **Spread out** in its head.
 4. **The drag**, with what it will do shown before it is let go (the table above): an outline on ground, a line in a stack, a card lit. What is dragged follows the pointer as a copy of itself; nothing else on the surface moves while it is dragged.
 5. **Stack**, the button over the surface while two or more are chosen.
-6. **No associations** are drawn, and none is made here: the handle at the foot of a card, the curves and their words go from the surface. Nothing is taken out of any document.
+6. **Associations** are drawn from card to card as today (`links.ts`, the curves and words of the diagram), with an arrow, a colour and words as they have them. The handle that draws one stands at the foot of the card chosen, and of no other; with several chosen, of none. An end that lies in a stack is drawn at the stack; an end that waits in the pile is drawn at the pile.
 7. What a side of a project gives the surface stays what it gives today, with the name of the pile (*Not placed*).
 
 Verify: `SurfaceView.svelte.test.ts` written anew. `e2e/surface.mjs` written anew:
@@ -153,7 +153,8 @@ Verify: `SurfaceView.svelte.test.ts` written anew. `e2e/surface.mjs` written ane
 - a card dragged to a place lies there, **and every other card and stack is where it was before, to the pixel, and as many are drawn as before** (this is the script that holds the new surface to the faults of the old: read the places before, during and after the drag, with a screenshot in the middle of it);
 - a card dropped into a stack at a line is under that element at that place, as the outline says; a line dragged out is directly under the element in view;
 - a card dropped on a card; two chosen and **Stack** pressed; a stack of 200 scrolls and draws few lines;
-- a picture's card made larger keeps its proportions.
+- a picture's card made larger keeps its proportions;
+- no card shows a handle until it is chosen; from the handle of the one chosen an association is drawn to another card, and is there as a line.
 
 `e2e/huge-shared.mjs` and `e2e/element-tools.mjs` brought up to date and run.
 

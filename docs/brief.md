@@ -3037,3 +3037,12 @@ Of the six things the plan asked:
 - ***Split the pages…* is for a stack of pictures alone**, not for a folder:
   the word about folders was a misunderstanding.
 - **No *Split* in the menu of one picture**: *Edit* is enough.
+
+And, of the first of them, the same day:
+
+> I change my mind. Make the association lines as you suggested. Show the handle when the card is selected.
+
+- **The lines of association stay on the surface**, drawn as they are, and
+  **the handle that draws one shows only on the card chosen.** This takes
+  the place of "no lines between cards" above.
+
