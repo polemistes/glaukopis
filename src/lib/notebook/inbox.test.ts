@@ -187,7 +187,13 @@ describe('things the plugin handed over, made snippets', () => {
   it('a part of the screen is an image snippet named by its time, cut from the screen, with no source', () => {
     const nb = treeKeptNowhere();
     const [id] = snippetsOfInbox(nb, [
-      item({ kind: 'screen', url: '', title: '', image: picture, when: '2026-12-01T09:30:00.000Z' }),
+      item({
+        kind: 'screen',
+        url: '',
+        title: '',
+        image: picture,
+        when: '2026-12-01T09:30:00.000Z',
+      }),
     ]);
     const snippet = nb.snippet(id)!;
     expect(snippet.kind).toBe('image');
