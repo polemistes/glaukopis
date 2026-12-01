@@ -426,7 +426,7 @@ mod tests {
     }
 
     #[test]
-    fn what_the_notebook_holds_alone_is_in_none_of_the_library_s_lists() {
+    fn what_the_notebook_holds_alone_is_none_of_the_library_s_own() {
         let (tmp, mut lib) = library();
         let shelf = lib.files.folder_create("Shelf", None).unwrap();
         let theirs = store(&lib, &[write(tmp.path(), "theirs.pdf", b"%PDF theirs")]);
@@ -443,8 +443,9 @@ mod tests {
         assert_eq!(mark(&lib, &theirs.hash), Some(Held::Also), "the library had it");
         assert_eq!(theirs.folder.as_deref(), Some(shelf.id.as_str()), "and it stays where it was");
 
-        // Every list leaves out what the notebook holds alone; a file by its hash is there all the same.
+        // What Snippets holds alone is none of the library's own, though the list of files shows it (record 0162).
         assert_eq!(listed(&lib), ["theirs.pdf"]);
+        assert!(lib.file_views().iter().any(|f| f.hash == ours.hash && f.snippets == Some(Held::Only)));
         assert!(lib.file_view(&ours.hash).is_some());
         assert!(lib.files.left_empty(&[theirs.hash.as_str()].into_iter().collect()).contains(&shelf.id));
         let named = lib.name_files_by_reference(std::slice::from_ref(&ours.hash)).unwrap();
@@ -454,9 +455,11 @@ mod tests {
             lib.export_files(&ExportSelection::All, &out, false, &mut |_, _, _| {}, &AtomicBool::new(false)).unwrap();
         assert!(exported.problems.is_empty(), "{:?}", exported.problems);
         assert!(!out.join("ours.pdf").exists() && out.join("Shelf").join("theirs.pdf").exists());
+        // Chosen in the list, it is exported as any file chosen is.
         let asked = ExportSelection::Files { hashes: vec![ours.hash.clone()] };
         let exported = lib.export_files(&asked, &out, false, &mut |_, _, _| {}, &AtomicBool::new(false)).unwrap();
-        assert_eq!(exported.problems.len(), 1);
+        assert!(exported.problems.is_empty(), "{:?}", exported.problems);
+        assert!(out.join("ours.pdf").exists());
 
         // Read again, as it was written.
         let again = Library::open_at(lib.dir()).unwrap();
