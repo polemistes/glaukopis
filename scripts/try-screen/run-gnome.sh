@@ -19,13 +19,13 @@ H=$(mktemp -d)
 cat > "$RT/inner.sh" <<EOF
 #!/bin/bash
 # Inside the bus of its own.
-gnome-shell --headless --wayland --no-x11 --virtual-monitor 1920x1080 > "$OUT/compositor.log" 2>&1 &
+gnome-shell --headless --wayland --virtual-monitor 1920x1080 > "$OUT/compositor.log" 2>&1 &
 COMPOSITOR=\$!
 for i in \$(seq 100); do [ -S "$RT/wayland-0" ] && break; sleep 0.2; done
 if ! [ -S "$RT/wayland-0" ]; then
   echo "gnome-shell gave no socket; mutter instead" >> "$OUT/compositor.log"
   kill \$COMPOSITOR 2>/dev/null
-  mutter --headless --wayland --no-x11 --virtual-monitor 1920x1080 >> "$OUT/compositor.log" 2>&1 &
+  mutter --headless --wayland --virtual-monitor 1920x1080 >> "$OUT/compositor.log" 2>&1 &
   COMPOSITOR=\$!
   for i in \$(seq 100); do [ -S "$RT/wayland-0" ] && break; sleep 0.2; done
 fi

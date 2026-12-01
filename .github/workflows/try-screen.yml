@@ -133,7 +133,7 @@ jobs:
           mkdir -p out
           for case in one-screen two-monitors; do
             if [ $case = one-screen ]; then size=1920x1080 at=+1200+600; else size=3200x1080 at=+2200+300; fi
-            Xvfb :91 -screen 0 ${size}x24 -nolisten tcp &
+            Xvfb :91 -screen 0 ${size}x24 -nolisten tcp -noreset &
             XVFB=$!
             sleep 2
             export DISPLAY=:91 XDG_SESSION_TYPE=x11

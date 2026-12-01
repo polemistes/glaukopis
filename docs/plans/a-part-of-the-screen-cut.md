@@ -77,8 +77,8 @@ Written 2026-12-01. The trial is `scripts/try-screen/` (`try-screen --report <fi
 
 **X11** (Xvfb; reports `x11-one-screen`, `x11-two-monitors`):
 
-- The screen is given at once, with nothing asked: 1920×1080 read in 3.6 ms; 3200×1080 in 6.4 ms.
-- Two monitors (1920×1080 and 1280×1024 side by side, set as RandR monitors, as `xrandr --setmonitor` sets them) are told by RandR with their places, and the picture is the whole of them, 3200×1080, in the same pixels: each monitor lies in it at its own place, exactly (*To find* 2: yes, on X11). The part below the smaller monitor is in the picture too, black. X has no scale of its own; a scale on X11 is a toolkit's.
+- The screen is given at once, with nothing asked: 1920×1080 read in 4.4 ms; 3200×1080 in 6.7 ms (in a build for trying, not optimised).
+- Two monitors (1920×1080 and 1280×1024 side by side, set as RandR monitors, as `xrandr --setmonitor` sets them) are told by RandR with their places (beside Xvfb's own monitor of the whole screen, which a real display does not have), and the picture is the whole of them, 3200×1080, in the same pixels: each monitor lies in it at its own place, exactly (*To find* 2: yes, on X11). The part below the smaller monitor is in the picture too, black. X has no scale of its own; a scale on X11 is a toolkit's.
 - The pointer is not in the picture: X draws it apart.
 - No file is written; nothing to delete.
 - The windows are told, with their titles, programs and places (`"Iliad.pdf - Okular"`, `xterm`, at 101,101, 484×316). Here without a window manager, from the tree of windows; the workflow's X11 job has one, and the list it keeps (`_NET_CLIENT_LIST_STACKING`), as a desktop has.

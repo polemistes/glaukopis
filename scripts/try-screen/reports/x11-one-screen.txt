@@ -3,8 +3,8 @@ Way chosen by the session: x11
 Root window: 1920x1080
 RandR monitor screen: 1920x1080 at 0,0 (508x286 mm)
 Xinerama screen 0: 1920x1080 at 0,0
+  window 0x40000c: "Iliad.pdf - Okular" class "xterm / XTerm" pid Some(3223701) at 101,101 484x316
   window 0x200026: "Trial window two" class "xmessage / Xmessage" pid None at 1201,601 134x52
-  window 0x40000c: "Iliad.pdf - Okular" class "xterm / XTerm" pid Some(3185800) at 101,101 484x316
 Windows told: 2 shown, 2 with a title, from XQueryTree of the root (no _NET_CLIENT_LIST_STACKING: no window manager keeps it), front first, in 0.3 ms
-Picture: 1920x1080 at 32 bits a pixel, read in 3.6 ms (XGetImage, ZPixmap). The pointer is not in it: X draws it apart from the windows.
+Picture: 1920x1080 at 32 bits a pixel, read in 4.4 ms (XGetImage, ZPixmap). The pointer is not in it: X draws it apart from the windows.
 Kept as shot.png
