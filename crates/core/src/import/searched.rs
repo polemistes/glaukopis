@@ -279,6 +279,49 @@ pub fn propose_searched(
     }
 }
 
+/// What was found out of a PDF before it is compared with the library.
+#[derive(Debug, Clone)]
+pub struct PdfRead {
+    pub facts: PdfFacts,
+    /// What the services said of the number printed in it, where they knew it.
+    pub lookup: Option<Candidate>,
+    /// What was said in finding out.
+    pub notes: Vec<String>,
+    /// Whether the services were asked of its number.
+    pub asked: bool,
+}
+
+/// How many files are kept read, at most: past it, the kept are let go.
+const KEPT: usize = 4096;
+
+/// What was found out of the PDFs of the library, kept by their hashes
+/// while the application runs, so that a file searched for in words after
+/// it was found out, or searched for again, is not read again: a scan, read
+/// by Tesseract, least of all. A hash names one content, so what is kept
+/// never goes stale. What was cut short, or where the services could not
+/// be reached, is not kept.
+#[derive(Debug, Default)]
+pub struct PdfsRead {
+    kept: std::sync::Mutex<std::collections::HashMap<String, PdfRead>>,
+}
+
+impl PdfsRead {
+    /// What was found out of the file, where it was, with the services asked
+    /// where `ask`.
+    pub fn get(&self, hash: &str, ask: bool) -> Option<PdfRead> {
+        let kept = self.kept.lock().unwrap_or_else(|p| p.into_inner());
+        kept.get(hash).filter(|read| read.asked || !ask).cloned()
+    }
+
+    pub fn keep(&self, hash: &str, read: PdfRead) {
+        let mut kept = self.kept.lock().unwrap_or_else(|p| p.into_inner());
+        if kept.len() >= KEPT {
+            kept.clear();
+        }
+        kept.insert(hash.to_owned(), read);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

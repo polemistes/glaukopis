@@ -83,6 +83,8 @@ pub(crate) struct Identified {
     /// What was said of the asking: that the services do not know the
     /// number, or could not be reached. In the candidate's notes as well.
     pub said: Vec<String>,
+    /// Whether the services were asked and could not be reached.
+    pub failed: bool,
 }
 
 /// What a PDF is, as far as it can be told: from the file itself, and from
@@ -118,7 +120,7 @@ pub(crate) fn identify(
         }
         candidate.draft.fields.remove("date");
         candidate.draft.fields.remove("year");
-        return Some(Identified { facts, candidate, looked_up: false, said });
+        return Some(Identified { facts, candidate, looked_up: false, said, failed: false });
     }
     let query = if let Some(doi) = &facts.doi {
         Some(Query::Doi(doi.clone()))
@@ -128,9 +130,10 @@ pub(crate) fn identify(
         facts.isbns.first().map(|isbn| Query::Isbn(isbn.clone()))
     };
     let Some(query) = query.filter(|_| ask && !stop.load(Ordering::Relaxed)) else {
-        return Some(Identified { facts, candidate, looked_up: false, said });
+        return Some(Identified { facts, candidate, looked_up: false, said, failed: false });
     };
     let mut looked_up = false;
+    let mut failed = false;
     match lookup::lookup(&state.client(), &query, Scope::Any) {
         Ok(outcome) => match outcome.hits.into_iter().next() {
             Some(hit) => {
@@ -141,10 +144,13 @@ pub(crate) fn identify(
             }
             None => said.push(tr!("core-import-number-unknown")),
         },
-        Err(e) => said.push(tr!("core-import-databases-failed", error = e.to_string())),
+        Err(e) => {
+            failed = true;
+            said.push(tr!("core-import-databases-failed", error = e.to_string()));
+        }
     }
     candidate.notes.extend(said.iter().cloned());
-    Some(Identified { facts, candidate, looked_up, said })
+    Some(Identified { facts, candidate, looked_up, said, failed })
 }
 
 /// Makes references of PDF files: each is identified, and kept with its
