@@ -907,7 +907,7 @@ async fn a_picture_that_became_the_librarys_is_not_taken_out_of_its_lists_by_a_d
         for device in [&a, &b] {
             assert_eq!(device.bytes(&picture).as_deref(), Some(&PNG[..]), "the picture is on both");
             let lib = device.lib();
-            assert!(lib.files.get(&picture).expect("with its record").listed(), "which the library lists");
+            assert!(lib.files.get(&picture).expect("with its record").own(), "which is the library's own");
             assert!(lib.file_views().iter().any(|file| file.hash == picture), "among its files");
         }
         assert!(a.home_files().contains(&picture), "and the server holds it");
