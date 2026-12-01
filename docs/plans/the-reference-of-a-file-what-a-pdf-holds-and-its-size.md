@@ -133,6 +133,8 @@ The kinds are *proposed*. What is ticked from the start is *the owner's word* (2
 
 ## Stage 3 — Make smaller reads what it passes over, and writes black and white as fax
 
+**Built 2026-12-01**, the addendum to record 0134, as proposed below, with these differences: the threshold of a black and white image made less dense is Otsu's on its grey, not the one that keeps the share of black, which on small print kept the share by losing the thinnest strokes (the record has the trial); an image of one bit is made fewer by the triangle filter, which reads the same as Lanczos in half the time; a JBIG2 globals stream no page names any more is not written; the making is given eight seconds to the megabyte, where it had four. What follows is the stage as it was planned.
+
 Most scanned books are packed as JBIG2 or JPEG 2000, and *Make smaller* leaves them all. And where it does write black and white, it writes larger files than need be.
 
 - **Read**: JBIG2 (with its globals, `JBIG2Globals` in the decode parameters), CCITT fax (Group 3 and 4, with `K`, `Columns`, `Rows`, `BlackIs1`, `EncodedByteAlign`), and JPEG 2000, by `hayro-jbig2`, `hayro-ccitt` and `hayro-jpeg2000`, **named in `crates/core/Cargo.toml` at the versions the lock file already holds** (pinned, so that the core and hayro share one copy; they move when hayro does). Nothing new is fetched. The owner was told so on 2026-11-30 and asked for the plan with it.

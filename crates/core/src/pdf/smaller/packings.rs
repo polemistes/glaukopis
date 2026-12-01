@@ -21,9 +21,8 @@ use super::{Pixels, filter_of, inflate, number, undo_png, value};
 /// pixel (1 or 3; an alpha it has besides is not counted), where they are
 /// grey or RGB.
 pub(super) fn jpeg2000_components(bytes: &[u8]) -> Option<usize> {
-    let image = std::panic::catch_unwind(|| hayro_jpeg2000::Image::new(bytes, &jpeg2000_settings()).ok())
-        .ok()
-        .flatten()?;
+    let image =
+        std::panic::catch_unwind(|| hayro_jpeg2000::Image::new(bytes, &jpeg2000_settings()).ok()).ok().flatten()?;
     match image.color_space().num_channels() {
         n @ (1 | 3) if !matches!(image.color_space(), hayro_jpeg2000::ColorSpace::CMYK) => Some(usize::from(n)),
         _ => None,
@@ -42,7 +41,8 @@ pub(super) fn read_jpeg2000(
     width: u32,
     height: u32,
 ) -> std::result::Result<Pixels, &'static str> {
-    let image = hayro_jpeg2000::Image::new(bytes, &jpeg2000_settings()).map_err(|_| "a JPEG 2000 that cannot be read")?;
+    let image =
+        hayro_jpeg2000::Image::new(bytes, &jpeg2000_settings()).map_err(|_| "a JPEG 2000 that cannot be read")?;
     let channels = usize::from(image.color_space().num_channels());
     if channels != components || (image.width(), image.height()) != (width, height) {
         return Err("a JPEG 2000 that is not as the file says");
@@ -246,7 +246,9 @@ pub(super) fn black_and_white(grey: &[u8], width: u32, height: u32, threshold: u
             }),
             content,
         },
-        None => BlackAndWhite { filter: "FlateDecode", parms: None, content: flate_bits(grey, width, height, threshold) },
+        None => {
+            BlackAndWhite { filter: "FlateDecode", parms: None, content: flate_bits(grey, width, height, threshold) }
+        }
     }
 }
 

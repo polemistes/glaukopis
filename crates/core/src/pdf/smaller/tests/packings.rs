@@ -106,8 +106,9 @@ fn jbig2_with_its_globals_reads_as_the_same_page_coded_otherwise() {
 
     let mut built = Built::new();
     // The globals packed with Flate, as some writers keep them.
-    let globals =
-        built.doc.add_object(Stream::new(dictionary! { "Filter" => "FlateDecode" }, packed(&fixture("text-shared.globals"))));
+    let globals = built
+        .doc
+        .add_object(Stream::new(dictionary! { "Filter" => "FlateDecode" }, packed(&fixture("text-shared.globals"))));
     let first = built.jbig2(fixture("text-shared-1.jb2"), Some(globals), WIDTH, HEIGHT / 2);
     let second = built.jbig2(fixture("text-shared-2.jb2"), Some(globals), WIDTH, HEIGHT / 2);
     let doc = Document::load_mem(&built.finish()).unwrap();
@@ -130,8 +131,9 @@ fn fax_written_reads_back_as_the_page_that_went_in_by_its_decoder_and_drawn() {
 
     // Drawn by hayro, as a reader draws it, at its own resolution.
     let opened = hayro::hayro_syntax::Pdf::new(std::sync::Arc::new(pdf)).unwrap();
-    let drawn = crate::ocr::drawing::draw_with_hayro(&opened, 0, crate::ocr::drawing::Quality { dpi: 600, contrast: false })
-        .unwrap();
+    let drawn =
+        crate::ocr::drawing::draw_with_hayro(&opened, 0, crate::ocr::drawing::Quality { dpi: 600, contrast: false })
+            .unwrap();
     // A row may be lost to rounding at the foot.
     assert_eq!(drawn.width, WIDTH);
     assert!(drawn.height.abs_diff(HEIGHT) <= 1, "{}", drawn.height);
@@ -161,12 +163,8 @@ fn fax_of_group_3_black_is_1_and_a_decode_that_turns_it_about_read_as_the_page()
     // Group 4 that says black is one, and a Decode that turns it back.
     let mut made = packings::black_and_white(&page, WIDTH, HEIGHT, 127);
     made.parms.as_mut().unwrap().set("BlackIs1", true);
-    let turned = built.written(
-        made,
-        WIDTH,
-        HEIGHT,
-        dictionary! { "Decode" => vec![Object::Integer(1), Object::Integer(0)] },
-    );
+    let turned =
+        built.written(made, WIDTH, HEIGHT, dictionary! { "Decode" => vec![Object::Integer(1), Object::Integer(0)] });
     let doc = Document::load_mem(&built.finish()).unwrap();
     assert_eq!(pixels_of(&doc, group3).data, part(&page, WIDTH, (0, 0, 800, 250)));
     assert!(screen(&doc, turned).unwrap().turned);
@@ -311,10 +309,8 @@ fn the_photo() -> Vec<u8> {
 fn jpeg_2000_is_read_and_written_as_jpeg_or_fax_where_it_comes_out_smaller() {
     let mut built = Built::new();
     // A JP2 that says its colours in itself alone, as a PDF may leave it.
-    let photo = built.image(
-        dictionary! { "Width" => 240, "Height" => 180, "Filter" => "JPXDecode" },
-        fixture("photo.jp2"),
-    );
+    let photo =
+        built.image(dictionary! { "Width" => 240, "Height" => 180, "Filter" => "JPXDecode" }, fixture("photo.jp2"));
     let grey = built.image(
         dictionary! { "Width" => 240, "Height" => 180, "ColorSpace" => "DeviceGray", "BitsPerComponent" => 8, "Filter" => "JPXDecode" },
         fixture("grey.j2k"),
