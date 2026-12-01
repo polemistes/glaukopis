@@ -404,6 +404,54 @@ describe('the sides of the window', () => {
     expect(besideOnArrival(null, undefined)).toBeNull();
   });
 
+  it('bring nothing where nothing stood beside a project, and close what the project before it left there', () => {
+    const map: SideSpec = {
+      kind: 'map',
+      key: 'k',
+      project: 'a',
+      at: null,
+      mode: 'text',
+      outline: false,
+    };
+    const file: SideSpec = { kind: 'file', key: 'f', project: 'a', own: null };
+    const tabs = { kind: 'tabs' } as const;
+    const both = { kind: 'map', at: 'x', mode: 'diagram' } as const;
+    // The tabs and the second view of the project before it went with that project.
+    expect(besideOnArrival(null, file, true)).toBe('nothing');
+    expect(besideOnArrival(null, map, true)).toBe('nothing');
+    expect(besideOnArrival(tabs, map, true)).toBe('tabs');
+    expect(besideOnArrival(both, map, true)).toBe('map');
+    expect(besideOnArrival(tabs, file, true)).toBeNull();
+    // What was put beside it on purpose, and tabs of no project, stay.
+    expect(besideOnArrival(null, file)).toBeNull();
+    expect(besideOnArrival(null, map)).toBeNull();
+  });
+
+  it('mark what the project before left beside as freed: its tabs and its second view, not another project', () => {
+    const { s } = withSources();
+    s.open('a', 'x');
+    s.showFile('f');
+    s.focus(maps(s.sides)[0].key);
+    s.open('b');
+    expect(s.active).toMatchObject({ project: 'b', freed: true });
+    expect(JSON.parse(JSON.stringify(s.toKeep(panes))).sides[s.focused]).not.toHaveProperty(
+      'freed',
+    );
+
+    const two = withSources().s;
+    two.open('a', 'x');
+    two.beside('c', 'y');
+    two.open('b');
+    expect(two.active).toMatchObject({ project: 'b' });
+    expect(two.active).not.toHaveProperty('freed');
+
+    const twice = withSources().s;
+    twice.open('a', 'x');
+    twice.beside('a', 'y');
+    twice.open('b');
+    expect(twice.active).toMatchObject({ project: 'b', freed: true });
+  });
+
   it('close the sides of a project that is gone, its file side too, and forget its sources', () => {
     const { s, store } = withSources();
     s.open('a', 'x');

@@ -29,3 +29,12 @@ The list of projects at the left is one tree: folders, and the projects by name 
 - **As decided.** `favourites` in `projects/folders.json`, left out where empty; *Add to favourites* and *Remove from favourites* in a project's menu after the fold, with the star; the heading *Favourites* at the top of the list, folding as a folder does, its rows in the order added, and a strip of them first on the start screen, the last opened leaving them out. A project deleted is no longer a favourite, nor again when brought back.
 - **Choices made in building.** A favourite's row is kept apart from the project's own row in the tree: it is not marked as the open project, has no fold in its menu, is neither dragged nor dropped on, and Alt and the arrows, F2, Delete and typing do nothing on it; Enter opens the project and the menu key gives its menu. The cards of the start screen gained the project's menu on a right click, since the record has the item on the start screen too.
 - **Counts.** Two new tests of the core; the list's and the menu's tests in the interface; `e2e/favourites.mjs` passes its 31 checks, and `list` 39, `projects` 24, `tree-keys` 44 and `languages` 17 (which now makes a favourite in Norwegian) as they were.
+
+## Addendum, 2026-12-01: folded at the start, as a folder is
+
+The owner: "In the projects pane, both the snippets and the favourites should also have the option to be closed or open when the program starts. Default is closed for both." and, asked: "They should work as folders. Check if you want it to be open when the program opens. As long as the program is open, it stays as you put it."
+
+- The heading **Favourites** has a menu, as a folder has: **Fold** (or **Unfold**) and **Unfolded at start**, not ticked from the start. While the program runs the heading stays as it was put.
+- The row of **Snippets** (record 0159) the same: **Unfolded at start** in its menu, not ticked from the start; folded or unfolded by its arrow while the program runs, which is no longer kept across a start. The folders folded under it stay kept, as before.
+- Both are settings that follow the writer (`favouritesUnfolded`, `snippetsUnfolded`), as a folder's own word goes with the folders.
+- The scripts' harness ticks both for every script, since they were written for a list that stood unfolded; `unfolded: false` leaves them as the program starts.

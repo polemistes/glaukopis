@@ -130,10 +130,17 @@ export class App {
     // The scripts were written when a new project opened on its text: so it
     // does for them, where the settings say nothing yet. `newProjectView:
     // null` leaves the settings as the application makes them.
+    // And when the favourites and the folders of Snippets stood unfolded in
+    // the list at the start: so they do, unless `unfolded: false` leaves
+    // them folded, as the application starts with them.
     const settingsFile = join(app.dataDir, 'settings.json');
     const view = options.newProjectView === undefined ? 'text' : options.newProjectView;
-    if (view && !existsSync(settingsFile))
-      writeFileSync(settingsFile, JSON.stringify({ newProjectView: view }));
+    const first = {
+      ...(view ? { newProjectView: view } : {}),
+      ...(options.unfolded === false ? {} : { favouritesUnfolded: true, snippetsUnfolded: true }),
+    };
+    if (Object.keys(first).length && !existsSync(settingsFile))
+      writeFileSync(settingsFile, JSON.stringify(first));
     const width = options.width ?? 1360;
     const height = options.height ?? 880;
     app.log = [];

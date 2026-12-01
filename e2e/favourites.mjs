@@ -40,9 +40,9 @@ const HEADING = `${LIST} [data-favourites]`;
 /** The names of the favourites' rows, top to bottom. */
 const favourites = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('${LIST} .row[data-favourite] .name')).map((n) => n.textContent.trim())`);
-/** The keys of the rows of the list, top to bottom. */
+/** The keys of the rows of the list, top to bottom, Snippets' rows over them left out. */
 const rowKeys = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('${LIST} [data-row]')).map((r) => r.dataset.row)`);
+  app.exec(`return Array.from(document.querySelectorAll('${LIST} [data-row]')).map((r) => r.dataset.row).filter((k) => !/^s[a-z]*:/.test(k))`);
 const menuLabels = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 /** The names of the cards of a strip of the start screen. */
@@ -75,6 +75,8 @@ try {
   await invoke(app, 'project_create', { name: 'Iliad', id: null, folder: greek.id });
   await invoke(app, 'project_create', { name: 'Odyssey', id: null, folder: greek.id });
   await invoke(app, 'project_create', { name: 'Notes', id: null, folder: null });
+  // Folders are closed at the start unless they say otherwise: this one is to show its projects.
+  await invoke(app, 'folder_set_open', { id: greek.id, open: true });
   await app.exec('location.reload();');
   await app.waitFor(`${LIST} .row.project`, 10000);
   await sleep(400);
@@ -97,7 +99,14 @@ try {
   await until(() => app.exists(HEADING));
   await fromMenu(app, await app.exec(`return ${treeRow('Iliad')}`), 'Add to favourites');
   await until(async () => (await favourites(app)).length === 2);
-  check('the heading Favourites stands at the top', (await app.exec(`return document.querySelector('${HEADING} .name')?.textContent.trim()`)) === 'Favourites' && (await rowKeys(app))[0] === 'h:favourites', JSON.stringify((await rowKeys(app)).slice(0, 4)));
+  check('the heading Favourites stands at the top, under Snippets', (await app.exec(`return document.querySelector('${HEADING} .name')?.textContent.trim()`)) === 'Favourites' && (await rowKeys(app))[0] === 'h:favourites', JSON.stringify((await rowKeys(app)).slice(0, 4)));
+  await app.rightClick(await app.exec(`return document.querySelector('${HEADING}')`));
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(150);
+  const headingMenu = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => (m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim()) + (m.querySelector('svg.lucide-check') ? '✓' : ''))`);
+  check('the heading has a folder’s Fold and Unfolded at start, ticked here by the harness', JSON.stringify(headingMenu) === JSON.stringify(['Fold', 'Unfolded at start✓']), JSON.stringify(headingMenu));
+  await app.press('Escape');
+  await sleep(150);
   check('the favourites stand under it in the order added, not by name', JSON.stringify(await favourites(app)) === JSON.stringify(['Notes', 'Iliad']), JSON.stringify(await favourites(app)));
   check(
     'then the tree as it was, the favourites in it too',

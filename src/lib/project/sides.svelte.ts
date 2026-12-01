@@ -54,6 +54,13 @@ export interface MapSide {
    * left, where the other side is free (ADR 0073). Not kept.
    */
   arriving?: boolean;
+  /**
+   * Whether the other side was of the project this one took the place of,
+   * its tabs or its second view: it went with that project, so that it is
+   * this one's to fill, or to close where this one was left with nothing
+   * beside it (ADR 0073, addendum of 2026-12-01). Not kept.
+   */
+  freed?: boolean;
 }
 
 /**
@@ -82,14 +89,21 @@ export const isFile = (side: SideSpec | null | undefined): side is FileSide =>
 /**
  * What comes beside a project arriving in a side, of what stood beside it
  * when it was left (ADR 0073): its tabs, or itself the other way, where the
- * other side is free, none or a file side; nothing beside another project's
- * map, or the same project's, which is there already.
+ * other side is free: none, a file side, or what the project it took the
+ * place of left there (`freed`). A project remembers what was not there too
+ * (addendum of 2026-12-01): left with nothing beside it, it comes with
+ * `nothing`, and what the other project left there is closed. Null where
+ * the other side stays as it is: another project's map put there on
+ * purpose, tabs where tabs are to come, tabs that were no project's.
  */
 export function besideOnArrival(
   beside: Beside | null,
   other: SideSpec | undefined,
-): Beside['kind'] | null {
-  if (!beside || isMap(other)) return null;
+  freed = false,
+): Beside['kind'] | 'nothing' | null {
+  if (!other) return beside?.kind ?? null;
+  if (isMap(other) && !freed) return null;
+  if (!beside) return freed ? 'nothing' : null;
   if (beside.kind === 'tabs' && isFile(other)) return null;
   return beside.kind;
 }
@@ -304,6 +318,8 @@ export class Sides {
       return;
     }
     // Another project in this side: a side of its own, so that what showed the old one is let go.
+    // What the old one had beside it, its tabs or its second view, goes with it.
+    const other = this.sides[1 - this.index];
     this.sides[this.index] = {
       kind: 'map',
       key: newKey(),
@@ -313,6 +329,7 @@ export class Sides {
       outline: side.outline,
       fresh: !mode,
       arriving: true,
+      ...(other && other.project === side.project ? { freed: true } : {}),
     };
   }
 
@@ -727,7 +744,7 @@ export class Sides {
     return {
       sides: this.sides.map((s) => {
         if (!isMap(s)) return s;
-        const { fresh: _, arriving: __, ...kept } = s;
+        const { fresh: _, arriving: __, freed: ___, ...kept } = s;
         return kept;
       }),
       focused: this.index,

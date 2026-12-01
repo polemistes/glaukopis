@@ -341,6 +341,21 @@ export class ProjectActions {
   }
 
   /**
+   * The menu of the heading of the favourites: fold it, and whether it is
+   * unfolded at the start, as a folder's menu has them.
+   */
+  favouritesItems(fold: Folding): MenuItem[] {
+    return [
+      ...foldItem(fold),
+      {
+        label: t('home-folder-open-at-start'),
+        checked: settings.value.favouritesUnfolded,
+        action: () => settings.set('favouritesUnfolded', !settings.value.favouritesUnfolded),
+      },
+    ];
+  }
+
+  /**
    * The menu of a folder: fold it, make in it, rename it, move it, delete
    * it. Where the place names new things in place, `make` does it; else the
    * dialog asks.

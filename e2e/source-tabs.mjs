@@ -336,21 +336,45 @@ try {
     shape.length === 2 && shape.every((x) => /^(text|diagram):Wrath$/.test(x)) && shape[0] !== shape[1],
     shape.join(),
   );
-  // Another project opened in the window beside it changes nothing else.
+  // A project left alone remembers that nothing stood beside it (addendum of 2026-12-01): opened
+  // straight over one shown both ways, or with its tabs, it comes alone, and what the other left
+  // beside it goes; the other keeps what it had.
   const odyssey = await app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('project_list')).find((p) => p.name === 'Odyssey').id`);
-  await app.click('[data-side-key]');
-  await app.go(`#/project/${encodeURIComponent(odyssey)}`);
-  shape = await until('Odyssey beside Wrath', async () => {
-    const got = await layout();
-    return got.some((x) => x.endsWith(':Odyssey')) ? got : null;
-  }, 10000).catch(() => layout());
-  await sleep(1500);
-  shape = await layout();
+  const wrath = await app.execAsync(`return (await window.__TAURI_INTERNALS__.invoke('project_list')).find((p) => p.name === 'Wrath').id`);
+  const straight = async (id, name, count) => {
+    await app.click('[data-side-key]:not([data-file-side])');
+    await app.go(`#/project/${encodeURIComponent(id)}`);
+    await until(`${name} in the side`, async () => (await layout()).some((x) => x.endsWith(`:${name}`)), 10000).catch(() => {});
+    await until(`${name} as it was left`, async () => (await layout()).length === count, 6000).catch(() => {});
+    await sleep(1200);
+    return layout();
+  };
+  // Odyssey was left with its tabs above: left alone first.
+  await straight(odyssey, 'Odyssey', 2);
+  if ((await layout()).length === 2) {
+    await app.click(await app.exec(`return document.querySelector('.top .cell[data-side="1"] [data-close-side]')`));
+    await until('Odyssey alone', async () => (await layout()).length === 1);
+  }
+  shape = await straight(wrath, 'Wrath', 2);
+  check('a project left both ways comes back both ways over one left alone', shape.length === 2 && shape.every((x) => /^(text|diagram):Wrath$/.test(x)), shape.join());
+  shape = await straight(odyssey, 'Odyssey', 1);
+  check('a project left alone, opened over one shown both ways, comes alone', shape.length === 1 && /:Odyssey$/.test(shape[0]), shape.join());
+  shape = await straight(wrath, 'Wrath', 2);
   check(
-    'another project opened beside one brings nothing of its own in its place',
-    shape.length === 2 && shape.some((x) => /^(text|diagram):Odyssey$/.test(x)) && shape.some((x) => /^(text|diagram):Wrath$/.test(x)),
+    'and the one it took the place of comes back both ways still',
+    shape.length === 2 && shape.every((x) => /^(text|diagram):Wrath$/.test(x)),
     shape.join(),
   );
+  await app.click(await app.exec(`return document.querySelector('.top .cell[data-side="1"] [data-close-side]')`));
+  await until('Wrath alone', async () => (await layout()).length === 1);
+  await app.exec(`window.__glaukopisViewer.show(arguments[0])`, hashes.structure);
+  await until('the tabs beside Wrath', async () => /^(text|diagram):Wrath,file:Wrath$/.test((await layout()).join()), 15000);
+  await sleep(600);
+  shape = await straight(odyssey, 'Odyssey', 1);
+  check('opened over one with its tabs, it comes alone, and the tabs go', shape.length === 1 && /:Odyssey$/.test(shape[0]), shape.join());
+  await app.screenshot('sources-6-alone-over-tabs');
+  shape = await straight(wrath, 'Wrath', 2);
+  check('and the one with its tabs comes back with them', /^(text|diagram):Wrath,file:Wrath$/.test(shape.join()), shape.join());
 
   const errors = await app.exec('return window.__glaukopisErrors ?? []');
   if (errors.length) console.log('errors in the page:', JSON.stringify(errors).slice(0, 2000));

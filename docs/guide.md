@@ -99,7 +99,8 @@ list. **Add to favourites** in a project's menu puts it there, under the
 heading **Favourites**, after those already there; **Remove from
 favourites** takes it off. The favourites stand in the order you added
 them, before the folders, and the heading folds and unfolds as a folder
-does. A favourite opens with a click and has the project's menu; the
+does: folded when Glaukopis starts, unless **Unfolded at start** is ticked
+in its menu. A favourite opens with a click and has the project's menu; the
 project's tree stands under its own row further down, not here. With words
 in the field, the favourites that match are shown too. Like the folders, the
 favourites are kept on this computer alone, and a project deleted is no
@@ -2036,8 +2037,10 @@ the text's, elsewhere on the page those of Snippets.
 A snippet lies in one **folder**. The folders stand under **Snippets** in the
 list at the left, in their order, each with how many snippets it holds, and
 under each the stacks that lie in it, by name. The arrow before **Snippets**
-folds them away and shows them again, and the arrow before a folder its
-stacks; the list remembers it. The first folder, **Unsorted** until you give
+folds them away and shows them again, as a folder of projects does: they are
+folded when Glaukopis starts, unless **Unfolded at start** is ticked in the
+menu of Snippets, and while it runs they stay as you put them. The arrow
+before a folder folds its stacks, and the list remembers that. The first folder, **Unsorted** until you give
 it a name, is where everything lands; it is always there.
 
 The **+** on the row of Snippets, or **New folder** in its menu, makes a
@@ -2872,10 +2875,12 @@ document of the other view, and says so; with no map shown, it closes.
 
 **A project comes back as it was shown.** A project remembers whether its
 tabs stood beside it when you left it, or the project itself the other way,
-diagram and text, each at its element. Opened again from the list, a link
-or the start screen, it comes back so, where the other view is free; beside
-another project's map, it comes alone, and the tabs or the second view are
-one press away in Split view. When Glaukopis starts, the window is laid out
+diagram and text, each at its element, or that nothing stood beside it.
+Opened again from the list, a link or the start screen, it comes back so,
+where the other view is free: left alone, it comes alone, and the tabs or the
+second view of the project it takes the place of go with that project.
+Beside another project's map, it comes alone, and that map stays; the tabs
+or the second view are one press away in Split view. When Glaukopis starts, the window is laid out
 as you left it, two projects side by side as well.
 
 ### The tabs

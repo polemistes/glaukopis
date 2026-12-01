@@ -88,3 +88,13 @@ What departs from the plan, or was settled in the building:
 - In the scripts: `e2e/file-view.mjs` adds a file to the tabs from the pane, since a double-click reads; `e2e/maps.mjs` reads Split view's new items; `e2e/files.mjs` reads the cells of the reference.
 
 Counts: `pnpm check` without errors or warnings; `pnpm test` 1352; `cargo test --workspace` 977, none failing; `cargo clippy --workspace --all-targets` without warnings. The scripts: `source-tabs` 34 of 34, `files` 102 of 102, `file-view` 45 of 45, `maps` 78 of 78, `as-left` 31 of 31, `list` 31 of 31, `tree-keys` 44 of 44, `image-editing` 27 of 27, `library` 40 of 40, `languages` 17 of 17 (it does not walk the reader).
+
+## Addendum, 2026-12-01: a project remembers what was not beside it
+
+The owner: "When a project has its tabs open, it rembembers it when one comes back, but a project not having it open, will have it open if the project one comes from when going into it had it open. A project should also remember what was not there."
+
+- **A project left with nothing beside it comes back with nothing beside it.** Opened in a side over another project, it closes what that project had beside it: its tabs, or its second view (the same project the other way). What that project had is kept with it, and comes back when it is opened again.
+- **What was put beside on purpose stays**: another project's map, and tabs that were no project's (a file opened with no project), which become the arriving project's as before.
+- How: the side made for the arriving project is marked `freed` where the other side was of the project it took the place of (`sides.svelte.ts`); `besideOnArrival` gives `nothing` for such a side where the project was left alone, and `ProjectView` closes it. While a project is still arriving, the project beside it is not recorded, so that a second view about to go is not taken for what that project was left with.
+
+Choice made in building this: the second view goes too, not only the tabs (the owner named the tabs; the rule is the same for both).

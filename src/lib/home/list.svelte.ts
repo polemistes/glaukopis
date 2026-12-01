@@ -13,17 +13,22 @@ import { windowNew, type ListPane } from '$lib/api/system';
 import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { madeAfterTheFirst } from '$lib/state/window-place';
-import { FAVOURITES } from './folders';
+import { FAVOURITES, SNIPPETS } from './folders';
 
 /**
  * The folders that are closed, by id, and `FAVOURITES` where the
  * favourites are: those folded by hand, and those not unfolded by hand that
- * are not to be open at the start. The favourites are open at the start.
+ * are not to be open at the start. The favourites are as a folder is:
+ * folded at the start unless the writer said otherwise (`favourites`).
  */
-export function closedOf(folders: readonly Folder[], byHand: ReadonlyMap<string, boolean>) {
+export function closedOf(
+  folders: readonly Folder[],
+  byHand: ReadonlyMap<string, boolean>,
+  favourites = false,
+) {
   const closed = new Set<string>();
   for (const f of folders) if (!(byHand.get(f.id) ?? f.open === true)) closed.add(f.id);
-  if (byHand.get(FAVOURITES) === false) closed.add(FAVOURITES);
+  if (!(byHand.get(FAVOURITES) ?? favourites)) closed.add(FAVOURITES);
   return closed;
 }
 
@@ -36,10 +41,23 @@ class ListUi {
   byHand = $state(new Map<string, boolean>());
 
   /** The folders that are closed, by id, and `FAVOURITES` where the favourites are. */
-  readonly collapsed = $derived(closedOf(projects.folders, this.byHand));
+  readonly collapsed = $derived(
+    closedOf(projects.folders, this.byHand, settings.value.favouritesUnfolded),
+  );
 
   toggle(id: string) {
     this.byHand = new Map(this.byHand).set(id, this.collapsed.has(id));
+  }
+
+  /** Whether the folders of Snippets are shown under its row: as it was put by hand, else as it is to be at the start. */
+  readonly snippetsUnfolded = $derived(
+    this.byHand.get(SNIPPETS) ?? settings.value.snippetsUnfolded,
+  );
+
+  /** Folds the row of Snippets, or unfolds it, by hand. */
+  foldSnippets(unfolded: boolean) {
+    if (unfolded !== this.snippetsUnfolded)
+      this.byHand = new Map(this.byHand).set(SNIPPETS, unfolded);
   }
 
   /** Folds everything, or unfolds everything. */

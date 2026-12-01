@@ -2,7 +2,8 @@
   /**
    * Snippets in the list at the left (record 0159, in place of the column
    * of boxes of record 0103): its row, over the projects, and under it,
-   * unfolded unless it was folded, its folders in their order, each with
+   * where it is unfolded (by hand, or at the start where its menu says
+   * *Unfolded at start*, as a folder's does), its folders in their order, each with
    * how many snippets it holds, and under each its stacks that lie loose in
    * it, by name, unless the folder was folded. A press on Snippets shows
    * all snippets, on a folder that folder, on a stack the stack alone; the
@@ -32,6 +33,7 @@
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { languages, t } from '$lib/i18n';
+  import { listUi } from './list.svelte';
   import { elementsIntoSnippets } from '$lib/notebook/between';
   import { draggedSnippets } from '$lib/notebook/dragged';
   import { FIRST_BOX } from '$lib/notebook/model/boxes';
@@ -74,7 +76,7 @@
 
   const tree = $derived(theSnippets.current);
   const kept = $derived(settings.value.snippetsList);
-  const unfolded = $derived(kept.open);
+  const unfolded = $derived(listUi.snippetsUnfolded);
   const folded = $derived(new Set(kept.folded));
 
   // Unfolded, Snippets is read as its page reads it, once.
@@ -126,19 +128,12 @@
 
   // ---- folding, kept on this computer ----
 
-  function keep(next: { open?: boolean; folded?: string[] }) {
-    settings.set('snippetsList', {
-      open: next.open ?? kept.open,
-      folded: next.folded ?? [...kept.folded],
-    });
-  }
-
   function toggleSnippets() {
-    keep({ open: !unfolded });
+    listUi.foldSnippets(!unfolded);
   }
 
   function toggleFolder(id: string) {
-    keep({
+    settings.set('snippetsList', {
       folded: folded.has(id) ? kept.folded.filter((x) => x !== id) : [...kept.folded, id],
     });
   }
@@ -152,7 +147,7 @@
 
   async function nameInPlace(id: string | 'new', value: string, select = true) {
     if (!tree) return;
-    if (!unfolded) keep({ open: true });
+    listUi.foldSnippets(true);
     naming = { id };
     typed = value;
     await tick();
@@ -212,7 +207,8 @@
     nb.checkpoint();
     if (pageView.box === b.id) pageView.setBox(FIRST_BOX);
     pageView.forget(b.id);
-    if (folded.has(b.id)) keep({ folded: kept.folded.filter((x) => x !== b.id) });
+    if (folded.has(b.id))
+      settings.set('snippetsList', { folded: kept.folded.filter((x) => x !== b.id) });
   }
 
   /** Makes a folder the one that receives what comes from outside; chosen on the one that does, the first receives again. */
@@ -255,6 +251,12 @@
       {
         label: unfolded ? t('home-fold') : t('home-unfold'),
         action: toggleSnippets,
+      },
+      // As a folder says it of itself: folded at the start, where nothing else was said.
+      {
+        label: t('home-folder-open-at-start'),
+        checked: settings.value.snippetsUnfolded,
+        action: () => settings.set('snippetsUnfolded', !settings.value.snippetsUnfolded),
       },
     ];
   }

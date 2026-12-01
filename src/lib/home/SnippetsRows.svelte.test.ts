@@ -54,6 +54,8 @@ const { flushSync, mount, tick, unmount } = await import('svelte');
 const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
 const { FIRST_BOX } = await import('$lib/notebook/model/boxes');
 const { settings } = await import('$lib/state/settings.svelte');
+const { listUi } = await import('./list.svelte');
+const { t } = await import('$lib/i18n');
 const { pageView } = await import('$lib/notebook/page-view.svelte');
 const { default: SnippetsRows } = await import('./SnippetsRows.svelte');
 const { folderKey, SNIPPETS_KEY, stackKey } = await import('./snippets-rows');
@@ -61,7 +63,10 @@ const { folderKey, SNIPPETS_KEY, stackKey } = await import('./snippets-rows');
 let done = () => {};
 
 beforeEach(() => {
-  settings.value.snippetsList = { open: true, folded: [] };
+  settings.value.snippetsList = { folded: [] };
+  settings.value.snippetsUnfolded = false;
+  // Unfolded by hand, as most of these tests look at what stands under the row.
+  listUi.byHand = new Map([['snippets', true]]);
   settings.value.notebookView = { ...settings.value.notebookView, box: null, stack: null };
 });
 
@@ -134,18 +139,39 @@ describe('Snippets in the list at the left', () => {
     expect(row(folderKey(homer)).dataset.rowParent).toBe(SNIPPETS_KEY);
   });
 
-  it('folds away the folders, kept on this computer, and unfolds them again', () => {
+  it('folds away the folders while the program runs, and unfolds them again', () => {
     const nb = treeKeptNowhere();
     nb.addBox('Homer');
     const { folders, target } = setUp(nb);
     expect(folders()).toHaveLength(2);
     target.querySelector<HTMLElement>('[data-snippets-fold]')!.click();
     flushSync();
-    expect(settings.value.snippetsList.open).toBe(false);
+    expect(listUi.snippetsUnfolded).toBe(false);
     expect(folders()).toEqual([]);
     target.querySelector<HTMLElement>('[data-snippets-fold]')!.click();
     flushSync();
     expect(folders()).toHaveLength(2);
+  });
+
+  it('is folded at the start unless its menu says Unfolded at start, as a folder is', () => {
+    const nb = treeKeptNowhere();
+    nb.addBox('Homer');
+    listUi.byHand = new Map();
+    const { folders, target, row } = setUp(nb);
+    expect(folders()).toEqual([]);
+    row(SNIPPETS_KEY).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
+    const atStart = (menu.items as Offered[]).find(
+      (item) => item.label === t('home-folder-open-at-start'),
+    )!;
+    expect(atStart.checked).toBe(false);
+    atStart.action();
+    flushSync();
+    expect(settings.value.snippetsUnfolded).toBe(true);
+    expect(folders()).toHaveLength(2);
+    // Folded by hand, it stays as it was put while the program runs.
+    target.querySelector<HTMLElement>('[data-snippets-fold]')!.click();
+    flushSync();
+    expect(folders()).toEqual([]);
   });
 
   it('shows all snippets for a press on Snippets, a folder for a press on it, a stack alone for a press on it', () => {

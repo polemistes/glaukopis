@@ -332,13 +332,10 @@ describe('how the page of the notebook was left, as it was kept', () => {
 });
 
 describe('how Snippets stands in the list, and how the projects are sorted, as it was kept', () => {
-  it('has Snippets unfolded and nothing folded where nothing is kept, and reads what was', async () => {
+  it('has nothing folded under Snippets where nothing is kept, and reads what was', async () => {
     const { snippetsListOf } = await import('./settings.svelte');
-    expect(snippetsListOf(undefined)).toEqual({ open: true, folded: [] });
-    expect(snippetsListOf({ open: false, folded: ['b1', 3, ''] })).toEqual({
-      open: false,
-      folded: ['b1'],
-    });
+    expect(snippetsListOf(undefined)).toEqual({ folded: [] });
+    expect(snippetsListOf({ folded: ['b1', 3, ''] })).toEqual({ folded: ['b1'] });
   });
 
   it('sorts the projects by name from A to Z where nothing is kept, the last changed first by date', async () => {

@@ -305,6 +305,8 @@
       const open = openOf(spec);
       if (open?.state !== 'open') continue;
       const other = all[1 - sides.indexOf(spec.key)];
+      // Beside a project that has just come, what stands here may be about to go with it: wait.
+      if (isMap(other) && other.arriving) continue;
       const beside: Beside | null =
         isFile(other) && other.project === spec.project
           ? { kind: 'tabs' }
@@ -321,7 +323,9 @@
 
   // A project that has just come into a side, from the list, a link or the
   // start screen, brings what stood beside it when it was left, where the
-  // other side is free; the focus stays where it came. Once for each coming.
+  // other side is free, and closes what the project before it left there
+  // where nothing stood beside it; the focus stays where it came. Once for
+  // each coming.
   $effect(() => {
     for (const spec of sides.maps) {
       if (!spec.arriving) continue;
@@ -330,12 +334,20 @@
       const beside = open.beside;
       untrack(() => {
         delete spec.arriving;
-        const i = sides.indexOf(spec.key);
-        const what = besideOnArrival(beside, sides.sides[1 - i]);
-        if (!what || !beside) return;
+        const freed = spec.freed;
+        delete spec.freed;
+        const other = sides.sides[1 - sides.indexOf(spec.key)];
+        const what = besideOnArrival(beside, other, freed);
+        if (!what) return;
+        if (what === 'nothing') {
+          // It was left with nothing beside it: what the project before it left there goes.
+          if (other) sides.close(other.key);
+          sides.focus(spec.key);
+          return;
+        }
         sides.focus(spec.key);
-        if (beside.kind === 'tabs') sides.showTabs();
-        else {
+        if (beside?.kind === 'tabs') sides.showTabs();
+        else if (beside) {
           const at = open.project?.node(beside.at) ? beside.at : PROJECT;
           sides.beside(spec.project, at, beside.mode);
         }

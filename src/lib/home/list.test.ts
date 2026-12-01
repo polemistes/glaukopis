@@ -88,8 +88,8 @@ describe('to the search through the projects', () => {
 describe('the folders that are closed', () => {
   const folder = (id: string, open?: boolean) => ({ id, name: id, order: id, open });
 
-  it('are closed at the start unless they are to be open there; the favourites are open', () => {
-    expect([...closedOf([folder('a'), folder('b', true)], new Map())]).toEqual(['a']);
+  it('are closed at the start unless they are to be open there, the favourites as a folder is', () => {
+    expect([...closedOf([folder('a'), folder('b', true)], new Map(), true)]).toEqual(['a']);
     expect([
       ...closedOf(
         [folder('a'), folder('b', true)],
@@ -97,13 +97,19 @@ describe('the folders that are closed', () => {
           ['b', false],
           ['a', true],
         ]),
+        true,
       ),
     ]).toEqual(['b']);
-    expect(closedOf([], new Map([[FAVOURITES, false]])).has(FAVOURITES)).toBe(true);
+    expect(closedOf([], new Map()).has(FAVOURITES)).toBe(true);
+    expect(closedOf([], new Map(), true).has(FAVOURITES)).toBe(false);
+    expect(closedOf([], new Map([[FAVOURITES, false]]), true).has(FAVOURITES)).toBe(true);
+    expect(closedOf([], new Map([[FAVOURITES, true]])).has(FAVOURITES)).toBe(false);
   });
 
   it('are closed and opened, and opened to show what is in them', () => {
     projects.folders = [folder('a', true), folder('b', true), folder('c')];
+    expect([...listUi.collapsed]).toEqual(['c', FAVOURITES]);
+    listUi.toggle(FAVOURITES);
     expect([...listUi.collapsed]).toEqual(['c']);
     listUi.toggle('a');
     listUi.toggle('b');

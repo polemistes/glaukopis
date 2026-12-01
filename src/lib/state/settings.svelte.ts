@@ -148,22 +148,20 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
 
 /**
  * How Snippets stands in the list at the left, on this computer (record
- * 0159): whether its folders are shown under its row, which they are where
- * nothing else was said, and the folders whose stacks were folded away by
- * hand.
+ * 0159): the folders whose stacks were folded away by hand. Whether its
+ * folders are shown under its row is the list's while the program runs,
+ * and `snippetsUnfolded` at the start.
  */
 export interface SnippetsListSettings {
-  open: boolean;
   folded: string[];
 }
 
-/** The row of Snippets as it was kept, read with care: unfolded, nothing folded, where nothing is kept. */
+/** The row of Snippets as it was kept, read with care: nothing folded, where nothing is kept. */
 export function snippetsListOf(kept: unknown): SnippetsListSettings {
   const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
     Record<keyof SnippetsListSettings, unknown>
   >;
   return {
-    open: k.open !== false,
     folded: Array.isArray(k.folded)
       ? k.folded.filter((id): id is string => typeof id === 'string' && !!id)
       : [],
@@ -246,6 +244,14 @@ export interface MoreSettings {
   notebookView: NotebookViewSettings;
   /** How Snippets stands in the list at the left: unfolded or not, and what of it was folded. */
   snippetsList: SnippetsListSettings;
+  /**
+   * Whether the favourites, and the folders of Snippets, are unfolded in
+   * the list when the program starts, as a folder says of itself
+   * (*Unfolded at start*): folded, where nothing else was said. While the
+   * program runs each stays as it was put.
+   */
+  favouritesUnfolded: boolean;
+  snippetsUnfolded: boolean;
   /** How the projects of the list at the left are sorted. */
   projectsSort: ProjectsSortSettings;
   /** The emojis chosen last, the newest first: the picker offers them first (`ui/EmojiPicker.svelte`). */
@@ -375,6 +381,8 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
     (kept as { notebookListWidth?: unknown }).notebookListWidth,
   ),
   snippetsList: snippetsListOf(kept.snippetsList),
+  favouritesUnfolded: kept.favouritesUnfolded === true,
+  snippetsUnfolded: kept.snippetsUnfolded === true,
   projectsSort: projectsSortOf(kept.projectsSort),
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,

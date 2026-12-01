@@ -282,6 +282,12 @@
       fold: { folded: listUi.collapsed.has(f.id), toggle: () => toggle(f.id) },
     });
 
+  const favouritesItems = () =>
+    actions.favouritesItems({
+      folded: listUi.collapsed.has(FAVOURITES),
+      toggle: () => toggle(FAVOURITES),
+    });
+
   /** Whether what is dragged may be dropped into a folder, or at the top. */
   function accepts(target: string | null) {
     return (payload: DragPayload) => {
@@ -638,13 +644,15 @@
       const v = favouriteOf(key);
       const items = f
         ? folderItems(f)
-        : p
-          ? projectItems(p)
-          : v
-            ? projectItems(v, false)
-            : e && !e.src.live
-              ? elementItems(e.src, e.id)
-              : null;
+        : key === favouritesKey
+          ? favouritesItems()
+          : p
+            ? projectItems(p)
+            : v
+              ? projectItems(v, false)
+              : e && !e.src.live
+                ? elementItems(e.src, e.id)
+                : null;
       if (el && items) openMenu(el, items, { align: 'start' });
     },
     bringIntoView(key) {
@@ -761,6 +769,7 @@
             selected = favouritesKey;
             toggle(FAVOURITES);
           }}
+          oncontextmenu={choose ? undefined : (e) => openContextMenu(e, favouritesItems())}
         >
           <span class="twisty" class:open={row.open}>
             <ChevronRight size={13} />

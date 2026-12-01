@@ -8,8 +8,10 @@
 // its arrow. The keys of the list go through the folders: Alt+Up moves a
 // folder up, the left arrow goes to Snippets, a letter begins a new name,
 // Delete deletes an empty folder. An element of a project dragged onto a
-// folder is copied into it. Snippets folded away is folded still after the
-// application is closed and opened again, and unfolds again by its arrow.
+// folder is copied into it. Snippets folds as a folder does: its arrow folds
+// it while the application runs, and Unfolded at start in its menu says how
+// it stands when the application is opened again (here first ticked by the
+// harness); untucked, it is folded then, and unfolds again by its arrow.
 // No errors in the page. Screenshots in e2e/output/snippets-folders-<n>-<what>.png.
 
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -219,6 +221,13 @@ try {
   await app.click(`${SNIPPETS} [data-snippets-fold]`);
   await until(() => folders(app), (f) => f.length === 0);
   check('the arrow of Snippets folds its folders away', (await folders(app)).length === 0);
+  await app.rightClick(SNIPPETS);
+  await menuItems(app);
+  const atStart = await app.exec(`return !!Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((m) => m.textContent.trim() === 'Unfolded at start')?.querySelector('svg.lucide-check')`);
+  check('the menu of Snippets has Unfolded at start, ticked', atStart);
+  await app.clickText('.menu [role="menuitem"]', 'Unfolded at start');
+  await sleep(300);
+  check('taking it off leaves the folders as they were put', (await folders(app)).length === 0);
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
@@ -237,7 +246,7 @@ try {
   await app.installErrorHook();
   await app.waitFor(SNIPPETS, 15000);
   await sleep(1000);
-  check('Snippets folded away is folded still after the application is opened again', (await folders(app)).length === 0);
+  check('not unfolded at start, Snippets is folded when the application is opened again', (await folders(app)).length === 0);
   await app.click(`${SNIPPETS} [data-snippets-fold]`);
   const shown = await until(() => folders(app), (f) => f.length === 2);
   check('and unfolds again, the folders as they were left', shown.map((f) => `${f.name}:${f.count}`).join(',') === 'Unsorted:1,Night birds:4', JSON.stringify(shown));
