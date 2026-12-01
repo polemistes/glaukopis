@@ -81,7 +81,12 @@ describe('the pane of a file', () => {
   });
 
   it('keeps itself as it is for a file that has a reference', () => {
-    store.shown.set('b', view('b', [{ id: 'lord', key: 'lord', authors: 'Lord', year: '1960', title: 'The Singer of Tales' }] as FileView['references']));
+    store.shown.set(
+      'b',
+      view('b', [
+        { id: 'lord', key: 'lord', authors: 'Lord', year: '1960', title: 'The Singer of Tales' },
+      ] as FileView['references']),
+    );
     const { target, done } = pane('b');
     expect(target.querySelector('[data-find]')).toBeNull();
     expect(target.querySelector('[data-assign]')).not.toBeNull();

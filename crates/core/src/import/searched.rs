@@ -92,7 +92,10 @@ pub fn wanted(proposal: &Proposal) -> bool {
 fn words_of(title: &str, people: &[String], year: Option<i32>) -> Option<String> {
     let mut words: Vec<String> = crate::lookup::search_words(title);
     words.truncate(WORDS);
-    if words.is_empty() {
+    // A title of fewer than two words of letters, as a number a file was
+    // named by, finds anything.
+    let worded = words.iter().filter(|w| w.chars().filter(|c| c.is_alphabetic()).count() >= 3).count();
+    if worded < 2 {
         return None;
     }
     // The first two of the people, by their family names.

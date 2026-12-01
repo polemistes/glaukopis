@@ -157,12 +157,21 @@ describe('the window that finds the reference of one file', () => {
     expect(closed).toHaveBeenCalled();
 
     // A work the services describe is made a reference with the file.
-    api.apply.mockResolvedValueOnce({ added: ['new1'], updated: [], skipped: 0, files: 1, problems: [] });
+    api.apply.mockResolvedValueOnce({
+      added: ['new1'],
+      updated: [],
+      skipped: 0,
+      files: 1,
+      problems: [],
+    });
     document.querySelectorAll<HTMLButtonElement>('[data-this-one]')[1].click();
     await settle();
     const plan = api.apply.mock.calls[0][0];
     expect(plan.items[0].candidate.files).toEqual(['/store/h/scan0001.pdf']);
-    expect(store.remembered.at(-1)?.done).toEqual({ assigned: [{ hash: 'h', id: '' }], made: ['new1'] });
+    expect(store.remembered.at(-1)?.done).toEqual({
+      assigned: [{ hash: 'h', id: '' }],
+      made: ['new1'],
+    });
     unmount(dialog);
     target.remove();
   });
