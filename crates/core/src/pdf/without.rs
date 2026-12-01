@@ -81,21 +81,21 @@ pub(super) fn open(bytes: &[u8]) -> Result<Document> {
 
 /// How deep a tree of the file (the outline, a name tree, the fields of a
 /// form) is followed: more is a loop, or a file made to lose a reader.
-const DEEPEST: usize = 32;
+pub(super) const DEEPEST: usize = 32;
 
 /// How many entries of such a tree are counted at the most.
-const MOST_ENTRIES: usize = 100_000;
+pub(super) const MOST_ENTRIES: usize = 100_000;
 
-fn name_of<'a>(dict: &'a Dictionary, key: &[u8]) -> &'a [u8] {
+pub(super) fn name_of<'a>(dict: &'a Dictionary, key: &[u8]) -> &'a [u8] {
     dict.get(key).and_then(Object::as_name).unwrap_or(b"")
 }
 
-fn dict_of<'a>(doc: &'a Document, object: &'a Object) -> Option<&'a Dictionary> {
+pub(super) fn dict_of<'a>(doc: &'a Document, object: &'a Object) -> Option<&'a Dictionary> {
     doc.dereference(object).ok().and_then(|(_, o)| o.as_dict().ok())
 }
 
 /// The dictionary that the catalogue holds under `key`, whether within itself or by reference.
-fn catalog_part<'a>(doc: &'a Document, key: &[u8]) -> Option<&'a Dictionary> {
+pub(super) fn catalog_part<'a>(doc: &'a Document, key: &[u8]) -> Option<&'a Dictionary> {
     dict_of(doc, doc.catalog().ok()?.get(key).ok()?)
 }
 
@@ -263,7 +263,7 @@ fn marking_of_subtype(subtype: &[u8]) -> Marking {
 
 /// What an annotation is, and whether it is the pop-up of another, which
 /// goes with what it belongs to.
-fn marking(doc: &Document, annotation: &Object) -> Option<(Marking, bool)> {
+pub(super) fn marking(doc: &Document, annotation: &Object) -> Option<(Marking, bool)> {
     let dict = dict_of(doc, annotation)?;
     let subtype = name_of(dict, b"Subtype");
     if subtype == b"Popup" {
@@ -278,7 +278,7 @@ fn marking(doc: &Document, annotation: &Object) -> Option<(Marking, bool)> {
 }
 
 /// The annotations of a page, as they stand in its list.
-fn annotations(doc: &Document, page: &Dictionary) -> Vec<Object> {
+pub(super) fn annotations(doc: &Document, page: &Dictionary) -> Vec<Object> {
     page.get(b"Annots")
         .ok()
         .and_then(|a| doc.dereference(a).ok())
@@ -320,7 +320,7 @@ fn take_annotations(doc: &mut Document, which: Marking) -> usize {
 }
 
 /// Whether an action is JavaScript.
-fn is_script(dict: &Dictionary) -> bool {
+pub(super) fn is_script(dict: &Dictionary) -> bool {
     name_of(dict, b"S") == b"JavaScript"
 }
 
@@ -355,7 +355,7 @@ fn without_scripts(object: &mut Object, scripts: &HashSet<ObjectId>, depth: usiz
 
 /// Whether what is done on opening does something, rather than only
 /// opening at a place: a place, or an action that goes to one, is kept.
-fn does_something(doc: &Document, open: &Object) -> bool {
+pub(super) fn does_something(doc: &Document, open: &Object) -> bool {
     match doc.dereference(open).map(|(_, o)| o) {
         Ok(Object::Dictionary(action)) => name_of(action, b"S") != b"GoTo",
         _ => false,
@@ -537,7 +537,7 @@ fn drop_images(list: &mut Dictionary, images: &HashSet<ObjectId>) {
 // ---------------------------------------------------------------------------
 
 /// The operators that show text.
-const SHOWING: [&str; 4] = ["Tj", "TJ", "'", "\""];
+pub(super) const SHOWING: [&str; 4] = ["Tj", "TJ", "'", "\""];
 
 /// The operators after which where text is shown no longer depends on the
 /// text shown before: they set the line anew, or end or begin the text.
@@ -556,7 +556,7 @@ fn state_only(operator: &str) -> bool {
 }
 
 /// The render mode of text that is neither filled nor stroked, nor clips: text drawn unseen.
-const UNSEEN: i64 = 3;
+pub(super) const UNSEEN: i64 = 3;
 
 /// A place in the content as it is written anew.
 enum Slot {

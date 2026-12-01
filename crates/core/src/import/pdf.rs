@@ -1009,7 +1009,7 @@ fn find_last(bytes: &[u8], what: &[u8]) -> Option<usize> {
 /// The last XMP packet in the bytes, without the wrapper that pads it. It
 /// stands in a file uncompressed, so that programs that know nothing of PDF
 /// can find it, and so it can be found in a file that is damaged.
-fn xmp_packet(bytes: &[u8]) -> Option<String> {
+pub(crate) fn xmp_packet(bytes: &[u8]) -> Option<String> {
     [("<x:xmpmeta", "</x:xmpmeta>"), ("<rdf:RDF", "</rdf:RDF>")].into_iter().find_map(|(open, close)| {
         let end = find_last(bytes, close.as_bytes())?;
         let start = find_last(&bytes[..end], open.as_bytes())?;
@@ -1158,7 +1158,7 @@ impl OutputDev for Lines {
 /// The text of a page, as far as it can be read. The library panics on fonts
 /// and encodings it does not know; what it had read by then is kept, since
 /// an identifier stands more often at the head of a page than at its foot.
-fn page_text(doc: &Document, number: u32) -> String {
+pub(crate) fn page_text(doc: &Document, number: u32) -> String {
     if crate::ocr::layer::too_large(doc, number, LARGEST_PAGE) {
         return String::new();
     }
@@ -1173,7 +1173,7 @@ fn page_text(doc: &Document, number: u32) -> String {
 
 /// A string of the information dictionary. It is in an encoding of PDF's own
 /// or in UTF-16; programs that know of neither write UTF-8.
-fn text_string(object: &Object) -> Option<String> {
+pub(crate) fn text_string(object: &Object) -> Option<String> {
     let bytes = object.as_str().ok()?;
     match std::str::from_utf8(bytes) {
         Ok(text) if !bytes.is_ascii() && !bytes.starts_with(b"\xEF\xBB\xBF") => Some(text.to_owned()),
