@@ -4024,8 +4024,9 @@ mod tests {
         use crate::document::{Block, Inline};
         use crate::formats::arrangement::{Frame, Holds, Split};
         let Some(s) = setup() else { return };
+        // GitHub's runners have no LaTeX, as for the other tests of LaTeX here.
         if s.tools.latex_engine().is_err() {
-            crate::testing::passed_over("LaTeX is not installed");
+            eprintln!("LaTeX is not installed: a note in a frame of LaTeX is not tested");
             return;
         }
         let out = s.work.join("out");

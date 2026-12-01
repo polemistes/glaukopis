@@ -28,8 +28,12 @@ mod macos;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unread {
     /// The user gave it up in the desktop's own window: nothing is said.
+    /// Only a desktop of Linux has such a window.
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     GivenUp,
-    /// There is no way to read the screen here: the sentence says what is missing.
+    /// There is no way to read the screen here: the sentence says what is
+    /// missing. Windows always has its way.
+    #[cfg_attr(windows, allow(dead_code))]
     NoWay(String),
     /// The system was asked and refused, or failed: the sentence says what it said.
     Failed(String),
