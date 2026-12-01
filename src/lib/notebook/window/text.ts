@@ -55,8 +55,8 @@ function wordsOf(doc: Node): string {
     .replace(/^\n+|\n+$/g, '');
 }
 
-/** The text of a snippet as the window hands it over: the document, its words, and the files it holds, each once. */
-export function snippetTextOf(doc: Node): NoteText {
+/** The text of a snippet as the window hands it over: the document, its words, the files it holds, each once, and its name, where one was written. */
+export function snippetTextOf(doc: Node, title = ''): NoteText {
   const files = new Map<string, string>();
   doc.descendants((node) => {
     if (node.type.name === 'figure' && node.attrs.file)
@@ -69,6 +69,7 @@ export function snippetTextOf(doc: Node): NoteText {
     doc: doc.toJSON(),
     words: wordsOf(doc),
     files: [...files].map(([hash, name]) => ({ hash, name })),
+    title: title.trim(),
   };
 }
 

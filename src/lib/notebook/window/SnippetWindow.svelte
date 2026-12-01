@@ -2,9 +2,12 @@
   /**
    * The window of a snippet (record 0109): one text, the text's own editor
    * over the body schema as the notebook's snippets have it, with its marks,
-   * its lists, its keys and its undo; over it one row, the buttons of the
-   * marks and of the lists and *Add a file…* at the left and *To the
-   * notebook* at the right. Pictures and files come in pasted, dropped on
+   * its lists, its keys and its undo; over it the one row of tools of every
+   * place a text is written in (`WritingTools`, record 0163), with undo and
+   * redo, and at its end *Add a file…*, *Clear the snippet* and *To
+   * Snippets*; between the row and the text a name, empty until one is
+   * written, which the snippet is given, or the stack where the text holds
+   * pictures; without one it is named by its time. Pictures and files come in pasted, dropped on
    * the window, or chosen; each is copied beside the snippet until it is
    * sent. Ctrl+S sends; Escape closes the window where the snippet is empty
    * and does nothing where it is not. What is written is kept a moment
@@ -15,18 +18,10 @@
    * (`inbox.ts`).
    */
   import { onMount, tick, untrack } from 'svelte';
-  import ALargeSmall from '@lucide/svelte/icons/a-large-small';
-  import Bold from '@lucide/svelte/icons/bold';
-  import Code from '@lucide/svelte/icons/code';
   import Eraser from '@lucide/svelte/icons/eraser';
-  import Highlighter from '@lucide/svelte/icons/highlighter';
-  import Italic from '@lucide/svelte/icons/italic';
-  import List from '@lucide/svelte/icons/list';
-  import ListOrdered from '@lucide/svelte/icons/list-ordered';
-  import ListTodo from '@lucide/svelte/icons/list-todo';
   import Paperclip from '@lucide/svelte/icons/paperclip';
-  import Strikethrough from '@lucide/svelte/icons/strikethrough';
-  import Underline from '@lucide/svelte/icons/underline';
+  import Redo2 from '@lucide/svelte/icons/redo-2';
+  import Undo2 from '@lucide/svelte/icons/undo-2';
   import { open as openFiles } from '@tauri-apps/plugin-dialog';
   import { getCurrentWebview } from '@tauri-apps/api/webview';
   import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -37,19 +32,10 @@
   import * as Y from 'yjs';
   import { inTauri } from '$lib/api/backend';
   import { noteWindowKeep, noteWindowSend, type Added, type NoteText } from '$lib/api/notewindow';
-  import {
-    insertFigure,
-    kindOf,
-    markActive,
-    placeForBlock,
-    setKind,
-    toggle,
-  } from '$lib/editor/commands';
+  import { insertFigure, placeForBlock } from '$lib/editor/commands';
   import type { TextHolder } from '$lib/editor/holder';
-  import { insertBox } from '$lib/byhand/box';
-  import { putBox } from '$lib/byhand/put';
-  import { groundAt, groundItems, groundsOpenedIn } from '$lib/editor/ground';
   import RichText from '$lib/editor/RichText.svelte';
+  import WritingTools from '$lib/editor/WritingTools.svelte';
   import { bodySchema } from '$lib/editor/schema';
   import { t } from '$lib/i18n';
   import { keyOf, keysFor } from '$lib/shell/keys.svelte';
@@ -59,13 +45,12 @@
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
   import { outsideDrop, outsideLeave, outsideOver, type DragPayload } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import { openMenu } from '$lib/ui/menu.svelte';
   import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { describeError } from '$lib/ui/toast.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import { pastedFiles, pastedPaths } from '$lib/util/paste';
-  import { addBlob, addPaths, figureOfAdded, snippetHolder } from './holder';
+  import { addBlob, addPaths, CLEARED, figureOfAdded, snippetHolder } from './holder';
   import { isEmptySnippet, snippetTextOf } from './text';
 
   let { unsent }: { unsent: NoteText | null } = $props();
@@ -74,6 +59,8 @@
 
   const doc = new Y.Doc();
   const fragment = doc.getXmlFragment('text');
+  /** The name written over the text, kept beside it so that clearing the snippet is undone with it. */
+  const named = doc.getText('name');
 
   /** The snippet not sent before, as the field shows it: as it was, else its words line by line. */
   function shownOf(text: NoteText): Node | null {
@@ -96,8 +83,9 @@
   // Before the history begins: what was there is not undone.
   const before = opened ? shownOf(opened) : null;
   if (before) prosemirrorToYXmlFragment(before, fragment);
+  if (opened?.title) named.insert(0, opened.title);
   const holder: TextHolder = {
-    ...snippetHolder(doc, fragment),
+    ...snippetHolder(doc, fragment, named),
     // Files dragged in from the desktop, dropped on the text: where they are dropped.
     drops: {
       accepts: ['files'],
@@ -106,9 +94,26 @@
   };
 
   let editor = $state<RichText>();
-  /** The state of the editor, for the buttons of the row. */
-  let current = $state.raw<EditorState | null>(null);
+  let nameField = $state<HTMLInputElement>();
   let empty = $state(!opened || isEmptySnippet(opened));
+  /** The name as the field shows it. */
+  let name = $state(named.toString());
+  let canUndo = $state(false);
+  let canRedo = $state(false);
+  const undoable = () => {
+    canUndo = holder.undoManager.undoStack.length > 0;
+    canRedo = holder.undoManager.redoStack.length > 0;
+  };
+  holder.undoManager.on('stack-item-added', undoable);
+  holder.undoManager.on('stack-item-popped', undoable);
+  holder.undoManager.on('stack-cleared', undoable);
+  // A name brought back by undo, or taken away with the snippet, is shown; and kept, as any change is.
+  named.observe(() => {
+    const now = named.toString();
+    if (now === name) return;
+    name = now;
+    written();
+  });
   /** What went wrong when the snippet was last sent. */
   let problem = $state<string | null>(null);
   let sending = $state(false);
@@ -117,10 +122,20 @@
 
   const view = (): EditorView | undefined => editor?.getView();
 
-  /** The snippet as it stands now; nothing where the editor is not there. */
+  /** The snippet as it stands now, with its name; nothing where the editor is not there. */
   function textNow(): NoteText | null {
     const v = view();
-    return v ? snippetTextOf(v.state.doc) : null;
+    return v ? snippetTextOf(v.state.doc, named.toString()) : null;
+  }
+
+  /** The name typed in its field: the name of the snippet from now on. Its own undo is the field's. */
+  function rename(value: string) {
+    name = value;
+    doc.transact(() => {
+      named.delete(0, named.length);
+      named.insert(0, value);
+    });
+    written();
   }
 
   // ---- keeping what is written, and sending it ----
@@ -148,10 +163,14 @@
   onMount(() => beforeClose(() => keepNow(), 'first'));
 
   function changed(state: EditorState) {
-    current = state;
     if (state.doc === lastDoc) return;
     lastDoc = state.doc;
     empty = isEmptySnippet(snippetTextOf(state.doc));
+    written();
+  }
+
+  /** Something was written, in the text or the name: what was said goes, and it is kept a moment later. */
+  function written() {
     problem = null;
     told = false;
     clearTimeout(timer);
@@ -196,6 +215,7 @@
     if (!v) return;
     sent = false;
     clear(v.state, v.dispatch);
+    doc.transact(() => named.delete(0, named.length));
     told = true;
   }
 
@@ -324,35 +344,6 @@
 
   // ---- the row ----
 
-  const MARKS = [
-    { mark: 'strong', label: () => t('editor-bold'), icon: Bold, key: keysFor('writing-bold') },
-    { mark: 'em', label: () => t('editor-italic'), icon: Italic, key: keysFor('writing-italic') },
-    {
-      mark: 'underline',
-      label: () => t('editor-underline'),
-      icon: Underline,
-      key: keysFor('writing-underline'),
-    },
-    {
-      mark: 'strike',
-      label: () => t('editor-struck'),
-      icon: Strikethrough,
-      key: keysFor('writing-strike'),
-    },
-    { mark: 'code', label: () => t('editor-code-words'), icon: Code, key: undefined },
-  ] as const;
-
-  const LISTS = [
-    { kind: 'item', label: () => t('editor-list'), icon: List, key: keysFor('writing-list') },
-    {
-      kind: 'numbered',
-      label: () => t('editor-numbered-list'),
-      icon: ListOrdered,
-      key: keysFor('writing-numbered'),
-    },
-    { kind: 'todo', label: () => t('editor-todo'), icon: ListTodo, key: keysFor('writing-todo') },
-  ] as const;
-
   function run(command: Command) {
     const v = view();
     if (!v) return;
@@ -360,7 +351,7 @@
     v.focus();
   }
 
-  /** The buttons of the row keep the cursor in the text. */
+  /** The buttons of the row keep the cursor where it is. */
   const keep = (event: MouseEvent) => event.preventDefault();
 
   /** Takes away everything that is written, in one step, which undo takes back: the snippet is as when the window was opened empty. */
@@ -376,12 +367,16 @@
     return true;
   };
 
-  /** Clears the snippet as a step of its own: undo brings back what was cleared, and nothing done just before it is undone with it. */
+  /** Clears the snippet, its name too, as a step of its own: undo brings back what was cleared, and nothing done just before it is undone with it. */
   function clearSnippet() {
     holder.undoManager.stopCapturing();
     run(clear);
+    if (named.length) doc.transact(() => named.delete(0, named.length), CLEARED);
     holder.undoManager.stopCapturing();
   }
+
+  /** Whether nothing is written, in the text or the name. */
+  const blank = $derived(empty && !name.trim());
 
   // ---- the window ----
 
@@ -410,94 +405,84 @@
 
 <!-- The window's own keys and pastes, seen before the editor sees them. -->
 <div class="note-window" onkeydowncapture={onkeydown} onpastecapture={onpaste} role="presentation">
-  <div class="tools">
-    {#each MARKS as m (m.mark)}
-      <IconButton
-        label={m.label()}
-        shortcut={m.key}
-        size="sm"
-        active={!!current && markActive(current, bodySchema.marks[m.mark])}
-        data-note-window-mark={m.mark}
-        onmousedown={keep}
-        onclick={() => run(toggle(m.mark))}><m.icon size={14} /></IconButton
-      >
-    {/each}
-    <span class="between"></span>
-    {#each LISTS as l (l.kind)}
-      <IconButton
-        label={l.label()}
-        shortcut={l.key}
-        size="sm"
-        active={!!current && kindOf(current) === l.kind}
-        data-note-window-list={l.kind}
-        onmousedown={keep}
-        onclick={() =>
-          run((state, dispatch, v) =>
-            setKind(kindOf(state) === l.kind ? 'text' : l.kind)(state, dispatch, v),
-          )}><l.icon size={14} /></IconButton
-      >
-    {/each}
-    <!-- The highlight: the colour behind the words selected (ADR 0116), with its colours. -->
-    <IconButton
-      label={t('editor-highlight-colour')}
-      shortcut={keysFor('writing-highlight')}
-      size="sm"
-      active={!!current && typeof groundAt(current) === 'string'}
-      disabled={!current}
-      data-note-window-highlight
-      onmousedown={keep}
-      onclick={(event: MouseEvent) => {
-        const v = view();
-        if (!v) return;
-        groundsOpenedIn(v);
-        openMenu(event.currentTarget as HTMLElement, groundItems(v), { align: 'start' });
-      }}><Highlighter size={14} /></IconButton
-    >
-    <span class="between"></span>
-    <!-- A box of rich text (ADR 0112), as Insert has it in the other texts. -->
-    <IconButton
-      label={t('byhand-name')}
-      size="sm"
-      disabled={!current || !insertBox(current)}
-      data-note-window-rich
-      onmousedown={keep}
-      onclick={() => {
-        const v = view();
-        if (v) putBox(v);
-      }}><ALargeSmall size={14} /></IconButton
-    >
-    <IconButton
-      label={t('notebook-note-window-add-file')}
-      size="sm"
-      data-note-window-add
-      onmousedown={keep}
-      onclick={() => void chooseFiles()}><Paperclip size={14} /></IconButton
-    >
-    <span class="gap"></span>
-    <!-- Clears the snippet: everything written is taken away, and undo brings it back. -->
-    <IconButton
-      label={t('notebook-note-window-clear')}
-      size="sm"
-      disabled={empty}
-      data-note-window-clear
-      onmousedown={keep}
-      onclick={clearSnippet}><Eraser size={14} /></IconButton
-    >
-    <span
-      use:tooltip={{
-        text: t('notebook-note-window-send'),
-        shortcut: keysFor('notebook-note-window-send'),
-      }}
-    >
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={empty || sending}
-        data-note-window-send
-        onclick={() => void send()}>{t('notebook-note-window-send')}</Button
-      >
-    </span>
+  <!-- The one row of tools (record 0163), with what the window adds at its end. -->
+  <div class="tools" data-note-window-tools>
+    <WritingTools project={null} narrow alone>
+      {#snippet middle()}
+        <IconButton
+          label={t('common-undo')}
+          shortcut={keysFor('notebook-undo')}
+          size="sm"
+          disabled={!canUndo}
+          data-note-window-undo
+          onmousedown={keep}
+          onclick={() => holder.undo()}><Undo2 size={15} /></IconButton
+        >
+        <IconButton
+          label={t('notebook-redo')}
+          shortcut={keysFor('notebook-redo')}
+          size="sm"
+          disabled={!canRedo}
+          data-note-window-redo
+          onmousedown={keep}
+          onclick={() => holder.redo()}><Redo2 size={15} /></IconButton
+        >
+      {/snippet}
+      {#snippet end()}
+        <IconButton
+          label={t('notebook-note-window-add-file')}
+          size="sm"
+          data-note-window-add
+          onmousedown={keep}
+          onclick={() => void chooseFiles()}><Paperclip size={15} /></IconButton
+        >
+        <span class="gap"></span>
+        <!-- Clears the snippet: everything written is taken away, and undo brings it back. -->
+        <IconButton
+          label={t('notebook-note-window-clear')}
+          size="sm"
+          disabled={blank}
+          data-note-window-clear
+          onmousedown={keep}
+          onclick={clearSnippet}><Eraser size={15} /></IconButton
+        >
+        <span
+          use:tooltip={{
+            text: t('notebook-note-window-send'),
+            shortcut: keysFor('notebook-note-window-send'),
+          }}
+        >
+          <Button
+            size="sm"
+            variant="primary"
+            disabled={empty || sending}
+            data-note-window-send
+            onclick={() => void send()}>{t('notebook-note-window-send')}</Button
+          >
+        </span>
+      {/snippet}
+    </WritingTools>
   </div>
+  <!-- The name: empty until one is written; Enter and the arrow down go to the text, and the arrow up from its first line comes back. -->
+  <input
+    bind:this={nameField}
+    value={name}
+    class="name"
+    placeholder={t('notebook-name')}
+    aria-label={t('notebook-name')}
+    spellcheck="false"
+    data-note-window-name
+    oninput={(event) => rename(event.currentTarget.value)}
+    onkeydown={(event) => {
+      if (event.key === 'Enter' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        editor?.focus('start');
+      } else if (event.key === 'Escape' && blank) {
+        event.preventDefault();
+        close();
+      }
+    }}
+  />
   <div class="field" data-note-window-field>
     <RichText
       bind:this={editor}
@@ -506,12 +491,15 @@
       kind="body"
       placeholder={t('notebook-note-window-placeholder')}
       autofocus="end"
-      onready={(v) => (current = v.state)}
       onstate={(v) => changed(v.state)}
       onaction={(action) => {
+        if (action === 'up-out') {
+          nameField?.focus();
+          return true;
+        }
         if (action !== 'escape') return false;
         // Where something is written, Escape does nothing: nothing is lost by a key.
-        if (empty) close();
+        if (blank) close();
         return true;
       }}
     />
@@ -570,26 +558,29 @@
     font-size: var(--text-sm);
   }
   .tools {
-    display: flex;
-    align-items: center;
-    gap: 1px;
     padding: 6px 10px;
     border-bottom: 1px solid var(--line);
   }
-  /* Under a finger the row is on a screen it may not fit across: it goes on
-     in a second row, and nothing of it lies outside the screen. */
-  @media (pointer: coarse) {
-    .tools {
-      flex-wrap: wrap;
-      row-gap: 4px;
-    }
+  /* The row's own tools wrap where the window is narrow; what the window adds goes to the right. */
+  .tools :global([role='toolbar']) {
+    row-gap: 4px;
   }
-  /* And in a window as narrow as a phone, as glaukopis --phone has it. */
-  @media (max-width: 440px) {
-    .tools {
-      flex-wrap: wrap;
-      row-gap: 4px;
-    }
+  /* The name as the page of Snippets shows a snippet's, smaller for the small window. */
+  .name {
+    flex: none;
+    margin: 10px 14px 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: var(--font-text);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .name::placeholder {
+    color: var(--ink-4);
+    font-weight: 400;
   }
   @media (pointer: coarse) {
     /* The whole field takes the finger, not the lines written alone: the
@@ -607,9 +598,6 @@
     .field :global(.ProseMirror) {
       flex: 1 0 auto;
     }
-  }
-  .between {
-    width: 8px;
   }
   .gap {
     flex: 1;

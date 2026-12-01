@@ -51,11 +51,16 @@ Range.prototype.getClientRects ??= none;
 Range.prototype.getBoundingClientRect ??= () => new DOMRect();
 
 const { flushSync, mount, tick, unmount } = await import('svelte');
-const { viewsByDom } = await import('$lib/editor/ui.svelte');
+const { editorUi, viewsByDom } = await import('$lib/editor/ui.svelte');
 const { default: SnippetWindow } = await import('./SnippetWindow.svelte');
+
+const { closeMenu } = await import('$lib/ui/menu.svelte');
 
 let done = () => {};
 afterEach(() => {
+  // A menu left open, and the text that had the cursor, are the window's alone.
+  closeMenu();
+  editorUi.selection = null;
   done();
   done = () => {};
   vi.clearAllMocks();
@@ -90,19 +95,123 @@ async function setUp(unsent: NoteText | null = null) {
     flushSync();
     return event;
   };
-  return { target, dom, view, button, write, press };
+  const name = () => target.querySelector<HTMLInputElement>('[data-note-window-name]')!;
+  /** Types a name into its field, as the writer would. */
+  const typeName = (value: string) => {
+    name().value = value;
+    name().dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+  };
+  /** The text has the cursor, as the row of tools knows it. */
+  const focused = () => {
+    editorUi.selection = { view, empty: false, rect: new DOMRect(), marks: {}, kind: 'body' };
+    flushSync();
+  };
+  /** Opens a menu of the row and chooses an item of it by its words. */
+  const choose = (button: string, item: string) => {
+    target.querySelector<HTMLButtonElement>(button)!.click();
+    flushSync();
+    const items = [...document.querySelectorAll<HTMLElement>('.menu [role="menuitem"]')];
+    const found = items.find((i) => i.textContent?.trim().startsWith(item));
+    if (!found) throw new Error(`no ${item} in ${items.map((i) => i.textContent).join(' | ')}`);
+    found.click();
+    flushSync();
+  };
+  return { target, dom, view, button, write, press, name, typeName, focused, choose };
 }
 
 describe('the window of a snippet', () => {
   it('is shown with its title, the field and the row, and sends nothing while empty', async () => {
-    const { target, button } = await setUp();
+    const { target, button, name } = await setUp();
     expect(shell.show).toHaveBeenCalled();
     expect(shell.setTitle).toHaveBeenCalledWith('Snippet');
-    expect(target.querySelector('[data-note-window-mark="strong"]')).toBeTruthy();
-    expect(target.querySelector('[data-note-window-list="todo"]')).toBeTruthy();
     expect(target.querySelector('[data-note-window-add]')).toBeTruthy();
     expect(button().textContent).toContain('To Snippets');
     expect(button().disabled).toBe(true);
+    expect(name().value).toBe('');
+    expect(name().placeholder).toBe('Name');
+  });
+
+  it('has the one row of tools, with what the window adds at its end and nothing that writes the settings', async () => {
+    const { target } = await setUp();
+    const row = target.querySelector('[data-note-window-tools] [role="toolbar"]')!;
+    for (const tool of [
+      '[data-paragraph-kind]',
+      '[data-words-kind]',
+      '[data-marks]',
+      '[data-highlight]',
+      '[data-insert]',
+    ])
+      expect(row.querySelector(tool), tool).toBeTruthy();
+    expect(row.querySelector('[data-note-window-undo]')).toBeTruthy();
+    expect(row.querySelector('[data-note-window-add]')).toBeTruthy();
+    expect(row.querySelector('[data-note-window-send]')).toBeTruthy();
+    // Spelling and the breaks change the settings, which this window reads and never writes.
+    expect(row.querySelector('[data-whitespace]')).toBeNull();
+    expect(row.querySelector('[aria-label="Check spelling"]')).toBeNull();
+    // In the little room of the window, the menus of kinds are their icon.
+    expect(row.querySelector('[data-paragraph-kind] svg')).toBeTruthy();
+    expect(row.querySelector('[data-paragraph-kind] .truncate')).toBeNull();
+  });
+
+  it('offers in Insert what a snippet of the window holds, and no table, formula or citation', async () => {
+    const { target, focused } = await setUp();
+    focused();
+    target.querySelector<HTMLButtonElement>('[data-insert]')!.click();
+    flushSync();
+    const items = [...document.querySelectorAll('.menu [role="menuitem"]')].map((i) =>
+      i.textContent!.trim(),
+    );
+    expect(items.some((i) => i.startsWith('Rich text'))).toBe(true);
+    expect(items.some((i) => i.startsWith('Image'))).toBe(true);
+    for (const not of ['Citation', 'Table', 'Formula', 'Equation'])
+      expect(
+        items.some((i) => i.startsWith(not)),
+        not,
+      ).toBe(false);
+  });
+
+  it('sends the name written over the text, and Enter in the name goes to the text', async () => {
+    const { target, write, button, typeName, name } = await setUp();
+    typeName('A walk by the sea');
+    // A name alone is nothing to send.
+    expect(button().disabled).toBe(true);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    name().dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    write('Waves');
+    button().click();
+    await settle();
+    const sent = api.noteWindowSend.mock.calls[0][0] as NoteText;
+    expect(sent.title).toBe('A walk by the sea');
+    expect(sent.words).toBe('Waves');
+    expect(target).toBeTruthy();
+  });
+
+  it('keeps the name with the text, and opens with it', async () => {
+    const { typeName, write } = await setUp();
+    write('Words');
+    typeName('Kept by name');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const kept = api.noteWindowKeep.mock.calls.at(-1)![0] as NoteText;
+    expect(kept.title).toBe('Kept by name');
+    done();
+    const again = await setUp(kept);
+    expect(again.name().value).toBe('Kept by name');
+  });
+
+  it('clears the name with the text, and undo brings both back', async () => {
+    const { target, view, write, typeName, name } = await setUp();
+    write('Words');
+    typeName('A name');
+    target.querySelector<HTMLButtonElement>('[data-note-window-clear]')!.click();
+    flushSync();
+    expect(view.state.doc.textContent).toBe('');
+    expect(name().value).toBe('');
+    target.querySelector<HTMLButtonElement>('[data-note-window-undo]')!.click();
+    flushSync();
+    expect(view.state.doc.textContent).toBe('Words');
+    expect(name().value).toBe('A name');
   });
 
   it('closes with Escape where the snippet is empty, and does nothing where it is not', async () => {
@@ -181,6 +290,7 @@ describe('the window of a snippet', () => {
       },
       words: 'Kept',
       files: [],
+      title: '',
     };
     const { view, button } = await setUp(unsent);
     expect(view.state.doc.textContent).toBe('Kept');
@@ -188,20 +298,23 @@ describe('the window of a snippet', () => {
     expect(button().disabled).toBe(false);
   });
 
-  it('marks words and makes lists by the buttons of the row', async () => {
-    const { target, view, write } = await setUp();
+  it('marks words and makes lists and points to tick by the menus of the row', async () => {
+    const { view, write, focused, choose } = await setUp();
     write('Bold words');
     view.dispatch(view.state.tr.setSelection(textSelection(view, 1, 5)));
-    target.querySelector<HTMLButtonElement>('[data-note-window-mark="strong"]')!.click();
-    flushSync();
+    focused();
+    choose('[data-marks]', 'Bold');
     let bold = '';
     view.state.doc.descendants((n) => {
       if (n.marks.some((m) => m.type.name === 'strong')) bold = n.text!;
     });
     expect(bold).toBe('Bold');
-    target.querySelector<HTMLButtonElement>('[data-note-window-list="numbered"]')!.click();
-    flushSync();
+    focused();
+    choose('[data-paragraph-kind]', 'Numbered');
     expect(view.state.doc.firstChild!.attrs.kind).toBe('numbered');
+    focused();
+    choose('[data-paragraph-kind]', 'To do');
+    expect(view.state.doc.firstChild!.attrs.kind).toBe('todo');
   });
 });
 

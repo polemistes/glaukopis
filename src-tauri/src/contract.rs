@@ -932,6 +932,7 @@ fn what_is_sent_is_what_the_interface_declares() {
             name: "plate.png".into(),
             facts: None,
         }],
+        title: "A walk".into(),
     };
     let note_window_start = crate::commands::notewindow::NoteWindowStart {
         settings: serde_json::json!({ "language": "nb", "theme": "dark" }).as_object().unwrap().clone(),

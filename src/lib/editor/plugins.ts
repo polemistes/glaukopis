@@ -82,6 +82,8 @@ export interface EditorHooks {
   cite?: (view: EditorView, typed: boolean) => void;
   /** Asks for a picture, and puts a figure with it where the cursor is. */
   picture?: (view: EditorView) => void;
+  /** Whether the text holds tables and formulas: where it does not, they are not offered (record 0163). */
+  tablesAndFormulas?: boolean;
   /** Takes in an image chosen among the files of this computer, as what holds the text takes its images in. */
   takePicture?: (path: string) => Promise<FigureOf | null>;
   /**

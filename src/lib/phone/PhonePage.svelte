@@ -18,6 +18,7 @@
   import { settings } from '$lib/state/settings.svelte';
   import { applyOwn, clearOwn, isDark } from '$lib/theme/own';
   import ConfirmHost from '$lib/ui/ConfirmHost.svelte';
+  import MenuHost from '$lib/ui/MenuHost.svelte';
   import Toaster from '$lib/ui/Toaster.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { followAsked, takeAsked } from './asked';
@@ -174,6 +175,8 @@
 </div>
 <Toaster />
 <ConfirmHost />
+<!-- The menus of the row of tools over a text (record 0163). -->
+<MenuHost />
 
 <style>
   .phone {

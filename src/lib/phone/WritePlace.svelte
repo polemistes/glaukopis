@@ -3,8 +3,9 @@
    * A text written on the phone (stage 6 of
    * `docs/plans/a-general-writing-program.md`), as the window of a snippet
    * writes one (record 0109, `notebook/window/`): the editor of the texts
-   * over the body schema, with the phone's row of tools over the keyboard,
-   * a picture or a photograph put in where the cursor is. What is written is
+   * over the body schema, with the one row of tools over the keyboard
+   * (`ToolRow`, record 0163), a picture or a photograph put in where the
+   * cursor is. What is written is
    * kept a moment after each change, and is there when the place is next
    * opened; *Done* sends it into the inbox on the phone, from where it goes
    * to the writer's computers, and goes back to what was collected. An empty
@@ -33,7 +34,6 @@
   import { collected } from './collected.svelte';
   import { places } from './places.svelte';
   import ToolRow from './ToolRow.svelte';
-  import { toolCommand, type TextTool } from './tools';
   import TopBar from './TopBar.svelte';
 
   const doc = new Y.Doc();
@@ -43,17 +43,17 @@
   /** Whether what was written before and not sent has been read: the editor is made then. */
   let ready = $state(false);
   let text = $state<RichText>();
-  let current = $state.raw<EditorState | null>(null);
-  let focused = $state(false);
   let empty = $state(true);
   let sending = $state(false);
   let taking = $state(false);
   let canUndo = $state(false);
-  holder.undoManager.on('stack-item-added', () => (canUndo = true));
-  holder.undoManager.on(
-    'stack-item-popped',
-    () => (canUndo = holder.undoManager.undoStack.length > 0),
-  );
+  let canRedo = $state(false);
+  const undoable = () => {
+    canUndo = holder.undoManager.undoStack.length > 0;
+    canRedo = holder.undoManager.redoStack.length > 0;
+  };
+  holder.undoManager.on('stack-item-added', undoable);
+  holder.undoManager.on('stack-item-popped', undoable);
 
   /** A text kept before, as the editor shows it: as it was, else its words line by line. */
   function shownOf(kept: NoteText): Node | null {
@@ -111,7 +111,6 @@
   }
 
   function changed(state: EditorState) {
-    current = state;
     if (state.doc === lastDoc) return;
     lastDoc = state.doc;
     empty = isEmptySnippet(snippetTextOf(state.doc));
@@ -120,13 +119,6 @@
   }
 
   // ---- the tools ----
-
-  function run(tool: TextTool) {
-    const view = text?.getView();
-    if (!view) return;
-    toolCommand(tool)(view.state, view.dispatch, view);
-    view.focus();
-  }
 
   /** Pictures chosen or photographed, put into the text where the cursor is, one after another. */
   async function take(files: File[]) {
@@ -183,12 +175,7 @@
       {empty ? t('common-close') : t('common-done')}
     </button>
   </TopBar>
-  <div
-    class="text"
-    data-phone-text
-    onfocusin={() => (focused = true)}
-    onfocusout={() => (focused = false)}
-  >
+  <div class="text" data-phone-text>
     {#if ready}
       <RichText
         bind:this={text}
@@ -197,18 +184,16 @@
         kind="body"
         placeholder={t('notebook-write')}
         autofocus="end"
-        onready={(v) => (current = v.state)}
         onstate={(v) => changed(v.state)}
       />
     {/if}
   </div>
   <ToolRow
-    state={current}
-    {focused}
     {canUndo}
+    {canRedo}
     {taking}
-    onrun={run}
     onundo={() => holder.undo()}
+    onredo={() => holder.redo()}
     ontake={(files) => void take(files)}
   />
 </section>

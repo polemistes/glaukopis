@@ -316,6 +316,9 @@ open the pane of the pages, print the document and make a file of it (see
 menus act where the cursor is, or on what is selected, and are greyed while
 the side shows the diagram; the box that opens when an element is
 double-clicked in the diagram has the same three menus and **Insert**.
+So has every other place a text is written in: a snippet beside the page of
+Snippets, the window of a snippet, and the app on a phone, each with what it
+adds at its end; there **Insert** offers only what such a text can hold.
 
 - **Paragraph kind** says what the paragraph the cursor is in is, and
   changes it: text, quotation, list, numbered list, verse, and the rest under
@@ -2158,25 +2161,29 @@ To have it under one key, bind that key to the command in the settings of
 your desktop, as a keyboard shortcut of your own: Glaukopis binds no key
 of the system itself.
 
-The window holds one text, written as the text of a snippet is: the same
-keys, the same marks, lists made by typing `- `, `1. ` or `[ ] ` at the
-start of a line, and undo. The row over it has buttons for bold, italic,
-underlined, struck through and code, for the three kinds of list, the
-highlighter with its colours, **Rich text**, and **Add a file…** to
-choose files. A picture or a file can also be pasted, a
+The window holds a name and one text, written as the text of a snippet is:
+the same keys, the same marks, lists made by typing `- `, `1. ` or `[ ] ` at
+the start of a line, and undo. The row over it is the row of every text
+(see *The text*): **Paragraph kind**, with the lists and **To do**; **Words
+kind**; **Marks**; the highlighter; undo and redo; **Insert**, which holds an
+**Image** and **Rich text**; and at its end **Add a file…** to choose files.
+The window has no tables, formulas or citations: those are written in
+Snippets. A picture or a file can also be pasted, a
 screenshot or what you copied in a file manager, or dropped on the window:
 a picture stands in the text as a picture, any other file by its name. A
 file larger than 50 MB is not added, and the window says so.
 
-**To Snippets** (**Ctrl+S**), at the right of the row, puts what you wrote
-into Snippets, named by the time and with no source, and the window closes:
-a text snippet, or, where it holds pictures, a stack of its texts and its
-pictures in their order. A file that is no picture goes to Files.
+The **Name** over the text is empty until you write one; **Enter** goes on
+to the text. **To Snippets** (**Ctrl+S**), at the right of the row, puts
+what you wrote into Snippets with no source, and the window closes: a text
+snippet, or, where it holds pictures, a stack of its texts and its pictures
+in their order. The snippet, or the stack, has the name you wrote; without
+one it is named by the time. A file that is no picture goes to Files.
 Glaukopis need not be running: the snippet waits, and is in
 Snippets the next time Glaukopis starts; while it runs, the snippet is there
 within a moment, and a message at the foot of its window says so, with
-**Show**. **Clear the snippet**, beside it, takes away everything written, so
-that the snippet is empty; undo brings it back. **Escape** closes the window
+**Show**. **Clear the snippet**, beside it, takes away everything written,
+the name too, so that the snippet is empty; undo brings it back. **Escape** closes the window
 while nothing is written in it, and does nothing once something is. What
 you write is kept as you write: close the window with a snippet in it, and
 the snippet is there again the next time the window opens. Two windows open at
@@ -4897,9 +4904,13 @@ end of the row at the top.
 
 Three buttons collect:
 
-- **New snippet** opens a text to write in, with the keyboard up and a row of
-  tools over it: **Bold**, **Italic**, **List** and **To do**, a picture from
-  the phone or a photograph put where the cursor is, and **Undo**. What you
+- **New snippet** opens a text to write in, with the keyboard up and over it
+  the row of tools every text has (see *The text*), made for a finger:
+  **Paragraph kind**, with the lists and **To do**; **Words kind**;
+  **Marks**, with bold and italic; the highlighter; **Undo** and **Redo**;
+  **Insert**, with **Rich text**; and at its end a picture from the phone or
+  a photograph put where the cursor is. A row longer than the screen is
+  moved sideways with a finger. What you
   write is kept as you write it, and is there when you come back to it.
   **Done** sends it; where nothing is written it closes. On a computer it is a
   text snippet, or, with pictures in it, a stack of its texts and pictures.

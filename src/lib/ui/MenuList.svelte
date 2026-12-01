@@ -19,6 +19,8 @@
     /** Called when this list should close but its parent stay (Left, Escape in a submenu). */
     onback?: () => void;
     autofocus?: boolean;
+    /** A press on the menu does not take the focus from where it is: see `MenuOptions.keepFocus`. */
+    keepFocus?: boolean;
   }
 
   let {
@@ -30,6 +32,7 @@
     onchoose,
     onback,
     autofocus = true,
+    keepFocus = false,
   }: Props = $props();
 
   let el = $state<HTMLDivElement>();
@@ -185,6 +188,9 @@
   tabindex="-1"
   style:min-width={minWidth ? `${minWidth}px` : undefined}
   {onkeydown}
+  onmousedown={(e) => {
+    if (keepFocus) e.preventDefault();
+  }}
   oncontextmenu={(e) => e.preventDefault()}
 >
   {#each items as item, i (i)}
@@ -249,6 +255,8 @@
       anchor={sub.anchor}
       side="right"
       align="start"
+      autofocus={!keepFocus}
+      {keepFocus}
       {onchoose}
       onback={backFromSub}
     />
