@@ -1,6 +1,6 @@
-# The surface anew, with stacks and folders, and pictures edited and split beside it — the build plan
+# The surface anew, with stacks and folders, and pictures edited beside it — the build plan
 
-Asked for by the owner on 2026-12-01: read the section of that day in `docs/brief.md` named *the surface planned anew*, which holds their words and what was decided from them. The surface as it was built (records 0143 and 0147) could not be understood in use: "pure chaos". It is planned again from what the owner wants of it, and what is there is kept only where it serves that. Nothing is built yet. Seven parts, built in this order, each committed and checked before the next.
+Asked for by the owner on 2026-12-01: read the section of that day in `docs/brief.md` named *the surface planned anew*, which holds their words and what was decided from them. The surface as it was built (records 0143 and 0147) could not be understood in use: "pure chaos". It is planned again from what the owner wants of it, and what is there is kept only where it serves that. The owner has read the plan and answered what it asked (*What the owner answered*, below). Nothing is built yet. Seven parts, built in this order, each committed and checked before the next.
 
 | Part | What |
 | --- | --- |
@@ -8,8 +8,8 @@ Asked for by the owner on 2026-12-01: read the section of that day in `docs/brie
 | 2 | The surface drawn: cards, stacks, the pile of what is not placed |
 | 3 | Snippets on one surface, its folders as frames |
 | 4 | A stack opened: as a stack, as text, as a diagram |
-| 5 | A picture edited beside the surface, and one picture split |
-| 6 | *Split the pages…* for a stack or a folder alone |
+| 5 | A picture edited beside the surface |
+| 6 | *Split the pages…* for a stack alone |
 | 7 | The guide, the records, the words, and what is no longer used taken out |
 
 ## What the owner wants, in short
@@ -20,7 +20,8 @@ Asked for by the owner on 2026-12-01: read the section of that day in `docs/brie
 - A stack looked at as a stack, as text and as a diagram.
 - Pictures made larger and smaller on the surface.
 - A picture edited beside the surface, not beside a project.
-- A picture split gives its two halves. *Split the pages…* is for a stack or a folder, and makes a new stack or folder, the old left as it is.
+- A picture is split in the editor, by *Edit*, and gives its two halves. *Split the pages…* is for a stack of pictures alone, and makes a new stack, the old left as it is.
+- No lines between cards.
 
 ## Why it was chaos, so that it is not built again
 
@@ -82,7 +83,7 @@ A drag does one of three things, and **the surface shows which before it is let 
 | --- | --- | --- |
 | Ground (inside a frame, in Snippets) | An outline where it will lie | It lies there. From another folder it goes into this one; from a stack it leaves the stack. |
 | A stack | A line between two of its lines | It goes into the stack at that place. |
-| A card | The card lit as a stack | In Snippets: a new stack of the two, where the card lay, the card first. In a project: under the element dropped on, last. |
+| A card | The card lit as a stack | A new stack of the two, where the card lay, the card first: in a project a new element over the two, as Ctrl+G makes one. |
 
 - The pointer itself decides what it is over, not the outline of what is dragged.
 - Between the frames of Snippets nothing takes a drop: the card goes back.
@@ -95,16 +96,16 @@ A drag does one of three things, and **the surface shows which before it is let 
 - With two or more chosen, a button **Stack** stands over the surface (Ctrl+G does the same, as today). *Take apart* stays in the menu of a stack (Ctrl+Shift+G): what was in it lies loose in lines from where the stack stood.
 - The band with Shift, the arrows, Ctrl+A, Delete, Ctrl+J, Alt with the arrows, files dropped, *New element here* and *New snippet here*: as today.
 
-## Asked of the owner, not yet answered
+## What the owner answered
 
-The plan is written on the assumption given with each. **Ask the owner before part 1 if they have not said**; where an answer differs, the part named changes and nothing else.
+The plan asked six things; the owner answered them on 2026-12-01, and the parts below are written by the answers.
 
-1. **The lines of association on the surface.** Assumed: they are drawn where they are, as today, and the handle that draws one stands only on the card chosen, not on every card. (Part 2.)
-2. **A project's surface by the same rules**: cards, stacks and the pile *Not placed* on the ground of the element in view, no frames. Assumed: yes, since the surface is one for every tree. (Parts 1 and 2.)
-3. **A card dropped on a card in a project** goes under it, as in the diagram, where in Snippets the two become a new stack. Assumed: yes. (Part 1.)
-4. **The wheel over a stack.** Assumed: it scrolls the stack only where the stack is chosen; otherwise it moves the surface, so that the view is not caught by every stack it passes over. The bar at the stack's edge is always dragged. (Part 2.)
-5. **What the new folder holds when a folder's pages are split.** Assumed: what the old one held in the same shape, its loose pictures as loose pictures and each stack as a stack of its pages, with its name. (Part 6.)
-6. ***Split* in the menu of one picture**, which opens the editor with the line that splits already on. Assumed: yes; it was proposed and not refused. (Part 5.)
+1. **No lines between cards.** Associations are not drawn on the surface and not made there; the handle goes. Those there are stay in the document, and are seen where a diagram is (in a project's diagram, and in the diagram of a stack opened, part 4).
+2. **A project's surface goes by the same rules**: cards, stacks and the pile *Not placed* on the ground of the element in view, no frames.
+3. **A card dropped on a card does the same in a project as in Snippets**: the two become a new stack. In a project that is a new element without a name over the two, as Ctrl+G makes one. To put an element under another that holds nothing yet, the writer uses the diagram or the text, as before.
+4. **The wheel over a stack** scrolls the stack only where the stack is chosen; otherwise it moves the surface. The bar at the stack's edge is always dragged.
+5. **Only a stack of pictures is split by *Split the pages…***: not a folder, not a picture, not pictures chosen.
+6. **No *Split* in the menu of one picture.** *Edit* is enough: the editor has the line that splits.
 
 ## What holds for every part
 
@@ -115,7 +116,7 @@ The plan is written on the assumption given with each. **Ask the owner before pa
 - `surface/SurfaceView.svelte` is 1038 lines. Do not grow it: the dragging, the choosing and the keys are seams (modules of their own beside it).
 - Words in `locales/en/` and `locales/nb/` together, few, no hints. Never *box* or *basket* in the interface: a folder is a *folder* (*mappe*), a stack a *stack* (*bunke*).
 - Each part carries its tests, the guide, and its script in `e2e/`, run and its screenshots looked at. The checks and their order are in `CLAUDE.md`.
-- Records: two, with the next free numbers when you begin (0172 is spoken for by another plan; look in `docs/adr/` first). One for the surface, stacks, frames and a stack opened three ways, which changes 0143, 0147, 0126 and 0159 in part; one for the picture edited beside the surface and the splitting, which changes 0135, 0136 and 0137 in part. Each with its line in `docs/adr/README.md`, and the lines of the records changed brought up to date there.
+- Records: two, with the next free numbers when you begin (0172 is spoken for by another plan; look in `docs/adr/` first). One for the surface, stacks, frames and a stack opened three ways, which changes 0143, 0147, 0126 and 0159 in part, and 0103 and 0093 where they draw associations on a surface (read their lines in `docs/adr/README.md` first); one for the picture edited beside the surface and the splitting, which changes 0135, 0136 and 0137 in part. Each with its line in `docs/adr/README.md`, and the lines of the records changed brought up to date there.
 
 ## Part 1 — the rules: what lies where, and what a drop does
 
@@ -129,7 +130,7 @@ The code: `src/lib/surface/layout.ts`, `geometry.ts`, `order.ts`; `src/lib/proje
    - The row of what is not placed, the columns, the columns set in, `LONG`, `LINE`, the heights as measured: gone.
 2. **Frames that were never placed** stand in a row in the order of the list, each of the usual size of a frame. The first time one is moved or sized, the places and sizes of all are written in that same step, so that none moves by itself afterwards. A folder made later is given the place to the right of the last when it is made; one that arrives without a place (from another computer) is shown there.
 3. **The size of a frame** is the one the writer gave it, and never less than what it holds with a margin.
-4. **What a drop does** (`changing/surface.ts`), each one step of undo, tested without a page: placed on ground; into another folder at a point; into a stack at a place; out of a stack to a point; onto a card (the two gathered under a new element where the card lay, or under the card, as whoever shows the surface says); onto the pile (its place taken away); several together; *Spread out* (all that waits placed in lines under what is placed, the frame grown to hold them); *Take apart* (what was under it placed in lines from where it stood).
+4. **What a drop does** (`changing/surface.ts`), each one step of undo, tested without a page: placed on ground; into another folder at a point; into a stack at a place; out of a stack to a point; onto a card (the two gathered under a new element where the card lay, the card first; whoever shows the surface makes the element, as it makes one for Ctrl+G today, so that Snippets names its stack as it does); onto the pile (its place taken away); several together; *Spread out* (all that waits placed in lines under what is placed, the frame grown to hold them); *Take apart* (what was under it placed in lines from where it stood).
 5. **What is under the pointer** (`geometry.ts`): a frame, the ground of a frame, a card, a stack and the place between two of its lines, the pile, or nothing.
 6. **The order the surface is read in** (`order.ts`, used by Stack and Join): what is placed from the top down and from the left, as today; the pile after.
 
@@ -137,15 +138,15 @@ Verify: `layout.test.ts` and `surface.test.ts` written anew for the above; `pnpm
 
 ## Part 2 — the surface drawn
 
-The code: `src/lib/surface/SurfaceView.svelte`, `SurfaceCard.svelte`, `CardPieces.svelte`, `links.ts`; `SurfaceColumn.svelte` goes, and a stack is a component of its own in its place. Built and tried first in a project (`project/SideView.svelte` shows it; `e2e/surface.mjs`), where there are no frames.
+The code: `src/lib/surface/SurfaceView.svelte`, `SurfaceCard.svelte`, `CardPieces.svelte`; `SurfaceColumn.svelte` goes, and a stack is a component of its own in its place; `links.ts` and what draws associations on the surface go. Built and tried first in a project (`project/SideView.svelte` shows it; `e2e/surface.mjs`), where there are no frames.
 
 1. **A card** of a definite size, its text cut and its picture whole, resized at its edges and corner when chosen, a picture by its proportions (read from the picture once it is shown, not kept anywhere). `Measuring` is no longer used here.
-2. **A stack**: its head (name, count, menu, *Fold* gone), the edges of a pile behind it, its lines by `FixedRows`, a line dragged, a line shown where a card would go in. The wheel as in question 4.
+2. **A stack**: its head (name, count, menu, *Fold* gone), the edges of a pile behind it, its lines by `FixedRows`, a line dragged, a line shown where a card would go in. The wheel scrolls it only where it is chosen, and otherwise moves the surface; the bar at its edge is always dragged.
 3. **The pile**: a stack with the surface's own name for it (given by whoever shows the surface, as `nameless` and `newLabel` are today) and **Spread out** in its head.
 4. **The drag**, with what it will do shown before it is let go (the table above): an outline on ground, a line in a stack, a card lit. What is dragged follows the pointer as a copy of itself; nothing else on the surface moves while it is dragged.
 5. **Stack**, the button over the surface while two or more are chosen.
-6. **Associations** as in question 1.
-7. What a side of a project gives the surface stays what it gives today, with the name of the pile (*Not placed*) and that a card dropped on a card goes under it.
+6. **No associations** are drawn, and none is made here: the handle at the foot of a card, the curves and their words go from the surface. Nothing is taken out of any document.
+7. What a side of a project gives the surface stays what it gives today, with the name of the pile (*Not placed*).
 
 Verify: `SurfaceView.svelte.test.ts` written anew. `e2e/surface.mjs` written anew:
 - a small book opens with its chapters in the pile; *Spread out* places them; Ctrl+Z takes them back;
@@ -164,7 +165,7 @@ The code: `src/lib/notebook/NotebookView.svelte` (1289 lines: split along its se
 2. **The list at the left moves the view.** A press on a folder brings its frame into view, fitted, and marks it; a press on *Snippets* shows all the frames. A press on a stack under a folder opens the stack (part 4), as today. Shown as List, everything is as it is today.
 3. **The frames**: drawn, moved by their heads, sized at their edges; a card or a stack dragged from one into another goes into that folder. The menu of a frame's head is the folder's menu of the list. The frame of the folder that receives is marked as its row in the list is.
 4. **New**: what was collected and not placed waits in the pile of its folder.
-5. What Snippets gives the surface stays what it gives today (its menu, Enter opens a snippet beside the surface, a stack opened, its toasts, files dropped made snippets where they are let go, *New snippet here*), with the name of the pile (*New*) and that a card dropped on a card makes a stack of the two.
+5. What Snippets gives the surface stays what it gives today (its menu, Enter opens a snippet beside the surface, a stack opened, its toasts, files dropped made snippets where they are let go, *New snippet here*), with the name of the pile (*New*).
 6. The filters and the words searched for hold in the list and not on the surface, as today.
 
 Verify: `e2e/notebook-surface.mjs`, `notebook-stacks.mjs`, `notebook-stack-long.mjs`, `notebook-boxes.mjs` and `snippets-folders.mjs` brought up to date (find what each presses that is gone) and extended: two folders seen together; a card dragged from one frame into the other is in that folder, as the list at the left says; a press on a folder in the list brings its frame into view; a snippet collected appears in *New* of the folder that receives and nothing else moves; a frame moved takes what is in it along; screenshots of each. `e2e/languages.mjs` for the new words.
@@ -179,7 +180,7 @@ The code: `src/lib/notebook/StackView.svelte` (a stack opened alone, which stays
 
 Verify: unit tests where the views are given something new; a new script `e2e/snippets-stack-views.mjs`: a stack opened, turned to Text, a word written into the second snippet and found in that snippet afterwards, turned to Diagram, turned back; screenshots of the three.
 
-## Part 5 — a picture edited beside the surface, and one picture split
+## Part 5 — a picture edited beside the surface
 
 The code: `src/lib/pictures/edit-image.svelte.ts`, `splitting.ts`, `items.ts`; `src/lib/viewer/FileSide.svelte` (813 lines), `ImageView.svelte`, `EditRow.svelte`, `CropFrame.svelte`, `SplitLine.svelte`, `StraightenControl.svelte`, `show.ts`; `notebook/NotebookView.svelte`.
 
@@ -188,23 +189,22 @@ Today *Edit* on a picture of Snippets shows its file as any file is shown (`show
 1. **The editing of a picture is lifted out of the file side** into a part of its own: the picture, the row of the editor, the frame of the crop, the line that splits, the straightening, and the keeping; given a file, and telling when it has kept, kept as two, or been left. The file side uses it for the files it shows, with nothing changed there.
 2. **In Snippets it stands beside the surface**, where a snippet opened stands, and beside the list where Snippets is shown as a list. The window does not leave Snippets, the surface stays where it was, and when the editing is kept or left the snippet is chosen again. `snippetImageEdit` no longer goes by the route there.
 3. **In a project** a picture is edited in a side beside the project, as today.
-4. ***Split*** in the menu of one picture of pixels (question 6) opens the same editor with the line that splits on. *Keep* makes the picture two in its place, on the surface where it lay, the second beside the first; one step of undo. This is what `replaceByHalves` does today.
+4. **A picture is split there**, by the line that splits, which the editor has already: *Keep* makes the picture two in its place, on the surface where it lay, the second beside the first; one step of undo. This is what `replaceByHalves` does today. Nothing is added to the menu of a picture: *Edit* is the way in.
 
 Verify: `edit-image.svelte.test.ts` brought up to date; `e2e/snippet-image-edit.mjs` and `e2e/split-image.mjs` brought up to date: the editor stands beside the surface and the route is still Snippets'; kept, the card shows the edited picture; split, two cards lie where the one lay; screenshots. A script of the files' image editor (`grep -l` its words in `e2e/`) run to show that the file side is as it was.
 
-## Part 6 — *Split the pages…* for a stack or a folder alone
+## Part 6 — *Split the pages…* for a stack alone
 
-The code: `src/lib/pictures/items.ts`, `split-pages.ts`, `split-pages.svelte.ts`, `SplitPagesView.svelte`, `elements.ts` (`isGroup`, which says a folder of Snippets is no group).
+The code: `src/lib/pictures/items.ts`, `split-pages.ts`, `split-pages.svelte.ts`, `SplitPagesView.svelte`, `elements.ts` (`isGroup`).
 
 The owner chose *Split the pages…* on one picture, pressed *Split*, and saw what looked like one more copy of the picture, unsplit, where two halves were expected.
 
 1. **Find that fault first**, before changing anything: with `e2e/split-pages.mjs` on a stack of one picture wider than high, and on a picture chosen alone as the owner did. Either the halves are made and the surface draws the new stack so that it reads as a copy, or the picture could not be cut and was put in whole. Say in the report which, and mend it where it is a fault of the splitting.
-2. **Offered on one stack or one folder, and on nothing else**: not on a picture, not on pictures chosen. In a project, on one element with elements under it. For pictures chosen loose, the writer makes a stack of them first.
+2. **Offered on one stack that holds pictures of pixels, and on nothing else**: not on a picture, not on pictures chosen, not on a folder. In a project, on one element with elements under it. For pictures chosen loose, the writer makes a stack of them first.
 3. **A new stack beside the old, as today**, named with *(pages)*, the old left as it is. It lies on the surface beside the old one, placed.
-4. **A folder gives a new folder**, named with *(pages)*, after the old one in the list, its frame at the right of the last (question 5 for what it holds). What it holds waits in its pile *New*, in order.
-5. **Where a picture could not be split, it is said plainly** in the message, as a line of its own that is not missed, with how many.
+4. **Where a picture could not be split, it is said plainly** in the message, as a line of its own that is not missed, with how many.
 
-Verify: `split-pages.test.ts`, `split-pages.svelte.test.ts`, `items.test.ts` brought up to date; `e2e/split-pages.mjs` brought up to date and extended: not offered on one picture; a stack of two double pages gives a stack of four beside it, seen on the surface; a folder gives a folder; screenshots.
+Verify: `split-pages.test.ts`, `split-pages.svelte.test.ts`, `items.test.ts` brought up to date; `e2e/split-pages.mjs` brought up to date and extended: not offered on one picture nor on a folder; a stack of two double pages gives a stack of four beside it, seen on the surface; screenshots.
 
 ## Part 7 — the guide, the records, the words, and what is no longer used
 

@@ -3022,3 +3022,18 @@ project's surface: not answered.
   association, a project's surface by the same rules, a card dropped on a
   card in a project, the wheel over a stack, what the new folder holds, and
   *Split* in the menu of one picture.
+
+Of the six things the plan asked:
+
+> 1. We doe not need lines between cards. 2. yes. 3. In stack view of a project, let cards work as on the snippets page. Or would that cause much trouble? 4. Yes. 5. Disregard my comment about splitting images in folders. That was a misunderstanding. Only stacks of images can be split. 6. We do not offer split in the menu of one picture. We have edit, which is sufficient.
+
+- **No lines between cards on the surface.**
+- **A project's surface goes by the same rules** as Snippets', without
+  frames.
+- **A card dropped on a card makes a stack of the two in a project too**, as
+  in Snippets. Told that it causes no trouble: it is what Ctrl+G does there
+  already.
+- **The wheel scrolls a stack only where the stack is chosen.**
+- ***Split the pages…* is for a stack of pictures alone**, not for a folder:
+  the word about folders was a misunderstanding.
+- **No *Split* in the menu of one picture**: *Edit* is enough.
