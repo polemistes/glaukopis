@@ -236,7 +236,7 @@ fn jbig2_at_its_own_resolution_is_left_as_it_was_since_fax_is_larger() {
 }
 
 #[test]
-fn jbig2_made_less_dense_comes_back_as_fax_smaller_and_as_heavy_as_it_was_whatever_colour_is_asked() {
+fn jbig2_made_less_dense_comes_back_as_fax_smaller_and_near_as_heavy_whatever_colour_is_asked() {
     let page = the_page();
     let mut built = Built::new();
     let id = built.jbig2(fixture("text-generic.jb2"), None, WIDTH, HEIGHT);
@@ -252,8 +252,9 @@ fn jbig2_made_less_dense_comes_back_as_fax_smaller_and_as_heavy_as_it_was_whatev
         assert_eq!(stream.dict.get(b"BitsPerComponent").unwrap().as_i64().unwrap(), 1);
         assert!(stream.content.len() < fixture("text-generic.jb2").len(), "{}", stream.content.len());
         let less = pixels_of(&doc, images_with_ids(&doc)[0]).data;
+        // Otsu's threshold on the grey keeps the thin strokes, and makes the page a little heavier.
         let (was, is) = (share_black(&page), share_black(&less));
-        assert!((is - was).abs() / was < 0.05, "black was {was}, is {is}");
+        assert!(is >= was * 0.95 && is <= was * 1.25, "black was {was}, is {is}");
     }
 }
 
@@ -371,15 +372,4 @@ fn the_estimate_takes_in_jbig2_and_comes_near_what_is_made() {
     assert!(told.about < told.before, "{told:?}");
     let (about, after) = (told.about as f64, made.after as f64);
     assert!((about - after).abs() / after < 0.1, "about {about}, made {after}");
-}
-
-#[test]
-fn a_threshold_that_keeps_the_share_of_black_keeps_it() {
-    let grey: Vec<u8> = (0..=255u8).cycle().take(256 * 40).collect();
-    let at = packings::keeping_share(&grey, 0.25);
-    let black = grey.iter().filter(|g| **g <= at).count() as f64 / grey.len() as f64;
-    assert!((black - 0.25).abs() < 0.01, "{at}: {black}");
-    // A page of one shade is never made all black.
-    assert!(packings::keeping_share(&[255u8; 100], 0.0) < 255);
-    assert!(packings::keeping_share(&[0u8; 100], 1.0) < 255);
 }

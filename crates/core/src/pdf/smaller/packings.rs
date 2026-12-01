@@ -278,36 +278,6 @@ fn flate_bits(grey: &[u8], width: u32, height: u32, threshold: u8) -> Vec<u8> {
     packer.finish().unwrap_or_default()
 }
 
-/// The threshold at which a grey image has as large a share of black as
-/// `black` (from 0 to 1): an image of one bit made less dense keeps its
-/// strokes as heavy as they were.
-pub(super) fn keeping_share(grey: &[u8], black: f64) -> u8 {
-    let mut histogram = [0u64; 256];
-    for g in grey {
-        histogram[usize::from(*g)] += 1;
-    }
-    let wanted = black * grey.len() as f64;
-    let mut below = 0u64;
-    let mut best = (f64::MAX, 0u8);
-    for (level, n) in histogram.iter().enumerate() {
-        below += n;
-        let off = (below as f64 - wanted).abs();
-        if off < best.0 {
-            best = (off, level as u8);
-        }
-    }
-    // Never so far that the whole is black or none of it: a page of one shade stays as it was.
-    best.1.min(254)
-}
-
-/// The share of an image of two shades that is black.
-pub(super) fn share_of_black(grey: &[u8]) -> f64 {
-    if grey.is_empty() {
-        return 0.0;
-    }
-    grey.iter().filter(|g| **g < 128).count() as f64 / grey.len() as f64
-}
-
 /// The stream of globals a JBIG2's parameters name, by its reference.
 pub(super) fn globals_named(doc: &Document, dict: &Dictionary) -> Option<lopdf::ObjectId> {
     let (_, parms) = filter_of(doc, dict).ok()?;

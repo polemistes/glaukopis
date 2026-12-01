@@ -10,8 +10,8 @@
 //! grey, fax (CCITT, Group 4) for black and white. An image that is black and
 //! white already (one bit to the pixel, as JBIG2 and fax always are) stays
 //! black and white whatever is asked; made less dense, it is made grey and
-//! less dense first, then black and white again at the threshold that keeps
-//! as much of it black as was. An image that comes out no smaller than it was
+//! less dense first, then black and white again at Otsu's threshold, as any
+//! grey is. An image that comes out no smaller than it was
 //! is left as it was: a page of JBIG2 at its own resolution, since fax is
 //! larger than JBIG2.
 //!
@@ -563,16 +563,19 @@ fn grey_of(rgb: &[u8]) -> Vec<u8> {
         .collect()
 }
 
-fn resized(pixels: Pixels, (width, height): (u32, u32)) -> Pixels {
+/// The pixels made fewer, by `filter`: Lanczos for a picture, the plainer
+/// triangle for black and white, which reads the same made black and white
+/// again and takes half the time.
+fn resized(pixels: Pixels, (width, height): (u32, u32), filter: FilterType) -> Pixels {
     if (width, height) == (pixels.width, pixels.height) {
         return pixels;
     }
     let Pixels { width: from_width, height: from_height, components, data } = pixels;
     let data = match components {
         1 => ImageBuffer::<Luma<u8>, _>::from_raw(from_width, from_height, data)
-            .map(|picture| image::imageops::resize(&picture, width, height, FilterType::Lanczos3).into_raw()),
+            .map(|picture| image::imageops::resize(&picture, width, height, filter).into_raw()),
         _ => ImageBuffer::<Rgb<u8>, _>::from_raw(from_width, from_height, data)
-            .map(|picture| image::imageops::resize(&picture, width, height, FilterType::Lanczos3).into_raw()),
+            .map(|picture| image::imageops::resize(&picture, width, height, filter).into_raw()),
     };
     Pixels { width, height, components, data: data.unwrap_or_default() }
 }
@@ -629,14 +632,14 @@ fn shrink(doc: &Document, id: ObjectId, drawn: &Drawn, settings: &Settings) -> O
     };
     let was = pixels.components;
     let size = target(pixels.width, pixels.height, drawn.of_image(id), drawn.page, settings.dpi);
-    // An image of one bit is black and white already, and stays so: what share of it is black is kept.
-    let black = (candidate.bits == 1).then(|| packings::share_of_black(&pixels.data));
+    // An image of one bit is black and white already, and stays so.
+    let two_shades = candidate.bits == 1;
     let less_dense = size != (pixels.width, pixels.height);
     // The colours are lost before the pixels are made fewer: grey is a third of the work.
     if pixels.components == 3 && (settings.colour != Colour::AsItIs || has_no_colour(&pixels.data)) {
         pixels = Pixels { components: 1, data: grey_of(&pixels.data), ..pixels };
     }
-    let pixels = resized(pixels, size);
+    let pixels = resized(pixels, size, if two_shades { FilterType::Triangle } else { FilterType::Lanczos3 });
     if pixels.data.is_empty() {
         return Outcome::AsItIs("it could not be made smaller");
     }
@@ -646,12 +649,10 @@ fn shrink(doc: &Document, id: ObjectId, drawn: &Drawn, settings: &Settings) -> O
     dict.remove(b"DecodeParms");
     dict.remove(b"Decode");
     dict.remove(b"SMaskInData");
-    let content = if black.is_some() || settings.colour == Colour::BlackAndWhite {
-        let threshold = match black {
-            Some(share) if less_dense => packings::keeping_share(&pixels.data, share),
-            Some(_) => 127,
-            None => otsu(&pixels.data),
-        };
+    let content = if two_shades || settings.colour == Colour::BlackAndWhite {
+        // Made less dense, an image of one bit is grey, and made black and white again as any grey is: Otsu's
+        // threshold keeps the thinnest strokes, which one that keeps the share of black loses (record 0134).
+        let threshold = if two_shades && !less_dense { 127 } else { otsu(&pixels.data) };
         let made = packings::black_and_white(&pixels.data, pixels.width, pixels.height, threshold);
         dict.set("BitsPerComponent", 1);
         dict.set("ColorSpace", "DeviceGray");
