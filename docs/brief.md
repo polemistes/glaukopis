@@ -2922,3 +2922,19 @@ that starts it whether the program runs or not:
   own**, which start them whether Glaukopis runs or not: no key held by
   Glaukopis, and no process started with the system.
 
+Asked whether the portal is different for every compositor (the call is the
+same; what answers it is each desktop's own), and how hard a cutter of the
+screen of Glaukopis' own for every Wayland compositor would be (it cannot be:
+a program reads the screen only as the compositor offers, and GNOME offers
+the portal alone):
+
+> THere are very few linux users still using X11 (but it must still be supported), so it is important to make this work in a seamless way on wayland. How difficult is it to make our own wayland screen cutter that works for whatever compositor?
+
+> Here is my suggestion: We use the portal for all the programs having that. For the rest, the program needed should be added to optional dependencies, telling what it is needed for. If the program is there, it works, if not, it does not.
+
+- **The screen is read through the portal wherever the desktop has its piece
+  for it; elsewhere through an installed program, an optional dependency of
+  the packages that says what it is for.** If the program is there, it
+  works; if not, it does not, and Glaukopis says what is missing.
+- **Wayland matters most on Linux; X11 is still supported.**
+
