@@ -1,13 +1,14 @@
 # The columns of files, a file uncluttered, the spelling menu, and bars on one line — the build plan
 
-Asked for by the owner on 2026-12-01: read the last section of `docs/brief.md`, which holds their words and what was decided from them. Four parts, built apart and merged by the main thread, which tries the running application afterwards.
+Asked for by the owner on 2026-12-01: read the last section of `docs/brief.md`, which holds their words and what was decided from them. Five parts. The owner read the plan, and said: "You will build it all yourself": every part is built in the main thread, on `main`, part after part, no agents. Three agents had begun before the owner had read it and were stopped; what two of them committed (`bars`, `unclutter`) is taken over and read as one's own.
 
-| Part | What | Who | Record |
-| --- | --- | --- | --- |
-| 1 | A project remembers that nothing stood beside it; Snippets and Favourites *Unfolded at start* | the main thread | addenda to 0073 and 0086 |
-| 2 | The columns of the list of files | an agent on Opus, branch `columns` | 0168 |
-| 3 | *Unclutter file…*, and what a PDF holds shown | an agent on Opus, branch `unclutter` | 0169 |
-| 4 | The spelling menu; then the bars on one line | an agent on Opus, branch `bars` | 0170, 0171 |
+| Part | What | Record |
+| --- | --- | --- |
+| 1 | A project remembers that nothing stood beside it; Snippets and Favourites *Unfolded at start* | addenda to 0073 and 0086 (built, d2319c05) |
+| 2 | The columns of the list of files | 0168 |
+| 3 | *Unclutter file…*, and what a PDF holds shown | 0169 |
+| 4 | The spelling menu; then the bars on one line | 0170, 0171 |
+| 5 | The typesetting pane, with its Look, in a window of its own | 0172 |
 
 ## What holds for every part
 
@@ -36,7 +37,7 @@ Today a line of the list changes shape with the file (people, year, title and pu
 2. **A row of headings** stands over the list in the list form (not over the tiles), and stays while the list scrolls. A press on a heading sorts by it; again, the other way; the heading sorted by shows which way with an arrow (Lucide). The border at the right of a heading is dragged to resize its column (a least width; a double press gives back the width it has from the start). A heading is dragged to another place among the headings. A right press on the row opens a menu of the six columns, each ticked or not, and the same menu stands as *Columns* in the menu that chooses how the files are shown (`FilesView.svelte`, about line 577). At least one column stays.
 3. **Widths** are pixels, each column its own; the last column shown takes what room is left where there is more. Where the columns are wider than the list, the list scrolls sideways, the headings with it.
 4. **Reference** is the file's first reference as the writer's usual reference style writes it in a bibliography: the setting record 0090's *copy as a reference* uses, through `styleWritten` (Pandoc; one call writes many). With the marks type has (italics), by the cleaned HTML `library/written.ts` makes; nothing else of the HTML reaches the page. More references than one: the first and ` +2`. Cut with an ellipsis where it is too long; the whole, every reference of the file an entry of its own, under the pointer. No reference: *No reference* as today, grey and slanted.
-   - The entries are kept in a store of their own (say `files/entries.svelte.ts`), by reference and style, asked for in the background in batches, those of the lines in view first; never one call a line, never a call that the drawing waits for. Until an entry has come the line shows the short form it shows today in little room (`where.words`). The entries of a style come back in the style's order, not the order asked: tell them apart by the id each entry carries. Asked anew for a reference that was changed, and all of them when the style or the language they are written in changes.
+   - The entries are kept in a store of their own (say `files/entries.svelte.ts`), by reference and style, asked for in batches for the lines drawn only (those in view and the few drawn around them), after the scrolling rests; never the whole list, never one call a line, never a call that the drawing waits for. Writing an entry goes through Pandoc with the library held (`style_written`), one at a time: small batches keep a copy as a reference from waiting long. In a numbered style the number is left out: it is a place in a bibliography that does not exist. Until an entry has come the line shows the short form it shows today in little room (`where.words`). The entries of a style come back in the style's order, not the order asked: tell them apart by the id each entry carries. Asked anew for a reference that was changed, and all of them when the style or the language they are written in changes.
    - Sorting by Reference stays what *By reference* is today (people, then year), not the written words.
 5. **Folder** shows only where it is chosen *and* the list holds files of several folders: what the `folders` prop says today (All files, a search through all, the folders under the one in view). In one folder alone it is not drawn, and takes no room.
 6. **Sorting**: by each of the six (Folder is new: the folder's name as the list says it, then the file's name). The sorts by year, title and publisher go with their columns. The *Sort* menu stays, for the tiles, with the six.
@@ -102,3 +103,16 @@ Verify: Rust tests of the three forms accepted and of a word still refused; unit
 6. The row of writing tools where it stands elsewhere than in a side's bar (the editor of a snippet, a box): find those places; if the same folding comes at no cost there, they get it, else they stay as they are and the report says where they wrap. The phone's row is not touched.
 
 Verify: unit tests of the levels as a function of the room and what each level needed (in and out without a loop); a new `e2e/bars.mjs`: a wide window with everything in the bar but Print and Export, which More holds and which still open the export window and the print hook; the window narrowed step by step (the harness can size the window: look at how other scripts do) with the bar's height the same at every width and each group found in More in its turn; Find pressed from More; screenshots wide and narrow. Bring up to date the scripts that press Print, Export, Find, undo or the spelling button in the bar (`grep -l 'data-bar-print\|data-bar-export' e2e/*.mjs`, and those of the list in your notes). Guide: the bar of a side.
+
+## Part 5 — the typesetting pane in a window of its own (record 0172)
+
+The owner: "what if only the typesetting together with its look pane can be detached?" It is the widest pane and it reads the text and sets the look, needing nothing of the cursor; Look stays with its pages, so where Look belongs can wait.
+
+1. A button in the pane's head (Lucide `PictureInPicture2` or `ExternalLink`, whichever reads as "in a window of its own") moves the pane, its pages and its Look, into a window of its own, and the side's room is given back to the sides. Closing that window puts the pane back where it was. Ctrl+P and the bar's Typesetting button, with the pane in its window, bring that window forward.
+2. The window shows the document of the side it was taken from, as the pane does, and follows what is written there as the pane does: it opens the project as another window of Glaukopis does, and what one writes reaches the other through the changes windows already send each other.
+3. A press on a page that goes to the text (*Go to the text*, a press on a heading) goes to it in the window the pane came from, which is brought forward: through an event between the windows.
+4. What Look changes is written into the project in the pane's window and reaches the text's window as any change of another window does. Undo of a change of the look is the pane's window's own (Ctrl+Z there), as a change made in another window is today.
+5. The window is labelled `typesetting-<n>`; `src/main.ts` mounts the pane's page there as it mounts the window of a snippet. Its place and size are kept, as the main window's are. Where the window system lets a program place its windows it opens where it was; on Wayland where it is put.
+6. Memory: the window is a web view of its own with its copy of the project; say in the record what it costs, measured.
+
+Verify: a new `e2e/typesetting-window.mjs`: the pane taken out, the sides wider, a word written in the text seen in the window's pages, a press on a heading there bringing the text to it, a change in Look seen in the text window's settings, the window closed and the pane back; screenshots of both windows.
