@@ -101,6 +101,7 @@ export type Way =
   | 'window'
   | 'shared'
   | 'camera'
+  | 'screen'
   | 'read'
   | 'import';
 
@@ -251,6 +252,7 @@ const WAYS = new Set<Way>([
   'window',
   'shared',
   'camera',
+  'screen',
   'read',
   'import',
 ]);

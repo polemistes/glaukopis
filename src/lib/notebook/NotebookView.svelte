@@ -46,6 +46,7 @@
   import Search from '@lucide/svelte/icons/search';
   import SearchX from '@lucide/svelte/icons/search-x';
   import X from '@lucide/svelte/icons/x';
+  import { cutFromWindow } from '$lib/api/cut';
   import EditorHost from '$lib/editor/EditorHost.svelte';
   import { t } from '$lib/i18n';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
@@ -61,7 +62,7 @@
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { toasts } from '$lib/ui/toast.svelte';
+  import { notifyError, toasts } from '$lib/ui/toast.svelte';
   import FilterPopover from './FilterPopover.svelte';
   import {
     activeFilters,
@@ -393,13 +394,32 @@
   function newMenu() {
     const nb = notebook;
     if (!nb || !newMenuButton) return;
-    const items: MenuItem[] = nb.starts.map((s) => ({
-      label: s.name || t('notebook-start-unnamed'),
-      action: () => newSnippetFrom(s.id),
-    }));
-    if (items.length) items.push({ kind: 'separator' });
+    // A part of the screen, as an image snippet (record 0164): under New snippet, before the starting texts.
+    const items: MenuItem[] = [
+      { label: t('notebook-cut-screen'), action: () => void cutScreen() },
+      { kind: 'separator' },
+    ];
+    for (const s of nb.starts)
+      items.push({
+        label: s.name || t('notebook-start-unnamed'),
+        action: () => newSnippetFrom(s.id),
+      });
+    if (nb.starts.length) items.push({ kind: 'separator' });
     items.push({ label: t('notebook-starts'), action: () => (startsOpen = true) });
     openMenu(newMenuButton, items, { align: 'end' });
+  }
+
+  /**
+   * Cuts a part of the screen: the window is put away while the role of the
+   * cut runs (`glaukopis --cut`), and brought back after; what was cut comes
+   * through the inbox, which the window is told of.
+   */
+  async function cutScreen() {
+    try {
+      await cutFromWindow();
+    } catch (error) {
+      notifyError(t('notebook-cut-screen-failed'), error);
+    }
   }
 
   async function takeIn(paths: string[]): Promise<string[]> {

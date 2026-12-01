@@ -296,7 +296,8 @@ export const notebookSayHeld = (files: string[]) => call<void>('notebook_say_hel
  * window of its own (record 0109); or what another app handed over on a
  * phone (stage 3 of `docs/plans/an-app-for-android.md`).
  */
-export type InboxKind = 'page' | 'selection' | 'image' | 'region' | 'note' | 'shared' | 'camera';
+export type InboxKind =
+  'page' | 'selection' | 'image' | 'region' | 'note' | 'shared' | 'camera' | 'screen';
 
 /**
  * A thing the plugin for Firefox handed to the helper, a note written in a

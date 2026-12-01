@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "cut",
+  "description": "What a window that marks a part of the screen may do (record 0164): be shown, come to the front, and close",
+  "windows": [
+    "cut-*"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-close",
+    "core:window:allow-destroy"
+  ]
+}

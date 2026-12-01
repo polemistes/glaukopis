@@ -599,6 +599,22 @@ function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
 }
 
 /**
+ * Of a part of the screen cut (record 0164), an image snippet of its
+ * picture, named by its time, with no source (a screen is no page): what is
+ * known of it says that it was cut from the screen. The cuts of one part
+ * again (stage 3 of `docs/plans/a-part-of-the-screen-cut.md`) are to lie in
+ * one stack by their series, as the plugin's do.
+ */
+function ofScreen(m: Making, item: InboxItem): Made {
+  if (!item.image) return null;
+  const id = imageTaken(m, 'screen', item.image, null);
+  const series = (item.series ?? '').trim();
+  return id && series
+    ? inSeries(m.notebook, id, series, { name: item.title, made: m.made, id: m.next() })
+    : id;
+}
+
+/**
  * What was made of a thing taken from the inbox, with the thing's name there
  * (`InboxItem.id`): the snippet, or the stack where it became several.
  */
@@ -668,7 +684,9 @@ export function madeOfInbox(
             ? ofShared(m, item, sourceOf, 'camera')
             : item.kind === 'note'
               ? ofWindow(m, item)
-              : ofPlugin(m, item, sourceOf);
+              : item.kind === 'screen'
+                ? ofScreen(m, item)
+                : ofPlugin(m, item, sourceOf);
       if (!id) return [];
       // Collected on another device, or shared from an app: what is known of each made of it says so.
       const known = {

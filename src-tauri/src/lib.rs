@@ -21,16 +21,23 @@ mod log;
 mod phone;
 #[cfg_attr(mobile, allow(dead_code))]
 mod state;
-// The roles: the application on a computer, the window of a note, the phone;
+// The roles: the application on a computer, the cut of a part of the screen, the window of a note, the phone;
 // and what every role starts with.
 #[cfg(desktop)]
 mod application;
 #[cfg(desktop)]
+mod cut;
+#[cfg(desktop)]
 mod note_window;
+// The screen read by the way of each system, for the cut.
+#[cfg(desktop)]
+mod screen;
 mod starting;
 
 #[cfg(desktop)]
 pub use application::run;
+#[cfg(desktop)]
+pub use cut::run as run_cut;
 #[cfg(desktop)]
 pub use note_window::run as run_note_window;
 #[cfg(desktop)]

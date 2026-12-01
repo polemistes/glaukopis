@@ -2268,6 +2268,44 @@ you write is kept as you write: close the window with a snippet in it, and
 the snippet is there again the next time the window opens. Two windows open at
 once each keep their own snippet.
 
+### A part of the screen
+
+A part of whatever is on the screen, cut as an image snippet, as the plugin
+for Firefox cuts a part of a page: a page of a book in any viewer, a figure,
+a table, a menu. **A part of the screen…**, in the menu of the arrow beside
+**New snippet**, puts the window of Glaukopis away while you cut, and brings
+it back after. Without Glaukopis open:
+
+| On | Cut with |
+| --- | --- |
+| Linux | `glaukopis --cut` |
+| Windows | `glaukopis.exe --cut` |
+| macOS | `open -n -a Glaukopis --args --cut` |
+
+The screen is read once, and stands still: every monitor shows what it
+showed, a menu that was open is still open, and nothing moves under the
+pointer. Press and drag a rectangle over what you want; its size in pixels
+is beside it, and letting go cuts it. **Escape**, or a press of the right
+button, gives it up. The part is an image snippet in the folder that
+receives, named by the time, with no source; under **About**, it came
+**Cut from the screen**. Only the part is kept: the picture of the whole
+screen is not kept anywhere, and nothing is sent.
+
+What each system asks the first time:
+
+- **Windows**, and **Linux on X11**: nothing.
+- **macOS** asks once whether Glaukopis may record the screen. Allow it
+  under **Screen Recording**, in **Privacy & Security** of the System
+  Settings.
+- **Linux on Wayland** (GNOME, KDE, Hyprland, Sway and the rest): the
+  desktop asks whether Glaukopis may take screenshots, by its own question,
+  once. Where the answer was no, it shows its own window for a screenshot
+  instead, in which you choose the screen, a window or an area; what you
+  chose is then shown to be marked, or taken whole with **Enter**. A
+  desktop that has no screenshot portal is served by the program `grim`
+  where it is installed (Hyprland, Sway and other wlroots desktops);
+  where there is neither, Glaukopis says what is missing.
+
 ### From other programs
 
 **Import notes…**, the button beside **Add files…** (and where there are

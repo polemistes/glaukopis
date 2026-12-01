@@ -29,6 +29,12 @@ fn main() {
         glaukopis_app::run_note_window();
         return;
     }
+    // Started to cut a part of the screen (`--cut`): the screen read, the
+    // windows that mark it, and nothing else of the application.
+    if glaukopis_core::notebook::cut::asked(&args) {
+        glaukopis_app::run_cut();
+        return;
+    }
     // Started as the phone, for trying it on a computer (`--phone`): that
     // role, in a window as narrow as a phone, and nothing else.
     if glaukopis_app::phone_asked(&args) {

@@ -134,6 +134,7 @@ pub fn put(inbox: &Inbox, shared: Shared, from: &Path) -> Result<Put> {
         doc: Value::Null,
         files: kept,
         from_page: Default::default(),
+        from_screen: Default::default(),
         device: String::new(),
         app: shared.app,
     };

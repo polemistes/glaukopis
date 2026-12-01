@@ -104,10 +104,12 @@ function alive(pid) {
 
 export class App {
   /**
-   * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[], sessionBus?: boolean }} options
+   * @param {{ binary?: string, dataDir?: string, width?: number, height?: number, env?: Record<string,string>, keepData?: boolean, args?: string[], sessionBus?: boolean, onDisplay?: (display: string) => unknown, place?: boolean }} options
    *
    * `args` are given to the program, as `--snippet` for the window of a snippet (record 0109).
    * `sessionBus: true` starts a session bus of the run's own at the address the program is given.
+   * `onDisplay(display)` is awaited once the X display is there, before the program starts.
+   * `place: false` leaves the first window where the program put it, at the size it gave it.
    */
   static async launch(options = {}) {
     const app = new App();
@@ -150,13 +152,27 @@ export class App {
       },
     );
     await sleep(500);
+    // What a script sets on the display before the program starts (`onDisplay`): monitors, a background.
+    if (options.onDisplay) await options.onDisplay(display);
 
     // A session bus of the run's own, for a script that needs one: the
     // program's address is its, and nothing of the computer answers there.
     app.busAddress = `unix:path=${app.dataDir}-bus`;
     if (options.sessionBus) {
-      app.bus = spawn('dbus-daemon', ['--session', '--nofork', `--address=${app.busAddress}`], {
+      // With no folders of services in its configuration, so that nothing
+      // asked for there is started by it (the computer's own portal, which
+      // would reach the computer's screen), and nothing of the computer's
+      // session in its environment.
+      const config = `${app.dataDir}-bus.conf`;
+      writeFileSync(
+        config,
+        `<busconfig><type>session</type><listen>${app.busAddress}</listen><auth>EXTERNAL</auth>` +
+          `<policy context="default"><allow send_destination="*" eavesdrop="true"/>` +
+          `<allow eavesdrop="true"/><allow own="*"/></policy></busconfig>\n`,
+      );
+      app.bus = spawn('dbus-daemon', [`--config-file=${config}`, '--nofork'], {
         stdio: 'ignore',
+        env: { PATH: process.env.PATH ?? '/usr/bin:/bin' },
       });
       for (let i = 0; i < 50 && !existsSync(`${app.dataDir}-bus`); i++) await sleep(100);
     }
@@ -219,9 +235,11 @@ export class App {
         },
       });
       app.session = created.sessionId;
-      await app
-        .raw('POST', `/session/${app.session}/window/rect`, { x: 0, y: 0, width, height })
-        .catch(() => {});
+      // A window that places itself (`place: false`) is left where it is.
+      if (options.place !== false)
+        await app
+          .raw('POST', `/session/${app.session}/window/rect`, { x: 0, y: 0, width, height })
+          .catch(() => {});
       await app.waitFor('#app > *', 15000);
     } catch (error) {
       // What was started for it is not left behind.
@@ -1381,7 +1399,10 @@ export class App {
     this.xvfb?.kill('SIGTERM');
     this.bus?.kill('SIGTERM');
     await sleep(200);
-    if (this.dataDir) rmSync(`${this.dataDir}-bus`, { force: true });
+    if (this.dataDir) {
+      rmSync(`${this.dataDir}-bus`, { force: true });
+      rmSync(`${this.dataDir}-bus.conf`, { force: true });
+    }
     if (this.ownsData && this.dataDir && !process.env.GLAUKOPIS_E2E_KEEP) {
       rmSync(this.dataDir, { recursive: true, force: true });
       rmSync(this.configDir, { recursive: true, force: true });

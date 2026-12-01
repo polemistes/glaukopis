@@ -37,9 +37,25 @@ tauri-plugin-single-instance = "2"
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
 webkit2gtk = "2.0"
-# The desktop portal's chooser of programs (`chooser.rs`): in the build
-# already, through Tauri's opener and single instance.
+# The desktop portal's chooser of programs (`chooser.rs`), and its door
+# for the screen (`screen/portal.rs`): in the build already, through
+# Tauri's opener and single instance.
 zbus = "5.9"
+# The screen read through X (`screen/x11.rs`): in the build already, through Tauri's windows.
+x11-dl = "2.21"
+
+# The screen read by GDI (`screen/gdi.rs`): in the build already, through Tauri and the core.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_HiDpi",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+# The displays' places, for the pictures `screencapture` gives (`screen/macos.rs`): in the build already, through Tauri's windows.
+[target.'cfg(target_os = "macos")'.dependencies]
+core-graphics = "0.25"
 
 [features]
 default = ["embedded-fonts"]

@@ -529,6 +529,15 @@ const PICTURE_NAME: &str = "image.png";
 /// the store as a picture of a note.
 pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxItem> {
     let (collected, picture) = state.inbox.read(id)?;
+    // A part of the screen lies as a note's files do, and is taken in as a
+    // part of a page is: its picture the thing's image.
+    let picture = match (picture, collected.kind, collected.files.first()) {
+        (None, inbox::Kind::Screen, Some(file)) => {
+            let path = state.inbox.file_of(id, &file.hash)?;
+            Some(std::fs::read(&path).map_err(|e| glaukopis_core::Error::io(tr!("io-reading", path = &path), e))?)
+        }
+        (picture, _, _) => picture,
+    };
     // What the plugin cut out is kept as the writer's settings say, which no window is asked for.
     let keep = state.snippet_images();
     let image = match picture {
@@ -554,8 +563,22 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
         }
         _ => Vec::new(),
     };
-    let inbox::Collected { kind, url, title, when, text, html, alt, name: _, doc, files: _, from_page, device, app } =
-        collected;
+    let inbox::Collected {
+        kind,
+        url,
+        title,
+        when,
+        text,
+        html,
+        alt,
+        name: _,
+        doc,
+        files: _,
+        from_page,
+        from_screen: _,
+        device,
+        app,
+    } = collected;
     let inbox::FromPage { meta, series, parts } = from_page;
     let parts = parts.into_iter().map(|part| taken_part(state, id, part)).collect();
     Ok(InboxItem {
@@ -851,6 +874,7 @@ pub(crate) mod tests {
             doc: serde_json::Value::Null,
             files: Vec::new(),
             from_page: Default::default(),
+            from_screen: Default::default(),
             device: String::new(),
             app: String::new(),
         }
@@ -1311,6 +1335,32 @@ pub(crate) mod tests {
         assert!(state.inbox.ids().is_empty(), "taken once");
         assert!(take_all(&state).is_empty());
         assert!(state.inbox.dir().join(format!(".unread-{broken}")).is_dir(), "set aside, not lost");
+    }
+
+    #[test]
+    fn a_part_of_the_screen_in_the_inbox_is_taken_as_its_picture_kept_as_the_settings_say() {
+        let tmp = tempfile::tempdir().unwrap();
+        let crate::starting::Opening::Ready(state) =
+            crate::starting::opening(tmp.path().join("data"), false, None, |_| {})
+        else {
+            panic!("the data folder was not opened");
+        };
+        let picture = include_bytes!("../../icons/128x128.png");
+        glaukopis_core::notebook::cut::put(&state.data, picture).unwrap();
+        let items = take_all(&state);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].kind, Kind::Screen);
+        assert!(items[0].files.is_empty(), "its one file is its picture, not a file it holds");
+        assert!(items[0].url.is_empty() && items[0].series.is_empty());
+        let taken = &items[0].image.as_ref().expect("the part was taken into the store as a picture").file;
+        assert_eq!((taken.name.as_str(), taken.size), ("screen.png", picture.len() as u64));
+
+        // Kept as a part of a page is, as the writer's settings say.
+        let set = serde_json::json!({ "snippetImages": { "format": "jpeg", "quality": 60 } });
+        glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
+        glaukopis_core::notebook::cut::put(&state.data, picture).unwrap();
+        let items = take_all(&state);
+        assert_eq!(items[0].image.as_ref().unwrap().file.name, "screen.jpg");
     }
 
     #[test]

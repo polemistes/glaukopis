@@ -1,5 +1,6 @@
 # The trial of how each system gives a program its screen (stage 1 of
-# docs/plans/a-part-of-the-screen-cut.md), on the systems that cannot be
+# docs/plans/a-part-of-the-screen-cut.md), and clippy over the shell's
+# reading of it on Windows and macOS (stage 2), on the systems that cannot be
 # tried on the owner's computer: Windows, macOS on Apple silicon and on
 # Intel, GNOME on Wayland, and X11 as a control. Started only by a push to
 # the branch try-screen, or by hand; never on main or a tag.
@@ -22,6 +23,35 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # The shell's reading of the screen behind `cfg` (record 0164,
+  # `src-tauri/src/screen/`): GDI and `screencapture` compile only there.
+  clippy:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: The interface's packages
+        run: pnpm install --frozen-lockfile
+      # The interface is built first: the application takes it in as it is built.
+      - name: The interface is built
+        run: pnpm build
+      - name: Clippy finds nothing in the shell
+        run: cargo clippy -p glaukopis --all-targets --locked --features bundled-sqlite -- -D warnings
+
   windows:
     runs-on: windows-latest
     steps:

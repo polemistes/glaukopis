@@ -181,6 +181,7 @@ pub async fn collected_take(app: AppHandle, files: Vec<Sent>, camera: bool) -> C
                     doc: serde_json::Value::Null,
                     files: held,
                     from_page: Default::default(),
+                    from_screen: Default::default(),
                     device: String::new(),
                     app: String::new(),
                 };

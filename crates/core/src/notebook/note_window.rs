@@ -394,6 +394,7 @@ impl NoteWindow {
             doc: text.doc.clone(),
             files: text.files.clone(),
             from_page: Default::default(),
+            from_screen: Default::default(),
             device: String::new(),
             app: String::new(),
         };

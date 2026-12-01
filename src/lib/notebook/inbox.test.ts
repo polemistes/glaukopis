@@ -184,6 +184,23 @@ describe('things the plugin handed over, made snippets', () => {
     });
   });
 
+  it('a part of the screen is an image snippet named by its time, cut from the screen, with no source', () => {
+    const nb = treeKeptNowhere();
+    const [id] = snippetsOfInbox(nb, [
+      item({ kind: 'screen', url: '', title: '', image: picture, when: '2026-12-01T09:30:00.000Z' }),
+    ]);
+    const snippet = nb.snippet(id)!;
+    expect(snippet.kind).toBe('image');
+    expect(snippet.image?.hash).toBe(PNG);
+    expect(snippet.sources).toEqual([]);
+    expect(nb.sources.size).toBe(0);
+    expect(snippet.about).toEqual({ way: 'screen' });
+    expect(snippet.made).toBe('2026-12-01T09:30:00.000Z');
+    expect(snippet.name).toBe(timeName('2026-12-01T09:30:00.000Z'));
+    // One that came without its picture leaves nothing.
+    expect(snippetsOfInbox(nb, [item({ kind: 'screen', url: '', image: null })])).toEqual([]);
+  });
+
   it('the cuts of one marked area lie in one stack named by the page, made at the second and added to after', () => {
     const nb = treeKeptNowhere();
     const cut = (id: string, series: string, when: string) =>

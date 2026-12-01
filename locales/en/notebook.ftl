@@ -140,6 +140,7 @@ notebook-way-page = Page in Firefox
 notebook-way-window = Window of a snippet
 notebook-way-shared = Shared on a phone
 notebook-way-camera = Camera of a phone
+notebook-way-screen = Cut from the screen
 notebook-way-read = Read in a file
 notebook-way-import = Imported
 
@@ -295,6 +296,9 @@ notebook-without-details-nothing = The file says nothing of itself to take out
 notebook-without-details-failed = The copy without its details could not be made
 # Starting texts: a new snippet that begins with lines given.
 notebook-new-note-from = New snippet from a starting text
+# In the menu of the + of Snippets: a part of the screen cut as an image snippet (record 0164).
+notebook-cut-screen = A part of the screen…
+notebook-cut-screen-failed = The screen could not be cut
 notebook-starts = Starting texts…
 notebook-starts-title = Starting texts
 notebook-start-new = New

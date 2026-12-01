@@ -94,6 +94,20 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'Zeeshan Ali Khan',
       },
       {
+        name: 'x11-dl',
+        what: 'credits-what-x11-dl',
+        licence: 'MIT',
+        url: 'https://github.com/AltF02/x11-rs',
+        by: 'daggerbot, Erle Pereira',
+      },
+      {
+        name: 'core-graphics',
+        what: 'credits-what-core-graphics',
+        licence: 'MIT OR Apache-2.0',
+        url: 'https://github.com/servo/core-foundation-rs',
+        by: 'The Servo Project Developers',
+      },
+      {
         name: 'Svelte',
         what: 'credits-what-svelte',
         licence: 'MIT',

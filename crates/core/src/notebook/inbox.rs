@@ -1,5 +1,6 @@
 //! The notebook's inbox: what the plugin for Firefox hands to the helper
-//! (`host`), the notes written in a window of their own (`note`), and what
+//! (`host`), the notes written in a window of their own (`note`), the parts
+//! of the screen cut (`cut`), and what
 //! other apps hand to Glaukopis on a phone (`shared`), kept until the
 //! application takes them in. None of the writers needs a running
 //! application, and the application is reached from nowhere: it looks here
@@ -10,7 +11,7 @@
 //! notebook/inbox/<id>/item.json   what the thing is (`Collected`)
 //! notebook/inbox/<id>/image       its picture, as it came, where it has one
 //! notebook/inbox/<id>/image-<n>   of a page whole, the picture of its part that names <n>, from 1
-//! notebook/inbox/<id>/files/<hash> of a note or of a thing shared, each file it holds, by what it holds
+//! notebook/inbox/<id>/files/<hash> of a note, a thing shared or a part of the screen, each file it holds, by what it holds
 //! notebook/inbox/<id>/entered     on a device that collects (`sync::collected`): written into the home
 //! notebook/inbox/<id>/sent        and its files sent: it is on its way to the writer's computers
 //! notebook/inbox/<id>/withdrawn   deleted here after it was written into the home, and to be taken out of it
@@ -106,6 +107,10 @@ pub enum Kind {
     /// of `docs/plans/a-general-writing-program.md`): its files are the
     /// pictures, as those of a thing shared lie, and it says nothing else.
     Camera,
+    /// A part of the screen cut (`cut`, record 0164): its one file is the
+    /// part, as a PNG, lying as a note's files do; it says when, and of no
+    /// page. Never what the plugin hands over.
+    Screen,
 }
 
 /// A thing the plugin collected, as it sends it, or a note written in a
@@ -149,6 +154,9 @@ pub struct Collected {
     /// item written before it was said reads as saying nothing.
     #[serde(flatten)]
     pub from_page: FromPage,
+    /// What is known of the screen a part was cut from, beside its picture.
+    #[serde(flatten)]
+    pub from_screen: FromScreen,
     /// Of a thing that came through the inbox of the home, the device that
     /// collected it, by its name in the home; empty for what was collected
     /// on this one (`sync::collected`).
@@ -177,6 +185,31 @@ pub struct FromPage {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub parts: Vec<Part>,
 }
+
+/// What is known of the screen a part of it was cut from (`cut`), every part
+/// of it optional: room for the windows that showed in the part, where the
+/// system says them (stage 4 of `docs/plans/a-part-of-the-screen-cut.md`),
+/// which nothing says yet. The series of cuts of one part is `FromPage::series`,
+/// as the plugin's is.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FromScreen {
+    /// The windows that showed in the part, the one in front first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub windows: Vec<ScreenWindow>,
+}
+
+/// A window that showed in a part of the screen cut: its program and its
+/// title as the system gives them, each empty where it gives none.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ScreenWindow {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub program: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
+}
+
+/// The most windows said of one part of the screen.
+pub const MAX_WINDOWS: usize = 100;
 
 /// What a part of a page whole is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -309,6 +342,11 @@ impl Collected {
         }
         self.from_page.meta = self.from_page.meta.limited();
         cut_signs(&mut self.from_page.series, MAX_SERIES);
+        self.from_screen.windows.truncate(MAX_WINDOWS);
+        for window in &mut self.from_screen.windows {
+            cut_signs(&mut window.program, MAX_SHORT);
+            cut_signs(&mut window.title, MAX_SHORT);
+        }
         let parts = std::mem::take(&mut self.from_page.parts);
         self.from_page.parts = parts.into_iter().take(MAX_PARTS).map(Part::limited).collect();
         self
@@ -690,6 +728,7 @@ mod tests {
             doc: Value::Null,
             files: Vec::new(),
             from_page: FromPage::default(),
+            from_screen: FromScreen::default(),
             device: String::new(),
             app: String::new(),
         }

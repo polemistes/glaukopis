@@ -1,5 +1,8 @@
 pub mod clipboard;
 pub mod collected;
+// A part of the screen cut: a computer's alone.
+#[cfg(desktop)]
+pub mod cut;
 pub mod documents;
 pub mod files;
 pub mod found;

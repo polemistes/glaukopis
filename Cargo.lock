@@ -2213,6 +2213,7 @@ name = "glaukopis"
 version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
+ "core-graphics",
  "glaukopis-core",
  "gtk",
  "serde",
@@ -2227,6 +2228,8 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "webkit2gtk",
+ "windows-sys 0.61.2",
+ "x11-dl",
  "zbus",
  "zip",
 ]

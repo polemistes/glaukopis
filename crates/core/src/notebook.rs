@@ -41,6 +41,7 @@ use crate::paths::DataDir;
 use crate::projects::{LOG, STATE, keep_history, read_log};
 use crate::tr;
 
+pub mod cut;
 pub mod facts;
 pub mod firefox;
 pub mod host;

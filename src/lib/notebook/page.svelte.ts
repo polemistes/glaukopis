@@ -414,6 +414,7 @@ const WAY_WORDS: Record<Way, string> = {
   window: 'notebook-way-window',
   shared: 'notebook-way-shared',
   camera: 'notebook-way-camera',
+  screen: 'notebook-way-screen',
   read: 'notebook-way-read',
   import: 'notebook-way-import',
 };
