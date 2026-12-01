@@ -12,6 +12,22 @@
 
 import { App, sleep } from './harness.mjs';
 
+const invoke = (app, cmd, args) =>
+  app.execAsync(`return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1]);`, cmd, args);
+
+/**
+ * The names of the projects by the date each was changed as the core keeps it,
+ * the newest first or the oldest; those of one time by name either way, as
+ * the list has them.
+ */
+async function byDateChanged(app, newestFirst = true) {
+  const way = newestFirst ? -1 : 1;
+  const list = await invoke(app, 'project_list');
+  return list
+    .sort((a, b) => way * (a.modified < b.modified ? -1 : a.modified > b.modified ? 1 : 0) || a.name.localeCompare(b.name))
+    .map((p) => p.name);
+}
+
 const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok });
@@ -120,13 +136,24 @@ try {
   check('Z to A', same(projects, ['Gamma', 'Beta', 'Alpha']), projects.join(' | '));
   await openSort(app, '[data-projects-sort]');
   await choose(app, 'By date changed');
-  const newest = await projectNames();
+  // A project's date changed is written each time it is saved, which may be
+  // after the next was made: the order is read against the dates the core
+  // keeps, once they have stopped changing.
+  let expected = await byDateChanged(app);
+  for (let i = 0; i < 8; i++) {
+    await sleep(1500);
+    const again = await byDateChanged(app);
+    if (same(again, expected)) break;
+    expected = again;
+  }
+  const newest = await until(projectNames, (p) => same(p, expected));
   items = await openSort(app, '[data-projects-sort]');
   check('by date changed, the newest first, the ways Newest first and Oldest first', same(items, ['By name', '✓ By date changed', '—', '✓ Newest first', 'Oldest first']), items.join(' | '));
-  check('the project changed last stands first', newest[0] === 'Gamma', newest.join(' | '));
+  check('the project changed last stands first', same(newest, expected), `${newest.join(' | ')} / ${expected.join(' | ')}`);
   await choose(app, 'Oldest first');
-  const oldest = await until(projectNames, (p) => !same(p, newest));
-  check('Oldest first turns it round', same(oldest, [...newest].reverse()), `${oldest.join(' | ')} / ${newest.join(' | ')}`);
+  const reversed = await byDateChanged(app, false);
+  const oldest = await until(projectNames, (p) => same(p, reversed));
+  check('Oldest first turns it round', same(oldest, reversed), `${oldest.join(' | ')} / ${reversed.join(' | ')}`);
 
   // ---- the references ----
   await app.keys(['Control', '2']);
