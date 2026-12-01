@@ -42,7 +42,7 @@ hayro-jbig2 = { version = "=0.3.0", default-features = false, features = ["std",
 hayro-ccitt = { version = "=0.3.0", default-features = false }
 hayro-jpeg2000 = { version = "=0.3.5", default-features = false, features = ["std", "simd"] }
 fax = "=0.2.7"
-image ={ version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
 calamine = "0.36"
 # What a photograph says of when and where it was taken, for the notebook (BSD-2-Clause).
 kamadak-exif = "0.6.1"

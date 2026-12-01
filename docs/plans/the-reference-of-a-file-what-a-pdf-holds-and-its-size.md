@@ -1,6 +1,6 @@
 # The reference of a file, what a PDF holds, and its size — the build plan
 
-From the owner's words of 2026-11-30 (the section *a collection of PDFs handled* of `docs/brief.md`: read it first). **Nothing of this is built.** Four stages, built **one at a time, in this order**, each leaving an application that works and each committed when it is verified:
+From the owner's words of 2026-11-30 (the section *a collection of PDFs handled* of `docs/brief.md`: read it first). **Stages 1 to 3 are built** (2026-12-01: records 0156 and 0157, and an addendum to 0134); stage 4 is being built, as record 0158. Four stages, in this order (the first three were built side by side and merged in this order), each leaving an application that works and each committed when it is verified:
 
 1. The reference of one file, and the services searched by title and author.
 2. What a PDF holds, and a copy made without what the writer chooses.
