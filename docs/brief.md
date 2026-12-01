@@ -2971,3 +2971,54 @@ would follow in the document pane; which panes to detach first):
   moves into a menu, Print and Export first.
 - **Look stays where it is for now**; whether the typesetting pane with its
   Look can be a window of its own is being weighed.
+
+## 2026-12-01 — the surface planned anew
+
+> While another session works, let us plan how the surface should actually work. Now it is pure chaos, as I mentioned in another session earlier today. You explained how it was supposed to work, but I did not understand the explanation, and trying to use it helps nothing. Let us forget how it works now, and plan it from what I say here. If you can use anything from how it works now, it is fine, but if not, throw it away. I want to be able to place any snippet on the surface, get an overview of them, arrange them, put some in one basket others in other baskets, still visible on the surface. Basket may be an actual thing or I just arrange things around, but they could also be the actual snippet folders. In addition, I want to be able to put snippets together, so they form ordered wholes, and that is what stacks used to be. If there are any way to make stacks now, it is not possible to find or see. I think the stack idea was good, but it must be visualized in a clever way. It must be easy to see what is in a stack, without it taking way too much space. Perhaps it just scrolls. It should be possible to look at it as a stack, as well as text and diagram modus, I think. Now, this is a beginning of planning, so I am just throwing out ideas. What do you think?
+
+- **The surface is planned again from what it is for**, and what is there is
+  kept only where it serves that.
+- **Any snippet is placed on the surface, seen with the others and arranged.**
+- **Baskets**: some snippets in one, others in others, all still in view;
+  they may be the folders of Snippets.
+- **Stacks are wanted**: snippets put together into ordered wholes, easy to
+  make and to see, easy to look into without taking much room, perhaps
+  scrolling; looked at as a stack, as text and as a diagram.
+
+The assistant's answer, as proposed: three things, each with one look, and
+nothing that moves by itself. A snippet is a card of a definite size, lying
+where it is put. A folder is a frame, all folders on one surface, so that
+cards are dragged between them. A stack is one thing of a card's size, a line
+for each snippet, scrolling inside. A drag shows what it will do before it is
+let go: placed on the ground, put into a stack, or made a stack with the card
+it is dropped on; a button *Stack* where several are chosen. What is new
+waits in a pile in the corner of its folder. A stack opens as a stack, as
+text or as a diagram. Asked about the lines of association, and about a
+project's surface: not answered.
+
+> Many snippets are images. It seems nice to be able to resize them on the surface. Is that going away with your plan?
+
+- **Pictures are resized on the surface.** The assistant had taken sizing by
+  hand out, and put it back: every card has the usual size or the one it was
+  given, a picture by its proportions; what goes is the card that is as high
+  as its text.
+
+> Then I think your plan seems nice. But here are some other concerns that we might look at at the same time: There are som strange things with the functions split the pages and edit for image snippets. First, when selecting edit, the edit window comes beside the current project. It should be beside the surface, right? And when I select split pages, I get the split pages page for that image. When I say split, I get another copy of the same image, it seems, unsplit. I expected two new images, one of each side. What do you think?
+
+- **The plan is approved** ("seems nice").
+- **A picture of Snippets is edited beside the surface**, not beside a
+  project.
+- **A picture split gives two pictures, one of each side.** What was seen
+  looked like one more copy, unsplit: a fault to be found.
+
+> Let us only have the split pages for stacks and folders? What do you say? No, make a new stack (folder) as now. Make the plan. I will give it to another session.
+
+- ***Split the pages…* is for a stack or a folder alone.**
+- **It makes a new stack, or a new folder, as now**: the halves do not take
+  the place of what was split, which the assistant had proposed.
+- **A plan is to be written**, for another session to build:
+  `docs/plans/the-surface-anew-with-stacks-and-folders.md`. Six things in it
+  are the assistant's assumptions and are asked there: the lines of
+  association, a project's surface by the same rules, a card dropped on a
+  card in a project, the wheel over a stack, what the new folder holds, and
+  *Split* in the menu of one picture.
