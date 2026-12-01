@@ -192,8 +192,8 @@ try {
       return !!g && g.hasAttribute('data-row-open') && Array.from(document.querySelectorAll('[data-path-tree] .row.folder')).some((r) => r.textContent.includes('Epic'));`),
   );
   check(
-    'a folder shows no count of its projects, in the tree nor in the list',
-    await app.exec(`return Array.from(document.querySelectorAll('[data-path-tree] .row.folder, [data-projects-pane] .row.folder')).every((r) => !/\\d/.test(r.textContent) && !r.querySelector('.count'))`),
+    'a folder shows no count of its projects, in the tree nor in the list (Snippets\' folders count their snippets)',
+    await app.exec(`return Array.from(document.querySelectorAll('[data-path-tree] .row.folder, [data-projects-pane] .row.folder[data-row^="f:"]')).every((r) => !/\\d/.test(r.textContent) && !r.querySelector('.count'))`),
   );
   await app.press('Escape');
   await app.waitGone('[data-path-tree]', 3000);
@@ -398,14 +398,17 @@ try {
   const bars = await app.exec(
     `return Array.from(document.querySelectorAll('.pane [data-bar]')).map((b) => ({
        views: b.querySelectorAll('[data-view]').length,
-       undo: !!b.querySelector('[data-undo]'), redo: !!b.querySelector('[data-redo]'),
+       // Undo and redo stand in the bar, or in More where a side has too little room (record 0171).
+       undo: !!b.querySelector('[data-undo]') || Number(b.dataset.barLevel) >= 4,
+       redo: !!b.querySelector('[data-redo]') || Number(b.dataset.barLevel) >= 4,
+       more: !!b.querySelector('[data-bar-more]'),
        typeset: !!b.querySelector('[data-typeset]'), document: !!b.querySelector('[data-document]'),
        close: !!b.querySelector('[data-close-side]'), split: !!b.querySelector('[data-side-by-side]'),
      }));`,
   );
   check(
-    'each side has its bar, with its views, undo and redo, Typesetting and Document, and neither × nor Split view',
-    bars.length === 2 && bars.every((b) => b.views >= 2 && b.undo && b.redo && b.typeset && b.document && !b.close && !b.split),
+    'each side has its bar, with its views, undo and redo (in More where it is narrow), Typesetting, Document and More, and neither × nor Split view',
+    bars.length === 2 && bars.every((b) => b.views >= 2 && b.undo && b.redo && b.typeset && b.document && b.more && !b.close && !b.split),
     JSON.stringify(bars),
   );
   check('between the two cells stands Split view, and no button that switches the sides', (await app.exists('.top .join [data-side-by-side]')) && !(await app.exists('[data-switch-sides]')));

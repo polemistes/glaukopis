@@ -389,7 +389,7 @@ try {
   );
   await retype('Seco');
   await sleep(400);
-  const rowsNamed = await app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] [data-row-kind="project"] .name')).map((n) => n.textContent.trim())`);
+  const rowsNamed = await app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] [data-row^="p:"] .name')).map((n) => n.textContent.trim())`);
   check('only the project of that name is in the tree', rowsNamed.length >= 1 && rowsNamed.every((n) => n === 'Second'), JSON.stringify(rowsNamed));
   await searchIn('All projects');
   await retype('Nagy');

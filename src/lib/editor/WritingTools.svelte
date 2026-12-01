@@ -157,6 +157,12 @@
     alone?: boolean;
     /** Whether Insert offers a picture: not where the place has a way of its own to pictures at its end, as the phone has. */
     pictures?: boolean;
+    /**
+     * What the bar of a side has no room for (record 0171): the button of
+     * the marks of whitespace, and that of spelling, are left out, and
+     * `tuckedItems` gives their menus for the bar's menu More.
+     */
+    tuck?: { breaks?: boolean; spelling?: boolean };
   }
 
   let {
@@ -170,6 +176,7 @@
     finger = false,
     alone = false,
     pictures = true,
+    tuck = {},
   }: Props = $props();
 
   /** How large the icons are: larger for a finger. */
@@ -580,8 +587,13 @@
 
   /** The menu of the breaks: the marks of whitespace shown or not, and what the Enter key makes. */
   function breaks(event: MouseEvent) {
+    open(event, breaksItems());
+  }
+
+  /** The menu of the breaks: the marks of whitespace shown or not, and which break the Enter key makes. */
+  function breaksItems(): MenuItem[] {
     const lines = settings.value.enterBreaks === 'line';
-    open(event, [
+    return [
       {
         label: t('editor-marks-shown'),
         shortcut: keysFor('writing-marks'),
@@ -600,7 +612,38 @@
         checked: lines,
         action: () => settings.set('enterBreaks', 'line'),
       },
-    ]);
+    ];
+  }
+
+  /**
+   * The menus of the buttons the bar has left out for want of room (record
+   * 0171), each a submenu of the bar's menu More, in the order of the row.
+   */
+  export function tuckedItems(): MenuItem[] {
+    if (alone) return [];
+    return [
+      ...(tuck.spelling
+        ? [
+            {
+              kind: 'submenu' as const,
+              label: t('spelling-menu'),
+              icon: SpellCheck,
+              items: spellingItems(),
+            },
+          ]
+        : []),
+      ...(tuck.breaks
+        ? [
+            {
+              kind: 'submenu' as const,
+              label: t('editor-breaks'),
+              icon: Pilcrow,
+              disabled,
+              items: breaksItems(),
+            },
+          ]
+        : []),
+    ];
   }
 
   /** Turns the checking of spelling off or on, for everything, as the settings do. */
@@ -963,42 +1006,48 @@
   {/if}
 
   {#if !alone}
-    <span class="rule" role="separator"></span>
+    {#if !tuck.spelling || !tuck.breaks}
+      <span class="rule" role="separator"></span>
+    {/if}
 
-    <!-- The menu of spelling (record 0170): on or off and case hold everywhere, cursor or no cursor; the
+    {#if !tuck.spelling}
+      <!-- The menu of spelling (record 0170): on or off and case hold everywhere, cursor or no cursor; the
        languages are of the document and of what is selected. The button shows whether it is on. -->
-    <button
-      type="button"
-      class="always opens"
-      class:on={spelling.on}
-      aria-label={t('spelling-menu')}
-      aria-haspopup="menu"
-      data-spelling
-      use:tooltip={{
-        text: spelling.on ? t('editor-spelling-checked') : t('editor-spelling-unchecked'),
-        side: 'bottom',
-      }}
-      onclick={(e) => open(e, spellingItems())}
-    >
-      <SpellCheck size={15} />
-      <ChevronDown size={12} />
-    </button>
-    <!-- The breaks of a text: the marks of whitespace, ¶ ↵ and the ring of a hard space, shown or not in
+      <button
+        type="button"
+        class="always opens"
+        class:on={spelling.on}
+        aria-label={t('spelling-menu')}
+        aria-haspopup="menu"
+        data-spelling
+        use:tooltip={{
+          text: spelling.on ? t('editor-spelling-checked') : t('editor-spelling-unchecked'),
+          side: 'bottom',
+        }}
+        onclick={(e) => open(e, spellingItems())}
+      >
+        <SpellCheck size={15} />
+        <ChevronDown size={12} />
+      </button>
+    {/if}
+    {#if !tuck.breaks}
+      <!-- The breaks of a text: the marks of whitespace, ¶ ↵ and the ring of a hard space, shown or not in
        every text of the window; and which of the two breaks the Enter key makes. -->
-    <button
-      type="button"
-      class="always opens"
-      class:on={panes.marks}
-      aria-label={t('editor-breaks')}
-      aria-haspopup="menu"
-      data-whitespace
-      {disabled}
-      use:tooltip={{ text: t('editor-breaks'), side: 'bottom' }}
-      onclick={breaks}
-    >
-      <Pilcrow size={15} />
-      <ChevronDown size={12} />
-    </button>
+      <button
+        type="button"
+        class="always opens"
+        class:on={panes.marks}
+        aria-label={t('editor-breaks')}
+        aria-haspopup="menu"
+        data-whitespace
+        {disabled}
+        use:tooltip={{ text: t('editor-breaks'), side: 'bottom' }}
+        onclick={breaks}
+      >
+        <Pilcrow size={15} />
+        <ChevronDown size={12} />
+      </button>
+    {/if}
   {/if}
 
   <span class="rule" role="separator"></span>

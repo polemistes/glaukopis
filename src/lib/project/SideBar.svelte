@@ -4,14 +4,17 @@
    * outline; the views, Diagram, Text, and Timeline where the element has
    * times; the writing tools with their three menus, undo and redo of the
    * side's project and Find (record 0098) between them and spelling, and
-   * Insert; Typesetting,
-   * Print… and Export…, and Document. Print and Export act on the document
-   * of the side, the typesetting pane open or not (record 0091). The ×
+   * Insert; Typesetting, Document, and More, which holds Print… and
+   * Export… (record 0171). Print and Export act on the document of the
+   * side, the typesetting pane open or not (record 0091). The bar is one
+   * line: what it has no room for goes into More, the least used first
+   * (`bar-fit.ts`), and comes back as the room does. The ×
    * that closes the side stands in the top row, in the side's cell (ADR
    * 0065). While the side shows no text, the writing tools are disabled,
    * not hidden, so that the bar does not shift.
    */
   import Clock from '@lucide/svelte/icons/clock';
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import BookOpenText from '@lucide/svelte/icons/book-open-text';
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import FileText from '@lucide/svelte/icons/file-text';
@@ -30,7 +33,9 @@
   import { keysFor } from '$lib/shell/keys.svelte';
   import type { MapMode } from '$lib/state/router.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
+  import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { tooltip } from '$lib/ui/tooltip';
+  import { DEEPEST, folds, refit } from './bar-fit';
   import type { Project } from './model/project.svelte';
   import { panes } from './panes.svelte';
   import type { MapSide } from './sides.svelte';
@@ -111,151 +116,279 @@
     if (panes.document && performance.now() - focusedAt < 400) return;
     panes.toggleDocument();
   }
+
+  // ---- one line, and More (record 0171) ----
+
+  let outer = $state<HTMLElement>();
+  let inner = $state<HTMLElement>();
+  let end = $state<HTMLElement>();
+  let tools = $state<WritingTools>();
+  /** How much of the bar is in More: see `bar-fit.ts`. */
+  let level = $state(0);
+  /** What each level needed when it was measured. */
+  const needs: number[] = [];
+  const f = $derived(folds(level));
+
+  // The bar is measured when its room changes and when its buttons do (a kind's name, a view more
+  // or less), once a frame: the level it comes to is drawn, and measured in its turn.
+  $effect(() => {
+    if (!outer || !inner || !end || typeof ResizeObserver === 'undefined') return;
+    const [o, i, e] = [outer, inner, end];
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const next = refit(level, i.offsetWidth + e.offsetWidth, o.clientWidth, needs);
+        if (next !== level) level = Math.min(DEEPEST, next);
+      });
+    });
+    observer.observe(o);
+    observer.observe(i);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  });
+
+  /** The menu More: what the bar has no room for, in the order of the bar, then Print and Export. */
+  function moreItems(): MenuItem[] {
+    const tucked: MenuItem[] = [
+      ...(f.outline
+        ? [
+            {
+              label: t('text-outline'),
+              icon: ListTree,
+              shortcut: keysFor('text-outline'),
+              checked: spec.outline,
+              action: onoutline,
+            },
+          ]
+        : []),
+      ...(f.undo && project
+        ? [
+            {
+              label: t('common-undo'),
+              icon: Undo2,
+              shortcut: keysFor('undo'),
+              disabled: !project.canUndo,
+              action: () => project?.undo(),
+            },
+            {
+              label: t('project-redo'),
+              icon: Redo2,
+              shortcut: keysFor('redo'),
+              disabled: !project.canRedo,
+              action: () => project?.redo(),
+            },
+          ]
+        : []),
+      ...(f.find && project
+        ? [
+            {
+              label: t('search-find'),
+              icon: Search,
+              shortcut: keysFor('find'),
+              checked: finding,
+              action: onfind,
+            },
+          ]
+        : []),
+      ...(tools?.tuckedItems() ?? []),
+    ];
+    return [
+      ...tucked,
+      ...(tucked.length ? [{ kind: 'separator' as const }] : []),
+      {
+        label: t('project-bar-print'),
+        icon: Printer,
+        shortcut: focused ? keysFor('print') : undefined,
+        disabled: !documented,
+        action: () => project && void printSide(spec, project, documentAt),
+      },
+      {
+        label: t('project-bar-export'),
+        icon: Share,
+        shortcut: focused ? keysFor('export') : undefined,
+        disabled: !documented,
+        action: () =>
+          project && exportUi.open({ project, projectId: spec.project, at: documentAt }),
+      },
+    ];
+  }
 </script>
 
-<div class="bar" data-bar>
-  <IconButton
-    label={t('text-outline')}
-    shortcut={keysFor('text-outline')}
-    size="sm"
-    active={spec.outline}
-    data-outline-button
-    onclick={onoutline}
-  >
-    <ListTree size={15} />
-  </IconButton>
+{#snippet history()}
+  <!-- In the project of this side. -->
+  {#if !f.undo}
+    <IconButton
+      label={t('common-undo')}
+      shortcut={keysFor('undo')}
+      size="sm"
+      disabled={!project?.canUndo}
+      data-undo
+      onclick={() => project?.undo()}
+    >
+      <Undo2 size={15} />
+    </IconButton>
+    <IconButton
+      label={t('project-redo')}
+      shortcut={keysFor('redo')}
+      size="sm"
+      disabled={!project?.canRedo}
+      data-redo
+      onclick={() => project?.redo()}
+    >
+      <Redo2 size={15} />
+    </IconButton>
+  {/if}
+  {#if !f.find}
+    <!-- Not disabled beside the diagram: as Ctrl+F does, it turns the side to its text. The
+         text keeps the focus, and what is selected in it, for a search in the selection. -->
+    <IconButton
+      label={t('search-find')}
+      shortcut={focused ? keysFor('find') : undefined}
+      size="sm"
+      active={finding}
+      data-bar-find
+      onmousedown={(e) => e.preventDefault()}
+      onclick={onfind}
+    >
+      <Search size={15} />
+    </IconButton>
+  {/if}
+{/snippet}
 
-  <span class="rule" role="separator"></span>
+<div class="bar" data-bar data-bar-level={level} bind:this={outer}>
+  <div class="clip">
+    <div class="row" bind:this={inner}>
+      {#if !f.outline}
+        <IconButton
+          label={t('text-outline')}
+          shortcut={keysFor('text-outline')}
+          size="sm"
+          active={spec.outline}
+          data-outline-button
+          onclick={onoutline}
+        >
+          <ListTree size={15} />
+        </IconButton>
 
-  <!-- svelte-ignore a11y_interactive_supports_focus -->
-  <div class="views" role="radiogroup" aria-label={t('project-view-this')} onkeydown={onviewkey}>
-    {#each views as view (view.mode)}
-      {@const Icon = view.icon}
-      <button
-        type="button"
-        role="radio"
-        class:on={spec.mode === view.mode}
-        aria-checked={spec.mode === view.mode}
-        aria-label={view.label}
-        data-view={view.mode}
-        tabindex={spec.mode === view.mode ? 0 : -1}
-        use:tooltip={{
-          text: view.label,
-          shortcut:
-            view.mode === 'timeline'
-              ? undefined
-              : view.mode === 'surface'
-                ? keysFor('surface')
-                : keysFor('diagram-or-text'),
-          side: 'bottom',
-        }}
-        onclick={() => onview(view.mode)}
+        <span class="rule" role="separator"></span>
+      {/if}
+
+      <!-- svelte-ignore a11y_interactive_supports_focus -->
+      <div
+        class="views"
+        role="radiogroup"
+        aria-label={t('project-view-this')}
+        onkeydown={onviewkey}
       >
-        <Icon size={15} />
-      </button>
-    {/each}
+        {#each views as view (view.mode)}
+          {@const Icon = view.icon}
+          <button
+            type="button"
+            role="radio"
+            class:on={spec.mode === view.mode}
+            aria-checked={spec.mode === view.mode}
+            aria-label={view.label}
+            data-view={view.mode}
+            tabindex={spec.mode === view.mode ? 0 : -1}
+            use:tooltip={{
+              text: view.label,
+              shortcut:
+                view.mode === 'timeline'
+                  ? undefined
+                  : view.mode === 'surface'
+                    ? keysFor('surface')
+                    : keysFor('diagram-or-text'),
+              side: 'bottom',
+            }}
+            onclick={() => onview(view.mode)}
+          >
+            <Icon size={15} />
+          </button>
+        {/each}
+      </div>
+
+      <span class="rule" role="separator"></span>
+
+      {#if project}
+        <WritingTools
+          bind:this={tools}
+          {project}
+          {scope}
+          at={spec.at}
+          disabled={spec.mode !== 'text'}
+          narrow={f.narrow}
+          tuck={{ breaks: f.breaks, spelling: f.spelling }}
+          middle={f.undo && f.find ? undefined : history}
+        />
+      {/if}
+
+      <span class="rule" role="separator"></span>
+    </div>
   </div>
 
-  <span class="rule" role="separator"></span>
-
-  {#if project}
-    <WritingTools {project} {scope} at={spec.at} disabled={spec.mode !== 'text'}>
-      {#snippet middle()}
-        <!-- In the project of this side. -->
-        <IconButton
-          label={t('common-undo')}
-          shortcut={keysFor('undo')}
-          size="sm"
-          disabled={!project?.canUndo}
-          data-undo
-          onclick={() => project?.undo()}
-        >
-          <Undo2 size={15} />
-        </IconButton>
-        <IconButton
-          label={t('project-redo')}
-          shortcut={keysFor('redo')}
-          size="sm"
-          disabled={!project?.canRedo}
-          data-redo
-          onclick={() => project?.redo()}
-        >
-          <Redo2 size={15} />
-        </IconButton>
-        <!-- Not disabled beside the diagram: as Ctrl+F does, it turns the side to its text. The
-             text keeps the focus, and what is selected in it, for a search in the selection. -->
-        <IconButton
-          label={t('search-find')}
-          shortcut={focused ? keysFor('find') : undefined}
-          size="sm"
-          active={finding}
-          data-bar-find
-          onmousedown={(e) => e.preventDefault()}
-          onclick={onfind}
-        >
-          <Search size={15} />
-        </IconButton>
-      {/snippet}
-    </WritingTools>
-  {/if}
-
-  <span class="rule" role="separator"></span>
-
-  <IconButton
-    label={t('project-bar-typesetting')}
-    shortcut={focused ? keysFor('preview') : undefined}
-    size="sm"
-    active={panes.typesetting === spec.key}
-    data-typeset
-    onclick={() => panes.typesetFor(spec.key)}
-  >
-    <BookOpenText size={15} />
-  </IconButton>
-  <IconButton
-    label={t('project-bar-print')}
-    shortcut={focused ? keysFor('print') : undefined}
-    size="sm"
-    disabled={!documented}
-    data-bar-print
-    onclick={() => project && void printSide(spec, project, documentAt)}
-  >
-    <Printer size={15} />
-  </IconButton>
-  <IconButton
-    label={t('project-bar-export')}
-    shortcut={focused ? keysFor('export') : undefined}
-    size="sm"
-    disabled={!documented}
-    data-bar-export
-    onclick={() => project && exportUi.open({ project, projectId: spec.project, at: documentAt })}
-  >
-    <Share size={15} />
-  </IconButton>
-  <IconButton
-    label={t('project-bar-document')}
-    size="sm"
-    active={documentShown}
-    data-document
-    onclick={onDocument}
-  >
-    <!-- A dot while the chat of the project has messages unread (record 0092), seen with the pane closed. -->
-    <span class="with-dot"
-      ><PanelRight size={15} />{#if unreadCount(openProjects.get(spec.project))}<span
-          class="dot"
-          data-chat-unread
-        ></span>{/if}</span
+  <!-- The end of the bar stays whole, whatever the room: More is always to be reached. -->
+  <div class="row end" bind:this={end}>
+    <IconButton
+      label={t('project-bar-typesetting')}
+      shortcut={focused ? keysFor('preview') : undefined}
+      size="sm"
+      active={panes.typesetting === spec.key}
+      data-typeset
+      onclick={() => panes.typesetFor(spec.key)}
     >
-  </IconButton>
+      <BookOpenText size={15} />
+    </IconButton>
+    <IconButton
+      label={t('project-bar-document')}
+      size="sm"
+      active={documentShown}
+      data-document
+      onclick={onDocument}
+    >
+      <!-- A dot while the chat of the project has messages unread (record 0092), seen with the pane closed. -->
+      <span class="with-dot"
+        ><PanelRight size={15} />{#if unreadCount(openProjects.get(spec.project))}<span
+            class="dot"
+            data-chat-unread
+          ></span>{/if}</span
+      >
+    </IconButton>
+    <IconButton
+      label={t('editor-more')}
+      size="sm"
+      data-bar-more
+      onclick={(e) => openMenu(e.currentTarget as HTMLElement, moreItems(), { align: 'end' })}
+    >
+      <Ellipsis size={15} />
+    </IconButton>
+  </div>
 </div>
 
 <style>
+  /* One line, never wrapped (record 0171): what has no room goes into More, and what still has
+     none is cut before the end, which stays whole. The row is as wide as its buttons, so that what
+     it needs is measured. */
   .bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
     min-width: 0;
     flex: 1;
+  }
+  .clip {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .row {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    width: max-content;
   }
   .views {
     display: inline-flex;

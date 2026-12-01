@@ -315,10 +315,19 @@ Write as in any editor. Each side has a bar of its own, of icons, each
 named when the pointer rests on it: the outline; **Diagram**, **Text**, and
 **Timeline** where the element has times; then the menus **Paragraph
 kind** and **Words kind**; **Bold** and **Italic**; the menu **Marks**; undo
-and redo; spelling, and the marks of whitespace; **Insert**; **Typesetting**, **Print…** and **Export…**, which
-open the pane of the pages, print the document and make a file of it (see
-*Typesetting*); **Document**, which opens the pane of what goes with it (see
-*The document pane*); and at the right the **×** that closes the side. The
+and redo; **Find**; spelling, and the marks of whitespace; **Insert**;
+**Typesetting**, which opens the pane of the pages (see *Typesetting*);
+**Document**, which opens the pane of what goes with it (see *The document
+pane*); and **More**, the three dots, which holds **Print…** and **Export…**,
+to print the document and make a file of it, as the typesetting pane does
+too. The **×** that closes the side stands in the row above.
+
+The bar is always one line. Where the side is too narrow for all of it, what
+is used least goes into **More**, one group at a time: first the marks of
+whitespace, then spelling, then **Find**, then undo and redo; then the menus
+of kinds show only the icon of the kind; last the outline. Each comes back
+as the side widens. In **More** each is a line with its name and its key,
+and does what its button does. The
 menus act where the cursor is, or on what is selected, and are greyed while
 the side shows the diagram; the box that opens when an element is
 double-clicked in the diagram has the same menus, buttons and **Insert**.

@@ -71,6 +71,19 @@ async function written(file, ms = 20000) {
   return false;
 }
 
+
+/** Opens More at the end of the bar of the side, and chooses in it where told; gives the labels of its rows. */
+async function fromMore(item) {
+  await app.click('[data-side-key] [data-bar] [data-bar-more]');
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(150);
+  const rows = await app.exec(
+    `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`,
+  );
+  if (item) await app.clickText('.menu [role="menuitem"]', item);
+  return rows;
+}
+
 const near = (a, b) => Math.abs(a - b) <= 1;
 
 const PARAGRAPH =
@@ -202,22 +215,19 @@ try {
   check('the typesetting pane is closed', !(await app.exists('.preview')));
   const barOrder = await app.exec(
     `const bar = document.querySelector('[data-side-key] [data-bar]');
-     return Array.from(bar.querySelectorAll('[data-typeset], [data-bar-print], [data-bar-export], [data-document]')).map((b) =>
-       b.hasAttribute('data-typeset') ? 'typesetting' : b.hasAttribute('data-bar-print') ? 'print' : b.hasAttribute('data-bar-export') ? 'export' : 'document');`,
+     return Array.from(bar.querySelectorAll('[data-typeset], [data-document], [data-bar-more]')).map((b) =>
+       b.hasAttribute('data-typeset') ? 'typesetting' : b.hasAttribute('data-document') ? 'document' : 'more');`,
   );
   check(
-    'the bar of the side has Print and Export, after Typesetting and before Document',
-    barOrder.join(' ') === 'typesetting print export document',
+    'the bar of the side ends with Typesetting, Document and More (record 0171)',
+    barOrder.join(' ') === 'typesetting document more',
     barOrder.join(' '),
   );
-  const barLabels = await app.exec(
-    `return ['[data-bar-print]', '[data-bar-export]'].map((s) => {
-       const b = document.querySelector(s);
-       return b.getAttribute('aria-label') + (b.disabled ? ' (disabled)' : '');
-     });`,
-  );
-  check('they say Print… and Export…, and are there to be pressed', barLabels.join(' ') === 'Print… Export…', barLabels.join(' '));
+  const moreRows = await fromMore(null);
+  check('More holds Print… and Export…, to be pressed', moreRows.includes('Print…') && moreRows.includes('Export…'), moreRows.join(' | '));
   await app.screenshot('print-1b-bar');
+  await app.press('Escape');
+  await sleep(200);
 
   // What Ctrl+P prints with the pane closed, to a file, with no dialog.
   const hidden = join(outputDir, 'print-hidden.pdf');
@@ -268,17 +278,17 @@ try {
   check('closed without printing, the pages leave the page', await app.waitGone('#print-pages', 10000).then(() => true, () => false));
   check('and the pane has not been opened', !(await app.exists('.preview')));
 
-  await app.click('[data-bar-print]');
+  await fromMore('Print…');
   const opened2 = await seenAndClosed(null);
-  check("Print… in the bar opens the system's print dialog as well", opened2);
+  check("Print… in More of the bar opens the system's print dialog as well", opened2);
   check('closed without printing, the pages leave the page', await app.waitGone('#print-pages', 10000).then(() => true, () => false));
   check('and the pane is still closed', !(await app.exists('.preview')));
 
   // ---- Export…, from the bar and by its key, with the pane closed ----
   // The dialog of the system that asks where to write cannot be driven: the dialog of the kinds is seen, and left.
-  await app.click('[data-bar-export]');
+  await fromMore('Export…');
   const kinds = await app.waitFor('dialog .kinds', 10000).then(() => true, () => false);
-  check('Export… in the bar opens the dialog of the kinds of file', kinds && !(await app.exists('.preview')));
+  check('Export… in More of the bar opens the dialog of the kinds of file', kinds && !(await app.exists('.preview')));
   if (kinds) {
     const offered = await app.text('dialog .kinds');
     check('with the kinds of file a document is made as', /PDF/.test(offered) && /Word/.test(offered), offered.replace(/\s+/g, ' ').slice(0, 80));
@@ -306,7 +316,7 @@ try {
   check("Ctrl+P with the pane open opens the system's print dialog", opened3);
   check('closed without printing, the pages leave the page', await app.waitGone('#print-pages', 10000).then(() => true, () => false));
   check('and the pane stays open', await app.exists('.preview'));
-  await app.click('[data-bar-export]');
+  await fromMore('Export…');
   const kindsOpen = await app.waitFor('dialog .kinds', 10000).then(() => true, () => false);
   check('Export… with the pane open opens the dialog of the kinds as well', kindsOpen);
   if (kindsOpen) {
