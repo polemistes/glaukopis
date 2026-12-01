@@ -2869,9 +2869,20 @@ editor already and that the row of tools over it is written three times):
 - **The surface is left for later**, and out of the plan.
 - **The images of Snippets are shown in the list of files.**
 
+Asked five things (the types of files as rows and no folder made by
+Glaukopis, against every file held in the folder of its type; a file of
+Snippets shown in the list still leaving with its last snippet unless it was
+made the library's; *Description* for every file or for images; the cutting
+of a part of the screen tried first; *folder* and *mappe* for a box, with
+*Unsorted* the one that receives):
+
+> 1. Yes, file types as rows. We should not use "kind" for file type or for snippet type, since "kind" stands for three different things already, so we do not need to add to the confusion. Using type for files and snippets will not be confused with document type, since in these cases it is obvious what we are referring to. 2. Yes. 3. Only images. It is for people who cannot see the image. 4. Yes. 5. Yes, unless another snippet folder is chosen to receive.
+
+- **A file and a snippet have a *type*, never a *kind*.** *Kind* is an
+  element's, a paragraph's and a run of words'.
+- **The description of a file is an image's alone**: it is for those who
+  cannot see the image.
+
 The plan is
 `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, five
-stages. What the owner said outright is in it as said; what it proposes
-beyond that, and where it advises otherwise than was suggested (the kinds of
-files as rows and not as folders), is asked at its end and not answered yet.
-Nothing is built.
+stages, with the answers written into them. Nothing is built.
