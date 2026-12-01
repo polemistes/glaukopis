@@ -257,7 +257,8 @@ describe('copies of many PDFs without what is chosen', () => {
 describe('what was made of many', () => {
   const view = (c: string) => ({ hash: hash(c), references: [] }) as unknown as FileView;
   it('sums what was made, and keeps for Undo only the files new to the library', () => {
-    const answers = [
+    type Made = { file: FileView | null; new: boolean; before: number; after: number };
+    const answers: { hash: string; value: Made | null; failed: string | null }[] = [
       {
         hash: hash('a'),
         value: { file: view('x'), new: true, before: 80, after: 20 },
