@@ -15,7 +15,12 @@
 // 5. Show leads to the new file in Files; a file of a reference: the new file
 //    is given to the same reference, and the pane of the reference has the
 //    button Make smaller…;
-// 6. no errors in the page.
+// 6. a page of JBIG2 (the stream of crates/core/tests/fixtures/images,
+//    1600 by 1000 dots drawn at 600 to the inch, record 0134's addendum):
+//    as it is, nothing comes out smaller, since fax would be larger; at 300
+//    dots it is made smaller, its estimate near what is made, and the new
+//    page is fax;
+// 7. no errors in the page.
 //
 // Screenshots in e2e/output/pdf-smaller-<n>-<what>.png.
 
@@ -43,6 +48,11 @@ async function until(probe, ok, ms = 10000) {
 
 /** A PDF of one page that draws the JPEG over all of it. */
 function pdfOf(jpeg, width, height, pageWidth, pageHeight) {
+  return pdfOfImage(jpeg, `/Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, pageWidth, pageHeight);
+}
+
+/** A PDF of one page that draws an image, as `dict` says it is, over all of it. */
+function pdfOfImage(bytes, dict, pageWidth, pageHeight) {
   const parts = [];
   const offsets = [];
   let length = 0;
@@ -67,9 +77,9 @@ function pdfOf(jpeg, width, height, pageWidth, pageHeight) {
   offsets[5] = length;
   push('5 0 obj\n');
   push(
-    `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
+    `<< /Type /XObject /Subtype /Image ${dict} /Length ${bytes.length} >>\nstream\n`,
   );
-  push(jpeg);
+  push(bytes);
   push('\nendstream\nendobj\n');
   const xref = length;
   push(
@@ -234,7 +244,38 @@ try {
   check('the pane of the reference has Make smaller… for its PDF', button);
   await app.screenshot('pdf-smaller-5-reference');
 
-  // ---- 6. ----
+  // ---- 6. a page of JBIG2 ----
+  const jbig2 = readFileSync(new URL('../crates/core/tests/fixtures/images/text-generic.jb2', import.meta.url));
+  const bookPath = join(desk, 'Book.pdf');
+  writeFileSync(
+    bookPath,
+    pdfOfImage(jbig2, '/Width 1600 /Height 1000 /ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /JBIG2Decode', 192, 120),
+  );
+  const book = (await invoke('files_take_in', { paths: [bookPath], folder: null, structure: false, ticket: null })).files.find(
+    (f) => f.name === 'Book.pdf',
+  );
+  const asItIs = { dpi: null, quality: 70, colour: 'asItIs' };
+  const at300 = { dpi: 300, quality: 70, colour: 'asItIs' };
+  const toldAsItIs = await invoke('file_pdf_smaller_estimate', { hash: book.hash, settings: asItIs, ticket: null });
+  check('a page of JBIG2 as it is would come to what it is', toldAsItIs.about === toldAsItIs.before, JSON.stringify(toldAsItIs));
+  const leftAsItIs = await invoke('file_pdf_smaller', { hash: book.hash, settings: asItIs, ticket: null });
+  check('and nothing is made of it', leftAsItIs.file === null && leftAsItIs.changed === 0, JSON.stringify(leftAsItIs));
+  const told300 = await invoke('file_pdf_smaller_estimate', { hash: book.hash, settings: at300, ticket: null });
+  const made300 = await invoke('file_pdf_smaller', { hash: book.hash, settings: at300, ticket: null });
+  check(
+    'at 300 dots it is made smaller',
+    !!made300.file && made300.changed === 1 && made300.after < made300.before,
+    JSON.stringify({ ...made300, file: made300.file?.name }),
+  );
+  check(
+    'its estimate near what is made',
+    Math.abs(told300.about - made300.after) / made300.after < 0.15,
+    `${told300.about} / ${made300.after}`,
+  );
+  const madeBytes = made300.file ? readFileSync(made300.file.path) : Buffer.alloc(0);
+  check('the new page is fax', madeBytes.includes('/CCITTFaxDecode'), made300.file?.path);
+
+  // ---- 7. ----
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {

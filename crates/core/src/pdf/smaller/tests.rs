@@ -523,15 +523,18 @@ fn black_and_white_is_one_bit_to_the_pixel() {
     assert_eq!(size_of_image(image), (534, 667));
     assert_eq!(image.dict.get(b"BitsPerComponent").unwrap().as_i64().unwrap(), 1);
     assert_eq!(name_in(image, b"ColorSpace"), "DeviceGray");
-    assert_eq!(name_in(image, b"Filter"), "FlateDecode");
-    let bits = image.decompressed_content().unwrap();
-    let stride = 534usize.div_ceil(8);
-    assert_eq!(bits.len(), stride * 667);
-    let bit = |x: usize, y: usize| bits[y * stride + x / 8] >> (7 - x % 8) & 1;
-    // Black is 0 and white 1, in a gray image of one bit.
-    assert_eq!(bit(100, 20), 0, "the bar");
-    assert_eq!(bit(100, 300), 1, "the page");
-    assert_eq!(bit(350, 400), 0, "the square");
+    // Written as fax, Group 4, black as black.
+    assert_eq!(name_in(image, b"Filter"), "CCITTFaxDecode");
+    let parms = image.dict.get(b"DecodeParms").unwrap().as_dict().unwrap();
+    assert_eq!(parms.get(b"K").unwrap().as_i64().unwrap(), -1);
+    assert_eq!(parms.get(b"Columns").unwrap().as_i64().unwrap(), 534);
+    assert_eq!(parms.get(b"Rows").unwrap().as_i64().unwrap(), 667);
+    assert!(!parms.get(b"BlackIs1").unwrap().as_bool().unwrap());
+    let shades = pixels_of(&doc, images_with_ids(&doc)[0]);
+    let shade = |x: usize, y: usize| shades.data[y * 534 + x];
+    assert_eq!(shade(100, 20), 0, "the bar");
+    assert_eq!(shade(100, 300), 255, "the page");
+    assert_eq!(shade(350, 400), 0, "the square");
     assert!(made.after < made.before / 4, "{} of {}", made.after, made.before);
 }
 
@@ -678,6 +681,12 @@ fn images_with_ids(doc: &Document) -> Vec<ObjectId> {
     images_of(doc).into_iter().map(|(id, _)| id).collect()
 }
 
+/// The pixels of an image of a document, as Make smaller reads them.
+fn pixels_of(doc: &Document, id: ObjectId) -> Pixels {
+    let candidate = screen(doc, id).unwrap();
+    read_pixels(doc, doc.get_object(id).unwrap().as_stream().unwrap(), &candidate).unwrap()
+}
+
 #[test]
 fn a_form_that_draws_itself_does_not_make_the_walk_go_on_for_ever() {
     let mut built = Built::new();
@@ -778,3 +787,5 @@ fn a_pdf_set_by_typst_keeps_its_pages_and_words_when_an_image_in_it_is_made_smal
     assert!(words[0].iter().any(|l| l.contains("A Short Treatise")), "{words:?}");
     assert_eq!(words_of(&out), words);
 }
+
+mod packings;
