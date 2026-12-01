@@ -2909,3 +2909,16 @@ system says it; a stack of cuts named by the window's title):
   program**, the portal on every Wayland desktop, as long as it works.
 - **The program a cut is taken from is recorded where the system says it.**
 
+Told that a key of a program's own works in another program only while the
+program runs, and that on Windows a shortcut of the Start menu, on macOS the
+system's *Shortcuts* and on Linux the desktop's settings give a command a key
+that starts it whether the program runs or not:
+
+> Is it really so difficult to make a shorcut to a program in mac and windows? One point of the stand alone program is that it can open a snippet window without having to open the full program, so I don't see the much of a point of it if the main program must be open for the shortcut to work.
+
+> If shortcut keys can be made for all systestems, we should not need to autostart a process.
+
+- **The keys of the window of a snippet and of the cut are the system's
+  own**, which start them whether Glaukopis runs or not: no key held by
+  Glaukopis, and no process started with the system.
+

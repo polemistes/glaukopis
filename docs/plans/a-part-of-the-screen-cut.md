@@ -81,7 +81,7 @@ Where it is run:
 5. **Where a system gives no screen at all** (a Wayland session with no piece for the door, as the owner's is today): a small window says so in a sentence, and names what the system lacks (`core-cut-no-way`): the portal for the screen of the desktop in use. Nothing is guessed at and no other program is tried.
 6. **Into the inbox**: an item of a kind of its own, `screen`, with the picture as its file, when it was cut, and its series (stage 3); the application takes it in as it takes a part of a page (`notebook/inbox.ts`, the `region` there): an image snippet in the folder that receives, named by its time, *About* saying that it was cut from the screen (a way of its own, `screen`, beside `area`, in `project/model/sources.ts`) and on which device. No source is made: a screen is no page.
 7. **From the application too**: *A part of the screen…* in the menu of the + of Snippets, under *New snippet*. Glaukopis' own window is put away first (minimised) and brought back when the cut is made or given up, so that it is not what is cut. This is where most people will find it, and on GNOME it is the window from which the system's question can be answered.
-8. **No key is taken by Glaukopis**, as the plan before said: the writer gives the commands keys in their own system, and the guide says how on each. See *Asked*, 3.
+8. **No key is taken by Glaukopis**, and no process runs in wait for one: the keys are the system's own (*Asked*, 3), set up by the installer of Windows and by the writer elsewhere, as the guide says.
 
 What is tried: unit tests of the cutting and the remembered part; the X door in Xvfb, which is where the e2e scripts run, so a script of its own drives the whole thing off-screen (`e2e/cut.mjs`: a known picture as the screen's background, a rectangle marked with the pointer, the snippet that comes compared pixel by pixel; Esc; two monitors by a second screen of Xvfb); the portal by a test that plays the door on a bus of its own; Windows and macOS in the workflow of stage 1, kept for it.
 
@@ -123,7 +123,7 @@ What is tried: on X11 in the e2e script (a window of a known title under the rec
 ## Stage 5 — the packages, the guide, the other languages
 
 1. **Linux**: the commands `glaukopis-cut` and `glaukopis-cut-again` (`packaging/linux/`), and the two as actions of the desktop file, so that a launcher offers them with *New snippet*. The packages name the portal as something the cut makes use of, not as something Glaukopis needs.
-2. **Windows and macOS**: the two started from the application's menu, and by `glaukopis --cut` for who gives it a key. *To find in the stage*: whether the installer of Windows can add the two to the Start menu, where the system lets a key be given to a shortcut.
+2. **Windows**: the three shortcuts of the Start menu with their keys (*Asked*, 3), in the NSIS installer's and the MSI's own templates of Tauri, and removed with the program. **macOS**: nothing installed; the guide's steps for *Shortcuts*.
 3. **The guide**: a part under Snippets: what it does; that the picture of the whole screen is not kept; how the two commands are given keys on Windows, macOS, GNOME, KDE and, in a sentence, anything else; what each system asks the first time; that on Wayland the program is not said, and why in one sentence.
 4. **The words** in English and Bokmål with each stage; the other languages in their round.
 
@@ -133,13 +133,13 @@ Four ways to read a screen and three to list windows, each small, each behind on
 
 ## Asked
 
-Answered by the owner, 2026-12-01, but for the third, to which an answer was proposed.
+Answered by the owner, 2026-12-01.
 
 1. **The four ways and no desktop's own**, the portal for every Wayland desktop: **yes**, "as long as it works". Stage 1 is where it is seen to work; what does not work there is put to the owner before stage 2.
 2. **Trying on the owner's computer** (stage 1), with `xdg-desktop-portal-hyprland` installed by the owner, and **a workflow on a branch**, pushed, for Windows and macOS: **yes**.
-3. **A key of Glaukopis' own?** The owner asked how, and whether on Linux a key of a program can work at all while another program is in front. *Proposed*, awaiting the owner's word:
-   - On X11, Windows and macOS a program can ask the system for a key that works wherever one is, while the program runs. On Wayland it cannot do so itself: the desktop gives it the key, through another door of the portal, `GlobalShortcuts`, which KDE, GNOME from 48, Hyprland's portal and COSMIC have, and Sway and the other desktops of wlroots do not. The desktop asks the user to allow it and may let them change the key.
-   - So **two ways, both offered**: the commands `glaukopis --cut` and `--cut-again`, given a key in the system's own settings, which work whether Glaukopis runs or not and on every system (the guide says how on each); and **keys in Glaukopis' own settings**, empty from the start, which work while Glaukopis runs, by the system's way on X11, Windows and macOS and by the portal on Wayland where the desktop has it; where it has not, the setting says so and points to the first way.
-   - It needs one dependency more, Tauri's plugin for keys that work everywhere (`tauri-plugin-global-shortcut`, Apache-2.0 or MIT, by Tauri's makers), for X11, Windows and macOS; the portal through `zbus`, which is there. A stage of its own, after stage 3.
+3. **A key of Glaukopis' own?** **No** (*the owner's word*: "One point of the stand alone program is that it can open a snippet window without having to open the full program […] If shortcut keys can be made for all systems, we should not need to autostart a process"). A key a program holds works only while it runs, so the keys are **the system's own**, which start `glaukopis --cut`, `--cut-again` and `--snippet` whether Glaukopis runs or not, and no process is started with the system:
+   - **Windows**: the installer puts *New snippet*, *A part of the screen* and *The same part again* in the Start menu, each a shortcut that starts the command, with a key of its own set (Ctrl+Alt+a letter; *To find*: which letters are free of Windows' own and of the common programs'), changed in the shortcut's properties. Both installers, NSIS and MSI.
+   - **macOS**: the system's *Shortcuts* app, a shortcut that runs the command, given a key there; Glaukopis cannot set one up itself, and the guide shows how, step by step.
+   - **Linux**: the desktop's own settings of keys, which run a command; the guide says how on GNOME and KDE, and in a sentence for any other (Hyprland's `bind` among them). The launcher's actions of the desktop file stay.
 4. **The program recorded where the system says it**, and not on Wayland: **yes**, "Record it where possible".
 5. **The window's title as the name of a stack** of cuts: **yes**.
