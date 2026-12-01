@@ -312,7 +312,8 @@ pub fn files_identify(
                             }
                             at_hand.lock().unwrap_or_else(|p| p.into_inner()).push(file.name.clone());
                             told(done.load(Ordering::Relaxed), &file.name);
-                            let finding = Finding { entries: &entries, index: &index, client: &client, stop: &work.stop };
+                            let finding =
+                                Finding { entries: &entries, index: &index, client: &client, stop: &work.stop };
                             let proposal = finding.find_out(&state, file, ask, &searching);
                             // What was cut short by the stop may be less than the file would tell.
                             if !work.stopped() {
@@ -357,9 +358,8 @@ pub async fn file_find_reference(
         let state = app.state::<AppState>();
         let work = Work::begin(ticket);
         let (entries, index, wanted) = wanted_of(&state, std::slice::from_ref(&hash))?;
-        let file = wanted
-            .first()
-            .ok_or_else(|| glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library")))?;
+        let file =
+            wanted.first().ok_or_else(|| glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library")))?;
         let client = state.client().until(work.stop.clone());
         let searching = match words.as_deref().map(str::trim).filter(|w| !w.is_empty()) {
             Some(typed) => Searching::Typed(typed.to_owned()),
@@ -446,9 +446,14 @@ impl Finding<'_> {
             Searching::None => None,
             Searching::FilesOwn if !searched::wanted(&proposal) => None,
             Searching::FilesOwn => searched::search_file(&mut asking, facts.as_ref(), proposal.named.as_ref()),
-            Searching::Typed(words) => Some(searched::search_typed(&mut asking, words).unwrap_or_else(|e| {
-                searched::Searched { words: words.clone(), typed: true, failures: vec![e.to_string()], ..Default::default() }
-            })),
+            Searching::Typed(words) => {
+                Some(searched::search_typed(&mut asking, words).unwrap_or_else(|e| searched::Searched {
+                    words: words.clone(),
+                    typed: true,
+                    failures: vec![e.to_string()],
+                    ..Default::default()
+                }))
+            }
         };
         if let Some(searched) = searched {
             searched::propose_searched(&mut proposal, self.entries, self.index, searched, &file.path);

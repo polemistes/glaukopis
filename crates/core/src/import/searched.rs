@@ -171,8 +171,8 @@ pub fn borne_out(hit: &Draft, facts: Option<&PdfFacts>, named: Option<&Named>) -
     for other in others {
         let said = duplicates::fingerprint(&other.to_entry());
         let alike = duplicates::titles_alike(&print, &said);
-        let named_there = print.families().iter().any(|f| said.families().contains(f))
-            || duplicates::named_on_page(&print, page);
+        let named_there =
+            print.families().iter().any(|f| said.families().contains(f)) || duplicates::named_on_page(&print, page);
         if alike >= TITLES_ALIKE && named_there {
             best = Some(best.map_or(alike, |b: f64| b.max(alike)));
         }
@@ -231,13 +231,7 @@ pub fn search_typed(ask: &mut dyn FnMut(&Asking) -> Result<Outcome>, words: &str
 /// the services describe, made with the file at `path`, called `name`. The
 /// words sent are kept with the proposal, and what went wrong in asking with
 /// its notes.
-pub fn propose_searched(
-    proposal: &mut Proposal,
-    entries: &[Entry],
-    index: &Index,
-    searched: Searched,
-    path: &Path,
-) {
+pub fn propose_searched(proposal: &mut Proposal, entries: &[Entry], index: &Index, searched: Searched, path: &Path) {
     let reason = if searched.typed { ReasonWord::Words } else { ReasonWord::Searched };
     proposal.found.clear();
     for hit in searched.hits {
@@ -358,10 +352,7 @@ mod tests {
         let named = Named { families: vec!["Nagy".into()], year: Some(1979), title: "Best of the Achaeans".into() };
         assert_eq!(
             askings_of(Some(&facts), Some(&named)),
-            vec![
-                Asking::Words("Best Achaeans Nagy 1979".into()),
-                Asking::Page("BEST ACHAEANS Gregory Nagy".into()),
-            ],
+            vec![Asking::Words("Best Achaeans Nagy 1979".into()), Asking::Page("BEST ACHAEANS Gregory Nagy".into()),],
             "the name says what the metadata says, and is asked once"
         );
         // Without metadata, the name; a page of fewer than three words is not sent.
@@ -404,8 +395,11 @@ mod tests {
         assert_eq!(borne_out(&books[0].draft, Some(&scan), Some(&other)), None, "another author");
     }
 
+    /// What was asked, in order.
+    type Asked = std::rc::Rc<std::cell::RefCell<Vec<Asking>>>;
+
     /// Asks nothing of the network: answers with what was kept, and counts.
-    fn answering(outcome: Outcome) -> (impl FnMut(&Asking) -> Result<Outcome>, std::rc::Rc<std::cell::RefCell<Vec<Asking>>>) {
+    fn answering(outcome: Outcome) -> (impl FnMut(&Asking) -> Result<Outcome>, Asked) {
         let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
         let told = asked.clone();
         (
@@ -422,7 +416,8 @@ mod tests {
         let entries = library_of(&["@book{lord, author={Lord, Albert B.}, title={The Singer of Tales}, date={1960}}"]);
         let index = Index::new(&entries);
         let facts = page(samples::CROSSREF_PAGE_FIRST_PAGE);
-        let known = Known { hash: "h".into(), name: "scan0001.pdf".into(), facts: Some(facts.clone()), ..Default::default() };
+        let known =
+            Known { hash: "h".into(), name: "scan0001.pdf".into(), facts: Some(facts.clone()), ..Default::default() };
         let mut proposal = propose(&entries, &index, known);
         assert!(wanted(&proposal));
         let (mut ask, asked) = answering(Outcome { hits: crossref_hits(samples::CROSSREF_PAGE), failures: Vec::new() });
@@ -538,12 +533,19 @@ mod tests {
         ]);
         let index = Index::new(&entries);
         // Certain by its DOI.
-        let facts = PdfFacts { doi: Some("10.56021/9780801860157".into()), ..page("THE BEST OF THE ACHAEANS\nGregory Nagy") };
-        let proposal =
-            propose(&entries, &index, Known { hash: "h".into(), name: "a.pdf".into(), facts: Some(facts), ..Default::default() });
+        let facts =
+            PdfFacts { doi: Some("10.56021/9780801860157".into()), ..page("THE BEST OF THE ACHAEANS\nGregory Nagy") };
+        let proposal = propose(
+            &entries,
+            &index,
+            Known { hash: "h".into(), name: "a.pdf".into(), facts: Some(facts), ..Default::default() },
+        );
         assert!(!wanted(&proposal));
         // A number the services knew, of a work the library lacks.
-        let lookup = Candidate { draft: draft_from_source("@article{x, title={Something Else}}").unwrap(), ..Default::default() };
+        let lookup = Candidate {
+            draft: draft_from_source("@article{x, title={Something Else}}").unwrap(),
+            ..Default::default()
+        };
         let proposal = propose(
             &entries,
             &index,
@@ -601,22 +603,37 @@ mod tests {
             }
             let truth_doi = truth.as_ref().and_then(|t| t.draft.get("doi").map(str::to_owned));
             let mut ask = |asking: &Asking| {
-                let cut: usize = std::env::var("GLAUKOPIS_TRIAL_PAGE_WORDS").ok().and_then(|n| n.parse().ok()).unwrap_or(PAGE_WORDS);
+                let cut: usize =
+                    std::env::var("GLAUKOPIS_TRIAL_PAGE_WORDS").ok().and_then(|n| n.parse().ok()).unwrap_or(PAGE_WORDS);
                 let outcome = match asking {
                     Asking::Words(w) => lookup::lookup(&client, &Query::Text(w.clone()), Scope::Any),
                     Asking::Page(p) => lookup::by_page(&client, &p.split(' ').take(cut).collect::<Vec<_>>().join(" ")),
                 };
                 if let Ok(o) = &outcome {
-                    let at = o.hits.iter().position(|h| h.draft.get("doi").is_some() && h.draft.get("doi").map(str::to_owned) == truth_doi);
+                    let at = o.hits.iter().position(|h| {
+                        h.draft.get("doi").is_some() && h.draft.get("doi").map(str::to_owned) == truth_doi
+                    });
                     println!(
                         "  ASKED {:?}: {} hits, the truth at {at:?}; first: {:?}",
                         asking.words().chars().take(90).collect::<String>(),
                         o.hits.len(),
-                        o.hits.iter().take(3).map(|h| h.draft.get("title").unwrap_or("").chars().take(60).collect::<String>()).collect::<Vec<_>>()
+                        o.hits
+                            .iter()
+                            .take(3)
+                            .map(|h| h.draft.get("title").unwrap_or("").chars().take(60).collect::<String>())
+                            .collect::<Vec<_>>()
                     );
                     if let Some(at) = at {
                         println!("  PAGE {:?}", bare.first_page.chars().take(400).collect::<String>());
-                        println!("  TRUTH HIT {:?} {:?}", o.hits[at].draft.get("title"), o.hits[at].draft.names.get("author").map(|a| a.iter().map(|p| p.family.clone()).collect::<Vec<_>>()));
+                        println!(
+                            "  TRUTH HIT {:?} {:?}",
+                            o.hits[at].draft.get("title"),
+                            o.hits[at]
+                                .draft
+                                .names
+                                .get("author")
+                                .map(|a| a.iter().map(|p| p.family.clone()).collect::<Vec<_>>())
+                        );
                     }
                 }
                 outcome

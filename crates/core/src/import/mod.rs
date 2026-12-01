@@ -83,7 +83,11 @@ pub enum ReasonWord {
     Doi,
     Isbn,
     Identical,
-    Alike { title: Agreement, author: Agreement, year: Agreement },
+    Alike {
+        title: Agreement,
+        author: Agreement,
+        year: Agreement,
+    },
     File,
     Name,
     FirstPage,
