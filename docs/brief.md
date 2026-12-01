@@ -2938,3 +2938,36 @@ the portal alone):
   works; if not, it does not, and Glaukopis says what is missing.
 - **Wayland matters most on Linux; X11 is still supported.**
 
+
+## 2026-12-01 — the tabs remembered closed, the columns of files, a file uncluttered, the spelling menu, and bars on one line
+
+> Here are things to fix. When a project has its tabs open, it rembembers it when one comes back, but a project not having it open, will have it open if the project one comes from when going into it had it open. A project should also remember what was not there. In the projects pane, both the snippets and the favourites should also have the option to be closed or open when the program starts. Default is closed for both. The list of files should have resizeable sections that can be customized. Default should be folder, file name, size, reference. Date and file type should be offered too. The order and which to include in the list should be customizable. Make a copy without should be called "Remove metadata". When removing metadata from one pdf, it should be possible to preview each of the things that can be removed, to know what it is. In the text view, in the words kind, what is the difference between the menus Foreign words and Language? If there is one, it must be much clearer. If there is not, Language is the correct name for the menu item. Ok, I understand now, one styles the text with italics, the other does not. Language should not be part of the words kind menu. It does not belong there, although it can be added to streches of text. The spelling icon should open a menu, where you can choose whether spelling is on or off, whether the spell check should be case sensitive, and two menus, one selects the language of the current document, and the other, if text is selected you can set the language of the selected text. Does that sound ok?  The toolbars over the text and diagram views should not wrap. The least used icons should, as on the andoid app, move into menus. Especially print and export are least needed there, since they are also on the typesetting pane. I think also it was wrong to make the look pane be connected to the preview pane. I think we should move the look back into the document pane, and make preview its own thing. How difficult would it be to make the panes and the preview detachable, so they don't take up width for the window they belong to? It would be especially practical when one has more than one monitor.
+
+Asked eight things (how Snippets and Favourites start; the reference as one
+column and the folder's column; that the window takes out more than metadata
+and makes a copy; whether lists show enough of what is taken out; what case
+sensitive is to mean; the order in which buttons leave a bar; which side Look
+would follow in the document pane; which panes to detach first):
+
+> 1. They should work as folders. Check if you want it to be open when the program opens. As long as the program is open, it stays as you put it. 2. Yes to the row of headings as you say. Reference should be how the reference style in the settings would print it in the bibliography. If it is too long, cut it, but let the whole show on mouse hover. Show the folder column only in the all files categories (and of course when it is selected). 3. Use "Unclutter file". It is clear in the unclutter-window that a copy is made. 4. I would like to see what I am removing. Why is it so hard? You do not need to show forms as forms. Just the text content of them, in a way that can be read. 5. Some people like to write poems in only lower case, for example. Few people will need it, but if it is not a hard option to include, I want it. 6. Wrapping the much used buttons on the left is much worse, so it sounds good. 7. Let us wait with this. I am not sure what is best. 8. Ok, what if only the typesetting together with its look pane can be detached?  What do you think?
+
+- **A project remembers what was not beside it too**: one left with nothing
+  beside it comes back with nothing beside it.
+- **Snippets and Favourites fold as folders do**: *Unfolded at start*, off
+  for both; while the program is open they stay as they are put.
+- **The list of files has columns under a row of headings**, resized,
+  ordered and chosen: folder, file name, size, reference from the start;
+  date and file type offered. The reference is written as the reference
+  style of the settings writes it in a bibliography, cut where it is too
+  long, whole under the pointer. The folder's column shows only where files
+  of several folders are listed.
+- **Make a copy without… is Unclutter file…**, and for one PDF each thing
+  that can be taken out is shown, so that it is seen what goes; a form by
+  the words in it.
+- **Language is no kind of words.** The spelling button opens a menu:
+  spelling on or off, case sensitive or not (poems in lower case), the
+  language of the document, the language of what is selected.
+- **The bars over the text and the diagram never wrap**: what is used least
+  moves into a menu, Print and Export first.
+- **Look stays where it is for now**; whether the typesetting pane with its
+  Look can be a window of its own is being weighed.
