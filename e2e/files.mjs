@@ -853,15 +853,15 @@ try {
   await app.rightClick(`[data-file-list] [data-hash="${chapter.hash}"]`);
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
-  await app.clickText('[role="menuitem"]', 'Go through it');
-  await app.waitFor('dialog [data-going="deciding"]', 20000);
+  // One file has its reference found as one file (record 0156); the window may ask the services by the folder's words.
+  await app.clickText('[role="menuitem"]', 'Find its reference');
+  await app.waitFor('dialog [data-find-reference][data-finding="no"] [data-proposals]', 40000);
   const byFolder = await app
     .exec(
-      `return document.querySelector(arguments[0] + ' [data-reasons]')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`,
-      goingRow('chapter 3.pdf'),
+      `return document.querySelector('dialog [data-option="library"] [data-reasons]')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`,
     )
     .catch(() => '');
-  const folderProposal = await app.text(`${goingRow('chapter 3.pdf')} .proposal`).catch(() => '');
+  const folderProposal = await app.text('dialog [data-option="library"]').catch(() => '');
   check(
     'the folder named for the book proposes the book, as probable',
     /probable/.test(byFolder) && /in a folder named like it/.test(byFolder) && /Achaeans/.test(folderProposal),

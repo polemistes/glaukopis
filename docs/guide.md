@@ -1679,8 +1679,25 @@ the library changes: the file itself is kept by Glaukopis under a name of its
 own, and is named on your disk when it is exported.
 
 **Files and references.** A file may belong to one reference, to several (a
-chapter and its book), or to none yet. **Assign to a reference…**, in the
-pane of one file, finds the reference as when you cite. Over several files
+chapter and its book), or to none yet. The pane of a file that belongs to
+none has **Find its reference…**: Glaukopis reads the file, looks up the DOI,
+the arXiv number or the ISBN printed in it, and compares it with your
+library, as the going-through does (below), and shows what it read of the
+file, its title, its people, its year and its number, with the works it
+proposes, those of your library first, each with why. Where no number in
+the file answered and no work of your library is certain, it searches the
+services in words, the title and the authors the file names in what it says
+of itself, else what its name says, else the beginning of its first page,
+and proposes only what the file bears out: a work whose title stands on the
+first page, or is the title the file or its name gives, with one of its
+authors named there too. Such a work is always probable, *by its title*. The
+words searched stand in the field below, to be changed and searched again:
+words you type are searched as you typed them, and what they find is
+proposed as it is found. **This one** gives the file to the work, making a
+new reference where the work came from the services; **Another reference…**
+finds one as when you cite, and **New reference** makes one in the form. The
+message after has **Undo**. **Assign to a reference…** beside it finds the
+reference as when you cite, without reading the file. Over several files
 there is no such thing: Glaukopis never gives one reference to many files in
 one step, since a thousand files given to one book by one click are a
 thousand to take back. Files that are parts of one work are added from the
@@ -1702,13 +1719,25 @@ reference, a line at the head of the list says how many, with **Go through
 them…**; it stays until they are gone through, or until you hide it, and
 comes back when more files are taken in. **Go through these…**, first in
 the menu of the files selected and the main button of their pane, does the
-same for those. Glaukopis finds out what each file is and proposes a
+same for those; for one file the menu has **Find its reference…**, as its
+pane has. Glaukopis finds out what each file is and proposes a
 reference for it: by the DOI or the ISBN printed in it, looked up where your
 library does not have it; by its name, where it is named as files often
 are, *Nagy 1979 - The Best of the Achaeans*; by the name of its folder,
 where the folder is named so, with a year, as a folder of a book's chapters
 may be; or by its first page, where a line of it is the title of a work by
 an author named there. The reason is said beside every proposal.
+
+Only the numbers printed in the files are sent to the services, unless you
+tick **Search by title where no number is found** at the head, once the
+files are read. It is never ticked when the window opens. Then the files
+still without a number that answered and without a certain work of your
+library are searched for in words, one after another, as **Find its
+reference…** searches for one, with how far it has come and **Stop**; each
+proposal it gives shows the words that were sent. Words of a first page can
+be more than a title: a letter or a text of your own would be sent too,
+which is why it is asked for. Unticking it takes those proposals away again.
+A PDF dropped on the window is never searched for in words.
 
 The files are listed in four groups: found for certain, found as probable,
 new from the services, and nothing found. A row at the head of a group

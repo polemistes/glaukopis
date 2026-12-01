@@ -598,9 +598,10 @@ mod tests {
             }
             let truth_doi = truth.as_ref().and_then(|t| t.draft.get("doi").map(str::to_owned));
             let mut ask = |asking: &Asking| {
+                let cut: usize = std::env::var("GLAUKOPIS_TRIAL_PAGE_WORDS").ok().and_then(|n| n.parse().ok()).unwrap_or(PAGE_WORDS);
                 let outcome = match asking {
                     Asking::Words(w) => lookup::lookup(&client, &Query::Text(w.clone()), Scope::Any),
-                    Asking::Page(p) => lookup::by_page(&client, p),
+                    Asking::Page(p) => lookup::by_page(&client, &p.split(' ').take(cut).collect::<Vec<_>>().join(" ")),
                 };
                 if let Ok(o) = &outcome {
                     let at = o.hits.iter().position(|h| h.draft.get("doi").is_some() && h.draft.get("doi").map(str::to_owned) == truth_doi);
