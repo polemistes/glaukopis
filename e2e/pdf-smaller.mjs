@@ -272,7 +272,7 @@ try {
     Math.abs(told300.about - made300.after) / made300.after < 0.15,
     `${told300.about} / ${made300.after}`,
   );
-  const madeBytes = made300.file ? readFileSync(made300.file.path) : Buffer.alloc(0);
+  const madeBytes = made300.file ? readFileSync(await invoke('file_path', { hash: made300.file.hash })) : Buffer.alloc(0);
   check('the new page is fax', madeBytes.includes('/CCITTFaxDecode'), made300.file?.path);
 
   // ---- 7. ----
