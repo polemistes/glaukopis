@@ -743,7 +743,7 @@ export class App {
     await this.barMenu('data-insert', item);
   }
 
-  /** Chooses in Marks: "Italic", "Bold", "Small capitals" … */
+  /** Chooses in Marks: "Small capitals", "Underlined" …; bold and italic are buttons of their own, `[data-mark="strong"]` and `[data-mark="em"]`. */
   async marks(item) {
     await this.barMenu('data-marks', item);
   }

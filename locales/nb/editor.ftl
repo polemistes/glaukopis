@@ -248,6 +248,8 @@ editor-note-placeholder = Teksten i noten
 editor-words-kind = Ordtype
 editor-words-kind-now = Ordtype: { $kind }
 editor-marks = Markeringer
+# Knappen i raden av verktøy over tastaturet på en telefon som holder, som undermenyer, menyene raden ikke har plass til: Ordtype, Markeringer, Uthevingsfarge, Sett inn.
+editor-more = Mer
 editor-marks-shown = Tegn for mellomrom og avsnitt
 editor-breaks = Skift og mellomrom
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.

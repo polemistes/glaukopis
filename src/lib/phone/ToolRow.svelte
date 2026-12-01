@@ -5,8 +5,10 @@
    * (`editor/WritingTools.svelte`, record 0163), told that it is pressed by a
    * finger in little room, that the phone writes no settings and checks no
    * spelling, and that pictures come by the phone's own way. Undo and Redo
-   * stand where the page of Snippets has them; *Picture* and *Photograph* at
-   * its end. A press keeps the cursor in the text and the keyboard up: the
+   * stand between Italic and More; *Picture* and *Photograph* at its end.
+   * The row is one line that never scrolls, whole on a phone 360 pixels
+   * wide: the four buttons of the phone are 40 pixels, as the row's own
+   * are for a finger. A press keeps the cursor in the text and the keyboard up: the
    * buttons refuse the press its usual effect, and a menu of the row leaves
    * the focus where it is. Picture and Photograph are there to be pressed
    * whether the text has the cursor or not, and not while a file is being
@@ -127,5 +129,10 @@
     padding: 0 6px;
     border-top: 1px solid var(--line);
     background: var(--paper);
+  }
+  /* As wide as the row's own buttons for a finger, not the 44 of the phone's other buttons: so the row is whole at 360 pixels. */
+  .tools :global(.icon-button[data-phone-tool]) {
+    width: 40px;
+    height: 40px;
   }
 </style>

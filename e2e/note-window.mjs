@@ -1,12 +1,13 @@
 // A snippet written in a window of its own (record 0109): the program is
 // launched with --snippet in a data folder of the run, with the application not
 // running. The window opens with its title, the row over the field (the one
-// row of every text, record 0163: the menus of kinds and marks, the
-// highlighter, undo and redo, Insert, and at its end Add a file, Clear and
-// To Snippets; no spelling and no breaks, which write the settings), an
+// row of every text, record 0163: the menus of kinds, Bold and Italic, the
+// menu of marks, the highlighter, undo and redo, Insert, and at its end Add
+// a file, Clear and To Snippets, in one line in a window of 500 by 320; no
+// spelling and no breaks, which write the settings), an
 // empty Name, and To Snippets pressed by nothing while it is empty; a name
 // is written, and Enter goes to the text; a list is typed with
-// "- ", a word made bold by Ctrl+B, Rich text put in from Insert, a picture and a file added through the
+// "- ", a word made bold by Ctrl+B and one italic by the button Italic, Rich text put in from Insert, a picture and a file added through the
 // hook of the system's dialog, and Ctrl+S sends it: the window is gone, the
 // process ended, and a snippet lies in the inbox of that folder with its text
 // and both files beside it. Opened again, words written and the window
@@ -55,7 +56,7 @@ const DOT = Buffer.from([
 
 const FIELD = '[data-note-window-field] .ProseMirror';
 const SEND = '[data-note-window-send]';
-const WINDOW = { args: ['--snippet'], width: 480, height: 320 };
+const WINDOW = { args: ['--snippet'], width: 500, height: 320 };
 
 /** The window of a snippet, launched in `dataDir` as the system would start glaukopis --snippet. */
 async function noteWindow(dataDir, more = {}) {
@@ -134,10 +135,10 @@ try {
   check('To Snippets is there, and pressed by nothing while the note is empty', (await win.text(SEND)).includes('To Snippets') && (await sendDisabled(win)) === true);
   const ROW = '[data-note-window-tools] [role="toolbar"]';
   check(
-    'the row is the one row of the texts: the menus of kinds and marks, the highlighter, undo, Insert, and Add a file',
+    'the row is the one row of the texts: the menus of kinds, Bold, Italic, the menu of marks, the highlighter, undo, Insert, and Add a file',
     await win.exec(
       `const row = document.querySelector('${ROW}');
-       return ['[data-paragraph-kind]', '[data-words-kind]', '[data-marks]', '[data-highlight]', '[data-note-window-undo]', '[data-insert]', '[data-note-window-add]', '[data-note-window-send]'].every((s) => row?.querySelector(s))`,
+       return ['[data-paragraph-kind]', '[data-words-kind]', '[data-mark="strong"]', '[data-mark="em"]', '[data-marks]', '[data-highlight]', '[data-note-window-undo]', '[data-insert]', '[data-note-window-add]', '[data-note-window-send]'].every((s) => row?.querySelector(s))`,
     ),
   );
   check('with nothing that writes the settings: no spelling, no breaks', !(await win.exists(`${ROW} [data-whitespace]`)));
@@ -186,6 +187,27 @@ try {
   );
   check('the word is bold by Ctrl+B', (await win.exec(`return document.querySelector('${FIELD} strong')?.textContent ?? ''`)) === 'bold');
   check('To Snippets can be pressed now', (await sendDisabled(win)) === false);
+  // A word made italic by the button Italic of the row, a press (the addendum of 2026-12-01 to record 0163); then the cursor back at the end.
+  await win.exec(
+    `const walk = document.createTreeWalker(document.querySelector('${FIELD}'), NodeFilter.SHOW_TEXT);
+     let n = walk.nextNode(); while (n && !n.data.includes('First')) n = walk.nextNode();
+     const at = n.data.indexOf('First');
+     const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + 5);
+     const s = getSelection(); s.removeAllRanges(); s.addRange(r);`,
+  );
+  await sleep(250);
+  await win.click(`${ROW} [data-mark="em"]`);
+  await sleep(250);
+  check('Italic in the row makes the words selected italic at one press', (await win.exec(`return document.querySelector('${FIELD} em')?.textContent ?? ''`)) === 'First');
+  check('and shows that they are', await win.exec(`return document.querySelector('${ROW} [data-mark="em"]').classList.contains('on')`));
+  await win.exec(
+    `const p = Array.from(document.querySelectorAll('${FIELD} > p')).find((p) => p.textContent.includes('A bold word'));
+     const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+     let n = null; for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.data.includes('word')) n = t;
+     const r = document.createRange(); r.setStart(n, n.data.indexOf('word') + 4); r.collapse(true);
+     const s = getSelection(); s.removeAllRanges(); s.addRange(r);`,
+  );
+  await sleep(250);
 
   // A box of rich text (record 0112), from Insert in the row: written in, and left by Enter in an empty line at its end.
   await win.keys(['Enter']);
