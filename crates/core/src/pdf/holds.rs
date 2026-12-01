@@ -295,7 +295,7 @@ fn one_bit(doc: &Document, stream: &Stream) -> Option<GrayImage> {
 /// read here. A mask it has is not read: the picture is shown as it is
 /// without it. The document is changed (the mask is forgotten), and is not
 /// to be written after.
-fn picture_of(doc: &mut Document, id: ObjectId) -> Option<String> {
+pub(super) fn picture_of(doc: &mut Document, id: ObjectId) -> Option<String> {
     let picture: image::DynamicImage = {
         if let Ok(stream) = doc.get_object_mut(id).and_then(Object::as_stream_mut) {
             stream.dict.remove(b"SMask");
@@ -345,7 +345,7 @@ fn picture_png(picture: image::DynamicImage) -> Option<String> {
 // ---------------------------------------------------------------------------
 
 /// About how many bytes an object takes as it is written in a file.
-fn weight(object: &Object) -> u64 {
+pub(super) fn weight(object: &Object) -> u64 {
     match object {
         Object::Null => 4,
         Object::Boolean(_) => 5,

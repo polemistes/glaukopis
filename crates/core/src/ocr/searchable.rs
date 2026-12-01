@@ -88,7 +88,7 @@ pub(crate) fn rectangle(doc: &Document, object: &Object) -> Option<[f32; 4]> {
 
 /// What of a page is shown, as hayro and Poppler draw it: the crop box
 /// within the media box, in the space of the page.
-fn shown(doc: &Document, page: &Dictionary) -> [f32; 4] {
+pub(crate) fn shown(doc: &Document, page: &Dictionary) -> [f32; 4] {
     let media =
         inherited(doc, page, b"MediaBox").and_then(|m| rectangle(doc, m)).unwrap_or([0.0, 0.0, 595.276, 841.89]);
     let crop = inherited(doc, page, b"CropBox").and_then(|c| rectangle(doc, c)).unwrap_or(media);
@@ -97,7 +97,7 @@ fn shown(doc: &Document, page: &Dictionary) -> [f32; 4] {
 }
 
 /// How far a page is turned when it is shown, clockwise, in quarters.
-fn quarters(doc: &Document, page: &Dictionary) -> i64 {
+pub(crate) fn quarters(doc: &Document, page: &Dictionary) -> i64 {
     let degrees = inherited(doc, page, b"Rotate").and_then(|r| r.as_float().ok()).unwrap_or(0.0);
     let degrees = (degrees.round() as i64).rem_euclid(360);
     if degrees % 90 == 0 { degrees / 90 } else { 0 }
