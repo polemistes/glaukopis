@@ -34,8 +34,11 @@ use super::{Candidate, CertaintyWord, PlanMatch, ReasonWord, SummaryLite, fill_m
 
 /// How many words of a title and of names a search in words is given.
 const WORDS: usize = 12;
-/// How many words of a first page are sent, as the page has them.
-pub const PAGE_WORDS: usize = 40;
+/// How many words of a first page are sent at a time, as the page has them.
+pub const PAGE_WORDS: usize = 20;
+/// In how many stretches, one after the other: the second where the first
+/// finds nothing the file bears out, as where a notice stands over the title.
+const PAGE_STRETCHES: usize = 2;
 
 /// How the services are asked for a file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,10 +114,11 @@ fn words_of(title: &str, people: &[String], year: Option<i32>) -> Option<String>
     Some(words.join(" "))
 }
 
-/// The beginning of a page as it is sent: its words, without the small ones.
-pub fn page_words(page: &str) -> Option<String> {
-    let words: Vec<String> = crate::lookup::search_words(page).into_iter().take(PAGE_WORDS).collect();
-    (words.len() >= 3).then(|| words.join(" "))
+/// The beginning of a page as it is sent: its words, without the small
+/// ones, in stretches of [`PAGE_WORDS`], each of three words at least.
+pub fn page_words(page: &str) -> Vec<String> {
+    let words: Vec<String> = crate::lookup::search_words(page);
+    words.chunks(PAGE_WORDS).take(PAGE_STRETCHES).filter(|c| c.len() >= 3).map(|c| c.join(" ")).collect()
 }
 
 /// The ways a file can be searched for by its own words, in the order they
@@ -133,10 +137,8 @@ pub fn askings_of(facts: Option<&PdfFacts>, named: Option<&Named>) -> Vec<Asking
     {
         out.push(Asking::Words(words));
     }
-    if let Some(facts) = facts
-        && let Some(words) = page_words(&facts.first_page)
-    {
-        out.push(Asking::Page(words));
+    if let Some(facts) = facts {
+        out.extend(page_words(&facts.first_page).into_iter().map(Asking::Page));
     }
     out.dedup();
     out
@@ -360,6 +362,14 @@ mod tests {
         assert_eq!(askings_of(Some(&bare), Some(&named)), vec![Asking::Words("Best Achaeans Nagy 1979".into())]);
         assert!(askings_of(Some(&bare), None).is_empty());
         assert!(askings_of(None, None).is_empty());
+        // A long page is sent in two stretches of twenty words, no more.
+        let long = page(samples::CROSSREF_PAGE_FIRST_PAGE);
+        let asked = askings_of(Some(&long), None);
+        assert_eq!(asked.len(), 2, "{asked:?}");
+        assert!(matches!(&asked[0], Asking::Page(w) if w.split(' ').count() == PAGE_WORDS), "{asked:?}");
+        assert!(matches!(&asked[1], Asking::Page(w) if w.split(' ').count() <= PAGE_WORDS), "{asked:?}");
+        assert!(asked[0].words().starts_with("Annals Applied Statistics 2007"), "{asked:?}");
+        assert!(asked[0].words().contains("OPTIMAL FACTORIAL DESIGNS"), "{asked:?}");
     }
 
     #[test]
@@ -603,11 +613,9 @@ mod tests {
             }
             let truth_doi = truth.as_ref().and_then(|t| t.draft.get("doi").map(str::to_owned));
             let mut ask = |asking: &Asking| {
-                let cut: usize =
-                    std::env::var("GLAUKOPIS_TRIAL_PAGE_WORDS").ok().and_then(|n| n.parse().ok()).unwrap_or(PAGE_WORDS);
                 let outcome = match asking {
                     Asking::Words(w) => lookup::lookup(&client, &Query::Text(w.clone()), Scope::Any),
-                    Asking::Page(p) => lookup::by_page(&client, &p.split(' ').take(cut).collect::<Vec<_>>().join(" ")),
+                    Asking::Page(p) => lookup::by_page(&client, p),
                 };
                 if let Ok(o) = &outcome {
                     let at = o.hits.iter().position(|h| {

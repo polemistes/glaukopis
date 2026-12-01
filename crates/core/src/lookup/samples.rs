@@ -3284,6 +3284,313 @@ pub const PUBMED: &str = r####"<?xml version="1.0" ?>
 <PubmedArticleSet>
 <PubmedArticle><MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Manual"><PMID Version="1">19008416</PMID><DateCompleted><Year>2009</Year><Month>01</Month><Day>05</Day></DateCompleted><DateRevised><Year>2025</Year><Month>05</Month><Day>29</Day></DateRevised><Article PubModel="Print-Electronic"><Journal><ISSN IssnType="Electronic">1095-9203</ISSN><JournalIssue CitedMedium="Internet"><Volume>322</Volume><Issue>5908</Issue><PubDate><Year>2008</Year><Month>Dec</Month><Day>12</Day></PubDate></JournalIssue><Title>Science (New York, N.Y.)</Title><ISOAbbreviation>Science</ISOAbbreviation></Journal><ArticleTitle>Genomic loss of microRNA-101 leads to overexpression of histone methyltransferase EZH2 in cancer.</ArticleTitle><Pagination><StartPage>1695</StartPage><EndPage>1699</EndPage><MedlinePgn>1695-9</MedlinePgn></Pagination><ELocationID EIdType="doi" ValidYN="Y">10.1126/science.1165395</ELocationID><Abstract><AbstractText>Enhancer of zeste homolog 2 (EZH2) is a mammalian histone methyltransferase that contributes to the epigenetic silencing of target genes and regulates the survival and metastasis of cancer cells. EZH2 is overexpressed in aggressive solid tumors by mechanisms that remain unclear. Here we show that the expression and function of EZH2 in cancer cell lines are inhibited by microRNA-101 (miR-101). Analysis of human prostate tumors revealed that miR-101 expression decreases during cancer progression, paralleling an increase in EZH2 expression. One or both of the two genomic loci encoding miR-101 were somatically lost in 37.5% of clinically localized prostate cancer cells (6 of 16) and 66.7% of metastatic disease cells (22 of 33). We propose that the genomic loss of miR-101 in cancer leads to overexpression of EZH2 and concomitant dysregulation of epigenetic pathways, resulting in cancer progression.</AbstractText></Abstract><AuthorList CompleteYN="Y"><Author ValidYN="Y"><LastName>Varambally</LastName><ForeName>Sooryanarayana</ForeName><Initials>S</Initials></Author><Author ValidYN="Y"><LastName>Cao</LastName><ForeName>Qi</ForeName><Initials>Q</Initials></Author><Author ValidYN="Y"><LastName>Mani</LastName><ForeName>Ram-Shankar</ForeName><Initials>RS</Initials></Author><Author ValidYN="Y"><LastName>Shankar</LastName><ForeName>Sunita</ForeName><Initials>S</Initials></Author><Author ValidYN="Y"><LastName>Wang</LastName><ForeName>Xiaosong</ForeName><Initials>X</Initials></Author><Author ValidYN="Y"><LastName>Ateeq</LastName><ForeName>Bushra</ForeName><Initials>B</Initials></Author><Author ValidYN="Y"><LastName>Laxman</LastName><ForeName>Bharathi</ForeName><Initials>B</Initials></Author><Author ValidYN="Y"><LastName>Cao</LastName><ForeName>Xuhong</ForeName><Initials>X</Initials></Author><Author ValidYN="Y"><LastName>Jing</LastName><ForeName>Xiaojun</ForeName><Initials>X</Initials></Author><Author ValidYN="Y"><LastName>Ramnarayanan</LastName><ForeName>Kalpana</ForeName><Initials>K</Initials></Author><Author ValidYN="Y"><LastName>Brenner</LastName><ForeName>J Chad</ForeName><Initials>JC</Initials></Author><Author ValidYN="Y"><LastName>Yu</LastName><ForeName>Jindan</ForeName><Initials>J</Initials></Author><Author ValidYN="Y"><LastName>Kim</LastName><ForeName>Jung H</ForeName><Initials>JH</Initials></Author><Author ValidYN="Y"><LastName>Han</LastName><ForeName>Bo</ForeName><Initials>B</Initials></Author><Author ValidYN="Y"><LastName>Tan</LastName><ForeName>Patrick</ForeName><Initials>P</Initials></Author><Author ValidYN="Y"><LastName>Kumar-Sinha</LastName><ForeName>Chandan</ForeName><Initials>C</Initials></Author><Author ValidYN="Y"><LastName>Lonigro</LastName><ForeName>Robert J</ForeName><Initials>RJ</Initials></Author><Author ValidYN="Y"><LastName>Palanisamy</LastName><ForeName>Nallasivam</ForeName><Initials>N</Initials></Author><Author ValidYN="Y"><LastName>Maher</LastName><ForeName>Christopher A</ForeName><Initials>CA</Initials></Author><Author ValidYN="Y"><LastName>Chinnaiyan</LastName><ForeName>Arul M</ForeName><Initials>AM</Initials></Author></AuthorList><Language>eng</Language><PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType><PublicationType UI="D052061">Research Support, N.I.H., Extramural</PublicationType><PublicationType UI="D013485">Research Support, Non-U.S. Gov't</PublicationType><PublicationType UI="D013486">Research Support, U.S. Gov't, Non-P.H.S.</PublicationType></PublicationTypeList><ArticleDate DateType="Electronic"><Year>2008</Year><Month>11</Month><Day>13</Day></ArticleDate></Article><MedlineJournalInfo><Country>United States</Country><MedlineTA>Science</MedlineTA><NlmUniqueID>0404511</NlmUniqueID><ISSNLinking>0036-8075</ISSNLinking></MedlineJournalInfo><CitationSubset>IM</CitationSubset></MedlineCitation><PubmedData><PublicationStatus>ppublish</PublicationStatus><ArticleIdList><ArticleId IdType="pubmed">19008416</ArticleId><ArticleId IdType="mid">NIHMS104414</ArticleId><ArticleId IdType="pmc">PMC2684823</ArticleId><ArticleId IdType="doi">10.1126/science.1165395</ArticleId><ArticleId IdType="pii">1165395</ArticleId></ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>"####;
 
-/// Placeholder until the answer is kept.
-pub const CROSSREF_PAGE: &str = "";
-pub const CROSSREF_PAGE_FIRST_PAGE: &str = "";
+/// What Crossref answered on 2026-12-01 to the words of the first page of
+/// an article (record 0156), the number of it taken out: the article itself
+/// first, then four of the others it gave, which share words and an author
+/// with the page and are not it.
+pub const CROSSREF_PAGE: &str = r####"{
+ "status": "ok",
+ "message-type": "work-list",
+ "message-version": "1.0.0",
+ "message": {
+  "facets": {},
+  "total-results": 5,
+  "items": [
+   {
+    "publisher": "Institute of Mathematical Statistics",
+    "issue": "1",
+    "short-container-title": [
+     "Ann. Appl. Stat."
+    ],
+    "DOI": "10.1214/07-aoas144",
+    "type": "journal-article",
+    "page": "366-385",
+    "title": [
+     "Optimal factorial designs for cDNA microarray experiments"
+    ],
+    "volume": "2",
+    "author": [
+     {
+      "given": "Tathagata",
+      "family": "Banerjee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Rahul",
+      "family": "Mukerjee",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "The Annals of Applied Statistics"
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2008,
+       3,
+       1
+      ]
+     ]
+    },
+    "ISSN": [
+     "1932-6157",
+     "1941-7330"
+    ],
+    "issn-type": [
+     {
+      "type": "print",
+      "value": "1932-6157"
+     },
+     {
+      "type": "electronic",
+      "value": "1941-7330"
+     }
+    ]
+   },
+   {
+    "publisher": "Informa UK Limited",
+    "issue": "8",
+    "short-container-title": [
+     "Communications in Statistics - Theory and Methods"
+    ],
+    "DOI": "10.1080/03610920600694587",
+    "type": "journal-article",
+    "page": "1469-1476",
+    "title": [
+     "Balanced Factorial Designs for cDNA Microarray Experiments"
+    ],
+    "volume": "35",
+    "author": [
+     {
+      "given": "Sudhir",
+      "family": "Gupta",
+      "sequence": "first",
+      "affiliation": [
+       {
+        "name": "a Division of Statistics , Northern Illinois University , DeKalb , Illinois , USA"
+       }
+      ],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Communications in Statistics - Theory and Methods"
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2006,
+       8
+      ]
+     ]
+    },
+    "ISSN": [
+     "0361-0926",
+     "1532-415X"
+    ],
+    "issn-type": [
+     {
+      "type": "print",
+      "value": "0361-0926"
+     },
+     {
+      "type": "electronic",
+      "value": "1532-415X"
+     }
+    ]
+   },
+   {
+    "publisher": "The R Foundation",
+    "DOI": "10.32614/cran.package.factoptd",
+    "type": "dataset",
+    "title": [
+     "factoptd: Factorial Optimal Designs for Two-Colour cDNA Microarray Experiments"
+    ],
+    "author": [
+     {
+      "name": "Dibaba Bayisa Gemechu, Legesse Kassa Debusho, and Linda Haines",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "CRAN: Contributed Packages"
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2018,
+       1,
+       8
+      ]
+     ]
+    }
+   },
+   {
+    "publisher-location": "New York, NY",
+    "publisher": "Springer New York",
+    "DOI": "10.1007/978-1-4419-8730-3_5",
+    "type": "book-chapter",
+    "page": "48-71",
+    "title": [
+     "Constructions I: Factorial Experiments in Cyclic and Generalized Cyclic Designs"
+    ],
+    "author": [
+     {
+      "given": "Sudhir",
+      "family": "Gupta",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Rahul",
+      "family": "Mukerjee",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Lecture Notes in Statistics",
+     "A Calculus for Factorial Arrangements"
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       1989
+      ]
+     ]
+    },
+    "ISBN": [
+     "9780387971728",
+     "9781441987303"
+    ],
+    "ISSN": [
+     "0930-0325"
+    ],
+    "issn-type": [
+     {
+      "type": "print",
+      "value": "0930-0325"
+     }
+    ]
+   },
+   {
+    "publisher": "Walter de Gruyter GmbH",
+    "issue": "4",
+    "DOI": "10.1515/sagmb-2012-0054",
+    "type": "journal-article",
+    "title": [
+     "Highly efficient factorial designs for cDNA microarray experiments: use of approximate theory together with a step-up step-down procedure"
+    ],
+    "volume": "12",
+    "author": [
+     {
+      "given": "Runchu",
+      "family": "Zhang",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     },
+     {
+      "given": "Rahul",
+      "family": "Mukerjee",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Statistical Applications in Genetics and Molecular Biology"
+    ],
+    "issued": {
+     "date-parts": [
+      [
+       2013,
+       1,
+       1
+      ]
+     ]
+    },
+    "ISSN": [
+     "1544-6115",
+     "2194-6302"
+    ],
+    "issn-type": [
+     {
+      "type": "electronic",
+      "value": "1544-6115"
+     },
+     {
+      "type": "print",
+      "value": "2194-6302"
+     }
+    ]
+   }
+  ],
+  "items-per-page": 10,
+  "query": {
+   "start-index": 0,
+   "search-terms": null
+  }
+ }
+}"####;
+
+/// That first page, as it was read, without the lines of its numbers.
+pub const CROSSREF_PAGE_FIRST_PAGE: &str = r####"The Annals of Applied Statistics
+2007, Vol. 2, No. 1, 366–385
+c Institute of Mathematical Statistics, 2007
+
+OPTIMAL FACTORIAL DESIGNS FOR CDNA MICROARRAY
+EXPERIMENTS
+By Tathagata Banerjee and Rahul Mukerjee
+Indian Institute of Management Ahmedabad and Indian Institute of
+Management Calcutta
+We consider cDNA microarray experiments when the cell populations have a factorial structure, and investigate the problem of"####;
