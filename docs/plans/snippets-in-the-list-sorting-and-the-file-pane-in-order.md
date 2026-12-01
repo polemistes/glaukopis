@@ -1,6 +1,6 @@
 # Snippets in the list, sorting, and the file pane in order — the build plan
 
-From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Built on 2026-12-01, all but one step**: stages 1 to 4 (records 0159 to 0162) and stage 5's name in the window and one row of tools (record 0163). Not built: stage 5's part of the screen cut (step 2), which asks the owner first; what was found of it is under that stage. Five stages, each leaving an application that works and each committed when it is verified:
+From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Built on 2026-12-01, all but one step**: stages 1 to 4 (records 0159 to 0162) and stage 5's name in the window and one row of tools (record 0163). Not built: stage 5's part of the screen cut (step 2), which asks the owner first; what was found of it is under that stage, and it has a plan of its own since, `docs/plans/a-part-of-the-screen-cut.md`, made for every system and none in particular. Five stages, each leaving an application that works and each committed when it is verified:
 
 1. The folders of Snippets in the list at the left, in place of the column of boxes.
 2. Sorting, the same wherever there is a list.

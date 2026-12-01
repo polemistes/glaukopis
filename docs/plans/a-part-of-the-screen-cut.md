@@ -1,0 +1,140 @@
+# A part of the screen cut as an image snippet — the build plan
+
+From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Nothing is built.** It takes the place of step 2 of stage 5 in `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, which said only that the thing was to be tried and put to the owner first.
+
+*The owner's word*: "There should also be a standalone image snippet program, that works like the image snippets in the firefox plugin." And, to what was found on the owner's own computer: "we are not building Glaukopis for me. I guess 0.00001% of future users will be on hyprland, so perhaps not make something specific for that? That said, I would like Glaukopis to work as well on my system as on any other. […] One thing I did not ask before is whether it is possible to record which program(s) the cut is taken from."
+
+So: **nothing is made for one desktop.** Glaukopis reads the screen by the way each *kind* of system gives every program, four ways in all, and a desktop is served by being of its kind. Hyprland is served as GNOME and KDE are, through the same door.
+
+Five stages, each leaving an application that works and each committed when it is verified:
+
+1. Trying: what each system answers. Nothing kept in the application.
+2. The cut: `glaukopis --cut`, and the same from the application.
+3. The same part again.
+4. The program the cut was taken from, where the system says it.
+5. The packages, the guide, the other languages.
+
+For whoever builds it: read `CLAUDE.md`, the brief's section, records 0102 and 0110 (the plugin's part of a page, and the same part again), 0109 and 0163 (the window of a snippet: a role of the application with a window of its own), 0145 (the inbox), 0148 (where things came from stays on this computer). Each stage that changes what the program does gets its record by the next free number then. What the owner said is marked *the owner's word*; what was chosen in writing the plan, *Proposed*; what cannot be settled without trying, *To find in the stage*; what is put to the owner, at the end under *Asked*.
+
+## What a system gives
+
+Read on 2026-12-01, from the systems' own documents and the owner's computer; nothing was tried by reading a screen.
+
+**There is no one way.** Whether a program may read the screen, and how, is each system's to say:
+
+| The system | The way every program has | Asked of the user |
+| --- | --- | --- |
+| Windows | The screen is read as it is, by the system's own drawing interface (GDI). | Nothing. |
+| macOS | `screencapture`, a program that comes with every macOS: the whole of a display, or a rectangle of it, without a sound or a window. | Once, by the system: *Screen Recording* for Glaukopis, in its settings of privacy. Recent versions ask again from time to time. |
+| Linux on X11 | The screen is read as it is, through X. | Nothing. |
+| Linux on Wayland (GNOME, KDE, Sway, Hyprland and the rest) | The *portal*: one door on the session's bus, `org.freedesktop.portal.Screenshot`, behind which each desktop has its own piece. It hands over a picture of the screen as a file. | The desktop decides. GNOME asks once, *Allow … to take screenshots?*; a desktop may ask each time, or not at all. |
+
+Of the portal, which is the one of the four with choices in it:
+
+- Asked plainly it gives the whole screen; asked with `interactive` it shows **the desktop's own window for it**, in which the user chooses the screen, a window or an area, and it gives what was chosen. It never says *where* on the screen an area was. A newer version of it (3) can be asked for an area outright; that too gives no place.
+- A program that is in no sandbox, as Glaukopis is in every package, is known to the portal by the unit it was started in, or by saying who it is at the portal's registry (`org.freedesktop.host.portal.Registry`, in the portals of 2025 and later). GNOME shows its question only to a program that has a window in front. So a cut started by a key, with no window of Glaukopis open, may be refused there without a question until the question has been answered once.
+- **Hyprland** has its piece for the door as GNOME and KDE have theirs: `xdg-desktop-portal-hyprland`, which its makers tell everyone on Hyprland to install, since sharing a screen in a browser or a meeting goes through it too. It makes the picture with `grim`, and with `slurp` where an area is chosen.
+- **The owner's computer has no such door now.** The portal runs, with the pieces of GTK and KDE; GTK's has no part for the screen and KDE's is used in a KDE session alone; `xdg-desktop-portal-hyprland` is not installed, though `hyprland-portals.conf` names it first. `grim` and `slurp` are installed. Once the package is there, the door is there, and nothing in Glaukopis knows that it is Hyprland behind it.
+- A Wayland session has an X server too, for old programs (Xwayland). Read through it, the screen is black or holds only those programs' windows. Which of the two a session is, is read from the session (`XDG_SESSION_TYPE`, `WAYLAND_DISPLAY`), never from there being an X to ask.
+
+**In the tree already**: `zbus` (the door of the bus; the chooser of a program uses it, record 0161), `windows-sys` (the core, on Windows), `x11` and `x11-dl`, `core-graphics`, `image` and `png`. Nothing in `Cargo.lock` reads a screen today.
+
+## What is built, in short
+
+*Proposed.* The cut is made as the plugin makes it of a page, with the screen in place of the page:
+
+1. **The whole screen is read once**, by the system's way, before any window of Glaukopis shows.
+2. **That picture is shown still**, over the whole screen, and a rectangle is marked on it with the pointer. So what is marked is cut from the very picture it was marked on: a menu that was open is still open in it, and nothing moves under the pointer.
+3. **The part marked is kept and nothing else.** The picture of the whole screen is held in memory until the cut is made, and the file a system wrote it to is deleted as soon as it is read. Nothing is sent anywhere.
+4. **The part goes to the inbox**, as a part of a page does, and is an image snippet in the folder that receives.
+5. **The same part again** reads the screen and cuts the rectangle remembered, with no window, each cut of one part into one stack: for the pages of a book turned in any viewer.
+
+Marking in a window of Glaukopis' own, and not in each system's, is what makes the fifth possible: no system says where its own marking was. It is also the same on every system, to learn once.
+
+## Stage 1 — trying
+
+Nothing of this stage is kept in the application: a small program of its own, `scripts/try-screen/`, that asks a system for its screen and writes down what came, and a page of what was found, added to this plan. The stage after is not begun before the owner has read that page.
+
+What it asks and writes down, of each system: whether the screen is given without a window of the system's; what the user is asked, when, and whether again; how large the picture is, against the monitors as Tauri names them (one monitor, two, two of different scale); whether the pointer is in it; where the file is written and whether it is Glaukopis' to delete; how long it takes.
+
+Where it is run:
+
+- **X11**: here, in the Xvfb the e2e scripts use. No one's screen.
+- **GNOME and KDE on Wayland**: in a virtual machine each, off-screen (QEMU is on the owner's computer; a live image of each is fetched, a few gigabytes, and removed after). Where a question of the desktop cannot be answered from outside the machine, the one command is run by the owner or by a tester on such a desktop.
+- **Hyprland**: on the owner's computer, which **asks first** twice: `xdg-desktop-portal-hyprland` installed by the owner, and the trial run there, which reads the owner's screen. It writes down sizes and times and keeps no picture.
+- **Windows and macOS**: in a workflow of GitHub's made for the trial on a branch of its own, started by hand, which **asks first**, since a branch is pushed. Its runners have a screen. What a runner cannot show (the question macOS asks a person) is tried by a tester with the one command.
+
+*To find in the stage*, and what the later stages wait for:
+
+1. On GNOME, whether a cut started with no window in front is given the screen once the question was answered from a window of Glaukopis, and under which name the answer is kept (the registry of the portal, or the unit).
+2. Whether the picture of several monitors can be laid on them exactly: whether its size is that of the monitors together, in their own pixels, on each desktop.
+3. On macOS, what the system asks and how often, when `screencapture` is started by Glaukopis.
+4. How long it is from the command to the still screen, with the web view to start. If it is over about half a second, whether the window that marks is better drawn without a web view.
+
+## Stage 2 — the cut
+
+1. **`glaukopis --cut`**, a role of the application as `--snippet` is one (`src-tauri/src/main.rs`; a file of its own, `src-tauri/src/cut.rs`, beside `note_window.rs`), started whether Glaukopis runs or not. In the Linux packages the command `glaukopis-cut` too, as `glaukopis-snippet` is there.
+2. **Reading the screen**, one function with four doors behind `cfg` and one question of the session, in the shell where the bus already is (`src-tauri/src/screen/`): Windows by GDI (`windows-sys`, with the parts of it that draw); macOS by `screencapture -x` in a child; Linux on X11 through X (`x11-dl`); Linux otherwise through the portal (`zbus`), plainly first. It gives the picture and, where the system says them, the monitors' places in it. The core gets what is not the system's: the part cut out of the picture and written as a PNG (`image`), the part remembered, the item for the inbox (`crates/core/src/notebook/cut.rs`).
+3. **The window that marks**: over each monitor a window without a frame, filling it, showing that monitor's part of the picture, one pixel of the picture to one of the screen, so that the screen seems to have stopped. The pointer is a cross; a rectangle is drawn by pressing and dragging, its size said beside it in pixels; letting go makes the cut. **Esc gives it up**, and so does a press of the other button. Nothing else is in it: no row of tools, no words but the size.
+   - *Where the picture cannot be laid on the monitors exactly* (stage 1, 2): one window, on the monitor it opens on, with the whole picture fitted in it, marked the same way. With one monitor the two are the same thing.
+4. **Where a system gives the screen only through its own window** (the portal refusing the plain asking, as GNOME may before its question was answered): the portal is asked again with `interactive`, the desktop's own window is shown, and what the user chose there is the picture; it is shown fitted, to be marked or taken whole by Enter. The cut is made; *the same part again* is not offered for it, since where it was is not known.
+5. **Where a system gives no screen at all** (a Wayland session with no piece for the door, as the owner's is today): a small window says so in a sentence, and names what the system lacks (`core-cut-no-way`): the portal for the screen of the desktop in use. Nothing is guessed at and no other program is tried.
+6. **Into the inbox**: an item of a kind of its own, `screen`, with the picture as its file, when it was cut, and its series (stage 3); the application takes it in as it takes a part of a page (`notebook/inbox.ts`, the `region` there): an image snippet in the folder that receives, named by its time, *About* saying that it was cut from the screen (a way of its own, `screen`, beside `area`, in `project/model/sources.ts`) and on which device. No source is made: a screen is no page.
+7. **From the application too**: *A part of the screen…* in the menu of the + of Snippets, under *New snippet*. Glaukopis' own window is put away first (minimised) and brought back when the cut is made or given up, so that it is not what is cut. This is where most people will find it, and on GNOME it is the window from which the system's question can be answered.
+8. **No key is taken by Glaukopis**, as the plan before said: the writer gives the commands keys in their own system, and the guide says how on each. See *Asked*, 3.
+
+What is tried: unit tests of the cutting and the remembered part; the X door in Xvfb, which is where the e2e scripts run, so a script of its own drives the whole thing off-screen (`e2e/cut.mjs`: a known picture as the screen's background, a rectangle marked with the pointer, the snippet that comes compared pixel by pixel; Esc; two monitors by a second screen of Xvfb); the portal by a test that plays the door on a bus of its own; Windows and macOS in the workflow of stage 1, kept for it.
+
+## Stage 3 — the same part again
+
+1. **`glaukopis --cut-again`** (`glaukopis-cut-again` in the packages): the screen is read and the rectangle of the last marking is cut from it, with no window.
+2. **What is remembered**, in a file of the data folder that stays on the computer (`cut.json`): the rectangle in the pixels of the picture, the size of the picture and the monitors it was made of, and the series. A new marking begins a new series.
+3. **Each cut of one part in one stack**, by the series, exactly as the plugin's (`notebook/series.ts`): the first lies alone; the second makes a stack where the first lay; each later one goes to its end, in the order they were cut. The pages of a book are then one stack, to be read (`pictures/reading.svelte.ts`) or made a PDF (`book.svelte.ts`) as any stack of pictures.
+4. **Where the screen is no longer what it was marked on** (another size, other monitors): nothing is cut, and the window that marks opens, as by `--cut`.
+5. **That it was done is seen, not heard**: for a quarter of a second a thin frame is drawn where the part is, in a window that takes no press and no focus. *To find in the stage*: whether such a window can be had on each system without taking the focus from the viewer whose pages are turned; where it cannot, nothing is shown, since a window that takes the focus would break the turning of pages.
+6. **From the application**: *The same part of the screen again* under *A part of the screen…*, there while a part is remembered.
+
+What is tried: `e2e/cut.mjs` goes on: the background changed, the same part cut twice more, one stack of three in their order; the screen made another size, the marking asked for anew.
+
+## Stage 4 — the program the cut was taken from
+
+*The owner's word*: "whether it is possible to record which program(s) the cut is taken from."
+
+It is possible **where the system tells a program what windows there are**, and not where it does not:
+
+| The system | What it says | |
+| --- | --- | --- |
+| Windows | Every window: its place, which lies over which, its title, its program. | Recorded. |
+| macOS | The same; the titles once *Screen Recording* is allowed, which the cut needs anyway. | Recorded. |
+| Linux on X11 | The same, from the window manager. | Recorded. |
+| Linux on Wayland | **Nothing.** A program is not told what other windows there are, on any desktop: it is how Wayland keeps programs from watching one another, and the portal that gives the picture says nothing of what is in it. | Not recorded. |
+
+So on GNOME, KDE and Hyprland alike a cut says that it is of the screen and no more. Some desktops have ways of their own to ask (Hyprland's own socket, a script inside KDE's window manager; a protocol that Sway, Hyprland and a few others share names the window in front, and GNOME does not have it). *Proposed*: none of them, by the owner's own reasoning. Each is a thing made for one desktop, and the largest of them, GNOME, has none.
+
+Where it is recorded:
+
+1. **What is recorded**: the windows that show in the rectangle, the one in front first: of each the program's name and the window's title as the system gives them (*Okular*, *Iliad.pdf – Okular*). Read at the moment the screen is read, since the still window is Glaukopis' own.
+2. **Where it is kept**: in the item, and in the snippet's *About*, which has a place for the program already (`app`, of a thing shared on a phone) and gets one for the title of the window. As everything in *About*, it stays on this computer and goes to no one unless the writer sends where things came from (record 0148).
+3. **What is shown**: under *About* of the snippet, *From the screen* and under it the program and the title. A stack of cuts of one part is named by the title of the window in front, where there is one, as the plugin names its by the title of the page; else by its time.
+4. **Nothing is made of it**: no source, no reference, no link back into the program. A title is what a window called itself.
+
+What is tried: on X11 in the e2e script (a window of a known title under the rectangle, another beside it); Windows and macOS in the workflow.
+
+## Stage 5 — the packages, the guide, the other languages
+
+1. **Linux**: the commands `glaukopis-cut` and `glaukopis-cut-again` (`packaging/linux/`), and the two as actions of the desktop file, so that a launcher offers them with *New snippet*. The packages name the portal as something the cut makes use of, not as something Glaukopis needs.
+2. **Windows and macOS**: the two started from the application's menu, and by `glaukopis --cut` for who gives it a key. *To find in the stage*: whether the installer of Windows can add the two to the Start menu, where the system lets a key be given to a shortcut.
+3. **The guide**: a part under Snippets: what it does; that the picture of the whole screen is not kept; how the two commands are given keys on Windows, macOS, GNOME, KDE and, in a sentence, anything else; what each system asks the first time; that on Wayland the program is not said, and why in one sentence.
+4. **The words** in English and Bokmål with each stage; the other languages in their round.
+
+## What it costs to keep
+
+Four ways to read a screen and three to list windows, each small, each behind one function, and each able to break when its system changes: the portal's question on GNOME and the permission of macOS have both changed in the last years. The e2e script holds the X door, which is the only one that runs here; the others are held by the workflow of stage 1, which is why it is kept, and by whoever uses those systems. This is more than any other part of Glaukopis leans on the systems, and it is the reason for stage 1.
+
+## Asked
+
+1. **The four ways and no desktop's own**, the portal for every Wayland desktop: is that the right reading of "not something specific"? It means the owner's computer is served once `xdg-desktop-portal-hyprland` is installed there, and not before.
+2. **Trying on the owner's computer** (stage 1): the package installed by the owner, and the trial run there, reading the screen once or twice and keeping no picture. And a workflow on a branch, pushed, for Windows and macOS.
+3. **A key of Glaukopis' own?** The plan keeps to the earlier word, that the writer gives the commands keys in their system. That is easy on a Linux desktop and obscure on Windows and macOS, where a program that cuts the screen ordinarily brings its own key, set in its settings and working while it runs. It would be a new dependency (the key held from the system), it does not work on Wayland except through another door of the portal that not every desktop has, and it is no part of this plan unless asked for.
+4. **The program recorded where the system says it, and not on Wayland** (stage 4): is a thing that is there on Windows, macOS and X11 and missing on GNOME, KDE and Hyprland wanted, or better left out everywhere until it can be had everywhere?
+5. **The window's title as the name of a stack** of cuts (stage 4, 3).
