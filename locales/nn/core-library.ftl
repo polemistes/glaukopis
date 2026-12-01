@@ -73,8 +73,6 @@ core-library-not-utf8 = { $path } har bokstavar som ikkje er i UTF-8, slik eit r
 # One place for files (ADR 0070).
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = denne typen fil blir ikkje vist i liten storleik
-# The folder the images of the old store of pictures are put in, at the top of the files of the library.
-core-library-images-folder = Bilete
 # An image of the old store of pictures whose file was not there when it was taken into the library.
 core-library-picture-missing = «{ $name }» vart ikkje teke inn i biblioteket: fila manglar.
 # An image of the old store of pictures whose file does not hold what its name says.

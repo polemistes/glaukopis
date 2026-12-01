@@ -58,8 +58,13 @@
   }
 
   const byOrder = (a: FileFolder, b: FileFolder) => a.order.localeCompare(b.order);
-  /** The files that can be shown: PDFs and images that are there. */
-  const showable = (f: FileView) => f.exists && (f.kind === 'pdf' || f.kind === 'picture');
+  /**
+   * The files that can be shown: PDFs and images of the library's own that
+   * are there. What Snippets holds alone, which the list of files shows
+   * (record 0162), is not offered here.
+   */
+  const showable = (f: FileView) =>
+    f.exists && (f.kind === 'pdf' || f.kind === 'picture') && f.snippets !== 'only';
 
   const sought = $derived(filter.trim());
 

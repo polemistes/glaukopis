@@ -380,15 +380,16 @@ pub async fn file_find_reference(
     .await
 }
 
-/// The files of these hashes the library lists, with what is needed of the
-/// library to compare them with it, copied so that it is let go at once.
+/// The files of these hashes, with what is needed of the library to compare
+/// them with it, copied so that it is let go at once. One Snippets holds
+/// alone is among them: the list shows it (record 0162), and given a
+/// reference it is the library's own.
 fn wanted_of(state: &AppState, hashes: &[String]) -> CommandResult<(Vec<Entry>, Index, Vec<Wanted>)> {
     let mut library = state.library();
     library.refresh()?;
     let mut wanted = Vec::new();
     for hash in hashes {
-        // One the notebook holds alone is none of the library's files.
-        if let Some(record) = library.files.get(hash).filter(|r| r.listed()) {
+        if let Some(record) = library.files.get(hash) {
             let path = library.attachment_path(&record.path)?;
             let kind = files::kind_of(&record.path);
             // The folder it stands in and those above it, the nearest first.
@@ -992,10 +993,10 @@ pub fn files_add_image(
 }
 
 /// Takes in an image that is a file on this computer, dropped on a text or
-/// chosen to be a figure, into the folder *Images*, and gives the file a
-/// figure shows of it: itself, or a copy made beside it. One the library
-/// has already stays where it is. The file is copied before the library is
-/// held.
+/// chosen to be a figure, at the top of the files, in no folder (record
+/// 0162), and gives the file a figure shows of it: itself, or a copy made
+/// beside it. One the library has already stays where it is. The file is
+/// copied before the library is held.
 #[tauri::command(async)]
 pub fn files_take_in_for_figure(state: State<'_, AppState>, path: PathBuf) -> CommandResult<FileView> {
     // What is no image a figure can show is refused before it is taken in.
@@ -1005,9 +1006,8 @@ pub fn files_take_in_for_figure(state: State<'_, AppState>, path: PathBuf) -> Co
     let stored = attachments::store_file(&dir, &path, &name)?;
     let hash = attachments::hash_of_path(&stored).unwrap_or_default().to_owned();
     let mut library = state.library();
-    let folder = library.images_folder()?;
     let taken = files::Taken { stored, folders: Vec::new(), origin: path.display().to_string() };
-    library.enter_taken(&[taken], Some(&folder))?;
+    library.enter_taken(&[taken], None)?;
     Ok(library.for_figure(&hash)?)
 }
 

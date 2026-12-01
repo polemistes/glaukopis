@@ -141,6 +141,8 @@ pub fn run() {
             commands::library::attachment_remove,
             commands::library::attachment_remove_all,
             commands::library::attachment_open,
+            commands::library::attachment_open_with,
+            commands::library::attachment_open_asking,
             commands::library::attachment_reveal,
             commands::files::files_list,
             commands::files::files_folder_create,

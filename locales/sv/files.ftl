@@ -102,7 +102,6 @@ files-at-top = Överst, i ingen mapp
 
 files-folders = Mappar
 files-folders-hint = Mappar håller ordning på filerna: en plats för varje fil. En mapp som läggs till behåller mapparna i den.
-files-folder = Mapp
 files-folder-new = Ny mapp
 files-folder-new-in = Ny mapp i { $name }
 files-folder-new-inside = Ny mapp inuti
@@ -430,7 +429,6 @@ files-remove-used = { $count ->
 files-copies = Kopior av den
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-read = Läs
 files-column-people = Personer
 files-column-year = År
 files-column-title = Titel

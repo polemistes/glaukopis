@@ -14,10 +14,11 @@
  */
 
 import Copy from '@lucide/svelte/icons/copy';
+import AppWindow from '@lucide/svelte/icons/app-window';
 import ExternalLink from '@lucide/svelte/icons/external-link';
 import FolderOpen from '@lucide/svelte/icons/folder-open';
 import { clipboardFiles } from '$lib/api/clipboard';
-import { attachmentOpen, attachmentReveal } from '$lib/api/library';
+import { attachmentReveal } from '$lib/api/library';
 import { notebookFile } from '$lib/api/notebook';
 import { pictures } from '$lib/figures/pictures.svelte';
 import { t } from '$lib/i18n';
@@ -26,6 +27,7 @@ import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
 import { fileEnding } from '$lib/util/file-name';
 import { pastesThroughGtk } from '$lib/util/paste';
 import type { FileView } from '$lib/api/files';
+import { openAsking, openLabel, openStored, openWithItems } from './open-with.svelte';
 
 /** A file of the store as the items need it: its hash, and its ending where it is a picture. */
 export interface Outward {
@@ -56,12 +58,38 @@ async function pathOf(hash: string): Promise<string> {
   return (await notebookFile(hash)).path;
 }
 
+/** Opens a file of the store in the program chosen for its type, else the system's (record 0161). */
 export async function openElsewhere(hash: string) {
   try {
-    await attachmentOpen(await pathOf(hash));
+    await openStored(await pathOf(hash));
   } catch (error) {
     notifyError(t('library-file-open-failed'), error);
   }
+}
+
+/** Asks which program a file of the store is opened in. */
+export async function openWith(hash: string) {
+  try {
+    const file = await notebookFile(hash);
+    await openAsking(file.path, file.name);
+  } catch (error) {
+    notifyError(t('library-file-open-failed'), error);
+  }
+}
+
+/**
+ * *Open with…* for one file: asked at once, or, where a program is
+ * remembered for its type, a menu of another and the system's own.
+ */
+export function openWithItem(path: string, name: string): MenuItem {
+  const choices = openWithItems(path, name);
+  return choices
+    ? { kind: 'submenu', label: t('files-open-with'), icon: AppWindow, items: choices }
+    : {
+        label: t('files-open-with'),
+        icon: AppWindow,
+        action: () => void openAsking(path, name),
+      };
 }
 
 export async function revealFile(hash: string) {
@@ -126,8 +154,8 @@ function shownUrl(hash: string, extension: string): Promise<string> {
 }
 
 /**
- * The items for these files: Open in another program and Show in the file
- * manager for one, Copy for as many as can be copied here. `copyLabel`
+ * The items for these files: Open in another program, Open with… and Show
+ * in the file manager for one, Copy for as many as can be copied here. `copyLabel`
  * names what is copied where Copy alone would not say it.
  */
 export function outwardItems(files: readonly Outward[], copyLabel?: string): MenuItem[] {
@@ -136,9 +164,14 @@ export function outwardItems(files: readonly Outward[], copyLabel?: string): Men
     ...(one
       ? [
           {
-            label: t('files-open-elsewhere'),
+            label: openLabel(one.extension ?? ''),
             icon: ExternalLink,
             action: () => void openElsewhere(one.hash),
+          } as MenuItem,
+          {
+            label: t('files-open-with'),
+            icon: AppWindow,
+            action: () => void openWith(one.hash),
           } as MenuItem,
         ]
       : []),

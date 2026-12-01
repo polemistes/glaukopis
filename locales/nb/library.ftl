@@ -215,7 +215,7 @@ library-filters-on = { $count ->
     [one] Filter: { $count } på
    *[other] Filter: { $count } på
 }
-library-filter-kind = Slag
+library-filter-kind = Type
 library-filter-publisher = Utgiver
 library-filter-publisher-hint = En del av navnet
 library-filter-any-publisher = Alle utgivere

@@ -1,0 +1,36 @@
+# 0162 — The types of files over the folders, no folder made by Glaukopis, and the files of Snippets in the list
+
+Date: 2026-12-01. Status: built the same day; its choices beyond the owner's words are not yet confirmed by the owner, and the off-screen scripts are written and not yet run. Stage 4 of `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`. Changes 0101 (decision 6: the files of notes out of the library's lists) and 0070 (images taken in to be figures go into the folder *Images*), in part.
+
+## Context
+
+- The owner: "for images, I now have a folder called Bilder and one called Images. Perhaps we should mandate a distinction between file types, so all images are shown in the Images folder, called whatever Images is in the ui's language?" Advised that a type is what a file is and a folder what it is about or where it came from, the owner answered "Yes, file types as rows".
+- The core made a folder *Images* wherever an image arrived with no folder said, found by its name in the language the interface had at that moment (`tr!("core-library-images-folder")`): a writer who had used two languages had two.
+- "I also think the images of snippets should be shown in the file list." Asked whether such a file should still leave with its last snippet unless it was made the library's: "Yes."
+- "We should not use 'kind' for file type or for snippet type, since 'kind' stands for three different things already." In Bokmål too: "File type is filtype in bokmål, so it should be Type, for both snippets and files."
+
+## Decision
+
+1. **Rows of types under *All files*** (`FolderTree.svelte`): **Images**, **PDFs**, **Documents**, **Other files**, each with how many, in the interface's language. Each shows every file of its type wherever it lies, the folder said in the list (`FilesView.svelte`, the route `#/files?type=picture`). They are no folders: not renamed, moved or deleted, no menu, nothing dropped on them. The filter by type stays, for a type within one folder.
+2. **Glaukopis makes no folder.** An image that arrives with no folder said lies at the top, as every other file does: an image put into a text (pasted, dropped, chosen, of a document brought in), one dropped on the images of the document pane, one of a shared project or a project file, one of the old store of pictures, a file of Snippets made the library's (`add_image`, `keep_image`, `take_in_image`, `files_take_in_for_figure`, `to_library`, `take_in_pictures`). `images_folder` and the message `core-library-images-folder` are gone.
+3. **The folders *Images* and *Bilder* a writer has are theirs**: ordinary folders. Nothing is moved for them.
+4. **The files of Snippets are in the list** (`Library::file_views`): a file Snippets holds alone lies at the top, in no folder, and its pane says **Snippets** under *Used in* (as does a file Snippets holds beside the library), and the list's line where it says where a file is used. Its record says so to the interface (`FileView.snippets`: `only`, `also` or none). **It still leaves with its last snippet** unless the writer made it the library's own: put in a folder (now also by `Files::move_file`, since such a file can be moved now), given a reference, used in a project. What was *listed* in the core is now *the library's own* (`FileRecord::own`, `Files::own`): the export of all files or of a folder, naming by the reference and the folders a removal leaves empty keep to it; the files chosen in the list are exported whoever holds them.
+5. **Files of Snippets**, under the filter button: **Shown** (from the start), **Left out**, **Only these**, of what Snippets holds alone.
+6. **A file and a snippet have a *type*, never a *kind*.** In English and Bokmål alike: *File type* (*Filtype*) in the details, *Type* and *All types* (*Type*, *Alle typer*) in the filter, *By type* in the sort, *this type of file* where there is no preview and none shown small; *Type* for the filter of the references by publication type (`library-filter-kind`). `locales/GLOSSARY.md` says under **kind** that it is an element's, a paragraph's and a run of words' and nothing else's, and has **type**. The names of the messages and the code keep `kind`. The words of Snippets and the phone (`notebook-filter-kind`, `phone-kind`) are stage 1's.
+
+## Found in the building
+
+- **What *Remove* does to a file Snippets holds.** Before, the library let go of it and the snippet kept it, which in a list that shows it would look as though nothing happened. Chosen: a file Snippets holds **alone** is not removed: *Remove* (in its menu, its pane, by Delete) says *Snippets holds “page 3.png”: it leaves when no snippet holds it*, and among several such files are passed over and counted in the question. A file Snippets holds **beside the library** is removed from the library as before (out of its folder and its references), and the question says that it stays, at the top, until no snippet holds it.
+- **The count of the files of no reference leaves out what Snippets holds alone**, as do the bar at the head of the list, the going-through from the head and the tally where no file is selected: the pages of one PDF made a stack are hundreds of images that belong to no reference by their nature. *Find its reference…* and *Assign to a reference…* are offered on such a file as on any, and a reference given makes it the library's own (`wanted_of` takes it now).
+- The images of the document pane in a project (*All*, `pictures.all`) and the files offered over a view (`viewer/LibraryTrees.svelte`) keep to the library's own: the owner asked for the list of files, and the pages of a stack would crowd those. *Chosen in the building, to be told.*
+- The rows of types stand always, a row of none with *0*; a row of a type with no file in view says *No files of this type*.
+
+## What is lost, or corrupted
+
+Nothing is corrupted. A library written by an earlier version keeps its folders *Images* and *Bilder* as they are, as ordinary folders. An earlier version reading a library written by this one finds no field of its own changed: `notebook` of a file's record is as it was, and a file moved into a folder from the list is marked as the library's as an earlier version marks one given a folder.
+
+## What was tried
+
+- The core: `library/files.rs` (a file Snippets holds alone is the library's once put in a folder, not at the top), `library/notebook.rs` (the list shows what Snippets holds alone, at the top; a file made the library's lies at the top, no folder made), `library/migration.rs` and `projectfile/tests.rs` (images of before at the top, no folder made); the tests that counted what the library lists count its own.
+- The interface: `state/router.test.ts` (the place of a type, and none beside a folder); `files/FilePane.test.ts`; `pnpm check`; `pnpm test`.
+- Scripts, written and not run: `e2e/files.mjs` (the rows of types with their counts, PDFs showing every PDF with its folder said, no folder made; the filter and the sort by type), `e2e/pdf-to-stack.mjs` (the pages of a stack in the list, at the top, *Snippets* under *Used in*, the filter's three ways, Remove refused), `e2e/picture-panel.mjs` and `e2e/taken-in.mjs` (images at the top, no folder *Images*).

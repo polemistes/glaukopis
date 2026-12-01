@@ -17,6 +17,7 @@ vi.mock(
 const store = vi.hoisted(() => ({
   shown: new Map<string, unknown>(),
   findReference: vi.fn(),
+  renamed: [] as [string, string][],
 }));
 vi.mock('./store.svelte', async (actual) => ({
   ...(await actual<typeof import('./store.svelte')>()),
@@ -27,21 +28,28 @@ vi.mock('./store.svelte', async (actual) => ({
     folderOf: () => null,
   },
   findReference: store.findReference,
+  renameFile: async (file: FileView, name: string) => void store.renamed.push([file.hash, name]),
+  usedIn: () => [],
 }));
 vi.mock('$lib/api/ocr', async (actual) => ({
   ...(await actual<typeof import('$lib/api/ocr')>()),
   ocrLook: vi.fn(() => new Promise(() => {})),
 }));
 
-const { flushSync, mount, unmount } = await import('svelte');
+const { flushSync, mount, unmount, tick } = await import('svelte');
 const { default: FilePane } = await import('./FilePane.svelte');
 
-function view(hash: string, references: FileView['references']): FileView {
+function view(
+  hash: string,
+  references: FileView['references'],
+  kind: FileView['kind'] = 'document',
+  name = 'scan0001.pdf',
+): FileView {
   return {
     hash,
-    name: 'scan0001.pdf',
-    path: `/store/${hash}/scan0001.pdf`,
-    kind: 'document',
+    name,
+    path: `/store/${hash}/${name}`,
+    kind,
     size: 1000,
     exists: true,
     folder: null,
@@ -54,18 +62,33 @@ function view(hash: string, references: FileView['references']): FileView {
   } as unknown as FileView;
 }
 
+const host = {
+  view: vi.fn(),
+  print: vi.fn(),
+  rename: vi.fn(),
+  folders: () => [],
+  assign: vi.fn(),
+  dialog: vi.fn(),
+};
+
 function pane(hash: string) {
   const target = document.createElement('div');
   document.body.append(target);
-  const shown = mount(FilePane, { target, props: { hash, onmove: () => {} } });
+  const shown = mount(FilePane, { target, props: { hash, host } });
   flushSync();
   return {
     target,
+    shown,
     done: () => {
       unmount(shown);
       target.remove();
     },
   };
+}
+
+/** The headings of the pane's sections, in their order. */
+function headings(target: HTMLElement): string[] {
+  return [...target.querySelectorAll('h3')].map((h) => h.textContent!.trim());
 }
 
 describe('the pane of a file', () => {
@@ -90,6 +113,79 @@ describe('the pane of a file', () => {
     const { target, done } = pane('b');
     expect(target.querySelector('[data-find]')).toBeNull();
     expect(target.querySelector('[data-assign]')).not.toBeNull();
+    done();
+  });
+
+  it('stands in order: the name, the picture, the description, the tools, used in, references, details', () => {
+    store.shown.set('c', view('c', [], 'picture', 'plate.png'));
+    const { target, done } = pane('c');
+    expect(target.querySelector('[data-field="heading"]')?.textContent?.trim()).toBe('plate.png');
+    expect(headings(target)).toEqual(['Description', 'Used in', 'References', 'File details']);
+    const order = ['[data-field="heading"]', '[data-preview]', '[data-image]', '[data-actions]']
+      .concat(['[data-used]', '[data-references]', '[data-details]'])
+      .map((s) => target.querySelector(s));
+    expect(order.every(Boolean)).toBe(true);
+    for (let i = 1; i < order.length; i++)
+      expect(
+        order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    // No line says the folder: the folder is shown at the left.
+    expect(target.querySelector('[data-folder-path]')).toBeNull();
+    done();
+  });
+
+  it('says the details in words of their own, the name not among them', () => {
+    store.shown.set('d', { ...view('d', [], 'picture', 'plate.png'), width: 800, height: 600 });
+    const { target, done } = pane('d');
+    const terms = [...target.querySelectorAll('[data-details] dt')].map((d) => d.textContent);
+    expect(terms).toEqual(['File type', 'File size', 'Resolution', 'Added']);
+    done();
+  });
+
+  it('has a description for an image alone', () => {
+    store.shown.set('e', view('e', [], 'pdf', 'book.pdf'));
+    const { target, done } = pane('e');
+    expect(target.querySelector('[data-image]')).toBeNull();
+    expect(headings(target)).not.toContain('Description');
+    done();
+  });
+
+  it('lines its tools up in groups, the file itself last, Remove among them', () => {
+    store.shown.set('f', view('f', [], 'pdf', 'book.pdf'));
+    const { target, done } = pane('f');
+    const groups = [...target.querySelectorAll<HTMLElement>('[data-tools]')].map(
+      (g) => g.dataset.tools,
+    );
+    expect(groups).toEqual(['looking', 'out', 'type', 'file']);
+    const ids = (group: string) =>
+      [...target.querySelectorAll<HTMLElement>(`[data-tools="${group}"] [data-action]`)].map(
+        (b) => b.dataset.action,
+      );
+    expect(ids('looking')).toEqual(['view', 'open', 'open-with', 'reveal']);
+    expect(ids('type').slice(0, 2)).toEqual(['searchable', 'map']);
+    expect(ids('file')).toEqual(['rename', 'move', 'remove']);
+    target.querySelector<HTMLButtonElement>('[data-action="view"]')!.click();
+    expect(host.view).toHaveBeenCalledWith('f');
+    done();
+  });
+
+  it('is renamed by two presses on its name, Escape giving it up and Enter keeping it', async () => {
+    store.renamed = [];
+    store.shown.set('g', view('g', [], 'pdf', 'scan0001.pdf'));
+    const { target, done } = pane('g');
+    target
+      .querySelector('[data-field="heading"]')!
+      .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await tick();
+    flushSync();
+    const field = target.querySelector<HTMLInputElement>('[data-field="name"]');
+    expect(field?.value).toBe('scan0001.pdf');
+    field!.value = 'Lord 1960.pdf';
+    field!.dispatchEvent(new Event('input', { bubbles: true }));
+    field!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    flushSync();
+    expect(store.renamed).toEqual([['g', 'Lord 1960.pdf']]);
+    expect(target.querySelector('[data-field="name"]')).toBeNull();
     done();
   });
 });

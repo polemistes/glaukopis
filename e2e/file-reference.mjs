@@ -3,7 +3,8 @@
 // own: what was read of the file, the works proposed with why, the words
 // searched in a field, This one, Another reference… and New reference;
 // choosing gives the file to the work, with Undo in the message after. The
-// menu of one file has the same; that of several keeps Go through these N….
+// menu of one file has the same, among the tools of its pane in their order
+// (record 0161); that of several keeps Go through these N….
 // And the going-through has the box Search by title where no number is
 // found, never ticked when it opens.
 //
@@ -178,6 +179,11 @@ try {
   await app.waitGone('dialog', 3000);
 
   // ---- the menus ----
+  await app.click(`[data-file-list] [data-hash="${scan.hash}"]`);
+  await app.waitFor(`.file-pane[data-file="${scan.hash}"] [data-actions]`, 5000);
+  const ofPane = await app.exec(
+    `return Array.from(document.querySelectorAll('.file-pane [data-actions] [data-action]')).map((e) => e.textContent.trim())`,
+  );
   await app.rightClick(`[data-file-list] [data-hash="${scan.hash}"]`);
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
@@ -186,6 +192,13 @@ try {
     'the menu of one file has Find its reference… just before Assign to a reference…',
     ofOne.indexOf('Find its reference…') >= 0 && ofOne.indexOf('Find its reference…') + 1 === ofOne.indexOf('Assign to a reference…'),
     ofOne.join(' | '),
+  );
+  // One list of tools (record 0161): the menu is the pane's tools, in their order, with the references' two.
+  const menuTools = ofOne.filter((m) => m !== 'Find its reference…' && m !== 'Assign to a reference…');
+  check(
+    'and the tools of its pane, the same and in the same order',
+    ofPane.length > 0 && ofPane.length === menuTools.length && ofPane.every((label, i) => menuTools[i].startsWith(label)),
+    `${ofPane.join(' | ')} against ${menuTools.join(' | ')}`,
   );
   await app.press('Escape');
   await app.waitGone('[role="menu"]', 3000).catch(() => {});

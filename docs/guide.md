@@ -1221,8 +1221,10 @@ In a project, **Insert** › **Image** or **Ctrl+Shift+P** opens the images in
 the document pane (see *The document pane*). **Used** lists the images the
 figures of the project show, wherever they stand in it; **All** lists every
 image of the library. New ones are added there with the **+**, from a file,
-or dropped on the list, and go into the folder **Images** of the library;
-they are then shown under **All**, the new image chosen. Drag one
+or dropped on the list, and go into the library at the top of its files, in
+no folder, found under **Images** in Files; they are then shown under
+**All**, the new image chosen. An image pasted into a text, dropped on it or
+in a document brought in goes there too, and its project says it uses it. Drag one
 into a text, onto an element of the diagram or onto a part of the text to
 make a figure of it there; **Open…** in the menu of a row shows it among the
 files.
@@ -1246,7 +1248,7 @@ removed from the library leaves the figures made with it without an image;
 before it goes you are told in how many projects it is a figure.
 
 Earlier versions kept images in a store of their own. They are taken into the
-library once, at the start, into the folder **Images**, with their names and
+library once, at the start, at the top of its files, with their names and
 what they show; what was once said of them as a caption, and the notes on
 them, are not taken. The old store is left beside the library as
 `pictures.old-` with the date, to be removed by hand.
@@ -1568,6 +1570,15 @@ the library when it is taken in, and Glaukopis does not depend on where it
 came from. A file that is a program or a script is kept as any other, and
 is not opened from Glaukopis, which starts no programs.
 
+**Types of files.** Under **All files**, at the left, stand **Images**,
+**PDFs**, **Documents** and **Other files**, each with how many. Each shows
+every file of its type, wherever it lies, the folder of each said in the
+list. They are no folders: they are not renamed, moved or deleted, and nothing
+is put in them; a file is in one by what it is. Glaukopis makes no folder of
+its own: a file taken in with no folder said, an image put into a text among
+them, lies at the top, in no folder, until you move it. A folder named
+*Images* or *Bilder* from before is yours, as any other.
+
 **Folders.** The files stand in folders of their own, which may lie in
 folders, in the tree at the left. **New folder** makes one; a folder is
 renamed with F2 or from its menu, and moved by dragging it onto another, or
@@ -1608,34 +1619,64 @@ folder comes with the folders in it, as they were on your disk. A file the
 library has already, under any name, is not taken twice: you are told it is
 there, and it stays where it was.
 
-**Reading a file there.** A double-click or **Enter** on a PDF or an image,
-**Read** in its pane or its menu, or a press on its picture in the pane,
-shows the file large in the place of the list, with the bar of a file in a
+**Viewing a file.** A double-click or **Enter** on a PDF or an image,
+**View** in its pane or its menu, or a press on its picture in the pane,
+shows the file large in the place of its pane, at the right, with the bar of a file in a
 view: its pages, the field to go to a page, the zoom, **Print…**, and the
-text of the pages to be selected and copied. The pane of the file stays beside it, so
-that a reference is made or given with the title page in view. Nothing of
-your projects is touched, and where you read to is not kept. **Back to the
-files**, at its head, or **Escape**, brings the list back at the file.
+text of the pages to be selected and copied. The list stays beside it: press
+another file in it, or go down the list with the arrow keys, and that file is
+shown in its turn, so that a folder is looked through file by file. The side
+is as wide as you last made it while a file was shown, and keeps the width of
+the pane apart. Nothing of your projects is touched, and where you read to is
+not kept. **Back to the details**, at its head, or **Escape**, brings the pane
+of the file back.
 
-**What a file is for.** The pane at the right names the file selected by
-its reference, *Lord 1960*, with the title under it, or by its own name
-where it has none. It shows the file small, an image as it is and a PDF by
-its first page; a press on it reads the file (see *Reading a file there*).
-Under it, in **About the file**, is what is known of the file: its own
-name, where it is changed, its folder, where it came from and when,
-its size, and the references it belongs to. Of an image it says how large it
-is in pixels, what it shows, in words that can be written there, and the
-projects in which it is a figure, each a link. A copy says what it was **made
-from**: the image it was edited from, made smaller from, or made from to be a
-figure; and a file from which copies were made lists them, under **Copies made
-from it**. Each is a link. Below are what can be done with a file of its kind:
+**What a file is for.** The pane at the right shows the file selected, from
+the top down:
 
-| Kind | What can be done |
+- its **name**, large; two presses on it, or **F2**, rename it, **Enter**
+  keeps the new name and **Escape** gives it up;
+- the file small, an image as it is and a PDF by its first page; a press on
+  it shows the file (see *Viewing a file*);
+- of an image, its **Description**: what it shows, in words, for those who
+  cannot see it, the same wherever it is a figure;
+- what can be done with it, in rows, a line between the groups (below);
+- **Used in**: the projects in which it is a figure, and those that have it
+  in their tabs, each a link;
+- **References**: the references it belongs to, with **Find its
+  reference…** and **Assign to a reference…** (see *Files and references*);
+- **File details**: its **File type**, its **File size**, of an image its
+  **Resolution** in pixels, of a PDF its **Pages**, when it was **Added**,
+  where it **Came from**, what a copy was **Made from** (the image it was
+  edited from, made smaller from, or made from to be a figure), and the
+  **Copies made from it**. Each file is a link.
+
+The folder a file is in is not said: it is the folder chosen at the left.
+What can be done with a file stands in its pane and in its menu in the list,
+the same and in the same order:
+
+| Group | What can be done |
 | --- | --- |
-| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Make smaller…**; **Make a copy without…**; **Pages to Snippets…**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
-| Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Copy**; **Print…**; **Read the text…**, to copy or make an element of; **Without its details** |
-| Document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text) | **Open in another program**; **Copy**; **Bring in as elements…** |
-| Anything else | **Open in another program**, the one your system has for it; **Copy** |
+| Looking at it | **View** (a PDF or an image); **Open in another program**; **Open with…**; **Show in the file manager** |
+| Out of the library | **Add to a project's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
+| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Make a copy without…**, **Pages to Snippets…**; of an image, **Import the text as a map…**, **Without its details**; of a document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
+| The file itself | **Rename**; **Name by the reference** (a file of a reference); **Move…**; **Remove** |
+
+The menu has **Find its reference…** and **Assign to a reference…** too,
+before the file itself.
+
+**Import the text as a map…** reads the text of a PDF or of an image, as
+text read from a scan is (see *Text in scans and images*), into a project
+you choose, or a new one named after the file: an image is read as a PDF of
+one page.
+
+**Open with…** asks which program to open the file in. On Linux and Windows
+the system asks in its own window, which opens the file and keeps your
+choice as the system keeps it. On macOS, and where the system has no such
+window, you choose the program itself, an application on macOS, and
+Glaukopis remembers it for files of that type on this computer: **Open in
+another program** then names it, *Open in GIMP*, and **Open with…** offers
+**Another program…**, or **The system’s own program** again.
 
 **Without its details** keeps a copy of an image that shows the same and says
 nothing of itself: not where and when a photograph was taken, nor with what,
@@ -1755,8 +1796,8 @@ menu of several files chosen adds the PDFs and images among them together.
 image prints as it is.
 
 **Named by the reference.** Files come with names that say nothing, from a
-scanner or from the archives of articles. **Name by the reference**, beside
-the file's name in **About the file**, names it as export would: the people,
+scanner or from the archives of articles. **Name by the reference**, among
+the tools of a file of a reference, names it as export would: the people,
 the year and the title, as in *Nagy 1979 - The Best of the Achaeans.pdf*,
 its ending kept. **Name by their references**, in the menu of the files
 chosen, names them all; a file of no reference keeps its name, and the
@@ -1796,7 +1837,8 @@ files attached from your disk, by **Attach** or by dropping them on the
 pane, are asked about first where there are several. The *×* beside a file
 in the pane of a reference takes it from that reference, and **Remove all N
 from this reference** takes them all, with one question. **Unassigned
-only**, under the filter button, shows the files that belong to none.
+only**, under the filter button, shows the files that belong to none; **Type**
+there keeps one type of file within the folder in view.
 
 **A file of a reference, shown.** A PDF or an image in the pane of a
 reference on the Library page is shown by a press on its name: it is read in
@@ -1862,9 +1904,11 @@ another reference manager can read the whole.
 #### A file out of Glaukopis
 
 Wherever a file or a picture is seen in Glaukopis, the right button on it
-offers three things:
+offers four things:
 
-- **Open in another program**: the one your system has for it.
+- **Open in another program**: the one your system has for it, or the one
+  you chose for files of its type (see *Open with…*, above).
+- **Open with…**: the program asked for (see above).
 - **Copy**: the file goes on the clipboard as a file manager copies a file,
   and a picture as a picture too. Paste it in a file manager, and the file
   is there under its own name; paste it in a program for pictures, a word
@@ -2071,11 +2115,16 @@ of where it came from.
   file as its source. Any other file goes to Files, and a message says so,
   with **Show**.
 
-The pictures of snippets are kept with the library's files but are not among
-them: the lists of the library do not show a picture that only a snippet
-holds, and a picture a snippet holds stays for the snippet though the library
-removes it. It leaves the computer's store once no snippet holds it and the
-library does not list it.
+The pictures and files of snippets are kept with the library's files, and
+are shown among them in Files, at the top, in no folder, under the row of
+their type, with **Snippets** under **Used in**. One that only a snippet holds
+is none of the library's own: it leaves the computer's store once no snippet
+holds it, so that the pages of a PDF made a stack and given up do not stay
+behind. **Remove** does not take it away, and says so. Put in a folder, given
+to a reference or used in a project, it is the library's, and stays. **Files
+of Snippets**, under the filter button in Files, shows them with the others,
+leaves them out, or shows only them; they are not counted among the files of
+no reference.
 
 ### Starting texts
 
@@ -2713,7 +2762,7 @@ chevron, comes in that view. **The project's tabs**, in the menu of Split
 view, opens the tabs as they were, without adding a file.
 
 A file read only to make its reference is read in the library itself: see
-*Reading a file there*, under *The files of the library*.
+*Viewing a file*, under *The files of the library*.
 
 ### Whose tabs
 
@@ -3311,7 +3360,7 @@ What becomes of what is in the document:
 
 - **Notes** become notes. A note on a heading stands at the beginning of the
   text under it.
-- **Images** are taken into the library, in the folder **Images**, and stand
+- **Images** are taken into the library, at the top of its files, and stand
   in the text as figures, with what is said of them. Those that a Word or OpenDocument file
   holds are called after the document. An image that is to be fetched from
   the network is left out: nothing is fetched.

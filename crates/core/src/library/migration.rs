@@ -11,8 +11,8 @@
 //! and before that, each project kept its own in `projects/<id>/files/`.
 //! Both are taken into the library's store under the hashes they had, so
 //! that every figure finds its image as it did: recorded with their names,
-//! the time they were taken in, their size and what they show, in a folder
-//! of their own. What was said of them as a caption, and the notes on them,
+//! the time they were taken in, their size and what they show, at the top
+//! of the files, since Glaukopis makes no folder (record 0162). What was said of them as a caption, and the notes on them,
 //! are not taken: a caption is the document's, and notes belong to works.
 //! The old store is then set aside under another name, never deleted here.
 
@@ -64,7 +64,7 @@ pub fn has_pictures(pictures_dir: &Path) -> bool {
 impl Library {
     /// Takes the images of the store of pictures at `pictures_dir`, and of
     /// the directories where projects once kept their own, into the library,
-    /// in the folder *Images* (made where there is at least one to take);
+    /// at the top of the files, in no folder;
     /// then sets the store aside as `pictures.old-<date>` beside it, and
     /// takes away from the projects' directories what was taken. An image
     /// whose file is missing, or does not hold what its name says, is said
@@ -108,7 +108,6 @@ impl Library {
             }
         }
 
-        let mut folder: Option<String> = None;
         let mut taken = Vec::new();
         for (path, old) in found {
             let shown =
@@ -141,19 +140,11 @@ impl Library {
                     continue;
                 }
             };
-            let at = match &folder {
-                Some(id) => id.clone(),
-                None => {
-                    let id = self.files.folder_named(&tr!("core-library-images-folder"), None)?.id;
-                    folder = Some(id.clone());
-                    id
-                }
-            };
             self.files.insert(FileRecord {
                 hash: old.hash.clone(),
                 path: stored,
                 name: shown,
-                folder: Some(at),
+                folder: None,
                 origin: None,
                 added: if old.added.is_empty() { now() } else { old.added },
                 width,
@@ -273,8 +264,8 @@ mod tests {
         assert_eq!(vase.name, "The vase.png");
         assert_eq!((vase.width, vase.height, vase.alt.as_str()), (Some(4), Some(3), "A vase with a lid"));
         assert_eq!(vase.added, "2026-09-30T10:00:00Z");
-        let images = lib.files.folder(vase.folder.as_deref().unwrap()).unwrap();
-        assert_eq!((images.name.as_str(), images.parent.as_deref()), ("Images", None));
+        assert_eq!(vase.folder, None, "at the top: Glaukopis makes no folder");
+        assert!(lib.files.folders().is_empty());
         assert!(lib.attachment_path(&vase.path).unwrap().is_file());
         // The one the library had keeps its place and name.
         let circle = lib.file_view(&svg).unwrap();

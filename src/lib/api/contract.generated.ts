@@ -705,6 +705,7 @@ export const filesListing: files.FilesListing = {
         }
       ],
       "size": 8,
+      "snippets": null,
       "width": null
     },
     {
@@ -729,6 +730,7 @@ export const filesListing: files.FilesListing = {
       "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
       "references": [],
       "size": 70,
+      "snippets": null,
       "width": 1
     }
   ],
@@ -758,6 +760,7 @@ export const takenIn: files.TakenIn = {
       "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
       "references": [],
       "size": 70,
+      "snippets": null,
       "width": 1
     }
   ],
@@ -7134,6 +7137,7 @@ export const notebookFile: notebook.NotebookFile = {
     "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
     "references": [],
     "size": 70,
+    "snippets": null,
     "width": 1
   },
   "pixels": {
@@ -7159,6 +7163,7 @@ export const notebookFile: notebook.NotebookFile = {
     "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
     "references": [],
     "size": 70,
+    "snippets": null,
     "width": 1
   },
   "taken": "2026-01-01T00:00:00Z",
@@ -7185,6 +7190,7 @@ export const takenFiles: notebook.TakenFiles = {
         "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
         "references": [],
         "size": 70,
+        "snippets": null,
         "width": 1
       },
       "pixels": null,
@@ -7226,6 +7232,7 @@ export const pdfPages: notebook.PdfPages = {
           "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
           "references": [],
           "size": 70,
+          "snippets": null,
           "width": 1
         },
         "pixels": null,
@@ -7245,6 +7252,7 @@ export const pdfPages: notebook.PdfPages = {
           "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
           "references": [],
           "size": 70,
+          "snippets": null,
           "width": 1
         },
         "taken": null,
@@ -7274,6 +7282,7 @@ export const pdfPages: notebook.PdfPages = {
           "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
           "references": [],
           "size": 70,
+          "snippets": null,
           "width": 1
         },
         "pixels": null,
@@ -7318,6 +7327,7 @@ export const inboxItems: notebook.InboxItem[] = [
         "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
         "references": [],
         "size": 70,
+        "snippets": null,
         "width": 1
       },
       "pixels": null,
@@ -7337,6 +7347,7 @@ export const inboxItems: notebook.InboxItem[] = [
         "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
         "references": [],
         "size": 70,
+        "snippets": null,
         "width": 1
       },
       "taken": null,
@@ -7416,6 +7427,7 @@ export const inboxItems: notebook.InboxItem[] = [
             "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
             "references": [],
             "size": 70,
+            "snippets": null,
             "width": 1
           },
           "pixels": null,
@@ -7435,6 +7447,7 @@ export const inboxItems: notebook.InboxItem[] = [
             "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
             "references": [],
             "size": 70,
+            "snippets": null,
             "width": 1
           },
           "taken": null,
@@ -7502,6 +7515,7 @@ export const inboxItems: notebook.InboxItem[] = [
           "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
           "references": [],
           "size": 70,
+          "snippets": null,
           "width": 1
         },
         "pixels": null,
@@ -7521,6 +7535,7 @@ export const inboxItems: notebook.InboxItem[] = [
           "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
           "references": [],
           "size": 70,
+          "snippets": null,
           "width": 1
         },
         "taken": null,
@@ -7563,6 +7578,7 @@ export const inboxItems: notebook.InboxItem[] = [
           "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
           "references": [],
           "size": 70,
+          "snippets": null,
           "width": 1
         },
         "pixels": null,
@@ -7582,6 +7598,7 @@ export const inboxItems: notebook.InboxItem[] = [
           "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
           "references": [],
           "size": 70,
+          "snippets": null,
           "width": 1
         },
         "taken": "2026-01-01T00:00:00Z",
@@ -7755,6 +7772,7 @@ export const readNotes: notebook.ReadNotes = {
             "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
             "references": [],
             "size": 70,
+            "snippets": null,
             "width": 1
           },
           "pixels": {
@@ -7777,6 +7795,7 @@ export const readNotes: notebook.ReadNotes = {
             "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
             "references": [],
             "size": 70,
+            "snippets": null,
             "width": 1
           },
           "taken": null,
@@ -7800,6 +7819,7 @@ export const readNotes: notebook.ReadNotes = {
             "path": "attachments/4f/4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5/plate.png",
             "references": [],
             "size": 70,
+            "snippets": null,
             "width": 1
           },
           "pixels": null,
@@ -8407,6 +8427,7 @@ export const madeBook: ocr.MadeBook = {
       }
     ],
     "size": 8,
+    "snippets": null,
     "width": null
   },
   "leftOut": 1,
@@ -8789,6 +8810,7 @@ export const namedFiles: files.NamedFiles = {
         }
       ],
       "size": 8,
+      "snippets": null,
       "width": null
     }
   ],
@@ -8867,6 +8889,7 @@ export const imageSplits: splitting.ImageSplit[] = [
           }
         ],
         "size": 8,
+        "snippets": null,
         "width": null
       },
       {
@@ -8903,6 +8926,7 @@ export const imageSplits: splitting.ImageSplit[] = [
           }
         ],
         "size": 8,
+        "snippets": null,
         "width": null
       }
     ],
@@ -8946,6 +8970,7 @@ export const imageSplits: splitting.ImageSplit[] = [
         }
       ],
       "size": 8,
+      "snippets": null,
       "width": null
     }
   },
@@ -8992,6 +9017,7 @@ export const imageEdits: splitting.ImageEdited[] = [
         }
       ],
       "size": 8,
+      "snippets": null,
       "width": null
     },
     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -9043,6 +9069,7 @@ export const editSplit: files.FileView[] = [
       }
     ],
     "size": 8,
+    "snippets": null,
     "width": null
   },
   {
@@ -9079,6 +9106,7 @@ export const editSplit: files.FileView[] = [
       }
     ],
     "size": 8,
+    "snippets": null,
     "width": null
   }
 ];
@@ -9127,6 +9155,7 @@ export const madeSmaller: files.MadeSmaller = {
       }
     ],
     "size": 8,
+    "snippets": null,
     "width": null
   },
   "images": 120,
@@ -9221,6 +9250,7 @@ export const copiedWithout: files.CopiedWithout = {
       }
     ],
     "size": 8,
+    "snippets": null,
     "width": null
   },
   "new": true
@@ -9288,6 +9318,7 @@ export const madeSmallerMany: files.FileEach<files.MadeSmaller>[] = [
           }
         ],
         "size": 8,
+        "snippets": null,
         "width": null
       },
       "images": 120,
@@ -9408,6 +9439,7 @@ export const copiedWithoutMany: files.FileEach<files.CopiedWithout>[] = [
           }
         ],
         "size": 8,
+        "snippets": null,
         "width": null
       },
       "new": true

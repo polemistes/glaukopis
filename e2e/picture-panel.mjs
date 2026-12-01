@@ -260,8 +260,9 @@ try {
   await drop([join(desk, 'A wide frieze.png')], panel.x, panel.y);
   await until('the image to be taken in', async () => (await rows()).includes('A wide frieze.png'), 10000);
   const frieze = called('A wide frieze.png');
-  const images = record().folders.find((f) => f.name === 'Images');
-  check('images dropped on the panel are taken into the folder Images', !!frieze && frieze.folder === images?.id, JSON.stringify(frieze ?? {}));
+  // At the top of the files, in no folder: Glaukopis makes none (record 0162).
+  check('images dropped on the panel are taken in at the top of the files', !!frieze && !frieze.folder, JSON.stringify(frieze ?? {}));
+  check('and no folder Images is made for them', !record().folders.some((f) => f.name === 'Images'), JSON.stringify(record().folders));
 
   // ---- put into the text from the menu ----
   await app.click('.text-view .section .body .ProseMirror p');

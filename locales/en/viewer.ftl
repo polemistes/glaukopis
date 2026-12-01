@@ -12,7 +12,7 @@ viewer-zoom-percent = { $percent }%
 viewer-not-drawn = This page could not be drawn: { $why }
 viewer-not-found = The file is no longer in the library.
 viewer-locked = The file asks for a password, and cannot be shown.
-viewer-not-shown = This kind of file cannot be shown here: open it in another program.
+viewer-not-shown = This type of file cannot be shown here: open it in another program.
 viewer-loading = Opening the file…
 # The zoom of an image, fitted: all of it seen, however small that makes it.
 viewer-fit-image = The whole image in the view

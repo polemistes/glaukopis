@@ -2,8 +2,9 @@
   /**
    * The files of the library, in the library's place: the folders at the
    * left, the files of the folder in view in the middle, the file selected
-   * at the right. Files are taken in from the head, or dropped here; any
-   * kind is taken, and what can be done with one depends on its kind.
+   * at the right, its details or the file itself viewed (record 0161).
+   * Files are taken in from the head, or dropped here; any type is taken,
+   * and what can be done with one depends on its type (`tools.ts`).
    */
   import { open } from '@tauri-apps/plugin-dialog';
   import { onMount, tick, untrack } from 'svelte';
@@ -17,10 +18,8 @@
   import FolderInput from '@lucide/svelte/icons/folder-input';
   import FolderPlus from '@lucide/svelte/icons/folder-plus';
   import FolderUp from '@lucide/svelte/icons/folder-up';
-  import Link from '@lucide/svelte/icons/link';
   import ListChecks from '@lucide/svelte/icons/list-checks';
   import ListFilter from '@lucide/svelte/icons/list-filter';
-  import Printer from '@lucide/svelte/icons/printer';
   import Search from '@lucide/svelte/icons/search';
   import Tag from '@lucide/svelte/icons/tag';
   import SearchX from '@lucide/svelte/icons/search-x';
@@ -28,13 +27,12 @@
   import Undo2 from '@lucide/svelte/icons/undo-2';
   import X from '@lucide/svelte/icons/x';
   import type { FileKind, FileView } from '$lib/api/files';
-  import { attachmentOpen } from '$lib/api/library';
   import { outwardItems, outwardOf } from './outward';
-  import { smallerItems } from './smaller.svelte';
-  import { copyWithoutItems } from './copy-without.svelte';
+  import { openStored } from './open-with.svelte';
   import { smallerManyItems } from './smaller-many.svelte';
   import { copyManyItems } from './copy-many.svelte';
-  import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
+  import PdfMapDialog from '$lib/ocr/PdfMapDialog.svelte';
+  import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
   import { fileFacts, type FileFacts } from '$lib/api/viewer';
   import { printFile } from '$lib/print/file';
   import PrintRangeDialog from '$lib/viewer/PrintRangeDialog.svelte';
@@ -65,7 +63,6 @@
   import ExportDialog from './ExportDialog.svelte';
   import { sortFiles, type FileSortKey } from './order';
   import PanelRight from '@lucide/svelte/icons/panel-right';
-  import BookOpen from '@lucide/svelte/icons/book-open';
   import FileReader from './FileReader.svelte';
   import { anyProject, tabsItems } from '$lib/viewer/show';
   import {
@@ -74,15 +71,18 @@
     fileMatches,
     files,
     filesUi,
-    findReference,
+    heldAlone,
+    passesSnippets,
     goThrough,
     moveFiles,
     nameByReference,
     removeFiles,
+    storedOf,
     takeIn,
     unassignedIn,
     undoLast,
   } from './store.svelte';
+  import { fileTools, toolMenu, viewable, type ToolsHost } from './tools';
 
   type SortKey = FileSortKey;
 
@@ -106,19 +106,40 @@
   let choosing = $state<FileView | null>(null);
 
   const route = $derived(router.route.view === 'files' ? router.route : { view: 'files' as const });
-  const folderId = $derived(route.folder && files.folder(route.folder) ? route.folder : null);
+  /** The type of files in view, a row over the folders (record 0162), where one is chosen. */
+  const typeShown = $derived(route.type ?? null);
+  const folderId = $derived(
+    !typeShown && route.folder && files.folder(route.folder) ? route.folder : null,
+  );
   const folder = $derived(files.folder(folderId));
+  /** What is in view, by name: the folder, the type, or all the files. */
+  const placeName = $derived(
+    folder?.name ?? (typeShown ? t(`files-filter-${typeShown}`) : t('files-all')),
+  );
   /** The files of the folder in view and under it, or of all, that belong to no reference. */
-  const unassignedHere = $derived(unassignedIn(folderId));
+  const unassignedHere = $derived(
+    typeShown
+      ? unassignedIn(null).filter((h) => files.get(h)?.kind === typeShown)
+      : unassignedIn(folderId),
+  );
 
   // Whether the search goes over all the files: a word typed changes what is
   // shown, not the files it is chosen from.
   const searchingAll = $derived(!!filesUi.query.trim() && filesUi.searchAll);
-  // All the files are all of them; a folder has its own, and those under it where they are included.
+  // All the files are all of them; a type has all of its type, wherever they
+  // lie; a folder has its own, and those under it where they are included.
   const scoped = $derived(
-    searchingAll || folderId === null ? files.files : files.inFolder(folderId, below),
+    searchingAll || (folderId === null && !typeShown)
+      ? files.files
+      : typeShown
+        ? files.files.filter((f) => f.kind === typeShown)
+        : files.inFolder(folderId, below),
   );
-  const filters = $derived((filesUi.kind !== 'all' ? 1 : 0) + (filesUi.unassignedOnly ? 1 : 0));
+  const filters = $derived(
+    (filesUi.kind !== 'all' ? 1 : 0) +
+      (filesUi.unassignedOnly ? 1 : 0) +
+      (filesUi.snippets !== 'shown' ? 1 : 0),
+  );
   // Sorted when the files or the order change; what is searched for is
   // filtered out of that, in the same order, with every letter typed.
   const sorted = $derived(sortFiles(scoped, sortKey, descending));
@@ -127,6 +148,7 @@
       (f) =>
         (filesUi.kind === 'all' || f.kind === filesUi.kind) &&
         (!filesUi.unassignedOnly || !f.references.length) &&
+        passesSnippets(f, filesUi.snippets) &&
         fileMatches(f, filesUi.query),
     ),
   );
@@ -142,15 +164,19 @@
     });
   });
 
-  /** The projects in which each file is a figure, by name: as each project was last saved. */
+  /**
+   * Where each file is used, by name: Snippets, where it holds it (record
+   * 0162), and the projects in which it is a figure, as each was last saved.
+   */
   const figureUse = $derived.by(() => {
     const by = new Map<string, string[]>();
-    for (const p of projects.list)
-      for (const hash of p.pictures ?? []) {
-        const names = by.get(hash) ?? [];
-        names.push(p.name);
-        by.set(hash, names);
-      }
+    const add = (hash: string, name: string) => {
+      const names = by.get(hash) ?? [];
+      names.push(name);
+      by.set(hash, names);
+    };
+    for (const f of files.files) if (f.snippets) add(f.hash, t('notebook-title'));
+    for (const p of projects.list) for (const hash of p.pictures ?? []) add(hash, p.name);
     return by;
   });
 
@@ -182,7 +208,12 @@
     applied = file;
     untrack(() => {
       if (file !== route.file)
-        router.replace({ view: 'files', folder: folderId ?? undefined, file });
+        router.replace({
+          view: 'files',
+          folder: folderId ?? undefined,
+          type: typeShown ?? undefined,
+          file,
+        });
     });
   });
 
@@ -193,32 +224,57 @@
     if (present.length !== selection.length) selection = present;
   });
 
-  // ---- a file read here (ADR 0073) ----
+  // ---- a file viewed on the side of the details (record 0161) ----
 
-  /** The file read in the place of the list: nothing of the window is touched. */
-  let reading = $state<string | null>(null);
-
-  function read(hash: string) {
-    selection = [hash];
-    reading = hash;
-  }
-
-  /** Back to the list, where it was, the file read still selected. */
-  function stopReading() {
-    const was = reading;
-    reading = null;
-    void tick().then(() => {
-      if (was) list?.scrollTo(was);
-      document.querySelector<HTMLElement>('[data-file-list]')?.focus();
-    });
-  }
-
-  // Another folder, or another search, ends the reading. It depends on those alone.
-  $effect(() => {
-    void folderId;
-    void filesUi.query;
-    untrack(() => (reading = null));
+  /**
+   * Whether the file selected is viewed in the place of its details: the
+   * list stays, and another file pressed in it is viewed in its turn.
+   * Nothing of the window is touched.
+   */
+  let viewing = $state(false);
+  /** The file viewed, where one is: a PDF or an image selected alone. */
+  const viewed = $derived.by(() => {
+    const file = viewing && single ? files.get(single) : undefined;
+    return file && viewable(file) ? file.hash : null;
   });
+
+  function view(hash: string) {
+    selection = [hash];
+    viewing = true;
+  }
+
+  /** Back to the details of the file viewed, the list where it was. */
+  function stopViewing() {
+    viewing = false;
+    void tick().then(() => document.querySelector<HTMLElement>('[data-file-list]')?.focus());
+  }
+
+  // No file selected alone, as in another folder, ends the viewing.
+  $effect(() => {
+    if (!single) untrack(() => (viewing = false));
+  });
+
+  // ---- what the tools of a file ask of the view (`tools.ts`) ----
+
+  /** The pane of the file selected, which renames it at its head. */
+  let pane = $state<{ rename: () => Promise<void> }>();
+  /** A dialog of the tools over the view, for one file. */
+  let dialog = $state<{ kind: 'searchable' | 'map'; hash: string } | null>(null);
+
+  const host: ToolsHost = {
+    view,
+    print: (hash) => void printOne(hash),
+    rename: (hash) => {
+      selection = [hash];
+      viewing = false;
+      void tick().then(() => pane?.rename());
+    },
+    folders: (hashes) => folderItems(hashes),
+    assign: (file) => (choosing = file),
+    dialog: (kind, file) => (dialog = { kind, hash: file.hash }),
+    replaced: (hash) => (selection = [hash]),
+    removed: () => (selection = []),
+  };
 
   function selectFolder(id: string | null) {
     // The route of the folder names no file; it comes when the window says the place has changed.
@@ -226,6 +282,14 @@
     applied = undefined;
     selection = [];
     router.go({ view: 'files', folder: id ?? undefined });
+  }
+
+  /** Shows every file of a type, wherever it lies (record 0162). */
+  function selectType(type: FileKind) {
+    named = undefined;
+    applied = undefined;
+    selection = [];
+    router.go({ view: 'files', type });
   }
 
   async function addFiles() {
@@ -270,19 +334,19 @@
   }
 
   /**
-   * What can be done with the files chosen in the list, in its menu.
+   * What can be done with the files chosen in the list, in its menu: for
+   * one, the tools of its pane (`tools.ts`); for several, what is done to
+   * them together.
    */
   function fileItems(chosen: FileView[]): MenuItem[] {
-    const one = chosen.length === 1 ? chosen[0] : null;
+    if (chosen.length === 1) return toolMenu(fileTools(chosen[0], host));
     const hashes = chosen.map((f) => f.hash);
-    // One file has its reference found as one file (record 0156); several are gone through.
-    const goingThrough: MenuItem = one
-      ? { label: t('files-find'), icon: ListChecks, action: () => findReference(one.hash) }
-      : {
-          label: t('files-go-through-chosen', { count: chosen.length }),
-          icon: ListChecks,
-          action: () => goThrough(hashes),
-        };
+    // Several are gone through, each to its own reference.
+    const goingThrough: MenuItem = {
+      label: t('files-go-through-chosen', { count: chosen.length }),
+      icon: ListChecks,
+      action: () => goThrough(hashes),
+    };
     const moving: MenuItem = {
       kind: 'submenu',
       label: t('files-move-to'),
@@ -290,7 +354,7 @@
       items: folderItems(hashes),
     };
     const exporting: MenuItem = {
-      label: one ? t('files-export') : t('files-export-chosen', { count: chosen.length }),
+      label: t('files-export-chosen', { count: chosen.length }),
       icon: FolderOutput,
       action: () => void exportFiles({ kind: 'files', hashes }, hashes.length),
     };
@@ -304,7 +368,7 @@
       items: tabsItems(readable.map((f) => f.hash)),
     };
     const naming: MenuItem = {
-      label: one ? t('files-name-by-reference') : t('files-name-by-references'),
+      label: t('files-name-by-references'),
       icon: Tag,
       disabled: !chosen.some((f) => f.references.length),
       action: () => void nameByReference(hashes),
@@ -321,58 +385,16 @@
     ];
     // Several files are gone through, each to its own reference: none is
     // given to one reference with the others in one step.
-    if (!one)
-      return [
-        goingThrough,
-        naming,
-        ...(readable.length ? [toTabs] : []),
-        moving,
-        exporting,
-        ...outwardItems(outwardOf(chosen.filter((f) => f.exists))),
-        // The PDFs among them made smaller, or copied, together (record 0158).
-        ...smallerManyItems(chosen),
-        ...copyManyItems(chosen),
-        ...removing,
-      ];
     return [
-      ...(one.exists
-        ? [
-            ...(one.kind === 'pdf' || one.kind === 'picture'
-              ? [
-                  {
-                    label: t('files-read'),
-                    icon: BookOpen,
-                    action: () => read(one.hash),
-                  } as MenuItem,
-                  toTabs,
-                ]
-              : []),
-            ...outwardItems(outwardOf([one])),
-            ...smallerItems(outwardOf([one])),
-            ...copyWithoutItems(outwardOf([one])),
-            ...pagesItems(outwardOf([one])),
-            ...(one.kind === 'pdf' || one.kind === 'picture'
-              ? [
-                  {
-                    label: t('viewer-print'),
-                    icon: Printer,
-                    action: () => void printOne(one.hash),
-                  } as MenuItem,
-                ]
-              : []),
-            { kind: 'separator' } as MenuItem,
-          ]
-        : []),
       goingThrough,
-      {
-        label: t('files-assign'),
-        icon: Link,
-        disabled: !library.entries.length,
-        action: () => (choosing = one),
-      },
       naming,
+      ...(readable.length ? [toTabs] : []),
       moving,
       exporting,
+      ...outwardItems(outwardOf(chosen.filter((f) => f.exists))),
+      // The PDFs among them made smaller, or copied, together (record 0158).
+      ...smallerManyItems(chosen),
+      ...copyManyItems(chosen),
       ...removing,
     ];
   }
@@ -472,6 +494,14 @@
           checked: filesUi.unassignedOnly,
           action: () => (filesUi.unassignedOnly = !filesUi.unassignedOnly),
         },
+        { kind: 'separator' },
+        // What Snippets holds alone (record 0162): the pages of a PDF made a stack are hundreds.
+        { kind: 'heading', label: t('files-filter-snippets') },
+        ...(['shown', 'out', 'only'] as const).map((value): MenuItem => ({
+          label: t(`files-filter-snippets-${value}`),
+          checked: filesUi.snippets === value,
+          action: () => (filesUi.snippets = value),
+        })),
         { kind: 'separator' },
         {
           label: t('files-filter-search-all'),
@@ -576,6 +606,7 @@
   function clearFilters() {
     filesUi.kind = 'all';
     filesUi.unassignedOnly = false;
+    filesUi.snippets = 'shown';
   }
 
   // The keys of the files, while they are shown: see `shell/keys`.
@@ -592,14 +623,20 @@
 <div
   class="files-view"
   style:--side="{columns.side}px"
-  style:--detail="{columns.detail}px"
+  style:--detail="{viewed ? columns.viewer : columns.detail}px"
   use:dropTarget={{
     accepts: ['files'],
     ondrop: (e) => void takeIn(e.payload.data as string[], folderId, true).then(taken),
   }}
 >
   <nav class="side" aria-label={t('files-folders')}>
-    <FolderTree bind:this={tree} selected={folderId} onselect={selectFolder} />
+    <FolderTree
+      bind:this={tree}
+      selected={folderId}
+      onselect={selectFolder}
+      type={typeShown}
+      ontype={selectType}
+    />
   </nav>
   <Divider
     label={t('library-resize-side')}
@@ -608,171 +645,173 @@
   />
 
   <section class="middle" aria-label={t('files-title')}>
-    {#if reading && files.get(reading)}
-      <FileReader hash={reading} onback={stopReading} />
-    {:else}
-      <header>
-        <div class="search">
-          <Search size={15} />
-          <input
-            bind:this={searchField}
-            bind:value={filesUi.query}
-            type="search"
-            placeholder={folder && !filesUi.searchAll
-              ? t('files-search-in', { name: folder.name })
+    <header>
+      <div class="search">
+        <Search size={15} />
+        <input
+          bind:this={searchField}
+          bind:value={filesUi.query}
+          type="search"
+          placeholder={folder && !filesUi.searchAll
+            ? t('files-search-in', { name: folder.name })
+            : typeShown && !filesUi.searchAll
+              ? t('files-search-in', { name: placeName })
               : t('files-search')}
-            aria-label={t('common-search')}
-            spellcheck="false"
-            onkeydown={(e) => {
-              if (e.key === 'Escape' && filesUi.query) {
-                filesUi.query = '';
-                e.stopPropagation();
-              }
-            }}
-          />
-          {#if filesUi.query}
-            <button
-              type="button"
-              class="clear"
-              aria-label={t('files-search-clear')}
-              onclick={() => (filesUi.query = '')}
-            >
-              <X size={13} />
-            </button>
-          {/if}
-        </div>
-        <span class="filter">
-          <IconButton
-            label={filters ? t('files-filters-on', { count: filters }) : t('files-filters')}
-            active={filters > 0}
-            onclick={filterMenu}
-            data-files-filter
-          >
-            <ListFilter size={15} />
-          </IconButton>
-          {#if filters}<span class="badge" aria-hidden="true">{filters}</span>{/if}
-        </span>
-        <IconButton label={t('files-sort')} onclick={sortMenu}><ArrowDownUp size={15} /></IconButton
-        >
-        <IconButton label={t('files-view')} onclick={viewMenu} data-files-view
-          ><LayoutGrid size={15} /></IconButton
-        >
-        <!-- An icon only: the search keeps its room in a narrow head. -->
-        <IconButton
-          label={t('files-go-through-head')}
-          onclick={goThroughHere}
-          disabled={!files.files.length}
-          data-go-through
-        >
-          <ListChecks size={15} />
-        </IconButton>
-        <div class="split">
-          <Button variant="primary" onclick={() => void addFiles()}>
-            {#snippet icon()}<FilePlus size={15} />{/snippet}
-            {t('files-add')}
-          </Button>
+          aria-label={t('common-search')}
+          spellcheck="false"
+          onkeydown={(e) => {
+            if (e.key === 'Escape' && filesUi.query) {
+              filesUi.query = '';
+              e.stopPropagation();
+            }
+          }}
+        />
+        {#if filesUi.query}
           <button
             type="button"
-            class="split-more"
-            aria-label={t('files-more')}
-            data-files-more
-            onclick={(e) => openMenu(e.currentTarget as HTMLElement, headItems(), { align: 'end' })}
+            class="clear"
+            aria-label={t('files-search-clear')}
+            onclick={() => (filesUi.query = '')}
           >
-            <ChevronDown size={14} />
+            <X size={13} />
           </button>
-        </div>
-      </header>
-
-      {#if files.loaded && unassignedHere.length && !filesUi.barHidden.has(folderId)}
-        <UnassignedBar
-          count={unassignedHere.length}
-          ongo={() => goThrough(unassignedHere)}
-          onhide={() => filesUi.barHidden.add(folderId)}
-        />
-      {/if}
-
-      <div class="body">
-        {#if !files.loaded}
-          <div class="centre"><Spinner size={22} /></div>
-        {:else if !files.files.length}
-          <EmptyState icon={FileStack} title={t('files-empty')} text={t('files-empty-text')}>
-            <Button variant="primary" onclick={() => void addFiles()}>{t('files-add')}</Button>
-            <Button onclick={() => void addFolder()}>{t('files-add-folder')}</Button>
-          </EmptyState>
-        {:else if !scoped.length}
-          <EmptyState
-            icon={Folder}
-            title={t('files-folder-empty')}
-            text={t('files-folder-empty-text')}
-          >
-            <Button onclick={() => void addFiles()}>{t('files-add')}</Button>
-          </EmptyState>
-        {:else if !shown.length}
-          <EmptyState
-            icon={filters ? ListFilter : SearchX}
-            title={t('files-nothing-found')}
-            text={filters ? t('files-nothing-passes') : t('files-nothing-found-text')}
-          >
-            {#if filesUi.query}
-              <Button onclick={() => (filesUi.query = '')}>{t('files-search-clear')}</Button>
-            {/if}
-            {#if filters}
-              <Button onclick={clearFilters}>{t('files-filter-clear')}</Button>
-            {/if}
-          </EmptyState>
-        {:else}
-          <FileList
-            bind:this={list}
-            files={shown}
-            bind:selection
-            onopen={(f) => {
-              if (!f.exists) return;
-              // A PDF or an image is read here; another kind is opened in its own program.
-              if (f.kind === 'pdf' || f.kind === 'picture') read(f.hash);
-              else
-                attachmentOpen(f.path).catch((e) => notifyError(t('library-file-open-failed'), e));
-            }}
-            oncontext={(event, chosen) => openContextMenu(event, fileItems(chosen))}
-            ondelete={(chosen) => void removeFiles(chosen)}
-            label={folder?.name ?? t('files-all')}
-            {mode}
-            {size}
-            folders={below || searchingAll || folderId === null}
-            figuresIn={(hash) => figureUse.get(hash) ?? []}
-          />
         {/if}
       </div>
+      <span class="filter">
+        <IconButton
+          label={filters ? t('files-filters-on', { count: filters }) : t('files-filters')}
+          active={filters > 0}
+          onclick={filterMenu}
+          data-files-filter
+        >
+          <ListFilter size={15} />
+        </IconButton>
+        {#if filters}<span class="badge" aria-hidden="true">{filters}</span>{/if}
+      </span>
+      <IconButton label={t('files-sort')} onclick={sortMenu}><ArrowDownUp size={15} /></IconButton>
+      <IconButton label={t('files-view')} onclick={viewMenu} data-files-view
+        ><LayoutGrid size={15} /></IconButton
+      >
+      <!-- An icon only: the search keeps its room in a narrow head. -->
+      <IconButton
+        label={t('files-go-through-head')}
+        onclick={goThroughHere}
+        disabled={!files.files.length}
+        data-go-through
+      >
+        <ListChecks size={15} />
+      </IconButton>
+      <div class="split">
+        <Button variant="primary" onclick={() => void addFiles()}>
+          {#snippet icon()}<FilePlus size={15} />{/snippet}
+          {t('files-add')}
+        </Button>
+        <button
+          type="button"
+          class="split-more"
+          aria-label={t('files-more')}
+          data-files-more
+          onclick={(e) => openMenu(e.currentTarget as HTMLElement, headItems(), { align: 'end' })}
+        >
+          <ChevronDown size={14} />
+        </button>
+      </div>
+    </header>
 
-      {#if files.loaded && files.files.length}
-        <footer data-files-count>
-          {#if selection.length > 1}
-            {t('files-selected-of', { selected: selection.length, count: shown.length })}
-          {:else if shown.length !== files.files.length}
-            {t('files-shown-of', { shown: shown.length, count: files.files.length })}
-          {:else}
-            {t('files-count', { count: files.files.length })}
+    {#if files.loaded && unassignedHere.length && !filesUi.barHidden.has(folderId)}
+      <UnassignedBar
+        count={unassignedHere.length}
+        ongo={() => goThrough(unassignedHere)}
+        onhide={() => filesUi.barHidden.add(folderId)}
+      />
+    {/if}
+
+    <div class="body">
+      {#if !files.loaded}
+        <div class="centre"><Spinner size={22} /></div>
+      {:else if !files.files.length}
+        <EmptyState icon={FileStack} title={t('files-empty')} text={t('files-empty-text')}>
+          <Button variant="primary" onclick={() => void addFiles()}>{t('files-add')}</Button>
+          <Button onclick={() => void addFolder()}>{t('files-add-folder')}</Button>
+        </EmptyState>
+      {:else if !scoped.length && typeShown}
+        <EmptyState icon={FileStack} title={t('files-type-empty')} />
+      {:else if !scoped.length}
+        <EmptyState
+          icon={Folder}
+          title={t('files-folder-empty')}
+          text={t('files-folder-empty-text')}
+        >
+          <Button onclick={() => void addFiles()}>{t('files-add')}</Button>
+        </EmptyState>
+      {:else if !shown.length}
+        <EmptyState
+          icon={filters ? ListFilter : SearchX}
+          title={t('files-nothing-found')}
+          text={filters ? t('files-nothing-passes') : t('files-nothing-found-text')}
+        >
+          {#if filesUi.query}
+            <Button onclick={() => (filesUi.query = '')}>{t('files-search-clear')}</Button>
           {/if}
-        </footer>
+          {#if filters}
+            <Button onclick={clearFilters}>{t('files-filter-clear')}</Button>
+          {/if}
+        </EmptyState>
+      {:else}
+        <FileList
+          bind:this={list}
+          files={shown}
+          bind:selection
+          onopen={(f) => {
+            if (!f.exists) return;
+            // A PDF or an image is viewed beside the list; another type is opened in its program.
+            if (viewable(f)) view(f.hash);
+            else void openStored(f.path);
+          }}
+          oncontext={(event, chosen) => openContextMenu(event, fileItems(chosen))}
+          ondelete={(chosen) => void removeFiles(chosen)}
+          onrename={(f) => host.rename(f.hash)}
+          label={placeName}
+          {mode}
+          {size}
+          folders={below || searchingAll || folderId === null}
+          figuresIn={(hash) => figureUse.get(hash) ?? []}
+        />
       {/if}
+    </div>
+
+    {#if files.loaded && files.files.length}
+      <footer data-files-count>
+        {#if selection.length > 1}
+          {t('files-selected-of', { selected: selection.length, count: shown.length })}
+        {:else if shown.length !== files.files.length}
+          {t('files-shown-of', { shown: shown.length, count: files.files.length })}
+        {:else}
+          {t('files-count', { count: files.files.length })}
+        {/if}
+      </footer>
     {/if}
   </section>
 
-  <Divider
-    label={t('library-resize-detail')}
-    onmove={(dx) => columns.moveDetail(dx)}
-    onreset={() => columns.resetDetail()}
-  />
+  {#if viewed}
+    <Divider
+      label={t('library-resize-detail')}
+      onmove={(dx) => columns.moveViewer(dx)}
+      onreset={() => columns.resetViewer()}
+    />
+  {:else}
+    <Divider
+      label={t('library-resize-detail')}
+      onmove={(dx) => columns.moveDetail(dx)}
+      onreset={() => columns.resetDetail()}
+    />
+  {/if}
   <aside class="detail" aria-label={t('files-file')}>
-    {#if single && files.get(single)}
+    {#if viewed}
+      <FileReader hash={viewed} onback={stopViewing} backLabel={t('files-back-to-details')} />
+    {:else if single && files.get(single)}
       {#key single}
-        <FilePane
-          hash={single}
-          onread={read}
-          onprint={(hash) => void printOne(hash)}
-          onmove={(anchor, f) => openMenu(anchor, folderItems([f.hash]), { align: 'start' })}
-          onremoved={() => (selection = [])}
-          onreplaced={(hash) => (selection = [hash])}
-        />
+        <FilePane bind:this={pane} hash={single} {host} />
       {/key}
     {:else if selection.length > 1}
       {@const chosen = files.files.filter((f) => selection.includes(f.hash))}
@@ -801,7 +840,7 @@
         </Button>
       </EmptyState>
     {:else if files.loaded && files.files.length}
-      {@const here = files.inFolder(folderId, below)}
+      {@const here = scoped}
       <div class="unselected" data-unselected>
         <EmptyState
           icon={FileStack}
@@ -811,9 +850,9 @@
         >
           <p class="tally">
             {t('files-tally', {
-              name: folder?.name ?? t('files-all'),
+              name: placeName,
               count: here.length,
-              unassigned: here.filter((f) => !f.references.length).length,
+              unassigned: here.filter((f) => !f.references.length && !heldAlone(f)).length,
             })}
           </p>
         </EmptyState>
@@ -851,6 +890,22 @@
 
 <!-- A document among the files is brought in as elements from here. -->
 <DocumentHost />
+
+{#if dialog && files.get(dialog.hash)}
+  {@const file = files.get(dialog.hash)!}
+  {#if dialog.kind === 'searchable'}
+    <SearchableDialog
+      file={storedOf(file)}
+      ondone={async (made) => {
+        await Promise.all([files.reload(), file.references.length ? library.reload() : null]);
+        if (made.hash !== file.hash) selection = [made.hash];
+      }}
+      onclose={() => (dialog = null)}
+    />
+  {:else}
+    <PdfMapDialog file={storedOf(file)} onclose={() => (dialog = null)} />
+  {/if}
+{/if}
 
 {#if printAsked}
   <PrintRangeDialog

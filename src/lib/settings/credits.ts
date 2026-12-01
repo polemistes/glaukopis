@@ -87,6 +87,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'Antoni Boucher, The Gtk-rs Project Developers, Tauri Programme within The Commons Conservancy',
       },
       {
+        name: 'zbus',
+        what: 'credits-what-zbus',
+        licence: 'MIT',
+        url: 'https://github.com/z-galaxy/zbus',
+        by: 'Zeeshan Ali Khan',
+      },
+      {
         name: 'Svelte',
         what: 'credits-what-svelte',
         licence: 'MIT',

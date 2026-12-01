@@ -67,7 +67,6 @@ core-library-not-utf8 = { $path } har bokstaver som ikke er i UTF-8, slik et red
 
 # Ett sted for filer (ADR 0070).
 core-library-no-small = denne filtypen vises ikke i liten størrelse
-core-library-images-folder = Bilder
 core-library-picture-missing = «{ $name }» ble ikke tatt inn i biblioteket: filen mangler.
 core-library-picture-not-itself = «{ $name }» ble ikke tatt inn i biblioteket: filen er ikke bildet den var.
 # Bokmerker i en fil (kilder i faner, 2026-10-29).

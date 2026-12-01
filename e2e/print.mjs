@@ -423,7 +423,7 @@ try {
   await app.click(`[data-file-list] [data-hash="${owlHash}"]`);
   await app.waitFor(`.file-pane[data-file="${owlHash}"] [data-action="print"]`, 5000);
   check('the pane of an image has Print…', await app.exists(`.file-pane[data-file="${owlHash}"] [data-action="print"]`));
-  await app.click(`.file-pane[data-file="${owlHash}"] [data-action="read-file"]`);
+  await app.click(`.file-pane[data-file="${owlHash}"] [data-action="view"]`);
   await app.waitFor('[data-reader] [data-viewer-print]', 10000);
   await sleep(1000);
   const readPdf = join(outputDir, 'print-read.pdf');

@@ -102,7 +102,6 @@ files-at-top = Oberste Ebene, in keinem Ordner
 
 files-folders = Ordner
 files-folders-hint = Ordner halten die Dateien in Ordnung: ein Platz für jede Datei. Ein hinzugefügter Ordner behält die Ordner darin.
-files-folder = Ordner
 files-folder-new = Neuer Ordner
 files-folder-new-in = Neuer Ordner in { $name }
 files-folder-new-inside = Neuer Ordner darin
@@ -430,7 +429,6 @@ files-remove-used = { $count ->
 files-copies = Daraus entstandene Kopien
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-read = Lesen
 files-column-people = Personen
 files-column-year = Jahr
 files-column-title = Titel

@@ -3,14 +3,23 @@
  * back and forward work, and so that a place can be opened directly.
  */
 
+import type { FileKind } from '$lib/api/files';
+
 export type MapMode = 'diagram' | 'text' | 'timeline' | 'surface';
+
+/** The types of files, in the order of their rows over the folders (record 0162). */
+export const FILE_TYPES: readonly FileKind[] = ['picture', 'pdf', 'document', 'other'];
 
 export type Route =
   /** The start screen, while no project is open (ADR 0063). */
   | { view: 'home' }
   | { view: 'library'; collection?: string; entry?: string }
-  /** The files of the library, in the library's place: the folder in view, and the file selected. */
-  | { view: 'files'; folder?: string; file?: string }
+  /**
+   * The files of the library, in the library's place: the folder in view,
+   * or the type of file, a row over the folders (record 0162), and the
+   * file selected.
+   */
+  | { view: 'files'; folder?: string; type?: FileKind; file?: string }
   /** The notebook (record 0101), and the note chosen in it. */
   | { view: 'notebook'; note?: string }
   /** A project, and the element in view within it (ADR 0037): the project itself where none is named. */
@@ -53,12 +62,15 @@ export function parseRoute(hash: string): Route {
       return params.get('picture')
         ? { view: 'files', file: params.get('picture') ?? undefined }
         : { view: 'files' };
-    case 'files':
+    case 'files': {
+      const type = FILE_TYPES.find((k) => k === params.get('type'));
       return {
         view: 'files',
-        folder: params.get('folder') ?? undefined,
+        folder: type ? undefined : (params.get('folder') ?? undefined),
+        ...(type ? { type } : {}),
         file: params.get('file') ?? undefined,
       };
+    }
     case 'notebook':
       return { view: 'notebook', note: params.get('note') ?? undefined };
     case 'project':
@@ -105,7 +117,8 @@ export function formatRoute(route: Route): string {
     }
     case 'files': {
       const params = new URLSearchParams();
-      if (route.folder) params.set('folder', route.folder);
+      if (route.type) params.set('type', route.type);
+      else if (route.folder) params.set('folder', route.folder);
       if (route.file) params.set('file', route.file);
       const q = params.toString();
       return '#/files' + (q ? `?${q}` : '');

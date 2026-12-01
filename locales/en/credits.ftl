@@ -29,6 +29,7 @@ credits-what-tauri = The frame of the application: its window, and the way betwe
 credits-what-tauri-plugins = The windows for choosing files and folders, opening files and addresses in other programs, and a new window when Glaukopis is started again.
 credits-what-webkitgtk = The web engine the interface is shown in, on Linux. It is a part of the system, not of Glaukopis.
 credits-what-gtk = What becomes of the window and of the page on Linux, for the log.
+credits-what-zbus = The system’s window for choosing a program to open a file in, on Linux.
 credits-what-svelte = The interface is written with it.
 credits-what-prosemirror = The editor of texts.
 credits-what-yjs = Keeps projects, so that changes can be undone and shared with others as they are made.

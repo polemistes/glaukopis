@@ -223,8 +223,8 @@ impl Library {
                     if !seen.insert(hash) {
                         continue;
                     }
-                    // One the notebook holds alone is none of the library's files.
-                    match self.files.get(hash).filter(|r| r.listed()) {
+                    // Any file chosen in the list, one Snippets holds alone among them (record 0162).
+                    match self.files.get(hash) {
                         Some(record) => chosen.push((record, Vec::new())),
                         None => {
                             out.problems.push(Error::not_found(tr!("core-library-the-file-of-library")).to_string())
@@ -233,14 +233,14 @@ impl Library {
                 }
             }
             ExportSelection::All => {
-                for record in self.files.listed() {
+                for record in self.files.own() {
                     // A file whose folder is not known any more stands at the top.
                     let dir = dirs.get(&record.folder).cloned().unwrap_or_default();
                     chosen.push((record, dir));
                 }
             }
             ExportSelection::Folder { .. } => {
-                for record in self.files.listed() {
+                for record in self.files.own() {
                     if let Some(dir) = dirs.get(&record.folder) {
                         chosen.push((record, dir.clone()));
                     }
