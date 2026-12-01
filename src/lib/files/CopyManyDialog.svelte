@@ -123,7 +123,7 @@
             name: going.name,
           })}
         </span>
-        <Button variant="ghost" size="sm" onclick={() => copyMany.stop()}>
+        <Button variant="ghost" size="sm" data-many-stop onclick={() => copyMany.stop()}>
           {t('files-many-stop')}
         </Button>
       </p>

@@ -114,7 +114,7 @@
             name: going.name,
           })}
         </span>
-        <Button variant="ghost" size="sm" onclick={() => smallerMany.stop()}>
+        <Button variant="ghost" size="sm" data-many-stop onclick={() => smallerMany.stop()}>
           {t('files-many-stop')}
         </Button>
       {:else if smallerMany.stopped}
