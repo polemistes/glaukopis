@@ -925,7 +925,7 @@ pub(super) fn always(doc: &mut Document) {
 fn write(doc: &mut Document, out: &Path) -> Result<u64> {
     let file = std::fs::File::create(out).context(|| tr!("io-writing", path = out))?;
     let mut writer = std::io::BufWriter::new(file);
-    doc.save_to(&mut writer).map_err(unreadable)?;
+    doc.save_modern(&mut writer).map_err(unreadable)?;
     writer.flush().context(|| tr!("io-writing", path = out))?;
     drop(writer);
     Ok(std::fs::metadata(out).context(|| tr!("io-reading", path = out))?.len())

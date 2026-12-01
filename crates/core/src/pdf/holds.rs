@@ -376,16 +376,31 @@ pub fn holds_here(path: &Path, stop: &AtomicBool) -> Result<Holds> {
     let mut doc = without::open(&bytes)?;
     drop(bytes);
     let pages = doc.get_pages().len();
-    let sizes: HashMap<ObjectId, u64> = doc.objects.iter().map(|(id, o)| (*id, weight(o) + 20)).collect();
+    // What each stream holds, kept aside: the light copy of the file has its streams emptied.
+    let held: HashMap<ObjectId, u64> = doc
+        .objects
+        .iter()
+        .filter_map(|(id, o)| o.as_stream().ok().map(|s| (*id, s.content.len() as u64)))
+        .collect();
     let light = skeleton(&doc);
     let reached = reachable(&light);
-    let weigh_of = |reached: &HashSet<ObjectId>| -> u64 { reached.iter().filter_map(|id| sizes.get(id)).sum() };
-    let all = weigh_of(&reached);
+    // What the file comes to: each object that can be reached, as it is written.
+    let weigh_all = |d: &Document, reached: &HashSet<ObjectId>| -> u64 {
+        let trailer = weight(&Object::Dictionary(d.trailer.clone()));
+        trailer
+            + reached
+                .iter()
+                .filter_map(|id| d.objects.get(id).map(|o| weight(o) + 20 + held.get(id).copied().unwrap_or(0)))
+                .sum::<u64>()
+    };
+    let all = weigh_all(&light, &reached);
     let weigh = |take: &dyn Fn(&mut Document) -> usize| -> (usize, u64) {
         let mut less = light.clone();
         let count = take(&mut less);
-        (count, all.saturating_sub(weigh_of(&reachable(&less))))
+        let reached = reachable(&less);
+        (count, all.saturating_sub(weigh_all(&less, &reached)))
     };
+    let sizes: HashMap<ObjectId, u64> = doc.objects.iter().map(|(id, o)| (*id, weight(o) + 20)).collect();
 
     let pictures = repeated(&doc);
     let mut kinds = Vec::new();
