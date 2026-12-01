@@ -373,12 +373,12 @@
         {
           label: t('notebook-sort-made'),
           checked: by === 'made',
-          action: () => pageView.setSort('made'),
+          action: () => by !== 'made' && pageView.setSort('made'),
         },
         {
           label: t('notebook-sort-name'),
           checked: by === 'name',
-          action: () => pageView.setSort('name'),
+          action: () => by !== 'name' && pageView.setSort('name'),
         },
         { kind: 'separator' },
         ...(by === 'made'

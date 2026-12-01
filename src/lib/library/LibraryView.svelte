@@ -362,8 +362,8 @@
       label,
       checked: libraryUi.sortKey === key,
       action: () => {
-        if (libraryUi.sortKey === key) libraryUi.descending = !libraryUi.descending;
-        else {
+        // Which way is chosen under the line; what is chosen already stays as it is.
+        if (libraryUi.sortKey !== key) {
           libraryUi.sortKey = key;
           libraryUi.descending = key === 'added' || key === 'modified';
         }

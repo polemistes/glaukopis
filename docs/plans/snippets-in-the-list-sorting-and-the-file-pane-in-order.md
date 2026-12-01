@@ -1,6 +1,6 @@
 # Snippets in the list, sorting, and the file pane in order — the build plan
 
-From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Nothing is built.** Five stages, each leaving an application that works and each committed when it is verified:
+From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Stages 1 and 2 are built** (records 0159 and 0160); the others are not. Five stages, each leaving an application that works and each committed when it is verified:
 
 1. The folders of Snippets in the list at the left, in place of the column of boxes.
 2. Sorting, the same wherever there is a list.
@@ -20,7 +20,7 @@ Read on 2026-12-01.
 
 - **Snippets is a tree of elements** in a document of a project's shape (record 0144): a box is an element directly under the top, a stack an element with elements under it, a snippet one with none. Its page (`src/lib/notebook/NotebookView.svelte`) stands beside the list at the left, where Snippets is the first row (`home/ProjectList.svelte`, the row `s:snippets`, record 0146); that row does not unfold. The page has a column of its own at its left (`notebook/BoxColumn.svelte`): *All snippets*, the boxes in their order with their stacks under them, and the tags. So the window shows two columns of names before anything of a snippet: the list, and the boxes.
 - **A project's row in the list unfolds** into its elements, by hand only (`ProjectList.svelte`, `unfoldedByHand`; a project not shown is read from disk where it is unfolded, `home/closed.svelte.ts`).
-- **The snippets of the page's list are sorted** newest first or by name (`notebook/list-rows.ts`, `page-view.svelte.ts`); the references by author, year, title, date added and date changed, either way; the files by name, reference, date added, size, kind, year, title and publisher, either way. The projects of the list stand as the writer arranged them, and no other way.
+- **The snippets of the page's list are sorted** newest first or by name (`notebook/list-rows.ts`, `page-view.svelte.ts`); the references by author, year, title, date added and date changed, either way; the files by name, reference, date added, size, kind, year, title and publisher, either way. The projects of the list stand in their folders, the folders first, each by name (`home/folders.ts`), and no other way: there is no order of the writer's own, and a project dragged is put into a folder, never in a place among others. (Mended in building stage 2: the plan first said they stood as the writer arranged them.)
 - **The pane of a file** (`src/lib/files/FilePane.svelte`): the head names the file by its reference where it has one; then the picture small, which pressed reads the file **in the place of the list** (`FilesView.svelte`, `reading`, `FileReader.svelte`); the folder with *Move…*; the references; of an image *What it shows, in words* and *Used in*, with what it was made from and its copies; the tools as buttons that wrap as they fit; *About the file* with the name in a field, *Kind*, *Size*, *Pixels*, *Pages*, *Added*, *Came from*; *Remove* at the foot. **The tools are written twice**: the buttons of the pane (`kindActions`) and the menu of a file in the list (`FilesView.svelte`), and they differ: the menu has *Make smaller…*, *Make a copy without…* and *Pages to Snippets…*, which the pane lacks; the pane has *Make searchable…*, *Import the text as a map…*, *Read the text…* and *Without its details*.
 - **The text of a PDF** is read into a project by `ocr/PdfMapDialog.svelte` (the project chosen, the workbench of a reading); **the text of an image** by another window, `ocr/PictureTextDialog.svelte`, which shows it to be copied.
 - **A file is opened in another program** by Tauri's opener with no program named (`attachment_open`, `src-tauri/src/commands/library.rs`): the system's choice. The opener takes a program to open with; nothing offers one.
@@ -31,6 +31,8 @@ Read on 2026-12-01.
 - **The plugin for Firefox** cuts a part of a page as a picture, and the same part again, each cut of one part into one stack (`extension/firefox/`, `notebook/series.ts`).
 
 ## Stage 1 — the folders of Snippets in the list
+
+*Built on 2026-12-01: record 0159.*
 
 *The owner's word*: "I am wondering if the snippets pane with the boxes should not now become just folders under snippets in the project pane. […] The folders can work just the same as the boxes do now anyway, right. And we get more space on the surface."
 
@@ -48,12 +50,14 @@ What is tried: a new script for the folders in the list; `notebook-boxes.mjs` ma
 
 ## Stage 2 — sorting
 
+*Built on 2026-12-01: record 0160.*
+
 *The owner's word*: "It should be possible with sorting option of at least snippets, but perhaps also projects, references and files too. Sort alphabetically, by newest or oldest?"
 
 References and files are sorted already, each by more than was asked. *Proposed*:
 
 1. **Snippets**: the page's list is sorted *Newest first* or *By name* today (by name is by the alphabet, in the order of the interface's language; a snippet with no name of its own is named by its time, so those stand by their time among the others); *Oldest first* is added.
-2. **Projects**: a button at the head of the list: *As arranged*, *By name*, *Last changed*. Within each folder, folders first. Dragging to reorder is for *As arranged* alone; under another order a drag moves into a folder and no more. A setting that stays on the computer.
+2. **Projects**: a button at the head of the list: *By name*, as they stand today, and *By date changed* (*Last changed*), either way. Within each folder, folders first, by name. There is no *As arranged*: the projects never had an order of the writer's own (see *What stands in the code today*), and a drag moves into a folder and no more, as it does today. A setting that stays on the computer.
 3. The four menus say the same thing the same way: what it is sorted by, and which way.
 
 ## Stage 3 — the pane of a file in order

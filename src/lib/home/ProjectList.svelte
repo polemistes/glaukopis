@@ -146,8 +146,9 @@
    */
   function sortMenu(event: MouseEvent) {
     const { by, descending } = settings.value.projectsSort;
+    // What is chosen already stays as it is: which way is chosen under the line.
     const sortBy = (next: 'name' | 'changed') =>
-      settings.set('projectsSort', { by: next, descending: next === 'changed' });
+      next !== by && settings.set('projectsSort', { by: next, descending: next === 'changed' });
     const way = (label: string, down: boolean): MenuItem => ({
       label,
       checked: descending === down,

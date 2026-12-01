@@ -515,8 +515,8 @@
       label,
       checked: sortKey === key,
       action: () => {
-        if (sortKey === key) descending = !descending;
-        else {
+        // Which way is chosen under the line; what is chosen already stays as it is.
+        if (sortKey !== key) {
           sortKey = key;
           descending = key === 'added' || key === 'size';
         }
