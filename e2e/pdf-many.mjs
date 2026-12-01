@@ -201,7 +201,10 @@ try {
   const notes = byName('Notes.pdf');
   const plate = byName('Plate.jpg');
   check('the five files are taken into the folder', [big, small, text, notes, plate].every((f) => f?.folder === folder.id));
-  const before = Object.fromEntries([big, small, text, notes].map((f) => [f.hash, readFileSync(f.path)]));
+  // Where each file lies, as the application says: the path of its record is the library's own.
+  const where = {};
+  for (const f of [big, small, text, notes]) where[f.hash] = await invoke('file_path', { hash: f.hash });
+  const before = Object.fromEntries([big, small, text, notes].map((f) => [f.hash, readFileSync(where[f.hash])]));
 
   // ---- 1. the folder's menu ----
   await app.go('#/files');
@@ -291,7 +294,7 @@ try {
   check('each smaller than its scan', !!bigMade && !!smallMade && bigMade.size < big.size && smallMade.size < small.size);
   check(
     'the PDFs are as they were, byte for byte, and still in Files',
-    [big, small, text, notes].every((f) => all.some((g) => g.hash === f.hash) && readFileSync(f.path).equals(before[f.hash])),
+    [big, small, text, notes].every((f) => all.some((g) => g.hash === f.hash) && readFileSync(where[f.hash]).equals(before[f.hash])),
   );
   check('no new file for the two of text', !all.some((f) => /^(Text|Notes) \(smaller\)/.test(f.name)));
   await app.screenshot('pdf-many-4-made');
@@ -304,7 +307,7 @@ try {
   check(
     'and only those: the PDFs and the image stay',
     [big, small, text, notes, plate].every((f) => all.some((g) => g.hash === f.hash)) &&
-      [big, small, text, notes].every((f) => readFileSync(f.path).equals(before[f.hash])),
+      [big, small, text, notes].every((f) => readFileSync(where[f.hash]).equals(before[f.hash])),
   );
   await app.screenshot('pdf-many-5-undone');
 
@@ -367,7 +370,7 @@ try {
     held.includes('links') && !held.includes('comments') && !held.includes('scripts'),
     held.join(', '),
   );
-  check('the two PDFs are as they were', [text, notes].every((f) => readFileSync(f.path).equals(before[f.hash])));
+  check('the two PDFs are as they were', [text, notes].every((f) => readFileSync(where[f.hash]).equals(before[f.hash])));
   await app.screenshot('pdf-many-6-copied');
 
   // ---- 7. ----
