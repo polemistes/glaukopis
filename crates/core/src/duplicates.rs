@@ -427,12 +427,15 @@ impl Page {
 }
 
 /// How well a page bears out a work found elsewhere, as a search of the
-/// services found it (record 0156): its title stands on the page, in a line
+/// services found it (record 0156): its title, of three words at least,
+/// stands on the page, in a line
 /// or in up to three lines one after the other, as alike as a title on a
 /// first page must be, and the family name of one of its people stands
 /// there too. The likeness of the title where it does, else none.
 pub fn on_page(print: &Fingerprint, page: &str) -> Option<f64> {
-    if print.title.is_empty() || page.trim().is_empty() {
+    // A title of one or two words, *Estonia*, stands as a line on too many
+    // pages to tell anything by.
+    if print.title.split(' ').count() < 3 || page.trim().is_empty() {
         return None;
     }
     let page = Page::of(page, 3);
