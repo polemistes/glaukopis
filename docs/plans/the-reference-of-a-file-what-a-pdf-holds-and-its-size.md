@@ -64,13 +64,15 @@ At 300 the small print is readable and heavier: the middle grey as the threshold
 
 ## Stage 1 — the reference of one file, and the services searched by title and author
 
+Built on 2026-12-01: record 0156.
+
 The owner: *"Now it is not possible to find the reference for a single pdf, it seems. That should be possible."* And of the collection: *"try to determine what the title and author is, and find the reference based on that."*
 
 It is possible today only from the file's menu, in a window made for many, and it finds nothing for a file with no number in it whose work the library does not have.
 
 ### The finding
 
-- **Where no identifier is found, or the services do not know it, and the library has no certain match, the services are searched in words** (`Query::Text`, the catalogues and Crossref). In `sources::identify`, or beside it, so that a PDF dropped in and the going-through gain alike.
+- **Where no identifier is found, or the services do not know it, and the library has no certain match, the services are searched in words** (`Query::Text`, the catalogues and Crossref). Beside `sources::identify`, for the going-through and for one file. *Built otherwise* (record 0156): a PDF dropped in is not searched for in words, since the writer did not ask for the words of its first page to be sent; and the first page is asked by `lookup::by_page`, not `Query::Text`.
 - **What is searched for**, the first that gives anything: the title and the authors of the metadata, where `PdfFacts` kept them as real; what the file's name says where it is named as files are (`pdf::from_name`), with the folder's name where that says more; then the first page.
 - **A hit is proposed only where the file bears it out.** Glaukopis does not decide which line of a page is the title. It searches, and keeps a hit whose title stands on the first page (or is the metadata's title, or the name's) with a family name of one of its people there too: the comparison `duplicates::by_first_page` already makes between a first page and the works of the library, made between the first page and the hits. What the services send back and the file does not bear out is dropped.
 - **Always probable, never certain**, with a reason of its own beside the proposal, as *from the services, by its title*. Several hits may stand (editions, a chapter and its book): at most `proposals::MATCHES`, the nearest first.

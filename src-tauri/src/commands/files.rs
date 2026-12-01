@@ -246,8 +246,13 @@ pub fn file_path(state: State<'_, AppState>, hash: String) -> CommandResult<Stri
 
 use std::sync::atomic::AtomicUsize;
 
+use glaukopis_core::duplicates::Index;
 use glaukopis_core::import::proposals::{self, Known, Proposal};
+use glaukopis_core::import::searched::{self, Asking, PdfRead};
+use glaukopis_core::library::entry::Entry;
 use glaukopis_core::library::files::FileKind;
+use glaukopis_core::lookup::{self, Query, Scope};
+use glaukopis_core::net::Client;
 
 use crate::commands::sources::identify;
 
@@ -255,12 +260,16 @@ use crate::commands::sources::identify;
 /// for each, the works of the library it may belong to, the most certain
 /// first, and a new reference where the services know the identifier printed
 /// in it and the library does not. A PDF is read, and its identifier looked
-/// up where `ask` (the default); every file is known by its name as well. The
-/// library is held only while what is needed of it is copied, so that it is
-/// free while the files are read and looked up. With a ticket, the interface
-/// is told how far it has come (`files-progress`), and it can be stopped
-/// (`files_stop`): it then gives what was found out before, and leaves out the
-/// files it had not finished. Hashes the library does not know are left out.
+/// up where `ask` (the default); every file is known by its name as well.
+/// With `words`, a file whose number did not answer and that no work of the
+/// library is certainly is searched for in words too, at the services, and
+/// what the file bears out of what they found is proposed (record 0156); not
+/// otherwise. The library is held only while what is needed of it is copied,
+/// so that it is free while the files are read and looked up. With a ticket,
+/// the interface is told how far it has come (`files-progress`), and it can
+/// be stopped (`files_stop`): it then gives what was found out before, and
+/// leaves out the files it had not finished. Hashes the library does not know
+/// are left out.
 #[tauri::command(async)]
 pub fn files_identify(
     app: AppHandle,
@@ -268,29 +277,13 @@ pub fn files_identify(
     hashes: Vec<String>,
     ask: Option<bool>,
     ticket: Option<String>,
+    words: Option<bool>,
 ) -> CommandResult<Vec<Proposal>> {
     let work = Work::begin(ticket);
-    let (entries, index, wanted) = {
-        let mut library = state.library();
-        library.refresh()?;
-        let mut wanted = Vec::new();
-        for hash in &hashes {
-            // One the notebook holds alone is none of the library's files.
-            if let Some(record) = library.files.get(hash).filter(|r| r.listed()) {
-                let path = library.attachment_path(&record.path)?;
-                let kind = files::kind_of(&record.path);
-                // The folder it stands in and those above it, the nearest first.
-                let folders = record
-                    .folder
-                    .as_deref()
-                    .map(|f| library.files.path_of(f).into_iter().rev().map(|f| f.name).collect())
-                    .unwrap_or_default();
-                wanted.push(Wanted { hash: hash.clone(), name: record.name.clone(), path, kind, folders });
-            }
-        }
-        (library.entries().to_vec(), library.duplicates_index().clone(), wanted)
-    };
+    let (entries, index, wanted) = wanted_of(&state, &hashes)?;
     let ask = ask.unwrap_or(true);
+    let searching = if words.unwrap_or(false) && ask { Searching::FilesOwn } else { Searching::None };
+    let client = state.client().until(work.stop.clone());
     let tell = Mutex::new(work.counter(&app, work::FILES_PROGRESS));
     let told = |done: usize, name: &str| {
         let mut tell = tell.lock().unwrap_or_else(|p| p.into_inner());
@@ -298,7 +291,8 @@ pub fn files_identify(
     };
 
     // A few files at a time, as the import of PDF files has them: each is
-    // read, and may be looked up, which is mostly waiting. The interface is
+    // read, and may be looked up, which is mostly waiting. Each service is
+    // asked one request at a time whatever asks it (`net`). The interface is
     // told how many are done, and of a file at hand, whenever either changes.
     const AT_ONCE: usize = 3;
     let next = AtomicUsize::new(0);
@@ -318,8 +312,9 @@ pub fn files_identify(
                             }
                             at_hand.lock().unwrap_or_else(|p| p.into_inner()).push(file.name.clone());
                             told(done.load(Ordering::Relaxed), &file.name);
-                            let known = known_of(&state, file, ask, &work.stop);
-                            let proposal = proposals::propose(&entries, &index, known);
+                            let finding =
+                                Finding { entries: &entries, index: &index, client: &client, stop: &work.stop };
+                            let proposal = finding.find_out(&state, file, ask, &searching);
                             // What was cut short by the stop may be less than the file would tell.
                             if !work.stopped() {
                                 found.lock().unwrap_or_else(|p| p.into_inner())[i] = Some(proposal);
@@ -344,6 +339,69 @@ pub fn files_identify(
     Ok(found.into_inner().unwrap_or_else(|p| p.into_inner()).into_iter().flatten().collect())
 }
 
+/// Finds the reference of one file of the library, as the writer asks from
+/// its pane (record 0156): the file is read, its number looked up, and it is
+/// compared with the library; where no number answered and no work of the
+/// library is certain, the services are searched by the file's own words,
+/// and what the file bears out of what they found is proposed. With
+/// `words`, the services are searched for those words as the writer typed
+/// them, and what they find is proposed as it is. Stopped by `files_stop`
+/// with its ticket: it then fails with the kind `stopped`.
+#[tauri::command]
+pub async fn file_find_reference(
+    app: AppHandle,
+    hash: String,
+    words: Option<String>,
+    ticket: Option<String>,
+) -> CommandResult<Proposal> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        let work = Work::begin(ticket);
+        let (entries, index, wanted) = wanted_of(&state, std::slice::from_ref(&hash))?;
+        let file =
+            wanted.first().ok_or_else(|| glaukopis_core::Error::not_found(tr!("core-library-the-file-of-library")))?;
+        let client = state.client().until(work.stop.clone());
+        let searching = match words.as_deref().map(str::trim).filter(|w| !w.is_empty()) {
+            Some(typed) => Searching::Typed(typed.to_owned()),
+            None => Searching::FilesOwn,
+        };
+        let finding = Finding { entries: &entries, index: &index, client: &client, stop: &work.stop };
+        let proposal = finding.find_out(&state, file, true, &searching);
+        if work.stopped() {
+            return Err(glaukopis_core::Error::Refused {
+                kind: glaukopis_core::export::tools::STOPPED,
+                message: tr!("core-import-pdfs-stopped"),
+            }
+            .into());
+        }
+        Ok(proposal)
+    })
+    .await
+}
+
+/// The files of these hashes the library lists, with what is needed of the
+/// library to compare them with it, copied so that it is let go at once.
+fn wanted_of(state: &AppState, hashes: &[String]) -> CommandResult<(Vec<Entry>, Index, Vec<Wanted>)> {
+    let mut library = state.library();
+    library.refresh()?;
+    let mut wanted = Vec::new();
+    for hash in hashes {
+        // One the notebook holds alone is none of the library's files.
+        if let Some(record) = library.files.get(hash).filter(|r| r.listed()) {
+            let path = library.attachment_path(&record.path)?;
+            let kind = files::kind_of(&record.path);
+            // The folder it stands in and those above it, the nearest first.
+            let folders = record
+                .folder
+                .as_deref()
+                .map(|f| library.files.path_of(f).into_iter().rev().map(|f| f.name).collect())
+                .unwrap_or_default();
+            wanted.push(Wanted { hash: hash.clone(), name: record.name.clone(), path, kind, folders });
+        }
+    }
+    Ok((library.entries().to_vec(), library.duplicates_index().clone(), wanted))
+}
+
 /// A file to find out about, as the library knows it.
 struct Wanted {
     hash: String,
@@ -353,19 +411,85 @@ struct Wanted {
     folders: Vec<String>,
 }
 
+/// Whether, and by what words, the services are searched for a file.
+enum Searching {
+    /// Not at all.
+    None,
+    /// By the file's own words, where no number answered and nothing is certain.
+    FilesOwn,
+    /// By the words the writer typed, whatever else was found.
+    Typed(String),
+}
+
+/// What files are compared with, and what asks the services.
+struct Finding<'a> {
+    entries: &'a [Entry],
+    index: &'a Index,
+    client: &'a Client,
+    stop: &'a AtomicBool,
+}
+
+impl Finding<'_> {
+    /// What a file may be: what it says of itself and what the services say
+    /// of its number, compared with the library; and what a search in words
+    /// finds, where it is asked for.
+    fn find_out(&self, state: &AppState, file: &Wanted, ask: bool, searching: &Searching) -> Proposal {
+        let known = known_of(state, file, ask, self.stop);
+        let facts = known.facts.clone();
+        let mut proposal = proposals::propose(self.entries, self.index, known);
+        let mut asking = |asking: &Asking| match asking {
+            Asking::Words(words) => lookup::lookup(self.client, &Query::Text(words.clone()), Scope::Any),
+            Asking::Page(page) => lookup::by_page(self.client, page),
+        };
+        let searched = match searching {
+            _ if self.stop.load(Ordering::Relaxed) => None,
+            Searching::None => None,
+            Searching::FilesOwn if !searched::wanted(&proposal) => None,
+            Searching::FilesOwn => searched::search_file(&mut asking, facts.as_ref(), proposal.named.as_ref()),
+            Searching::Typed(words) => {
+                Some(searched::search_typed(&mut asking, words).unwrap_or_else(|e| searched::Searched {
+                    words: words.clone(),
+                    typed: true,
+                    failures: vec![e.to_string()],
+                    ..Default::default()
+                }))
+            }
+        };
+        if let Some(searched) = searched {
+            searched::propose_searched(&mut proposal, self.entries, self.index, searched, &file.path);
+        }
+        proposal
+    }
+}
+
 /// What can be found out of a file before it is compared with the library:
 /// of a PDF, what it says of itself and what the services say of its
-/// identifier; of any other file, nothing but its name, which `propose` reads.
+/// identifier, read once in a run and kept; of any other file, nothing but
+/// its name, which `propose` reads.
 fn known_of(state: &AppState, file: &Wanted, ask: bool, stop: &AtomicBool) -> Known {
     let mut known =
         Known { hash: file.hash.clone(), name: file.name.clone(), folders: file.folders.clone(), ..Default::default() };
     if file.kind != FileKind::Pdf {
         return known;
     }
-    if let Some(found) = identify(state, &file.path, ask, &mut known.notes, stop) {
-        known.notes.extend(found.said);
-        known.lookup = found.looked_up.then_some(found.candidate);
-        known.facts = Some(found.facts);
+    let read = state.pdfs_read.get(&file.hash, ask).or_else(|| {
+        let found = identify(state, &file.path, ask, &mut known.notes, stop)?;
+        let read = PdfRead {
+            lookup: found.looked_up.then_some(found.candidate),
+            notes: found.said,
+            facts: found.facts,
+            asked: ask,
+        };
+        // What was cut short, or could not be asked, is found out again next time.
+        if !found.failed && !stop.load(Ordering::Relaxed) {
+            state.pdfs_read.keep(&file.hash, read.clone());
+        }
+        Some(read)
+    });
+    if let Some(read) = read {
+        known.notes.extend(read.notes);
+        known.lookup = read.lookup;
+        known.facts = Some(read.facts);
     }
     known
 }

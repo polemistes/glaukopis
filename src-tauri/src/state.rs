@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 
 use glaukopis_core::export::Tools;
 use glaukopis_core::export::tools::{self, Configured};
+use glaukopis_core::import::searched::PdfsRead;
 use glaukopis_core::import::zotero::ZoteroCopy;
 use glaukopis_core::library::Library;
 use glaukopis_core::library::figures::Keep;
@@ -76,6 +77,10 @@ pub struct AppState {
     /// of it can be changed without reading the file again: one at a time,
     /// a new reading taking its place, until it is let go.
     pub reading: Mutex<Option<KeptReading>>,
+    /// What was found out of the PDFs of the library, by their hashes, so
+    /// that one searched for in words after it was found out is not read
+    /// again (record 0156).
+    pub pdfs_read: PdfsRead,
     /// Whether the data folder is the one the writer chose (ADR 0084), not
     /// the usual one or that of `GLAUKOPIS_DATA_DIR`.
     pub data_folder_chosen: bool,
@@ -199,6 +204,7 @@ impl AppState {
             exporting: Mutex::new(()),
             zotero: Mutex::new(Vec::new()),
             reading: Mutex::new(None),
+            pdfs_read: PdfsRead::default(),
             data_folder_chosen: false,
             restart: AtomicBool::new(false),
             windows: AtomicUsize::new(2),

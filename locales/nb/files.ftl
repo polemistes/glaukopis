@@ -490,3 +490,30 @@ files-smaller-left = { $count ->
 }
 files-smaller-nothing = Ingenting i «{ $name }» kunne gjøres mindre
 files-smaller-failed = «{ $name }» kunne ikke gjøres mindre
+
+## Referansen til én fil, og tjenestene søkt etter tittel (record 0156).
+
+files-find = Finn referansen …
+files-find-title = Referansen til «{ $name }»
+files-find-finding = Finner referansen …
+files-find-read = Lest i filen
+files-find-read-title = Tittel
+files-find-read-people = Personer
+files-find-read-year = År
+files-find-read-number = Nummer
+files-find-read-nothing = Ingenting kunne leses i den.
+files-find-proposals = Forslag
+files-find-words = Søk etter
+files-find-search = Søk
+files-find-stop = Stopp
+files-find-this = Denne
+files-find-other = En annen referanse …
+files-find-new = Ny referanse
+files-find-given = Gitt til { $reference }
+files-find-failed = Referansen kunne ikke finnes
+files-find-give-failed = Filen kunne ikke gis til referansen
+files-proposed-searched = En ny referanse · fra { $source }, etter tittelen
+files-proposed-words = En ny referanse · fra { $source }, etter ordene det ble søkt etter
+files-proposed-sent = Søkt etter: { $words }
+files-going-search-titles = Søk etter tittel der det ikke finnes noe nummer
+files-going-searching = Søker etter tittel …

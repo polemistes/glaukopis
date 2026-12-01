@@ -161,6 +161,7 @@ pub fn run() {
             commands::files::file_path,
             commands::files::files_stop,
             commands::files::files_identify,
+            commands::files::file_find_reference,
             commands::files::files_take_in,
             commands::files::file_small,
             commands::files::file_set_alt,

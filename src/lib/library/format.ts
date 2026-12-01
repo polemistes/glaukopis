@@ -62,6 +62,10 @@ export function reasonWords(reasons: Reason[]): string {
         return t('library-reason-first-page');
       case 'folder':
         return t('library-reason-folder');
+      case 'searched':
+        return t('library-reason-searched');
+      case 'words':
+        return t('library-reason-words');
     }
   };
   const list = reasons.map(words);

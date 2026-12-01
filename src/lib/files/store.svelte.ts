@@ -189,6 +189,8 @@ export interface ExportRequest {
 class FilesUi {
   /** The files being gone through (`GoThroughDialog.svelte`). */
   going = $state.raw<string[] | null>(null);
+  /** The file whose reference is being found (`FindReferenceDialog.svelte`, record 0156). */
+  finding = $state.raw<string | null>(null);
   exporting = $state.raw<ExportRequest | null>(null);
   /** What the last going-through did, to be undone at once; `null` once it is undone. */
   lastDone = $state.raw<Done | null>(null);
@@ -217,6 +219,12 @@ export function goThrough(hashes: string[]) {
   if (!hashes.length) return;
   if (router.route.view !== 'files') router.go({ view: 'files' });
   filesUi.going = hashes;
+}
+
+/** Opens the finding of one file's reference, in the files view. */
+export function findReference(hash: string) {
+  if (router.route.view !== 'files') router.go({ view: 'files' });
+  filesUi.finding = hash;
 }
 
 /** The files of a folder and those under it, or of all, that belong to no reference. */

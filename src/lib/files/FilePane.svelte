@@ -23,6 +23,7 @@
   import Eraser from '@lucide/svelte/icons/eraser';
   import Printer from '@lucide/svelte/icons/printer';
   import { addToTabsMenu, anyProject } from '$lib/viewer/show';
+  import FileSearch from '@lucide/svelte/icons/file-search';
   import FolderInput from '@lucide/svelte/icons/folder-input';
   import FolderOpen from '@lucide/svelte/icons/folder-open';
   import FolderOutput from '@lucide/svelte/icons/folder-output';
@@ -61,6 +62,7 @@
     fileLabel,
     figuresIn,
     files,
+    findReference,
     kindWords,
     nameByReference,
     removeFile,
@@ -379,10 +381,18 @@
     <section class="references" data-references>
       <div class="section-head">
         <h3 class="overline">{t('files-references')}</h3>
-        <Button variant="ghost" size="sm" onclick={() => (open = 'assign')} data-assign>
-          {#snippet icon()}<Link size={13} />{/snippet}
-          {t('files-assign')}
-        </Button>
+        <div class="actions">
+          {#if !file.references.length}
+            <Button variant="primary" size="sm" onclick={() => findReference(file.hash)} data-find>
+              {#snippet icon()}<FileSearch size={13} />{/snippet}
+              {t('files-find')}
+            </Button>
+          {/if}
+          <Button variant="ghost" size="sm" onclick={() => (open = 'assign')} data-assign>
+            {#snippet icon()}<Link size={13} />{/snippet}
+            {t('files-assign')}
+          </Button>
+        </div>
       </div>
       {#each file.references as reference (reference.id)}
         <div class="reference" data-reference={reference.id}>
@@ -688,9 +698,16 @@
   }
   .section-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     margin-bottom: 6px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .reference {
     display: flex;

@@ -90,6 +90,8 @@ library-reason-file = the same file
 library-reason-name = named like it
 library-reason-first-page = the first page agrees
 library-reason-folder = in a folder named like it
+library-reason-searched = from the services, by its title
+library-reason-words = from the words searched
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } and { $last }
 

@@ -23,6 +23,7 @@ use crate::library::attachments;
 use crate::library::entry::{Draft, Entry};
 
 use super::pdf::{self, Named, PdfFacts};
+use super::searched::Described;
 use super::{Candidate, CertaintyWord, PlanMatch, ReasonWord, SummaryLite, fill_missing};
 
 /// How many works are proposed for one file, at most.
@@ -64,6 +65,57 @@ pub struct Proposal {
     /// reference where nothing better is known.
     pub named: Option<Named>,
     pub notes: Vec<String>,
+    /// What the services describe, searched in words where no number in the
+    /// file answered and no work of the library is certain (record 0156):
+    /// new references, the nearest first, at most five. Empty where it was
+    /// not searched.
+    pub found: Vec<Described>,
+    /// The words sent in that search, where it was made.
+    pub searched: Option<String>,
+    /// What was read of the file: of a PDF, what it says of itself; else what
+    /// its name says. None where nothing was.
+    pub read: Option<Read>,
+}
+
+/// What was read of a file, as the writer is shown it.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Read {
+    /// The title, from the metadata or the name; empty where neither says one.
+    pub title: String,
+    /// The people, as they are written.
+    pub people: Vec<String>,
+    pub year: Option<i32>,
+    /// The number printed in it, with its kind: `DOI 10.1086/599247`.
+    pub number: Option<String>,
+}
+
+impl Read {
+    fn of(facts: Option<&PdfFacts>, named: Option<&Named>) -> Option<Read> {
+        let mut read = Read::default();
+        if let Some(facts) = facts {
+            read.title = facts.title.clone().unwrap_or_default();
+            read.people = facts.authors.clone();
+            read.year = facts.year;
+            read.number = facts
+                .doi
+                .as_ref()
+                .map(|d| format!("DOI {d}"))
+                .or_else(|| facts.arxiv.as_ref().map(|a| format!("arXiv {a}")))
+                .or_else(|| facts.isbns.first().map(|i| format!("ISBN {i}")));
+        }
+        if let Some(named) = named {
+            if read.title.is_empty() {
+                read.title = named.title.clone();
+            }
+            if read.people.is_empty() {
+                read.people = named.families.clone();
+            }
+            read.year = read.year.or(named.year);
+        }
+        let nothing = read.title.is_empty() && read.people.is_empty() && read.year.is_none() && read.number.is_none();
+        (!nothing).then_some(read)
+    }
 }
 
 /// A draft of what a file's name says: the families as the authors, each
@@ -202,13 +254,17 @@ pub fn propose(entries: &[Entry], index: &Index, known: Known) -> Proposal {
     matches.sort_by_key(|m| m.certainty != CertaintyWord::Certain);
     matches.truncate(MATCHES);
     let certain = matches.first().is_some_and(|m| m.certainty == CertaintyWord::Certain);
+    let named = folded.or(named);
     Proposal {
         hash: known.hash,
         name: known.name,
         matches,
         lookup: if certain { None } else { known.lookup },
-        named: folded.or(named),
+        read: Read::of(known.facts.as_ref(), named.as_ref()),
+        named,
         notes: known.notes,
+        found: Vec::new(),
+        searched: None,
     }
 }
 

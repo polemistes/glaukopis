@@ -12,15 +12,8 @@
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { filesIdentify, filesAssign, onFilesProgress, filesStop } from '$lib/api/files';
   import type { FilesProgress, Proposal } from '$lib/api/files';
-  import {
-    emptyDraft,
-    importApply,
-    type Draft,
-    type PlanItem,
-    type SummaryLite,
-  } from '$lib/api/library';
+  import { importApply, type PlanItem } from '$lib/api/library';
   import { listed, t } from '$lib/i18n';
-  import { reasonWords } from '$lib/library/format';
   import { newReference } from '$lib/library/references.svelte';
   import { library } from '$lib/state/library.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -29,7 +22,12 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError, toasts } from '$lib/ui/toast.svelte';
   import { newId } from '$lib/util/id';
+  import ProposedWork from './ProposedWork.svelte';
   import ReferenceChooser from './ReferenceChooser.svelte';
+  import TitleSearchBox from './TitleSearchBox.svelte';
+  import WorkLine from './WorkLine.svelte';
+  import { draftFor, lite, proposedOf, proposedWords } from './proposed';
+  import { TitleSearch, stillUnfound } from './searching.svelte';
   import {
     KIND_ICONS,
     decisions,
@@ -67,10 +65,13 @@
     nothing: false,
   });
 
+  /** The search by title, where the box is ticked: what it finds stands only while it is. */
+  const titles = new TitleSearch();
+
   const rows = $derived.by(() => {
     void found;
     return hashes.flatMap((h) => {
-      const p = proposals.get(h);
+      const p = titles.proposalOf(h, proposals.get(h));
       return p && files.get(h) ? [p] : [];
     });
   });
@@ -92,7 +93,7 @@
     return (
       chosen[p.hash] ??
       decisions.get(p.hash) ?? {
-        choice: p.matches.length || p.lookup ? 'this' : 'later',
+        choice: proposedOf(p).length ? 'this' : 'later',
         match: 0,
         chosen: null,
       }
@@ -109,8 +110,28 @@
     return () => {
       gone = true;
       if (phase === 'finding') filesStop(ticket).catch(() => {});
+      untick();
     };
   });
+
+  /** Searches by title for the files still without a number that answered or a certain work. */
+  function tick() {
+    const wanted = hashes.filter((h) => {
+      const p = proposals.get(h);
+      return p && files.get(h) && stillUnfound(p) && !titles.found.has(h);
+    });
+    void titles.start(wanted);
+  }
+
+  /** Takes away what the search found, and what was decided of it. */
+  function untick() {
+    for (const hash of titles.found.keys()) {
+      delete chosen[hash];
+      decisions.delete(hash);
+    }
+    titles.clear();
+    shown++;
+  }
 
   async function find() {
     const missing = hashes.filter((h) => !proposals.has(h) && files.get(h));
@@ -135,32 +156,6 @@
     filesStop(ticket).catch(() => {});
   }
 
-  /** A work of the library as the rows say it. */
-  function lite(draft: Draft): SummaryLite {
-    const people = draft.names.author?.length ? draft.names.author : (draft.names.editor ?? []);
-    return {
-      key: draft.key,
-      type: draft.type,
-      authors: people.map((p) => p.family).join(', '),
-      year: (draft.fields.date ?? draft.fields.year ?? '').slice(0, 4),
-      title: draft.fields.title ?? '',
-      container: draft.fields.journaltitle ?? draft.fields.booktitle ?? '',
-    };
-  }
-
-  /** What the form of a new reference is filled with: what the services said, or what the name says. */
-  function draftFor(p: Proposal): Draft {
-    if (p.lookup) return structuredClone($state.snapshot(p.lookup.draft) as Draft);
-    const draft = emptyDraft('book');
-    if (p.named) {
-      if (p.named.families.length)
-        draft.names.author = p.named.families.map((family) => ({ family }));
-      if (p.named.year) draft.fields.date = String(p.named.year);
-      if (p.named.title) draft.fields.title = p.named.title;
-    }
-    return draft;
-  }
-
   async function choose(p: Proposal, value: Decision['choice']) {
     const was = decisionOf(p);
     if (value === 'other') {
@@ -181,7 +176,7 @@
   /** The case of a proposal: by its first match, else by the services' description, else nothing. */
   function groupOf(p: Proposal): Group {
     if (p.matches.length) return p.matches[0].certainty;
-    return p.lookup ? 'new' : 'nothing';
+    return proposedOf(p).length ? 'new' : 'nothing';
   }
 
   const groups = $derived.by(() => {
@@ -232,14 +227,16 @@
     const pairs: { hash: string; id: string }[] = [];
     for (const p of rows) {
       const d = decisionOf(p);
+      const options = proposedOf(p);
+      const o = options[Math.min(d.match, options.length - 1)];
       try {
-        if (d.choice === 'this' && p.matches.length) {
-          pairs.push({ hash: p.hash, id: p.matches[Math.min(d.match, p.matches.length - 1)].id });
-        } else if (d.choice === 'this' && p.lookup) {
+        if (d.choice === 'this' && o?.kind === 'library') {
+          pairs.push({ hash: p.hash, id: o.match.id });
+        } else if (d.choice === 'this' && o?.kind === 'new') {
           // The candidate names the file in the store already: the import links it.
           lookups.push({
-            candidate: $state.snapshot(p.lookup),
-            summary: lite(p.lookup.draft),
+            candidate: $state.snapshot(o.candidate),
+            summary: lite(o.candidate.draft),
             matches: [],
             repeats: null,
             action: { kind: 'add' },
@@ -299,18 +296,13 @@
   };
 </script>
 
-{#snippet work(s: SummaryLite)}
-  <span class="authors">{s.authors || '—'}</span>
-  {#if s.year}<span class="year">{s.year}</span>{/if}
-  <span class="serif title">{s.title || t('library-untitled')}</span>
-{/snippet}
-
 {#snippet item(p: Proposal)}
   {@const d = decisionOf(p)}
   {@const file = files.get(p.hash)}
   {@const name = file?.name ?? p.name}
   {@const Icon = KIND_ICONS[file?.kind ?? 'other']}
-  {@const match = p.matches[Math.min(d.match, Math.max(0, p.matches.length - 1))]}
+  {@const options = proposedOf(p)}
+  {@const at = Math.min(d.match, Math.max(0, options.length - 1))}
   <div class="item" data-going-file={name} data-hash={p.hash}>
     <div class="what">
       <span class="icon"><Icon size={16} strokeWidth={1.6} /></span>
@@ -325,7 +317,7 @@
           {
             value: 'this',
             label: t('files-going-this'),
-            disabled: !p.matches.length && !p.lookup,
+            disabled: !options.length,
           },
           { value: 'other', label: t('files-going-other') },
           { value: 'new', label: t('files-going-new') },
@@ -336,38 +328,22 @@
     {/key}
 
     <div class="proposal" class:off={d.choice !== 'this'}>
-      {#if match}
-        <div class="overline" data-reasons>
-          {t('library-in-library')} · {match.certainty === 'certain'
-            ? t('files-going-certain')
-            : t('files-going-probable')} · {reasonWords(match.reasons)}
-        </div>
-        {#if p.matches.length > 1}
-          <select
-            class="matches"
-            value={String(d.match)}
-            aria-label={t('files-going-which')}
-            onchange={(e) =>
-              decide(p.hash, {
-                ...d,
-                choice: 'this',
-                match: Number(e.currentTarget.value),
-              })}
-          >
-            {#each p.matches as m, i (m.id)}
-              <option value={String(i)}
-                >{m.summary.authors || '—'} {m.summary.year} · {m.summary.title}</option
-              >
-            {/each}
-          </select>
-        {:else}
-          <div class="work selectable">{@render work(match.summary)}</div>
-        {/if}
-      {:else if p.lookup}
-        <div class="overline">
-          {t('files-going-lookup', { origin: p.lookup.origin })}
-        </div>
-        <div class="work selectable">{@render work(lite(p.lookup.draft))}</div>
+      {#if options.length}
+        <ProposedWork proposed={options[at]} searched={p.searched}>
+          {#if options.length > 1}
+            <select
+              class="matches"
+              value={String(at)}
+              aria-label={t('files-going-which')}
+              onchange={(e) =>
+                decide(p.hash, { ...d, choice: 'this', match: Number(e.currentTarget.value) })}
+            >
+              {#each options as o, i (i)}
+                <option value={String(i)}>{proposedWords(o)}</option>
+              {/each}
+            </select>
+          {/if}
+        </ProposedWork>
       {:else}
         <div class="nothing">{t('files-going-nothing')}</div>
       {/if}
@@ -378,7 +354,7 @@
         <span class="overline"
           >{d.choice === 'new' ? t('files-going-made-here') : t('files-going-chosen')}</span
         >
-        <div class="work selectable">{@render work(d.chosen)}</div>
+        <WorkLine summary={d.chosen} />
       </div>
     {/if}
 
@@ -418,6 +394,7 @@
       {/if}
       <p class="hint">{t('files-going-finding-hint')}</p>
     {:else}
+      <TitleSearchBox search={titles} ontick={tick} onuntick={untick} />
       {#if !rows.length}
         <p class="none">{t('files-going-none')}</p>
       {/if}
@@ -605,24 +582,6 @@
   }
   .proposal.off {
     opacity: 0.6;
-  }
-  .overline {
-    margin-bottom: 2px;
-  }
-  .work {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 8px;
-    line-height: 1.45;
-  }
-  .authors {
-    font-weight: 550;
-  }
-  .year {
-    color: var(--ink-2);
-  }
-  .title {
-    color: var(--ink-2);
   }
   .nothing {
     color: var(--ink-3);

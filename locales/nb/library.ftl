@@ -83,6 +83,8 @@ library-reason-file = samme fil
 library-reason-name = navnet stemmer
 library-reason-first-page = første side stemmer
 library-reason-folder = mappens navn stemmer
+library-reason-searched = fra tjenestene, etter tittelen
+library-reason-words = fra ordene det ble søkt etter
 library-reasons = { $others } og { $last }
 
 ## Størrelsen på en fil.

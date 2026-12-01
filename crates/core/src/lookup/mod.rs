@@ -22,7 +22,7 @@ mod doi;
 mod marc;
 mod pubmed;
 #[cfg(test)]
-mod samples;
+pub(crate) mod samples;
 mod sru;
 mod text;
 
@@ -121,6 +121,18 @@ pub fn acknowledgements() -> Vec<(String, String)> {
         (arxiv::SOURCE.to_owned(), tr!("core-lookup-thanks-arxiv")),
         ((sru::NORWAY.name)(), tr!("core-lookup-thanks-sikt")),
     ]
+}
+
+/// What Crossref answered to a search, as hits: for the tests outside this module.
+#[cfg(test)]
+pub(crate) fn crossref_hits(body: &str) -> Vec<Hit> {
+    crossref::hits(body).unwrap()
+}
+
+/// What K10plus answered to a search in words, as hits: for the tests outside this module.
+#[cfg(test)]
+pub(crate) fn k10plus_hits(body: &str) -> Vec<Hit> {
+    sru::K10PLUS.hits_for_words(body).unwrap()
 }
 
 /// How many records a search in words asks each service for.
@@ -288,6 +300,67 @@ fn by_words(client: &Client, text: &str, scope: Scope) -> Result<Outcome> {
         return Err(Error::Network(failures.join(" ")));
     }
     Ok(Outcome { hits: in_order(hits, &words), failures })
+}
+
+/// The words of a text that are worth searching for: without the small
+/// words, which catalogues do not index and which match everything elsewhere.
+pub(crate) fn search_words(text: &str) -> Vec<String> {
+    text::search_words(text)
+}
+
+/// How many words of a first page Crossref is given: enough for the title
+/// and the names of a head of an article, and for a line or two above them.
+const PAGE_WORDS: usize = 40;
+/// How many the catalogues are given, each of which must stand in the
+/// title or a name of what they answer: the beginning of a title page.
+const PAGE_WORDS_FOR_CATALOGUES: usize = 5;
+
+/// What the services know of the work whose first page is `page`, where
+/// nothing tells which of its lines is the title (record 0156). Crossref,
+/// which takes a reference as it is written, is given the beginning of the
+/// page, and none of what it answers is left out here: whoever asks keeps
+/// what the page bears out. The catalogues, which want every word they are
+/// given in a title or a name, are given the first words of the page.
+pub fn by_page(client: &Client, page: &str) -> Result<Outcome> {
+    let text = tidy(page);
+    let words: Vec<String> = text::search_words(&text).into_iter().filter(|w| !text::is_year(w)).collect();
+    if words.is_empty() {
+        return Err(Error::invalid(tr!("core-lookup-nothing")));
+    }
+    let for_crossref = words.iter().take(PAGE_WORDS).cloned().collect::<Vec<_>>().join(" ");
+    let for_catalogues: Vec<String> = words.iter().take(PAGE_WORDS_FOR_CATALOGUES).cloned().collect();
+    let catalogues = sru::for_words().to_vec();
+    let (from_catalogues, from_crossref) = std::thread::scope(|s| {
+        let for_catalogues = &for_catalogues;
+        let asking: Vec<_> = catalogues
+            .iter()
+            .copied()
+            .map(|c| s.spawn(move || (c, c.by_words(client, for_catalogues, ROWS))))
+            .collect();
+        let crossref = crossref::search(client, &for_crossref, ROWS);
+        let answers: Vec<_> = catalogues
+            .iter()
+            .zip(asking)
+            .map(|(c, h)| h.join().unwrap_or_else(|panic| (*c, Err(broke((c.name)(), panic.as_ref())))))
+            .collect();
+        (answers, crossref)
+    });
+    let mut hits: Vec<Hit> = Vec::new();
+    let mut failures = Vec::new();
+    match from_crossref {
+        Ok(found) => hits.extend(found),
+        Err(e) => failures.push(failure(crossref::SOURCE, &e)),
+    }
+    for (catalogue, answer) in from_catalogues {
+        match answer {
+            Ok(found) => hits.extend(found),
+            Err(e) => failures.push(failure(&(catalogue.name)(), &e)),
+        }
+    }
+    if hits.is_empty() && failures.len() == catalogues.len() + 1 {
+        return Err(Error::Network(failures.join(" ")));
+    }
+    Ok(Outcome { hits, failures })
 }
 
 /// How much of what was asked for a hit has: the part of the words that are

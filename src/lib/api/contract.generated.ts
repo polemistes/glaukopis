@@ -777,6 +777,7 @@ export const exported: files.Exported = {
 
 export const proposal: files.Proposal[] = [
   {
+    "found": [],
     "hash": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
     "lookup": {
       "collections": [],
@@ -838,7 +839,69 @@ export const proposal: files.Proposal[] = [
     },
     "notes": [
       "A remark."
-    ]
+    ],
+    "read": {
+      "number": null,
+      "people": [
+        "Nagy"
+      ],
+      "title": "The Best of the Achaeans",
+      "year": 1979
+    },
+    "searched": null
+  },
+  {
+    "found": [
+      {
+        "candidate": {
+          "collections": [],
+          "draft": {
+            "fields": {
+              "date": "2000",
+              "journaltitle": "J",
+              "title": "Another"
+            },
+            "key": "z",
+            "names": {},
+            "type": "article"
+          },
+          "files": [
+            "/data/scan0001.pdf"
+          ],
+          "notes": [
+            "The details are from Crossref."
+          ],
+          "origin": "scan0001.pdf"
+        },
+        "reasons": [
+          "searched"
+        ],
+        "source": "Crossref",
+        "summary": {
+          "authors": "",
+          "container": "J",
+          "key": "z",
+          "title": "Another",
+          "type": "article",
+          "year": "2000"
+        }
+      }
+    ],
+    "hash": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
+    "lookup": null,
+    "matches": [],
+    "name": "scan0001.pdf",
+    "named": null,
+    "notes": [],
+    "read": {
+      "number": "DOI 10.1000/unknown",
+      "people": [
+        "M. L. West"
+      ],
+      "title": "The Rise of the Greek Epic",
+      "year": 1988
+    },
+    "searched": "Rise Greek Epic West 1988"
   }
 ];
 
