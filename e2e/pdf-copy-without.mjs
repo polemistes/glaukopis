@@ -4,18 +4,22 @@
 // picture of 24 by 8 dots near its foot and holding a link, with a script on
 // opening and a description of itself; taken into Files with an image beside it.
 //
-// 1. the menu of the PDF in Files has Make a copy without… beside Make
-//    smaller…; that of an image has neither;
+// 1. the menu of the PDF in Files has Unclutter file… beside Make
+//    smaller… (record 0169; it was Make a copy without…); that of an image
+//    has neither;
 // 2. the window lists what the PDF holds, and only that: the picture
 //    repeated, shown as its picture on 3 pages, the links, the scripts and what
 //    the file says of itself; only the scripts are ticked; at its foot what the
-//    copy comes to (About … → …);
+//    copy comes to (About … → …); the links unfolded by their chevron list
+//    each with where it leads and its page, and a link pressed shows its page
+//    beside the list with a frame where it lies; the scripts unfolded show
+//    their code;
 // 3. the picture and the links ticked, Make the copy makes a new file beside
 //    the first, Scan (copy).pdf, made from it, in the same folder, and says so
 //    with Show; the PDF is as it was, byte for byte; the copy holds only what
 //    the file says of itself, and still three pages;
 // 4. Show leads to the copy in Files; a PDF of a reference: the pane of the
-//    reference has the button Make a copy without…;
+//    reference has the button Unclutter file…;
 // 5. no errors in the page.
 //
 // Screenshots in e2e/output/pdf-copy-without-<n>-<what>.png.
@@ -152,9 +156,9 @@ try {
   await sleep(200);
   await app.rightClick(await app.find(row(pdf.hash)));
   let items = await menuItems(app);
-  const at = items.indexOf('Make a copy without…');
+  const at = items.indexOf('Unclutter file…');
   check(
-    'the menu of a PDF in Files has Make a copy without…, beside Make smaller…',
+    'the menu of a PDF in Files has Unclutter file…, beside Make smaller…',
     at > 0 && items[at - 1] === 'Make smaller…',
     items.join(' | '),
   );
@@ -165,7 +169,7 @@ try {
   await sleep(200);
   await app.rightClick(await app.find(row(plate.hash)));
   items = await menuItems(app);
-  check('the menu of an image has not', !items.includes('Make a copy without…'), items.join(' | '));
+  check('the menu of an image has not', !items.includes('Unclutter file…'), items.join(' | '));
   await app.keys(['Escape']);
   await sleep(200);
 
@@ -174,7 +178,7 @@ try {
   await sleep(200);
   await app.rightClick(await app.find(row(pdf.hash)));
   await menuItems(app);
-  await choose(app, 'Make a copy without…');
+  await choose(app, 'Unclutter file…');
   await app.waitFor('[data-copy-without]', 5000);
   const kinds = await until(
     () => app.exec(`return Array.from(document.querySelectorAll('[data-copy-without] [data-kind]')).map((e) => e.dataset.kind)`),
@@ -187,7 +191,7 @@ try {
     kinds.join(', '),
   );
   const ticked = (kind) =>
-    app.exec(`return document.querySelector('[data-copy-without] [data-kind="' + arguments[0] + '"] > label input')?.checked ?? null`, kind);
+    app.exec(`return document.querySelector('[data-copy-without] [data-kind="' + arguments[0] + '"] .kind-row label input')?.checked ?? null`, kind);
   check(
     'only the scripts are ticked from the start',
     (await ticked('scripts')) === true && (await ticked('links')) === false && (await ticked('about')) === false,
@@ -207,9 +211,47 @@ try {
   check('at its foot it says what the copy comes to', /^About .+ → .+/.test(comesTo), comesTo);
   await app.screenshot('pdf-copy-without-2-window');
 
+  // What a kind holds, thing by thing (record 0169).
+  await app.click(await app.find('[data-copy-without] [data-unfold="links"]'));
+  const things = await until(
+    () => app.exec(`return Array.from(document.querySelectorAll('[data-things="links"] [data-thing]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`),
+    (list) => list.length === 3,
+    10000,
+  ).catch(() => []);
+  check(
+    'the links unfolded are each listed with where it leads and its page',
+    things.length === 3 && things.every((x) => x.includes('https://example.org/')) && things[0].includes('Page 1') && things[2].includes('Page 3'),
+    JSON.stringify(things),
+  );
+  check('a kind unfolded keeps its box as it was', (await ticked('links')) === false);
+  await app.click(await app.find('[data-things="links"] [data-thing] button'));
+  const frame = await until(
+    () => app.exec(`const f = document.querySelector('[data-thing-page="1"] [data-thing-frame]'); const img = document.querySelector('[data-thing-page="1"] img');
+      if (!f || !img || !img.complete || !img.naturalWidth) return null;
+      const a = f.getBoundingClientRect(), b = img.getBoundingClientRect();
+      return { left: (a.left + 3 - b.left) / b.width, top: (a.top + 3 - b.top) / b.height, width: (a.width - 6) / b.width };`),
+    (x) => !!x,
+    15000,
+  ).catch(() => null);
+  // The link lies at 40–200 across a page 300 wide, and 80–110 down a page 400 high.
+  check(
+    'a link pressed shows its page beside the list, with a frame where it lies',
+    !!frame && Math.abs(frame.left - 40 / 300) < 0.03 && Math.abs(frame.top - 80 / 400) < 0.03 && Math.abs(frame.width - 160 / 300) < 0.05,
+    JSON.stringify(frame),
+  );
+  await app.screenshot('pdf-copy-without-2b-page');
+  await app.click(await app.find('[data-copy-without] [data-unfold="scripts"]'));
+  const code = await until(
+    () => app.exec(`return document.querySelector('[data-things="scripts"] [data-thing]')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`),
+    (x) => !!x,
+    10000,
+  ).catch(() => '');
+  check('the scripts unfolded say where each runs and show its code', /When the file opens/.test(code) && code.length > 'When the file opens'.length, code);
+  await app.screenshot('pdf-copy-without-2c-scripts');
+
   // ---- 3. made ----
   await app.click(await app.find('[data-copy-without] [data-picture] input'));
-  await app.click(await app.find('[data-copy-without] [data-kind="links"] > label input'));
+  await app.click(await app.find('[data-copy-without] [data-kind="links"] .kind-row label input'));
   await sleep(200);
   check('the picture and the links are ticked', (await ticked('links')) === true);
   await app.screenshot('pdf-copy-without-3-chosen');
@@ -257,7 +299,7 @@ try {
     await app.click(`[data-id="${entry.id}"]`);
   }
   const button = await until(() => app.exists('[data-pdf-copy-without]'), (x) => x, 8000);
-  check('the pane of the reference has Make a copy without… for its PDF', button);
+  check('the pane of the reference has Unclutter file… for its PDF', button);
   await app.screenshot('pdf-copy-without-5-reference');
 
   // ---- 5. ----

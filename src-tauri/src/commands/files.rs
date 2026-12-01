@@ -787,6 +787,25 @@ pub async fn file_pdf_holds(app: AppHandle, hash: String, ticket: Option<String>
     .await
 }
 
+/// What a PDF of the library holds of one kind, thing by thing, so that it
+/// is seen before a copy is made without it (record 0169); read in a process
+/// of its own as the kinds are. Stopped by `ocr_stop` with its ticket.
+#[tauri::command]
+pub async fn file_pdf_things(
+    app: AppHandle,
+    hash: String,
+    kind: holds::Kind,
+    ticket: Option<String>,
+) -> CommandResult<glaukopis_core::pdf::things::Things> {
+    super::viewer::blocking(move || {
+        let state = app.state::<AppState>();
+        let path = pdf_path(&state, &hash)?;
+        let asking = Work::begin(ticket);
+        Ok(without::things(&path, kind, &state.data.work(), &asking.stop)?)
+    })
+    .await
+}
+
 /// What came of making a copy of a PDF without what was chosen.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

@@ -992,7 +992,14 @@ struct Job {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 enum Asked {
     Holds,
-    Copy { out: PathBuf, chosen: Chosen },
+    Copy {
+        out: PathBuf,
+        chosen: Chosen,
+    },
+    /// What the file holds of one kind, thing by thing (record 0169).
+    Things {
+        kind: Kind,
+    },
 }
 
 /// What the child gives.
@@ -1000,12 +1007,14 @@ enum Asked {
 enum Done {
     Holds(Holds),
     Made(Made),
+    Things(super::things::Things),
 }
 
 fn do_here(job: &Job, told: &mut dyn FnMut(Progress), stop: &AtomicBool) -> std::result::Result<Done, Failure> {
     match &job.task {
         Asked::Holds => holds::holds_here(&job.pdf, stop).map(Done::Holds),
         Asked::Copy { out, chosen } => copy_here(&job.pdf, chosen, out, told, stop).map(Done::Made),
+        Asked::Things { kind } => super::things::things_here(&job.pdf, *kind, stop).map(Done::Things),
     }
     .map_err(|e| Failure::of(&e))
 }
@@ -1075,7 +1084,20 @@ pub fn holds(path: &Path, work: &Path, stop: &AtomicBool) -> Result<Holds> {
     let job = Job { pdf: path.to_owned(), language: crate::i18n::language().to_owned(), task: Asked::Holds };
     match in_child(job, bytes, time_for(bytes, 2), place.path(), &mut |_| {}, stop)? {
         Done::Holds(holds) => Ok(holds),
-        Done::Made(_) => Err(Error::invalid("the work was not what was asked")),
+        _ => Err(Error::invalid("the work was not what was asked")),
+    }
+}
+
+/// What the PDF at `path` holds of one kind, thing by thing (record 0169),
+/// read in a child with limits as the kinds are; `work` is where the child's
+/// place is made. Stopped by `stop`.
+pub fn things(path: &Path, kind: Kind, work: &Path, stop: &AtomicBool) -> Result<super::things::Things> {
+    let bytes = std::fs::metadata(path).context(|| tr!("io-reading", path = path))?.len();
+    let place = place_in(work)?;
+    let job = Job { pdf: path.to_owned(), language: crate::i18n::language().to_owned(), task: Asked::Things { kind } };
+    match in_child(job, bytes, time_for(bytes, 2), place.path(), &mut |_| {}, stop)? {
+        Done::Things(things) => Ok(things),
+        _ => Err(Error::invalid("the work was not what was asked")),
     }
 }
 
@@ -1110,9 +1132,9 @@ pub fn copy(
     match in_child(job, bytes, time_for(bytes, 4), place.path(), told, stop)? {
         Done::Made(made) if out.is_file() => Ok(Copied { made, file: out, _place: place }),
         Done::Made(_) => Err(unreadable("no copy was written")),
-        Done::Holds(_) => Err(Error::invalid("the work was not what was asked")),
+        _ => Err(Error::invalid("the work was not what was asked")),
     }
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

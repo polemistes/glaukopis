@@ -5,7 +5,7 @@
 // the other), two PDFs of text with links and no image (one with a comment),
 // and an image, which is no PDF.
 //
-// 1. the menu of the folder has Make smaller… and Make a copy without…;
+// 1. the menu of the folder has Make smaller… and Unclutter files…;
 // 2. Make smaller… opens the window for the four PDFs, with 300, Medium and As
 //    it is chosen; each row is filled as its estimate comes; the two scans
 //    stand first, the larger first, both ticked; the two of text are folded
@@ -18,7 +18,7 @@
 //    with Show and Undo;
 // 5. Undo removes the two new files, and only those: the scans and the rest
 //    stay;
-// 6. the two PDFs of text chosen in the list, Make a copy without… opens the
+// 6. the two PDFs of text chosen in the list, Unclutter files… opens the
 //    window for many: the kinds summed (Links: 5 links in 2 files; Comments
 //    and markings: 1 comment in 1 file; Scripts ticked, the rest not); Make
 //    the copies makes Text (copy).pdf and Notes (copy).pdf beside them, the
@@ -213,8 +213,8 @@ try {
   await app.rightClick(await app.find(folderRow));
   const items = await menuItems(app);
   check(
-    "the folder's menu has Make smaller… and Make a copy without…",
-    items.includes('Make smaller…') && items.includes('Make a copy without…'),
+    "the folder's menu has Make smaller… and Unclutter files…",
+    items.includes('Make smaller…') && items.includes('Unclutter files…'),
     items.join(' | '),
   );
   await app.screenshot('pdf-many-1-menu');
@@ -329,11 +329,11 @@ try {
   await app.rightClick(await app.find(row(notes.hash)));
   const chosenItems = await menuItems(app);
   check(
-    'the menu of the two chosen has Make smaller… and Make a copy without…',
-    chosenItems.includes('Make smaller…') && chosenItems.includes('Make a copy without…'),
+    'the menu of the two chosen has Make smaller… and Unclutter files…',
+    chosenItems.includes('Make smaller…') && chosenItems.includes('Unclutter files…'),
     chosenItems.join(' | '),
   );
-  await choose(app, 'Make a copy without…');
+  await choose(app, 'Unclutter files…');
   await app.waitFor('[data-copy-many]', 5000);
   await until(() => app.exists('[data-copy-many] [data-many-stop]'), (x) => !x, 60000);
   const kinds = await app.exec(

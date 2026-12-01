@@ -180,6 +180,7 @@ pub fn run() {
             commands::files::file_pdf_smaller_estimate,
             commands::files::file_pdf_smaller,
             commands::files::file_pdf_holds,
+            commands::files::file_pdf_things,
             commands::files::file_pdf_copy_without,
             commands::files::files_pdf_smaller_estimates,
             commands::files::files_pdf_smaller,

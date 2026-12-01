@@ -1687,7 +1687,7 @@ the same and in the same order:
 | --- | --- |
 | Looking at it | **View** (a PDF or an image); **Open in another program**; **Open with…**; **Show in the file manager** |
 | Out of the library | **Add to a project's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
-| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Make a copy without…**, **Pages to Snippets…**; of an image, **Import the text as a map…**, **Without its details**; of a document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
+| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to Snippets…**; of an image, **Import the text as a map…**, **Without its details**; of a document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
 | The file itself | **Rename**; **Name by the reference** (a file of a reference); **Move…**; **Remove** |
 
 The menu has **Find its reference…** and **Assign to a reference…** too,
@@ -1743,7 +1743,7 @@ page that is black and white already stays black and white, whatever
 smallest there is for black and white, is left as it is at its own
 resolution, and made smaller at **300** or **200**.
 
-**Make a copy without…**, of a PDF, makes a copy of it without what you
+**Unclutter file…**, of a PDF, makes a copy of it without what you
 choose of what it holds besides its pages: to send it to someone without
 your comments, say, or to keep only what is needed. The window lists what the
 file holds, each with how many and how large, and a box: **Comments and
@@ -1757,6 +1757,19 @@ scan** (the text laid unseen under the pictures of the pages, which makes a
 scan searchable). What the file does not hold is not listed. Only what cannot
 be seen and nobody reads is ticked when the window opens: scripts,
 thumbnails, and what programs left.
+
+To see what you would take out, press the arrow before a kind: what the file
+holds of it is listed under it, thing by thing. A comment says what kind it
+is, who wrote it and what is written in it; a link where it leads; a bookmark
+its title, indented as it is nested; an attached file its name and size; a
+field of a form its name and what is written or chosen in it; a script where
+it runs and its code; what the file says of itself each field with its
+value; what a program left whose it is; the words under a scan page by page;
+the thumbnails are shown as they are. Each says its page. A comment, a link
+or a field that lies on a page shows that page beside the list when you press
+it, with a frame where it lies. At most five hundred of a kind are listed,
+and the window says how many more there are. Unfolding a kind does not tick
+it, nor untick it.
 
 A picture repeated is one drawn small on many pages, as a mark of the place a
 scan was made at, or a logo: it is shown as it is, with on how many pages,
@@ -1778,7 +1791,7 @@ copy; from there **Copy** and **Show in the file manager** send it on. Your
 own bookmarks and places in a file are kept by Glaukopis, not in the file, and
 are not what this takes out.
 
-**Many PDFs at once.** **Make smaller…** and **Make a copy without…** are
+**Many PDFs at once.** **Make smaller…** and **Unclutter files…** are
 in the menu of several files chosen, where any of them is a PDF, and in the
 menu of a folder, for the PDFs in it and in the folders within it. For one
 PDF the window of one opens, as above.
@@ -1797,7 +1810,7 @@ untick as you like. At the foot is what the files ticked come to together,
 PDF as for one, with how far it has come at the foot of the window and
 **Stop**: what was made before you stopped stays.
 
-For many, **Make a copy without…** reads what each PDF holds, one after
+For many, **Unclutter files…** reads what each PDF holds, one after
 another, and lists the kinds as for one, each summed over the files,
 *Comments and markings: 312 comments in 40 files*, with one box for all of
 them, ticked as for one. The pictures repeated are shown file by file, each
@@ -1950,7 +1963,7 @@ an image snippet and the files a snippet holds, a picture in a text, the
 pictures of a project, and the file shown in a side and its tab. Where what
 was pressed has a menu of its own, as a row in Files or a snippet in the
 list, the three stand in that menu.
-Of a PDF the right button offers **Make smaller…**, **Make a copy without…** and **Pages to Snippets…** too.
+Of a PDF the right button offers **Make smaller…**, **Unclutter file…** and **Pages to Snippets…** too.
 
 ### Importing
 

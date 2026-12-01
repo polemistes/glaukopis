@@ -540,7 +540,9 @@ files-going-search-titles = Søk etter tittel der det ikke finnes noe nummer
 files-going-searching = Søker etter tittel …
 ## En kopi av en PDF uten det som velges (vedtak 0157).
 
-files-make-copy-without = Lag en kopi uten …
+files-unclutter = Rydd opp i filen …
+# The same, for several PDFs at once.
+files-unclutter-many = Rydd opp i filene …
 files-without-title = En kopi av «{ $name }» uten …
 files-without-beside = En ny fil lages ved siden av.
 files-without-reading = Leser …
@@ -697,3 +699,40 @@ files-column-added = Lagt til
 files-column-kind = Type
 files-columns = Kolonner
 files-sort-folder = Etter mappe
+
+# Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
+files-thing-show = Vis hva den inneholder
+files-thing-hide = Skjul hva den inneholder
+files-thing-show-page = Vis hvor den ligger på siden
+files-thing-page = Side { $page }
+files-thing-more = { $count ->
+    [one] og 1 til
+   *[other] og { $count } til
+}
+files-thing-none = Ingenting av det kunne leses.
+files-thing-untitled = Uten navn
+files-thing-empty = Ingenting skrevet i det
+# The kinds of comments and markings.
+files-thing-note = Merknad
+files-thing-highlight = Utheving
+files-thing-underline = Understreket
+files-thing-struckOut = Gjennomstreket
+files-thing-text = Tekst på siden
+files-thing-line = Linje
+files-thing-shape = Figur
+files-thing-drawing = Tegning
+files-thing-stamp = Stempel
+files-thing-marking = Markering
+# Where a link leads.
+files-thing-to-page = Til side { $page }
+files-thing-to-named = Til «{ $name }» i filen
+files-thing-to-file = Til filen { $name }
+files-thing-to-nowhere = Fører ikke til noe som kan sies
+# Where a script runs.
+files-thing-runs-opening = Når filen åpnes
+files-thing-runs-name = Ved navnet «{ $name }»
+files-thing-runs-field = Ved feltet «{ $name }»
+files-thing-runs-page = Når side { $page } åpnes eller lukkes
+files-thing-runs-marking = Ved en markering på side { $page }
+files-thing-runs-document = Når filen lukkes, lagres eller skrives ut
+files-thing-runs-other = Et annet sted i filen

@@ -122,8 +122,12 @@ describe('many PDFs made smaller', () => {
     expect(smallerManyItems(files).map((i) => ('label' in i ? i.label : ''))).toEqual([
       'Make smaller…',
     ]);
+    // One PDF among them: the window is that of one, and so is its name.
     expect(copyManyItems(files).map((i) => ('label' in i ? i.label : ''))).toEqual([
-      'Make a copy without…',
+      'Unclutter file…',
+    ]);
+    expect(copyManyItems([pdf('a'), pdf('b')]).map((i) => ('label' in i ? i.label : ''))).toEqual([
+      'Unclutter files…',
     ]);
     expect(smallerManyItems([{ ...pdf('p'), kind: 'picture' } as FileView])).toEqual([]);
     const one = vi.spyOn(smallerPdf, 'ask').mockResolvedValue();

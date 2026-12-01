@@ -670,6 +670,29 @@ fn what_is_sent_is_what_the_interface_declares() {
         left_as_they_are: 2,
     };
     use glaukopis_core::pdf::holds::{self as pdf_holds, Held, Holds, Repeated};
+    use glaukopis_core::pdf::things::{Place as ThingPlace, Thing, Things, What};
+    let pdf_things = Things {
+        kind: pdf_holds::Kind::Comments,
+        things: vec![
+            Thing {
+                what: Some(What::Highlight),
+                name: Some("Reader".into()),
+                text: Some("See the second chapter".into()),
+                page: Some(3),
+                place: Some(ThingPlace { left: 0.1, top: 0.25, width: 0.5, height: 0.05 }),
+                ..Thing::default()
+            },
+            Thing {
+                what: Some(What::Page),
+                to: Some(12),
+                depth: 1,
+                bytes: Some(2_000),
+                picture: None,
+                ..Thing::default()
+            },
+        ],
+        total: 2,
+    };
     let pdf_holds = Holds {
         before: 84_000_000,
         pages: 627,
@@ -1199,6 +1222,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("smallerEstimate", "files.SmallerEstimate", &smaller_estimate);
     put("madeSmaller", "files.MadeSmaller", &made_smaller);
     put("pdfHolds", "files.PdfHolds", &pdf_holds);
+    put("pdfThings", "files.PdfThings", &pdf_things);
     put("copiedWithout", "files.CopiedWithout", &copied_without);
     put("smallerEstimates", "files.FileEach<files.SmallerEstimate>[]", &estimates_each);
     put("madeSmallerMany", "files.FileEach<files.MadeSmaller>[]", &smaller_each);

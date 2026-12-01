@@ -518,7 +518,7 @@
                 <Shrink size={13} />
               </IconButton>
               <IconButton
-                label={t('files-make-copy-without')}
+                label={t('files-unclutter')}
                 size="sm"
                 data-pdf-copy-without={file.name}
                 onclick={() => void copyWithout.ask(file.hash)}

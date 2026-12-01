@@ -568,8 +568,10 @@ files-going-search-titles = Search by title where no number is found
 files-going-searching = Searching by title…
 ## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
 
-# In the menu of a PDF, beside Make smaller…; a window follows that lists what the file holds besides its pages.
-files-make-copy-without = Make a copy without…
+# In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.
+files-unclutter = Unclutter file…
+# The same, for several PDFs at once.
+files-unclutter-many = Unclutter files…
 files-without-title = A copy of “{ $name }” without…
 # Under the title of the window.
 files-without-beside = A new file is made beside it.
@@ -750,3 +752,40 @@ files-column-added = Date added
 files-column-kind = Type
 files-columns = Columns
 files-sort-folder = By folder
+
+# Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
+files-thing-show = Show what it holds
+files-thing-hide = Hide what it holds
+files-thing-show-page = Show where it lies on its page
+files-thing-page = Page { $page }
+files-thing-more = { $count ->
+    [one] and 1 more
+   *[other] and { $count } more
+}
+files-thing-none = Nothing of it could be read.
+files-thing-untitled = No name
+files-thing-empty = Nothing written in it
+# The kinds of comments and markings.
+files-thing-note = Note
+files-thing-highlight = Highlight
+files-thing-underline = Underlined
+files-thing-struckOut = Struck out
+files-thing-text = Text on the page
+files-thing-line = Line
+files-thing-shape = Shape
+files-thing-drawing = Drawing
+files-thing-stamp = Stamp
+files-thing-marking = Marking
+# Where a link leads.
+files-thing-to-page = To page { $page }
+files-thing-to-named = To “{ $name }” in the file
+files-thing-to-file = To the file { $name }
+files-thing-to-nowhere = Leads nowhere that can be told
+# Where a script runs.
+files-thing-runs-opening = When the file opens
+files-thing-runs-name = By the name “{ $name }”
+files-thing-runs-field = At the field “{ $name }”
+files-thing-runs-page = When page { $page } opens or closes
+files-thing-runs-marking = At a marking on page { $page }
+files-thing-runs-document = When the file is closed, saved or printed
+files-thing-runs-other = Elsewhere in the file

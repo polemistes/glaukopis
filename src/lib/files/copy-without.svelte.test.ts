@@ -3,6 +3,8 @@ import type { CopiedWithout, FileView, PdfHolds } from '$lib/api/files';
 
 const api = vi.hoisted(() => ({
   holds: vi.fn(),
+  things: vi.fn(),
+  page: vi.fn(async () => new ArrayBuffer(8)),
   copy: vi.fn(),
   stop: vi.fn(async () => {}),
   progress: undefined as
@@ -10,8 +12,10 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('$lib/api/files', () => ({
   filePdfHolds: api.holds,
+  filePdfThings: api.things,
   filePdfCopyWithout: api.copy,
 }));
+vi.mock('$lib/api/viewer', () => ({ filePage: api.page }));
 vi.mock('$lib/api/ocr', () => ({
   ocrStop: api.stop,
   onProgress: async (_ticket: string, told: typeof api.progress) => {
@@ -94,7 +98,7 @@ describe('what a copy is made without', () => {
   it('is offered for one PDF, beside Make smaller, and for nothing else', () => {
     expect(
       copyWithoutItems([{ hash: A, extension: 'pdf' }]).map((i) => ('label' in i ? i.label : '')),
-    ).toEqual(['Make a copy without…']);
+    ).toEqual(['Unclutter file…']);
     expect(copyWithoutItems([{ hash: A, extension: 'png' }])).toEqual([]);
     expect(
       copyWithoutItems([
@@ -157,7 +161,8 @@ describe('the window and the making', () => {
     store.files.clear();
     store.files.set(A, { name: 'book.pdf', kind: 'pdf', exists: true });
     store.files.set('c'.repeat(64), { name: 'plate.png', kind: 'picture', exists: true });
-    for (const mock of [api.holds, api.copy, api.stop, store.put, where.go]) mock.mockClear();
+    for (const mock of [api.holds, api.things, api.page, api.copy, api.stop, store.put, where.go])
+      mock.mockClear();
     api.holds.mockResolvedValue(holds());
     api.copy.mockResolvedValue(copied());
     line.dialogs.working = null;
@@ -211,6 +216,51 @@ describe('the window and the making', () => {
     });
     copyWithout.togglePicture('12 0');
     expect(copyWithout.choice.pictures).toEqual([]);
+  });
+
+  it('unfolds a kind, asking what it holds once, and folds it again', async () => {
+    const comments = {
+      kind: 'comments',
+      things: [
+        {
+          what: 'note',
+          name: null,
+          text: 'A note',
+          page: 2,
+          place: { left: 0.1, top: 0.2, width: 0.1, height: 0.05 },
+          to: null,
+          depth: 0,
+          bytes: null,
+          picture: null,
+        },
+      ],
+      total: 1,
+    };
+    api.things.mockResolvedValue(comments);
+    await copyWithout.ask(A);
+    await copyWithout.unfold('comments');
+    expect(api.things).toHaveBeenCalledWith(A, 'comments', expect.any(String));
+    expect(copyWithout.unfolded.comments).toEqual({ state: 'told', things: comments });
+    await copyWithout.unfold('comments');
+    expect(copyWithout.unfolded.comments).toBeUndefined();
+  });
+
+  it('shows the page a thing lies on with where it lies, and hides it pressed again', async () => {
+    URL.createObjectURL ??= () => 'blob:page';
+    URL.revokeObjectURL ??= () => {};
+    await copyWithout.ask(A);
+    const place = { left: 0.1, top: 0.2, width: 0.1, height: 0.05 };
+    await copyWithout.showPage(2, place);
+    expect(api.page).toHaveBeenCalledWith(A, 2, expect.any(Number));
+    expect(copyWithout.shown).toMatchObject({ page: 2, place, failed: null });
+    expect(copyWithout.shown?.url).toBeTruthy();
+    // Another thing on the same page: the page is not drawn again.
+    const other = { left: 0.5, top: 0.5, width: 0.1, height: 0.1 };
+    await copyWithout.showPage(2, other);
+    expect(api.page).toHaveBeenCalledTimes(1);
+    expect(copyWithout.shown?.place).toEqual(other);
+    await copyWithout.showPage(2, other);
+    expect(copyWithout.shown).toBeNull();
   });
 
   it('closes the window and stops the reading', async () => {

@@ -332,7 +332,13 @@ impl Named {
 }
 
 /// The pairs of a name tree, its keys as they are written, in its leaves.
-fn name_tree(doc: &Document, node: &Object, depth: usize, seen: &mut HashSet<ObjectId>, out: &mut Vec<(Vec<u8>, Object)>) {
+fn name_tree(
+    doc: &Document,
+    node: &Object,
+    depth: usize,
+    seen: &mut HashSet<ObjectId>,
+    out: &mut Vec<(Vec<u8>, Object)>,
+) {
     if depth > DEEPEST || out.len() >= MOST_ENTRIES {
         return;
     }
@@ -342,7 +348,8 @@ fn name_tree(doc: &Document, node: &Object, depth: usize, seen: &mut HashSet<Obj
         return;
     }
     let Some(dict) = dict_of(doc, node) else { return };
-    if let Some(pairs) = dict.get(b"Names").ok().and_then(|n| doc.dereference(n).ok()).and_then(|(_, n)| n.as_array().ok())
+    if let Some(pairs) =
+        dict.get(b"Names").ok().and_then(|n| doc.dereference(n).ok()).and_then(|(_, n)| n.as_array().ok())
     {
         for pair in pairs.chunks(2) {
             if let [key, value] = pair
@@ -352,7 +359,9 @@ fn name_tree(doc: &Document, node: &Object, depth: usize, seen: &mut HashSet<Obj
             }
         }
     }
-    if let Some(kids) = dict.get(b"Kids").ok().and_then(|k| doc.dereference(k).ok()).and_then(|(_, k)| k.as_array().ok()) {
+    if let Some(kids) =
+        dict.get(b"Kids").ok().and_then(|k| doc.dereference(k).ok()).and_then(|(_, k)| k.as_array().ok())
+    {
         for kid in kids {
             name_tree(doc, kid, depth + 1, seen, out);
         }
@@ -384,10 +393,14 @@ fn leads_to(doc: &Document, pages: &Pages, named: &Named, link: &Dictionary) -> 
             ..Thing::default()
         },
         b"GoTo" => action.get(b"D").map_or_else(|_| Thing::default(), |d| destination_thing(doc, pages, named, d)),
-        b"GoToR" | b"GoToE" | b"Launch" => {
-            Thing { what: Some(What::File), text: action.get(b"F").ok().and_then(|f| file_name(doc, f)), ..Thing::default() }
+        b"GoToR" | b"GoToE" | b"Launch" => Thing {
+            what: Some(What::File),
+            text: action.get(b"F").ok().and_then(|f| file_name(doc, f)),
+            ..Thing::default()
+        },
+        other => {
+            Thing { text: (!other.is_empty()).then(|| String::from_utf8_lossy(other).into_owned()), ..Thing::default() }
         }
-        other => Thing { text: (!other.is_empty()).then(|| String::from_utf8_lossy(other).into_owned()), ..Thing::default() },
     }
 }
 
@@ -495,7 +508,9 @@ fn bookmarks(doc: &Document, pages: &Pages, stop: &AtomicBool) -> Result<Gathere
 /// A file attached: its name, how large it is, and what it is said to be.
 fn attached_file(doc: &Document, spec: &Object, key: Option<&[u8]>) -> Thing {
     let dict = dict_of(doc, spec);
-    let name = file_name(doc, spec).or_else(|| key.map(|k| cut(&text_string(&Object::string_literal(k.to_vec())).unwrap_or_default(), LONGEST_TEXT)));
+    let name = file_name(doc, spec).or_else(|| {
+        key.map(|k| cut(&text_string(&Object::string_literal(k.to_vec())).unwrap_or_default(), LONGEST_TEXT))
+    });
     let held = dict
         .and_then(|d| d.get(b"EF").ok())
         .and_then(|ef| dict_of(doc, ef))
@@ -504,9 +519,12 @@ fn attached_file(doc: &Document, spec: &Object, key: Option<&[u8]>) -> Thing {
         .and_then(|(_, f)| f.as_stream().ok());
     let size = held.and_then(|stream| {
         let said = stream.dict.get(b"Params").ok().and_then(|p| dict_of(doc, p)).and_then(|p| p.get(b"Size").ok());
-        said.and_then(|s| doc.dereference(s).ok()).and_then(|(_, s)| s.as_i64().ok()).and_then(|s| u64::try_from(s).ok())
+        said.and_then(|s| doc.dereference(s).ok())
+            .and_then(|(_, s)| s.as_i64().ok())
+            .and_then(|s| u64::try_from(s).ok())
     });
-    let said_size = dict.and_then(|d| d.get(b"DL").ok()).and_then(|s| s.as_i64().ok()).and_then(|s| u64::try_from(s).ok());
+    let said_size =
+        dict.and_then(|d| d.get(b"DL").ok()).and_then(|s| s.as_i64().ok()).and_then(|s| u64::try_from(s).ok());
     let stored = held.map(|stream| stream.content.len() as u64);
     let described = dict.and_then(|d| words(doc, d.get(b"Desc").ok(), LONGEST_TEXT));
     let kind = held.and_then(|stream| words(doc, stream.dict.get(b"Subtype").ok(), LONGEST_TEXT));
@@ -564,7 +582,14 @@ struct Field {
 
 /// The fields of a form that hold a value, each by its whole name, in the order of the form.
 fn form_fields(doc: &Document) -> Vec<Field> {
-    fn walk(doc: &Document, node: &Object, parent: &str, depth: usize, seen: &mut HashSet<ObjectId>, out: &mut Vec<Field>) {
+    fn walk(
+        doc: &Document,
+        node: &Object,
+        parent: &str,
+        depth: usize,
+        seen: &mut HashSet<ObjectId>,
+        out: &mut Vec<Field>,
+    ) {
         if depth > DEEPEST || seen.len() > MOST_ENTRIES || out.len() >= MOST_ENTRIES {
             return;
         }
@@ -592,7 +617,7 @@ fn form_fields(doc: &Document) -> Vec<Field> {
             kids.into_iter().partition(|k| dict_of(doc, k).is_some_and(|d| d.has(b"T")));
         if fields.is_empty() {
             let widgets = if widgets.is_empty() { vec![node.clone()] } else { widgets };
-            out.push(Field { name, field: node.clone(), widgets });
+            out.push(Field { name: name.clone(), field: node.clone(), widgets });
         }
         for kid in &fields {
             walk(doc, kid, &name, depth + 1, seen, out);
@@ -600,7 +625,9 @@ fn form_fields(doc: &Document) -> Vec<Field> {
     }
     let mut out = Vec::new();
     let Some(form) = catalog_part(doc, b"AcroForm") else { return out };
-    if let Some(list) = form.get(b"Fields").ok().and_then(|f| doc.dereference(f).ok()).and_then(|(_, f)| f.as_array().ok()) {
+    if let Some(list) =
+        form.get(b"Fields").ok().and_then(|f| doc.dereference(f).ok()).and_then(|(_, f)| f.as_array().ok())
+    {
         let mut seen = HashSet::new();
         for field in list {
             walk(doc, field, "", 0, &mut seen, &mut out);
@@ -628,7 +655,11 @@ fn value_of(doc: &Document, field: &Dictionary) -> Option<String> {
 }
 
 /// The page and the place of each annotation that has an object of its own.
-fn annotations_placed(doc: &Document, pages: &Pages, stop: &AtomicBool) -> Result<HashMap<ObjectId, (ObjectId, Option<Place>)>> {
+fn annotations_placed(
+    doc: &Document,
+    pages: &Pages,
+    stop: &AtomicBool,
+) -> Result<HashMap<ObjectId, (ObjectId, Option<Place>)>> {
     Ok(every_annotation(doc, pages, stop)?
         .into_iter()
         .filter_map(|(page, annotation)| {
@@ -670,7 +701,8 @@ fn action_words(doc: &Document, action: &Dictionary) -> Option<String> {
         return words(doc, action.get(b"JS").ok(), LONGEST_SCRIPT);
     }
     let kind = String::from_utf8_lossy(name_of(action, b"S")).into_owned();
-    let to = words(doc, action.get(b"URI").ok(), LONGEST_TEXT).or_else(|| action.get(b"F").ok().and_then(|f| file_name(doc, f)));
+    let to = words(doc, action.get(b"URI").ok(), LONGEST_TEXT)
+        .or_else(|| action.get(b"F").ok().and_then(|f| file_name(doc, f)));
     match to {
         Some(to) => Some(format!("{kind}: {to}")),
         None => (!kind.is_empty()).then_some(kind),
@@ -1064,7 +1096,8 @@ fn unseen(doc: &mut Document, pages: &Pages, stop: &AtomicBool) -> Result<Gather
             return Err(stopped());
         }
         let Ok(stream) = doc.get_object(id).and_then(Object::as_stream) else { continue };
-        let Some((written, any)) = unpacked_within(stream, crate::ocr::layer::LARGEST_UNPACKED).and_then(|c| only_unseen(&c))
+        let Some((written, any)) =
+            unpacked_within(stream, crate::ocr::layer::LARGEST_UNPACKED).and_then(|c| only_unseen(&c))
         else {
             continue;
         };

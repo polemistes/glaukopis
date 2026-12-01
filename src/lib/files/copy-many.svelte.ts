@@ -48,13 +48,17 @@ import {
 import type { Going } from './smaller-many.svelte';
 import { files } from './store.svelte';
 
-/** *Make a copy without…* for several files, where any of them is a PDF that exists; nothing otherwise. */
+/** *Unclutter files…* for several files, where any of them is a PDF that exists, *Unclutter file…* where one is; nothing otherwise. */
 export function copyManyItems(chosen: readonly FileView[]): MenuItem[] {
   const pdfs = pdfsOf(chosen);
   if (!pdfs.length) return [];
   const hashes = pdfs.map((f) => f.hash);
   return [
-    { label: t('files-make-copy-without'), icon: Eraser, action: () => void copyMany.ask(hashes) },
+    {
+      label: pdfs.length === 1 ? t('files-unclutter') : t('files-unclutter-many'),
+      icon: Eraser,
+      action: () => void copyMany.ask(hashes),
+    },
   ];
 }
 

@@ -9,7 +9,7 @@ use super::*;
 use crate::pdf::holds::{Holds, holds_here};
 
 /// The size of a page, in points.
-const PAGE: (f32, f32) = (300.0, 400.0);
+pub(crate) const PAGE: (f32, f32) = (300.0, 400.0);
 
 fn packed(data: &[u8]) -> Vec<u8> {
     let mut packer = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
@@ -17,17 +17,17 @@ fn packed(data: &[u8]) -> Vec<u8> {
     packer.finish().unwrap()
 }
 
-fn text(s: &str) -> Object {
+pub(crate) fn text(s: &str) -> Object {
     Object::String(s.as_bytes().to_vec(), StringFormat::Literal)
 }
 
-fn rect(a: f32, b: f32, c: f32, d: f32) -> Object {
+pub(crate) fn rect(a: f32, b: f32, c: f32, d: f32) -> Object {
     Object::Array(vec![a.into(), b.into(), c.into(), d.into()])
 }
 
 /// A PDF being made, page by page.
-struct Book {
-    doc: Document,
+pub(crate) struct Book {
+    pub(crate) doc: Document,
     pages: ObjectId,
     kids: Vec<Object>,
     font: ObjectId,
@@ -36,7 +36,7 @@ struct Book {
 }
 
 impl Book {
-    fn new() -> Book {
+    pub(crate) fn new() -> Book {
         let mut doc = Document::with_version("1.7");
         let pages = doc.new_object_id();
         let font = doc.add_object(dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica" });
@@ -68,7 +68,7 @@ impl Book {
     }
 
     /// A page: a scan under it, its words, and what else is asked.
-    fn page(&mut self, n: usize, unseen: bool, stamp_at: Option<(f32, f32)>) -> ObjectId {
+    pub(crate) fn page(&mut self, n: usize, unseen: bool, stamp_at: Option<(f32, f32)>) -> ObjectId {
         let scan = self.scan(n);
         let mut content = format!(
             "q {} 0 0 {} 0 0 cm /Scan Do Q\nBT /F1 18 Tf 40 300 Td (Page {n} of the book) Tj ET\n",
@@ -102,18 +102,18 @@ impl Book {
         page
     }
 
-    fn page_ids(&self) -> Vec<ObjectId> {
+    pub(crate) fn page_ids(&self) -> Vec<ObjectId> {
         self.kids.iter().map(|k| k.as_reference().unwrap()).collect()
     }
 
-    fn annotate(&mut self, page: ObjectId, annotation: Object) {
+    pub(crate) fn annotate(&mut self, page: ObjectId, annotation: Object) {
         let page = self.doc.get_dictionary_mut(page).unwrap();
         let mut list = page.get(b"Annots").ok().and_then(|a| a.as_array().ok()).cloned().unwrap_or_default();
         list.push(annotation);
         page.set("Annots", list);
     }
 
-    fn finish(mut self, catalog: Dictionary) -> Vec<u8> {
+    pub(crate) fn finish(mut self, catalog: Dictionary) -> Vec<u8> {
         let count = self.kids.len() as i64;
         self.doc.objects.insert(
             self.pages,
@@ -132,7 +132,7 @@ impl Book {
 
 /// A book of four pages that holds every kind there is, with page labels
 /// and a structure for a screen reader besides, which are never touched.
-fn book_of_everything() -> Vec<u8> {
+pub(crate) fn book_of_everything() -> Vec<u8> {
     let mut book = Book::new();
     for n in 1..=4 {
         book.page(n, true, Some((60.0, 20.0)));

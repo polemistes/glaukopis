@@ -493,6 +493,65 @@ export interface PdfHolds {
   filled: boolean;
 }
 
+/** Where a thing lies on its page as the page is drawn: parts of its width and height from its top left (record 0169). */
+export interface PdfPlace {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** What a thing is: of a comment its kind, of a link where it leads, of a script where it runs, of what the file says of itself where it says it. */
+export type PdfThingWhat =
+  | 'note'
+  | 'highlight'
+  | 'underline'
+  | 'struckOut'
+  | 'text'
+  | 'line'
+  | 'shape'
+  | 'drawing'
+  | 'stamp'
+  | 'marking'
+  | 'address'
+  | 'page'
+  | 'named'
+  | 'file'
+  | 'opening'
+  | 'byName'
+  | 'field'
+  | 'onPage'
+  | 'atMarking'
+  | 'document'
+  | 'information'
+  | 'xmp';
+
+/** One thing a PDF holds, as a line that can be read; what does not apply to its kind is null. */
+export interface PdfThing {
+  what: PdfThingWhat | null;
+  /** Who wrote a comment; the title of a bookmark; the name of a file, a field, a script, a field of what the file says of itself, or a program. */
+  name: string | null;
+  /** What is written in it: a comment's words, a link's address, a field's value, a script's code, the words under a scan. */
+  text: string | null;
+  /** The page it lies on, from one. */
+  page: number | null;
+  place: PdfPlace | null;
+  /** The page a link or a bookmark leads to, from one. */
+  to: number | null;
+  /** How deep a bookmark is nested: nought at the top. */
+  depth: number;
+  bytes: number | null;
+  /** A thumbnail, as a PNG in base64. */
+  picture: string | null;
+}
+
+/** What a PDF holds of one kind: the things, five hundred at the most, and how many there are in all. */
+export interface PdfThings {
+  kind: PdfKind;
+  things: PdfThing[];
+  total: number;
+}
+
 /** What a copy of a PDF is made without: kinds, and the pictures repeated by their keys. */
 export interface PdfChosen {
   kinds: PdfKind[];
@@ -512,6 +571,9 @@ export interface CopiedWithout {
 /** What the PDF of the library with this hash holds besides its pages. Stopped by `ocrStop` with the ticket. */
 export const filePdfHolds = (hash: string, ticket?: string) =>
   call<PdfHolds>('file_pdf_holds', { hash, ticket });
+/** What the PDF of the library with this hash holds of one kind, thing by thing. Stopped by `ocrStop` with the ticket. */
+export const filePdfThings = (hash: string, kind: PdfKind, ticket?: string) =>
+  call<PdfThings>('file_pdf_things', { hash, kind, ticket });
 /**
  * Makes a copy of the PDF of the library with this hash without what is chosen, and keeps it as a
  * new file beside it, given to the same references. Tells how far it has come by `onProgress` with

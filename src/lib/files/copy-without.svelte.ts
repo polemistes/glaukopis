@@ -19,11 +19,15 @@ import { isBackendError } from '$lib/api/backend';
 import {
   filePdfCopyWithout,
   filePdfHolds,
+  filePdfThings,
   type PdfChosen,
   type PdfHeld,
   type PdfHolds,
   type PdfKind,
+  type PdfPlace,
+  type PdfThings,
 } from '$lib/api/files';
+import { filePage } from '$lib/api/viewer';
 import { ocrStop, onProgress } from '$lib/api/ocr';
 import { t } from '$lib/i18n';
 import { fileSize } from '$lib/library/format';
@@ -43,7 +47,7 @@ export function copyWithoutItems(chosen: readonly Outward[]): MenuItem[] {
   const hash = chosen[0].hash;
   return [
     {
-      label: t('files-make-copy-without'),
+      label: t('files-unclutter'),
       icon: Eraser,
       action: () => void copyWithout.ask(hash),
     },
@@ -110,12 +114,35 @@ export function warnings(holds: PdfHolds, choice: Choice): string[] {
 export type Reading =
   { state: 'trying' } | { state: 'told'; holds: PdfHolds } | { state: 'failed'; message: string };
 
+/** What a kind unfolded holds, thing by thing (record 0169): asked for, told, or not to be had. */
+export type Unfolded =
+  { state: 'trying' } | { state: 'told'; things: PdfThings } | { state: 'failed'; message: string };
+
+/** A page shown beside the list, with a frame where a thing lies on it. */
+export interface ShownPage {
+  page: number;
+  place: PdfPlace | null;
+  url: string | null;
+  failed: string | null;
+}
+
+/** How wide a page is drawn beside the list, in dots. */
+const PAGE_WIDTH = 720;
+
+const messageOf = (error: unknown) => (isBackendError(error) ? error.message : String(error));
+
 class CopyWithout {
   /** The PDF the window is open for. */
   asking = $state<{ hash: string; name: string } | null>(null);
   reading = $state<Reading>({ state: 'trying' });
   choice = $state<Choice>({ kinds: [], pictures: [] });
   #ticket: string | null = null;
+  /** The kinds unfolded, and what each holds. */
+  unfolded = $state<Partial<Record<PdfKind, Unfolded>>>({});
+  /** The page shown beside the list, where a thing that lies on one was pressed. */
+  shown = $state<ShownPage | null>(null);
+  /** The readings of things that go on, by kind, to be stopped when the window closes. */
+  #reading = new Map<PdfKind, string>();
 
   /**
    * Opens the window for the PDF of the library with this hash, once the
@@ -127,6 +154,7 @@ class CopyWithout {
     const file = files.get(hash);
     if (!file || file.kind !== 'pdf' || !file.exists || dialogs.working) return;
     this.#stopAsking();
+    this.#letGo();
     this.asking = { hash, name: file.name };
     this.reading = { state: 'trying' };
     this.choice = { kinds: [], pictures: [] };
@@ -167,7 +195,81 @@ class CopyWithout {
   /** Closes the window; a reading that goes on is stopped. */
   close() {
     this.#stopAsking();
+    this.#letGo();
     this.asking = null;
+  }
+
+  /**
+   * Unfolds a kind, asking what it holds thing by thing the first time, or
+   * folds it again (record 0169). Read in a process of its own, as the kinds are.
+   */
+  async unfold(kind: PdfKind) {
+    const asked = this.asking;
+    if (!asked) return;
+    if (this.unfolded[kind]) {
+      const { [kind]: _, ...rest } = this.unfolded;
+      this.unfolded = rest;
+      const ticket = this.#reading.get(kind);
+      this.#reading.delete(kind);
+      if (ticket) void ocrStop(ticket).catch(() => {});
+      return;
+    }
+    this.unfolded = { ...this.unfolded, [kind]: { state: 'trying' } };
+    const ticket = newId();
+    this.#reading.set(kind, ticket);
+    try {
+      const things = await filePdfThings(asked.hash, kind, ticket);
+      if (this.#reading.get(kind) !== ticket) return;
+      this.unfolded = { ...this.unfolded, [kind]: { state: 'told', things } };
+    } catch (error) {
+      if (this.#reading.get(kind) !== ticket || (isBackendError(error) && error.kind === 'stopped'))
+        return;
+      this.unfolded = { ...this.unfolded, [kind]: { state: 'failed', message: messageOf(error) } };
+    } finally {
+      if (this.#reading.get(kind) === ticket) this.#reading.delete(kind);
+    }
+  }
+
+  /** Shows the page a thing lies on beside the list, with a frame where it lies; pressed again, hides it. */
+  async showPage(page: number, place: PdfPlace | null) {
+    const asked = this.asking;
+    if (!asked) return;
+    const now = this.shown;
+    if (now && now.page === page && samePlace(now.place, place)) {
+      this.#letGoPage();
+      return;
+    }
+    // The same page is not drawn again for another thing on it.
+    if (now?.page === page && now.url) {
+      this.shown = { ...now, place };
+      return;
+    }
+    this.#letGoPage();
+    this.shown = { page, place, url: null, failed: null };
+    try {
+      const bytes = await filePage(asked.hash, page, PAGE_WIDTH);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+      if (this.shown?.page !== page || this.asking !== asked) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      this.shown = { ...this.shown, url };
+    } catch (error) {
+      if (this.shown?.page === page) this.shown = { ...this.shown, failed: messageOf(error) };
+    }
+  }
+
+  #letGoPage() {
+    if (this.shown?.url) URL.revokeObjectURL(this.shown.url);
+    this.shown = null;
+  }
+
+  /** Lets go of what was unfolded and shown, stopping the readings that go on. */
+  #letGo() {
+    for (const ticket of this.#reading.values()) void ocrStop(ticket).catch(() => {});
+    this.#reading.clear();
+    this.unfolded = {};
+    this.#letGoPage();
   }
 
   #stopAsking() {
@@ -224,5 +326,14 @@ class CopyWithout {
     }
   }
 }
+
+const samePlace = (a: PdfPlace | null, b: PdfPlace | null) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.left === b.left &&
+    a.top === b.top &&
+    a.width === b.width &&
+    a.height === b.height);
 
 export const copyWithout = new CopyWithout();

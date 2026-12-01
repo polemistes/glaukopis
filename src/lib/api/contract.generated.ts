@@ -9218,6 +9218,40 @@ export const pdfHolds: files.PdfHolds = {
   "signed": false
 };
 
+export const pdfThings: files.PdfThings = {
+  "kind": "comments",
+  "things": [
+    {
+      "bytes": null,
+      "depth": 0,
+      "name": "Reader",
+      "page": 3,
+      "picture": null,
+      "place": {
+        "height": 0.05000000074505806,
+        "left": 0.10000000149011612,
+        "top": 0.25,
+        "width": 0.5
+      },
+      "text": "See the second chapter",
+      "to": null,
+      "what": "highlight"
+    },
+    {
+      "bytes": 2000,
+      "depth": 1,
+      "name": null,
+      "page": null,
+      "picture": null,
+      "place": null,
+      "text": null,
+      "to": 12,
+      "what": "page"
+    }
+  ],
+  "total": 2
+};
+
 export const copiedWithout: files.CopiedWithout = {
   "after": 83800000,
   "before": 84000000,
