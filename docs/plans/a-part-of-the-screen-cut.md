@@ -14,7 +14,7 @@ Five stages, each leaving an application that works and each committed when it i
 4. The program the cut was taken from, where the system says it.
 5. The packages, the guide, the other languages.
 
-For whoever builds it: read `CLAUDE.md`, the brief's section, records 0102 and 0110 (the plugin's part of a page, and the same part again), 0109 and 0163 (the window of a snippet: a role of the application with a window of its own), 0145 (the inbox), 0148 (where things came from stays on this computer). Each stage that changes what the program does gets its record by the next free number then. What the owner said is marked *the owner's word*; what was chosen in writing the plan, *Proposed*; what cannot be settled without trying, *To find in the stage*; what is put to the owner, at the end under *Asked*.
+For whoever builds it: read `CLAUDE.md`, the brief's section, records 0102 and 0110 (the plugin's part of a page, and the same part again), 0109 and 0163 (the window of a snippet: a role of the application with a window of its own), 0145 (the inbox), 0148 (where things came from stays on this computer). Each stage that changes what the program does gets its record by the next free number then. What the owner said is marked *the owner's word*; what was chosen in writing the plan, *Proposed*; what cannot be settled without trying, *To find in the stage*; what was put to the owner, at the end under *Asked*, with the owner's answers.
 
 ## What a system gives
 
@@ -133,8 +133,13 @@ Four ways to read a screen and three to list windows, each small, each behind on
 
 ## Asked
 
-1. **The four ways and no desktop's own**, the portal for every Wayland desktop: is that the right reading of "not something specific"? It means the owner's computer is served once `xdg-desktop-portal-hyprland` is installed there, and not before.
-2. **Trying on the owner's computer** (stage 1): the package installed by the owner, and the trial run there, reading the screen once or twice and keeping no picture. And a workflow on a branch, pushed, for Windows and macOS.
-3. **A key of Glaukopis' own?** The plan keeps to the earlier word, that the writer gives the commands keys in their system. That is easy on a Linux desktop and obscure on Windows and macOS, where a program that cuts the screen ordinarily brings its own key, set in its settings and working while it runs. It would be a new dependency (the key held from the system), it does not work on Wayland except through another door of the portal that not every desktop has, and it is no part of this plan unless asked for.
-4. **The program recorded where the system says it, and not on Wayland** (stage 4): is a thing that is there on Windows, macOS and X11 and missing on GNOME, KDE and Hyprland wanted, or better left out everywhere until it can be had everywhere?
-5. **The window's title as the name of a stack** of cuts (stage 4, 3).
+Answered by the owner, 2026-12-01, but for the third, to which an answer was proposed.
+
+1. **The four ways and no desktop's own**, the portal for every Wayland desktop: **yes**, "as long as it works". Stage 1 is where it is seen to work; what does not work there is put to the owner before stage 2.
+2. **Trying on the owner's computer** (stage 1), with `xdg-desktop-portal-hyprland` installed by the owner, and **a workflow on a branch**, pushed, for Windows and macOS: **yes**.
+3. **A key of Glaukopis' own?** The owner asked how, and whether on Linux a key of a program can work at all while another program is in front. *Proposed*, awaiting the owner's word:
+   - On X11, Windows and macOS a program can ask the system for a key that works wherever one is, while the program runs. On Wayland it cannot do so itself: the desktop gives it the key, through another door of the portal, `GlobalShortcuts`, which KDE, GNOME from 48, Hyprland's portal and COSMIC have, and Sway and the other desktops of wlroots do not. The desktop asks the user to allow it and may let them change the key.
+   - So **two ways, both offered**: the commands `glaukopis --cut` and `--cut-again`, given a key in the system's own settings, which work whether Glaukopis runs or not and on every system (the guide says how on each); and **keys in Glaukopis' own settings**, empty from the start, which work while Glaukopis runs, by the system's way on X11, Windows and macOS and by the portal on Wayland where the desktop has it; where it has not, the setting says so and points to the first way.
+   - It needs one dependency more, Tauri's plugin for keys that work everywhere (`tauri-plugin-global-shortcut`, Apache-2.0 or MIT, by Tauri's makers), for X11, Windows and macOS; the portal through `zbus`, which is there. A stage of its own, after stage 3.
+4. **The program recorded where the system says it**, and not on Wayland: **yes**, "Record it where possible".
+5. **The window's title as the name of a stack** of cuts: **yes**.

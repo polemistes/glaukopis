@@ -2896,3 +2896,16 @@ and the row over a phone's keyboard moved sideways where it did not fit):
 - **The row never scrolls.** Where it has too little room, what is used
   least stands in a menu, *More*, not in a second row: a second row over a
   phone's keyboard takes room from the text for good.
+
+To the plan of a part of the screen cut, `docs/plans/a-part-of-the-screen-cut.md`,
+asked five things (the portal for every Wayland desktop and nothing made for
+one; trying it on the owner's computer and on a branch for Windows and macOS;
+a key of Glaukopis' own; the program a cut is taken from recorded where the
+system says it; a stack of cuts named by the window's title):
+
+> 1. Yes, as long as it works. 2. Yes. 3. How do you suggest to do it? In linux I don't think a ket of its own would work when working in another program, or am I wrong? 4. Record it where possible. 5. Yes.
+
+- **The screen is read by the way each kind of system gives every
+  program**, the portal on every Wayland desktop, as long as it works.
+- **The program a cut is taken from is recorded where the system says it.**
+
