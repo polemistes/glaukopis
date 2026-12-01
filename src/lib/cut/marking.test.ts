@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isMarked, lyingOf, pointOf, rectBetween, shownOf, sizeOf } from './marking';
 
-const over = { width: 1920, height: 1080, fitted: false, chosen: false };
+const over = { width: 1920, height: 1080, fitted: false, chosen: false, frame: false };
 
 describe('the picture in a window that marks', () => {
   it('lies one pixel to one of the screen over a monitor, from its corner', () => {
@@ -17,11 +17,11 @@ describe('the picture in a window that marks', () => {
   });
 
   it('is fitted in the middle where it is shown whole, and never made larger', () => {
-    const whole = { width: 3200, height: 1080, fitted: true, chosen: false };
+    const whole = { width: 3200, height: 1080, fitted: true, chosen: false, frame: false };
     const lying = lyingOf(whole, { width: 1600, height: 900 }, 1);
     expect(lying.scale).toBe(0.5);
     expect([lying.left, lying.top, lying.width, lying.height]).toEqual([0, 180, 1600, 540]);
-    const small = { width: 200, height: 100, fitted: true, chosen: true };
+    const small = { width: 200, height: 100, fitted: true, chosen: true, frame: false };
     expect(lyingOf(small, { width: 1600, height: 900 }, 1)).toMatchObject({
       left: 700,
       top: 400,
@@ -39,7 +39,7 @@ describe('the rectangle marked', () => {
   });
 
   it('is kept within the picture', () => {
-    const whole = { width: 3200, height: 1080, fitted: true, chosen: false };
+    const whole = { width: 3200, height: 1080, fitted: true, chosen: false, frame: false };
     const lying = lyingOf(whole, { width: 1600, height: 900 }, 1);
     const rect = rectBetween(pointOf(lying, whole, -50, 100), pointOf(lying, whole, 100, 2000));
     expect(rect).toEqual({ x: 0, y: 0, width: 200, height: 1080 });

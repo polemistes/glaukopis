@@ -6,6 +6,10 @@
   cut. Esc gives it up, and so does a press of the other button; where the
   picture is what the user chose in the desktop's own window, Enter takes it
   whole. Nothing else is in it.
+
+  The window that frames the part cut again (`glaukopis --cut-again`) shows
+  that part as it was cut, one pixel to one over where it lies, with a frame
+  drawn round it, for a moment: it takes no focus, and nothing is marked in it.
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';
@@ -77,7 +81,7 @@
         await tick();
         draw();
         await window_.show();
-        await window_.setFocus().catch(() => {});
+        if (!given.frame) await window_.setFocus().catch(() => {});
         await cutShown();
       } catch (error) {
         console.error('The picture of the screen could not be shown', error);
@@ -105,7 +109,7 @@
   }
 
   function pressed(event: PointerEvent) {
-    if (!view || !lying || ended) return;
+    if (!view || !lying || ended || view.frame) return;
     if (event.button !== 0) {
       event.preventDefault();
       giveUp();
@@ -130,6 +134,7 @@
   }
 
   function key(event: KeyboardEvent) {
+    if (view?.frame) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       giveUp();
@@ -145,14 +150,17 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="cut"
+  class:frame={view?.frame}
   data-cut
   onpointerdown={pressed}
   onpointermove={moved}
   onpointerup={released}
-  onpointerenter={() =>
-    void getCurrentWindow()
-      .setFocus()
-      .catch(() => {})}
+  onpointerenter={() => {
+    if (!view?.frame)
+      void getCurrentWindow()
+        .setFocus()
+        .catch(() => {});
+  }}
   oncontextmenu={(e) => e.preventDefault()}
 >
   {#if lying}
@@ -163,6 +171,9 @@
       style:width="{lying.width}px"
       style:height="{lying.height}px"
     ></canvas>
+  {/if}
+  {#if view?.frame}
+    <div class="framing" data-cut-frame></div>
   {/if}
   {#if shown && marked}
     <div
@@ -203,6 +214,18 @@
   canvas {
     position: absolute;
     image-rendering: pixelated;
+  }
+  .cut.frame {
+    cursor: default;
+    pointer-events: none;
+  }
+  .framing {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 2px solid #fff;
+    box-shadow: inset 0 0 0 2px #1a73e8;
+    pointer-events: none;
   }
   .marked {
     position: absolute;

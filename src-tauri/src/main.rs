@@ -30,9 +30,14 @@ fn main() {
         return;
     }
     // Started to cut a part of the screen (`--cut`): the screen read, the
-    // windows that mark it, and nothing else of the application.
+    // windows that mark it, and nothing else of the application; or to cut
+    // the part last marked again (`--cut-again`), with no window to mark in.
+    if glaukopis_core::notebook::cut::asked_again(&args) {
+        glaukopis_app::run_cut(true);
+        return;
+    }
     if glaukopis_core::notebook::cut::asked(&args) {
-        glaukopis_app::run_cut();
+        glaukopis_app::run_cut(false);
         return;
     }
     // Started as the phone, for trying it on a computer (`--phone`): that

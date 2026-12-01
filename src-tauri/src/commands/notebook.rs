@@ -1352,7 +1352,7 @@ pub(crate) mod tests {
             panic!("the data folder was not opened");
         };
         let picture = include_bytes!("../../icons/128x128.png");
-        glaukopis_core::notebook::cut::put(&state.data, picture).unwrap();
+        glaukopis_core::notebook::cut::put(&state.data, picture, "", Vec::new()).unwrap();
         let items = take_all(&state);
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].kind, Kind::Screen);
@@ -1364,7 +1364,7 @@ pub(crate) mod tests {
         // Kept as a part of a page is, as the writer's settings say.
         let set = serde_json::json!({ "snippetImages": { "format": "jpeg", "quality": 60 } });
         glaukopis_core::settings::merge(&state.data.settings_file(), set.as_object().unwrap()).unwrap();
-        glaukopis_core::notebook::cut::put(&state.data, picture).unwrap();
+        glaukopis_core::notebook::cut::put(&state.data, picture, "", Vec::new()).unwrap();
         let items = take_all(&state);
         assert_eq!(items[0].image.as_ref().unwrap().file.name, "screen.jpg");
     }

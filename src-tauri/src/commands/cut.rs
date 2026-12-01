@@ -7,7 +7,7 @@ use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 
 use super::viewer::blocking;
-use crate::cut::{Cutting, View};
+use crate::cut::{Cutting, FRAME_WINDOW, View};
 use crate::error::{CommandError, CommandResult};
 
 fn no_view() -> CommandError {
@@ -31,11 +31,14 @@ pub async fn cut_pixels(app: AppHandle, window: WebviewWindow) -> CommandResult<
 }
 
 /// The window that asks shows the still screen: it is said in the log, with
-/// how long it took from the start. The window that lies under the pointer
-/// takes the keys, so that Esc gives the cut up there.
+/// how long it took from the start. The frame of the same part again is
+/// shown for a moment, and the role ends.
 #[tauri::command(async)]
-pub fn cut_shown(window: WebviewWindow, state: State<'_, Cutting>) {
+pub fn cut_shown(app: AppHandle, window: WebviewWindow, state: State<'_, Cutting>) {
     state.shown(window.label());
+    if window.label() == FRAME_WINDOW {
+        crate::cut::end_after_frame(app, &window);
+    }
 }
 
 /// Cuts the rectangle marked in the window that asks, in the pixels of its

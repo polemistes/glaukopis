@@ -7,12 +7,22 @@
 //! from that very picture. The part goes into the notebook's inbox, which
 //! the application takes in as it takes a part of a page; the rest of the
 //! picture is dropped, and the process ends.
+//!
+//! The rectangle marked is remembered, with the picture's size and
+//! monitors and a series of its own, and `glaukopis --cut-again` cuts it
+//! again from the screen as it is now, with no window to mark in, where the
+//! screen is still what it was marked on; else it marks anew, as `--cut`.
+//! That it was cut is shown by a frame drawn round the part for a quarter
+//! of a second, in a window that takes no press and no focus, where windows
+//! can be placed (not on Wayland). Every cut of one marking has its series,
+//! and the application lays them in one stack.
 
 use std::collections::HashMap;
+use std::fs::File;
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use glaukopis_core::notebook::cut::{Rect, Screen};
+use glaukopis_core::notebook::cut::{self as cutting, Marked, Rect, Screen};
 use glaukopis_core::notebook::note_window;
 use glaukopis_core::paths::{self, DataDir};
 use glaukopis_core::tr;
@@ -28,6 +38,19 @@ use crate::{commands, starting};
 /// a window so labelled (`src/main.ts`); and the window is allowed what it
 /// does by it (`capabilities/cut.json`).
 pub const CUT_WINDOW: &str = "cut";
+
+/// The label of the window that frames the part cut again for a moment.
+pub const FRAME_WINDOW: &str = "cut-frame";
+
+/// How long the frame is shown: a quarter of a second, and longer for the
+/// e2e scripts, which take a picture of it.
+fn frame_shown() -> Duration {
+    Duration::from_millis(if starting::testing() { 1500 } else { 250 })
+}
+
+/// How long the frame's window is waited for at most: past it, the role
+/// ends without it, the part being in the inbox already.
+const FRAME_AWAITED: Duration = Duration::from_secs(3);
 
 /// A monitor as the windows are placed on it: its place and size in its own
 /// pixels, as Tauri gives them, and its scale.
@@ -132,6 +155,9 @@ pub struct View {
     /// Whether the picture is what the user chose in the desktop's own
     /// window: Enter then takes it whole.
     pub chosen: bool,
+    /// Whether the window only frames the part cut again, for a moment:
+    /// nothing is marked in it.
+    pub frame: bool,
 }
 
 /// The cut while it is being made: the picture of the screen, held until
@@ -150,7 +176,8 @@ impl Cutting {
     pub fn view(&self, label: &str) -> Option<View> {
         let laid = self.laid.get(label)?;
         let chosen = self.screen().is_some_and(|s| s.chosen);
-        Some(View { width: laid.region.width, height: laid.region.height, fitted: laid.fitted, chosen })
+        let frame = label == FRAME_WINDOW;
+        Some(View { width: laid.region.width, height: laid.region.height, fitted: laid.fitted, chosen, frame })
     }
 
     fn screen(&self) -> Option<Arc<Screen>> {
@@ -178,7 +205,10 @@ impl Cutting {
     }
 
     /// Cuts the rectangle marked in a window, in the pixels of its part of
-    /// the picture, and puts it into the inbox; the picture is dropped,
+    /// the picture, and puts it into the inbox, with the windows that showed
+    /// in it; the rectangle is remembered for the same part again, as a
+    /// marking of a new series (not of a picture the user chose in the
+    /// desktop's own window, which lies nowhere). The picture is dropped,
     /// whatever comes of it. Gives the id in the inbox.
     pub fn make(&self, label: &str, rect: Rect) -> Result<String, String> {
         let laid = self.laid.get(label).ok_or_else(|| tr!("core-cut-empty"))?;
@@ -187,13 +217,22 @@ impl Cutting {
         let within = rect.within(laid.region.width, laid.region.height);
         let rect = Rect::new(laid.region.x + within.x, laid.region.y + within.y, within.width, within.height);
         let png = screen.cut(rect).map_err(|e| e.to_string())?;
+        let windows = screen.windows_in(rect);
+        let marked = (!screen.chosen).then(|| Marked::new(&screen, rect));
         drop(screen);
         let data = self.data.as_ref().map_err(Clone::clone)?;
-        let id = glaukopis_core::notebook::cut::put(data, &png).map_err(|e| e.to_string())?;
+        let series = marked.as_ref().map(|m| m.series.as_str()).unwrap_or_default();
+        let id = cutting::put(data, &png, series, windows).map_err(|e| e.to_string())?;
+        if let Some(marked) = &marked
+            && let Err(error) = cutting::remember(data, marked)
+        {
+            tracing::warn!(%error, "the part marked could not be remembered for the same part again");
+        }
         tracing::info!(
             id,
             width = rect.width,
             height = rect.height,
+            series,
             "a part of the screen went into the notebook's inbox"
         );
         Ok(id)
@@ -210,8 +249,10 @@ impl Cutting {
 /// windows that mark, or the small window that says why it could not be
 /// read; nothing of the application, no part in the single instance, the
 /// data folder found as the window of a snippet finds it, with nothing
-/// moved, made or claimed.
-pub fn run() {
+/// moved, made or claimed. `again`: the part last marked is cut again from
+/// the screen with no window to mark in, where the screen is still what it
+/// was marked on; else it is marked anew.
+pub fn run(again: bool) {
     let started = Instant::now();
     #[cfg(target_os = "linux")]
     let compositor_asked = starting::previous_compositor();
@@ -221,7 +262,7 @@ pub fn run() {
     starting::say_compositor(compositor_asked);
     let data = match note_window::data_root(&paths::settings_place()) {
         Ok(root) => {
-            tracing::info!(data = %root.display(), "the cut of a part of the screen");
+            tracing::info!(data = %root.display(), again, "the cut of a part of the screen");
             let data = DataDir::at(root);
             starting::speak_as_chosen(Some(&data));
             Ok(data)
@@ -232,6 +273,9 @@ pub fn run() {
             Err(error.to_string())
         }
     };
+    // No other cut reads the screen meanwhile, nor shows the frame of the
+    // same part again, which would be cut with it.
+    let held = data.as_ref().ok().and_then(cutting::hold);
     // Nothing of Glaukopis shows until the screen is read: whatever the
     // system asks the user is asked first, and may take as long as it takes.
     let read = screen::read();
@@ -254,6 +298,17 @@ pub fn run() {
         chosen = screen.chosen,
         "the screen was read"
     );
+    if again {
+        let marked = data.as_ref().ok().and_then(cutting::remembered);
+        match (&data, marked) {
+            (Ok(data), Some(marked)) if marked.fits(&screen) => return cut_again(data, screen, marked, held),
+            (_, marked) => tracing::info!(
+                remembered = marked.is_some(),
+                "no part was marked on the screen as it is now: it is marked anew"
+            ),
+        }
+    }
+    drop(held);
     let screen = Arc::new(screen);
     let built = tauri::Builder::default()
         .setup(move |app| {
@@ -314,6 +369,98 @@ pub fn run() {
     });
 }
 
+/// Cuts the part last marked from the screen as it is now and puts it into
+/// the inbox, of the same series; then frames it for a moment, where the
+/// system says where the picture lies on the desktop and windows can be
+/// placed there (not on Wayland). The screen is held, so that no other cut
+/// reads it, until the frame is gone.
+fn cut_again(data: &DataDir, screen: Screen, marked: Marked, held: Option<File>) {
+    let rect = marked.rect.within(screen.width, screen.height);
+    let made = screen
+        .cut(rect)
+        .and_then(|png| cutting::put(data, &png, &marked.series, screen.windows_in(rect)))
+        .map_err(|e| e.to_string());
+    match made {
+        Ok(id) => tracing::info!(id, series = marked.series, "the same part again went into the notebook's inbox"),
+        Err(error) => {
+            tracing::error!(error, "the same part again could not be put into the inbox");
+            return say(error);
+        }
+    }
+    let Some((ox, oy)) = screen.origin else {
+        tracing::info!("where the picture lies on the desktop is not said: no frame is shown");
+        return;
+    };
+    let screen = Arc::new(screen);
+    let started = Instant::now();
+    let built = tauri::Builder::default()
+        .setup(move |app| {
+            let (x, y) = (ox + rect.x as i32, oy + rect.y as i32);
+            let scale = app
+                .available_monitors()
+                .unwrap_or_default()
+                .iter()
+                .find(|m| {
+                    let (p, s) = (m.position(), m.size());
+                    x >= p.x && y >= p.y && x - p.x < s.width as i32 && y - p.y < s.height as i32
+                })
+                .map(|m| m.scale_factor())
+                .unwrap_or(1.0);
+            let laid =
+                Laid { region: rect, on: Place { x, y, width: rect.width, height: rect.height, scale }, fitted: false };
+            app.manage(Cutting {
+                screen: Mutex::new(Some(screen.clone())),
+                laid: HashMap::from([(FRAME_WINDOW.to_owned(), laid)]),
+                data: Err(String::new()),
+                started,
+                shown: Mutex::new(0),
+            });
+            if let Err(error) = make_frame(app.handle(), &laid) {
+                tracing::warn!(%error, "the frame could not be made");
+                app.handle().exit(0);
+            }
+            // Whatever comes of the frame, it is not waited for long.
+            let app = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(FRAME_AWAITED);
+                tracing::info!("the frame was not shown in time");
+                app.exit(0);
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::cut::cut_view,
+            commands::cut::cut_pixels,
+            commands::cut::cut_shown,
+            commands::cut::cut_give_up,
+            commands::system::log_page,
+        ])
+        .build(starting::context());
+    match built {
+        Ok(app) => app.run(move |_, event| {
+            if let tauri::RunEvent::Exit = event {
+                // Held until the frame is gone.
+                let _ = &held;
+                tracing::info!("the cut ends");
+            }
+        }),
+        Err(error) => tracing::warn!(%error, "the frame could not be built"),
+    }
+}
+
+/// Ends the role a moment after the frame was shown; meanwhile a press goes
+/// through it, to what lies under it. (Not asked before it is shown: on
+/// Linux a window not yet shown has nothing for it to be asked of.)
+pub fn end_after_frame(app: AppHandle, window: &tauri::WebviewWindow) {
+    if let Err(error) = window.set_ignore_cursor_events(true) {
+        tracing::info!(%error, "the frame takes presses");
+    }
+    std::thread::spawn(move || {
+        std::thread::sleep(frame_shown());
+        app.exit(0);
+    });
+}
+
 /// Says why the screen could not be read, in a small window of the
 /// system's, and ends when it is read.
 fn say(message: String) {
@@ -359,6 +506,36 @@ fn make_window(app: &AppHandle, label: &str, laid: &Laid) -> tauri::Result<()> {
     let window = builder.build()?;
     starting::watch(&window);
     starting::show_late(&window);
+    Ok(())
+}
+
+/// Makes the window that frames the part cut again: no frame of its own,
+/// over the part exactly, above the rest, in no list of windows, taking
+/// neither the focus nor a press, so that the viewer whose pages are turned
+/// keeps the keys; hidden until its page has drawn the part. It may be
+/// resized, though nothing resizes it: GTK makes a window that may not be
+/// resized no smaller than what it holds would be of itself, 200 by 200
+/// pixels for the web view, larger than a small part.
+fn make_frame(app: &AppHandle, laid: &Laid) -> tauri::Result<()> {
+    let place = laid.on;
+    let scale = if place.scale > 0.0 { place.scale } else { 1.0 };
+    let mut builder = tauri::WebviewWindowBuilder::new(app, FRAME_WINDOW, tauri::WebviewUrl::default())
+        .title("Glaukopis")
+        .decorations(false)
+        .resizable(true)
+        .skip_taskbar(true)
+        .always_on_top(true)
+        .shadow(false)
+        .focused(false)
+        .focusable(false)
+        .position(place.x as f64 / scale, place.y as f64 / scale)
+        .inner_size(place.width as f64 / scale, place.height as f64 / scale)
+        .visible(false);
+    if starting::testing() {
+        builder = builder.initialization_script("window.__glaukopisTesting = true;");
+    }
+    let window = builder.build()?;
+    starting::watch(&window);
     Ok(())
 }
 
@@ -460,5 +637,10 @@ mod tests {
         let cut = Screen::from_image(&png).unwrap();
         assert_eq!((cut.width, cut.height), (4, 7));
         assert_eq!(cut.rgba[..4], [12, 3, 0, 255]);
+        // Remembered for the same part again, in the picture's pixels, of the series the part has.
+        let marked = cutting::remembered(&data).unwrap();
+        assert_eq!((marked.rect, marked.width, marked.height), (Rect::new(12, 3, 4, 7), 20, 10));
+        assert!(!marked.series.is_empty());
+        assert_eq!(thing.from_page.series, marked.series);
     }
 }

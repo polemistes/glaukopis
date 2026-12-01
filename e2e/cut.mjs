@@ -13,11 +13,17 @@
 // by RandR (1920×1080 and 1280×1024 side by side, as set-monitors.py of the
 // trial sets them), a window lies over each, showing its part, and a
 // rectangle marked on the second is cut from the picture where that monitor
-// lies. The application started in the same folder takes the parts in as
-// image snippets cut from the screen, with no source, of the parts' size.
-// No errors in the pages. Screenshots in e2e/output/cut-<n>-<what>.png.
+// lies. The same part again (stage 3): after the first cut the background
+// is changed and `glaukopis --cut-again` started twice with no window to
+// mark in; each cuts the rectangle remembered from the screen as it is
+// then, of the first cut's series, and frames it for a moment in a window
+// of its own; with the monitors changed it marks anew, and cuts nothing.
+// The application started in the same folder takes the parts in as image
+// snippets cut from the screen, with no source, of the parts' size, the
+// three cuts of one part in one stack in the order they were cut. No
+// errors in the pages. Screenshots in e2e/output/cut-<n>-<what>.png.
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,17 +47,21 @@ async function until(probe, ok, ms = 8000) {
   return got;
 }
 
-/** The colour of each pixel of the known picture: red its column, green its row, blue what part of the screen it is in. */
-const colour = (x, y) => [x & 255, y & 255, ((x >> 8) * 37 + (y >> 8) * 101 + 17) & 255];
+/**
+ * The colour of each pixel of the known picture: red its column, green its
+ * row, blue what part of the screen it is in, and which of the pictures
+ * set one after another (`turn`) it is.
+ */
+const colour = (x, y, turn = 0) => [x & 255, y & 255, ((x >> 8) * 37 + (y >> 8) * 101 + 17 + turn * 53) & 255];
 
 /** A PNG of `width` by `height` in the known colours, written here. */
-function knownPicture(width, height) {
+function knownPicture(width, height, turn = 0) {
   const raw = Buffer.alloc((width * 3 + 1) * height);
   let at = 0;
   for (let y = 0; y < height; y++) {
     raw[at++] = 0;
     for (let x = 0; x < width; x++) {
-      const [r, g, b] = colour(x, y);
+      const [r, g, b] = colour(x, y, turn);
       raw[at++] = r;
       raw[at++] = g;
       raw[at++] = b;
@@ -86,12 +96,12 @@ function pixelsOf(path) {
 }
 
 /** How many pixels of `picture` differ from the known picture's at the rectangle's place (all of them where it is not of that size). */
-function differing(picture, rect) {
+function differing(picture, rect, turn = 0) {
   if (picture.width !== rect.width || picture.height !== rect.height) return picture.width * picture.height || 1;
   let off = 0;
   for (let y = 0; y < rect.height; y++)
     for (let x = 0; x < rect.width; x++) {
-      const [r, g, b] = colour(rect.x + x, rect.y + y);
+      const [r, g, b] = colour(rect.x + x, rect.y + y, turn);
       const at = (y * rect.width + x) * 3;
       if (picture.rgb[at] !== r || picture.rgb[at + 1] !== g || picture.rgb[at + 2] !== b) off++;
     }
@@ -118,9 +128,9 @@ function inbox() {
 const onTheDisplay = (display) => ({ env: { PATH: process.env.PATH, DISPLAY: display }, encoding: 'utf8', timeout: 20000 });
 
 /** Sets the known picture, of the display's size, as the background of its root window. */
-function setBackground(display, width, height) {
-  const path = join(work, `known-${width}x${height}.png`);
-  writeFileSync(path, knownPicture(width, height));
+function setBackground(display, width, height, turn = 0) {
+  const path = join(work, `known-${width}x${height}-${turn}.png`);
+  writeFileSync(path, knownPicture(width, height, turn));
   // It sets the background and says it failed: it is the picture of the display that tells.
   spawnSync('display', ['-display', display, '-window', 'root', path], onTheDisplay(display));
 }
@@ -180,6 +190,43 @@ async function cut(width, height, monitors = []) {
   return { app, shown, wall };
 }
 
+/**
+ * Starts `glaukopis --cut-again` on the display of `app`, as the harness
+ * starts the program but with no driver: there is no window to mark in.
+ * Gives the process, and its log as it comes.
+ */
+function cutAgain(app) {
+  const log = [];
+  const child = spawn(app.binary, ['--cut-again'], {
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      DISPLAY: app.display,
+      GDK_BACKEND: 'x11',
+      WAYLAND_DISPLAY: '',
+      XDG_SESSION_TYPE: 'x11',
+      DBUS_SESSION_BUS_ADDRESS: app.busAddress,
+      WEBKIT_DISABLE_DMABUF_RENDERER: '1',
+      WEBKIT_DISABLE_COMPOSITING_MODE: '1',
+      LIBGL_ALWAYS_SOFTWARE: '1',
+      GLAUKOPIS_DATA_DIR: app.dataDir,
+      XDG_CONFIG_HOME: app.configDir,
+      GLAUKOPIS_LOG: 'info',
+      GLAUKOPIS_E2E: '1',
+      GLAUKOPIS_LANGUAGE: 'en',
+      NO_AT_BRIDGE: '1',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  child.stdout.on('data', (d) => log.push(String(d)));
+  child.stderr.on('data', (d) => log.push(String(d)));
+  const done = new Promise((resolve) => child.on('exit', (code) => resolve(code)));
+  return { child, log, done, text: () => log.join('').replace(/\x1b\[[0-9;]*m/g, '') };
+}
+
+/** Waits, at most `ms`, for a process started by `cutAgain` to end; gives its exit code, or null where it did not. */
+const exited = (run, ms = 20000) => Promise.race([run.done, sleep(ms).then(() => null)]);
+
 /** Presses at one point of the window the driver holds and lets go at another, the pointer moving between. */
 async function mark(app, from, to) {
   const steps = [
@@ -235,8 +282,6 @@ try {
   check('no errors in the page that marks', markingErrors.length === 0, markingErrors.join(' | '));
   await letGo(app);
   check('letting go makes the cut and ends the process', await ended(app));
-  await app.close();
-  app = null;
   let things = inbox();
   check('the part lies in the inbox as a thing of the screen', things.length === 1 && things[0].item.kind === 'screen', JSON.stringify(things.map((t) => t.item)));
   const first = things[0];
@@ -245,6 +290,74 @@ try {
   const part = held ? pixelsOf(join(first.dir, 'files', held.hash)) : { width: 0, height: 0, rgb: Buffer.alloc(0) };
   const off = differing(part, rect);
   check('the part is that of the picture, pixel by pixel', off === 0, `${part.width}×${part.height}, ${off} pixels differ`);
+  const series = first?.item.series ?? '';
+  const remembered = existsSync(join(dataDir, 'cut.json')) ? JSON.parse(readFileSync(join(dataDir, 'cut.json'), 'utf8')) : null;
+  check(
+    'the part is remembered, in the picture’s pixels, of the series the cut has',
+    !!series && remembered?.series === series && JSON.stringify(remembered?.rect) === JSON.stringify(rect) && remembered?.width === W,
+    JSON.stringify(remembered),
+  );
+
+  // ---- The same part again, twice, the screen changed between ----
+  // A program with the focus, away from the part, as a viewer whose pages are turned.
+  const xterm = spawn('xterm', ['-geometry', '40x10+1300+700', '-title', 'Viewer'], { env: { PATH: process.env.PATH, DISPLAY: app.display }, stdio: 'ignore' });
+  const viewer = await until(
+    () => spawnSync('xdotool', ['search', '--class', 'xterm'], onTheDisplay(app.display)).stdout?.trim() ?? '',
+    (id) => !!id,
+    8000,
+  );
+  spawnSync('xdotool', ['windowfocus', '--sync', viewer], onTheDisplay(app.display));
+  const focusOf = () => spawnSync('xdotool', ['getwindowfocus'], onTheDisplay(app.display)).stdout?.trim();
+  check('a program away from the part has the focus', !!viewer && focusOf() === viewer, `${viewer} / ${focusOf()}`);
+  for (const turn of [1, 2]) {
+    setBackground(app.display, W, H, turn);
+    const again = cutAgain(app);
+    const framed = await until(() => again.text(), (t) => /the still screen is shown[^\n]*cut-frame/.test(t), 15000);
+    if (/the still screen is shown[^\n]*cut-frame/.test(framed)) {
+      const seen = pixelsOf(displayPicture(app.display, `cut-2-the-frame-${turn}`));
+      const at = (x, y) => [...seen.rgb.subarray((y * W + x) * 3, (y * W + x) * 3 + 3)];
+      const mid = rect.y + rect.height / 2;
+      const inside = at(rect.x + 20, mid);
+      check(
+        `the frame is drawn round the part, the part as it was cut within it (${turn})`,
+        JSON.stringify(at(rect.x, mid)) === '[255,255,255]' &&
+          JSON.stringify(at(rect.x + rect.width - 1, mid)) === '[255,255,255]' &&
+          JSON.stringify(at(rect.x + 20, rect.y + rect.height - 1)) === '[255,255,255]' &&
+          JSON.stringify(at(rect.x + 20, rect.y + rect.height)) === JSON.stringify(colour(rect.x + 20, rect.y + rect.height, turn)) &&
+          JSON.stringify(at(rect.x + 2, mid)) === '[26,115,232]' &&
+          JSON.stringify(inside) === JSON.stringify(colour(rect.x + 20, mid, turn)) &&
+          JSON.stringify(at(rect.x - 1, mid)) === JSON.stringify(colour(rect.x - 1, mid, turn)),
+        JSON.stringify({ edge: at(rect.x, mid), blue: at(rect.x + 2, mid), inside, outside: at(rect.x - 1, mid) }),
+      );
+      check(`and it takes no focus (${turn})`, focusOf() === viewer, `${focusOf()} has it`);
+      const frameId = spawnSync('xdotool', ['search', '--name', '^Glaukopis$'], onTheDisplay(app.display)).stdout?.trim().split('\n').pop();
+      const hints = frameId ? spawnSync('xprop', ['-id', frameId, 'WM_HINTS'], onTheDisplay(app.display)).stdout ?? '' : '';
+      check(`nor asks a window manager for it (${turn})`, /input focus: False/.test(hints), hints.trim().replace(/\s+/g, ' '));
+    } else check(`and frames the part for a moment (${turn})`, false, framed.split('\n').filter((l) => /cut::|frame|panick/.test(l)).join(' / ').slice(0, 600));
+    const code = await exited(again);
+    const said = again.text();
+    check(`the same part again ends by itself (${turn})`, code === 0, `exit ${code}`);
+    check(`with no window to mark in (${turn})`, !said.includes('the windows that mark are laid'));
+    things = inbox();
+    const latest = things[things.length - 1];
+    const heldAgain = latest?.item.files?.[0];
+    const partAgain = heldAgain ? pixelsOf(join(latest.dir, 'files', heldAgain.hash)) : { width: 0, height: 0, rgb: Buffer.alloc(0) };
+    const offAgain = differing(partAgain, rect, turn);
+    check(`it is cut from the screen as it is now, pixel by pixel (${turn})`, things.length === 1 + turn && offAgain === 0, `${things.length} things; ${partAgain.width}×${partAgain.height}, ${offAgain} pixels differ`);
+    check(`of the same series (${turn})`, latest?.item.series === series, latest?.item.series);
+  }
+  // The monitors changed: the part was marked on another screen, so it is marked anew.
+  execFileSync('python3', ['-I', join(root, 'scripts', 'try-screen', 'set-monitors.py'), 'left:960x1080+0+0', 'right:960x1080+960+0'], onTheDisplay(app.display));
+  const anew = cutAgain(app);
+  await until(() => anew.text(), (t) => t.includes('the windows that mark are laid'), 15000);
+  const anewSaid = anew.text();
+  check('on another screen the same part again marks anew', anewSaid.includes('it is marked anew') && anewSaid.includes('the windows that mark are laid'), anewSaid.split('\n').filter((l) => /cut::/.test(l)).join(' / ').slice(0, 600));
+  anew.child.kill('SIGTERM');
+  await exited(anew, 5000);
+  xterm.kill('SIGTERM');
+  check('and cuts nothing', inbox().length === 3, String(inbox().length));
+  await app.close();
+  app = null;
 
   // ---- Esc, and the other button ----
   run = await cut(W, H);
@@ -268,7 +381,7 @@ try {
   check('a press of the other button gives it up too', await ended(app));
   await app.close();
   app = null;
-  check('and nothing more lies in the inbox', inbox().length === 1, String(inbox().length));
+  check('and nothing more lies in the inbox', inbox().length === 3, String(inbox().length));
 
   // ---- Two monitors ----
   run = await cut(3200, 1080, ['left:1920x1080+0+0', 'right:1280x1024+1920+0']);
@@ -307,7 +420,7 @@ try {
   await app.close();
   app = null;
   things = inbox();
-  const second = things[1];
+  const second = things[3];
   const held2 = second?.item.files?.[0];
   const part2 = held2 ? pixelsOf(join(second.dir, 'files', held2.hash)) : { width: 0, height: 0, rgb: Buffer.alloc(0) };
   const off2 = differing(part2, { ...rect2, x: 1920 + rect2.x });
@@ -319,18 +432,25 @@ try {
   await app.waitForText('h2', 'Welcome to Glaukopis', 15000).catch(() => {});
   await app.go('#/notebook');
   await app.waitFor('[data-new-note-from]', 10000);
+  const ids = things.map((t) => t.id);
   let read = await until(
     () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),
-    (r) => (r?.snippets ?? []).length >= 2,
+    (r) => (r?.snippets ?? []).length >= 4,
     10000,
   );
   const cuts = (read?.snippets ?? []).filter((s) => s.about?.way === 'screen');
-  check('the parts are image snippets cut from the screen', cuts.length === 2 && cuts.every((s) => s.kind === 'image'), JSON.stringify((read?.snippets ?? []).map((s) => [s.kind, s.about])));
+  check('the parts are image snippets cut from the screen', cuts.length === 4 && cuts.every((s) => s.kind === 'image'), JSON.stringify((read?.snippets ?? []).map((s) => [s.kind, s.about])));
   check('with no source', cuts.every((s) => s.sources.length === 0));
   check(
     'of the parts’ size',
-    JSON.stringify(cuts.map((s) => [s.about?.pixels?.width, s.about?.pixels?.height]).sort()) === JSON.stringify([[300, 180], [400, 100]].sort()),
+    JSON.stringify(cuts.map((s) => [s.about?.pixels?.width, s.about?.pixels?.height]).sort()) === JSON.stringify([[300, 180], [300, 180], [300, 180], [400, 100]].sort()),
     JSON.stringify(cuts.map((s) => s.about?.pixels)),
+  );
+  const stacks = read?.stacks ?? [];
+  check(
+    'the three cuts of one part lie in one stack, in the order they were cut',
+    stacks.length === 1 && JSON.stringify(stacks[0].snippets) === JSON.stringify(ids.slice(0, 3)),
+    JSON.stringify({ stacks: stacks.map((s) => [s.name, s.snippets]), ids }),
   );
   check('the inbox is empty, the parts taken', inbox().length === 0);
   await app.screenshot('cut-4-in-snippets');

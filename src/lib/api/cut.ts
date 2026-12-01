@@ -14,6 +14,8 @@ export interface CutView {
   fitted: boolean;
   /** Whether the picture is what the user chose in the desktop's own window: Enter then takes it whole. */
   chosen: boolean;
+  /** Whether the window only frames the part cut again, for a moment: nothing is marked in it. */
+  frame: boolean;
 }
 
 /** A rectangle of the part a window shows, in the picture's pixels. */
@@ -38,8 +40,3 @@ export const cutMake = (rect: CutRect) => call<void>('cut_make', { rect });
 
 /** Gives the cut up; the role ends. */
 export const cutGiveUp = () => call<void>('cut_give_up');
-
-/**
- * Cuts a part of the screen from the application: its window is put away,
- * the role is started and waited for, and the window brought back.
- */

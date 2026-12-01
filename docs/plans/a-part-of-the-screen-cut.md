@@ -1,6 +1,6 @@
 # A part of the screen cut as an image snippet — the build plan
 
-From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Stages 1 and 2 are built** (2026-12-01; stage 2 is record 0164); stage 3 is next. It takes the place of step 2 of stage 5 in `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, which said only that the thing was to be tried and put to the owner first.
+From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Stages 1 to 3 are built** (2026-12-01; stage 2 is record 0164, stage 3 record 0165); stage 4 is next. It takes the place of step 2 of stage 5 in `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, which said only that the thing was to be tried and put to the owner first.
 
 *The owner's word*: "There should also be a standalone image snippet program, that works like the image snippets in the firefox plugin." And, to what was found on the owner's own computer: "we are not building Glaukopis for me. I guess 0.00001% of future users will be on hyprland, so perhaps not make something specific for that? That said, I would like Glaukopis to work as well on my system as on any other. […] One thing I did not ask before is whether it is possible to record which program(s) the cut is taken from."
 
@@ -162,6 +162,15 @@ Built 2026-12-01 as written above, with what follows; record 0164 says what was 
 6. ~~From the application~~: not from the application, as the cut is not (stage 2, 7).
 
 What is tried: `e2e/cut.mjs` goes on: the background changed, the same part cut twice more, one stack of three in their order; the screen made another size, the marking asked for anew.
+
+### Built
+
+Built 2026-12-01 as written above; record 0165 says what was chosen.
+
+- **The frame** (5, *To find*): on X11 in Xvfb, with no window manager, it lay over the part exactly, an `xterm` that had the focus kept it, and the window tells a window manager that it takes no input. It is asked of the system on every one (`focused(false)` and `focusable(false)` in Tauri, the pointer ignored once it is shown); under a window manager, on Windows and on macOS it is untried. On Wayland no frame is shown. It shows the part as it was cut with a frame drawn round it, not a frame seen through, which would need a compositor.
+- **A cut does not read another's frame**: `cut.lock` in the data folder is held while the screen is read, and by the same part again until its frame is gone.
+- **The screen made another size** is the monitors changed by RandR in the script: Xvfb is not resized.
+- `e2e/cut.mjs`: 44 checks, the frame among them, seen in a picture of the display (`cut-2-the-frame-<n>.png`).
 
 ## Stage 4 — the program the cut was taken from
 

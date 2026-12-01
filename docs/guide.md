@@ -2275,11 +2275,11 @@ for Firefox cuts a part of a page: a page of a book in any viewer, a figure,
 a table, a menu. It is started by a command, whether Glaukopis is open or
 not; give it a key in your system's own settings:
 
-| On | Cut with |
-| --- | --- |
-| Linux | `glaukopis --cut` |
-| Windows | `glaukopis.exe --cut` |
-| macOS | `open -n -a Glaukopis --args --cut` |
+| On | A part of the screen | The same part again |
+| --- | --- | --- |
+| Linux | `glaukopis --cut` | `glaukopis --cut-again` |
+| Windows | `glaukopis.exe --cut` | `glaukopis.exe --cut-again` |
+| macOS | `open -n -a Glaukopis --args --cut` | `open -n -a Glaukopis --args --cut-again` |
 
 The screen is read once, and stands still: every monitor shows what it
 showed, a menu that was open is still open, and nothing moves under the
@@ -2289,6 +2289,17 @@ button, gives it up. The part is an image snippet in the folder that
 receives, named by the time, with no source; under **About**, it came
 **Cut from the screen**. Only the part is kept: the picture of the whole
 screen is not kept anywhere, and nothing is sent.
+
+**The same part again** cuts the rectangle you marked last from the screen
+as it is now, with nothing to mark: turn a page in any viewer, press its
+key, turn the next. A thin frame shows for a moment where it was cut (not
+on Wayland, where Glaukopis cannot place a window), and the viewer keeps
+the keys. Every cut of one marking lies in one stack in Snippets, in the
+order they were cut, to be read or made a PDF as any stack of pictures.
+Where the screen is no longer the one you marked on (another size, other
+monitors), or nothing was marked yet, the screen stands still to be marked,
+as for a part of the screen, and that marking is the one cut again from
+then on.
 
 What each system asks the first time:
 
