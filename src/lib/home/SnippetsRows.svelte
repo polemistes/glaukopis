@@ -193,8 +193,8 @@
   async function deleteFolder(b: BoxRecord) {
     const nb = tree;
     if (!nb || b.id === FIRST_BOX) return;
-    const count = rows.find((r) => r.kind === 'folder' && r.folder.id === b.id);
-    const holds = count?.kind === 'folder' ? count.count : 0;
+    let holds = 0;
+    for (const s of nb.snippets.values()) if (s.box === b.id) holds++;
     if (holds) {
       const ok = await confirm({
         title: t('notebook-box-delete-title', { name: boxName(b) }),
