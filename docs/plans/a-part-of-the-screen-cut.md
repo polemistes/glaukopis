@@ -72,6 +72,36 @@ Where it is run:
 3. On macOS, what the system asks and how often, when `screencapture` is started by Glaukopis.
 4. How long it is from the command to the still screen, with the web view to start. If it is over about half a second, whether the window that marks is better drawn without a web view.
 
+### Found
+
+Written 2026-12-01. The trial is `scripts/try-screen/` (`try-screen --report <file> [--interactive] [--way portal|grim|x11]`); its reports are in `scripts/try-screen/reports/`, and the scripts that made them beside it (`run-kde.sh`, `run-gnome.sh`, `set-monitors.py`). The workflow `.github/workflows/try-screen.yml` runs it on Windows, macOS (Apple silicon and Intel), GNOME and X11 when the branch `try-screen` is pushed. KDE was tried here, off-screen, in a KWin of its own (`kwin_wayland --virtual`, 1920×1080) with the portal and KDE's piece of it on a bus of their own, not in a virtual machine: it is the same KDE (KWin 6.8.3, portal 1.22.1, KDE's piece 6.8.3) and needs no image fetched. No one's screen was read.
+
+**X11** (Xvfb; reports `x11-one-screen`, `x11-two-monitors`):
+
+- The screen is given at once, with nothing asked: 1920×1080 read in 4.4 ms; 3200×1080 in 6.7 ms (in a build for trying, not optimised).
+- Two monitors (1920×1080 and 1280×1024 side by side, set as RandR monitors, as `xrandr --setmonitor` sets them) are told by RandR with their places (beside Xvfb's own monitor of the whole screen, which a real display does not have), and the picture is the whole of them, 3200×1080, in the same pixels: each monitor lies in it at its own place, exactly (*To find* 2: yes, on X11). The part below the smaller monitor is in the picture too, black. X has no scale of its own; a scale on X11 is a toolkit's.
+- The pointer is not in the picture: X draws it apart.
+- No file is written; nothing to delete.
+- The windows are told, with their titles, programs and places (`"Iliad.pdf - Okular"`, `xterm`, at 101,101, 484×316). Here without a window manager, from the tree of windows; the workflow's X11 job has one, and the list it keeps (`_NET_CLIENT_LIST_STACKING`), as a desktop has.
+
+**KDE on Wayland** (reports `kde-*`):
+
+- The door is there: `org.freedesktop.portal.Screenshot`, version 2, with no `AvailableTargets` (0), so no area can be asked for outright. `GlobalShortcuts` is there too.
+- **Asked plainly, the portal asks the user** whether the program may take screenshots (its own question, shown by KDE's piece); no one answered it here, and after 20 s the trial gave up. Allowed beforehand in the portal's store of permissions, the portal does not ask, and hands the asking to KDE's piece at once.
+- **Allowed, KDE's piece answered that it failed** (response 2), in about 225 ms, with nothing in its log or KWin's but that it was to take the screen without a window (`take non interactive`). KWin's own door for it (`org.kde.KWin.ScreenShot2`) is there. Whether this is the virtual output of a KWin started alone or a refusal could not be told apart off-screen: it is to be seen on a real Plasma, by a tester with the one command.
+- **Asked interactively, KDE shows its own window**, and the trial waited the 20 s for an answer no one gave.
+- **Who the portal takes the trial for.** The registry of the portal (`org.freedesktop.host.portal.Registry`) is there, but it refuses an id for which no desktop file is installed (*App info not found for 'org.glaukopis.Glaukopis'*); with the desktop file it takes it. Without the registry the portal takes the id from the systemd unit the program runs in (`app-org.glaukopis.Glaukopis-….scope`), again only where the desktop file is there. Otherwise the program is the empty id, and a permission given to the empty id holds for every program outside a sandbox. So the answer is kept under `org.glaukopis.Glaukopis` once the desktop file is installed, which every package does, whether by the registry or the unit; *X-KDE-DBUS-Restricted-Interfaces* in it changes nothing, since it is KDE's piece, not the program, that reads the screen (*To find* 1, for KDE).
+- The windows are not told, and the monitors are not read without a connection of the program's own to the compositor.
+- **`grim`** (`--way grim`) fails at once on KDE, as expected: exit 1 in 10 ms, *compositor doesn't support the screen capture protocol*, nothing on its output. KWin offers none of wlroots' protocols for the screen.
+
+**GNOME on Wayland**: *awaiting the run* of the workflow's job `gnome` (Ubuntu 24.04, `gnome-shell --headless`): plainly, then allowed in the store to `org.glaukopis.Glaukopis` and to the empty id, then interactively, with the portal's own log of the id it took the trial for.
+
+**Windows**: *awaiting the run* (job `windows`: GDI, the virtual screen aware and unaware of scale, each monitor with its scale, the windows with titles and programs).
+
+**macOS**: *awaiting the run* (jobs `macos`, Apple silicon and Intel: `screencapture` with one file, a file for each display, and `-D 1`; its exit code and what it says when *Screen Recording* is refused; the windows from Core Graphics).
+
+**Hyprland**: *awaiting the run* on the owner's computer, by the main thread.
+
 ## Stage 2 — the cut
 
 1. **`glaukopis --cut`**, a role of the application as `--snippet` is one (`src-tauri/src/main.rs`; a file of its own, `src-tauri/src/cut.rs`, beside `note_window.rs`), started whether Glaukopis runs or not. In the Linux packages the command `glaukopis-cut` too, as `glaukopis-snippet` is there.

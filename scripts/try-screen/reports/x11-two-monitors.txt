@@ -1,0 +1,14 @@
+System: linux x86_64; XDG_SESSION_TYPE=Some("x11"), XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=Some(":98")
+Way chosen by the session: x11
+Root window: 3200x1080
+RandR monitor left: 1920x1080 at 0,0, primary (508x285 mm)
+RandR monitor right: 1280x1024 at 1920,0 (338x270 mm)
+RandR monitor screen: 3200x1080 at 0,0 (847x286 mm)
+Xinerama screen 0: 1920x1080 at 0,0
+Xinerama screen 1: 1280x1024 at 1920,0
+Xinerama screen 2: 3200x1080 at 0,0
+  window 0x200026: "Trial window two" class "xmessage / Xmessage" pid None at 2201,301 134x52
+  window 0x40000c: "Iliad.pdf - Okular" class "xterm / XTerm" pid Some(3223576) at 101,101 484x316
+Windows told: 2 shown, 2 with a title, from XQueryTree of the root (no _NET_CLIENT_LIST_STACKING: no window manager keeps it), front first, in 0.3 ms
+Picture: 3200x1080 at 32 bits a pixel, read in 6.7 ms (XGetImage, ZPixmap). The pointer is not in it: X draws it apart from the windows.
+Kept as shot.png

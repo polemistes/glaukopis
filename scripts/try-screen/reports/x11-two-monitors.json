@@ -1,0 +1,131 @@
+{
+  "arch": "x86_64",
+  "env_DISPLAY": ":98",
+  "env_WAYLAND_DISPLAY": null,
+  "env_XDG_CURRENT_DESKTOP": null,
+  "env_XDG_SESSION_TYPE": "x11",
+  "lines": [
+    "System: linux x86_64; XDG_SESSION_TYPE=Some(\"x11\"), XDG_CURRENT_DESKTOP=None, WAYLAND_DISPLAY=None, DISPLAY=Some(\":98\")",
+    "Way chosen by the session: x11",
+    "Root window: 3200x1080",
+    "RandR monitor left: 1920x1080 at 0,0, primary (508x285 mm)",
+    "RandR monitor right: 1280x1024 at 1920,0 (338x270 mm)",
+    "RandR monitor screen: 3200x1080 at 0,0 (847x286 mm)",
+    "Xinerama screen 0: 1920x1080 at 0,0",
+    "Xinerama screen 1: 1280x1024 at 1920,0",
+    "Xinerama screen 2: 3200x1080 at 0,0",
+    "  window 0x200026: \"Trial window two\" class \"xmessage / Xmessage\" pid None at 2201,301 134x52",
+    "  window 0x40000c: \"Iliad.pdf - Okular\" class \"xterm / XTerm\" pid Some(3223576) at 101,101 484x316",
+    "Windows told: 2 shown, 2 with a title, from XQueryTree of the root (no _NET_CLIENT_LIST_STACKING: no window manager keeps it), front first, in 0.3 ms",
+    "Picture: 3200x1080 at 32 bits a pixel, read in 6.7 ms (XGetImage, ZPixmap). The pointer is not in it: X draws it apart from the windows.",
+    "Kept as shot.png"
+  ],
+  "monitors": [
+    {
+      "from": "randr",
+      "height": 1080,
+      "mm_height": 285,
+      "mm_width": 508,
+      "name": "left",
+      "primary": true,
+      "width": 1920,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "from": "randr",
+      "height": 1024,
+      "mm_height": 270,
+      "mm_width": 338,
+      "name": "right",
+      "primary": false,
+      "width": 1280,
+      "x": 1920,
+      "y": 0
+    },
+    {
+      "from": "randr",
+      "height": 1080,
+      "mm_height": 286,
+      "mm_width": 847,
+      "name": "screen",
+      "primary": false,
+      "width": 3200,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "from": "xinerama",
+      "height": 1080,
+      "name": "0",
+      "width": 1920,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "from": "xinerama",
+      "height": 1024,
+      "name": "1",
+      "width": 1280,
+      "x": 1920,
+      "y": 0
+    },
+    {
+      "from": "xinerama",
+      "height": 1080,
+      "name": "2",
+      "width": 3200,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "os": "linux",
+  "picture": {
+    "bits_per_pixel": 32,
+    "depth": 24,
+    "height": 1080,
+    "pointer_drawn": false,
+    "read_ms": 6.7,
+    "width": 3200
+  },
+  "pointer": {
+    "x": 1600,
+    "y": 540
+  },
+  "root": {
+    "height": 1080,
+    "width": 3200
+  },
+  "total_ms": 293.3,
+  "way": "x11",
+  "way_by_session": "x11",
+  "when_unix": 1796134592,
+  "windows": {
+    "from": "XQueryTree of the root (no _NET_CLIENT_LIST_STACKING: no window manager keeps it)",
+    "list": [
+      {
+        "class": "xmessage / Xmessage",
+        "height": 52,
+        "id": 2097190,
+        "pid": null,
+        "title": "Trial window two",
+        "width": 134,
+        "x": 2201,
+        "y": 301
+      },
+      {
+        "class": "xterm / XTerm",
+        "height": 316,
+        "id": 4194316,
+        "pid": 3223576,
+        "title": "Iliad.pdf - Okular",
+        "width": 484,
+        "x": 101,
+        "y": 101
+      }
+    ],
+    "ms": 0.3,
+    "titles_given": true,
+    "told": true
+  }
+}

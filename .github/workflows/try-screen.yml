@@ -1,0 +1,158 @@
+# The trial of how each system gives a program its screen (stage 1 of
+# docs/plans/a-part-of-the-screen-cut.md), on the systems that cannot be
+# tried on the owner's computer: Windows, macOS on Apple silicon and on
+# Intel, GNOME on Wayland, and X11 as a control. Started only by a push to
+# the branch try-screen, or by hand; never on main or a tag.
+#
+# Every job uploads what the trial wrote (report.json, report.txt, the
+# picture and the logs). A system that refuses the screen does not fail the
+# run: the report is the result.
+
+name: Try the screen
+
+on:
+  push:
+    branches: [try-screen]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the trial
+        run: cargo build --manifest-path scripts/try-screen/Cargo.toml
+      - name: A window of a known title, then the trial
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Start-Process notepad
+          Start-Sleep -Seconds 3
+          New-Item -ItemType Directory -Force out | Out-Null
+          Set-Location out
+          ..\scripts\try-screen\target\debug\try-screen.exe --report report.json --keep shot.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: try-screen-windows
+          path: out/
+          if-no-files-found: warn
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macos-apple-silicon
+          # macos-13 is gone from GitHub's runners; macos-15-intel is the
+          # Intel Mac there is, as installers.yml uses.
+          - os: macos-15-intel
+            name: macos-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the trial
+        run: cargo build --manifest-path scripts/try-screen/Cargo.toml
+      # The refusal of Screen Recording is expected on a runner, and is what
+      # is wanted to be seen: it shows in screencapture's stderr and in the
+      # titles of windows left out.
+      - name: A window of a known title, then the trial
+        continue-on-error: true
+        run: |
+          open -a Calculator || true
+          sleep 3
+          mkdir -p out && cd out
+          ../scripts/try-screen/target/debug/try-screen --report report.json --keep shot.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: try-screen-${{ matrix.name }}
+          path: out/
+          if-no-files-found: warn
+
+  gnome:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: GNOME, the portal and its piece for GNOME
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnome-shell mutter xdg-desktop-portal xdg-desktop-portal-gnome \
+            dbus-x11 libglib2.0-bin
+          gnome-shell --version || true
+          /usr/libexec/xdg-desktop-portal --version || true
+      - name: Build the trial
+        run: cargo build --manifest-path scripts/try-screen/Cargo.toml
+      # Asked plainly (a refusal, or a question no one answers, is
+      # expected), then after screenshots were allowed in the permission
+      # store to org.glaukopis.Glaukopis and to the empty id, and last
+      # interactively (expected to wait until the trial gives up). The
+      # portal's own log (G_MESSAGES_DEBUG=all) says which id it took the
+      # trial for; each report.txt ends with those lines.
+      - name: The trial on GNOME
+        continue-on-error: true
+        run: |
+          # Ubuntu keeps the portal in /usr/libexec; the bus starts it from
+          # its service file wherever it is.
+          BIN=$PWD/scripts/try-screen/target/debug/try-screen timeout 600 scripts/try-screen/run-gnome.sh out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: try-screen-gnome
+          path: out/
+          if-no-files-found: warn
+
+  x11:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Xvfb, a window manager and two programs with windows
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb openbox xterm x11-utils libxrandr2 libxinerama1
+      - name: Build the trial
+        run: cargo build --manifest-path scripts/try-screen/Cargo.toml
+      # One screen, then one of 3200x1080 divided into two monitors; a
+      # window manager that keeps _NET_CLIENT_LIST_STACKING, as a desktop's
+      # does.
+      - name: The trial on X11
+        continue-on-error: true
+        run: |
+          BIN=$PWD/scripts/try-screen/target/debug/try-screen
+          mkdir -p out
+          for case in one-screen two-monitors; do
+            if [ $case = one-screen ]; then size=1920x1080 at=+1200+600; else size=3200x1080 at=+2200+300; fi
+            Xvfb :91 -screen 0 ${size}x24 -nolisten tcp -noreset &
+            XVFB=$!
+            sleep 2
+            export DISPLAY=:91 XDG_SESSION_TYPE=x11
+            [ $case = two-monitors ] && python3 -I scripts/try-screen/set-monitors.py left:1920x1080+0+0 right:1280x1024+1920+0
+            openbox > out/openbox-$case.log 2>&1 &
+            WM=$!
+            sleep 1
+            xterm -T "Iliad.pdf - Okular" -geometry 80x24+100+100 -e sleep 60 &
+            T1=$!
+            xmessage -geometry $at -title "Trial window two" "the second window" &
+            T2=$!
+            sleep 2
+            (cd out && "$BIN" --report report-$case.json --keep shot-$case.png) || true
+            kill $T1 $T2 $WM $XVFB || true
+            wait || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: try-screen-x11
+          path: out/
+          if-no-files-found: warn
