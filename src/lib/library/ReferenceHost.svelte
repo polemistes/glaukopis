@@ -17,6 +17,10 @@
   import { smallerPdf } from '$lib/files/smaller.svelte';
   import CopyWithoutDialog from '$lib/files/CopyWithoutDialog.svelte';
   import { copyWithout } from '$lib/files/copy-without.svelte';
+  import SmallerManyDialog from '$lib/files/SmallerManyDialog.svelte';
+  import { smallerMany } from '$lib/files/smaller-many.svelte';
+  import CopyManyDialog from '$lib/files/CopyManyDialog.svelte';
+  import { copyMany } from '$lib/files/copy-many.svelte';
   import PdfPagesDialog from '$lib/notebook/PdfPagesDialog.svelte';
   import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
 
@@ -104,6 +108,14 @@
   {#key copyWithout.asking.hash}
     <CopyWithoutDialog name={copyWithout.asking.name} />
   {/key}
+{/if}
+
+{#if smallerMany.asking}
+  <SmallerManyDialog />
+{/if}
+
+{#if copyMany.asking}
+  <CopyManyDialog />
 {/if}
 
 {#if pdfPages.asking}

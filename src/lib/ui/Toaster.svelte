@@ -32,6 +32,9 @@
         {#if toast.detail}<div class="detail">{toast.detail}</div>{/if}
         {#each toast.more ?? [] as line}<div class="more">{line}</div>{/each}
       </div>
+      {#if toast.also}
+        <button class="action" onclick={() => toast.also?.run()}>{toast.also.label}</button>
+      {/if}
       {#if toast.action}
         <button
           class="action"

@@ -32,6 +32,8 @@
   import { outwardItems, outwardOf } from './outward';
   import { smallerItems } from './smaller.svelte';
   import { copyWithoutItems } from './copy-without.svelte';
+  import { smallerManyItems } from './smaller-many.svelte';
+  import { copyManyItems } from './copy-many.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { fileFacts, type FileFacts } from '$lib/api/viewer';
   import { printFile } from '$lib/print/file';
@@ -327,6 +329,9 @@
         moving,
         exporting,
         ...outwardItems(outwardOf(chosen.filter((f) => f.exists))),
+        // The PDFs among them made smaller, or copied, together (record 0158).
+        ...smallerManyItems(chosen),
+        ...copyManyItems(chosen),
         ...removing,
       ];
     return [
