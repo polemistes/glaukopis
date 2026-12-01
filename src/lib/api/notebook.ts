@@ -339,6 +339,14 @@ export interface InboxItem {
   device: string;
   /** Of a thing shared on a phone, the app it was shared from, where Android said it. */
   app: string;
+  /** Of a part of the screen, the windows that showed in it, the one in front first, where the system said them. */
+  windows?: ScreenWindow[];
+}
+
+/** A window that showed in a part of the screen cut: its program and its title, each where the system said it. */
+export interface ScreenWindow {
+  program?: string;
+  title?: string;
 }
 
 /** A part of a page whole, as it is taken out of the inbox (the core's `TakenPart`). */

@@ -267,4 +267,31 @@ describe('what is known of a snippet', () => {
     expect(lines[2].value).toBe('Pixel');
     expect(aboutLines(nb.snippet(nb.addTextSnippet({ made: 'not a time' }))!)).toEqual([]);
   });
+
+  it('says of a part of the screen the windows that showed in it, under the way it came, the one in front first', () => {
+    const nb = treeKeptNowhere();
+    const id = nb.addImageSnippet(
+      { hash: HASH, extension: 'png', name: 'screen.png' },
+      {
+        made: '2026-12-01T10:00:00Z',
+        about: {
+          way: 'screen',
+          windows: [
+            { program: 'okular', title: 'Iliad.pdf – Okular' },
+            { program: 'XTerm' },
+            { title: 'Notes' },
+          ],
+          device: 'myrrine',
+        },
+      },
+    );
+    const lines = aboutLines(nb.snippet(id)!).slice(1);
+    expect(lines.map((l) => [l.name, l.value])).toEqual([
+      ['Came', 'Cut from the screen'],
+      ['Window', 'Iliad.pdf – Okular (okular)'],
+      ['Window', 'XTerm'],
+      ['Window', 'Notes'],
+      ['Device', 'myrrine'],
+    ]);
+  });
 });

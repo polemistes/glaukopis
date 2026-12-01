@@ -124,6 +124,10 @@ notebook-about-device = Device
 notebook-about-writer = Collected by
 # Of a thing shared on a phone: the app it came from.
 notebook-about-app = App
+# Of a part of the screen cut: a window that showed in it, the one in front first, each a line.
+notebook-about-window = Window
+# The title of such a window, and the program it is a window of, in brackets.
+notebook-about-window-of = { $title } ({ $program })
 notebook-about-camera = Camera
 # Of an image: its width and height in pixels.
 notebook-about-pixels = Size

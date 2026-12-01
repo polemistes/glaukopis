@@ -119,6 +119,12 @@ export interface About {
   writer?: string;
   /** Of what was shared on a phone, the app it was shared from, where Android says it. */
   app?: string;
+  /**
+   * Of a part of the screen cut, the windows that showed in it, the one in
+   * front first: of each the program and the title as the system gave them
+   * (Windows, macOS and X11; never Wayland).
+   */
+  windows?: { program?: string; title?: string }[];
   /** Of an image that stood in a figure, or on a page, what was said under it. */
   caption?: string;
   /** Of a photograph, the camera it was taken with, each part where it says. */
@@ -283,6 +289,17 @@ export function aboutOf(value: unknown): About {
   }
   if (typeof v.turned === 'number' && Number.isInteger(v.turned) && v.turned >= 1 && v.turned <= 8)
     about.turned = v.turned;
+  if (Array.isArray(v.windows)) {
+    const windows = v.windows.flatMap((w: unknown) => {
+      if (!w || typeof w !== 'object') return [];
+      const program = str((w as Record<string, unknown>).program);
+      const title = str((w as Record<string, unknown>).title);
+      return program || title
+        ? [{ ...(program ? { program } : {}), ...(title ? { title } : {}) }]
+        : [];
+    });
+    if (windows.length) about.windows = windows;
+  }
   const page = aboutPageOf(v.page);
   if (page) about.page = page;
   return about;

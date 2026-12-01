@@ -1,11 +1,16 @@
 //! Linux on X11: the root window read through Xlib, at once and with
 //! nothing asked, and the monitors' places in it from RandR. The picture is
 //! the whole of the monitors, in their own pixels; the pointer is not in it.
+//! The windows on it are told, the one in front first, with their titles
+//! and programs: from the list the window manager keeps
+//! (`_NET_CLIENT_LIST_STACKING`), else, where none keeps it, from the
+//! windows of the root themselves.
 
-use std::os::raw::{c_int, c_ulong};
+use std::ffi::CString;
+use std::os::raw::{c_int, c_uchar, c_uint, c_ulong};
 use std::ptr;
 
-use glaukopis_core::notebook::cut::{Rect, Screen};
+use glaukopis_core::notebook::cut::{Rect, Screen, ShownWindow};
 use glaukopis_core::tr;
 use x11_dl::{xlib, xrandr};
 
@@ -32,6 +37,7 @@ pub fn read() -> Result<Screen, Unread> {
         let (width, height) = (attributes.width.max(0) as u32, attributes.height.max(0) as u32);
         let monitors = monitors(display, root);
         let image = unsafe { (x.XGetImage)(display, root, 0, 0, width, height, !0, xlib::ZPixmap) };
+        let windows = windows(&x, display, root, width, height);
         unsafe { (x.XSetErrorHandler)(previous) };
         if image.is_null() {
             return Err(failed("X gave no picture of the screen"));
@@ -42,6 +48,7 @@ pub fn read() -> Result<Screen, Unread> {
         let screen = Screen::from_rgba(width, height, rgba).map_err(|e| failed(&e.to_string()))?;
         let mut screen = screen.with_monitors(monitors);
         screen.origin = Some((0, 0));
+        screen.windows = windows;
         Ok(screen)
     })();
     unsafe { (x.XCloseDisplay)(display) };
@@ -91,4 +98,128 @@ fn monitors(display: *mut xlib::Display, root: xlib::Window) -> Vec<Rect> {
         .collect();
     unsafe { (randr.XRRFreeMonitors)(list) };
     found
+}
+
+fn atom(x: &xlib::Xlib, display: *mut xlib::Display, name: &str) -> xlib::Atom {
+    let name = CString::new(name).expect("a name with no nought in it");
+    unsafe { (x.XInternAtom)(display, name.as_ptr(), xlib::False) }
+}
+
+/// A property of a window as bytes, with its format (8, 16 or 32) and how
+/// many items it holds; items of format 32 are longs, as Xlib gives them.
+fn property(
+    x: &xlib::Xlib,
+    display: *mut xlib::Display,
+    window: xlib::Window,
+    name: xlib::Atom,
+) -> Option<(Vec<u8>, c_int, usize)> {
+    let mut kind: xlib::Atom = 0;
+    let mut format: c_int = 0;
+    let mut items: c_ulong = 0;
+    let mut after: c_ulong = 0;
+    let mut data: *mut c_uchar = ptr::null_mut();
+    let status = unsafe {
+        (x.XGetWindowProperty)(
+            display,
+            window,
+            name,
+            0,
+            1 << 16,
+            xlib::False,
+            xlib::AnyPropertyType as xlib::Atom,
+            &mut kind,
+            &mut format,
+            &mut items,
+            &mut after,
+            &mut data,
+        )
+    };
+    if status != xlib::Success as c_int || data.is_null() {
+        return None;
+    }
+    let size = match format {
+        8 => 1,
+        16 => std::mem::size_of::<std::os::raw::c_short>(),
+        _ => std::mem::size_of::<c_ulong>(),
+    };
+    let bytes = unsafe { std::slice::from_raw_parts(data, items as usize * size) }.to_vec();
+    unsafe { (x.XFree)(data.cast()) };
+    (kind != 0).then_some((bytes, format, items as usize))
+}
+
+/// A property of longs (format 32), as the items it holds.
+fn longs(x: &xlib::Xlib, display: *mut xlib::Display, window: xlib::Window, name: &str) -> Vec<c_ulong> {
+    match property(x, display, window, atom(x, display, name)) {
+        Some((bytes, 32, items)) => bytes
+            .as_chunks::<{ std::mem::size_of::<c_ulong>() }>()
+            .0
+            .iter()
+            .take(items)
+            .map(|c| c_ulong::from_ne_bytes(*c))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// A property of text (format 8), as it reads; parts it holds apart by a nought are given apart.
+fn texts(x: &xlib::Xlib, display: *mut xlib::Display, window: xlib::Window, name: &str) -> Vec<String> {
+    match property(x, display, window, atom(x, display, name)) {
+        Some((bytes, 8, _)) => bytes
+            .split(|b| *b == 0)
+            .map(|part| String::from_utf8_lossy(part).trim().to_owned())
+            .filter(|part| !part.is_empty())
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// The windows shown on the screen, the one in front first, where each lies
+/// on the root window, with its title and its program (the class it gives
+/// itself, as `XTerm` or `okular`). The windows of the desktop and its
+/// panels are left out.
+fn windows(
+    x: &xlib::Xlib,
+    display: *mut xlib::Display,
+    root: xlib::Window,
+    width: u32,
+    height: u32,
+) -> Vec<ShownWindow> {
+    let mut ids = longs(x, display, root, "_NET_CLIENT_LIST_STACKING");
+    if ids.is_empty() {
+        // No window manager keeps the list: the windows of the root are the windows themselves.
+        let (mut root_back, mut parent) = (0, 0);
+        let mut children: *mut xlib::Window = ptr::null_mut();
+        let mut count: c_uint = 0;
+        unsafe { (x.XQueryTree)(display, root, &mut root_back, &mut parent, &mut children, &mut count) };
+        if !children.is_null() {
+            ids = unsafe { std::slice::from_raw_parts(children, count as usize) }.to_vec();
+            unsafe { (x.XFree)(children.cast()) };
+        }
+    }
+    let left_out = [atom(x, display, "_NET_WM_WINDOW_TYPE_DESKTOP"), atom(x, display, "_NET_WM_WINDOW_TYPE_DOCK")];
+    // Both lists go from the bottom up.
+    ids.into_iter()
+        .rev()
+        .filter_map(|id| {
+            let mut a: xlib::XWindowAttributes = unsafe { std::mem::zeroed() };
+            if unsafe { (x.XGetWindowAttributes)(display, id, &mut a) } == 0 || a.map_state != xlib::IsViewable {
+                return None;
+            }
+            if longs(x, display, id, "_NET_WM_WINDOW_TYPE").iter().any(|t| left_out.contains(t)) {
+                return None;
+            }
+            let (mut ax, mut ay, mut child) = (0, 0, 0);
+            unsafe { (x.XTranslateCoordinates)(display, id, root, 0, 0, &mut ax, &mut ay, &mut child) };
+            let (ax, ay) = (ax as i64, ay as i64);
+            let rect = Rect::of_desktop((ax, ay, ax + a.width as i64, ay + a.height as i64), (0, 0), width, height)?;
+            let title = texts(x, display, id, "_NET_WM_NAME")
+                .into_iter()
+                .next()
+                .or_else(|| texts(x, display, id, "WM_NAME").into_iter().next())
+                .unwrap_or_default();
+            let class = texts(x, display, id, "WM_CLASS");
+            let program = class.get(1).or(class.first()).cloned().unwrap_or_default();
+            Some(ShownWindow { rect, program, title })
+        })
+        .collect()
 }

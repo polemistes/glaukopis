@@ -501,6 +501,9 @@ pub struct InboxItem {
     pub device: String,
     /// Of a thing shared on a phone, the app it was shared from, where Android said it.
     pub app: String,
+    /// Of a part of the screen, the windows that showed in it, the one in
+    /// front first, where the system said them; empty for the rest.
+    pub windows: Vec<inbox::ScreenWindow>,
 }
 
 /// A part of a page whole, as it is taken out of the inbox: a text, or an
@@ -581,7 +584,7 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
         doc,
         files: _,
         from_page,
-        from_screen: _,
+        from_screen,
         device,
         app,
     } = collected;
@@ -604,6 +607,7 @@ pub(crate) fn take(state: &AppState, id: &str) -> glaukopis_core::Result<InboxIt
         parts,
         device,
         app,
+        windows: from_screen.windows,
     })
 }
 

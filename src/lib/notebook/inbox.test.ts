@@ -207,6 +207,32 @@ describe('things the plugin handed over, made snippets', () => {
     expect(snippetsOfInbox(nb, [item({ kind: 'screen', url: '', image: null })])).toEqual([]);
   });
 
+  it('a part of the screen keeps the windows that showed in it, and its cuts again lie in a stack named by the window in front', () => {
+    const nb = treeKeptNowhere();
+    const cut = (id: string, windows: { program?: string; title?: string }[]) =>
+      item({ id, kind: 'screen', url: '', title: '', image: picture, series: 'marked-1', windows });
+    const [first] = snippetsOfInbox(nb, [
+      cut('one', [{ program: 'okular', title: 'Iliad.pdf – Okular' }, { program: 'XTerm' }, {}]),
+    ]);
+    expect(nb.snippet(first)!.about).toEqual({
+      way: 'screen',
+      windows: [{ program: 'okular', title: 'Iliad.pdf – Okular' }, { program: 'XTerm' }],
+    });
+    const [stack] = snippetsOfInbox(nb, [
+      cut('two', [{ program: 'okular', title: 'Iliad.pdf – Okular' }]),
+    ]);
+    expect(nb.stacks.get(stack)!.name).toBe('Iliad.pdf – Okular');
+    expect(nb.stacks.get(stack)!.snippets).toEqual([first, 'two']);
+    // Where no window is said (Wayland), the stack is named by its time.
+    const [, unnamed] = snippetsOfInbox(
+      nb,
+      [cut('three', []), cut('four', [])].map((c) => ({ ...c, series: 'marked-2' })),
+    );
+    const named = nb.stacks.get(unnamed)!;
+    expect(named.name.startsWith(timeName(named.made))).toBe(true);
+    expect(nb.snippet('three')!.about).toEqual({ way: 'screen' });
+  });
+
   it('the cuts of one marked area lie in one stack named by the page, made at the second and added to after', () => {
     const nb = treeKeptNowhere();
     const cut = (id: string, series: string, when: string) =>

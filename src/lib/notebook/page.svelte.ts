@@ -422,6 +422,7 @@ const WAY_WORDS: Record<Way, string> = {
 /** What is known of a snippet that is shown, in this order, by its name; the rest is not shown. */
 const ABOUT_WORDS: [string, string][] = [
   ['way', 'notebook-about-way'],
+  ['windows', 'notebook-about-window'],
   ['program', 'notebook-about-program'],
   ['device', 'notebook-about-device'],
   ['writer', 'notebook-about-writer'],
@@ -483,6 +484,16 @@ export function aboutWords(known: About): { name: string; value: string }[] {
   const lines: { name: string; value: string }[] = [];
   const about = known as Record<string, unknown>;
   for (const [key, word] of ABOUT_WORDS) {
+    if (key === 'windows') {
+      for (const w of known.windows ?? []) {
+        const program = w.program?.trim() ?? '';
+        const title = w.title?.trim() ?? '';
+        const value =
+          program && title ? t('notebook-about-window-of', { title, program }) : title || program;
+        if (value) lines.push({ name: t(word), value });
+      }
+      continue;
+    }
     const value = aboutValue(key, about[key]);
     if (value) lines.push({ name: t(word), value });
   }

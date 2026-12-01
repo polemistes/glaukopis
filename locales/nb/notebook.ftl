@@ -116,6 +116,8 @@ notebook-about-device = Enhet
 notebook-about-writer = Samlet av
 # Of a thing shared on a phone: the app it came from.
 notebook-about-app = App
+notebook-about-window = Vindu
+notebook-about-window-of = { $title } ({ $program })
 notebook-about-camera = Kamera
 # Of an image: its width and height in pixels.
 notebook-about-pixels = Størrelse

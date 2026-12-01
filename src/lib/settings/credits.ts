@@ -108,6 +108,13 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         by: 'The Servo Project Developers',
       },
       {
+        name: 'core-foundation',
+        what: 'credits-what-core-foundation',
+        licence: 'MIT OR Apache-2.0',
+        url: 'https://github.com/servo/core-foundation-rs',
+        by: 'The Servo Project Developers',
+      },
+      {
         name: 'Svelte',
         what: 'credits-what-svelte',
         licence: 'MIT',

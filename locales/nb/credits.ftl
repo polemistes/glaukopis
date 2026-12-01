@@ -32,6 +32,7 @@ credits-what-gtk = Hva som blir av vinduet og siden på Linux, for loggen.
 credits-what-zbus = Systemets vindu for å velge et program å åpne en fil i, og skjermen lest gjennom skrivebordsportalen, på Linux.
 credits-what-x11-dl = Skjermen lest, for å klippe ut en del av den, på Linux med X11.
 credits-what-core-graphics = Hvor skjermene står, for å klippe ut en del av skjermen, på macOS.
+credits-what-core-foundation = Vinduene på skjermen lest, for å klippe ut en del av den, på macOS.
 credits-what-svelte = Grensesnittet er skrevet med det.
 credits-what-prosemirror = Redigeringen av tekster.
 credits-what-yjs = Tar vare på prosjektene, slik at endringer kan angres og deles med andre mens de gjøres.

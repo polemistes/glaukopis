@@ -4,23 +4,38 @@
 //! asks the user the first time whether Glaukopis may record the screen
 //! (*Screen Recording*). The displays' places come from Core Graphics, put
 //! in pixels as Tauri puts them (a display's place in points by its own
-//! scale), so that each picture lies where its display is.
+//! scale), so that each picture lies where its display is. The windows on
+//! the screen are told by Core Graphics too, the one in front first, with
+//! their titles (which it gives once *Screen Recording* is allowed, as the
+//! cut needs it to be) and their programs.
 
 use std::path::PathBuf;
 use std::process::Command;
 
+use core_foundation::base::{CFType, TCFType};
+use core_foundation::dictionary::{CFDictionary, CFDictionaryRef};
+use core_foundation::number::CFNumber;
+use core_foundation::string::CFString;
 use core_graphics::display::CGDisplay;
-use glaukopis_core::notebook::cut::{Rect, Screen};
+use core_graphics::geometry::CGRect;
+use core_graphics::window::{
+    copy_window_info, kCGNullWindowID, kCGWindowListExcludeDesktopElements, kCGWindowListOptionOnScreenOnly,
+};
+use glaukopis_core::notebook::cut::{Rect, Screen, ShownWindow};
 use glaukopis_core::tr;
 
 use super::Unread;
 
-/// A display: its place in pixels as Tauri gives a monitor's, and its size in pixels.
+/// A display: its place in pixels as Tauri gives a monitor's, and its size
+/// in pixels; and its place and size in points, with how many pixels a
+/// point is, by which a window's place in points is put in its pixels.
 struct Display {
     x: i64,
     y: i64,
     width: u32,
     height: u32,
+    points: CGRect,
+    scale: f64,
 }
 
 fn displays() -> Vec<Display> {
@@ -37,6 +52,8 @@ fn displays() -> Vec<Display> {
                 y: (bounds.origin.y * scale).round() as i64,
                 width,
                 height,
+                points: bounds,
+                scale,
             })
         })
         .collect()
@@ -58,7 +75,64 @@ pub fn read() -> Result<Screen, Unread> {
         return Err(Unread::NoWay(tr!("core-cut-not-allowed")));
     }
     let pictures: Vec<Screen> = pictures.into_iter().flatten().collect();
-    Ok(laid(pictures, &displays))
+    let mut screen = laid(pictures, &displays);
+    if let Some(origin) = screen.origin {
+        screen.windows = windows(&displays, origin, screen.width, screen.height);
+    }
+    Ok(screen)
+}
+
+/// The windows shown on the screen, the one in front first, as Core
+/// Graphics tells them, the ordinary ones only (of the layer nought: not
+/// the menu bar, the Dock or the desktop): where each lies in the picture,
+/// the part on each display put in that display's pixels, with its title
+/// and its program.
+fn windows(displays: &[Display], origin: (i32, i32), width: u32, height: u32) -> Vec<ShownWindow> {
+    let Some(list) =
+        copy_window_info(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID)
+    else {
+        return Vec::new();
+    };
+    list.iter()
+        .filter_map(|item| {
+            let dict: CFDictionary<CFString, CFType> =
+                unsafe { CFDictionary::wrap_under_get_rule(*item as CFDictionaryRef) };
+            let find = |key: &'static str| dict.find(CFString::from_static_string(key));
+            let text =
+                |key| find(key).and_then(|v| v.downcast::<CFString>()).map(|s| s.to_string()).unwrap_or_default();
+            let layer = find("kCGWindowLayer").and_then(|v| v.downcast::<CFNumber>()).and_then(|n| n.to_i64());
+            if layer != Some(0) {
+                return None;
+            }
+            let bounds = find("kCGWindowBounds")
+                .and_then(|v| v.downcast::<CFDictionary>())
+                .and_then(|d| CGRect::from_dict_representation(&d))?;
+            // Each part of it on a display, in that display's pixels; it lies where they lie together.
+            let parts: Vec<(i64, i64, i64, i64)> = displays
+                .iter()
+                .filter_map(|d| {
+                    let p = d.points;
+                    let left = bounds.origin.x.max(p.origin.x);
+                    let top = bounds.origin.y.max(p.origin.y);
+                    let right = (bounds.origin.x + bounds.size.width).min(p.origin.x + p.size.width);
+                    let bottom = (bounds.origin.y + bounds.size.height).min(p.origin.y + p.size.height);
+                    let px = |v: f64, o: f64, at: i64| at + ((v - o) * d.scale).round() as i64;
+                    (right > left && bottom > top).then(|| {
+                        (
+                            px(left, p.origin.x, d.x),
+                            px(top, p.origin.y, d.y),
+                            px(right, p.origin.x, d.x),
+                            px(bottom, p.origin.y, d.y),
+                        )
+                    })
+                })
+                .collect();
+            let whole =
+                parts.iter().copied().reduce(|a, b| (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3)))?;
+            let rect = Rect::of_desktop(whole, origin, width, height)?;
+            Some(ShownWindow { rect, program: text("kCGWindowOwnerName"), title: text("kCGWindowName") })
+        })
+        .collect()
 }
 
 /// The pictures of the displays in one, each where its display is, with the

@@ -2287,15 +2287,21 @@ pointer. Press and drag a rectangle over what you want; its size in pixels
 is beside it, and letting go cuts it. **Escape**, or a press of the right
 button, gives it up. The part is an image snippet in the folder that
 receives, named by the time, with no source; under **About**, it came
-**Cut from the screen**. Only the part is kept: the picture of the whole
-screen is not kept anywhere, and nothing is sent.
+**Cut from the screen**, and on Windows, macOS and Linux on X11 each
+**Window** that showed in the part is named, with the program it is a
+window of, the one in front first. Wayland does not tell a program what
+other windows there are, so there it is not said. What **About** says stays
+on your computer. Only the part is kept: the picture of the whole screen is
+not kept anywhere, and nothing is sent.
 
 **The same part again** cuts the rectangle you marked last from the screen
 as it is now, with nothing to mark: turn a page in any viewer, press its
 key, turn the next. A thin frame shows for a moment where it was cut (not
 on Wayland, where Glaukopis cannot place a window), and the viewer keeps
 the keys. Every cut of one marking lies in one stack in Snippets, in the
-order they were cut, to be read or made a PDF as any stack of pictures.
+order they were cut, to be read or made a PDF as any stack of pictures; the
+stack is named by the title of the window in front, where one is said, else
+by the time.
 Where the screen is no longer the one you marked on (another size, other
 monitors), or nothing was marked yet, the screen stands still to be marked,
 as for a part of the screen, and that marking is the one cut again from

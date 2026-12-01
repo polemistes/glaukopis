@@ -17,7 +17,10 @@
 // is changed and `glaukopis --cut-again` started twice with no window to
 // mark in; each cuts the rectangle remembered from the screen as it is
 // then, of the first cut's series, and frames it for a moment in a window
-// of its own; with the monitors changed it marks anew, and cuts nothing.
+// of its own, the focus left where it was; with the monitors changed it
+// marks anew, and cuts nothing. The windows under the part (stage 4): with
+// a window of a known title over the part and another beside it, a cut
+// again is told the one over it, its program and title, and not the other.
 // The application started in the same folder takes the parts in as image
 // snippets cut from the screen, with no source, of the parts' size, the
 // three cuts of one part in one stack in the order they were cut. No
@@ -300,7 +303,7 @@ try {
 
   // ---- The same part again, twice, the screen changed between ----
   // A program with the focus, away from the part, as a viewer whose pages are turned.
-  const xterm = spawn('xterm', ['-geometry', '40x10+1300+700', '-title', 'Viewer'], { env: { PATH: process.env.PATH, DISPLAY: app.display }, stdio: 'ignore' });
+  const xterm = spawn('xterm', ['-geometry', '40x10+1300+700', '-title', 'Viewer', '-e', 'sleep', '600'], { env: { PATH: process.env.PATH, DISPLAY: app.display }, stdio: 'ignore' });
   const viewer = await until(
     () => spawnSync('xdotool', ['search', '--class', 'xterm'], onTheDisplay(app.display)).stdout?.trim() ?? '',
     (id) => !!id,
@@ -346,6 +349,28 @@ try {
     check(`it is cut from the screen as it is now, pixel by pixel (${turn})`, things.length === 1 + turn && offAgain === 0, `${things.length} things; ${partAgain.width}×${partAgain.height}, ${offAgain} pixels differ`);
     check(`of the same series (${turn})`, latest?.item.series === series, latest?.item.series);
   }
+  // ---- The windows under the part ----
+  const over = spawn('xterm', ['-geometry', '40x10+300+200', '-title', 'Iliad.pdf - Viewer', '-e', 'sleep', '600'], { env: { PATH: process.env.PATH, DISPLAY: app.display }, stdio: 'ignore' });
+  const beside = spawn('xterm', ['-geometry', '40x10+1000+100', '-title', 'Beside', '-e', 'sleep', '600'], { env: { PATH: process.env.PATH, DISPLAY: app.display }, stdio: 'ignore' });
+  await until(
+    () => spawnSync('xdotool', ['search', '--class', 'xterm'], onTheDisplay(app.display)).stdout?.trim().split('\n').length ?? 0,
+    (n) => n >= 3,
+    8000,
+  );
+  await sleep(500);
+  const told = cutAgain(app);
+  check('a cut again with windows on the screen ends by itself', (await exited(told)) === 0);
+  things = inbox();
+  const withWindows = things[things.length - 1]?.item;
+  check(
+    'it is told the window over the part, its program and title, and not the one beside it',
+    JSON.stringify(withWindows?.windows) === JSON.stringify([{ program: 'XTerm', title: 'Iliad.pdf - Viewer' }]),
+    JSON.stringify(withWindows?.windows),
+  );
+  displayPicture(app.display, 'cut-2-windows-under-the-part');
+  over.kill('SIGTERM');
+  beside.kill('SIGTERM');
+
   // The monitors changed: the part was marked on another screen, so it is marked anew.
   execFileSync('python3', ['-I', join(root, 'scripts', 'try-screen', 'set-monitors.py'), 'left:960x1080+0+0', 'right:960x1080+960+0'], onTheDisplay(app.display));
   const anew = cutAgain(app);
@@ -355,7 +380,7 @@ try {
   anew.child.kill('SIGTERM');
   await exited(anew, 5000);
   xterm.kill('SIGTERM');
-  check('and cuts nothing', inbox().length === 3, String(inbox().length));
+  check('and cuts nothing', inbox().length === 4, String(inbox().length));
   await app.close();
   app = null;
 
@@ -381,7 +406,7 @@ try {
   check('a press of the other button gives it up too', await ended(app));
   await app.close();
   app = null;
-  check('and nothing more lies in the inbox', inbox().length === 3, String(inbox().length));
+  check('and nothing more lies in the inbox', inbox().length === 4, String(inbox().length));
 
   // ---- Two monitors ----
   run = await cut(3200, 1080, ['left:1920x1080+0+0', 'right:1280x1024+1920+0']);
@@ -420,7 +445,7 @@ try {
   await app.close();
   app = null;
   things = inbox();
-  const second = things[3];
+  const second = things[4];
   const held2 = second?.item.files?.[0];
   const part2 = held2 ? pixelsOf(join(second.dir, 'files', held2.hash)) : { width: 0, height: 0, rgb: Buffer.alloc(0) };
   const off2 = differing(part2, { ...rect2, x: 1920 + rect2.x });
@@ -435,22 +460,28 @@ try {
   const ids = things.map((t) => t.id);
   let read = await until(
     () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),
-    (r) => (r?.snippets ?? []).length >= 4,
+    (r) => (r?.snippets ?? []).length >= 5,
     10000,
   );
   const cuts = (read?.snippets ?? []).filter((s) => s.about?.way === 'screen');
-  check('the parts are image snippets cut from the screen', cuts.length === 4 && cuts.every((s) => s.kind === 'image'), JSON.stringify((read?.snippets ?? []).map((s) => [s.kind, s.about])));
+  check('the parts are image snippets cut from the screen', cuts.length === 5 && cuts.every((s) => s.kind === 'image'), JSON.stringify((read?.snippets ?? []).map((s) => [s.kind, s.about])));
   check('with no source', cuts.every((s) => s.sources.length === 0));
   check(
     'of the parts’ size',
-    JSON.stringify(cuts.map((s) => [s.about?.pixels?.width, s.about?.pixels?.height]).sort()) === JSON.stringify([[300, 180], [300, 180], [300, 180], [400, 100]].sort()),
+    JSON.stringify(cuts.map((s) => [s.about?.pixels?.width, s.about?.pixels?.height]).sort()) === JSON.stringify([[300, 180], [300, 180], [300, 180], [300, 180], [400, 100]].sort()),
     JSON.stringify(cuts.map((s) => s.about?.pixels)),
   );
   const stacks = read?.stacks ?? [];
   check(
-    'the three cuts of one part lie in one stack, in the order they were cut',
-    stacks.length === 1 && JSON.stringify(stacks[0].snippets) === JSON.stringify(ids.slice(0, 3)),
+    'the four cuts of one part lie in one stack, in the order they were cut',
+    stacks.length === 1 && JSON.stringify(stacks[0].snippets) === JSON.stringify(ids.slice(0, 4)),
     JSON.stringify({ stacks: stacks.map((s) => [s.name, s.snippets]), ids }),
+  );
+  const fourth = (read?.snippets ?? []).find((s) => s.id === ids[3]);
+  check(
+    'and the one cut with a window over it says so under About',
+    JSON.stringify(fourth?.about?.windows) === JSON.stringify([{ program: 'XTerm', title: 'Iliad.pdf - Viewer' }]),
+    JSON.stringify(fourth?.about),
   );
   check('the inbox is empty, the parts taken', inbox().length === 0);
   await app.screenshot('cut-4-in-snippets');

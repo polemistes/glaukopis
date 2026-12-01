@@ -7361,7 +7361,8 @@ export const inboxItems: notebook.InboxItem[] = [
     "text": "",
     "title": "An article",
     "url": "https://example.org/an-article",
-    "when": "2026-01-01T00:00:00Z"
+    "when": "2026-01-01T00:00:00Z",
+    "windows": []
   },
   {
     "alt": "",
@@ -7379,7 +7380,8 @@ export const inboxItems: notebook.InboxItem[] = [
     "text": "What it says.",
     "title": "An article",
     "url": "https://example.org/an-article",
-    "when": "2026-01-01T00:00:00Z"
+    "when": "2026-01-01T00:00:00Z",
+    "windows": []
   },
   {
     "alt": "",
@@ -7464,7 +7466,8 @@ export const inboxItems: notebook.InboxItem[] = [
     "text": "What it says.",
     "title": "An article",
     "url": "https://example.org/an-article",
-    "when": "2026-01-01T00:00:00Z"
+    "when": "2026-01-01T00:00:00Z",
+    "windows": []
   },
   {
     "alt": "",
@@ -7553,7 +7556,8 @@ export const inboxItems: notebook.InboxItem[] = [
     "text": "A bold word.",
     "title": "",
     "url": "",
-    "when": "2026-01-01T00:00:00Z"
+    "when": "2026-01-01T00:00:00Z",
+    "windows": []
   },
   {
     "alt": "",
@@ -7616,7 +7620,8 @@ export const inboxItems: notebook.InboxItem[] = [
     "text": "\"What it says.\"",
     "title": "Including link: ",
     "url": "",
-    "when": "2026-01-01T00:00:00Z"
+    "when": "2026-01-01T00:00:00Z",
+    "windows": []
   }
 ];
 

@@ -601,17 +601,31 @@ function ofPlugin(m: Making, item: InboxItem, sourceOf: SourceOf): Made {
 /**
  * Of a part of the screen cut (record 0164), an image snippet of its
  * picture, named by its time, with no source (a screen is no page): what is
- * known of it says that it was cut from the screen. The cuts of one part
- * again (stage 3 of `docs/plans/a-part-of-the-screen-cut.md`) are to lie in
- * one stack by their series, as the plugin's do.
+ * known of it says that it was cut from the screen, and from which windows,
+ * the one in front first, where the system said them (record 0166). The
+ * cuts of one marking, the first and each cut again (record 0165), lie in
+ * one stack by their series, as the plugin's do, named by the title of the
+ * window in front where there is one, else by the time.
  */
 function ofScreen(m: Making, item: InboxItem): Made {
   if (!item.image) return null;
-  const id = imageTaken(m, 'screen', item.image, null);
+  const windows = (item.windows ?? []).flatMap((w) => {
+    const program = (w.program ?? '').trim();
+    const title = (w.title ?? '').trim();
+    return program || title
+      ? [{ ...(program ? { program } : {}), ...(title ? { title } : {}) }]
+      : [];
+  });
+  const id = imageTaken(
+    m,
+    'screen',
+    item.image,
+    null,
+    windows.length ? { about: { windows } } : {},
+  );
   const series = (item.series ?? '').trim();
-  return id && series
-    ? inSeries(m.notebook, id, series, { name: item.title, made: m.made, id: m.next() })
-    : id;
+  const name = windows.find((w) => w.title)?.title ?? '';
+  return id && series ? inSeries(m.notebook, id, series, { name, made: m.made, id: m.next() }) : id;
 }
 
 /**

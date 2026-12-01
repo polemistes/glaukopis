@@ -1,6 +1,6 @@
 # A part of the screen cut as an image snippet — the build plan
 
-From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Stages 1 to 3 are built** (2026-12-01; stage 2 is record 0164, stage 3 record 0165); stage 4 is next. It takes the place of step 2 of stage 5 in `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, which said only that the thing was to be tried and put to the owner first.
+From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Stages 1 to 4 are built** (2026-12-01; stage 2 is record 0164, stage 3 record 0165, stage 4 record 0166); stage 5 is next. It takes the place of step 2 of stage 5 in `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, which said only that the thing was to be tried and put to the owner first.
 
 *The owner's word*: "There should also be a standalone image snippet program, that works like the image snippets in the firefox plugin." And, to what was found on the owner's own computer: "we are not building Glaukopis for me. I guess 0.00001% of future users will be on hyprland, so perhaps not make something specific for that? That said, I would like Glaukopis to work as well on my system as on any other. […] One thing I did not ask before is whether it is possible to record which program(s) the cut is taken from."
 
@@ -195,6 +195,14 @@ Where it is recorded:
 4. **Nothing is made of it**: no source, no reference, no link back into the program. A title is what a window called itself.
 
 What is tried: on X11 in the e2e script (a window of a known title under the rectangle, another beside it); Windows and macOS in the workflow.
+
+### Built
+
+Built 2026-12-01 as written above; record 0166 says what was chosen.
+
+- **Read with the screen** by each reader: X11 from the window manager's list, else the windows of the root (the desktop's and docks' left out); Windows by `EnumWindows` (hidden, put away and cloaked windows, the desktop and the taskbar left out); macOS by `CGWindowListCopyWindowInfo`, the ordinary windows only. Each is laid where it lies in the picture, and the part is told those that show in it, a window wholly covered there not.
+- **Shown** under *About*, a row *Window* under *Came* for each, its title and its program in brackets.
+- `e2e/cut.mjs` (47 checks): an `xterm` of a known title over the part is told, as `XTerm`, and those beside it are not; it is under *About* of the snippet. Windows and macOS are compiled in the workflow `try-screen`; what they tell is untried by a person.
 
 ## Stage 5 — the packages, the guide, the other languages
 

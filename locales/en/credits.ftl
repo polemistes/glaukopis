@@ -32,6 +32,7 @@ credits-what-gtk = What becomes of the window and of the page on Linux, for the 
 credits-what-zbus = The system’s window for choosing a program to open a file in, and the screen read through the desktop portal, on Linux.
 credits-what-x11-dl = The screen read, for a part of it cut, on Linux with X11.
 credits-what-core-graphics = The places of the displays, for a part of the screen cut, on macOS.
+credits-what-core-foundation = The windows on the screen read, for a part of it cut, on macOS.
 credits-what-svelte = The interface is written with it.
 credits-what-prosemirror = The editor of texts.
 credits-what-yjs = Keeps projects, so that changes can be undone and shared with others as they are made.
