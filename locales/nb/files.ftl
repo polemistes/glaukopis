@@ -490,3 +490,71 @@ files-smaller-left = { $count ->
 }
 files-smaller-nothing = Ingenting i «{ $name }» kunne gjøres mindre
 files-smaller-failed = «{ $name }» kunne ikke gjøres mindre
+
+## En kopi av en PDF uten det som velges (vedtak 0157).
+
+files-make-copy-without = Lag en kopi uten …
+files-without-title = En kopi av «{ $name }» uten …
+files-without-beside = En ny fil lages ved siden av.
+files-without-reading = Leser …
+files-without-nothing = Den har ingenting som kan tas ut.
+files-without-kind-comments = Kommentarer og markeringer
+files-without-kind-repeated = Bilder som går igjen på sidene
+files-without-kind-links = Lenker
+files-without-kind-bookmarks = Bokmerker
+files-without-kind-attached = Vedlagte filer
+files-without-kind-forms = Skjemaer
+files-without-kind-scripts = Skript
+files-without-kind-thumbnails = Miniatyrbilder
+files-without-kind-about = Det filen sier om seg selv
+files-without-kind-programs = Det programmer la igjen til seg selv
+files-without-kind-unseen = Ordene under en skanning
+files-without-count-comments = { $count ->
+    [one] 1 kommentar
+   *[other] { $count } kommentarer
+}
+files-without-count-links = { $count ->
+    [one] 1 lenke
+   *[other] { $count } lenker
+}
+files-without-count-bookmarks = { $count ->
+    [one] 1 bokmerke
+   *[other] { $count } bokmerker
+}
+files-without-count-attached = { $count ->
+    [one] 1 fil
+   *[other] { $count } filer
+}
+files-without-count-forms = { $count ->
+    [one] 1 felt
+   *[other] { $count } felt
+}
+files-without-count-scripts = { $count ->
+    [one] 1 skript
+   *[other] { $count } skript
+}
+files-without-count-thumbnails = { $count ->
+    [one] på 1 side
+   *[other] på { $count } sider
+}
+files-without-count-programs = { $count ->
+    [one] på 1 sted
+   *[other] på { $count } steder
+}
+files-without-count-unseen = { $count ->
+    [one] på 1 side
+   *[other] på { $count } sider
+}
+files-without-on-pages = { $count ->
+    [one] på 1 side
+   *[other] på { $count } sider
+}
+files-without-picture-alt = Et bilde på { $width } × { $height }
+files-without-signed = PDF-en er signert; kopien er det ikke.
+files-without-filled = Det som er fylt ut, forsvinner med skjemaet.
+files-without-comes-to = Omtrent { $before } → { $after }
+files-without-go = Lag kopien
+files-without-working = Lager en kopi av «{ $name }» …
+files-without-progress = Lager en kopi av «{ $name }», side { $done } av { $count }
+files-without-made = Laget en kopi: { $before } → { $after }
+files-without-failed = Ingen kopi av «{ $name }» kunne lages
