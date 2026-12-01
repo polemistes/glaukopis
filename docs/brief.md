@@ -2858,9 +2858,20 @@ Nothing is built: the plan is for another session to take up.
 
 > I am wondering if the snippets pane with the boxes should not now become just folders under snippets in the project pane. This solves our two types of boxes problem. The folders can work just the same as the boxes do now anyway, right. And we get more space on the surface. Now that all snippets are elements (projects even?), should it not be possible to write a title into the standalone snippet window? Perhaps even a full text view window should be provided? There should also be a standalone image snippet program, that works like the image snippets in the firefox plugin. It should be possible with sorting option of at least snippets, but perhaps also projects, references and files too. Sort alphabetically, by newest or oldest? Tell me again how the surface is supposed to work now. However it is supposed to work, something is not working as it should. Snippets are flickering when I move one around, and sometimes several snippets disappear. There seems to be different ways of connecting them with lines or in rows, but it is not possible to understand how it works. We used to have stacks, but now things seem just chaotic. There are also some things that need to be clearer in the library. There seems to be a system for placing images in their own folder, but not pdfs. The pdfs I have imported keep the folder structure they had on the disk I copied them from, which is helpful. But for images, I now have a folder called Bilder and one called Images. Perhaps we should mandate a distinction between file types, so all images are shown in the Images folder, called whatever Images is in the ui's language? And the same for pdfs, and perhaps a other for everything else, or should other file types get the same treatment? Please advice me on this. When images are opened from the file details view, it opens in the file list. I think it should open above the file details instead. The file details pane is very messy. In the image details "What it shows, in words" should just be "Description". The tool panel is especially messy. "Read" shows the image. It should be "Show" or "View". Here also, it should be shown on the details side, not the file list side. Read the text should be the same as pdf's import text as a map, and work the same way. Is it possible to let the user choose which program into which an image (or other file) is opened? Now it opens in the system default, I guess. That does not always work great. Could we find a nicer way to lay out the tools? Remove and Move should be among the tools. We do not need to inform about which folder it is in, since the folder is shown just to the left of it. The order on the details down the pane should be: File name, thumbnail,  Description (same style of the heading as the other headings), The tools lined up or put into a menu or at least presented more orderly than now, Used in, References, File Details (instead of About the file) also presented less clumsily. Kind should be File type. Pixels should be Resolution. Size should be File size. The file name is on the top, so we do not need to repeat it at the bottom. Rename should be in the tools, and by double clicking on the file name at the top. Make the same changes for pdfs. Say what you think of these suggestions and make a plan.
 
+To the plan put first, which had the surface mended as its first stage, and
+to the advice against a window of the text view (asked whether that would
+not spare keeping two kinds of window right, and told that there is one
+editor already and that the row of tools over it is written three times):
+
+> Yes, add it. But we will change the plan somewhat. Mending the surface needs some more thinking, so we leave that for later, so leave it out of the plan for now. And why no alphabetical sort of snippets? And when it comes to file types, where will an image imported into a text come? I also think the images of snippets should be shown in the file list. What do you think?
+
+- **One row of tools** for every place a snippet is written in.
+- **The surface is left for later**, and out of the plan.
+- **The images of Snippets are shown in the list of files.**
+
 The plan is
-`docs/plans/snippets-in-the-list-the-surface-mended-and-the-file-pane-in-order.md`,
-six stages. What the owner said outright is in it as said; what it proposes
+`docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, five
+stages. What the owner said outright is in it as said; what it proposes
 beyond that, and where it advises otherwise than was suggested (the kinds of
-files as rows and not as folders; no window of the text view), is asked at
-its end and not answered yet. Nothing is built.
+files as rows and not as folders), is asked at its end and not answered yet.
+Nothing is built.
