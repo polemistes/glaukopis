@@ -469,6 +469,21 @@ export function figuresIn(hash: string): ProjectInfo[] {
   return projects.list.filter((p) => (p.pictures ?? []).includes(hash));
 }
 
+/** Whether the tabs of a project's file side, as they were kept, hold the file. */
+function inTabs(sources: unknown, hash: string): boolean {
+  const tabs = (sources as { tabs?: unknown } | null | undefined)?.tabs;
+  return Array.isArray(tabs) && tabs.some((tab) => (tab as { file?: unknown })?.file === hash);
+}
+
+/**
+ * The projects that use a file (record 0161): those in which it is a
+ * figure, and those that have it in the tabs of their file side, by what
+ * each said when it was last saved, without opening any.
+ */
+export function usedIn(hash: string): ProjectInfo[] {
+  return projects.list.filter((p) => (p.pictures ?? []).includes(hash) || inTabs(p.sources, hash));
+}
+
 /**
  * Removes a file from the library, after asking, and saying which
  * references it belongs to and in how many projects it is a figure, which

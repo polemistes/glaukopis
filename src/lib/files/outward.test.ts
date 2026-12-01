@@ -6,7 +6,11 @@ vi.mock('$lib/util/paste', () => ({
     return linux.on;
   },
 }));
-const calls = vi.hoisted(() => ({ copied: [] as string[][], opened: [] as string[] }));
+const calls = vi.hoisted(() => ({
+  copied: [] as string[][],
+  opened: [] as string[],
+  openedWith: [] as string[][],
+}));
 vi.mock('$lib/api/clipboard', () => ({
   clipboardFiles: async (hashes: string[]) => {
     calls.copied.push(hashes);
@@ -18,9 +22,13 @@ vi.mock('$lib/api/notebook', () => ({
 }));
 vi.mock('$lib/api/library', () => ({
   attachmentOpen: async (path: string) => void calls.opened.push(path),
+  attachmentOpenWith: async (path: string, program: string) =>
+    void calls.openedWith.push([path, program]),
+  attachmentOpenAsking: async () => true,
   attachmentReveal: async () => {},
 }));
 
+import { settings } from '$lib/state/settings.svelte';
 import { canCopy, copyFiles, openElsewhere, outwardItems, storeFileAt } from './outward';
 
 const A = 'a'.repeat(64);
@@ -35,11 +43,14 @@ describe('a file of the store taken out of Glaukopis', () => {
     linux.on = true;
     calls.copied = [];
     calls.opened = [];
+    calls.openedWith = [];
+    settings.value.openWith = {};
   });
 
-  it('offers Open, Copy and Show for one file, and Copy alone for several', () => {
+  it('offers Open, Open with, Copy and Show for one file, and Copy alone for several', () => {
     expect(labels([{ hash: A, extension: 'pdf' }])).toEqual([
       'Open in another program',
+      'Open with…',
       'Copy',
       'Show in the file manager',
     ]);
@@ -60,6 +71,7 @@ describe('a file of the store taken out of Glaukopis', () => {
     ).toBe(false);
     expect(labels([{ hash: A, extension: 'pdf' }])).toEqual([
       'Open in another program',
+      'Open with…',
       'Show in the file manager',
     ]);
   });
@@ -69,6 +81,15 @@ describe('a file of the store taken out of Glaukopis', () => {
     expect(calls.copied).toEqual([[A, B]]);
     await openElsewhere(A);
     expect(calls.opened).toEqual([`attachments/aa/${A}/a.png`]);
+  });
+
+  it('names the program chosen for the type, and opens the files of that type in it', async () => {
+    settings.value.openWith = { png: { program: '/usr/bin/gimp', name: 'GIMP' } };
+    expect(labels([{ hash: A, extension: 'png' }])[0]).toBe('Open in GIMP');
+    expect(labels([{ hash: A, extension: 'pdf' }])[0]).toBe('Open in another program');
+    await openElsewhere(A);
+    expect(calls.openedWith).toEqual([[`attachments/aa/${A}/a.png`, '/usr/bin/gimp']]);
+    expect(calls.opened).toEqual([]);
   });
 
   it('finds the file a press fell on: marked as one, or a picture of a text', () => {

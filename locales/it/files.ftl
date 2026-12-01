@@ -119,7 +119,6 @@ files-at-top = In cima, in nessuna cartella
 
 files-folders = Cartelle
 files-folders-hint = Le cartelle tengono in ordine i file: un posto per ogni file. Una cartella che si aggiunge conserva le cartelle che contiene.
-files-folder = Cartella
 files-folder-new = Nuova cartella
 files-folder-new-in = Nuova cartella in { $name }
 files-folder-new-inside = Nuova cartella dentro
@@ -491,7 +490,6 @@ files-remove-used = { $count ->
 files-copies = Copie ricavate da questo file
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-read = Leggi
 files-column-people = Persone
 files-column-year = Anno
 files-column-title = Titolo

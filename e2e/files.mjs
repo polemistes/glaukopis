@@ -3,8 +3,11 @@
 //
 // 1. a tree of folders and files dropped on it, taken in with its
 //    structure; the folders, the list, the filters; a file given to a
-//    reference through the pane and the chooser; and a reference deleted
-//    while its file stays, unassigned;
+//    reference through the pane and the chooser; the pane in order (record
+//    0161): the name at its head renamed by two presses and by F2, its
+//    sections and its tools in groups, and the file viewed on the side of
+//    the details while the list stays, another file shown in its turn; and
+//    a reference deleted while its file stays, unassigned;
 // 2. the going-through: files given to their references, where the name
 //    alone says whose a file is, and a scan with nothing to say is left
 //    for later; offered by the bar at the head, the only thing to do with
@@ -429,32 +432,50 @@ try {
     JSON.stringify(given),
   );
   check('and the file’s own name in the tooltip, not in the line', given?.name === 'plate.png' && given?.nameShown === false, JSON.stringify(given));
-  // The pane names it by its reference; its own name is among the facts, and changed there (ADR 0074).
-  const head = () => app.exec(`const h = document.querySelector('.file-pane [data-field="heading"]'); return h ? { named: h.querySelector('.named')?.textContent.trim(), sub: h.querySelector('.sub')?.textContent.trim() ?? '', title: h.title } : null`);
-  const plateHead = await until('the pane to say the reference', async () => ((await head())?.named === 'Lord 1960' ? head() : null), 5000).catch(() => null);
-  check('the pane names the file by its reference, the title under it', plateHead?.sub === 'The Singer of Tales' && plateHead?.title === 'plate.png', JSON.stringify(plateHead));
-  const nameField = () => app.exec(`const i = document.querySelector('.file-pane [data-field="name"] input'); return i ? { value: i.value, inFacts: !!i.closest('section')?.querySelector('.facts') } : null`);
-  check('its own name is a field among the facts', (await nameField())?.value === 'plate.png' && (await nameField())?.inFacts, JSON.stringify(await nameField()));
+  // The pane names it by its own name, large, at its head; the reference stands under References (record 0161).
+  const head = () => app.exec(`const h = document.querySelector('.file-pane [data-field="heading"]'); return h ? h.textContent.trim() : null`);
+  const plateHead = await until('the pane to name the file', async () => ((await head()) === 'plate.png' ? head() : null), 5000).catch(() => null);
+  check('the pane names the file by its own name at its head', plateHead === 'plate.png', JSON.stringify(plateHead));
+  check('and its reference under References', /The Singer of Tales/.test(await app.text('.file-pane [data-references]')));
+  const order = await app.exec(`return Array.from(document.querySelectorAll('.file-pane h3')).map((h) => h.textContent.trim())`);
+  check('the pane of an image: Description, Used in, References, File details, in that order', JSON.stringify(order) === JSON.stringify(['Description', 'Used in', 'References', 'File details']), JSON.stringify(order));
+  const details = await app.exec(`return Array.from(document.querySelectorAll('.file-pane [data-details] dt')).map((d) => d.textContent.trim())`);
+  check('its details say File type, File size and Resolution, and not its name', ['File type', 'File size', 'Resolution'].every((w) => details.includes(w)) && !details.includes('Name'), JSON.stringify(details));
+  check('no line says its folder', !(await app.exists('.file-pane [data-folder-path]')));
+  const groups = await app.exec(`return Array.from(document.querySelectorAll('.file-pane [data-tools]')).map((g) => g.dataset.tools + ':' + Array.from(g.querySelectorAll('[data-action]')).map((b) => b.dataset.action).join(','))`);
+  check('its tools lined up in groups, Rename, Move and Remove among them', JSON.stringify(groups) === JSON.stringify(['looking:view,open,open-with,reveal', 'out:show,copy,print,export', 'type:map,without-details', 'file:rename,name-by-reference,move,remove']), JSON.stringify(groups));
+  await app.screenshot('files-2i-pane-in-order');
   // Named by its reference on request, as export would name it (ADR 0074).
   const nameOf = (hash) => record().files.find((f) => f.hash === hash)?.name;
   const toastWith = (re) => until('the notice', async () => (await toasts()).find((t) => re.test(t)), 5000).catch(() => '');
-  await app.click('.file-pane [data-name-by-reference]');
-  await until('the name by the reference', async () => (await nameField())?.value === 'Lord 1960 - The Singer of Tales.png', 5000).catch(() => {});
-  check('a file is named by its reference from its pane', (await nameField())?.value === 'Lord 1960 - The Singer of Tales.png' && nameOf(plate.hash) === 'Lord 1960 - The Singer of Tales.png', `${JSON.stringify(await nameField())} ${nameOf(plate.hash)}`);
+  await app.click('.file-pane [data-action="name-by-reference"]');
+  await until('the name by the reference', async () => (await head()) === 'Lord 1960 - The Singer of Tales.png', 5000).catch(() => {});
+  check('a file is named by its reference from its pane', (await head()) === 'Lord 1960 - The Singer of Tales.png' && nameOf(plate.hash) === 'Lord 1960 - The Singer of Tales.png', `${await head()} ${nameOf(plate.hash)}`);
   check('and the notice says one file was named', !!(await toastWith(/One file named by its reference/)), JSON.stringify(await toasts()));
   await app.screenshot('files-2h-named');
   await sleep(600);
-  await app.click('.file-pane [data-name-by-reference]');
+  await app.click('.file-pane [data-action="name-by-reference"]');
   check('named again, the notice says the names were so already', !!(await toastWith(/The names were by their references already/)), JSON.stringify(await toasts()));
-  await app.exec(`const i = document.querySelector('.file-pane [data-field="name"] input'); i.focus(); i.select();`);
-  await app.keys('shield plate.png');
+  // Renamed by two presses on the name at the head: the name without its ending is chosen.
+  await app.doubleClick('.file-pane [data-field="heading"]');
+  await app.waitFor('.file-pane input[data-field="name"]', 3000);
+  const chosenWords = await app.exec(`const i = document.querySelector('.file-pane input[data-field="name"]'); return i.value.slice(i.selectionStart, i.selectionEnd)`);
+  check('two presses on the name make it a field, the name chosen without its ending', chosenWords === 'Lord 1960 - The Singer of Tales', chosenWords);
+  await app.keys('shield plate');
   await app.press('Enter');
   await until('the name to be kept', async () => record().files.find((f) => f.hash === plate.hash)?.name === 'shield plate.png', 5000).catch(() => {});
   check('and it is renamed there by hand', record().files.find((f) => f.hash === plate.hash)?.name === 'shield plate.png', record().files.find((f) => f.hash === plate.hash)?.name);
   await sleep(600);
-  check('and the name given by hand stays', nameOf(plate.hash) === 'shield plate.png' && (await nameField())?.value === 'shield plate.png', `${JSON.stringify(await nameField())} ${nameOf(plate.hash)}`);
-  const pointer = await app.exec(`const p = document.querySelector('.file-pane [data-preview]'); return p ? getComputedStyle(p).cursor : null`);
-  check('the preview shows the hand: a press reads the file', pointer === 'pointer', pointer);
+  check('and the name given by hand stays', nameOf(plate.hash) === 'shield plate.png' && (await head()) === 'shield plate.png', `${await head()} ${nameOf(plate.hash)}`);
+  // F2 on the file in the list renames it too; Escape gives it up.
+  await app.click(`[data-file-list] [data-hash="${plate.hash}"]`);
+  await app.press('F2');
+  await app.waitFor('.file-pane input[data-field="name"]', 3000).catch(() => {});
+  check('F2 on the file in the list renames it at the head of its pane', await app.exists('.file-pane input[data-field="name"]'));
+  await app.press('Escape');
+  await until('the name again', async () => !(await app.exists('.file-pane input[data-field="name"]')), 3000).catch(() => {});
+  check('and Escape gives it up', nameOf(plate.hash) === 'shield plate.png' && (await head()) === 'shield plate.png', `${await head()}`);
+  check('the preview shows the hand: a press shows the file', pointer === 'pointer', pointer);
   await app.screenshot('files-2g-by-reference');
   const noReference = (await rows()).find((r) => r.hash === kept.hash);
   check('a file of no reference keeps its name first, and says it has none', noReference?.name.endsWith('.pdf') && noReference?.nameShown && noReference?.reference === 'No reference', JSON.stringify(noReference));
@@ -489,7 +510,7 @@ try {
   const pdfShown = await until('the first page of the PDF', () => app.exists('.file-pane [data-preview] img[src^="blob:"]'), 20000).catch(() => false);
   check('the pane of a PDF shows its first page', pdfShown);
   await app.screenshot('files-2d-pane-pdf');
-  // ---- a file read here, in the place of the list (ADR 0073) ----
+  // ---- a file viewed on the side of the details, the list staying (record 0161) ----
   const reader = () =>
     app.exec(`
       const r = document.querySelector('[data-reader]');
@@ -499,42 +520,55 @@ try {
         drawn: !!img && !!img.dataset.drawn,
         page: Number(r.querySelector('[data-viewer-page]')?.dataset.viewerPage ?? 0),
         list: !!document.querySelector('[data-file-list]'),
+        inDetails: !!r.closest('.files-view .detail'),
         pane: document.querySelector('.file-pane')?.dataset.file ?? null,
+        width: Math.round(document.querySelector('.files-view .detail').getBoundingClientRect().width),
         sides: document.querySelectorAll('[data-file-side], [data-side-key]').length,
         place: location.hash,
       } : null;`);
+  const detailsWidth = await app.exec(`return Math.round(document.querySelector('.files-view .detail').getBoundingClientRect().width)`);
   await app.doubleClick(`[data-file-list] [data-hash="${kept.hash}"]`);
-  let read = await until('the PDF read here', async () => {
+  let read = await until('the PDF viewed', async () => {
     const got = await reader();
     return got?.drawn ? got : null;
   }, 20000).catch(() => null);
-  check('a double-click on a PDF reads it here, in the place of the list', read?.file === kept.hash && !read.list, JSON.stringify(read));
-  check('with its pane beside it', read?.pane === kept.hash);
+  check('a double-click on a PDF shows it on the side of the details, the list staying', read?.file === kept.hash && read.inDetails && read.list && !read.pane, JSON.stringify(read));
+  check('the side as wide as a file was last shown in, apart from the details', read?.width > detailsWidth, `${read?.width} against ${detailsWidth}`);
   check('and nothing of the window touched', read?.sides === 0 && read.place.startsWith('#/files'), read?.place);
-  await app.screenshot('files-2f-reader');
+  check('its head says Back to the details', (await app.text('[data-reader-back]')).trim() === 'Back to the details', await app.text('[data-reader-back]'));
+  await app.screenshot('files-2f-viewed');
   await app.click('[data-reader] [data-viewer-pages]');
   await app.press('PageDown');
   await sleep(500);
   read = await reader();
   check('its pages are turned as in a view', read?.page >= 1, `page ${read?.page}`);
-  await app.press('Escape');
-  await until('the list again', async () => !(await reader()) && (await app.exists('[data-file-list]')), 5000);
-  check('Escape brings the list back, the file still selected', await app.exists(`[data-file-list] [data-hash="${kept.hash}"].selected`));
-  await app.click('.file-pane [data-action="read-file"]');
-  read = await until('the PDF read again', async () => ((await reader())?.file === kept.hash ? reader() : null), 10000).catch(() => null);
-  check('Read in the pane reads it too', !!read);
+  // Another file pressed in the list is shown in its turn.
+  await app.click(`[data-file-list] [data-hash="${plate.hash}"]`);
+  read = await until('the image viewed in its turn', async () => ((await reader())?.file === plate.hash ? reader() : null), 10000).catch(() => null);
+  check('another file pressed in the list is shown in its turn', read?.file === plate.hash && read.list, JSON.stringify(read));
+  await app.screenshot('files-2f-viewed-next');
   await app.click('[data-reader-back]');
-  await until('the list again', async () => await app.exists('[data-file-list]'), 5000);
+  await until('the details again', async () => !(await reader()) && (await app.exists(`.file-pane[data-file="${plate.hash}"]`)), 5000);
+  check('Back to the details brings its pane back, the file still selected', await app.exists(`[data-file-list] [data-hash="${plate.hash}"].selected`));
+  await app.click(`[data-file-list] [data-hash="${kept.hash}"]`);
+  await app.waitFor(`.file-pane[data-file="${kept.hash}"]`, 5000);
+  await app.click('.file-pane [data-action="view"]');
+  read = await until('the PDF viewed again', async () => ((await reader())?.file === kept.hash ? reader() : null), 10000).catch(() => null);
+  check('View in the pane shows it too', !!read);
+  await app.click('[data-reader] [data-viewer-pages]');
+  await app.press('Escape');
+  await until('the details again', async () => !(await reader()) && (await app.exists('.file-pane')), 5000);
+  check('and Escape brings the details back', await app.exists(`.file-pane[data-file="${kept.hash}"]`));
   await app.click('.file-pane [data-preview]');
-  read = await until('the PDF read from its preview', async () => ((await reader())?.file === kept.hash ? reader() : null), 10000).catch(() => null);
+  read = await until('the PDF viewed from its preview', async () => ((await reader())?.file === kept.hash ? reader() : null), 10000).catch(() => null);
   check('and a press on its preview', !!read);
   await app.click('[data-reader-back]');
-  await until('the list again', async () => await app.exists('[data-file-list]'), 5000);
+  await until('the details again', async () => await app.exists('.file-pane'), 5000);
   const notesRow = (await rows()).find((r) => r.kind === 'document' || r.kind === 'other');
   if (notesRow) {
     await app.click(`[data-file-list] [data-hash="${notesRow.hash}"]`);
     await app.waitFor(`.file-pane[data-file="${notesRow.hash}"] [data-preview="none"]`, 5000);
-    check('a file of another kind says it has no preview', /No preview/.test(await app.text('.file-pane [data-preview]')));
+    check('a file of another type says it has no preview', /No preview/.test(await app.text('.file-pane [data-preview]')));
   }
 
   // ---- thumbnails, in three sizes, and back ----

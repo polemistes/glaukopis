@@ -7,102 +7,76 @@
 
 <script lang="ts">
   /**
-   * One file of the library: named as the tabs name it, by its reference
-   * where it has one (ADR 0074); the file itself, small, as a press on it
-   * reads it; what it is called, where it stands, the references it
-   * belongs to, where it came from; of an image, how large it is, what it
-   * shows in words, and the projects in which it is a figure (ADR 0070);
-   * and what can be done with it, by its kind. The pane is made anew for
-   * every file.
+   * One file of the library, in order (record 0161): its name, large,
+   * renamed by two presses or F2; the file itself, small, which a press
+   * shows on this side; of an image its description; what can be done with
+   * it (`tools.ts`), in rows of two columns, a line between the groups;
+   * where it is used; the references it belongs to; and its details. The
+   * pane is made anew for every file.
    */
-  import { onMount } from 'svelte';
-  import Copy from '@lucide/svelte/icons/copy';
-  import ExternalLink from '@lucide/svelte/icons/external-link';
-  import PanelRight from '@lucide/svelte/icons/panel-right';
-  import BookOpen from '@lucide/svelte/icons/book-open';
-  import Eraser from '@lucide/svelte/icons/eraser';
-  import Printer from '@lucide/svelte/icons/printer';
-  import { addToTabsMenu, anyProject } from '$lib/viewer/show';
+  import { onMount, tick } from 'svelte';
   import FileSearch from '@lucide/svelte/icons/file-search';
-  import FolderInput from '@lucide/svelte/icons/folder-input';
-  import FolderOpen from '@lucide/svelte/icons/folder-open';
-  import FolderOutput from '@lucide/svelte/icons/folder-output';
   import Link from '@lucide/svelte/icons/link';
-  import MapIcon from '@lucide/svelte/icons/map';
-  import Network from '@lucide/svelte/icons/network';
-  import ScanText from '@lucide/svelte/icons/scan-text';
-  import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
-  import type { Component } from 'svelte';
-  import { fileWithoutDetails, type FileView } from '$lib/api/files';
-  import { attachmentOpen, attachmentReveal } from '$lib/api/library';
   import { ocrLook } from '$lib/api/ocr';
-  import { pathOf } from '$lib/home/folders';
   import { t } from '$lib/i18n';
   import { dateWords, fileSize } from '$lib/library/format';
   import { pictures } from '$lib/figures/pictures.svelte';
   import { fileEnding } from '$lib/util/file-name';
   import Thumb from './Thumb.svelte';
-  import { canCopy, copyFiles, outwardOf } from './outward';
-  import PdfMapDialog from '$lib/ocr/PdfMapDialog.svelte';
-  import PictureTextDialog from '$lib/ocr/PictureTextDialog.svelte';
-  import SearchableDialog from '$lib/ocr/SearchableDialog.svelte';
-  import { library } from '$lib/state/library.svelte';
-  import { formatRoute, router } from '$lib/state/router.svelte';
+  import { formatRoute } from '$lib/state/router.svelte';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
-  import TextField from '$lib/ui/TextField.svelte';
-  import { describeError, notifyError, notifyOk } from '$lib/ui/toast.svelte';
-  import ReferenceChooser from './ReferenceChooser.svelte';
+  import { openMenu } from '$lib/ui/menu.svelte';
+  import { describeError } from '$lib/ui/toast.svelte';
   import {
     KIND_ICONS,
-    assign,
-    bringInFile,
-    exportFiles,
     fileLabel,
-    figuresIn,
     files,
     findReference,
     kindWords,
-    nameByReference,
-    removeFile,
     renameFile,
-    storedOf,
     unassign,
+    usedIn,
   } from './store.svelte';
+  import { fileTools, viewable, type FileTool, type ToolsHost } from './tools';
 
   interface Props {
     /** The file, by the hash the store keeps it under. */
     hash: string;
-    /** Opens the menu of folders to move the file to, from what was pressed. */
-    onmove: (anchor: HTMLElement, file: FileView) => void;
-    /** Called when the file has been removed. */
-    onremoved?: () => void;
-    /**
-     * Called when another file is to be shown in its place: a PDF made searchable, or a copy
-     * of an image without its details.
-     */
-    onreplaced?: (hash: string) => void;
-    /** Reads a PDF or an image in the files view, in the place of the list (ADR 0073). */
-    onread?: (hash: string) => void;
-    /** Prints a PDF or an image through the system's dialog (record 0075). */
-    onprint?: (hash: string) => void;
+    /** What the tools ask of the view: see `tools.ts`. */
+    host: ToolsHost;
   }
 
-  let { hash, onmove, onremoved, onreplaced, onread, onprint }: Props = $props();
+  let { hash, host }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const own = hash;
   const file = $derived(files.get(own));
 
-  // svelte-ignore state_referenced_locally
-  let name = $state(files.get(own)?.name ?? '');
-  let naming = false;
-  // What is called otherwise elsewhere is shown, unless something is being written here.
-  $effect(() => {
-    const now = file?.name;
-    if (now !== undefined && !naming) name = now;
-  });
+  // ---- the name, at the head: renamed by two presses, F2, or Rename among the tools ----
+
+  let renaming = $state(false);
+  let name = $state('');
+  let field = $state<HTMLInputElement>();
+
+  /** Makes the name at the head a field, with the name chosen. */
+  export async function rename() {
+    if (!file) return;
+    name = file.name;
+    renaming = true;
+    await tick();
+    field?.focus();
+    // The name chosen without its ending, as a file manager does.
+    const dot = name.lastIndexOf('.');
+    field?.setSelectionRange(0, dot > 0 ? dot : name.length);
+  }
+
+  async function keepName() {
+    if (!renaming) return;
+    renaming = false;
+    if (file && name.trim() && name.trim() !== file.name) await renameFile(file, name);
+  }
 
   let looked = $state.raw<Looked | null>(looks.get(own) ?? null);
   /**
@@ -127,7 +101,7 @@
       });
   });
 
-  // ---- of an image: what it shows, in words ----
+  // ---- of an image: its description ----
 
   // svelte-ignore state_referenced_locally
   let alt = $state(files.get(own)?.alt ?? '');
@@ -142,8 +116,8 @@
     if (file && alt.trim() !== file.alt) await pictures.setAlt(file.hash, alt.trim());
   }
 
-  /** The projects in which an image is a figure. */
-  const usedIn = $derived(file?.kind === 'picture' ? figuresIn(file.hash) : []);
+  /** The projects in which the file is a figure, or in whose tabs it is. */
+  const used = $derived(file ? usedIn(file.hash) : []);
   /** The file a copy was made from: to be a figure, by editing, or to be smaller. */
   const madeFrom = $derived(file?.madeFrom ? files.get(file.madeFrom) : undefined);
   /** The copies made from it (ADR 0071). */
@@ -151,147 +125,12 @@
     file ? files.files.filter((f) => f.madeFrom === file.hash && f.exists) : [],
   );
 
-  /** A dialog over the pane. */
-  let open = $state<'assign' | 'searchable' | 'map' | 'read' | null>(null);
+  /** The tools, but those of the references, which stand under References. */
+  const groups = $derived(file ? fileTools(file, host).filter((g) => g.id !== 'references') : []);
 
-  async function keepName() {
-    naming = false;
-    if (file && name.trim() && name.trim() !== file.name) await renameFile(file, name);
-    else if (file) name = file.name;
-  }
-
-  async function openElsewhere(path: string) {
-    try {
-      await attachmentOpen(path);
-    } catch (error) {
-      notifyError(t('library-file-open-failed'), error);
-    }
-  }
-
-  async function reveal(path: string) {
-    try {
-      await attachmentReveal(path);
-    } catch (error) {
-      notifyError(t('library-pane-reveal-failed'), error);
-    }
-  }
-
-  interface Action {
-    /** What it is, for the tests. */
-    id: string;
-    label: string;
-    icon: Component<{ size?: number | string }>;
-    /** Done from the button pressed, which a menu opens from. */
-    run: (anchor: HTMLElement) => void;
-    disabled?: boolean;
-  }
-
-  /** What can be done with the file, in the order they are shown: what its kind allows, then the export. */
-  function actions(f: FileView): Action[] {
-    return [...kindActions(f), ...(f.exists ? [exporting(f)] : [])];
-  }
-
-  function exporting(f: FileView): Action {
-    return {
-      id: 'export',
-      label: t('files-export'),
-      icon: FolderOutput,
-      run: () => void exportFiles({ kind: 'files', hashes: [f.hash] }, 1),
-    };
-  }
-
-  /** What can be done with a file of its kind. */
-  function kindActions(f: FileView): Action[] {
-    // A PDF and an image are read here, added to the project's tabs, and printed; every file
-    // can be opened in another program.
-    const shown: Action[] =
-      f.kind === 'pdf' || f.kind === 'picture'
-        ? [
-            ...(onread
-              ? [
-                  {
-                    id: 'read-file',
-                    label: t('files-read'),
-                    icon: BookOpen,
-                    run: () => onread(f.hash),
-                  },
-                ]
-              : []),
-            // To a project chosen from a menu; nothing on screen changes (ADR 0074).
-            {
-              id: 'show',
-              label: t('files-show'),
-              icon: PanelRight,
-              run: (anchor) => void addToTabsMenu(anchor, [f.hash]),
-              disabled: !anyProject(),
-            },
-          ]
-        : [];
-    const opening: Action[] = [
-      ...shown,
-      {
-        id: 'open',
-        label: t('files-open-elsewhere'),
-        icon: ExternalLink,
-        run: () => void openElsewhere(f.path),
-      },
-      ...(canCopy(outwardOf([f]))
-        ? [
-            {
-              id: 'copy',
-              label: t('files-copy'),
-              icon: Copy,
-              run: () => void copyFiles(outwardOf([f])),
-            },
-          ]
-        : []),
-      ...(onprint && (f.kind === 'pdf' || f.kind === 'picture')
-        ? [{ id: 'print', label: t('viewer-print'), icon: Printer, run: () => onprint(f.hash) }]
-        : []),
-      {
-        id: 'reveal',
-        label: t('files-reveal'),
-        icon: FolderOpen,
-        run: () => void reveal(f.path),
-      },
-    ];
-    if (!f.exists) return [];
-    switch (f.kind) {
-      case 'pdf':
-        return [
-          ...opening,
-          {
-            id: 'searchable',
-            label: t('files-searchable'),
-            icon: ScanText,
-            run: () => (open = 'searchable'),
-          },
-          { id: 'map', label: t('files-read-into'), icon: MapIcon, run: () => (open = 'map') },
-        ];
-      case 'picture':
-        return [
-          ...opening,
-          { id: 'read', label: t('files-read-text'), icon: ScanText, run: () => (open = 'read') },
-          {
-            id: 'without-details',
-            label: t('files-without-details'),
-            icon: Eraser,
-            run: () => void withoutDetails(f),
-          },
-        ];
-      case 'document':
-        return [
-          ...opening,
-          {
-            id: 'bring',
-            label: t('files-bring-in'),
-            icon: Network,
-            run: () => void bringInFile(f),
-          },
-        ];
-      default:
-        return opening;
-    }
+  function press(tool: FileTool, button: HTMLElement) {
+    if (tool.items) openMenu(button, tool.items(), { align: 'start' });
+    else tool.run?.();
   }
 
   const pages = $derived.by(() => {
@@ -305,53 +144,63 @@
           : t('files-pdf-has-text');
     return t('files-pdf-pages', { count: looked.pages, text });
   });
-
-  /**
-   * Keeps a copy of the image that shows the same and says nothing of itself, beside it, and
-   * shows the copy. One that says nothing already is said to.
-   */
-  async function withoutDetails(f: FileView) {
-    try {
-      const made = await fileWithoutDetails(f.hash);
-      if (made.hash === f.hash) {
-        notifyOk(t('files-without-details-nothing'));
-        return;
-      }
-      await files.reload();
-      notifyOk(t('files-without-details-done', { name: made.name }));
-      onreplaced?.(made.hash);
-    } catch (error) {
-      notifyError(t('files-without-details-failed'), error);
-    }
-  }
-
-  async function remove() {
-    if (file && (await removeFile(file))) onremoved?.();
-  }
 </script>
 
 {#if file}
   {@const Icon = KIND_ICONS[file.kind]}
-  {@const label = fileLabel(file)}
-  {@const first = file.references[0]}
   <div class="file-pane" data-file={file.hash}>
-    <!-- Named as the tabs name it; its own name is among the facts, where it is changed. -->
     <div class="head">
       <span class="kind-icon"><Icon size={22} strokeWidth={1.4} /></span>
-      <div class="heading" data-field="heading" title={file.name}>
-        <span class="named">{label.name}</span>
-        {#if first?.authors && first.title}<span class="sub">{first.title}</span>{/if}
-      </div>
+      {#if renaming}
+        <input
+          bind:this={field}
+          bind:value={name}
+          class="name-field"
+          aria-label={t('files-name')}
+          spellcheck="false"
+          autocomplete="off"
+          data-field="name"
+          onblur={() => void keepName()}
+          onkeydown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void keepName();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              renaming = false;
+            }
+          }}
+        />
+      {:else}
+        <!-- Two presses on the name, or F2 on it, rename the file. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+        <h2
+          class="named"
+          data-field="heading"
+          tabindex="0"
+          title={t('files-rename-hint')}
+          ondblclick={() => void rename()}
+          onkeydown={(e) => {
+            if (e.key === 'F2') {
+              e.preventDefault();
+              void rename();
+            }
+          }}
+        >
+          {file.name}
+        </h2>
+      {/if}
     </div>
 
-    {#if file.exists && (file.kind === 'picture' || file.kind === 'pdf')}
+    {#if viewable(file)}
       <button
         type="button"
         class="preview"
-        title={t('files-read')}
-        aria-label={t('files-read')}
+        title={t('files-view-file')}
+        aria-label={t('files-view-file')}
         data-preview
-        onclick={() => onread?.(file.hash)}
+        onclick={() => host.view?.(file.hash)}
       >
         <Thumb hash={file.hash} extension={fileEnding(file.name)} small alt={file.alt} />
       </button>
@@ -362,21 +211,59 @@
       </div>
     {/if}
 
-    <div class="where">
-      <span class="label">{t('files-folder')}</span>
-      <span class="path truncate" data-folder-path
-        >{files.folderOf(file) ? pathOf(files.folders, file.folder!) : t('files-at-top')}</span
-      >
-      <Button
-        variant="ghost"
-        size="sm"
-        onclick={(e) => onmove(e.currentTarget as HTMLElement, file)}
-        data-move
-      >
-        {#snippet icon()}<FolderInput size={13} />{/snippet}
-        {t('files-move')}
-      </Button>
-    </div>
+    {#if file.kind === 'picture'}
+      <section data-image>
+        <h3 class="overline">{t('files-alt')}</h3>
+        <div class="field" data-field="alt">
+          <input
+            bind:value={alt}
+            class="description"
+            aria-label={t('files-alt')}
+            oninput={altChanged}
+            onblur={() => void keepAlt()}
+            onkeydown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void keepAlt();
+              }
+            }}
+          />
+        </div>
+      </section>
+    {/if}
+
+    {#if groups.length}
+      <section class="tools" data-actions>
+        {#each groups as group (group.id)}
+          <div class="group" data-tools={group.id}>
+            {#each group.tools as tool (tool.id)}
+              <button
+                type="button"
+                class="tool"
+                class:danger={tool.danger}
+                disabled={tool.disabled}
+                data-action={tool.id}
+                onclick={(e) => press(tool, e.currentTarget as HTMLElement)}
+              >
+                {#if tool.icon}<tool.icon size={15} />{/if}
+                <span class="words">{tool.label}</span>
+              </button>
+            {/each}
+          </div>
+        {/each}
+      </section>
+    {/if}
+
+    <section class="used" data-used>
+      <h3 class="overline">{t('files-column-used')}</h3>
+      {#each used as project (project.id)}
+        <a href={formatRoute({ view: 'project', project: project.id })} class="link"
+          >{project.name}</a
+        >
+      {:else}
+        <p class="none">{t('files-used-nowhere')}</p>
+      {/each}
+    </section>
 
     <section class="references" data-references>
       <div class="section-head">
@@ -388,7 +275,7 @@
               {t('files-find')}
             </Button>
           {/if}
-          <Button variant="ghost" size="sm" onclick={() => (open = 'assign')} data-assign>
+          <Button variant="ghost" size="sm" onclick={() => host.assign(file)} data-assign>
             {#snippet icon()}<Link size={13} />{/snippet}
             {t('files-assign')}
           </Button>
@@ -415,109 +302,11 @@
       {/each}
     </section>
 
-    {#if file.kind === 'picture'}
-      <section class="image" data-image>
-        <div class="field" data-field="alt">
-          <TextField
-            label={t('files-alt')}
-            bind:value={alt}
-            oninput={altChanged}
-            onblur={() => void keepAlt()}
-            onkeydown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                void keepAlt();
-              }
-            }}
-          />
-        </div>
-        <div class="used" data-used>
-          <h3 class="overline">{t('files-column-used')}</h3>
-          {#each usedIn as project (project.id)}
-            <a href={formatRoute({ view: 'project', project: project.id })} class="link"
-              >{project.name}</a
-            >
-          {:else}
-            <p class="none">{t('files-used-nowhere')}</p>
-          {/each}
-          {#if madeFrom}
-            <p class="made" data-made-from>
-              {t('files-made-from')}
-              <a
-                href={formatRoute({ view: 'files', file: madeFrom.hash })}
-                class="link"
-                title={madeFrom.name}>{fileLabel(madeFrom).name}</a
-              >
-            </p>
-          {/if}
-          {#if copies.length}
-            <div class="copies" data-copies>
-              <p class="made">{t('files-copies')}</p>
-              {#each copies as copy (copy.hash)}
-                <a
-                  href={formatRoute({ view: 'files', file: copy.hash })}
-                  class="link"
-                  title={copy.name}>{fileLabel(copy).name}</a
-                >
-              {/each}
-            </div>
-          {/if}
-        </div>
-      </section>
-    {/if}
-
-    {#if actions(file).length}
-      <section class="actions" data-actions>
-        {#each actions(file) as action (action.id)}
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={action.disabled}
-            onclick={(e) => action.run(e.currentTarget as HTMLElement)}
-            data-action={action.id}
-          >
-            {#snippet icon()}<action.icon size={14} />{/snippet}
-            {action.label}
-          </Button>
-        {/each}
-      </section>
-    {/if}
-
-    <section>
+    <section data-details>
       <h3 class="overline">{t('files-about')}</h3>
-      <div class="naming">
-        <div class="field" data-field="name">
-          <TextField
-            label={t('files-name')}
-            bind:value={name}
-            serif
-            oninput={() => (naming = true)}
-            onblur={() => void keepName()}
-            onkeydown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                void keepName();
-              } else if (e.key === 'Escape') {
-                naming = false;
-                name = file.name;
-              }
-            }}
-          />
-        </div>
-        {#if file.references.length}
-          <Button
-            variant="ghost"
-            size="sm"
-            onclick={() => void nameByReference([file.hash])}
-            data-name-by-reference
-          >
-            {t('files-name-by-reference')}
-          </Button>
-        {/if}
-      </div>
       <dl class="facts">
         <dt>{t('files-kind')}</dt>
-        <dd>{kindWords(file.kind)}</dd>
+        <dd data-type>{kindWords(file.kind)}</dd>
         <dt>{t('files-size')}</dt>
         <dd>{file.exists ? fileSize(file.size) : t('files-missing')}</dd>
         {#if file.width && file.height}
@@ -534,37 +323,31 @@
           <dt>{t('files-origin')}</dt>
           <dd class="origin selectable">{file.origin}</dd>
         {/if}
+        {#if madeFrom}
+          <dt>{t('files-made-from')}</dt>
+          <dd data-made-from>
+            <a
+              href={formatRoute({ view: 'files', file: madeFrom.hash })}
+              class="link"
+              title={madeFrom.name}>{fileLabel(madeFrom).name}</a
+            >
+          </dd>
+        {/if}
+        {#if copies.length}
+          <dt>{t('files-copies')}</dt>
+          <dd class="copies" data-copies>
+            {#each copies as copy (copy.hash)}
+              <a
+                href={formatRoute({ view: 'files', file: copy.hash })}
+                class="link"
+                title={copy.name}>{fileLabel(copy).name}</a
+              >
+            {/each}
+          </dd>
+        {/if}
       </dl>
     </section>
-
-    <div class="last">
-      <Button variant="danger" onclick={remove} data-remove>
-        {#snippet icon()}<Trash2 size={14} />{/snippet}
-        {t('files-remove')}
-      </Button>
-    </div>
   </div>
-
-  {#if open === 'assign'}
-    <ReferenceChooser
-      title={t('files-assign-title', { name: file.name })}
-      onpick={(id) => void assign(file, id)}
-      onclose={() => (open = null)}
-    />
-  {:else if open === 'searchable'}
-    <SearchableDialog
-      file={storedOf(file)}
-      ondone={async (made) => {
-        await Promise.all([files.reload(), file.references.length ? library.reload() : null]);
-        if (made.hash !== own) onreplaced?.(made.hash);
-      }}
-      onclose={() => (open = null)}
-    />
-  {:else if open === 'map'}
-    <PdfMapDialog file={storedOf(file)} onclose={() => (open = null)} />
-  {:else if open === 'read'}
-    <PictureTextDialog file={storedOf(file)} onclose={() => (open = null)} />
-  {/if}
 {/if}
 
 <style>
@@ -574,6 +357,7 @@
     gap: var(--space-4);
     padding: 18px 20px 24px;
     min-width: 0;
+    container-type: inline-size;
   }
   .head {
     display: flex;
@@ -583,39 +367,35 @@
   .kind-icon {
     display: inline-flex;
     flex: none;
-    margin-top: 2px;
+    margin-top: 3px;
     color: var(--ink-3);
   }
-  .heading {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  .named,
+  .name-field {
     flex: 1;
     min-width: 0;
-  }
-  .heading .named {
+    margin: 0;
     font-family: var(--font-text);
     font-size: var(--text-xl);
+    font-weight: normal;
     line-height: 1.25;
     color: var(--ink);
+  }
+  .named {
     overflow-wrap: anywhere;
+    border-radius: var(--radius-s);
+    cursor: text;
   }
-  .heading .sub {
-    font-family: var(--font-text);
-    font-size: var(--text-md);
-    color: var(--ink-2);
-    overflow-wrap: anywhere;
+  .named:focus-visible {
+    outline: 2px solid var(--focus-ring);
   }
-  /* The file's own name, first of the facts, and what names it by its reference. */
-  .naming {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    margin: 6px 0 10px;
-  }
-  .naming .field {
-    flex: 1;
-    min-width: 0;
+  .name-field {
+    padding: 0 4px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-s);
+    background: var(--paper-raised);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
   /* The file itself, small: no larger than the pane is wide, nor higher than it need be. */
   .preview {
@@ -628,7 +408,7 @@
     border-radius: var(--radius-m);
     background: var(--paper-sunken);
     overflow: hidden;
-    /* A press reads the file: the hand of a button, not a magnifying glass. */
+    /* A press shows the file: the hand of a button, not a magnifying glass. */
     cursor: pointer;
   }
   .preview:hover {
@@ -645,10 +425,79 @@
   .preview.none:hover {
     box-shadow: none;
   }
-  .image {
+  h3 {
+    margin: 0 0 6px;
+  }
+  .description {
+    width: 100%;
+    height: var(--control-h);
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-text);
+  }
+  .description:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  /* The tools: two columns of rows of one width, a line between the groups. */
+  .tools {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px 6px;
+    padding: 6px 0;
+  }
+  .group + .group {
+    border-top: 1px solid var(--line);
+  }
+  @container (max-width: 300px) {
+    .group {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 28px;
+    padding: 3px 8px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .tool :global(svg) {
+    flex: none;
+    color: var(--ink-3);
+  }
+  .tool:hover:not(:disabled) {
+    background: var(--paper-hover);
+  }
+  .tool:disabled {
+    color: var(--ink-4);
+    cursor: default;
+  }
+  .tool.danger,
+  .tool.danger :global(svg) {
+    color: var(--danger);
+  }
+  .words {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .used {
     display: flex;
@@ -656,45 +505,23 @@
     align-items: flex-start;
     gap: 2px;
   }
-  .used .link {
-    padding: 3px 8px;
-    border-radius: var(--radius-s);
+  .link {
     color: var(--accent-strong);
     font-family: var(--font-text);
     text-decoration: none;
   }
+  .used .link {
+    padding: 3px 8px;
+    border-radius: var(--radius-s);
+  }
   .used .link:hover {
     background: var(--paper-hover);
-  }
-  .made {
-    margin: 4px 0 0;
-    padding: 0 8px;
-    color: var(--ink-3);
-    font-size: var(--text-sm);
-  }
-  .made .link {
-    padding: 0;
   }
   .copies {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
-  }
-  .where {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: calc(-1 * var(--space-2));
-    font-size: var(--text-sm);
-  }
-  .where .label {
-    color: var(--ink-3);
-  }
-  .where .path {
-    flex: 1;
-    min-width: 0;
-    color: var(--ink);
   }
   .section-head {
     display: flex;
@@ -704,10 +531,13 @@
     gap: 6px;
     margin-bottom: 6px;
   }
+  .section-head h3 {
+    margin: 0;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px 6px;
   }
   .reference {
     display: flex;
@@ -723,7 +553,6 @@
     padding: 4px 8px;
     border-radius: var(--radius-s);
     color: var(--ink);
-    text-decoration: none;
   }
   .reference .link:hover {
     background: var(--paper-hover);
@@ -746,19 +575,11 @@
     font-size: var(--text-sm);
     font-style: italic;
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 6px;
-    padding: 8px 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
   .facts {
     display: grid;
     grid-template-columns: max-content 1fr;
     gap: 6px 14px;
-    margin: 6px 0 0;
+    margin: 0;
     font-size: var(--text-sm);
   }
   .facts dt {
@@ -772,10 +593,5 @@
   .origin {
     overflow-wrap: anywhere;
     color: var(--ink-2);
-  }
-  .last {
-    display: flex;
-    justify-content: flex-start;
-    padding-top: var(--space-2);
   }
 </style>

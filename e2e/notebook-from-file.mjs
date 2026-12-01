@@ -422,8 +422,8 @@ try {
   await app.go('#/files');
   await app.waitFor(`[data-file-list] [data-hash="${shapeHash}"]`, 10000);
   await app.click(`[data-file-list] [data-hash="${shapeHash}"]`);
-  await app.waitFor(`.file-pane[data-file="${shapeHash}"] [data-action="read-file"]`, 5000);
-  await app.click(`.file-pane[data-file="${shapeHash}"] [data-action="read-file"]`);
+  await app.waitFor(`.file-pane[data-file="${shapeHash}"] [data-action="view"]`, 5000);
+  await app.click(`.file-pane[data-file="${shapeHash}"] [data-action="view"]`);
   await app.waitFor('[data-reader] [data-viewer-notebook]', 10000);
   check('the file read in the library has To Snippets in its bar', true);
   await app.exec('getSelection().removeAllRanges()');

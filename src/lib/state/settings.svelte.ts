@@ -236,6 +236,32 @@ export interface MoreSettings {
    * phone, which stays there.
    */
   collectorKeep: boolean;
+  /**
+   * The program chosen for each type of file, by the ending of its name, in
+   * which the files of the store of that type are opened (record 0161). On
+   * this computer: the programs are its own.
+   */
+  openWith: Record<string, { program: string; name: string }>;
+  /**
+   * How wide the side of the files is while a file is viewed in it (record
+   * 0161), kept apart from the width of the details; none until it is dragged.
+   */
+  libraryViewerWidth: number;
+}
+
+/** The programs chosen for the types of files, as they were kept: what is not one is left out. */
+export function openWithOf(kept: unknown): Record<string, { program: string; name: string }> {
+  const out: Record<string, { program: string; name: string }> = {};
+  if (!kept || typeof kept !== 'object') return out;
+  for (const [type, chosen] of Object.entries(kept as Record<string, unknown>)) {
+    const c = (chosen && typeof chosen === 'object' ? chosen : {}) as {
+      program?: unknown;
+      name?: unknown;
+    };
+    if (type && typeof c.program === 'string' && c.program && typeof c.name === 'string')
+      out[type] = { program: c.program, name: c.name || c.program };
+  }
+  return out;
 }
 
 /** What a phone does with its photographs: as they are, or smaller (`phone/smaller.ts`). */
@@ -307,6 +333,11 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   snippetImages: snippetImagesOf(kept.snippetImages),
   phonePhotographs: phonePhotographsOf(kept.phonePhotographs),
   collectorKeep: typeof kept.collectorKeep === 'boolean' ? kept.collectorKeep : true,
+  openWith: openWithOf(kept.openWith),
+  libraryViewerWidth:
+    typeof kept.libraryViewerWidth === 'number' && Number.isFinite(kept.libraryViewerWidth)
+      ? kept.libraryViewerWidth
+      : 0,
 });
 
 /**

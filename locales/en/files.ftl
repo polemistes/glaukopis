@@ -22,7 +22,7 @@ files-selected = { $count ->
 
 ## The kinds of files.
 
-files-kind = Kind
+files-kind = File type
 files-kind-pdf = PDF
 files-kind-picture = Image
 files-kind-document = Document
@@ -103,7 +103,6 @@ files-at-top = At the top, in no folder
 
 files-folders = Folders
 files-folders-hint = Folders keep the files in order: one place for each file. A folder that is added keeps the folders in it.
-files-folder = Folder
 files-folder-new = New folder
 files-folder-new-in = New folder in { $name }
 files-folder-new-inside = New folder inside
@@ -150,8 +149,8 @@ files-assign-title = Assign “{ $name }” to a reference
 files-assign-failed = The file could not be assigned
 files-unassign = Take from “{ $name }”
 files-unassign-failed = The file could not be taken from the reference
-files-about = About the file
-files-size = Size
+files-about = File details
+files-size = File size
 files-pages = Pages
 # $text is one of the three below.
 files-pdf-pages = { $count ->
@@ -393,6 +392,25 @@ files-export-all = Export all files…
 files-show = Add to a project's tabs…
 files-open-elsewhere = Open in another program
 
+## The pane of a file in order (record 0161).
+
+# Shows a PDF or an image on the side of the details.
+files-view-file = View
+files-back-to-details = Back to the details
+files-rename = Rename
+# The tooltip of the file's name at the head of its pane.
+files-rename-hint = Press twice, or F2, to rename
+# Where a program was chosen for files of the type: "Open in GIMP".
+files-open-in = Open in { $program }
+files-open-with = Open with…
+# The title of the window in which the program is chosen as a file.
+files-open-with-title = Open “{ $name }” with
+# What the window offers to choose, on macOS.
+files-open-with-programs = Applications
+# Where a program was chosen for the type: another, or the one the system has.
+files-open-with-other = Another program…
+files-open-with-system = The system’s own program
+
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Add images…
 # After images were taken in to be figures; $name is the first of them.
@@ -415,9 +433,10 @@ files-column-used = Used in
 files-used-figure = A figure in { $project }
 files-used-figures = A figure in { $count } projects
 files-used-nowhere = Not used yet
-files-pixels-label = Pixels
+files-pixels-label = Resolution
 files-pixels = { $width } × { $height }
-files-alt = What it shows, in words
+# Of an image, for those who cannot see it.
+files-alt = Description
 files-preview-none = No preview for this kind of file
 # Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
 files-made-from = Made from
@@ -431,7 +450,6 @@ files-remove-used = { $count ->
 files-copies = Copies made from it
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-read = Read
 files-column-people = People
 files-column-year = Year
 files-column-title = Title

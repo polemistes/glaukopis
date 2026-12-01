@@ -8,6 +8,9 @@
 // unused, and the linker leaves them out (record 0121): that is allowed
 // there, and only there. They are not put behind the desktop one by one,
 // since the phone's page registers more of them as it grows.
+// The system's own window for choosing a program to open a file in.
+#[cfg_attr(mobile, allow(dead_code))]
+mod chooser;
 #[cfg_attr(mobile, allow(dead_code))]
 mod commands;
 #[cfg(test)]

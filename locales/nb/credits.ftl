@@ -29,6 +29,7 @@ credits-what-tauri = Rammen rundt programmet: vinduet, og veien mellom grensesni
 credits-what-tauri-plugins = Vinduene for å velge filer og mapper, å åpne filer og adresser i andre programmer, og et nytt vindu når Glaukopis startes på nytt.
 credits-what-webkitgtk = Nettmotoren grensesnittet vises i, på Linux. Den er en del av systemet, ikke av Glaukopis.
 credits-what-gtk = Hva som blir av vinduet og siden på Linux, for loggen.
+credits-what-zbus = Systemets vindu for å velge et program å åpne en fil i, på Linux.
 credits-what-svelte = Grensesnittet er skrevet med det.
 credits-what-prosemirror = Redigeringen av tekster.
 credits-what-yjs = Tar vare på prosjektene, slik at endringer kan angres og deles med andre mens de gjøres.

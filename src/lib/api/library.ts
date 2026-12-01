@@ -226,6 +226,16 @@ export const attachmentRemove = (id: string, path: string) =>
 /** Takes every file from the reference; the files stay in the library. */
 export const attachmentRemoveAll = (id: string) => call<Reference>('attachment_remove_all', { id });
 export const attachmentOpen = (path: string) => call<void>('attachment_open', { path });
+/** Opens a stored file in the program named: where it is, or on macOS an application (record 0161). */
+export const attachmentOpenWith = (path: string, program: string) =>
+  call<void>('attachment_open_with', { path, program });
+/**
+ * Asks which program a stored file is opened in, by the system's own window,
+ * which opens it; false where the system has none, and the program is to be
+ * chosen as a file.
+ */
+export const attachmentOpenAsking = (path: string) =>
+  call<boolean>('attachment_open_asking', { path });
 export const attachmentReveal = (path: string) => call<void>('attachment_reveal', { path });
 
 export const importBibFile = (path: string) => call<ImportPlan>('import_bib_file', { path });

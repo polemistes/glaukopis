@@ -71,6 +71,7 @@ pub const STAY: &[&str] = &[
     "projectsPaneWidth",
     "librarySideWidth",
     "libraryDetailWidth",
+    "libraryViewerWidth",
     "notebookListWidth",
     "interfaceSize",
     "textSize",
@@ -80,6 +81,8 @@ pub const STAY: &[&str] = &[
     "pandocPath",
     "tesseractPath",
     "ocrLanguages",
+    // The programs chosen to open the files of each type in.
+    "openWith",
     // What a phone does with its photographs before they go into the store.
     "phonePhotographs",
     // Whether the app that collects keeps what it sent.

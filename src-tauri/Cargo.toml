@@ -37,6 +37,9 @@ tauri-plugin-single-instance = "2"
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
 webkit2gtk = "2.0"
+# The desktop portal's chooser of programs (`chooser.rs`): in the build
+# already, through Tauri's opener and single instance.
+zbus = "5.9"
 
 [features]
 default = ["embedded-fonts"]

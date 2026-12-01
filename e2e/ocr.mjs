@@ -1149,24 +1149,37 @@ try {
   await app.waitFor('[data-file-list] [data-hash][data-kind="picture"]', 10000);
   await sleep(300);
   await app.click('[data-file-list] [data-hash][data-kind="picture"]');
-  await app.waitFor('[data-actions] [data-action="read"]', 5000);
-  await app.click('[data-actions] [data-action="read"]');
-  await app.waitFor('dialog [data-ocr="asking"]', 5000);
-  await app.click('dialog [data-ocr-read]');
-  await app.waitFor('dialog [data-ocr-text]', 60000);
-  const pictureText = await app.text('dialog [data-ocr-text]');
+  // Imported as a map as a PDF is (record 0161): an image read as a PDF of one page.
+  await app.waitFor('[data-actions] [data-action="map"]', 5000);
   check(
-    'an image of the library has its text read, and shown',
-    /Homer sings of the quarrel/.test(pictureText),
-    pictureText.slice(0, 100),
+    'the pane of an image says Import the text as a map…, as a PDF’s does',
+    (await app.text('[data-actions] [data-action="map"]')).includes('Import the text as a map…'),
   );
+  await app.click('[data-actions] [data-action="map"]');
+  await app.waitFor('dialog [data-ocr-into] select', 5000);
   check(
-    'outside a project, it can be copied but not made a map of',
-    (await app.exists('dialog [data-ocr-map]')) === false,
+    'and asks which project, a new one first',
+    (await app.exec(`return document.querySelector('dialog [data-ocr-into] option')?.textContent.trim()`)) ===
+      'A new project, named after it',
   );
+  await app.waitFor('dialog [data-workbench]', 15000);
   await app.screenshot('ocr-6-picture');
-  await app.clickText('dialog footer button', 'Close');
-  await app.waitGone('dialog[open]', 5000);
+  const projectsBefore = (await invoke('project_list')).length;
+  await app.click('dialog [data-ocr-read]');
+  const made = await until(
+    'the project made of the image',
+    async () => (await invoke('project_list')).find((p) => p.name === 'one'),
+    90000,
+  );
+  check(
+    'an image of the library has its text read into a new project, named after it',
+    !!made && (await invoke('project_list')).length === projectsBefore + 1,
+  );
+  await app.waitGone('dialog[open]', 10000);
+  await until('the project opened at its text', async () => (await app.exec('return location.hash')).startsWith('#/project'), 10000);
+  await until('the words read in the image', async () => /Homer sings of the quarrel/.test(await app.exec('return document.body.innerText')), 15000);
+  check('and the project is opened at the words read', /Homer sings of the quarrel/.test(await app.exec('return document.body.innerText')));
+  await app.screenshot('ocr-6b-picture-map');
 
   // ---- Tesseract in the settings ----
   await app.go('#/settings');

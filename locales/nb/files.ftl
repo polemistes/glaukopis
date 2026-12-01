@@ -22,7 +22,7 @@ files-selected = { $count ->
 
 ## Slags filer.
 
-files-kind = Slag
+files-kind = Filtype
 files-kind-pdf = PDF
 files-kind-picture = Bilde
 files-kind-document = Dokument
@@ -103,7 +103,6 @@ files-at-top = Øverst, i ingen mappe
 
 files-folders = Mapper
 files-folders-hint = Mapper holder orden på filene: ett sted for hver fil. En mappe som legges til, beholder mappene i den.
-files-folder = Mappe
 files-folder-new = Ny mappe
 files-folder-new-in = Ny mappe i { $name }
 files-folder-new-inside = Ny mappe inni
@@ -150,8 +149,8 @@ files-assign-title = Gi «{ $name }» til en referanse
 files-assign-failed = Filen kunne ikke gis til referansen
 files-unassign = Ta fra «{ $name }»
 files-unassign-failed = Filen kunne ikke tas fra referansen
-files-about = Om filen
-files-size = Størrelse
+files-about = Fildetaljer
+files-size = Filstørrelse
 files-pages = Sider
 files-pdf-pages = { $count ->
     [one] { $count } side · { $text }
@@ -385,6 +384,19 @@ files-export-all = Eksporter alle filene …
 files-show = Legg til i et prosjekts faner …
 files-open-elsewhere = Åpne i et annet program
 
+## The pane of a file in order (record 0161).
+
+files-view-file = Vis
+files-back-to-details = Tilbake til detaljene
+files-rename = Gi nytt navn
+files-rename-hint = Trykk to ganger, eller F2, for å gi nytt navn
+files-open-in = Åpne i { $program }
+files-open-with = Åpne med …
+files-open-with-title = Åpne «{ $name }» med
+files-open-with-programs = Programmer
+files-open-with-other = Et annet program …
+files-open-with-system = Systemets eget program
+
 # Ett sted for filer: bilder er filer i biblioteket (ADR 0070).
 files-add-images = Legg til bilder …
 files-images-taken-in = { $count ->
@@ -405,9 +417,10 @@ files-column-used = Brukt i
 files-used-figure = En figur i { $project }
 files-used-figures = En figur i { $count } prosjekter
 files-used-nowhere = Ikke brukt ennå
-files-pixels-label = Piksler
+files-pixels-label = Oppløsning
 files-pixels = { $width } × { $height }
-files-alt = Hva det viser, med ord
+# Of an image, for those who cannot see it.
+files-alt = Beskrivelse
 files-preview-none = Ingen forhåndsvisning for denne filtypen
 files-made-from = Laget av
 files-remove-used = { $count ->
@@ -419,7 +432,6 @@ files-remove-used = { $count ->
 files-copies = Kopier laget av den
 
 # Fanene åpnet, filer etter referansene sine, en fil lest i biblioteket (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-read = Les
 files-column-people = Personer
 files-column-year = År
 files-column-title = Tittel

@@ -115,7 +115,6 @@ files-at-top = Tout en haut, dans aucun dossier
 
 files-folders = Dossiers
 files-folders-hint = Les dossiers rangent les fichiers : une place pour chaque fichier. Un dossier ajouté garde les dossiers qu’il contient.
-files-folder = Dossier
 files-folder-new = Nouveau dossier
 files-folder-new-in = Nouveau dossier dans { $name }
 files-folder-new-inside = Nouveau dossier à l’intérieur
@@ -483,7 +482,6 @@ files-remove-used = { $count ->
 files-copies = Copies faites à partir de ce fichier
 
 # The tabs opened, files by their references, a file read in the library (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-files-read = Lire
 files-column-people = Personnes
 files-column-year = Année
 files-column-title = Titre

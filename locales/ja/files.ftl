@@ -82,7 +82,6 @@ files-at-top = 最上位（フォルダーなし）
 
 files-folders = フォルダー
 files-folders-hint = フォルダーはファイルを整理します。どのファイルも置き場所は一つです。追加したフォルダーは、その中のフォルダーを保ちます。
-files-folder = フォルダー
 files-folder-new = 新しいフォルダー
 files-folder-new-in = { $name }に新しいフォルダー
 files-folder-new-inside = 中に新しいフォルダー
@@ -350,7 +349,6 @@ files-remove-used = このファイルは{ $count }件のプロジェクトで�
 files-copies = このファイルから作ったコピー
 
 # タブを開く、文献によるファイル、ライブラリの中で読むファイル（docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md）。
-files-read = 読む
 files-column-people = 著者等
 files-column-year = 年
 files-column-title = タイトル

@@ -41,6 +41,8 @@
     onopen?: (file: FileView) => void;
     oncontext?: (event: MouseEvent, chosen: FileView[]) => void;
     ondelete?: (chosen: FileView[]) => void;
+    /** F2 on the file selected alone: it is renamed at the head of its pane. */
+    onrename?: (file: FileView) => void;
     label?: string;
     /** One line each, or their thumbnails. */
     mode?: 'list' | 'grid';
@@ -58,6 +60,7 @@
     onopen,
     oncontext,
     ondelete,
+    onrename,
     label,
     mode = 'list',
     size = 'medium',
@@ -277,6 +280,10 @@
         return;
       case 'Delete':
         if (selection.length) ondelete?.(files.filter((f) => selected.has(f.hash)));
+        event.preventDefault();
+        return;
+      case 'F2':
+        if (selection.length === 1 && current >= 0) onrename?.(files[current]);
         event.preventDefault();
         return;
       case 'Escape':

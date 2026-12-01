@@ -299,7 +299,41 @@ pub fn attachment_remove_all(state: State<'_, AppState>, id: String) -> CommandR
 /// that came with notes or documents written elsewhere may be made for that.
 #[tauri::command(async)]
 pub fn attachment_open(app: AppHandle, state: State<'_, AppState>, path: String) -> CommandResult<()> {
-    let absolute = state.library().attachment_path(&path)?;
+    let absolute = openable(&state, &path)?;
+    app.opener()
+        .open_path(absolute.display().to_string(), None::<&str>)
+        .map_err(|e| CommandError { kind: "open", message: e.to_string() })
+}
+
+/// Opens a stored file in a program named (record 0161): one the writer
+/// chose for files of its type, by where it is (on macOS, an application).
+#[tauri::command(async)]
+pub fn attachment_open_with(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    path: String,
+    program: String,
+) -> CommandResult<()> {
+    let absolute = openable(&state, &path)?;
+    app.opener()
+        .open_path(absolute.display().to_string(), Some(program.as_str()))
+        .map_err(|e| CommandError { kind: "open", message: e.to_string() })
+}
+
+/// Asks which program a stored file is opened in, by the system's own
+/// window where it has one (`chooser.rs`), which opens the file itself.
+/// False where it has none: the interface then asks for the program as a
+/// file.
+#[tauri::command(async)]
+pub fn attachment_open_asking(state: State<'_, AppState>, path: String) -> CommandResult<bool> {
+    let absolute = openable(&state, &path)?;
+    crate::chooser::open_asking(&absolute).map_err(|message| CommandError { kind: "open", message })
+}
+
+/// Where a stored file is, to be opened in another program: one that is
+/// there, and no program or script, which the system would start.
+fn openable(state: &State<'_, AppState>, path: &str) -> CommandResult<std::path::PathBuf> {
+    let absolute = state.library().attachment_path(path)?;
     if !absolute.is_file() {
         return Err(glaukopis_core::Error::not_found(tr!("core-library-the-file", path = &absolute)).into());
     }
@@ -308,9 +342,7 @@ pub fn attachment_open(app: AppHandle, state: State<'_, AppState>, path: String)
         let message = tr!("core-library-file-is-program", name = name.as_str());
         return Err(glaukopis_core::Error::Refused { kind: "program", message }.into());
     }
-    app.opener()
-        .open_path(absolute.display().to_string(), None::<&str>)
-        .map_err(|e| CommandError { kind: "open", message: e.to_string() })
+    Ok(absolute)
 }
 
 /// Shows a stored file in the file manager.

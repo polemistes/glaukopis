@@ -1,11 +1,12 @@
 <script lang="ts">
   /**
-   * A PDF of the library read into a project (ADR 0018): the file is read
-   * where it is stored, as a file brought in is (`ReadStep.svelte`), and
-   * what is read becomes a tree of elements in a project that is chosen:
-   * under the element in view of the one the pane stands in, or at the top
-   * of another, or of a new one named after the PDF. The title is the one
-   * the PDF gives itself, or the file's name.
+   * A PDF or an image of the library read into a project (ADR 0018; an
+   * image as a PDF of one page, record 0161): the file is read where it is
+   * stored, as a file brought in is (`ReadStep.svelte`), and what is read
+   * becomes a tree of elements in a project that is chosen: under the
+   * element in view of the one the pane stands in, or at the top of
+   * another, or of a new one named after the file. The title is the one the
+   * PDF gives itself, or the file's name without its ending.
    */
   import { onDestroy, onMount } from 'svelte';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -48,7 +49,10 @@
   /** What the main button does while the workbench is shown. */
   let action = $state<{ label: string; enabled: boolean; run: () => void } | null>(null);
 
-  /** A new project, named after the PDF. Ids of projects are not words. */
+  /** The file's name without its ending, a title where the file gives none. */
+  const bare = $derived(file.name.replace(/\.[^./\\]+$/, ''));
+
+  /** A new project, named after the file. Ids of projects are not words. */
   const NEW = 'new';
 
   // svelte-ignore state_referenced_locally
@@ -98,7 +102,7 @@
     if (making) return;
     making = true;
     failure = null;
-    const title = titleOf(imported) || file.name.replace(/\.pdf$/i, '');
+    const title = titleOf(imported) || bare;
     try {
       if (project && into === projectId) {
         const made = makeImported(project, at ?? PROJECT, imported, title, styles);
@@ -170,7 +174,7 @@
         />
       {/if}
       {#if read.structured}
-        <Outline imported={read} title={titleOf(read) || file.name.replace(/\.pdf$/i, '')} />
+        <Outline imported={read} title={titleOf(read) || bare} />
       {/if}
       {#if read.styles.length}
         <StylesFound styles={read.styles} choices={styles} />
