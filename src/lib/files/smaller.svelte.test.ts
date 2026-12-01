@@ -74,6 +74,7 @@ const view = (hash: string, references: unknown[] = []) =>
 function made(over: Partial<MadeSmaller> = {}): MadeSmaller {
   return {
     file: view('b'.repeat(64)),
+    new: true,
     before: 48 * MB,
     after: 6 * MB,
     images: 40,

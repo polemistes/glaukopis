@@ -18,10 +18,10 @@ use glaukopis_core::library::small;
 use glaukopis_core::library::{self, FileView, Library, TakenIn, attachments};
 use glaukopis_core::ocr::Progress;
 use glaukopis_core::pdf::smaller;
-use glaukopis_core::pdf::{holds, without};
+use glaukopis_core::pdf::{holds, many, without};
 use glaukopis_core::sharing::{Remote, Synced, Used};
 
-use super::work::{self, Work};
+use super::work::{self, Count, Work};
 use crate::error::CommandResult;
 use crate::state::AppState;
 
@@ -694,11 +694,14 @@ pub async fn file_pdf_smaller_estimate(
 }
 
 /// What came of making a PDF smaller.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MadeSmaller {
     /// The new file, kept beside the first; none where no image came out smaller.
     pub file: Option<FileView>,
+    /// Whether the new file is new to the library: not where the same bytes
+    /// were there before, so that taking back what was made never takes them.
+    pub new: bool,
     pub before: u64,
     pub after: u64,
     /// How many images the PDF has, and how many were made smaller.
@@ -706,6 +709,46 @@ pub struct MadeSmaller {
     pub changed: usize,
     /// How many were left as they were.
     pub left_as_they_are: usize,
+}
+
+/// Keeps a PDF made from the one with this hash beside it, as
+/// `Library::keep_made_pdf` does, and says whether the library had not held
+/// the same bytes before.
+fn keep_made(state: &AppState, hash: &str, made: &Path, word: &str) -> CommandResult<(FileView, bool)> {
+    let mut library = state.library();
+    let new = attachments::hash_file(made).map_or(true, |made| library.files.get(&made).is_none());
+    let file = library.keep_made_pdf(hash, made, word)?;
+    Ok((file, new))
+}
+
+/// Makes the PDF at `path`, of the library by this hash, smaller, and keeps
+/// what is made beside it.
+fn make_smaller(
+    state: &AppState,
+    hash: &str,
+    path: &Path,
+    settings: &smaller::Settings,
+    tell: &mut dyn FnMut(Progress),
+    stop: &AtomicBool,
+) -> CommandResult<MadeSmaller> {
+    let smaller = smaller::make(path, settings, &state.data.work(), tell, stop)?;
+    let (file, new) = match &smaller.file {
+        Some(made) => {
+            let (file, new) = keep_made(state, hash, made, &tr!("core-pictures-smaller"))?;
+            (Some(file), new)
+        }
+        None => (None, false),
+    };
+    let made = smaller.made;
+    Ok(MadeSmaller {
+        file,
+        new,
+        before: made.before,
+        after: made.after,
+        images: made.images,
+        changed: made.changed,
+        left_as_they_are: made.left_as_they_are,
+    })
 }
 
 /// Makes a PDF of the library smaller by its images in a process of its own,
@@ -724,20 +767,7 @@ pub async fn file_pdf_smaller(
         let path = pdf_path(&state, &hash)?;
         let making = Work::begin(ticket);
         let mut tell = |progress: Progress| making.tell(&app, work::OCR_PROGRESS, progress);
-        let smaller = smaller::make(&path, &settings, &state.data.work(), &mut tell, &making.stop)?;
-        let file = match &smaller.file {
-            Some(made) => Some(state.library().keep_made_pdf(&hash, made, &tr!("core-pictures-smaller"))?),
-            None => None,
-        };
-        let made = smaller.made;
-        Ok(MadeSmaller {
-            file,
-            before: made.before,
-            after: made.after,
-            images: made.images,
-            changed: made.changed,
-            left_as_they_are: made.left_as_they_are,
-        })
+        make_smaller(&state, &hash, &path, &settings, &mut tell, &making.stop)
     })
     .await
 }
@@ -757,13 +787,30 @@ pub async fn file_pdf_holds(app: AppHandle, hash: String, ticket: Option<String>
 }
 
 /// What came of making a copy of a PDF without what was chosen.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CopiedWithout {
     /// The copy, kept beside the first.
     pub file: FileView,
+    /// Whether the copy is new to the library, as `MadeSmaller::new`.
+    pub new: bool,
     pub before: u64,
     pub after: u64,
+}
+
+/// Makes a copy of the PDF at `path`, of the library by this hash, without
+/// what is chosen, and keeps it beside it.
+fn copy_without(
+    state: &AppState,
+    hash: &str,
+    path: &Path,
+    chosen: &holds::Chosen,
+    tell: &mut dyn FnMut(Progress),
+    stop: &AtomicBool,
+) -> CommandResult<CopiedWithout> {
+    let copied = without::copy(path, chosen, &state.data.work(), tell, stop)?;
+    let (file, new) = keep_made(state, hash, &copied.file, &tr!("core-pdf-copy-word"))?;
+    Ok(CopiedWithout { file, new, before: copied.made.before, after: copied.made.after })
 }
 
 /// Makes a copy of a PDF of the library without what is chosen, in a
@@ -783,9 +830,136 @@ pub async fn file_pdf_copy_without(
         let path = pdf_path(&state, &hash)?;
         let making = Work::begin(ticket);
         let mut tell = |progress: Progress| making.tell(&app, work::OCR_PROGRESS, progress);
-        let copied = without::copy(&path, &chosen, &state.data.work(), &mut tell, &making.stop)?;
-        let file = state.library().keep_made_pdf(&hash, &copied.file, &tr!("core-pdf-copy-word"))?;
-        Ok(CopiedWithout { file, before: copied.made.before, after: copied.made.after })
+        copy_without(&state, &hash, &path, &chosen, &mut tell, &making.stop)
+    })
+    .await
+}
+
+// ---- many PDFs together (record 0158) ----
+
+/// What came of one file among many: its place among those asked for, its
+/// hash, and what came of it, or why it failed.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Each<T> {
+    pub index: usize,
+    pub hash: String,
+    pub value: Option<T>,
+    pub failed: Option<String>,
+}
+
+fn each_of<T: Clone>(index: usize, hash: &str, answer: &CommandResult<T>) -> Each<T> {
+    match answer {
+        Ok(value) => Each { index, hash: hash.to_owned(), value: Some(value.clone()), failed: None },
+        Err(error) => Each { index, hash: hash.to_owned(), value: None, failed: Some(error.message.clone()) },
+    }
+}
+
+/// Does `work` for each PDF of the library with these hashes, one after
+/// another, never two at once (`pdf::many`): the page is told by
+/// `files-progress` of the file at hand, and by `files-each` of what came
+/// of each as it comes, a failure as the file's own. Stopped between two
+/// files and within one by the work's stop; what was done before is given.
+fn each_pdf<T: Serialize + Clone>(
+    app: &AppHandle,
+    hashes: &[String],
+    asked: &Work,
+    mut work: impl FnMut(&AppState, usize, &str, &Path) -> CommandResult<T>,
+) -> Vec<Each<T>> {
+    let state = app.state::<AppState>();
+    let total = hashes.len();
+    let gone = many::one_after_another(
+        hashes,
+        &asked.stop,
+        |i, hash| {
+            let name = state.library().files.get(hash).map(|r| r.name.clone()).unwrap_or_default();
+            asked.tell(app, work::FILES_PROGRESS, Count { done: i, total, name });
+            let path = pdf_path(&state, hash)?;
+            work(&state, i, hash, &path)
+        },
+        |i, answer| asked.tell(app, work::FILES_EACH, each_of(i, &hashes[i], answer)),
+    );
+    gone.each.iter().map(|(i, answer)| each_of(*i, &hashes[*i], answer)).collect()
+}
+
+/// What making each of these PDFs smaller will come to, as the estimate of
+/// one is made, one file after another in a process of its own. Stopped by
+/// `files_stop` with its ticket.
+#[tauri::command]
+pub async fn files_pdf_smaller_estimates(
+    app: AppHandle,
+    hashes: Vec<String>,
+    settings: smaller::Settings,
+    ticket: Option<String>,
+) -> CommandResult<Vec<Each<smaller::Estimate>>> {
+    super::viewer::blocking(move || {
+        let asked = Work::begin(ticket);
+        Ok(each_pdf(&app, &hashes, &asked, |state, _, _, path| {
+            Ok(smaller::estimate(path, &settings, &state.data.work(), &asked.stop)?)
+        }))
+    })
+    .await
+}
+
+/// Makes each of these PDFs smaller, one after another, each kept beside
+/// its first as one is; no PDF is changed or removed. Stopped by
+/// `files_stop` with its ticket: what was made before is given.
+#[tauri::command]
+pub async fn files_pdf_smaller(
+    app: AppHandle,
+    hashes: Vec<String>,
+    settings: smaller::Settings,
+    ticket: Option<String>,
+) -> CommandResult<Vec<Each<MadeSmaller>>> {
+    super::viewer::blocking(move || {
+        let asked = Work::begin(ticket);
+        Ok(each_pdf(&app, &hashes, &asked, |state, _, hash, path| {
+            make_smaller(state, hash, path, &settings, &mut |_| {}, &asked.stop)
+        }))
+    })
+    .await
+}
+
+/// What each of these PDFs holds besides its pages, read one after another.
+/// Stopped by `files_stop` with its ticket.
+#[tauri::command]
+pub async fn files_pdf_holds(
+    app: AppHandle,
+    hashes: Vec<String>,
+    ticket: Option<String>,
+) -> CommandResult<Vec<Each<holds::Holds>>> {
+    super::viewer::blocking(move || {
+        let asked = Work::begin(ticket);
+        Ok(each_pdf(&app, &hashes, &asked, |state, _, _, path| {
+            Ok(without::holds(path, &state.data.work(), &asked.stop)?)
+        }))
+    })
+    .await
+}
+
+/// What one PDF of many is copied without.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChosenOf {
+    pub hash: String,
+    pub chosen: holds::Chosen,
+}
+
+/// Makes a copy of each of these PDFs without what is chosen of it, one
+/// after another, each kept beside its first as one is. Stopped by
+/// `files_stop` with its ticket: what was made before is given.
+#[tauri::command]
+pub async fn files_pdf_copy_without(
+    app: AppHandle,
+    chosen: Vec<ChosenOf>,
+    ticket: Option<String>,
+) -> CommandResult<Vec<Each<CopiedWithout>>> {
+    super::viewer::blocking(move || {
+        let asked = Work::begin(ticket);
+        let hashes: Vec<String> = chosen.iter().map(|c| c.hash.clone()).collect();
+        Ok(each_pdf(&app, &hashes, &asked, |state, i, hash, path| {
+            copy_without(state, hash, path, &chosen[i].chosen, &mut |_| {}, &asked.stop)
+        }))
     })
     .await
 }

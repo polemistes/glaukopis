@@ -9129,7 +9129,8 @@ export const madeSmaller: files.MadeSmaller = {
     "width": null
   },
   "images": 120,
-  "leftAsTheyAre": 2
+  "leftAsTheyAre": 2,
+  "new": true
 };
 
 export const pdfHolds: files.PdfHolds = {
@@ -9220,8 +9221,204 @@ export const copiedWithout: files.CopiedWithout = {
     ],
     "size": 8,
     "width": null
-  }
+  },
+  "new": true
 };
+
+export const smallerEstimates: files.FileEach<files.SmallerEstimate>[] = [
+  {
+    "failed": null,
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 0,
+    "value": {
+      "about": 6000000,
+      "before": 48000000,
+      "images": 120
+    }
+  },
+  {
+    "failed": "The PDF is locked.",
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 1,
+    "value": null
+  }
+];
+
+export const madeSmallerMany: files.FileEach<files.MadeSmaller>[] = [
+  {
+    "failed": null,
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 0,
+    "value": {
+      "after": 6000000,
+      "before": 48000000,
+      "changed": 118,
+      "file": {
+        "added": "2026-01-01T00:00:00Z",
+        "alt": "",
+        "bookmarks": [],
+        "exists": true,
+        "folder": null,
+        "hash": "e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e",
+        "height": null,
+        "kind": "pdf",
+        "madeFrom": null,
+        "name": "Nagy 1979 - The Best of the Achaeans.pdf",
+        "origin": null,
+        "path": "attachments/e1/e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e/Nagy 1979 - The Best of the Achaeans.pdf",
+        "references": [
+          {
+            "added": "2026-01-01T00:00:00Z",
+            "attachments": 1,
+            "authors": "Nagy",
+            "authorsSort": "nagy gregory",
+            "container": "",
+            "hasNote": true,
+            "id": "00000000-0000-4000-8000-000000000000",
+            "key": "nagy1979",
+            "modified": "2026-01-01T00:00:00Z",
+            "publisher": "Johns Hopkins",
+            "search": "gregory nagy some else the best of the achaeans concepts of the hero  johns hopkins baltimore hero epic 10 1 x 9780801823886 read again 1979 nagy1979",
+            "title": "The Best of the Achaeans: Concepts of the Hero",
+            "translators": "",
+            "type": "book",
+            "year": "1979",
+            "yearNumber": 1979
+          }
+        ],
+        "size": 8,
+        "width": null
+      },
+      "images": 120,
+      "leftAsTheyAre": 2,
+      "new": true
+    }
+  },
+  {
+    "failed": "The PDF is locked.",
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 1,
+    "value": null
+  }
+];
+
+export const pdfHoldsMany: files.FileEach<files.PdfHolds>[] = [
+  {
+    "failed": null,
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 0,
+    "value": {
+      "always": 120000,
+      "before": 84000000,
+      "filled": false,
+      "kinds": [
+        {
+          "bytes": 2400,
+          "count": 1,
+          "kind": "repeated",
+          "ticked": false
+        },
+        {
+          "bytes": 6000,
+          "count": 25,
+          "kind": "links",
+          "ticked": false
+        },
+        {
+          "bytes": 4000,
+          "count": 2,
+          "kind": "about",
+          "ticked": false
+        },
+        {
+          "bytes": 90000,
+          "count": 37,
+          "kind": "programs",
+          "ticked": true
+        },
+        {
+          "bytes": 3000000,
+          "count": 622,
+          "kind": "unseen",
+          "ticked": false
+        }
+      ],
+      "pages": 627,
+      "repeated": [
+        {
+          "bytes": 2400,
+          "height": 70,
+          "key": "12 0",
+          "pages": 625,
+          "picture": "iVBORw0KGgo=",
+          "width": 580
+        }
+      ],
+      "signed": false
+    }
+  },
+  {
+    "failed": "The PDF is locked.",
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 1,
+    "value": null
+  }
+];
+
+export const copiedWithoutMany: files.FileEach<files.CopiedWithout>[] = [
+  {
+    "failed": null,
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 0,
+    "value": {
+      "after": 83800000,
+      "before": 84000000,
+      "file": {
+        "added": "2026-01-01T00:00:00Z",
+        "alt": "",
+        "bookmarks": [],
+        "exists": true,
+        "folder": null,
+        "hash": "e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e",
+        "height": null,
+        "kind": "pdf",
+        "madeFrom": null,
+        "name": "Nagy 1979 - The Best of the Achaeans.pdf",
+        "origin": null,
+        "path": "attachments/e1/e16fa5d9b51928755db85b917f0297babaf22c7a47e97d9212adab56e61ba04e/Nagy 1979 - The Best of the Achaeans.pdf",
+        "references": [
+          {
+            "added": "2026-01-01T00:00:00Z",
+            "attachments": 1,
+            "authors": "Nagy",
+            "authorsSort": "nagy gregory",
+            "container": "",
+            "hasNote": true,
+            "id": "00000000-0000-4000-8000-000000000000",
+            "key": "nagy1979",
+            "modified": "2026-01-01T00:00:00Z",
+            "publisher": "Johns Hopkins",
+            "search": "gregory nagy some else the best of the achaeans concepts of the hero  johns hopkins baltimore hero epic 10 1 x 9780801823886 read again 1979 nagy1979",
+            "title": "The Best of the Achaeans: Concepts of the Hero",
+            "translators": "",
+            "type": "book",
+            "year": "1979",
+            "yearNumber": 1979
+          }
+        ],
+        "size": 8,
+        "width": null
+      },
+      "new": true
+    }
+  },
+  {
+    "failed": "The PDF is locked.",
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "index": 1,
+    "value": null
+  }
+];
 
 export const filesProgress: backend.Told<files.FilesProgress> = {
   "done": 1,
@@ -9249,4 +9446,16 @@ export const notesProgress: backend.Told<backend.Count> = {
   "name": "nagy.pdf",
   "ticket": "t",
   "total": 3
+};
+
+export const filesEach: backend.Told<files.FileEach<files.SmallerEstimate>> = {
+  "failed": null,
+  "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "index": 0,
+  "ticket": "t",
+  "value": {
+    "about": 6000000,
+    "before": 48000000,
+    "images": 120
+  }
 };
