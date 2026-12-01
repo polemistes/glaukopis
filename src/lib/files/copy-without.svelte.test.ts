@@ -85,6 +85,7 @@ const view = (hash: string, references: unknown[] = []) =>
 
 const copied = (): CopiedWithout => ({
   file: view('b'.repeat(64)),
+  new: true,
   before: 84 * MB,
   after: 80 * MB,
 });

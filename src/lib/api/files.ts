@@ -413,6 +413,8 @@ export interface SmallerEstimate {
 export interface MadeSmaller {
   /** The new file, beside the first; none where no image came out smaller. */
   file: FileView | null;
+  /** Whether it is new to the library: not where the same bytes were there before. */
+  new: boolean;
   before: number;
   after: number;
   images: number;
@@ -496,6 +498,8 @@ export interface PdfChosen {
 export interface CopiedWithout {
   /** The copy, beside the first. */
   file: FileView;
+  /** Whether it is new to the library, as `MadeSmaller.new`. */
+  new: boolean;
   before: number;
   after: number;
 }
@@ -510,6 +514,51 @@ export const filePdfHolds = (hash: string, ticket?: string) =>
  */
 export const filePdfCopyWithout = (hash: string, chosen: PdfChosen, ticket?: string) =>
   call<CopiedWithout>('file_pdf_copy_without', { hash, chosen, ticket });
+
+// ---- many PDFs together (record 0158) ----
+
+/** What came of one file among many: its place among those asked for, and what came of it, or why it failed. */
+export interface FileEach<T> {
+  index: number;
+  hash: string;
+  value: T | null;
+  failed: string | null;
+}
+
+/**
+ * What making each of these PDFs smaller will come to, one file after another. Each answer is told
+ * as it comes by `onFilesEach`, the file at hand by `onFilesProgress`; stopped by `filesStop`.
+ */
+export const filesPdfSmallerEstimates = (
+  hashes: string[],
+  settings: SmallerSettings,
+  ticket?: string,
+) => call<FileEach<SmallerEstimate>[]>('files_pdf_smaller_estimates', { hashes, settings, ticket });
+/**
+ * Makes each of these PDFs smaller, one after another, each kept beside its first; none is changed
+ * or removed. Told and stopped as `filesPdfSmallerEstimates`; what was made before a stop is given.
+ */
+export const filesPdfSmaller = (hashes: string[], settings: SmallerSettings, ticket?: string) =>
+  call<FileEach<MadeSmaller>[]>('files_pdf_smaller', { hashes, settings, ticket });
+/** What each of these PDFs holds besides its pages, read one after another. */
+export const filesPdfHolds = (hashes: string[], ticket?: string) =>
+  call<FileEach<PdfHolds>[]>('files_pdf_holds', { hashes, ticket });
+/** Copies each PDF without what is chosen of it, one after another, each kept beside its first. */
+export const filesPdfCopyWithout = (
+  chosen: { hash: string; chosen: PdfChosen }[],
+  ticket?: string,
+) => call<FileEach<CopiedWithout>[]>('files_pdf_copy_without', { chosen, ticket });
+
+/** Listens to what came of each of many files with a ticket, as it comes. Gives what ends the listening. */
+export async function onFilesEach<T>(
+  ticket: string,
+  told: (each: FileEach<T>) => void,
+): Promise<() => void> {
+  if (!inTauri) return () => {};
+  return listen<Told<FileEach<T>>>('files-each', (event) => {
+    if (event.payload.ticket === ticket) told(event.payload);
+  });
+}
 /** Takes in an image the page holds, pasted or dropped, into `folder` or the folder Images. `content` in base64. */
 export const filesAddImage = (name: string, content: string, folder: string | null = null) =>
   call<FileView>('files_add_image', { name, content, folder });

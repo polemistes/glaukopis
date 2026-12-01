@@ -44,6 +44,8 @@
     takeIn,
     unassignedIn,
   } from './store.svelte';
+  import { smallerManyItems } from './smaller-many.svelte';
+  import { copyManyItems } from './copy-many.svelte';
 
   interface Props {
     /** The folder in view, or null for all the files. */
@@ -264,6 +266,9 @@
         disabled: !files.inFolder(f.id).length,
         action: () => void exportFiles({ kind: 'folder', id: f.id }, files.inFolder(f.id).length),
       },
+      // The PDFs in it and in the folders within it, made smaller or copied together (record 0158).
+      ...smallerManyItems(files.inFolder(f.id)),
+      ...copyManyItems(files.inFolder(f.id)),
       { kind: 'separator' },
       { label: t('files-folder-delete'), icon: Trash2, danger: true, action: () => remove(f) },
     ];

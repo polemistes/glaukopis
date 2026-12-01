@@ -1695,6 +1695,40 @@ copy; from there **Copy** and **Show in the file manager** send it on. Your
 own bookmarks and places in a file are kept by Glaukopis, not in the file, and
 are not what this takes out.
 
+**Many PDFs at once.** **Make smaller…** and **Make a copy without…** are
+in the menu of several files chosen, where any of them is a PDF, and in the
+menu of a folder, for the PDFs in it and in the folders within it. For one
+PDF the window of one opens, as above.
+
+For many, **Make smaller…** asks the same three things once, for all of
+them, and lists the PDFs under them, each with what it comes to, *84 MB →
+about 57 MB*. This is found one file after another, and each line is filled
+in as it is found; the line under the list says how far it has come, with
+**Stop**. Those with the most to gain stand first, and are ticked. Those that
+would be less than a tenth smaller are folded together into one line, *12
+files with little to gain*, and those that could not be read, a locked PDF
+say, into another, with why; a press on such a line unfolds it. Tick and
+untick as you like. At the foot is what the files ticked come to together,
+*14 files, 1.2 GB → about 700 MB*. A change of a choice finds it all again.
+**Make smaller** makes the files ticked one after another, each beside its
+PDF as for one, with how far it has come at the foot of the window and
+**Stop**: what was made before you stopped stays.
+
+For many, **Make a copy without…** reads what each PDF holds, one after
+another, and lists the kinds as for one, each summed over the files,
+*Comments and markings: 312 comments in 40 files*, with one box for all of
+them, ticked as for one. The pictures repeated are shown file by file, each
+with its box. What would be lost is said for all of them, *2 files are
+signed; their copies are not*. **Make the copies** makes a copy of each PDF
+that holds something you ticked, one after another, each beside its PDF.
+
+The message after says how many files were made and what they come to
+together, with **Show**, which goes to the first of them, and **Undo**, which
+removes the files just made and nothing else. Nothing is deleted when many
+files are done at once: the PDFs stay as they were, beside the new files.
+When you are content with the new ones, remove the large files by hand, as
+any file is removed.
+
 **Pages to Snippets…**, of a PDF, makes a stack in Snippets of its pages, a
 snippet to each (see *The pages of a PDF*, under *Snippets*).
 

@@ -613,3 +613,101 @@ files-without-progress = Making a copy of “{ $name }”, page { $done } of { $
 # The message when it is made: the size before, and the size after.
 files-without-made = Made a copy: { $before } → { $after }
 files-without-failed = No copy of “{ $name }” could be made
+
+## Many PDFs made smaller or copied together (record 0158; stage 4 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
+
+# Under the title of both windows for many.
+files-many-beside = Each new file is made beside its PDF. None is removed.
+files-many-stop = Stop
+# Said where the estimates or the reading were stopped before the end.
+files-many-stopped = Stopped after { $done } of { $count }
+# A fold of the list: the files that could not be read.
+files-many-failed = { $count ->
+    [one] 1 file could not be read
+   *[other] { $count } files could not be read
+}
+# After Undo: the files made of many removed again.
+files-many-undone = { $count ->
+    [one] The file made was removed
+   *[other] The { $count } files made were removed
+}
+files-many-undo-failed = The files made could not be removed
+files-smaller-many-title = Make { $count } PDFs smaller
+# While what each comes to is found, one file after another.
+files-smaller-many-trying = Trying { $done } of { $count }: { $name }
+# What one file comes to: its size now, and about what it will be.
+files-smaller-many-row = { $before } → about { $after }
+files-smaller-many-no-images = No images
+files-smaller-many-not-tried = Not tried
+# A fold of the list: the files that would be less than a tenth smaller.
+files-smaller-many-little = { $count ->
+    [one] 1 file with little to gain
+   *[other] { $count } files with little to gain
+}
+# Under the list: the files ticked, what they are together, and about what they come to.
+files-smaller-many-sum = { $count ->
+    [one] 1 file, { $before } → about { $after }
+   *[other] { $count } files, { $before } → about { $after }
+}
+files-smaller-many-go = Make smaller ({ $count })
+files-smaller-many-unread = What the files come to could not be found
+# In the line at the foot of the window, while they are made.
+files-smaller-many-working = Making { $count } PDFs smaller…
+files-smaller-many-progress = Making smaller, { $done } of { $count }: { $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-smaller-many-made = { $count ->
+    [one] 1 file made smaller: { $before } → { $after }
+   *[other] { $count } files made smaller: { $before } → { $after }
+}
+files-smaller-many-left = { $count ->
+    [one] 1 was no smaller and got no new file
+   *[other] { $count } were no smaller and got no new file
+}
+files-smaller-many-not-made = { $count ->
+    [one] 1 could not be made smaller
+   *[other] { $count } could not be made smaller
+}
+files-smaller-many-nothing = Nothing could be made smaller
+files-smaller-many-failed = The files could not be made smaller
+files-without-many-title = Copies of { $count } PDFs without…
+# While what each file holds is read, one file after another.
+files-without-many-reading = Reading { $done } of { $count }: { $name }
+# After how many of a kind there are, over many files: in how many files.
+files-without-in-files = { $count ->
+    [one] in 1 file
+   *[other] in { $count } files
+}
+# Under the pictures repeated, where more files have them than are shown.
+files-without-many-more = { $count ->
+    [one] 1 more file
+   *[other] { $count } more files
+}
+files-without-many-signed = { $count ->
+    [one] 1 file is signed; its copy is not.
+   *[other] { $count } files are signed; their copies are not.
+}
+files-without-many-filled = { $count ->
+    [one] What was filled in goes with the form, in 1 file.
+   *[other] What was filled in goes with the form, in { $count } files.
+}
+# What the copies come to: how many files hold something chosen, their sizes now, and about what they will be.
+files-without-many-comes-to = { $count ->
+    [one] 1 file, { $before } → about { $after }
+   *[other] { $count } files, { $before } → about { $after }
+}
+files-without-many-go = Make the copies ({ $count })
+files-without-many-unread = What the files hold could not be read
+# In the line at the foot of the window, while they are made.
+files-without-many-working = Making { $count } copies…
+files-without-many-progress = Making a copy, { $done } of { $count }: { $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-without-many-made = { $count ->
+    [one] 1 copy made: { $before } → { $after }
+   *[other] { $count } copies made: { $before } → { $after }
+}
+files-without-many-not-made = { $count ->
+    [one] 1 copy could not be made
+   *[other] { $count } copies could not be made
+}
+files-without-many-nothing = No copy could be made
+files-without-many-failed = The copies could not be made

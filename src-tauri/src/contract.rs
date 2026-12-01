@@ -662,6 +662,7 @@ fn what_is_sent_is_what_the_interface_declares() {
     let smaller_estimate = glaukopis_core::pdf::smaller::Estimate { before: 48_000_000, about: 6_000_000, images: 120 };
     let made_smaller = crate::commands::files::MadeSmaller {
         file: Some(library.file_view(attachments::hash_of_path(&stored).unwrap()).unwrap()),
+        new: true,
         before: 48_000_000,
         after: 6_000_000,
         images: 120,
@@ -693,8 +694,34 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let copied_without = crate::commands::files::CopiedWithout {
         file: library.file_view(attachments::hash_of_path(&stored).unwrap()).unwrap(),
+        new: true,
         before: 84_000_000,
         after: 83_800_000,
+    };
+    // Many PDFs together (record 0158): each file's answer, or why it failed.
+    use crate::commands::files::Each;
+    let each = |index: usize, failed: bool| (index, "a".repeat(64), failed);
+    let many_of = |value: &dyn Fn() -> serde_json::Value| -> Vec<Value> {
+        [each(0, false), each(1, true)]
+            .into_iter()
+            .map(|(index, hash, failed)| {
+                serde_json::to_value(Each {
+                    index,
+                    hash,
+                    value: (!failed).then(value),
+                    failed: failed.then(|| "The PDF is locked.".to_owned()),
+                })
+                .unwrap()
+            })
+            .collect()
+    };
+    let estimates_each = many_of(&|| serde_json::to_value(smaller_estimate).unwrap());
+    let smaller_each = many_of(&|| serde_json::to_value(&made_smaller).unwrap());
+    let holds_each = many_of(&|| serde_json::to_value(&pdf_holds).unwrap());
+    let copied_each = many_of(&|| serde_json::to_value(&copied_without).unwrap());
+    let each_told = Told {
+        ticket: "t".into(),
+        told: Each { index: 0, hash: "a".repeat(64), value: Some(smaller_estimate), failed: None },
     };
     use crate::commands::work::{Count, Told};
     let files_told = Told { ticket: "t".into(), told: Count { done: 1, total: 3, name: "nagy.pdf".into() } };
@@ -1167,11 +1194,16 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("madeSmaller", "files.MadeSmaller", &made_smaller);
     put("pdfHolds", "files.PdfHolds", &pdf_holds);
     put("copiedWithout", "files.CopiedWithout", &copied_without);
+    put("smallerEstimates", "files.FileEach<files.SmallerEstimate>[]", &estimates_each);
+    put("madeSmallerMany", "files.FileEach<files.MadeSmaller>[]", &smaller_each);
+    put("pdfHoldsMany", "files.FileEach<files.PdfHolds>[]", &holds_each);
+    put("copiedWithoutMany", "files.FileEach<files.CopiedWithout>[]", &copied_each);
     // The events that tell of work that goes on (`commands/work.rs`).
     put("filesProgress", "backend.Told<files.FilesProgress>", &files_told);
     put("pdfsProgress", "backend.Told<sources.PdfsProgress>", &pdfs_told);
     put("ocrProgress", "backend.Told<ocr.Progress>", &ocr_told);
     put("notesProgress", "backend.Told<backend.Count>", &files_told);
+    put("filesEach", "backend.Told<files.FileEach<files.SmallerEstimate>>", &each_told);
 
     let mut out = String::from(
         "// Made by the test `contract` in src-tauri/src/contract.rs: what the Rust side\n\

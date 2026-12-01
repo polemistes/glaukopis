@@ -6,6 +6,8 @@ export interface Toast {
   message: string;
   detail?: string;
   action?: { label: string; run: () => void };
+  /** A second action beside the first, which leaves the message standing: *Show* beside *Undo*. */
+  also?: { label: string; run: () => void };
   /** What else was told at the same time, a line each. */
   more?: string[];
 }
@@ -33,7 +35,9 @@ class Toasts {
       toast.kind !== 'error' &&
       last.kind !== 'error' &&
       !toast.action &&
-      !last.action
+      !last.action &&
+      !toast.also &&
+      !last.also
     ) {
       const line = toast.detail ? `${toast.message}: ${toast.detail}` : toast.message;
       last.more = [...(last.more ?? []), line];

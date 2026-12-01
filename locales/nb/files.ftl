@@ -584,3 +584,85 @@ files-without-working = Lager en kopi av «{ $name }» …
 files-without-progress = Lager en kopi av «{ $name }», side { $done } av { $count }
 files-without-made = Laget en kopi: { $before } → { $after }
 files-without-failed = Ingen kopi av «{ $name }» kunne lages
+
+## Mange PDF-er gjort mindre eller kopiert sammen (record 0158).
+
+files-many-beside = Hver nye fil lages ved siden av sin PDF. Ingen fjernes.
+files-many-stop = Stopp
+files-many-stopped = Stoppet etter { $done } av { $count }
+files-many-failed = { $count ->
+    [one] 1 fil kunne ikke leses
+   *[other] { $count } filer kunne ikke leses
+}
+files-many-undone = { $count ->
+    [one] Filen som ble laget, er fjernet
+   *[other] De { $count } filene som ble laget, er fjernet
+}
+files-many-undo-failed = Filene som ble laget, kunne ikke fjernes
+files-smaller-many-title = Gjør { $count } PDF-er mindre
+files-smaller-many-trying = Prøver { $done } av { $count }: { $name }
+files-smaller-many-row = { $before } → omtrent { $after }
+files-smaller-many-no-images = Ingen bilder
+files-smaller-many-not-tried = Ikke prøvd
+files-smaller-many-little = { $count ->
+    [one] 1 fil med lite å spare
+   *[other] { $count } filer med lite å spare
+}
+files-smaller-many-sum = { $count ->
+    [one] 1 fil, { $before } → omtrent { $after }
+   *[other] { $count } filer, { $before } → omtrent { $after }
+}
+files-smaller-many-go = Gjør mindre ({ $count })
+files-smaller-many-unread = Hva filene blir til, kunne ikke finnes
+files-smaller-many-working = Gjør { $count } PDF-er mindre …
+files-smaller-many-progress = Gjør mindre, { $done } av { $count }: { $name }
+files-smaller-many-made = { $count ->
+    [one] 1 fil gjort mindre: { $before } → { $after }
+   *[other] { $count } filer gjort mindre: { $before } → { $after }
+}
+files-smaller-many-left = { $count ->
+    [one] 1 ble ikke mindre og fikk ingen ny fil
+   *[other] { $count } ble ikke mindre og fikk ingen ny fil
+}
+files-smaller-many-not-made = { $count ->
+    [one] 1 kunne ikke gjøres mindre
+   *[other] { $count } kunne ikke gjøres mindre
+}
+files-smaller-many-nothing = Ingenting kunne gjøres mindre
+files-smaller-many-failed = Filene kunne ikke gjøres mindre
+files-without-many-title = Kopier av { $count } PDF-er uten …
+files-without-many-reading = Leser { $done } av { $count }: { $name }
+files-without-in-files = { $count ->
+    [one] i 1 fil
+   *[other] i { $count } filer
+}
+files-without-many-more = { $count ->
+    [one] 1 fil til
+   *[other] { $count } filer til
+}
+files-without-many-signed = { $count ->
+    [one] 1 fil er signert; kopien er det ikke.
+   *[other] { $count } filer er signert; kopiene er det ikke.
+}
+files-without-many-filled = { $count ->
+    [one] Det som er fylt ut, forsvinner med skjemaet, i 1 fil.
+   *[other] Det som er fylt ut, forsvinner med skjemaet, i { $count } filer.
+}
+files-without-many-comes-to = { $count ->
+    [one] 1 fil, { $before } → omtrent { $after }
+   *[other] { $count } filer, { $before } → omtrent { $after }
+}
+files-without-many-go = Lag kopiene ({ $count })
+files-without-many-unread = Hva filene inneholder, kunne ikke leses
+files-without-many-working = Lager { $count } kopier …
+files-without-many-progress = Lager en kopi, { $done } av { $count }: { $name }
+files-without-many-made = { $count ->
+    [one] 1 kopi laget: { $before } → { $after }
+   *[other] { $count } kopier laget: { $before } → { $after }
+}
+files-without-many-not-made = { $count ->
+    [one] 1 kopi kunne ikke lages
+   *[other] { $count } kopier kunne ikke lages
+}
+files-without-many-nothing = Ingen kopi kunne lages
+files-without-many-failed = Kopiene kunne ikke lages

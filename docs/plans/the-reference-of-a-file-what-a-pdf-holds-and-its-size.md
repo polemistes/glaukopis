@@ -1,6 +1,6 @@
 # The reference of a file, what a PDF holds, and its size — the build plan
 
-From the owner's words of 2026-11-30 (the section *a collection of PDFs handled* of `docs/brief.md`: read it first). **Stages 1 to 3 are built** (2026-12-01: records 0156 and 0157, and an addendum to 0134); stage 4 is being built, as record 0158. Four stages, in this order (the first three were built side by side and merged in this order), each leaving an application that works and each committed when it is verified:
+From the owner's words of 2026-11-30 (the section *a collection of PDFs handled* of `docs/brief.md`: read it first). **All four stages are built** (2026-12-01: records 0156, 0157 and 0158, and an addendum to 0134). Four stages, in this order (the first three were built side by side and merged in this order), each leaving an application that works and each committed when it is verified:
 
 1. The reference of one file, and the services searched by title and author.
 2. What a PDF holds, and a copy made without what the writer chooses.
@@ -151,6 +151,8 @@ Most scanned books are packed as JBIG2 or JPEG 2000, and *Make smaller* leaves t
 - **Checks**: core tests on PDFs made in the test with an image in each packing (the JBIG2 and JPEG 2000 streams kept as small fixtures; make sure they are free to keep), that each comes back smaller and reads back the same where nothing was made less dense; the existing tests of `smaller`; `e2e/pdf-smaller.mjs`. The guide's line on what is left changes. An addendum to record 0134.
 
 ## Stage 4 — the same over many files, with what each would come to shown first
+
+**Built 2026-12-01** (record 0158), as below; a copy is made only of a file that holds something chosen, and Undo removes only the files made that were new to the library.
 
 The owner: *"go through all the files"* and *"see if the file can be made much smaller with the ways we have available."*
 

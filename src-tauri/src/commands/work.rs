@@ -19,6 +19,8 @@ use tauri::{AppHandle, Emitter};
 pub const FILES_PROGRESS: &str = "files-progress";
 pub const PDFS_PROGRESS: &str = "pdfs-progress";
 pub const OCR_PROGRESS: &str = "ocr-progress";
+/// What came of each of many files, as it comes (record 0158).
+pub const FILES_EACH: &str = "files-each";
 
 /// The work that goes on, by the tickets it was asked for with, each with
 /// what stops it.
