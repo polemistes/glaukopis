@@ -203,6 +203,8 @@ export interface Settings {
   lastPlace: string | null;
   /** The window's size and place as it was closed; none until it has been closed once. */
   window: WindowPlace | null;
+  /** The size and place of the window of the typesetting pane as it was closed (record 0172). */
+  typesettingWindow: WindowPlace | null;
   /** The sides of the window and its panes, as they were left (ADR 0064): see `project/sides.svelte.ts`. */
   arrangement: Partial<Arrangement> | null;
   /** How wide it is, in pixels. */
@@ -249,6 +251,7 @@ export const defaultSettings: Settings = {
   recentProjects: [],
   lastPlace: null,
   window: null,
+  typesettingWindow: null,
   arrangement: null,
   projectsPaneWidth: 240,
   librarySideWidth: 224,
@@ -315,6 +318,14 @@ export interface ListPane {
  */
 export const windowNew = (open: string | null, list: ListPane | null) =>
   call<void>('window_new', { open, list });
+
+/**
+ * Takes the typesetting pane of this window out into a window of its own,
+ * showing the document of `project` at `at` (record 0172), or brings that
+ * window to the front where it is there already.
+ */
+export const typesettingWindow = (project: string, at: string) =>
+  call<void>('typesetting_window', { project, at });
 
 /** Closes every window, each saving as it does, and starts the application again. */
 export const appRestart = () => call<void>('app_restart');

@@ -5,6 +5,7 @@
   import PackageX from '@lucide/svelte/icons/package-x';
   import Palette from '@lucide/svelte/icons/palette';
   import Printer from '@lucide/svelte/icons/printer';
+  import PictureInPicture2 from '@lucide/svelte/icons/picture-in-picture-2';
   import ScanEye from '@lucide/svelte/icons/scan-eye';
   import Share from '@lucide/svelte/icons/share';
   import Tag from '@lucide/svelte/icons/tag';
@@ -68,6 +69,10 @@
     ongo: (element: string) => void;
     /** The element the text is at, so that its place in the pages can be shown. */
     current: () => string | null;
+    /** Takes the pane out into a window of its own (record 0172); nothing where it stands in one. */
+    ondetach?: () => void;
+    /** What the button that closes the pane says: in a window of its own, it puts the pane back. */
+    closeLabel?: string;
   }
 
   let {
@@ -80,6 +85,8 @@
     onlook,
     ongo,
     current,
+    ondetach,
+    closeLabel,
   }: Props = $props();
 
   /**
@@ -835,8 +842,16 @@
       {#snippet icon()}<Share size={13} />{/snippet}
       {t('preview-export')}
     </Button>
-    <IconButton label={t('preview-hide')} shortcut={keysFor('preview')} onclick={onclose}
-      ><X size={15} /></IconButton
+    {#if ondetach}
+      <IconButton label={t('typesetting-window-take-out')} data-take-out onclick={ondetach}
+        ><PictureInPicture2 size={15} /></IconButton
+      >
+    {/if}
+    <IconButton
+      label={closeLabel ?? t('preview-hide')}
+      shortcut={closeLabel ? undefined : keysFor('preview')}
+      data-preview-close
+      onclick={onclose}><X size={15} /></IconButton
     >
   </header>
 

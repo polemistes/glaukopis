@@ -355,6 +355,26 @@ pub fn app_restart(app: AppHandle, state: State<'_, AppState>) {
     }
 }
 
+/// Takes the typesetting pane of the window that asks out into a window of
+/// its own, showing the document of `project` at `at` (record 0172), or
+/// brings that window to the front where it is there already.
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn typesetting_window(
+    app: AppHandle,
+    window: WebviewWindow,
+    project: String,
+    at: String,
+) -> CommandResult<()> {
+    blocking(move || {
+        let made = serde_json::json!({ "of": window.label(), "project": project, "at": at });
+        crate::application::make_typesetting_window(&app, &window, made)
+            .map(|_| ())
+            .map_err(|error| Error::invalid(error.to_string()).into())
+    })
+    .await
+}
+
 /// A new window, beside the one that asked (ADR 0085): the start screen, or
 /// the place `open` names, a route of the page; its list of projects as
 /// `list` says, which is how the asking window has it.

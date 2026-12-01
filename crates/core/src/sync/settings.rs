@@ -70,6 +70,7 @@ pub const FOLLOW: &[&str] = &[
 pub const STAY: &[&str] = &[
     // The screen.
     "window",
+    "typesettingWindow",
     "arrangement",
     "projectsPaneWidth",
     "librarySideWidth",

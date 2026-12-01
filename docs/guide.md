@@ -4240,6 +4240,20 @@ side while the pages of the other are set. When the side it shows closes,
 the pane closes with it. Whether it is open is kept with the window, not
 with the project.
 
+**In a window of its own**, the button with two windows in the head of the
+pane, takes the pane out of the window, its pages and its Look, into a window
+of its own, so that the sides have the whole width: on a second screen, say.
+It shows what the pane would show, and follows the side as you write and
+move about in it. A press that goes to the text goes to it in the first
+window, which comes to the front. What you change in its Look is the
+document's, as in the pane. **Typesetting** in the bar of a side, and
+**Ctrl+T**, bring that window to the front, turned to the side whose button
+was pressed. Its **×**, **Put back into the window**, closes it, and so does
+closing the window as you close any: the pane is back where it was. The
+window is opened where it was last, at its size, where the system lets a
+program place its windows; on Wayland it is placed by the desktop. It goes
+when the window it belongs to closes.
+
 The pages follow as you write, a moment behind: it waits until the writing pauses. Any
 element is a document: enter a chapter, and the typesetting shows the chapter
 alone, and exports it so, unless an element is marked as the document. Of a long document the pages take a few seconds to be

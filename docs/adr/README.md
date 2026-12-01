@@ -175,6 +175,7 @@ This is the index of the decision records in this folder, with a word on whether
 | [0169](0169-unclutter-file-and-what-a-pdf-holds-shown.md) | Unclutter file, and what a PDF holds shown | holds | *Make a copy without…* is *Unclutter file…* (*Unclutter files…* for several); each kind unfolds to list what the file holds, thing by thing, readable, and a thing on a page shows the page with a frame where it lies. |
 | [0170](0170-the-menu-of-spelling.md) | The menu of spelling, case, and the language that is no kind of words | holds | The spelling button opens a menu: Check spelling, Case sensitive (off lets a word be right in any of the dictionary's cases), Language of the document (where it is set), Language of the selection; Language left Words kind, Foreign words stays. |
 | [0171](0171-the-bar-of-a-side-on-one-line.md) | The bar of a side on one line, and More | holds | The bar never wraps; More at its end holds Print… and Export…, and what has no room goes into it one group at a time (whitespace, spelling, Find, undo and redo, the kinds' names, the outline); the end of the bar stays whole. |
+| [0172](0172-the-typesetting-pane-in-a-window-of-its-own.md) | The typesetting pane in a window of its own | holds | *In a window of its own* in the head of the typesetting pane takes its pages and Look into a window of their own that follows the side; a press that goes to the text goes to the first window; closing it puts the pane back; its place is kept. |
 
 ## Superseded, and by what
 

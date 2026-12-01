@@ -36,7 +36,22 @@ export class Panes {
    * it is closed, turns it to the side where it shows another, closes it
    * where it shows this one.
    */
+  /**
+   * Whether the typesetting pane stands in a window of its own (record
+   * 0172): it shows the side as it would here, and takes no room. Not kept:
+   * a window begins with its pane in it.
+   */
+  apart = $state(false);
+  /** Brings the window of the pane to the front, where it stands apart: given by the project view. */
+  front: (() => void) | null = null;
+
+  /** The typesetting pane for a side, or closed for it; where it stands apart, its window to the front, showing that side. */
   typesetFor(key: string) {
+    if (this.apart) {
+      this.typesetting = key;
+      this.front?.();
+      return;
+    }
     this.typesetting = this.typesetting === key ? null : key;
   }
 
@@ -48,6 +63,7 @@ export class Panes {
   openLook(key: string) {
     this.typesetting ??= key;
     this.look = true;
+    if (this.apart) this.front?.();
   }
 
   /**

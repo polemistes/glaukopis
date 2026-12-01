@@ -9,7 +9,7 @@ use std::sync::atomic::Ordering;
 
 use glaukopis_core::i18n::tr;
 use glaukopis_core::paths::{self, default_root};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 use crate::{commands, log, starting, state};
@@ -108,6 +108,7 @@ pub fn run() {
             commands::system::data_folder_use,
             commands::system::app_restart,
             commands::system::window_new,
+            commands::system::typesetting_window,
             commands::notices::notices_take,
             commands::clipboard::clipboard_read,
             commands::clipboard::clipboard_files,
@@ -387,7 +388,20 @@ pub fn run() {
             tracing::info!(window = label, "the window is asked to close")
         }
         tauri::RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } => {
-            tracing::info!(window = label, "the window is destroyed")
+            tracing::info!(window = label, "the window is destroyed");
+            // The window of a typesetting pane closed, however it was: the window it belongs to is
+            // told, and has its pane back (record 0172).
+            if let Some(of) = label.strip_prefix("typesetting-")
+                && let Err(error) = app.emit_to(of, "typesetting-closed", ())
+            {
+                tracing::warn!(%error, "the window of the typesetting pane closed, and its window was not told");
+            }
+            // Its typesetting pane, taken out into a window of its own, goes with it (record 0172).
+            if let Some(pane) = app.get_webview_window(&typesetting_label(&label))
+                && let Err(error) = pane.destroy()
+            {
+                tracing::warn!(%error, "the window of the typesetting pane was not closed with its window");
+            }
         }
         tauri::RunEvent::ExitRequested { code, .. } => {
             tracing::info!(?code, "the application is asked to end");
@@ -575,6 +589,74 @@ pub(crate) fn make_window(
     starting::watch(&window);
     starting::show_late(&window);
     Ok(window)
+}
+
+/// The label of the window the typesetting pane of the window `of` stands in
+/// when it is taken out of it (record 0172): one for each window.
+pub(crate) fn typesetting_label(of: &str) -> String {
+    format!("typesetting-{of}")
+}
+
+/// Takes the typesetting pane of the window `of` out into a window of its
+/// own (record 0172), or brings that window to the front where it is there
+/// already. The page is told what to show (`made`: the window it belongs to,
+/// the project and the element of the document) by a script run before it,
+/// as a new window is; it is made hidden and shows itself once it is drawn
+/// where it was last. On Linux its page is put in the web process of the
+/// window it belongs to, as a new window's is, so that it costs its page and
+/// no second engine.
+pub(crate) fn make_typesetting_window(
+    app: &AppHandle,
+    of: &tauri::WebviewWindow,
+    made: serde_json::Value,
+) -> tauri::Result<tauri::WebviewWindow> {
+    let label = typesetting_label(of.label());
+    if let Some(window) = app.get_webview_window(&label) {
+        window.show()?;
+        window.set_focus()?;
+        return Ok(window);
+    }
+    let script = format!("window.__glaukopisTypesetting = {made};");
+    #[cfg(target_os = "linux")]
+    let window = if SHARED_WEB_PROCESS {
+        // The view of the window it belongs to is had on the main thread, and cannot be sent from
+        // it: the window is built there.
+        let (sent, received) = std::sync::mpsc::channel();
+        let (app, label, script) = (app.clone(), label.clone(), script.clone());
+        of.with_webview(move |platform| {
+            let built = typesetting_builder(&app, &label, &script).with_related_view(platform.inner()).build();
+            let _ = sent.send(built);
+        })?;
+        received.recv().map_err(|_| tauri::Error::WindowNotFound)??
+    } else {
+        typesetting_builder(app, &label, &script).build()?
+    };
+    #[cfg(not(target_os = "linux"))]
+    let window = typesetting_builder(app, &label, &script).build()?;
+    tracing::info!(window = window.label(), "the typesetting pane in a window of its own");
+    starting::watch(&window);
+    starting::show_late(&window);
+    Ok(window)
+}
+
+/// The window of the typesetting pane as it is built: hidden, about the size
+/// of a page with its Look beside it, told by `script` what to show.
+fn typesetting_builder<'a>(
+    app: &'a AppHandle,
+    label: &str,
+    script: &str,
+) -> tauri::WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    let mut builder = tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::default())
+        .title("Glaukopis")
+        .inner_size(1100.0, 900.0)
+        .min_inner_size(360.0, 300.0)
+        .resizable(true)
+        .visible(false)
+        .initialization_script(script);
+    if starting::testing() {
+        builder = builder.initialization_script("window.__glaukopisTesting = true;");
+    }
+    builder
 }
 
 /// Glaukopis was started again while it runs: a new window of this one,

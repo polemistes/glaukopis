@@ -86,6 +86,7 @@
   import RowEnd from '$lib/shell/RowEnd.svelte';
   import RowStart from '$lib/shell/RowStart.svelte';
   import { getCurrentWindow } from '@tauri-apps/api/window';
+  import { inTauri } from '$lib/api/backend';
   import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import Divider from '$lib/ui/Divider.svelte';
@@ -115,6 +116,18 @@
   import FilePath from '$lib/viewer/FilePath.svelte';
   import PanelRight from '@lucide/svelte/icons/panel-right';
   import PreviewPanel from '$lib/preview/PreviewPanel.svelte';
+  import { typesettingWindow } from '$lib/api/system';
+  import {
+    CLOSED,
+    FOLLOW,
+    GO,
+    READY,
+    hear,
+    ownLabel,
+    tell,
+    typesettingLabel,
+    type Followed,
+  } from '$lib/typesetting/between';
   import { printSide } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
   import LookPanel from '$lib/look/LookPanel.svelte';
@@ -502,6 +515,91 @@
     const spec = previewSpec;
     if (spec) sideApis.get(spec.key)?.goTo(element, { mode: 'text' });
   }
+
+  // ---- the typesetting pane in a window of its own (record 0172) ----
+
+  /** The document the typesetting pane sets: the element marked as the document, else the element in view of its side. */
+  const typesetAtNow = $derived(
+    previewSpec?.at && previewOpen?.project
+      ? documentOf(previewOpen.document, previewOpen.project.nodes, previewSpec.at)
+      : null,
+  );
+  const apartLabel = typesettingLabel(ownLabel());
+
+  /** Takes the pane out into a window of its own, which shows what it showed. */
+  async function takeOut() {
+    const spec = previewSpec;
+    if (!spec || !typesetAtNow) return;
+    try {
+      await typesettingWindow(spec.project, typesetAtNow);
+      panes.apart = true;
+    } catch (error) {
+      notifyError(t('typesetting-window-failed'), error);
+    }
+  }
+
+  /** What the window of the pane is to show, as the side it shows has it now. */
+  function followed(): Followed | null {
+    const spec = previewSpec;
+    const of = previewOpen?.project;
+    if (!spec || !of || !typesetAtNow) return null;
+    return {
+      project: spec.project,
+      at: typesetAtNow,
+      named:
+        typesetAtNow !== spec.at ? of.node(typesetAtNow)?.title || t('project-untitled') : null,
+      current: previewCurrent(),
+      look: panes.look,
+    };
+  }
+
+  // The window of the pane is told what to show as the side moves, and where its text is as the
+  // cursor goes, at most a few times a second; once, where it was told so already.
+  let toldLast = '';
+  let telling: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => {
+    if (!panes.apart) return;
+    void editorUi.selection;
+    const now = followed();
+    untrack(() => {
+      clearTimeout(telling);
+      telling = setTimeout(() => {
+        const said = JSON.stringify(now);
+        if (!now || said === toldLast) return;
+        toldLast = said;
+        tell(apartLabel, FOLLOW, now);
+      }, 250);
+    });
+  });
+
+  // What the window of the pane tells: show an element in the text; it is ready to be told; it closed,
+  // and the pane is back here.
+  onMount(() => {
+    panes.front = () => void takeOut();
+    const stops = [
+      hear<{ element: string }>(GO, ({ element }) => {
+        toTextOfPreview(element);
+        // The text is in this window: it comes to the front.
+        if (inTauri)
+          void getCurrentWindow()
+            .setFocus()
+            .catch(() => {});
+      }),
+      hear(READY, () => {
+        const now = followed();
+        if (now) tell(apartLabel, FOLLOW, now);
+      }),
+      hear(CLOSED, () => {
+        panes.apart = false;
+        toldLast = '';
+      }),
+    ];
+    return () => {
+      panes.front = null;
+      clearTimeout(telling);
+      for (const stop of stops) void stop.then((s) => s());
+    };
+  });
 
   // The look of the document is asked for from elsewhere: a chip on the
   // pages, the foot of the kind menu, the palette. The Look column opens, and
@@ -1212,7 +1310,7 @@
     </div>
 
     <!-- the typesetting pane -->
-    {#if previewSpec && previewOpen?.project && previewSpec.at}
+    {#if previewSpec && previewOpen?.project && previewSpec.at && !panes.apart}
       {@const of = previewOpen?.project as Project}
       <!-- The document of the side the pane shows: the element marked as the document, else the element in view. -->
       {@const typesetAt = documentOf(previewOpen.document, of.nodes, previewSpec.at)}
@@ -1243,6 +1341,7 @@
                 if (previewSpec) panes.toggleLook(previewSpec.key);
               }}
               onclose={() => panes.closeTypesetting()}
+              ondetach={() => void takeOut()}
               ongo={toTextOfPreview}
               current={previewCurrent}
             />
