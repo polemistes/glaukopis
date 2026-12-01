@@ -99,6 +99,7 @@ package_glaukopis() {
     'tesseract-data-grc: to read Ancient Greek in scans and pictures'
     'tesseract-data-lat: to read Latin in scans and pictures'
     'poppler: to read the pages of PDFs that cannot be drawn otherwise'
+    'grim: for cutting a part of the screen on Wayland desktops without a screenshot portal'
   )
 
   cd "$srcdir/$pkgbase-$pkgver"
@@ -107,6 +108,10 @@ package_glaukopis() {
   # glaukopis-note, as it was first called, is kept beside it and starts it by --note.
   install -Dm755 packaging/linux/glaukopis-snippet "$pkgdir/usr/bin/glaukopis-snippet"
   install -Dm755 packaging/linux/glaukopis-note "$pkgdir/usr/bin/glaukopis-note"
+  # A part of the screen cut, and the same part again (record 0164, 0165): the same program, as
+  # glaukopis --cut and --cut-again.
+  install -Dm755 packaging/linux/glaukopis-cut "$pkgdir/usr/bin/glaukopis-cut"
+  install -Dm755 packaging/linux/glaukopis-cut-again "$pkgdir/usr/bin/glaukopis-cut-again"
   # What tells Firefox of the helper of the notebook's plugin, for everyone on
   # the computer: nobody who installs the package sets anything up (0102).
   install -Dm644 packaging/linux/org.glaukopis.notebook.json \

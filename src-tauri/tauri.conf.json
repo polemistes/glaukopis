@@ -49,21 +49,32 @@
       "minimumSystemVersion": "11.0"
     },
     "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper" }
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installerHooks": "../packaging/windows/shortcuts.nsh" },
+      "wix": {
+        "fragmentPaths": ["../packaging/windows/shortcuts.wxs"],
+        "componentRefs": ["GlaukopisRoleShortcuts"]
+      }
     },
     "linux": {
       "deb": {
+        "desktopTemplate": "../packaging/linux/desktop-template",
         "files": {
           "/usr/bin/glaukopis-snippet": "../packaging/linux/glaukopis-snippet",
           "/usr/bin/glaukopis-note": "../packaging/linux/glaukopis-note",
+          "/usr/bin/glaukopis-cut": "../packaging/linux/glaukopis-cut",
+          "/usr/bin/glaukopis-cut-again": "../packaging/linux/glaukopis-cut-again",
           "/usr/lib/mozilla/native-messaging-hosts/org.glaukopis.notebook.json": "../packaging/linux/org.glaukopis.notebook.json"
         },
         "recommends": ["tesseract-ocr", "tesseract-ocr-eng", "poppler-utils", "librsvg2-bin", "hunspell-en-us", "hunspell-en-gb", "fonts-noto-core", "fonts-noto-cjk", "fonts-noto-color-emoji"]
       },
       "rpm": {
+        "desktopTemplate": "../packaging/linux/desktop-template",
         "files": {
           "/usr/bin/glaukopis-snippet": "../packaging/linux/glaukopis-snippet",
           "/usr/bin/glaukopis-note": "../packaging/linux/glaukopis-note",
+          "/usr/bin/glaukopis-cut": "../packaging/linux/glaukopis-cut",
+          "/usr/bin/glaukopis-cut-again": "../packaging/linux/glaukopis-cut-again",
           "/usr/lib/mozilla/native-messaging-hosts/org.glaukopis.notebook.json": "../packaging/linux/org.glaukopis.notebook.json",
           "/usr/lib64/mozilla/native-messaging-hosts/org.glaukopis.notebook.json": "../packaging/linux/org.glaukopis.notebook.json"
         },

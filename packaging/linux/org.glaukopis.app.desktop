@@ -13,9 +13,19 @@ Keywords=research;writing;references;bibliography;mind map;citation;biblatex;
 MimeType=text/x-bibtex;
 StartupNotify=true
 StartupWMClass=glaukopis
-Actions=new-snippet;
+Actions=new-snippet;cut;cut-again;
 
 [Desktop Action new-snippet]
 Name=New snippet
 Name[nb]=Ny snutt
 Exec=glaukopis --snippet
+
+[Desktop Action cut]
+Name=A part of the screen
+Name[nb]=En del av skjermen
+Exec=glaukopis --cut
+
+[Desktop Action cut-again]
+Name=The same part again
+Name[nb]=Samme del igjen
+Exec=glaukopis --cut-again

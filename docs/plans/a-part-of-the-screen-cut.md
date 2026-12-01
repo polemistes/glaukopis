@@ -1,6 +1,6 @@
 # A part of the screen cut as an image snippet — the build plan
 
-From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **Stages 1 to 4 are built** (2026-12-01; stage 2 is record 0164, stage 3 record 0165, stage 4 record 0166); stage 5 is next. It takes the place of step 2 of stage 5 in `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, which said only that the thing was to be tried and put to the owner first.
+From the owner's words of 2026-12-01 (the section of that day in `docs/brief.md`: read it first). **All five stages are built** (2026-12-01; stage 2 is record 0164, stage 3 record 0165, stage 4 record 0166, stage 5 record 0167). What remains untried is listed under each stage's *Built*: Windows and macOS by a person, a real Plasma, and the frame and the windows over monitors under a window manager and on Wayland. It takes the place of step 2 of stage 5 in `docs/plans/snippets-in-the-list-sorting-and-the-file-pane-in-order.md`, which said only that the thing was to be tried and put to the owner first.
 
 *The owner's word*: "There should also be a standalone image snippet program, that works like the image snippets in the firefox plugin." And, to what was found on the owner's own computer: "we are not building Glaukopis for me. I guess 0.00001% of future users will be on hyprland, so perhaps not make something specific for that? That said, I would like Glaukopis to work as well on my system as on any other. […] One thing I did not ask before is whether it is possible to record which program(s) the cut is taken from."
 
@@ -210,6 +210,14 @@ Built 2026-12-01 as written above; record 0166 says what was chosen.
 2. **Windows**: the three shortcuts of the Start menu with their keys (*Asked*, 3), in the NSIS installer's and the MSI's own templates of Tauri, and removed with the program. **macOS**: nothing installed; the guide's steps for *Shortcuts*.
 3. **The guide**: a part under Snippets: what it does; that the picture of the whole screen is not kept; how the two commands are given keys on Windows, macOS, GNOME, KDE and, in a sentence, anything else; what each system asks the first time; that on Wayland the program is not said, and why in one sentence.
 4. **The words** in English and Bokmål with each stage; the other languages in their round.
+
+### Built
+
+Built 2026-12-01; record 0167 says what was chosen.
+
+- **Linux** as written, the deb and the rpm given the actions by a desktop template of their own (they had had none, so *New snippet* comes to them too). `grim` is optional in the Arch packages only: Tauri's deb and rpm can say no *Suggests*, and a *Recommends* would be installed on every GNOME and KDE.
+- **Windows**: the keys are **Ctrl+Alt+F7**, **F8** and **F9** (*To find* of *Asked* 3): Ctrl+Alt with a letter is AltGr with it on most European keyboards, which a shortcut's key would take from writing. The three lie in a folder *Glaukopis* of the Start menu in both installers (NSIS by its hooks, the MSI by a fragment).
+- **Tried**: a deb built here holds the commands and the actions. The installers for Windows are built only by the workflow *Installers*, on a tag; the Arch recipes were checked, not built.
 
 ## What it costs to keep
 

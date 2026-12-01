@@ -164,9 +164,11 @@ which starts it where it takes `src-tauri` for the application.
   `env.sh`; the owl set for a launcher, `make-icon.py`; `out/`, not in git,
   for an app built to be tried), `arch/` (PKGBUILD, and `release/` for the tagged one),
   `macos/` (Tesseract built from its sources for the oldest macOS, for the installers),
-  `linux/` (the desktop file, the commands `glaukopis-snippet` and `glaukopis-note`, and the file that
+  `linux/` (the desktop file, the commands `glaukopis-snippet`, `glaukopis-note`, `glaukopis-cut` and
+  `glaukopis-cut-again`, the desktop template of the deb and the rpm, and the file that
   tells Firefox of the helper, which the packages put in the system's
-  place), `server/`, `web/`, `release-x.y.z/` (the website folder of a
+  place), `windows/` (the shortcuts of the Start menu with their keys, for the NSIS installer and the
+  MSI), `server/`, `web/`, `release-x.y.z/` (the website folder of a
   release, uploaded by the owner by hand), `languages/`, `firefox/` (the
   plugin as Mozilla signed it, which goes with the packages; its README says
   how a new version of it is signed).

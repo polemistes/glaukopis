@@ -2229,14 +2229,13 @@ it can be opened as often as you like: each time is a window of its own.
 | On | Open it with |
 | --- | --- |
 | Linux | **New snippet** on Glaukopis in the launcher (the right button on its icon), or the command `glaukopis-snippet` |
-| Windows | `glaukopis.exe --snippet` |
+| Windows | **New snippet** in the folder Glaukopis of the Start menu, **Ctrl+Alt+F7**, or `glaukopis.exe --snippet` |
 | macOS | `open -n -a Glaukopis --args --snippet` |
 
 The older `glaukopis-note` and `--note` still do the same.
 
-To have it under one key, bind that key to the command in the settings of
-your desktop, as a keyboard shortcut of your own: Glaukopis binds no key
-of the system itself.
+To have it under one key, see *Keys of your own* below: Glaukopis binds no
+key of the system itself.
 
 The window holds a name and one text, written as the text of a snippet is:
 the same keys, the same marks, lists made by typing `- `, `1. ` or `[ ] ` at
@@ -2277,8 +2276,8 @@ not; give it a key in your system's own settings:
 
 | On | A part of the screen | The same part again |
 | --- | --- | --- |
-| Linux | `glaukopis --cut` | `glaukopis --cut-again` |
-| Windows | `glaukopis.exe --cut` | `glaukopis.exe --cut-again` |
+| Linux | **A part of the screen** in the launcher, or `glaukopis-cut` | **The same part again**, or `glaukopis-cut-again` |
+| Windows | **Ctrl+Alt+F8**, or `glaukopis.exe --cut` | **Ctrl+Alt+F9**, or `glaukopis.exe --cut-again` |
 | macOS | `open -n -a Glaukopis --args --cut` | `open -n -a Glaukopis --args --cut-again` |
 
 The screen is read once, and stands still: every monitor shows what it
@@ -2320,7 +2319,35 @@ What each system asks the first time:
   chose is then shown to be marked, or taken whole with **Enter**. A
   desktop that has no screenshot portal is served by the program `grim`
   where it is installed (Hyprland, Sway and other wlroots desktops);
-  where there is neither, Glaukopis says what is missing.
+  where there is neither, Glaukopis says what is missing. The packages
+  for Linux name `grim` as optional; install it yourself where it is
+  needed.
+
+### Keys of your own
+
+A new snippet, a part of the screen and the same part again are started
+by commands, so that they work whether Glaukopis is open or not. Glaukopis
+keeps nothing running to wait for a key; your system starts the command
+when you press the key you give it.
+
+- **Windows**: the installer puts **New snippet**, **A part of the
+  screen** and **The same part again** in the folder Glaukopis of the Start
+  menu, under **Ctrl+Alt+F7**, **Ctrl+Alt+F8** and **Ctrl+Alt+F9**. To
+  change a key, open the shortcut's **Properties** (the right button on it,
+  **More**, **Open file location**) and press the new key in **Shortcut
+  key**.
+- **macOS**: in the app **Shortcuts**, make a new shortcut with the action
+  **Run Shell Script**, and write the command in it, for instance
+  `open -n -a Glaukopis --args --cut`. Under **Details** of the shortcut,
+  **Add Keyboard Shortcut**, and press the key.
+- **GNOME**: **Settings**, **Keyboard**, **View and Customize Shortcuts**,
+  **Custom Shortcuts**, and **+**: a name, the command (`glaukopis --cut`,
+  `glaukopis --cut-again`, `glaukopis --snippet`) and the key.
+- **KDE Plasma**: **System Settings**, **Keyboard**, **Shortcuts**, **Add
+  New**, **Command or Script**: the command, then the key.
+- **Any other desktop** has its own place for keys that run a command (on
+  Hyprland, for instance, a line `bind = SUPER SHIFT, S, exec, glaukopis
+  --cut` in its settings).
 
 ### From other programs
 
