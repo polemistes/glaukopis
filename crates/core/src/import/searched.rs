@@ -566,11 +566,12 @@ mod tests {
 
     // The trial of how a first page is made a search (record 0156). Run with
     //     GLAUKOPIS_TRIAL_PDFS=<a folder of PDFs> cargo test -p glaukopis-core trial_of_real_files -- --ignored --nocapture
+    // and, for some of them, GLAUKOPIS_TRIAL_ONLY=<parts of their names, by commas>.
     // Each file's number is looked up for what it is; then the number is
-    // taken out of what was read, and the file searched for by its words.
+    // taken out of what was read, and the file searched for by its words,
+    // each asking said with what it found.
 
     /// What was read of a file, without the numbers printed in it.
-    #[cfg(test)]
     fn without_numbers(facts: &PdfFacts) -> PdfFacts {
         let numbered = |w: &str| {
             let l = w.to_lowercase();
@@ -596,6 +597,10 @@ mod tests {
         let (mut found, mut wrong, mut none, mut unknown) = (0, 0, 0, 0);
         for path in paths.iter().filter(|p| p.extension().is_some_and(|e| e == "pdf")) {
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            let only = std::env::var("GLAUKOPIS_TRIAL_ONLY").ok();
+            if only.as_deref().is_some_and(|o| !o.split(',').any(|n| name.contains(n))) {
+                continue;
+            }
             let Ok(facts) = super::super::pdf::identify(path) else { continue };
             let truth = if let Some(doi) = &facts.doi {
                 lookup::lookup(&client, &Query::Doi(doi.clone()), Scope::Any).ok()
@@ -607,10 +612,6 @@ mod tests {
             let truth = truth.and_then(|o| o.hits.into_iter().next());
             let bare = without_numbers(&facts);
             let named = super::super::pdf::from_name(path.file_stem().unwrap().to_str().unwrap());
-            let only_none = std::env::var("GLAUKOPIS_TRIAL_ONLY").ok();
-            if only_none.as_deref().is_some_and(|o| !o.split(',').any(|n| name.contains(n))) {
-                continue;
-            }
             let truth_doi = truth.as_ref().and_then(|t| t.draft.get("doi").map(str::to_owned));
             let mut ask = |asking: &Asking| {
                 let outcome = match asking {
@@ -631,18 +632,6 @@ mod tests {
                             .map(|h| h.draft.get("title").unwrap_or("").chars().take(60).collect::<String>())
                             .collect::<Vec<_>>()
                     );
-                    if let Some(at) = at {
-                        println!("  PAGE {:?}", bare.first_page.chars().take(400).collect::<String>());
-                        println!(
-                            "  TRUTH HIT {:?} {:?}",
-                            o.hits[at].draft.get("title"),
-                            o.hits[at]
-                                .draft
-                                .names
-                                .get("author")
-                                .map(|a| a.iter().map(|p| p.family.clone()).collect::<Vec<_>>())
-                        );
-                    }
                 }
                 outcome
             };
