@@ -17,6 +17,8 @@ pub mod notes;
 pub mod pdf;
 /// What the files of the library may be: the finding-out of the going-through.
 pub mod proposals;
+/// A PDF searched for in words at the services, where no number in it answered (record 0156).
+pub mod searched;
 pub mod tables;
 pub mod zotero;
 
@@ -86,6 +88,11 @@ pub enum ReasonWord {
     Name,
     FirstPage,
     Folder,
+    /// Found by the services, searched by the file's own words, and borne
+    /// out by the file (record 0156).
+    Searched,
+    /// Found by the services, searched by the words the writer typed.
+    Words,
 }
 
 impl From<Certainty> for CertaintyWord {

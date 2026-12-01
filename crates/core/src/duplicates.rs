@@ -377,33 +377,97 @@ const FIRST_PAGE_MATCHES: usize = 5;
 /// on the page as well: what a title page or the head of an article says.
 /// Each is probable, the most alike first, at most five.
 pub fn by_first_page(prints: &[Fingerprint], page: &str) -> Vec<Match> {
-    let lines: Vec<String> = page.lines().map(fold).filter(|l| !l.is_empty()).collect();
-    let words: std::collections::HashSet<&str> = lines.iter().flat_map(|l| l.split(' ')).collect();
-    // Each line, and each two lines one after the other, as a title would be.
-    let mut titles: Vec<Fingerprint> = Vec::new();
-    for (i, line) in lines.iter().enumerate() {
-        let mut texts = vec![line.clone()];
-        if let Some(next) = lines.get(i + 1) {
-            texts.push(format!("{line} {next}"));
-        }
-        for text in texts {
-            let title = without_article(&text).to_owned();
-            titles.push(Fingerprint { main_title: title.clone(), title, ..Default::default() });
-        }
-    }
+    let page = Page::of(page, 2);
     let mut out: Vec<(f64, Match)> = Vec::new();
     for (index, print) in prints.iter().enumerate() {
         let Some(family) = print.families.first() else { continue };
-        if print.title.is_empty() || !family.split(' ').all(|w| words.contains(w)) {
+        if print.title.is_empty() || !page.names(family) {
             continue;
         }
-        let best = titles.iter().map(|t| title_similarity(print, t)).fold(0.0, f64::max);
+        let best = page.title_like(print);
         if best >= FIRST_PAGE_ALIKE {
             out.push((best, Match { index, certainty: Certainty::Probable, reasons: vec![Reason::FirstPage] }));
         }
     }
     out.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.index.cmp(&b.1.index)));
     out.into_iter().take(FIRST_PAGE_MATCHES).map(|(_, m)| m).collect()
+}
+
+/// A page of text as titles are looked for in it: each line, and each run
+/// of lines one after the other up to `span`, as a title would be; and the
+/// words that stand on it.
+struct Page {
+    titles: Vec<Fingerprint>,
+    words: std::collections::HashSet<String>,
+}
+
+impl Page {
+    fn of(page: &str, span: usize) -> Page {
+        let lines: Vec<String> = page.lines().map(fold).filter(|l| !l.is_empty()).collect();
+        let words = lines.iter().flat_map(|l| l.split(' ')).map(str::to_owned).collect();
+        let mut titles: Vec<Fingerprint> = Vec::new();
+        for i in 0..lines.len() {
+            for end in i + 1..=(i + span).min(lines.len()) {
+                let title = without_article(&lines[i..end].join(" ")).to_owned();
+                titles.push(Fingerprint { main_title: title.clone(), title, ..Default::default() });
+            }
+        }
+        Page { titles, words }
+    }
+
+    /// Whether every word of a family name, folded, stands on the page.
+    fn names(&self, family: &str) -> bool {
+        !family.is_empty() && family.split(' ').all(|w| self.words.contains(w))
+    }
+
+    /// How alike the title of a work is to the line or lines of the page most like it.
+    fn title_like(&self, print: &Fingerprint) -> f64 {
+        self.titles.iter().map(|t| title_similarity(print, t)).fold(0.0, f64::max)
+    }
+}
+
+/// How well a page bears out a work found elsewhere, as a search of the
+/// services found it (record 0156): its title stands on the page, in a line
+/// or in up to three lines one after the other, as alike as a title on a
+/// first page must be, and the family name of one of its people stands
+/// there too. The likeness of the title where it does, else none.
+pub fn on_page(print: &Fingerprint, page: &str) -> Option<f64> {
+    if print.title.is_empty() || page.trim().is_empty() {
+        return None;
+    }
+    let page = Page::of(page, 3);
+    if !print.families.iter().any(|f| page.names(f)) {
+        return None;
+    }
+    Some(page.title_like(print)).filter(|&best| best >= FIRST_PAGE_ALIKE)
+}
+
+/// Whether the family name of one of the people of a work stands on a page.
+pub fn named_on_page(print: &Fingerprint, page: &str) -> bool {
+    let page = Page::of(page, 1);
+    print.families.iter().any(|f| page.names(f))
+}
+
+/// How alike the titles of two works are, allowing for one of them lacking
+/// its subtitle: what a title must come to, at least, to be taken for the
+/// other is [`TITLES_ALIKE`].
+pub fn titles_alike(a: &Fingerprint, b: &Fingerprint) -> f64 {
+    title_similarity(a, b)
+}
+
+/// How alike two titles must be to be taken for one: as a title on a first page.
+pub const TITLES_ALIKE: f64 = FIRST_PAGE_ALIKE;
+
+impl Fingerprint {
+    /// The family names of its people, folded, as they are compared.
+    pub fn families(&self) -> &[String] {
+        &self.families
+    }
+
+    /// Whether it says a title.
+    pub fn has_title(&self) -> bool {
+        !self.title.is_empty()
+    }
 }
 
 /// Groups of entries that match one another, for "Find duplicates".
