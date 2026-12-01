@@ -1651,8 +1651,14 @@ the message after says how much smaller the file is, with **Show**. Only the
 images are made anew: the text, the words laid under a scan, links,
 bookmarks and the numbers of the pages stay as they were. An image that
 would not be smaller is left as it was, and the message says how many were
-left; so are images with a mask, those in JPEG 2000 or in the fax formats,
-and those in unusual colours. A PDF that is locked cannot be made smaller.
+left; so are images with a mask and those in unusual colours. A PDF that is
+locked cannot be made smaller.
+
+Scans in JBIG2, in the fax formats and in JPEG 2000 are made smaller too. A
+page that is black and white already stays black and white, whatever
+**Colour** says, and black and white is kept as fax. A page of JBIG2, the
+smallest there is for black and white, is left as it is at its own
+resolution, and made smaller at **300** or **200**.
 
 **Pages to Snippets…**, of a PDF, makes a stack in Snippets of its pages, a
 snippet to each (see *The pages of a PDF*, under *Snippets*).

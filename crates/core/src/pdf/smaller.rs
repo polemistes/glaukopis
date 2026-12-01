@@ -843,8 +843,10 @@ pub(crate) fn task(input: &Path) -> std::result::Result<Vec<u8>, String> {
     serde_json::to_vec(&done).map_err(|e| e.to_string())
 }
 
-/// How long the work on a file of `bytes` may take: a minute, and four
-/// seconds for each megabyte, which is many times what an image takes.
+/// How long the work on a file of `bytes` may take: a minute, and some
+/// seconds for each megabyte, many times what an image takes. A megabyte of
+/// JBIG2 is some eight pages of 600 dots to the inch, each decoded, made
+/// fewer and written as fax: eight seconds to it, for making.
 fn time_for(bytes: u64, per_megabyte: u64) -> Duration {
     Duration::from_secs(60 + (bytes >> 20).saturating_mul(per_megabyte))
 }
@@ -932,7 +934,7 @@ pub fn make(
         language: crate::i18n::language().to_owned(),
         task: Asked::Make { out: out.clone() },
     };
-    match in_child(job, bytes, time_for(bytes, 4), place.path(), told, stop)? {
+    match in_child(job, bytes, time_for(bytes, 8), place.path(), told, stop)? {
         Done::Made(made) => {
             let file = (made.written && made.after < made.before && out.is_file()).then_some(out);
             Ok(Smaller { made, file, _place: place })
