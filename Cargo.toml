@@ -1,6 +1,9 @@
 [workspace]
 resolver = "3"
 members = ["crates/core", "crates/pdf-text", "crates/server", "src-tauri", "src-phone"]
+# The trial of how each system gives a program its screen, with a lock of
+# its own (stage 1 of docs/plans/a-part-of-the-screen-cut.md).
+exclude = ["scripts/try-screen"]
 
 [workspace.package]
 version = "0.3.0"
