@@ -182,7 +182,11 @@ try {
   await app.waitFor('[role="menu"]', 3000);
   await sleep(250);
   const ofOne = await menuItems();
-  check('the menu of one file has Find its reference… first', ofOne[0] === 'Find its reference…', ofOne.join(' | '));
+  check(
+    'the menu of one file has Find its reference… just before Assign to a reference…',
+    ofOne.indexOf('Find its reference…') >= 0 && ofOne.indexOf('Find its reference…') + 1 === ofOne.indexOf('Assign to a reference…'),
+    ofOne.join(' | '),
+  );
   await app.press('Escape');
   await app.waitGone('[role="menu"]', 3000).catch(() => {});
   // Both chosen: the scan is, and the other is added with Ctrl held, as files.mjs chooses two.

@@ -356,6 +356,7 @@
             { kind: 'separator' } as MenuItem,
           ]
         : []),
+      goingThrough,
       {
         label: t('files-assign'),
         icon: Link,
@@ -364,7 +365,6 @@
       },
       naming,
       moving,
-      goingThrough,
       exporting,
       ...removing,
     ];

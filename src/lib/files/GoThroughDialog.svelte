@@ -328,22 +328,23 @@
     {/key}
 
     <div class="proposal" class:off={d.choice !== 'this'}>
-      {#if options.length}
+      {#if options.length > 1}
+        <!-- Children stand in place of the work: given only where there are several to choose among. -->
         <ProposedWork proposed={options[at]} searched={p.searched}>
-          {#if options.length > 1}
-            <select
-              class="matches"
-              value={String(at)}
-              aria-label={t('files-going-which')}
-              onchange={(e) =>
-                decide(p.hash, { ...d, choice: 'this', match: Number(e.currentTarget.value) })}
-            >
-              {#each options as o, i (i)}
-                <option value={String(i)}>{proposedWords(o)}</option>
-              {/each}
-            </select>
-          {/if}
+          <select
+            class="matches"
+            value={String(at)}
+            aria-label={t('files-going-which')}
+            onchange={(e) =>
+              decide(p.hash, { ...d, choice: 'this', match: Number(e.currentTarget.value) })}
+          >
+            {#each options as o, i (i)}
+              <option value={String(i)}>{proposedWords(o)}</option>
+            {/each}
+          </select>
         </ProposedWork>
+      {:else if options.length}
+        <ProposedWork proposed={options[0]} searched={p.searched} />
       {:else}
         <div class="nothing">{t('files-going-nothing')}</div>
       {/if}
