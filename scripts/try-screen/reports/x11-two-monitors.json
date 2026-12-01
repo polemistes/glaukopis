@@ -15,10 +15,10 @@
     "Xinerama screen 1: 1280x1024 at 1920,0",
     "Xinerama screen 2: 3200x1080 at 0,0",
     "  window 0x200026: \"Trial window two\" class \"xmessage / Xmessage\" pid None at 2201,301 134x52",
-    "  window 0x40000c: \"Iliad.pdf - Okular\" class \"xterm / XTerm\" pid Some(3185593) at 101,101 484x316",
-    "Windows told: 2 shown, 2 with a title, from XQueryTree of the root (no _NET_CLIENT_LIST_STACKING: no window manager keeps it), front first, in 0.4 ms",
-    "Picture: 3200x1080 at 32 bits a pixel, read in 6.1 ms (XGetImage, ZPixmap). The pointer is not in it: X draws it apart from the windows.",
-    "Kept as /home/proteus/koding/glaukopis/.claude/worktrees/agent-ab5f850685fba2cc8/.try-run/x11-two-monitors/shot.png"
+    "  window 0x40000c: \"Iliad.pdf - Okular\" class \"xterm / XTerm\" pid Some(3185845) at 101,101 484x316",
+    "Windows told: 2 shown, 2 with a title, from XQueryTree of the root (no _NET_CLIENT_LIST_STACKING: no window manager keeps it), front first, in 0.3 ms",
+    "Picture: 3200x1080 at 32 bits a pixel, read in 6.4 ms (XGetImage, ZPixmap). The pointer is not in it: X draws it apart from the windows.",
+    "Kept as shot.png"
   ],
   "monitors": [
     {
@@ -85,7 +85,7 @@
     "depth": 24,
     "height": 1080,
     "pointer_drawn": false,
-    "read_ms": 6.1,
+    "read_ms": 6.4,
     "width": 3200
   },
   "pointer": {
@@ -96,9 +96,9 @@
     "height": 1080,
     "width": 3200
   },
-  "total_ms": 251.0,
+  "total_ms": 253.0,
   "way": "x11",
-  "when_unix": 1796133365,
+  "when_unix": 1796133395,
   "windows": {
     "from": "XQueryTree of the root (no _NET_CLIENT_LIST_STACKING: no window manager keeps it)",
     "list": [
@@ -116,7 +116,7 @@
         "class": "xterm / XTerm",
         "height": 316,
         "id": 4194316,
-        "pid": 3185593,
+        "pid": 3185845,
         "title": "Iliad.pdf - Okular",
         "width": 484,
         "x": 101,
