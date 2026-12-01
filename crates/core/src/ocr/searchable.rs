@@ -363,7 +363,7 @@ pub(crate) fn decoded_contents(doc: &Document, page: &Dictionary) -> Option<Vec<
 /// The operator a picture within the content stands in for while the rest
 /// is read, numbered in letters, since the library reads only letters in an
 /// operator's name: the picture is put back where it stood, to the byte.
-const INLINE: &str = "GlaukopisInline";
+pub(crate) const INLINE: &str = "GlaukopisInline";
 
 /// A number in letters, `a` for nought: `a`, `b`, … `z`, `ba`, ….
 fn in_letters(mut n: usize) -> String {
@@ -379,7 +379,7 @@ fn in_letters(mut n: usize) -> String {
     String::from_utf8(out).expect("letters")
 }
 
-fn from_letters(s: &str) -> Option<usize> {
+pub(crate) fn from_letters(s: &str) -> Option<usize> {
     if s.is_empty() {
         return None;
     }

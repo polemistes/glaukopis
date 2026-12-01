@@ -16,6 +16,7 @@
   import X from '@lucide/svelte/icons/x';
   import { outwardItems } from '$lib/files/outward';
   import { smallerItems } from '$lib/files/smaller.svelte';
+  import { copyWithoutItems } from '$lib/files/copy-without.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { fileLabel, files, KIND_ICONS } from '$lib/files/store.svelte';
   import { t } from '$lib/i18n';
@@ -126,6 +127,7 @@
         },
         ...outwardItems([{ hash: tab.file, extension: fileEnding(record?.name ?? '') }]),
         ...smallerItems(record ? [{ hash: tab.file, extension: fileEnding(record.name) }] : []),
+        ...copyWithoutItems(record ? [{ hash: tab.file, extension: fileEnding(record.name) }] : []),
         ...pagesItems(record ? [{ hash: tab.file, extension: fileEnding(record.name) }] : []),
       ],
       { side: 'bottom', align: 'start' },

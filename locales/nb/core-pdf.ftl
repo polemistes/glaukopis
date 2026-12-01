@@ -19,3 +19,13 @@ core-pdf-pages-time = Å gjøre sidene i «{ $file }» til bilder tok lengre tid
 core-pdf-pages-memory = Å gjøre sidene i «{ $file }» til bilder tok mer minne enn den får, og ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
 core-pdf-pages-failed = Sidene i «{ $file }» kunne ikke gjøres til bilder: { $message }
 core-pdf-pages-not-started = Sidene i «{ $file }» kunne ikke gjøres til bilder, fordi ingen prosess kunne startes for å gjøre det: { $message }
+
+# Det en PDF har i seg, og en kopi av den uten det som velges (vedtak 0157).
+core-pdf-copy-word = kopi
+core-pdf-copy-unreadable = PDF-en kunne ikke leses: { $message }
+core-pdf-copy-stopped = Å lage kopien ble stoppet.
+core-pdf-copy-locked = PDF-en er låst, og kan ikke leses.
+core-pdf-copy-time = Å lese «{ $file }» tok lengre tid enn den får, og ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
+core-pdf-copy-memory = Å lese «{ $file }» tok mer minne enn den får, og ble stoppet. Filen kan være skadet, eller laget slik at den ikke kan leses.
+core-pdf-copy-failed = «{ $file }» kunne ikke leses: { $message }
+core-pdf-copy-not-started = «{ $file }» kunne ikke leses, fordi ingen prosess kunne startes for å gjøre det: { $message }

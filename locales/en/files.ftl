@@ -537,3 +537,79 @@ files-proposed-words = A new reference · from { $source }, by the words searche
 files-proposed-sent = Searched for: { $words }
 files-going-search-titles = Search by title where no number is found
 files-going-searching = Searching by title…
+## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
+
+# In the menu of a PDF, beside Make smaller…; a window follows that lists what the file holds besides its pages.
+files-make-copy-without = Make a copy without…
+files-without-title = A copy of “{ $name }” without…
+# Under the title of the window.
+files-without-beside = A new file is made beside it.
+files-without-reading = Reading…
+files-without-nothing = It holds nothing that can be taken out.
+# The kinds of things a PDF holds besides its pages, each with a box.
+files-without-kind-comments = Comments and markings
+files-without-kind-repeated = Pictures repeated on the pages
+files-without-kind-links = Links
+files-without-kind-bookmarks = Bookmarks
+files-without-kind-attached = Attached files
+files-without-kind-forms = Forms
+files-without-kind-scripts = Scripts
+files-without-kind-thumbnails = Thumbnails
+files-without-kind-about = What the file says of itself
+files-without-kind-programs = What programs left for themselves
+files-without-kind-unseen = The words under a scan
+# How many of each kind there are.
+files-without-count-comments = { $count ->
+    [one] 1 comment
+   *[other] { $count } comments
+}
+files-without-count-links = { $count ->
+    [one] 1 link
+   *[other] { $count } links
+}
+files-without-count-bookmarks = { $count ->
+    [one] 1 bookmark
+   *[other] { $count } bookmarks
+}
+files-without-count-attached = { $count ->
+    [one] 1 file
+   *[other] { $count } files
+}
+files-without-count-forms = { $count ->
+    [one] 1 field
+   *[other] { $count } fields
+}
+files-without-count-scripts = { $count ->
+    [one] 1 script
+   *[other] { $count } scripts
+}
+files-without-count-thumbnails = { $count ->
+    [one] on 1 page
+   *[other] on { $count } pages
+}
+files-without-count-programs = { $count ->
+    [one] in 1 place
+   *[other] in { $count } places
+}
+files-without-count-unseen = { $count ->
+    [one] on 1 page
+   *[other] on { $count } pages
+}
+# Of a picture repeated: on how many pages it is drawn.
+files-without-on-pages = { $count ->
+    [one] on 1 page
+   *[other] on { $count } pages
+}
+# What stands for a picture repeated: its size in pixels.
+files-without-picture-alt = A picture of { $width } × { $height }
+files-without-signed = The PDF is signed; the copy is not.
+files-without-filled = What was filled in goes with the form.
+# What the copy comes to: the size now, and the size after.
+files-without-comes-to = About { $before } → { $after }
+files-without-go = Make the copy
+# In the line at the foot of the window, while it is made.
+files-without-working = Making a copy of “{ $name }”…
+files-without-progress = Making a copy of “{ $name }”, page { $done } of { $count }
+# The message when it is made: the size before, and the size after.
+files-without-made = Made a copy: { $before } → { $after }
+files-without-failed = No copy of “{ $name }” could be made

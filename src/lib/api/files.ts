@@ -434,6 +434,82 @@ export const filePdfSmallerEstimate = (hash: string, settings: SmallerSettings, 
  */
 export const filePdfSmaller = (hash: string, settings: SmallerSettings, ticket?: string) =>
   call<MadeSmaller>('file_pdf_smaller', { hash, settings, ticket });
+
+/** A kind of thing a PDF holds besides its pages, in the order they are listed (record 0157). */
+export type PdfKind =
+  | 'comments'
+  | 'repeated'
+  | 'links'
+  | 'bookmarks'
+  | 'attached'
+  | 'forms'
+  | 'scripts'
+  | 'thumbnails'
+  | 'about'
+  | 'programs'
+  | 'unseen';
+
+/** One kind a PDF holds: how many, and how many bytes they come to, about. */
+export interface PdfHeld {
+  kind: PdfKind;
+  count: number;
+  bytes: number;
+  /** Whether it is ticked when the window opens. */
+  ticked: boolean;
+}
+
+/** A picture drawn on many pages of a PDF, not covering them. */
+export interface PdfRepeated {
+  /** What it is chosen by. */
+  key: string;
+  /** On how many pages it is drawn. */
+  pages: number;
+  width: number;
+  height: number;
+  bytes: number;
+  /** The picture, small, a PNG in base64; none where it cannot be read. */
+  picture: string | null;
+}
+
+/** What a PDF holds besides its pages. */
+export interface PdfHolds {
+  before: number;
+  pages: number;
+  /** The kinds it holds; none it does not hold. */
+  kinds: PdfHeld[];
+  repeated: PdfRepeated[];
+  /** What the copy is smaller by whatever is chosen, about. */
+  always: number;
+  /** Whether it is signed, which the copy is not. */
+  signed: boolean;
+  /** Whether its form was filled in. */
+  filled: boolean;
+}
+
+/** What a copy of a PDF is made without: kinds, and the pictures repeated by their keys. */
+export interface PdfChosen {
+  kinds: PdfKind[];
+  pictures: string[];
+}
+
+/** What came of making a copy of a PDF without what was chosen. */
+export interface CopiedWithout {
+  /** The copy, beside the first. */
+  file: FileView;
+  before: number;
+  after: number;
+}
+
+/** What the PDF of the library with this hash holds besides its pages. Stopped by `ocrStop` with the ticket. */
+export const filePdfHolds = (hash: string, ticket?: string) =>
+  call<PdfHolds>('file_pdf_holds', { hash, ticket });
+/**
+ * Makes a copy of the PDF of the library with this hash without what is chosen, and keeps it as a
+ * new file beside it, given to the same references. Tells how far it has come by `onProgress` with
+ * the ticket, and is stopped by `ocrStop`.
+ */
+export const filePdfCopyWithout = (hash: string, chosen: PdfChosen, ticket?: string) =>
+  call<CopiedWithout>('file_pdf_copy_without', { hash, chosen, ticket });
 /** Takes in an image the page holds, pasted or dropped, into `folder` or the folder Images. `content` in base64. */
 export const filesAddImage = (name: string, content: string, folder: string | null = null) =>
   call<FileView>('files_add_image', { name, content, folder });

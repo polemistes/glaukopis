@@ -1618,7 +1618,7 @@ from it**. Each is a link. Below are what can be done with a file of its kind:
 
 | Kind | What can be done |
 | --- | --- |
-| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Make smaller…**; **Pages to Snippets…**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
+| PDF | **Read**; **Add to a project's tabs…**; **Open in another program**; **Make smaller…**; **Make a copy without…**; **Pages to Snippets…**; **Copy**; **Print…**; **Make searchable…**; **Import the text as a map…** |
 | Image | **Read**; **Add to a project's tabs…**; **Open in another program**; **Copy**; **Print…**; **Read the text…**, to copy or make an element of; **Without its details** |
 | Document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text) | **Open in another program**; **Copy**; **Bring in as elements…** |
 | Anything else | **Open in another program**, the one your system has for it; **Copy** |
@@ -1653,6 +1653,41 @@ bookmarks and the numbers of the pages stay as they were. An image that
 would not be smaller is left as it was, and the message says how many were
 left; so are images with a mask, those in JPEG 2000 or in the fax formats,
 and those in unusual colours. A PDF that is locked cannot be made smaller.
+
+**Make a copy without…**, of a PDF, makes a copy of it without what you
+choose of what it holds besides its pages: to send it to someone without
+your comments, say, or to keep only what is needed. The window lists what the
+file holds, each with how many and how large, and a box: **Comments and
+markings** (notes, highlights, lines, drawings by hand, stamps, with their
+pop-ups), **Pictures repeated on the pages**, **Links**, **Bookmarks**,
+**Attached files**, **Forms** (their fields and what is written in them),
+**Scripts** (and what the file does when it is opened), **Thumbnails**,
+**What the file says of itself** (its title, author and the like, as the file
+keeps them), **What programs left for themselves**, and **The words under a
+scan** (the text laid unseen under the pictures of the pages, which makes a
+scan searchable). What the file does not hold is not listed. Only what cannot
+be seen and nobody reads is ticked when the window opens: scripts,
+thumbnails, and what programs left.
+
+A picture repeated is one drawn small on many pages, as a mark of the place a
+scan was made at, or a logo: it is shown as it is, with on how many pages,
+and has a box of its own. Glaukopis does not know whether it belongs to the
+book, and takes out only what you tick. A stamp that is part of the scanned
+page itself is no picture of its own, and cannot be found or taken out.
+
+At the foot the window says what the copy comes to, about. Whatever you
+choose, what nothing in the file refers to goes, what it holds twice is kept
+once, and what it keeps unpacked is packed. The text you see, the fonts, the
+numbers of the pages, what a screen reader reads, and the pages themselves
+are never touched. Where it holds, the window says that a signed PDF is not
+signed in the copy, and that what was filled in goes with the form. A PDF
+that is locked cannot be read. **Make the copy** makes a new file beside the
+PDF, *scan (copy).pdf*, in its folder and given to the same references; the
+PDF itself is not changed. How far it has come is said at the foot of the
+window, with **Stop**, and the message after has **Show**, which goes to the
+copy; from there **Copy** and **Show in the file manager** send it on. Your
+own bookmarks and places in a file are kept by Glaukopis, not in the file, and
+are not what this takes out.
 
 **Pages to Snippets…**, of a PDF, makes a stack in Snippets of its pages, a
 snippet to each (see *The pages of a PDF*, under *Snippets*).
@@ -1789,7 +1824,7 @@ an image snippet and the files a snippet holds, a picture in a text, the
 pictures of a project, and the file shown in a side and its tab. Where what
 was pressed has a menu of its own, as a row in Files or a snippet in the
 list, the three stand in that menu.
-Of a PDF the right button offers **Make smaller…** and **Pages to Snippets…** too.
+Of a PDF the right button offers **Make smaller…**, **Make a copy without…** and **Pages to Snippets…** too.
 
 ### Importing
 
@@ -2640,7 +2675,8 @@ the close mark of another tab comes under the pointer, and the middle button
 closes a tab too. Drag a tab to move it. Its menu closes it or the other
 tabs, opens its file **again in a new tab**, at the same place, shows the
 file **in the library**, opens it **in another program**, or, of a PDF, makes it
-smaller (**Make smaller…**, as in the library).
+smaller or a copy of it without what you choose (**Make smaller…** and **Make
+a copy without…**, as in the library).
 **Ctrl+PageDown** and **Ctrl+PageUp** go to the next tab and the one before,
 and **Ctrl+W** closes the tab shown; the view closes with its last tab. Its
 × in the top row closes the view and leaves its tabs with the project.

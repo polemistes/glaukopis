@@ -12,6 +12,7 @@
   import Paperclip from '@lucide/svelte/icons/paperclip';
   import Layers from '@lucide/svelte/icons/layers';
   import Shrink from '@lucide/svelte/icons/shrink';
+  import Eraser from '@lucide/svelte/icons/eraser';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import X from '@lucide/svelte/icons/x';
   import {
@@ -54,6 +55,7 @@
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import { filesAssign } from '$lib/api/files';
   import { smallerPdf } from '$lib/files/smaller.svelte';
+  import { copyWithout } from '$lib/files/copy-without.svelte';
   import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
   import { KIND_ICONS, bringInFile, files as filesState } from '$lib/files/store.svelte';
   import { PROJECT } from '$lib/project/model/types';
@@ -514,6 +516,14 @@
                 onclick={() => void smallerPdf.ask(file.hash)}
               >
                 <Shrink size={13} />
+              </IconButton>
+              <IconButton
+                label={t('files-make-copy-without')}
+                size="sm"
+                data-pdf-copy-without={file.name}
+                onclick={() => void copyWithout.ask(file.hash)}
+              >
+                <Eraser size={13} />
               </IconButton>
               <IconButton
                 label={t('notebook-pages-to-snippets')}

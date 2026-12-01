@@ -15,6 +15,8 @@
   import ZoteroDialog from './ZoteroDialog.svelte';
   import SmallerDialog from '$lib/files/SmallerDialog.svelte';
   import { smallerPdf } from '$lib/files/smaller.svelte';
+  import CopyWithoutDialog from '$lib/files/CopyWithoutDialog.svelte';
+  import { copyWithout } from '$lib/files/copy-without.svelte';
   import PdfPagesDialog from '$lib/notebook/PdfPagesDialog.svelte';
   import { pdfPages } from '$lib/notebook/pdf-pages.svelte';
 
@@ -95,6 +97,12 @@
 {#if smallerPdf.asking}
   {#key smallerPdf.asking.hash}
     <SmallerDialog name={smallerPdf.asking.name} />
+  {/key}
+{/if}
+
+{#if copyWithout.asking}
+  {#key copyWithout.asking.hash}
+    <CopyWithoutDialog name={copyWithout.asking.name} />
   {/key}
 {/if}
 

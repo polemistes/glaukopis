@@ -2,9 +2,12 @@
 //! from it (reading is `ocr/`). A PDF made smaller by its images is
 //! `smaller`; its pages made pictures, each a scan's own image where it is one,
 //! is `pages`; how large each image is drawn, and what each page draws, is
-//! `drawn`.
+//! `drawn`. What a file holds besides its pages is `holds`, and a copy of
+//! it without what is chosen `without`.
 
 mod drawn;
+pub mod holds;
 pub mod pages;
 pub mod smaller;
+pub mod without;
 pub(crate) mod work;

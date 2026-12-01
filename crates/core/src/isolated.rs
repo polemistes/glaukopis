@@ -657,6 +657,8 @@ fn task(name: &str) -> Option<Task> {
         crate::import::notes::ONENOTE_TASK => Some(crate::import::notes::onenote_task),
         // The images of a PDF made smaller (`pdf/smaller.rs`).
         crate::pdf::smaller::TASK => Some(crate::pdf::smaller::task),
+        // What a PDF holds, and a copy of it without what is chosen (`pdf/without.rs`).
+        crate::pdf::without::TASK => Some(crate::pdf::without::task),
         // The pages of a PDF made pictures (`pdf/pages.rs`).
         crate::pdf::pages::TASK => Some(crate::pdf::pages::task),
         // The folds and angles of many images looked for, and many images edited and split (`library/figures/batch.rs`).
