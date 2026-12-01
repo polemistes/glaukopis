@@ -26,6 +26,19 @@ describe('where one is', () => {
     expect(parseRoute('#/file/abc')).toEqual({ view: 'file', file: 'abc', page: undefined });
   });
 
+  it('names the files of a type, a row over the folders, apart from any folder', () => {
+    const place = { view: 'files' as const, type: 'picture' as const, file: 'abc' };
+    expect(formatRoute(place)).toBe('#/files?type=picture&file=abc');
+    expect(parseRoute(formatRoute(place))).toEqual({ ...place, folder: undefined });
+    // A type is one of the four, or none; and a folder is not said beside it.
+    expect(parseRoute('#/files?type=kind&folder=f1')).toEqual({
+      view: 'files',
+      folder: 'f1',
+      file: undefined,
+    });
+    expect(formatRoute({ view: 'files', type: 'pdf', folder: 'f1' })).toBe('#/files?type=pdf');
+  });
+
   it('reads a place with a stray % as it is written, and does not throw', () => {
     expect(parseRoute('#/project/a%E0%A4%A/b%')).toEqual({
       view: 'project',

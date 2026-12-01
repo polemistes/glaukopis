@@ -224,7 +224,7 @@ library-filters-on = { $count ->
     [one] Filter: { $count } on
    *[other] Filter: { $count } on
 }
-library-filter-kind = Kind
+library-filter-kind = Type
 library-filter-publisher = Publisher
 library-filter-publisher-hint = Part of the name
 library-filter-any-publisher = Any publisher

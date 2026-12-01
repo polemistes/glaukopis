@@ -1,7 +1,8 @@
 // Images that were kept apart, in the store of pictures and before that by
 // each project, are taken into the library's files when the application
-// starts (ADR 0070): in a folder Images, with what they show, without the
-// captions and notes once kept with them; the old store set aside.
+// starts (ADR 0070): at the top of the files, in no folder (record 0162),
+// with what they show, without the captions and notes once kept with them;
+// the old store set aside.
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -66,9 +67,8 @@ try {
   // ---- on disk ----
   const record = JSON.parse(readFileSync(join(data, 'library', 'files.json'), 'utf8'));
   const byHash = Object.fromEntries(record.files.map((f) => [f.hash, f]));
-  const images = record.folders.find((f) => f.name === 'Images');
-  check('the folder Images is made at the top', !!images && !images.parent, JSON.stringify(record.folders));
-  check('the images of the store and of the project are files of the library', [owlHash, squareHash, drawingHash].every((h) => byHash[h]?.folder === images?.id), Object.keys(byHash).length);
+  check('no folder is made for them', !record.folders?.length, JSON.stringify(record.folders));
+  check('the images of the store and of the project are files of the library, at the top', [owlHash, squareHash, drawingHash].every((h) => byHash[h] && !byHash[h].folder), Object.keys(byHash).length);
   const owlFile = byHash[owlHash] ?? {};
   check('each keeps its name and when it was taken in', owlFile.name === 'The owl.png' && owlFile.added === '2026-10-01T10:00:00Z', JSON.stringify(owlFile));
   check('and what it shows, and how large it is', owlFile.alt === 'An owl, drawn in ink' && owlFile.width > 0 && owlFile.height > 0);
@@ -86,10 +86,11 @@ try {
   await app.go('#/pictures');
   await app.waitFor('[data-file-list]', 8000);
   check('the way to the images leads to the files', await app.exists('[data-file-list]'));
-  await app.go(`#/files?folder=${images.id}`);
+  // Found under Images, the row of their type over the folders.
+  await app.click('[data-file-folders] [data-file-type="picture"]');
   await sleep(600);
   const names = await app.exec(`return Array.from(document.querySelectorAll('[data-file-list] [data-hash] .name')).map((r) => r.textContent.trim())`);
-  check('the files of Images are listed', ['The owl.png', 'Square.svg'].every((n) => names.some((r) => r.includes(n))), names.join(' | '));
+  check('they are listed under Images, the row of their type', ['The owl.png', 'Square.svg'].every((n) => names.some((r) => r.includes(n))), names.join(' | '));
   await app.screenshot('taken-in-images');
 
   // ---- again: nothing more ----

@@ -58,6 +58,8 @@ References and files are sorted already, each by more than was asked. *Proposed*
 
 ## Stage 3 — the pane of a file in order
 
+*Built 2026-12-01: record 0161, which says what was found where this stage left it to be found (the system's chooser does not say what was chosen, so a program is named where it was chosen as a file; `FileReader` stands on the side as it is; *Used in* from the tabs each project kept).*
+
 *The owner's word*, for images and "the same changes for pdfs": the order *file name, thumbnail, Description, the tools, Used in, References, File details*; *Description* for *What it shows, in words*, its heading as the others; *View* or *Show* for *Read*; the file shown on the side of the details, not of the list; *Read the text* the same as a PDF's *Import the text as a map…*, working the same way; *Remove*, *Move* and *Rename* among the tools, and rename by two presses on the name at the top; no line saying the folder; *File details* for *About the file*, with *File type*, *File size*, *Resolution*, and no name; the tools "lined up or put into a menu or at least presented more orderly than now"; a program chosen to open a file in.
 
 *Proposed*:
@@ -73,6 +75,8 @@ References and files are sorted already, each by more than was asked. *Proposed*
 The words in English and Bokmål; the guide's part on files; `FilePane.test.ts`; `e2e/files.mjs`, `file-reference.mjs`, `languages.mjs`.
 
 ## Stage 4 — the types of files over the folders, and the files of Snippets
+
+*Built 2026-12-01: record 0162, which says what was found where this stage left it to be found (*Remove* refused for a file Snippets holds alone; such files left out of the count of files of no reference).*
 
 *The owner's word*: "for images, I now have a folder called Bilder and one called Images. Perhaps we should mandate a distinction between file types, so all images are shown in the Images folder, called whatever Images is in the ui's language? And the same for pdfs, and perhaps a other for everything else, or should other file types get the same treatment? Please advice me on this."
 

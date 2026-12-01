@@ -59,7 +59,7 @@ files-take-in-failed = Filene kunne ikke tas inn
 ## Tomt, søkt og filtrert.
 
 files-empty = Ingen filer ennå
-files-empty-text = Legg til filer eller en mappe, eller slipp dem her. Alle slags filer tas vare på, i bibliotekets eget lager, og en mappe beholder mappene i den.
+files-empty-text = Legg til filer eller en mappe, eller slipp dem her. Alle typer filer tas vare på, i bibliotekets eget lager, og en mappe beholder mappene i den.
 files-folder-empty = Ingenting i denne mappen
 files-folder-empty-text = Slipp filer her, eller dra dem hit fra en annen mappe.
 files-search = Søk i filene
@@ -73,14 +73,19 @@ files-filters-on = { $count ->
     [one] Filtrer: ett er på
    *[other] Filtrer: { $count } er på
 }
-files-filter-kind = Slag
-files-filter-all = Alle slag
+files-filter-kind = Type
+files-filter-all = Alle typer
 files-filter-pdf = PDF-er
 files-filter-picture = Bilder
 files-filter-document = Dokumenter
 files-filter-other = Andre filer
 files-filter-unassigned = Bare dem uten referanse
 files-filter-search-all = Søk i alle mapper
+files-filter-snippets = Filer fra Snutter
+files-filter-snippets-shown = Vist
+files-filter-snippets-out = Utelatt
+files-filter-snippets-only = Bare disse
+files-type-empty = Ingen filer av denne typen
 files-filter-clear = Fjern filtrene
 files-sort = Sorter
 files-sort-name = Etter navn
@@ -189,6 +194,12 @@ files-remove-many-message = Filene slettes fra bibliotekets lager.
 files-remove-many-assigned = { $count ->
     [one] Én av dem hører til en referanse, som mister den. De slettes fra bibliotekets lager.
    *[other] { $count } av dem hører til referanser, som mister dem. De slettes fra bibliotekets lager.
+}
+files-remove-held = Snutter har «{ $name }»: den forsvinner når ingen snutt har den
+files-remove-held-also = Snutter har den også: den blir der, øverst blant filene, til ingen snutt har den.
+files-remove-held-passed = { $count ->
+    [one] Én av dem har bare Snutter, og den blir til ingen snutt har den.
+   *[other] { $count } av dem har bare Snutter, og de blir til ingen snutt har dem.
 }
 files-remove-failed = Filen kunne ikke fjernes
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.

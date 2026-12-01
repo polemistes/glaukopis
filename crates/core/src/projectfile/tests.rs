@@ -193,8 +193,8 @@ fn pictures_are_taken_in_by_their_hash() {
     let (added, path) = here.image(&svg.hash).unwrap();
     assert_eq!((added.name.as_str(), added.alt.as_str()), ("circle.svg", "A red circle"));
     assert_eq!(std::fs::read(path).unwrap(), SVG.as_bytes());
-    let folder = here.lock().unwrap().file_view(&svg.hash).unwrap().folder.unwrap();
-    assert_eq!(here.lock().unwrap().files.folder(&folder).unwrap().name, "Images");
+    // At the top of the files: Glaukopis makes no folder (record 0162).
+    assert_eq!(here.lock().unwrap().file_view(&svg.hash).unwrap().folder, None);
     assert!(here.image(&wrong).is_none());
     assert_eq!(hash_bytes(&PNG), png.hash);
 

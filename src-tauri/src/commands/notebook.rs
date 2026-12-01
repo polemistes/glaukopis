@@ -1057,10 +1057,11 @@ pub(crate) mod tests {
         assert_eq!(thing.files[0].facts.taken.as_deref(), Some("2026-11-15T14:03:22"));
         assert!(thing.files[1].shown.is_none() && thing.files[1].facts.taken.is_none());
         assert!(thing.files.iter().all(|f| f.facts.time.is_none() && f.facts.place.is_none()));
-        // Held by the notebook alone: in the store, and in none of the library's lists.
+        // Held by Snippets alone: in the store, shown in the list of files as Snippets' alone (record 0162), none of the library's own.
         for hash in &hashes {
             assert!(state.library().file_view(hash).is_some());
-            assert!(state.library().file_views().iter().all(|f| f.hash != *hash), "{hash} is in the library's list");
+            let held = state.library().file_views().into_iter().find(|f| f.hash == *hash).map(|f| f.snippets);
+            assert_eq!(held, Some(Some(glaukopis_core::library::files::Held::Only)), "{hash}");
         }
         assert!(state.inbox.ids().is_empty(), "taken, and gone from the inbox");
     }

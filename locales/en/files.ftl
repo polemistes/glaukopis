@@ -20,7 +20,7 @@ files-selected = { $count ->
    *[other] { $count } files selected
 }
 
-## The kinds of files.
+## The types of files (a type, never a kind: kind is an element's, a paragraph's and a run of words').
 
 files-kind = File type
 files-kind-pdf = PDF
@@ -59,7 +59,7 @@ files-take-in-failed = The files could not be taken in
 ## Empty, searched and filtered.
 
 files-empty = No files yet
-files-empty-text = Add files or a folder, or drop them here. Every kind of file is kept, in the library’s own store, and a folder keeps the folders in it.
+files-empty-text = Add files or a folder, or drop them here. Every type of file is kept, in the library’s own store, and a folder keeps the folders in it.
 files-folder-empty = Nothing in this folder
 files-folder-empty-text = Drop files here, or drag them here from another folder.
 files-search = Search the files
@@ -73,14 +73,21 @@ files-filters-on = { $count ->
     [one] Filter: one is on
    *[other] Filter: { $count } are on
 }
-files-filter-kind = Kind
-files-filter-all = All kinds
+files-filter-kind = Type
+files-filter-all = All types
 files-filter-pdf = PDFs
 files-filter-picture = Images
 files-filter-document = Documents
 files-filter-other = Other files
 files-filter-unassigned = Unassigned only
 files-filter-search-all = Search in all folders
+# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
+files-filter-snippets = Files of Snippets
+files-filter-snippets-shown = Shown
+files-filter-snippets-out = Left out
+files-filter-snippets-only = Only these
+# A row of a type over the folders, with no file of it.
+files-type-empty = No files of this type
 files-filter-clear = Clear the filters
 files-sort = Sort
 files-sort-name = By name
@@ -195,6 +202,13 @@ files-remove-many-assigned = { $count ->
    *[other] { $count } of them belong to references, which lose them. They are deleted from the library’s store.
 }
 files-remove-failed = The file could not be removed
+# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
+files-remove-held = Snippets holds “{ $name }”: it leaves when no snippet holds it
+files-remove-held-also = Snippets holds it too: it stays there, at the top of the files, until no snippet holds it.
+files-remove-held-passed = { $count ->
+    [one] One of them is held by Snippets alone, and stays until no snippet holds it.
+   *[other] { $count } of them are held by Snippets alone, and stay until no snippet holds them.
+}
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = { $count ->
     [one] One folder is left empty by it.
@@ -427,7 +441,7 @@ files-size-small = Small
 files-size-medium = Medium
 files-size-large = Large
 files-include-subfolders = Include subfolders
-files-sort-kind = By kind
+files-sort-kind = By type
 # Where a file is used, where it belongs to no reference: as a figure.
 files-column-used = Used in
 files-used-figure = A figure in { $project }
@@ -437,7 +451,7 @@ files-pixels-label = Resolution
 files-pixels = { $width } × { $height }
 # Of an image, for those who cannot see it.
 files-alt = Description
-files-preview-none = No preview for this kind of file
+files-preview-none = No preview for this type of file
 # Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
 files-made-from = Made from
 # Said when a file that is a figure in projects is to be removed.

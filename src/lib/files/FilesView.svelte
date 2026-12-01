@@ -71,6 +71,8 @@
     fileMatches,
     files,
     filesUi,
+    heldAlone,
+    passesSnippets,
     goThrough,
     moveFiles,
     nameByReference,
@@ -104,19 +106,40 @@
   let choosing = $state<FileView | null>(null);
 
   const route = $derived(router.route.view === 'files' ? router.route : { view: 'files' as const });
-  const folderId = $derived(route.folder && files.folder(route.folder) ? route.folder : null);
+  /** The type of files in view, a row over the folders (record 0162), where one is chosen. */
+  const typeShown = $derived(route.type ?? null);
+  const folderId = $derived(
+    !typeShown && route.folder && files.folder(route.folder) ? route.folder : null,
+  );
   const folder = $derived(files.folder(folderId));
+  /** What is in view, by name: the folder, the type, or all the files. */
+  const placeName = $derived(
+    folder?.name ?? (typeShown ? t(`files-filter-${typeShown}`) : t('files-all')),
+  );
   /** The files of the folder in view and under it, or of all, that belong to no reference. */
-  const unassignedHere = $derived(unassignedIn(folderId));
+  const unassignedHere = $derived(
+    typeShown
+      ? unassignedIn(null).filter((h) => files.get(h)?.kind === typeShown)
+      : unassignedIn(folderId),
+  );
 
   // Whether the search goes over all the files: a word typed changes what is
   // shown, not the files it is chosen from.
   const searchingAll = $derived(!!filesUi.query.trim() && filesUi.searchAll);
-  // All the files are all of them; a folder has its own, and those under it where they are included.
+  // All the files are all of them; a type has all of its type, wherever they
+  // lie; a folder has its own, and those under it where they are included.
   const scoped = $derived(
-    searchingAll || folderId === null ? files.files : files.inFolder(folderId, below),
+    searchingAll || (folderId === null && !typeShown)
+      ? files.files
+      : typeShown
+        ? files.files.filter((f) => f.kind === typeShown)
+        : files.inFolder(folderId, below),
   );
-  const filters = $derived((filesUi.kind !== 'all' ? 1 : 0) + (filesUi.unassignedOnly ? 1 : 0));
+  const filters = $derived(
+    (filesUi.kind !== 'all' ? 1 : 0) +
+      (filesUi.unassignedOnly ? 1 : 0) +
+      (filesUi.snippets !== 'shown' ? 1 : 0),
+  );
   // Sorted when the files or the order change; what is searched for is
   // filtered out of that, in the same order, with every letter typed.
   const sorted = $derived(sortFiles(scoped, sortKey, descending));
@@ -125,6 +148,7 @@
       (f) =>
         (filesUi.kind === 'all' || f.kind === filesUi.kind) &&
         (!filesUi.unassignedOnly || !f.references.length) &&
+        passesSnippets(f, filesUi.snippets) &&
         fileMatches(f, filesUi.query),
     ),
   );
@@ -140,15 +164,19 @@
     });
   });
 
-  /** The projects in which each file is a figure, by name: as each project was last saved. */
+  /**
+   * Where each file is used, by name: Snippets, where it holds it (record
+   * 0162), and the projects in which it is a figure, as each was last saved.
+   */
   const figureUse = $derived.by(() => {
     const by = new Map<string, string[]>();
-    for (const p of projects.list)
-      for (const hash of p.pictures ?? []) {
-        const names = by.get(hash) ?? [];
-        names.push(p.name);
-        by.set(hash, names);
-      }
+    const add = (hash: string, name: string) => {
+      const names = by.get(hash) ?? [];
+      names.push(name);
+      by.set(hash, names);
+    };
+    for (const f of files.files) if (f.snippets) add(f.hash, t('notebook-title'));
+    for (const p of projects.list) for (const hash of p.pictures ?? []) add(hash, p.name);
     return by;
   });
 
@@ -180,7 +208,12 @@
     applied = file;
     untrack(() => {
       if (file !== route.file)
-        router.replace({ view: 'files', folder: folderId ?? undefined, file });
+        router.replace({
+          view: 'files',
+          folder: folderId ?? undefined,
+          type: typeShown ?? undefined,
+          file,
+        });
     });
   });
 
@@ -249,6 +282,14 @@
     applied = undefined;
     selection = [];
     router.go({ view: 'files', folder: id ?? undefined });
+  }
+
+  /** Shows every file of a type, wherever it lies (record 0162). */
+  function selectType(type: FileKind) {
+    named = undefined;
+    applied = undefined;
+    selection = [];
+    router.go({ view: 'files', type });
   }
 
   async function addFiles() {
@@ -454,6 +495,14 @@
           action: () => (filesUi.unassignedOnly = !filesUi.unassignedOnly),
         },
         { kind: 'separator' },
+        // What Snippets holds alone (record 0162): the pages of a PDF made a stack are hundreds.
+        { kind: 'heading', label: t('files-filter-snippets') },
+        ...(['shown', 'out', 'only'] as const).map((value): MenuItem => ({
+          label: t(`files-filter-snippets-${value}`),
+          checked: filesUi.snippets === value,
+          action: () => (filesUi.snippets = value),
+        })),
+        { kind: 'separator' },
         {
           label: t('files-filter-search-all'),
           checked: filesUi.searchAll,
@@ -530,6 +579,7 @@
   function clearFilters() {
     filesUi.kind = 'all';
     filesUi.unassignedOnly = false;
+    filesUi.snippets = 'shown';
   }
 
   // The keys of the files, while they are shown: see `shell/keys`.
@@ -553,7 +603,13 @@
   }}
 >
   <nav class="side" aria-label={t('files-folders')}>
-    <FolderTree bind:this={tree} selected={folderId} onselect={selectFolder} />
+    <FolderTree
+      bind:this={tree}
+      selected={folderId}
+      onselect={selectFolder}
+      type={typeShown}
+      ontype={selectType}
+    />
   </nav>
   <Divider
     label={t('library-resize-side')}
@@ -571,7 +627,9 @@
           type="search"
           placeholder={folder && !filesUi.searchAll
             ? t('files-search-in', { name: folder.name })
-            : t('files-search')}
+            : typeShown && !filesUi.searchAll
+              ? t('files-search-in', { name: placeName })
+              : t('files-search')}
           aria-label={t('common-search')}
           spellcheck="false"
           onkeydown={(e) => {
@@ -649,6 +707,8 @@
           <Button variant="primary" onclick={() => void addFiles()}>{t('files-add')}</Button>
           <Button onclick={() => void addFolder()}>{t('files-add-folder')}</Button>
         </EmptyState>
+      {:else if !scoped.length && typeShown}
+        <EmptyState icon={FileStack} title={t('files-type-empty')} />
       {:else if !scoped.length}
         <EmptyState
           icon={Folder}
@@ -684,7 +744,7 @@
           oncontext={(event, chosen) => openContextMenu(event, fileItems(chosen))}
           ondelete={(chosen) => void removeFiles(chosen)}
           onrename={(f) => host.rename(f.hash)}
-          label={folder?.name ?? t('files-all')}
+          label={placeName}
           {mode}
           {size}
           folders={below || searchingAll || folderId === null}
@@ -753,7 +813,7 @@
         </Button>
       </EmptyState>
     {:else if files.loaded && files.files.length}
-      {@const here = files.inFolder(folderId, below)}
+      {@const here = scoped}
       <div class="unselected" data-unselected>
         <EmptyState
           icon={FileStack}
@@ -763,9 +823,9 @@
         >
           <p class="tally">
             {t('files-tally', {
-              name: folder?.name ?? t('files-all'),
+              name: placeName,
               count: here.length,
-              unassigned: here.filter((f) => !f.references.length).length,
+              unassigned: here.filter((f) => !f.references.length && !heldAlone(f)).length,
             })}
           </p>
         </EmptyState>

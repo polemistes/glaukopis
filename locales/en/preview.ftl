@@ -65,7 +65,7 @@ preview-too-much-unnamed = An element without a name
 ## The export: the kinds of file a document is made as.
 
 preview-export = Export
-preview-export-kind = Kind of file
+preview-export-kind = File type
 preview-export-pdf-about = As the preview shows it
 preview-export-pdflatex = PDF, set by LaTeX
 preview-export-pdflatex-about = The same document in the typesetting of LaTeX. It takes a little longer.

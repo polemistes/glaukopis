@@ -328,6 +328,41 @@ try {
   );
   await app.screenshot('pdf-to-stack-5-reference');
 
+  // ---- 6b. the files of Snippets in the list of files (record 0162) ----
+  const pageHash = got.snippets.find((s) => s.id === again?.snippets[2])?.image.hash;
+  const filesNow = async () => (await invoke('files_list')).files;
+  const pageListed = (await filesNow()).find((f) => f.hash === pageHash);
+  check('a page of the stack, which Snippets holds alone, is among the files', !!pageListed && pageListed.snippets === 'only', JSON.stringify(pageListed));
+  check('at the top, in no folder', !!pageListed && !pageListed.folder);
+  await app.go('#/files');
+  await app.waitFor(row(pageHash), 8000).catch(() => {});
+  check('and shown in the list', await app.exists(row(pageHash)));
+  await app.click(await app.find(row(pageHash)));
+  await app.waitFor(`.file-pane[data-file="${pageHash}"] [data-used-snippets]`, 5000).catch(() => {});
+  check('its pane says Snippets under Used in', (await app.text('.file-pane [data-used]')).includes('Snippets'), await app.text('.file-pane [data-used]'));
+  await app.screenshot('pdf-to-stack-6-in-files');
+  const filterTo = async (label) => {
+    await app.click('[data-files-filter]');
+    await app.waitFor('[role="menu"]', 3000);
+    await app.clickText('[role="menuitem"]', label);
+    await sleep(300);
+  };
+  await filterTo('Left out');
+  check('the filter leaves out what Snippets holds alone', !(await app.exists(row(pageHash))) && (await app.exists(row(book.hash))));
+  await filterTo('Only these');
+  check('or shows it alone', (await app.exists(row(pageHash))) && !(await app.exists(row(book.hash))));
+  await filterTo('Shown');
+  // Remove does not take it away: it leaves with its last snippet.
+  await app.click(await app.find(row(pageHash)));
+  await sleep(200);
+  await app.press('Delete');
+  const told = await until(
+    () => app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`),
+    (all) => all.some((w) => w.startsWith('Snippets holds')),
+    5000,
+  ).catch(() => []);
+  check('Remove on it says Snippets holds it, and it stays', told.some((w) => w.startsWith('Snippets holds')) && (await filesNow()).some((f) => f.hash === pageHash), told.join(' | '));
+
   // ---- 7. ----
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

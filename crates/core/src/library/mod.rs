@@ -821,7 +821,7 @@ impl Library {
                 continue;
             }
             // One the notebook holds alone is none of the library's.
-            let Some(record) = self.files.get(hash).filter(|r| r.listed()) else { continue };
+            let Some(record) = self.files.get(hash).filter(|r| r.own()) else { continue };
             match self.reference_name_with(hash, &first) {
                 None => kept += 1,
                 Some(name) if name == record.name => {}
@@ -1088,7 +1088,7 @@ impl Library {
         let gone: Vec<String> = if with_folders { self.files.with_descendants(id) } else { vec![id.to_owned()] };
         let inside: Vec<String> = self
             .files
-            .listed()
+            .own()
             .filter(|f| f.folder.as_ref().is_some_and(|at| gone.contains(at)))
             .map(|f| f.hash.clone())
             .collect();
@@ -1271,7 +1271,8 @@ impl Library {
     /// in a file, as it is: if it holds what its hash says and is of a kind
     /// a figure shows, PNG, JPEG or SVG. One the library has is the same,
     /// and is given what is known of it where its record does not say it;
-    /// one it lacks is taken into the folder *Images*. Whether it is new.
+    /// one it lacks is taken in at the top of the files, in no folder
+    /// (record 0162). Whether it is new.
     pub fn keep_image(&mut self, image: &figures::Image, bytes: &[u8]) -> Result<bool> {
         if !attachments::is_hash(&image.hash) || attachments::hash_bytes(bytes) != image.hash {
             return Err(Error::invalid(tr!("core-pictures-not-as-asked")));
@@ -1286,10 +1287,9 @@ impl Library {
             _ => return Err(figures::not_a_picture()),
         };
         if self.files.get(&image.hash).is_some() {
-            // One the notebook held alone is the library's now, among its images.
-            if self.files.get(&image.hash).is_some_and(|r| !r.listed()) {
-                let folder = self.files.folder_named(&tr!("core-library-images-folder"), None)?.id;
-                self.files.adopt(&image.hash, Some(&folder), None);
+            // One Snippets held alone is the library's own now, a figure's.
+            if self.files.get(&image.hash).is_some_and(|r| !r.own()) {
+                self.files.adopt(&image.hash, None, None);
             }
             self.files.add_image_facts(&image.hash, image.width, image.height, &image.alt);
             self.save_files()?;
@@ -1303,9 +1303,10 @@ impl Library {
     /// Takes an image into the library from what it holds: a picture pasted,
     /// or one of a document brought in. One of a kind a figure does not
     /// show is made one first, PNG, or a photograph turned upright. Into
-    /// `folder`, or the folder *Images* where none is given; one the library
-    /// has already is that file, where it is. Gives the file, and whether
-    /// it is new to the library.
+    /// `folder`, or at the top of the files where none is given, since
+    /// Glaukopis makes no folder (record 0162); one the library has already
+    /// is that file, where it is. Gives the file, and whether it is new to
+    /// the library.
     pub fn add_image(
         &mut self,
         name: &str,
@@ -1323,13 +1324,13 @@ impl Library {
         let hash = attachments::hash_bytes(&content);
         if let Some(there) = self.files.get(&hash) {
             let there = there.clone();
-            if !there.listed() {
-                // The notebook held it alone: it comes into the library as new.
+            if !there.own() {
+                // Snippets held it alone: it comes into the library as new.
                 let folder = match folder {
-                    Some(id) => self.files.folder(id)?.id.clone(),
-                    None => self.files.folder_named(&tr!("core-library-images-folder"), None)?.id,
+                    Some(id) => Some(self.files.folder(id)?.id.clone()),
+                    None => None,
                 };
-                self.files.adopt(&hash, Some(&folder), origin);
+                self.files.adopt(&hash, folder.as_deref(), origin);
                 self.save_files()?;
                 return Ok((self.file_view(&hash).unwrap_or_else(|| self.view_of(&there)), true));
             }
@@ -1337,17 +1338,6 @@ impl Library {
         }
         let name = figures::shown_name(name, ending);
         Ok((self.take_in_image(&name, &content, folder, origin, "")?, true))
-    }
-
-    /// The folder *Images* at the top of the files, where images taken in to
-    /// be figures go: made where it is not there. Its id.
-    pub fn images_folder(&mut self) -> Result<String> {
-        let before = self.files.folders().len();
-        let id = self.files.folder_named(&tr!("core-library-images-folder"), None)?.id;
-        if self.files.folders().len() != before {
-            self.save_files()?;
-        }
-        Ok(id)
     }
 
     /// Keeps bytes as a file of the library under a name, in `folder` or at
@@ -1383,12 +1373,12 @@ impl Library {
         alt: &str,
     ) -> Result<FileView> {
         let folder = match folder {
-            Some(id) => self.files.folder(id)?.id.clone(),
-            None => self.files.folder_named(&tr!("core-library-images-folder"), None)?.id,
+            Some(id) => Some(self.files.folder(id)?.id.clone()),
+            None => None,
         };
         let stored = attachments::store_bytes(&self.dir, bytes, name)?;
         let hash = attachments::hash_of_path(&stored).unwrap_or_default().to_owned();
-        self.files.record(&stored, Some(&folder), origin, &now());
+        self.files.record(&stored, folder.as_deref(), origin, &now());
         self.files.measure(&self.dir, &hash);
         self.files.add_image_facts(&hash, None, None, alt);
         self.save_files()?;
@@ -1536,8 +1526,8 @@ impl Library {
         Some(self.view_of(record))
     }
 
-    /// Every file of the library, in the order of the record: those the
-    /// notebook holds alone are left out.
+    /// Every file of the store, in the order of the record: those Snippets
+    /// holds alone too, which the list shows at the top (record 0162).
     pub fn file_views(&self) -> Vec<FileView> {
         let mut by_hash: HashMap<&str, Vec<Summary>> = HashMap::new();
         for e in &self.entries {
@@ -1553,7 +1543,8 @@ impl Library {
             }
         }
         self.files
-            .listed()
+            .files()
+            .iter()
             .map(|r| FileView::of(&self.dir, r, by_hash.remove(r.hash.as_str()).unwrap_or_default()))
             .collect()
     }
@@ -1578,7 +1569,7 @@ impl Library {
         for t in taken {
             let Some(hash) = attachments::hash_of_path(&t.stored).map(str::to_owned) else { continue };
             // One the notebook holds alone is new to the library, and is put in its folder.
-            let only = self.files.get(&hash).is_some_and(|r| !r.listed());
+            let only = self.files.get(&hash).is_some_and(|r| !r.own());
             if (self.files.get(&hash).is_some() && !only) || !seen.insert(hash.clone()) {
                 if let Some(view) = self.file_view(&hash)
                     && !out.same.iter().any(|v: &FileView| v.hash == hash)
@@ -1922,6 +1913,9 @@ pub struct FileView {
     pub bookmarks: Vec<Bookmark>,
     /// The references the file belongs to, in the order of the library.
     pub references: Vec<Summary>,
+    /// Whether Snippets holds it: beside the library, or alone, when it
+    /// leaves with its last snippet (record 0162).
+    pub snippets: Option<files::Held>,
 }
 
 impl FileView {
@@ -1943,6 +1937,7 @@ impl FileView {
             made_from: record.made_from.clone(),
             bookmarks: record.bookmarks.clone(),
             references,
+            snippets: record.notebook,
         }
     }
 }

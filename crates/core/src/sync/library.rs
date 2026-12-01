@@ -1136,12 +1136,12 @@ mod tests {
         // The first was not running meanwhile: what its notes hold was last said when they held the picture.
         a.meet_holding(&server, &held);
         assert_eq!(mark(&a), Some(Held::Also), "held beside the library, which lists it now");
-        assert!(a.lib().files.get(&hash).unwrap().listed());
+        assert!(a.lib().files.get(&hash).unwrap().own());
         a.meet_holding(&server, &held);
         assert_eq!(server.get("files", &format!("{hash}/{MARK}")).as_deref(), Some("also"), "that is what is told");
         b.meet(&server);
         assert_eq!(mark(&b), Some(Held::Also));
-        assert!(b.lib().files.get(&hash).unwrap().listed(), "the library of the second lists it still");
+        assert!(b.lib().files.get(&hash).unwrap().own(), "the library of the second lists it still");
         // The second sweeps again, its notes holding nothing: the picture is the library's, and stays.
         assert_eq!(b.lib().notebook_sweep(&std::collections::HashSet::new()).unwrap(), 0, "nothing leaves the store");
         assert!(b.lib().files.get(&hash).is_some());

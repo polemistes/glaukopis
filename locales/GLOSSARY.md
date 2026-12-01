@@ -34,7 +34,14 @@ language would use, not a transliteration of the English.
   kind (character, place, event, source…), a paragraph has a kind (text,
   quotation, verse, list, dialogue…), and a run of words may have a kind
   (foreign words, the title of a work, a term, a mention, a highlight). The
-  same word is used for all three. A kind is a meaning, never a look.
+  same word is used for all three, and for nothing else (the owner's word,
+  2026-12-01): a file and a snippet have a *type*. A kind is a meaning, never
+  a look.
+- **type** — what a file is (an image, a PDF, a document, another file), what
+  a snippet is (a text or an image), and what a reference is (a book, an
+  article…): never *kind*, which is an element's, a paragraph's and a run of
+  words'. *File type* in the details of a file. Not to be confused with a
+  *document type*, which is said in full. In Bokmål *type*, and *filtype*.
 - **look** — how a kind is set in a document: size, spacing, italics and
   so on. Looks belong to the document, set in Look, not to the text.
 - **layout** — not said to the writer (2026-11-22). Underneath, how the
@@ -138,9 +145,11 @@ language would use, not a transliteration of the English.
 ## Pictures, figures, tables and formulas
 
 - **image** — a picture kept as a file of the library, like every other
-  file of it, in the folder *Images* unless it is moved. It is shown among
-  the files of the library and, in a project, under *Images* in the
-  document pane. The names of the messages say `picture` for it.
+  file of it, at the top of the files unless it is moved to a folder: no
+  folder is made by Glaukopis (2026-12-01). It is shown among the files of
+  the library under *Images*, a row of its type over the folders, and, in
+  a project, under *Images* in the document pane. The names of the messages
+  say `picture` for it.
 - **figure** — an image as it stands in a text, with a caption, a width
   and a number of its own. An image and a figure are two things.
 - **caption** — the text under a figure or over a table.

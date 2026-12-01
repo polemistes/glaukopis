@@ -1213,8 +1213,10 @@ In a project, **Insert** › **Image** or **Ctrl+Shift+P** opens the images in
 the document pane (see *The document pane*). **Used** lists the images the
 figures of the project show, wherever they stand in it; **All** lists every
 image of the library. New ones are added there with the **+**, from a file,
-or dropped on the list, and go into the folder **Images** of the library;
-they are then shown under **All**, the new image chosen. Drag one
+or dropped on the list, and go into the library at the top of its files, in
+no folder, found under **Images** in Files; they are then shown under
+**All**, the new image chosen. An image pasted into a text, dropped on it or
+in a document brought in goes there too, and its project says it uses it. Drag one
 into a text, onto an element of the diagram or onto a part of the text to
 make a figure of it there; **Open…** in the menu of a row shows it among the
 files.
@@ -1238,7 +1240,7 @@ removed from the library leaves the figures made with it without an image;
 before it goes you are told in how many projects it is a figure.
 
 Earlier versions kept images in a store of their own. They are taken into the
-library once, at the start, into the folder **Images**, with their names and
+library once, at the start, at the top of its files, with their names and
 what they show; what was once said of them as a caption, and the notes on
 them, are not taken. The old store is left beside the library as
 `pictures.old-` with the date, to be removed by hand.
@@ -1557,6 +1559,15 @@ the library when it is taken in, and Glaukopis does not depend on where it
 came from. A file that is a program or a script is kept as any other, and
 is not opened from Glaukopis, which starts no programs.
 
+**Types of files.** Under **All files**, at the left, stand **Images**,
+**PDFs**, **Documents** and **Other files**, each with how many. Each shows
+every file of its type, wherever it lies, the folder of each said in the
+list. They are no folders: they are not renamed, moved or deleted, and nothing
+is put in them; a file is in one by what it is. Glaukopis makes no folder of
+its own: a file taken in with no folder said, an image put into a text among
+them, lies at the top, in no folder, until you move it. A folder named
+*Images* or *Bilder* from before is yours, as any other.
+
 **Folders.** The files stand in folders of their own, which may lie in
 folders, in the tree at the left. **New folder** makes one; a folder is
 renamed with F2 or from its menu, and moved by dragging it onto another, or
@@ -1582,7 +1593,7 @@ and, where the list is wide enough, when the file was taken in. A narrow
 list says a reference shortly, *Lord 1960*. **Include subfolders**, in the
 same menu, shows a folder's files with those of the folders under it, each
 saying its folder; **All files**, at the top of the tree, shows them all.
-**Sort** orders them by name, by kind, by reference (its people), by year,
+**Sort** orders them by name, by type, by reference (its people), by year,
 by title, by publisher, by the date they were taken in or by size; the files
 whose reference says nothing of it, and those of no reference, come last.
 What is chosen is kept for every folder, and the next time.
@@ -1812,7 +1823,8 @@ files attached from your disk, by **Attach** or by dropping them on the
 pane, are asked about first where there are several. The *×* beside a file
 in the pane of a reference takes it from that reference, and **Remove all N
 from this reference** takes them all, with one question. **Unassigned
-only**, under the filter button, shows the files that belong to none.
+only**, under the filter button, shows the files that belong to none; **Type**
+there keeps one type of file within the folder in view.
 
 **A file of a reference, shown.** A PDF or an image in the pane of a
 reference on the Library page is shown by a press on its name: it is read in
@@ -2077,11 +2089,16 @@ of where it came from.
   file as its source. Any other file goes to Files, and a message says so,
   with **Show**.
 
-The pictures of snippets are kept with the library's files but are not among
-them: the lists of the library do not show a picture that only a snippet
-holds, and a picture a snippet holds stays for the snippet though the library
-removes it. It leaves the computer's store once no snippet holds it and the
-library does not list it.
+The pictures and files of snippets are kept with the library's files, and
+are shown among them in Files, at the top, in no folder, under the row of
+their type, with **Snippets** under **Used in**. One that only a snippet holds
+is none of the library's own: it leaves the computer's store once no snippet
+holds it, so that the pages of a PDF made a stack and given up do not stay
+behind. **Remove** does not take it away, and says so. Put in a folder, given
+to a reference or used in a project, it is the library's, and stays. **Files
+of Snippets**, under the filter button in Files, shows them with the others,
+leaves them out, or shows only them; they are not counted among the files of
+no reference.
 
 ### Starting texts
 
@@ -3310,7 +3327,7 @@ What becomes of what is in the document:
 
 - **Notes** become notes. A note on a heading stands at the beginning of the
   text under it.
-- **Images** are taken into the library, in the folder **Images**, and stand
+- **Images** are taken into the library, at the top of its files, and stand
   in the text as figures, with what is said of them. Those that a Word or OpenDocument file
   holds are called after the document. An image that is to be fetched from
   the network is left out: nothing is fetched.

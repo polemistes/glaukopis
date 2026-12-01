@@ -2,9 +2,12 @@
   /**
    * The folders of the files of the library, at the left of the files view,
    * as the collections stand at the left of the references: all the files
-   * at the top, then the folders, each with how many files are in it and
-   * under it. Files and folders are dragged onto them, and files and
-   * folders from the desktop are taken into them.
+   * at the top, the types of files under it (record 0162), each showing
+   * every file of its type wherever it lies, then the folders, each with how
+   * many files are in it and under it. A type is no folder: it is not
+   * renamed, moved or deleted, and nothing is dropped on it. Files and
+   * folders are dragged onto the folders, and files and folders from the
+   * desktop are taken into them.
    */
   import { tick } from 'svelte';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -24,7 +27,9 @@
     filesFolderRename,
     filesList,
     type FileFolder,
+    type FileKind,
   } from '$lib/api/files';
+  import { FILE_TYPES } from '$lib/state/router.svelte';
   import { ancestors, byName, parentOf, pathOf } from '$lib/home/folders';
   import { languages, t } from '$lib/i18n';
   import { library } from '$lib/state/library.svelte';
@@ -36,6 +41,7 @@
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import {
     FILES_DRAGGED,
+    KIND_ICONS,
     exportFiles,
     files,
     filesUi,
@@ -48,12 +54,27 @@
   import { copyManyItems } from './copy-many.svelte';
 
   interface Props {
-    /** The folder in view, or null for all the files. */
+    /** The folder in view, or null for all the files or a type of them. */
     selected: string | null;
     onselect: (id: string | null) => void;
+    /** The type of files in view, where a row of a type is chosen. */
+    type?: FileKind | null;
+    ontype?: (type: FileKind) => void;
   }
 
-  let { selected, onselect }: Props = $props();
+  let { selected, onselect, type = null, ontype }: Props = $props();
+
+  /** How many files there are of each type. */
+  const ofType = $derived.by(() => {
+    const counts = new Map<FileKind, number>();
+    for (const f of files.files) counts.set(f.kind, (counts.get(f.kind) ?? 0) + 1);
+    return counts;
+  });
+
+  /** The words of a type's row: the plural, as the filter says it. */
+  function typeWords(kind: FileKind): string {
+    return t(`files-filter-${kind}`);
+  }
 
   /** What a folder dragged in the tree is. */
   const FOLDER_DRAGGED = 'file-folder';
@@ -336,7 +357,7 @@
   <button
     type="button"
     class="item all"
-    class:selected={selected === null}
+    class:selected={selected === null && !type}
     data-folder=""
     use:dropTarget={{ accepts: accepts(null), ondrop: (e) => void drop(e, null) }}
     onclick={() => onselect(null)}
@@ -345,6 +366,21 @@
     <span class="name truncate">{t('files-all')}</span>
     <span class="count">{files.files.length.toLocaleString(languages.current)}</span>
   </button>
+
+  {#each FILE_TYPES as kind (kind)}
+    {@const Icon = KIND_ICONS[kind]}
+    <button
+      type="button"
+      class="item type"
+      class:selected={type === kind}
+      data-file-type={kind}
+      onclick={() => ontype?.(kind)}
+    >
+      <Icon size={15} strokeWidth={1.6} />
+      <span class="name truncate">{typeWords(kind)}</span>
+      <span class="count">{(ofType.get(kind) ?? 0).toLocaleString(languages.current)}</span>
+    </button>
+  {/each}
 
   <div class="heading">
     <span class="overline">{t('files-folders')}</span>
@@ -430,6 +466,10 @@
   }
   .item.all {
     padding-left: 12px;
+  }
+  /* The types, under All files, of which each shows a part. */
+  .item.type {
+    padding-left: 26px;
   }
   .item:hover {
     background: var(--paper-hover);

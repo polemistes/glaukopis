@@ -255,12 +255,26 @@ try {
   await app.clickText('[data-file-folders] .item.all', 'All files');
   await sleep(250);
 
+  // The types of files, rows over the folders (record 0162): no folder, each with every file of its type.
+  const typeRows = await app.exec(`return Array.from(document.querySelectorAll('[data-file-folders] [data-file-type]')).map((e) => e.dataset.fileType + ':' + e.querySelector('.name').textContent.trim() + ':' + e.querySelector('.count').textContent.trim())`);
+  check('under All files, the rows of the types, each with how many', JSON.stringify(typeRows) === JSON.stringify(['picture:Images:1', 'pdf:PDFs:1', 'document:Documents:1', 'other:Other files:0']), JSON.stringify(typeRows));
+  await app.click('[data-file-folders] [data-file-type="pdf"]');
+  await sleep(300);
+  const ofPdfs = await rows();
+  const pdfFolder = await app.exec(`return document.querySelector('[data-file-list] [data-hash] .folder')?.textContent.trim() ?? ''`);
+  check('PDFs shows every PDF wherever it lies, its folder said', ofPdfs.length === 1 && ofPdfs[0].kind === 'pdf' && pdfFolder === 'Homer', `${JSON.stringify(ofPdfs)} ${pdfFolder}`);
+  check('the row is marked, and the place names the type', (await app.exists('[data-file-folders] [data-file-type="pdf"].selected')) && (await app.exec('return location.hash')).includes('type=pdf'));
+  check('a type is no folder: it has no menu of a folder, and none is made', !(await app.exists('[data-file-folders] [data-file-type] .twisty')) && !JSON.parse(readFileSync(join(app.dataDir, 'library', 'files.json'), 'utf8')).folders.some((f) => ['Images', 'PDFs'].includes(f.name)));
+  await app.screenshot('files-1b-types');
+  await app.clickText('[data-file-folders] .item.all', 'All files');
+  await sleep(250);
+
   // The filters.
   await filter('PDFs');
   const pdfs = await rows();
   check('the filter PDFs shows one', pdfs.length === 1 && pdfs[0].kind === 'pdf', String(pdfs.length));
   check('and the filter says it is on', await app.exists('.filter .badge'));
-  await filter('All kinds');
+  await filter('All types');
   await filter('Unassigned only');
   check('Unassigned only shows three', (await rows()).length === 3);
   await app.screenshot('files-1-view');
@@ -597,10 +611,10 @@ try {
   await app.waitFor('[data-file-list][data-mode="list"]', 3000);
   check('and back as a list', true);
 
-  // ---- sorted by kind ----
-  await sortBy('By kind');
+  // ---- sorted by type ----
+  await sortBy('By type');
   const kinds = (await rows()).map((r) => r.kind);
-  check('sorted by kind: PDFs, then images, then the rest', kinds.join('|') === ['pdf', 'picture', ...kinds.slice(2)].join('|') && kinds.indexOf('picture') > kinds.lastIndexOf('pdf'), kinds.join('|'));
+  check('sorted by type: PDFs, then images, then the rest', kinds.join('|') === ['pdf', 'picture', ...kinds.slice(2)].join('|') && kinds.indexOf('picture') > kinds.lastIndexOf('pdf'), kinds.join('|'));
   await sortBy('By name');
 
   // A folder deleted: what was in it moves up.

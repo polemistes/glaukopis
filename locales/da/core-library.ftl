@@ -73,8 +73,6 @@ core-library-not-utf8 = { $path } har bogstaver, der ikke er i UTF-8, som et red
 # One place for files (ADR 0070).
 # A file of a kind that has no thumbnail, or one that could not be read for it; the interface shows the kind's icon instead.
 core-library-no-small = denne type fil vises ikke som miniature
-# The folder the images of the old store of pictures are put in, at the top of the files of the library.
-core-library-images-folder = Billeder
 # An image of the old store of pictures whose file was not there when it was taken into the library.
 core-library-picture-missing = »{ $name }« blev ikke taget ind i biblioteket: dets fil mangler.
 # An image of the old store of pictures whose file does not hold what its name says.

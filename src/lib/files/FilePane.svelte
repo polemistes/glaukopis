@@ -256,12 +256,18 @@
 
     <section class="used" data-used>
       <h3 class="overline">{t('files-column-used')}</h3>
+      <!-- Snippets, where it holds the file (record 0162). -->
+      {#if file.snippets}
+        <a href={formatRoute({ view: 'notebook' })} class="link" data-used-snippets
+          >{t('notebook-title')}</a
+        >
+      {/if}
       {#each used as project (project.id)}
         <a href={formatRoute({ view: 'project', project: project.id })} class="link"
           >{project.name}</a
         >
       {:else}
-        <p class="none">{t('files-used-nowhere')}</p>
+        {#if !file.snippets}<p class="none">{t('files-used-nowhere')}</p>{/if}
       {/each}
     </section>
 

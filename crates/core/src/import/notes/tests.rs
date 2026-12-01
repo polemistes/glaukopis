@@ -39,9 +39,10 @@ impl Setup {
         self.read_with(path, tools, &AtomicBool::new(false)).unwrap()
     }
 
-    /// What the library lists: none of what the notebook holds alone.
+    /// The library's own files: none of what Snippets holds alone, which the list shows all the same.
     fn listed(&self) -> usize {
-        self.library.lock().unwrap().file_views().len()
+        let library = self.library.lock().unwrap();
+        library.file_views().iter().filter(|f| f.snippets != Some(crate::library::files::Held::Only)).count()
     }
 
     fn in_store(&self, hash: &str) -> bool {
