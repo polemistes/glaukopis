@@ -163,7 +163,14 @@ pub(super) struct Fields {
     pub(super) signed: bool,
 }
 
-fn fields_in(doc: &Document, node: &Object, inherited_type: &[u8], depth: usize, seen: &mut HashSet<ObjectId>, out: &mut Fields) {
+fn fields_in(
+    doc: &Document,
+    node: &Object,
+    inherited_type: &[u8],
+    depth: usize,
+    seen: &mut HashSet<ObjectId>,
+    out: &mut Fields,
+) {
     if depth > DEEPEST || seen.len() > MOST_ENTRIES {
         return;
     }
@@ -212,7 +219,8 @@ fn fields_in(doc: &Document, node: &Object, inherited_type: &[u8], depth: usize,
 pub(super) fn fields(doc: &Document) -> Fields {
     let mut out = Fields::default();
     let Some(form) = catalog_part(doc, b"AcroForm") else { return out };
-    if let Some(list) = form.get(b"Fields").ok().and_then(|f| doc.dereference(f).ok()).and_then(|(_, f)| f.as_array().ok())
+    if let Some(list) =
+        form.get(b"Fields").ok().and_then(|f| doc.dereference(f).ok()).and_then(|(_, f)| f.as_array().ok())
     {
         let mut seen = HashSet::new();
         for field in list {
@@ -447,12 +455,8 @@ pub(super) fn take(doc: &mut Document, kind: Kind) -> usize {
                 take_from_catalog(doc, b"OpenAction");
                 n += 1;
             }
-            let scripts: HashSet<ObjectId> = doc
-                .objects
-                .iter()
-                .filter(|(_, o)| o.as_dict().is_ok_and(is_script))
-                .map(|(id, _)| *id)
-                .collect();
+            let scripts: HashSet<ObjectId> =
+                doc.objects.iter().filter(|(_, o)| o.as_dict().is_ok_and(is_script)).map(|(id, _)| *id).collect();
             n += within_trailer(&mut doc.trailer, |o| without_scripts(o, &scripts, 0));
             for object in doc.objects.values_mut() {
                 n += without_scripts(object, &scripts, 0);

@@ -70,7 +70,10 @@ impl Book {
     /// A page: a scan under it, its words, and what else is asked.
     fn page(&mut self, n: usize, unseen: bool, stamp_at: Option<(f32, f32)>) -> ObjectId {
         let scan = self.scan(n);
-        let mut content = format!("q {} 0 0 {} 0 0 cm /Scan Do Q\nBT /F1 18 Tf 40 300 Td (Page {n} of the book) Tj ET\n", PAGE.0, PAGE.1);
+        let mut content = format!(
+            "q {} 0 0 {} 0 0 cm /Scan Do Q\nBT /F1 18 Tf 40 300 Td (Page {n} of the book) Tj ET\n",
+            PAGE.0, PAGE.1
+        );
         if unseen {
             content.push_str(&format!("BT 3 Tr /F1 10 Tf 40 200 Td (hidden words {n}) Tj ET\n"));
         }
@@ -160,7 +163,8 @@ fn book_of_everything() -> Vec<u8> {
         "A" => dictionary! { "S" => "URI", "URI" => text("https://example.org/") },
     });
     // A file attached to the page, and one to the document.
-    let held = book.doc.add_object(Stream::new(dictionary! { "Type" => "EmbeddedFile" }, b"the notes, as a file".repeat(40)));
+    let held =
+        book.doc.add_object(Stream::new(dictionary! { "Type" => "EmbeddedFile" }, b"the notes, as a file".repeat(40)));
     let spec = book.doc.add_object(dictionary! {
         "Type" => "Filespec", "F" => text("notes.txt"), "EF" => dictionary! { "F" => held },
     });
@@ -196,10 +200,21 @@ fn book_of_everything() -> Vec<u8> {
     let outline = book.doc.new_object_id();
     let (one, two, section) = (book.doc.new_object_id(), book.doc.new_object_id(), book.doc.new_object_id());
     let destination = |page: ObjectId| Object::Array(vec![page.into(), "Fit".into()]);
-    book.doc.objects.insert(section, Object::Dictionary(dictionary! { "Title" => text("1.1"), "Parent" => one, "Dest" => destination(pages[1]) }));
+    book.doc.objects.insert(
+        section,
+        Object::Dictionary(dictionary! { "Title" => text("1.1"), "Parent" => one, "Dest" => destination(pages[1]) }),
+    );
     book.doc.objects.insert(one, Object::Dictionary(dictionary! { "Title" => text("One"), "Parent" => outline, "Next" => two, "First" => section, "Last" => section, "Count" => 1, "Dest" => destination(first) }));
-    book.doc.objects.insert(two, Object::Dictionary(dictionary! { "Title" => text("Two"), "Parent" => outline, "Prev" => one, "Dest" => destination(pages[2]) }));
-    book.doc.objects.insert(outline, Object::Dictionary(dictionary! { "Type" => "Outlines", "First" => one, "Last" => two, "Count" => 3 }));
+    book.doc.objects.insert(
+        two,
+        Object::Dictionary(
+            dictionary! { "Title" => text("Two"), "Parent" => outline, "Prev" => one, "Dest" => destination(pages[2]) },
+        ),
+    );
+    book.doc.objects.insert(
+        outline,
+        Object::Dictionary(dictionary! { "Type" => "Outlines", "First" => one, "Last" => two, "Count" => 3 }),
+    );
     // What the file says of itself.
     let info = book.doc.add_object(dictionary! { "Title" => text("The book"), "Producer" => text("A program") });
     book.doc.trailer.set("Info", info);
@@ -329,9 +344,15 @@ fn each_kind_a_file_holds_is_counted_and_weighed_in_the_order_they_are_listed() 
     let picture = &holds.repeated[0];
     assert_eq!((picture.pages, picture.width, picture.height), (4, 24, 8));
     assert!(picture.bytes > 0);
-    let png = base64::Engine::decode(&base64::engine::general_purpose::STANDARD, picture.picture.as_ref().unwrap()).unwrap();
+    let png =
+        base64::Engine::decode(&base64::engine::general_purpose::STANDARD, picture.picture.as_ref().unwrap()).unwrap();
     let shown = image::load_from_memory(&png).unwrap();
-    assert!(shown.width() <= 240 && shown.height() <= 96 && shown.width() >= 24, "{}×{}", shown.width(), shown.height());
+    assert!(
+        shown.width() <= 240 && shown.height() <= 96 && shown.width() >= 24,
+        "{}×{}",
+        shown.width(),
+        shown.height()
+    );
 }
 
 #[test]
@@ -358,7 +379,9 @@ fn a_signed_file_is_said_to_be_signed() {
         "Rect" => rect(0.0, 0.0, 0.0, 0.0), "P" => page,
     });
     book.annotate(page, field.into());
-    let holds = holds_of(&book.finish(dictionary! { "AcroForm" => dictionary! { "Fields" => vec![field.into()], "SigFlags" => 3 } }));
+    let holds = holds_of(
+        &book.finish(dictionary! { "AcroForm" => dictionary! { "Fields" => vec![field.into()], "SigFlags" => 3 } }),
+    );
     assert!(holds.signed);
     assert!(!holds.filled, "a signature is not what was filled in");
 }
@@ -406,7 +429,8 @@ fn images_of_the_same_bytes_are_one_picture() {
     let (copy, _) = kit.copy(&Chosen { kinds: vec![], pictures: vec![holds.repeated[0].key.clone()] });
     assert!(holds_of(&copy).repeated.is_empty());
     let doc = Document::load_mem(&copy).unwrap();
-    let images = doc.objects.values().filter(|o| o.as_stream().is_ok_and(|s| name_of(&s.dict, b"Subtype") == b"Image")).count();
+    let images =
+        doc.objects.values().filter(|o| o.as_stream().is_ok_and(|s| name_of(&s.dict, b"Subtype") == b"Image")).count();
     assert_eq!(images, 4, "the four scans, and none of the stamps");
 }
 
@@ -481,10 +505,7 @@ fn what_cannot_be_seen_taken_out_leaves_every_page_the_same_dot_for_dot() {
     assert_eq!(before.len(), 4);
     let unseen =
         [Kind::Links, Kind::Bookmarks, Kind::Scripts, Kind::Thumbnails, Kind::About, Kind::Programs, Kind::Unseen];
-    for chosen in [Chosen::default(), without(&unseen)]
-        .into_iter()
-        .chain(unseen.iter().map(|kind| without(&[*kind])))
-    {
+    for chosen in [Chosen::default(), without(&unseen)].into_iter().chain(unseen.iter().map(|kind| without(&[*kind]))) {
         let (copy, _) = kit.copy(&chosen);
         let after = drawn(&copy);
         assert_eq!(after.len(), before.len());
@@ -534,7 +555,11 @@ fn whatever_is_chosen_what_nothing_refers_to_goes_streams_of_the_same_bytes_beco
         .filter(|o| !bookkeeping(o))
         .filter_map(|o| o.as_stream().ok())
         .filter(|s| !s.dict.has(b"Filter"));
-    assert!(unpacked.clone().all(|s| s.content.len() < 200), "{:?}", unpacked.map(|s| s.content.len()).collect::<Vec<_>>());
+    assert!(
+        unpacked.clone().all(|s| s.content.len() < 200),
+        "{:?}",
+        unpacked.map(|s| s.content.len()).collect::<Vec<_>>()
+    );
     assert_eq!(words_of(&copy), words_of(&pdf));
 }
 
@@ -565,8 +590,14 @@ fn the_copy_tells_page_by_page_and_a_stop_ends_it() {
     let kit = Kit::with(&book_of_everything());
     let out = kit.dir.path().join("out.pdf");
     let mut told = Vec::new();
-    copy_here(&kit.input(), &without(&[Kind::Unseen]), &out, &mut |p| told.push((p.done, p.total)), &AtomicBool::new(false))
-        .unwrap();
+    copy_here(
+        &kit.input(),
+        &without(&[Kind::Unseen]),
+        &out,
+        &mut |p| told.push((p.done, p.total)),
+        &AtomicBool::new(false),
+    )
+    .unwrap();
     assert_eq!(told, vec![(1, 4), (2, 4), (3, 4), (4, 4)]);
     let err = copy_here(&kit.input(), &Chosen::default(), &out, &mut |_| {}, &AtomicBool::new(true)).unwrap_err();
     assert_eq!(err.kind(), "stopped");
@@ -586,7 +617,8 @@ fn said(content: &[u8]) -> String {
 
 #[test]
 fn unseen_text_goes_unless_text_that_is_seen_follows_it_on_its_line() {
-    let content = b"BT /F1 10 Tf 3 Tr 10 10 Td (stays) Tj 0 Tr (seen) Tj ET\nBT 3 Tr 10 50 Td (goes) Tj [(goes too)] TJ ET";
+    let content =
+        b"BT /F1 10 Tf 3 Tr 10 10 Td (stays) Tj 0 Tr (seen) Tj ET\nBT 3 Tr 10 50 Td (goes) Tj [(goes too)] TJ ET";
     let (out, taken) = rewritten(content, true, &HashSet::new()).unwrap();
     let out = said(&out);
     assert_eq!(taken, 2, "{out}");

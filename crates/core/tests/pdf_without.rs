@@ -24,10 +24,8 @@ fn pdf(pages: usize) -> Vec<u8> {
     let font = doc.add_object(dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica" });
     let mut kids = Vec::new();
     for n in 0..pages {
-        let content = doc.add_object(Stream::new(
-            dictionary! {},
-            format!("BT /F1 12 Tf 20 60 Td (Page {n}) Tj ET").into_bytes(),
-        ));
+        let content =
+            doc.add_object(Stream::new(dictionary! {}, format!("BT /F1 12 Tf 20 60 Td (Page {n}) Tj ET").into_bytes()));
         let thumb = doc.add_object(Stream::new(
             dictionary! { "Width" => 2, "Height" => 2, "ColorSpace" => "DeviceGray", "BitsPerComponent" => 8 },
             vec![128; 4],

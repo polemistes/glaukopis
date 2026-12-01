@@ -265,7 +265,10 @@ fn one_bit(doc: &Document, stream: &Stream) -> Option<GrayImage> {
         None => stream.content.clone(),
         Some(Object::Name(name)) if name == b"FlateDecode" && !stream.dict.has(b"DecodeParms") => {
             let mut out = Vec::new();
-            flate2::read::ZlibDecoder::new(stream.content.as_slice()).take(wanted as u64 + 16).read_to_end(&mut out).ok()?;
+            flate2::read::ZlibDecoder::new(stream.content.as_slice())
+                .take(wanted as u64 + 16)
+                .read_to_end(&mut out)
+                .ok()?;
             out
         }
         Some(_) => return None,
@@ -311,7 +314,9 @@ fn picture_of(doc: &mut Document, id: ObjectId) -> Option<String> {
             let pixels = read_samples(doc, stream, &candidate, candidate.stored).ok()?;
             match pixels.components {
                 1 => image::DynamicImage::ImageLuma8(GrayImage::from_raw(pixels.width, pixels.height, pixels.data)?),
-                _ => image::DynamicImage::ImageRgb8(image::RgbImage::from_raw(pixels.width, pixels.height, pixels.data)?),
+                _ => {
+                    image::DynamicImage::ImageRgb8(image::RgbImage::from_raw(pixels.width, pixels.height, pixels.data)?)
+                }
             }
         }
     };
@@ -340,7 +345,8 @@ fn weight(object: &Object) -> u64 {
         Object::Array(items) => 2 + items.iter().map(weight).sum::<u64>(),
         Object::Dictionary(dict) => 4 + dict.iter().map(|(k, v)| k.len() as u64 + 2 + weight(v)).sum::<u64>(),
         Object::Stream(stream) => {
-            20 + stream.content.len() as u64 + stream.dict.iter().map(|(k, v)| k.len() as u64 + 2 + weight(v)).sum::<u64>()
+            20 + stream.content.len() as u64
+                + stream.dict.iter().map(|(k, v)| k.len() as u64 + 2 + weight(v)).sum::<u64>()
         }
         Object::Reference(_) => 8,
     }
@@ -358,9 +364,7 @@ fn skeleton(doc: &Document) -> Document {
         .iter()
         .map(|(id, object)| {
             let object = match object {
-                Object::Stream(stream) => {
-                    Object::Stream(Stream::new(stream.dict.clone(), Vec::new()))
-                }
+                Object::Stream(stream) => Object::Stream(Stream::new(stream.dict.clone(), Vec::new())),
                 other => other.clone(),
             };
             (*id, object)
@@ -377,11 +381,8 @@ pub fn holds_here(path: &Path, stop: &AtomicBool) -> Result<Holds> {
     drop(bytes);
     let pages = doc.get_pages().len();
     // What each stream holds, kept aside: the light copy of the file has its streams emptied.
-    let held: HashMap<ObjectId, u64> = doc
-        .objects
-        .iter()
-        .filter_map(|(id, o)| o.as_stream().ok().map(|s| (*id, s.content.len() as u64)))
-        .collect();
+    let held: HashMap<ObjectId, u64> =
+        doc.objects.iter().filter_map(|(id, o)| o.as_stream().ok().map(|s| (*id, s.content.len() as u64))).collect();
     let light = skeleton(&doc);
     let reached = reachable(&light);
     // What the file comes to: each object that can be reached, as it is written.
@@ -428,8 +429,7 @@ pub fn holds_here(path: &Path, stop: &AtomicBool) -> Result<Holds> {
                 (pictures.len(), sum)
             }
             Kind::Unseen => {
-                let found =
-                    without::take_from_contents(&mut doc, true, &HashSet::new(), false, &mut |_| {}, stop)?;
+                let found = without::take_from_contents(&mut doc, true, &HashSet::new(), false, &mut |_| {}, stop)?;
                 (found.places, found.bytes)
             }
             kind => weigh(&|d| without::take(d, kind)),
@@ -453,9 +453,8 @@ pub fn holds_here(path: &Path, stop: &AtomicBool) -> Result<Holds> {
     // The pictures last: reading them forgets their masks.
     for (found, picture) in repeated_found.iter_mut().zip(&pictures) {
         let id = picture.images[0];
-        found.picture = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| picture_of(&mut doc, id)))
-            .ok()
-            .flatten();
+        found.picture =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| picture_of(&mut doc, id))).ok().flatten();
     }
     Ok(Holds {
         before,
