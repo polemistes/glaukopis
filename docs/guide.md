@@ -2415,7 +2415,7 @@ before reading them. **Import** reads them; the window says how far it has
 come, and **Stop** stops it, with nothing made.
 
 They come into Snippets in a **folder of their own**, named after what was
-imported, not yet placed on its surface, each **not looked at**. A note of
+imported, waiting in **New** in its frame on the surface, each **not looked at**. A note of
 text alone is a text snippet, a note of a picture alone an image snippet,
 and a note of text and pictures a stack of its texts and its pictures in
 their order. Each keeps its name, when it was made and its tags; a list to
@@ -2481,7 +2481,7 @@ from. It stays in Snippets: nothing of it goes into a project.
 Beside the field that finds is **Filter**, as in the library: it opens a
 small window, and the button shows how many filters are on. What is chosen
 there holds together with the words searched for and the folder, in the
-list; a surface always shows all the snippets of its folder.
+list; the surface always shows all the snippets.
 
 - **Tags**: the tags, each with how many snippets have it (see *Folders and
   tags*).

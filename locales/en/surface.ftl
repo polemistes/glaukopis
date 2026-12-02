@@ -1,20 +1,13 @@
-## The surface of an element (record 0143): what stands under it as cards and columns, moved about.
+## The surface of an element (records 0143 and 0173): what stands under it as cards and stacks, arranged by hand.
 
 surface-of = The surface of “{ $name }”
 surface-empty = Nothing stands under this element yet.
 surface-show-all = Show it all
-# Under the name of a column: how many it holds, at every depth.
-surface-column-count = { $count ->
-    [one] 1
-   *[other] { $count }
-}
 # Ctrl+Shift+G on an element with text of its own, which taking it apart would lose.
 surface-has-text = It has text of its own, and is not taken apart.
 # A card with neither name nor text.
 surface-empty-card = Empty
 surface-link-handle = Drag to another card to associate them
-surface-fold = Fold
-surface-unfold = Unfold
 surface-menu = Menu
 # The dot at the corner of a card taken in and not yet looked at.
 surface-unseen = Not looked at
