@@ -1,6 +1,6 @@
 # 0173 — The surface anew: cards, stacks, frames, and a stack opened three ways
 
-Date: 2026-12-02. Status: asked for and approved by the owner on 2026-12-01 (the plan `docs/plans/the-surface-anew-with-stacks-and-folders.md`, parts 1 to 4 and 7; their words are in the brief, *the surface planned anew*). Replaces in part 0143 (the surface of an element), 0147 (one surface, the row in lines), 0126 (a stack on the surface as a column, folded where long) and 0159 (a press on a folder showing that folder alone on the page).
+Date: 2026-12-02. Status: asked for and approved by the owner on 2026-12-01 (the plan `docs/plans/the-surface-anew-with-stacks-and-folders.md`, parts 1 to 4 and 7; their words are in the brief, *the surface planned anew*). Replaced in part by 0175 (the frames gone; a line dragged out of a stack stays in it; a folder pressed moves nothing). Replaces in part 0143 (the surface of an element), 0147 (one surface, the row in lines), 0126 (a stack on the surface as a column, folded where long) and 0159 (a press on a folder showing that folder alone on the page).
 
 ## The owner's words
 

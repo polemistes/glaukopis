@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2026-12-02: read the section of that day in `docs/brief.md` named *the surface without the folders on it*, which holds their words and what was decided from them. The surface built the day before (`docs/plans/the-surface-anew-with-stacks-and-folders.md`) drew every folder of Snippets as a frame, and it could not be understood: "there does not seem to be any system as to whether snippets inside a folder are shown inside or outside the folder window". The frames go. Everything else of that plan stays as it was built: cards of a definite size, stacks with lines that scroll, the pile, a drag that shows what it will do, a stack opened three ways, a picture edited beside the surface.
 
-**Not built.** Two things are asked of the owner before it is (*What the plan asks*, below); what is written here follows what the plan-writer would answer, and is corrected by the owner's answers before part 1 begins.
+**Built on 2026-12-02** (record 0175), by one session in the main tree. The owner answered the two things asked (*What the plan asks*, below) as the plan proposed: *Take out of the stack* in the menu and on the row of a snippet's own folder, and a project's surface by the same rule. The rules, the surface drawn and Snippets' page (parts 1 to 3) were built and checked together, one commit, since none of them builds or passes its tests without the others; part 4 is the commit after it.
 
 | Part | What |
 | --- | --- |
