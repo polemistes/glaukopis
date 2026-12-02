@@ -26,6 +26,7 @@ The order matters: New is taken away (part 3) only when the list can fill the su
 - **Dragged back into any folder or stack in the list, a thing is moved to that place and lies on the surface no more.**
 - **A stack or a snippet chosen on the surface is shown at the right**, a stack as Stack, Text or Diagram, with the surface still in the middle.
 - **Elements of a project can be dragged onto Snippets' surface**: copied into Snippets, as when they are dropped on Snippets' row.
+- **A whole project can be dragged onto it too, and is only ever copied.**
 
 ## The page, as it is to be
 
@@ -78,6 +79,7 @@ The order matters: New is taken away (part 3) only when the list can fill the su
 - **A surface never opens onto empty ground**: when it is shown and something lies on it but nothing of that is in the view, it shows all. Only as it is shown, never while the writer moves about.
 - **Where nothing lies on it**, one line in the middle, given by the page (below, *the words*).
 - **Elements of a project** dropped on it are copied into the folder chosen, else the one that receives, and lie on the ground where they were let go, whatever was under the pointer; with Ctrl they are moved (`elementsIntoSnippets`, as a drop on Snippets' row). To be dragged at all, **the rows of a project's elements in the list at the left are made draggable**, of a project that is open and of one that is not (`openElsewhere` gives the project of either). What takes elements in Snippets today, a folder's row and Snippets' row, takes these too.
+- **A project** dragged by its row in the list (it is dragged already, among the folders of projects) and dropped on the surface is **copied, never moved, whatever key is held**: one new stack with the project's name, holding copies of all that stands at the top of the project, in its order, each remembering the project as copied elements do; in the folder chosen, else the one that receives; on the ground where it was let go. The project is unchanged and need not be open (`openElsewhere`). A project that holds nothing is not taken. Only the surface takes a project: the rows of the list take one as they do today.
 - *New snippet here* on the ground, files dropped, *Stack*, *Take apart*, *Take out of the stack*, *Move to…* (which keeps the place): as they are.
 
 ## New snippet
@@ -92,7 +94,6 @@ Each was spoken of, and none is to be built here.
 
 - **A surface of a stack's own.** A stack is shown as Stack, Text or Diagram.
 - **An element of a project lying live on Snippets' surface.** It is a copy.
-- **A whole project dragged onto the surface.**
 - **Several rows chosen in the list.**
 - **A project's surface** is not changed: *Not placed* stays, and the rows of its elements are dragged only into Snippets.
 - **Order changed by dragging in the list**, and a menu for a snippet's row.
@@ -108,6 +109,7 @@ Said to the owner with the plan, not asked:
 - A surface that would open onto empty ground shows all.
 - *New snippet from a starting text* goes with *New snippet* into the list's menu, and *New snippet here* stays in the ground's menu.
 - An element of a project dropped on the surface always lies on the ground, never into a stack under the pointer.
+- A project copied onto the surface is one stack with the project's name.
 - The line of an empty surface.
 
 ## What holds for every part
@@ -157,8 +159,9 @@ The code: `src/lib/surface/layout.ts`, `order.ts`, `SurfaceView.svelte`, `Surfac
 4. Shown with nothing of what lies on it in view, the surface shows all.
 5. The line of an empty surface, given by whoever shows it.
 6. The rows of a project's elements dragged; taken by Snippets' surface at the point, and by the rows that take elements today.
+7. A project's row dropped on the surface: copied as one stack, at the point (`between.ts`, beside `elementsIntoSnippets`; tested there without a page: the stack's name, what it holds and in which order, the project unchanged, and no move with Ctrl).
 
-Verify: `layout.test.ts`, `model/surface.test.ts`, `SurfaceView.svelte.test.ts`; `e2e/notebook-surface.mjs` finished: nothing called New anywhere; *Remove from surface* takes a card off and deletes nothing; *Spread out on the surface* on a folder and on a stack, each seen in the view after; a surface left zoomed in on empty ground shows all when Snippets is shown again; an element of a project dragged from the list lies on the surface as a copy, the project unchanged, and with Ctrl is moved. `e2e/surface.mjs` unchanged and passing: a project's surface is as it was. The scripts that used New brought to the list: `notebook-stacks`, `notebook-import`, `notebook-stack-long`, `snippet-image-edit`, `split-image`, `split-pages`.
+Verify: `layout.test.ts`, `model/surface.test.ts`, `SurfaceView.svelte.test.ts`; `e2e/notebook-surface.mjs` finished: nothing called New anywhere; *Remove from surface* takes a card off and deletes nothing; *Spread out on the surface* on a folder and on a stack, each seen in the view after; a surface left zoomed in on empty ground shows all when Snippets is shown again; an element of a project dragged from the list lies on the surface as a copy, the project unchanged, and with Ctrl is moved; a project dragged from the list lies on the surface as one stack with its name, holding what the project holds, the project unchanged, with Ctrl held too. `e2e/surface.mjs` unchanged and passing: a project's surface is as it was. The scripts that used New brought to the list: `notebook-stacks`, `notebook-import`, `notebook-stack-long`, `snippet-image-edit`, `split-image`, `split-pages`.
 
 ## Part 4 — New snippet, and the rest
 

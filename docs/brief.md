@@ -3120,3 +3120,11 @@ The assistant proposed the above as a plan and asked five things.
 - **A stack or a snippet chosen on the surface is shown at the right.**
 - **A plan is to be written**, for another session to build:
   `docs/plans/the-surface-filled-from-the-list.md`.
+
+After the plan was written:
+
+> Let projects be dragged onto the surface, but only copied.
+
+- **A whole project can be dragged onto Snippets' surface, and is only ever
+  copied**, never moved. The plan has it as one stack with the project's
+  name, holding copies of what the project holds.
