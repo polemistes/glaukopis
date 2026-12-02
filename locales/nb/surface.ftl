@@ -11,3 +11,4 @@ surface-spread-out = Spre utover
 surface-make-stack = Lag bunke
 surface-not-placed = Ikke plassert
 surface-take-out = Ta ut av bunken
+surface-lies-on = På flaten

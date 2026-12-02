@@ -4,9 +4,12 @@
    * of boxes of record 0103): its row, over the projects, and under it,
    * where it is unfolded (by hand, or at the start where its menu says
    * *Unfolded at start*, as a folder's does), its folders in their order, each with
-   * how many snippets it holds, and under each its stacks that lie loose in
-   * it, by name, unless the folder was folded. A press on Snippets shows
-   * all snippets, on a folder that folder, on a stack the stack alone; the
+   * how many snippets it holds; under a folder unfolded by hand its loose
+   * stacks by name and then its loose snippets, and under a stack unfolded by
+   * hand what it holds (`docs/plans/the-surface-filled-from-the-list.md`,
+   * part 1; the rows of snippets and stacks are `SnippetsThingRow`). A press
+   * on Snippets shows all snippets, on a folder that folder; on a snippet or
+   * a stack the page shows it at the right, and nothing else changes. The
    * row shown is marked. The tree is opened for it as the page opens it.
    *
    * What the column did is done here: a new folder from the menu of
@@ -15,20 +18,20 @@
    * from its menu or by Delete (asked first where it holds snippets, which
    * go to the first); the folder that receives what comes from outside
    * marked with the tray and made that one from its menu; snippets and stacks
-   * dragged onto a folder or a stack go into it; elements of a project dragged
+   * dragged onto a folder or a stack go into it and lie on the surface no
+   * more; elements of a project dragged
    * onto a folder are copied into that folder, onto Snippets' own row into
    * the folder that receives (record 0146).
    *
    * The keys are the list's (`list-keys.ts`): the list reads these rows from
    * the page by their `data-row` and asks this of what its keys name.
    */
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FolderIcon from '@lucide/svelte/icons/folder';
   import FolderPlus from '@lucide/svelte/icons/folder-plus';
   import Inbox from '@lucide/svelte/icons/inbox';
-  import Layers2 from '@lucide/svelte/icons/layers-2';
   import NotebookIcon from '@lucide/svelte/icons/notebook';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -40,6 +43,8 @@
   import type { BoxRecord } from '$lib/notebook/model/types';
   import { boxName, dropBefore, stackName } from '$lib/notebook/page.svelte';
   import { pageView } from '$lib/notebook/page-view.svelte';
+  import { right } from '$lib/notebook/right.svelte';
+  import { sortOrder } from '$lib/notebook/list-rows';
   import { theSnippets } from '$lib/notebook/tree/open.svelte';
   import type { ElementsPayload } from '$lib/project/elements';
   import { router } from '$lib/state/router.svelte';
@@ -48,15 +53,13 @@
   import { dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import {
-    folderKey,
-    SNIPPETS_KEY,
-    snippetsRows,
-    snippetsThing,
-    stackKey,
-    topStack,
-  } from './snippets-rows';
+  import type { ListRow } from './list-keys';
+  import { RowsWindow } from './rows-window.svelte';
+  import { folderKey, SNIPPETS_KEY, snippetsRows, snippetsThing } from './snippets-rows';
+  import SnippetsThingRow from './SnippetsThingRow.svelte';
 
+  /** How high each row under Snippets is: one height, so that only those in view are drawn. */
+  const ROW = 28;
   /** What a folder of Snippets is dragged as, among the others: its id. */
   const FOLDER_DRAGGED = 'notebook-box';
 
@@ -77,7 +80,7 @@
   const tree = $derived(theSnippets.current);
   const kept = $derived(settings.value.snippetsList);
   const unfolded = $derived(listUi.snippetsUnfolded);
-  const folded = $derived(new Set(kept.folded));
+  const unfoldedByHand = $derived(new Set(kept.unfolded));
 
   // Unfolded, Snippets is read as its page reads it, once.
   $effect(() => {
@@ -86,9 +89,31 @@
 
   const collator = $derived(new Intl.Collator(languages.current, { numeric: true }));
   const rows = $derived(
-    tree && unfolded ? snippetsRows(tree, folded, stackName, (a, b) => collator.compare(a, b)) : [],
+    tree && unfolded
+      ? snippetsRows(tree, unfoldedByHand, {
+          name: stackName,
+          compare: (a, b) => collator.compare(a, b),
+          snippets: sortOrder({ by: pageView.sortBy, descending: pageView.descending }),
+        })
+      : [],
   );
   const order = $derived(tree?.boxes.map((b) => b.id) ?? []);
+
+  // Only the rows in view are drawn: a folder of thousands unfolds and scrolls at once.
+  let run = $state<HTMLDivElement>();
+  const inView = new RowsWindow(
+    () => run,
+    () => rows.length,
+    ROW,
+  );
+  $effect(() => {
+    if (run) return untrack(() => inView.follow());
+  });
+  $effect(() => {
+    void rows.length;
+    untrack(() => inView.read());
+  });
+  const drawn = $derived(rows.slice(inView.first, inView.end));
   const number = (n: number) => n.toLocaleString(languages.current);
 
   /** Whether the page of Snippets is shown. */
@@ -101,8 +126,12 @@
         ? null
         : FIRST_BOX,
   );
-  /** The stack opened alone, as it stands in the list: the one at its top. */
-  const stackShown = $derived(tree ? topStack(tree.stacks, pageView.stack) : null);
+  /** The stack shown at the right of the page. */
+  const stackShown = $derived(
+    tree && pageView.stack && tree.stacks.has(pageView.stack) ? pageView.stack : null,
+  );
+  /** The snippet shown at the right of the page. */
+  const snippetShown = $derived(right.snippet);
 
   // ---- what is shown ----
 
@@ -119,10 +148,9 @@
     toPage(id === null);
   }
 
-  function showStack(id: string) {
-    const stack = tree?.stacks.get(id);
-    if (!stack) return;
-    pageView.setStack(id, stack.box);
+  /** Shows a stack or a snippet at the right of the page, which changes nothing else. */
+  function showThing(kind: 'stack' | 'snippet', id: string) {
+    right.ask({ kind, id });
     toPage(false);
   }
 
@@ -132,9 +160,12 @@
     listUi.foldSnippets(!unfolded);
   }
 
-  function toggleFolder(id: string) {
+  /** Unfolds a folder or a stack by hand, or folds it. */
+  function toggleUnfolded(id: string) {
     settings.set('snippetsList', {
-      folded: folded.has(id) ? kept.folded.filter((x) => x !== id) : [...kept.folded, id],
+      unfolded: unfoldedByHand.has(id)
+        ? kept.unfolded.filter((x) => x !== id)
+        : [...kept.unfolded, id],
     });
   }
 
@@ -206,8 +237,8 @@
     nb.deleteBox(b.id);
     nb.checkpoint();
     if (pageView.box === b.id) pageView.setBox(FIRST_BOX);
-    if (folded.has(b.id))
-      settings.set('snippetsList', { folded: kept.folded.filter((x) => x !== b.id) });
+    if (unfoldedByHand.has(b.id))
+      settings.set('snippetsList', { unfolded: kept.unfolded.filter((x) => x !== b.id) });
   }
 
   /** Makes a folder the one that receives what comes from outside; chosen on the one that does, the first receives again. */
@@ -231,12 +262,12 @@
     nb.checkpoint();
   }
 
-  /** Snippets and stacks dropped on a folder go into it. */
+  /** Snippets and stacks dropped on a folder go into it, and lie on the surface no more. */
   function moveInto(ids: string[], box: string) {
     const nb = tree;
     if (!nb || !ids.length) return;
     nb.checkpoint();
-    nb.moveToBox(ids, box);
+    nb.moveToBox(ids, box, { unplace: true });
     nb.checkpoint();
   }
 
@@ -295,19 +326,62 @@
     return snippetsThing(key) !== null;
   }
 
+  /** These rows as the keys of the list go about them, those not drawn too, top to bottom. */
+  export function keyRows(): ListRow[] {
+    const head: ListRow = {
+      key: SNIPPETS_KEY,
+      kind: 'project',
+      parent: null,
+      holds: true,
+      unfolded,
+      changeable: false,
+      own: false,
+    };
+    return [
+      head,
+      ...rows.map((row): ListRow => {
+        if (row.kind === 'folder')
+          return {
+            key: row.key,
+            kind: 'folder',
+            parent: SNIPPETS_KEY,
+            holds: row.holds,
+            unfolded: row.open,
+            changeable: true,
+            own: row.folder.id !== FIRST_BOX,
+          };
+        return {
+          key: row.key,
+          kind: 'element',
+          parent: row.parent,
+          holds: row.kind === 'stack' && row.holds,
+          unfolded: row.kind === 'stack' && row.open,
+          changeable: false,
+          own: false,
+        };
+      }),
+    ];
+  }
+
+  /** Scrolls the list to a row, and draws it. */
+  export function bringIntoView(key: string) {
+    const at = rows.findIndex((r) => r.key === key);
+    if (at >= 0) inView.bring(at);
+  }
+
   /** Folds or unfolds what is under a row. */
   export function toggle(key: string) {
     const thing = snippetsThing(key);
     if (thing?.kind === 'snippets') toggleSnippets();
-    else if (thing?.kind === 'folder') toggleFolder(thing.id);
+    else if (thing?.kind === 'folder' || thing?.kind === 'stack') toggleUnfolded(thing.id);
   }
 
-  /** What a press on a row does: shows all snippets, a folder or a stack. */
+  /** What a press on a row does: shows all snippets or a folder; a stack or a snippet at the right. */
   export function open(key: string) {
     const thing = snippetsThing(key);
     if (thing?.kind === 'snippets') showFolder(null);
     else if (thing?.kind === 'folder') showFolder(thing.id);
-    else if (thing?.kind === 'stack') showStack(thing.id);
+    else if (thing) showThing(thing.kind, thing.id);
   }
 
   export function rename(key: string, startingWith?: string) {
@@ -418,8 +492,8 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
   class="row snippets"
-  class:current={shown && boxShown === null && !stackShown}
-  class:shown={shown && (boxShown !== null || !!stackShown)}
+  class:current={shown && boxShown === null}
+  class:shown={shown && boxShown !== null}
   role="treeitem"
   tabindex={tabOf(SNIPPETS_KEY)}
   aria-selected={selected === SNIPPETS_KEY}
@@ -485,131 +559,111 @@
         {#if theSnippets.failure}{t('home-tree-unreadable')}{:else}<Spinner size={12} />{/if}
       </p>
     {:else}
-      {#each rows as row (row.key)}
-        {#if row.kind === 'folder'}
-          {@const b = row.folder}
-          {@const Icon = b.id === tree.receiving ? Inbox : FolderIcon}
-          {#if naming?.id === b.id}
-            {@render nameField(left + step)}
-          {:else}
-            <!-- svelte-ignore a11y_click_events_have_key_events -->
-            <div
-              class="row folder"
-              class:current={shown && boxShown === b.id && !stackShown}
-              class:above={line?.id === b.id && !line.lower}
-              class:below={line?.id === b.id && line.lower}
-              role="treeitem"
-              tabindex={tabOf(row.key)}
-              aria-selected={selected === row.key}
-              aria-expanded={row.holds ? row.open : undefined}
-              data-current={shown && boxShown === b.id && !stackShown ? '' : undefined}
-              aria-current={shown && boxShown === b.id && !stackShown ? 'page' : undefined}
-              data-row={row.key}
-              data-row-kind="folder"
-              data-row-parent={SNIPPETS_KEY}
-              data-row-holds={row.holds ? '' : undefined}
-              data-row-open={row.open ? '' : undefined}
-              data-row-changeable=""
-              data-row-own={b.id === FIRST_BOX ? undefined : ''}
-              data-depth={1}
-              data-box-row={b.id}
-              style:padding-left="{left + step}px"
-              use:dropTarget={{
-                accepts: (p) =>
-                  !!draggedSnippets(p) ||
-                  p.kind === 'elements' ||
-                  (p.kind === FOLDER_DRAGGED && p.data !== b.id),
-                onover: (e) => overFolder(e, b),
-                ondrop: (e) => dropOnFolder(e, b),
-              }}
-              onclick={() => {
-                onselect(row.key);
-                showFolder(b.id);
-              }}
-              ondblclick={() => void nameInPlace(b.id, b.name)}
-              oncontextmenu={(e) => openContextMenu(e, folderItems(b))}
-              onpointerdown={(e) =>
-                startDrag(e, () =>
-                  b.id === FIRST_BOX
-                    ? null
-                    : { kind: FOLDER_DRAGGED, data: b.id, label: boxName(b) },
-                )}
-            >
-              <button
-                type="button"
-                class="fold"
-                class:open={row.open}
-                class:hidden={!row.holds}
-                tabindex="-1"
-                aria-label={row.open ? t('home-fold') : t('home-unfold')}
+      <div class="run" bind:this={run} style:--row="{ROW}px">
+        <div style:height="{inView.first * ROW}px"></div>
+        {#each drawn as row (row.key)}
+          {#if row.kind === 'folder'}
+            {@const b = row.folder}
+            {@const Icon = b.id === tree.receiving ? Inbox : FolderIcon}
+            {#if naming?.id === b.id}
+              {@render nameField(left + step)}
+            {:else}
+              <!-- svelte-ignore a11y_click_events_have_key_events -->
+              <div
+                class="row folder"
+                class:current={shown && boxShown === b.id}
+                class:above={line?.id === b.id && !line.lower}
+                class:below={line?.id === b.id && line.lower}
+                role="treeitem"
+                tabindex={tabOf(row.key)}
+                aria-selected={selected === row.key}
                 aria-expanded={row.holds ? row.open : undefined}
-                onclick={(e) => {
-                  e.stopPropagation();
-                  toggleFolder(b.id);
+                data-current={shown && boxShown === b.id ? '' : undefined}
+                aria-current={shown && boxShown === b.id ? 'page' : undefined}
+                data-row={row.key}
+                data-row-kind="folder"
+                data-row-parent={SNIPPETS_KEY}
+                data-row-holds={row.holds ? '' : undefined}
+                data-row-open={row.open ? '' : undefined}
+                data-row-changeable=""
+                data-row-own={b.id === FIRST_BOX ? undefined : ''}
+                data-depth={1}
+                data-box-row={b.id}
+                style:padding-left="{left + step}px"
+                use:dropTarget={{
+                  accepts: (p) =>
+                    !!draggedSnippets(p) ||
+                    p.kind === 'elements' ||
+                    (p.kind === FOLDER_DRAGGED && p.data !== b.id),
+                  onover: (e) => overFolder(e, b),
+                  ondrop: (e) => dropOnFolder(e, b),
                 }}
-                onpointerdown={(e) => e.stopPropagation()}
-              >
-                <ChevronRight size={12} />
-              </button>
-              <Icon size={15} strokeWidth={1.6} />
-              <span class="name truncate">{boxName(b)}</span>
-              <span class="count">{number(row.count)}</span>
-              <button
-                type="button"
-                class="row-menu"
-                aria-label={t('home-more-for', { name: boxName(b) })}
-                onclick={(e) => {
-                  e.stopPropagation();
-                  openMenu(e.currentTarget, folderItems(b), { align: 'end' });
+                onclick={() => {
+                  onselect(row.key);
+                  showFolder(b.id);
                 }}
-                onpointerdown={(e) => e.stopPropagation()}
+                ondblclick={() => void nameInPlace(b.id, b.name)}
+                oncontextmenu={(e) => openContextMenu(e, folderItems(b))}
+                onpointerdown={(e) =>
+                  startDrag(e, () =>
+                    b.id === FIRST_BOX
+                      ? null
+                      : { kind: FOLDER_DRAGGED, data: b.id, label: boxName(b) },
+                  )}
               >
-                <Ellipsis size={15} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  class="fold"
+                  class:open={row.open}
+                  class:hidden={!row.holds}
+                  tabindex="-1"
+                  aria-label={row.open ? t('home-fold') : t('home-unfold')}
+                  aria-expanded={row.holds ? row.open : undefined}
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    toggleUnfolded(b.id);
+                  }}
+                  onpointerdown={(e) => e.stopPropagation()}
+                >
+                  <ChevronRight size={12} />
+                </button>
+                <Icon size={15} strokeWidth={1.6} />
+                <span class="name truncate">{boxName(b)}</span>
+                <span class="count">{number(row.count)}</span>
+                <button
+                  type="button"
+                  class="row-menu"
+                  aria-label={t('home-more-for', { name: boxName(b) })}
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    openMenu(e.currentTarget, folderItems(b), { align: 'end' });
+                  }}
+                  onpointerdown={(e) => e.stopPropagation()}
+                >
+                  <Ellipsis size={15} />
+                </button>
+              </div>
+            {/if}
+          {:else}
+            {@const id = row.kind === 'stack' ? row.stack.id : row.snippet.id}
+            <SnippetsThingRow
+              {tree}
+              {row}
+              selected={selected === row.key}
+              current={shown &&
+                (row.kind === 'stack' ? stackShown === id && !snippetShown : snippetShown === id)}
+              tabindex={tabOf(row.key)}
+              indent={left + row.depth * step}
+              onpress={() => {
+                onselect(row.key);
+                showThing(row.kind, id);
+              }}
+              ontoggle={() => toggleUnfolded(id)}
+            />
           {/if}
-        {:else}
-          {@const s = row.stack}
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <div
-            class="row stack"
-            class:current={shown && stackShown === s.id}
-            role="treeitem"
-            tabindex={tabOf(row.key)}
-            aria-selected={selected === row.key}
-            data-current={shown && stackShown === s.id ? '' : undefined}
-            data-row={row.key}
-            data-row-kind="element"
-            data-row-parent={folderKey(row.folder)}
-            data-depth={2}
-            data-box-stack={s.id}
-            style:padding-left="{left + 2 * step}px"
-            use:dropTarget={{
-              accepts: (p) => {
-                const ids = draggedSnippets(p);
-                return !!ids && !ids.includes(s.id);
-              },
-              ondrop: (e) => {
-                const nb = tree;
-                const ids = draggedSnippets(e.payload);
-                if (!nb || !ids) return;
-                nb.checkpoint();
-                nb.putInStack(ids, s.id);
-                nb.checkpoint();
-              },
-            }}
-            onclick={() => {
-              onselect(row.key);
-              showStack(s.id);
-            }}
-          >
-            <span class="fold hidden"></span>
-            <Layers2 size={14} strokeWidth={1.6} />
-            <span class="name truncate" class:faint={!s.name}>{stackName(s)}</span>
-            <span class="count">{number(s.count)}</span>
-          </div>
-        {/if}
-      {/each}
+        {/each}
+        <div style:height="{Math.max(0, rows.length - inView.end) * ROW}px"></div>
+      </div>
       {#if naming?.id === 'new'}
         {@render nameField(left + step)}
       {/if}
@@ -659,9 +713,6 @@
     color: var(--ink);
     font-size: var(--text-md);
   }
-  .name.faint {
-    color: var(--ink-3);
-  }
   .count {
     flex: none;
     font-size: var(--text-xs);
@@ -683,21 +734,19 @@
   .row.snippets.shown {
     box-shadow: inset 2px 0 0 var(--accent);
   }
-  .row.stack {
-    min-height: 24px;
-  }
-  .row.stack .name {
-    color: var(--ink-3);
-  }
-  .row.stack:hover .name {
-    color: var(--ink);
-  }
-  .row.stack.current .name {
-    color: var(--accent-strong);
-  }
   .tree {
     display: flex;
     flex-direction: column;
+  }
+  /* Every row under Snippets is as high as the others, so that only those in view need be drawn. */
+  .run {
+    display: flex;
+    flex-direction: column;
+  }
+  .run > .row {
+    height: var(--row);
+    min-height: 0;
+    flex: none;
   }
   .say {
     display: flex;

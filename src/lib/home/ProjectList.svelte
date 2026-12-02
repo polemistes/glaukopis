@@ -465,17 +465,28 @@
   const tabOf = (key: string) =>
     selected === key || (!selected && rows[0] && key === rowKey(rows[0])) ? 0 : -1;
 
-  /** The rows as they stand, read from the page, top to bottom. */
+  /**
+   * The rows as they stand, top to bottom: those of Snippets as its rows
+   * know them, of which only those in view are drawn, and the rest read
+   * from the page.
+   */
   function rowsNow(): ListRow[] {
-    return Array.from(listEl?.querySelectorAll<HTMLElement>('[data-row]') ?? []).map((el) => ({
-      key: el.dataset.row!,
-      kind: el.dataset.rowKind as ListRow['kind'],
-      parent: el.dataset.rowParent ?? null,
-      holds: el.dataset.rowHolds !== undefined,
-      unfolded: el.dataset.rowOpen !== undefined,
-      changeable: el.dataset.rowChangeable !== undefined,
-      own: el.dataset.rowOwn !== undefined,
-    }));
+    const own = snippetsRows?.keyRows() ?? [];
+    const drawn = Array.from(listEl?.querySelectorAll<HTMLElement>('[data-row]') ?? []).filter(
+      (el) => !own.length || !snippetsOf(el.dataset.row!),
+    );
+    return [
+      ...own,
+      ...drawn.map((el) => ({
+        key: el.dataset.row!,
+        kind: el.dataset.rowKind as ListRow['kind'],
+        parent: el.dataset.rowParent ?? null,
+        holds: el.dataset.rowHolds !== undefined,
+        unfolded: el.dataset.rowOpen !== undefined,
+        changeable: el.dataset.rowChangeable !== undefined,
+        own: el.dataset.rowOwn !== undefined,
+      })),
+    ];
   }
   const rowEl = (key: string) =>
     listEl?.querySelector<HTMLElement>(`[data-row="${CSS.escape(key)}"]`) ?? null;
@@ -656,6 +667,8 @@
       if (el && items) openMenu(el, items, { align: 'start' });
     },
     bringIntoView(key) {
+      // A row of Snippets that is not drawn is drawn first.
+      snippetsOf(key)?.bringIntoView(key);
       rowEl(key)?.scrollIntoView({ block: 'nearest' });
     },
   };

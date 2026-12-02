@@ -17,15 +17,14 @@
    * surface's own name for it and *Spread out* in its head, and nothing to
    * open, size or link.
    */
-  import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Layers from '@lucide/svelte/icons/layers';
   import { languages, t } from '$lib/i18n';
-  import Thumb from '$lib/files/Thumb.svelte';
-  import { beginsOf, firstFileName, piecesOf, pictureOf } from '$lib/notebook/model/pieces';
   import type { Project } from '$lib/project/model/project.svelte';
   import FixedRows from '$lib/ui/FixedRows.svelte';
-  import { countUnder, LINE, type Point } from './layout';
+  import { LINE, type Point } from './layout';
+  import { lineOf } from './line';
+  import LineShown from './LineShown.svelte';
   import type { CardEdge } from './geometry';
 
   interface Props {
@@ -122,26 +121,6 @@
 
   let rows = $state<HTMLDivElement>();
   const number = (n: number) => n.toLocaleString(languages.current);
-
-  /** What a line shows of an element: a stack's count, a picture, its name or its first words. */
-  function lineOf(lineId: string) {
-    const node = project.node(lineId);
-    const under = project.tree().children.get(lineId) ?? [];
-    if (under.length)
-      return {
-        stack: true,
-        count: countUnder((x) => project.tree().children.get(x) ?? [], lineId),
-        picture: null,
-        words: node?.title ?? '',
-      };
-    const pieces = piecesOf(project.fragment(lineId, 'body'));
-    return {
-      stack: false,
-      count: 0,
-      picture: pictureOf(pieces),
-      words: node?.title || beginsOf(pieces) || firstFileName(pieces),
-    };
-  }
 
   // How far the lines are scrolled, told so that the place between two lines is found under the pointer.
   $effect(() => {
@@ -242,7 +221,7 @@
       data-stack-rows={id ?? ''}
     >
       {#snippet row(lineId, index)}
-        {@const line = lineOf(lineId)}
+        {@const line = lineOf(project, lineId)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
         <div
           class="line"
@@ -267,18 +246,7 @@
             onlinemenu?.(e, lineId);
           }}
         >
-          {#if line.stack}
-            <Layers size={13} />
-          {:else if line.picture}
-            <span class="small"
-              ><Thumb hash={line.picture.hash} extension={line.picture.extension} small /></span
-            >
-          {/if}
-          <span class="words"
-            >{line.words || (line.stack && nameless) || t('project-untitled')}</span
-          >
-          {#if line.stack}<span class="count">{number(line.count)}</span>{/if}
-          {#if lyingOut?.has(lineId)}<ArrowUpRight size={13} aria-hidden="true" />{/if}
+          <LineShown {line} {nameless} lies={lyingOut?.has(lineId) ?? false} />
         </div>
       {/snippet}
     </FixedRows>
@@ -460,18 +428,6 @@
   /* Its snippet lies on the surface itself. */
   .line.out {
     color: var(--ink-3);
-  }
-  .small {
-    flex: none;
-    width: 22px;
-    height: 22px;
-  }
-  .words {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .edge {
     position: absolute;

@@ -93,6 +93,7 @@
     tagsInView,
   } from './page.svelte';
   import { pageView, type BoxMode } from './page-view.svelte';
+  import { right } from './right.svelte';
   import {
     canJoin,
     canStack,
@@ -249,6 +250,17 @@
     });
   });
 
+  // What the list at the left asked of the page, done once the page is shown and Snippets read.
+  $effect(() => {
+    const asked = right.asked;
+    if (!asked || !notebook) return;
+    untrack(() => {
+      right.take();
+      if (asked.kind === 'stack') openStack(asked.id);
+      else if (asked.kind === 'snippet') showSnippet(asked.id);
+    });
+  });
+
   // A snippet just made takes the cursor once: chosen again later, the focus stays where it is.
   $effect(() => {
     if (fresh && inEditor !== fresh) fresh = null;
@@ -354,6 +366,17 @@
     for (let up = snippet.in; up !== null; up = nb.stacks.get(up)?.in ?? null) openInList.add(up);
     selection.only(id);
     if (mode === 'surface') opened = id;
+    void tick().then(() => middleList()?.scrollTo(id));
+  }
+
+  /** Shows a snippet pressed in the list at the left, chosen: the folder in view is not changed. */
+  function showSnippet(id: string) {
+    const nb = notebook;
+    if (!nb?.snippet(id)) return;
+    if (openedStack && !liesIn(id, openedStack.id)) pageView.setStack(null);
+    selection.only(id);
+    if (mode === 'surface') opened = id;
+    looked(id);
     void tick().then(() => middleList()?.scrollTo(id));
   }
 

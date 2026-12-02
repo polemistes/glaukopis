@@ -145,22 +145,23 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
 
 /**
  * How Snippets stands in the list at the left, on this computer (record
- * 0159): the folders whose stacks were folded away by hand. Whether its
+ * 0159, and `docs/plans/the-surface-filled-from-the-list.md`): the folders
+ * and stacks unfolded by hand, by id; everything else is folded. Whether its
  * folders are shown under its row is the list's while the program runs,
  * and `snippetsUnfolded` at the start.
  */
 export interface SnippetsListSettings {
-  folded: string[];
+  unfolded: string[];
 }
 
-/** The row of Snippets as it was kept, read with care: nothing folded, where nothing is kept. */
+/** The row of Snippets as it was kept, read with care: nothing unfolded, where nothing is kept. */
 export function snippetsListOf(kept: unknown): SnippetsListSettings {
   const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
     Record<keyof SnippetsListSettings, unknown>
   >;
   return {
-    folded: Array.isArray(k.folded)
-      ? k.folded.filter((id): id is string => typeof id === 'string' && !!id)
+    unfolded: Array.isArray(k.unfolded)
+      ? k.unfolded.filter((id): id is string => typeof id === 'string' && !!id)
       : [],
   };
 }
@@ -239,7 +240,7 @@ export interface MoreSettings {
   versionTold: string;
   /** How the page of the notebook was left. */
   notebookView: NotebookViewSettings;
-  /** How Snippets stands in the list at the left: unfolded or not, and what of it was folded. */
+  /** How Snippets stands in the list at the left: what of it was unfolded by hand. */
   snippetsList: SnippetsListSettings;
   /**
    * Whether the favourites, and the folders of Snippets, are unfolded in

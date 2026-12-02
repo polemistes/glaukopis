@@ -1756,16 +1756,24 @@ export class SnippetTree {
 
   /**
    * Moves snippets and stacks to a box, a stack with all it holds: what lay
-   * in a stack is out of it, and each lies where it lay on the surface.
+   * in a stack is out of it, and each lies where it lay on the surface; with
+   * `unplace`, as they are dropped on the box's row in the list at the left,
+   * each given lies on the surface no more, also where it was in the box
+   * already. One step of undo.
    */
-  moveToBox(ids: readonly string[], box: string) {
+  moveToBox(ids: readonly string[], box: string, options: { unplace?: boolean } = {}) {
     if (!this.#isBox(box) && box !== FIRST_BOX) return;
-    const moving = this.#wholes(ids).filter((id) => {
+    const given = this.#wholes(ids);
+    const moving = given.filter((id) => {
       const here = this.snippets.get(id) ?? this.stacks.get(id);
       return here && (here.box !== box || here.in !== null);
     });
-    if (!moving.length) return;
+    const placed = placesOf(this.project.yNodes.get(PROJECT)?.get('surface'));
+    const unplacing = options.unplace ? given.filter((id) => placed[id]) : [];
+    if (!moving.length && !unplacing.length) return;
     this.#oneStep(() => {
+      for (const id of unplacing) this.#unplaceFrom(id);
+      if (!moving.length) return;
       const target = box === FIRST_BOX ? this.#firstBox() : box;
       const lo = this.#firstOrderUnder(target);
       const keys = generateNKeysBetween(null, lo, moving.length);

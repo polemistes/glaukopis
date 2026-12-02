@@ -20,8 +20,8 @@ export function pageHooks(o: PageHookOptions) {
     addFiles: (paths: string[]) => o.takeIn(paths),
     importNotes: (path: string) => o.importNotes(path),
     // Snippets by the hundred at once, and a stack of them, for the scripts that hold a long stack to be opened and scrolled;
-    // with words of their own, numbered as their names are, where words are given.
-    makeSnippets: (count: number, name = 'Snippet', words = '') => {
+    // with words of their own, numbered as their names are, where words are given, in the folder given.
+    makeSnippets: (count: number, name = 'Snippet', words = '', box?: string) => {
       const nb = o.notebook();
       if (!nb) return [];
       const first = Date.now();
@@ -31,6 +31,7 @@ export function pageHooks(o: PageHookOptions) {
             name: `${name} ${i + 1}`,
             made: new Date(first + i).toISOString(),
             about: aboutOf('written'),
+            ...(box ? { box } : {}),
           });
           if (words) nb.addText(id, `${words} ${i + 1}`);
           return id;
@@ -60,6 +61,7 @@ export function pageHooks(o: PageHookOptions) {
           words: s.words,
           tags: s.tags,
           went: s.went,
+          at: s.at,
         })),
         stacks: [...nb.stacks.values()].map((s) => ({
           id: s.id,
@@ -69,6 +71,7 @@ export function pageHooks(o: PageHookOptions) {
           snippets: s.snippets,
           stacks: s.stacks,
           went: s.went,
+          at: s.at,
         })),
         toFiles: nb.toFiles,
         boxes: nb.boxes.map((b) => ({ id: b.id, name: b.name })),

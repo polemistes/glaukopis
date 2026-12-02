@@ -153,6 +153,24 @@ describe('the tree of Snippets', () => {
     expect(tree.snippet(a)?.box).toBe(box);
   });
 
+  it('moves to a box as a drop on its row does: in one step, lying on the surface no more, also what was in it already', () => {
+    const tree = fresh();
+    const box = tree.addBox('Other');
+    const a = tree.addTextSnippet({ name: 'A', at: { x: 5, y: 5 } });
+    const b = tree.addTextSnippet({ name: 'B', box, at: { x: 50, y: 5 } });
+    const c = tree.addTextSnippet({ name: 'C', at: { x: 90, y: 5 } });
+    tree.moveToBox([a, b], box, { unplace: true });
+    expect(tree.snippet(a)).toMatchObject({ box, at: null });
+    expect(tree.snippet(b)).toMatchObject({ box, at: null });
+    expect(tree.snippet(c)).toMatchObject({ box: FIRST_BOX, at: { x: 90, y: 5 } });
+    tree.undo();
+    expect(tree.snippet(a)).toMatchObject({ box: FIRST_BOX, at: { x: 5, y: 5 } });
+    expect(tree.snippet(b)).toMatchObject({ box, at: { x: 50, y: 5 } });
+    // *Move to…* keeps the place.
+    tree.moveToBox([a], box);
+    expect(tree.snippet(a)).toMatchObject({ box, at: { x: 5, y: 5 } });
+  });
+
   it('gives what a deleted box holds to the first, and keeps the first first', () => {
     const tree = fresh();
     const one = tree.addBox('One');

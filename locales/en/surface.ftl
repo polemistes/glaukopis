@@ -20,3 +20,5 @@ surface-make-stack = Stack
 surface-not-placed = Not placed
 # In the menu of what is a line of a stack: it is loose where the stack is, and lies where it lay.
 surface-take-out = Take out of the stack
+# The mark of a line or a row whose snippet or stack lies on the surface itself, read aloud.
+surface-lies-on = On the surface

@@ -57,13 +57,14 @@ const { settings } = await import('$lib/state/settings.svelte');
 const { listUi } = await import('./list.svelte');
 const { t } = await import('$lib/i18n');
 const { pageView } = await import('$lib/notebook/page-view.svelte');
+const { right } = await import('$lib/notebook/right.svelte');
 const { default: SnippetsRows } = await import('./SnippetsRows.svelte');
-const { folderKey, SNIPPETS_KEY, stackKey } = await import('./snippets-rows');
+const { folderKey, SNIPPETS_KEY, snippetKey, stackKey } = await import('./snippets-rows');
 
 let done = () => {};
 
 beforeEach(() => {
-  settings.value.snippetsList = { folded: [] };
+  settings.value.snippetsList = { unfolded: [] };
   settings.value.snippetsUnfolded = false;
   // Unfolded by hand, as most of these tests look at what stands under the row.
   listUi.byHand = new Map([['snippets', true]]);
@@ -174,10 +175,12 @@ describe('Snippets in the list at the left', () => {
     expect(folders()).toEqual([]);
   });
 
-  it('shows all snippets for a press on Snippets, a folder for a press on it, a stack alone for a press on it', () => {
+  it('shows all snippets for a press on Snippets, a folder for a press on it; a stack or a snippet pressed is asked to be shown at the right, and the folder stays', () => {
     const nb = treeKeptNowhere();
     const homer = nb.addBox('Homer');
+    const snippet = nb.addSnippet({ box: homer });
     const stack = nb.stack([nb.addSnippet({ box: homer })])!;
+    settings.value.snippetsList = { unfolded: [homer] };
     const { row, state } = setUp(nb);
     row(folderKey(homer)).click();
     flushSync();
@@ -185,30 +188,89 @@ describe('Snippets in the list at the left', () => {
     expect(state.selected).toBe(folderKey(homer));
     row(stackKey(stack)).click();
     flushSync();
-    expect([pageView.box, pageView.stack]).toEqual([homer, stack]);
+    expect(right.take()).toEqual({ kind: 'stack', id: stack });
+    expect(state.selected).toBe(stackKey(stack));
+    row(snippetKey(snippet)).click();
+    flushSync();
+    expect(right.take()).toEqual({ kind: 'snippet', id: snippet });
+    expect(pageView.box).toBe(homer);
     row(SNIPPETS_KEY).click();
     flushSync();
     expect([pageView.box, pageView.stack]).toEqual([null, null]);
   });
 
-  it('shows under a folder its loose stacks by name, folded away by its fold and kept so', () => {
+  it('shows under a folder unfolded by hand its loose stacks by name and then its loose snippets, kept so; folded at first', () => {
     const nb = treeKeptNowhere();
     const homer = nb.addBox('Homer');
     const ten = nb.stack([nb.addSnippet({ box: homer })])!;
     nb.renameStack(ten, 'Book 10');
     const two = nb.stack([nb.addSnippet({ box: homer })])!;
     nb.renameStack(two, 'Book 2');
+    const loose = nb.addSnippet({ box: homer, name: 'A note' });
     const { target, row } = setUp(nb);
-    const stacks = () =>
-      Array.from(target.querySelectorAll<HTMLElement>('[data-box-stack]')).map(
-        (r) => r.querySelector('.name')!.textContent,
+    const under = () =>
+      Array.from(target.querySelectorAll<HTMLElement>('[data-box-stack], [data-box-snippet]')).map(
+        (r) => r.querySelector('.words')!.textContent,
       );
-    expect(stacks()).toEqual(['Book 2', 'Book 10']);
-    expect(row(folderKey(homer)).nextElementSibling?.getAttribute('data-box-stack')).toBe(two);
+    expect(under()).toEqual([]);
+    expect(row(folderKey(homer)).dataset.rowHolds).toBe('');
     row(folderKey(homer)).querySelector<HTMLElement>('.fold')!.click();
     flushSync();
-    expect(stacks()).toEqual([]);
-    expect(settings.value.snippetsList.folded).toEqual([homer]);
+    expect(settings.value.snippetsList.unfolded).toEqual([homer]);
+    expect(under()).toEqual(['Book 2', 'Book 10', 'A note']);
+    expect(row(folderKey(homer)).nextElementSibling?.getAttribute('data-box-stack')).toBe(two);
+    expect(row(snippetKey(loose)).dataset.rowParent).toBe(folderKey(homer));
+    // A stack unfolds to what it holds, a step further in.
+    row(stackKey(two)).querySelector<HTMLElement>('.fold')!.click();
+    flushSync();
+    expect(under()).toHaveLength(4);
+    const inTwo = nb.stacks.get(two)!.snippets[0];
+    expect(row(snippetKey(inTwo)).dataset.rowParent).toBe(stackKey(two));
+    expect(Number(row(snippetKey(inTwo)).dataset.depth)).toBe(3);
+    row(folderKey(homer)).querySelector<HTMLElement>('.fold')!.click();
+    flushSync();
+    expect(under()).toEqual([]);
+  });
+
+  it('marks the row of what lies on the surface itself', () => {
+    const nb = treeKeptNowhere();
+    const a = nb.addSnippet({ name: 'Placed' });
+    const b = nb.addSnippet({ name: 'Not' });
+    nb.place([{ id: a, at: { x: 10, y: 10 } }]);
+    settings.value.snippetsList = { unfolded: [FIRST_BOX] };
+    const { row } = setUp(nb);
+    expect(row(snippetKey(a)).querySelector('[data-lies-on]')).not.toBeNull();
+    expect(row(snippetKey(b)).querySelector('[data-lies-on]')).toBeNull();
+    expect(row(snippetKey(a)).querySelector('[data-lies-on]')!.getAttribute('aria-label')).toBe(
+      'On the surface',
+    );
+  });
+
+  it('draws only the rows near the view of a folder of many, and gives the keys all of them, a row brought into view drawn', () => {
+    const nb = treeKeptNowhere();
+    const ids = nb.transact(() =>
+      Array.from({ length: 400 }, (_, i) => nb.addSnippet({ name: `N ${i}` })),
+    );
+    settings.value.snippetsList = { unfolded: [FIRST_BOX] };
+    const { target, rows } = setUp(nb);
+    const drawn = target.querySelectorAll('[data-box-snippet]').length;
+    expect(drawn).toBeGreaterThan(20);
+    expect(drawn).toBeLessThan(100);
+    const keys = rows.keyRows();
+    expect(keys).toHaveLength(402);
+    expect(keys[0]).toMatchObject({ key: SNIPPETS_KEY, unfolded: true });
+    expect(keys[1]).toMatchObject({ key: folderKey(FIRST_BOX), kind: 'folder', unfolded: true });
+    expect(keys[2]).toMatchObject({
+      kind: 'element',
+      parent: folderKey(FIRST_BOX),
+      changeable: false,
+    });
+    const last = keys[401].key;
+    expect(target.querySelector(`[data-row="${last}"]`)).toBeNull();
+    rows.bringIntoView(last);
+    flushSync();
+    expect(target.querySelector(`[data-row="${last}"]`)).not.toBeNull();
+    expect(ids).toHaveLength(400);
   });
 
   it('makes a folder named in place by the + on Snippets: Enter keeps it, Escape gives it up', async () => {
