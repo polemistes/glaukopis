@@ -3079,3 +3079,44 @@ how the folder of a card is seen.
   its folder.**
 - **A plan is to be written**, for another session to build:
   `docs/plans/the-surface-without-frames.md`.
+
+
+## 2026-12-02 — the surface filled from the list
+
+In the evening, after the surface without frames was built and tried:
+
+> Ok, the surface was zoomed in, so I did not find New. So, New cannot be on the surface. All the snippets should be reacable from the folders and stacks in the pane, and I should easily be able to place them on the surface whereever I like. Why can't I put anything on the surface from the folders? I want to take  snippets and stacks and put them on the surface, rearrange everything and make new stacks. The stacks should also be viewable as diagram and text. So perhaps a stack must be selected and viewed as a pane to the right of the surface?
+
+- **New is not on the surface.** What has no place is not there; it is in the
+  list at the left.
+- **Every snippet and stack is reached from the folders and stacks in the
+  list at the left**, and dragged from there onto the surface, wherever the
+  writer likes.
+- **A stack chosen is shown at the right of the surface**, as a stack, as
+  text or as a diagram, with the surface still there.
+
+The assistant proposed the above as a plan and asked five things.
+
+> 1. Yes. 2. New Snippet should not be on the surface, but under New Project and New Folder in the the left pane. 3. Yes, dragging and right click "Spread out on the surface".
+
+- **A row in the list says that its snippet or stack lies on the surface.**
+- ***New snippet* is in the list's menu**, under *New project* and *New
+  folder*, and a new snippet is not put on the surface.
+- ***Spread out on the surface*** by the right button on a folder or a stack
+  in the list, beside dragging.
+
+> 5. No delete key, but right click "Remove from surface". Dragging it back into any folder or stack in the side pane, moves it to that place, and takes it off the surface. Does that sound right?
+
+- ***Remove from surface*** by the right button, and no key for it.
+- **Dragged into any folder or stack in the list, a thing is moved there and
+  lies on the surface no more.** This takes the place of the morning's rule
+  that a thing dropped on a folder's row kept its place; *Move to…* in the
+  menu changes the folder of a thing that stays where it lies.
+
+> Let project's elements be able to be dragged onto the snippet's surface  in this build. One thing more, if it was not mentioned, selecting a stack or a snippet on the surface, displays the stack or the snippet in the right pane, right? If all is clear, make a plan that I will let one opus model build in another session.
+
+- **Elements of a project can be dragged onto Snippets' surface**, where they
+  are copied into Snippets, as when they are dropped on its row.
+- **A stack or a snippet chosen on the surface is shown at the right.**
+- **A plan is to be written**, for another session to build:
+  `docs/plans/the-surface-filled-from-the-list.md`.
