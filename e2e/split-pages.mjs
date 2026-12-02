@@ -301,6 +301,8 @@ try {
   got = await until(() => read(app), (r) => r?.stacks.length === 1, 8000);
   check('one Undo takes the new stack away, and the old stays', got?.stacks.length === 1 && got.stacks[0].name === 'Book' && got.snippets.length === 5);
   // The new stack, which was shown, is gone: the old one is opened from under its folder in the list at the left.
+  // Its folder unfolded, where it is not, so that the stack's row stands under it.
+  if (!(await app.exists(`[data-box-stack="${old.id}"]`))) await app.click('[data-box-row="first"] .fold');
   await app.waitFor(`[data-box-stack="${old.id}"]`, 8000);
   await app.click(await app.find(`[data-box-stack="${old.id}"]`));
   await app.waitFor('[data-stack-view-menu]', 8000).catch(() => {});
@@ -358,12 +360,14 @@ try {
   check('nor the menu of a folder', !ofFolder.includes('Split the pages…'), ofFolder.join(' | '));
   await app.keys(['Escape']);
   await sleep(200);
-  await app.click('[data-surface] [data-spread-out]');
-  await sleep(600);
+  await app.spreadOutFolder();
   await app.click('[data-surface] .controls button[aria-label="Show it all"]');
   await sleep(600);
   const at = (id) => app.exec(`const k = document.querySelector('[data-surface] [data-stack="' + arguments[0] + '"]'); return k ? k.style.transform : null`, id);
   const oldAt = await at(twoStack.id);
+  // What was spread out is chosen: the stack is chosen alone, by a press.
+  await app.click(await app.find(`[data-surface] [data-stack="${twoStack.id}"] [data-stack-head]`));
+  await sleep(300);
   await app.rightClick(await app.find(`[data-surface] [data-stack="${twoStack.id}"] [data-stack-head]`));
   await menuItems(app);
   await choose(app, 'Split the pages…');

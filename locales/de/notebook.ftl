@@ -192,8 +192,6 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } Schnipsel und Stapel wurden gelöscht
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = In { $name }
-# A stack opened alone: the way back, and where it lies.
-notebook-stack-back = Zurück
 notebook-stack-path = Wo der Stapel liegt
 notebook-stack-name = Name des Stapels
 notebook-stack-empty = Nichts in diesem Stapel

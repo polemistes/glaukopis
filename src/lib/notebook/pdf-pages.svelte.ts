@@ -25,10 +25,10 @@ import { router } from '$lib/state/router.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
-import { FIRST_BOX } from './model/boxes';
 import type { SnippetTree } from './tree/snippets.svelte';
 import { theSnippets } from './tree/open.svelte';
 import { boxInView } from './page.svelte';
+import { right } from './right.svelte';
 import { pageView } from './page-view.svelte';
 import { stackOfPages } from './pdf-pages';
 
@@ -87,10 +87,10 @@ export function boxForPages(notebook: SnippetTree): string {
   return notebook.receiving;
 }
 
-/** Opens Snippets at a stack of its own, opened alone. */
-export function showStack(notebook: SnippetTree, stack: string) {
-  pageView.setStack(stack, notebook.stacks.get(stack)?.box ?? FIRST_BOX);
-  router.go({ view: 'notebook' });
+/** Opens Snippets with a stack of its own shown at the right. */
+export function showStack(_notebook: SnippetTree, stack: string) {
+  right.ask({ kind: 'stack', id: stack });
+  if (router.route.view !== 'notebook') router.go({ view: 'notebook' });
 }
 
 class PdfPages {

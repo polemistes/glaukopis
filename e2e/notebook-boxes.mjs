@@ -149,9 +149,9 @@ async function answerYes(app) {
   await app.waitGone('dialog[open]', 3000).catch(() => {});
   await sleep(300);
 }
-/** Writes a new snippet by the button over the list: its text, in paragraphs. */
+/** Writes a new snippet by New snippet in the menu of the + at the head of the list at the left: its text, in paragraphs. */
 async function newNote(app, ...paragraphs) {
-  await app.click('[data-new-note]');
+  await app.newSnippet();
   await app.waitUntil(
     `return !!document.activeElement?.closest?.('[data-note-text]')`,
     3000,
@@ -298,7 +298,7 @@ try {
   // The folder deleted from its menu, after the question: its snippets go back to the first.
   await app.rightClick(await boxRow(app, 'Olympians'));
   const boxMenu = await menuItems(app);
-  check('the menu of a folder offers Rename, Snippets from outside come here and Delete', boxMenu.length === 3 && boxMenu[0].startsWith('Rename') && boxMenu[1].startsWith('Snippets from outside come here') && boxMenu[2].startsWith('Delete'), boxMenu.join(' | '));
+  check('the menu of a folder offers Spread out on the surface, Rename, Snippets from outside come here and Delete', boxMenu.length === 4 && boxMenu[0] === 'Spread out on the surface' && boxMenu[1].startsWith('Rename') && boxMenu[2].startsWith('Snippets from outside come here') && boxMenu[3].startsWith('Delete'), boxMenu.join(' | '));
   await chooseItem(app, null, 'Delete');
   const asked = await question(app);
   check('deleting a folder that holds notes is asked first', asked.includes('Delete Olympians?') && asked.includes('2 snippets in it go to Unsorted'), asked.replace(/\s+/g, ' '));
@@ -308,7 +308,7 @@ try {
   check('the folder is gone, and its notes are back in the first', !column.some((x) => x.name === 'Olympians') && column[0].count === '3', JSON.stringify(column));
   await app.rightClick(await boxRow(app, 'Unsorted'));
   const firstMenu = await menuItems(app);
-  check('the first folder is never deleted: its menu does not offer it', firstMenu.length === 2 && firstMenu[0].startsWith('Rename') && firstMenu[1].startsWith('Snippets from outside come here'), firstMenu.join(' | '));
+  check('the first folder is never deleted: its menu does not offer it', firstMenu.length === 3 && firstMenu[1].startsWith('Rename') && firstMenu[2].startsWith('Snippets from outside come here'), firstMenu.join(' | '));
   await app.press('Escape');
   await sleep(200);
 
@@ -451,7 +451,11 @@ try {
   await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await sleep(400);
   check('Snippets is shown as its surface again', (await shownAs(app)) === 'surface');
-  check('beside the surface, no note is open', !(await app.exists('[data-note-beside]')));
+  // What was shown at the right of the list stays shown beside the surface (docs/plans/the-surface-filled-from-the-list.md): closed by its ×.
+  check('what was shown in the list stays shown beside the surface', await app.exists('[data-note-beside] [data-note-editor]'));
+  await app.click('[data-note-beside] [data-close-note]');
+  await app.waitGone('[data-note-beside]', 3000).catch(() => {});
+  check('closed, no note is open beside the surface', !(await app.exists('[data-note-beside]')));
   await app.go(`#/notebook?note=${ids['First thought']}`);
   await app.waitFor('[data-note-beside] [data-note-editor]', 5000).catch(() => {});
   check('a note named by the route is opened beside the surface', await app.exists('[data-note-beside] [data-note-editor]'));

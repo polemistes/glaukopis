@@ -222,6 +222,20 @@ describe('the surface of an element', () => {
     expect(p.node(PROJECT)!.surface[one]).toBeUndefined();
   });
 
+  it('spreads out what it is given that has no place, there being no pile: a stack whole, or what a stack holds out of it', () => {
+    const { p, one, two, s1, s2, s3 } = book();
+    p.placeOnSurface(PROJECT, { [two]: { x: 100, y: 0 }, [s2]: { x: 900, y: 0 } });
+    p.undoManager.clear();
+    // What it holds, of a stack: what lies already keeps its place.
+    expect(p.spreadOutOnSurface(PROJECT, [s1, s2, s3])).toEqual([s1, s3]);
+    expect(p.node(PROJECT)!.surface[s1]).toEqual({ x: 100, y: CARD_HEIGHT + APART });
+    expect(p.node(PROJECT)!.surface[s2]).toEqual({ x: 900, y: 0 });
+    expect(p.tree().parent.get(s1)).toBe(one);
+    p.undoManager.undo();
+    expect(p.node(PROJECT)!.surface[s1]).toBeUndefined();
+    expect(p.spreadOutOnSurface(PROJECT, [one])).toEqual([one]);
+  });
+
   it('a copy keeps where what is under it lies, by the ids of the copies', () => {
     const { p, one, s1 } = book();
     p.placeOnSurface(one, { [s1]: { x: 1, y: 2 } });

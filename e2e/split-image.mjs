@@ -257,14 +257,14 @@ try {
   const whole = snippet?.image.hash;
   check('a stack of the one page has a snippet named Page 1, with the words read in its image', snippet?.name === 'Page 1' && got.files[whole]?.text?.includes('quick brown fox'), snippet?.name);
   // Its line dragged out of the stack on the surface, to lie as a card; edited from the card's menu.
-  await app.click('[data-stack-back]');
+  // The stack at the right is closed.
+  if (await app.exists('[data-stack-view-close]')) await app.click('[data-stack-view-close]');
   await sleep(400);
   if (!(await app.exists('[data-surface]'))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor('[data-surface]', 5000);
   await app.click('[data-projects-pane] [data-snippets-row]');
   await sleep(600);
-  await app.click('[data-surface] [data-spread-out]');
-  await sleep(600);
+  await app.spreadOutFolder();
   await app.click('[data-surface] .controls button[aria-label="Show it all"]');
   await sleep(600);
   await dragOntoGround(app, `[data-surface] [data-stack-line="${snippet.id}"]`);

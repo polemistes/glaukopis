@@ -101,7 +101,7 @@ writeFileSync(
   ]),
 );
 
-const app = await App.launch({ width: 1360, height: 880 });
+const app = await App.launch({ width: 1360, snippetsAsList: true, height: 880 });
 const dataDir = app.dataDir;
 /** The image snippet the picture became: its id and its name, as the page reads them. */
 let image = null;
@@ -123,7 +123,7 @@ try {
   await app.keys(NOTE_NAME);
   await app.press('Enter');
   await sleep(300);
-  await app.click('[data-new-note]');
+  await app.newSnippet();
   await sleep(400);
   await app.keys('Hermes carries messages.');
   // The second is named by the time it was made: found by the words under its name.

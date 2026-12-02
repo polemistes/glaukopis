@@ -1,16 +1,27 @@
 <script lang="ts">
   /**
-   * The page of the notebook (records 0101 and stage 2), shaped as the
-   * library is. The folders (the boxes of the code) and their stacks are
-   * chosen in the list at the left (record 0159, `home/SnippetsRows`), the
-   * tags in the filter. At the left the snippets of what is chosen, found by
-   * words, with New snippet and Add files over them, a folder shown as its
-   * surface or as a list; at the right the snippet: in the list whenever one is chosen, beside the
-   * surface when one is opened, until it is closed. Files dropped anywhere
-   * on the page are a snippet each, and a paste while no text and no field
-   * has the focus is a new snippet, in the box in view. The snippet chosen is
-   * named by the route, so that the window comes back to it; how the page
-   * is looked at is kept on this computer (`page-view.svelte.ts`).
+   * The page of Snippets (records 0101 and stage 2), shaped as the library
+   * is. The folders (the boxes of the code), their stacks and their snippets
+   * stand in the list at the left (record 0159, `home/SnippetsRows`), the
+   * tags in the filter. In the middle Snippets as its one surface or as a
+   * list, with Add files and Import snippets… over it, found by words in the
+   * list; at the right what is chosen, a snippet or a stack
+   * (`docs/plans/the-surface-filled-from-the-list.md`, part 2; `right.svelte.ts`):
+   * on the surface what is pressed and let go without a drag, in the list
+   * what is chosen alone, until the × closes it. New snippet is in the menu
+   * of the + at the head of the list at the left, which asks it of the page.
+   * Files dropped anywhere on the page are a snippet each, and a paste while
+   * no text and no field has the focus is a new snippet, in the folder in
+   * view. The snippet shown is named by the route, so that the window comes
+   * back to it; how the page is looked at is kept on this computer
+   * (`page-view.svelte.ts`).
+   *
+   * The surface of Snippets is filled from the list at the left: what has
+   * no place does not wait on it. What is dragged from the list lies where
+   * it is let go; elements of a project and a whole project are copied in
+   * there; *Remove from surface* in the menu takes a place away, and *Spread
+   * out on the surface* in the list's menus lays out what a folder or a
+   * stack holds.
    *
    * From stage 4: the filters of the list beside the field that finds
    * (`filters.ts`), which hold in the list and not on the surface, as the
@@ -24,18 +35,16 @@
    * of their own.
    *
    * Stacks (`docs/plans/snippets-and-stacks.md`, stage 2): on the surface,
-   * in the list and under the folders in the list at the left; a stack opened alone stands in the
-   * middle where the surface or the list is (`StackView`), with the snippet
-   * chosen in it at the right as the list has it, and is kept with the rest
-   * of how the page is looked at. The menu of what is selected makes a stack
-   * of it, takes one apart, opens, renames, moves and deletes it.
+   * in the list and under the folders in the list at the left; a stack
+   * chosen is shown at the right (`StackView`), as a stack, as text or as a
+   * diagram. The menu of what is selected makes a stack of it, takes one
+   * apart, opens, renames, moves and deletes it.
    */
   import { open as openDialog } from '@tauri-apps/plugin-dialog';
   import { onMount, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import FilePlus from '@lucide/svelte/icons/file-plus';
   import ImportIcon from '@lucide/svelte/icons/import';
   import Inbox from '@lucide/svelte/icons/inbox';
@@ -49,7 +58,7 @@
   import X from '@lucide/svelte/icons/x';
   import EditorHost from '$lib/editor/EditorHost.svelte';
   import { t } from '$lib/i18n';
-  import { keysFor, shortcuts } from '$lib/shell/keys.svelte';
+  import { shortcuts } from '$lib/shell/keys.svelte';
   import { testHook } from '$lib/shell/testing';
   import { library } from '$lib/state/library.svelte';
   import { projects } from '$lib/state/projects.svelte';
@@ -109,6 +118,8 @@
   import StartsDialog from './StartsDialog.svelte';
   import SurfaceView from '$lib/surface/SurfaceView.svelte';
   import { draggedSnippets, snippetsDragged } from './dragged';
+  import { elementsOf, elementsOfIntoSnippets, projectIntoSnippets } from './between';
+  import type { DragPayload } from '$lib/ui/drag.svelte';
   import { pageHooks } from './page-hooks';
   import PictureBeside from './PictureBeside.svelte';
   import { snippetImageEdit, type Beside } from '$lib/pictures/edit-image.svelte';
@@ -125,6 +136,8 @@
   let list = $state<{ scrollTo: (id: string) => void; focus: () => void }>();
   /** The stack shown at the right, where one is. */
   let stackView = $state<ReturnType<typeof StackView>>();
+  /** The surface in the middle, where Snippets is shown as its surface. */
+  let surfaceView = $state<ReturnType<typeof SurfaceView>>();
   function middleList(): { scrollTo: (id: string) => void; focus: () => void } | undefined {
     return list;
   }
@@ -143,7 +156,6 @@
   let startsOpen = $state(false);
   /** The window of Import snippets…, with what was chosen before it opened; none while it is closed. */
   let importing = $state<{ path: string | null } | null>(null);
-  let newMenuButton = $state<HTMLButtonElement>();
   /**
    * The snippet the page chose itself, for having just taken it in: shown, but
    * not looked at until the writer chooses or opens it, or writes in it.
@@ -257,6 +269,11 @@
       right.take();
       if (asked.kind === 'stack') showStack(asked.id);
       else if (asked.kind === 'snippet') showSnippet(asked.id);
+      else if (asked.kind === 'spread') spreadOut(asked.id);
+      else if (asked.kind === 'new') {
+        if (asked.start) newSnippetFrom(asked.start);
+        else newSnippet();
+      } else if (asked.kind === 'starts') startsOpen = true;
     });
   });
 
@@ -467,21 +484,6 @@
     );
   }
 
-  /** The menu of the arrow beside New snippet: each starting text, then the window of them. */
-  function newMenu() {
-    const nb = notebook;
-    if (!nb || !newMenuButton) return;
-    const items: MenuItem[] = [];
-    for (const s of nb.starts)
-      items.push({
-        label: s.name || t('notebook-start-unnamed'),
-        action: () => newSnippetFrom(s.id),
-      });
-    if (nb.starts.length) items.push({ kind: 'separator' });
-    items.push({ label: t('notebook-starts'), action: () => (startsOpen = true) });
-    openMenu(newMenuButton, items, { align: 'end' });
-  }
-
   async function takeIn(paths: string[]): Promise<string[]> {
     const nb = notebook ?? (await theSnippets.open().catch(() => null));
     if (!nb || !paths.length) return [];
@@ -643,6 +645,50 @@
     return ids;
   }
 
+  /**
+   * Elements of a project dragged from the list at the left onto the
+   * surface: copied into the folder chosen, else the one that receives,
+   * moved with Ctrl; a whole project, copied as one stack with its name,
+   * whatever key is held. The surface puts what was made where it was let go.
+   */
+  async function broughtToSurface(payload: DragPayload, copy: boolean): Promise<string[]> {
+    const nb = notebook;
+    if (!nb) return [];
+    const of = elementsOf(payload);
+    if (of) return elementsOfIntoSnippets(of, nb.boxFor(inView), copy);
+    if (payload.kind !== 'project' || typeof payload.data !== 'string') return [];
+    const name = projects.list.find((p) => p.id === payload.data)?.name ?? '';
+    const made = await projectIntoSnippets(payload.data, name, nb.boxFor(inView));
+    return made ? [made] : [];
+  }
+
+  /**
+   * *Spread out on the surface*, asked from the list at the left: what a
+   * folder or a stack holds directly and has no place is placed in lines
+   * under all that is placed, a folder's stacks as stacks, what a stack holds
+   * out of it; one step of undo. Snippets is shown as its surface, the view
+   * holds what was spread, and it is chosen.
+   */
+  function spreadOut(id: string) {
+    const nb = notebook;
+    if (!nb) return;
+    const holds = nb.project.tree().children.get(id) ?? [];
+    const placed = nb.project.spreadOutOnSurface(PROJECT, [...holds], true);
+    pageView.setMode('surface');
+    if (!placed.length) return;
+    selection.set(placed);
+    void tick().then(() => surfaceView?.show(placed));
+  }
+
+  /** *Remove from surface*: what is chosen lies there no more, and is kept where it was; one step of undo. */
+  function removeFromSurface(ids: string[]) {
+    const nb = notebook;
+    if (!nb) return;
+    nb.checkpoint();
+    nb.unplace(ids);
+    nb.checkpoint();
+  }
+
   /** A new snippet of the folder chosen, else of the one that receives, put at a point of the surface, opened to be written. */
   function newSnippetAt(at: { x: number; y: number }) {
     const nb = notebook;
@@ -706,6 +752,7 @@
         join: (chosenIds) => joinSnippets(chosenIds, as),
         takeOut: (chosenIds) => nb.project.takeOutOfStack(PROJECT, chosenIds, true),
         rename: renameStack,
+        unplace: on === 'surface' ? removeFromSurface : undefined,
         moveTo,
         remove,
         makeReference: (id) => void makeReferences(nb, id),
@@ -801,26 +848,6 @@
 </script>
 
 {#snippet adding(nb: SnippetTree | null)}
-  <span class="new-note">
-    <IconButton
-      label={t('notebook-new-note')}
-      shortcut={keysFor('notebook-new')}
-      disabled={!nb}
-      data-new-note
-      onclick={newSnippet}
-    >
-      <Plus size={16} />
-    </IconButton>
-    <IconButton
-      bind:el={newMenuButton}
-      label={t('notebook-new-note-from')}
-      disabled={!nb}
-      data-new-note-from
-      onclick={newMenu}
-    >
-      <ChevronDown size={13} />
-    </IconButton>
-  </span>
   <IconButton
     label={t('notebook-add-files')}
     disabled={!nb}
@@ -994,8 +1021,10 @@
             <SurfaceView
               project={notebook.project}
               at={PROJECT}
+              bind:this={surfaceView}
               folders
-              pileOf={inView}
+              waits={false}
+              emptyLine={t('notebook-surface-empty')}
               keptAs={(id) => keptAs(notebook, id)}
               faint={(id) => inView !== null && folderOf(notebook, id) !== inView}
               bind:selection={selection.ids}
@@ -1008,10 +1037,11 @@
               ondelete={remove}
               onmenu={(event, ids) => context(event, ids, 'surface')}
               onfiles={(paths) => filesOnSurface(paths)}
+              takes={(payload) => !!elementsOf(payload) || payload.kind === 'project'}
+              ontake={(payload, _at, copy) => broughtToSurface(payload, copy)}
               onnew={(at) => newSnippetAt(at)}
               newLabel={t('notebook-surface-new-note-here')}
               nameless={t('notebook-stack')}
-              pileName={t('notebook-pile')}
               ongather={(ids) => makeStack(ids, 'surface', true)}
               onjoin={(ids) => joinSnippets(ids, 'surface')}
               dragged={(payload) => draggedSnippets(payload)}
@@ -1251,13 +1281,6 @@
   .clear:hover {
     background: var(--paper-hover);
     color: var(--ink);
-  }
-  .new-note {
-    display: inline-flex;
-    flex: none;
-  }
-  .new-note :global(.icon-button:last-child) {
-    width: 16px;
   }
   .filter {
     position: relative;

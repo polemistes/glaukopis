@@ -119,6 +119,19 @@ async function chooseNote(app, id) {
   await sleep(300);
 }
 /** The items of the menu open now. */
+/** The submenu New snippet from a starting text, of the menu of the + at the head of the list at the left: its items. */
+async function startsMenu(app) {
+  await app.click('[data-projects-pane] [data-projects-new]');
+  await app.waitFor('.menu [role="menuitem"]', 3000);
+  await sleep(150);
+  await app.clickText('.menu [role="menuitem"]', 'New snippet from a starting text');
+  await sleep(300);
+  return app.exec(
+    `const menus = Array.from(document.querySelectorAll('.menu'));
+     return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).map((m) => m.textContent.trim())`,
+  );
+}
+
 async function menuItems(app) {
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(150);
@@ -163,7 +176,7 @@ async function drop(app, paths, selector) {
   );
 }
 
-let app = await App.launch({ dataDir, keepData: true, width: 1360, height: 880 });
+let app = await App.launch({ dataDir, keepData: true, width: 1360, snippetsAsList: true, height: 880 });
 try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
@@ -251,10 +264,9 @@ try {
   );
   await filtersDone(app);
 
-  // Starting texts: while there are none, the menu of the arrow holds only Starting texts….
-  await app.click('[data-new-note-from]');
-  let items = await menuItems(app);
-  check('with no starting text, the arrow beside New snippet offers only Starting texts…', items.length === 1 && items[0].startsWith('Starting texts'), items.join(' | '));
+  // Starting texts: while there are none, New snippet from a starting text holds only Starting texts….
+  let items = await startsMenu(app);
+  check('with no starting text, New snippet from a starting text offers only Starting texts…', items.length === 1 && items[0].startsWith('Starting texts'), items.join(' | '));
   await app.clickText('.menu [role="menuitem"]', 'Starting texts');
   await app.waitFor('[data-starts-dialog]', 3000);
   await app.click('[data-starts-dialog] [data-start-new]');
@@ -283,8 +295,7 @@ try {
   await sleep(200);
 
   // A snippet begun from it: its lines as points of a list, the cursor at the end of the first.
-  await app.click('[data-new-note-from]');
-  items = await menuItems(app);
+  items = await startsMenu(app);
   check('the menu offers the starting text, then Starting texts…', items.length === 2 && items[0] === 'Plan' && items[1].startsWith('Starting texts'), items.join(' | '));
   await app.clickText('.menu [role="menuitem"]', 'Plan');
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the note begun');

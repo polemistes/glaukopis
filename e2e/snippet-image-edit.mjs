@@ -174,15 +174,17 @@ try {
   check('a stack of the one page has a snippet with its words read in its image', !!snippet && got.files[first]?.text?.includes('quick brown fox'));
 
   // ---- 1. the menu and the head ----
-  await app.click(await app.find(`[data-note="${snippet.id}"]`));
-  await app.waitFor('[data-snippet-edit-image]', 5000);
-  check('the snippet has Edit over its picture', (await app.text('[data-snippet-edit-image]')).trim() === 'Edit');
-  await app.screenshot('snippet-image-edit-1-snippet');
-  await app.rightClick(await app.find(`[data-note="${snippet.id}"]`));
+  // The stack is shown at the right: its line's menu, then the snippet shown by two presses on it.
+  await app.waitFor(`[data-stack-view] [data-note="${snippet.id}"]`, 5000);
+  await app.rightClick(await app.find(`[data-stack-view] [data-note="${snippet.id}"]`));
   const items = await menuItems(app);
-  check('and in its menu', items.includes('Edit'), items.join(' | '));
+  check('its menu has Edit', items.includes('Edit'), items.join(' | '));
   await app.keys(['Escape']);
   await sleep(200);
+  await app.doubleClick(await app.find(`[data-stack-view] [data-note="${snippet.id}"]`));
+  await app.waitFor('[data-snippet-edit-image]', 5000);
+  check('and the snippet has Edit over its picture', (await app.text('[data-snippet-edit-image]')).trim() === 'Edit');
+  await app.screenshot('snippet-image-edit-1-snippet');
 
   // ---- 2. begun beside the list, and left ----
   await app.click(await app.find('[data-snippet-edit-image]'));
@@ -200,14 +202,14 @@ try {
   check('left, the snippet’s image is as it was, and the window is still at Snippets', got?.snippets[0].image.hash === first && (await app.exec(`return location.hash`)).startsWith('#/notebook'));
 
   // ---- 3. on the surface: a card, Edit beside the surface, kept ----
-  await app.click('[data-stack-back]');
+  // The stack at the right is closed.
+  if (await app.exists('[data-stack-view-close]')) await app.click('[data-stack-view-close]');
   await sleep(400);
   if (!(await app.exists('[data-surface]'))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor('[data-surface]', 5000);
   await app.click('[data-projects-pane] [data-snippets-row]');
   await sleep(600);
-  await app.click('[data-surface] [data-spread-out]');
-  await sleep(600);
+  await app.spreadOutFolder();
   await app.click('[data-surface] .controls button[aria-label="Show it all"]');
   await sleep(600);
   await dragOntoGround(app, `[data-surface] [data-stack-line="${snippet.id}"]`);

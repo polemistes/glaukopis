@@ -113,11 +113,6 @@ const boxes = (app) =>
 /** The tags in the filter, which is open. */
 const tagRows = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-tag-row]')).map((r) => r.dataset.tagRow)`);
-/** The names of the snippets in the row of the surface, not placed. */
-const stripNames = (app) =>
-  app.exec(
-    `return Array.from(document.querySelectorAll('[data-surface] [data-pile] [data-stack-line] .words')).map((w) => w.textContent.trim())`,
-  );
 /**
  * What the snippet shown holds: its words, whether they are taken in, its
  * pictures drawn, and its sources as the list From under it says them,
@@ -256,8 +251,8 @@ try {
   const inView = (await boxes(app)).find((b) => b.on);
   check('Show brings the box into view', inView?.name === 'Owls', JSON.stringify(inView));
   if ((await app.exec(`return document.querySelector('[data-notebook]')?.dataset.shownAs`)) === 'surface') {
-    const strip = await until(() => stripNames(app), (s) => s.length >= 2);
-    check('nothing is placed on the surface: it waits in New', strip.length >= 2 && !(await app.exists('[data-surface] [data-card], [data-surface] [data-stack]')), strip.join(' | '));
+    await sleep(500);
+    check('nothing is placed on the surface: it is reached in the list at the left', !(await app.exists('[data-surface] [data-card], [data-surface] [data-stack], [data-surface] [data-pile]')));
     await app.screenshot('notebook-import-3-surface');
     await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
     await sleep(400);

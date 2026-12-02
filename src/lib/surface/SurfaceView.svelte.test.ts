@@ -432,10 +432,6 @@ describe('the folders of Snippets', () => {
       },
       {
         folders: true,
-        // Read as the surface is mounted, after the folders are made.
-        get pileOf() {
-          return chosen ? ids.f : null;
-        },
         keptAs: (id: string) => (id === ids.a ? 'F' : 'G'),
         faint: (id: string) => chosen && id !== ids.a,
       },
@@ -452,7 +448,7 @@ describe('the folders of Snippets', () => {
     expect(s.pile()!.querySelectorAll('[data-stack-line]')).toHaveLength(2);
   });
 
-  it('with a folder chosen, the rest faint and the pile of that folder alone; nothing moves', () => {
+  it('with a folder chosen, the rest faint; nothing moves', () => {
     const { s, ids } = folders();
     const before = s.card(ids.b)!.style.transform;
     done?.();
@@ -460,8 +456,36 @@ describe('the folders of Snippets', () => {
     expect(chosen.s.card(chosen.ids.b)!.style.transform).toBe(before);
     expect(chosen.s.card(chosen.ids.b)!.classList.contains('faint')).toBe(true);
     expect(chosen.s.card(chosen.ids.a)!.classList.contains('faint')).toBe(false);
-    const lines = chosen.s.pile()!.querySelectorAll<HTMLElement>('[data-stack-line]');
-    expect([...lines].map((l) => l.dataset.stackLine)).toEqual([chosen.ids.v]);
+  });
+
+  it('where what has no place does not wait, has no pile, and says its own line where nothing lies', () => {
+    const ids: Record<string, string> = {};
+    const s = setUp(
+      (p) => {
+        ids.f = p.addChild(PROJECT, { title: 'F' })!;
+        ids.a = p.addChild(ids.f, { title: 'A' })!;
+      },
+      { folders: true, waits: false, emptyLine: 'Drag here.' },
+    );
+    expect(s.pile()).toBeNull();
+    expect(s.target.querySelector('[data-surface-empty]')!.textContent).toBe('Drag here.');
+    s.p.placeOnSurface(PROJECT, { [ids.a]: { x: 0, y: 0 } });
+    flushSync();
+    expect(s.target.querySelector('[data-surface-empty]')).toBeNull();
+    expect(s.card(ids.a)).not.toBeNull();
+  });
+
+  it('is never shown onto empty ground where something lies on it: it shows all', () => {
+    let a = '';
+    const s = setUp(
+      (p) => {
+        a = p.addChild(PROJECT, { title: 'Far' })!;
+        p.placeOnSurface(PROJECT, { [a]: { x: 20000, y: 0 } });
+      },
+      {},
+      -5000,
+    );
+    expect(s.card(a)).not.toBeNull();
   });
 
   it('moves a card of one folder over the ground anywhere, and it stays in its folder', () => {

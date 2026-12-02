@@ -208,8 +208,7 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } snippets and stacks deleted
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = In { $name }
-# A stack opened alone: the way back, and where it lies.
-notebook-stack-back = Back
+# A stack shown at the right: the stacks it lies in, and its folder.
 notebook-stack-path = Where the stack lies
 notebook-stack-name = Name of the stack
 notebook-stack-empty = Nothing in this stack
@@ -529,9 +528,11 @@ notebook-edit-all-left = { $count ->
     [one] One image could not be edited, and is as it was.
    *[other] { $count } images could not be edited, and are as they were.
 }
-# On the surface of Snippets: the pile, in each folder, of what was collected and not yet placed.
-notebook-pile = New
-# A stack opened alone, shown as a stack, as text or as a diagram.
+# In the menu of what is chosen on the surface of Snippets: it lies there no more, and is kept where it was.
+notebook-remove-from-surface = Remove from surface
+# In the middle of the surface of Snippets where nothing lies on it.
+notebook-surface-empty = Drag snippets and stacks here from the list.
+# A stack shown at the right of the page, as a stack, as text or as a diagram.
 notebook-stack-as-stack = Stack
 notebook-stack-as-text = Text
 notebook-stack-as-diagram = Diagram

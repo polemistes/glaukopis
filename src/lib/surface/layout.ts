@@ -23,7 +23,10 @@
  *
  * Where it is told that what stands under the element in view are folders
  * (Snippets' top), a folder is never laid out: what is loose is what stands
- * directly under a folder, and the pile is of one folder or of all.
+ * directly under a folder, and the pile is of all of them. Where it is told
+ * that what has no place does not wait on it (Snippets', which is filled from
+ * the list at the left: `docs/plans/the-surface-filled-from-the-list.md`),
+ * there is no pile.
  *
  * Nothing moves by itself: a place is the writer's until the writer moves it.
  * All that is given back is in pixels of the surface, top left corners.
@@ -112,8 +115,8 @@ export interface SurfaceSource {
   sizeOf?: (id: string) => OwnSize | null | undefined;
   /** Whether what stands under `at` are folders. */
   folders?: boolean;
-  /** Where there are folders, the one the pile is of; none for all of them. */
-  pileOf?: string | null;
+  /** Whether what is loose and has no place waits on the surface, in the pile: it does, unless told otherwise. */
+  waits?: boolean;
 }
 
 /** How many stand under an element, at every depth. */
@@ -209,11 +212,8 @@ export function laySurface(source: SurfaceSource): Laid {
       ...kept,
     });
   }
-  const grounds = !source.folders
-    ? [source.at]
-    : source.pileOf
-      ? [source.pileOf]
-      : source.under(source.at);
+  if (source.waits === false) return { things, pile: null };
+  const grounds = source.folders ? source.under(source.at) : [source.at];
   const waiting = grounds.flatMap((g) => source.under(g).filter((id) => !source.places[id]));
   const pile: LaidPile | null = waiting.length
     ? {
@@ -253,24 +253,28 @@ export function inLines(
 }
 
 /**
- * Where all that the pile shows is placed by *Spread out*: in lines of
- * `PER_LINE` under everything that is placed (or under the pile, where
- * nothing is).
+ * Where *Spread out* places what it is given, or else all that the pile
+ * shows: in lines of `PER_LINE` under everything that is placed (or under the
+ * pile, where nothing is; or from the origin, where there is no pile either).
  */
 export function spreadPlaces(
   laid: Laid,
   sizeOf: (id: string) => { width: number; height: number },
+  given?: readonly string[],
 ): Record<string, Point> {
   const pile = laid.pile;
-  if (!pile) return {};
+  const holds = given ?? pile?.holds ?? [];
+  if (!holds.length) return {};
   const placed = laid.things;
   // Where nothing is placed, under the pile as high as it may be: so that the pile, when something waits again, lies over nothing.
-  const left = placed.length ? Math.min(...placed.map((t) => t.at.x)) : pile.at.x;
+  const left = placed.length ? Math.min(...placed.map((t) => t.at.x)) : (pile?.at.x ?? 0);
   const top = placed.length
     ? Math.max(...placed.map((t) => t.at.y + t.height)) + APART
-    : pile.at.y + STACK_HEIGHT + APART;
-  const points = inLines({ x: left, y: top }, pile.holds.map(sizeOf), PER_LINE);
-  return Object.fromEntries(pile.holds.map((id, i) => [id, points[i]]));
+    : pile
+      ? pile.at.y + STACK_HEIGHT + APART
+      : 0;
+  const points = inLines({ x: left, y: top }, holds.map(sizeOf), PER_LINE);
+  return Object.fromEntries(holds.map((id, i) => [id, points[i]]));
 }
 
 /** Something placed, by its top left corner and its size. */

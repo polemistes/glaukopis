@@ -1,10 +1,10 @@
 /**
  * How the page of the notebook is looked at, kept on this computer as one
- * setting (`notebookView`): the folder in view or all snippets, the stack opened
- * alone where one is, the tags that are on, whether Snippets is shown as a list or as its one surface
+ * setting (`notebookView`): the folder in view or all snippets, the stack shown
+ * at the right where one is, the tags that are on, whether Snippets is shown as a list or as its one surface
  * (`docs/plans/the-surface-anew-with-stacks-and-folders.md`, part 3) with where the surface was looked
- * at, what the list is sorted by and which way, and how wide the list and the snippet beside the
- * surface are, each within the limits of a column. The folders and the stacks themselves stand in the list
+ * at, what the list is sorted by and which way, and how wide the list and the right of the page
+ * beside the surface are, each within the limits of a column. The folders and the stacks themselves stand in the list
  * at the left (record 0159), which chooses among them through this: on the surface, what is kept in the
  * folder chosen is drawn as it is and the rest faint (`docs/plans/the-surface-without-frames.md`).
  */
@@ -32,7 +32,7 @@ export const pageView = {
   get box(): string | null {
     return current().box;
   },
-  /** The stack opened alone, as it was kept; null where none is. */
+  /** The stack shown at the right of the page, as it was kept; null where none is. */
   get stack(): string | null {
     return current().stack;
   },
@@ -52,7 +52,7 @@ export const pageView = {
   get descending(): boolean {
     return current().descending;
   },
-  /** How a stack opened alone is looked at: as a stack, as text or as a diagram. */
+  /** How a stack shown at the right is looked at: as a stack, as text or as a diagram. */
   get stackAs(): 'stack' | 'text' | 'diagram' {
     return current().stackAs;
   },
@@ -67,11 +67,9 @@ export const pageView = {
   setBox(box: string | null) {
     if (box !== current().box) change({ box });
   },
-  /** Opens a stack alone, in its box; with none, the stack opened alone is left. */
-  setStack(stack: string | null, box?: string | null) {
-    const now = current();
-    if (stack === now.stack && (box === undefined || box === now.box)) return;
-    change(box === undefined ? { stack } : { stack, box });
+  /** Shows a stack at the right of the page; with none, no stack is shown there. */
+  setStack(stack: string | null) {
+    if (stack !== current().stack) change({ stack });
   },
   /** Sorts by when each was collected, or by name: the newest first, or from A to Z, unless the way is given. */
   setSort(sortBy: 'made' | 'name', descending = sortBy === 'made') {
@@ -100,7 +98,7 @@ export const pageView = {
   moveList(dx: number) {
     change({ list: within(this.list, dx, LIST) });
   },
-  /** The snippet beside the surface after a drag: leftwards widens it. */
+  /** The right of the page beside the surface after a drag: leftwards widens it. */
   moveSnippet(dx: number) {
     change({ note: within(this.snippet, -dx, SNIPPET) });
   },

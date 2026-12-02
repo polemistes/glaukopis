@@ -140,7 +140,7 @@ async function drop(app, paths, selector) {
 }
 
 // ---- Run 1 ----
-let app = await App.launch({ dataDir, keepData: true, width: 1360, height: 880 });
+let app = await App.launch({ dataDir, keepData: true, width: 1360, snippetsAsList: true, height: 880 });
 try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
@@ -216,8 +216,8 @@ try {
   );
   check('the route names the note', (await app.exec('return location.hash')).includes('note='));
 
-  // A second snippet, by the button over the list.
-  await app.click('[data-new-note]');
+  // A second snippet, by New snippet in the menu of the + at the head of the list at the left.
+  await app.newSnippet();
   await sleep(400);
   await app.keys('Hermes carries messages.');
   const two = await until(() => says(app), (t) => t.length === 2 && t[0].includes('Hermes carries messages.'));
@@ -337,7 +337,7 @@ try {
   await app.waitFor('[data-notes]', 10000);
   const seen = await until(() => titles(app), (t) => t.length === 5);
   check('a second window shows the notes of the first', seen.length === 5 && seen.includes('Owls of Athens'), seen.join(' | '));
-  await app.click('[data-new-note]');
+  await app.newSnippet();
   await sleep(400);
   await app.keys('Written in the second window.');
   await sleep(1200);
@@ -364,7 +364,7 @@ try {
 }
 
 // ---- Run 2: the same data folder ----
-app = await App.launch({ dataDir, keepData: true, width: 1360, height: 880 });
+app = await App.launch({ dataDir, keepData: true, width: 1360, snippetsAsList: true, height: 880 });
 try {
   await app.installErrorHook();
   await app.waitFor('#app > *', 15000);

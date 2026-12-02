@@ -32,12 +32,13 @@
   import FolderIcon from '@lucide/svelte/icons/folder';
   import FolderPlus from '@lucide/svelte/icons/folder-plus';
   import Inbox from '@lucide/svelte/icons/inbox';
+  import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import NotebookIcon from '@lucide/svelte/icons/notebook';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { languages, t } from '$lib/i18n';
   import { listUi } from './list.svelte';
-  import { elementsIntoSnippets } from '$lib/notebook/between';
+  import { elementsIntoSnippets, elementsOf, elementsOfIntoSnippets } from '$lib/notebook/between';
   import { draggedSnippets } from '$lib/notebook/dragged';
   import { FIRST_BOX } from '$lib/notebook/model/boxes';
   import type { BoxRecord } from '$lib/notebook/model/types';
@@ -141,9 +142,8 @@
     router.go(all ? (router.lastNotebook ?? { view: 'notebook' }) : { view: 'notebook' });
   }
 
-  /** Shows all snippets, or a folder. */
+  /** Shows all snippets, or a folder; what is shown at the right of the page stays. */
   function showFolder(id: string | null) {
-    pageView.setStack(null);
     pageView.setBox(id);
     toPage(id === null);
   }
@@ -291,8 +291,22 @@
     ];
   }
 
+  /** *Spread out on the surface*: what a folder or a stack holds and has no place is laid out on the surface, which is shown. */
+  function spreadItem(id: string): MenuItem {
+    return {
+      label: t('home-spread-out'),
+      icon: LayoutDashboard,
+      action: () => {
+        right.ask({ kind: 'spread', id });
+        toPage(false);
+      },
+    };
+  }
+
   function folderItems(b: BoxRecord): MenuItem[] {
     return [
+      spreadItem(b.id),
+      { kind: 'separator' },
       {
         label: t('common-rename'),
         icon: Pencil,
@@ -407,11 +421,18 @@
     else tree?.undo();
   }
 
-  /** The menu of a row, opened at it. */
+  /** The menu of a row, opened at it: a snippet's row has none. */
   export function menu(key: string, at: HTMLElement) {
     const thing = snippetsThing(key);
     const b = thing?.kind === 'folder' ? folderOf(thing.id) : undefined;
-    const items = thing?.kind === 'snippets' ? snippetsItems() : b ? folderItems(b) : null;
+    const items =
+      thing?.kind === 'snippets'
+        ? snippetsItems()
+        : b
+          ? folderItems(b)
+          : thing?.kind === 'stack'
+            ? [spreadItem(thing.id)]
+            : null;
     if (items) openMenu(at, items, { align: 'start' });
   }
 
@@ -444,6 +465,11 @@
       void elementsIntoSnippets(data.project, data.ids, b.id, event.copy);
       return;
     }
+    const of = elementsOf(event.payload);
+    if (of) {
+      void elementsOfIntoSnippets(of, b.id, event.copy);
+      return;
+    }
     if (event.payload.kind !== FOLDER_DRAGGED) return;
     nb.checkpoint();
     nb.moveBox(
@@ -455,6 +481,11 @@
 
   /** Elements dropped on the row of Snippets are copied into the folder that receives, moved with Ctrl. */
   function dropOnSnippets(event: DropEvent) {
+    const of = elementsOf(event.payload);
+    if (of) {
+      void elementsOfIntoSnippets(of, null, event.copy);
+      return;
+    }
     if (event.payload.kind !== 'elements') return;
     const data = event.payload.data as ElementsPayload;
     void elementsIntoSnippets(data.project, data.ids, null, event.copy);
@@ -513,7 +544,10 @@
     showFolder(null);
   }}
   oncontextmenu={(e) => openContextMenu(e, snippetsItems())}
-  use:dropTarget={{ accepts: ['elements'], ondrop: dropOnSnippets }}
+  use:dropTarget={{
+    accepts: (p) => p.kind === 'elements' || !!elementsOf(p),
+    ondrop: dropOnSnippets,
+  }}
 >
   <button
     type="button"
@@ -594,6 +628,7 @@
                   accepts: (p) =>
                     !!draggedSnippets(p) ||
                     p.kind === 'elements' ||
+                    !!elementsOf(p) ||
                     (p.kind === FOLDER_DRAGGED && p.data !== b.id),
                   onover: (e) => overFolder(e, b),
                   ondrop: (e) => dropOnFolder(e, b),
@@ -659,6 +694,9 @@
                 showThing(row.kind, id);
               }}
               ontoggle={() => toggleUnfolded(id)}
+              onmenu={row.kind === 'stack'
+                ? (e) => openContextMenu(e, [spreadItem(id)])
+                : undefined}
             />
           {/if}
         {/each}

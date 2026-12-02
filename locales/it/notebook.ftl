@@ -206,8 +206,6 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } ritagli e pile eliminati
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = In { $name }
-# A stack opened alone: the way back, and where it lies.
-notebook-stack-back = Indietro
 notebook-stack-path = Dove sta la pila
 notebook-stack-name = Nome della pila
 notebook-stack-empty = Niente in questa pila

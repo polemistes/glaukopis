@@ -30,7 +30,15 @@ vi.mock('./tree/open.svelte', () => ({
 }));
 
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
-const { elementsIntoSnippets, movesAcross, snippetsIntoProject } = await import('./between');
+const {
+  elementsIntoSnippets,
+  elementsOf,
+  elementsOfIntoSnippets,
+  ELEMENTS_OF,
+  movesAcross,
+  projectIntoSnippets,
+  snippetsIntoProject,
+} = await import('./between');
 const { files } = await import('$lib/files/store.svelte');
 const { closedHere, openHere } = await import('$lib/project/elsewhere');
 const { putDragged } = await import('$lib/project/elements');
@@ -252,6 +260,67 @@ describe('from a project into Snippets', () => {
   it('the top of a project is not carried', async () => {
     const { p } = project();
     expect(await elementsIntoSnippets(p, [PROJECT], null, false)).toEqual([]);
+  });
+});
+
+describe('from the list at the left onto Snippets’ surface', () => {
+  it('elements dragged by their rows, named by the project’s id, are copied, and with Ctrl moved', async () => {
+    const { p, element } = project('p7', 'Wrath');
+    const payload = {
+      kind: ELEMENTS_OF,
+      data: { project: 'p7', ids: [element] },
+      label: 'Chapter',
+    };
+    const of = elementsOf(payload)!;
+    expect(of).toEqual({ project: 'p7', ids: [element] });
+    expect(elementsOf({ kind: 'elements', data: {}, label: '' })).toBeNull();
+    const [copy] = await elementsOfIntoSnippets(of, null, false);
+    expect(nb.snippet(copy)?.name).toBe('Chapter');
+    expect(p.node(element)).toBeTruthy();
+    const [moved] = await elementsOfIntoSnippets(of, null, true);
+    expect(nb.snippet(moved)?.name).toBe('Chapter');
+    expect(p.node(element)).toBeUndefined();
+  });
+
+  it('a whole project is copied as one stack with its name, holding what stands at its top in its order, the project unchanged', async () => {
+    const { p, element } = project('p8', 'Wrath');
+    const second = p.addChild(PROJECT)!;
+    p.setTitle(second, 'Second');
+    const under = p.addChild(element)!;
+    p.setTitle(under, 'Section');
+    const box = nb.addBox('Greek');
+    const stack = (await projectIntoSnippets('p8', 'Wrath', box))!;
+    const made = nb.stacks.get(stack)!;
+    expect(made.name).toBe('Wrath');
+    expect(made.box).toBe(box);
+    expect(made.in).toBeNull();
+    const held = [...made.snippets, ...made.stacks].map(
+      (id) => nb.snippet(id)?.name ?? nb.stacks.get(id)?.name,
+    );
+    expect(held.sort()).toEqual(['Chapter', 'Second']);
+    expect(
+      nb.project
+        .tree()
+        .children.get(stack)!
+        .map((id) => nb.project.node(id)!.title),
+    ).toEqual(['Chapter', 'Second']);
+    expect(nb.project.sourcesOf(made.stacks[0])).toMatchObject([
+      { sort: 'element', project: 'p8' },
+    ]);
+    expect(p.tree().children.get(PROJECT)).toEqual([element, second]);
+    expect(p.node(element)).toBeTruthy();
+    // One step of undo takes it away.
+    nb.undo();
+    expect(nb.stacks.get(stack)).toBeUndefined();
+  });
+
+  it('a project that holds nothing is not taken', async () => {
+    const p = new Project(null);
+    p.begin('Empty');
+    closedHere('p9');
+    openHere('p9', p);
+    expect(await projectIntoSnippets('p9', 'Empty', null)).toBeNull();
+    expect(nb.stacks.size).toBe(0);
   });
 });
 

@@ -193,7 +193,6 @@ notebook-stack-deleted = { $count ->
 }
 notebook-deleted-together = { $count } snutter og bunker er slettet
 notebook-in-stack = I { $name }
-notebook-stack-back = Tilbake
 notebook-stack-path = Hvor bunken ligger
 notebook-stack-name = Navnet på bunken
 notebook-stack-empty = Ingenting i denne bunken
@@ -479,7 +478,8 @@ notebook-edit-all-left = { $count ->
     [one] Ett bilde kunne ikke redigeres og er som det var.
    *[other] { $count } bilder kunne ikke redigeres og er som de var.
 }
-notebook-pile = Nye
+notebook-remove-from-surface = Fjern fra flaten
+notebook-surface-empty = Dra snutter og bunker hit fra listen.
 notebook-stack-as-stack = Bunke
 notebook-stack-as-text = Tekst
 notebook-stack-as-diagram = Diagram

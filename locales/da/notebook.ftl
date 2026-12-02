@@ -192,8 +192,6 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } udklip og bunker slettet
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = I { $name }
-# A stack opened alone: the way back, and where it lies.
-notebook-stack-back = Tilbage
 notebook-stack-path = Hvor bunken ligger
 notebook-stack-name = Bunkens navn
 notebook-stack-empty = Intet i denne bunke

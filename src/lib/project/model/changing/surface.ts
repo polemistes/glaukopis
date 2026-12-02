@@ -296,18 +296,21 @@ export const surfaceChanges = {
   },
 
   /**
-   * *Spread out*: all that the pile of the surface of `at` shows (with
-   * `folders`, that of `pileOf`, or of all folders) placed in lines under
-   * what is placed, in one step of undo. Gives what was placed.
+   * *Spread out*: what is given that stands under `at` and has no place, or
+   * else all that the pile of the surface of `at` shows, placed in lines
+   * under what is placed, in one step of undo (with `folders`, what stands
+   * under `at` are folders). Gives what was placed.
    */
   spreadOutOnSurface(
     this: Project,
     at: string,
+    given: readonly string[] | null = null,
     folders = false,
-    pileOf: string | null = null,
   ): string[] {
-    const laid = laySurface(sourceOf(this, at, folders, pileOf));
-    const places = spreadPlaces(laid, (id) => sizeIn(this, id));
+    const laid = laySurface(sourceOf(this, at, folders, given === null));
+    const known = placesOf(this.yNodes.get(at)?.get('surface'));
+    const what = given?.filter((id) => !known[id] && standsUnder(this, id, at));
+    const places = spreadPlaces(laid, (id) => sizeIn(this, id), what);
     const ids = Object.keys(places);
     if (!ids.length) return [];
     this.checkpoint();

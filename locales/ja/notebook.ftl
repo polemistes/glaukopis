@@ -189,8 +189,6 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count }件のスニペットとスタックを削除しました
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = { $name }内
-# A stack opened alone: the way back, and where it lies.
-notebook-stack-back = 戻る
 notebook-stack-path = スタックの場所
 notebook-stack-name = スタックの名前
 notebook-stack-empty = このスタックには何もありません

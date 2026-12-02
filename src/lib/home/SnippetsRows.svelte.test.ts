@@ -196,7 +196,7 @@ describe('Snippets in the list at the left', () => {
     expect(pageView.box).toBe(homer);
     row(SNIPPETS_KEY).click();
     flushSync();
-    expect([pageView.box, pageView.stack]).toEqual([null, null]);
+    expect(pageView.box).toBeNull();
   });
 
   it('shows under a folder unfolded by hand its loose stacks by name and then its loose snippets, kept so; folded at first', () => {

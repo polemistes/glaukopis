@@ -68,6 +68,7 @@ vi.mock('./page-view.svelte', () => ({
 const { boxForPages, canMakePages, pagesItems, pdfPages, settingsOf, FIRST_CHOICES, showStack } =
   await import('./pdf-pages.svelte');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
+const { right } = await import('./right.svelte');
 
 const A = 'a'.repeat(64);
 
@@ -246,7 +247,7 @@ describe('the dialog and the making', () => {
     expect(said.shown[0].message).toBe('A stack of 3 pages is made');
     expect(said.shown[0].detail).toBeUndefined();
     said.shown[0].action!.run();
-    expect(view.stack).toEqual({ stack: stack.id, box: 'first' });
+    expect(right.take()).toEqual({ kind: 'stack', id: stack.id });
     expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook' });
   });
 
@@ -289,7 +290,7 @@ describe('the dialog and the making', () => {
     expect(said.shown).toEqual([]);
   });
 
-  it('shows a stack in the box it lies in', () => {
+  it('shows a stack at the right of the page, asked of it, the folder in view unchanged', () => {
     const nb = treeKeptNowhere();
     const box = nb.addBox('Plates');
     const stack = nb.transact(() => {
@@ -298,6 +299,7 @@ describe('the dialog and the making', () => {
       return made;
     });
     showStack(nb, stack);
-    expect(view.stack).toEqual({ stack, box });
+    expect(right.take()).toEqual({ kind: 'stack', id: stack });
+    expect(view.stack).toBeNull();
   });
 });

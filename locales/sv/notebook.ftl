@@ -192,8 +192,6 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } snuttar och buntar raderades
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = I { $name }
-# A stack opened alone: the way back, and where it lies.
-notebook-stack-back = Tillbaka
 notebook-stack-path = Var bunten ligger
 notebook-stack-name = Buntens namn
 notebook-stack-empty = Inget i den här bunten

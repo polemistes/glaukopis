@@ -25,6 +25,8 @@ home-folder-name-missing = Give the folder a name.
 home-menu-move = Move to folder
 home-menu-out = Out of folders
 home-folder-open-at-start = Unfolded at start
+# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
+home-spread-out = Spread out on the surface
 home-folder-delete-title = Delete the folder “{ $name }”?
 home-folder-delete-message = The folders and projects in it are kept: they move up to where the folder was.
 home-folder-delete-confirm = Delete folder

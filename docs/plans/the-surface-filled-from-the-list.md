@@ -6,6 +6,8 @@ The rule of record 0175 stands: where a thing lies and where it is kept are two 
 
 To be built by one session, in the main tree, each part committed and checked before the next.
 
+**Built on 2026-12-02** (record 0176), by one session in the main tree, each part committed and checked before the next. Measured first, as *Many of a thing* asks: a folder of 5,000 loose snippets took 854 ms to unfold and a stack of 1,000 took 221 ms, so only the rows in view under Snippets are drawn and the keys take its rows from what is known; then 26 ms and 18 ms. What was chosen in building it is in the record.
+
 | Part | What |
 | --- | --- |
 | 1 | The list at the left: snippets and stacks under the folders, marked, pressed and dragged |

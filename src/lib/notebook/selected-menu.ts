@@ -15,6 +15,7 @@ import Inbox from '@lucide/svelte/icons/inbox';
 import Layers from '@lucide/svelte/icons/layers';
 import PanelRightOpen from '@lucide/svelte/icons/panel-right-open';
 import Pencil from '@lucide/svelte/icons/pencil';
+import SquareDashed from '@lucide/svelte/icons/square-dashed';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import Ungroup from '@lucide/svelte/icons/ungroup';
 import { t } from '$lib/i18n';
@@ -37,6 +38,8 @@ export interface Actions {
   /** Take what is in a stack out of it, loose in the stack's folder. */
   takeOut: (ids: string[]) => void;
   rename: (id: string) => void;
+  /** *Remove from surface*, where the menu is opened on the surface: what lies there lies there no more. */
+  unplace?: (ids: string[]) => void;
   moveTo: (ids: string[], box: string) => void;
   remove: (ids: string[]) => void;
   /** Make a reference of the sources of a snippet that are none. */
@@ -103,6 +106,17 @@ export function selectedMenu(notebook: SnippetTree, ids: string[], act: Actions)
       icon: Ungroup,
       action: () => act.takeOut(inStack),
     });
+  const lying = act.unplace
+    ? ids.filter((id) => (notebook.snippet(id) ?? notebook.stacks.get(id))?.at)
+    : [];
+  if (act.unplace && lying.length) {
+    const unplace = act.unplace;
+    items.push({
+      label: t('notebook-remove-from-surface'),
+      icon: SquareDashed,
+      action: () => unplace(lying),
+    });
+  }
   if (canJoin(notebook, ids))
     items.push({
       label: t('notebook-join'),

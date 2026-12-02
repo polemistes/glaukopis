@@ -1,11 +1,11 @@
 // A long stack (`docs/plans/snippets-and-stacks.md`, stage 2): a thousand
-// snippets made through the test hook and made one stack; it waits in New on
-// the surface with its count, and dragged out onto the ground it is a stack
-// of a stack's size whose lines scroll, few of them drawn, never a card for
-// each (the plan of the surface anew, part 3); under
-// its box in the column at the left it is pressed and opened alone, and
-// scrolled to its end, where its last snippet is drawn; End in its list
-// chooses the last; and Escape leaves it for the surface again. The time of
+// snippets made through the test hook and made one stack; it stands under its
+// folder in the list at the left with its count, and dragged from there onto
+// the surface it is a stack of a stack's size whose lines scroll, few of them
+// drawn, never a card for each (the plan of the surface anew, part 3); its
+// row pressed, it is shown at the right of the page, and scrolled to its end,
+// where its last snippet is drawn; End in its list chooses the last; and the
+// × closes it, the surface still there. The time of
 // each is told, measured in the page from the press to the frame after what
 // was waited for is drawn; opening, scrolling and the surface are each
 // held under a second. Few rows are drawn at once, however long the stack.
@@ -79,17 +79,18 @@ try {
   check('a thousand snippets are made and stacked through the test hook', made.count === COUNT && !!made.stack, JSON.stringify(made));
   const stack = made.stack;
 
-  // ---- the surface: in New, then on the ground, a stack whose lines scroll ----
+  // ---- the surface: from the list onto the ground, a stack whose lines scroll ----
   await app.click('[data-box-row="first"]');
   await sleep(300);
   if (!(await app.exists(SURFACE))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor(SURFACE, 5000);
+  await app.click('[data-box-row="first"] .fold');
   const item = await until(
-    () => app.exec(`const i = document.querySelector('${SURFACE} [data-pile] [data-stack-line="${stack}"]'); return i ? { count: i.querySelector('.count')?.textContent.trim() } : null;`),
+    () => app.exec(`const i = document.querySelector('[data-box-stack="${stack}"]'); return i ? { count: i.querySelector('.count')?.textContent.trim() } : null;`),
     Boolean,
   );
-  check('the stack waits in New with its count', item?.count === '1,000', JSON.stringify(item));
-  await app.drag(`${SURFACE} [data-pile] [data-stack-line="${stack}"]`, { dx: 380, dy: 0 });
+  check('the stack stands under its folder in the list with its count', item?.count === '1,000', JSON.stringify(item));
+  await app.drag(`[data-box-stack="${stack}"]`, SURFACE);
   const laid = await until(
     () =>
       app.exec(
@@ -120,15 +121,15 @@ try {
   check('its lines scroll to the end on the surface in under a second', scrolledOnSurface < SECOND, `${scrolledOnSurface} ms`);
   await app.screenshot('notebook-stack-long-1-on-the-surface');
 
-  // ---- opened alone, from under its box ----
+  // ---- shown at the right, from under its folder ----
   await until(() => app.exists(`[data-box-stack="${stack}"]`), Boolean);
   const openedIn = await timed(
     app,
     `document.querySelector('[data-box-stack="${stack}"]').click();`,
     `return !!document.querySelector('[data-stack-view] [data-note]');`,
   );
-  console.log(`      opened alone in ${openedIn} ms`);
-  check('the stack of a thousand is opened alone in under a second', openedIn < SECOND, `${openedIn} ms`);
+  console.log(`      shown at the right in ${openedIn} ms`);
+  check('the stack of a thousand is shown at the right in under a second', openedIn < SECOND, `${openedIn} ms`);
   const view = await app.exec(
     `return { count: document.querySelector('[data-stack-view-count]')?.textContent.trim(),
        rows: document.querySelectorAll('[data-stack-view] [data-note]').length,
@@ -162,12 +163,11 @@ try {
   );
   check('End in its list chooses the last snippet', last === `Page ${COUNT}`, last);
 
-  // ---- Escape leaves it ----
-  await app.exec(`document.querySelector('[data-stack-view] [data-notes]').focus(); return null;`);
-  await app.press('Escape');
+  // ---- the × closes it ----
+  await app.click('[data-stack-view-close]');
   await until(() => app.exists('[data-stack-view]'), (x) => !x);
-  check('Escape leaves the stack opened alone', !(await app.exists('[data-stack-view]')));
-  check('for the surface', await app.exists(`${SURFACE} [data-stack="${stack}"]`));
+  check('the × closes the stack at the right', !(await app.exists('[data-stack-view]')));
+  check('and the surface is still there', await app.exists(`${SURFACE} [data-stack="${stack}"]`));
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

@@ -48,7 +48,7 @@
   import { pressed, type ListRow, type ListSurface } from './list-keys';
   import { indent, outdent, sendElements, shift as shiftElement } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
-  import { snippetsToProject } from '$lib/notebook/between';
+  import { ELEMENTS_OF, snippetsToProject } from '$lib/notebook/between';
   import { draggedSnippets } from '$lib/notebook/dragged';
   import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
@@ -1055,6 +1055,14 @@
       oncontextmenu={src.live || choose
         ? undefined
         : (e) => openContextMenu(e, elementItems(src, id))}
+      onpointerdown={choose
+        ? undefined
+        : (e) =>
+            startDrag(e, () => ({
+              kind: ELEMENTS_OF,
+              data: { project: src.project, ids: [id] },
+              label: name || t('project-untitled'),
+            }))}
     >
       <button
         type="button"

@@ -4,7 +4,7 @@
 // selected with Shift and made a stack by Ctrl+G (a row with its count,
 // opened where it stands, what it holds set in, in the order listed), and two
 // selected with Ctrl made another; on the one surface, the two stacks and
-// two snippets wait in New of the first folder and are spread out, each stack
+// two snippets are spread out from the menu of the first folder, each stack
 // a head with its count and a line for each thing in it; a card dropped into
 // a stack at a line goes in there; a line dragged to the top of its stack is
 // put first; a line dragged out lies on the surface as a card and is still
@@ -95,12 +95,6 @@ const lineOf = (app, stack, words) =>
      return { el: l, left: r.left, top: r.top, right: r.right, bottom: r.bottom };`,
     stack,
     words,
-  );
-/** The lines of New. */
-const waiting = (app) =>
-  app.exec(
-    `const p = document.querySelector('${SURFACE} [data-pile]');
-     return p ? Array.from(p.querySelectorAll('[data-stack-line] .words')).map((w) => w.textContent.trim()) : [];`,
   );
 /** Where a stack lies on the surface and what its head says of where it is kept. */
 const stackKept = (app, id) =>
@@ -206,16 +200,21 @@ try {
   const stackB = rows.find((r) => r.stack && r.id !== stackA.id);
   check('Ctrl+G makes a second stack of the two', !!stackB && stackB.count === '2 snippets', JSON.stringify(stackB));
 
-  // ---- the surface: what waits in New, spread out ----
+  // ---- the surface: the folder spread out on it ----
   await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor(SURFACE, 5000);
-  await app.click('[data-box-row="first"]');
-  await sleep(700);
-  let waits = await until(() => waiting(app), (w) => w?.length === 4);
-  check('the two stacks wait in New with the two snippets', waits?.length === 4 && waits.filter((w) => w === 'Stack').length === 2, JSON.stringify(waits));
-  await app.click(`${SURFACE} [data-spread-out]`);
-  await sleep(600);
+  // What was chosen in the list is shown at the right still: closed, so that the surface has the width.
+  if (await app.exists('[data-right] [data-stack-view-close]')) await app.click('[data-right] [data-stack-view-close]');
+  await sleep(300);
+  check('nothing lies on the surface until it is put there', (await stacks(app)).length === 0 && (await cards(app)).length === 0);
+  await app.spreadOutFolder();
+  const laidOut = await until(async () => (await stacks(app)).length + (await cards(app)).length, (n) => n === 4);
+  check('Spread out on the surface lays out the two stacks and the two snippets', laidOut === 4, `${laidOut}`);
   await showAll(app);
+  // What was spread is chosen: let go by Escape on the surface, so that each card is dragged alone.
+  await app.exec(`document.querySelector('${SURFACE}').focus()`);
+  await app.press('Escape');
+  await sleep(200);
   let all = await stacks(app);
   check(
     'spread out, each stack is a head with its count and a line for each thing in it, in order',
@@ -256,9 +255,6 @@ try {
     const c = await cardNamed(app, name);
     return c ? `${Math.round(c.left)},${Math.round(c.top)}` : null;
   };
-  // What was chosen in the list is shown at the right still: closed first.
-  if (await app.exists('[data-right] [data-stack-view-close]')) await app.click('[data-right] [data-stack-view-close]');
-  await sleep(300);
   await app.drag(await cardEl(app, (await cardNamed(app, 'Card 2')).id), { dx: 0, dy: 30 });
   await sleep(500);
   check('a card pressed and dragged shows nothing at the right', !(await app.exists('[data-right]')));

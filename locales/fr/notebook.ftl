@@ -198,8 +198,6 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } extraits et piles supprimés
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = Dans { $name }
-# A stack opened alone: the way back, and where it lies.
-notebook-stack-back = Retour
 notebook-stack-path = Où se trouve la pile
 notebook-stack-name = Nom de la pile
 notebook-stack-empty = Rien dans cette pile

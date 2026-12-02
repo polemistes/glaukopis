@@ -153,12 +153,12 @@ describe('the folders of Snippets', () => {
     ).toBeNull();
   });
 
-  it('give one pile, of what is loose and has no place: in every folder, or in the one asked for', () => {
+  it('give one pile, of what is loose and has no place in every folder; none where what has no place does not wait', () => {
     const places = { a: { x: 0, y: 0 } };
     expect(laySurface(folders(places)).pile?.holds).toEqual(['b', 's', 'c']);
-    expect(laySurface(folders(places, { pileOf: 'G' })).pile?.holds).toEqual(['c']);
-    // The pile of one folder holds nothing of another; and nothing where its folder waits for nothing.
-    expect(laySurface(folders(places, { pileOf: 'H' })).pile).toBeNull();
+    const without = laySurface(folders(places, { waits: false }));
+    expect(without.pile).toBeNull();
+    expect(without.things.map((t) => t.id)).toEqual(['a']);
   });
 
   it('are read with what lies on the ground first, each with what it holds that does not lie, then the pile', () => {
@@ -210,6 +210,20 @@ describe('what is laid in lines', () => {
     const places = spreadPlaces(laySurface(source({}, {}, many)), size);
     expect(places.x0).toEqual({ x: 0, y: STACK_HEIGHT + APART });
     expect(places[`x${PER_LINE}`]).toEqual({ x: 0, y: STACK_HEIGHT + APART + CARD_HEIGHT + APART });
+  });
+
+  it('spreads what it is given under everything placed, or from the origin where there is nothing and no pile', () => {
+    const size = () => ({ width: CARD_WIDTH, height: CARD_HEIGHT });
+    const laid = laySurface(source({ two: { x: 50, y: 100 } }, { waits: false }));
+    expect(laid.pile).toBeNull();
+    expect(spreadPlaces(laid, size, ['p1', 'p2'])).toEqual({
+      p1: { x: 50, y: 100 + CARD_HEIGHT + APART },
+      p2: { x: 50 + CARD_WIDTH + APART, y: 100 + CARD_HEIGHT + APART },
+    });
+    expect(spreadPlaces(laySurface(source({}, { waits: false })), size, ['one'])).toEqual({
+      one: { x: 0, y: 0 },
+    });
+    expect(spreadPlaces(laid, size)).toEqual({});
   });
 
   it('reads what is placed from the top down and from the left, then the pile, each with what it holds', () => {

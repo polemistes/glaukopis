@@ -133,7 +133,7 @@ async function unfold(app, which) {
   await sleep(200);
 }
 
-const app = await App.launch({ width: 1360, height: 900 });
+const app = await App.launch({ width: 1360, snippetsAsList: true, height: 900 });
 try {
   await app.installErrorHook();
   const invoke = (command, args = {}) =>
@@ -225,7 +225,7 @@ try {
   await until(() => rows(app), (r) => r.length === 3);
 
   // ---- Join, for texts alone ----
-  await app.click('[data-new-note]');
+  await app.newSnippet();
   await sleep(400);
   await app.keys('Herons wait at the shore.');
   listed = await until(() => rows(app), (r) => r.length === 4);
@@ -260,7 +260,7 @@ try {
   await sleep(300);
   await app.press('Escape');
   await app.waitGone('dialog[open]', 3000);
-  await app.click('[data-new-note]');
+  await app.newSnippet();
   await sleep(500);
   const named = await app.exec(`return document.querySelector('[data-note-name]')?.value ?? ''`);
   check('a new snippet is named with what names begin with', /^Field \d{4}-\d\d-\d\d \d\d:\d\d:\d\d/.test(named), named);

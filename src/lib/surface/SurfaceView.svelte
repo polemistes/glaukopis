@@ -73,8 +73,10 @@
     at: string;
     /** What stands under it are folders, never drawn (Snippets' top). */
     folders?: boolean;
-    /** Where there are folders, the one the pile is of; none for all. */
-    pileOf?: string | null;
+    /** Whether what has no place waits on it in a pile: it does, unless told otherwise (Snippets' does not). */
+    waits?: boolean;
+    /** The line in the middle where nothing lies on it. */
+    emptyLine?: string;
     /** The line at the foot of a card that says where it is kept; where it is not given, the name of the stack it is a line of. */
     keptAs?: (id: string) => string | null;
     /** Whether a card or a stack is drawn faint. */
@@ -97,6 +99,10 @@
     ondelete?: (ids: string[]) => void;
     /** Files dropped at a point: made elements, their ids given back, which lie where they were let go. */
     onfiles?: (paths: string[], at: Point) => Promise<string[]>;
+    /** Whether something dragged from elsewhere is made here anew where it is dropped (`ontake`). */
+    takes?: (payload: DragPayload) => boolean;
+    /** What `takes` takes, dropped at a point: made here, their ids given back, which lie where it was let go, whatever was under the pointer. */
+    ontake?: (payload: DragPayload, at: Point, copy: boolean) => Promise<string[]>;
     /** A new element at a point, from the menu of the ground. */
     onnew?: (at: Point) => void;
     /** What the ground's menu calls a new element. */
@@ -119,7 +125,8 @@
     project,
     at,
     folders = false,
-    pileOf = null,
+    waits = true,
+    emptyLine,
     keptAs,
     faint,
     camera = null,
@@ -132,6 +139,8 @@
     onmenu,
     ondelete,
     onfiles,
+    takes,
+    ontake,
     onnew,
     newLabel,
     nameless,
@@ -171,7 +180,7 @@
   const tree = $derived(project.tree());
   const under = (id: string) => tree.children.get(id) ?? [];
   const laid: Laid = $derived.by((): Laid => {
-    const source = sourceOf(project, at, folders, pileOf);
+    const source = sourceOf(project, at, folders, waits);
     const p = moves.pile;
     const s = moves.sizing;
     return laySurface({
@@ -261,15 +270,34 @@
   function fit() {
     pan.fit(boundsOf([...boxes.values()]) ?? { left: 0, top: 0, right: 0, bottom: 0 });
   }
-  // Shown whole the first time, where no camera was kept.
+  /** Whether something of what lies on the surface is in the view. */
+  const anythingInView = () =>
+    cardsInView([...boxes.values()], pan.view, pan.width, pan.height).length > 0;
+  // Shown whole the first time, where no camera was kept; and where it was
+  // left looking at empty ground while something lies on it, so that a
+  // surface is never shown onto nothing. Only as it is shown: never while
+  // the writer moves about.
+  /** What is to be brought into view once the view has a size. */
+  let wanted: string[] | null = null;
   let fitted = false;
   $effect(() => {
     if (fitted || !pan.width || !pan.height) return;
     fitted = true;
     untrack(() => {
-      if (!camera) fit();
+      if (wanted) showNow(wanted);
+      else if (!camera || (boxes.size && !anythingInView())) fit();
     });
   });
+  function showNow(ids: string[]) {
+    wanted = null;
+    const bounds = boundsOf(ids.flatMap((id) => boxes.get(id) ?? []));
+    if (bounds) pan.fit(bounds);
+  }
+  /** Brings what is given into view, all of it: as it was spread out on the surface. */
+  export function show(ids: string[]) {
+    if (fitted && pan.width) showNow(ids);
+    else wanted = ids;
+  }
   // Another element shown on the same surface: where it was left, or all of it.
   let shownAtNow: string | null = null;
   $effect(() => {
@@ -509,9 +537,9 @@
 
   // ---- what is dropped from elsewhere ----
 
-  async function filesDropped(paths: string[], point: Point) {
-    if (!onfiles) return;
-    const ids = await onfiles(paths, point);
+  /** What was made of what was dropped lies where it was let go, one under another, and is chosen. */
+  async function madeAt(made: Promise<string[]>, point: Point) {
+    const ids = await made;
     if (!ids.length) return;
     const places = stacked(point, ids.length);
     project.placeOnSurface(at, Object.fromEntries(ids.map((id, i) => [id, places[i]])));
@@ -532,8 +560,14 @@
 
   function ondrop(event: DropEvent) {
     fromElsewhere = null;
+    const point = pan.toWorld(event.x, event.y);
     if (event.payload.kind === 'files') {
-      void filesDropped(event.payload.data as string[], pan.toWorld(event.x, event.y));
+      if (onfiles) void madeAt(onfiles(event.payload.data as string[], point), point);
+      return;
+    }
+    if (ontake && takes?.(event.payload)) {
+      void madeAt(ontake(event.payload, point, event.copy), point);
+      focus();
       return;
     }
     const result = elsewhereAt(event);
@@ -664,7 +698,7 @@
   data-element-surface={at}
   data-surface
   use:dropTarget={{
-    accepts: (p) => (p.kind === 'files' && !!onfiles) || !!dragged?.(p),
+    accepts: (p) => (p.kind === 'files' && !!onfiles) || !!dragged?.(p) || !!takes?.(p),
     ondrop,
     onover,
   }}
@@ -782,7 +816,7 @@
         onlinepress={press}
         onlineopen={openLine}
         onlinemenu={menu}
-        onspread={() => project.spreadOutOnSurface(at, folders, pileOf)}
+        onspread={() => project.spreadOutOnSurface(at, null, folders)}
         onscroll={(top) => scrolls.set(PILE, top)}
       />
     {/if}
@@ -834,7 +868,7 @@
     </button>
   {/if}
   {#if empty}
-    <p class="empty">{t('surface-empty')}</p>
+    <p class="empty" data-surface-empty>{emptyLine ?? t('surface-empty')}</p>
   {/if}
   <ZoomControls view={pan} onfit={fit} fitLabel={t('surface-show-all')} />
 </div>

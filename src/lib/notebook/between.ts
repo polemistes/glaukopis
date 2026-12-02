@@ -22,7 +22,7 @@
 
 import { keepReference } from '$lib/editor/references.svelte';
 import { t } from '$lib/i18n';
-import { carryCarried, openProjectId } from '$lib/project/elsewhere';
+import { carryCarried, openProjectId, writeElsewhere } from '$lib/project/elsewhere';
 import { sendElements } from '$lib/project/elements';
 import { nowIso } from '$lib/project/model/origins';
 import {
@@ -34,7 +34,9 @@ import {
 import type { Project } from '$lib/project/model/project.svelte';
 import { topmost } from '$lib/project/model/tree';
 import { PROJECT } from '$lib/project/model/types';
+import type { DragPayload } from '$lib/ui/drag.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
+import { newId } from '$lib/util/id';
 import { eachInline } from './model/pieces';
 import { heldIntoLibrary } from './out';
 import type { SnippetTree } from './tree/snippets.svelte';
@@ -146,6 +148,26 @@ function cameNow(list: PortableElement[], now: string): PortableElement[] {
   }));
 }
 
+/** Of the elements of a project, all under them, made in Snippets at the top of a box; moved where `move`. */
+function carryInto(
+  tree: SnippetTree,
+  from: Project,
+  fromId: string | null,
+  ids: readonly string[],
+  box: string | null,
+  move: boolean,
+): string[] {
+  if (from === tree.project) return [];
+  const tops = topmost(
+    from.tree(),
+    ids.filter((id) => id !== PROJECT && from.node(id)),
+  );
+  if (!tops.length) return [];
+  const carried = portable(from, tops, fromId);
+  const ready = { ...carried, elements: cameNow(carried.elements, nowIso()) };
+  return carryCarried(from, tops, ready, tree.project, { under: tree.boxFor(box), index: 0 }, move);
+}
+
 /**
  * Elements of a project into Snippets, at the top of a box (the one that
  * receives, where none is given): copied, each remembering the project, or
@@ -161,24 +183,100 @@ export async function elementsIntoSnippets(
 ): Promise<string[]> {
   try {
     const tree = await theSnippets.open();
-    if (from === tree.project) return [];
-    const tops = topmost(
-      from.tree(),
-      ids.filter((id) => id !== PROJECT && from.node(id)),
-    );
-    if (!tops.length) return [];
-    const carried = portable(from, tops, openProjectId(from));
-    const ready = { ...carried, elements: cameNow(carried.elements, nowIso()) };
-    return carryCarried(
-      from,
-      tops,
-      ready,
-      tree.project,
-      { under: tree.boxFor(box), index: 0 },
-      move,
+    return carryInto(tree, from, openProjectId(from), ids, box, move);
+  } catch (error) {
+    notifyError(t('notebook-into-snippets-failed'), error);
+    return [];
+  }
+}
+
+/**
+ * What the rows of a project's elements in the list at the left are dragged
+ * as (`docs/plans/the-surface-filled-from-the-list.md`, part 3): the project
+ * by its id, whether it is open or not, and the element. Only Snippets takes
+ * it: its surface, its row and the rows of its folders.
+ */
+export const ELEMENTS_OF = 'elements-of';
+
+export interface ElementsOf {
+  /** The project, by its id. */
+  project: string;
+  ids: string[];
+}
+
+/** The elements dragged by their rows, where that is what is dragged; none else. */
+export function elementsOf(payload: DragPayload): ElementsOf | null {
+  if (payload.kind !== ELEMENTS_OF) return null;
+  const data = payload.data as Partial<ElementsOf> | null;
+  if (!data || typeof data.project !== 'string' || !Array.isArray(data.ids)) return null;
+  return { project: data.project, ids: data.ids.filter((id) => typeof id === 'string') };
+}
+
+/**
+ * Elements of a project of the list, open or not, into Snippets, as
+ * `elementsIntoSnippets` carries them: copied, moved where `move`.
+ */
+export async function elementsOfIntoSnippets(
+  of: ElementsOf,
+  box: string | null,
+  move: boolean,
+): Promise<string[]> {
+  try {
+    const tree = await theSnippets.open();
+    return await writeElsewhere(of.project, (from) =>
+      carryInto(tree, from, of.project, of.ids, box, move),
     );
   } catch (error) {
     notifyError(t('notebook-into-snippets-failed'), error);
     return [];
+  }
+}
+
+/**
+ * A whole project of the list, open or not, copied into Snippets, never
+ * moved (`docs/plans/the-surface-filled-from-the-list.md`): one new stack at
+ * the top of a box (the one that receives, where none is given), named as
+ * the project is, holding copies of all that stands at the top of the
+ * project, in its order, each remembering the project as copied elements do.
+ * The project is unchanged. One step of undo in Snippets. Gives the stack;
+ * none where the project holds nothing.
+ */
+export async function projectIntoSnippets(
+  projectId: string,
+  name: string,
+  box: string | null,
+): Promise<string | null> {
+  try {
+    const tree = await theSnippets.open();
+    return await writeElsewhere(projectId, (from) => {
+      const tops = [...(from.tree().children.get(PROJECT) ?? [])];
+      if (!tops.length) return null;
+      const carried = portable(from, tops, projectId);
+      const now = nowIso();
+      const ready: Portable = {
+        ...carried,
+        elements: [
+          {
+            id: newId(),
+            name: name ? [{ kind: 'text', text: name, marks: {} }] : [],
+            text: [],
+            facts: { made: now },
+            children: cameNow(carried.elements, now),
+          },
+        ],
+      };
+      const [made] = carryCarried(
+        from,
+        [],
+        ready,
+        tree.project,
+        { under: tree.boxFor(box), index: 0 },
+        false,
+      );
+      return made ?? null;
+    });
+  } catch (error) {
+    notifyError(t('notebook-into-snippets-failed'), error);
+    return null;
   }
 }

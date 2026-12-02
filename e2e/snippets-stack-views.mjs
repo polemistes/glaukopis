@@ -1,6 +1,7 @@
-// A stack of Snippets opened alone, as a stack, as text and as a diagram
-// (the plan of the surface anew, part 4): three snippets with words of their
-// own made one stack through the test hook and opened alone; turned to Text,
+// A stack of Snippets shown at the right of the page, as a stack, as text and
+// as a diagram (the plan of the surface anew, part 4; the plan of the surface
+// filled from the list, part 2): three snippets with words of their own made
+// one stack through the test hook and pressed in the list; turned to Text,
 // the name of each snippet is a heading with its words under it; a word
 // written into the second there is found in that snippet afterwards; turned
 // to Diagram, the stack is at the centre with its three around it; turned
@@ -46,6 +47,9 @@ try {
     `const ids = window.__glaukopisNotebook.makeSnippets(3, 'Leaf', 'Words of leaf');
      return { ids, stack: window.__glaukopisNotebook.stack(ids, 'Leaves') };`,
   );
+  // Its folder unfolded in the list at the left, the stack's row is pressed: it is shown at the right.
+  await app.waitFor('[data-box-row="first"] .fold', 5000);
+  await app.click('[data-box-row="first"] .fold');
   await until(() => app.exists(`[data-box-stack="${made.stack}"]`), Boolean);
   await app.click(`[data-box-stack="${made.stack}"]`);
   await app.waitFor('[data-stack-view]', 5000);
@@ -124,7 +128,7 @@ try {
   await turn(app, 'Stack');
   check('turned back to Stack, its list is there again', await app.exists('[data-stack-view] [data-note]'));
   await turn(app, 'Text');
-  await app.click('[data-stack-back]');
+  await app.click('[data-stack-view-close]');
   await sleep(400);
   await app.click(`[data-box-stack="${made.stack}"]`);
   await sleep(800);

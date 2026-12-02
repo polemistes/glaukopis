@@ -456,7 +456,7 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis', 15000).catch(() => {});
   await app.go('#/notebook');
-  await app.waitFor('[data-new-note-from]', 10000);
+  await app.waitFor('[data-notebook] [data-add-files]', 10000);
   const ids = things.map((t) => t.id);
   let read = await until(
     () => app.exec(`return window.__glaukopisNotebook?.read() ?? null`),

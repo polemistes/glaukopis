@@ -9,12 +9,12 @@
 import type { Project } from '$lib/project/model/project.svelte';
 import { laySurface, readOrder, sizeOfThing, type Box, type SurfaceSource } from './layout';
 
-/** What the layout reads of a project, for the surface of `at`; with `folders`, what stands under it are folders, the pile of `pileOf` or of all. */
+/** What the layout reads of a project, for the surface of `at`; with `folders`, what stands under it are folders; `waits` false where what has no place does not wait on it. */
 export function sourceOf(
   project: Project,
   at: string,
   folders = false,
-  pileOf: string | null = null,
+  waits = true,
 ): SurfaceSource {
   const tree = project.tree();
   return {
@@ -24,7 +24,7 @@ export function sourceOf(
     places: project.node(at)?.surface ?? {},
     sizeOf: (id) => project.node(id)?.card,
     folders,
-    pileOf,
+    waits,
   };
 }
 

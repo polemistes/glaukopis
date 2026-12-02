@@ -7,7 +7,8 @@
  * snippet was opened out of the stack, whose name over it is the way back.
  *
  * The list at the left asks the page through this to show what was pressed
- * in it, and to make a new snippet, as the review is asked to open
+ * in it, to spread out on the surface what a folder or a stack holds, and to
+ * make a new snippet (from the menu of the + at the head of the list), as the review is asked to open
  * (`review/asked.svelte.ts`): the page does what is asked once it is shown,
  * and takes the asking away.
  */
@@ -19,7 +20,11 @@ export type PageAsked =
   /** Show a stack at the right, chosen. */
   | { kind: 'stack'; id: string }
   /** Make a new snippet, from a starting text where one is given, and show it at the right to be written. */
-  | { kind: 'new'; start: string | null };
+  | { kind: 'new'; start: string | null }
+  /** Spread out on the surface what a folder or a stack holds and has no place, and show it there. */
+  | { kind: 'spread'; id: string }
+  /** Open the window of starting texts. */
+  | { kind: 'starts' };
 
 class Right {
   /** The snippet shown at the right; none where none is. */

@@ -2023,11 +2023,11 @@ opens it at once.
 
 Snippets stands with the projects: its row is the first in the list at the
 left, over the projects, and under it stand its folders, and under each
-folder its stacks (see *Folders and tags* below). A press on **Snippets**
-opens its page beside the list with all snippets; a press on a folder shows
-that folder, and on a stack the stack alone. What is shown is marked in the
-list. **Ctrl+3** goes to Snippets from anywhere, at the snippet you had
-chosen when you left it.
+folder its stacks and its snippets (see *Folders and tags* below). A press
+on **Snippets** opens its page beside the list with all snippets; a press on
+a folder shows that folder; a press on a stack or a snippet shows it at the
+right of the page. What is shown is marked in the list. **Ctrl+3** goes to
+Snippets from anywhere, at the snippet you had chosen when you left it.
 
 ### The page
 
@@ -2042,13 +2042,19 @@ order. Snippets is shown as its **surface**, all its folders on it, or as a
 list, by the choice **Surface** | **List** over it; it is shown as it was
 last, and as its surface until you choose otherwise. Over the snippets is one field that
 finds snippets by their words (**Ctrl+F**) in what is chosen, and beside it
-**New snippet** (**Ctrl+N**) and **Add files…**, which put what they make in
-the folder in view, or in the first folder where all snippets are in view.
-The edges between the parts can be dragged.
+**Add files…**, which puts what it makes in the folder in view, or in the
+first folder where all snippets are in view. **New snippet** (**Ctrl+N** on
+the page) is in the menu of the **+** at the head of the list at the left,
+under **New project** and **New folder**: it makes a snippet in the same
+folder, and shows it at the right to be written. The edges between the
+parts can be dragged.
 
-At the right is the snippet chosen in the list. Beside a surface, a snippet is
-opened to be written and closed again by the **×** at its head, or by
-**Escape** where the cursor is not in its text. A snippet has a name, its
+At the right is what is chosen: a snippet, or a stack (see *Stacks*). In
+the list, the snippet or stack chosen there; on the surface, the card, the
+line or the stack you press and let go without dragging; in the list at the
+left, the one you press. With several chosen it stays as it was. The **×** at
+its head closes it, and a snippet **Escape** too where the cursor is not in
+its text; the next thing chosen opens it again. A snippet has a name, its
 tags under the name, and under them its text or its picture.
 
 Every snippet has a **name**: the one you give it, or, where none is given
@@ -2083,13 +2089,17 @@ the text's, elsewhere on the page those of Snippets.
 ### Folders and tags
 
 A snippet lies in one **folder**. The folders stand under **Snippets** in the
-list at the left, in their order, each with how many snippets it holds, and
-under each the stacks that lie in it, by name. The arrow before **Snippets**
-folds them away and shows them again, as a folder of projects does: they are
-folded when Glaukopis starts, unless **Unfolded at start** is ticked in the
-menu of Snippets, and while it runs they stay as you put them. The arrow
-before a folder folds its stacks, and the list remembers that. The first folder, **Unsorted** until you give
-it a name, is where everything lands; it is always there.
+list at the left, in their order, each with how many snippets it holds. The
+arrow before **Snippets** folds them away and shows them again, as a folder
+of projects does: they are folded when Glaukopis starts, unless **Unfolded
+at start** is ticked in the menu of Snippets, and while it runs they stay as
+you put them. The arrow before a folder unfolds it: its stacks by name, and
+after them its snippets, in the order the list on the page has them. The
+arrow before a stack unfolds what it holds. Folders and stacks are folded
+until you unfold them, and the list remembers what you unfolded. A snippet
+or a stack that lies on the surface has a small arrow at the end of its row.
+The first folder, **Unsorted** until you give it a name, is where everything
+lands; it is always there.
 
 The **+** on the row of Snippets, or **New folder** in its menu, makes a
 folder, named where it stands: **Enter** keeps the name, **Escape** gives it
@@ -2097,10 +2107,12 @@ up. A folder is renamed by two presses or **F2**, put elsewhere among the
 others by dragging it or by **Alt+Up** and **Alt+Down**, and deleted from its
 menu or by **Delete**; where it holds snippets you are asked first, and they
 go to the first folder, which is never deleted. Snippets and stacks dragged
-from the page onto a folder move to it, and onto a stack go into it; **Move
-to** in the menu of the right button does the same. Elements of a project
-dragged onto a folder are copied into it (see *Into a project*). **Ctrl+Z**
-on a row of Snippets in the list undoes what was last done in Snippets.
+onto a folder in the list, from the surface, the page or the list itself,
+move to it, and onto a stack's row go into it; either way they lie on the
+surface no more. **Move to** in the menu of the right button moves them too,
+and leaves them where they lie. Elements of a project dragged onto a folder
+are copied into it (see *Into a project*). **Ctrl+Z** on a row of Snippets in
+the list undoes what was last done in Snippets.
 
 Snippets that come from outside, from the window of a snippet, the plugin
 for Firefox, a file read in Glaukopis or what is shared on a phone, come
@@ -2129,11 +2141,24 @@ one, and you are told so first; or removes it from all snippets.
 
 Snippets shown as its surface is one surface (see *The surface*) for all
 its folders. The folders are not drawn on it: they stand in the list at the
-left. Its snippets lie on it as cards and its stacks as stacks, where you
-put them, and each says at its foot which folder it is in, and which stack
-where it lies out of one. It is for looking at snippets together: laying
-those that belong together near one another, seeing what is there, and
-gathering them into stacks.
+left. Nothing lies on it until you put it there, and what lies on it is
+always also where it is kept, in a folder and perhaps a stack: snippets lie
+as cards and stacks as stacks, each saying at its foot which folder it is
+in, and which stack where it lies out of one. It is for looking at snippets
+together: laying those that belong together near one another, seeing what
+is there, and gathering them into stacks. Where nothing lies on it, it says
+**Drag snippets and stacks here from the list.**
+
+- **From the list at the left**: drag a snippet or a stack from its row onto
+  the surface, and it lies where you let go, in its folder and its stack
+  still. **Spread out on the surface**, in the menu of a folder or of a stack
+  in the list, lays out what it holds that does not lie there yet, in lines
+  under all that lies there; of a folder its stacks as stacks, of a stack
+  what it holds, out of it. The surface is then shown with what was spread
+  in view, chosen.
+- **Off the surface**: **Remove from surface**, in the menu of the right
+  button, takes what is chosen off it. Nothing is deleted, and it stays
+  where it is kept.
 
 Putting a snippet somewhere on the surface does not move it out of its
 folder or its stack. It goes into another only when you put it there:
@@ -2141,37 +2166,44 @@ folder or its stack. It goes into another only when you put it there:
 - **onto a stack**: it goes into the stack, and so into the stack's folder;
 - **onto another snippet**: the two become a stack, in the folder of the
   snippet you dropped it on;
-- **onto a folder in the list at the left**: it is in that folder, out of
-  any stack, and lies where it lay. Dropped on its own folder, a snippet in
-  a stack is taken out of the stack. **Take out of the stack**, in the menu
-  of the right button, does the same.
+- **onto a folder or a stack in the list at the left**: it is in that folder,
+  or in that stack, and lies on the surface no more. Dropped on its own
+  folder, a snippet in a stack is taken out of the stack. **Take out of the
+  stack**, in the menu of the right button, takes it out and leaves it where
+  it lies.
 
 - **The folders**: a press on a folder in the list at the left makes what is
   not in it faint, and nothing moves; a press on **Snippets** shows all of
   it plainly again.
-- **New**: what is collected and not yet placed waits in **New**, at the top
-  left: what waits in the folder chosen at the left, or all that waits where
-  **Snippets** is chosen. Drag one out onto the surface and it lies where
-  you let go, in its folder still; **Spread out** places all that New shows.
 - **The ground** is moved by dragging it, and comes closer and goes farther
   with **Ctrl** and the wheel, with the buttons at its corner, or with
   **Ctrl+=** and **Ctrl+-**; **Ctrl+0** shows it all. It comes back as you
-  left it.
-- **A card**: two presses, or **Enter**, open the snippet beside the surface
-  to be written; two presses on the head of a stack open it alone.
+  left it, unless you left it where nothing lies: then it shows all.
+- **A card**: a press shows the snippet at the right, a press on a stack the
+  stack; two presses, or **Enter**, go to the snippet's text there. What is
+  at the right opens beside the surface, which keeps its left edge, so that
+  nothing under the pointer moves.
 - **A link** goes from one snippet to another, drawn from the small handle
   at the foot of the card chosen, as an association is.
 - The right button on the ground makes a **New snippet here**, in the
   folder chosen at the left, or with none chosen in the folder that
   snippets from outside come into. Files dropped on the surface are
   snippets of the same folder, and lie where they were dropped.
+- **From a project**: an element of a project, dragged from its row in the
+  list at the left, is copied onto the surface, in the folder chosen or
+  the one that receives, and lies where you let it go; hold **Ctrl** to move
+  it out of the project instead. A whole project dragged by its row is
+  copied as one stack with the project's name, holding all that stands at
+  its top; the project stays as it was, whether **Ctrl** is held or not. The
+  project need not be open.
 
 The field that finds, and the tags chosen in the filter, hold in the list;
 on the surface every snippet is shown.
 
 ### What is taken in
 
-**New snippet** makes a text snippet for you to write in. Whatever comes from
+**New snippet**, in the menu of the **+** at the head of the list at the
+left, makes a text snippet for you to write in. Whatever comes from
 elsewhere is **taken in** as a snippet of its own, with as much as is known
 of where it came from.
 
@@ -2200,9 +2232,10 @@ no reference.
 
 ### Starting texts
 
-The arrow beside **New snippet** opens a menu of **starting texts**: a snippet
-made from one begins with its lines, the cursor at the end of the first.
-**Starting texts…** at the foot of that menu opens their window: the list
+**New snippet from a starting text**, under **New snippet** in the menu of
+the **+** at the head of the list at the left, holds the **starting texts**:
+a snippet made from one begins with its lines, the cursor at the end of the
+first. **Starting texts…** at its foot opens their window: the list
 at the left, the one chosen at the right with its name, its lines and what
 its lines are, text, points of a list or numbered points. **New** makes one,
 **Delete** deletes one, after asking; the two small arrows, or dragging in
@@ -2419,7 +2452,7 @@ when you press the key you give it.
 ### From other programs
 
 **Import notes…**, the button beside **Add files…** (and where there are
-no snippets yet, beside **New snippet**), brings in the notes you kept in
+no snippets yet, beside **New snippet** in the middle of the page), brings in the notes you kept in
 another program. Its window asks for **A folder…**, for a folder of Markdown or
 text files, an Obsidian vault, what Joplin, Notion, Bear or Google Keep
 (through Takeout) export, or the folder of a notebook of OneNote; or
@@ -2433,7 +2466,8 @@ before reading them. **Import** reads them; the window says how far it has
 come, and **Stop** stops it, with nothing made.
 
 They come into Snippets in a **folder of their own**, named after what was
-imported, waiting in **New** on the surface, each **not looked at**. A note of
+imported, each **not looked at**; they lie on the surface once you put them
+there from the list at the left. A note of
 text alone is a text snippet, a note of a picture alone an image snippet,
 and a note of text and pictures a stack of its texts and its pictures in
 their order. Each keeps its name, when it was made and its tags; a list to
@@ -2583,23 +2617,27 @@ nothing written in it.
   arrow before it, or the arrow keys, open and close it where it stands.
   Where the list is searched or filtered, every snippet found stands in it,
   with the stack it lies in on its line.
-- **Under each folder**, in the list at the left, stand its stacks by name;
-  a press on one opens it alone.
+- **Under each folder**, in the list at the left, stand its stacks by name,
+  each unfolded by its arrow to what it holds.
 
-**Open** in the menu, two presses on a stack, or **Enter**, open it alone,
-where the surface or the list is. At its top are the way back and the path
-to it, its folder and each stack it lies in; its name is written there in
-place. Under that is what it holds, in its order: drag snippets to another
-place in it, onto a part of the path to take them out, or onto a folder.
-**Back**, a part of the path or **Escape** leave it. The button at the end
-of the path opens the stack's menu, as its head has it on a surface.
+A stack chosen, by a press on the surface, a press on its row in the list at
+the left, **Open** in the menu, or two presses, is shown at the right of the
+page, with the surface or the list still beside it. At its head are its
+name, written there in place, how many it holds, **Stack** | **Text** |
+**Diagram**, its menu, as its head has it on a surface, and the **×**; under
+them the stacks it lies in, each pressed to show it, and its folder. Under
+that is what it holds, in its order, chosen apart from what is chosen on the
+page: drag snippets to another place in it, onto a stack it lies in, onto
+the surface or onto the list at the left. **Enter** or two presses on a
+snippet in it show the snippet, with the stack's name over it to go back;
+on a stack in it, that stack.
 
-Beside its name, **Stack** | **Text** | **Diagram** says how it is looked at,
-and it is opened as it was looked at last. **Text** shows it as the text of
-a project shows an element: the name of each snippet is a heading with its
-text under it, and you write in there. **Diagram** shows the stack at the
-centre with what it holds around it, as the diagram of a project does. As
-text and as a diagram it has the whole width.
+**Stack** | **Text** | **Diagram** says how it is looked at, and it is shown
+as it was looked at last. **Text** shows it as the text of a project shows
+an element: the name of each snippet is a heading with its text under it,
+and you write in there. **Diagram** shows the stack at the centre with what
+it holds around it, as the diagram of a project does. The edge between the
+surface and the right is dragged to give it more room.
 
 ### Into a project
 
@@ -2656,16 +2694,20 @@ project, whether it is open or not.
 The other way, an element of a project dragged by its grip onto the list of
 Snippets in the document pane is **copied** into the folder the list shows, or
 the folder that receives where it shows all snippets; dropped on the row of
-Snippets in the list at the left, into the folder that receives. The project
-keeps it, and the copy says which project it came from (see *Where an
-element came from*). Hold **Ctrl** to move it instead. An element with others under it
-arrives as a stack.
+Snippets in the list at the left, into the folder that receives. The rows of
+a project's elements in the list at the left are dragged the same way, onto
+a folder, onto the row of Snippets or onto its surface, whether the project
+is open or not. The project keeps it, and the copy says which project it
+came from (see *Where an element came from*). Hold **Ctrl** to move it
+instead. An element with others under it arrives as a stack. A whole
+project is only ever copied, onto the surface (see *The surface* under
+Snippets).
 
 ### A book from a stack
 
 A stack of photographs or scans of pages becomes text, and a PDF, from the
 menu of the right button on the stack (on its head on a surface, on its row
-in the list, at the end of the path of a stack opened alone):
+in the list, at its head where it is shown at the right):
 
 - **Read the text** reads the text in every image of the stack, and of the
   stacks in it (see *Finding snippets*).
@@ -2745,8 +2787,8 @@ server, which keeps a part of its room for the pictures of Snippets.
 ### An image snippet edited
 
 **Edit**, in the menu of one image snippet and over its picture, opens the
-picture in the editor of images (see *Editing an image*) beside the surface,
-or beside the list, where a snippet opened stands, with the editing begun;
+picture in the editor of images (see *Editing an image*) at the right of
+the page, where a snippet is shown, with the editing begun;
 you stay in Snippets, and the surface stays as it was. There **Keep** keeps
 the edited image as a new file of the store, made from the first, and it
 **takes the place** of the picture of the snippet; the snippet is chosen

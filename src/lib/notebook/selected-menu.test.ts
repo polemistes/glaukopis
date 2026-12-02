@@ -124,6 +124,21 @@ describe('the menu of what is selected', () => {
     expect(done).toEqual([`take out ${b}`]);
   });
 
+  it('offers Remove from surface on the surface, for what of the selected lies there, and nowhere else', () => {
+    const nb = treeKeptNowhere();
+    const a = nb.addSnippet({ name: 'A', at: { x: 0, y: 0 } });
+    const b = nb.addSnippet({ name: 'B' });
+    const { act, done } = acting();
+    const onSurface = { ...act, unplace: (ids: string[]) => done.push(`unplace ${ids.join(' ')}`) };
+    const items = selectedMenu(nb, [a, b], onSurface);
+    const item = items.find((i) => 'label' in i && i.label === 'Remove from surface');
+    expect(item && 'action' in item).toBe(true);
+    if (item && 'action' in item) item.action();
+    expect(done).toEqual([`unplace ${a}`]);
+    expect(offered(selectedMenu(nb, [b], onSurface))).not.toContain('Remove from surface');
+    expect(offered(selectedMenu(nb, [a], act))).not.toContain('Remove from surface');
+  });
+
   it('takes the images of what is selected out of Glaukopis, at every depth of a stack', () => {
     const nb = treeKeptNowhere();
     const one = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
