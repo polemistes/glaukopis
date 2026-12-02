@@ -104,6 +104,7 @@
   import StartsDialog from './StartsDialog.svelte';
   import SurfaceView from '$lib/surface/SurfaceView.svelte';
   import { draggedSnippets } from './dragged';
+  import { pageHooks } from './page-hooks';
   import { takeFiles, takePasted } from './taking';
   import { aboutOf } from './whence.svelte';
 
@@ -732,74 +733,14 @@
 
   // The scripts cannot answer the system's dialog of files: they hand its answer here.
   onMount(() => {
-    testHook('__glaukopisNotebook', {
-      addFiles: (paths: string[]) => takeIn(paths),
-      importNotes: (path: string) => {
-        importing = { path };
-      },
-      // Snippets by the hundred at once, and a stack of them, for the scripts that hold a long stack to be opened and scrolled;
-      // with words of their own, numbered as their names are, where words are given.
-      makeSnippets: (count: number, name = 'Snippet', words = '') => {
-        const nb = notebook;
-        if (!nb) return [];
-        const first = Date.now();
-        return nb.transact(() =>
-          Array.from({ length: count }, (_, i) => {
-            const id = nb.addTextSnippet({
-              name: `${name} ${i + 1}`,
-              made: new Date(first + i).toISOString(),
-              about: aboutOf('written'),
-            });
-            if (words) nb.addText(id, `${words} ${i + 1}`);
-            return id;
-          }),
-        );
-      },
-      stack: (ids: string[], name = '') => {
-        const id = notebook?.stack(ids) ?? null;
-        if (id && name) notebook?.renameStack(id, name);
-        return id;
-      },
-      // What the document holds, read as the page reads it, for the scripts that look at what old notes became.
-      read: () => {
-        const nb = notebook;
-        if (!nb) return null;
-        return {
-          snippets: nb.list.map((s) => ({
-            id: s.id,
-            kind: s.kind,
-            name: s.name,
-            in: s.in,
-            box: s.box,
-            sources: s.sources,
-            image: s.image,
-            first: s.first,
-            about: s.about,
-            words: s.words,
-            tags: s.tags,
-            went: s.went,
-          })),
-          stacks: [...nb.stacks.values()].map((s) => ({
-            id: s.id,
-            name: s.name,
-            box: s.box,
-            in: s.in,
-            snippets: s.snippets,
-            stacks: s.stacks,
-            went: s.went,
-          })),
-          toFiles: nb.toFiles,
-          boxes: nb.boxes.map((b) => ({ id: b.id, name: b.name })),
-          receiving: nb.receiving,
-          links: nb.links.length,
-          // The files the snippets hold, with the words read in them and what they were made from, and the sources.
-          files: Object.fromEntries(
-            [...nb.files].map(([hash, f]) => [hash, { text: f.text, madeFrom: f.madeFrom }]),
-          ),
-          sources: [...nb.sources.values()],
-        };
-      },
-    });
+    testHook(
+      '__glaukopisNotebook',
+      pageHooks({
+        notebook: () => notebook,
+        takeIn,
+        importNotes: (path) => (importing = { path }),
+      }),
+    );
     return () => testHook('__glaukopisNotebook', undefined);
   });
 </script>

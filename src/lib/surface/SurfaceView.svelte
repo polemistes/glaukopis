@@ -21,7 +21,6 @@
   import Layers from '@lucide/svelte/icons/layers';
   import Plus from '@lucide/svelte/icons/plus';
   import { untrack } from 'svelte';
-  import { SvelteMap } from 'svelte/reactivity';
   import { t } from '$lib/i18n';
   import AssociationCurves from '$lib/project/diagram/AssociationCurves.svelte';
   import AssociationLabels from '$lib/project/diagram/AssociationLabels.svelte';
@@ -36,7 +35,7 @@
   import { notify } from '$lib/ui/toast.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
   import { draggedOf, pressed } from './choosing';
-  import { dropAt, landing, pileMoved, type Drop, type Dragged, type Shown } from './dropping';
+  import { dropAt, landing, type Drop, type Dragged, type Shown } from './dropping';
   import {
     bandOf,
     boundsOf,
@@ -53,18 +52,18 @@
   } from './geometry';
   import { surfaceKey } from './keys';
   import {
-    framesAsLaid,
     inMeasureOf,
     keptInFrame,
     laySurface,
     PILE,
     readOrder,
     sizeOfThing,
+    type Laid,
     type Point,
   } from './layout';
   import { linksDrawn } from './links';
   import { SurfaceLinking } from './linking.svelte';
-  import { sizedBy } from './sizing';
+  import { SurfaceMoving } from './moving.svelte';
   import { sourceOf } from './order';
   import SurfaceCard from './SurfaceCard.svelte';
   import SurfaceFrame from './SurfaceFrame.svelte';
@@ -152,21 +151,23 @@
 
   // ---- what lies where ----
 
-  /** A card, a stack or a frame being sized, at its size now. */
-  let sizing = $state<{ id: string; width: number; height: number } | null>(null);
-  /** Frames or a pile being moved or pinned: on what, and where each is (in that one's measure), by their names. */
-  let moving = $state<{ on: string; places: Record<string, Point> } | null>(null);
-  /** The proportions of the pictures of cards, as they were shown: not kept anywhere. */
-  const ratios = new SvelteMap<string, number>();
+  /** The pile, frames, cards and stacks moved and sized by their heads and edges. */
+  const moves: SurfaceMoving = new SurfaceMoving({
+    project: () => project,
+    at: () => at,
+    laid: () => laid,
+    scale: () => pan.view.k,
+    focus,
+  });
   /** How far each stack's lines are scrolled, and the piles' by their keys. */
   const scrolls = new Map<string, number>();
 
   const tree = $derived(project.tree());
   const under = (id: string) => tree.children.get(id) ?? [];
-  const laid = $derived.by(() => {
+  const laid: Laid = $derived.by((): Laid => {
     const source = sourceOf(project, at, frames);
-    const m = moving;
-    const s = sizing;
+    const m = moves.moving;
+    const s = moves.sizing;
     return laySurface({
       ...source,
       placed: (on, id) => (m?.on === on && m.places[id]) || source.placed(on, id),
@@ -409,126 +410,6 @@
         if (was?.result) letGo(was.result.drop);
       },
     );
-  }
-
-  /** The pile's head dragged: it is moved, within its frame. */
-  function pressPile(event: PointerEvent, frame: string | null) {
-    if (event.button !== 0) return;
-    event.stopPropagation();
-    focus();
-    const on = frame ?? at;
-    const from = laid.piles.find((p) => p.frame === frame)?.at;
-    if (!from) return;
-    const k = pan.view.k;
-    followPointer(
-      event,
-      (_e, dx, dy) => {
-        moving = { on, places: { [PILE]: pileMoved(laid, frame, from, { x: dx / k, y: dy / k }) } };
-      },
-      (didMove) => {
-        const was = moving;
-        moving = null;
-        if (!didMove || !was) return;
-        project.checkpoint();
-        project.placeOnSurface(on, was.places);
-        project.checkpoint();
-      },
-    );
-  }
-
-  /** The places and sizes of all frames, with the one moved or sized as it is now: written all at once the first time. */
-  function keepFrames(id: string, all: boolean) {
-    const { places, sizes } = framesAsLaid(laid);
-    if (all) project.setFrames(at, places, sizes);
-    else project.setFrames(at, { [id]: places[id] }, sizing?.id === id ? { [id]: sizes[id] } : {});
-  }
-
-  /** Whether a frame has never been placed: the first one moved or sized writes them all. */
-  const someUnplaced = () => laid.frames.some((f) => !f.placed);
-
-  /**
-   * Every frame where it is laid out now, so that none moves by itself while
-   * one is moved or sized: those never placed would else follow the one.
-   */
-  function pinFrames(): Record<string, Point> {
-    return framesAsLaid(laid).places;
-  }
-
-  /** A frame's head dragged: it is moved, with all that is in it. */
-  function pressFrame(event: PointerEvent, id: string) {
-    if (event.button !== 0) return;
-    event.stopPropagation();
-    focus();
-    const f = laid.frames.find((x) => x.id === id);
-    if (!f) return;
-    const from = f.at;
-    const all = someUnplaced();
-    const pinned = pinFrames();
-    const k = pan.view.k;
-    followPointer(
-      event,
-      (_e, dx, dy) => {
-        const to = { x: Math.round(from.x + dx / k), y: Math.round(from.y + dy / k) };
-        moving = { on: at, places: { ...pinned, [id]: to } };
-      },
-      (didMove) => {
-        if (didMove) keepFrames(id, all);
-        moving = null;
-      },
-    );
-  }
-
-  // ---- sizes ----
-
-  /**
-   * An edge of a card, a stack or a frame dragged, or its corner: the right
-   * edge makes it wider, the lower edge higher, the corner both; a picture
-   * keeps its proportions. Kept when let go, as one step of undo.
-   */
-  function resize(event: PointerEvent, id: string, edge: CardEdge) {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    focus();
-    const frame = laid.frames.find((f) => f.id === id);
-    const thing = laid.things.find((x) => x.id === id);
-    const from = frame ?? thing;
-    if (!from) return;
-    const all = !!frame && someUnplaced();
-    if (frame) moving = { on: at, places: pinFrames() };
-    const kind = {
-      frame: !!frame,
-      ratio: thing && !thing.stack ? ratios.get(id) : undefined,
-      named: !!project.node(id)?.title,
-    };
-    followPointer(
-      event,
-      (e) => {
-        const k = pan.view.k;
-        const dx = (e.clientX - event.clientX) / k;
-        const dy = (e.clientY - event.clientY) / k;
-        sizing = { id, ...sizedBy(from, edge, dx, dy, kind) };
-      },
-      () => {
-        const to = sizing;
-        if (to && frame) keepFrames(id, all);
-        else if (to && (to.width !== from.width || to.height !== from.height)) {
-          project.checkpoint();
-          project.setCardSize(id, 'width', to.width);
-          project.setCardSize(id, 'height', to.height);
-          project.checkpoint();
-        }
-        sizing = null;
-        moving = null;
-      },
-    );
-  }
-
-  /** Two presses on an edge of a card or a stack, or its corner: the usual again. */
-  function usual(id: string, edge: CardEdge) {
-    project.checkpoint();
-    if (edge !== 'bottom') project.setCardSize(id, 'width', null);
-    if (edge !== 'right') project.setCardSize(id, 'height', null);
-    project.checkpoint();
   }
 
   // ---- the menus ----
@@ -801,9 +682,9 @@
         height={frame.height}
         marked={marked === frame.id}
         shown={shownFrame === frame.id}
-        onheadpress={pressFrame}
+        onheadpress={(e, id) => moves.frame(e, id)}
         onmenu={onframemenu}
-        onresize={resize}
+        onresize={(e, id, edge) => moves.resize(e, id, edge)}
       />
     {/each}
 
@@ -862,8 +743,8 @@
             onopen={() => onenter(thing.id)}
             onmenu={(e) => menu(e, thing.id)}
             onlinemenu={menu}
-            onresize={(e, edge) => resize(e, thing.id, edge)}
-            onusual={(edge) => usual(thing.id, edge)}
+            onresize={(e, edge) => moves.resize(e, thing.id, edge)}
+            onusual={(edge) => moves.usual(thing.id, edge)}
             onlinkstart={(e) => links.start(e, thing.id)}
             onscroll={(top) => scrolls.set(thing.id, top)}
           />
@@ -881,10 +762,10 @@
             onpress={press}
             onopen={openCard}
             onmenu={menu}
-            onresize={resize}
-            onusual={usual}
+            onresize={(e, id, edge) => moves.resize(e, id, edge)}
+            onusual={(id, edge) => moves.usual(id, edge)}
             onlinkstart={(e, id) => links.start(e, id)}
-            onratio={(id, r) => ratios.get(id) !== r && ratios.set(id, r)}
+            onratio={(id, r) => moves.ratios.get(id) !== r && moves.ratios.set(id, r)}
           />
         {/if}
       {/if}
@@ -907,7 +788,7 @@
           wheel={takesWheel(pile.holds, null)}
           dragging={draggedIds}
           lit={shown?.kind === 'pile' && shown.frame === pile.frame}
-          onpress={(e) => pressPile(e, pile.frame)}
+          onpress={(e) => moves.pile(e, pile.frame)}
           onlinepress={press}
           onlineopen={openLine}
           onlinemenu={menu}
