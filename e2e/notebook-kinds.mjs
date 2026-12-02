@@ -5,7 +5,8 @@
 // with From naming its file and About; a picture pasted into the text of a
 // text snippet made an image snippet of its own beside it, said in a
 // message, the text holding no figure; the filter Image showing the images
-// alone; Join offered for two texts and not for a text and an image; what
+// alone; Join offered for two texts, and for a text and an image, beside Stack
+// (any snippets are joined, as elements are, since 2026-11-29); what
 // names begin with set in Settings › Snippets, and a new snippet named with
 // it; a text snippet given a web page as its source, dropped into a text of
 // a project as plain paragraphs with no reference made, and Put in as a
@@ -224,7 +225,7 @@ try {
   await app.press('Escape');
   await until(() => rows(app), (r) => r.length === 3);
 
-  // ---- Join, for texts alone ----
+  // ---- Join, for any snippets ----
   await app.newSnippet();
   await sleep(400);
   await app.keys('Herons wait at the shore.');
@@ -244,7 +245,7 @@ try {
     await sleep(300);
     await app.rightClick(row(image.id));
     items = await menuItems(app);
-    check('and not for a text and an image, where Stack is', !items.some((m) => m.startsWith('Join')) && items.some((m) => m.startsWith('Stack')), items.join(' | '));
+    check('and for a text and an image, beside Stack', items.some((m) => m.startsWith('Join')) && items.some((m) => m.startsWith('Stack')), items.join(' | '));
     await app.press('Escape');
     await sleep(200);
   } else check('the second text and the image to join', false);
