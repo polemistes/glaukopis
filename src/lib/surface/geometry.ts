@@ -1,16 +1,23 @@
 /**
- * The geometry of a surface (`docs/plans/the-notebook.md`, stage 2, the
- * surface of a box; any element's from stage 8 of
- * `docs/plans/a-general-writing-program.md`): the box of each card, by its middle and its size, as the
- * drawing of associations wants it; which cards the view shows; what a band
- * touches; the card nearest in a direction; where files dropped lie. A
- * card's place is its top left corner, in pixels of the surface.
+ * The geometry of a surface (`docs/plans/the-surface-anew-with-stacks-and-folders.md`,
+ * part 1): what is under the pointer (a card, a stack and the place between
+ * two of its lines, the pile, a frame's head or ground, or nothing); the box
+ * of each card, by its middle and its size, as the drawing of associations
+ * wants it; which cards the view shows; what a band touches; the card nearest
+ * in a direction; where files dropped lie. A card's place is its top left
+ * corner, in pixels of the surface.
  */
 
 import type { Bounds, View } from '$lib/ui/camera';
-import { USUAL_HEIGHT, type Point } from './layout';
-
-export { USUAL_HEIGHT };
+import {
+  CARD_HEIGHT,
+  FRAME_HEAD,
+  LINE,
+  STACK_HEAD,
+  type Laid,
+  type LaidFrame,
+  type Point,
+} from './layout';
 
 /** The room between cards laid one under another. */
 const CARD_GAP = 24;
@@ -37,10 +44,9 @@ export interface CardBox {
 
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
-/** The box of a card at a place, as wide as given and as high as measured (else the usual height). */
-export function cardBox(id: string, at: Point, width: number, height?: number): CardBox {
-  const h = height && height > 0 ? height : USUAL_HEIGHT;
-  return { id, x: at.x + width / 2, y: at.y + h / 2, w: width, h };
+/** The box of a card at a place, of a size. */
+export function cardBox(id: string, at: Point, width: number, height: number): CardBox {
+  return { id, x: at.x + width / 2, y: at.y + height / 2, w: width, h: height };
 }
 
 /** The edges of a box. */
@@ -178,10 +184,10 @@ export function nearestTo(point: Point, boxes: CardBox[]): string | null {
 
 /**
  * Where elements made of files dropped at a point lie: the first with its top
- * left corner there, each of the others under the one before, as high as
- * a card is reckoned before it is measured.
+ * left corner there, each of the others under the one before, as high as a
+ * card is of the usual size.
  */
-export function stacked(at: Point, count: number, height = USUAL_HEIGHT): Point[] {
+export function stacked(at: Point, count: number, height = CARD_HEIGHT): Point[] {
   return Array.from({ length: count }, (_, i) => ({
     x: Math.round(at.x),
     y: Math.round(at.y + i * (height + CARD_GAP)),
@@ -191,4 +197,72 @@ export function stacked(at: Point, count: number, height = USUAL_HEIGHT): Point[
 /** Where a card let go at a point of the surface lies: its top left corner. */
 export function letGoAt(point: Point): Point {
   return { x: Math.round(point.x - LET_GO.x), y: Math.round(point.y - LET_GO.y) };
+}
+
+/** What is under a point of the surface. */
+export type Hit =
+  /** A card or a stack. */
+  | { kind: 'thing'; id: string; frame: string | null; stack: boolean }
+  /** The pile of what is not placed. */
+  | { kind: 'pile'; frame: string | null }
+  /** The head of a frame, by which it is moved. */
+  | { kind: 'head'; frame: string }
+  /** The ground: of a frame, or of the element in view where there are no frames. */
+  | { kind: 'ground'; frame: string | null }
+  /** Nothing: between the frames of Snippets. */
+  | { kind: 'none' };
+
+const inside = (p: Point, at: Point, w: number, h: number) =>
+  p.x >= at.x && p.x <= at.x + w && p.y >= at.y && p.y <= at.y + h;
+
+/**
+ * What is under a point: the pile over what is placed, what is placed the
+ * last drawn first, then a frame's head or ground, then the ground where
+ * there are no frames. What is left out (what is being dragged) is passed over.
+ */
+export function hitAt(laid: Laid, point: Point, leftOut: (id: string) => boolean = () => false): Hit {
+  for (let i = laid.piles.length - 1; i >= 0; i--) {
+    const p = laid.piles[i];
+    if (inside(point, p.at, p.width, p.height)) return { kind: 'pile', frame: p.frame };
+  }
+  for (let i = laid.things.length - 1; i >= 0; i--) {
+    const t = laid.things[i];
+    if (leftOut(t.id)) continue;
+    if (inside(point, t.at, t.width, t.height))
+      return { kind: 'thing', id: t.id, frame: t.frame, stack: t.stack };
+  }
+  const frame = frameAt(laid.frames, point);
+  if (frame)
+    return point.y <= frame.at.y + FRAME_HEAD
+      ? { kind: 'head', frame: frame.id }
+      : { kind: 'ground', frame: frame.id };
+  return laid.frames.length ? { kind: 'none' } : { kind: 'ground', frame: null };
+}
+
+/** The frame a point is in, the last drawn first. */
+export function frameAt(frames: readonly LaidFrame[], point: Point): LaidFrame | null {
+  for (let i = frames.length - 1; i >= 0; i--) {
+    const f = frames[i];
+    if (inside(point, f.at, f.width, f.height)) return f;
+  }
+  return null;
+}
+
+/** A stack or the pile as the place between its lines wants it: where it lies, how high, how many lines. */
+export interface Lined {
+  at: Point;
+  height: number;
+  holds: readonly string[];
+}
+
+/** The place between two lines of a stack nearest a height of the surface: how many lines stand above it. */
+export function lineAt(stack: Lined, y: number, scrollTop: number): number {
+  const index = Math.round((y - stack.at.y - STACK_HEAD + scrollTop) / LINE);
+  return Math.max(0, Math.min(stack.holds.length, index));
+}
+
+/** Where the line before the line at a place of a stack is drawn, kept within what of the stack is shown. */
+export function lineY(stack: Lined, index: number, scrollTop: number): number {
+  const y = stack.at.y + STACK_HEAD + index * LINE - scrollTop;
+  return Math.max(stack.at.y + STACK_HEAD, Math.min(stack.at.y + stack.height - 2, y));
 }

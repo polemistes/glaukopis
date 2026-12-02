@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { USUAL_HEIGHT } from '$lib/surface/layout';
+import { CARD_HEIGHT } from '$lib/surface/layout';
 import { FIRST_BOX } from './boxes';
 import { Notebook } from './notebook.svelte';
 import { CARD_GAP } from './places';
 import { LONG_STACK, STACK_HEAD, standingOf, type RawStack } from './stacks';
 
 /** The step between cards laid one under another where nothing is measured. */
-const STEP = USUAL_HEIGHT + CARD_GAP;
+const STEP = CARD_HEIGHT + CARD_GAP;
 
 function fresh(): Notebook {
   const nb = new Notebook();
@@ -533,7 +533,7 @@ describe('taking out of a stack', () => {
     nb.foldStack(folded, true);
     nb.setHeight(d, 300);
     nb.takeOut([open, folded, d], { x: 0, y: 0 });
-    const openHeight = STACK_HEAD + 2 * (CARD_GAP + USUAL_HEIGHT);
+    const openHeight = STACK_HEAD + 2 * (CARD_GAP + CARD_HEIGHT);
     expect(nb.stacks.get(open)!.at).toEqual({ x: 0, y: 0 });
     expect(nb.stacks.get(folded)!.at).toEqual({ x: 0, y: openHeight + CARD_GAP });
     expect(nb.snippet(d)!.at).toEqual({ x: 0, y: openHeight + CARD_GAP + STACK_HEAD + CARD_GAP });

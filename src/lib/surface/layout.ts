@@ -1,21 +1,29 @@
 /**
- * The surface of an element (stage 4 of `docs/plans/a-general-writing-program.md`,
- * record 0143; one surface for every tree from stage 8), laid out: each
- * element directly under the one in view is a card where it has nothing
- * under it, and a column where it has, its head with its name and how many
- * it holds, then what is under it in the order of the tree, cards and
- * columns set in. What lies where on the surface is the surface's own, kept
- * with the element in view by the ids of what lies on it, apart from where
- * each stands in the diagram; what has not been placed stands in a row, in
- * the order of the tree, under what has, in lines of no more than `LINE`.
+ * The surface of an element, laid out (`docs/plans/the-surface-anew-with-stacks-and-folders.md`,
+ * part 1): what lies where, from the tree, the places and the sizes alone,
+ * before anything is drawn and with nothing measured.
  *
- * A card or a column on the surface itself is as wide as the writer made it,
- * else the usual; what stands in a column is as wide as the column. Laid out
- * here from the tree, the places, the widths and the heights of the cards as
- * measured, so that the page draws each part where it is told and measures
- * the cards together after drawing them (`project/diagram/measuring.ts`). A
- * column of more than `LONG` at every depth, or one folded, is its head
- * alone: nothing in it is laid out, however many it holds.
+ * Three things lie on a surface, each with a size known beforehand:
+ *
+ * - a **card**, an element with nothing under it, of the usual size or the
+ *   one the writer gave it (`card` of the element);
+ * - a **stack**, an element with elements under it, a head and one line for
+ *   each thing it holds, which scrolls inside: laid out as its frame and how
+ *   many lines it has, its lines are the view's;
+ * - the **pile**, a stack that is the surface's own and no element, of what
+ *   has no place on the surface, in the order of the tree; at its own place
+ *   (kept with the others under `PILE`, a name no element has) or the top
+ *   left corner, and not laid out where nothing waits.
+ *
+ * Where it is told that what stands under the element in view are folders
+ * (Snippets' top), each folder is a **frame**, at its place and of its size,
+ * never less than what it holds, and inside it the same again for what stands
+ * under the folder, in the frame's own measure from its corner. Frames never
+ * placed stand in a row in the order of the tree, to the right of those that
+ * were.
+ *
+ * Nothing moves by itself: a place is the writer's until the writer moves it.
+ * All that is given back is in pixels of the surface, top left corners.
  */
 
 /** A point of the surface: a top left corner, in pixels of the surface. */
@@ -24,92 +32,94 @@ export interface Point {
   y: number;
 }
 
-/** The width of a card where it has none of its own. */
-export const CARD = 280;
-/** The height a card is reckoned at before it is measured. */
-export const USUAL_HEIGHT = 120;
-/** The height of a column's head. */
-export const HEAD = 40;
-/** The room round what a column holds, inside its frame. */
-export const PAD = 8;
-/** The room between two of what a column holds. */
-export const GAP = 10;
-/** How far a column within a column is set in. */
-export const STEP = 16;
-/** The room between two of what stands on the surface itself. */
+/** The name the place of the pile is kept under, among the ids of what lies on a surface. */
+export const PILE = ':pile';
+
+/** The usual size of a card. */
+export const CARD_WIDTH = 240;
+export const CARD_HEIGHT = 150;
+/** The usual width of a stack, and the most it is high where it was given no height. */
+export const STACK_WIDTH = 260;
+export const STACK_HEIGHT = 300;
+/** The head of a stack, and each line of it. */
+export const STACK_HEAD = 40;
+export const LINE = 28;
+/** The room under the last line of a stack. */
+export const STACK_FOOT = 6;
+/** The usual size of a frame, and its head. */
+export const FRAME_WIDTH = 720;
+export const FRAME_HEIGHT = 440;
+export const FRAME_HEAD = 34;
+/** The room inside a frame round what it holds. */
+export const FRAME_PAD = 20;
+/** The room between two of what is laid in lines, and between frames in their row. */
 export const APART = 32;
-/** A column holding more than this many, at every depth, is drawn as its head alone. */
-export const LONG = 24;
-/** The most that stand in one line of the row of what has not been placed. */
-export const LINE = 8;
-/** Two cards whose tops are no further apart than this are read as one line. */
+/** How many lie in one line, where what waits is spread out on the ground of a project. */
+export const PER_LINE = 6;
+/** Two whose tops are no further apart than this are read as one line. */
 const SAME_LINE = 60;
 
-/** A place between two of what a column holds, where something dropped goes. */
-export interface Gap {
-  /** Where the line is drawn. */
-  y: number;
-  /** How many of what the column holds stand before it. */
-  index: number;
-}
-
-/** A column as laid out: its frame, with its head at the top. */
-export interface LaidColumn {
+/** Something on the surface: a card or a stack. */
+export interface LaidThing {
   id: string;
   at: Point;
   width: number;
   height: number;
-  /** How deep it lies: 0 for one on the surface itself. */
-  depth: number;
-  /** Whether it is its head alone. */
-  folded: boolean;
-  /** Whether it is so long that it is its head alone whatever the writer says. */
-  long: boolean;
+  /** Whether it is a stack: it has elements under it. */
+  stack: boolean;
+  /** What it holds directly, in the order of the tree. */
+  holds: readonly string[];
   /** How many it holds, at every depth. */
   count: number;
-  /** What it holds directly, in the order of the tree. */
-  holds: string[];
-  gaps: Gap[];
+  /** The folder whose frame it lies in; none on the ground of the element in view. */
+  frame: string | null;
 }
 
-/** A card as laid out. */
-export interface LaidCard {
-  id: string;
+/** The pile of what is not placed, in a frame or on the ground. */
+export interface LaidPile {
+  frame: string | null;
   at: Point;
   width: number;
-  /** The column it stands in; none for a card on the surface itself. */
-  in: string | null;
+  height: number;
+  holds: string[];
 }
 
-/** What stands on the surface itself: where it lies, how large it is, and whether it was placed or stands in the row. */
-export interface LaidTop {
+/** A folder of Snippets, as a frame. */
+export interface LaidFrame {
   id: string;
   at: Point;
   width: number;
   height: number;
+  /** Whether the writer has placed it; else it stands in the row. */
   placed: boolean;
+  /** Whether the writer gave it a size. */
+  sized: boolean;
 }
 
 export interface Laid {
-  columns: LaidColumn[];
-  cards: LaidCard[];
-  tops: LaidTop[];
+  frames: LaidFrame[];
+  things: LaidThing[];
+  piles: LaidPile[];
+}
+
+/** The size the writer gave a card or a stack or a frame: none for the usual. */
+export interface OwnSize {
+  width?: number | null;
+  height?: number | null;
 }
 
 /** What the layout reads of the tree and of the surface. */
 export interface SurfaceSource {
-  /** What stands directly under the element in view, in the order of the tree. */
-  top: readonly string[];
+  /** The element whose surface it is. */
+  at: string;
   /** What stands directly under an element, in the order of the tree. */
   under: (id: string) => readonly string[];
-  /** Where something on the surface itself was placed; none where it was not. */
-  placed: (id: string) => Point | null | undefined;
-  /** How high a card was measured; none before it is. */
-  heightOf: (id: string) => number | undefined;
-  /** How wide the writer made a card or a column; none for the usual. */
-  widthOf?: (id: string) => number | null | undefined;
-  /** Whether a column is folded by the writer. */
-  folded?: (id: string) => boolean;
+  /** Where something lies on the surface of an element (its own measure); `PILE` for the pile; none where it was not placed. */
+  placed: (on: string, id: string) => Point | null | undefined;
+  /** The size the writer gave something. */
+  sizeOf?: (id: string) => OwnSize | null | undefined;
+  /** Whether what stands under `at` are folders, each a frame. */
+  frames?: boolean;
 }
 
 /** How many stand under an element, at every depth. */
@@ -124,188 +134,271 @@ export function countUnder(under: SurfaceSource['under'], id: string): number {
   return n;
 }
 
-export function laySurface(source: SurfaceSource): Laid {
-  const columns: LaidColumn[] = [];
-  const cards: LaidCard[] = [];
-  const height = (id: string) => {
-    const h = source.heightOf(id);
-    return h && h > 0 ? h : USUAL_HEIGHT;
-  };
+const own = (n: number | null | undefined): number | null => (n && n > 0 ? n : null);
 
-  /** Lays out one of what stands, at a place and a width; gives its height. */
-  const lay = (
-    id: string,
-    at: Point,
-    width: number,
-    depth: number,
-    inside: string | null,
-  ): number => {
-    const holds = source.under(id);
-    if (!holds.length) {
-      cards.push({ id, at, width, in: inside });
-      return height(id);
+/** The height of a stack of so many lines where it was given none: as its lines, up to the usual. */
+export function stackHeight(lines: number): number {
+  return Math.min(STACK_HEIGHT, STACK_HEAD + Math.max(1, lines) * LINE + STACK_FOOT);
+}
+
+/** The size of a card or a stack: the writer's, or the usual. */
+export function sizeOfThing(
+  stack: boolean,
+  lines: number,
+  given: OwnSize | null | undefined,
+): { width: number; height: number } {
+  if (stack)
+    return {
+      width: own(given?.width) ?? STACK_WIDTH,
+      height: own(given?.height) ?? stackHeight(lines),
+    };
+  return { width: own(given?.width) ?? CARD_WIDTH, height: own(given?.height) ?? CARD_HEIGHT };
+}
+
+/** Where the pile lies where it was not placed: the top left corner of its frame, or of the ground. */
+export function pileCorner(frame: Point | null): Point {
+  return frame ? { x: frame.x + FRAME_PAD, y: frame.y + FRAME_HEAD + FRAME_PAD } : { x: 0, y: 0 };
+}
+
+/**
+ * Lays out what stands under one element (the one in view, or a folder) on
+ * the ground that begins at `origin`: what is placed where it is, the pile of
+ * the rest. Gives the edges of all of it, none where nothing is.
+ */
+function layGround(
+  source: SurfaceSource,
+  on: string,
+  origin: Point | null,
+  frame: string | null,
+  out: Laid,
+): { right: number; bottom: number } | null {
+  const shift = origin ?? { x: 0, y: 0 };
+  const waiting: string[] = [];
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const id of source.under(on)) {
+    const p = source.placed(on, id);
+    if (!p) {
+      waiting.push(id);
+      continue;
     }
-    const count = countUnder(source.under, id);
-    const long = count > LONG;
-    const folded = long || !!source.folded?.(id);
-    const column: LaidColumn = {
+    const holds = source.under(id);
+    const stack = holds.length > 0;
+    const size = sizeOfThing(stack, holds.length, source.sizeOf?.(id));
+    const at = { x: p.x + shift.x, y: p.y + shift.y };
+    out.things.push({
+      id,
+      at,
+      ...size,
+      stack,
+      holds,
+      count: stack ? countUnder(source.under, id) : 0,
+      frame,
+    });
+    right = Math.max(right, at.x + size.width);
+    bottom = Math.max(bottom, at.y + size.height);
+  }
+  if (waiting.length) {
+    const p = source.placed(on, PILE);
+    const at = p ? { x: p.x + shift.x, y: p.y + shift.y } : pileCorner(origin);
+    const pile: LaidPile = {
+      frame,
+      at,
+      width: STACK_WIDTH,
+      height: stackHeight(waiting.length),
+      holds: waiting,
+    };
+    out.piles.push(pile);
+    right = Math.max(right, at.x + pile.width);
+    bottom = Math.max(bottom, at.y + pile.height);
+  }
+  return Number.isFinite(right) ? { right, bottom } : null;
+}
+
+export function laySurface(source: SurfaceSource): Laid {
+  const out: Laid = { frames: [], things: [], piles: [] };
+  if (!source.frames) {
+    layGround(source, source.at, null, null, out);
+    return out;
+  }
+  const folders = source.under(source.at);
+  // Placed frames first, where they are; then the row of the others, to the right of them.
+  const unplaced: string[] = [];
+  let rowX = -Infinity;
+  let rowY = Infinity;
+  const layFrame = (id: string, at: Point, placed: boolean) => {
+    const given = source.sizeOf?.(id);
+    const edges = layGround(source, id, at, id, out);
+    const width = Math.max(
+      own(given?.width) ?? FRAME_WIDTH,
+      edges ? edges.right - at.x + FRAME_PAD : 0,
+    );
+    const height = Math.max(
+      own(given?.height) ?? FRAME_HEIGHT,
+      edges ? edges.bottom - at.y + FRAME_PAD : 0,
+    );
+    const frame: LaidFrame = {
       id,
       at,
       width,
-      height: HEAD,
-      depth,
-      folded,
-      long,
-      count,
-      holds: [...holds],
-      gaps: [],
+      height,
+      placed,
+      sized: !!(own(given?.width) || own(given?.height)),
     };
-    columns.push(column);
-    if (folded) return HEAD;
-    const inner = width - 2 * PAD;
-    let y = at.y + HEAD;
-    holds.forEach((child, index) => {
-      column.gaps.push({ y: y - GAP / 2, index });
-      const set = source.under(child).length ? STEP : 0;
-      y += lay(child, { x: at.x + PAD + set, y }, inner - set, depth + 1, id) + GAP;
-    });
-    column.gaps.push({ y: y - GAP / 2, index: holds.length });
-    column.height = y - GAP + PAD - at.y;
-    return column.height;
+    out.frames.push(frame);
+    return frame;
   };
-
-  const widthOf = (id: string) => {
-    const own = source.widthOf?.(id);
-    if (own && own > 0) return own;
-    return source.under(id).length ? CARD + 2 * PAD : CARD;
-  };
-  const tops: LaidTop[] = [];
-  let bottom = -Infinity;
-  let left = Infinity;
-  const unplaced: string[] = [];
-  for (const id of source.top) {
-    const at = source.placed(id);
-    if (!at) {
+  for (const id of folders) {
+    const p = source.placed(source.at, id);
+    if (!p) {
       unplaced.push(id);
       continue;
     }
-    const width = widthOf(id);
-    const h = lay(id, at, width, 0, null);
-    tops.push({ id, at, width, height: h, placed: true });
-    bottom = Math.max(bottom, at.y + h);
-    left = Math.min(left, at.x);
+    const frame = layFrame(id, p, true);
+    rowX = Math.max(rowX, frame.at.x + frame.width + APART);
+    rowY = Math.min(rowY, frame.at.y);
   }
-  // What has not been placed, in the order of the tree, under what has, in lines.
-  const x0 = Number.isFinite(left) ? left : 0;
-  let y = Number.isFinite(bottom) ? bottom + APART * 2 : 0;
-  for (let start = 0; start < unplaced.length; start += LINE) {
-    let x = x0;
-    let tallest = 0;
-    for (const id of unplaced.slice(start, start + LINE)) {
-      const width = widthOf(id);
-      const at = { x, y };
-      const h = lay(id, at, width, 0, null);
-      tops.push({ id, at, width, height: h, placed: false });
-      x += width + APART;
-      tallest = Math.max(tallest, h);
-    }
-    y += tallest + APART;
+  let x = Number.isFinite(rowX) ? rowX : 0;
+  const y = Number.isFinite(rowY) ? rowY : 0;
+  for (const id of unplaced) {
+    const frame = layFrame(id, { x, y }, false);
+    x += frame.width + APART;
   }
-  return { columns, cards, tops };
+  return out;
 }
 
-/** The column a point is over: the one deepest in, of those not left out; none where it is over none. */
-export function columnAt(
-  columns: readonly LaidColumn[],
-  point: Point,
-  leftOut: (id: string) => boolean = () => false,
-): LaidColumn | null {
-  let found: LaidColumn | null = null;
-  for (const c of columns) {
-    if (leftOut(c.id)) continue;
-    if (point.x < c.at.x || point.x > c.at.x + c.width) continue;
-    if (point.y < c.at.y || point.y > c.at.y + c.height) continue;
-    if (!found || c.depth >= found.depth) found = c;
-  }
-  return found;
+/** The frame of a folder, as laid out. */
+export function frameOf(laid: Laid, id: string | null): LaidFrame | null {
+  return id === null ? null : (laid.frames.find((f) => f.id === id) ?? null);
 }
 
-/** The place in a column nearest a point; its end where it is folded. */
-export function gapAt(column: LaidColumn, y: number): Gap {
-  let best: Gap = { y: column.at.y + column.height, index: column.holds.length };
-  let distance = Infinity;
-  for (const gap of column.gaps) {
-    const d = Math.abs(gap.y - y);
-    if (d < distance) {
-      distance = d;
-      best = gap;
-    }
-  }
-  return best;
+/** The pile of a frame, or of the ground. */
+export function pileOf(laid: Laid, frame: string | null): LaidPile | null {
+  return laid.piles.find((p) => p.frame === frame) ?? null;
 }
 
-/** The area of the row of what has not been placed: its top and its bottom; none where it is empty. */
-export function rowArea(tops: readonly LaidTop[]): { top: number; bottom: number } | null {
-  const row = tops.filter((t) => !t.placed);
-  if (!row.length) return null;
+/** A point of the surface in the measure of a frame (from its corner), or as it is on the ground. */
+export function inMeasureOf(laid: Laid, frame: string | null, point: Point): Point {
+  const f = frameOf(laid, frame);
+  return f ? { x: point.x - f.at.x, y: point.y - f.at.y } : point;
+}
+
+/** The least a place in a frame may be, so that what lies there is not over its head or beyond its left edge. */
+export function keptInFrame(point: Point): Point {
   return {
-    top: Math.min(...row.map((t) => t.at.y)),
-    bottom: Math.max(...row.map((t) => t.at.y + t.height)),
+    x: Math.max(FRAME_PAD / 2, Math.round(point.x)),
+    y: Math.max(FRAME_HEAD + FRAME_PAD / 2, Math.round(point.y)),
   };
 }
 
 /**
- * The place in the row of what has not been placed nearest a point: how many
- * of the row stand before it, and where the line that shows it is drawn. The
- * line of the row is the one the point is in, or the nearest; within it,
- * before the first whose middle is right of the point.
+ * Places in lines from a point: each of the sizes given in its turn, left to
+ * right, a new line after `perLine`, the lines `APART` apart. In the measure
+ * of the point.
  */
-export function rowPlaceAt(
-  tops: readonly LaidTop[],
-  point: Point,
-): { index: number; x: number; y: number; height: number } {
-  const row = tops.filter((t) => !t.placed);
-  if (!row.length) return { index: 0, x: point.x, y: point.y, height: USUAL_HEIGHT };
-  const lines = [...new Set(row.map((t) => t.at.y))].sort((a, b) => a - b);
-  let lineY = lines[0];
-  for (const y of lines) if (point.y >= y - APART / 2) lineY = y;
-  const inLine = row.filter((t) => t.at.y === lineY);
-  const height = Math.max(...inLine.map((t) => t.height));
-  const before = inLine.find((t) => point.x < t.at.x + t.width / 2);
-  const last = inLine[inLine.length - 1];
-  const index = row.indexOf(before ?? last) + (before ? 0 : 1);
-  const x = before ? before.at.x - APART / 2 : last.at.x + last.width + APART / 2;
-  return { index, x, y: lineY, height };
+export function inLines(
+  from: Point,
+  sizes: readonly { width: number; height: number }[],
+  perLine: number,
+): Point[] {
+  const out: Point[] = [];
+  let x = from.x;
+  let y = from.y;
+  let tallest = 0;
+  sizes.forEach((s, i) => {
+    if (i > 0 && i % Math.max(1, perLine) === 0) {
+      x = from.x;
+      y += tallest + APART;
+      tallest = 0;
+    }
+    out.push({ x: Math.round(x), y: Math.round(y) });
+    x += s.width + APART;
+    tallest = Math.max(tallest, s.height);
+  });
+  return out;
 }
 
 /**
- * What stands on the surface in the order it is read: what was placed from
- * the top down and from the left (those whose tops are near one another
- * read as one line), then the row in its order; each followed by what it
- * holds in the order of the tree, at every depth. With `drawnOnly`, what
- * lies in a column drawn as its head alone is left out.
+ * Where all that waits in the pile of a frame or of the ground is placed by
+ * *Spread out*: in lines under what is placed (or from where the pile stands,
+ * where nothing is), as many in a line as the frame is wide for, else
+ * `PER_LINE`. In the measure of what it lies on.
  */
-export function readOrder(laid: Laid, under: SurfaceSource['under'], drawnOnly = false): string[] {
-  const folded = new Set(laid.columns.filter((c) => c.folded).map((c) => c.id));
-  const placed = laid.tops
-    .filter((t) => t.placed)
-    .sort((a, b) => a.at.y - b.at.y || a.at.x - b.at.x);
-  const lines: LaidTop[][] = [];
-  for (const t of placed) {
+export function spreadPlaces(
+  laid: Laid,
+  frame: string | null,
+  sizeOf: (id: string) => { width: number; height: number },
+): Record<string, Point> {
+  const pile = pileOf(laid, frame);
+  if (!pile) return {};
+  const f = frameOf(laid, frame);
+  const placed = laid.things.filter((t) => t.frame === frame);
+  const left = placed.length ? Math.min(...placed.map((t) => t.at.x)) : pile.at.x;
+  const top = placed.length ? Math.max(...placed.map((t) => t.at.y + t.height)) + APART : pile.at.y;
+  const sizes = pile.holds.map(sizeOf);
+  const widest = Math.max(...sizes.map((s) => s.width)) + APART;
+  const perLine = f
+    ? Math.max(1, Math.floor((f.at.x + f.width - FRAME_PAD - left + APART) / widest))
+    : PER_LINE;
+  const points = inLines({ x: left, y: top }, sizes, perLine);
+  return Object.fromEntries(
+    pile.holds.map((id, i) => [id, inMeasureOf(laid, frame, points[i])]),
+  );
+}
+
+/** The places and sizes of every frame, as laid out: written all at once the first time one is moved or sized. */
+export function framesAsLaid(laid: Laid): {
+  places: Record<string, Point>;
+  sizes: Record<string, { width: number; height: number }>;
+} {
+  const places: Record<string, Point> = {};
+  const sizes: Record<string, { width: number; height: number }> = {};
+  for (const f of laid.frames) {
+    places[f.id] = { x: Math.round(f.at.x), y: Math.round(f.at.y) };
+    sizes[f.id] = { width: Math.round(f.width), height: Math.round(f.height) };
+  }
+  return { places, sizes };
+}
+
+/** Where a folder made now goes: to the right of the last frame, at the height of the first; none where no frame is placed. */
+export function nextFramePlace(laid: Laid): Point | null {
+  const placed = laid.frames.filter((f) => f.placed);
+  if (!placed.length) return null;
+  return {
+    x: Math.round(Math.max(...laid.frames.map((f) => f.at.x + f.width)) + APART),
+    y: Math.round(Math.min(...placed.map((f) => f.at.y))),
+  };
+}
+
+/** Sorts what has a place into the order it is read: from the top down, those near in height as one line, from the left. */
+function inReadingOrder<T extends { at: Point }>(all: readonly T[]): T[] {
+  const sorted = [...all].sort((a, b) => a.at.y - b.at.y || a.at.x - b.at.x);
+  const lines: T[][] = [];
+  for (const t of sorted) {
     const line = lines[lines.length - 1];
     if (line && t.at.y - line[0].at.y <= SAME_LINE) line.push(t);
     else lines.push([t]);
   }
-  const tops = [
-    ...lines.flatMap((line) => line.sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y)),
-    ...laid.tops.filter((t) => !t.placed),
-  ];
+  return lines.flatMap((line) => line.sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y));
+}
+
+/**
+ * What stands on the surface in the order it is read: in each frame (the
+ * frames themselves read so), what is placed from the top down and from the
+ * left, then the pile in its order; each followed by what it holds, in the
+ * order of the tree, at every depth.
+ */
+export function readOrder(laid: Laid, under: SurfaceSource['under']): string[] {
   const out: string[] = [];
   const add = (id: string) => {
     out.push(id);
-    if (drawnOnly && folded.has(id)) return;
     for (const child of under(id)) add(child);
   };
-  for (const t of tops) add(t.id);
+  const ground = (frame: string | null) => {
+    for (const t of inReadingOrder(laid.things.filter((t) => t.frame === frame))) add(t.id);
+    for (const id of pileOf(laid, frame)?.holds ?? []) add(id);
+  };
+  if (!laid.frames.length) ground(null);
+  for (const f of inReadingOrder(laid.frames)) ground(f.id);
   return out;
 }

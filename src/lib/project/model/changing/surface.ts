@@ -1,34 +1,38 @@
 /**
- * The surface of an element (record 0143): where what stands directly under
- * it lies on its surface, kept with it by their ids (`surface`), apart from
- * where each stands in the diagram; and what moving on the surface does,
- * each a change of the tree itself in one step of undo. Within a column, the
- * order; to another column, under that element; out onto the surface,
- * directly under the element in view; in the row of what has not been
- * placed, the order there. Where a card lies on the surface changes no
- * order, as in the diagram (record 0083). These are methods of `Project`,
- * which takes them in (see there).
+ * The surface of an element (record 0143, and
+ * `docs/plans/the-surface-anew-with-stacks-and-folders.md`, part 1): where
+ * what stands directly under an element lies on its surface, kept with it by
+ * their ids (`surface`), apart from where each stands in the diagram, with
+ * the place of its pile under `PILE`; and what a drop on the surface does,
+ * each a change of the tree itself where it changes the tree, in one step of
+ * undo:
+ *
+ * - on **ground** (of the element in view, or of a folder's frame), it lies
+ *   there: from elsewhere it goes under that element, out of a stack too;
+ * - into a **stack**, it goes under the stack at a place among what it holds;
+ * - onto the **pile**, its place is taken away and it waits there;
+ * - onto a **card**, the two are gathered under a new element where the card
+ *   lay, the card first (`gatherOnSurface`, as Ctrl+G).
+ *
+ * Where a card lies changes no order, as in the diagram (record 0083). These
+ * are methods of `Project`, which takes them in (see there).
  */
 
 import * as Y from 'yjs';
+import { laySurface, PILE, sizeOfThing, spreadPlaces, inLines, PER_LINE } from '$lib/surface/layout';
+import { sourceOf } from '$lib/surface/order';
 import type { Project } from '../project.svelte';
 import { isAncestor, topmost } from '../tree';
 import type { Position } from '../types';
 
-/** Where something moved on a surface goes. */
+/** Where something dropped on a surface goes. */
 export type SurfaceTarget =
-  /** Into a column, under its element, at a place among what it holds. */
-  | { kind: 'column'; parent: string; index: number }
-  /**
-   * Onto the surface itself, at a point: the first there, the rest under it;
-   * or each at a point of its own, as they lay before they were moved together.
-   */
-  | { kind: 'ground'; point: Position; points?: Record<string, Position> }
-  /** Into the row of what has not been placed, before the one at a place of it. */
-  | { kind: 'row'; index: number };
-
-/** How far one under another lies, of several let go at a point. */
-const UNDER = 30;
+  /** On the ground of an element (the one in view, or a folder), each at a point of its own, in that element's measure. */
+  | { kind: 'ground'; parent: string; points: Record<string, Position> }
+  /** Into a stack, under its element, before the one at a place among what it holds. */
+  | { kind: 'stack'; parent: string; index: number }
+  /** Onto the pile of an element: it is placed no more, and waits there. */
+  | { kind: 'pile'; parent: string };
 
 /** The places of a surface as the document holds them: those that are points. */
 export function placesOf(value: unknown): Record<string, Position> {
@@ -42,10 +46,16 @@ export function placesOf(value: unknown): Record<string, Position> {
   return out;
 }
 
+/** The size of something as it lies on a surface, read from the document now. */
+function sizeNow(project: Project, id: string) {
+  const holds = project.tree().children.get(id) ?? [];
+  return sizeOfThing(holds.length > 0, holds.length, project.node(id)?.card);
+}
+
 export const surfaceChanges = {
   /**
-   * Sets how wide a card or a column is drawn on a surface, or how high a
-   * card is at most: a number of pixels, or none for the usual. Undone.
+   * Sets how wide or how high a card, a stack or a frame is drawn on a
+   * surface: a number of pixels, or none for the usual. Undone.
    */
   setCardSize(this: Project, id: string, which: 'width' | 'height', to: number | null) {
     const n = this.yNodes.get(id);
@@ -61,14 +71,14 @@ export const surfaceChanges = {
 
   /**
    * Places what stands on the surface of an element: a point for each, or
-   * none to have it stand in the row again. What does not stand directly
-   * under the element is let be.
+   * none to have it wait in the pile again; `PILE` places the pile. What
+   * does not stand directly under the element is let be.
    */
   placeOnSurface(this: Project, at: string, places: Record<string, Position | null>) {
     const n = this.yNodes.get(at);
     if (!(n instanceof Y.Map)) return;
     // As the document says now, which may be ahead of the tree as read, within a step.
-    const stands = (id: string) => this.yNodes.get(id)?.get('parent') === at;
+    const stands = (id: string) => id === PILE || this.yNodes.get(id)?.get('parent') === at;
     const next = placesOf(n.get('surface'));
     // What no longer stands under it is forgotten here too.
     for (const id of Object.keys(next)) if (!stands(id)) delete next[id];
@@ -83,50 +93,47 @@ export const surfaceChanges = {
     });
   },
 
+  /** Takes elements off the surfaces of what they stand under, before they go elsewhere. */
+  unplaceWhereTheyStand(this: Project, ids: readonly string[]) {
+    const tree = this.tree();
+    const byParent = new Map<string, string[]>();
+    for (const id of ids) {
+      const parent = tree.parent.get(id);
+      if (parent) byParent.set(parent, [...(byParent.get(parent) ?? []), id]);
+    }
+    for (const [parent, those] of byParent)
+      if (those.some((id) => placesOf(this.yNodes.get(parent)?.get('surface'))[id]))
+        this.placeOnSurface(parent, Object.fromEntries(those.map((id) => [id, null])));
+  },
+
   /** Moves elements on the surface of `at` (see `SurfaceTarget`), one step of undo. Gives those that moved. */
   moveOnSurface(this: Project, at: string, ids: string[], target: SurfaceTarget): string[] {
     const tree = this.tree();
     const moving = topmost(
       tree,
       ids.filter((id) => this.node(id) && id !== at && isAncestor(tree, at, id)),
-    );
-    if (!moving.length) return [];
-    const top = tree.children.get(at) ?? [];
+    ).filter((id) => id !== target.parent && !isAncestor(tree, id, target.parent));
+    if (!moving.length || !(target.parent === at || isAncestor(tree, at, target.parent))) return [];
+    const away = moving.filter((id) => tree.parent.get(id) !== target.parent);
     // Each part in a transaction of its own, read before the next; one step of undo.
     this.checkpoint();
-    {
-      if (target.kind === 'column') {
-        const changes = moving.some((id) => tree.parent.get(id) !== target.parent);
-        this.move(moving, target.parent, target.index, {
-          keepFolded: true,
-          ...(changes ? { pos: null } : {}),
-        });
-        this.placeOnSurface(at, Object.fromEntries(moving.map((id) => [id, null])));
-      } else if (target.kind === 'ground') {
-        const away = moving.filter((id) => tree.parent.get(id) !== at);
-        if (away.length) this.move(away, at, undefined, { keepFolded: true, pos: null });
-        this.placeOnSurface(
-          at,
-          Object.fromEntries(
-            moving.map((id, i) => [
-              id,
-              target.points?.[id] ?? {
-                x: target.point.x + i * UNDER,
-                y: target.point.y + i * UNDER,
-              },
-            ]),
-          ),
-        );
-      } else {
-        // The row is what stands under `at` and has not been placed, in the order of the tree.
-        const placed = placesOf(this.yNodes.get(at)?.get('surface'));
-        const row = top.filter((id) => !placed[id] && !moving.includes(id));
-        const before = row[target.index];
-        const index = before ? top.indexOf(before) : top.length;
-        const away = moving.some((id) => tree.parent.get(id) !== at);
-        this.move(moving, at, index, { keepFolded: true, ...(away ? { pos: null } : {}) });
-        this.placeOnSurface(at, Object.fromEntries(moving.map((id) => [id, null])));
+    if (target.kind === 'stack') {
+      this.unplaceWhereTheyStand(moving);
+      this.move(moving, target.parent, target.index, {
+        keepFolded: true,
+        ...(away.length ? { pos: null } : {}),
+      });
+    } else {
+      if (away.length) {
+        this.unplaceWhereTheyStand(away);
+        this.move(away, target.parent, undefined, { keepFolded: true, pos: null });
       }
+      this.placeOnSurface(
+        target.parent,
+        Object.fromEntries(
+          moving.map((id) => [id, target.kind === 'ground' ? (target.points[id] ?? null) : null]),
+        ),
+      );
     }
     this.checkpoint();
     return moving;
@@ -134,38 +141,37 @@ export const surfaceChanges = {
 
   /**
    * Makes a new element over what is chosen on the surface of `at`, where
-   * the first of it stood in the tree and on the surface; what is chosen
-   * goes under it in the order given, which is the order the surface is read
-   * in (`surface/layout.ts`, `readOrder`). Gives the new element.
+   * the first of it stood, in the tree and on the surface; what is chosen goes
+   * under it in the order given (the order the surface is read in, or the card
+   * dropped on first). Gives the new element.
    */
   gatherOnSurface(this: Project, at: string, ids: string[]): string | null {
     const tree = this.tree();
-    const top = tree.children.get(at) ?? [];
     const chosen = topmost(
       tree,
       ids.filter((id) => this.node(id) && id !== at && isAncestor(tree, at, id)),
     );
     if (!chosen.length) return null;
-    // Where the first of them stands among what is on the surface.
-    const first = chosen.find((id) => top.includes(id));
-    const index = first ? top.indexOf(first) : top.length;
-    const point = first ? placesOf(this.yNodes.get(at)?.get('surface'))[first] : undefined;
+    const ordered = ids.filter((id) => chosen.includes(id));
+    const first = ordered[0];
+    const parent = tree.parent.get(first) ?? at;
+    const index = (tree.children.get(parent) ?? []).indexOf(first);
+    const point = placesOf(this.yNodes.get(parent)?.get('surface'))[first];
     this.checkpoint();
-    const made = this.addChild(at, { index });
+    const made = this.addChild(parent, { index });
     if (made) {
-      this.move(chosen, made, undefined, { keepFolded: true, pos: null });
-      this.placeOnSurface(at, {
-        ...Object.fromEntries(chosen.map((id) => [id, null])),
-        ...(point ? { [made]: point } : {}),
-      });
+      this.unplaceWhereTheyStand(ordered);
+      this.move(ordered, made, undefined, { keepFolded: true, pos: null });
+      if (point) this.placeOnSurface(parent, { [made]: point });
     }
     this.checkpoint();
     return made;
   },
 
   /**
-   * Takes an element on the surface of `at` apart: what stands under it
-   * goes where it stood, in its order, and it is gone. Only an element
+   * Takes a stack on a surface apart: what stands under it goes where it
+   * stood in the tree, in its order, lying loose in lines from where it lay
+   * (waiting in the pile where it lay there), and it is gone. Only an element
    * without text of its own is taken apart: its name goes with it, as a
    * stack's does. Gives what stood under it; nothing where it could not.
    */
@@ -173,14 +179,58 @@ export const surfaceChanges = {
     const tree = this.tree();
     const node = this.node(id);
     const under = tree.children.get(id) ?? [];
-    if (!node || tree.parent.get(id) !== at || !under.length || !node.empty) return [];
-    const top = tree.children.get(at) ?? [];
-    const point = placesOf(this.yNodes.get(at)?.get('surface'))[id];
+    const parent = tree.parent.get(id);
+    if (!node || !parent || !isAncestor(tree, at, id) || !under.length || !node.empty) return [];
+    const top = tree.children.get(parent) ?? [];
+    const point = placesOf(this.yNodes.get(parent)?.get('surface'))[id];
+    const places = point
+      ? inLines(
+          point,
+          under.map((u) => sizeNow(this, u)),
+          PER_LINE,
+        )
+      : [];
     this.checkpoint();
-    this.move(under, at, top.indexOf(id), { keepFolded: true, pos: null });
+    this.move([...under], parent, top.indexOf(id), { keepFolded: true, pos: null });
     this.remove([id]);
-    if (point) this.placeOnSurface(at, { [under[0]]: point });
+    if (point) this.placeOnSurface(parent, Object.fromEntries(under.map((u, i) => [u, places[i]])));
     this.checkpoint();
     return [...under];
+  },
+
+  /**
+   * *Spread out*: all that waits in the pile of `on` (the element in view, or
+   * a folder whose frame it is, where `frames` says `at`'s are folders) placed
+   * in lines under what is placed, in one step of undo. Gives what was placed.
+   */
+  spreadOutOnSurface(this: Project, at: string, frames: boolean, on: string): string[] {
+    const laid = laySurface(sourceOf(this, at, frames));
+    const places = spreadPlaces(laid, on === at ? null : on, (id) => sizeNow(this, id));
+    const ids = Object.keys(places);
+    if (!ids.length) return [];
+    this.checkpoint();
+    this.placeOnSurface(on, places);
+    this.checkpoint();
+    return ids;
+  },
+
+  /**
+   * The frames of what stands under `at` put where they are to lie and made
+   * as large as given, all in one step of undo: the first time one is moved
+   * or sized, every frame is written, so that none moves by itself after.
+   */
+  setFrames(
+    this: Project,
+    at: string,
+    places: Record<string, Position>,
+    sizes: Record<string, { width: number; height: number }> = {},
+  ) {
+    this.checkpoint();
+    this.placeOnSurface(at, places);
+    for (const [id, size] of Object.entries(sizes)) {
+      this.setCardSize(id, 'width', size.width);
+      this.setCardSize(id, 'height', size.height);
+    }
+    this.checkpoint();
   },
 };

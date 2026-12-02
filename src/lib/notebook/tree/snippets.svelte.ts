@@ -52,7 +52,7 @@ import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
 import { blocksText, fillTitle } from '$lib/project/model/text';
 import { PROJECT, type LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
-import { USUAL_HEIGHT } from '$lib/surface/layout';
+import { CARD_HEIGHT } from '$lib/surface/layout';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
 import { nameFor, Names } from '../model/names';
 import type {
@@ -1485,7 +1485,7 @@ export class SnippetTree {
   /** How high a card is reckoned to stand on the surface where it is not measured. */
   #reckonedHeight(id: string): number {
     const stack = this.stacks.get(id);
-    if (!stack) return this.snippets.get(id)?.height ?? USUAL_HEIGHT;
+    if (!stack) return this.snippets.get(id)?.height ?? CARD_HEIGHT;
     if (stack.folded || stack.count > LONG_STACK) return STACK_HEAD;
     let height = STACK_HEAD;
     for (const s of [...stack.snippets, ...stack.stacks])

@@ -34,7 +34,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
-import { USUAL_HEIGHT } from '$lib/surface/layout';
+import { CARD_HEIGHT } from '$lib/surface/layout';
 import { FIRST_BOX } from './boxes';
 import { linksTouching } from './links';
 import type { Notebook } from './notebook.svelte';
@@ -457,7 +457,7 @@ function setBoxDeep(nb: Notebook, id: string, box: string) {
 /** How high a card is reckoned to stand on the surface where it is not measured: its height where it has one, else the usual. */
 function reckonedHeight(nb: Notebook, id: string): number {
   const stack = nb.stacks.get(id);
-  if (!stack) return nb.snippets.get(id)?.height ?? USUAL_HEIGHT;
+  if (!stack) return nb.snippets.get(id)?.height ?? CARD_HEIGHT;
   if (stack.folded || stack.count > LONG_STACK) return STACK_HEAD;
   let height = STACK_HEAD;
   for (const s of stack.snippets) height += CARD_GAP + reckonedHeight(nb, s);
