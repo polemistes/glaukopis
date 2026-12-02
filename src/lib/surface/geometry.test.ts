@@ -28,7 +28,6 @@ describe('the box of a card', () => {
       h: 90,
     });
   });
-
 });
 
 describe('the cards a view shows', () => {
@@ -179,7 +178,11 @@ describe('what is under the pointer', () => {
       frame: 'F',
       stack: false,
     });
-    expect(hitAt(framed, { x: 160, y: 90 })).toMatchObject({ kind: 'thing', id: 'stack', stack: true });
+    expect(hitAt(framed, { x: 160, y: 90 })).toMatchObject({
+      kind: 'thing',
+      id: 'stack',
+      stack: true,
+    });
     expect(hitAt(framed, { x: 530, y: 100 })).toEqual({ kind: 'pile', frame: 'G' });
     expect(hitAt(framed, { x: 300, y: FRAME_HEAD - 4 })).toEqual({ kind: 'head', frame: 'F' });
     expect(hitAt(framed, { x: 300, y: 250 })).toEqual({ kind: 'ground', frame: 'F' });

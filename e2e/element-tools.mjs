@@ -2,7 +2,7 @@
 // a general writing program): two pictures of printed words, drawn in the
 // page's canvas, dropped on the surface of a project become two elements
 // whose text is a picture, where they were let go, and their files are among
-// the library's; gathered by Ctrl+G under a new element, a column; its menu
+// the library's; gathered by Ctrl+G under a new element, a stack; its menu
 // offers Read the text, Make text of it, Make a PDF and Split the pages…; a
 // picture's menu offers Edit and Without its details; Make text of it puts an
 // element of the words read after each picture (where Tesseract with English
@@ -47,11 +47,12 @@ const cards = (app) =>
        id: c.dataset.card, name: c.getAttribute('aria-label'), picture: !!c.querySelector('img'),
        selected: c.classList.contains('selected'), text: c.querySelector('.pieces')?.textContent.trim() ?? '' }))`,
   );
-/** The columns on the surface: id, name, count. */
+/** The stacks on the surface: id, name, count, the words of their lines. */
 const columns = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${SURFACE} [data-column]')).map((c) => ({
-       id: c.dataset.column, name: c.querySelector('.head .name')?.textContent.trim(), count: c.querySelector('[data-stack-count]')?.textContent.trim() }))`,
+    `return Array.from(document.querySelectorAll('${SURFACE} [data-stack]')).map((c) => ({
+       id: c.dataset.stack, name: c.querySelector('.head .name')?.textContent.trim(), count: c.querySelector('[data-stack-count]')?.textContent.trim(),
+       lines: Array.from(c.querySelectorAll('[data-stack-line] .words')).map((w) => w.textContent.trim()) }))`,
   );
 /** The items of the menu open now. */
 async function menuItems(app) {
@@ -156,8 +157,8 @@ try {
   await sleep(200);
   await app.keys(['Control', 'g']);
   let cols = await until(() => columns(app), (c) => c.length === 1);
-  check('Ctrl+G gathers them under a new element, a column of two', cols.length === 1 && cols[0].count === '2', JSON.stringify(cols));
-  await app.rightClick(`${SURFACE} [data-column="${cols[0].id}"] .head`);
+  check('Ctrl+G gathers them under a new element, a stack of two', cols.length === 1 && cols[0].count === '2', JSON.stringify(cols));
+  await app.rightClick(`${SURFACE} [data-stack="${cols[0].id}"] [data-stack-head]`);
   items = await menuItems(app);
   check(
     'the menu of the group offers Read the text, Make text of it, Make a PDF and Split the pages…',
@@ -174,6 +175,11 @@ try {
   if (reads) {
     cols = await until(() => columns(app), (c) => c[0]?.count === '4', 60000);
     check('Make text of it puts an element of the words read after each picture', cols[0]?.count === '4', JSON.stringify(cols));
+    // Taken apart, what the stack held lies loose as cards, to be read and joined.
+    await app.click(`${SURFACE} [data-stack="${cols[0].id}"] [data-stack-head]`);
+    await sleep(150);
+    await app.keys(['Control', 'Shift', 'g']);
+    await until(() => cards(app), (c) => c.length === 4);
     all = await cards(app);
     const texts = all.filter((c) => !c.picture);
     check(
@@ -190,8 +196,8 @@ try {
     await app.drag(`${SURFACE} [data-card="${texts[1].id}"]`, { dx: 0, dy: 0 }, { keys: ['Control'] });
     await sleep(200);
     await app.keys(['Control', 'j']);
-    cols = await until(() => columns(app), (c) => c[0]?.count === '3');
-    check('Ctrl+J joins the two elements of words into one', cols[0]?.count === '3', JSON.stringify(cols));
+    const left = await until(() => cards(app), (c) => c.length === 3);
+    check('Ctrl+J joins the two elements of words into one', left.length === 3, JSON.stringify(left));
     const joined = (await cards(app)).find((c) => c.id === texts[0].id);
     check(
       'the other’s name stands in its text as a paragraph, before its words',
@@ -205,7 +211,15 @@ try {
   }
 
   // ---- a PDF of the group ----
-  await app.rightClick(`${SURFACE} [data-column="${cols[0].id}"] .head`);
+  if (reads) {
+    // Gathered again into a stack.
+    await app.click(SURFACE);
+    await app.keys(['Control', 'a']);
+    await sleep(200);
+    await app.keys(['Control', 'g']);
+    cols = await until(() => columns(app), (c) => c.length === 1);
+  }
+  await app.rightClick(`${SURFACE} [data-stack="${cols[0].id}"] [data-stack-head]`);
   await menuItems(app);
   await choose(app, 'Make a PDF');
   const said = await until(() => messages(app), (m) => m.some((x) => /A PDF of \d+ pages? is made/.test(x)), 60000);

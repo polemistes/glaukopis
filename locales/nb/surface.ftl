@@ -13,3 +13,6 @@ surface-unfold = Fold ut
 surface-menu = Meny
 surface-unseen = Ikke sett på
 surface-new-here = Nytt element her
+surface-spread-out = Spre utover
+surface-make-stack = Lag bunke
+surface-not-placed = Ikke plassert

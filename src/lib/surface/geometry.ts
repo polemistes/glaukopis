@@ -220,7 +220,11 @@ const inside = (p: Point, at: Point, w: number, h: number) =>
  * last drawn first, then a frame's head or ground, then the ground where
  * there are no frames. What is left out (what is being dragged) is passed over.
  */
-export function hitAt(laid: Laid, point: Point, leftOut: (id: string) => boolean = () => false): Hit {
+export function hitAt(
+  laid: Laid,
+  point: Point,
+  leftOut: (id: string) => boolean = () => false,
+): Hit {
   for (let i = laid.piles.length - 1; i >= 0; i--) {
     const p = laid.piles[i];
     if (inside(point, p.at, p.width, p.height)) return { kind: 'pile', frame: p.frame };

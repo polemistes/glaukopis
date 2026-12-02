@@ -20,3 +20,8 @@ surface-menu = Menu
 surface-unseen = Not looked at
 # The menu of the ground of a surface.
 surface-new-here = New element here
+# In the head of the pile of what is not placed: places all of it on the surface.
+surface-spread-out = Spread out
+surface-make-stack = Stack
+# The pile of what has no place on the surface of a project.
+surface-not-placed = Not placed

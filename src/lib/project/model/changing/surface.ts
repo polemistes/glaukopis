@@ -19,7 +19,14 @@
  */
 
 import * as Y from 'yjs';
-import { laySurface, PILE, sizeOfThing, spreadPlaces, inLines, PER_LINE } from '$lib/surface/layout';
+import {
+  laySurface,
+  PILE,
+  sizeOfThing,
+  spreadPlaces,
+  inLines,
+  PER_LINE,
+} from '$lib/surface/layout';
 import { sourceOf } from '$lib/surface/order';
 import type { Project } from '../project.svelte';
 import { isAncestor, topmost } from '../tree';

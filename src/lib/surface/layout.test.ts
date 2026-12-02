@@ -52,7 +52,13 @@ describe('the surface of an element', () => {
     const laid = laySurface(source());
     expect(laid.things).toEqual([]);
     expect(laid.piles).toEqual([
-      { frame: null, at: { x: 0, y: 0 }, width: STACK_WIDTH, height: stackHeight(3), holds: TREE.book },
+      {
+        frame: null,
+        at: { x: 0, y: 0 },
+        width: STACK_WIDTH,
+        height: stackHeight(3),
+        holds: TREE.book,
+      },
     ]);
   });
 
@@ -72,9 +78,12 @@ describe('the surface of an element', () => {
     expect(laid.piles[0].holds.length).toBe(1000);
     expect(laid.piles[0].height).toBe(STACK_HEIGHT);
     const sized = laySurface(
-      source({ book: { one: { x: 0, y: 0 }, two: { x: 0, y: 0 } } }, {
-        sizeOf: (id) => (id === 'one' ? { width: 400, height: 500 } : { width: 333 }),
-      }),
+      source(
+        { book: { one: { x: 0, y: 0 }, two: { x: 0, y: 0 } } },
+        {
+          sizeOf: (id) => (id === 'one' ? { width: 400, height: 500 } : { width: 333 }),
+        },
+      ),
     );
     expect(sized.things.map((t) => [t.width, t.height])).toEqual([
       [400, 500],
@@ -102,8 +111,10 @@ describe('the frames of folders', () => {
     G: ['c'],
     H: [],
   };
-  const folders = (places: Record<string, Record<string, Point>> = {}, more: Partial<SurfaceSource> = {}) =>
-    source(places, { at: 'top', frames: true, ...more }, FOLDERS);
+  const folders = (
+    places: Record<string, Record<string, Point>> = {},
+    more: Partial<SurfaceSource> = {},
+  ) => source(places, { at: 'top', frames: true, ...more }, FOLDERS);
 
   it('stand in a row in the order of the tree where none was placed, each of the usual size', () => {
     const laid = laySurface(folders());
@@ -121,13 +132,25 @@ describe('the frames of folders', () => {
 
   it('lay what is placed in a frame in the frame’s measure, and those never placed to the right of the placed', () => {
     const laid = laySurface(
-      folders({ top: { G: { x: 100, y: 50 } }, G: { c: { x: 30, y: 60 } } }, {
-        sizeOf: (id) => (id === 'G' ? { width: 500, height: 300 } : null),
-      }),
+      folders(
+        { top: { G: { x: 100, y: 50 } }, G: { c: { x: 30, y: 60 } } },
+        {
+          sizeOf: (id) => (id === 'G' ? { width: 500, height: 300 } : null),
+        },
+      ),
     );
     const g = laid.frames.find((f) => f.id === 'G')!;
-    expect([g.at, g.width, g.height, g.placed, g.sized]).toEqual([{ x: 100, y: 50 }, 500, 300, true, true]);
-    expect(laid.things.find((t) => t.id === 'c')).toMatchObject({ at: { x: 130, y: 110 }, frame: 'G' });
+    expect([g.at, g.width, g.height, g.placed, g.sized]).toEqual([
+      { x: 100, y: 50 },
+      500,
+      300,
+      true,
+      true,
+    ]);
+    expect(laid.things.find((t) => t.id === 'c')).toMatchObject({
+      at: { x: 130, y: 110 },
+      frame: 'G',
+    });
     expect(laid.frames.map((f) => [f.id, f.at.x, f.at.y])).toEqual([
       ['G', 100, 50],
       ['F', 100 + 500 + APART, 50],
@@ -137,12 +160,18 @@ describe('the frames of folders', () => {
 
   it('are never smaller than what they hold, with a margin', () => {
     const laid = laySurface(
-      folders({ top: { F: { x: 0, y: 0 } }, F: { a: { x: 900, y: 700 } } }, {
-        sizeOf: (id) => (id === 'F' ? { width: 300, height: 200 } : null),
-      }),
+      folders(
+        { top: { F: { x: 0, y: 0 } }, F: { a: { x: 900, y: 700 } } },
+        {
+          sizeOf: (id) => (id === 'F' ? { width: 300, height: 200 } : null),
+        },
+      ),
     );
     const f = laid.frames.find((x) => x.id === 'F')!;
-    expect([f.width, f.height]).toEqual([900 + CARD_WIDTH + FRAME_PAD, 700 + CARD_HEIGHT + FRAME_PAD]);
+    expect([f.width, f.height]).toEqual([
+      900 + CARD_WIDTH + FRAME_PAD,
+      700 + CARD_HEIGHT + FRAME_PAD,
+    ]);
   });
 
   it('give their places and sizes all at once, and the place of a folder made after them', () => {
@@ -188,15 +217,23 @@ describe('what is laid in lines', () => {
     });
     // In a frame: in the frame's measure, as many in a line as it is wide for.
     const framed = laySurface(
-      source({ top: { F: { x: 1000, y: 1000 } } }, { at: 'top', frames: true }, {
-        top: ['F'],
-        F: ['a', 'b', 'c', 'd'],
-      }),
+      source(
+        { top: { F: { x: 1000, y: 1000 } } },
+        { at: 'top', frames: true },
+        {
+          top: ['F'],
+          F: ['a', 'b', 'c', 'd'],
+        },
+      ),
     );
     const places = spreadPlaces(framed, 'F', size);
-    const perLine = Math.floor((FRAME_WIDTH - FRAME_PAD - FRAME_PAD + APART) / (CARD_WIDTH + APART));
-    expect(places.a).toEqual({ x: FRAME_PAD, y: FRAME_HEAD + FRAME_PAD });
-    expect(places.d.y).toBe(perLine >= 4 ? FRAME_HEAD + FRAME_PAD : FRAME_HEAD + FRAME_PAD + CARD_HEIGHT + APART);
+    // Nothing placed: they begin under the pile, as high as it may be.
+    const y0 = FRAME_HEAD + FRAME_PAD + STACK_HEIGHT + APART;
+    const perLine = Math.floor(
+      (FRAME_WIDTH - FRAME_PAD - FRAME_PAD + APART) / (CARD_WIDTH + APART),
+    );
+    expect(places.a).toEqual({ x: FRAME_PAD, y: y0 });
+    expect(places.d.y).toBe(y0 + Math.floor(3 / perLine) * (CARD_HEIGHT + APART));
   });
 
   it('reads what is placed from the top down and from the left, then the pile, each with what it holds', () => {

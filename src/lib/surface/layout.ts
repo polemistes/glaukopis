@@ -38,6 +38,9 @@ export const PILE = ':pile';
 /** The usual size of a card. */
 export const CARD_WIDTH = 240;
 export const CARD_HEIGHT = 150;
+/** The row of a card's name, and the room round a picture on its card. */
+export const CARD_NAME = 26;
+export const PICTURE_INSET = 4;
 /** The usual width of a stack, and the most it is high where it was given no height. */
 export const STACK_WIDTH = 260;
 export const STACK_HEIGHT = 300;
@@ -153,6 +156,13 @@ export function sizeOfThing(
       height: own(given?.height) ?? stackHeight(lines),
     };
   return { width: own(given?.width) ?? CARD_WIDTH, height: own(given?.height) ?? CARD_HEIGHT };
+}
+
+/** How high a card that is a picture is at a width, so that the picture keeps its proportions (width over height). */
+export function pictureCardHeight(width: number, ratio: number, named: boolean): number {
+  return Math.round(
+    (named ? CARD_NAME : 0) + 2 * PICTURE_INSET + (width - 2 * PICTURE_INSET) / ratio,
+  );
 }
 
 /** Where the pile lies where it was not placed: the top left corner of its frame, or of the ground. */
@@ -320,8 +330,8 @@ export function inLines(
 
 /**
  * Where all that waits in the pile of a frame or of the ground is placed by
- * *Spread out*: in lines under what is placed (or from where the pile stands,
- * where nothing is), as many in a line as the frame is wide for, else
+ * *Spread out*: in lines under what is placed (or under the pile, where
+ * nothing is), as many in a line as the frame is wide for, else
  * `PER_LINE`. In the measure of what it lies on.
  */
 export function spreadPlaces(
@@ -333,17 +343,18 @@ export function spreadPlaces(
   if (!pile) return {};
   const f = frameOf(laid, frame);
   const placed = laid.things.filter((t) => t.frame === frame);
+  // Where nothing is placed, under the pile as high as it may be: so that the pile, when something waits again, lies over nothing.
   const left = placed.length ? Math.min(...placed.map((t) => t.at.x)) : pile.at.x;
-  const top = placed.length ? Math.max(...placed.map((t) => t.at.y + t.height)) + APART : pile.at.y;
+  const top = placed.length
+    ? Math.max(...placed.map((t) => t.at.y + t.height)) + APART
+    : pile.at.y + STACK_HEIGHT + APART;
   const sizes = pile.holds.map(sizeOf);
   const widest = Math.max(...sizes.map((s) => s.width)) + APART;
   const perLine = f
     ? Math.max(1, Math.floor((f.at.x + f.width - FRAME_PAD - left + APART) / widest))
     : PER_LINE;
   const points = inLines({ x: left, y: top }, sizes, perLine);
-  return Object.fromEntries(
-    pile.holds.map((id, i) => [id, inMeasureOf(laid, frame, points[i])]),
-  );
+  return Object.fromEntries(pile.holds.map((id, i) => [id, inMeasureOf(laid, frame, points[i])]));
 }
 
 /** The places and sizes of every frame, as laid out: written all at once the first time one is moved or sized. */

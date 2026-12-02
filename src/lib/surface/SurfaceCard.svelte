@@ -1,22 +1,18 @@
 <script lang="ts">
   /**
-   * An element with nothing under it, as a card on a surface (records 0103
-   * and 0143; one card for every tree from stage 8 of
-   * `docs/plans/a-general-writing-program.md`): its name where it has one,
-   * and its text as its pieces are drawn (`CardPieces.svelte`), its pictures
-   * as wide as the card. It is as wide as it was made, and as high as what it
-   * holds: up to some twenty-two lines where it was given no height, else up
-   * to the height it was given; under that it is cut with a fade. Its right
-   * edge makes it wider or narrower, its lower edge shows more or less of
-   * it, the corner between them does both, and two presses on any of them
-   * give back the usual; the handle at its foot draws an association. In a
-   * column it is as wide as the column, and only its lower edge is dragged.
-   * Its height is measured with the others of the surface, together
-   * (`measuring`). What a press means is the surface's (`SurfaceView.svelte`).
+   * An element with nothing under it, as a card on a surface
+   * (`docs/plans/the-surface-anew-with-stacks-and-folders.md`, part 2): its
+   * name on one line, then the beginning of its text, cut where the card ends;
+   * or its picture, shown whole, never cropped. It has a definite size, the
+   * usual or the one the writer gave it, and is never measured. Chosen, its
+   * edges and corner make it larger or smaller (a picture by its proportions,
+   * which it tells once its picture is shown), two presses on them give back
+   * the usual, and where it is the one chosen the handle at its foot draws an
+   * association. What a press means is the surface's (`SurfaceView.svelte`).
    */
   import { t } from '$lib/i18n';
+  import Thumb from '$lib/files/Thumb.svelte';
   import { piecesOf } from '$lib/notebook/model/pieces';
-  import type { Measuring } from '$lib/project/diagram/measuring';
   import type { Project } from '$lib/project/model/project.svelte';
   import CardPieces from './CardPieces.svelte';
   import type { CardEdge } from './geometry';
@@ -25,30 +21,26 @@
   interface Props {
     project: Project;
     id: string;
-    /** Where its top left corner is shown, and how wide: while it is moved or made wider, not yet as kept. */
     at: Point;
     width: number;
-    /** The most it is high; none where it is as high as what it holds, up to the usual. */
-    height: number | null;
-    selected: boolean;
-    /** An association being drawn would end here. */
-    target: boolean;
-    /** It is being moved. */
-    moving: boolean;
-    /** It stands in a column, as wide as the column. */
-    inColumn?: boolean;
-    /** What measures the cards of the surface together, once they are drawn. */
-    measuring: Measuring;
-    /** It stands in the row of what has not been placed. */
-    inRow?: boolean;
-    onpress: (event: PointerEvent, id: string) => void;
-    onopen: (id: string) => void;
-    onmenu: (event: MouseEvent, id: string) => void;
-    /** An edge or the corner pressed, to be dragged. */
-    onresize: (event: PointerEvent, id: string, edge: CardEdge) => void;
-    /** Two presses on an edge or the corner: the usual again. */
-    onusual: (id: string, edge: CardEdge) => void;
-    onlinkstart: (event: PointerEvent, id: string) => void;
+    height: number;
+    selected?: boolean;
+    /** Something dragged would make a stack of it and this card. */
+    lit?: boolean;
+    /** It is being dragged: it stays, faint, while a copy follows the pointer. */
+    left?: boolean;
+    /** It is the copy that follows the pointer. */
+    ghost?: boolean;
+    /** The handle that draws an association is shown. */
+    handle?: boolean;
+    onpress?: (event: PointerEvent, id: string) => void;
+    onopen?: (id: string) => void;
+    onmenu?: (event: MouseEvent, id: string) => void;
+    onresize?: (event: PointerEvent, id: string, edge: CardEdge) => void;
+    onusual?: (id: string, edge: CardEdge) => void;
+    onlinkstart?: (event: PointerEvent, id: string) => void;
+    /** Told the proportions of its picture (width over height) once it is shown. */
+    onratio?: (id: string, ratio: number) => void;
   }
 
   let {
@@ -57,26 +49,21 @@
     at,
     width,
     height,
-    selected,
-    target,
-    moving,
-    inColumn = false,
-    measuring,
-    inRow = false,
+    selected = false,
+    lit = false,
+    left = false,
+    ghost = false,
+    handle = false,
     onpress,
     onopen,
     onmenu,
     onresize,
     onusual,
     onlinkstart,
+    onratio,
   }: Props = $props();
 
   let card = $state<HTMLDivElement>();
-  let frame = $state<HTMLDivElement>();
-  let inner = $state<HTMLDivElement>();
-  /** Whether it holds more than it is shown to. */
-  let cut = $state(false);
-
   const node = $derived(project.node(id));
   /** The pieces of its text, read anew when the element is. */
   const pieces = $derived.by(() => {
@@ -84,48 +71,28 @@
     return piecesOf(project.fragment(id, 'body'));
   });
   const name = $derived(node?.title ?? '');
+  /** The picture it is, where its text is one picture and nothing else. */
+  const picture = $derived(pieces.length === 1 && pieces[0].kind === 'figure' ? pieces[0] : null);
   const empty = $derived(!name && !pieces.length);
 
-  // Its height told with the others whenever it changes, pictures that arrive too.
+  // The proportions of its picture, told once it is shown.
   $effect(() => {
-    if (!card) return;
-    return measuring.watch(id, card);
+    if (!card || !picture || !onratio || ghost) return;
+    const el = card;
+    const tell = () => {
+      const img = el.querySelector('img');
+      if (img?.naturalWidth && img.naturalHeight) onratio(id, img.naturalWidth / img.naturalHeight);
+    };
+    tell();
+    el.addEventListener('load', tell, true);
+    return () => el.removeEventListener('load', tell, true);
   });
 
-  // Whether what it holds is cut, which is its own and tells nothing.
-  $effect(() => {
-    if (!frame || !inner) return;
-    const [f, i] = [frame, inner];
-    const measure = () => {
-      cut = i.offsetHeight > f.clientHeight + 1;
-    };
-    // Read in the next frame, not within the watcher's own call: what is read
-    // may change what is drawn, and a change of size seen there again would
-    // be a loop to the browser.
-    let frameAsked = 0;
-    const watch = new ResizeObserver(() => {
-      cancelAnimationFrame(frameAsked);
-      frameAsked = requestAnimationFrame(measure);
-    });
-    watch.observe(f);
-    watch.observe(i);
-    measure();
-    return () => {
-      cancelAnimationFrame(frameAsked);
-      watch.disconnect();
-    };
-  });
-
-  /** The edges dragged: in a column, only the lower one. */
-  const edges = $derived(
-    inColumn
-      ? ([['bottom', 'edge-bottom']] as const)
-      : ([
-          ['right', 'edge'],
-          ['bottom', 'edge-bottom'],
-          ['corner', 'corner'],
-        ] as const),
-  );
+  const EDGES: [CardEdge, string][] = [
+    ['right', 'edge'],
+    ['bottom', 'edge-bottom'],
+    ['corner', 'corner'],
+  ];
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus -->
@@ -133,70 +100,76 @@
   bind:this={card}
   class="card"
   class:selected
-  class:target
-  class:moving
-  class:in-column={inColumn}
-  class:sized={height !== null}
+  class:lit
+  class:left
+  class:ghost
   role="option"
   aria-selected={selected}
   aria-label={name || t('project-untitled')}
-  data-card={id}
-  data-row={inRow ? '' : undefined}
-  data-unplaced={inRow ? id : undefined}
+  data-card={ghost ? undefined : id}
+  data-ghost={ghost ? id : undefined}
   style:transform="translate({at.x}px, {at.y}px)"
   style:width="{width}px"
-  style:max-height={height === null ? undefined : `${height}px`}
-  onpointerdown={(e) => onpress(e, id)}
+  style:height="{height}px"
+  onpointerdown={(e) => onpress?.(e, id)}
   oncontextmenu={(e) => {
     e.preventDefault();
     e.stopPropagation();
-    onmenu(e, id);
+    onmenu?.(e, id);
   }}
   ondblclick={(e) => {
     e.stopPropagation();
-    onopen(id);
+    onopen?.(id);
   }}
 >
   {#if node && !node.seen}<span class="unseen" title={t('surface-unseen')} data-unseen></span>{/if}
   {#if name}
     <div class="name">{name}</div>
   {/if}
-  <div bind:this={frame} class="frame" class:cut>
-    <div bind:this={inner}>
+  {#if picture}
+    <div class="picture" data-card-picture>
+      <Thumb hash={picture.hash} extension={picture.extension} alt={name} />
+    </div>
+  {:else}
+    <div class="frame">
       {#if empty}
         <div class="empty">{t('surface-empty-card')}</div>
-      {:else if pieces.length}
+      {:else}
         <CardPieces {pieces} wide />
       {/if}
     </div>
-  </div>
-  {#each edges as [edge, name] (edge)}
+  {/if}
+  {#if selected && !ghost && onresize}
+    {#each EDGES as [edge, which] (edge)}
+      <span
+        class={which}
+        role="presentation"
+        data-card-edge={edge === 'right' ? '' : undefined}
+        data-card-edge-bottom={edge === 'bottom' ? '' : undefined}
+        data-card-corner={edge === 'corner' ? '' : undefined}
+        onpointerdown={(e) => {
+          e.stopPropagation();
+          onresize(e, id, edge);
+        }}
+        ondblclick={(e) => {
+          e.stopPropagation();
+          onusual?.(id, edge);
+        }}
+      ></span>
+    {/each}
+  {/if}
+  {#if handle && !ghost}
     <span
-      class={name}
+      class="link-handle"
       role="presentation"
-      data-card-edge={edge === 'right' ? '' : undefined}
-      data-card-edge-bottom={edge === 'bottom' ? '' : undefined}
-      data-card-corner={edge === 'corner' ? '' : undefined}
+      title={t('surface-link-handle')}
+      data-link-handle
       onpointerdown={(e) => {
         e.stopPropagation();
-        onresize(e, id, edge);
-      }}
-      ondblclick={(e) => {
-        e.stopPropagation();
-        onusual(id, edge);
+        onlinkstart?.(e, id);
       }}
     ></span>
-  {/each}
-  <span
-    class="link-handle"
-    role="presentation"
-    title={t('surface-link-handle')}
-    data-link-handle
-    onpointerdown={(e) => {
-      e.stopPropagation();
-      onlinkstart(e, id);
-    }}
-  ></span>
+  {/if}
 </div>
 
 <style>
@@ -206,7 +179,7 @@
     top: 0;
     display: flex;
     flex-direction: column;
-    padding-top: 4px;
+    box-sizing: border-box;
     border: 1px solid var(--line);
     border-radius: var(--radius-m);
     background: var(--paper-raised);
@@ -217,9 +190,6 @@
   }
   .card:hover {
     border-color: var(--line-strong);
-  }
-  .card.in-column {
-    box-shadow: none;
   }
   /* An element taken in and not yet looked at: a dot at the corner of its card. */
   .unseen {
@@ -238,50 +208,61 @@
       0 0 0 1px var(--accent),
       var(--shadow-1);
   }
-  .card.target {
+  /* What is dragged would make a stack of it: drawn as the edges of a pile. */
+  .card.lit {
     border-color: var(--gold);
     box-shadow:
       0 0 0 2px var(--gold),
-      var(--shadow-1);
+      4px 4px 0 1px var(--paper-raised),
+      4px 4px 0 2px var(--gold);
   }
-  .card.moving {
-    z-index: 5;
+  .card.left {
+    opacity: 0.35;
+  }
+  .card.ghost {
+    z-index: 8;
+    opacity: 0.85;
     box-shadow: var(--shadow-2);
-    cursor: grabbing;
+    pointer-events: none;
   }
   .name {
     flex: none;
-    padding: 4px 10px 2px;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 4px 10px 0;
     font-weight: 600;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .frame {
     position: relative;
-    flex: 0 1 auto;
+    flex: 1;
     min-height: 0;
     overflow: hidden;
     border-radius: 0 0 var(--radius-m) var(--radius-m);
   }
-  /* Given no height: some twenty-two lines of a text (14px, at 1.45). */
-  .card:not(.sized) .frame {
-    max-height: calc(22 * 1.45 * 14px);
-  }
-  .frame.cut::after {
+  /* Where the card ends, the text fades: drawn always, so that nothing is measured. */
+  .frame::after {
     content: '';
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 44px;
+    height: 28px;
     background: linear-gradient(transparent, var(--paper-raised));
     pointer-events: none;
+  }
+  .picture {
+    flex: 1;
+    min-height: 0;
+    padding: 4px;
   }
   .empty {
     padding: 4px 10px 10px;
     font-style: italic;
     color: var(--ink-4);
   }
-  /* The right edge, which makes the card wider or narrower. */
   .edge {
     position: absolute;
     top: 0;
@@ -290,7 +271,6 @@
     width: 10px;
     cursor: ew-resize;
   }
-  /* The lower edge, which shows more or less of the text. */
   .edge-bottom {
     position: absolute;
     left: 0;
@@ -299,7 +279,6 @@
     height: 10px;
     cursor: ns-resize;
   }
-  /* The corner between them, which does both. */
   .corner {
     position: absolute;
     right: -6px;
@@ -310,30 +289,17 @@
   }
   .link-handle {
     position: absolute;
-    bottom: -6px;
+    bottom: -7px;
     left: 50%;
-    width: 11px;
-    height: 11px;
-    margin-left: -5.5px;
+    width: 13px;
+    height: 13px;
+    margin-left: -6.5px;
     border-radius: 50%;
     border: 2px solid var(--paper-raised);
     background: var(--gold);
     cursor: crosshair;
-    opacity: 0;
-    transform: scale(0.6);
-    transition:
-      opacity var(--fast) var(--ease),
-      transform var(--fast) var(--ease);
-  }
-  .card:hover .link-handle,
-  .card.selected .link-handle {
-    opacity: 1;
-    transform: scale(1);
   }
   .link-handle:hover {
-    transform: scale(1.35) !important;
-  }
-  .card.moving .link-handle {
-    opacity: 0;
+    transform: scale(1.3);
   }
 </style>

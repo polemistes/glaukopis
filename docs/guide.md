@@ -1138,58 +1138,62 @@ changed there.
 The surface is the fourth view of an element, beside the diagram, the text
 and the timeline: its button stands with theirs in the bar of a side, and
 **Ctrl+Shift+U** turns to it and back. It shows what stands directly under
-the element in view, to be looked over and moved about, so that a part of a
-project is sorted in place. An element with nothing under it is a **card**:
-its name, and the beginning of its text, or its picture where it begins with
-one. An element with elements under it is a **column**: its name and how
-many it holds, then what is under it in the order of the tree, cards and
-columns set in. A column of more than 24 is its head alone. A double click,
-or **Enter**, enters an element, whose surface is then shown; the path says
-where you are.
+the element in view, to be looked over and arranged by hand. Nothing on it
+moves by itself: what you have put somewhere stays there until you move it.
 
-What has not yet been put anywhere stands in a row under what has, in the
-order of the tree, eight to a line: a chapter of five sections opens as five
-columns side by side. Drag a card or a column, by its head, and what it
-holds goes with it, and what else is chosen:
+- A **card** is an element with nothing under it: its name on one line, then
+  the beginning of its text, or its picture, shown whole. Every card is of
+  the same size until you make it larger or smaller.
+- A **stack** is an element with elements under it: its name and how many
+  it holds, with a line for each thing in it, in order. A long stack scrolls
+  inside; click it, and the wheel scrolls it rather than the surface. A
+  double click on its head, or **Enter**, enters it, and its surface is then
+  shown; the path says where you are.
+- What has not been placed anywhere waits in **Not placed**, at the top left
+  corner. Drag a line out of it onto the surface to place it, or press
+  **Spread out** to place all of it in lines at once. Drag its head to move
+  it.
 
-- **within a column**, to change the order;
-- **into another column**, to put it under that element;
-- **out onto the surface**, to put it directly under the element in view,
-  where it is let go;
-- **into the row**, to change the order there, or, where the row is empty,
-  just under all that is placed, to take it off the surface again.
+Drag a card or a stack, and the surface shows what letting go will do:
 
-Where something lies on the surface is the surface's own: it changes no
-order, and nothing of where it stands in the diagram. Every move is a change
-of the tree itself, which **Ctrl+Z** takes back, and the text and the
+- **on the ground**, an outline where it will lie: it lies there; out of a
+  stack, it is then directly under the element in view;
+- **over a stack**, a line between two of its lines: it goes in there;
+- **over a card**, the card is lit: the two become a new stack, the card
+  first;
+- **over Not placed**: it is taken off the surface again.
+
+A line of a stack is dragged the same way: within the stack to change the
+order, out onto the surface to lie loose. With two or more chosen, **Stack**
+stands over the surface and makes a stack of them. Where something lies on
+the surface changes no order, and nothing of where it stands in the diagram.
+Every change is one step, which **Ctrl+Z** takes back, and the text and the
 outline follow it.
 
 - **Choosing**: a click chooses, **Ctrl** with a click adds one or takes it
   away, **Shift** takes all from the one clicked last, in the order the
   surface is read: what is placed from the top down and from the left, then
-  the row. A band drawn on the ground with **Shift** takes all it touches;
-  **Ctrl+A** takes all; the arrows go to the nearest card that way.
-- **A card's size**: drag its right edge to make it wider or narrower, its
-  lower edge to show more or less of it, its lower right corner to do both;
-  a column is made wider by its right edge. Two presses on an edge give
-  back the usual.
-- **Associations** are drawn from the small handle at the foot of a card to
-  another card; two presses on one write its words, and the right button
-  gives it an arrow or a colour, or removes it.
-- **Ctrl+G** puts what is chosen under a new element, in the order the
-  surface is read, where the first of it stood; **Ctrl+Shift+G** takes an
-  element without text of its own apart, what was under it standing where
-  it stood; **Ctrl+J** joins what is chosen (see *Join*). **Alt** with the
-  arrows moves what is chosen one place among those beside it. **Delete**
-  deletes it.
+  what is not placed. A band drawn on the ground with **Shift** takes all it
+  touches; **Ctrl+A** takes all; the arrows go to the nearest card that way.
+- **Size**: a card or a stack that is chosen is made larger or smaller at its
+  right edge, its lower edge and its corner; a picture keeps its proportions.
+  Two presses on an edge give back the usual.
+- **Associations** are drawn from the small handle at the foot of the card
+  chosen to another card; two presses on one write its words, and the right
+  button gives it an arrow or a colour, or removes it.
+- **Ctrl+G** makes a stack of what is chosen, as **Stack** does;
+  **Ctrl+Shift+G** takes a stack without text of its own apart, what was in
+  it lying loose in lines where it lay; **Ctrl+J** joins what is chosen (see
+  *Join*). **Alt** with the arrows moves what is chosen one place among those
+  beside it. **Delete** deletes it.
 - **Files** dropped on the surface become elements where they are let go: a
   picture an element whose text is the picture, a file of plain text an
   element of its words, each with the file as where it came from; the
   pictures go into the library's files. The right button on the ground
   makes a **New element here**.
 
-**Ctrl+0**, or the button at the corner, shows it all. Snippets' folders are
-shown by the same surface (see *Snippets › The surface*).
+**Ctrl+0**, or the button at the corner, shows it all. Snippets has one
+surface for all its folders (see *Snippets › The surface*).
 
 ### Join
 

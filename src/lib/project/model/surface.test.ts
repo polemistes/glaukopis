@@ -195,9 +195,13 @@ describe('the surface of an element', () => {
   it('writes the places and sizes of all frames in one step', () => {
     const { p, one, two } = book();
     p.undoManager.clear();
-    p.setFrames(PROJECT, { [one]: { x: 0, y: 0 }, [two]: { x: 800, y: 0 } }, {
-      [one]: { width: 700, height: 400 },
-    });
+    p.setFrames(
+      PROJECT,
+      { [one]: { x: 0, y: 0 }, [two]: { x: 800, y: 0 } },
+      {
+        [one]: { width: 700, height: 400 },
+      },
+    );
     expect(p.node(one)!.card).toEqual({ width: 700, height: 400 });
     expect(p.node(PROJECT)!.surface[two]).toEqual({ x: 800, y: 0 });
     p.undoManager.undo();
