@@ -57,6 +57,13 @@ export const pageView = {
   get descending(): boolean {
     return current().descending;
   },
+  /** How a stack opened alone is looked at: as a stack, as text or as a diagram. */
+  get stackAs(): 'stack' | 'text' | 'diagram' {
+    return current().stackAs;
+  },
+  setStackAs(as: 'stack' | 'text' | 'diagram') {
+    if (as !== current().stackAs) change({ stackAs: as });
+  },
   /** Where the surface was looked at; none where it never was. */
   get camera(): Camera | null {
     return current().camera;

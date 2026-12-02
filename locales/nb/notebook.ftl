@@ -479,3 +479,6 @@ notebook-edit-all-left = { $count ->
    *[other] { $count } bilder kunne ikke redigeres og er som de var.
 }
 notebook-pile = Nye
+notebook-stack-as-stack = Bunke
+notebook-stack-as-text = Tekst
+notebook-stack-as-diagram = Diagram

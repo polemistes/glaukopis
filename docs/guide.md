@@ -2576,6 +2576,13 @@ place in it, onto a part of the path to take them out, or onto a folder.
 **Back**, a part of the path or **Escape** leave it. The button at the end
 of the path opens the stack's menu, as its head has it on a surface.
 
+Beside its name, **Stack** | **Text** | **Diagram** says how it is looked at,
+and it is opened as it was looked at last. **Text** shows it as the text of
+a project shows an element: the name of each snippet is a heading with its
+text under it, and you write in there. **Diagram** shows the stack at the
+centre with what it holds around it, as the diagram of a project does. As
+text and as a diagram it has the whole width.
+
 ### Into a project
 
 In a project, **Snippets** is the third tab of the document pane, after the

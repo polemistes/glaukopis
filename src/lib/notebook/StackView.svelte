@@ -17,15 +17,21 @@
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
+  import FileText from '@lucide/svelte/icons/file-text';
+  import Layers from '@lucide/svelte/icons/layers';
+  import Network from '@lucide/svelte/icons/network';
   import { t } from '$lib/i18n';
   import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
+  import Segmented from '$lib/ui/Segmented.svelte';
   import type { ListRow } from './list-rows';
   import type { SnippetTree } from './tree/snippets.svelte';
   import type { StackRecord } from './model/types';
   import { draggedSnippets } from './dragged';
   import { boxName, stackName, type SnippetSelection } from './page.svelte';
+  import { pageView } from './page-view.svelte';
   import SnippetList from './SnippetList.svelte';
+  import StackAs from './StackAs.svelte';
 
   interface Props {
     notebook: SnippetTree;
@@ -220,6 +226,24 @@
     <span class="count" data-stack-view-count
       >{t('notebook-stack-count', { count: stack.count })}</span
     >
+    <span class="as" data-stack-as-choice>
+      <Segmented
+        value={pageView.stackAs}
+        label={t('notebook-shown-as')}
+        size="sm"
+        options={[
+          { value: 'stack', label: t('notebook-stack-as-stack'), icon: Layers, iconOnly: true },
+          { value: 'text', label: t('notebook-stack-as-text'), icon: FileText, iconOnly: true },
+          {
+            value: 'diagram',
+            label: t('notebook-stack-as-diagram'),
+            icon: Network,
+            iconOnly: true,
+          },
+        ]}
+        onchange={(as) => pageView.setStackAs(as)}
+      />
+    </span>
     {#if oncontext}
       <IconButton
         label={t('notebook-stack-menu')}
@@ -231,31 +255,37 @@
       </IconButton>
     {/if}
   </nav>
-  <div
-    class="body"
-    use:dropTarget={{
-      accepts: (p) => !!draggedOf(p),
-      onover: overList,
-      ondrop: dropOnList,
-      quiet: true,
-    }}
-  >
-    {#if rows.length}
-      <SnippetList
-        bind:this={list}
-        {rows}
-        {selection}
-        {line}
-        {onpress}
-        {onopen}
-        {onopenstack}
-        {ondelete}
-        {oncontext}
-      />
-    {:else}
-      <p class="none" data-stack-empty>{t('notebook-stack-empty')}</p>
-    {/if}
-  </div>
+  {#if pageView.stackAs !== 'stack'}
+    {#key `${stack.id}:${pageView.stackAs}`}
+      <StackAs {notebook} stack={stack.id} as={pageView.stackAs} onenter={onopenstack} />
+    {/key}
+  {:else}
+    <div
+      class="body"
+      use:dropTarget={{
+        accepts: (p) => !!draggedOf(p),
+        onover: overList,
+        ondrop: dropOnList,
+        quiet: true,
+      }}
+    >
+      {#if rows.length}
+        <SnippetList
+          bind:this={list}
+          {rows}
+          {selection}
+          {line}
+          {onpress}
+          {onopen}
+          {onopenstack}
+          {ondelete}
+          {oncontext}
+        />
+      {:else}
+        <p class="none" data-stack-empty>{t('notebook-stack-empty')}</p>
+      {/if}
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -314,6 +344,9 @@
     background: var(--paper-raised);
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  .as {
+    flex: none;
   }
   .count {
     flex: none;

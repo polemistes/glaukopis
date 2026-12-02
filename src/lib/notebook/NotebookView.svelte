@@ -154,6 +154,8 @@
   );
   /** How the middle is shown: a stack opened alone is a list, with the snippet chosen in it beside. */
   const mode = $derived<BoxMode>(openedStack ? 'list' : pageView.mode);
+  /** A stack opened alone as text or as a diagram: it takes the whole width, and is written in where it is. */
+  const stackWide = $derived(!!openedStack && pageView.stackAs !== 'stack');
 
   const all = $derived(notebook?.list ?? []);
   const filterContext = $derived<FilterContext>({
@@ -801,7 +803,7 @@
 
 <div
   class="notebook"
-  class:surface={mode === 'surface'}
+  class:surface={mode === 'surface' || stackWide}
   class:beside={mode === 'surface' && !!inEditor}
   class:empty={!!notebook && !all.length}
   style:--list="{pageView.list}px"
@@ -1020,7 +1022,7 @@
       {/if}
     </section>
 
-    {#if all.length && mode === 'list'}
+    {#if all.length && mode === 'list' && !stackWide}
       <Divider
         label={t('notebook-resize-list')}
         onmove={(dx) => pageView.moveList(dx)}

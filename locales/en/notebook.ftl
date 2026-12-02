@@ -530,3 +530,7 @@ notebook-edit-all-left = { $count ->
 }
 # On the surface of Snippets: the pile, in each folder, of what was collected and not yet placed.
 notebook-pile = New
+# A stack opened alone, shown as a stack, as text or as a diagram.
+notebook-stack-as-stack = Stack
+notebook-stack-as-text = Text
+notebook-stack-as-diagram = Diagram

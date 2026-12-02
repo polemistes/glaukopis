@@ -80,6 +80,8 @@ export interface NotebookViewSettings {
   asList: boolean;
   /** Where the surface of Snippets was looked at; none where it never was. */
   camera: Camera | null;
+  /** How a stack opened alone was last looked at: as a stack, as text or as a diagram. */
+  stackAs: 'stack' | 'text' | 'diagram';
   /** How wide the list of snippets is, where a snippet stands beside it. */
   list: number;
   /** How wide the snippet is, where it stands beside the surface. */
@@ -96,6 +98,7 @@ export const NOTEBOOK_VIEW: NotebookViewSettings = {
   tags: [],
   asList: false,
   camera: null,
+  stackAs: 'stack',
   list: 320,
   note: 460,
   sortBy: 'made',
@@ -132,6 +135,7 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
       : [],
     asList: k.asList === true,
     camera: cameraOf(k.camera),
+    stackAs: k.stackAs === 'text' || k.stackAs === 'diagram' ? k.stackAs : 'stack',
     list: width(k.list, listWidth) ?? NOTEBOOK_VIEW.list,
     note: width(k.note) ?? NOTEBOOK_VIEW.note,
     sortBy: k.sortBy === 'name' ? 'name' : 'made',
