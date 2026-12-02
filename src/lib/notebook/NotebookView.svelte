@@ -105,6 +105,8 @@
   import SurfaceView from '$lib/surface/SurfaceView.svelte';
   import { draggedSnippets } from './dragged';
   import { pageHooks } from './page-hooks';
+  import PictureBeside from './PictureBeside.svelte';
+  import { snippetImageEdit, type Beside } from '$lib/pictures/edit-image.svelte';
   import { takeFiles, takePasted } from './taking';
   import { aboutOf } from './whence.svelte';
 
@@ -154,6 +156,19 @@
   );
   /** How the middle is shown: a stack opened alone is a list, with the snippet chosen in it beside. */
   const mode = $derived<BoxMode>(openedStack ? 'list' : pageView.mode);
+  /** The picture of a snippet edited beside the surface or the list, where one is (`edit-image.svelte.ts`). */
+  const picturing = $derived(
+    notebook && snippetImageEdit.beside?.project === notebook.project
+      ? snippetImageEdit.beside
+      : null,
+  );
+  /** The editing of a picture is over: the snippet is chosen again, opened beside the surface. */
+  function pictureDone(id: string) {
+    snippetImageEdit.closeBeside();
+    if (!notebook?.snippet(id)) return;
+    selection.only(id);
+    if (mode === 'surface') opened = id;
+  }
   /** A stack opened alone as text or as a diagram: it takes the whole width, and is written in where it is. */
   const stackWide = $derived(!!openedStack && pageView.stackAs !== 'stack');
 
@@ -786,6 +801,12 @@
   </IconButton>
 {/snippet}
 
+{#snippet pictureAt(p: Beside)}
+  {#key p.snippet}
+    <PictureBeside project={p.project} snippet={p.snippet} file={p.file} ondone={pictureDone} />
+  {/key}
+{/snippet}
+
 {#snippet snippetAt(nb: SnippetTree, id: string, onclose?: () => void)}
   {#key id}
     <SnippetEditor
@@ -804,7 +825,7 @@
 <div
   class="notebook"
   class:surface={mode === 'surface' || stackWide}
-  class:beside={mode === 'surface' && !!inEditor}
+  class:beside={mode === 'surface' && (!!inEditor || !!picturing)}
   class:empty={!!notebook && !all.length}
   style:--list="{pageView.list}px"
   style:--note="{pageView.snippet}px"
@@ -1029,7 +1050,9 @@
         onreset={() => pageView.resetList()}
       />
       <section class="chosen" aria-label={t('notebook-note')} onfocusin={() => looked(inEditor)}>
-        {#if inEditor && holder}
+        {#if picturing}
+          {@render pictureAt(picturing)}
+        {:else if inEditor && holder}
           {@render snippetAt(notebook, inEditor)}
         {:else}
           <p class="none" data-notebook-none>
@@ -1039,7 +1062,7 @@
           </p>
         {/if}
       </section>
-    {:else if all.length && inEditor && holder}
+    {:else if all.length && ((inEditor && holder) || picturing)}
       <Divider
         label={t('notebook-resize-note')}
         onmove={(dx) => pageView.moveSnippet(dx)}
@@ -1051,7 +1074,11 @@
         data-note-beside
         onfocusin={() => looked(inEditor)}
       >
-        {@render snippetAt(notebook, inEditor, closeSnippet)}
+        {#if picturing}
+          {@render pictureAt(picturing)}
+        {:else if inEditor}
+          {@render snippetAt(notebook, inEditor, closeSnippet)}
+        {/if}
       </section>
     {/if}
   {/if}

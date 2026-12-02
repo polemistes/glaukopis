@@ -2727,15 +2727,19 @@ server, which keeps a part of its room for the pictures of Snippets.
 ### An image snippet edited
 
 **Edit**, in the menu of one image snippet and over its picture, opens the
-picture in a side, in the editor of images (see *Editing an image*), with
-the editing begun. There **Keep** keeps the edited image as a new file of
-the store, made from the first, and it **takes the place** of the picture of
-the snippet; the window comes back to the snippet, and the message says so,
-with **Undo**, which shows the first picture again. The first picture stays
-in the store. The words read in it are not carried to the new one, since
-they were of the picture as it was: **Read the text** reads it anew. **Cancel**
-or **Escape** leaves the editing, and the window comes back to the snippet
-as it was. A drawing (SVG) is not edited.
+picture in the editor of images (see *Editing an image*) beside the surface,
+or beside the list, where a snippet opened stands, with the editing begun;
+you stay in Snippets, and the surface stays as it was. There **Keep** keeps
+the edited image as a new file of the store, made from the first, and it
+**takes the place** of the picture of the snippet; the snippet is chosen
+again, and the message says so, with **Undo**, which shows the first picture
+again. The first picture stays in the store. The words read in it are not
+carried to the new one, since they were of the picture as it was: **Read the
+text** reads it anew. **Cancel** or **Escape** leaves the editing, and the
+snippet is as it was. A picture split there (see *A double page split in
+two*) becomes two snippets in its place, the second lying beside the first
+on the surface. A drawing (SVG) is not edited. A picture of a project is
+edited in a side beside the project.
 
 Where the snippet lies in a **stack of more than one image**, a second button
 stands beside **Keep**: **Keep for all in the stack**. It gives every image of the

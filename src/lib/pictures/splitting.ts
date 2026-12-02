@@ -19,6 +19,7 @@ import type { FileView } from '$lib/api/files';
 import { fileEnding } from '$lib/util/file-name';
 import type { ThingPlace } from '$lib/project/model/changing/things';
 import type { Project } from '$lib/project/model/project.svelte';
+import { APART, CARD_WIDTH } from '$lib/surface/layout';
 import { thingOf, type Thing } from './elements';
 import type { About } from '$lib/project/model/sources';
 
@@ -80,7 +81,7 @@ export function addHalf(
  * The picture `id` made two, in its place, with the two images the core made
  * of its image, given in the order they are to be read: a step of undo of its
  * own. The first stands where it stood, and lies where its card lay on a
- * surface, as wide; the second after it, beside it. Gives the ids of the two,
+ * surface, as wide; the second after it, and on the surface beside it. Gives the ids of the two,
  * in that order; none where there is no picture of that id.
  */
 export function replaceByHalves(
@@ -100,6 +101,10 @@ export function replaceByHalves(
     if (parent && at) project.placeOnSurface(parent, { [first]: at });
     if (width) project.yNodes.get(first)?.set('card', { width });
     const second = addHalf(project, thing, halves[1], two, { after: first });
+    if (parent && at)
+      project.placeOnSurface(parent, {
+        [second]: { x: at.x + (width ?? CARD_WIDTH) + APART, y: at.y },
+      });
     project.remove([id]);
     return [first, second] as [string, string];
   });

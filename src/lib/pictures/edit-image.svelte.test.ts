@@ -23,13 +23,22 @@ const opened = vi.hoisted(() => ({ notebook: null as unknown }));
 vi.mock('$lib/notebook/tree/open.svelte', () => ({
   theSnippets: { open: async () => opened.notebook },
 }));
+// Whether the tree is Snippets' own: its pictures are edited beside the surface; a project's in a side.
+// The way through a side is tried on a tree of Snippets read as a project's.
+const kind = vi.hoisted(() => ({ snippets: false }));
+vi.mock('$lib/project/elsewhere', async (original) => ({
+  ...(await original<typeof import('$lib/project/elsewhere')>()),
+  isUnlisted: () => kind.snippets,
+}));
+// The files made going among a project's library is no part of what is tried here.
+vi.mock('./library', () => ({ intoLibraryOf: async () => {} }));
 const all = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock('./edit-all.svelte', async (original) => ({
   ...(await original<typeof import('./edit-all.svelte')>()),
   editAll: all,
 }));
 
-const { canEditImage, snippetImageEdit } = await import('./edit-image.svelte');
+const { canEditImage, snippetImageEdit, putKept, putSplit } = await import('./edit-image.svelte');
 const NOTHING_EDIT = {
   turns: 1,
   flipX: false,
@@ -64,6 +73,57 @@ beforeEach(() => {
   said.shown = [];
   all.run.mockReset();
   snippetImageEdit.drop();
+  snippetImageEdit.closeBeside();
+  kind.snippets = false;
+});
+
+describe('a picture of Snippets edited', () => {
+  it('is edited beside the surface: no side is opened, and the window stays where it is', () => {
+    kind.snippets = true;
+    const { nb, id } = withImage();
+    snippetImageEdit.begin(nb.project, id);
+    expect(snippetImageEdit.beside).toMatchObject({ snippet: id, file: FIRST });
+    expect(shown.showFile).not.toHaveBeenCalled();
+    expect(where.router.go).not.toHaveBeenCalled();
+    expect(snippetImageEdit.busy).toBe(true);
+    // One at a time.
+    snippetImageEdit.begin(nb.project, id);
+    expect(snippetImageEdit.now).toBeNull();
+    snippetImageEdit.closeBeside();
+    expect(snippetImageEdit.busy).toBe(false);
+  });
+
+  it('asked for from elsewhere, goes to the page of Snippets', () => {
+    kind.snippets = true;
+    const { nb, id } = withImage();
+    where.router.route = { view: 'project', project: 'p1' };
+    snippetImageEdit.begin(nb.project, id);
+    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: id });
+  });
+
+  it('kept, the edited picture takes the place of the first, in one step of undo, with Undo', async () => {
+    const { nb, id } = withImage();
+    expect(await putKept(nb.project, id, edited)).toBe(true);
+    expect(nb.snippet(id)!.image!.hash).toBe(EDITED);
+    expect(said.shown[0].message).toBe('The image is edited');
+    nb.undo();
+    expect(nb.snippet(id)!.image!.hash).toBe(FIRST);
+  });
+
+  it('split, it is two in its place, the second beside the first on the surface', async () => {
+    const { nb, id } = withImage();
+    nb.place([{ id, at: { x: 40, y: 60 } }]);
+    const made = await putSplit(nb.project, id, [
+      { hash: 'c'.repeat(64), name: 'owl (right).png' } as FileView,
+      { hash: 'd'.repeat(64), name: 'owl (left).png' } as FileView,
+    ]);
+    expect(made).toHaveLength(2);
+    const parent = nb.project.node(made![0])!.parent!;
+    const surface = nb.project.node(parent)!.surface;
+    expect(surface[made![0]]).toEqual({ x: 40, y: 60 });
+    expect(surface[made![1]].y).toBe(60);
+    expect(surface[made![1]].x).toBeGreaterThan(40 + 200);
+  });
 });
 
 describe('which images can be edited', () => {

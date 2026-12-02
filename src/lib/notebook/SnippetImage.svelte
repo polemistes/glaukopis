@@ -68,7 +68,7 @@
         size="sm"
         variant="ghost"
         data-snippet-edit-image
-        disabled={!!snippetImageEdit.now}
+        disabled={snippetImageEdit.busy}
         onclick={() => snippetImageEdit.begin(notebook.project, snippet)}
       >
         <Pencil size={13} />

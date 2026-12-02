@@ -28,6 +28,7 @@ afterEach(() => {
   done();
   done = () => {};
   snippetImageEdit.drop();
+  snippetImageEdit.closeBeside();
   vi.mocked(showFile).mockClear();
 });
 
@@ -53,12 +54,13 @@ function setUp(extension: string) {
 }
 
 describe('the head of the picture of an image snippet', () => {
-  it('has Edit, which opens the image in the editor', () => {
+  it('has Edit, which opens the image in the editor beside the surface, not in a side', () => {
     const { edit } = setUp('png');
     expect(edit?.textContent?.trim()).toBe('Edit');
     edit!.click();
     flushSync();
-    expect(showFile).toHaveBeenCalledWith('a'.repeat(64));
+    expect(snippetImageEdit.beside?.file).toBe('a'.repeat(64));
+    expect(showFile).not.toHaveBeenCalled();
     // While one is being edited, another is not begun.
     expect(edit!.disabled).toBe(true);
   });

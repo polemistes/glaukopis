@@ -1,9 +1,11 @@
 /**
  * The image of an image snippet edited (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 3):
- * *Edit* on the snippet opens its image in a side of the window in the image
- * editor that files have (`viewer/FileSide.svelte`, record 0071), editing
- * begun at once. There *Keep* makes the edited image a new file of the store,
+ * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 3; and
+ * the plan of the surface anew, part 5): *Edit* on a picture of Snippets
+ * opens it in the editor of images beside the surface, or beside the list,
+ * and the window stays where it is (`beside`, drawn by Snippets' page); on a
+ * picture of a project, in a side of the window in the image editor that
+ * files have (`viewer/FileSide.svelte`, record 0071), editing begun at once. There *Keep* makes the edited image a new file of the store,
  * made from the first, and the snippet shows that in the place of the first,
  * in one step of undo of Snippets; the words read in the first are not
  * carried to it, since they were of the image as it was. The first image
@@ -34,6 +36,82 @@ export function canEditImage(project: Project, id: string): boolean {
   return ofPixels(project.pictureOf(id));
 }
 
+/** What the button that keeps for all says: in Snippets, in the stack; in a project, under the element the picture stands under, by its name. */
+export function keepAllLabelOf(project: Project, id: string): string {
+  if (isUnlisted(project)) return t('viewer-edit-keep-all');
+  const group = groupOf(project, id);
+  return t('pictures-keep-all-under', { name: group ? nameOf(project, group) : '' });
+}
+
+/** Whether an edit can be kept for all the pictures of the stack the picture lies in: there is more than one. */
+export function keepsForAllOf(project: Project, id: string): boolean {
+  return imagesOfStackOf(project, id).length > 1;
+}
+
+/**
+ * An edit kept as `made`: it takes the place of the picture, one step of
+ * undo, and a message says so with Undo. The words read in the first are
+ * not carried to it. Gives whether it was put in place.
+ */
+export async function putKept(project: Project, id: string, made: FileView): Promise<boolean> {
+  await intoLibraryOf(project, [made.hash]);
+  if (project.closed || !project.pictureOf(id)) return false;
+  project.checkpoint();
+  project.setPicture(
+    id,
+    { hash: made.hash, extension: fileEnding(made.name), name: made.name },
+    { words: false },
+  );
+  project.checkpoint();
+  toasts.show({
+    kind: 'ok',
+    message: t('notebook-image-edited'),
+    action: { label: t('common-undo'), run: () => project.undo() },
+  });
+  return true;
+}
+
+/** An edit kept as two images: the picture becomes two in its place, one step of undo, said with Undo. Gives the two. */
+export async function putSplit(
+  project: Project,
+  id: string,
+  halves: readonly [FileView, FileView],
+): Promise<[string, string] | null> {
+  await intoLibraryOf(
+    project,
+    halves.map((h) => h.hash),
+  );
+  if (project.closed) return null;
+  const made = replaceByHalves(project, id, halves);
+  if (!made) return null;
+  toasts.show({
+    kind: 'ok',
+    message: t('notebook-image-split'),
+    action: { label: t('common-undo'), run: () => project.undo() },
+  });
+  return made;
+}
+
+/** An edit kept for every picture of the stack: one step of undo, said with how many and Undo. Gives whether it was done. */
+export async function putForAll(project: Project, id: string, edit: Edit): Promise<boolean> {
+  const done = await editAll.run(project, id, edit);
+  if (!done) return false;
+  toasts.show({
+    kind: 'ok',
+    message: t('notebook-edit-all-done', { count: done.edited }),
+    detail: done.left ? t('notebook-edit-all-left', { count: done.left }) : undefined,
+    action: { label: t('common-undo'), run: () => project.undo() },
+  });
+  return true;
+}
+
+/** A picture of Snippets edited beside the surface. */
+export interface Beside {
+  project: Project;
+  snippet: string;
+  file: string;
+}
+
 /** What is being edited, and where it came from. */
 interface Under {
   /** The tree it is in. */
@@ -52,11 +130,26 @@ interface Under {
 
 class SnippetImageEdit {
   now = $state<Under | null>(null);
+  /** The picture of Snippets edited beside the surface or the list, where one is. */
+  beside = $state<Beside | null>(null);
 
-  /** Opens the image of a snippet in a side, to be edited there. */
+  /** Whether a picture is being edited, beside the surface or in a side: another is not begun. */
+  get busy(): boolean {
+    return !!this.now || !!this.beside;
+  }
+
+  /**
+   * Opens the picture of an element to be edited: of Snippets, beside the
+   * surface, on Snippets' page; of a project, in a side.
+   */
   begin(project: Project, id: string) {
     const image = project.pictureOf(id);
-    if (this.now || !image || !canEditImage(project, id)) return;
+    if (this.busy || !image || !canEditImage(project, id)) return;
+    if (isUnlisted(project)) {
+      this.beside = { project, snippet: id, file: image.hash };
+      if (router.route.view !== 'notebook') router.go({ view: 'notebook', note: id });
+      return;
+    }
     this.now = {
       project,
       snippet: id,
@@ -68,12 +161,15 @@ class SnippetImageEdit {
     showFile(image.hash);
   }
 
-  /** What the button that keeps for all says: in Snippets, in the stack; in a project, under the element the picture stands under, by its name. */
+  /** The editing beside the surface is over. */
+  closeBeside() {
+    this.beside = null;
+  }
+
+  /** What the button that keeps for all says, for what is edited in a side. */
   get keepAllLabel(): string {
     const now = this.now;
-    if (!now || isUnlisted(now.project)) return t('viewer-edit-keep-all');
-    const group = groupOf(now.project, now.snippet);
-    return t('pictures-keep-all-under', { name: group ? nameOf(now.project, group) : '' });
+    return now ? keepAllLabelOf(now.project, now.snippet) : t('viewer-edit-keep-all');
   }
 
   /** Whether the edit can be kept for all in the stack: the snippet lies in a stack with more than one image of pixels. */
@@ -113,22 +209,7 @@ class SnippetImageEdit {
     const now = this.now;
     this.now = null;
     if (!now) return;
-    const project = now.project;
-    await intoLibraryOf(project, [made.hash]);
-    if (project.closed || !project.pictureOf(now.snippet)) return;
-    project.checkpoint();
-    project.setPicture(
-      now.snippet,
-      { hash: made.hash, extension: fileEnding(made.name), name: made.name },
-      { words: false },
-    );
-    project.checkpoint();
-    this.#back(now);
-    toasts.show({
-      kind: 'ok',
-      message: t('notebook-image-edited'),
-      action: { label: t('common-undo'), run: () => project.undo() },
-    });
+    if (await putKept(now.project, now.snippet, made)) this.#back(now);
   }
 
   /**
@@ -141,20 +222,8 @@ class SnippetImageEdit {
     const now = this.now;
     this.now = null;
     if (!now) return;
-    const project = now.project;
-    await intoLibraryOf(
-      project,
-      halves.map((h) => h.hash),
-    );
-    if (project.closed) return;
-    const made = replaceByHalves(project, now.snippet, halves);
-    if (!made) return;
-    this.#back(now, made[0]);
-    toasts.show({
-      kind: 'ok',
-      message: t('notebook-image-split'),
-      action: { label: t('common-undo'), run: () => project.undo() },
-    });
+    const made = await putSplit(now.project, now.snippet, halves);
+    if (made) this.#back(now, made[0]);
   }
 
   /**
@@ -167,17 +236,9 @@ class SnippetImageEdit {
   async keptForAll(snippet: string, edit: Edit): Promise<boolean> {
     const now = this.now;
     if (!now || now.snippet !== snippet) return false;
-    const project = now.project;
-    const done = await editAll.run(project, snippet, edit);
-    if (!done) return false;
+    if (!(await putForAll(now.project, snippet, edit))) return false;
     this.now = null;
     this.#back(now);
-    toasts.show({
-      kind: 'ok',
-      message: t('notebook-edit-all-done', { count: done.edited }),
-      detail: done.left ? t('notebook-edit-all-left', { count: done.left }) : undefined,
-      action: { label: t('common-undo'), run: () => project.undo() },
-    });
     return true;
   }
 

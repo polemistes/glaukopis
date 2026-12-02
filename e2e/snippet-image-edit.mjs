@@ -4,13 +4,16 @@
 // snippet's image has words read in it; then:
 //
 // 1. the snippet has Edit over its picture and in its menu;
-// 2. Edit opens the picture in a side, the editing begun, its button reading
-//    Keep; Cancel leaves it, and the window is back at the snippet, whose
-//    image is as it was;
-// 3. Edit, Turn right, Keep: the window is back at the snippet, which shows
-//    another image, made from the first and turned (its sides the other way
-//    round), without the words that were read in the first, which keeps them;
-//    the message says the image is edited, with Undo;
+// 2. Edit opens the picture beside the list of the stack, the editing begun,
+//    its button reading Keep, no side opened and the window still at
+//    Snippets (the plan of the surface anew, part 5); Cancel leaves it, and
+//    the snippet's image is as it was;
+// 3. on the surface, its line dragged out of the stack to lie as a card,
+//    Edit in the card's menu opens it beside the surface, which stays; Turn
+//    right, Keep: the snippet shows another image, made from the first and
+//    turned (its sides the other way round), without the words that were read
+//    in the first, which keeps them, and its card shows it; the message says
+//    the image is edited, with Undo;
 // 4. Undo shows the first image again;
 // 5. an image of the library edited in a side keeps its button as it was,
 //    Keep as a new file, and makes a new file of the library;
@@ -100,6 +103,21 @@ const read = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? nul
 const toasts = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`);
 
+/** Drags an element to a point inside the frame of the first folder on the surface, low and to the right, where nothing lies. */
+async function dragIntoFrame(app, selector) {
+  const el = await app.exec(`return document.querySelector(arguments[0])`, selector);
+  const to = await app.exec(
+    `const f = document.querySelector('[data-surface] [data-frame]').getBoundingClientRect();
+     const s = document.querySelector('[data-surface]').getBoundingClientRect();
+     const e = arguments[0].getBoundingClientRect();
+     const x = Math.min(f.right, s.right) - 90, y = Math.min(f.bottom, s.bottom) - 60;
+     return { dx: Math.round(x - (e.left + e.width / 2)), dy: Math.round(y - (e.top + e.height / 2)) };`,
+    el,
+  );
+  await app.drag(el, to);
+  await sleep(500);
+}
+
 const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-snippet-edit-desk-'));
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-snippet-edit-'));
 
@@ -167,42 +185,70 @@ try {
   await app.keys(['Escape']);
   await sleep(200);
 
-  // ---- 2. begun, and left ----
+  // ---- 2. begun beside the list, and left ----
   await app.click(await app.find('[data-snippet-edit-image]'));
-  await app.waitFor('[data-edit-row]', 10000);
+  await app.waitFor('[data-picture-beside] [data-edit-row]', 10000);
   const keepWords = (await app.text('[data-edit-keep]')).trim();
-  check('the picture is opened in a side with the editing begun, its button reading Keep', keepWords === 'Keep', keepWords);
-  await app.screenshot('snippet-image-edit-2-editing');
+  check(
+    'the picture is opened beside, with the editing begun, its button reading Keep, no side opened and the window still at Snippets',
+    keepWords === 'Keep' && !(await app.exists('[data-file-side]')) && (await app.exec(`return location.hash`)).startsWith('#/notebook'),
+    `${keepWords} ${await app.exec(`return location.hash`)}`,
+  );
+  await app.screenshot('snippet-image-edit-2-editing-beside-the-list');
   await app.click(await app.find('[data-edit-cancel]'));
-  await until(() => app.exec(`return location.hash`), (h) => h.startsWith('#/notebook'), 5000);
+  await app.waitGone('[data-picture-beside]', 5000);
   got = await until(() => read(app), (r) => r?.snippets.length === 1, 8000);
-  check('left, the window is back at the snippet, whose image is as it was', got?.snippets[0].image.hash === first && (await app.exec(`return location.hash`)).startsWith('#/notebook'));
+  check('left, the snippet’s image is as it was, and the window is still at Snippets', got?.snippets[0].image.hash === first && (await app.exec(`return location.hash`)).startsWith('#/notebook'));
 
-  // ---- 3. kept ----
-  await app.click(await app.find(`[data-note="${snippet.id}"]`));
-  await app.waitFor('[data-snippet-edit-image]', 5000);
-  await app.click(await app.find('[data-snippet-edit-image]'));
-  await app.waitFor('[data-edit-row]', 10000);
+  // ---- 3. on the surface: a card, Edit beside the surface, kept ----
+  await app.click('[data-stack-back]');
+  await sleep(400);
+  if (!(await app.exists('[data-surface]'))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
+  await app.waitFor('[data-surface]', 5000);
+  await app.click('[data-projects-pane] [data-snippets-row]');
+  await sleep(600);
+  await app.click('[data-surface] [data-spread-out]');
+  await sleep(600);
+  await app.click('[data-surface] .controls button[aria-label="Show it all"]');
+  await sleep(600);
+  await dragIntoFrame(app, `[data-surface] [data-stack-line="${snippet.id}"]`);
+  await app.waitFor(`[data-surface] [data-card="${snippet.id}"]`, 5000);
+  await app.rightClick(await app.find(`[data-surface] [data-card="${snippet.id}"]`));
+  await menuItems(app);
+  await choose(app, 'Edit');
+  await app.waitFor('[data-note-beside] [data-picture-beside] [data-edit-row]', 10000);
+  check(
+    'Edit on a card opens the picture beside the surface, which stays, and the window is still at Snippets',
+    (await app.exists('[data-surface]')) && !(await app.exists('[data-file-side]')) && (await app.exec(`return location.hash`)).startsWith('#/notebook'),
+  );
+  await app.screenshot('snippet-image-edit-3-editing-beside-the-surface');
   await app.click(await app.find('[data-edit-turn="right"]'));
   await sleep(300);
   await app.click(await app.find('[data-edit-keep]'));
   const said = await until(async () => toasts(app), (all) => all.some((w) => w.startsWith('The image is edited')), 20000);
   check('it says the image is edited, with Undo', said.some((w) => /^The image is edited.*Undo/.test(w)), said.join(' | '));
-  got = await until(() => read(app), (r) => r?.snippets.length === 1 && r.snippets[0].image.hash !== first, 10000);
-  const now = got?.snippets[0].image.hash;
+  const mine = (r) => r?.snippets.find((x) => x.id === snippet.id);
+  got = await until(() => read(app), (r) => !!mine(r) && mine(r).image.hash !== first, 10000);
+  const now = mine(got)?.image.hash;
   check('the snippet shows another image', !!now && now !== first);
   check('which is made from the first', got?.files[now]?.madeFrom === first, JSON.stringify(got?.files[now]));
   check('without the words that were read in the first', got?.files[now]?.text == null);
   check('which keeps them', got?.files[first]?.text?.includes('quick brown fox'));
   const [before, after] = [await invoke('notebook_file', { hash: first }), await invoke('notebook_file', { hash: now })];
   check('turned a quarter: its sides the other way round', !!before.width && after.width === before.height && after.height === before.width, JSON.stringify([before.width, before.height, after.width, after.height]));
-  check('the window is back at the snippet', (await app.exec(`return location.hash`)).startsWith('#/notebook'));
+  const shownOnCard = await until(
+    () => app.exec(`return document.querySelector('[data-surface] [data-card="${snippet.id}"] [data-store-file]')?.dataset.storeFile ?? null`),
+    (h) => h === now,
+    5000,
+  );
+  check('its card shows the edited picture, and the editor is gone', shownOnCard === now && !(await app.exists('[data-picture-beside]')), String(shownOnCard));
   await app.screenshot('snippet-image-edit-3-kept');
 
   // ---- 4. Undo ----
-  await app.clickText('.toaster .toast button', 'Undo');
-  got = await until(() => read(app), (r) => r?.snippets[0]?.image.hash === first, 5000);
-  check('Undo shows the first image again', got?.snippets[0].image.hash === first);
+  await app.exec(`document.querySelector('[data-surface]').focus(); return null;`);
+  await app.keys(['Control', 'z']);
+  got = await until(() => read(app), (r) => mine(r)?.image.hash === first, 5000);
+  check('Undo shows the first image again', mine(got)?.image.hash === first);
 
   // ---- 5. a file of the library, as it was ----
   await app.go(`#/file/${plate.hash}`);

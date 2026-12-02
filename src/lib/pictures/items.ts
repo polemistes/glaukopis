@@ -103,7 +103,7 @@ export function pictureItems(project: Project, ids: readonly string[]): MenuItem
     items.push({
       label: t('notebook-edit-image'),
       icon: Pencil,
-      disabled: !!snippetImageEdit.now,
+      disabled: snippetImageEdit.busy,
       action: () => snippetImageEdit.begin(project, one),
     });
   if (one && project.pictureOf(one))
