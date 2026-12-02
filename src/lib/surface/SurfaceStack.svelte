@@ -17,7 +17,7 @@
    */
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Layers from '@lucide/svelte/icons/layers';
-  import { t } from '$lib/i18n';
+  import { languages, t } from '$lib/i18n';
   import Thumb from '$lib/files/Thumb.svelte';
   import { beginsOf, firstFileName, piecesOf, pictureOf } from '$lib/notebook/model/pieces';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -38,6 +38,8 @@
     height: number;
     /** It is the pile of what is not placed. */
     pile?: boolean;
+    /** What a stack without a name is called, in a line. */
+    nameless?: string;
     selected?: boolean;
     /** It takes the wheel: it, or one of its lines, is chosen. */
     wheel?: boolean;
@@ -83,6 +85,7 @@
     width,
     height,
     pile = false,
+    nameless,
     selected = false,
     wheel = false,
     chosen,
@@ -106,6 +109,7 @@
   }: Props = $props();
 
   let rows = $state<HTMLDivElement>();
+  const number = (n: number) => n.toLocaleString(languages.current);
 
   /** What a line shows of an element: a stack's count, a picture, its name or its first words. */
   function lineOf(lineId: string) {
@@ -179,7 +183,7 @@
   >
     {#if !pile}<Layers size={14} />{/if}
     <span class="name">{name}</span>
-    <span class="count" data-stack-count>{count}</span>
+    <span class="count" data-stack-count>{number(count)}</span>
     {#if pile && onspread}
       <button
         type="button"
@@ -252,8 +256,10 @@
               ><Thumb hash={line.picture.hash} extension={line.picture.extension} small /></span
             >
           {/if}
-          <span class="words">{line.words || t('project-untitled')}</span>
-          {#if line.stack}<span class="count">{line.count}</span>{/if}
+          <span class="words"
+            >{line.words || (line.stack && nameless) || t('project-untitled')}</span
+          >
+          {#if line.stack}<span class="count">{number(line.count)}</span>{/if}
         </div>
       {/snippet}
     </FixedRows>

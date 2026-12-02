@@ -478,3 +478,4 @@ notebook-edit-all-left = { $count ->
     [one] Ett bilde kunne ikke redigeres og er som det var.
    *[other] { $count } bilder kunne ikke redigeres og er som de var.
 }
+notebook-pile = Nye

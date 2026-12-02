@@ -14,8 +14,8 @@
 // and Undo in the message makes them two, and the same by Ctrl+J; a snippet
 // divided at the paragraph by Alt+Enter is two, and what was selected with
 // what follows made a snippet of its own by the button of the bar; a folder
-// shown as its surface on a new installation, Surface | List kept for a
-// folder across going to the library and back; the snippet opened beside the
+// Snippets shown as its surface on a new installation, Surface | List one
+// choice for all of Snippets, kept across going to the library and back; the snippet opened beside the
 // surface by the route and closed by its ×, and by Escape; all of it there
 // after the application is closed and opened again; no errors in the page.
 // Screenshots in e2e/output/notebook-boxes-<n>-<what>.png.
@@ -199,6 +199,9 @@ try {
   await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the cursor in the new note');
   await app.keys('Athena keeps an owl.');
   await sleep(300);
+  check('Snippets is shown as its surface on a new installation', (await shownAs(app)) === 'surface' && (await app.exists('[data-surface]')));
+  await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
+  await sleep(300);
   await newNote(app, 'Hermes carries messages.');
   await newNote(app, 'Apollo plays the lyre.');
   const three = await until(() => titles(app), (t) => t.length === 3);
@@ -218,7 +221,7 @@ try {
   const gods = column.find((b) => b.name === 'Gods');
   check('a folder is made and named in place', !!gods && gods.count === '0', JSON.stringify(column));
   check('the new folder is in view, marked in the list', !!gods?.on && !(await allInView(app)));
-  check('a folder is shown as its surface on a new installation', (await shownAs(app)) === 'surface' && (await app.exists('[data-surface]')));
+  check('shown as a list, the new folder is shown as a list too', (await shownAs(app)) === 'list');
   await app.screenshot('notebook-boxes-2-box-made');
 
   // A snippet dragged onto it from the list of all snippets.
@@ -238,9 +241,9 @@ try {
   check('the folder shown as a list holds the note', inGods.length === 1 && inGods[0].startsWith('Hermes'), inGods.join(' | '));
   await app.screenshot('notebook-boxes-3-dragged');
 
-  // Surface | List is kept for each folder.
+  // Surface | List is one choice for all of Snippets.
   await showBox(app, 'Unsorted');
-  check('another folder is still shown as its surface', (await shownAs(app)) === 'surface');
+  check('another folder is shown as a list too', (await shownAs(app)) === 'list');
   await showBox(app, 'Gods');
   check('the folder shown as a list is a list again when it is shown again', (await shownAs(app)) === 'list');
   await app.keys(['Control', '2']);
@@ -445,7 +448,9 @@ try {
     `const out = {}; for (const r of document.querySelectorAll('${ROWS}')) out[(r.querySelector('[data-snippet-line]') ?? r.querySelector('.title')).textContent.trim()] = r.dataset.note; return out;`,
   );
   await showBox(app, 'Unsorted');
-  check('the first folder is shown as its surface', (await shownAs(app)) === 'surface');
+  await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
+  await sleep(400);
+  check('Snippets is shown as its surface again', (await shownAs(app)) === 'surface');
   check('beside the surface, no note is open', !(await app.exists('[data-note-beside]')));
   await app.go(`#/notebook?note=${ids['First thought']}`);
   await app.waitFor('[data-note-beside] [data-note-editor]', 5000).catch(() => {});
@@ -461,7 +466,7 @@ try {
   await app.waitGone('[data-note-beside]', 3000).catch(() => {});
   check('Escape outside its text closes it too', !(await app.exists('[data-note-beside]')));
 
-  // Heroes shown as a list, to be seen again after the application is opened again.
+  // Shown as a list, to be seen again after the application is opened again.
   await showBox(app, 'Heroes');
   await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
   await sleep(300);
@@ -504,9 +509,9 @@ try {
   check('and the tags stand in the filter', (await tagRows(app)).map((t) => t.tag).join(',') === 'messages,wisdom');
   await closeFilter(app);
   await showBox(app, 'Heroes');
-  check('a folder shown as a list is still a list', (await shownAs(app)) === 'list');
+  check('Snippets shown as a list is still a list', (await shownAs(app)) === 'list');
   await showBox(app, 'Unsorted');
-  check('and the first folder still its surface', (await shownAs(app)) === 'surface');
+  check('and so is the first folder', (await shownAs(app)) === 'list');
   await app.screenshot('notebook-boxes-13-again');
 
   const errors = await app.pageErrors();

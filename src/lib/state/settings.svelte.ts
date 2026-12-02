@@ -68,12 +68,6 @@ export function filesViewOf(kept: unknown): FilesViewSettings {
   };
 }
 
-/** How a box of the notebook was looked at, on this computer: as a list or as its surface, and where its surface was looked at. */
-export interface NotebookBoxView {
-  list: boolean;
-  camera: Camera | null;
-}
-
 /** How the page of the notebook was left (stage 2): what was in view, how each box was looked at, the widths. */
 export interface NotebookViewSettings {
   /** The box in view; null for all snippets. */
@@ -82,8 +76,10 @@ export interface NotebookViewSettings {
   stack: string | null;
   /** The tags that are on: only the snippets that have them all are shown. */
   tags: string[];
-  /** Each box as it was looked at, by its id; a box not here is shown as its surface. */
-  boxes: Record<string, NotebookBoxView>;
+  /** Whether Snippets is shown as a list; else as its one surface, with all its folders as frames. */
+  asList: boolean;
+  /** Where the surface of Snippets was looked at; none where it never was. */
+  camera: Camera | null;
   /** How wide the list of snippets is, where a snippet stands beside it. */
   list: number;
   /** How wide the snippet is, where it stands beside the surface. */
@@ -98,7 +94,8 @@ export const NOTEBOOK_VIEW: NotebookViewSettings = {
   box: null,
   stack: null,
   tags: [],
-  boxes: {},
+  asList: false,
+  camera: null,
   list: 320,
   note: 460,
   sortBy: 'made',
@@ -127,20 +124,14 @@ export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookView
   >;
   const width = (...given: unknown[]) =>
     given.find((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0);
-  const boxes: Record<string, NotebookBoxView> = {};
-  if (k.boxes && typeof k.boxes === 'object')
-    for (const [id, b] of Object.entries(k.boxes as Record<string, unknown>)) {
-      if (!b || typeof b !== 'object') continue;
-      const v = b as { list?: unknown; camera?: unknown };
-      boxes[id] = { list: v.list === true, camera: cameraOf(v.camera) };
-    }
   return {
     box: typeof k.box === 'string' && k.box ? k.box : null,
     stack: typeof k.stack === 'string' && k.stack ? k.stack : null,
     tags: Array.isArray(k.tags)
       ? k.tags.filter((t): t is string => typeof t === 'string' && !!t)
       : [],
-    boxes,
+    asList: k.asList === true,
+    camera: cameraOf(k.camera),
     list: width(k.list, listWidth) ?? NOTEBOOK_VIEW.list,
     note: width(k.note) ?? NOTEBOOK_VIEW.note,
     sortBy: k.sortBy === 'name' ? 'name' : 'made',

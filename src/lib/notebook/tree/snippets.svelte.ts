@@ -52,7 +52,8 @@ import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
 import { blocksText, fillTitle } from '$lib/project/model/text';
 import { PROJECT, type LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
-import { CARD_HEIGHT } from '$lib/surface/layout';
+import { CARD_HEIGHT, laySurface, nextFramePlace } from '$lib/surface/layout';
+import { sourceOf } from '$lib/surface/order';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
 import { nameFor, Names } from '../model/names';
 import type {
@@ -1356,9 +1357,11 @@ export class SnippetTree {
   // Boxes
   // =====================================================================
 
-  /** Makes a box, the last of them, and gives its id. */
+  /** Makes a box, the last of them, and gives its id; its frame is placed after the others where they were placed. */
   addBox(name: string): string {
     const id = newId();
+    // On the surface, to the right of the last frame, where the frames were placed.
+    const place = nextFramePlace(laySurface(sourceOf(this.project, PROJECT, true)));
     this.transact(() => {
       this.#firstBox();
       const boxes = this.#childrenNow(PROJECT);
@@ -1367,6 +1370,7 @@ export class SnippetTree {
         order: this.#keyAt(boxes, boxes.length),
         title: cleanBoxName(name),
       });
+      if (place) this.project.placeOnSurface(PROJECT, { [id]: place });
     });
     return id;
   }

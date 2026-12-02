@@ -116,6 +116,8 @@
   function showFolder(id: string | null) {
     pageView.setStack(null);
     pageView.setBox(id);
+    // On the surface, its frame is brought into view; all of them for Snippets.
+    pageView.bring(id);
     toPage(id === null);
   }
 
@@ -206,7 +208,6 @@
     nb.deleteBox(b.id);
     nb.checkpoint();
     if (pageView.box === b.id) pageView.setBox(FIRST_BOX);
-    pageView.forget(b.id);
     if (folded.has(b.id))
       settings.set('snippetsList', { folded: kept.folded.filter((x) => x !== b.id) });
   }
@@ -288,6 +289,15 @@
           ]),
     ];
   }
+
+  // The menu of a folder is the page's too, on the head of the folder's frame.
+  $effect(() => {
+    pageView.giveFolderMenu((id) => {
+      const b = folderOf(id);
+      return b ? folderItems(b) : [];
+    });
+    return () => pageView.giveFolderMenu(null);
+  });
 
   // ---- what the keys of the list ask of these rows ----
 

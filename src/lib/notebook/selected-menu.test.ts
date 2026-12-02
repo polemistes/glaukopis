@@ -208,6 +208,6 @@ describe('the menu of what is selected', () => {
     const inner = nb.addSnippet({ name: 'Inner', at: { x: 400, y: 0 } });
     const stack = nb.stack([inner])!;
     const edge = nb.addSnippet({ name: 'Edge' });
-    expect(surfaceReadOrder(nb, 'first')).toEqual([top, stack, inner, low, edge]);
+    expect(surfaceReadOrder(nb)).toEqual([top, stack, inner, low, edge]);
   });
 });

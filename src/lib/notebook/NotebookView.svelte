@@ -59,6 +59,7 @@
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { PROJECT } from '$lib/project/model/types';
   import Segmented from '$lib/ui/Segmented.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import { notifyError, toasts } from '$lib/ui/toast.svelte';
@@ -81,7 +82,14 @@
   import SnippetEditor from './SnippetEditor.svelte';
   import SnippetList from './SnippetList.svelte';
   import { theSnippets } from './tree/open.svelte';
-  import { boxInView, inListOrder, neighbourOf, SnippetSelection, tagsInView } from './page.svelte';
+  import {
+    boxInView,
+    boxName,
+    inListOrder,
+    neighbourOf,
+    SnippetSelection,
+    tagsInView,
+  } from './page.svelte';
   import { pageView, type BoxMode } from './page-view.svelte';
   import {
     canJoin,
@@ -136,7 +144,7 @@
    */
   let quiet: string | null = null;
 
-  /** The box in view; none for all snippets, which are shown as a list only. */
+  /** The folder in view; none for all snippets. On the surface, it is the one last brought into view. */
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
   const tagsOn = $derived(notebook ? tagsInView(pageView.tags, notebook.tags) : []);
   /** The stack opened alone, where it is still there; none where none is. */
@@ -144,7 +152,7 @@
     notebook && pageView.stack ? (notebook.stacks.get(pageView.stack) ?? null) : null,
   );
   /** How the middle is shown: a stack opened alone is a list, with the snippet chosen in it beside. */
-  const mode = $derived<BoxMode>(openedStack || inView === null ? 'list' : pageView.modeOf(inView));
+  const mode = $derived<BoxMode>(openedStack ? 'list' : pageView.mode);
 
   const all = $derived(notebook?.list ?? []);
   const filterContext = $derived<FilterContext>({
@@ -272,20 +280,34 @@
     const nb = notebook;
     const box = inView;
     const stack = openedStack?.id ?? null;
+    const shownAs = mode;
     if (!nb) return;
     untrack(() =>
       selection.keep((id) => {
         if (stack !== null) return id === stack || liesIn(id, stack);
+        // On the one surface every folder is in view.
+        if (shownAs === 'surface') return true;
         return box === null || (nb.snippet(id)?.box ?? nb.stacks.get(id)?.box) === box;
       }),
     );
   });
 
-  // The snippet opened beside the surface must be there, in the box in view.
+  // The snippet opened beside the surface must be there.
   $effect(() => {
     if (!opened || !notebook) return;
-    const snippet = notebook.snippet(opened);
-    if (!snippet || (inView !== null && snippet.box !== inView)) opened = null;
+    if (!notebook.snippet(opened)) opened = null;
+  });
+
+  /** The one surface of Snippets, which brings a folder's frame into view. */
+  let surface = $state<ReturnType<typeof SurfaceView>>();
+  // A folder pressed in the list at the left: its frame brought into view; Snippets, all of them.
+  let broughtTurn = pageView.asked.turn;
+  $effect(() => {
+    const { box, turn } = pageView.asked;
+    if (turn === broughtTurn || !surface) return;
+    broughtTurn = turn;
+    if (box === null) surface.showAll();
+    else surface.showFrame(box);
   });
 
   /** Shows a box, or all snippets: what is selected outside it is let go. */
@@ -293,14 +315,13 @@
     pageView.setStack(null);
     pageView.setBox(box);
     const nb = notebook;
-    if (box !== null && nb)
+    if (box !== null && nb && mode === 'list')
       selection.keep((id) => (nb.snippet(id)?.box ?? nb.stacks.get(id)?.box) === box);
   }
 
-  /** Shows the box in view as its surface or as a list. */
+  /** Shows Snippets as its surface or as a list. */
   function showAs(next: BoxMode) {
-    if (inView === null) return;
-    pageView.setMode(inView, next);
+    pageView.setMode(next);
     if (next === 'surface') opened = null;
     else void tick().then(() => chosen && middleList()?.scrollTo(chosen));
   }
@@ -316,7 +337,7 @@
     if (!nb || !snippet) return;
     // Out of the stack opened alone, it is chosen where it lies.
     if (openedStack && !liesIn(snippet.id, openedStack.id)) showBox(inView);
-    if (inView !== null && snippet.box !== inView) showBox(snippet.box);
+    if (mode === 'list' && inView !== null && snippet.box !== inView) showBox(snippet.box);
     if (tagsOn.some((tag) => !snippet.tags.includes(tag))) pageView.setTags([]);
     if (query && !nb.find(query).some((n) => n.id === id)) query = '';
     if (active && !passes(snippet, filters, filterContext)) filters = { ...noFilters };
@@ -474,16 +495,20 @@
 
   /** The snippets in the order they are joined in: on a surface as they are read, in a list as it has them. */
   function joinOrder(ids: string[], on: BoxMode): string[] {
-    if (on === 'list' || !notebook || inView === null) return inListOrder(listed, ids);
-    // The surface shows everything of its box, whatever is searched for: read among it all.
-    return inListOrder(surfaceReadOrder(notebook, inView), ids);
+    if (on === 'list' || !notebook) return inListOrder(listed, ids);
+    // The surface shows everything, whatever is searched for: read among it all.
+    return inListOrder(surfaceReadOrder(notebook), ids);
   }
 
-  /** Makes one stack of snippets and stacks, in the order they are read where they stand; it is selected. */
-  function makeStack(ids: string[], on: BoxMode) {
+  /**
+   * Makes one stack of snippets and stacks, in the order they are read where
+   * they stand, or in the order given (a card dropped on a card, first); it is
+   * selected.
+   */
+  function makeStack(ids: string[], on: BoxMode, ordered = false) {
     const nb = notebook;
     if (!nb || !canStack(nb, ids)) return;
-    const made = nb.stack(joinOrder(ids, on));
+    const made = nb.stack(ordered ? ids : joinOrder(ids, on));
     if (!made) return;
     selection.only(made);
     if (on === 'surface') opened = null;
@@ -891,7 +916,7 @@
       {:else}
         <header>
           {@render adding(notebook)}
-          {#if inView !== null && !openedStack}
+          {#if !openedStack}
             <span class="shown-as" data-shown-as-choice>
               <Segmented
                 value={mode}
@@ -982,28 +1007,35 @@
                 oncontext={(event, ids) => context(event, ids, 'list')}
               />
             {/key}
-          {:else if mode === 'surface' && inView !== null}
-            {#key inView}
-              {@const box = inView}
-              <SurfaceView
-                project={notebook.project}
-                at={box}
-                bind:selection={selection.ids}
-                camera={pageView.cameraOf(box)}
-                oncamera={(camera) => pageView.setCamera(box, camera)}
-                onenter={openStack}
-                onopen={openSnippet}
-                ondelete={remove}
-                onmenu={(event, ids) => context(event, ids, 'surface')}
-                onfiles={(paths) => filesOnSurface(paths, box)}
-                onnew={(at) => newSnippetAt(box, at)}
-                newLabel={t('notebook-surface-new-note-here')}
-                nameless={t('notebook-stack')}
-                ongather={(ids) => makeStack(ids, 'surface')}
-                onjoin={(ids) => joinSnippets(ids, 'surface')}
-                dragged={(payload) => draggedSnippets(payload)}
-              />
-            {/key}
+          {:else if mode === 'surface'}
+            <SurfaceView
+              bind:this={surface}
+              project={notebook.project}
+              at={PROJECT}
+              frames
+              bind:selection={selection.ids}
+              camera={pageView.camera}
+              oncamera={(camera) => pageView.setCamera(camera)}
+              onenter={openStack}
+              onopen={openSnippet}
+              ondelete={remove}
+              onmenu={(event, ids) => context(event, ids, 'surface')}
+              onframemenu={(event, id) => openContextMenu(event, pageView.folderMenu(id))}
+              onfiles={(paths, _at, on) => filesOnSurface(paths, on)}
+              onnew={(at, on) => newSnippetAt(on, at)}
+              newLabel={t('notebook-surface-new-note-here')}
+              nameless={t('notebook-stack')}
+              pileName={t('notebook-pile')}
+              frameName={(id) => {
+                const b = notebook.boxes.find((x) => x.id === id);
+                return b ? boxName(b) : '';
+              }}
+              ongather={(ids) => makeStack(ids, 'surface', true)}
+              onjoin={(ids) => joinSnippets(ids, 'surface')}
+              dragged={(payload) => draggedSnippets(payload)}
+              marked={notebook.receiving}
+              shownFrame={inView}
+            />
           {:else if rows.length}
             <SnippetList
               bind:this={list}

@@ -1,12 +1,13 @@
 // A long stack (`docs/plans/snippets-and-stacks.md`, stage 2): a thousand
-// snippets made through the test hook and made one stack; it stands in the
-// row of the surface with its count, and dragged onto the ground it is
-// drawn folded, its head alone with the count, never a card for each; under
+// snippets made through the test hook and made one stack; it waits in New on
+// the surface with its count, and dragged out onto the ground it is a stack
+// of a stack's size whose lines scroll, few of them drawn, never a card for
+// each (the plan of the surface anew, part 3); under
 // its box in the column at the left it is pressed and opened alone, and
 // scrolled to its end, where its last snippet is drawn; End in its list
 // chooses the last; and Escape leaves it for the surface again. The time of
 // each is told, measured in the page from the press to the frame after what
-// was waited for is drawn; opening, scrolling and the folded column are each
+// was waited for is drawn; opening, scrolling and the surface are each
 // held under a second. Few rows are drawn at once, however long the stack.
 // Screenshots in e2e/output/notebook-stack-long-<n>-<what>.png.
 
@@ -78,39 +79,46 @@ try {
   check('a thousand snippets are made and stacked through the test hook', made.count === COUNT && !!made.stack, JSON.stringify(made));
   const stack = made.stack;
 
-  // ---- the surface: in the row, then on the ground, folded ----
+  // ---- the surface: in New, then on the ground, a stack whose lines scroll ----
   await app.click('[data-box-row="first"]');
   await sleep(300);
   if (!(await app.exists(SURFACE))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor(SURFACE, 5000);
   const item = await until(
-    () => app.exec(`const i = document.querySelector('${SURFACE} [data-unplaced="${stack}"]'); return i ? { count: i.querySelector('.count')?.textContent.trim() } : null;`),
+    () => app.exec(`const i = document.querySelector('${SURFACE} [data-pile] [data-stack-line="${stack}"]'); return i ? { count: i.querySelector('.count')?.textContent.trim() } : null;`),
     Boolean,
   );
-  check('the stack stands in the row with its count', item?.count === '1,000', JSON.stringify(item));
-  await app.drag(`${SURFACE} [data-unplaced="${stack}"]`, { dx: 380, dy: -300 });
-  const folded = await until(
+  check('the stack waits in New with its count', item?.count === '1,000', JSON.stringify(item));
+  await app.drag(`${SURFACE} [data-pile] [data-stack-line="${stack}"]`, { dx: 380, dy: 0 });
+  const laid = await until(
     () =>
       app.exec(
-        `const c = document.querySelector('${SURFACE} [data-stack-column="${stack}"]');
-         return c ? { folded: c.hasAttribute('data-folded'), count: c.querySelector('[data-stack-count]')?.textContent.trim(),
-           height: Math.round(c.getBoundingClientRect().height), cards: document.querySelectorAll('${SURFACE} [data-card]').length } : null;`,
+        `const c = document.querySelector('${SURFACE} [data-stack="${stack}"]');
+         return c ? { count: c.querySelector('[data-stack-count]')?.textContent.trim(), lines: c.querySelectorAll('[data-stack-line]').length,
+           height: Math.round(c.getBoundingClientRect().height / (c.getBoundingClientRect().width / c.offsetWidth)), cards: document.querySelectorAll('${SURFACE} [data-card]').length } : null;`,
       ),
     Boolean,
   );
-  check('on the ground it is drawn folded, its head alone with the count', folded?.folded === true && folded.count === '1,000' && folded.height < 80, JSON.stringify(folded));
-  check('never a card for each of a long stack', folded?.cards === 0, JSON.stringify(folded));
-  // Drawn again from nothing: the time the folded column takes to be drawn, going to all snippets and back.
-  await app.click('[data-box-row="all"]');
+  check('on the ground it is a stack of a stack’s size with its count, few of its lines drawn', laid?.count === '1,000' && laid.height <= 300 && laid.lines > 3 && laid.lines < 40, JSON.stringify(laid));
+  check('never a card for each of a long stack', laid?.cards === 0, JSON.stringify(laid));
+  // Drawn again from nothing: the time the surface with the long stack takes to be drawn, from the list.
+  await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
   await sleep(500);
   const drawnIn = await timed(
     app,
-    `document.querySelector('[data-box-row="first"]').click();`,
-    `return !!document.querySelector('${SURFACE} [data-stack-column="${stack}"][data-folded]');`,
+    `document.querySelector('[data-shown-as-choice] [role="radio"][aria-label="Surface"]').click();`,
+    `return !!document.querySelector('${SURFACE} [data-stack="${stack}"] [data-stack-line]');`,
   );
-  console.log(`      the surface drawn with the long stack folded in ${drawnIn} ms`);
+  console.log(`      the surface drawn with the long stack in ${drawnIn} ms`);
   check('the surface with the long stack is drawn in under a second', drawnIn < SECOND, `${drawnIn} ms`);
-  await app.screenshot('notebook-stack-long-1-folded');
+  const scrolledOnSurface = await timed(
+    app,
+    `const r = document.querySelector('${SURFACE} [data-stack="${stack}"] [data-stack-rows]'); r.scrollTop = r.scrollHeight;`,
+    `return Array.from(document.querySelectorAll('${SURFACE} [data-stack="${stack}"] [data-stack-line] .words')).some((w) => w.textContent.trim() === 'Page ${COUNT}');`,
+  );
+  console.log(`      its lines scrolled to the end on the surface in ${scrolledOnSurface} ms`);
+  check('its lines scroll to the end on the surface in under a second', scrolledOnSurface < SECOND, `${scrolledOnSurface} ms`);
+  await app.screenshot('notebook-stack-long-1-on-the-surface');
 
   // ---- opened alone, from under its box ----
   await until(() => app.exists(`[data-box-stack="${stack}"]`), Boolean);
@@ -159,7 +167,7 @@ try {
   await app.press('Escape');
   await until(() => app.exists('[data-stack-view]'), (x) => !x);
   check('Escape leaves the stack opened alone', !(await app.exists('[data-stack-view]')));
-  check('for the surface of its box', await app.exists(`${SURFACE} [data-stack-column="${stack}"]`));
+  check('for the surface', await app.exists(`${SURFACE} [data-stack="${stack}"]`));
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

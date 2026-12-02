@@ -9,6 +9,7 @@
    * receives, as its row in the list at the left is.
    */
   import Folder from '@lucide/svelte/icons/folder';
+  import Inbox from '@lucide/svelte/icons/inbox';
   import type { CardEdge } from './geometry';
   import type { Point } from './layout';
 
@@ -67,7 +68,7 @@
       onmenu?.(e, id);
     }}
   >
-    <Folder size={15} />
+    {#if marked}<Inbox size={15} data-frame-receives />{:else}<Folder size={15} />{/if}
     <span class="name">{name}</span>
   </div>
   {#if onresize}

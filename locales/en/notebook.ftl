@@ -528,3 +528,5 @@ notebook-edit-all-left = { $count ->
     [one] One image could not be edited, and is as it was.
    *[other] { $count } images could not be edited, and are as they were.
 }
+# On the surface of Snippets: the pile, in each folder, of what was collected and not yet placed.
+notebook-pile = New

@@ -1,17 +1,18 @@
 // Stacks on the page of Snippets (`docs/plans/snippets-and-stacks.md`,
-// stage 2): seven snippets made through the test hook; in the list of all
-// snippets, three selected with Shift and made a stack by Ctrl+G (a row with
-// its count, opened where it stands, what it holds set in, in the order
-// listed), and two selected with Ctrl made another; on the surface of the
-// first box, the two stacks and a snippet selected in the row with Shift
-// and dragged onto the ground at once, side by side as they stood; two cards
-// selected with Ctrl on the ground made a stack by Ctrl+G; a card dragged
-// from one column into another between two of its cards goes in there; a
-// card dragged within a column to its top is put first; a stack taken apart
-// by Ctrl+Shift+G leaves its card on the ground; a stack deleted by Delete
-// says Stack deleted, and Undo in the message brings it back; Move to from
-// the menu of a stack's head moves it to another box, where it stands under
-// the box in the column at the left; and no errors in the page.
+// stage 2; on the surface, the plan of the surface anew, part 3): seven
+// snippets made through the test hook; in the list of all snippets, three
+// selected with Shift and made a stack by Ctrl+G (a row with its count,
+// opened where it stands, what it holds set in, in the order listed), and two
+// selected with Ctrl made another; on the one surface, the two stacks and
+// two snippets wait in New of the first folder and are spread out, each stack
+// a head with its count and a line for each thing in it; a card dropped into
+// a stack at a line goes in there; a line dragged to the top of its stack is
+// put first; a line dragged out lies loose as a card; two cards chosen with
+// Ctrl made a stack by Ctrl+G; a stack taken apart by Ctrl+Shift+G leaves
+// what it held loose; a stack deleted by Delete says Stack deleted, and Undo
+// in the message brings it back; Move to from the menu of a stack moves it to
+// another folder, whose frame it then waits in and under which it stands in
+// the list at the left; and no errors in the page.
 // Screenshots in e2e/output/notebook-stacks-<n>-<what>.png.
 
 import { rmSync, mkdtempSync } from 'node:fs';
@@ -58,23 +59,18 @@ const rowNamed = (app, name) =>
     `return Array.from(document.querySelectorAll('[data-notes] [data-note]')).find((r) => r.querySelector('.title')?.textContent.trim() === arguments[0]) ?? null`,
     name,
   );
-/** What stands in the row of the surface, not yet placed, in its order. */
-const stripItems = (app) =>
+/** The stacks on the surface: id, name, count, the words of their lines, where they are in the window. */
+const stacks = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${SURFACE} [data-unplaced]')).map((i) => ({
-       id: i.dataset.unplaced, stack: i.hasAttribute('data-unplaced-stack'), name: i.getAttribute('aria-label'),
-       selected: i.getAttribute('aria-selected') === 'true' }))`,
-  );
-/** The columns of the stacks on the ground: id, name, count, whether folded, and where they are in the window. */
-const columns = (app) =>
-  app.exec(
-    `return Array.from(document.querySelectorAll('${SURFACE} [data-stack-column]')).map((c) => {
+    `return Array.from(document.querySelectorAll('${SURFACE} [data-stack]')).map((c) => {
        const r = c.getBoundingClientRect();
-       return { id: c.dataset.stackColumn, name: c.getAttribute('aria-label'), count: c.querySelector('[data-stack-count]')?.textContent.trim(),
-         folded: c.hasAttribute('data-folded'), left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+       return { id: c.dataset.stack, name: c.getAttribute('aria-label'), count: c.querySelector('[data-stack-count]')?.textContent.trim(),
+         lines: Array.from(c.querySelectorAll('[data-stack-line] .words')).map((w) => w.textContent.trim()),
+         left: r.left, top: r.top, right: r.right, bottom: r.bottom };
      })`,
   );
-/** The cards on the ground: by name, with where they are in the window. */
+const stackOf = async (app, id) => (await stacks(app)).find((x) => x.id === id);
+/** The cards on the surface: by name, with where they are in the window. */
 const cards = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${SURFACE} [data-card]')).map((c) => {
@@ -84,18 +80,28 @@ const cards = (app) =>
      })`,
   );
 const cardNamed = async (app, name) => (await cards(app)).find((c) => c.name === name);
-/** The names of the cards drawn in a stack's column, top to bottom (not those of the stacks in it). */
-const columnCards = (app, id) =>
+/** A line of a stack, by its words: the element, and where it is in the window. */
+const lineOf = (app, stack, words) =>
   app.exec(
-    `const col = document.querySelector('${SURFACE} [data-stack-column="' + arguments[0] + '"]');
-     if (!col) return null;
-     const r = col.getBoundingClientRect();
-     return Array.from(document.querySelectorAll('${SURFACE} [data-card]'))
-       .map((c) => ({ name: c.getAttribute('aria-label'), r: c.getBoundingClientRect() }))
-       .filter((c) => c.r.left >= r.left - 1 && c.r.right <= r.right + 1 && c.r.top >= r.top - 1 && c.r.bottom <= r.bottom + 1)
-       .sort((a, b) => a.r.top - b.r.top)
-       .map((c) => c.name);`,
-    id,
+    `const l = Array.from(document.querySelectorAll('${SURFACE} [data-stack="' + arguments[0] + '"] [data-stack-line]')).find((x) => x.querySelector('.words').textContent.trim() === arguments[1]);
+     if (!l) return null;
+     const r = l.getBoundingClientRect();
+     return { el: l, left: r.left, top: r.top, right: r.right, bottom: r.bottom };`,
+    stack,
+    words,
+  );
+/** The lines of New in the frame of a folder, by its name. */
+const waiting = (app, folder) =>
+  app.exec(
+    `const f = Array.from(document.querySelectorAll('${SURFACE} [data-frame]')).find((x) => x.querySelector('.name').textContent.trim() === arguments[0]);
+     if (!f) return null;
+     const r = f.getBoundingClientRect();
+     const pile = Array.from(document.querySelectorAll('${SURFACE} [data-pile]')).find((p) => {
+       const b = p.getBoundingClientRect();
+       return b.left >= r.left - 1 && b.top >= r.top - 1 && b.right <= r.right + 1 && b.bottom <= r.bottom + 1;
+     });
+     return pile ? Array.from(pile.querySelectorAll('[data-stack-line] .words')).map((w) => w.textContent.trim()) : [];`,
+    folder,
   );
 /** The stacks under each folder in the list at the left (record 0159): folder name → [{ name, count }]. */
 const boxStacks = (app) =>
@@ -139,16 +145,13 @@ async function chooseItem(app, submenu, item) {
   await app.clickText('.menu [role="menuitem"]', item);
   await sleep(300);
 }
-/** Drags a card from its middle to a point of the window. */
-async function dragCardTo(app, id, x, y) {
-  const from = await app.exec(
-    `const r = document.querySelector('${SURFACE} [data-card="' + arguments[0] + '"]').getBoundingClientRect();
-     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`,
-    id,
-  );
-  await app.drag(`${SURFACE} [data-card="${id}"]`, { dx: Math.round(x - from.x), dy: Math.round(y - from.y) });
+/** Drags an element from its middle to a point of the window. */
+async function dragTo(app, el, x, y) {
+  const from = await app.exec(`const r = arguments[0].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`, el);
+  await app.drag(el, { dx: Math.round(x - from.x), dy: Math.round(y - from.y) });
   await sleep(500);
 }
+const cardEl = (app, id) => app.exec(`return document.querySelector('${SURFACE} [data-card="' + arguments[0] + '"]')`, id);
 
 const app = await App.launch({ dataDir, keepData: true, width: 1360, height: 900 });
 try {
@@ -157,8 +160,11 @@ try {
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook-empty]', 8000);
 
-  // ---- seven snippets, newest first: Card 7 … Card 1 ----
+  // ---- seven snippets, newest first: Card 7 … Card 1; Snippets shown as a list ----
   await app.exec(`window.__glaukopisNotebook.makeSnippets(7, 'Card'); return null;`);
+  await app.waitFor('[data-shown-as-choice]', 5000);
+  await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
+  await sleep(300);
   let rows = await until(() => listRows(app), (r) => r.length === 7);
   check('seven snippets in the list of all snippets, newest first', rows.map((r) => r.name).join('|') === 'Card 7|Card 6|Card 5|Card 4|Card 3|Card 2|Card 1', rows.map((r) => r.name).join(' | '));
 
@@ -194,131 +200,96 @@ try {
   const stackB = rows.find((r) => r.stack && r.id !== stackA.id);
   check('Ctrl+G makes a second stack of the two', !!stackB && stackB.count === '2 snippets', JSON.stringify(stackB));
 
-  // ---- the surface: three from the row put on the ground at once ----
-  await app.click('[data-box-row="first"]');
-  await sleep(300);
-  if (!(await app.exists(SURFACE))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
+  // ---- the surface: what waits in New, spread out ----
+  await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor(SURFACE, 5000);
-  await sleep(500);
-  let strip = await until(() => stripItems(app), (s) => s.length === 4);
-  check('the stacks not placed stand in the row with the snippets', strip.filter((s) => s.stack).length === 2 && strip.length === 4, strip.map((s) => s.name).join(' | '));
-  const firstStacked = strip[0];
-  const third = strip[2];
-  // What is pressed of one in the row: a stack by its head, over which nothing is drawn.
-  const handleOf = (item) =>
-    item.stack ? `${SURFACE} [data-stack-head="${item.id}"]` : `${SURFACE} [data-card="${item.id}"]`;
-  await app.click(handleOf(firstStacked));
-  await sleep(200);
-  await pressWith(app, handleOf(third), 'Shift');
-  await sleep(200);
-  strip = await stripItems(app);
-  check('Shift selects a range in the row', strip.filter((s) => s.selected).length === 3, strip.map((s) => `${s.name}${s.selected ? '*' : ''}`).join(' | '));
-  await app.drag(handleOf(firstStacked), { dx: 0, dy: -320 });
+  await app.click('[data-box-row="first"]');
+  await sleep(700);
+  let waits = await until(() => waiting(app, 'Unsorted'), (w) => w?.length === 4);
+  check('the two stacks wait in New with the two snippets', waits?.length === 4 && waits.filter((w) => w === 'Stack').length === 2, JSON.stringify(waits));
+  await app.click(`${SURFACE} [data-spread-out]`);
   await sleep(600);
-  strip = await until(() => stripItems(app), (s) => s.length === 1);
-  check('the three selected are dragged onto the ground together', strip.length === 1, strip.map((s) => s.name).join(' | '));
-  await showAll(app);
-  let cols = await columns(app);
-  const looseThird = await cardNamed(app, third.name);
-  const laid = [...cols, ...(looseThird ? [looseThird] : [])].sort((a, b) => a.top - b.top);
-  const sideBySide = [...laid].sort((a, b) => a.left - b.left);
+  await app.click('[data-box-row="first"]');
+  await sleep(700);
+  let all = await stacks(app);
   check(
-    'they lie where they were let go, side by side as they stood in the row, in its order',
-    laid.length === 3 && laid.every((x) => Math.abs(x.top - laid[0].top) < 2) && sideBySide[0].id === firstStacked.id,
-    laid.map((x) => `${x.name}@${Math.round(x.left)},${Math.round(x.top)}`).join(' | '),
+    'spread out, each stack is a head with its count and a line for each thing in it, in order',
+    (await stackOf(app, stackA.id))?.count === '3' && JSON.stringify((await stackOf(app, stackA.id))?.lines) === JSON.stringify(['Card 6', 'Card 5', 'Card 4']) &&
+      (await stackOf(app, stackB.id))?.count === '2',
+    JSON.stringify(all.map((x) => [x.count, x.lines])),
   );
-  await app.screenshot('notebook-stacks-2-three-put');
+  await app.screenshot('notebook-stacks-2-spread');
 
-  // ---- the surface: two cards selected with Ctrl, made a stack ----
-  const lastInStrip = strip[0];
-  // Up out of the row, over what is placed, within the surface.
-  const beside = await app.exec(
-    `const surface = document.querySelector('${SURFACE}').getBoundingClientRect();
-     const placed = Array.from(document.querySelectorAll('${SURFACE} [data-card]:not([data-row]), ${SURFACE} [data-stack-column]:not([data-row])')).map((c) => c.getBoundingClientRect());
-     const it = document.querySelector(arguments[1]).getBoundingClientRect();
-     const left = Math.min(...placed.map((r) => r.left));
-     const top = Math.max(surface.top + 30, Math.min(...placed.map((r) => r.top)) - 220);
-     return { dx: Math.round(left + 20 - it.left), dy: Math.round(top - it.top) };`,
-    lastInStrip.id,
-    handleOf(lastInStrip),
-  );
-  await app.drag(handleOf(lastInStrip), beside);
-  await sleep(600);
-  await showAll(app);
-  const cardThird = await cardNamed(app, third.name);
-  const cardLast = await cardNamed(app, lastInStrip.name);
-  await app.click(`${SURFACE} [data-card="${cardThird.id}"]`);
+  // ---- into a stack at a line ----
+  const three = await cardNamed(app, 'Card 3');
+  let six = await lineOf(app, stackA.id, 'Card 6');
+  await dragTo(app, await cardEl(app, three.id), (six.left + six.right) / 2, six.bottom + 1);
+  let a = await until(() => stackOf(app, stackA.id), (x) => x?.lines.length === 4);
+  check('a card dropped into a stack at a line goes in there', JSON.stringify(a?.lines) === JSON.stringify(['Card 6', 'Card 3', 'Card 5', 'Card 4']), JSON.stringify(a?.lines));
+
+  // ---- a line to the top of its stack ----
+  const four = await lineOf(app, stackA.id, 'Card 4');
+  six = await lineOf(app, stackA.id, 'Card 6');
+  await dragTo(app, four.el, (six.left + six.right) / 2, six.top + 3);
+  a = await until(() => stackOf(app, stackA.id), (x) => x?.lines[0] === 'Card 4');
+  check('a line dragged to the top of its stack is put first', JSON.stringify(a?.lines) === JSON.stringify(['Card 4', 'Card 6', 'Card 3', 'Card 5']), JSON.stringify(a?.lines));
+  await app.screenshot('notebook-stacks-3-lines');
+
+  // ---- a line out onto the ground ----
+  const frame = await app.exec(`const f = Array.from(document.querySelectorAll('${SURFACE} [data-frame]')).find((x) => x.querySelector('.name').textContent.trim() === 'Unsorted').getBoundingClientRect(); return { left: f.left, top: f.top, right: f.right, bottom: f.bottom };`);
+  const five = await lineOf(app, stackA.id, 'Card 5');
+  await dragTo(app, five.el, frame.right - 140, frame.bottom - 60);
+  check('a line dragged out lies loose as a card', !!(await cardNamed(app, 'Card 5')) && (await stackOf(app, stackA.id))?.lines.length === 3);
+
+  // ---- two cards with Ctrl, made a stack ----
+  await app.click(await cardEl(app, (await cardNamed(app, 'Card 5')).id));
   await sleep(200);
-  await pressWith(app, `${SURFACE} [data-card="${cardLast.id}"]`, 'Control');
+  await pressWith(app, await cardEl(app, (await cardNamed(app, 'Card 2')).id), 'Control');
   await sleep(200);
-  check('Ctrl adds a card to what is selected', (await cards(app)).filter((c) => c.selected).length === 2);
+  check('Ctrl adds a card to what is chosen', (await cards(app)).filter((c) => c.selected).length === 2);
   await app.keys(['Control', 'g']);
-  cols = await until(() => columns(app), (c) => c.length === 3);
-  const stackC = cols.find((c) => c.id !== stackA.id && c.id !== stackB.id);
-  check('Ctrl+G on the surface makes a stack of the cards, a column', !!stackC && stackC.count === '2', JSON.stringify(cols.map((c) => c.count)));
-  await showAll(app);
-  await app.screenshot('notebook-stacks-3-surface-stack');
-
-  // ---- added to by dragging between two cards ----
-  let inStackA = await columnCards(app, stackA.id);
-  check('the column of the first stack shows its cards in order', inStackA?.join('|') === 'Card 6|Card 5|Card 4', inStackA?.join(' | '));
-  const six = await cardNamed(app, 'Card 6');
-  const five = await cardNamed(app, 'Card 5');
-  const seven = await cardNamed(app, 'Card 7');
-  await dragCardTo(app, seven.id, (six.left + six.right) / 2, (six.bottom + five.top) / 2);
-  inStackA = await until(() => columnCards(app, stackA.id), (c) => c?.length === 4);
-  check('a card dragged between two cards of a column goes in there', inStackA?.join('|') === 'Card 6|Card 7|Card 5|Card 4', inStackA?.join(' | '));
-  await showAll(app);
-
-  // ---- reordered within the column ----
-  const four = await cardNamed(app, 'Card 4');
-  const top = await cardNamed(app, 'Card 6');
-  await dragCardTo(app, four.id, (top.left + top.right) / 2, top.top - 4);
-  inStackA = await until(() => columnCards(app, stackA.id), (c) => c?.[0] === 'Card 4');
-  check('a card dragged to the top of its column is put first', inStackA?.join('|') === 'Card 4|Card 6|Card 7|Card 5', inStackA?.join(' | '));
-  await app.screenshot('notebook-stacks-4-reordered');
+  all = await until(() => stacks(app), (x) => x.length === 3);
+  const stackC = all.find((x) => x.id !== stackA.id && x.id !== stackB.id);
+  check('Ctrl+G on the surface makes a stack of the cards', stackC?.count === '2', JSON.stringify(all.map((x) => x.count)));
+  await app.screenshot('notebook-stacks-4-surface-stack');
 
   // ---- taken apart ----
-  await showAll(app);
-  await app.click(`${SURFACE} [data-stack-head="${stackB.id}"]`);
+  await app.click(`${SURFACE} [data-stack="${stackB.id}"] [data-stack-head]`);
   await sleep(200);
   await app.keys(['Control', 'Shift', 'g']);
-  await until(() => columns(app), (c) => !c.some((x) => x.id === stackB.id));
-  check('Ctrl+Shift+G takes the stack apart', !(await columns(app)).some((x) => x.id === stackB.id));
-  check('and what it held lies on the ground', !!(await cardNamed(app, 'Card 1')));
+  await until(() => stacks(app), (x) => !x.some((y) => y.id === stackB.id));
+  check('Ctrl+Shift+G takes the stack apart', !(await stacks(app)).some((x) => x.id === stackB.id));
+  check('and what it held lies loose', !!(await cardNamed(app, 'Card 1')) && !!(await cardNamed(app, 'Card 7')));
 
   // ---- deleted, and brought back by Undo ----
-  await app.click(`${SURFACE} [data-stack-head="${stackA.id}"]`);
+  await app.click(`${SURFACE} [data-stack="${stackA.id}"] [data-stack-head]`);
   await sleep(200);
   await app.press('Delete');
   await app.waitForText('.toaster .toast', 'Stack deleted', 3000);
-  check('Delete deletes the stack with what it holds', !(await columns(app)).some((x) => x.id === stackA.id) && !(await cardNamed(app, 'Card 6')));
+  check('Delete deletes the stack with what it holds', !(await stacks(app)).some((x) => x.id === stackA.id));
   await app.clickText('.toaster .toast .action', 'Undo');
-  cols = await until(() => columns(app), (c) => c.some((x) => x.id === stackA.id));
-  check('Undo in the message brings it back, with all it held', cols.find((x) => x.id === stackA.id)?.count === '4', JSON.stringify(cols.map((c) => c.count)));
+  a = await until(() => stackOf(app, stackA.id), (x) => !!x);
+  check('Undo in the message brings it back, with all it held', a?.count === '3', JSON.stringify(a));
   await app.screenshot('notebook-stacks-5-undone');
 
-  // ---- moved to another box ----
+  // ---- moved to another folder ----
   await app.exec(`document.querySelector('[data-projects-pane] [data-new-box]').click(); return null;`);
   await app.waitFor('[data-snippets-folders] [data-naming]', 3000);
   await app.keys('Other');
   await app.press('Enter');
   await sleep(500);
   await app.click('[data-box-row="first"]');
-  await app.waitFor(SURFACE, 5000);
-  await sleep(500);
-  await showAll(app);
-  await app.rightClick(`${SURFACE} [data-stack-head="${stackA.id}"]`);
+  await sleep(700);
+  await app.rightClick(`${SURFACE} [data-stack="${stackA.id}"] [data-stack-head]`);
   const menu = await menuItems(app);
   check('the menu of a stack offers Open, Stack, Take apart, Rename, Move to and Delete', ['Open', 'Stack', 'Take apart', 'Rename', 'Move to', 'Delete'].every((w) => menu.some((m) => m.startsWith(w))), menu.join(' | '));
   check('and not Join', !menu.some((m) => m.startsWith('Join')));
   await chooseItem(app, 'Move to', 'Other');
-  await until(() => columns(app), (c) => !c.some((x) => x.id === stackA.id));
-  check('Move to takes the stack off the surface of its box', !(await columns(app)).some((x) => x.id === stackA.id));
   const under = await until(() => boxStacks(app), (b) => (b.Other ?? []).length === 1);
-  check('it stands under the other box, with what it holds', under.Other?.[0]?.id === stackA.id && under.Other?.[0]?.count === '4', JSON.stringify(under));
-  const otherCount = await app.exec(`return arguments[0]?.querySelector('.count')?.textContent.trim() ?? ''`, await boxRow(app, 'Other'));
-  check('and the other box counts its snippets', otherCount === '4', otherCount);
+  check('Move to puts it under the other folder in the list, with what it holds', under.Other?.[0]?.id === stackA.id && under.Other?.[0]?.count === '3', JSON.stringify(under));
+  await app.click('[data-projects-pane] [data-snippets-row]');
+  await sleep(700);
+  check('on the surface it waits in New of the other folder’s frame', JSON.stringify(await waiting(app, 'Other')) === JSON.stringify(['Stack']), JSON.stringify(await waiting(app, 'Other')));
   await app.screenshot('notebook-stacks-6-moved');
 
   const errors = await app.pageErrors();

@@ -100,6 +100,8 @@
     nameless?: string;
     /** What the pile of what is not placed is called. */
     pileName?: string;
+    /** What a frame is called: the folder's name as whoever shows the surface says it. */
+    frameName?: (id: string) => string;
     /** Gathers what is chosen, in the order given, and chooses what it made; where it is not given, under a new element without a name. */
     ongather?: (ids: string[]) => void;
     /** Joins what is chosen, in the order given; where it is not given, as elements are joined (`joinChosen`). */
@@ -108,6 +110,8 @@
     dragged?: (payload: DragPayload) => string[] | null;
     /** The folder that receives, whose frame is marked. */
     marked?: string | null;
+    /** The folder last brought into view from the list, whose frame is lit. */
+    shownFrame?: string | null;
   }
 
   let {
@@ -127,10 +131,12 @@
     newLabel,
     nameless,
     pileName,
+    frameName,
     ongather,
     onjoin,
     dragged,
     marked = null,
+    shownFrame = null,
   }: Props = $props();
 
   let viewport = $state<HTMLDivElement>();
@@ -789,11 +795,12 @@
     {#each framesDrawn as frame (frame.id)}
       <SurfaceFrame
         id={frame.id}
-        name={nameOf(frame.id) || t('project-untitled')}
+        name={frameName?.(frame.id) ?? (nameOf(frame.id) || t('project-untitled'))}
         at={frame.at}
         width={frame.width}
         height={frame.height}
         marked={marked === frame.id}
+        shown={shownFrame === frame.id}
         onheadpress={pressFrame}
         onmenu={onframemenu}
         onresize={resize}
@@ -833,6 +840,7 @@
       {#if drawn.has(thing.id)}
         {#if thing.stack}
           <SurfaceStack
+            {nameless}
             {project}
             id={thing.id}
             name={stackName(thing.id)}
@@ -885,6 +893,7 @@
     {#each laid.piles as pile (pileKey(pile.frame))}
       {#if drawn.has(pileKey(pile.frame))}
         <SurfaceStack
+          {nameless}
           {project}
           id={null}
           pile
@@ -923,6 +932,7 @@
     {#each ghosts as g (g.id)}
       {#if g.stack}
         <SurfaceStack
+          {nameless}
           {project}
           id={g.id}
           ghost

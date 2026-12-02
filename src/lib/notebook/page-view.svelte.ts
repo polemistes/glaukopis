@@ -1,20 +1,28 @@
 /**
  * How the page of the notebook is looked at, kept on this computer as one
- * setting (`notebookView`): the box in view or all snippets, the stack opened
- * alone where one is, the tags that are on, each box as a list or as its surface with where its surface was
- * looked at, what the list is sorted by and which way, and how wide the list and the snippet beside the
+ * setting (`notebookView`): the folder in view or all snippets, the stack opened
+ * alone where one is, the tags that are on, whether Snippets is shown as a list or as its one surface
+ * (`docs/plans/the-surface-anew-with-stacks-and-folders.md`, part 3) with where the surface was looked
+ * at, what the list is sorted by and which way, and how wide the list and the snippet beside the
  * surface are, each within the limits of a column. The folders and the stacks themselves stand in the list
- * at the left (record 0159), which chooses among them through this.
+ * at the left (record 0159), which chooses among them through this; while the program runs, it asks the
+ * page through this to bring a folder's frame into view, and gives it the menu of a folder.
  */
 import { within, type Limits } from '$lib/library/columns.svelte';
 import { settings, type NotebookViewSettings } from '$lib/state/settings.svelte';
 import type { Camera } from '$lib/ui/camera';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 
 export const LIST: Limits = { width: 320, min: 220, max: 640 };
 export const SNIPPET: Limits = { width: 460, min: 320, max: 900 };
 
-/** How a box is shown. */
+/** How Snippets is shown. */
 export type BoxMode = 'surface' | 'list';
+
+/** A folder asked to be brought into view on the surface (none: all of them), told apart by its turn. */
+let asked = $state<{ box: string | null; turn: number }>({ box: null, turn: 0 });
+/** The menu of a folder, as the list at the left has it. */
+let folderMenu: ((id: string) => MenuItem[]) | null = null;
 
 function current(): NotebookViewSettings {
   return settings.value.notebookView;
@@ -37,9 +45,9 @@ export const pageView = {
   get tags(): string[] {
     return current().tags;
   },
-  /** How a box is shown: as its surface, unless it was last shown as a list. */
-  modeOf(box: string): BoxMode {
-    return current().boxes[box]?.list ? 'list' : 'surface';
+  /** How Snippets is shown: as its surface, unless it was last shown as a list. */
+  get mode(): BoxMode {
+    return current().asList ? 'list' : 'surface';
   },
   /** What the list is sorted by: when each was collected, or its name. */
   get sortBy(): 'made' | 'name' {
@@ -49,9 +57,25 @@ export const pageView = {
   get descending(): boolean {
     return current().descending;
   },
-  /** Where the surface of a box was looked at; none where it never was. */
-  cameraOf(box: string): Camera | null {
-    return current().boxes[box]?.camera ?? null;
+  /** Where the surface was looked at; none where it never was. */
+  get camera(): Camera | null {
+    return current().camera;
+  },
+  /** The folder last asked to be brought into view, and its turn. */
+  get asked(): { box: string | null; turn: number } {
+    return asked;
+  },
+  /** Asks the page to bring a folder's frame into view, or all of them. */
+  bring(box: string | null) {
+    asked = { box, turn: asked.turn + 1 };
+  },
+  /** The menu of a folder, as the list at the left gives it. */
+  folderMenu(id: string): MenuItem[] {
+    return folderMenu?.(id) ?? [];
+  },
+  /** Given by the list at the left, while it is shown. */
+  giveFolderMenu(menu: ((id: string) => MenuItem[]) | null) {
+    folderMenu = menu;
   },
 
   setBox(box: string | null) {
@@ -71,25 +95,13 @@ export const pageView = {
   setTags(tags: string[]) {
     change({ tags: [...tags] });
   },
-  setMode(box: string, mode: BoxMode) {
-    if (mode === this.modeOf(box)) return;
-    const boxes = $state.snapshot(current().boxes);
-    boxes[box] = { list: mode === 'list', camera: boxes[box]?.camera ?? null };
-    change({ boxes });
+  setMode(mode: BoxMode) {
+    if (mode !== this.mode) change({ asList: mode === 'list' });
   },
-  setCamera(box: string, camera: Camera) {
-    const was = current().boxes[box]?.camera;
+  setCamera(camera: Camera) {
+    const was = current().camera;
     if (was && was.cx === camera.cx && was.cy === camera.cy && was.k === camera.k) return;
-    const boxes = $state.snapshot(current().boxes);
-    boxes[box] = { list: boxes[box]?.list ?? false, camera: { ...camera } };
-    change({ boxes });
-  },
-  /** A box deleted: what was kept of it goes. */
-  forget(box: string) {
-    if (!(box in current().boxes)) return;
-    const boxes = $state.snapshot(current().boxes);
-    delete boxes[box];
-    change({ boxes });
+    change({ camera: { ...camera } });
   },
 
   get list(): number {

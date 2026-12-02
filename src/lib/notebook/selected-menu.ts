@@ -24,6 +24,7 @@ import { pictureItems } from '$lib/pictures/items';
 import type { SnippetTree } from './tree/snippets.svelte';
 import { sourcesToMake } from './out';
 import { boxName } from './page.svelte';
+import { PROJECT } from '$lib/project/model/types';
 import { surfaceOrderOf } from '$lib/surface/order';
 
 /** What the page does for the menu. */
@@ -55,9 +56,9 @@ export function oneStack(notebook: SnippetTree, ids: readonly string[]): string 
   return ids.length === 1 && notebook.stacks.has(ids[0]) ? ids[0] : null;
 }
 
-/** What is on the surface of a box in the order it is read (`surface/order.ts`). */
-export function surfaceReadOrder(notebook: SnippetTree, box: string): string[] {
-  return surfaceOrderOf(notebook.project, box);
+/** What is on the one surface of Snippets in the order it is read (`surface/order.ts`), its folders as frames. */
+export function surfaceReadOrder(notebook: SnippetTree): string[] {
+  return surfaceOrderOf(notebook.project, PROJECT, true);
 }
 
 /** What the message says once these are deleted, with Undo. */

@@ -317,17 +317,18 @@ describe('how the page of the notebook was left, as it was kept', () => {
     const { notebookViewOf, NOTEBOOK_VIEW } = await import('./settings.svelte');
     expect(notebookViewOf(undefined)).toEqual(NOTEBOOK_VIEW);
     expect(notebookViewOf(undefined, 410).list).toBe(410);
+    expect(notebookViewOf({ asList: true, camera: { cx: 'x', cy: 0, k: 1 } })).toMatchObject({
+      asList: true,
+      camera: null,
+    });
     expect(
       notebookViewOf(
         {
           box: 'b1',
           stack: 's1',
           tags: ['owls', 3, ''],
-          boxes: {
-            b1: { list: true, camera: { cx: 10, cy: -4, k: 1.5 } },
-            b2: { camera: { cx: 'x', cy: 0, k: 1 } },
-            b3: 'list',
-          },
+          asList: 'yes',
+          camera: { cx: 10, cy: -4, k: 1.5 },
           list: 300,
           note: -2,
           sortBy: 'name',
@@ -338,10 +339,8 @@ describe('how the page of the notebook was left, as it was kept', () => {
       box: 'b1',
       stack: 's1',
       tags: ['owls'],
-      boxes: {
-        b1: { list: true, camera: { cx: 10, cy: -4, k: 1.5 } },
-        b2: { list: false, camera: null },
-      },
+      asList: false,
+      camera: { cx: 10, cy: -4, k: 1.5 },
       list: 300,
       note: NOTEBOOK_VIEW.note,
       sortBy: 'name',

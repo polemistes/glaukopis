@@ -2029,9 +2029,9 @@ first words of a text, or the picture of an image small beside it. **Sort**,
 beside the filters, sorts the list **By date collected** or **By name**, the
 numbers in names as numbers, and then which way: **Newest first** or
 **Oldest first**, **A to Z** or **Z to A**; what a stack holds stays in its
-order. A folder is shown as its **surface** or as a list, by the choice
-**Surface** | **List** over it; each folder is shown as it was last, and as
-its surface until you choose otherwise. Over the snippets is one field that
+order. Snippets is shown as its **surface**, all its folders on it, or as a
+list, by the choice **Surface** | **List** over it; it is shown as it was
+last, and as its surface until you choose otherwise. Over the snippets is one field that
 finds snippets by their words (**Ctrl+F**) in what is chosen, and beside it
 **New snippet** (**Ctrl+N**) and **Add files…**, which put what they make in
 the folder in view, or in the first folder where all snippets are in view.
@@ -2118,31 +2118,38 @@ one, and you are told so first; or removes it from all snippets.
 
 ### The surface
 
-A folder shown as its surface is the surface of an element (see *The surface*),
-on which its snippets lie as cards, where you put them, and its stacks as
-columns. It is for looking at snippets together: laying those that belong
-together near one another, seeing what is there, and gathering them into
-stacks.
+Snippets shown as its surface is one surface (see *The surface*) on which
+every folder is a **frame**, with its name at its head, all of them in view
+together. In a frame its snippets lie as cards and its stacks as stacks,
+where you put them. It is for looking at snippets together: laying those
+that belong together near one another, seeing what is there, and gathering
+them into stacks.
 
+- **The folders**: a press on a folder in the list at the left brings its
+  frame into view; a press on **Snippets** shows them all. Drag a frame by
+  its head to move it with all that is in it, and its edges to make it
+  larger; it is never smaller than what it holds. The right button on its
+  head gives the folder's menu. The frame of the folder that snippets from
+  outside come into has the tray at its head.
+- **New**: what is collected and not yet placed waits in **New**, at the top
+  left of its folder's frame. Drag one out onto the frame and it lies where
+  you let go; **Spread out** places them all.
+- **Between folders**: drag a card or a stack from one frame into another and
+  it is in that folder. Let go between the frames, it goes back.
 - **The ground** is moved by dragging it, and comes closer and goes farther
   with **Ctrl** and the wheel, with the buttons at its corner, or with
-  **Ctrl+=** and **Ctrl+-**; **Ctrl+0** shows all the cards. It comes back
-  as you left it.
-- **What is not yet placed** stands in a row under what is, the newest
-  first, eight to a line: everything new lands there. Drag one up onto the
-  ground and it lies where you let go, and those chosen with it as they
-  stood. A card dragged into the row lies nowhere again.
-- **A card** shows the snippet itself: its name, and what it holds, with its
-  picture as wide as the card; its edges make it wider and higher, as any
-  card's do. Two presses, or **Enter**, open the snippet beside the surface
+  **Ctrl+=** and **Ctrl+-**; **Ctrl+0** shows it all. It comes back as you
+  left it.
+- **A card**: two presses, or **Enter**, open the snippet beside the surface
   to be written; two presses on the head of a stack open it alone.
 - **A link** goes from one snippet to another, drawn from the small handle
-  at the foot of a card, as an association is.
-- The right button on the ground makes a **New snippet here**. Files dropped
-  on the ground are snippets that lie where they were dropped.
+  at the foot of the card chosen, as an association is.
+- The right button on a frame makes a **New snippet here** in its folder.
+  Files dropped on a frame are snippets of its folder that lie where they
+  were dropped.
 
 The field that finds, and the tags chosen in the filter, hold in the list;
-on a surface every snippet of the folder is shown.
+on the surface every snippet is shown.
 
 ### What is taken in
 
@@ -2537,9 +2544,9 @@ Snippets that belong together are put in a **stack**: a name, and the
 snippets in an order, with stacks in it if you like. A snippet lies in one
 place, loose in its folder or in one stack.
 
-Select the snippets, with **Ctrl** and **Shift** as in other lists, on a
-surface and at its edge too, and choose **Stack** in the menu of the right
-button, or press **Ctrl+G**. They stand in the stack in the order they
+Select the snippets, with **Ctrl** and **Shift** as in other lists, and
+choose **Stack** in the menu of the right button or over the surface, or
+press **Ctrl+G**. They stand in the stack in the order they
 stood: in a list as listed, on a surface as it is read, from the top down
 and from left to right. A stack has no name until you give it one, and is
 called **Stack** till then. **Take apart** (**Ctrl+Shift+G**) leaves what it
@@ -2548,14 +2555,12 @@ with **Undo**. **Move to** moves a stack to another folder with all it holds. A
 stack whose last snippet is taken out of it is a snippet, with its name and
 nothing written in it.
 
-- **On a surface** a stack is a column: its head, with its name and how many
-  snippets it holds, then its snippets one under another, then the stacks in
-  it, set in. Drag the head to move the whole stack, and its right edge to
-  make it wider. The arrow on the head folds it to the head alone; a stack
-  of more than 24 snippets is always shown so. Drag a card onto a column and
-  it goes in where the line shows; drag one out of a column onto the ground
-  and it lies there, out of the stack. A card dropped on another card makes
-  no stack. Stacks not yet placed stand at the left edge with the snippets.
+- **On the surface** a stack is its head, with its name and how many it
+  holds, and a line for each snippet or stack in it, in its order, which
+  scroll inside it. Drag a card into a stack and it goes in where the line
+  shows; drag a line within the stack to change the order, or out onto the
+  ground to lie loose again. A card dropped on another card makes a stack
+  of the two.
 - **In the list** a stack is a row with its name and how many it holds: the
   arrow before it, or the arrow keys, open and close it where it stands.
   Where the list is searched or filtered, every snippet found stands in it,
