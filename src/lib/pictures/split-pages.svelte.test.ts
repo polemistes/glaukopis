@@ -30,12 +30,16 @@ const said = vi.hoisted(() => ({
     kind: string;
     message: string;
     detail?: string;
+    more?: string[];
+    ms?: number;
     action?: { label: string; run: () => void };
   }[],
   failed: [] as string[],
 }));
 vi.mock('$lib/ui/toast.svelte', () => ({
-  toasts: { show: (toast: (typeof said.shown)[number]) => said.shown.push(toast) },
+  toasts: {
+    show: (toast: (typeof said.shown)[number], ms?: number) => said.shown.push({ ...toast, ms }),
+  },
   notifyError: (message: string) => said.failed.push(message),
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
@@ -300,7 +304,7 @@ describe('splitting', () => {
     expect(nb.stacks.get(stack)!.snippets).toHaveLength(4);
     expect(said.shown).toHaveLength(1);
     expect(said.shown[0].message).toBe('A stack of 7 pages is made');
-    expect(said.shown[0].detail).toBeUndefined();
+    expect(said.shown[0].more).toBeUndefined();
     said.shown[0].action!.run();
     expect(shown.stacks).toEqual([made.id]);
     // One step of undo takes it away.
@@ -315,7 +319,9 @@ describe('splitting', () => {
     );
     await splitPages.split();
     expect(said.shown[0].message).toBe('A stack of 6 pages is made');
-    expect(said.shown[0].detail).toBe('One image could not be split, and lies in it whole.');
+    // In a line of its own, and the message stays until it is dismissed.
+    expect(said.shown[0].more).toEqual(['One image could not be split, and lies in it whole.']);
+    expect(said.shown[0].ms).toBe(0);
     const made = [...nb.stacks.values()].find((s) => s.name === 'Book (pages)')!;
     expect(made.snippets).toHaveLength(6);
   });

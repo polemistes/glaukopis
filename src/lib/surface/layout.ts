@@ -381,6 +381,39 @@ export function nextFramePlace(laid: Laid): Point | null {
   };
 }
 
+/** Something placed, by its top left corner and its size. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Where something of a size goes beside something placed: to its right, in
+ * the same line, past whatever lies there already, so that it lies over
+ * nothing that is placed.
+ */
+export function placeBeside(
+  of: Box,
+  size: { width: number; height: number },
+  taken: readonly Box[],
+): Point {
+  let x = of.x + of.width + APART;
+  for (let i = 0; i <= taken.length; i++) {
+    const hit = taken.find(
+      (t) =>
+        t.x < x + size.width &&
+        t.x + t.width > x &&
+        t.y < of.y + size.height &&
+        t.y + t.height > of.y,
+    );
+    if (!hit) break;
+    x = hit.x + hit.width + APART;
+  }
+  return { x: Math.round(x), y: Math.round(of.y) };
+}
+
 /** Sorts what has a place into the order it is read: from the top down, those near in height as one line, from the left. */
 function inReadingOrder<T extends { at: Point }>(all: readonly T[]): T[] {
   const sorted = [...all].sort((a, b) => a.at.y - b.at.y || a.at.x - b.at.x);

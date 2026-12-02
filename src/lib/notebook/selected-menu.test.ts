@@ -147,7 +147,7 @@ describe('the menu of what is selected', () => {
     expect(items([stack])).not.toContain('Edit');
   });
 
-  it('offers Split the pages… for a stack that holds images and for image snippets selected, and for nothing else', () => {
+  it('offers Split the pages… for one stack that holds images, and for nothing else: no picture, no pictures selected', () => {
     const nb = treeKeptNowhere();
     const image = nb.addImageSnippet({ hash: 'a'.repeat(64), extension: 'png', name: 'owl.png' });
     const other = nb.addImageSnippet({ hash: 'b'.repeat(64), extension: 'jpg', name: 'owl.jpg' });
@@ -161,9 +161,10 @@ describe('the menu of what is selected', () => {
     const { act } = acting();
     const items = (ids: string[]) => offered(selectedMenu(nb, ids, act));
     expect(items([stack])).toContain('Split the pages…');
-    expect(items([image])).toContain('Split the pages…');
-    expect(items([image, other])).toContain('Split the pages…');
-    expect(items([image, text])).toContain('Split the pages…');
+    expect(items([image])).not.toContain('Split the pages…');
+    expect(items([image, other])).not.toContain('Split the pages…');
+    expect(items([image, text])).not.toContain('Split the pages…');
+    expect(items([stack, words])).not.toContain('Split the pages…');
     expect(items([drawing])).not.toContain('Split the pages…');
     expect(items([text])).not.toContain('Split the pages…');
     expect(items([words])).not.toContain('Split the pages…');

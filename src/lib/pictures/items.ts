@@ -10,7 +10,7 @@
  * - **Read the text**, where the texts hold pictures, at any depth;
  * - **Make text of it**, where pictures are among what is chosen or under it;
  * - **Make a PDF**, on one group (an element with elements under it);
- * - **Split the pages…**, where pictures of pixels are;
+ * - **Split the pages…**, on one stack that holds pictures of pixels;
  * - **Pages to Snippets…**, on one element whose text holds a PDF;
  * - the pictures themselves opened in another program, copied, shown in
  *   their folder (`files/outward.ts`).
@@ -135,8 +135,10 @@ export function pictureItems(project: Project, ids: readonly string[]): MenuItem
       disabled: busy(),
       action: () => void bookMaking.make(project, one),
     });
-  // The pages of pictures cut in two, in a new group after (record 0137): of pixels, no drawing.
-  if (pixelPicturesIn(project, ids).length)
+  // The pages of a stack of pictures cut in two, in a new stack beside it (record 0137; the plan of
+  // the surface anew, part 6): one stack that holds pictures of pixels, never a picture, pictures
+  // chosen or a folder; pictures chosen loose are made a stack first.
+  if (one && isGroup(project, one) && pixelPicturesIn(project, [one]).length)
     items.push({
       label: t('notebook-split-pages'),
       icon: Columns2,

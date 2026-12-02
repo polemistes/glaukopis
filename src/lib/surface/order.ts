@@ -7,7 +7,7 @@
  */
 
 import type { Project } from '$lib/project/model/project.svelte';
-import { laySurface, readOrder, type SurfaceSource } from './layout';
+import { laySurface, readOrder, sizeOfThing, type Box, type SurfaceSource } from './layout';
 
 /** What the layout reads of a project, for the surface of `at`; with `frames`, what stands under it are folders. */
 export function sourceOf(project: Project, at: string, frames = false): SurfaceSource {
@@ -24,4 +24,16 @@ export function sourceOf(project: Project, at: string, frames = false): SurfaceS
 export function surfaceOrderOf(project: Project, at: string, frames = false): string[] {
   const source = sourceOf(project, at, frames);
   return readOrder(laySurface(source), source.under);
+}
+
+/** What is placed on the surface of an element, each by its place and its size, as a project holds them. */
+export function placedBoxes(project: Project, on: string): Box[] {
+  const tree = project.tree();
+  const surface = project.node(on)?.surface ?? {};
+  return (tree.children.get(on) ?? []).flatMap((id) => {
+    const at = surface[id];
+    if (!at) return [];
+    const holds = tree.children.get(id) ?? [];
+    return [{ ...at, ...sizeOfThing(holds.length > 0, holds.length, project.node(id)?.card) }];
+  });
 }

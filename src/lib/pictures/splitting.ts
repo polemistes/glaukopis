@@ -19,7 +19,8 @@ import type { FileView } from '$lib/api/files';
 import { fileEnding } from '$lib/util/file-name';
 import type { ThingPlace } from '$lib/project/model/changing/things';
 import type { Project } from '$lib/project/model/project.svelte';
-import { APART, CARD_WIDTH } from '$lib/surface/layout';
+import { placeBeside, sizeOfThing } from '$lib/surface/layout';
+import { placedBoxes } from '$lib/surface/order';
 import { thingOf, type Thing } from './elements';
 import type { About } from '$lib/project/model/sources';
 
@@ -101,10 +102,13 @@ export function replaceByHalves(
     if (parent && at) project.placeOnSurface(parent, { [first]: at });
     if (width) project.yNodes.get(first)?.set('card', { width });
     const second = addHalf(project, thing, halves[1], two, { after: first });
-    if (parent && at)
+    if (parent && at) {
+      const of = { ...at, ...sizeOfThing(false, 0, project.node(first)?.card) };
+      const taken = placedBoxes(project, parent).filter((b) => b.x !== at.x || b.y !== at.y);
       project.placeOnSurface(parent, {
-        [second]: { x: at.x + (width ?? CARD_WIDTH) + APART, y: at.y },
+        [second]: placeBeside(of, sizeOfThing(false, 0, null), taken),
       });
+    }
     project.remove([id]);
     return [first, second] as [string, string];
   });

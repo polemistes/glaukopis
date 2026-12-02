@@ -19,7 +19,11 @@
 //    message says eight pages are made, with Show;
 // 5. one Undo takes the new stack away; Cancel and Escape leave the view
 //    with nothing made;
-// 6. no errors in the page.
+// 6. (the plan of the surface anew, part 6) Split the pages… is offered on
+//    a stack alone: not in the menu of one picture, nor of a folder; a PDF
+//    of two double pages made a stack, placed on the surface of Snippets and
+//    split from its menu there, gives a stack of four lying beside it;
+// 7. no errors in the page.
 //
 // And, for record 0138 (later stage 7): the choice Straighten each page is
 // there, on at first, and can be turned off and on again; the drawn scans
@@ -198,7 +202,13 @@ try {
   check('a stack of five pages named Book is made and opened', old?.name === 'Book' && old.snippets.map(nameOf).join() === 'Page 1,Page 2,Page 3,Page 4,Page 5', old?.snippets.map(nameOf).join());
   const [cover, one, two, wide, three] = old.snippets;
 
-  // ---- 1. the menu ----
+  // ---- 1. the menu: of the stack, not of one picture ----
+  await app.waitFor(`[data-note="${one}"]`, 8000);
+  await app.rightClick(await app.find(`[data-note="${one}"]`));
+  const ofOne = await menuItems(app);
+  check('the menu of one picture has no Split the pages…', ofOne.includes('Edit') && !ofOne.includes('Split the pages…'), ofOne.join(' | '));
+  await app.keys(['Escape']);
+  await sleep(200);
   await app.waitFor('[data-stack-view-menu]', 8000);
   await app.click(await app.find('[data-stack-view-menu]'));
   const items = await menuItems(app);
@@ -315,7 +325,66 @@ try {
     check('the stack is shown again after Undo', false);
   }
 
-  // ---- 6. ----
+  // ---- 6. a stack of two double pages on the surface, split beside itself ----
+  const twoPath = join(desk, 'Two.pdf');
+  writeFileSync(twoPath, pdfOf([scans[1], scans[2]]));
+  const takenTwo = await invoke('files_take_in', { paths: [twoPath], folder: null, structure: false, ticket: null });
+  const twoFile = takenTwo.files.find((f) => f.name === 'Two.pdf');
+  await app.go('#/files');
+  await app.waitFor(row(twoFile.hash), 8000);
+  await app.click(await app.find(row(twoFile.hash)));
+  await sleep(200);
+  await app.rightClick(await app.find(row(twoFile.hash)));
+  await menuItems(app);
+  await choose(app, 'Pages to Snippets…');
+  await app.waitFor('[data-pdf-pages]', 5000);
+  await until(() => app.exec(`return document.querySelector('[data-pdf-pages]')?.textContent.includes('All 2 pages')`), (x) => x);
+  await app.click(await app.find('[data-pages-go]'));
+  await app.waitGone('[data-pdf-pages]', 5000);
+  await until(async () => (await toasts(app)).some((w) => w.startsWith('A stack of 2')), (x) => x, 60000);
+  await app.clickText('.toaster .toast button', 'Show');
+  await app.waitFor('[data-notebook]', 8000);
+  got = await until(() => read(app), (r) => r?.stacks.some((x) => x.name === 'Two'), 15000);
+  const twoStack = got.stacks.find((x) => x.name === 'Two');
+  if (await app.exists('[data-stack-back]')) await app.click('[data-stack-back]');
+  await sleep(300);
+  if (!(await app.exists('[data-surface]'))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
+  await app.waitFor('[data-surface]', 5000);
+  await app.click('[data-projects-pane] [data-snippets-row]');
+  await sleep(600);
+  // The folder's menu, on the head of its frame, has no Split the pages… either.
+  await app.rightClick(await app.find('[data-surface] [data-frame-head]'));
+  const ofFolder = await menuItems(app);
+  check('nor the menu of a folder', !ofFolder.includes('Split the pages…'), ofFolder.join(' | '));
+  await app.keys(['Escape']);
+  await sleep(200);
+  await app.click('[data-surface] [data-spread-out]');
+  await sleep(600);
+  await app.click('[data-surface] .controls button[aria-label="Show it all"]');
+  await sleep(600);
+  const at = (id) => app.exec(`const k = document.querySelector('[data-surface] [data-stack="' + arguments[0] + '"]'); return k ? k.style.transform : null`, id);
+  const oldAt = await at(twoStack.id);
+  await app.rightClick(await app.find(`[data-surface] [data-stack="${twoStack.id}"] [data-stack-head]`));
+  await menuItems(app);
+  await choose(app, 'Split the pages…');
+  await app.waitFor('[data-split-pages]', 5000);
+  await until(() => phase(app), (p) => p === 'choosing', 120000);
+  await app.click(await app.find('[data-split-pages-go]'));
+  got = await until(() => read(app), (r) => r?.stacks.some((x) => x.name === 'Two (pages)'), 120000);
+  const four = got.stacks.find((x) => x.name === 'Two (pages)');
+  await app.waitFor('[data-surface]', 8000);
+  await sleep(600);
+  const fourAt = await until(() => at(four.id), Boolean, 5000);
+  const xy = (t) => (/translate\(([-\d.]+)px(?:, ([-\d.]+)px)?\)/.exec(t ?? '') ?? []).slice(1).map((v) => Number(v ?? 0));
+  check(
+    'a stack of two double pages split on the surface gives a stack of four, lying beside the old',
+    four?.snippets.length === 4 && !!oldAt && !!fourAt && xy(fourAt)[1] === xy(oldAt)[1] && xy(fourAt)[0] > xy(oldAt)[0],
+    `${four?.snippets.length}: ${oldAt} → ${fourAt}`,
+  );
+  check('and the old is as it was', got.stacks.find((x) => x.id === twoStack.id)?.snippets.length === 2);
+  await app.screenshot('split-pages-6-beside-on-the-surface');
+
+  // ---- 7. ----
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {

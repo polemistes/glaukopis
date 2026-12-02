@@ -66,6 +66,28 @@ describe('the tools of pictures in the menu of an element', () => {
     );
   });
 
+  it('offers the splitting of the pages on one group alone: not on a picture, pictures chosen, or two groups', () => {
+    const { p, chapter, one, two } = project();
+    expect(labels(p, [one])).not.toContain('Split the pages…');
+    expect(labels(p, [one, two])).not.toContain('Split the pages…');
+    const other = p.addChild(PROJECT, { title: 'Other' })!;
+    p.addPicture(scan(3), { under: other }, {});
+    expect(labels(p, [chapter, other])).not.toContain('Split the pages…');
+  });
+
+  it('offers it on no folder of Snippets', async () => {
+    const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
+    const nb = treeKeptNowhere();
+    const a = nb.addImageSnippet({ hash: scan(1).hash, extension: 'jpg', name: 'p1.jpg' });
+    const box = nb.snippet(a)!.box;
+    expect(labels(nb.project, [box])).not.toContain('Split the pages…');
+    const stack = nb.stack([
+      a,
+      nb.addImageSnippet({ hash: scan(2).hash, extension: 'jpg', name: 'p2.jpg' }),
+    ])!;
+    expect(labels(nb.project, [stack])).toContain('Split the pages…');
+  });
+
   it('offers nothing on an element of words alone', () => {
     const { p, words } = project();
     expect(pictureItems(p, [words])).toEqual([]);

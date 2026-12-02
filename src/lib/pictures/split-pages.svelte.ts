@@ -1,8 +1,8 @@
 /**
  * The images of a stack split together (the plan
  * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 5; record
- * 0137; and straightened, stage 7, record 0138): *Split the pages…* in the menu of a stack and of image snippets
- * selected begins it. First the core looks for the fold of each image, one
+ * 0137; and straightened, stage 7, record 0138): *Split the pages…* in the menu of a stack of
+ * pictures begins it (the plan of the surface anew, part 6: of a stack alone). First the core looks for the fold of each image, one
  * after another in a process of its own, said in the line at the foot of
  * the window with Stop (a run that is stopped here ends all of it). Then the
  * view (`SplitPagesView.svelte`) shows every image small with its fold drawn
@@ -224,14 +224,18 @@ class SplitPages {
       notifyError(t('notebook-split-failed', { name: now.name ?? t('notebook-split-selected') }));
       return;
     }
-    toasts.show({
-      kind: 'ok',
-      message: t(isUnlisted(project) ? 'notebook-split-made' : 'pictures-split-made', {
-        count: made.count,
-      }),
-      detail: made.whole ? t('notebook-split-left-whole', { count: made.whole }) : undefined,
-      action: { label: t('common-show'), run: () => showMade(project, made.stack) },
-    });
+    // Pictures that could not be split are said in a line of their own, and the message stays until it is dismissed.
+    toasts.show(
+      {
+        kind: 'ok',
+        message: t(isUnlisted(project) ? 'notebook-split-made' : 'pictures-split-made', {
+          count: made.count,
+        }),
+        more: made.whole ? [t('notebook-split-left-whole', { count: made.whole })] : undefined,
+        action: { label: t('common-show'), run: () => showMade(project, made.stack) },
+      },
+      made.whole ? 0 : undefined,
+    );
   }
 
   /** The card of a snippet. */

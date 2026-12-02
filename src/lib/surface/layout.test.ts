@@ -14,6 +14,7 @@ import {
   LINE,
   nextFramePlace,
   PILE,
+  placeBeside,
   readOrder,
   spreadPlaces,
   STACK_FOOT,
@@ -195,6 +196,25 @@ describe('the frames of folders', () => {
       }),
     );
     expect(readOrder(laid, (id) => FOLDERS[id] ?? [])).toEqual(['c', 'b', 'a']);
+  });
+});
+
+describe('what is placed beside', () => {
+  it('lies to the right in the same line, past whatever lies there, over nothing placed', () => {
+    const of = { x: 0, y: 100, width: 200, height: 150 };
+    const size = { width: 200, height: 150 };
+    expect(placeBeside(of, size, [])).toEqual({ x: 200 + APART, y: 100 });
+    const there = { x: 200 + APART, y: 120, width: 260, height: 100 };
+    const further = { x: 200 + APART + 260 + APART, y: 90, width: 100, height: 50 };
+    expect(placeBeside(of, size, [there, further])).toEqual({
+      x: further.x + 100 + APART,
+      y: 100,
+    });
+    // What lies in another line is let be.
+    expect(placeBeside(of, size, [{ x: 240, y: 400, width: 500, height: 100 }])).toEqual({
+      x: 200 + APART,
+      y: 100,
+    });
   });
 });
 

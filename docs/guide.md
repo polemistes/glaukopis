@@ -2759,12 +2759,14 @@ to one.
 ### The pages of a stack split together
 
 A stack of scans of double pages is made a stack of single pages with
-**Split the pages…**, in the menu of the right button on the stack, and on
-image snippets selected (not on a drawing, SVG). Nothing is done to what is
-there: the pages are made in **a new stack beside the old one**, named as it
-with *(pages)* after (where the images were selected and are in no one stack,
-*Pages*), in its folder, and beside it on the surface where the old one stands
-there. The old stack stays as it was.
+**Split the pages…**, in the menu of the right button on the stack. It is
+offered on one stack that holds pictures, and on nothing else: not on a
+picture, not on pictures selected, not on a folder; to split pictures that lie
+loose, make a stack of them first. A single picture is split in the editor
+(see *A double page split in two*). Nothing is done to what is there: the
+pages are made in **a new stack beside the old one**, named as it with
+*(pages)* after, in its folder, and on the surface it lies beside the old one,
+past whatever lies there already. The old stack stays as it was.
 
 First Glaukopis looks for the fold of every image, one after another; a line
 at the foot of the window says how far it has come, with **Stop**, which ends
@@ -2811,7 +2813,8 @@ after (*Page 12* gives *Page 12 1* and *Page 12 2*) and have its sources, tags
 and what is known of it; the words read in the image are not carried to them,
 but an image that is not split keeps its own words. Text snippets that lay in
 the old stack are not carried to the new. An image that could not be split,
-because it could not be read, is left whole, and the message says how many.
+because it could not be read, is left whole, and the message says how many
+in a line of its own, and stays until you close it.
 The message says how many pages the new stack holds, with **Show**, which opens
 it. All of it is one step of **Undo**, which takes the new stack away. **Cancel**
 leaves the view with nothing made.
