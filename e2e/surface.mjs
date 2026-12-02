@@ -1,7 +1,9 @@
 // The surface of an element (the plan of the surface anew, part 2): a small
 // book opens on its surface with its chapters waiting in the pile, Not
 // placed; Spread out places them and Ctrl+Z takes them back; a line dragged
-// out of a stack lies loose, directly under the book; a card dragged to a
+// out of a stack lies on the ground and stays in its stack (the plan of the
+// surface without frames), counted and marked there, and dropped back on its
+// stack lies on the ground no more; a card dragged to a
 // place lies there, and every other card and stack is where it was before, to
 // the pixel, and as many are drawn as before (read before, while and after
 // the drag, with a screenshot while it is held); a card dropped into a stack
@@ -172,12 +174,29 @@ try {
   // ---- a line dragged out ----
   const one = await named('One');
   await dragTo(await line('One', 'First'), one.x + 120, one.y + 190);
-  check('a line dragged out of a stack lies loose on the ground as a card', !!(await named('First')), JSON.stringify(await drawn()));
+  const marked = () => app.exec(`return !!document.querySelector('${SURFACE} [data-stack-line][data-lies-out]')`);
+  const counted = () => app.exec(`return Array.from(document.querySelectorAll('${SURFACE} [data-stack]')).find((k) => k.getAttribute('aria-label') === 'One')?.querySelector('[data-stack-count]').textContent.trim()`);
+  check(
+    'a line dragged out of a stack lies on the ground as a card, and is still a line of its stack, counted and marked',
+    !!(await named('First')) && JSON.stringify(await lines('One')) === JSON.stringify(['First', 'Second']) && (await counted()) === '2' && (await marked()),
+    JSON.stringify(await drawn()),
+  );
   if (!(await app.exists('[data-outline]'))) await app.keys(['Control', 'Shift', 'o']);
   await app.waitFor('[data-outline]', 5000);
   await sleep(300);
   let rows = await outline();
-  check('and is directly under the book, as the outline says', rows.indexOf('First') > rows.indexOf('Third'), rows.join(' | '));
+  check('and is still under its chapter, as the outline says', rows.indexOf('First') > rows.indexOf('One') && rows.indexOf('First') < rows.indexOf('Second'), rows.join(' | '));
+  await app.screenshot('surface-2b-line-out');
+  // Dropped back onto its stack: no card, the line no longer marked. The outline opened beside: where One is now.
+  const oneHere = await named('One');
+  await dragTo(await card('First'), oneHere.x + 60, oneHere.y + 41);
+  check(
+    'dropped back onto its stack, it lies on the ground no more, and its line is not marked',
+    !(await named('First')) && !(await marked()) && JSON.stringify(await lines('One')) === JSON.stringify(['First', 'Second']),
+    `${JSON.stringify(await lines('One'))} ${!!(await named('First'))} ${await marked()}`,
+  );
+  await app.screenshot('surface-2c-dropped-back');
+  await dragTo(await line('One', 'First'), oneHere.x + 120, oneHere.y + 190);
 
   // ---- a card moved: nothing else moves ----
   const before = await drawn();
@@ -212,6 +231,7 @@ try {
   check('a card dropped into a stack at a line goes in there, before the line pointed at', JSON.stringify(await lines('Two')) === JSON.stringify(['First', 'Third']), JSON.stringify(await lines('Two')));
   rows = await outline();
   check('the outline says so', rows.indexOf('First') > rows.indexOf('Two') && rows.indexOf('First') < rows.indexOf('Third'), rows.join(' | '));
+  check('and it lies on the ground no more', !(await named('First')));
   await app.screenshot('surface-4-into-a-stack');
 
   // ---- a card on a card ----

@@ -519,6 +519,25 @@ export function boxName(box: Pick<BoxRecord, 'id' | 'name'>): string {
   return box.name || (box.id === FIRST_BOX ? t('notebook-box-unsorted') : '');
 }
 
+/** The folder a snippet or a stack is kept in, at whatever depth; none where it is neither. */
+export function folderOf(notebook: Snippets, id: string): string | null {
+  return (notebook.snippet(id) ?? notebook.stacks.get(id))?.box ?? null;
+}
+
+/**
+ * Where a snippet or a stack is kept, as its card on the surface says it:
+ * the name of its folder, and after it the name of the stack it is a line of.
+ */
+export function keptAs(notebook: Snippets, id: string): string | null {
+  const r = notebook.snippet(id) ?? notebook.stacks.get(id);
+  if (!r) return null;
+  const box = notebook.boxes.find((b) => b.id === r.box);
+  const folder = box ? boxName(box) : '';
+  if (r.in === null) return folder;
+  const stack = notebook.stacks.get(r.in)?.name || t('notebook-stack');
+  return `${folder} › ${stack}`;
+}
+
 /** The box in view: the one kept, where it is still there; the first where it is gone; none for all snippets. */
 export function boxInView(kept: string | null, boxes: readonly BoxRecord[]): string | null {
   if (kept === null) return null;

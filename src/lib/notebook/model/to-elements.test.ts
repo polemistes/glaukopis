@@ -61,10 +61,10 @@ describe('Snippets made elements', () => {
     expect(under(p, box)).toEqual([other]);
   });
 
-  it('keeps where what lies loose in a box lies on its surface', () => {
+  it('keeps where what lay loose in a box lies on the one surface of Snippets', () => {
     const { nb, text, image } = sample();
     const p = converted(nb);
-    expect(p.node(FIRST_BOX)!.surface).toEqual({
+    expect(p.node(PROJECT)!.surface).toEqual({
       [text]: { x: 100, y: 40 },
       [image]: { x: 10, y: 40 },
     });

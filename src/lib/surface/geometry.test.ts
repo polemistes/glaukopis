@@ -16,7 +16,7 @@ import {
   lineAt,
   lineY,
 } from './geometry';
-import { CARD_HEIGHT, FRAME_HEAD, LINE, STACK_HEAD, type Laid } from './layout';
+import { CARD_HEIGHT, LINE, STACK_HEAD, type Laid } from './layout';
 
 describe('the box of a card', () => {
   it('is reckoned from its top left corner to its middle, at its width and its measured height', () => {
@@ -152,7 +152,7 @@ describe('where snippets lie', () => {
 });
 
 describe('what is under the pointer', () => {
-  const thing = (id: string, x: number, y: number, frame: string | null, stack = false) => ({
+  const thing = (id: string, x: number, y: number, stack = false) => ({
     id,
     at: { x, y },
     width: 100,
@@ -160,42 +160,24 @@ describe('what is under the pointer', () => {
     stack,
     holds: stack ? ['a', 'b', 'c'] : [],
     count: stack ? 3 : 0,
-    frame,
+    folder: null,
+    within: null,
   });
-  const framed: Laid = {
-    frames: [
-      { id: 'F', at: { x: 0, y: 0 }, width: 400, height: 300, placed: true, sized: false },
-      { id: 'G', at: { x: 500, y: 0 }, width: 400, height: 300, placed: true, sized: false },
-    ],
-    things: [thing('card', 20, 60, 'F'), thing('stack', 150, 60, 'F', true)],
-    piles: [{ frame: 'G', at: { x: 520, y: 60 }, width: 100, height: 100, holds: ['w'] }],
+  const laid: Laid = {
+    things: [thing('card', 20, 60), thing('stack', 150, 60, true)],
+    pile: { at: { x: 520, y: 60 }, width: 100, height: 100, holds: ['w'] },
   };
 
-  it('is a card, a stack, the pile, a frame’s head or its ground, or nothing between frames', () => {
-    expect(hitAt(framed, { x: 50, y: 90 })).toEqual({
-      kind: 'thing',
-      id: 'card',
-      frame: 'F',
-      stack: false,
-    });
-    expect(hitAt(framed, { x: 160, y: 90 })).toMatchObject({
-      kind: 'thing',
-      id: 'stack',
-      stack: true,
-    });
-    expect(hitAt(framed, { x: 530, y: 100 })).toEqual({ kind: 'pile', frame: 'G' });
-    expect(hitAt(framed, { x: 300, y: FRAME_HEAD - 4 })).toEqual({ kind: 'head', frame: 'F' });
-    expect(hitAt(framed, { x: 300, y: 250 })).toEqual({ kind: 'ground', frame: 'F' });
-    expect(hitAt(framed, { x: 450, y: 100 })).toEqual({ kind: 'none' });
+  it('is a card, a stack, the pile, or the ground everywhere else', () => {
+    expect(hitAt(laid, { x: 50, y: 90 })).toEqual({ kind: 'thing', id: 'card', stack: false });
+    expect(hitAt(laid, { x: 160, y: 90 })).toEqual({ kind: 'thing', id: 'stack', stack: true });
+    expect(hitAt(laid, { x: 530, y: 100 })).toEqual({ kind: 'pile' });
+    expect(hitAt(laid, { x: 450, y: 100 })).toEqual({ kind: 'ground' });
+    expect(hitAt(laid, { x: -9000, y: 9000 })).toEqual({ kind: 'ground' });
   });
 
-  it('passes over what is being dragged, and where there are no frames, is the ground', () => {
-    expect(hitAt(framed, { x: 50, y: 90 }, (id) => id === 'card')).toEqual({
-      kind: 'ground',
-      frame: 'F',
-    });
-    const plain: Laid = { frames: [], things: [thing('card', 0, 0, null)], piles: [] };
-    expect(hitAt(plain, { x: 900, y: 900 })).toEqual({ kind: 'ground', frame: null });
+  it('passes over what is being dragged', () => {
+    expect(hitAt(laid, { x: 50, y: 90 }, (id) => id === 'card')).toEqual({ kind: 'ground' });
   });
 
   it('in a stack, the place between two lines nearest the pointer, as it is scrolled', () => {

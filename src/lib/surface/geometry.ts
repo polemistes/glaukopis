@@ -1,7 +1,8 @@
 /**
  * The geometry of a surface (`docs/plans/the-surface-anew-with-stacks-and-folders.md`,
- * part 1): what is under the pointer (a card, a stack and the place between
- * two of its lines, the pile, a frame's head or ground, or nothing); the box
+ * part 1, and `docs/plans/the-surface-without-frames.md`): what is under the
+ * pointer (a card, a stack and the place between two of its lines, the pile,
+ * or the ground); the box
  * of each card, by its middle and its size, as the drawing of associations
  * wants it; which cards the view shows; what a band touches; the card nearest
  * in a direction; where files dropped lie. A card's place is its top left
@@ -9,15 +10,7 @@
  */
 
 import type { Bounds, View } from '$lib/ui/camera';
-import {
-  CARD_HEIGHT,
-  FRAME_HEAD,
-  LINE,
-  STACK_HEAD,
-  type Laid,
-  type LaidFrame,
-  type Point,
-} from './layout';
+import { CARD_HEIGHT, LINE, STACK_HEAD, type Laid, type Point } from './layout';
 
 /** The room between cards laid one under another. */
 const CARD_GAP = 24;
@@ -202,54 +195,33 @@ export function letGoAt(point: Point): Point {
 /** What is under a point of the surface. */
 export type Hit =
   /** A card or a stack. */
-  | { kind: 'thing'; id: string; frame: string | null; stack: boolean }
+  | { kind: 'thing'; id: string; stack: boolean }
   /** The pile of what is not placed. */
-  | { kind: 'pile'; frame: string | null }
-  /** The head of a frame, by which it is moved. */
-  | { kind: 'head'; frame: string }
-  /** The ground: of a frame, or of the element in view where there are no frames. */
-  | { kind: 'ground'; frame: string | null }
-  /** Nothing: between the frames of Snippets. */
-  | { kind: 'none' };
+  | { kind: 'pile' }
+  /** The ground, everywhere else. */
+  | { kind: 'ground' };
 
 const inside = (p: Point, at: Point, w: number, h: number) =>
   p.x >= at.x && p.x <= at.x + w && p.y >= at.y && p.y <= at.y + h;
 
 /**
  * What is under a point: the pile over what is placed, what is placed the
- * last drawn first, then a frame's head or ground, then the ground where
- * there are no frames. What is left out (what is being dragged) is passed over.
+ * last drawn first, else the ground. What is left out (what is being
+ * dragged) is passed over.
  */
 export function hitAt(
   laid: Laid,
   point: Point,
   leftOut: (id: string) => boolean = () => false,
 ): Hit {
-  for (let i = laid.piles.length - 1; i >= 0; i--) {
-    const p = laid.piles[i];
-    if (inside(point, p.at, p.width, p.height)) return { kind: 'pile', frame: p.frame };
-  }
+  const p = laid.pile;
+  if (p && inside(point, p.at, p.width, p.height)) return { kind: 'pile' };
   for (let i = laid.things.length - 1; i >= 0; i--) {
     const t = laid.things[i];
     if (leftOut(t.id)) continue;
-    if (inside(point, t.at, t.width, t.height))
-      return { kind: 'thing', id: t.id, frame: t.frame, stack: t.stack };
+    if (inside(point, t.at, t.width, t.height)) return { kind: 'thing', id: t.id, stack: t.stack };
   }
-  const frame = frameAt(laid.frames, point);
-  if (frame)
-    return point.y <= frame.at.y + FRAME_HEAD
-      ? { kind: 'head', frame: frame.id }
-      : { kind: 'ground', frame: frame.id };
-  return laid.frames.length ? { kind: 'none' } : { kind: 'ground', frame: null };
-}
-
-/** The frame a point is in, the last drawn first. */
-export function frameAt(frames: readonly LaidFrame[], point: Point): LaidFrame | null {
-  for (let i = frames.length - 1; i >= 0; i--) {
-    const f = frames[i];
-    if (inside(point, f.at, f.width, f.height)) return f;
-  }
-  return null;
+  return { kind: 'ground' };
 }
 
 /** A stack or the pile as the place between its lines wants it: where it lies, how high, how many lines. */

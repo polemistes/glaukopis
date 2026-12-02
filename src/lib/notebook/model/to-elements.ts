@@ -138,14 +138,12 @@ export function intoElements(nb: Notebook, p: Project, name: string) {
     boxes.forEach((box, i) => {
       const n = makeNode(p, box.id, { parent: PROJECT, order: boxKeys[i], title: box.name });
       writeUnder(box.id, boxOrder(nb, box.id));
-      // Where what lies loose in the box lies on its surface.
-      const surface: Record<string, { x: number; y: number }> = {};
-      for (const s of nb.list)
-        if (s.box === box.id && s.in === null && s.at) surface[s.id] = { ...s.at };
-      for (const s of nb.stacks.values())
-        if (s.box === box.id && s.in === null && s.at) surface[s.id] = { ...s.at };
-      if (Object.keys(surface).length) n.set('surface', surface);
     });
+    // Where what lay loose in a box lies on the one surface of Snippets.
+    const surface: Record<string, { x: number; y: number }> = {};
+    for (const s of [...nb.list, ...nb.stacks.values()])
+      if (s.in === null && s.at) surface[s.id] = { ...s.at };
+    if (Object.keys(surface).length) p.yNodes.get(PROJECT)?.set('surface', surface);
 
     // The links between what was made, by their ids.
     for (const [id, link] of nb.yLinks) {

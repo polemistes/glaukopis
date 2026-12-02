@@ -18,3 +18,5 @@ surface-spread-out = Spread out
 surface-make-stack = Stack
 # The pile of what has no place on the surface of a project.
 surface-not-placed = Not placed
+# In the menu of what is a line of a stack: it is loose where the stack is, and lies where it lay.
+surface-take-out = Take out of the stack

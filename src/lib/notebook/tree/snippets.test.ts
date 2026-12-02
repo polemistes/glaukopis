@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { APART, CARD_WIDTH } from '$lib/surface/layout';
 import { FIRST_BOX } from '../model/boxes';
 import { Notebook } from '../model/notebook.svelte';
 import { intoElements } from '../model/to-elements';
@@ -121,7 +122,7 @@ describe('the tree of Snippets', () => {
     expect(tree.links).toHaveLength(1);
   });
 
-  it('makes a stack where the first lay, and takes it apart one under another there', () => {
+  it('makes a stack where the first lay, and takes it apart in lines from there', () => {
     const tree = fresh();
     const a = tree.addTextSnippet({ name: 'A', at: { x: 100, y: 200 } });
     const b = tree.addTextSnippet({ name: 'B' });
@@ -131,8 +132,7 @@ describe('the tree of Snippets', () => {
     tree.takeApart(stack);
     expect(tree.stacks.has(stack)).toBe(false);
     expect(tree.snippet(a)).toMatchObject({ in: null, at: { x: 100, y: 200 } });
-    expect(tree.snippet(b)?.at?.x).toBe(100);
-    expect(tree.snippet(b)!.at!.y).toBeGreaterThan(200);
+    expect(tree.snippet(b)?.at).toEqual({ x: 100 + CARD_WIDTH + APART, y: 200 });
     tree.undo();
     expect(tree.stacks.get(stack)?.snippets).toEqual([a, b]);
   });

@@ -2,8 +2,8 @@
  * The menu of the right button on what is selected on the page of Snippets,
  * in the list, on the surface or in a stack opened alone, and of a stack's
  * head (`docs/plans/snippets-and-stacks.md`, stage 2): Open; Stack, where
- * two or more are selected or one stack; Take apart, on a stack; Join, for
- * snippets and no stack; Rename a stack; Make a reference, of the sources of
+ * two or more are selected or one stack; Take apart, on a stack; Take out of
+ * the stack, where what is selected is in one; Join, for snippets and no stack; Rename a stack; Make a reference, of the sources of
  * one snippet; the tools of pictures, as on any element (`pictures/items.ts`); Move to a box; Delete. What each does is the page's (`Actions`); which are offered, and
  * the order a surface is read in for a stack made there, are here.
  */
@@ -34,6 +34,8 @@ export interface Actions {
   stack: (ids: string[]) => void;
   takeApart: (id: string) => void;
   join: (ids: string[]) => void;
+  /** Take what is in a stack out of it, loose in the stack's folder. */
+  takeOut: (ids: string[]) => void;
   rename: (id: string) => void;
   moveTo: (ids: string[], box: string) => void;
   remove: (ids: string[]) => void;
@@ -56,7 +58,7 @@ export function oneStack(notebook: SnippetTree, ids: readonly string[]): string 
   return ids.length === 1 && notebook.stacks.has(ids[0]) ? ids[0] : null;
 }
 
-/** What is on the one surface of Snippets in the order it is read (`surface/order.ts`), its folders as frames. */
+/** What is on the one surface of Snippets in the order it is read (`surface/order.ts`). */
 export function surfaceReadOrder(notebook: SnippetTree): string[] {
   return surfaceOrderOf(notebook.project, PROJECT, true);
 }
@@ -94,6 +96,13 @@ export function selectedMenu(notebook: SnippetTree, ids: string[], act: Actions)
       },
       { label: t('common-rename'), icon: Pencil, action: () => act.rename(stack) },
     );
+  const inStack = ids.filter((id) => (notebook.snippet(id) ?? notebook.stacks.get(id))?.in);
+  if (inStack.length)
+    items.push({
+      label: t('notebook-take-out'),
+      icon: Ungroup,
+      action: () => act.takeOut(inStack),
+    });
   if (canJoin(notebook, ids))
     items.push({
       label: t('notebook-join'),

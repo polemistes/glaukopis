@@ -192,6 +192,7 @@ notebook-surface-new-note-here = New snippet here
 # The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
 notebook-make-stack = Stack
 notebook-take-apart = Take apart
+notebook-take-out = Take out of the stack
 notebook-stack-fold = Fold
 notebook-stack-unfold = Unfold
 notebook-stack-menu = Menu

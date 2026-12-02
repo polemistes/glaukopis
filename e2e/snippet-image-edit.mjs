@@ -103,14 +103,13 @@ const read = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? nul
 const toasts = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`);
 
-/** Drags an element to a point inside the frame of the first folder on the surface, low and to the right, where nothing lies. */
-async function dragIntoFrame(app, selector) {
+/** Drags an element to a point of the surface low and to the right, where nothing lies. */
+async function dragOntoGround(app, selector) {
   const el = await app.exec(`return document.querySelector(arguments[0])`, selector);
   const to = await app.exec(
-    `const f = document.querySelector('[data-surface] [data-frame]').getBoundingClientRect();
-     const s = document.querySelector('[data-surface]').getBoundingClientRect();
+    `const s = document.querySelector('[data-surface]').getBoundingClientRect();
      const e = arguments[0].getBoundingClientRect();
-     const x = Math.min(f.right, s.right) - 90, y = Math.min(f.bottom, s.bottom) - 60;
+     const x = s.right - 160, y = s.bottom - 110;
      return { dx: Math.round(x - (e.left + e.width / 2)), dy: Math.round(y - (e.top + e.height / 2)) };`,
     el,
   );
@@ -211,7 +210,7 @@ try {
   await sleep(600);
   await app.click('[data-surface] .controls button[aria-label="Show it all"]');
   await sleep(600);
-  await dragIntoFrame(app, `[data-surface] [data-stack-line="${snippet.id}"]`);
+  await dragOntoGround(app, `[data-surface] [data-stack-line="${snippet.id}"]`);
   await app.waitFor(`[data-surface] [data-card="${snippet.id}"]`, 5000);
   await app.rightClick(await app.find(`[data-surface] [data-card="${snippet.id}"]`));
   await menuItems(app);

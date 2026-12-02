@@ -17,6 +17,7 @@
 
 import type { FileView } from '$lib/api/files';
 import { fileEnding } from '$lib/util/file-name';
+import { lyingOn } from '$lib/project/model/changing/surface';
 import type { ThingPlace } from '$lib/project/model/changing/things';
 import type { Project } from '$lib/project/model/project.svelte';
 import { placeBeside, sizeOfThing } from '$lib/surface/layout';
@@ -93,19 +94,18 @@ export function replaceByHalves(
   const thing = thingOf(project, id);
   if (!thing?.picture) return null;
   const [one, two] = halfNames(thing.name || thing.picture.name);
-  const parent = project.node(id)?.parent ?? null;
-  const at = parent ? project.node(parent)?.surface[id] : undefined;
+  const lying = lyingOn(project, id);
   const width = project.node(id)?.card.width ?? null;
   project.checkpoint();
   const made = project.transact(() => {
     const first = addHalf(project, thing, halves[0], one, { after: id });
-    if (parent && at) project.placeOnSurface(parent, { [first]: at });
+    for (const { on, at } of lying) project.placeOnSurface(on, { [first]: at });
     if (width) project.yNodes.get(first)?.set('card', { width });
     const second = addHalf(project, thing, halves[1], two, { after: first });
-    if (parent && at) {
+    for (const { on, at } of lying) {
       const of = { ...at, ...sizeOfThing(false, 0, project.node(first)?.card) };
-      const taken = placedBoxes(project, parent).filter((b) => b.x !== at.x || b.y !== at.y);
-      project.placeOnSurface(parent, {
+      const taken = placedBoxes(project, on).filter((b) => b.x !== at.x || b.y !== at.y);
+      project.placeOnSurface(on, {
         [second]: placeBeside(of, sizeOfThing(false, 0, null), taken),
       });
     }

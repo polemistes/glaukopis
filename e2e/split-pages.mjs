@@ -352,8 +352,8 @@ try {
   await app.waitFor('[data-surface]', 5000);
   await app.click('[data-projects-pane] [data-snippets-row]');
   await sleep(600);
-  // The folder's menu, on the head of its frame, has no Split the pages… either.
-  await app.rightClick(await app.find('[data-surface] [data-frame-head]'));
+  // The folder's menu, in the list at the left, has no Split the pages… either.
+  await app.rightClick(await app.find('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]'));
   const ofFolder = await menuItems(app);
   check('nor the menu of a folder', !ofFolder.includes('Split the pages…'), ofFolder.join(' | '));
   await app.keys(['Escape']);

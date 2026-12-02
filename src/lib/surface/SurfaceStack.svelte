@@ -1,12 +1,14 @@
 <script lang="ts">
   /**
    * A stack on a surface (`docs/plans/the-surface-anew-with-stacks-and-folders.md`,
-   * part 2): an element with elements under it, one thing of a card's size
-   * with a look of its own: a head with its name and how many it holds at
+   * part 2, and `docs/plans/the-surface-without-frames.md`): an element with
+   * elements under it, one thing of a card's size with a look of its own: a
+   * head with its name, where it is kept under it, and how many it holds at
    * every depth, the edges of a pile drawn behind it, and under the head one
    * line for each thing in it, in the order of the tree (a small picture
    * where it is one, its name or its first words; a stack in it a line with
-   * its count). The lines scroll inside, drawn by `FixedRows`, which draws only
+   * its count), also for what of it lies on the surface itself, which is
+   * marked. The lines scroll inside, drawn by `FixedRows`, which draws only
    * those in view: a stack of a thousand costs what one of ten does. The
    * wheel scrolls it only where it is chosen; the bar at its edge is always
    * dragged.
@@ -15,6 +17,7 @@
    * surface's own name for it and *Spread out* in its head, and nothing to
    * open, size or link.
    */
+  import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Layers from '@lucide/svelte/icons/layers';
   import { languages, t } from '$lib/i18n';
@@ -30,6 +33,12 @@
     /** The element it is; none for the pile. */
     id: string | null;
     name: string;
+    /** Where it is kept, in its head under its name; none for nothing. */
+    kept?: string | null;
+    /** Drawn faint: it is not kept in the folder chosen. */
+    faint?: boolean;
+    /** What lies on the surface itself, whose lines are marked. */
+    lyingOut?: { has(id: string): boolean };
     /** How many it holds, at every depth. */
     count: number;
     holds: readonly string[];
@@ -79,6 +88,9 @@
     project,
     id,
     name,
+    kept = null,
+    faint = false,
+    lyingOut,
     count,
     holds,
     at,
@@ -156,6 +168,7 @@
   class:left
   class:ghost
   class:lit
+  class:faint
   role="option"
   aria-selected={selected}
   aria-label={name}
@@ -182,7 +195,10 @@
     }}
   >
     {#if !pile}<Layers size={14} />{/if}
-    <span class="name">{name}</span>
+    <span class="said">
+      <span class="name">{name}</span>
+      {#if kept}<span class="kept" data-kept>{kept}</span>{/if}
+    </span>
     <span class="count" data-stack-count>{number(count)}</span>
     {#if pile && onspread}
       <button
@@ -232,10 +248,12 @@
           class="line"
           class:chosen={chosen?.has(lineId)}
           class:faint={dragging?.has(lineId)}
+          class:out={lyingOut?.has(lineId)}
           role="option"
           aria-selected={chosen?.has(lineId) ?? false}
           data-stack-line={lineId}
           data-line-index={index}
+          data-lies-out={lyingOut?.has(lineId) ? '' : undefined}
           onpointerdown={(e) => {
             if (!ghost) onlinepress?.(e, lineId);
           }}
@@ -260,6 +278,7 @@
             >{line.words || (line.stack && nameless) || t('project-untitled')}</span
           >
           {#if line.stack}<span class="count">{number(line.count)}</span>{/if}
+          {#if lyingOut?.has(lineId)}<ArrowUpRight size={13} aria-hidden="true" />{/if}
         </div>
       {/snippet}
     </FixedRows>
@@ -340,6 +359,9 @@
   .stack.left {
     opacity: 0.35;
   }
+  .stack.faint {
+    opacity: 0.4;
+  }
   .stack.ghost {
     z-index: 8;
     opacity: 0.85;
@@ -356,14 +378,26 @@
     border-bottom: 1px solid var(--line);
     color: var(--ink-2);
   }
-  .name {
+  .said {
     flex: 1;
     min-width: 0;
-    font-weight: 600;
-    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .name,
+  .kept {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .kept {
+    font-size: 11px;
+    color: var(--ink-3);
   }
   .count {
     flex: none;
@@ -422,6 +456,10 @@
   }
   .line.faint {
     opacity: 0.35;
+  }
+  /* Its snippet lies on the surface itself. */
+  .line.out {
+    color: var(--ink-3);
   }
   .small {
     flex: none;

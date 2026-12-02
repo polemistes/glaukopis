@@ -1,17 +1,20 @@
 <script lang="ts">
   /**
-   * The surface of an element (`docs/plans/the-surface-anew-with-stacks-and-folders.md`,
-   * parts 2 and 3; records 0143 and 0147 before it), the fourth view of a
-   * side beside the diagram, the text and the timeline, and the one surface
-   * of Snippets, whose folders are frames on it (`frames`). Cards, stacks and
-   * the pile of what is not placed (`layout.ts`), on a ground panned and
+   * The surface of an element (`docs/plans/the-surface-without-frames.md`,
+   * part 2; records 0143, 0147 and 0173 before it), the fourth view of a side
+   * beside the diagram, the text and the timeline, and the one surface of
+   * Snippets, whose folders are never drawn (`folders`): what is kept in the
+   * folder chosen is drawn as it is, the rest faint (`faint`). Cards, stacks
+   * and the pile of what is not placed (`layout.ts`), each card saying where
+   * it is kept (`keptAs`), on a ground panned and
    * zoomed as the diagram is (`ui/pan-zoom.svelte.ts`). Nothing moves by
    * itself; nothing is measured; only what the view shows, and a little round
    * it, is drawn.
    *
    * A drag shows what it will do before it is let go (`dropping.ts`): an
    * outline on ground, a line in a stack, a card lit as the stack it will
-   * make, the pile lit. What is dragged follows the pointer as a copy of
+   * make, the pile lit; a drop on ground changes nothing of where a thing is
+   * kept. What is dragged follows the pointer as a copy of
    * itself and stays, faint, where it was, so that nothing else moves. Every
    * drop is one step of undo (`changing/surface.ts`). A card or a stack is
    * sized at its edges when chosen; the one chosen alone has the handle that
@@ -20,6 +23,7 @@
    */
   import Layers from '@lucide/svelte/icons/layers';
   import Plus from '@lucide/svelte/icons/plus';
+  import Ungroup from '@lucide/svelte/icons/ungroup';
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
   import AssociationCurves from '$lib/project/diagram/AssociationCurves.svelte';
@@ -29,7 +33,14 @@
   import { isAncestor } from '$lib/project/model/tree';
   import { keysFor } from '$lib/shell/keys.svelte';
   import { centred, type Bounds, type Camera } from '$lib/ui/camera';
-  import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
+  import {
+    dropTarget,
+    outsideDrop,
+    outsideLeave,
+    outsideOver,
+    type DragPayload,
+    type DropEvent,
+  } from '$lib/ui/drag.svelte';
   import { openContextMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { followPointer, PanZoom } from '$lib/ui/pan-zoom.svelte';
   import { notify } from '$lib/ui/toast.svelte';
@@ -41,40 +52,33 @@
     boundsOf,
     cardBox,
     cardsInView,
-    frameAt,
     nearest,
     nearestTo,
-    shownArea,
     stacked,
     touching,
     type CardBox,
-    type CardEdge,
   } from './geometry';
   import { surfaceKey } from './keys';
-  import {
-    inMeasureOf,
-    keptInFrame,
-    laySurface,
-    PILE,
-    readOrder,
-    sizeOfThing,
-    type Laid,
-    type Point,
-  } from './layout';
+  import { laySurface, PILE, readOrder, sizeOfThing, type Laid, type Point } from './layout';
   import { linksDrawn } from './links';
   import { SurfaceLinking } from './linking.svelte';
   import { SurfaceMoving } from './moving.svelte';
   import { sourceOf } from './order';
   import SurfaceCard from './SurfaceCard.svelte';
-  import SurfaceFrame from './SurfaceFrame.svelte';
   import SurfaceStack from './SurfaceStack.svelte';
 
   interface Props {
     project: Project;
     /** The element whose surface it is. */
     at: string;
-    /** What stands under it are folders, each a frame (Snippets' top). */
-    frames?: boolean;
+    /** What stands under it are folders, never drawn (Snippets' top). */
+    folders?: boolean;
+    /** Where there are folders, the one the pile is of; none for all. */
+    pileOf?: string | null;
+    /** The line at the foot of a card that says where it is kept; where it is not given, the name of the stack it is a line of. */
+    keptAs?: (id: string) => string | null;
+    /** Whether a card or a stack is drawn faint. */
+    faint?: (id: string) => boolean;
     camera?: Camera | null;
     oncamera?: (camera: Camera) => void;
     /** Enters an element with elements under it: a side shows its surface; Snippets opens a stack alone. */
@@ -85,57 +89,51 @@
     selection?: string[];
     /** The menu of the right button on what is chosen; where it is not given, the element's menu. */
     onmenu?: (event: MouseEvent, ids: string[]) => void;
-    /** The menu of a frame's head: the folder's. */
-    onframemenu?: (event: MouseEvent, id: string) => void;
     /** Delete with something chosen; where it is not given, the elements are deleted as in the diagram. */
     ondelete?: (ids: string[]) => void;
-    /** Files dropped at a point of an element's ground (the one in view, or a folder): made elements under it, their ids given back. */
-    onfiles?: (paths: string[], at: Point, on: string) => Promise<string[]>;
-    /** A new element at a point of an element's ground, in its measure, from the menu of the ground. */
-    onnew?: (at: Point, on: string) => void;
+    /** Files dropped at a point: made elements, their ids given back, which lie where they were let go. */
+    onfiles?: (paths: string[], at: Point) => Promise<string[]>;
+    /** A new element at a point, from the menu of the ground. */
+    onnew?: (at: Point) => void;
     /** What the ground's menu calls a new element. */
     newLabel?: string;
     /** What a stack without a name is called. */
     nameless?: string;
     /** What the pile of what is not placed is called. */
     pileName?: string;
-    /** What a frame is called: the folder's name as whoever shows the surface says it. */
-    frameName?: (id: string) => string;
     /** Gathers what is chosen, in the order given, and chooses what it made; where it is not given, under a new element without a name. */
     ongather?: (ids: string[]) => void;
     /** Joins what is chosen, in the order given; where it is not given, as elements are joined (`joinChosen`). */
     onjoin?: (ids: string[]) => void;
     /** Elements dragged here from elsewhere in the page, as this tree's own: their ids, or none. */
     dragged?: (payload: DragPayload) => string[] | null;
-    /** The folder that receives, whose frame is marked. */
-    marked?: string | null;
-    /** The folder last brought into view from the list, whose frame is lit. */
-    shownFrame?: string | null;
+    /** What is dragged off the surface is to the rest of the page, as a drag of its own: none where it goes nowhere. */
+    carried?: (ids: string[]) => DragPayload | null;
   }
 
   let {
     project,
     at,
-    frames = false,
+    folders = false,
+    pileOf = null,
+    keptAs,
+    faint,
     camera = null,
     oncamera,
     onenter,
     onopen,
     selection = $bindable([]),
     onmenu,
-    onframemenu,
     ondelete,
     onfiles,
     onnew,
     newLabel,
     nameless,
     pileName,
-    frameName,
     ongather,
     onjoin,
     dragged,
-    marked = null,
-    shownFrame = null,
+    carried,
   }: Props = $props();
 
   let viewport = $state<HTMLDivElement>();
@@ -151,46 +149,49 @@
 
   // ---- what lies where ----
 
-  /** The pile, frames, cards and stacks moved and sized by their heads and edges. */
+  /** The pile, cards and stacks moved and sized by their heads and edges. */
   const moves: SurfaceMoving = new SurfaceMoving({
     project: () => project,
     at: () => at,
     laid: () => laid,
     scale: () => pan.view.k,
+    footed: (id) => !!keptLine(id),
     focus,
   });
-  /** How far each stack's lines are scrolled, and the piles' by their keys. */
+  /** How far each stack's lines are scrolled, and the pile's under `PILE`. */
   const scrolls = new Map<string, number>();
 
   const tree = $derived(project.tree());
   const under = (id: string) => tree.children.get(id) ?? [];
   const laid: Laid = $derived.by((): Laid => {
-    const source = sourceOf(project, at, frames);
-    const m = moves.moving;
+    const source = sourceOf(project, at, folders, pileOf);
+    const p = moves.pile;
     const s = moves.sizing;
     return laySurface({
       ...source,
-      placed: (on, id) => (m?.on === on && m.places[id]) || source.placed(on, id),
+      places: p ? { ...source.places, [PILE]: p } : source.places,
       sizeOf: (id) => (s?.id === id ? s : source.sizeOf?.(id)),
     });
   });
   /** What is on the surface in the order it is read. */
   const order = $derived(readOrder(laid, under));
   const selected = $derived(new Set(selection));
-  const pileKey = (frame: string | null) => `${PILE}${frame ?? ''}`;
-  /** The pile each waiting element is in, by its key. */
-  const waitsIn = $derived(
-    new Map(laid.piles.flatMap((p) => p.holds.map((id) => [id, pileKey(p.frame)] as const))),
-  );
+  /** What lies on the ground, by id, with the stack it is a line of. */
+  const lying = $derived(new Map(laid.things.map((x) => [x.id, x.within] as const)));
+  const waiting = $derived(new Set(laid.pile?.holds));
+  /** The line at the foot of a card or a stack that says where it is kept. */
+  function keptLine(id: string): string | null {
+    if (keptAs) return keptAs(id);
+    const within = lying.get(id) ?? tree.parent.get(id);
+    return within && within !== at ? stackName(within) : null;
+  }
 
-  /** The box of each card, stack and pile, by its middle and its size. */
+  /** The box of each card, stack and the pile, by its middle and its size. */
   const boxes = $derived.by(() => {
     const out = new Map<string, CardBox>();
     for (const x of laid.things) out.set(x.id, cardBox(x.id, x.at, x.width, x.height));
-    for (const p of laid.piles) {
-      const key = pileKey(p.frame);
-      out.set(key, cardBox(key, p.at, p.width, p.height));
-    }
+    const p = laid.pile;
+    if (p) out.set(PILE, cardBox(PILE, p.at, p.width, p.height));
     return out;
   });
   const thingBoxes = $derived(laid.things.map((x) => boxes.get(x.id)!));
@@ -199,17 +200,6 @@
   const drawn = $derived.by(() => {
     if (!pan.width) return new Set<string>();
     return new Set(cardsInView([...boxes.values()], pan.view, pan.width, pan.height));
-  });
-  const framesDrawn = $derived.by(() => {
-    if (!pan.width) return [];
-    const area = shownArea(pan.view, pan.width, pan.height);
-    return laid.frames.filter(
-      (f) =>
-        f.at.x <= area.right &&
-        f.at.x + f.width >= area.left &&
-        f.at.y <= area.bottom &&
-        f.at.y + f.height >= area.top,
-    );
   });
 
   // ---- what is being dragged ----
@@ -234,12 +224,11 @@
 
   // ---- associations, from card to card ----
 
-  /** What an end that is not drawn itself is drawn at: the stack it lies in, or the pile it waits in. */
+  /** What an end that is not drawn itself is drawn at: the nearest stack over it that lies on the ground, or the pile it waits in. */
   function drawnAs(id: string): string | null {
     for (let x: string | undefined = id; x && x !== at; x = tree.parent.get(x) ?? undefined) {
       if (boxes.has(x)) return x;
-      const pile = waitsIn.get(x);
-      if (pile) return pile;
+      if (waiting.has(x)) return PILE;
     }
     return null;
   }
@@ -262,22 +251,8 @@
 
   // ---- the view ----
 
-  function allBounds(): Bounds {
-    const framed = laid.frames.map((f) => cardBox(f.id, f.at, f.width, f.height));
-    return boundsOf([...boxes.values(), ...framed]) ?? { left: 0, top: 0, right: 0, bottom: 0 };
-  }
   function fit() {
-    pan.fit(allBounds());
-  }
-  /** Brings a frame into view, fitted. */
-  export function showFrame(id: string) {
-    const f = laid.frames.find((x) => x.id === id);
-    if (f)
-      pan.fit({ left: f.at.x, top: f.at.y, right: f.at.x + f.width, bottom: f.at.y + f.height });
-  }
-  /** Shows all there is. */
-  export function showAll() {
-    fit();
+    pan.fit(boundsOf([...boxes.values()]) ?? { left: 0, top: 0, right: 0, bottom: 0 });
   }
   // Shown whole the first time, where no camera was kept.
   let fitted = false;
@@ -331,9 +306,9 @@
 
   // ---- dragging ----
 
-  /** Something to be dragged, as it lies now: where it was placed, or nowhere where it is a line. */
-  function toDragged(id: string): Dragged {
-    const thing = laid.things.find((x) => x.id === id);
+  /** Something to be dragged, as it lies now: where it was placed, or from the pointer where it has no place or is dragged by its line. */
+  function toDragged(id: string, byLine = false): Dragged {
+    const thing = byLine ? undefined : laid.things.find((x) => x.id === id);
     if (thing)
       return { id, at: thing.at, width: thing.width, height: thing.height, stack: thing.stack };
     const holds = under(id);
@@ -346,7 +321,6 @@
     const carried = new Set(dragged.map((d) => d.id));
     return dropAt({
       laid,
-      at,
       point,
       dragged,
       by,
@@ -363,20 +337,20 @@
     if (drop.kind === 'gather') {
       if (ongather) ongather(drop.ids);
       else {
-        const made = project.gatherOnSurface(at, drop.ids);
+        const made = project.gatherOnSurface(at, drop.ids, folders);
         if (made) select([made]);
       }
       return;
     }
-    project.moveOnSurface(at, drop.ids, drop.target);
+    project.moveOnSurface(at, drop.ids, drop.target, folders);
   }
 
   /**
    * A press on a card, a stack or a line of one: it is chosen, and dragged
-   * with what else is chosen, a stack with all it holds. A press that does
-   * not move chooses it alone.
+   * with what else is chosen, a stack with all it holds; by its line, from
+   * the pointer. A press that does not move chooses it alone.
    */
-  function press(event: PointerEvent, id: string) {
+  function press(event: PointerEvent, id: string, byLine = false) {
     if (event.button !== 0) return;
     event.stopPropagation();
     focus();
@@ -391,18 +365,34 @@
       order,
       (x) => tree.parent.get(x) ?? undefined,
     );
-    const list = ids.map(toDragged);
+    const list = ids.map((x) => toDragged(x, byLine && x === id));
     const k = pan.view.k;
+    // Off the surface, it is the page's drag: onto a folder's row, say.
+    const payload = carried?.(ids) ?? null;
+    let off: { x: number; y: number } | null = null;
     followPointer(
       event,
       (e, dx, dy) => {
         const by = { x: dx / k, y: dy / k };
         const point = pan.toWorld(e.clientX, e.clientY);
-        drag = { dragged: list, by, point, result: resultAt(list, by, point) };
+        const r = viewport?.getBoundingClientRect();
+        const out =
+          !!payload &&
+          !!r &&
+          (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+        if (out) outsideOver(payload, e.clientX, e.clientY);
+        else if (off) outsideLeave();
+        off = out ? { x: e.clientX, y: e.clientY } : null;
+        drag = { dragged: list, by, point, result: out ? null : resultAt(list, by, point) };
       },
       (didMove) => {
         const was = drag;
         drag = null;
+        if (off && payload) {
+          outsideDrop(payload, off.x, off.y);
+          off = null;
+          return;
+        }
         if (!didMove) {
           if (plain) select([id]);
           return;
@@ -423,22 +413,27 @@
       onmenu(event, ids);
       return;
     }
-    openContextMenu(
-      event,
-      elementMenu(project, ids, {
+    // What is a line of a stack is taken out of it here.
+    const inStack = ids.filter((x) => tree.parent.get(x) !== at);
+    const out: MenuItem[] = inStack.length
+      ? [
+          {
+            label: t('surface-take-out'),
+            icon: Ungroup,
+            action: () => project.takeOutOfStack(at, inStack),
+          },
+          { kind: 'separator' },
+        ]
+      : [];
+    openContextMenu(event, [
+      ...out,
+      ...elementMenu(project, ids, {
         at,
         enter: onenter,
         select,
         joinOrder: (chosen) => order.filter((o) => chosen.includes(o)),
       }),
-    );
-  }
-
-  /** The element whose ground a point is on: a folder's frame, or the one in view; none between frames. */
-  function groundAt(point: Point): { on: string; frame: string | null } | null {
-    if (!frames) return { on: at, frame: null };
-    const f = frameAt(laid.frames, point);
-    return f ? { on: f.id, frame: f.id } : null;
+    ]);
   }
 
   function oncontextmenu(event: MouseEvent) {
@@ -450,31 +445,24 @@
       return;
     }
     if (target.closest('.controls, .link-field')) return;
-    const point = pan.toWorld(event.clientX, event.clientY);
-    const ground = groundAt(point);
-    const items: MenuItem[] = [];
-    if (ground) {
-      const p = ground.frame
-        ? keptInFrame(inMeasureOf(laid, ground.frame, point))
-        : { x: Math.round(point.x), y: Math.round(point.y) };
-      items.push(
-        {
-          label: newLabel ?? t('surface-new-here'),
-          icon: Plus,
-          action: () => (onnew ? onnew(p, ground.on) : newElementAt(p, ground.on)),
-        },
-        { kind: 'separator' },
-      );
-    }
-    items.push({ label: t('surface-show-all'), shortcut: keysFor('diagram-whole'), action: fit });
-    openContextMenu(event, items);
+    const w = pan.toWorld(event.clientX, event.clientY);
+    const p = { x: Math.round(w.x), y: Math.round(w.y) };
+    openContextMenu(event, [
+      {
+        label: newLabel ?? t('surface-new-here'),
+        icon: Plus,
+        action: () => (onnew ? onnew(p) : newElementAt(p)),
+      },
+      { kind: 'separator' },
+      { label: t('surface-show-all'), shortcut: keysFor('diagram-whole'), action: fit },
+    ]);
   }
 
-  /** A new element under one, put at a point of its ground. */
-  function newElementAt(point: Point, on: string) {
+  /** A new element under the one in view, put at a point. */
+  function newElementAt(point: Point) {
     project.checkpoint();
-    const made = project.addChild(on);
-    if (made) project.placeOnSurface(on, { [made]: point });
+    const made = project.addChild(at);
+    if (made) project.placeOnSurface(at, { [made]: point });
     project.checkpoint();
     if (made) select([made]);
   }
@@ -512,13 +500,11 @@
   // ---- what is dropped from elsewhere ----
 
   async function filesDropped(paths: string[], point: Point) {
-    const ground = groundAt(point);
-    if (!onfiles || !ground) return;
-    const p = ground.frame ? keptInFrame(inMeasureOf(laid, ground.frame, point)) : point;
-    const ids = await onfiles(paths, p, ground.on);
+    if (!onfiles) return;
+    const ids = await onfiles(paths, point);
     if (!ids.length) return;
-    const places = stacked(p, ids.length);
-    project.placeOnSurface(ground.on, Object.fromEntries(ids.map((id, i) => [id, places[i]])));
+    const places = stacked(point, ids.length);
+    project.placeOnSurface(at, Object.fromEntries(ids.map((id, i) => [id, places[i]])));
     select(ids);
   }
 
@@ -527,7 +513,11 @@
     const ids = dragged?.(event.payload);
     if (!ids?.length) return null;
     const point = pan.toWorld(event.x, event.y);
-    return resultAt(ids.map(toDragged), { x: 0, y: 0 }, point);
+    return resultAt(
+      ids.map((id) => toDragged(id)),
+      { x: 0, y: 0 },
+      point,
+    );
   }
 
   function ondrop(event: DropEvent) {
@@ -581,7 +571,7 @@
         const b = boxes.get(next);
         if (b) pan.bring(b);
       },
-      all: () => select([...laid.things.map((x) => x.id), ...laid.piles.flatMap((p) => p.holds)]),
+      all: () => select([...laid.things.map((x) => x.id), ...(laid.pile?.holds ?? [])]),
       remove: () => {
         if (links.remove()) return true;
         if (selection.length) {
@@ -648,7 +638,7 @@
   /** Whether a stack takes the wheel: it, or one of its lines, is chosen. */
   const takesWheel = (holds: readonly string[], id: string | null) =>
     (id !== null && selected.has(id)) || holds.some((x) => selected.has(x));
-  const empty = $derived(!laid.things.length && !laid.piles.length && !laid.frames.length);
+  const empty = $derived(!laid.things.length && !laid.pile);
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
@@ -673,21 +663,6 @@
   {oncontextmenu}
 >
   <div class="world" style:transform={pan.transform}>
-    {#each framesDrawn as frame (frame.id)}
-      <SurfaceFrame
-        id={frame.id}
-        name={frameName?.(frame.id) ?? (nameOf(frame.id) || t('project-untitled'))}
-        at={frame.at}
-        width={frame.width}
-        height={frame.height}
-        marked={marked === frame.id}
-        shown={shownFrame === frame.id}
-        onheadpress={(e, id) => moves.frame(e, id)}
-        onmenu={onframemenu}
-        onresize={(e, id, edge) => moves.resize(e, id, edge)}
-      />
-    {/each}
-
     <svg class="lines" aria-hidden="true">
       <AssociationCurves
         associations={curves}
@@ -730,6 +705,9 @@
             at={thing.at}
             width={thing.width}
             height={thing.height}
+            kept={keptLine(thing.id)}
+            faint={faint?.(thing.id) ?? false}
+            lyingOut={lying}
             selected={selected.has(thing.id)}
             wheel={takesWheel(thing.holds, thing.id)}
             chosen={selected}
@@ -738,7 +716,7 @@
             dropLine={shown?.kind === 'line' && shown.stack === thing.id ? shown.index : null}
             handle={handled === thing.id}
             onpress={(e) => press(e, thing.id)}
-            onlinepress={press}
+            onlinepress={(e, id) => press(e, id, true)}
             onlineopen={openLine}
             onopen={() => onenter(thing.id)}
             onmenu={(e) => menu(e, thing.id)}
@@ -755,6 +733,8 @@
             at={thing.at}
             width={thing.width}
             height={thing.height}
+            kept={keptLine(thing.id)}
+            faint={faint?.(thing.id) ?? false}
             selected={selected.has(thing.id)}
             lit={shown?.kind === 'card' && shown.id === thing.id}
             left={draggedIds.has(thing.id)}
@@ -771,32 +751,31 @@
       {/if}
     {/each}
 
-    {#each laid.piles as pile (pileKey(pile.frame))}
-      {#if drawn.has(pileKey(pile.frame))}
-        <SurfaceStack
-          {nameless}
-          {project}
-          id={null}
-          pile
-          name={pileName ?? t('surface-not-placed')}
-          count={pile.holds.length}
-          holds={pile.holds}
-          at={pile.at}
-          width={pile.width}
-          height={pile.height}
-          chosen={selected}
-          wheel={takesWheel(pile.holds, null)}
-          dragging={draggedIds}
-          lit={shown?.kind === 'pile' && shown.frame === pile.frame}
-          onpress={(e) => moves.pile(e, pile.frame)}
-          onlinepress={press}
-          onlineopen={openLine}
-          onlinemenu={menu}
-          onspread={() => project.spreadOutOnSurface(at, frames, pile.frame ?? at)}
-          onscroll={(top) => scrolls.set(pileKey(pile.frame), top)}
-        />
-      {/if}
-    {/each}
+    {#if laid.pile && drawn.has(PILE)}
+      {@const pile = laid.pile}
+      <SurfaceStack
+        {nameless}
+        {project}
+        id={null}
+        pile
+        name={pileName ?? t('surface-not-placed')}
+        count={pile.holds.length}
+        holds={pile.holds}
+        at={pile.at}
+        width={pile.width}
+        height={pile.height}
+        chosen={selected}
+        wheel={takesWheel(pile.holds, null)}
+        dragging={draggedIds}
+        lit={shown?.kind === 'pile'}
+        onpress={(e) => moves.movePile(e)}
+        onlinepress={press}
+        onlineopen={openLine}
+        onlinemenu={menu}
+        onspread={() => project.spreadOutOnSurface(at, folders, pileOf)}
+        onscroll={(top) => scrolls.set(PILE, top)}
+      />
+    {/if}
 
     {#if shown?.kind === 'outline'}
       {#each shown.boxes as box, i (i)}
@@ -818,6 +797,7 @@
           id={g.id}
           ghost
           name={stackName(g.id)}
+          kept={keptLine(g.id)}
           count={under(g.id).length}
           holds={under(g.id)}
           at={g.at}
@@ -825,7 +805,15 @@
           height={g.height}
         />
       {:else}
-        <SurfaceCard {project} id={g.id} ghost at={g.at} width={g.width} height={g.height} />
+        <SurfaceCard
+          {project}
+          id={g.id}
+          ghost
+          kept={keptLine(g.id)}
+          at={g.at}
+          width={g.width}
+          height={g.height}
+        />
       {/if}
     {/each}
   </div>

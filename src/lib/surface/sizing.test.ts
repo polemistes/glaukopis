@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_NAME, PICTURE_INSET } from './layout';
-import { FRAME_LEAST, sizedBy } from './sizing';
+import { CARD_FOOT, CARD_NAME, PICTURE_INSET } from './layout';
+import { sizedBy } from './sizing';
 
 describe('the size of what is dragged by an edge', () => {
   const from = { width: 240, height: 150 };
@@ -19,9 +19,8 @@ describe('the size of what is dragged by an edge', () => {
     expect(high.height).toBe(Math.round(2 * PICTURE_INSET + (high.width - 8) / 2));
   });
 
-  it('makes a frame no smaller than the least', () => {
-    expect(sizedBy({ width: 400, height: 300 }, 'corner', -999, -999, { frame: true })).toEqual(
-      FRAME_LEAST,
-    );
+  it('keeps a picture in its proportions over the line of where it is kept', () => {
+    const footed = sizedBy(from, 'right', 160, 0, { ratio: 2, footed: true });
+    expect(footed).toEqual({ width: 400, height: CARD_FOOT + 2 * PICTURE_INSET + (400 - 8) / 2 });
   });
 });

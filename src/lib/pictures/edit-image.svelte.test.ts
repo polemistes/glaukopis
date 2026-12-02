@@ -50,6 +50,7 @@ const NOTHING_EDIT = {
   saturation: 100,
 };
 const { treeKeptNowhere } = await import('$lib/notebook/tree/snippets.svelte');
+const { PROJECT } = await import('$lib/project/model/types');
 
 const FIRST = 'a'.repeat(64);
 const EDITED = 'b'.repeat(64);
@@ -118,8 +119,7 @@ describe('a picture of Snippets edited', () => {
       { hash: 'd'.repeat(64), name: 'owl (left).png' } as FileView,
     ]);
     expect(made).toHaveLength(2);
-    const parent = nb.project.node(made![0])!.parent!;
-    const surface = nb.project.node(parent)!.surface;
+    const surface = nb.project.node(PROJECT)!.surface;
     expect(surface[made![0]]).toEqual({ x: 40, y: 60 });
     expect(surface[made![1]].y).toBe(60);
     expect(surface[made![1]].x).toBeGreaterThan(40 + 200);

@@ -13,8 +13,10 @@
  * made from what the project reads of the element (`NodeRecord`: its name,
  * when it was collected, tags, looked at, first reading, the size of its
  * card, sources, what is known of it) and from where it stands in the tree.
- * Where a card lies on the surface of a box is the box's surface (record
- * 0143). The changes the page makes are changes of the tree: a snippet put
+ * Where a snippet or a stack lies on the one surface of Snippets is kept with
+ * its top (`surface`, `docs/plans/the-surface-without-frames.md`), whatever
+ * it is kept in: a move to another folder keeps it, a thing put into a
+ * stack lies on the surface no more. The changes the page makes are changes of the tree: a snippet put
  * in a stack is moved under it, a stack taken apart is taken away with what
  * is under it kept in its place, a box deleted gives what it holds to the
  * first. A stack whose last element is taken out has nothing under it, and
@@ -52,8 +54,9 @@ import { aboutOf, sameSource, sourcesIn } from '$lib/project/model/sources';
 import { blocksText, fillTitle } from '$lib/project/model/text';
 import { PROJECT, type LinkRecord } from '$lib/project/model/types';
 import { newId } from '$lib/util/id';
-import { CARD_HEIGHT, laySurface, nextFramePlace } from '$lib/surface/layout';
-import { sourceOf } from '$lib/surface/order';
+import { CARD_HEIGHT, inLines, PER_LINE } from '$lib/surface/layout';
+import { sizeIn } from '$lib/surface/order';
+import { placesOf } from '$lib/project/model/changing/surface';
 import { cleanBoxName, FIRST_BOX } from '../model/boxes';
 import { nameFor, Names } from '../model/names';
 import type {
@@ -384,8 +387,8 @@ export class SnippetTree {
     let structure = false;
     const touched = new Set<string>();
     const texts = new Set<string>();
-    /** The boxes where cards lie otherwise on the surface. */
-    const surfaces = new Set<string>();
+    /** What lies otherwise on the surface than before. */
+    const moved = new Set<string>();
     for (const event of events) {
       if (event.target === this.project.yNodes) {
         structure = true;
@@ -402,14 +405,20 @@ export class SnippetTree {
         const keys = (event as Y.YMapEvent<unknown>).keysChanged;
         if (keys.has('parent') || keys.has('order')) structure = true;
         if (keys.has('body')) texts.add(where.id);
-        if (keys.has('surface')) surfaces.add(where.id);
+        if (keys.has('surface') && where.id === PROJECT) {
+          const was = placesOf(
+            (event as Y.YMapEvent<unknown>).changes.keys.get('surface')?.oldValue,
+          );
+          const now = placesOf(this.project.yNodes.get(PROJECT)?.get('surface'));
+          for (const id of new Set([...Object.keys(was), ...Object.keys(now)]))
+            if (was[id]?.x !== now[id]?.x || was[id]?.y !== now[id]?.y) moved.add(id);
+        }
       } else if (where.part === 'body') texts.add(where.id);
     }
     for (const id of texts) this.#texts.delete(id);
     if (structure) this.#readRecords();
     else {
-      const tree = this.project.tree();
-      for (const box of surfaces) for (const id of tree.children.get(box) ?? []) touched.add(id);
+      for (const id of moved) if (this.project.yNodes.has(id)) touched.add(id);
       this.#readRecords(touched);
     }
     // A file the text of a snippet holds that Snippets does not know of is known from now on.
@@ -558,6 +567,7 @@ export class SnippetTree {
     };
 
     const ids = only ?? new Set([...under.keys(), ...this.snippets.keys(), ...this.stacks.keys()]);
+    const places = p.node(PROJECT)?.surface ?? {};
     let tagsChanged = false;
     for (const id of ids) {
       const at = under.get(id);
@@ -578,7 +588,7 @@ export class SnippetTree {
         this.#texts.delete(id);
         continue;
       }
-      const place = at.in === null ? (p.node(at.box)?.surface[id] ?? null) : null;
+      const place = places[id] ?? null;
       if (children.length) {
         if (beforeSnippet) {
           this.#names.change(beforeSnippet.name, null);
@@ -850,9 +860,9 @@ export class SnippetTree {
       : this.#firstBox();
   }
 
-  /** Where an element lies on the surface of its box; none where it does not lie loose there, or is not placed. */
-  #setPlace(box: string, id: string, at: Point | null) {
-    const n = this.project.yNodes.get(box);
+  /** Where an element lies on the one surface of Snippets; none to take its place away. */
+  #setPlace(id: string, at: Point | null) {
+    const n = this.project.yNodes.get(PROJECT);
     if (!n) return;
     const was = n.get('surface');
     const places = { ...(was && typeof was === 'object' ? (was as Record<string, Point>) : {}) };
@@ -863,17 +873,15 @@ export class SnippetTree {
     else n.delete('surface');
   }
 
-  /** Takes an element off the surface of the box it lay loose in, where it was on it. */
+  /** Takes an element off the surface, where it lay on it. */
   #unplaceFrom(id: string) {
-    const parent = this.#parentNow(id);
-    if (parent && this.#isBox(parent)) this.#setPlace(parent, id, null);
+    this.#setPlace(id, null);
   }
 
-  /** Moves an element under another at a place among what is under it, off the surface it lay on. */
+  /** Moves an element under another at a place among what is under it; where it lies is the caller's. */
   #moveUnder(id: string, parent: string, order: string) {
     const n = this.project.yNodes.get(id);
     if (!n) return;
-    this.#unplaceFrom(id);
     if (n.get('parent') !== parent) n.set('parent', parent);
     n.set('order', order);
     n.delete('pos');
@@ -957,7 +965,7 @@ export class SnippetTree {
       const parent = this.#parentNow(after.id) ?? this.#firstBox();
       const siblings = this.#childrenNow(parent);
       const order = this.#keyAt(siblings, siblings.indexOf(after.id) + 1);
-      return { parent, order, at: after.in === null ? this.beside(after.id) : null };
+      return { parent, order, at: this.beside(after.id) };
     }
     const box = this.#boxOrFirst(options.box);
     return {
@@ -986,7 +994,7 @@ export class SnippetTree {
         title: name,
       });
       this.#facts(n, made, options);
-      if (place.at) this.#setPlace(place.parent, id, place.at);
+      if (place.at) this.#setPlace(id, place.at);
       fill(n.get('body') as Y.XmlFragment, id);
     });
     return id;
@@ -1357,11 +1365,9 @@ export class SnippetTree {
   // Boxes
   // =====================================================================
 
-  /** Makes a box, the last of them, and gives its id; its frame is placed after the others where they were placed. */
+  /** Makes a box, the last of them, and gives its id. */
   addBox(name: string): string {
     const id = newId();
-    // On the surface, to the right of the last frame, where the frames were placed.
-    const place = nextFramePlace(laySurface(sourceOf(this.project, PROJECT, true)));
     this.transact(() => {
       this.#firstBox();
       const boxes = this.#childrenNow(PROJECT);
@@ -1370,7 +1376,6 @@ export class SnippetTree {
         order: this.#keyAt(boxes, boxes.length),
         title: cleanBoxName(name),
       });
-      if (place) this.project.placeOnSurface(PROJECT, { [id]: place });
     });
     return id;
   }
@@ -1398,7 +1403,7 @@ export class SnippetTree {
     });
   }
 
-  /** Deletes a box, not the first: what lies in it goes to the first, and is not put anywhere there. */
+  /** Deletes a box, not the first: what lies in it goes to the first, and lies nowhere on the surface. */
   deleteBox(id: string) {
     if (id === FIRST_BOX || !this.#isBox(id)) return;
     this.transact(() => {
@@ -1413,6 +1418,10 @@ export class SnippetTree {
         n.set('parent', first);
         n.set('order', keys[i]);
       });
+      const tree = this.project.tree();
+      const all = [...moving];
+      for (let i = 0; i < all.length; i++) all.push(...(tree.children.get(all[i]) ?? []));
+      for (const x of all) this.#unplaceFrom(x);
       if (str(this.ySettings.get('receiving')) === id) this.ySettings.delete('receiving');
       // The box alone: what was under it is under the first now, which the tree read before the change does not know.
       deleteNodes(this.project, new Set([id]));
@@ -1429,13 +1438,12 @@ export class SnippetTree {
   }
 
   // =====================================================================
-  // Places on the surface of a box
+  // Places on the surface
   // =====================================================================
 
   /**
-   * Puts cards (snippets and stacks) where they are to lie, all in one step
-   * of undo. One that lies in a stack is out of it from then: it lies loose
-   * in its box, where it is put.
+   * Puts snippets and stacks where they are to lie on the surface, all in
+   * one step of undo; where each is kept is unchanged.
    */
   place(moves: { id: string; at: Point }[]) {
     const changes = moves.filter(
@@ -1443,17 +1451,11 @@ export class SnippetTree {
     );
     if (!changes.length) return;
     this.transact(() => {
-      for (const { id, at } of changes) {
-        const box = this.#boxNow(id);
-        if (!box) continue;
-        if (this.#parentNow(id) !== box)
-          this.#moveUnder(id, box, generateKeyBetween(null, this.#firstOrderUnder(box)));
-        this.#setPlace(box, id, at);
-      }
+      for (const { id, at } of changes) this.#setPlace(id, at);
     });
   }
 
-  /** Takes cards off the surface: they stand in the strip again. */
+  /** Takes snippets and stacks off the surface: what is loose waits in the pile again. */
   unplace(ids: string[]) {
     this.transact(() => {
       for (const id of ids) this.#unplaceFrom(id);
@@ -1605,9 +1607,9 @@ export class SnippetTree {
   /**
    * Makes a stack of the snippets and stacks given, in the order given, and
    * gives its id; none where none of them is there. One that lies under
-   * another of them goes with it. The stack lies where the first lay: on
-   * the surface at its place, or in the stack the first lay in at its
-   * place there, or not placed.
+   * another of them goes with it. The stack is kept where the first was,
+   * and lies where the first lay, which lies on the surface no more, nor do
+   * the others.
    */
   stack(ids: readonly string[], options: { id?: string } = {}): string | null {
     const given = this.#wholes(ids);
@@ -1615,24 +1617,25 @@ export class SnippetTree {
     const first = given[0];
     const parent = this.#parentNow(first);
     if (!parent) return null;
-    const surface = this.project.yNodes.get(parent)?.get('surface') as
-      Record<string, Point> | undefined;
-    const at = this.#isBox(parent) ? pointOf(surface?.[first]) : null;
+    const at = pointOf(placesOf(this.project.yNodes.get(PROJECT)?.get('surface'))[first]);
     const id = options.id || newId();
     return this.#oneStep(() => {
       const n = makeNode(this.project, id, { parent, order: this.#orderOf(first) });
       n.set('made', new Date().toISOString());
       const keys = generateNKeysBetween(null, null, given.length);
-      given.forEach((g, i) => this.#moveUnder(g, id, keys[i]));
-      if (at && this.#isBox(parent)) this.#setPlace(parent, id, at);
+      given.forEach((g, i) => {
+        this.#unplaceFrom(g);
+        this.#moveUnder(g, id, keys[i]);
+      });
+      if (at) this.#setPlace(id, at);
       return id;
     });
   }
 
   /**
    * Puts snippets and stacks into a stack before the one given of those in
-   * it, or with none at the end, in the order given. A stack is never put
-   * into itself or into one under it.
+   * it, or with none at the end, in the order given; they lie on the
+   * surface no more. A stack is never put into itself or into one under it.
    */
   putInStack(ids: readonly string[], stack: string, before: string | null = null) {
     if (!this.#isThing(stack)) return;
@@ -1663,15 +1666,18 @@ export class SnippetTree {
         });
         keys = moving.map((x) => orders[standing.indexOf(x)]);
       }
-      moving.forEach((id, i) => this.#moveUnder(id, stack, keys[i]));
+      moving.forEach((id, i) => {
+        this.#unplaceFrom(id);
+        this.#moveUnder(id, stack, keys[i]);
+      });
     });
   }
 
   /**
    * Takes snippets and stacks out of the stack they lie in, loose in their
    * box: placed one under another in the order given, the first at `at`, or
-   * not placed where `at` is none. Whatever lies loose already is placed at
-   * `at` too, and left where it lies where `at` is none.
+   * left where they lie where `at` is none. Whatever lies loose already is
+   * placed at `at` too.
    */
   takeOut(ids: readonly string[], at: Point | null) {
     const moving = this.#wholes(ids).filter((id) => {
@@ -1686,26 +1692,34 @@ export class SnippetTree {
         if (!box) return;
         if (this.#parentNow(id) !== box)
           this.#moveUnder(id, box, generateKeyBetween(null, this.#firstOrderUnder(box)));
-        this.#setPlace(box, id, places ? places[i] : null);
+        if (places) this.#setPlace(id, places[i]);
       });
     });
   }
 
   /**
-   * Takes a stack apart: what lay directly in it lies where it was, in the
-   * order it was in: in the stack it lay in, at its place there; or on the
-   * surface where it lay, one under another; or not placed. The stack goes,
-   * and the links that ended at it.
+   * Takes a stack apart: what lay directly in it is kept where the stack
+   * was, in the order it was in. What already lay on the surface stays where
+   * it lies; the rest lies in lines from where the stack lay, or nowhere
+   * where it lay nowhere. The stack goes, and the links that ended at it.
    */
   takeApart(stack: string) {
     const was = this.stacks.get(stack);
     if (!was) return;
     const lying = this.#childrenNow(stack);
-    const places = was.in === null && was.at ? this.#laidUnder(was.at, lying) : null;
+    const placed = placesOf(this.project.yNodes.get(PROJECT)?.get('surface'));
+    const rest = lying.filter((id) => !placed[id]);
+    const places = was.at
+      ? inLines(
+          was.at,
+          rest.map((id) => sizeIn(this.project, id)),
+          PER_LINE,
+        )
+      : null;
     this.#oneStep(() => {
       this.#unplaceFrom(stack);
       this.project.remove([stack], { keepChildren: true });
-      if (places) lying.forEach((id, i) => this.#setPlace(was.box, id, places[i]));
+      if (places) rest.forEach((id, i) => this.#setPlace(id, places[i]));
     });
   }
 
@@ -1742,8 +1756,7 @@ export class SnippetTree {
 
   /**
    * Moves snippets and stacks to a box, a stack with all it holds: what lay
-   * in a stack is out of it, and what is moved is not put anywhere in the
-   * box.
+   * in a stack is out of it, and each lies where it lay on the surface.
    */
   moveToBox(ids: readonly string[], box: string) {
     if (!this.#isBox(box) && box !== FIRST_BOX) return;

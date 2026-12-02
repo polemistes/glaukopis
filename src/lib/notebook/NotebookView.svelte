@@ -85,6 +85,8 @@
   import {
     boxInView,
     boxName,
+    folderOf,
+    keptAs,
     inListOrder,
     neighbourOf,
     SnippetSelection,
@@ -103,7 +105,7 @@
   import StackView from './StackView.svelte';
   import StartsDialog from './StartsDialog.svelte';
   import SurfaceView from '$lib/surface/SurfaceView.svelte';
-  import { draggedSnippets } from './dragged';
+  import { draggedSnippets, snippetsDragged } from './dragged';
   import { pageHooks } from './page-hooks';
   import PictureBeside from './PictureBeside.svelte';
   import { snippetImageEdit, type Beside } from '$lib/pictures/edit-image.svelte';
@@ -147,7 +149,7 @@
    */
   let quiet: string | null = null;
 
-  /** The folder in view; none for all snippets. On the surface, it is the one last brought into view. */
+  /** The folder in view; none for all snippets. On the surface, what is kept in it is drawn as it is, the rest faint, and the pile shows what waits in it. */
   const inView = $derived(notebook ? boxInView(pageView.box, notebook.boxes) : null);
   const tagsOn = $derived(notebook ? tagsInView(pageView.tags, notebook.tags) : []);
   /** The stack opened alone, where it is still there; none where none is. */
@@ -314,18 +316,6 @@
   $effect(() => {
     if (!opened || !notebook) return;
     if (!notebook.snippet(opened)) opened = null;
-  });
-
-  /** The one surface of Snippets, which brings a folder's frame into view. */
-  let surface = $state<ReturnType<typeof SurfaceView>>();
-  // A folder pressed in the list at the left: its frame brought into view; Snippets, all of them.
-  let broughtTurn = pageView.asked.turn;
-  $effect(() => {
-    const { box, turn } = pageView.asked;
-    if (turn === broughtTurn || !surface) return;
-    broughtTurn = turn;
-    if (box === null) surface.showAll();
-    else surface.showFrame(box);
   });
 
   /** Shows a box, or all snippets: what is selected outside it is let go. */
@@ -590,23 +580,29 @@
     void tick().then(() => middleList()?.scrollTo(id));
   }
 
-  /** Opens a snippet: in the list, its text; beside the surface, the snippet itself. */
-  /** Files dropped on the surface of a box: snippets of it, one step of undo, which the surface puts where they were let go. */
-  async function filesOnSurface(paths: string[], box: string): Promise<string[]> {
+  /** What a drag off the surface says beside the pointer: the name of the one, or how many. */
+  function carriedLabel(ids: string[]): string {
+    const nb = notebook;
+    if (ids.length !== 1 || !nb) return t('notebook-selected', { count: ids.length });
+    return nb.snippet(ids[0])?.name || nb.stacks.get(ids[0])?.name || t('notebook-stack');
+  }
+
+  /** Files dropped on the surface: snippets of the folder chosen, else of the one that receives, one step of undo, which the surface puts where they were let go. */
+  async function filesOnSurface(paths: string[]): Promise<string[]> {
     const nb = notebook;
     if (!nb) return [];
     nb.checkpoint();
-    const ids = await takeFiles(nb, paths, box);
+    const ids = await takeFiles(nb, paths, nb.boxFor(inView));
     nb.checkpoint();
     return ids;
   }
 
-  /** A new snippet of a box, put at a point of its surface, opened to be written. */
-  function newSnippetAt(box: string, at: { x: number; y: number }) {
+  /** A new snippet of the folder chosen, else of the one that receives, put at a point of the surface, opened to be written. */
+  function newSnippetAt(at: { x: number; y: number }) {
     const nb = notebook;
     if (!nb) return;
     nb.checkpoint();
-    const id = nb.addTextSnippet({ box, at, about: aboutOf('written') });
+    const id = nb.addTextSnippet({ box: nb.boxFor(inView), at, about: aboutOf('written') });
     nb.checkpoint();
     selection.only(id);
     openSnippet(id);
@@ -663,6 +659,7 @@
         stack: (chosenIds) => makeStack(chosenIds, on),
         takeApart,
         join: (chosenIds) => joinSnippets(chosenIds, on),
+        takeOut: (chosenIds) => nb.project.takeOutOfStack(PROJECT, chosenIds, true),
         rename: renameStack,
         moveTo,
         remove,
@@ -973,10 +970,12 @@
             {/key}
           {:else if mode === 'surface'}
             <SurfaceView
-              bind:this={surface}
               project={notebook.project}
               at={PROJECT}
-              frames
+              folders
+              pileOf={inView}
+              keptAs={(id) => keptAs(notebook, id)}
+              faint={(id) => inView !== null && folderOf(notebook, id) !== inView}
               bind:selection={selection.ids}
               camera={pageView.camera}
               oncamera={(camera) => pageView.setCamera(camera)}
@@ -984,21 +983,15 @@
               onopen={openSnippet}
               ondelete={remove}
               onmenu={(event, ids) => context(event, ids, 'surface')}
-              onframemenu={(event, id) => openContextMenu(event, pageView.folderMenu(id))}
-              onfiles={(paths, _at, on) => filesOnSurface(paths, on)}
-              onnew={(at, on) => newSnippetAt(on, at)}
+              onfiles={(paths) => filesOnSurface(paths)}
+              onnew={(at) => newSnippetAt(at)}
               newLabel={t('notebook-surface-new-note-here')}
               nameless={t('notebook-stack')}
               pileName={t('notebook-pile')}
-              frameName={(id) => {
-                const b = notebook.boxes.find((x) => x.id === id);
-                return b ? boxName(b) : '';
-              }}
               ongather={(ids) => makeStack(ids, 'surface', true)}
               onjoin={(ids) => joinSnippets(ids, 'surface')}
               dragged={(payload) => draggedSnippets(payload)}
-              marked={notebook.receiving}
-              shownFrame={inView}
+              carried={(ids) => snippetsDragged(ids, carriedLabel(ids))}
             />
           {:else if rows.length}
             <SnippetList

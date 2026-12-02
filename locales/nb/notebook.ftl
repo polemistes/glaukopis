@@ -179,6 +179,7 @@ notebook-surface-new-note-here = Ny snutt her
 
 notebook-make-stack = Lag bunke
 notebook-take-apart = Løs opp
+notebook-take-out = Ta ut av bunken
 notebook-stack-fold = Fold sammen
 notebook-stack-unfold = Fold ut
 notebook-stack-menu = Meny

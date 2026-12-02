@@ -29,6 +29,7 @@ import { isGroup, nameOf, thingOf, type Thing } from './elements';
 import { addHalf, halfNames } from './splitting';
 import { placeBeside, sizeOfThing } from '$lib/surface/layout';
 import { placedBoxes } from '$lib/surface/order';
+import { lyingOn } from '$lib/project/model/changing/surface';
 
 /** An image of a stack, as the view shows it. */
 export interface SplitCard {
@@ -227,16 +228,13 @@ export function stackOfPages(
       }
     }
     // On the surface it lies beside the one it was made from, where that lies there, over nothing placed.
-    const parent = project.node(make.after)?.parent ?? null;
-    const at = parent ? project.node(parent)?.surface[make.after] : undefined;
-    if (parent && at) {
-      const holds = project.tree().children.get(make.after) ?? [];
-      const of = { ...at, ...sizeOfThing(true, holds.length, project.node(make.after)?.card) };
-      const size = sizeOfThing(true, ids.length, null);
-      project.placeOnSurface(parent, {
-        [stack]: placeBeside(of, size, placedBoxes(project, parent)),
+    const holds = project.tree().children.get(make.after) ?? [];
+    const of = sizeOfThing(true, holds.length, project.node(make.after)?.card);
+    const size = sizeOfThing(true, ids.length, null);
+    for (const { on, at } of lyingOn(project, make.after))
+      project.placeOnSurface(on, {
+        [stack]: placeBeside({ ...at, ...of }, size, placedBoxes(project, on, stack)),
       });
-    }
     return { stack, count: ids.length, whole };
   });
   project.checkpoint();

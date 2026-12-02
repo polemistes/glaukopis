@@ -23,7 +23,7 @@ import type { Project } from '../project.svelte';
 import { PROJECT as PROJECT_ID } from '../types';
 import { aboutOf, sourcesIn, type About } from '../sources';
 import { nameFor } from '$lib/notebook/model/names';
-import { placesOf } from './surface';
+import { lyingOn } from './surface';
 import { makeNode } from './elements';
 
 /** The picture an element's text is. */
@@ -187,8 +187,8 @@ export const thingChanges = {
   /**
    * Makes an element where `place` says, with what it remembers, and gives
    * its id: what `fill` puts in its text, else one empty paragraph. One made
-   * after an element that lies on the surface of what it stands under lies
-   * beside it there.
+   * after an element that lies on a surface lies beside it there, on each
+   * surface it lies on.
    */
   addThing(
     this: Project,
@@ -200,17 +200,16 @@ export const thingChanges = {
     this.transact(() => {
       let parent: string;
       let order: string;
-      let beside: { x: number; y: number } | null = null;
+      let beside: { on: string; at: { x: number; y: number } }[] = [];
       if ('after' in place) {
         parent = parentNow(this, place.after) ?? 'project';
         const siblings = childrenNow(this, parent);
         order = keyAmong(this, siblings, siblings.indexOf(place.after) + 1);
-        const places = placesOf(this.yNodes.get(parent)?.get('surface'));
-        const at = places[place.after];
-        if (at) {
-          const width = this.node(place.after)?.card.width ?? CARD_WIDTH;
-          beside = { x: at.x + width + BESIDE_GAP, y: at.y };
-        }
+        const width = this.node(place.after)?.card.width ?? CARD_WIDTH;
+        beside = lyingOn(this, place.after).map(({ on, at }) => ({
+          on,
+          at: { x: at.x + width + BESIDE_GAP, y: at.y },
+        }));
       } else {
         parent = place.under;
         const siblings = childrenNow(this, parent);
@@ -221,7 +220,7 @@ export const thingChanges = {
       const body = n.get('body') as Y.XmlFragment;
       if (fill) fill(body, id);
       else paragraphWith(body, '');
-      if (beside) this.placeOnSurface(parent, { [id]: beside });
+      for (const b of beside) this.placeOnSurface(b.on, { [id]: b.at });
     });
     return id;
   },
@@ -249,8 +248,7 @@ export const thingChanges = {
         const n = this.yNodes.get(id);
         if (!n || id === parent) return;
         const was = parentNow(this, id);
-        if (was && was !== parent && placesOf(this.yNodes.get(was)?.get('surface'))[id])
-          this.placeOnSurface(was, { [id]: null });
+        if (was !== parent) this.unplaceEverywhere([id]);
         if (was !== parent) n.set('parent', parent);
         n.set('order', orders[i]);
         n.delete('pos');
@@ -379,11 +377,7 @@ export const thingChanges = {
 
       if (taken) this.setTitle(first, this.node(taken)!.title);
       // Off the surfaces they lay on.
-      for (const id of others) {
-        const parent = parentNow(this, id);
-        if (parent && placesOf(this.yNodes.get(parent)?.get('surface'))[id])
-          this.placeOnSurface(parent, { [id]: null });
-      }
+      this.unplaceEverywhere(others);
       this.remove(others);
     });
     this.checkpoint();

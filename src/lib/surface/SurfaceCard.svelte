@@ -3,7 +3,8 @@
    * An element with nothing under it, as a card on a surface
    * (`docs/plans/the-surface-anew-with-stacks-and-folders.md`, part 2): its
    * name on one line, then the beginning of its text, cut where the card ends;
-   * or its picture, shown whole, never cropped. It has a definite size, the
+   * or its picture, shown whole, never cropped; at its foot, on one line,
+   * where it is kept (`docs/plans/the-surface-without-frames.md`). It has a definite size, the
    * usual or the one the writer gave it, and is never measured. Chosen, its
    * edges and corner make it larger or smaller (a picture by its proportions,
    * which it tells once its picture is shown), two presses on them give back
@@ -24,6 +25,10 @@
     at: Point;
     width: number;
     height: number;
+    /** Where it is kept, at its foot; none for nothing. */
+    kept?: string | null;
+    /** Drawn faint: it is not kept in the folder chosen. */
+    faint?: boolean;
     selected?: boolean;
     /** Something dragged would make a stack of it and this card. */
     lit?: boolean;
@@ -49,6 +54,8 @@
     at,
     width,
     height,
+    kept = null,
+    faint = false,
     selected = false,
     lit = false,
     left = false,
@@ -103,6 +110,7 @@
   class:lit
   class:left
   class:ghost
+  class:faint
   role="option"
   aria-selected={selected}
   aria-label={name || t('project-untitled')}
@@ -139,6 +147,7 @@
       {/if}
     </div>
   {/if}
+  {#if kept}<div class="kept" data-kept>{kept}</div>{/if}
   {#if selected && !ghost && onresize}
     {#each EDGES as [edge, which] (edge)}
       <span
@@ -219,6 +228,9 @@
   .card.left {
     opacity: 0.35;
   }
+  .card.faint {
+    opacity: 0.4;
+  }
   .card.ghost {
     z-index: 8;
     opacity: 0.85;
@@ -257,6 +269,18 @@
     flex: 1;
     min-height: 0;
     padding: 4px;
+  }
+  .kept {
+    flex: none;
+    height: 20px;
+    box-sizing: border-box;
+    padding: 2px 10px 0;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .empty {
     padding: 4px 10px 10px;

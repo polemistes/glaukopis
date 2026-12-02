@@ -30,6 +30,7 @@ function acting() {
     stack: (ids) => done.push(`stack ${ids.join(' ')}`),
     takeApart: (id) => done.push(`take apart ${id}`),
     join: (ids) => done.push(`join ${ids.join(' ')}`),
+    takeOut: (ids) => done.push(`take out ${ids.join(' ')}`),
     rename: (id) => done.push(`rename ${id}`),
     moveTo: (ids, box) => done.push(`move ${ids.join(' ')} to ${box}`),
     remove: (ids) => done.push(`delete ${ids.join(' ')}`),
@@ -107,6 +108,20 @@ describe('the menu of what is selected', () => {
     };
     expect(boxes([a])).toEqual(['Unsorted (here)', 'Other']);
     expect(boxes([b])).toEqual(['Unsorted', 'Other']);
+  });
+
+  it('offers Take out of the stack for what of the selected is in a stack, and for nothing else', () => {
+    const nb = treeKeptNowhere();
+    const a = nb.addSnippet({ name: 'A' });
+    const b = nb.addSnippet({ name: 'B' });
+    nb.stack([b]);
+    const { done, act } = acting();
+    expect(offered(selectedMenu(nb, [a], act))).not.toContain('Take out of the stack');
+    const item = selectedMenu(nb, [a, b], act).find(
+      (i) => 'label' in i && i.label === 'Take out of the stack',
+    ) as { action: () => void };
+    item.action();
+    expect(done).toEqual([`take out ${b}`]);
   });
 
   it('takes the images of what is selected out of Glaukopis, at every depth of a stack', () => {

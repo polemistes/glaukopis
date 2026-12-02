@@ -52,7 +52,7 @@ afterEach(() => {
  * surface in the middle of the viewport at the actual size: a point of the
  * surface is at (500 + x, 400 + y) in the window.
  */
-function setUp(fill: (p: ProjectType) => void, frames = false, cx = 0) {
+function setUp(fill: (p: ProjectType) => void, more: Record<string, unknown> = {}, cx = 0) {
   const p = new Project(null);
   p.begin('A book');
   fill(p);
@@ -68,7 +68,7 @@ function setUp(fill: (p: ProjectType) => void, frames = false, cx = 0) {
     props: {
       project: p,
       at: PROJECT,
-      frames,
+      ...more,
       get selection() {
         return selection;
       },
@@ -208,7 +208,7 @@ describe('the surface of an element', () => {
     expect(s.p.node(PROJECT)!.surface[a]).toEqual({ x: 0, y: 0 });
   });
 
-  it('puts a card dropped on a stack in at the line shown, and a line dragged out onto the ground directly under the element in view', () => {
+  it('puts a card dropped on a stack in at the line shown; a line dragged out onto the ground lies there and stays in its stack, marked', () => {
     let st = '';
     let a = '';
     let first = '';
@@ -229,12 +229,42 @@ describe('the surface of an element', () => {
     expect(s.under(st)[1]).toBe(a);
     expect(s.p.node(PROJECT)!.surface[a]).toBeUndefined();
     // The first line dragged out onto the ground.
-    const line = s.stack(st)!.querySelector(`[data-stack-line="${first}"]`)!;
-    dragFrom(line, [520, 400 + STACK_HEAD + 10], [800, 700]);
-    expect(s.p.tree().parent.get(first)).toBe(PROJECT);
+    const line = () => s.stack(st)!.querySelector<HTMLElement>(`[data-stack-line="${first}"]`)!;
+    dragFrom(line(), [520, 400 + STACK_HEAD + 10], [800, 700]);
+    expect(s.p.tree().parent.get(first)).toBe(st);
     // Where it was let go, with the pointer over its head.
     expect(s.p.node(PROJECT)!.surface[first]).toEqual({ x: 300 - 24, y: 300 - 14 });
     expect(s.card(first)).not.toBeNull();
+    // Still a line of its stack, counted in its head, and marked; the card says the stack's name.
+    expect(s.stack(st)!.querySelector('[data-stack-count]')!.textContent).toBe('3');
+    expect(line().hasAttribute('data-lies-out')).toBe(true);
+    expect(s.card(first)!.querySelector('[data-kept]')!.textContent).toBe('Chapter');
+    // Dropped back onto its stack: no card, and the line no longer marked.
+    dragFrom(s.card(first)!, [800, 700], [520, 400 + STACK_HEAD + 2]);
+    expect(s.card(first)).toBeNull();
+    expect(s.p.tree().parent.get(first)).toBe(st);
+    expect(line().hasAttribute('data-lies-out')).toBe(false);
+  });
+
+  it('takes a card out of its stack by the menu, loose after the stack, where it lies', () => {
+    let st = '';
+    let a = '';
+    const s = setUp((p) => {
+      st = p.addChild(PROJECT, { title: 'Chapter' })!;
+      a = p.addChild(st, { title: 'A' })!;
+      p.addChild(st, { title: 'B' });
+      p.placeOnSurface(PROJECT, { [st]: { x: 0, y: 0 }, [a]: { x: 400, y: 0 } });
+    });
+    s.card(a)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    flushSync();
+    const item = menuState.current!.items.find(
+      (i) => 'label' in i && i.label === 'Take out of the stack',
+    ) as { action: () => void };
+    item.action();
+    flushSync();
+    expect(s.under(PROJECT)).toEqual([st, a]);
+    expect(s.card(a)!.style.transform).toBe('translate(400px, 0px)');
+    expect(s.card(a)!.querySelector('[data-kept]')).toBeNull();
   });
 
   it('makes a stack of a card dropped on a card, lit while it is over it; and of two chosen by Stack', () => {
@@ -356,56 +386,57 @@ describe('the surface of an element', () => {
   });
 });
 
-describe('the folders of Snippets as frames', () => {
-  function folders() {
+describe('the folders of Snippets', () => {
+  function folders(chosen = false) {
     const ids: Record<string, string> = {};
     const s = setUp(
       (p) => {
         ids.f = p.addChild(PROJECT, { title: 'F' })!;
         ids.g = p.addChild(PROJECT, { title: 'G' })!;
         ids.a = p.addChild(ids.f, { title: 'A' })!;
-        p.placeOnSurface(ids.f, { [ids.a]: { x: 40, y: 60 } });
-        // Looked at from the middle of the two: a point of the surface is at (x - 200, 400 + y).
+        ids.b = p.addChild(ids.g, { title: 'B' })!;
+        ids.w = p.addChild(ids.g, { title: 'Waits' })!;
+        ids.v = p.addChild(ids.f, { title: 'Waits too' })!;
+        p.placeOnSurface(PROJECT, { [ids.a]: { x: 40, y: 60 }, [ids.b]: { x: 600, y: 60 } });
       },
-      true,
-      700,
+      {
+        folders: true,
+        // Read as the surface is mounted, after the folders are made.
+        get pileOf() {
+          return chosen ? ids.f : null;
+        },
+        keptAs: (id: string) => (id === ids.a ? 'F' : 'G'),
+        faint: (id: string) => chosen && id !== ids.a,
+      },
     );
     return { s, ids };
   }
 
-  it('draws every folder as a frame in a row, what each holds in it', () => {
+  it('draws no folder: what is kept in them lies where it was placed, saying where it is kept', () => {
     const { s, ids } = folders();
-    const frames = Array.from(s.target.querySelectorAll<HTMLElement>('[data-frame]'));
-    expect(frames.map((f) => f.dataset.frame)).toEqual([ids.f, ids.g]);
-    expect(frames[1].style.transform).toBe(
-      `translate(${layout.FRAME_WIDTH + layout.APART}px, 0px)`,
-    );
+    expect(s.target.querySelector('[data-frame]')).toBeNull();
     expect(s.card(ids.a)!.style.transform).toBe('translate(40px, 60px)');
+    expect(s.card(ids.b)!.style.transform).toBe('translate(600px, 60px)');
+    expect(s.card(ids.a)!.querySelector('[data-kept]')!.textContent).toBe('F');
+    expect(s.pile()!.querySelectorAll('[data-stack-line]')).toHaveLength(2);
   });
 
-  it('moves a card from one frame into the other, into that folder; between frames it goes back', () => {
+  it('with a folder chosen, the rest faint and the pile of that folder alone; nothing moves', () => {
     const { s, ids } = folders();
-    // Where G begins, in the window.
-    const gx = layout.FRAME_WIDTH + layout.APART - 200;
-    dragFrom(s.card(ids.a)!, [-150, 470], [gx + 100, 600]);
-    expect(s.p.tree().parent.get(ids.a)).toBe(ids.g);
-    expect(s.p.node(ids.g)!.surface[ids.a]).toEqual({ x: 100 - 10, y: 200 - 10 });
-    // Let go between the frames, nothing is done.
-    dragFrom(s.card(ids.a)!, [gx + 100, 600], [layout.FRAME_WIDTH + 10 - 200, 600]);
-    expect(s.p.tree().parent.get(ids.a)).toBe(ids.g);
+    const before = s.card(ids.b)!.style.transform;
+    done?.();
+    const chosen = folders(true);
+    expect(chosen.s.card(chosen.ids.b)!.style.transform).toBe(before);
+    expect(chosen.s.card(chosen.ids.b)!.classList.contains('faint')).toBe(true);
+    expect(chosen.s.card(chosen.ids.a)!.classList.contains('faint')).toBe(false);
+    const lines = chosen.s.pile()!.querySelectorAll<HTMLElement>('[data-stack-line]');
+    expect([...lines].map((l) => l.dataset.stackLine)).toEqual([chosen.ids.v]);
   });
 
-  it('moves a frame by its head with all in it, writing the places of every frame the first time', () => {
+  it('moves a card of one folder over the ground anywhere, and it stays in its folder', () => {
     const { s, ids } = folders();
-    const head = s.target.querySelector(`[data-frame-head="${ids.f}"]`)!;
-    dragFrom(head, [-180, 410], [-180, 610]);
-    expect(s.p.node(PROJECT)!.surface[ids.f]).toEqual({ x: 0, y: 200 });
-    expect(s.p.node(PROJECT)!.surface[ids.g]).toEqual({
-      x: layout.FRAME_WIDTH + layout.APART,
-      y: 0,
-    });
-    expect(s.card(ids.a)!.style.transform).toBe('translate(40px, 260px)');
-    s.p.undoManager.undo();
-    expect(s.p.node(PROJECT)!.surface).toEqual({});
+    dragFrom(s.card(ids.a)!, [550, 470], [1400, 900]);
+    expect(s.p.tree().parent.get(ids.a)).toBe(ids.f);
+    expect(s.p.node(PROJECT)!.surface[ids.a]).toEqual({ x: 40 + 850, y: 60 + 430 });
   });
 });

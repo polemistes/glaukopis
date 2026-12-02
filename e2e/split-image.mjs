@@ -100,14 +100,13 @@ const choose = async (app, words) => {
   await sleep(250);
 };
 
-/** Drags an element to a point inside the frame of the first folder on the surface, low and to the right, where nothing lies. */
-async function dragIntoFrame(app, selector) {
+/** Drags an element to a point of the surface low and to the right, where nothing lies. */
+async function dragOntoGround(app, selector) {
   const el = await app.exec(`return document.querySelector(arguments[0])`, selector);
   const to = await app.exec(
-    `const f = document.querySelector('[data-surface] [data-frame]').getBoundingClientRect();
-     const s = document.querySelector('[data-surface]').getBoundingClientRect();
+    `const s = document.querySelector('[data-surface]').getBoundingClientRect();
      const e = arguments[0].getBoundingClientRect();
-     const x = Math.min(f.right, s.right) - 90, y = Math.min(f.bottom, s.bottom) - 60;
+     const x = s.right - 160, y = s.bottom - 110;
      return { dx: Math.round(x - (e.left + e.width / 2)), dy: Math.round(y - (e.top + e.height / 2)) };`,
     el,
   );
@@ -268,7 +267,7 @@ try {
   await sleep(600);
   await app.click('[data-surface] .controls button[aria-label="Show it all"]');
   await sleep(600);
-  await dragIntoFrame(app, `[data-surface] [data-stack-line="${snippet.id}"]`);
+  await dragOntoGround(app, `[data-surface] [data-stack-line="${snippet.id}"]`);
   await app.waitFor(`[data-surface] [data-card="${snippet.id}"]`, 5000);
   const cardAt = (id) => app.exec(`return document.querySelector('[data-surface] [data-card="' + arguments[0] + '"]')?.style.transform ?? null`, id);
   const lay = await cardAt(snippet.id);
@@ -305,6 +304,9 @@ try {
   check('made from the whole', got.files[one.image.hash]?.madeFrom === whole && got.files[two.image.hash]?.madeFrom === whole);
   check('without the words read in the whole, which keeps them', got.files[one.image.hash]?.text == null && got.files[whole]?.text?.includes('quick brown fox'));
   check('with the sources of the page', one.sources.length === 1 && JSON.stringify(one.sources) === JSON.stringify(snippet.sources), JSON.stringify(one.sources));
+  // Shown whole: what lies out of the view is not drawn.
+  await app.click('[data-surface] .controls button[aria-label="Show it all"]');
+  await sleep(600);
   const [atOne, atTwo] = [await until(() => cardAt(one.id), Boolean, 5000), await cardAt(two.id)];
   const xy = (t) => (/translate\(([-\d.]+)px(?:, ([-\d.]+)px)?\)/.exec(t ?? '') ?? []).slice(1).map((v) => Number(v ?? 0));
   check(
