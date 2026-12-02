@@ -3046,3 +3046,36 @@ And, of the first of them, the same day:
   **the handle that draws one shows only on the card chosen.** This takes
   the place of "no lines between cards" above.
 
+
+## 2026-12-02 — the surface without the folders on it
+
+After the surface was built anew, with the folders of Snippets as frames on it:
+
+> The surface does not work now either. The way the folders are laid out is totally chaotic. Even if they were not buggy, as they are, I think, since there does not seem to be any system as to whether snippets inside a folder are shown inside or outside the folder window on the surface. The folders must be represented in a much more intelligible way, perhaps not at all on the surface, but as they are in the side pane. So the surface only contains stacks and snippets. Putting snippets on the surface from a folder or a stack should not move it, until it is put into another stack or folder. If you put a snippet onto a stack it is moved to the stack's folder. If you put it onto another snippet to create a stack, it is also moved into the folder of that snippet. What do you think?
+
+- **The folders are not on the surface.** They stand in the list at the
+  left, as they do; the surface holds snippets and stacks only.
+- **Putting a snippet on the surface does not move it**: it stays in its
+  folder, and in its stack, until it is put into another stack or folder.
+- **Put onto a stack, it goes into the stack**, and so into the stack's
+  folder.
+- **Put onto another snippet, the two become a stack** in the folder of
+  that snippet.
+
+The assistant's answer: agreed, and that the fault was in the frames
+themselves, where the place of a card had to say both where it lies and which
+folder it is in. Three things were asked: whether a snippet dragged out of a
+stack leaves the stack; where a folder's loose snippets are taken from; and
+how the folder of a card is seen.
+
+> 1. leave the stack only when moved into another stack or a different folder. 2. Yes. 3. Yes, and yes to the folder's name. Make the plan for another session.
+
+- **A snippet dragged out of a stack onto the surface stays in the stack.**
+  It leaves it only when it is put into another stack or a different folder.
+- **One pile of what is not placed**, which shows what waits in the folder
+  chosen at the left, or all that waits where Snippets is chosen.
+- **A press on a folder at the left lights what is in it on the surface** and
+  makes the rest faint, with nothing moved; and **each card says the name of
+  its folder.**
+- **A plan is to be written**, for another session to build:
+  `docs/plans/the-surface-without-frames.md`.
