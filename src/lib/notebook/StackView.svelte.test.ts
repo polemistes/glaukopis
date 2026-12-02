@@ -35,7 +35,6 @@ vi.stubGlobal(
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
-const { SnippetSelection } = await import('./page.svelte');
 const { default: StackView } = await import('./StackView.svelte');
 
 type NotebookType = InstanceType<typeof SnippetTree>;
@@ -57,12 +56,12 @@ function setUp(nb: NotebookType, id: string) {
       get stack() {
         return nb.stacks.get(state.stack)!;
       },
-      selection: new SnippetSelection(),
+      onopen: (snippet: string) => went.push(`open ${snippet}`),
       onopenstack: (to: string) => {
         went.push(to);
         state.stack = to;
       },
-      onbox: () => went.push('box'),
+      onclose: () => went.push('closed'),
     },
   });
   flushSync();
@@ -73,8 +72,8 @@ function setUp(nb: NotebookType, id: string) {
   return { target, went, state };
 }
 
-describe('a stack opened alone', () => {
-  it('shows the path to it, its name and count, and what it holds in its order, its stacks as rows', () => {
+describe('a stack shown at the right', () => {
+  it('shows the stacks it lies in and its folder, its name and count, and what it holds in its order, its stacks as rows', () => {
     const nb = treeKeptNowhere();
     const box = nb.addBox('Homer');
     const a = nb.addSnippet({ name: 'A', box });
@@ -92,24 +91,23 @@ describe('a stack opened alone', () => {
       s.target.querySelectorAll<HTMLElement>('[data-note], [data-stack-row]'),
     );
     expect(rows.map((r) => r.dataset.note ?? r.dataset.stackRow)).toEqual([a, b, inner]);
-    // A stack in it is opened alone by two presses, and has no fold of its own here.
+    // A stack in it is shown by two presses, and has no fold of its own here.
     const row = s.target.querySelector<HTMLElement>(`[data-stack-row="${inner}"]`)!;
     expect(row.querySelector('[data-stack-toggle]')).toBeNull();
     row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     flushSync();
     expect(s.went).toEqual([inner]);
-    // There the path holds the stack it lies in, pressed to go back to it.
+    // There the stacks it lies in stand over it, each pressed to show it.
     const up = s.target.querySelector<HTMLElement>(`[data-path-stack="${outer}"]`)!;
     expect(up.textContent).toBe('Iliad');
     up.click();
     expect(s.went).toEqual([inner, outer]);
   });
 
-  it('is renamed in place, and left by Back or Escape for the stack it lies in, else its box', () => {
+  it('is renamed in place, shows a snippet in it by two presses, and is closed by its ×', () => {
     const nb = treeKeptNowhere();
     const a = nb.addSnippet({ name: 'A' });
     const inner = nb.stack([a])!;
-    const outer = nb.stack([inner])!;
     const s = setUp(nb, inner);
     const field = s.target.querySelector<HTMLInputElement>('[data-stack-name]')!;
     expect(field.placeholder).toBe('Stack');
@@ -120,13 +118,13 @@ describe('a stack opened alone', () => {
     flushSync();
     expect(nb.stacks.get(inner)!.name).toBe('Pages');
     s.target
-      .querySelector('[data-stack-view]')!
-      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      .querySelector<HTMLElement>(`[data-note="${a}"]`)!
+      .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     flushSync();
-    expect(s.went).toEqual([outer]);
-    s.target.querySelector<HTMLElement>('[data-stack-back]')!.click();
+    expect(s.went).toEqual([`open ${a}`]);
+    s.target.querySelector<HTMLElement>('[data-stack-view-close]')!.click();
     flushSync();
-    expect(s.went).toEqual([outer, 'box']);
+    expect(s.went).toEqual([`open ${a}`, 'closed']);
   });
 
   it('draws only the rows in view of a stack of a thousand', () => {

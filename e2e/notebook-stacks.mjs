@@ -8,7 +8,12 @@
 // a head with its count and a line for each thing in it; a card dropped into
 // a stack at a line goes in there; a line dragged to the top of its stack is
 // put first; a line dragged out lies on the surface as a card and is still
-// a line of its stack, marked; two cards chosen with
+// a line of its stack, marked; at the right of the page
+// (docs/plans/the-surface-filled-from-the-list.md, part 2), a card pressed and
+// dragged shows nothing, a stack pressed is shown with the surface still there
+// and no card moved on the screen, as text and as a diagram, a line of it
+// opened shows the snippet with the stack's name over it as the way back, and
+// the × closes it; two cards chosen with
 // Ctrl made a stack by Ctrl+G; a stack taken apart by Ctrl+Shift+G leaves
 // what it held loose; a stack deleted by Delete says Stack deleted, and Undo
 // in the message brings it back; Move to from the menu of a stack moves it to
@@ -45,7 +50,7 @@ const SURFACE = '[data-surface]';
 /** The rows of the list, top to bottom: a snippet by its name, a stack by its id, with how far each is set in. */
 const listRows = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-notes] [data-note], [data-notes] [data-stack-row]')).map((r) => ({
+    `return Array.from(document.querySelectorAll('[data-middle] [data-notes] [data-note], [data-middle] [data-notes] [data-stack-row]')).map((r) => ({
        id: r.dataset.note ?? r.dataset.stackRow,
        stack: r.hasAttribute('data-stack-row'),
        name: r.querySelector('.title')?.textContent.trim() ?? '',
@@ -57,7 +62,7 @@ const listRows = (app) =>
 /** The row of a snippet in the list, by its name. */
 const rowNamed = (app, name) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-notes] [data-note]')).find((r) => r.querySelector('.title')?.textContent.trim() === arguments[0]) ?? null`,
+    `return Array.from(document.querySelectorAll('[data-middle] [data-notes] [data-note]')).find((r) => r.querySelector('.title')?.textContent.trim() === arguments[0]) ?? null`,
     name,
   );
 /** The stacks on the surface: id, name, count, the words of their lines, where they are in the window. */
@@ -111,7 +116,7 @@ const boxStacks = (app) =>
      let box = null;
      for (const el of document.querySelectorAll('[data-snippets-folders] [data-box-row], [data-snippets-folders] [data-box-stack]')) {
        if (el.hasAttribute('data-box-row')) { box = el.querySelector('.name')?.textContent.trim(); out[box] = []; }
-       else if (box) out[box].push({ id: el.dataset.boxStack, name: el.querySelector('.name')?.textContent.trim(), count: el.querySelector('.count')?.textContent.trim() });
+       else if (box) out[box].push({ id: el.dataset.boxStack, name: el.querySelector('.words')?.textContent.trim(), count: el.querySelector('.count')?.textContent.trim() });
      }
      return out;`,
   );
@@ -246,9 +251,57 @@ try {
     JSON.stringify(marked),
   );
 
+  // ---- what is chosen, at the right of the page ----
+  const placeOf = async (name) => {
+    const c = await cardNamed(app, name);
+    return c ? `${Math.round(c.left)},${Math.round(c.top)}` : null;
+  };
+  // What was chosen in the list is shown at the right still: closed first.
+  if (await app.exists('[data-right] [data-stack-view-close]')) await app.click('[data-right] [data-stack-view-close]');
+  await sleep(300);
+  await app.drag(await cardEl(app, (await cardNamed(app, 'Card 2')).id), { dx: 0, dy: 30 });
+  await sleep(500);
+  check('a card pressed and dragged shows nothing at the right', !(await app.exists('[data-right]')));
+  const twoAt = await placeOf('Card 2');
+  await app.click(`${SURFACE} [data-stack="${stackA.id}"] [data-stack-head]`);
+  await app.waitFor('[data-right] [data-stack-view]', 3000);
+  await sleep(500);
+  check('a stack pressed on the surface is shown at the right, and the surface is still there', (await app.exists(`[data-right] [data-stack-view="${stackA.id}"]`)) && (await app.exists(SURFACE)));
+  const twoNow = await placeOf('Card 2');
+  check('no card moved on the screen as the right opened', twoAt !== null && twoAt === twoNow, `${twoAt} → ${twoNow}`);
+  await app.screenshot('notebook-stacks-4-right');
+  await app.click('[data-right] [data-stack-as-choice] [role="radio"][aria-label="Text"]');
+  await app.waitFor('[data-right] [data-stack-as="text"]', 4000);
+  await sleep(500);
+  const asText = await app.exec(`return document.querySelector('[data-right] [data-stack-as="text"]').textContent`);
+  check('as text, it shows what the stack holds', asText.includes('Card 4') && asText.includes('Card 6'), asText.slice(0, 80));
+  await app.screenshot('notebook-stacks-5-right-text');
+  await app.click('[data-right] [data-stack-as-choice] [role="radio"][aria-label="Diagram"]');
+  await app.waitFor('[data-right] [data-stack-as="diagram"]', 4000);
+  await sleep(700);
+  check('as a diagram too', await app.exists('[data-right] [data-stack-as="diagram"] [data-node]'));
+  await app.screenshot('notebook-stacks-6-right-diagram');
+  await app.click('[data-right] [data-stack-as-choice] [role="radio"][aria-label="Stack"]');
+  await app.waitFor('[data-right] [data-stack-view] [data-note]', 4000);
+  await sleep(400);
+  await app.doubleClick(
+    await app.exec(`return Array.from(document.querySelectorAll('[data-right] [data-stack-view] [data-note]')).find((r) => r.getBoundingClientRect().height > 0) ?? null`),
+  );
+  await app.waitFor('[data-right] [data-way-back]', 3000);
+  const back = await app.exec(`return document.querySelector('[data-right] [data-way-back]').textContent.trim()`);
+  check('a line of it opened shows the snippet, with the stack’s name over it as the way back', back === 'Stack' && (await app.exists('[data-right] [data-note-editor]')), back);
+  await app.click('[data-right] [data-way-back]');
+  await app.waitFor(`[data-right] [data-stack-view="${stackA.id}"]`, 3000);
+  check('and the way back shows the stack again', true);
+  await app.click('[data-right] [data-stack-view-close]');
+  await sleep(400);
+  check('the × closes the right', !(await app.exists('[data-right]')));
+
   // ---- two cards with Ctrl, made a stack ----
   await app.click(await cardEl(app, (await cardNamed(app, 'Card 5')).id));
-  await sleep(200);
+  await sleep(300);
+  // Shown at the right now, Card 5 narrows the surface: all of it is shown again.
+  await showAll(app);
   await pressWith(app, await cardEl(app, (await cardNamed(app, 'Card 2')).id), 'Control');
   await sleep(200);
   check('Ctrl adds a card to what is chosen', (await cards(app)).filter((c) => c.selected).length === 2);
@@ -256,7 +309,7 @@ try {
   all = await until(() => stacks(app), (x) => x.length === 3);
   const stackC = all.find((x) => x.id !== stackA.id && x.id !== stackB.id);
   check('Ctrl+G on the surface makes a stack of the cards', stackC?.count === '2', JSON.stringify(all.map((x) => x.count)));
-  await app.screenshot('notebook-stacks-4-surface-stack');
+  await app.screenshot('notebook-stacks-7-surface-stack');
 
   // ---- taken apart ----
   await app.click(`${SURFACE} [data-stack="${stackB.id}"] [data-stack-head]`);
@@ -278,7 +331,7 @@ try {
   await app.clickText('.toaster .toast .action', 'Undo');
   a = await until(() => stackOf(app, stackA.id), (x) => !!x);
   check('Undo in the message brings it back, with all it held', a?.count === '3', JSON.stringify(a));
-  await app.screenshot('notebook-stacks-5-undone');
+  await app.screenshot('notebook-stacks-8-undone');
 
   // ---- moved to another folder ----
   await app.exec(`document.querySelector('[data-projects-pane] [data-new-box]').click(); return null;`);
@@ -294,13 +347,14 @@ try {
   check('the menu of a stack offers Open, Stack, Take apart, Rename, Move to and Delete', ['Open', 'Stack', 'Take apart', 'Rename', 'Move to', 'Delete'].every((w) => menu.some((m) => m.startsWith(w))), menu.join(' | '));
   check('and not Join', !menu.some((m) => m.startsWith('Join')));
   await chooseItem(app, 'Move to', 'Other');
+  await app.click(`[data-snippets-folders] [data-box-row]:not([data-box-row="first"]) .fold`);
   const under = await until(() => boxStacks(app), (b) => (b.Other ?? []).length === 1);
   check('Move to puts it under the other folder in the list, with what it holds', under.Other?.[0]?.id === stackA.id && under.Other?.[0]?.count === '3', JSON.stringify(under));
   await app.click('[data-projects-pane] [data-snippets-row]');
   await sleep(700);
   const now = await stackKept(app, stackA.id);
   check('on the surface it lies where it lay, and says the other folder', now?.at === lay?.at && now?.kept === 'Other', `${JSON.stringify(lay)} → ${JSON.stringify(now)}`);
-  await app.screenshot('notebook-stacks-6-moved');
+  await app.screenshot('notebook-stacks-9-moved');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

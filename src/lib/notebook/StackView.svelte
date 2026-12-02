@@ -1,25 +1,26 @@
 <script lang="ts">
   /**
-   * A stack opened alone (`docs/plans/snippets-and-stacks.md`, stage 2), in
-   * the middle of the page where the surface or the list is: at its top the
-   * way back and the path to it, its box and each stack it lies in, each
-   * pressed to go there, then its name, changed in place, and how many it
-   * holds; under that what it holds as one list in its order, its snippets
-   * as the list has them and its stacks as rows that open them alone. The
-   * list draws only the rows in view (`SnippetList`, on `ui/FixedRows`),
-   * so that a stack of a book's pages opens and scrolls at once. What is
-   * selected is dragged to another place in it, onto a part of the path to
-   * be taken out into that stack or loose into the box, or onto a box.
-   * Back, a part of the path or Escape leave it. Its menu, at the end of
-   * the path, is the menu of the stack as its head has it on the surface.
+   * A stack shown at the right of the page of Snippets
+   * (`docs/plans/the-surface-filled-from-the-list.md`, part 2; stage 2 of
+   * `docs/plans/snippets-and-stacks.md` before it), beside the surface or the
+   * list: in its head its name, changed in place, how many it holds, the
+   * switch *Stack | Text | Diagram*, its menu and the ×; under them the stacks
+   * it lies in, each pressed to show it, and its folder's name. As a stack,
+   * what it holds as one list in its order, its snippets as the list has them
+   * and its stacks as rows, with a choosing of its own; the list draws only
+   * the rows in view (`SnippetList`, on `ui/FixedRows`), so that a stack of a
+   * book's pages opens and scrolls at once. What is chosen in it is dragged
+   * to another place in it, onto a stack it lies in, onto the surface or onto
+   * the list at the left. Enter or two presses on a line show that snippet,
+   * a stack in it that stack. As text or as a diagram, what `StackAs` gives.
    */
   import { tick } from 'svelte';
-  import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileText from '@lucide/svelte/icons/file-text';
   import Layers from '@lucide/svelte/icons/layers';
   import Network from '@lucide/svelte/icons/network';
+  import X from '@lucide/svelte/icons/x';
   import { t } from '$lib/i18n';
   import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
@@ -28,7 +29,7 @@
   import type { SnippetTree } from './tree/snippets.svelte';
   import type { StackRecord } from './model/types';
   import { draggedSnippets } from './dragged';
-  import { boxName, stackName, type SnippetSelection } from './page.svelte';
+  import { boxName, SnippetSelection, stackName } from './page.svelte';
   import { pageView } from './page-view.svelte';
   import SnippetList from './SnippetList.svelte';
   import StackAs from './StackAs.svelte';
@@ -36,31 +37,23 @@
   interface Props {
     notebook: SnippetTree;
     stack: StackRecord;
-    selection: SnippetSelection;
     /** A snippet pressed: the writer chose it. */
     onpress?: (id: string) => void;
-    /** Enter on the snippet chosen: to its text. */
-    onopen?: (id: string) => void;
-    /** A stack in it, or one it lies in, to be opened alone. */
+    /** Enter or two presses on a snippet in it: it is shown. */
+    onopen: (id: string) => void;
+    /** A stack in it, or one it lies in, to be shown. */
     onopenstack: (id: string) => void;
-    /** Its box, to be gone back to. */
-    onbox: () => void;
+    /** The ×: nothing is shown at the right. */
+    onclose: () => void;
     ondelete?: (ids: string[]) => void;
     oncontext?: (event: MouseEvent, ids: string[]) => void;
   }
 
-  let {
-    notebook,
-    stack,
-    selection,
-    onpress,
-    onopen,
-    onopenstack,
-    onbox,
-    ondelete,
-    oncontext,
-  }: Props = $props();
+  let { notebook, stack, onpress, onopen, onopenstack, onclose, ondelete, oncontext }: Props =
+    $props();
 
+  /** What is chosen among its lines: its own, apart from what is chosen on the page. */
+  const selection = new SnippetSelection();
   let list = $state<ReturnType<typeof SnippetList>>();
   let nameField = $state<HTMLInputElement>();
   /** Where what is dragged over the list would go: before the row at this place. */
@@ -85,6 +78,13 @@
     ...stack.snippets.map((id) => ({ id, kind: 'snippet' as const })),
     ...stack.stacks.map((id) => ({ id, kind: 'stack' as const })),
   ]);
+
+  // What is chosen among its lines is what it holds.
+  $effect(() => {
+    const holds = new Set(children.map((c) => c.id));
+    selection.keep((id) => holds.has(id));
+  });
+
   /**
    * Before which of what it holds what is dropped at a place of it goes, as
    * `putInStack` takes it: snippets before the next snippet after the place,
@@ -136,13 +136,7 @@
     list?.focus();
   }
 
-  /** Back: to the stack it lies in, else to its box. */
-  function back() {
-    if (stack.in && notebook.stacks.has(stack.in)) onopenstack(stack.in);
-    else onbox();
-  }
-
-  /** What is dragged that is taken here: snippets and stacks selected, from this list or the others of the page. */
+  /** What is dragged that is taken here: snippets and stacks, from this list or anywhere on the page. */
   function draggedOf(payload: DragPayload): string[] | null {
     return draggedSnippets(payload);
   }
@@ -160,45 +154,10 @@
     const before = droppedBefore(list.gapAt(event.y), stacksOnly);
     notebook.putInStack(ids, stack.id, before);
   }
-
-  function onkeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
-    if ((event.target as Element).closest('input, textarea, [contenteditable="true"]')) return;
-    event.preventDefault();
-    back();
-  }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="stack-view" data-stack-view={stack.id} {onkeydown}>
-  <nav class="path" aria-label={t('notebook-stack-path')}>
-    <IconButton label={t('notebook-stack-back')} size="sm" data-stack-back onclick={back}>
-      <ArrowLeft size={15} />
-    </IconButton>
-    <button
-      type="button"
-      class="crumb truncate"
-      data-path-box
-      use:dropTarget={{
-        accepts: (p) => !!draggedOf(p),
-        ondrop: (e) => notebook.takeOut(draggedOf(e.payload) ?? [], null),
-      }}
-      onclick={onbox}>{box ? boxName(box) : ''}</button
-    >
-    {#each path as up (up.id)}
-      <ChevronRight size={13} />
-      <button
-        type="button"
-        class="crumb truncate"
-        data-path-stack={up.id}
-        use:dropTarget={{
-          accepts: (p) => !!draggedOf(p),
-          ondrop: (e) => notebook.putInStack(draggedOf(e.payload) ?? [], up.id),
-        }}
-        onclick={() => onopenstack(up.id)}>{stackName(up)}</button
-      >
-    {/each}
-    <ChevronRight size={13} />
+<div class="stack-view" data-stack-view={stack.id}>
+  <header class="head">
     <input
       bind:this={nameField}
       bind:value={typed}
@@ -254,6 +213,25 @@
         <Ellipsis size={15} />
       </IconButton>
     {/if}
+    <IconButton label={t('common-close')} size="sm" data-stack-view-close onclick={onclose}>
+      <X size={15} />
+    </IconButton>
+  </header>
+  <nav class="path" aria-label={t('notebook-stack-path')}>
+    {#each path as up (up.id)}
+      <button
+        type="button"
+        class="crumb truncate"
+        data-path-stack={up.id}
+        use:dropTarget={{
+          accepts: (p) => !!draggedOf(p),
+          ondrop: (e) => notebook.putInStack(draggedOf(e.payload) ?? [], up.id),
+        }}
+        onclick={() => onopenstack(up.id)}>{stackName(up)}</button
+      >
+      <ChevronRight size={13} />
+    {/each}
+    <span class="folder truncate" data-path-box>{box ? boxName(box) : ''}</span>
   </nav>
   {#if pageView.stackAs !== 'stack'}
     {#key `${stack.id}:${pageView.stackAs}`}
@@ -295,21 +273,32 @@
     min-height: 0;
     height: 100%;
   }
-  .path {
+  .head {
     display: flex;
     align-items: center;
     gap: 4px;
     flex: none;
-    min-height: 40px;
-    padding: 4px 10px 4px 6px;
+    height: var(--bar-h);
+    padding: 0 6px 0 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-raised);
+  }
+  .path {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    min-height: 30px;
+    padding: 2px 10px 2px 8px;
     border-bottom: 1px solid var(--line);
     color: var(--ink-4);
+    font-size: var(--text-sm);
   }
   .crumb {
     flex: 0 1 auto;
     min-width: 2em;
     max-width: 12em;
-    padding: 3px 6px;
+    padding: 2px 6px;
     border: none;
     border-radius: var(--radius-s);
     background: transparent;
@@ -324,6 +313,12 @@
   .crumb:global([data-drop-over]) {
     background: var(--accent-soft);
     box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .folder {
+    flex: 0 1 auto;
+    min-width: 2em;
+    padding: 2px 6px;
+    color: var(--ink-4);
   }
   .name {
     flex: 1 1 8em;

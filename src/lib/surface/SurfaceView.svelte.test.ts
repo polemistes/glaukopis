@@ -180,6 +180,37 @@ describe('the surface of an element', () => {
     expect(s.selection().sort()).toEqual([a, b].sort());
   });
 
+  it('tells what is pressed alone once it is let go without a drag, a line of a stack too; never a drag, nor with Ctrl', () => {
+    let a = '';
+    let b = '';
+    let st = '';
+    const shown: string[] = [];
+    const s = setUp(
+      (p) => {
+        a = p.addChild(PROJECT, { title: 'A' })!;
+        st = p.addChild(PROJECT, { title: 'Stack' })!;
+        b = p.addChild(st, { title: 'B' })!;
+        p.placeOnSurface(PROJECT, { [a]: { x: 0, y: 0 }, [st]: { x: 400, y: 0 } });
+      },
+      { onshow: (id: string) => shown.push(id) },
+    );
+    pointer(s.card(a)!, 'pointerdown', 510, 410);
+    expect(shown).toEqual([]);
+    pointer(s.card(a)!, 'pointerup', 510, 410);
+    expect(shown).toEqual([a]);
+    const line = s.stack(st)!.querySelector<HTMLElement>(`[data-stack-line="${b}"]`)!;
+    pointer(line, 'pointerdown', 910, 400 + STACK_HEAD + 5);
+    pointer(line, 'pointerup', 910, 400 + STACK_HEAD + 5);
+    expect(shown).toEqual([a, b]);
+    pointer(s.stack(st)!.querySelector('.head')!, 'pointerdown', 910, 410);
+    pointer(s.stack(st)!.querySelector('.head')!, 'pointerup', 910, 410);
+    expect(shown).toEqual([a, b, st]);
+    dragFrom(s.card(a)!, [510, 410], [520, 600]);
+    pointer(s.card(a)!, 'pointerdown', 520, 600, { ctrlKey: true });
+    pointer(s.card(a)!, 'pointerup', 520, 600, { ctrlKey: true });
+    expect(shown).toEqual([a, b, st]);
+  });
+
   it('while a card is dragged, a copy follows the pointer, an outline shows where it lies, and nothing else moves', () => {
     let a = '';
     let b = '';

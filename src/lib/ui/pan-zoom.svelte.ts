@@ -38,6 +38,12 @@ export interface PanZoomOptions {
    * what under the pointer takes the wheel itself.
    */
   wheel?: (event: WheelEvent) => boolean;
+  /**
+   * What stays where it was on the screen when the viewport is made wider
+   * or narrower: what is in the middle (the usual), or what is at its left
+   * edge, so that nothing under the pointer moves when a pane opens beside it.
+   */
+  keeps?: 'middle' | 'left';
 }
 
 /** How long the view rests before its camera is told to be kept, in milliseconds. */
@@ -112,10 +118,11 @@ export class PanZoom {
         if (w === this.width && h === this.height) return;
         untrack(() => {
           if (this.#placed && this.width && this.height) {
-            // What was in the middle stays in the middle.
+            // What was in the middle stays in the middle; or, asked, what was at the left edge.
+            const left = this.#options.keeps === 'left';
             this.view = {
               ...this.view,
-              x: this.view.x + (w - this.width) / 2,
+              x: left ? this.view.x : this.view.x + (w - this.width) / 2,
               y: this.view.y + (h - this.height) / 2,
             };
           }

@@ -13,7 +13,8 @@ import { settings, type NotebookViewSettings } from '$lib/state/settings.svelte'
 import type { Camera } from '$lib/ui/camera';
 
 export const LIST: Limits = { width: 320, min: 220, max: 640 };
-export const SNIPPET: Limits = { width: 460, min: 320, max: 900 };
+/** The right of the page, where a snippet or a stack is shown beside the surface: wide enough for a diagram at most. */
+export const SNIPPET: Limits = { width: 460, min: 320, max: 1400 };
 
 /** How Snippets is shown. */
 export type BoxMode = 'surface' | 'list';

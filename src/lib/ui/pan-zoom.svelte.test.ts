@@ -56,6 +56,7 @@ function shown(
     camera?: Camera | null;
     oncamera?: (c: Camera) => void;
     wheel?: (e: WheelEvent) => boolean;
+    keeps?: 'middle' | 'left';
   } = {},
 ) {
   const view = new PanZoom({
@@ -63,6 +64,7 @@ function shown(
     camera: () => options.camera,
     oncamera: options.oncamera,
     wheel: options.wheel,
+    keeps: options.keeps,
   });
   stops.push($effect.root(() => view.follow()));
   flushSync();
@@ -112,6 +114,19 @@ describe('a view that pans and zooms', () => {
     for (const seen of observers) seen();
     flushSync();
     expect(view.view).toEqual(centred({ cx: 10, cy: 20, k: 2 }, 400, 300));
+  });
+
+  it('keeps the middle where it was when the viewport is made narrower, or the left edge where it is asked to', () => {
+    const middle = viewport(800, 600);
+    const left = viewport(800, 600);
+    const a = shown(middle.el);
+    const b = shown(left.el, { keeps: 'left' });
+    middle.size.width = 500;
+    left.size.width = 500;
+    for (const seen of observers) seen();
+    flushSync();
+    expect(a.view).toEqual({ x: 250, y: 300, k: 1 });
+    expect(b.view).toEqual({ x: 400, y: 300, k: 1 });
   });
 
   it('reckons between the window and the world', () => {

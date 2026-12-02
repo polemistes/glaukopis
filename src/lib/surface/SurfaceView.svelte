@@ -85,6 +85,10 @@
     onenter: (id: string) => void;
     /** Opens a card to be written; where it is not given, the element is entered. */
     onopen?: (id: string) => void;
+    /** A card, a stack or a line of one pressed alone and let go without a drag: whoever shows the surface shows it beside. */
+    onshow?: (id: string) => void;
+    /** What stays where it was when the surface is made wider or narrower: its middle, or its left edge. */
+    keeps?: 'middle' | 'left';
     /** What is chosen, by id: shared with whoever shows the surface. */
     selection?: string[];
     /** The menu of the right button on what is chosen; where it is not given, the element's menu. */
@@ -122,6 +126,8 @@
     oncamera,
     onenter,
     onopen,
+    onshow,
+    keeps = 'middle',
     selection = $bindable([]),
     onmenu,
     ondelete,
@@ -144,6 +150,7 @@
     // The words of an association being written keep the wheel, and so does a stack chosen.
     wheel: (event) =>
       !(event.target as HTMLElement).closest('.link-field, .stack.wheel [data-stack-rows]'),
+    keeps: untrack(() => keeps),
   });
   pan.follow();
 
@@ -394,7 +401,10 @@
           return;
         }
         if (!didMove) {
-          if (plain) select([id]);
+          if (plain) {
+            select([id]);
+            onshow?.(id);
+          }
           return;
         }
         if (was?.result) letGo(was.result.drop);

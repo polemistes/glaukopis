@@ -39,9 +39,9 @@
     selection: SnippetSelection;
     /** A snippet pressed: the writer chose it. */
     onpress?: (id: string) => void;
-    /** Enter on the snippet chosen: to its text. */
+    /** Enter or two presses on a snippet. */
     onopen?: (id: string) => void;
-    /** Enter or two presses on a stack: opened alone. */
+    /** Enter or two presses on a stack. */
     onopenstack?: (id: string) => void;
     /** A stack opened or closed where it stands; none where stacks are not opened where they stand. */
     ontoggle?: (id: string, open: boolean) => void;
@@ -195,7 +195,7 @@
     onmousedown={(e) => keepFocus && e.preventDefault()}
     onpointerdown={(e) => onpointerdown(e, row)}
     onclick={() => onclick(row.id)}
-    ondblclick={() => row.kind === 'stack' && onopenstack?.(row.id)}
+    ondblclick={() => (row.kind === 'stack' ? onopenstack?.(row.id) : onopen?.(row.id))}
     oncontextmenu={(e) => oncontextmenu(e, row.id)}
   >
     {#if row.kind === 'stack' && ontoggle}
