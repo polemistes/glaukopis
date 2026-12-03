@@ -24,6 +24,9 @@ home-folder-name-placeholder = Che cosa contiene la cartella
 home-folder-name-missing = Dai un nome alla cartella.
 home-menu-move = Sposta nella cartella
 home-menu-out = Fuori dalle cartelle
+home-folder-open-at-start = Dispiegata all'avvio
+# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
+home-spread-out = Disponi sul tavolo
 home-folder-delete-title = Eliminare la cartella «{ $name }»?
 home-folder-delete-message = Le cartelle e i progetti che contiene sono conservati: salgono dove stava la cartella.
 home-folder-delete-confirm = Elimina la cartella
@@ -164,6 +167,10 @@ home-file-open-title = Importa un file di progetto
 home-file-filter = Progetto di Glaukopis
 home-file-save-title = Esporta il progetto come file
 home-file-saved = «{ $name }» è stato esportato come file
+# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+home-whence-title = Esporta «{ $name }»
+home-whence = Includi la provenienza delle cose
+home-whence-export = Esporta
 home-file-save-failed = Il progetto non si è potuto esportare come file
 home-file-open-failed = Il file di progetto non si è potuto importare
 home-file-opened = «{ $name }» è stato fatto dal file
@@ -343,6 +350,15 @@ home-mindmap-left-out-references = { $count ->
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Preferiti
+home-snippets = Ritagli
+# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+home-sort = Ordina
+home-sort-name = Per nome
+home-sort-changed = Per data di modifica
+home-sort-a-z = Dalla A alla Z
+home-sort-z-a = Dalla Z alla A
+home-sort-newest = Prima i più recenti
+home-sort-oldest = Prima i più vecchi
 home-favourite-add = Aggiungi ai preferiti
 home-favourite-remove = Togli dai preferiti
 

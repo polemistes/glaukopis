@@ -30,6 +30,14 @@ sharing-later = Qualcuno ha scritto in questo progetto con una versione di Glauk
 # The title of the dialog that says sharing-later.
 sharing-later-title = Scritto con una versione più recente
 sharing-your-name-seen = Come ti vedono gli altri.
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = Includi la provenienza delle cose
+sharing-whence-on-title = Includere la provenienza delle cose?
+sharing-whence-on = Gli altri vedranno da dove viene ogni elemento e che cosa se ne sa.
+sharing-whence-on-confirm = Includi
+sharing-whence-off-title = Tralasciare la provenienza delle cose?
+sharing-whence-off = Viene tolta dal progetto e tenuta su questo computer. Ciò che gli altri hanno già ricevuto non viene ripreso.
+sharing-whence-off-confirm = Tralascia
 
 ## Invitations
 

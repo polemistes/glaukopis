@@ -29,7 +29,7 @@ checklist-unplaced = { $count ->
 
 ## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
 
-checklist-anonymous = Il tipo di documento chiede un documento anonimo; la prima pagina nomina i contributori. Attiva «Rendi anonima la prima pagina» sotto Prima pagina in Aspetto.
+checklist-anonymous = Il tipo di documento chiede un documento anonimo; il frontespizio nomina i contributori. Attiva «Rendi anonimo il frontespizio» sotto Frontespizio, fra le Parti in Aspetto.
 # A quotation within a paragraph of text, between quotation marks, as long as the layout sets quotations off from. The lines are estimated from the layout.
 checklist-long-quotation = { $by ->
     [lines] «{ $element }» ha nel testo una citazione di { $words } parole, circa { $lines ->

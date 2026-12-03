@@ -11,3 +11,5 @@ core-notebook-file-too-large = { $name } è più grande di { $most } MB
 core-notebook-shared-empty = non è stato condiviso niente
 # A file another app handed over could not be read from it; $name is what the other app calls the file.
 core-notebook-shared-unread = { $name } non si è potuto leggere
+# Firefox was set up, and what was written was read back otherwise; $found is the file or key of the registry, or the path it held.
+core-notebook-firefox-not-read-back = ciò che è stato scritto per Firefox non è stato riletto come è stato scritto: { $found }

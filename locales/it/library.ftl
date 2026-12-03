@@ -90,6 +90,8 @@ library-reason-file = lo stesso file
 library-reason-name = con un nome simile
 library-reason-first-page = la prima pagina concorda
 library-reason-folder = in una cartella con un nome simile
+library-reason-searched = dai servizi, in base al titolo
+library-reason-words = dalle parole cercate
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } e { $last }
 
@@ -219,11 +221,16 @@ library-search = Cerca nella biblioteca
 library-search-in = Cerca in { $name }
 library-search-clear = Azzera la ricerca
 library-sort = Ordina
-library-sort-author = Autore
-library-sort-year = Anno
-library-sort-title = Titolo
-library-sort-added = Data di aggiunta
-library-sort-modified = Data di modifica
+library-sort-author = Per autore
+library-sort-year = Per anno
+library-sort-title = Per titolo
+library-sort-added = Per data di aggiunta
+library-sort-modified = Per data di modifica
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = Dalla A alla Z
+library-sort-z-a = Dalla Z alla A
+library-sort-newest = Prima i più recenti
+library-sort-oldest = Prima i più vecchi
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

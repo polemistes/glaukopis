@@ -63,6 +63,9 @@ preview-works-missing = { $count ->
 preview-works-missing-where = né nella tua biblioteca né nel progetto. Sono segnate nel testo.
 # Over what Pandoc and Typst said while they made the document.
 preview-remarks-warnings = Detto mentre il documento veniva fatto
+# Over the elements of which a frame of an arrangement was given more than it has room for; each is pressed to go to it.
+preview-remarks-too-much = Più di quanto sta in una cornice
+preview-too-much-unnamed = Un elemento senza nome
 
 ## The export: the kinds of file a document is made as.
 
@@ -112,7 +115,7 @@ preview-what-note = Nota
 preview-what-bibliography = Bibliografia
 preview-what-figure = Figura
 preview-what-table = Tabella
-preview-what-front = Prima pagina
+preview-what-front = Frontespizio
 # What the chip does, as it is told to those who cannot see it; what the line is: Quotation, Heading 1.
 preview-what-open = Come appare «{ $what }»…
 # The switch at the foot of the preview, while the chips are not shown and while they are.

@@ -358,10 +358,10 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | --- | --- | --- |
 | Snippets, the place | Ritagli | il luogo nella biblioteca, fra Riferimenti e File, dove si raccoglie ciò che capita fuori da tutti i progetti; si chiama con ciò che contiene, come «Riferimenti» e «File», con la maiuscola. «Aggiunto a Ritagli», «In Ritagli», «A Ritagli», «per Ritagli»: come nome, senza articolo, come l'italiano dice «Salva in File», «Aggiungi a Foto». Fino al 2026-11-24 era «il taccuino» (Taccuino); nessuna parola per il tutto. Non «Appunti» (la zona di copia), non «Frammenti» (in filologia sono i frammenti di un'opera perduta) |
 | snippet | ritaglio | una cosa raccolta: un pezzo di testo o un'immagine, con un nome e ciò che si sa di dove viene. Con la minuscola e con l'articolo: «i tuoi ritagli», «Nuovo ritaglio»; maschile, «un ritaglio, i ritagli». Come un ritaglio di giornale, che porta con sé da dove è stato preso. «Nota» è la nota a piè di pagina e la nota di un riferimento (`editor-note`, `library-notes`), mai un ritaglio; solo le note di altri programmi, che si importano, restano «note» (`notebook-import-…`, `core-notes.ftl`). Ritaglia (il taglio di un'immagine, «Ritagliata a w × h») è un'altra parola della stessa famiglia; il contesto le tiene distinte, e «le immagini ritagliate» (`settings-snippets-images`) le avvicina a ragione |
-| box | scatola | i ritagli stanno in scatole, come fogli in scatole su una scrivania; plurale «scatole». Non la scatola di un diagramma, che è un elemento disegnato |
-| Unsorted | Da ordinare | il nome della prima scatola |
+| box → folder (of Snippets) | cartella | dal 2026-12-03 (0.3.1) l'inglese dice *folder* dove diceva *box*, e l'italiano «cartella» dove diceva «scatola»: «Nuova cartella», «Nome della cartella», «Nessun ritaglio in questa cartella», «Nessuna pila in questa cartella». Le cartelle di Ritagli stanno nell'elenco a sinistra, come quelle dei progetti e dei file. Non più «scatola» |
+| Unsorted | Da ordinare | il nome della prima cartella |
 | tag | tag | invariabile; non «etichetta», che è già delle citazioni, delle associazioni e di XMind |
-| surface | tavolo | una scatola mostrata come un piano su cui i ritagli stanno come cartellini che si spostano; l'altro modo è «Elenco». «Non ancora collocati» è il bordo dove i cartellini aspettano. Non «superficie», troppo geometrico; non «lavagna», che fa pensare al disegno |
+| surface | tavolo | una cartella (o un elemento, dal 0.3.1) mostrata come un piano su cui i ritagli e le pile stanno come cartellini che si spostano; l'altro modo è «Elenco». «Non ancora collocati» è il bordo dove i cartellini aspettano. Non «superficie», troppo geometrico; non «lavagna», che fa pensare al disegno |
 | taken in (words) | prese da altrove | parole venute da fuori (incollate, da una pagina web, da un file), contro «parole mie»; per i file resta «aggiungere» |
 | passage (of the notebook) | passo | un pezzo preso; «Passi presi da qui» sotto una fonte |
 | source | fonte | da dove viene: una pagina web, un riferimento della biblioteca, un file, Altro |
@@ -370,7 +370,7 @@ Il senso di ciascuna parola è in `locales/GLOSSARY.md`.
 | Join, Divide | Unisci, Dividi | tanti ritagli di testo uno solo; un ritaglio due. «Dividi» è anche il verbo di «Vista divisa» |
 | Starting texts | Testi di partenza | testi con cui un nuovo ritaglio può cominciare |
 | To Snippets | A Ritagli | il pulsante che manda qualcosa a Ritagli (un PDF, un'immagine, la finestra di un ritaglio) |
-| Snippets from outside come here | I ritagli dall'esterno arrivano qui | la spunta nel menu di una scatola; nelle impostazioni «I ritagli dall'esterno arrivano in» |
+| Snippets from outside come here | I ritagli dall'esterno arrivano qui | la spunta nel menu di una cartella; nelle impostazioni «I ritagli dall'esterno arrivano in» |
 | the plugin for Firefox | l'estensione per Firefox | come la chiama Firefox in italiano; «Configura» dice a Firefox dov'è Glaukopis |
 | the window of a snippet | la finestra di un ritaglio | la finestra piccola in cui si scrive un ritaglio (`glaukopis --note`) |
 | To do (kind of paragraph) | Da fare | un punto da spuntare |
@@ -427,6 +427,35 @@ Da `docs/plans/snippets-and-stacks.md`: il taccuino diventa **Ritagli**, una not
 | Newest first, By name | Prima i più recenti, Per nome | l'ordine dell'elenco dei ritagli |
 | Put in Files | Messo in File | un file che non è né testo né immagine finisce fra i file della biblioteca; «File» è il nome del luogo, con la maiuscola |
 | Photograph, Picture | Scatta una foto, Immagine | i pulsanti della riga sopra la tastiera sul telefono (dal 2026-11-25 «Immagine», non più «Immagine o file»: un ritaglio è un testo o un'immagine); «foto» è la parola del telefono (`phone-camera-count`: «1 foto», «3 foto»), «immagine» il file; «Foto» è anche il titolo delle impostazioni delle foto (`phone-photographs`) |
+
+## Nuovo nella 0.3.1 (2026-12-03)
+
+| inglese | italiano | note |
+| --- | --- | --- |
+| arrangement (of a page) | suddivisione della pagina | come una pagina è divisa in cornici: «Suddivisione della pagina», «Due colonne», «Titolo sopra due». Mai «impaginazione» né «modello» (parola del proprietario, 2026-11-22). Il norvegese dice *Sideinndeling* |
+| frame (of an arrangement) | cornice | la parte di una pagina che prende una parte di ciò che la pagina contiene: «Distanza tra le cornici», «Più di quanto sta in una cornice»; «cornice di testo» come nei programmi di impaginazione. Non «riquadro», che è il *pane* (riquadro della composizione) |
+| Split across, Split down (a frame) | Dividi in orizzontale, Dividi in verticale | la linea del taglio è orizzontale (le due cornici una sopra l'altra) o verticale (una accanto all'altra) |
+| pile (what has no place on the surface) | Non collocati | non c'è una parola a sé: l'interfaccia dice solo «Non collocati», come già l'inglese *Not placed*. «Pila» è soltanto lo *stack* |
+| Spread out (the pile on the surface) | Disponi | mette ciò che non ha posto sul tavolo: «Disponi», «Disponi sul tavolo» (`home-spread-out`) |
+| Remove from surface | Togli dal tavolo | toglie ciò che sta sul tavolo senza eliminarlo; «Sul tavolo» il segno di ciò che vi sta (`surface-lies-on`) |
+| card (on the surface) | cartellino | come in `keys-notebook-go`: «Trascina su un altro cartellino per associarli» |
+| Take out of the stack | Togli dalla pila | dall'app per telefono e dal tavolo |
+| make smaller (a PDF, by its images) | ridurre, riduzione, ridotto | le immagini di un PDF si fanno meno dense e il file diventa più piccolo: «Riduci…», «Riduzione di «{ $name }»…», «Ridotto: 12 MB → 4 MB»; la copia di un'immagine più piccola resta «ridotta» (`core-pictures-smaller`), «Fai una copia più piccola» il comando dell'immagine |
+| Unclutter file | Ripulisci il file | una copia di un PDF senza ciò che porta con sé oltre le pagine (commenti, collegamenti, segnalibri, moduli, script, miniature…): «Una copia di «…» senza…» |
+| proposal (of a reference found for a file) | proposta | ciò che si trova ai servizi per un file, che chi scrive prende o lascia: «Proposte», «Un nuovo riferimento · da { $source }, in base al titolo» |
+| find its reference | trova il suo riferimento | «Trova il suo riferimento…», «Il riferimento di «…»»; la ricerca per titolo: «Cerca per titolo dove non si trova nessun numero» |
+| resolution (of a picture or a scan) | risoluzione | in punti per pollice per le pagine di un PDF; l'etichetta di un'immagine nei file (`files-pixels-label`) |
+| File type, Type | Tipo di file, Tipo | `files-kind` dice «Tipo di file» nei dettagli; «Tipo» in un filtro o in una colonna; mai *kind* |
+| File details, File size, Description | Dettagli del file, Dimensione del file, Descrizione | i dettagli di un file e la descrizione dell'immagine per chi non la vede |
+| fold (of a double page) | piega | dove una pagina doppia di una scansione si piega: «Ricerca delle pieghe in «…»», «Non si sa con certezza dove sia la piega» |
+| split (an image in two) | dividere, Dividi | «Dividi le pagine…», «L'immagine è stata divisa in due»; le due metà «(sinistra)» e «(destra)» nel nome del file |
+| Cut away (at the fold) | Taglia via | quanto si toglie lungo la piega: Niente, Poco, Di più; non «Ritaglia», che è il taglio dell'immagine |
+| straighten (a crooked scan) | raddrizzare, Raddrizza | «Raddrizza ogni pagina» |
+| a part of the screen cut | una parte dello schermo ritagliata | «Ritagliato dallo schermo» (`notebook-way-screen`): «ritagliare» è la parola italiana per ritagliare una parte dello schermo e fa un *ritaglio* |
+| the app that collects | l'app che raccoglie | *Glaukopis snippets* sul telefono; il nome non compare nei file di `locales`. «Raccolti» ciò che ha raccolto, «Non mandato» ciò che non è ancora partito |
+| Include where things came from | Includi la provenienza delle cose | `home-whence`, `sharing-whence`: da dove viene ogni elemento e che cosa se ne sa; «Tralascia» il contrario. Il titolo di un elemento «Da dove viene…» |
+| Title page | Frontespizio | come già `parts-title-page`: dalla 0.3.1 anche dove l'inglese diceva *front page* (`format-title-anonymize`, `preview-what-front`, `checklist-anonymous`) |
+| As the document says | Come dice il documento | il nome stampato come titolo, la suddivisione, il numero di una figura o di una tabella («Come dice il documento: numerata»); «numerata» al femminile, figure e tabelle |
 
 ## Nomi che non si traducono
 

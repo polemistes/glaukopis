@@ -11,6 +11,8 @@ look-scope = Queste modifiche valgono per
 look-scope-document = Tutto il documento: { $name }
 # Only one element under the document, by its name.
 look-scope-only = Solo { $name }
+look-pointed-whole = In tutto il documento
+look-pointed-only = In «{ $name }» e in ciò che sta sotto
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = Modificato in questo documento
@@ -22,6 +24,8 @@ look-reset = Ripristina
 look-search = Trova un'impostazione: font, margini, numeri di pagina…
 look-search-nothing = Nessuna impostazione ha queste parole.
 look-sections = Parti dell'aspetto
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = Mostra tutto
 
 look-section-page = Pagina
 look-section-type = Caratteri
@@ -47,6 +51,7 @@ look-at-bibliography = Bibliografia
 look-parts-add = Aggiungi
 # Under the parts the type suggests: a menu of the other kinds there are.
 look-parts-another = Un'altra parte…
+look-parts-look = Come appare
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Togli da «{ $name }»
 # On the second element of a kind a document has one of.
@@ -105,6 +110,8 @@ look-type-name = Nome del tipo di documento
 look-editing = Modifica del tipo di documento «{ $name }»
 look-done = Fatto
 look-section-document-type = Tipo di documento
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = Aspetto come in…
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = Modificato in questo documento
 

@@ -24,12 +24,12 @@ phone-stack-count = { $count ->
 }
 # Said in the place of a stack that holds nothing.
 phone-stack-empty = Niente in questa pila
-# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
 phone-stack-put = Metti in una pila
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
 phone-stack-take-out = Togli dalla pila
-# Said in the sheet of the stacks where its box has none.
-phone-stack-none = Nessuna pila in questa scatola
+# Said in the sheet of the stacks where its folder has none.
+phone-stack-none = Nessuna pila in questa cartella
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
 phone-not-a-picture = { $name } non è un'immagine. Qui si possono aggiungere solo immagini.
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
@@ -47,6 +47,7 @@ phone-from-web = Pagina web
 phone-from-reference = Riferimento
 phone-from-file = File
 phone-from-words = Parole
+phone-from-element = Un progetto
 # Before a value in the lines under About.
 phone-about-collected = Raccolto
 phone-about-way = Come
@@ -72,7 +73,7 @@ phone-way-import = Importato
 phone-kind = Tipo
 phone-kind-text = Testo
 phone-kind-image = Immagine
-# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
 phone-receives = I ritagli dall'esterno arrivano in
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = I nomi cominciano con
@@ -108,3 +109,29 @@ phone-photographs-longest = Lato più lungo, in pixel
 phone-photographs-quality = Qualità, da 1 a 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Si conserva solo la foto più piccola, non quella com'era arrivata.
+
+## The app that collects (stage 6 of the plan of a general writing program).
+
+# The title of the first place: what was collected on the phone.
+phone-collected-title = Raccolti
+phone-new-snippet = Nuovo ritaglio
+# Pictures or other files chosen in the system's picker, collected as one thing.
+phone-collect-files = Immagine o file
+phone-file-not-collected = Il file non è stato raccolto
+phone-text-not-sent = Il testo non è stato mandato
+# Said under the buttons where the phone is in no home of synchronization.
+phone-collected-no-home = Non viene mandato nulla finché il telefono non è collegato ai tuoi computer, nelle impostazioni.
+phone-collected-kept = Ciò che raccogli va a Ritagli sui tuoi computer, e resta anche qui.
+phone-collected-not-kept = Ciò che raccogli va a Ritagli sui tuoi computer, e lascia il telefono una volta mandato.
+# The mark on something collected that has not yet gone to the server.
+phone-collected-unsent = Non mandato
+phone-collected-none = Ancora nulla di raccolto
+phone-collected-delete = Elimina
+phone-collected-delete-title = Eliminare dal telefono?
+phone-collected-delete-sent = È stato mandato, e resta in Ritagli sui tuoi computer.
+phone-collected-delete-unsent = Non è stato mandato, e non arriverà ai tuoi computer.
+phone-collected-not-deleted = Non si è potuto eliminare
+# The setting of whether what was collected stays on the phone once it is sent.
+phone-keep = Tieni su questo telefono ciò che hai raccolto
+phone-keep-on = Tieni sul telefono
+phone-keep-off = Togli una volta mandato

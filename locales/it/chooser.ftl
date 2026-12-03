@@ -18,3 +18,5 @@ chooser-start-nothing = Niente
 chooser-create = Crea
 # On a document type of the writer's own in use: edits it in Look.
 chooser-edit = Modifica
+# Beside Edit on the plain document: takes away what the writer changed of it.
+chooser-reset = Ripristina

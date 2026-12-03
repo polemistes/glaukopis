@@ -45,6 +45,13 @@ tables-right = A destra
 tables-right-hint = Il contenuto della cella sta a destra
 tables-table-hint = Se è numerata, quanto è larga; toglila
 tables-numbered = Numerata
+# A table's number: as the document says, or said of it (record 0140).
+tables-number = Numero
+tables-number-usual = { $numbered ->
+    [yes] Come dice il documento: numerata
+   *[no] Come dice il documento: non numerata
+}
+tables-number-not = Non numerata
 tables-the-table = La tabella…
 tables-remove = Togli la tabella
 

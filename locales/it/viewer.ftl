@@ -39,6 +39,8 @@ viewer-edit-percent = { $percent }%
 viewer-edit-as-it-was = Com'era
 viewer-edit-start-again = Ricomincia
 viewer-edit-keep = Conserva come nuovo file
+# Where the image edited is the image of a snippet, which the edited image takes the place of.
+viewer-edit-keep-in-place = Conserva
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Ritagliata a { $width } × { $height } di { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Uscire senza conservare?
@@ -109,3 +111,27 @@ viewer-to-notebook = A Ritagli
 viewer-mark-part = Segna una parte della pagina
 # The menu at the button, where the file belongs to more than one reference.
 viewer-to-notebook-which = Quale riferimento?
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+viewer-edit-split = Dividi
+viewer-edit-split-line = La linea lungo cui si divide l'immagine
+viewer-edit-split-order = Ordine delle pagine
+viewer-edit-split-left-first = Prima la pagina sinistra
+viewer-edit-split-right-first = Prima la pagina destra
+viewer-edit-cut-away = Taglia via
+viewer-edit-cut-none = Niente
+viewer-edit-cut-little = Poco
+viewer-edit-cut-more = Di più
+viewer-edit-keep-split = Conserva come due file
+# Where the image split is the image of a snippet, which the two take the place of.
+viewer-edit-keep-split-in-place = Conserva come due ritagli
+viewer-edit-split-kept = L'immagine è stata divisa in due file
+
+# Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+viewer-edit-straighten = Raddrizza
+viewer-edit-angle = { $degrees }°
+viewer-edit-straighten-find = Trova
+viewer-edit-no-lines = Nessuna riga di testo trovata
+
+# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+viewer-edit-keep-all = Conserva per tutte nella pila
