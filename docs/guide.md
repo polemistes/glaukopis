@@ -5831,6 +5831,12 @@ version does not know, is not opened by this one, and neither is
 Snippets: it says that it was written by a later version, and nothing in it
 is changed. Update Glaukopis to open it.
 
+The other way round, a project that an earlier version made is brought up
+to date the first time a new version starts, whether you open it or not.
+Each project that is updated so is kept as it was among its earlier
+versions, and you are told how many there were. Where none were, nothing is
+said.
+
 Pandoc makes the citations and reads the formulas of the pages and the PDF,
 and makes every other kind of document: Pandoc 3.1.10 or newer. One that is
 older is said to be so under *Settings*. It is installed with Glaukopis when Glaukopis is

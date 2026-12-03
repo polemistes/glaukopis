@@ -9,6 +9,15 @@ project-open-failed = Prosjektet kunne ikke åpnes
 project-open-failed-detail = Prosjektet kunne ikke åpnes.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette prosjektet er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne det.
+# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
+project-shaped = { $count ->
+    [one] Et prosjekt laget av en tidligere versjon ble oppdatert. Slik det var, ligger det blant de tidligere versjonene sine.
+   *[other] { $count } prosjekter laget av en tidligere versjon ble oppdatert. Slik de var, ligger de blant de tidligere versjonene sine.
+}
+project-shaped-failed = { $count ->
+    [one] Et prosjekt laget av en tidligere versjon kunne ikke oppdateres. Det prøves igjen ved neste start.
+   *[other] { $count } prosjekter laget av en tidligere versjon kunne ikke oppdateres. De prøves igjen ved neste start.
+}
 project-back = Tilbake til prosjektene
 project-fetching = Henter prosjektet
 project-fetching-offline = Serveren kan ikke nås. Prosjektet hentes når det lar seg gjøre.

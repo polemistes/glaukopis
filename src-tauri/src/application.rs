@@ -215,6 +215,7 @@ pub fn run() {
             commands::projects::project_duplicate,
             commands::projects::project_load,
             commands::projects::project_append,
+            commands::projects::project_keep_version,
             commands::notebook::notebook_load,
             commands::notebook::notebook_append,
             commands::notebook::notebook_save_state,

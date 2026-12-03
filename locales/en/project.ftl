@@ -10,6 +10,15 @@ project-open-failed = The project could not be opened
 project-open-failed-detail = The project could not be opened.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = This project was written by a later version of Glaukopis. Update Glaukopis to open it.
+# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
+project-shaped = { $count ->
+    [one] A project made by an earlier version was updated. As it was, it is among its earlier versions.
+   *[other] { $count } projects made by an earlier version were updated. As they were, they are among their earlier versions.
+}
+project-shaped-failed = { $count ->
+    [one] A project made by an earlier version could not be updated. It is tried again at the next start.
+   *[other] { $count } projects made by an earlier version could not be updated. They are tried again at the next start.
+}
 project-back = Back to the projects
 project-fetching = Fetching the project
 project-fetching-offline = The server cannot be reached. The project is fetched when it can be.

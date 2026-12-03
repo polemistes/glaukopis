@@ -238,6 +238,8 @@ export interface MoreSettings {
   newVersions: boolean;
   /** The newer version last told of, so that each is told of once. */
   versionTold: string;
+  /** The last pass that brought every project on this computer into shape (`home/shaping.ts`); 0 for none. */
+  projectsShaped: number;
   /** How the page of the notebook was left. */
   notebookView: NotebookViewSettings;
   /** How Snippets stands in the list at the left: what of it was unfolded by hand. */
@@ -381,6 +383,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   filesView: filesViewOf(kept.filesView),
   newVersions: typeof kept.newVersions === 'boolean' ? kept.newVersions : true,
   versionTold: typeof kept.versionTold === 'string' ? kept.versionTold : '',
+  projectsShaped: typeof kept.projectsShaped === 'number' ? kept.projectsShaped : 0,
   notebookView: notebookViewOf(
     kept.notebookView,
     (kept as { notebookListWidth?: unknown }).notebookListWidth,

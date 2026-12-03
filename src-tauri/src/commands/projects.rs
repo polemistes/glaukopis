@@ -227,6 +227,22 @@ pub fn project_save_state(
     Ok(info)
 }
 
+#[derive(serde::Deserialize)]
+struct KeepHead {
+    id: String,
+}
+
+/// Keeps a whole state of the project, the bytes of the request after what
+/// it says of itself, among its earlier versions, whatever was kept just
+/// before: the project as it stood before the application brought it into
+/// the shape of this version by itself.
+#[tauri::command(async)]
+pub fn project_keep_version(state: State<'_, AppState>, request: Request<'_>) -> CommandResult<()> {
+    let (head, whole) = with_head::<KeepHead>(&request)?;
+    state.projects.keep_version(&head.id, &whole, true)?;
+    Ok(())
+}
+
 /// Remembers where the user was in the project.
 #[tauri::command(async)]
 pub fn project_save_view(state: State<'_, AppState>, id: String, view: serde_json::Value) -> CommandResult<()> {

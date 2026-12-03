@@ -43,6 +43,7 @@
   import { splitPages } from '$lib/pictures/split-pages.svelte';
   import { isUnlisted } from '$lib/project/elsewhere';
   import { watchInbox } from '$lib/notebook/arriving.svelte';
+  import { bringProjectsIntoShape } from '$lib/home/shaping';
   import ProjectView, { viewing } from '$lib/project/ProjectView.svelte';
   import { openProjects } from '$lib/project/open-projects.svelte';
   import { sides } from '$lib/project/sides.svelte';
@@ -77,6 +78,8 @@
     // What lies in the notebook's inbox is taken in by the first window: what the plugin for
     // Firefox handed over (record 0102), and the snippets of the window of a snippet (record 0109).
     if (!madeAfterTheFirst()) watchInbox();
+    // Every project here brought into the shape of this version, once, by the first window.
+    if (!madeAfterTheFirst()) void bringProjectsIntoShape();
   });
 
   /** What is known before anything is shown: the settings, the languages, and the place to begin at. */

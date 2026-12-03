@@ -100,6 +100,8 @@ pub const STAY: &[&str] = &[
     "projectsSort",
     "filesView",
     "versionTold",
+    // Whether every project here was brought into the shape of this version.
+    "projectsShaped",
 ];
 
 /// The file of the settings, as the store of those that follow.

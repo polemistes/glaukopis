@@ -138,6 +138,9 @@ export const projectAppend = (
   time?: number,
   quiet = false,
 ) => call<void>('project_append', withHead({ id, here, time: time ?? null, quiet }, update));
+/** Keeps the whole document among the project's earlier versions, whatever was kept just before. */
+export const projectKeepVersion = (id: string, whole: Uint8Array) =>
+  call<void>('project_keep_version', withHead({ id }, whole));
 /** A change to a project as another window wrote it: the update of its document, in base64. */
 export interface ProjectUpdate {
   id: string;
