@@ -247,6 +247,8 @@ try {
   await app.installErrorHook();
   await app.waitFor('#app > *', 15000);
   await app.go('#/notebook');
+  // Snippets opens as its surface (record 0173): its list is chosen.
+  await app.click(await app.waitFor('[data-shown-as-choice] [role="radio"][aria-label="List"]', 8000));
   await app.waitFor(ROWS, 10000);
   // No note is chosen where the place names none: the note is chosen from the list.
   await app.clickText(ROWS, 'Feed the owl');

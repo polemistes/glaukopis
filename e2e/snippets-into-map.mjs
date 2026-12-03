@@ -312,6 +312,8 @@ try {
   await app.click('[data-projects-pane] [data-snippets-row]');
   await app.waitFor('[data-notebook]', 8000);
   await until(() => app.exec(`return !!window.__glaukopisNotebook`), Boolean);
+  // Snippets opens as its surface (record 0173): its list is chosen, where the snippet has its row.
+  await app.click(await app.waitFor('[data-shown-as-choice] [role="radio"][aria-label="List"]', 8000));
   await app.waitFor(`[data-notebook] [data-note="${made.later}"]`, 8000);
   await app.drag(`[data-notebook] [data-note="${made.later}"]`, `[data-projects-pane] [data-project="${projectId}"]`);
   const after = await until(read, (r) => r && !r.snippets.some((s) => s.id === made.later));

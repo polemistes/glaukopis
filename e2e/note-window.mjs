@@ -402,6 +402,8 @@ try {
   win = null;
   await app.waitForText('.toaster .toast', 'Added to Snippets', 10000).catch(() => {});
   await app.go('#/notebook');
+  // Snippets opens as its surface (record 0173): its list is chosen.
+  await app.click(await app.waitFor('[data-shown-as-choice] [role="radio"][aria-label="List"]', 8000));
   await app.waitFor('[data-notes]', 5000);
   const titles = await until(
     () => app.exec(`return Array.from(document.querySelectorAll('[data-notes] [role="option"]')).map((r) => r.textContent.replace(/\\s+/g, ' ').trim())`),
