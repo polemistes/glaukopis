@@ -7,6 +7,8 @@
 // kind…" and given to the paragraph at once, its run named by it; and the
 // preview set with them all, without remark.
 
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { App, sleep } from './harness.mjs';
 
 const checks = [];
@@ -344,14 +346,22 @@ try {
   await sleep(1500);
   check('the preview is made without remark', !(await app.exists('.preview footer .issues')));
   await app.screenshot('kinds-5-preview');
-  // The layout's font, Times New Roman or what stands in for it, has no
-  // small capitals of its own: the speaker's are made of capitals.
+  // The speaker is set in small capitals: the font's own where it has them,
+  // as Libertinus Serif of the plain document does, else made of capitals.
   const page = await app.exec(
     `return Array.from(document.querySelectorAll('.preview .page .texts span')).map((s) => s.textContent).join('|')`,
   );
+  const typ = (() => {
+    const work = join(app.dataDir, 'work');
+    for (const project of readdirSync(work)) {
+      const path = join(work, project, 'preview', 'document.typ');
+      if (existsSync(path)) return readFileSync(path, 'utf8');
+    }
+    return '';
+  })();
   check(
-    'the word marked a speaker is set in small capitals made of capitals on the page',
-    /EAR/.test(page) && !/Dear/.test(page),
+    'the word marked a speaker is set in small capitals on the page',
+    typ.includes('#smallcaps[Dear]') && /Dear|EAR/.test(page),
     page.slice(0, 400),
   );
 

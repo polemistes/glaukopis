@@ -169,7 +169,9 @@ try {
   check('a stack of three pages is made, each with the words read in its image', ids.length === 3 && firsts.every((h) => !!got.files[h]?.text), JSON.stringify(firsts.map((h) => got.files[h]?.text ?? null)));
 
   // ---- 1. the editor, the button ----
-  await app.click(await app.find(`[data-note="${ids[1]}"]`));
+  // The stack is shown at the right, and a snippet in it by two presses on its line.
+  await app.waitFor(`[data-stack-view] [data-note="${ids[1]}"]`, 5000);
+  await app.doubleClick(await app.find(`[data-stack-view] [data-note="${ids[1]}"]`));
   await app.waitFor('[data-snippet-edit-image]', 5000);
   await app.click(await app.find('[data-snippet-edit-image]'));
   await app.waitFor('[data-edit-row]', 10000);

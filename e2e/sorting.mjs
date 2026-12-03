@@ -88,6 +88,9 @@ try {
     await sleep(50);
   }
   await app.click('[data-projects-pane] [data-snippets-row]');
+  // The page opens as its surface: its list is sorted (record 0160).
+  await app.waitFor('[data-shown-as-choice]', 5000);
+  await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
   const names = () =>
     app.exec(`return Array.from(document.querySelectorAll('[data-notes] [role="option"] .title')).map((t) => t.textContent.trim())`);
   let listed = await until(names, (n) => n.length === 3);

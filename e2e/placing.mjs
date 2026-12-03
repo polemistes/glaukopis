@@ -172,7 +172,9 @@ try {
     `return Array.from(document.querySelectorAll('.text-view .row-of > figure')).map((f) => { const r = f.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top) } })`,
   );
   check('two figures stand beside each other', beside.length === 2 && beside[0].right <= beside[1].left && Math.abs(beside[0].top - beside[1].top) < 40, JSON.stringify(beside));
-  check('each with its number', (await app.exec(`return Array.from(document.querySelectorAll('.text-view .row-of figcaption')).map((f) => (f.dataset.label || '').replace(/\\u00a0/g, ' ').trim()).join('|')`)) === 'Figure 2.|Figure 3.');
+  // The plain document numbers no pictures (record 0133).
+  const labels = await app.exec(`return Array.from(document.querySelectorAll('.text-view .row-of figcaption')).map((f) => (f.dataset.label || '').replace(/\\u00a0/g, ' ').trim()).join('|')`);
+  check('neither with a number, as the plain document numbers no pictures', labels === '|', labels);
   await app.waitFor('.figure-panel', 3000);
   check('the panel says so', /beside others, in a row/.test(await app.text('.figure-panel')));
   await app.screenshot('placing-3-beside');

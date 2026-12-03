@@ -150,10 +150,12 @@ try {
   const stack = await app.exec(`return window.__glaukopisNotebook.stack(arguments[0], arguments[1])`, [images[0], note, images[1], images[2]], STACK);
   const order = [named[0], NOTE.heading, named[1], named[2]];
   check('they are made a stack with the text snippet between the first and the second, in their order', (await namesIn(app, stack)).join('|') === order.join('|'), (await namesIn(app, stack)).join(' | '));
-  await app.waitFor(`[data-notes] [data-stack-row="${stack}"]`, 5000);
+  // Made in the first folder: spread out on the surface, where its head has its menu (record 0176).
+  await app.spreadOutFolder();
+  await app.waitFor(`[data-notebook] [data-stack="${stack}"] [data-stack-head]`, 5000);
 
   // ---- the stack's menu ----
-  await app.rightClick(`[data-notes] [data-stack-row="${stack}"]`);
+  await app.rightClick(`[data-notebook] [data-stack="${stack}"] [data-stack-head]`);
   const items = await menuItems(app);
   check('the menu of the stack offers Read the text, Make text of it and Make a PDF', ['Read the text', 'Make text of it', 'Make a PDF'].every((w) => items.includes(w)), items.join(' | '));
   await app.screenshot('snippets-book-1-menu');
@@ -175,7 +177,7 @@ try {
     check('the message says the text of three images is read', said.some((x) => x === 'The text of 3 images is read'), said.join(' | '));
 
     // ---- Make text of it ----
-    await app.rightClick(`[data-notes] [data-stack-row="${stack}"]`);
+    await app.rightClick(`[data-notebook] [data-stack="${stack}"] [data-stack-head]`);
     await choose(app, 'Make text of it');
     let names = await until(() => namesIn(app, stack), (n) => n.length === 7, 15000);
     const wanted = [named[0], `${named[0]} (text)`, NOTE.heading, named[1], `${named[1]} (text)`, named[2], `${named[2]} (text)`];
@@ -189,12 +191,9 @@ try {
     const toastWords = () => app.exec(`return Array.from(document.querySelectorAll('.toast')).map((t) => t.textContent.trim()).join(' | ')`);
     const madeText = await until(toastWords, (w) => w.includes('3 text snippets are made'), 5000);
     check('the message says three text snippets are made', madeText.includes('3 text snippets are made'), madeText);
-    await app.click(`[data-notes] [data-stack-row="${stack}"] [data-stack-toggle]`);
     await sleep(500);
     await app.screenshot('snippets-book-2-text');
-    await app.click(`[data-notes] [data-stack-row="${stack}"] [data-stack-toggle]`);
-    await sleep(300);
-    await app.click(`[data-notes] [data-stack-row="${stack}"]`);
+    await app.click(`[data-notebook] [data-stack="${stack}"] [data-stack-head]`);
     await sleep(200);
     await app.keys(['Control', 'z']);
     names = await until(() => namesIn(app, stack), (n) => n.length === 3);
@@ -207,8 +206,9 @@ try {
   // ---- a stack of text snippets alone: a PDF with no image to read ----
   const loose = await app.exec(`return window.__glaukopisNotebook.makeSnippets(2, arguments[0], arguments[1])`, 'Loose note', 'Words of the loose note');
   const notes = await app.exec(`return window.__glaukopisNotebook.stack(arguments[0], arguments[1])`, loose, NOTES);
-  await app.waitFor(`[data-notes] [data-stack-row="${notes}"]`, 5000);
-  await app.rightClick(`[data-notes] [data-stack-row="${notes}"]`);
+  await app.spreadOutFolder();
+  await app.waitFor(`[data-notebook] [data-stack="${notes}"] [data-stack-head]`, 5000);
+  await app.rightClick(`[data-notebook] [data-stack="${notes}"] [data-stack-head]`);
   const textual = await menuItems(app);
   check('the menu of a stack of texts offers Make a PDF, and no reading, there being no image', textual.includes('Make a PDF') && !textual.includes('Read the text') && !textual.includes('Make text of it'), textual.join(' | '));
   await choose(app, 'Make a PDF');
@@ -230,7 +230,7 @@ try {
   await app.waitGone('.toast', 15000).catch(() => {});
 
   // ---- the stack opened alone: its menu at the end of its path ----
-  await app.rightClick(`[data-notes] [data-stack-row="${stack}"]`);
+  await app.rightClick(`[data-notebook] [data-stack="${stack}"] [data-stack-head]`);
   await choose(app, 'Open');
   await app.waitFor(`[data-stack-view="${stack}"]`, 5000);
   check('the stack opened alone has a menu at the end of its path', await app.exists('[data-stack-view-menu]'));

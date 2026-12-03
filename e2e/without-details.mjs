@@ -120,6 +120,10 @@ try {
   const snippets = () => app.exec(`return (window.__glaukopisNotebook?.read()?.snippets ?? []).filter((s) => s.kind === 'image')`);
   const [quay] = await until(snippets, (s) => s.length === 1);
   check('the photograph is an image snippet', !!quay?.image, JSON.stringify(quay?.image));
+  // The page opens as its surface: in its list, the snippet chosen is shown at the right (record 0176).
+  await app.waitFor('[data-shown-as-choice]', 5000);
+  await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
+  await app.waitFor(`${ROWS}[data-note="${quay.id}"]`, 5000);
   const before = quay?.image?.hash;
   check('whose file says it all', !!before && saysOf(bytesOf(before)).length === SAID.length);
   await app.click(`${ROWS}[data-note="${quay.id}"]`);

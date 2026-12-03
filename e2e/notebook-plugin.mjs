@@ -128,11 +128,9 @@ const thing = (kind, page, parts = {}) => ({
 });
 
 // ---- what the script reads of the page ----
-const ROWS = '[data-notes] [role="option"]';
+/** The names of the snippets of Snippets, as its page reads them (the page is a surface, filled from the list: record 0176). */
 const titles = (app) =>
-  app.exec(
-    `return Array.from(document.querySelectorAll('${ROWS} .title')).map((t) => t.textContent.trim())`,
-  );
+  app.exec(`return (window.__glaukopisNotebook?.read()?.snippets ?? []).map((s) => s.name)`);
 const noteText = (app) =>
   app.exec(`return document.querySelector('[data-note-text] .ProseMirror')?.textContent ?? ''`);
 /** The sources of the snippet shown, as the list From under it says them, opened where it is folded. */
@@ -407,11 +405,10 @@ try {
   check('a selection handed over then is answered ok', later?.ok === true, JSON.stringify(later));
   await app.waitForText('.toaster .toast', 'Added to Snippets: Owls of the night', 10000);
   await show(app, 'Owls of the night');
-  column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.on === true);
+  column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.count === '1');
   check(
-    'it lies in that box, which Show brings into view, and the first holds what came before',
+    'it lies in that folder, and the first holds what came before',
     column.find((b) => b.name === 'From the web')?.count === '1' &&
-      column.find((b) => b.name === 'From the web')?.on === true &&
       column.find((b) => b.name === 'Unsorted')?.count === '3',
     JSON.stringify(column),
   );

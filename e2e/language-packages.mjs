@@ -66,7 +66,7 @@ try {
   check('and listed among the dictionaries as imported', listed === 'Imported', listed);
   const nb = await invoke(app, 'spelling_prepare', { language: 'nb' });
   check('Norwegian is checked with it', nb?.dictionaries[0].source === 'imported', JSON.stringify(nb?.dictionaries[0]));
-  const judged = await invoke(app, 'spelling_check', { language: 'nb', words: ['språkpakke', 'stavekontrol'] });
+  const judged = await invoke(app, 'spelling_check', { language: 'nb', words: ['språkpakke', 'stavekontrol'], caseSensitive: false });
   check('and judges as it should', JSON.stringify(judged) === '[true,false]', JSON.stringify(judged));
   await app.screenshot('language-packages-1-spelling');
 
@@ -74,7 +74,7 @@ try {
   const danish = execFileSync('sh', ['-c', `ls ${server}/spelling-da_DK-*.zip`]).toString().trim();
   const imported = await invoke(app, 'languages_import', { paths: [danish] });
   check('Danish is imported from a file', imported[0]?.name === 'da_DK', JSON.stringify(imported));
-  const da = await invoke(app, 'spelling_check', { language: 'da', words: ['sprogværktøjer', 'A/S'] });
+  const da = await invoke(app, 'spelling_check', { language: 'da', words: ['sprogværktøjer', 'A/S'], caseSensitive: false });
   check('and judges as it should', JSON.stringify(da) === '[true,true]', JSON.stringify(da));
 
   // ---- OCR: Norwegian from the server ----

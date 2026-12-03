@@ -127,8 +127,10 @@ try {
   check('the two pictures are two image snippets', ids.every(Boolean));
   const [owl, olive] = ids;
 
-  // ---- one selected in the list ----
-  const row = (id) => `[data-notes] [data-note="${id}"]`;
+  // ---- one selected on the surface ----
+  // What is added waits in the first folder of the list: it is spread out on the surface.
+  await app.spreadOutFolder();
+  const row = (id) => `[data-notebook] [data-card="${id}"]`;
   await app.waitFor(row(owl), 5000);
   await app.click(await app.find(row(owl)));
   await sleep(300);

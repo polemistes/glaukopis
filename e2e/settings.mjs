@@ -246,8 +246,9 @@ try {
      })`,
   );
   check(
-    'the three defaults begin with what the document type has',
-    defaults.every((d) => d === ':From the document type'),
+    // One chain of document types (record 0149): the look and the reference style are the type's, and only the type is chosen here.
+    'the default document type alone is chosen, beginning with the plain document',
+    JSON.stringify(defaults) === JSON.stringify(['plain:Plain document', null, null]),
     JSON.stringify(defaults),
   );
   await app.exec(`document.querySelector('[data-your-details]').scrollIntoView()`);

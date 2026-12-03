@@ -5,10 +5,13 @@
 // version would make, saying a form not known yet, is written into the log of
 // one of them on disk, as the application writes changes; that project is
 // not opened and says why, in a side, and nothing more is written into it;
-// the other opens as before; the same change written into the notebook
-// keeps the notebook's page from opening it, with its own words.
+// the other opens as before; the same change written into the tree of
+// Snippets keeps its page from opening it, with its own words.
 // Screenshots in e2e/output/later-form-<n>-<what>.png.
 
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import * as Y from 'yjs';
 import { App, sleep } from './harness.mjs';
 
@@ -46,8 +49,8 @@ const idOf = (app, name) =>
     name,
   );
 
-/** Adds a change to the log of the notebook, as the application does. */
-const notebookAppend = (app, update64) =>
+/** Adds a change to the log of the tree of Snippets, as the application does. */
+const snippetsAppend = (app, update64) =>
   app.execAsync(
     `const update = Uint8Array.from(atob(arguments[0]), (c) => c.charCodeAt(0));
      const head = new TextEncoder().encode(JSON.stringify({ time: null }));
@@ -55,7 +58,7 @@ const notebookAppend = (app, update64) =>
      new DataView(body.buffer).setUint32(0, head.length, true);
      body.set(head, 4);
      body.set(update, 4 + head.length);
-     return await window.__TAURI_INTERNALS__.invoke('notebook_append', body);`,
+     return await window.__TAURI_INTERNALS__.invoke('snippets_append', body);`,
     update64,
   );
 
@@ -70,7 +73,8 @@ async function begin(app, name) {
   await app.waitFor('.text-view .section', 8000);
 }
 
-const app = await App.launch({ width: 1360, height: 880 });
+const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-'));
+let app = await App.launch({ width: 1360, height: 880, dataDir });
 try {
   // ---- two projects, each written in ----
   await begin(app, 'Written later');
@@ -116,8 +120,12 @@ try {
   check('a project of the form known is opened', await app.exists('.text-view .section'));
   await app.home();
 
-  // ---- the notebook ----
-  await notebookAppend(app, saysLaterForm());
+  // ---- Snippets ----
+  // Its tree is read once, as the window starts, for the list at the left:
+  // the change is written into its log, and the application started anew.
+  await snippetsAppend(app, saysLaterForm());
+  await app.quit();
+  app = await App.launch({ width: 1360, height: 880, dataDir });
   await app.go('#/notebook');
   const page = await until(
     () => app.exec(`return (document.querySelector('main, body')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`),
@@ -139,6 +147,10 @@ try {
   await app.screenshot('later-form-stopped').catch(() => {});
 } finally {
   await app.close().catch(() => {});
+  if (!process.env.GLAUKOPIS_E2E_KEEP) {
+    rmSync(dataDir, { recursive: true, force: true });
+    rmSync(`${dataDir}-config`, { recursive: true, force: true });
+  }
 }
 
 const failed = checks.filter((c) => !c.ok);

@@ -92,6 +92,13 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(300);
   await mark();
+  // A new document numbers no pictures (record 0133): here it does, so that the words say a number.
+  await app.openLook('Figures and tables');
+  await app.lookWrite('Number pictures, as “Figure 1”', true);
+  await sleep(300);
+  // The typesetting pane, opened for Look, is closed again: Ctrl+T opens it below.
+  await app.keys(['Control', 't']);
+  await app.waitGone('.side .look', 5000);
 
   // ---- something to point to ----
   await app.click(`${section('The word')} .body`);

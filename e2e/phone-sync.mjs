@@ -104,9 +104,8 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 /** The computer's Snippets shown, so that its page reads what came. */
 async function deskSnippets(app) {
   if (await app.exists('[data-notebook]')) return;
-  await app.click('[data-place="library"]');
-  await app.waitFor('[data-top-row] [data-library-switch]', 8000);
-  await app.clickText('[data-library-switch] [role="radio"]', 'Snippets');
+  // Snippets stands first in the list at the left, its page beside it.
+  await app.go('#/notebook');
   await app.waitFor('[data-notebook]', 8000);
 }
 

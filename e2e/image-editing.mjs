@@ -239,8 +239,9 @@ try {
   check('the pane of the image lists the copy made from it', copies.length === 1 && copies[0] === 'The shield (edited).png', copies.join(' | '));
   await app.go(`#/files?file=${copy.hash}`);
   await app.waitFor('[data-made-from]', 8000);
-  const from = await app.text('[data-made-from]');
-  check('and that of the copy says what it was made from, and what was made from it', /^Made from\s+The shield\.png/.test(from) && (await app.exists('[data-copies]')), from);
+  // The pane is a list of terms (record 0161): Made from is the term, the image its value.
+  const from = await app.exec(`const d = document.querySelector('[data-made-from]'); return d.previousElementSibling.textContent.trim() + ': ' + d.textContent.trim()`);
+  check('and that of the copy says what it was made from, and what was made from it', from === 'Made from: The shield.png' && (await app.exists('[data-copies]')), from);
   await app.screenshot('image-editing-5-pane');
 
   const errors = await app.exec('return window.__glaukopisErrors ?? []');

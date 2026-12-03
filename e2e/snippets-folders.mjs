@@ -53,7 +53,7 @@ const folders = (app) =>
 /** The rows under Snippets as they stand: a folder by its name, a stack by '  ' and its name. */
 const rowsUnder = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('${LIST} [data-snippets-folders] [data-row]')).map((r) => (r.hasAttribute('data-box-stack') ? '  ' : '') + r.querySelector('.name').textContent.trim())`,
+    `return Array.from(document.querySelectorAll('${LIST} [data-snippets-folders] [data-row]')).map((r) => (r.hasAttribute('data-box-stack') ? '  ' : '') + r.querySelector('.name, .words').textContent.trim())`,
   );
 const folderRow = (app, name) =>
   app.exec(
@@ -133,18 +133,26 @@ try {
   await app.waitFor(`[data-notes] [data-stack-row="${made.stack}"]`, 5000);
   shown = await until(() => folders(app), (f) => f[0]?.count === '4');
   check('a folder says how many snippets it holds, those in its stacks too', shown[0]?.count === '4', JSON.stringify(shown));
-  check('the stack stands under its folder in the list', (await rowsUnder(app)).join('|') === 'Unsorted|  Barn owls|Owls|Herons', (await rowsUnder(app)).join('|'));
+  // What a folder holds stands under it once it is unfolded by its arrow: its stacks, then its loose snippets (record 0176).
+  const arrow = async (name) => app.click(await app.exec(`return arguments[0].querySelector('.fold')`, await folderRow(app, name)));
+  await arrow('Unsorted');
+  await until(() => rowsUnder(app), (r) => r.includes('  Barn owls'));
+  check('the stack stands under its folder in the list, the loose snippet after it', (await rowsUnder(app)).join('|') === 'Unsorted|  Barn owls|Loose 1|Owls|Herons', (await rowsUnder(app)).join('|'));
   await app.drag(`[data-notes] [data-stack-row="${made.stack}"]`, await folderRow(app, 'Owls'));
   shown = await until(() => folders(app), (f) => f.find((x) => x.name === 'Owls')?.count === '3');
   check('a stack dragged onto a folder goes into it', shown.find((x) => x.name === 'Owls')?.count === '3' && shown[0].count === '1', JSON.stringify(shown));
+  await arrow('Unsorted');
+  await arrow('Owls');
+  await until(() => rowsUnder(app), (r) => r.includes('  Barn owls'));
   check('and stands under it in the list', (await rowsUnder(app)).join('|') === 'Unsorted|Owls|  Barn owls|Herons', (await rowsUnder(app)).join('|'));
 
   // A press on the stack opens it alone, marked in the list.
   await app.click(`${STACKS}[data-box-stack="${made.stack}"]`);
   await app.waitFor('[data-stack-view]', 5000);
   check(
-    'a press on a stack opens it alone, the stack marked in the list and not its folder',
-    (await app.exists(`${STACKS}[data-box-stack="${made.stack}"][data-current]`)) && !(await folders(app)).some((f) => f.on),
+    // Shown at the right of the page; the folder pressed before still says what is not faint (records 0175, 0176).
+    'a press on a stack shows it at the right, the stack marked in the list',
+    await app.exists(`${STACKS}[data-box-stack="${made.stack}"][data-current]`),
   );
   await app.screenshot('snippets-folders-2-stack');
 
