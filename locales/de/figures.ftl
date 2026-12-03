@@ -21,7 +21,7 @@ figures-choose-picture = Ein Bild
 # What the files that can be chosen there are called.
 figures-picture-files = Bilder
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Das Bild konnte nicht hinzugefügt werden
 figures-picture-not-kept = Was zum Bild gesagt wurde, konnte nicht gespeichert werden
@@ -151,3 +151,11 @@ figures-kind-svg = SVG, eine Zeichnung
 figures-versions = Fassungen
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
+
+# A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+figures-number = Nummer
+figures-number-usual = { $numbered ->
+    [yes] Wie das Dokument es sagt: nummeriert
+   *[no] Wie das Dokument es sagt: nicht nummeriert
+}
+figures-number-not = Nicht nummeriert

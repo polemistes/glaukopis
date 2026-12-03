@@ -30,6 +30,14 @@ sharing-later = In diesem Projekt wurde mit einer neueren Version von Glaukopis 
 # The title of the dialog that says sharing-later.
 sharing-later-title = Mit einer neueren Version geschrieben
 sharing-your-name-seen = Wie die anderen Sie sehen.
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = Die Herkunft der Dinge einschließen
+sharing-whence-on-title = Die Herkunft der Dinge einschließen?
+sharing-whence-on = Die anderen sehen, woher jedes Element stammt und was darüber bekannt ist.
+sharing-whence-on-confirm = Einschließen
+sharing-whence-off-title = Die Herkunft der Dinge weglassen?
+sharing-whence-off = Sie wird aus dem Projekt genommen und auf diesem Computer behalten. Was die anderen schon erhalten haben, wird nicht zurückgenommen.
+sharing-whence-off-confirm = Weglassen
 
 ## Invitations
 

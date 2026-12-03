@@ -157,6 +157,8 @@ editor-cite-here = Hier ein Werk zitieren
 editor-note = Anmerkung
 editor-note-selection = Die Auswahl zur Anmerkung machen
 editor-insert = Einfügen
+editor-spelling-checked = Rechtschreibung · beim Schreiben geprüft
+editor-spelling-unchecked = Rechtschreibung · nicht geprüft
 editor-equation = Gleichung
 editor-table = Tabelle…
 editor-table-file = Tabelle aus einer Datei…
@@ -248,6 +250,8 @@ editor-note-placeholder = Der Text der Anmerkung
 editor-words-kind = Art der Wörter
 editor-words-kind-now = Art der Wörter: { $kind }
 editor-marks = Auszeichnungen
+# The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
+editor-more = Mehr
 editor-marks-shown = Formatierungszeichen
 editor-breaks = Umbrüche und Leerzeichen
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.
@@ -298,3 +302,6 @@ editor-highlight-grey = Grau
 editor-highlight-other = Andere Farbe…
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Farbe der Markierung
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
+editor-language-document-title = Die Sprache des Dokuments

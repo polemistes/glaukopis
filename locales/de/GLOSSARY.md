@@ -578,10 +578,12 @@ Das Notizbuch ist zu *Schnipsel* geworden (englisch *Snippets*, bokmål
   kennt („Textschnipsel“, „Zeitungsschnipsel“); *Ausschnitt* gehört zu dem,
   was das Plugin aus einer Seite schneidet, und *Notiz* zu den Quellen.
   *Was eine Notiz war, ist ein Schnipsel* — nie „Notiz“ dafür.
-- **box** — **die Box**, die Boxen (wie schon vor den Schnipseln): wo
-  Schnipsel liegen, eine Fläche zum Sortieren oder eine Liste. Eine Box
-  nimmt auf, was von außen kommt. Nicht das Kästchen eines Diagramms,
-  das ein Element zeigt, und nie „Kasten“ (so heißt die Palette).
+- **box** — seit 0.3.1 sagt die Oberfläche **der Ordner**, die Ordner
+  (englisch *folder*; *box* ist nur noch der Name im Code): wo Schnipsel
+  liegen, eine Fläche zum Sortieren oder eine Liste. Ein Ordner nimmt auf,
+  was von außen kommt. Bis dahin „die Box“. Nicht das Kästchen eines
+  Diagramms, das ein Element zeigt, und nie „Kasten“ (so heißt die
+  Palette).
 - **stack** — **der Stapel**, die Stapel: Schnipsel in einer Folge, mit
   Stapeln darin; er geht als Elemente in eine Karte. Ein Schnipsel liegt
   an einem Ort, lose in seiner Box oder in einem Stapel. **Make a stack**
@@ -617,6 +619,115 @@ Das Notizbuch ist zu *Schnipsel* geworden (englisch *Snippets*, bokmål
   **Smaller** — „Wie sie sind“ / „Verkleinert“.
 - **web view** (nur in der Meldung eines zu alten Systems) — „Webansicht“;
   **Software Update** (macOS) — „Softwareupdate“.
+
+## Seit 0.3.1 (2026-12-03)
+
+Typ und Art:
+
+- **type** — der Typ, bei einer Datei der **Dateityp** (ein Bild, ein PDF, ein
+  Dokument, eine andere Datei), bei einer Quelle der Typ (Buch, Artikel…):
+  „Typ“, „Alle Typen“, „Nach Typ“, „Dieser Dateityp“, „Dateityp“ in den
+  Angaben zur Datei. **Art** bleibt *kind*: die Art eines Elements, eines
+  Absatzes, von Wörtern (nie für Dateien). Der *Dokumenttyp* wird voll
+  gesagt.
+
+Die Seitenaufteilung:
+
+- **arrangement** (einer Seite) — die **Seitenaufteilung** (nach dem
+  norwegischen *Sideinndeling*); nicht „Layout“, nicht „Vorlage“.
+  **frame** — der **Rahmen**, die Rahmen (wie in Satzprogrammen; nicht zu
+  verwechseln mit dem *Rahmen* einer Mindmap von XMind: der Zusammenhang
+  trennt sie). **Split across** / **Split down** — „Quer teilen“ / „Längs
+  teilen“; **Join** (Rahmen, Elemente) — „Zusammenführen“; **Holds** —
+  „Enthält“; **Heading over one/two/three/six** — „Überschrift über einem /
+  zwei / drei / sechs“; **title page** — die Titelseite (bis 0.3.1 in
+  „Aussehen“ noch „Erste Seite“; *erste Seite* bleibt die Seite 1 eines
+  Dokuments in der Dateiansicht).
+
+Die Fläche:
+
+- **surface** — die **Fläche**: wo Schnipsel und Stapel als Kärtchen liegen
+  („Die Fläche von „…““, „Auf der Fläche“). **card** — das **Kärtchen**
+  (nicht „Karte“, das ist *map*; ein Kärtchen ist klein wie ein Schnipsel).
+  **the pile** (was keinen Platz auf der Fläche hat) — im Code der Haufen;
+  die Oberfläche sagt dafür „Nicht platziert“. **Spread out** —
+  **Ausbreiten**, in einem Menü „Auf der Fläche ausbreiten“; **Remove from
+  surface** — „Von der Fläche nehmen“ (nichts wird gelöscht); **Take out of
+  the stack** — „Aus dem Stapel nehmen“; **Stack** (der Befehl) — „Stapeln“,
+  wie zuvor. **Stack as Stack / Text / Diagram** — „Stapel“, „Text“,
+  „Diagramm“.
+
+Die Dateien der Bibliothek:
+
+- **made smaller** (ein PDF, dessen Bilder weniger dicht gemacht werden) —
+  **verkleinern**, „Verkleinern…“, „Verkleinert: 12 MB → 4 MB“, wie schon die
+  *verkleinerte Kopie* eines Bildes; **resolution** — „Auflösung, in Punkten
+  pro Zoll“; **Quality** — „Qualität“ (Hoch, Mittel, Niedrig); **Black and
+  white** — „Schwarzweiß“.
+- **proposal** (die Quelle einer Datei, in den Diensten gefunden, die die
+  Person annimmt oder lässt) — der **Vorschlag**, „Vorschläge“; **Find its
+  reference…** — „Die Quelle finden…“ (nie „Ihre Quelle“, das wäre die
+  Anrede); **Given to …** — „… zugeordnet“, wie *assign*; **Search by title**
+  — „Nach dem Titel suchen“.
+- **Unclutter file…** — „Datei bereinigen…“ (eine Kopie eines PDF ohne das,
+  was es neben seinen Seiten enthält: Kommentare, Links, Lesezeichen,
+  Formulare, Skripte, Vorschaubilder, was es von sich sagt); **A copy of … without…**
+  — „Eine Kopie von „…“ ohne…“; **Highlight**, **Underlined**, **Struck
+  out** (Arten von Markierungen in einem PDF) — „Hervorgehoben“,
+  „Unterstrichen“, „Durchgestrichen“ (*Markierung* ist dort *marking*);
+  **Note** (in einem PDF) — „Notiz“, wie die Notizen zu Quellen.
+- **Open with…** — „Öffnen mit…“; **Applications** (macOS) — „Programme“;
+  **View** (zeigt ein PDF oder ein Bild neben den Angaben) — „Ansehen“;
+  **Back to the details** — „Zurück zu den Angaben“; **File details** —
+  „Angaben zur Datei“; **File size** — „Dateigröße“; **Description** (die
+  Worte für Leser, die ein Bild nicht sehen) — „Beschreibung“;
+  **Resolution** (eines Bildes, in Pixeln) — „Auflösung“.
+- **Files of Snippets** (die Dateien, die nur die Schnipsel halten) —
+  „Dateien der Schnipsel“: „Gezeigt“, „Weggelassen“, „Nur diese“; Sortierung
+  überall „A bis Z“, „Z bis A“, „Neueste zuerst“, „Älteste zuerst“;
+  **By author**, **By year**, … — „Nach Autor“, „Nach Jahr“, „Nach Titel“,
+  „Nach Datum des Hinzufügens“, „Nach Änderungsdatum“.
+
+Bilder und Seiten eines Scans:
+
+- **fold** (einer Doppelseite, wo die zwei Seiten sich treffen) — der
+  **Falz**, wie im Buchbinden; nicht zu verwechseln mit *einklappen*.
+  **Split** (ein Bild entlang einer Linie in zwei) — **teilen**, „Dieses Bild
+  teilen“, „Die Seiten teilen…“; **Left page first** / **Right page first**
+  — „Linke Seite zuerst“ / „Rechte Seite zuerst“; **Cut away** (None, A little,
+  More) — „Wegschneiden“ (Nichts, Etwas, Mehr); **Straighten** — „Gerade
+  ausrichten“ (ein schiefer Scan); **Keep for all in the stack** — „Für alle
+  im Stapel behalten“; **left**, **right** (vor der Endung eines Dateinamens)
+  — „links“, „rechts“.
+- **Pages to Snippets…** — „Seiten zu den Schnipseln…“ (die Seiten eines PDF
+  werden Bilder eines Stapels); **Make the stack** — „Den Stapel anlegen“.
+
+Ein Teil des Bildschirms:
+
+- **A part of the screen** (ein Teil des Bildschirms, als Bild
+  ausgeschnitten und zum Schnipsel gemacht) — „Ein Teil des Bildschirms“;
+  **Cut from the screen** — „Vom Bildschirm ausgeschnitten“ (*Ausschnitt*
+  bleibt dem, was das Plugin aus einer Seite schneidet); **Screen
+  Recording** (macOS) — „Bildschirmaufnahme“.
+
+Das Telefon:
+
+- **the app that collects** — *Glaukopis Schnipsel* (wie der Name der
+  Schnipsel sonst lautet; nirgends in den Dateien der Texte, nur im Namen
+  der App); **Collected** — „Gesammelt“; **Not sent** — „Nicht gesendet“.
+
+Sonstiges:
+
+- **Where it came from** (die Herkunft eines Elements) — „Woher es stammt“,
+  wie schon bei den Schnipseln; **Include where things came from** — „Die
+  Herkunft der Dinge einschließen“. **Earlier versions** (eines Projekts) —
+  „Frühere Fassungen“, wie zuvor; **project made by an earlier version** —
+  „Projekt aus einer früheren Version“.
+- **The typesetting pane in a window of its own** — der *Umbruch* „In einem
+  eigenen Fenster“: „Umbruch · Name des Projekts“.
+- **Name as a heading** / **Printed** / **Not printed** — „Name als
+  Überschrift“, „Gedruckt“, „Nicht gedruckt“; **Names printed** — „Namen
+  gedruckt“.
 
 ## Namen, die nicht übersetzt werden
 

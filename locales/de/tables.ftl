@@ -43,6 +43,13 @@ tables-right = Rechts
 tables-right-hint = Der Inhalt der Zelle steht rechts
 tables-table-hint = Ob sie nummeriert ist, wie breit sie ist; sie entfernen
 tables-numbered = Nummeriert
+# A table's number: as the document says, or said of it (record 0140).
+tables-number = Nummer
+tables-number-usual = { $numbered ->
+    [yes] Wie das Dokument es sagt: nummeriert
+   *[no] Wie das Dokument es sagt: nicht nummeriert
+}
+tables-number-not = Nicht nummeriert
 tables-the-table = Die Tabelle…
 tables-remove = Tabelle entfernen
 

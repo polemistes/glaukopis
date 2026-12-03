@@ -12,7 +12,7 @@ viewer-zoom-percent = { $percent } %
 viewer-not-drawn = Diese Seite konnte nicht gezeichnet werden: { $why }
 viewer-not-found = Die Datei ist nicht mehr in der Bibliothek.
 viewer-locked = Die Datei verlangt ein Passwort und kann nicht gezeigt werden.
-viewer-not-shown = Diese Art von Datei kann hier nicht gezeigt werden: öffnen Sie sie in einem anderen Programm.
+viewer-not-shown = Dieser Dateityp kann hier nicht gezeigt werden: öffnen Sie ihn in einem anderen Programm.
 viewer-loading = Die Datei wird geöffnet…
 # The zoom of an image, fitted: all of it seen, however small that makes it.
 viewer-fit-image = Das ganze Bild in der Ansicht
@@ -39,6 +39,8 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = Wie es war
 viewer-edit-start-again = Von vorn beginnen
 viewer-edit-keep = Als neue Datei behalten
+# Where the image edited is the image of a snippet, which the edited image takes the place of.
+viewer-edit-keep-in-place = Behalten
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Zugeschnitten auf { $width } × { $height } von { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Verlassen, ohne zu behalten?
@@ -107,3 +109,27 @@ viewer-to-notebook = Zu den Schnipseln
 viewer-mark-part = Einen Teil der Seite auswählen
 # The menu at the button, where the file belongs to more than one reference.
 viewer-to-notebook-which = Welche Quelle?
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+viewer-edit-split = Teilen
+viewer-edit-split-line = Die Linie, an der das Bild geteilt wird
+viewer-edit-split-order = Reihenfolge der Seiten
+viewer-edit-split-left-first = Linke Seite zuerst
+viewer-edit-split-right-first = Rechte Seite zuerst
+viewer-edit-cut-away = Wegschneiden
+viewer-edit-cut-none = Nichts
+viewer-edit-cut-little = Etwas
+viewer-edit-cut-more = Mehr
+viewer-edit-keep-split = Als zwei Dateien behalten
+# Where the image split is the image of a snippet, which the two take the place of.
+viewer-edit-keep-split-in-place = Als zwei Schnipsel behalten
+viewer-edit-split-kept = Das Bild wurde in zwei Dateien geteilt
+
+# Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+viewer-edit-straighten = Gerade ausrichten
+viewer-edit-angle = { $degrees }°
+viewer-edit-straighten-find = Finden
+viewer-edit-no-lines = Keine Textzeilen gefunden
+
+# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+viewer-edit-keep-all = Für alle im Stapel behalten

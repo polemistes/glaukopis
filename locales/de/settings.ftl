@@ -81,7 +81,7 @@ settings-chat-read-off = Aus
 ## Programs: Pandoc and Typst
 
 settings-programs = Programme
-settings-pandoc-need = Nötig für die Vorschau und für jeden Export.
+settings-pandoc-need = Nötig für Zitationen und Formeln und für jeden Export außer dem PDF.
 settings-looking = Wird gesucht…
 # "need" is what the program is needed for: settings-pandoc-need.
 settings-program-missing = Nicht gefunden. { $need } Installieren Sie es mit der Paketverwaltung Ihres Systems, oder geben Sie unten an, wo es ist.

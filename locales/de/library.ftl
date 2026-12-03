@@ -90,6 +90,8 @@ library-reason-file = dieselbe Datei
 library-reason-name = ähnlich benannt
 library-reason-first-page = die erste Seite stimmt überein
 library-reason-folder = in einem ähnlich benannten Ordner
+library-reason-searched = von den Diensten, nach dem Titel
+library-reason-words = von den gesuchten Wörtern
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } und { $last }
 
@@ -208,11 +210,16 @@ library-search = Bibliothek durchsuchen
 library-search-in = In { $name } suchen
 library-search-clear = Suche löschen
 library-sort = Sortieren
-library-sort-author = Autor
-library-sort-year = Jahr
-library-sort-title = Titel
-library-sort-added = Hinzugefügt am
-library-sort-modified = Geändert am
+library-sort-author = Nach Autor
+library-sort-year = Nach Jahr
+library-sort-title = Nach Titel
+library-sort-added = Nach Datum des Hinzufügens
+library-sort-modified = Nach Änderungsdatum
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = A bis Z
+library-sort-z-a = Z bis A
+library-sort-newest = Neueste zuerst
+library-sort-oldest = Älteste zuerst
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 
@@ -221,7 +228,7 @@ library-filters-on = { $count ->
     [one] Filter: { $count } aktiv
    *[other] Filter: { $count } aktiv
 }
-library-filter-kind = Art
+library-filter-kind = Typ
 library-filter-publisher = Verlag
 library-filter-publisher-hint = Teil des Namens
 library-filter-any-publisher = Jeder Verlag

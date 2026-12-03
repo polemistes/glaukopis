@@ -23,12 +23,12 @@ phone-stack-count = { $count ->
 }
 # Said in the place of a stack that holds nothing.
 phone-stack-empty = Nichts in diesem Stapel
-# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
 phone-stack-put = In einen Stapel legen
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
 phone-stack-take-out = Aus dem Stapel nehmen
-# Said in the sheet of the stacks where its box has none.
-phone-stack-none = Keine Stapel in dieser Box
+# Said in the sheet of the stacks where its folder has none.
+phone-stack-none = Keine Stapel in diesem Ordner
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
 phone-not-a-picture = { $name } ist kein Bild. Hier können nur Bilder hinzugefügt werden.
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
@@ -45,6 +45,7 @@ phone-from-web = Webseite
 phone-from-reference = Quelle
 phone-from-file = Datei
 phone-from-words = Worte
+phone-from-element = Ein Projekt
 # Before a value in the lines under About.
 phone-about-collected = Gesammelt
 phone-about-way = Wie
@@ -70,7 +71,7 @@ phone-way-import = Importiert
 phone-kind = Art
 phone-kind-text = Text
 phone-kind-image = Bild
-# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
 phone-receives = Schnipsel von außen kommen in
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = Namen beginnen mit
@@ -105,3 +106,29 @@ phone-photographs-longest = Längste Seite, in Pixeln
 phone-photographs-quality = Qualität, 1 bis 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Nur das verkleinerte Foto wird aufbewahrt, nicht das Foto, wie es ankam.
+
+## The app that collects (stage 6 of the plan of a general writing program).
+
+# The title of the first place: what was collected on the phone.
+phone-collected-title = Gesammelt
+phone-new-snippet = Neuer Schnipsel
+# Pictures or other files chosen in the system's picker, collected as one thing.
+phone-collect-files = Bild oder Datei
+phone-file-not-collected = Die Datei wurde nicht gesammelt
+phone-text-not-sent = Der Text wurde nicht gesendet
+# Said under the buttons where the phone is in no home of synchronization.
+phone-collected-no-home = Nichts wird gesendet, bevor das Telefon in den Einstellungen Ihren Computern beitritt.
+phone-collected-kept = Was Sie sammeln, geht zu den Schnipseln auf Ihren Computern und wird auch hier behalten.
+phone-collected-not-kept = Was Sie sammeln, geht zu den Schnipseln auf Ihren Computern und verlässt das Telefon, sobald es gesendet ist.
+# The mark on something collected that has not yet gone to the server.
+phone-collected-unsent = Nicht gesendet
+phone-collected-none = Noch nichts gesammelt
+phone-collected-delete = Löschen
+phone-collected-delete-title = Vom Telefon löschen?
+phone-collected-delete-sent = Es wurde gesendet und bleibt in den Schnipseln auf Ihren Computern.
+phone-collected-delete-unsent = Es wurde nicht gesendet und kommt nicht zu Ihren Computern.
+phone-collected-not-deleted = Es konnte nicht gelöscht werden
+# The setting of whether what was collected stays on the phone once it is sent.
+phone-keep = Das Gesammelte auf diesem Telefon behalten
+phone-keep-on = Auf dem Telefon behalten
+phone-keep-off = Entfernen, sobald gesendet

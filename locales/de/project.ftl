@@ -10,6 +10,15 @@ project-open-failed = Das Projekt konnte nicht geöffnet werden
 project-open-failed-detail = Das Projekt konnte nicht geöffnet werden.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dieses Projekt wurde von einer neueren Version von Glaukopis geschrieben. Bringen Sie Glaukopis auf den neuesten Stand, um es zu öffnen.
+# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
+project-shaped = { $count ->
+    [one] Ein Projekt aus einer früheren Version wurde aktualisiert. Wie es war, ist es unter seinen früheren Fassungen.
+   *[other] { $count } Projekte aus einer früheren Version wurden aktualisiert. Wie sie waren, sind sie unter ihren früheren Fassungen.
+}
+project-shaped-failed = { $count ->
+    [one] Ein Projekt aus einer früheren Version konnte nicht aktualisiert werden. Beim nächsten Start wird es erneut versucht.
+   *[other] { $count } Projekte aus einer früheren Version konnten nicht aktualisiert werden. Beim nächsten Start wird es erneut versucht.
+}
 project-back = Zurück zu den Projekten
 project-fetching = Das Projekt wird geholt
 project-fetching-offline = Der Server ist nicht zu erreichen. Das Projekt wird geholt, sobald es geht.
@@ -21,6 +30,7 @@ project-redo = Wiederherstellen
 project-view-this = Ansicht dieser Karte
 project-diagram = Diagramm
 project-text = Text
+project-surface = Fläche
 project-one-at-a-time = Eine auf einmal
 project-side-by-side = Geteilte Ansicht
 # The menu of the Split view button: what the second side shows.
@@ -90,6 +100,9 @@ project-open-beside = Daneben öffnen
 project-open-beside-hint = Zwei Karten nebeneinander, um Elemente zwischen ihnen zu verschieben
 # The count is of those found in the element in view, and under it.
 project-found-hint = { $count } durchzugehen und zu Zitationen zu machen
+# Where an element came from: its sources and what is known of it, from its menu (record 0142).
+project-from = Woher es stammt…
+project-from-title = Woher „{ $name }“ stammt
 project-copied-to = Nach „{ $name }“ kopiert
 project-moved-to = Nach „{ $name }“ verschoben
 project-other-projects = Andere Projekte
@@ -101,9 +114,19 @@ project-send-no-element = Das Element ist nicht mehr in diesem Projekt.
 project-write-text = Seinen Text schreiben
 project-associate = Verbinden mit…
 project-leave-out = Aus dem Dokument weglassen
+# Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
+project-printed = Name als Überschrift
+project-printed-usual = Wie das Dokument es sagt
+project-printed-yes = Gedruckt
+project-printed-no = Nicht gedruckt
+# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
+project-arrangement = Seitenaufteilung
+project-arrangement-usual = Wie das Dokument es sagt
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Kopieren nach
 project-cut = Ausschneiden
+project-join = Zusammenführen
+project-joined = { $count } Elemente zusammengeführt
 project-cut-not-removed = Das Ausgeschnittene wurde eingefügt, konnte aber nicht aus dem Projekt genommen werden, aus dem es kam
 project-copy = Kopieren
 # Pasting what was copied under the element the menu is of.
@@ -200,6 +223,7 @@ project-nothing-said = Noch nichts dazu gesagt
 project-no-pictures = Noch keine Bilder
 project-no-pictures-hint = Hier stehen die Bilder, die die Abbildungen des Projekts zeigen. Jedes Bild der Bibliothek finden Sie unter „Alle“.
 project-pictures-drag = Ziehen Sie ein Bild in einen Text, um dort eine Abbildung daraus zu machen, oder auf ein Element, um es ans Ende seines Textes zu setzen.
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } in diesem Projekt ist nicht auf diesem Computer.
    *[other] { $count } in diesem Projekt sind nicht auf diesem Computer.
@@ -316,6 +340,7 @@ project-show-file-named = „{ $name }“ zeigen
 # Over the document pane while the side that has the focus shows a file: the document is that of the other side.
 project-document-of-other = Das Dokument der anderen Fensterseite
 
+# One place for files (ADR 0070): what the list of all the images says where there are none.
 project-library-no-images = Die Bibliothek hat keine Bilder
 project-library-no-images-hint = Fügen Sie Bilder aus Dateien hinzu, oder lassen Sie sie auf einen Text fallen.
 

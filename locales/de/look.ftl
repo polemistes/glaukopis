@@ -11,6 +11,8 @@ look-scope = Diese Änderungen gelten für
 look-scope-document = Das ganze Dokument: { $name }
 # Only one element under the document, by its name.
 look-scope-only = Nur { $name }
+look-pointed-whole = Im ganzen Dokument
+look-pointed-only = In „{ $name }“ und was darunter ist
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = In diesem Dokument geändert
@@ -22,6 +24,8 @@ look-reset = Zurücksetzen
 look-search = Eine Einstellung finden: Schrift, Ränder, Seitenzahlen…
 look-search-nothing = Keine Einstellung hat diese Wörter.
 look-sections = Bereiche des Aussehens
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = Alles zeigen
 
 look-section-page = Seite
 look-section-type = Schrift
@@ -39,7 +43,6 @@ look-first-headings-numbered = Überschriften werden nummeriert
 look-at-citations = Zitationen
 look-at-bibliography = Literaturverzeichnis
 
-
 ## The parts of the document type, a section of Look: the parts the program
 ## makes itself and the kinds of elements given a place of their own, in one
 ## list in the order they are printed, and what is required. What is changed
@@ -48,6 +51,7 @@ look-at-bibliography = Literaturverzeichnis
 look-parts-add = Hinzufügen
 # Under the parts the type suggests: a menu of the other kinds there are.
 look-parts-another = Anderer Teil…
+look-parts-look = Wie es aussieht
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Aus „{ $name }“ herausnehmen
 # On the second element of a kind a document has one of.
@@ -60,7 +64,6 @@ look-contents-requirements-note = Was die Grenzen zählen: { $note }
 
 look-style = Zitierstil
 look-style-change = Diesen Zitierstil ändern…
-
 
 # The groups of the fonts to choose from.
 look-fonts-document = In diesem Dokument
@@ -106,6 +109,8 @@ look-type-name = Name des Dokumenttyps
 look-editing = Bearbeitung des Dokumenttyps „{ $name }“
 look-done = Fertig
 look-section-document-type = Dokumenttyp
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = Aussehen wie in…
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = In diesem Dokument geändert
 

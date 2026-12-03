@@ -5,6 +5,7 @@
 sync-title = Synchronisierung
 sync-about = Projekte, die Bibliothek, die Schnipsel und Ihre Einstellungen werden zwischen den Geräten synchronisiert.
 # Under the heading on a device that takes the snippets only, a phone.
+sync-about-nothing = Was Sie hier sammeln, wird an Ihre Computer gesendet.
 
 ## Before it is on.
 
@@ -52,6 +53,7 @@ sync-stop-title = Synchronisierung auf diesem Gerät beenden?
 sync-stop-message = Was auf diesem Gerät ist, bleibt hier, wie es ist. Was auf Ihren anderen Geräten geschrieben wird, kommt nicht mehr hierher, und was hier geschrieben wird, geht nicht mehr zu ihnen.
 sync-stop-message-alone = Was auf diesem Gerät ist, bleibt hier, wie es ist. Es ist das einzige synchronisierte Gerät, daher bleibt nichts auf dem Server zurück.
 # Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
+sync-stop-message-alone-nothing = Was hier gesammelt wurde, bleibt hier. Es ist das einzige synchronisierte Gerät, daher bleibt nichts auf dem Server zurück. Ihre Projekte, Ihre Schnipsel und die Dateien Ihrer Bibliothek sind nicht auf diesem Gerät: was der Server davon aufbewahrt, wird gelöscht.
 sync-stop-confirm = Synchronisierung beenden
 sync-stop-failed = Die Synchronisierung konnte nicht beendet werden
 
