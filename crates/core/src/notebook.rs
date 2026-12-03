@@ -260,7 +260,12 @@ fn copy_folder(from: &Path, to: &Path, leaving: &[&str]) -> Result<()> {
             copy_folder(&source, &target, &[])?;
         } else {
             fs::copy(&source, &target).context(|| tr!("io-copying", path = &source))?;
-            fs::File::open(&target).and_then(|file| file.sync_all()).context(|| tr!("io-flushing", path = &target))?;
+            // Opened for writing: Windows flushes only a file it may write.
+            fs::File::options()
+                .write(true)
+                .open(&target)
+                .and_then(|file| file.sync_all())
+                .context(|| tr!("io-flushing", path = &target))?;
         }
     }
     Ok(())

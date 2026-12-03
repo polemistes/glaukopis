@@ -441,7 +441,9 @@ mod tests {
         let found = &proposal.found[0];
         assert_eq!(found.reasons, vec![ReasonWord::Searched]);
         assert_eq!(found.source, "Crossref");
-        assert_eq!(found.candidate.files, vec!["/store/ab/scan0001.pdf"]);
+        // The file's whole path, as the system writes it: on Windows with its drive.
+        let whole = std::path::absolute("/store/ab/scan0001.pdf").unwrap().display().to_string();
+        assert_eq!(found.candidate.files, vec![whole]);
         assert!(found.candidate.draft.get("doi").is_some());
         assert_eq!(proposal.searched.as_deref(), Some(asked.borrow()[0].words()));
     }
