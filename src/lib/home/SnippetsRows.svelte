@@ -12,12 +12,22 @@
    * a stack the page shows it at the right, and nothing else changes. The
    * row shown is marked. The tree is opened for it as the page opens it.
    *
+   * Several snippets and stacks are chosen among the rows as anywhere: Ctrl
+   * and a press one more or one less, Shift and a press all from the one
+   * pressed last, Shift and the arrows up and down the same by the keys. What
+   * is chosen is marked, and dragged together by any one of them, onto the
+   * surface or wherever a snippet goes; pressed with a key held, what the
+   * page shows at the right stays. A press on any other row of the list
+   * chooses nothing.
+   *
    * What the column did is done here: a new folder from the menu of
    * Snippets' row and its +, named in place; a folder renamed in place by F2
    * or two presses, reordered by dragging and by Alt and the arrows, deleted
    * from its menu or by Delete (asked first where it holds snippets, which
    * go to the first); the folder that receives what comes from outside
-   * marked with the tray and made that one from its menu; snippets and stacks
+   * marked with the tray and made that one from its menu; a folder dragged
+   * onto the surface has what it holds laid out there (`notebook/dragged.ts`);
+   * snippets and stacks
    * dragged onto a folder or a stack go into it and lie on the surface no
    * more; elements of a project dragged
    * onto a folder are copied into that folder, onto Snippets' own row into
@@ -39,30 +49,43 @@
   import { languages, t } from '$lib/i18n';
   import { listUi } from './list.svelte';
   import { elementsIntoSnippets, elementsOf, elementsOfIntoSnippets } from '$lib/notebook/between';
-  import { draggedSnippets } from '$lib/notebook/dragged';
+  import {
+    draggedFolder,
+    draggedSnippets,
+    folderDragged,
+    snippetsDragged,
+  } from '$lib/notebook/dragged';
   import { FIRST_BOX } from '$lib/notebook/model/boxes';
   import type { BoxRecord } from '$lib/notebook/model/types';
-  import { boxName, dropBefore, stackName } from '$lib/notebook/page.svelte';
+  import { boxName, dropBefore, selectionHow, SnippetSelection } from '$lib/notebook/page.svelte';
   import { pageView } from '$lib/notebook/page-view.svelte';
   import { right } from '$lib/notebook/right.svelte';
-  import { sortOrder } from '$lib/notebook/list-rows';
   import { theSnippets } from '$lib/notebook/tree/open.svelte';
   import type { ElementsPayload } from '$lib/project/elements';
   import { router } from '$lib/state/router.svelte';
   import { settings } from '$lib/state/settings.svelte';
   import { confirm } from '$lib/ui/confirm.svelte';
-  import { dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
+  import { draggedOf } from '$lib/surface/choosing';
+  import { dropTarget, startDrag, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
   import type { ListRow } from './list-keys';
+  import { rowsOrder } from './rows-order';
   import { RowsWindow } from './rows-window.svelte';
-  import { folderKey, SNIPPETS_KEY, snippetsRows, snippetsThing } from './snippets-rows';
+  import {
+    folderKey,
+    SNIPPETS_KEY,
+    snippetsRows,
+    snippetsThing,
+    type SnippetsRow,
+  } from './snippets-rows';
   import SnippetsThingRow from './SnippetsThingRow.svelte';
 
   /** How high each row under Snippets is: one height, so that only those in view are drawn. */
   const ROW = 28;
-  /** What a folder of Snippets is dragged as, among the others: its id. */
-  const FOLDER_DRAGGED = 'notebook-box';
+
+  type ThingRow = Extract<SnippetsRow, { kind: 'stack' | 'snippet' }>;
+  const idOf = (row: ThingRow) => (row.kind === 'stack' ? row.stack.id : row.snippet.id);
 
   interface Props {
     /** The row selected in the list, by its key. */
@@ -88,16 +111,8 @@
     if (unfolded && !tree) void theSnippets.open().catch(() => {});
   });
 
-  const collator = $derived(new Intl.Collator(languages.current, { numeric: true }));
-  const rows = $derived(
-    tree && unfolded
-      ? snippetsRows(tree, unfoldedByHand, {
-          name: stackName,
-          compare: (a, b) => collator.compare(a, b),
-          snippets: sortOrder({ by: pageView.sortBy, descending: pageView.descending }),
-        })
-      : [],
-  );
+  const standing = $derived(rowsOrder());
+  const rows = $derived(tree && unfolded ? snippetsRows(tree, unfoldedByHand, standing) : []);
   const order = $derived(tree?.boxes.map((b) => b.id) ?? []);
 
   // Only the rows in view are drawn: a folder of thousands unfolds and scrolls at once.
@@ -133,6 +148,68 @@
   );
   /** The snippet shown at the right of the page. */
   const snippetShown = $derived(right.snippet);
+
+  // ---- several chosen ----
+
+  /** The snippets and stacks chosen among the rows, by id. */
+  const chosen = new SnippetSelection();
+  const chosenIds = $derived(new Set(chosen.ids));
+  /** The snippets and stacks as their rows stand, those not drawn too, and the stack each stands under. */
+  const things = $derived.by(() => {
+    const order: string[] = [];
+    const over = new Map<string, string>();
+    for (const row of rows) {
+      if (row.kind === 'folder') continue;
+      order.push(idOf(row));
+      const parent = snippetsThing(row.parent);
+      if (parent?.kind === 'stack') over.set(idOf(row), parent.id);
+    }
+    return { order, over };
+  });
+
+  // Only what has a row stays chosen: what was deleted, or folded away, is chosen no more.
+  $effect(() => {
+    const present = new Set(things.order);
+    untrack(() => chosen.keep((id) => present.has(id)));
+  });
+  // Another row of the list selected, of a folder or of a project: nothing is chosen.
+  $effect(() => {
+    const thing = selected ? snippetsThing(selected) : null;
+    if (thing?.kind !== 'stack' && thing?.kind !== 'snippet') untrack(() => chosen.only(null));
+  });
+
+  /** A snippet's or a stack's row pressed: chosen as the keys held say; pressed alone, the page shows it at the right. */
+  function pressThing(event: MouseEvent, row: ThingRow) {
+    const id = idOf(row);
+    chosen.press(id, event, things.order);
+    onselect(row.key);
+    if (selectionHow(event) === 'one') showThing(row.kind, id);
+  }
+
+  /** What a row is dragged as: with what else is chosen where it is chosen, a stack without what is chosen in it; else alone, chosen. */
+  function draggedBy(row: ThingRow, label: string): DragPayload {
+    const id = idOf(row);
+    if (!chosenIds.has(id)) chosen.only(id);
+    const ids = draggedOf(new Set(chosen.ids), things.order, (x) => things.over.get(x));
+    return ids.length > 1
+      ? snippetsDragged(ids, t('notebook-selected', { count: ids.length }))
+      : snippetsDragged(ids.length ? ids : [id], label);
+  }
+
+  /**
+   * The keys of the list came to a row: a snippet or a stack is chosen
+   * alone, or with Shift all from the one chosen last to it.
+   */
+  export function went(key: string, extend: boolean) {
+    const thing = snippetsThing(key);
+    if (thing?.kind !== 'stack' && thing?.kind !== 'snippet') return;
+    if (!extend) return chosen.only(thing.id);
+    // Where nothing is chosen yet, the range begins at the row the keys leave.
+    const from = selected ? snippetsThing(selected) : null;
+    if (!chosen.ids.length && (from?.kind === 'stack' || from?.kind === 'snippet'))
+      chosen.only(from.id);
+    chosen.press(thing.id, { shiftKey: true, ctrlKey: false, metaKey: false }, things.order);
+  }
 
   // ---- what is shown ----
 
@@ -447,7 +524,7 @@
   }
 
   function overFolder(event: DropEvent | null, b: BoxRecord) {
-    if (!event || event.payload.kind !== FOLDER_DRAGGED) {
+    if (!event || !draggedFolder(event.payload)) {
       if (line?.id === b.id) line = null;
       return;
     }
@@ -470,12 +547,10 @@
       void elementsOfIntoSnippets(of, b.id, event.copy);
       return;
     }
-    if (event.payload.kind !== FOLDER_DRAGGED) return;
+    const folder = draggedFolder(event.payload);
+    if (!folder) return;
     nb.checkpoint();
-    nb.moveBox(
-      event.payload.data as string,
-      dropBefore(order, b.id, b.id === FIRST_BOX || lowerHalf(event)),
-    );
+    nb.moveBox(folder, dropBefore(order, b.id, b.id === FIRST_BOX || lowerHalf(event)));
     nb.checkpoint();
   }
 
@@ -625,11 +700,16 @@
                 data-box-row={b.id}
                 style:padding-left="{left + step}px"
                 use:dropTarget={{
-                  accepts: (p) =>
-                    !!draggedSnippets(p) ||
-                    p.kind === 'elements' ||
-                    !!elementsOf(p) ||
-                    (p.kind === FOLDER_DRAGGED && p.data !== b.id),
+                  accepts: (p) => {
+                    // The first folder stays first: it is dragged onto the surface only.
+                    const folder = draggedFolder(p);
+                    return (
+                      !!draggedSnippets(p) ||
+                      p.kind === 'elements' ||
+                      !!elementsOf(p) ||
+                      (!!folder && folder !== b.id && folder !== FIRST_BOX)
+                    );
+                  },
                   onover: (e) => overFolder(e, b),
                   ondrop: (e) => dropOnFolder(e, b),
                 }}
@@ -639,12 +719,7 @@
                 }}
                 ondblclick={() => void nameInPlace(b.id, b.name)}
                 oncontextmenu={(e) => openContextMenu(e, folderItems(b))}
-                onpointerdown={(e) =>
-                  startDrag(e, () =>
-                    b.id === FIRST_BOX
-                      ? null
-                      : { kind: FOLDER_DRAGGED, data: b.id, label: boxName(b) },
-                  )}
+                onpointerdown={(e) => startDrag(e, () => folderDragged(b.id, boxName(b)))}
               >
                 <button
                   type="button"
@@ -680,19 +755,18 @@
               </div>
             {/if}
           {:else}
-            {@const id = row.kind === 'stack' ? row.stack.id : row.snippet.id}
+            {@const id = idOf(row)}
             <SnippetsThingRow
               {tree}
               {row}
               selected={selected === row.key}
+              chosen={chosenIds.has(id)}
+              dragged={(label) => draggedBy(row, label)}
               current={shown &&
                 (row.kind === 'stack' ? stackShown === id && !snippetShown : snippetShown === id)}
               tabindex={tabOf(row.key)}
               indent={left + row.depth * step}
-              onpress={() => {
-                onselect(row.key);
-                showThing(row.kind, id);
-              }}
+              onpress={(e) => pressThing(e, row)}
               ontoggle={() => toggleUnfolded(id)}
               onmenu={row.kind === 'stack'
                 ? (e) => openContextMenu(e, [spreadItem(id)])

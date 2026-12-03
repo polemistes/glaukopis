@@ -44,3 +44,23 @@ Nothing that was written is lost, fails to open or is damaged by this. The place
 - *Remove from surface* has the icon *square-dashed*; *Spread out on the surface* has *layout-dashboard*, the icon of the surface.
 
 The checks: `snippets-rows.test.ts`, `SnippetsRows.svelte.test.ts`, `model/surface.test.ts`, `layout.test.ts`, `SurfaceView.svelte.test.ts`, `selected-menu.test.ts`, `between.test.ts`, `StackView.svelte.test.ts`, `pan-zoom.svelte.test.ts`, `snippets.test.ts`; `e2e/notebook-surface.mjs` (written anew), `notebook-stacks.mjs`, `surface.mjs` unchanged, and the scripts that used New or the + over the page.
+
+## Addendum, 2026-12-03: several chosen in the list, and a folder dragged onto the surface
+
+Asked for by the owner on 2026-12-03 (their words are in the brief, *the conversion asked first, several snippets chosen, a folder onto the surface*):
+
+> There is also an issue with the snippets. It should be possible to select several snippets in the usal manner and put them on the surface. It should also be possible to put all the snippets in a folder on the surface by dragging it on the surface.
+
+Until now one row of the list was selected at a time, so the surface was filled one snippet at a time or by *Spread out on the surface*, which chooses no place.
+
+- **Several snippets and stacks are chosen among their rows in the list at the left** as anywhere (the rules of `SnippetSelection`, which Snippets' own list and the surface use): Ctrl and a press one more or one less, Shift and a press all from the one pressed last, Shift with the arrows up and down the same by the keys (`ListSurface.extend`). What is chosen is marked as a row of Snippets' own list is. Pressed with a key held, what the page shows at the right stays; pressed alone, one of several is chosen alone and shown. A press on any other row of the list, a folder's or a project's, chooses nothing, and so does folding away what was chosen.
+- **What is chosen is dragged together by any one of it**, as the one drag of snippets, in the order of the rows, a stack without what is chosen in it; a row that is not chosen is dragged alone and is then the one chosen. So it goes wherever a snippet goes: the surface, a folder's or a stack's row, a project.
+- **Several brought onto the surface from elsewhere lie in lines** from where they are let go, none over another, as *Spread out* lays things (`landing` with lines), where what is dragged on the surface itself out of a stack still lies one under another from the pointer. Over a stack or a card they go into the stack or make one, as one does.
+- **A folder dragged by its row onto the surface is laid out there**: what it holds directly and has no place, its stacks as stacks, in lines from where it is let go (`laidOutAt`; the surface's `laidOut`), in one step of undo, chosen. What lies there already stays where it lies. It lies on the ground whatever is under the pointer: nothing of a folder goes into a stack it is let go over, and no stack is made of it. A folder that holds nothing without a place is not taken. The first folder is dragged so too; among the folders it still stays first, and no folder's row takes it.
+- **The order is the list's**: a folder's stacks by name and then its snippets as Snippets' own list sorts them (`looseIn`, `home/rows-order.ts`), for a folder dragged and, from now on, for *Spread out on the surface* on a folder, which laid things out in the order of the tree.
+
+Choices of the builder: lines and not one under another for several from the list (a row of cards that can be read, where a fan of thirty covers itself); very many shown as one outline around them all while they are dragged (over sixty), since an outline each for thousands is drawn anew at every move of the pointer; what is dragged from elsewhere is read once for each drag; no entry in a menu for what is chosen in the list, which was not asked for.
+
+Nothing that was written is lost, fails to open or is damaged by this.
+
+The checks: `surface/dropping.test.ts`, `home/SnippetsRows.svelte.test.ts`, `home/snippets-rows.test.ts`, `home/list-keys.test.ts`; `e2e/notebook-list-chosen.mjs`, new.

@@ -117,7 +117,9 @@
   import StackView from './StackView.svelte';
   import StartsDialog from './StartsDialog.svelte';
   import SurfaceView from '$lib/surface/SurfaceView.svelte';
-  import { draggedSnippets, snippetsDragged } from './dragged';
+  import { draggedFolder, draggedSnippets, snippetsDragged } from './dragged';
+  import { rowsOrder } from '$lib/home/rows-order';
+  import { looseIn } from '$lib/home/snippets-rows';
   import { elementsOf, elementsOfIntoSnippets, projectIntoSnippets } from './between';
   import type { DragPayload } from '$lib/ui/drag.svelte';
   import { pageHooks } from './page-hooks';
@@ -663,6 +665,19 @@
   }
 
   /**
+   * A folder dragged by its row in the list at the left onto the surface:
+   * what it holds directly and has no place, its stacks as stacks, in the
+   * order its rows stand in the list, which the surface lays out in lines
+   * where it is let go. What lies there already stays where it lies.
+   */
+  function heldLoose(payload: DragPayload): string[] | null {
+    const nb = notebook;
+    const id = draggedFolder(payload);
+    if (!nb || !id) return null;
+    return looseIn(nb, id, rowsOrder()).filter((x) => !(nb.snippet(x) ?? nb.stacks.get(x))?.at);
+  }
+
+  /**
    * *Spread out on the surface*, asked from the list at the left: what a
    * folder or a stack holds directly and has no place is placed in lines
    * under all that is placed, a folder's stacks as stacks, what a stack holds
@@ -672,7 +687,10 @@
   function spreadOut(id: string) {
     const nb = notebook;
     if (!nb) return;
-    const holds = nb.project.tree().children.get(id) ?? [];
+    // A folder's in the order its rows stand in the list; a stack's in its own.
+    const holds = nb.boxes.some((b) => b.id === id)
+      ? looseIn(nb, id, rowsOrder())
+      : (nb.project.tree().children.get(id) ?? []);
     const placed = nb.project.spreadOutOnSurface(PROJECT, [...holds], true);
     pageView.setMode('surface');
     if (!placed.length) return;
@@ -1045,6 +1063,7 @@
               ongather={(ids) => makeStack(ids, 'surface', true)}
               onjoin={(ids) => joinSnippets(ids, 'surface')}
               dragged={(payload) => draggedSnippets(payload)}
+              laidOut={heldLoose}
               carried={(ids) => snippetsDragged(ids, carriedLabel(ids))}
             />
           {:else if rows.length}

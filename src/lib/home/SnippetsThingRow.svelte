@@ -5,19 +5,21 @@
    * folder or its stack: what a line of a stack shows of it (`surface/line.ts`),
    * marked where it lies on the surface itself. Pressed, the page shows it
    * at the right; dragged, it is the one drag of snippets, a stack with all
-   * it holds, onto the surface or anywhere else that takes it. A stack's
+   * it holds, onto the surface or anywhere else that takes it, with what
+   * else is chosen among the rows where it is chosen (the rows say what,
+   * `dragged`). A stack's
    * row unfolds to what it holds, and takes snippets and stacks dropped on
    * it, which go into it and lie on the surface no more. A snippet's row
    * takes nothing.
    */
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { t } from '$lib/i18n';
-  import { draggedSnippets, snippetsDragged } from '$lib/notebook/dragged';
+  import { draggedSnippets } from '$lib/notebook/dragged';
   import { stackName } from '$lib/notebook/page.svelte';
   import type { SnippetTree } from '$lib/notebook/tree/snippets.svelte';
   import { cardLine, stackLine } from '$lib/surface/line';
   import LineShown from '$lib/surface/LineShown.svelte';
-  import { dropTarget, startDrag } from '$lib/ui/drag.svelte';
+  import { dropTarget, startDrag, type DragPayload } from '$lib/ui/drag.svelte';
   import type { SnippetsRow } from './snippets-rows';
 
   type ThingRow = Extract<SnippetsRow, { kind: 'stack' | 'snippet' }>;
@@ -26,20 +28,36 @@
     tree: SnippetTree;
     row: ThingRow;
     selected: boolean;
+    /** It is chosen among the rows, alone or with others. */
+    chosen: boolean;
     /** It is what the page shows at the right. */
     current: boolean;
     tabindex: number;
     /** How far it is drawn in. */
     indent: number;
-    onpress: () => void;
+    /** Pressed, with the keys held. */
+    onpress: (event: MouseEvent) => void;
+    /** What it is dragged as, with its own words beside the pointer where it goes alone. */
+    dragged: (label: string) => DragPayload;
     /** A stack's row folded or unfolded. */
     ontoggle?: () => void;
     /** The menu of a stack's row; a snippet's row has none. */
     onmenu?: (event: MouseEvent) => void;
   }
 
-  let { tree, row, selected, current, tabindex, indent, onpress, ontoggle, onmenu }: Props =
-    $props();
+  let {
+    tree,
+    row,
+    selected,
+    chosen,
+    current,
+    tabindex,
+    indent,
+    onpress,
+    dragged,
+    ontoggle,
+    onmenu,
+  }: Props = $props();
 
   const id = $derived(row.kind === 'stack' ? row.stack.id : row.snippet.id);
   const line = $derived(
@@ -58,10 +76,12 @@
 <div
   class="row"
   class:stack={row.kind === 'stack'}
+  class:chosen
   class:current
   role="treeitem"
   {tabindex}
-  aria-selected={selected}
+  aria-selected={selected || chosen}
+  data-chosen={chosen ? '' : undefined}
   aria-expanded={holds ? open : undefined}
   aria-current={current ? 'page' : undefined}
   data-current={current ? '' : undefined}
@@ -98,7 +118,7 @@
         onmenu(e);
       }
     : undefined}
-  onpointerdown={(e) => startDrag(e, () => snippetsDragged([id], label))}
+  onpointerdown={(e) => startDrag(e, () => dragged(label))}
 >
   <button
     type="button"
@@ -147,6 +167,11 @@
   }
   .row.stack {
     color: var(--ink-2);
+  }
+  /* Chosen, alone or with others, as a row of Snippets' own list is. */
+  .row.chosen {
+    background: var(--accent-soft);
+    color: var(--ink);
   }
   .row.current {
     background: var(--accent-soft);

@@ -58,8 +58,12 @@ const { listUi } = await import('./list.svelte');
 const { t } = await import('$lib/i18n');
 const { pageView } = await import('$lib/notebook/page-view.svelte');
 const { right } = await import('$lib/notebook/right.svelte');
+const { drag } = await import('$lib/ui/drag.svelte');
 const { default: SnippetsRows } = await import('./SnippetsRows.svelte');
 const { folderKey, SNIPPETS_KEY, snippetKey, stackKey } = await import('./snippets-rows');
+
+// jsdom knows no place on the page: a drag begun here is over nothing.
+document.elementFromPoint ??= () => null;
 
 let done = () => {};
 
@@ -230,6 +234,147 @@ describe('Snippets in the list at the left', () => {
     row(folderKey(homer)).querySelector<HTMLElement>('.fold')!.click();
     flushSync();
     expect(under()).toEqual([]);
+  });
+
+  it('chooses several snippets and stacks as anywhere: Ctrl one more or one less, Shift all from the one pressed last; with a key held what is shown at the right stays; another row pressed chooses nothing', () => {
+    const nb = treeKeptNowhere();
+    const homer = nb.addBox('Homer');
+    for (const name of ['One', 'Two', 'Three', 'Four']) nb.addSnippet({ box: homer, name });
+    settings.value.snippetsList = { unfolded: [homer] };
+    const { target, row } = setUp(nb);
+    const things = () => Array.from(target.querySelectorAll<HTMLElement>('[data-box-snippet]'));
+    const chosen = () => things().flatMap((r, i) => (r.dataset.chosen === '' ? [i] : []));
+    const press = (at: number, mods: MouseEventInit = {}) => {
+      things()[at].dispatchEvent(new MouseEvent('click', { bubbles: true, ...mods }));
+      flushSync();
+    };
+    press(0);
+    expect(chosen()).toEqual([0]);
+    expect(right.take()).toMatchObject({ kind: 'snippet' });
+    press(2, { ctrlKey: true });
+    expect(chosen()).toEqual([0, 2]);
+    expect(right.take()).toBeNull();
+    press(3, { shiftKey: true });
+    expect(chosen()).toEqual([2, 3]);
+    expect(right.take()).toBeNull();
+    press(2, { ctrlKey: true });
+    expect(chosen()).toEqual([3]);
+    // The range begins at the one pressed last, also where that press took it away.
+    press(0, { shiftKey: true });
+    expect(chosen()).toEqual([0, 1, 2]);
+    expect(things().map((r) => r.getAttribute('aria-selected'))).toEqual([
+      'true',
+      'true',
+      'true',
+      'false',
+    ]);
+    // Pressed alone, one of several is chosen alone, and shown.
+    press(1);
+    expect(chosen()).toEqual([1]);
+    expect(right.take()).toMatchObject({ kind: 'snippet' });
+    press(2, { ctrlKey: true });
+    row(folderKey(homer)).click();
+    flushSync();
+    expect(chosen()).toEqual([]);
+  });
+
+  it('chooses by the keys as the list asks: a row gone to alone, with Shift all from the row left', () => {
+    const nb = treeKeptNowhere();
+    const homer = nb.addBox('Homer');
+    for (const name of ['One', 'Two', 'Three']) nb.addSnippet({ box: homer, name });
+    settings.value.snippetsList = { unfolded: [homer] };
+    const { target, rows, state } = setUp(nb);
+    const things = () => Array.from(target.querySelectorAll<HTMLElement>('[data-box-snippet]'));
+    const chosen = () => things().flatMap((r, i) => (r.dataset.chosen === '' ? [i] : []));
+    const go = (at: number, extend: boolean) => {
+      const key = things()[at].dataset.row!;
+      rows.went(key, extend);
+      state.selected = key;
+      flushSync();
+    };
+    go(0, false);
+    expect(chosen()).toEqual([0]);
+    go(1, true);
+    go(2, true);
+    expect(chosen()).toEqual([0, 1, 2]);
+    go(1, true);
+    expect(chosen()).toEqual([0, 1]);
+    go(2, false);
+    expect(chosen()).toEqual([2]);
+    // Arrived at without being chosen, as by Tab, the row left begins the range.
+    things()[2].dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+    flushSync();
+    expect(chosen()).toEqual([]);
+    go(1, true);
+    expect(chosen()).toEqual([1, 2]);
+  });
+
+  it('drags what is chosen together by any one of it, a stack without what is chosen in it, and a row that is not chosen alone', async () => {
+    const nb = treeKeptNowhere();
+    const homer = nb.addBox('Homer');
+    const stack = nb.stack([nb.addSnippet({ box: homer, name: 'Within' })])!;
+    nb.renameStack(stack, 'Book 2');
+    for (const name of ['One', 'Two', 'Three']) nb.addSnippet({ box: homer, name });
+    settings.value.snippetsList = { unfolded: [homer, stack] };
+    const { target } = setUp(nb);
+    const things = () =>
+      Array.from(target.querySelectorAll<HTMLElement>('[data-box-stack], [data-box-snippet]'));
+    const idOf = (r: HTMLElement) => r.dataset.boxStack ?? r.dataset.boxSnippet!;
+    const chosen = () =>
+      things()
+        .filter((r) => r.dataset.chosen === '')
+        .map(idOf);
+    const pointer = (type: string, x: number) =>
+      new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: 0 });
+    /** What a row is dragged as, the drag given up, and the press after a drag, which does nothing, let pass. */
+    const draggedBy = async (r: HTMLElement) => {
+      r.dispatchEvent(pointer('pointerdown', 0));
+      window.dispatchEvent(pointer('pointermove', 40));
+      const payload = drag.payload
+        ? { ...drag.payload, data: [...(drag.payload.data as string[])] }
+        : null;
+      window.dispatchEvent(new MouseEvent('pointercancel'));
+      flushSync();
+      await new Promise((later) => setTimeout(later));
+      return payload;
+    };
+    // The stack, the snippet in it, and the three loose under them.
+    const [book, within, first, , third] = things();
+    for (const r of [book, within, third])
+      r.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+    flushSync();
+    expect(chosen()).toEqual([book, within, third].map(idOf));
+    expect(await draggedBy(third)).toEqual({
+      kind: 'snippets',
+      data: [idOf(book), idOf(third)],
+      label: t('notebook-selected', { count: 2 }),
+    });
+    expect(chosen()).toEqual([book, within, third].map(idOf));
+    // One that is not chosen goes alone, and is the one chosen.
+    expect(await draggedBy(first)).toMatchObject({ kind: 'snippets', data: [idOf(first)] });
+    expect(chosen()).toEqual([idOf(first)]);
+  });
+
+  it('drags a folder as itself, the first too', async () => {
+    const nb = treeKeptNowhere();
+    const homer = nb.addBox('Homer');
+    const { row } = setUp(nb);
+    const pointer = (type: string, x: number) =>
+      new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: 0 });
+    const draggedBy = async (r: HTMLElement) => {
+      r.dispatchEvent(pointer('pointerdown', 0));
+      window.dispatchEvent(pointer('pointermove', 40));
+      const payload = drag.payload ? { kind: drag.payload.kind, data: drag.payload.data } : null;
+      window.dispatchEvent(new MouseEvent('pointercancel'));
+      flushSync();
+      await new Promise((later) => setTimeout(later));
+      return payload;
+    };
+    expect(await draggedBy(row(folderKey(homer)))).toEqual({ kind: 'notebook-box', data: homer });
+    expect(await draggedBy(row(folderKey(FIRST_BOX)))).toEqual({
+      kind: 'notebook-box',
+      data: FIRST_BOX,
+    });
   });
 
   it('marks the row of what lies on the surface itself', () => {

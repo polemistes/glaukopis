@@ -1,13 +1,16 @@
 // Every project on the computer brought into the shape of this version at
-// the first start (`src/lib/home/shaping.ts`), opened or not. A project is
-// made and a change of the shape an earlier version wrote, maps with a
-// centre each, is written into its log, as the application writes changes;
-// the application is closed and started anew as though it had never gone
-// through its projects. It says that one project was updated, the change is
-// in the log, the project as it was is among its earlier versions, and the
-// project's tree is under it in the list without its being opened. At the
-// start after that nothing is said and nothing written. A first start with
-// nothing old says nothing.
+// the first start (`src/lib/home/shaping.ts`), opened or not, asked first. A
+// project is made and a change of the shape an earlier version wrote, maps
+// with a centre each, is written into its log, as the application writes
+// changes; the application is closed and started anew as though it had never
+// gone through its projects. Before it shows anything else it says that a
+// project was made by an earlier version, with Convert and Quit, and nothing
+// is written; Quit ends the program with nothing written and the pass not
+// marked done; started again it asks again, and Convert converts: the change
+// is in the log, the project as it was is among its earlier versions,
+// nothing is said after, and the project's tree is under it in the list
+// without its being opened. At the start after that nothing is asked and
+// nothing written. A first start with nothing old asks nothing.
 // Screenshots in e2e/output/projects-shaped-<n>-<what>.png.
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -61,6 +64,19 @@ function oldShape() {
   return Buffer.from(Y.encodeStateAsUpdate(doc)).toString('base64');
 }
 
+/** Whether a process is still there. */
+function alive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+const ASKING = '[data-shaping="asking"]';
+const said = (app) => app.exec(`return document.querySelector('${ASKING} .message')?.textContent.replace(/\\s+/g, ' ').trim() ?? null`);
+const MESSAGE = 'A project was made by an earlier version of Glaukopis. It is converted to this version now, and kept as it was among its earlier versions.';
+
 const toasts = (app) =>
   app.exec(
     `return [...document.querySelectorAll('.toaster .toast')].map((t) => t.textContent.replace(/\\s+/g, ' ').trim())`,
@@ -74,8 +90,9 @@ let app;
 try {
   // ---- a first start, with nothing old ----
   app = await App.launch({ dataDir });
-  await sleep(2500);
-  check('a first start with no project says nothing', (await toasts(app)).length === 0, (await toasts(app)).join(' | '));
+  await app.waitFor('[data-projects-pane]', 15000);
+  await sleep(1500);
+  check('a first start with no project asks nothing and says nothing', !(await app.exists('[data-shaping]')) && (await toasts(app)).length === 0, (await toasts(app)).join(' | '));
   const info = await app.execAsync(
     `return await window.__TAURI_INTERNALS__.invoke('project_create', { name: 'Wrath', id: null, folder: null })`,
   );
@@ -85,30 +102,58 @@ try {
   app = null;
 
   // ---- as though it had never gone through its projects ----
-  const settings = JSON.parse(readFileSync(settingsFile, 'utf8'));
-  check('the pass was marked done at the first start', settings.projectsShaped === 1, JSON.stringify(settings.projectsShaped));
-  delete settings.projectsShaped;
-  writeFileSync(settingsFile, JSON.stringify(settings));
+  const forget = () => {
+    const settings = JSON.parse(readFileSync(settingsFile, 'utf8'));
+    const was = settings.projectsShaped;
+    delete settings.projectsShaped;
+    writeFileSync(settingsFile, JSON.stringify(settings));
+    return was;
+  };
+  check('the pass was marked done at the first start', forget() === 1);
 
+  // ---- asked first, and Quit: the program ends with nothing written ----
   app = await App.launch({ dataDir });
-  const told = await until(
-    () => toasts(app),
-    (t) => t.some((m) => m.includes('updated')),
-  );
-  check(
-    'it says that one project was updated, and where it is as it was',
-    told.some((m) => m.includes('A project made by an earlier version was updated. As it was, it is among its earlier versions.')),
-    told.join(' | '),
-  );
-  await app.screenshot('projects-shaped-1-told');
+  await app.waitFor(ASKING, 15000);
+  check('it says that a project is of an earlier version, before anything is converted', (await said(app)) === MESSAGE, await said(app));
+  const buttons = await app.exec(`return [...document.querySelectorAll('${ASKING} footer button')].map((b) => b.textContent.trim())`);
+  check('with Quit and Convert', buttons.join() === 'Quit,Convert', buttons.join());
+  check('and nothing else of the window is shown', !(await app.exists('[data-projects-pane]')) && !(await app.exists('.text-view')));
+  let now = await app.projectLoad(info.id);
+  check('nothing is written while it asks', now.updates.length === before.updates.length && now.state === before.state && (await history(app, info.id)).length === 0);
+  // The question rises into place as the window is shown.
+  await sleep(1500);
+  await app.screenshot('projects-shaped-1-asked');
+  await app.press('Escape');
+  await sleep(300);
+  check('Escape leaves the question standing', await app.exists(ASKING));
+  const pids = app.appPids();
+  await app.exec(`document.querySelector('${ASKING} [data-shaping-quit]').click(); return null;`).catch(() => {});
+  const gone = await until(() => pids.length > 0 && !pids.some(alive), (g) => g, 15000);
+  check('Quit ends the program', gone, pids.join());
+  app.session = null;
+  await app.close();
+  app = null;
+  const kept = JSON.parse(readFileSync(settingsFile, 'utf8'));
+  check('and the pass is not marked done', kept.projectsShaped === undefined, JSON.stringify(kept.projectsShaped));
+
+  // ---- started again it asks again, and Convert converts ----
+  app = await App.launch({ dataDir });
+  await app.waitFor(ASKING, 15000);
+  now = await app.projectLoad(info.id);
+  check('after Quit the project is as it was', now.updates.length === before.updates.length && now.state === before.state && (await history(app, info.id)).length === 0);
+  await app.click(`${ASKING} [data-shaping-convert]`);
+  await app.waitFor('[data-projects-pane]', 15000);
+  await sleep(1200);
+  check('once converted the window goes on, and nothing more is said', !(await app.exists('[data-shaping]')) && (await toasts(app)).length === 0, (await toasts(app)).join(' | '));
+  await app.screenshot('projects-shaped-2-converted');
   const after = await app.projectLoad(info.id);
   check('the change is written into its log', after.updates.length === before.updates.length + 1, `${before.updates.length} → ${after.updates.length}`);
   const doc = new Y.Doc();
   if (after.state) Y.applyUpdate(doc, Buffer.from(after.state, 'base64'));
   for (const u of after.updates) Y.applyUpdate(doc, Buffer.from(u, 'base64'));
   check('it is one tree with the element of the project', doc.getMap('maps').size === 0 && doc.getMap('nodes').has('project'), [...doc.getMap('nodes').keys()].join(','));
-  const kept = await history(app, info.id);
-  check('the project as it was is among its earlier versions', Array.isArray(kept) && kept.length === 1, JSON.stringify(kept));
+  const versions = await history(app, info.id);
+  check('the project as it was is among its earlier versions', Array.isArray(versions) && versions.length === 1, JSON.stringify(versions));
   check('the project was not opened', !(await app.exists('.text-view .section')));
 
   // Its tree in the list, read from the disk without its being opened.
@@ -129,7 +174,7 @@ try {
     (t) => t.includes('Achilles sulks'),
   );
   check('its tree is under it in the list', list.includes('Achilles sulks'), list.replace(/\s+/g, ' ').slice(0, 200));
-  await app.screenshot('projects-shaped-2-list');
+  await app.screenshot('projects-shaped-3-list');
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
   await app.quit();
@@ -137,8 +182,9 @@ try {
 
   // ---- the start after: nothing more ----
   app = await App.launch({ dataDir });
-  await sleep(3000);
-  check('the next start says nothing', !(await toasts(app)).some((m) => m.includes('updated')), (await toasts(app)).join(' | '));
+  await app.waitFor('[data-projects-pane]', 15000);
+  await sleep(1500);
+  check('the next start asks nothing and says nothing', !(await app.exists('[data-shaping]')) && (await toasts(app)).length === 0, (await toasts(app)).join(' | '));
   const again = await app.projectLoad(info.id);
   check('and writes nothing', again.updates.length === after.updates.length && again.state === after.state);
 } catch (error) {

@@ -6,13 +6,26 @@
  * stood is kept first among its earlier versions; the change is written
  * into its log as the application's own, which the writer did not write.
  *
- * Nothing is said where nothing was brought into shape. The pass is marked
- * done in the settings of this computer once every project was read; one
- * that could not be is tried again at the next start.
+ * It is asked first (the owner's word, 2026-12-03): the projects are looked
+ * through before the window shows anything or goes to the place it was left
+ * at, and nothing is written; where any is of an earlier version, the
+ * writer is told how many and chooses to convert them or to leave the
+ * program, which then ends with nothing written. Converting is shown as it
+ * goes, and nothing is said after it.
+ *
+ * Nothing is asked or said where no project is of an earlier version. The
+ * pass is marked done in the settings of this computer once every project
+ * was read; one that could not be is said, and tried again at the next start.
  */
 
 import * as Y from 'yjs';
-import { projectAppend, projectKeepVersion, projectList, projectLoad } from '$lib/api/projects';
+import {
+  projectAppend,
+  projectKeepVersion,
+  projectList,
+  projectLoad,
+  type ProjectInfo,
+} from '$lib/api/projects';
 import { FORM, formOfStored } from '$lib/editor/form';
 import { newTextLanguage, t, term } from '$lib/i18n';
 import { openProjects } from '$lib/project/open-projects.svelte';
@@ -23,6 +36,15 @@ import { toasts } from '$lib/ui/toast.svelte';
 
 /** The pass of this version: a later one with a pass of its own raises it. */
 export const SHAPED = 1;
+
+/** What the pass shows of itself, in the window that has nothing else in it yet. */
+export type ShapingNow =
+  /** The projects are being looked through. */
+  | { kind: 'looking' }
+  /** So many are of an earlier version: converted where the answer is yes, and the program left where it is no. */
+  | { kind: 'asking'; count: number; answer: (convert: boolean) => void }
+  /** They are being converted. */
+  | { kind: 'converting'; done: number; count: number };
 
 /** What bringing a project into shape writes: the document as it stood, and the change. */
 export interface Shaping {
@@ -65,38 +87,81 @@ export function shapingOf(
 /** Lets the window draw and answer between one project and the next. */
 const pause = () => new Promise<void>((done) => setTimeout(done));
 
-/** Brings every project that is not open into shape, unless this computer has done so already. */
-export async function bringProjectsIntoShape(): Promise<void> {
-  if (settings.value.projectsShaped >= SHAPED) return;
-  let brought = 0;
-  let failed = 0;
-  let list;
+/** Reads a project from the disk and says what would bring it into shape; nothing for one that is open, which was brought into shape as it was opened. */
+async function shapingOnDisk(info: ProjectInfo): Promise<Shaping | null> {
+  if (openProjects.get(info.id)) return null;
+  await projects.closed(info.id);
+  const loaded = await projectLoad(info.id);
+  return shapingOf(info.name, loaded.state, loaded.updates);
+}
+
+/**
+ * Brings every project that is not open into shape, unless this computer
+ * has done so already: looks through them, asks where any is of an earlier
+ * version, and converts them where the answer is yes. `show` is told what
+ * to show of it, and nothing once it is over. Gives whether the window goes
+ * on: not where the writer chose to leave the program, and then the
+ * question is left standing.
+ */
+export async function bringProjectsIntoShape(
+  show: (now: ShapingNow | null) => void,
+): Promise<boolean> {
+  if (settings.value.projectsShaped >= SHAPED) return true;
+  show({ kind: 'looking' });
+  // Where the program is left, the question stays until the window is gone.
+  let leaving = false;
   try {
-    list = await projectList();
-  } catch (error) {
-    console.warn('the projects were not brought into shape: they could not be listed', error);
-    return;
-  }
-  for (const info of list) {
-    // An open project was brought into shape as it was opened.
-    if (openProjects.get(info.id)) continue;
+    let list;
     try {
-      await projects.closed(info.id);
-      const loaded = await projectLoad(info.id);
-      const shaping = shapingOf(info.name, loaded.state, loaded.updates);
-      if (shaping && !openProjects.get(info.id)) {
-        await projectKeepVersion(info.id, shaping.before);
-        await projectAppend(info.id, shaping.change, true, Date.now(), true);
-        brought++;
-      }
+      list = await projectList();
     } catch (error) {
+      console.warn('the projects were not brought into shape: they could not be listed', error);
+      return true;
+    }
+    let failed = 0;
+    const cannot = (info: ProjectInfo, error: unknown) => {
       failed++;
       console.error(`the project ${info.id} could not be brought into shape`, error);
+    };
+    // Nothing is written while they are looked through.
+    const old: ProjectInfo[] = [];
+    for (const info of list) {
+      try {
+        if (await shapingOnDisk(info)) old.push(info);
+      } catch (error) {
+        cannot(info, error);
+      }
     }
-    await pause();
+    if (old.length) {
+      const count = old.length;
+      const convert = await new Promise<boolean>((answer) =>
+        show({ kind: 'asking', count, answer }),
+      );
+      if (!convert) {
+        leaving = true;
+        return false;
+      }
+      let done = 0;
+      show({ kind: 'converting', done, count });
+      for (const info of old) {
+        try {
+          const shaping = await shapingOnDisk(info);
+          if (shaping) {
+            await projectKeepVersion(info.id, shaping.before);
+            await projectAppend(info.id, shaping.change, true, Date.now(), true);
+          }
+        } catch (error) {
+          cannot(info, error);
+        }
+        show({ kind: 'converting', done: ++done, count });
+        await pause();
+      }
+    }
+    if (failed)
+      toasts.show({ kind: 'error', message: t('project-shaped-failed', { count: failed }) }, 12000);
+    else settings.set('projectsShaped', SHAPED);
+    return true;
+  } finally {
+    if (!leaving) show(null);
   }
-  if (brought) toasts.show({ kind: 'ok', message: t('project-shaped', { count: brought }) }, 10000);
-  if (failed)
-    toasts.show({ kind: 'error', message: t('project-shaped-failed', { count: failed }) }, 12000);
-  else settings.set('projectsShaped', SHAPED);
 }

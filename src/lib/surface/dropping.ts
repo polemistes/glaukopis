@@ -14,12 +14,18 @@
  * There is ground everywhere: nothing is refused. A stack dropped on a card
  * lies on the ground there. Several dragged together lie as they stood to
  * each other; what had no place (a line of a stack, what waits in the pile)
- * lies one under another from the pointer.
+ * lies one under another from the pointer; brought from elsewhere, as from
+ * the list at the left, it lies in lines from the pointer, as *Spread out*
+ * lays things, none over another.
+ *
+ * What is only laid out (`laidOutAt`: all that a folder of Snippets holds,
+ * dragged by the folder's row) lies in lines where it is let go whatever is
+ * under the pointer: it goes into no stack and makes none.
  */
 
 import type { SurfaceTarget } from '$lib/project/model/changing/surface';
 import { hitAt, letGoAt, lineAt, lineY } from './geometry';
-import type { Laid, Point } from './layout';
+import { inLines, PER_LINE, type Laid, type Point } from './layout';
 
 /** Something dragged: its id, where it lies now (none where it has no place, or is dragged by its line), its size, and whether it is a stack. */
 export interface Dragged {
@@ -49,6 +55,8 @@ export type Drop =
 
 /** How far one under another lies, of several that had no place. */
 export const UNDER = 30;
+/** How many outlines are drawn at most: of more, one around them all. */
+export const OUTLINES = 60;
 
 export interface DropContext {
   laid: Laid;
@@ -62,17 +70,69 @@ export interface DropContext {
   scrollOf: (id: string) => number;
   /** What is passed over, as under the pointer: what is dragged and all under it. */
   leftOut: (id: string) => boolean;
+  /** Whether what had no place lies in lines from the pointer, not one under another: what is brought from elsewhere. */
+  inLines?: boolean;
 }
 
-/** Where each of what is dragged would lie, let go on ground: those with a place moved as the pointer was, the others from the pointer. */
-export function landing(dragged: readonly Dragged[], by: Point, point: Point): Point[] {
+/**
+ * Where each of what is dragged would lie, let go on ground: those with a
+ * place moved as the pointer was, the others from the pointer, one under
+ * another or, with `lines`, in lines.
+ */
+export function landing(
+  dragged: readonly Dragged[],
+  by: Point,
+  point: Point,
+  lines = false,
+): Point[] {
   const from = letGoAt(point);
-  let loose = 0;
+  const loose = dragged.filter((d) => !d.at);
+  const places = lines
+    ? inLines(from, loose, PER_LINE)
+    : loose.map((_, i) => ({ x: from.x + UNDER * i, y: from.y + UNDER * i }));
+  let next = 0;
   return dragged.map((d) =>
-    d.at
-      ? { x: Math.round(d.at.x + by.x), y: Math.round(d.at.y + by.y) }
-      : { x: from.x + UNDER * loose, y: from.y + UNDER * loose++ },
+    d.at ? { x: Math.round(d.at.x + by.x), y: Math.round(d.at.y + by.y) } : places[next++],
   );
+}
+
+/** The outlines of where things will lie: one for each, or of very many one around them all. */
+function outlines(dragged: readonly Dragged[], at: readonly Point[]): Shown {
+  const boxes = dragged.map((d, i) => ({ at: at[i], width: d.width, height: d.height }));
+  if (boxes.length <= OUTLINES) return { kind: 'outline', boxes };
+  const left = Math.min(...boxes.map((b) => b.at.x));
+  const top = Math.min(...boxes.map((b) => b.at.y));
+  return {
+    kind: 'outline',
+    boxes: [
+      {
+        at: { x: left, y: top },
+        width: Math.max(...boxes.map((b) => b.at.x + b.width)) - left,
+        height: Math.max(...boxes.map((b) => b.at.y + b.height)) - top,
+      },
+    ],
+  };
+}
+
+/**
+ * What letting go does with what is only laid out: each lies in lines from
+ * the pointer, on the ground, whatever is under it. Nothing where there is
+ * nothing to lay out.
+ */
+export function laidOutAt(
+  dragged: readonly Dragged[],
+  point: Point,
+): { drop: Drop; shown: Shown } | null {
+  if (!dragged.length) return null;
+  const at = inLines(letGoAt(point), dragged, PER_LINE);
+  return {
+    drop: {
+      kind: 'move',
+      ids: dragged.map((d) => d.id),
+      target: { kind: 'ground', points: Object.fromEntries(dragged.map((d, i) => [d.id, at[i]])) },
+    },
+    shown: outlines(dragged, at),
+  };
 }
 
 export function dropAt(c: DropContext): { drop: Drop; shown: Shown } | null {
@@ -92,16 +152,13 @@ export function dropAt(c: DropContext): { drop: Drop; shown: Shown } | null {
   }
   if (hit.kind === 'thing' && !c.dragged.some((d) => d.stack))
     return { drop: { kind: 'gather', ids: [hit.id, ...ids] }, shown: { kind: 'card', id: hit.id } };
-  const at = landing(c.dragged, c.by, c.point);
+  const at = landing(c.dragged, c.by, c.point, c.inLines);
   return {
     drop: {
       kind: 'move',
       ids,
       target: { kind: 'ground', points: Object.fromEntries(ids.map((id, i) => [id, at[i]])) },
     },
-    shown: {
-      kind: 'outline',
-      boxes: c.dragged.map((d, i) => ({ at: at[i], width: d.width, height: d.height })),
-    },
+    shown: outlines(c.dragged, at),
   };
 }

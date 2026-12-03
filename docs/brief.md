@@ -3128,3 +3128,15 @@ After the plan was written:
 - **A whole project can be dragged onto Snippets' surface, and is only ever
   copied**, never moved. The plan has it as one stack with the project's
   name, holding copies of what the project holds.
+
+## 2026-12-03 — the conversion asked first, several snippets chosen, a folder onto the surface
+
+After 0.3.1 was made and before it was published:
+
+> I have not published the 0.3.1 release. It converts all the projects and then gives a notice. It should give a notice before converting, with the option to cancel and exit the program. There is also an issue with the snippets. It should be possible to select several snippets in the usal manner and put them on the surface. It should also be possible to put all the snippets in a folder on the surface by dragging it on the surface.
+
+- **The conversion of the projects is asked first**, with the choice of
+  leaving the program instead, and nothing is converted before the answer.
+- **Several snippets are chosen in the usual way** and put on the surface
+  together.
+- **A folder dragged onto the surface** puts all it holds there.

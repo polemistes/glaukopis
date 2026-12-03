@@ -88,6 +88,24 @@ export interface RowsOrder {
   snippets: (a: SnippetRecord, b: SnippetRecord) => number;
 }
 
+/** Stacks in the order their rows stand: by their names, and of two of one name the same one first always. */
+const byName = (order: RowsOrder) => (a: StackRecord, b: StackRecord) =>
+  order.compare(order.name(a), order.name(b)) || (a.id < b.id ? -1 : 1);
+
+/**
+ * What lies loose in a folder, by id, in the order its rows stand under it:
+ * its stacks, then its snippets. What a folder dragged onto the surface, or
+ * spread out there, is laid out as.
+ */
+export function looseIn(source: SnippetsSource, folder: string, order: RowsOrder): string[] {
+  const loose = <T extends { in: string | null; box: string }>(all: Iterable<T>) =>
+    [...all].filter((s) => s.in === null && s.box === folder);
+  return [
+    ...loose(source.stacks.values()).sort(byName(order)),
+    ...loose(source.snippets.values()).sort(order.snippets),
+  ].map((s) => s.id);
+}
+
 /**
  * The rows under the row of Snippets: each folder in its order, and under
  * each one unfolded by hand (`unfolded`, by id, folders and stacks alike)
@@ -162,7 +180,7 @@ export function snippetsRows(
       open,
     });
     if (!open) continue;
-    stacks.sort((a, b) => order.compare(order.name(a), order.name(b)) || (a.id < b.id ? -1 : 1));
+    stacks.sort(byName(order));
     for (const stack of stacks) addStack(stack, key, 2);
     for (const snippet of [...loose].sort(order.snippets)) addSnippet(snippet, key, 2);
   }

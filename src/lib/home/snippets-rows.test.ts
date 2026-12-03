@@ -3,7 +3,14 @@ import { treeKeptNowhere } from '$lib/notebook/tree/snippets.svelte';
 import { FIRST_BOX } from '$lib/notebook/model/boxes';
 import { stackName } from '$lib/notebook/page.svelte';
 import { NEWEST_FIRST, sortOrder } from '$lib/notebook/list-rows';
-import { folderKey, snippetKey, snippetsRows, snippetsThing, stackKey } from './snippets-rows';
+import {
+  folderKey,
+  looseIn,
+  snippetKey,
+  snippetsRows,
+  snippetsThing,
+  stackKey,
+} from './snippets-rows';
 
 const collator = new Intl.Collator('en', { numeric: true });
 const compare = (a: string, b: string) => collator.compare(a, b);
@@ -48,6 +55,9 @@ describe('the rows of Snippets in the list at the left', () => {
       snippetKey(young),
       snippetKey(old),
     ]);
+    // What lies loose in the folder is the same, in the same order, whether its rows are shown or not.
+    expect(looseIn(nb, homer, order)).toEqual([two, ten, young, old]);
+    expect(looseIn(nb, FIRST_BOX, order)).toEqual([]);
     expect(rows.find((r) => r.key === folderKey(homer))).toMatchObject({ open: true });
     expect(rows.find((r) => r.key === stackKey(two))).toMatchObject({
       depth: 2,

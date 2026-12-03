@@ -28,6 +28,8 @@ export interface ListSurface {
   readonly rows: ListRow[];
   readonly selected: string | null;
   select(key: string): void;
+  /** Goes to a row with Shift held: where several can be chosen, all from the one chosen last to it; where it is not given, as `select`. */
+  extend?(key: string): void;
   /** Folds what is under the row, or unfolds it. */
   toggle(key: string): void;
   /** Where anything is unfolded, folds it all; else unfolds every folder. */
@@ -56,9 +58,10 @@ export function pressed(event: KeyboardEvent, list: ListSurface): boolean {
   const mod = event.ctrlKey || event.metaKey;
   const at = rows.findIndex((r) => r.key === list.selected);
   const row = at >= 0 ? rows[at] : null;
-  const go = (key: string | undefined) => {
+  const go = (key: string | undefined, extend = false) => {
     if (!key) return;
-    list.select(key);
+    if (extend && list.extend) list.extend(key);
+    else list.select(key);
     list.bringIntoView(key);
   };
 
@@ -98,11 +101,12 @@ export function pressed(event: KeyboardEvent, list: ListSurface): boolean {
   // Under X, Shift+Tab arrives by another name: Tab is known by where it is on the keyboard.
   const key = event.code === 'Tab' ? 'Tab' : event.key;
   switch (key) {
+    // With Shift, up and down choose from the row chosen last to the one gone to.
     case 'ArrowUp':
-      go(row ? rows[at - 1]?.key : rows[0]?.key);
+      go(row ? rows[at - 1]?.key : rows[0]?.key, event.shiftKey);
       break;
     case 'ArrowDown':
-      go(row ? rows[at + 1]?.key : rows[0]?.key);
+      go(row ? rows[at + 1]?.key : rows[0]?.key, event.shiftKey);
       break;
     case 'ArrowLeft':
       if (row?.parent) go(row.parent);

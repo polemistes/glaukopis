@@ -46,7 +46,7 @@
   import { notify } from '$lib/ui/toast.svelte';
   import ZoomControls from '$lib/ui/ZoomControls.svelte';
   import { draggedOf, pressed } from './choosing';
-  import { dropAt, landing, type Drop, type Dragged, type Shown } from './dropping';
+  import { dropAt, laidOutAt, landing, type Drop, type Dragged, type Shown } from './dropping';
   import {
     bandOf,
     boundsOf,
@@ -117,6 +117,12 @@
     onjoin?: (ids: string[]) => void;
     /** Elements dragged here from elsewhere in the page, as this tree's own: their ids, or none. */
     dragged?: (payload: DragPayload) => string[] | null;
+    /**
+     * What of something dragged here from elsewhere in the page is only laid out: these of this
+     * tree's own, which lie in lines where it is let go, whatever is under the pointer (all that a
+     * folder of Snippets holds and has no place, dragged by the folder's row); none where it is no such drag.
+     */
+    laidOut?: (payload: DragPayload) => string[] | null;
     /** What is dragged off the surface is to the rest of the page, as a drag of its own: none where it goes nowhere. */
     carried?: (ids: string[]) => DragPayload | null;
   }
@@ -148,6 +154,7 @@
     ongather,
     onjoin,
     dragged,
+    laidOut,
     carried,
   }: Props = $props();
 
@@ -351,14 +358,15 @@
     return { id, at: null, ...size, stack: holds.length > 0 };
   }
 
-  /** What dragging these would do with the pointer at a point. */
-  function resultAt(dragged: Dragged[], by: Point, point: Point) {
+  /** What dragging these would do with the pointer at a point; with `inLines`, what has no place lies in lines. */
+  function resultAt(dragged: Dragged[], by: Point, point: Point, inLines = false) {
     const carried = new Set(dragged.map((d) => d.id));
     return dropAt({
       laid,
       point,
       dragged,
       by,
+      inLines,
       scrollOf: (id) => scrolls.get(id) ?? 0,
       leftOut: (id) => {
         for (let x: string | undefined = id; x && x !== at; x = tree.parent.get(x) ?? undefined)
@@ -546,16 +554,24 @@
     select(ids);
   }
 
+  /** What is dragged from elsewhere, read once for each drag: the pointer moves often, and it may be thousands. */
+  let brought: { payload: DragPayload; out: boolean; list: Dragged[] } | null = null;
+
+  function broughtBy(payload: DragPayload) {
+    if (brought?.payload === payload) return brought;
+    const out = laidOut?.(payload) ?? null;
+    const ids = out ?? dragged?.(payload) ?? [];
+    brought = { payload, out: out !== null, list: ids.map((id) => toDragged(id)) };
+    return brought;
+  }
+
   /** What dropping what is dragged from elsewhere would do at a point of the window. */
   function elsewhereAt(event: DropEvent) {
-    const ids = dragged?.(event.payload);
-    if (!ids?.length) return null;
+    const { out, list } = broughtBy(event.payload);
+    if (!list.length) return null;
     const point = pan.toWorld(event.x, event.y);
-    return resultAt(
-      ids.map((id) => toDragged(id)),
-      { x: 0, y: 0 },
-      point,
-    );
+    // What is only laid out lies in lines whatever is under the pointer; the rest goes as the surface's own does.
+    return out ? laidOutAt(list, point) : resultAt(list, { x: 0, y: 0 }, point, true);
   }
 
   function ondrop(event: DropEvent) {
@@ -571,6 +587,7 @@
       return;
     }
     const result = elsewhereAt(event);
+    brought = null;
     if (!result) return;
     letGo(result.drop);
     if (result.drop.kind === 'move') select(result.drop.ids);
@@ -579,6 +596,7 @@
 
   function onover(event: DropEvent | null) {
     fromElsewhere = event ? elsewhereAt(event) : null;
+    if (!event) brought = null;
   }
 
   // ---- keys ----
@@ -698,7 +716,8 @@
   data-element-surface={at}
   data-surface
   use:dropTarget={{
-    accepts: (p) => (p.kind === 'files' && !!onfiles) || !!dragged?.(p) || !!takes?.(p),
+    accepts: (p) =>
+      (p.kind === 'files' && !!onfiles) || !!takes?.(p) || broughtBy(p).list.length > 0,
     ondrop,
     onover,
   }}

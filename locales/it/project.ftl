@@ -10,12 +10,20 @@ project-open-failed = Il progetto non si è potuto aprire
 project-open-failed-detail = Il progetto non si è potuto aprire.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Questo progetto è stato scritto da una versione più recente di Glaukopis. Aggiorna Glaukopis per aprirlo.
-# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
-project-shaped = { $count ->
-    [one] Un progetto fatto da una versione precedente è stato aggiornato. Com'era, si trova fra le sue versioni precedenti.
-    [many] { $count } progetti fatti da una versione precedente sono stati aggiornati. Come erano, si trovano fra le loro versioni precedenti.
-   *[other] { $count } progetti fatti da una versione precedente sono stati aggiornati. Come erano, si trovano fra le loro versioni precedenti.
+# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+project-shaping-title = Progetti di una versione precedente
+project-shaping-message = { $count ->
+    [one] Un progetto è stato fatto da una versione precedente di Glaukopis. Ora viene convertito a questa versione, e com’era è conservato fra le sue versioni precedenti.
+    [many] { $count } progetti sono stati fatti da una versione precedente di Glaukopis. Ora vengono convertiti a questa versione, e ciascuno è conservato com’era fra le sue versioni precedenti.
+   *[other] { $count } progetti sono stati fatti da una versione precedente di Glaukopis. Ora vengono convertiti a questa versione, e ciascuno è conservato com’era fra le sue versioni precedenti.
 }
+project-shaping-convert = Converti
+project-shaping-quit = Esci
+# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
+project-shaping-looking = Esame dei progetti
+# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
+project-shaping-converting = Conversione dei progetti: { $done } di { $count }
+# Said after the start where a project made by an earlier version could not be read or converted.
 project-shaped-failed = { $count ->
     [one] Un progetto fatto da una versione precedente non si è potuto aggiornare. Si riprova al prossimo avvio.
     [many] { $count } progetti fatti da una versione precedente non si sono potuti aggiornare. Si riprova al prossimo avvio.

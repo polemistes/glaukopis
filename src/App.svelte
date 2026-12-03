@@ -43,7 +43,8 @@
   import { splitPages } from '$lib/pictures/split-pages.svelte';
   import { isUnlisted } from '$lib/project/elsewhere';
   import { watchInbox } from '$lib/notebook/arriving.svelte';
-  import { bringProjectsIntoShape } from '$lib/home/shaping';
+  import { bringProjectsIntoShape, type ShapingNow } from '$lib/home/shaping';
+  import ShapingFirst from '$lib/home/ShapingFirst.svelte';
   import ProjectView, { viewing } from '$lib/project/ProjectView.svelte';
   import { openProjects } from '$lib/project/open-projects.svelte';
   import { sides } from '$lib/project/sides.svelte';
@@ -62,28 +63,72 @@
 
   /** Whether the settings and the languages are known: nothing is shown before, lest it be shown in another language first. */
   let ready = $state(false);
+  /** What is shown of the projects of an earlier version, before anything else is (`home/shaping.ts`). */
+  let shaping = $state.raw<ShapingNow | null>(null);
 
   onMount(async () => {
+    let goOn = true;
     try {
-      await begin();
+      goOn = await begin();
     } finally {
       // Whatever came of it, the page is drawn and the window shown: a window
-      // that stays hidden is the worst there is.
-      ready = true;
-      await tick();
-      await showWindow();
+      // that stays hidden is the worst there is. Not where the writer chose
+      // to leave the program rather than have the projects converted.
+      if (goOn) {
+        ready = true;
+        await tick();
+        await showWindow();
+      }
     }
+    if (!goOn) return void leave();
     // Whether a newer version is out, asked once, by the first window (record 0099).
     if (!madeAfterTheFirst()) void askIfToldHere();
     // What lies in the notebook's inbox is taken in by the first window: what the plugin for
     // Firefox handed over (record 0102), and the snippets of the window of a snippet (record 0109).
     if (!madeAfterTheFirst()) watchInbox();
-    // Every project here brought into the shape of this version, once, by the first window.
-    if (!madeAfterTheFirst()) void bringProjectsIntoShape();
   });
 
-  /** What is known before anything is shown: the settings, the languages, and the place to begin at. */
-  async function begin() {
+  /** How long the projects are looked through before the window is shown saying so. */
+  const SAY_LOOKING_AFTER = 700;
+
+  /**
+   * Every project here brought into the shape of this version, once, by the
+   * first window, before it shows or opens anything: the writer is asked
+   * first, and may leave the program instead. The window is shown for it
+   * only where there is something to see: the question at once, the looking
+   * through after a moment. Whether the window goes on.
+   */
+  async function projectsFirst(): Promise<boolean> {
+    if (madeAfterTheFirst()) return true;
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const say = (now: ShapingNow | null) => {
+      shaping = now;
+      if (now) void showWindow();
+    };
+    try {
+      return await bringProjectsIntoShape((now) => {
+        clearTimeout(late);
+        if (now?.kind === 'looking') late = setTimeout(() => say(now), SAY_LOOKING_AFTER);
+        else say(now);
+      });
+    } finally {
+      clearTimeout(late);
+    }
+  }
+
+  /** The program is left as it was started, with nothing written: the window goes without what closing it writes. */
+  async function leave() {
+    if (!inTauri) return;
+    await getCurrentWindow()
+      .destroy()
+      .catch((error) => console.error('The window could not be closed', error));
+  }
+
+  /**
+   * What is known before anything is shown: the settings, the languages, and the place to begin at.
+   * Whether the window goes on: not where the writer chose to leave the program.
+   */
+  async function begin(): Promise<boolean> {
     const known = languagesInfo()
       .then((info) => {
         languages.system = info.system;
@@ -109,7 +154,10 @@
       () => false,
     );
     if (spoken) languages.current = tag;
+    // Before any project is opened: opening one converts it.
+    if (!(await projectsFirst())) return false;
     await goToPlaceKept().catch((error) => console.warn('The place kept was not gone to', error));
+    return true;
   }
 
   /**
@@ -179,13 +227,17 @@
     };
   });
 
+  /** Whether the window was shown: it is put where it was left once. */
+  let windowShown = false;
+
   /**
    * The window, made hidden, is put where it was left and shown once the page
    * is drawn, so that it neither jumps nor flashes white. A failure to place
    * it is logged; it is shown whatever came before.
    */
   async function showWindow() {
-    if (!inTauri) return;
+    if (!inTauri || windowShown) return;
+    windowShown = true;
     const window = getCurrentWindow();
     try {
       // A window made after the first was placed by the shell, beside the one it came from.
@@ -464,6 +516,8 @@
   {#if HELP_OFFERED}<HelpView />{/if}
   <MenuHost />
   <DragGhost />
+{:else if shaping}
+  <ShapingFirst now={shaping} />
 {/if}
 <Toaster />
 

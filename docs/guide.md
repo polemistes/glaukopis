@@ -2098,6 +2098,12 @@ after them its snippets, in the order the list on the page has them. The
 arrow before a stack unfolds what it holds. Folders and stacks are folded
 until you unfold them, and the list remembers what you unfolded. A snippet
 or a stack that lies on the surface has a small arrow at the end of its row.
+
+Several snippets and stacks are chosen in the list as anywhere: **Ctrl** and
+a press chooses one more, or one less; **Shift** and a press chooses all from
+the one pressed last; **Shift** with the arrows up and down does the same by
+the keys. What is chosen is marked, and dragging one of them drags them all.
+A press on any other row of the list chooses nothing.
 The first folder, **Unsorted** until you give it a name, is where everything
 lands; it is always there.
 
@@ -2151,11 +2157,15 @@ is there, and gathering them into stacks. Where nothing lies on it, it says
 
 - **From the list at the left**: drag a snippet or a stack from its row onto
   the surface, and it lies where you let go, in its folder and its stack
-  still. **Spread out on the surface**, in the menu of a folder or of a stack
-  in the list, lays out what it holds that does not lie there yet, in lines
-  under all that lies there; of a folder its stacks as stacks, of a stack
-  what it holds, out of it. The surface is then shown with what was spread
-  in view, chosen.
+  still. Several chosen in the list are dragged together, and lie in lines
+  from where you let go, none over another. Drag **a folder** from its row
+  onto the surface, and what it holds that does not lie there yet is laid
+  out in lines where you let go, its stacks as stacks, in the order the list
+  has them; what lies there already stays where it lies, and nothing goes
+  into a stack you let go over. **Spread out on the surface**, in the menu
+  of a folder or of a stack in the list, lays out the same in lines under
+  all that lies there; of a stack what it holds, out of it. The surface is
+  then shown with what was spread in view, chosen.
 - **Off the surface**: **Remove from surface**, in the menu of the right
   button, takes what is chosen off it. Nothing is deleted, and it stays
   where it is kept.
@@ -5831,11 +5841,14 @@ version does not know, is not opened by this one, and neither is
 Snippets: it says that it was written by a later version, and nothing in it
 is changed. Update Glaukopis to open it.
 
-The other way round, a project that an earlier version made is brought up
-to date the first time a new version starts, whether you open it or not.
-Each project that is updated so is kept as it was among its earlier
-versions, and you are told how many there were. Where none were, nothing is
-said.
+The other way round, projects that an earlier version made are converted
+the first time a new version starts, whether you open them or not. You are
+asked first, before anything else is shown: Glaukopis says how many
+projects were made by an earlier version, with **Convert** and **Quit**.
+**Convert** converts them, and each is kept as it was among its earlier
+versions. **Quit** leaves the program, and nothing has been changed; the
+next start asks again. Where no project is from an earlier version, nothing
+is asked.
 
 Pandoc makes the citations and reads the formulas of the pages and the PDF,
 and makes every other kind of document: Pandoc 3.1.10 or newer. One that is

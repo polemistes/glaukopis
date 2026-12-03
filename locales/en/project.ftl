@@ -10,11 +10,19 @@ project-open-failed = The project could not be opened
 project-open-failed-detail = The project could not be opened.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = This project was written by a later version of Glaukopis. Update Glaukopis to open it.
-# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
-project-shaped = { $count ->
-    [one] A project made by an earlier version was updated. As it was, it is among its earlier versions.
-   *[other] { $count } projects made by an earlier version were updated. As they were, they are among their earlier versions.
+# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+project-shaping-title = Projects from an earlier version
+project-shaping-message = { $count ->
+    [one] A project was made by an earlier version of Glaukopis. It is converted to this version now, and kept as it was among its earlier versions.
+   *[other] { $count } projects were made by an earlier version of Glaukopis. They are converted to this version now, and each is kept as it was among its earlier versions.
 }
+project-shaping-convert = Convert
+project-shaping-quit = Quit
+# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
+project-shaping-looking = Looking through the projects
+# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
+project-shaping-converting = Converting the projects: { $done } of { $count }
+# Said after the start where a project made by an earlier version could not be read or converted.
 project-shaped-failed = { $count ->
     [one] A project made by an earlier version could not be updated. It is tried again at the next start.
    *[other] { $count } projects made by an earlier version could not be updated. They are tried again at the next start.

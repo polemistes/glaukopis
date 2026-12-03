@@ -535,6 +535,12 @@
     return f?.parent && projects.folder(f.parent) ? f.parent : null;
   }
 
+  /** A row is the one selected, and takes the focus once it is drawn. */
+  function selectRow(key: string) {
+    selected = key;
+    void tick().then(() => rowEl(key)?.focus());
+  }
+
   const surface: ListSurface = {
     get rows() {
       return rowsNow();
@@ -543,8 +549,12 @@
       return selected;
     },
     select(key) {
-      selected = key;
-      void tick().then(() => rowEl(key)?.focus());
+      snippetsRows?.went(key, false);
+      selectRow(key);
+    },
+    extend(key) {
+      snippetsRows?.went(key, true);
+      selectRow(key);
     },
     toggle(key) {
       if (key === favouritesKey) return toggle(FAVOURITES);
@@ -748,14 +758,7 @@
 
   {#if snippets && !choose && !finding}
     <!-- Snippets, over the projects (records 0146, 0159): its row, and under it its folders and their stacks. -->
-    <SnippetsRows
-      bind:this={snippetsRows}
-      {selected}
-      {tabOf}
-      {left}
-      {step}
-      onselect={(key) => surface.select(key)}
-    />
+    <SnippetsRows bind:this={snippetsRows} {selected} {tabOf} {left} {step} onselect={selectRow} />
   {/if}
 
   {#if finding}

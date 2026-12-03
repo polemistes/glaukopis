@@ -52,6 +52,20 @@ const key = (k: string, mods: Partial<KeyboardEvent> = {}) =>
   }) as KeyboardEvent;
 
 describe('the keys of the list of projects', () => {
+  it('goes up and down with Shift as without, and where several can be chosen asks for all from the one chosen last', () => {
+    const plain = surface('p:1');
+    pressed(key('ArrowDown', { shiftKey: true }), plain);
+    expect(plain.selected).toBe('p:2');
+    const extend = vi.fn();
+    const s = Object.assign(surface('p:1'), { extend });
+    pressed(key('ArrowDown', { shiftKey: true }), s);
+    expect(extend).toHaveBeenCalledWith('p:2');
+    expect(s.select).not.toHaveBeenCalled();
+    expect(s.bringIntoView).toHaveBeenCalledWith('p:2');
+    pressed(key('ArrowDown'), s);
+    expect(s.select).toHaveBeenCalledWith('p:2');
+  });
+
   it('goes up and down the rows, to the row above, and to the first under', () => {
     const s = surface('p:1');
     pressed(key('ArrowDown'), s);

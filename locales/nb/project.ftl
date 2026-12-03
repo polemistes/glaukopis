@@ -9,11 +9,19 @@ project-open-failed = Prosjektet kunne ikke åpnes
 project-open-failed-detail = Prosjektet kunne ikke åpnes.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette prosjektet er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne det.
-# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
-project-shaped = { $count ->
-    [one] Et prosjekt laget av en tidligere versjon ble oppdatert. Slik det var, ligger det blant de tidligere versjonene sine.
-   *[other] { $count } prosjekter laget av en tidligere versjon ble oppdatert. Slik de var, ligger de blant de tidligere versjonene sine.
+# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+project-shaping-title = Prosjekter fra en tidligere versjon
+project-shaping-message = { $count ->
+    [one] Et prosjekt er laget av en tidligere versjon av Glaukopis. Det konverteres til denne versjonen nå, og slik det var, tas det vare på blant de tidligere versjonene sine.
+   *[other] { $count } prosjekter er laget av en tidligere versjon av Glaukopis. De konverteres til denne versjonen nå, og slik de var, tas de vare på blant de tidligere versjonene sine.
 }
+project-shaping-convert = Konverter
+project-shaping-quit = Avslutt
+# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
+project-shaping-looking = Ser gjennom prosjektene
+# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
+project-shaping-converting = Konverterer prosjektene: { $done } av { $count }
+# Said after the start where a project made by an earlier version could not be read or converted.
 project-shaped-failed = { $count ->
     [one] Et prosjekt laget av en tidligere versjon kunne ikke oppdateres. Det prøves igjen ved neste start.
    *[other] { $count } prosjekter laget av en tidligere versjon kunne ikke oppdateres. De prøves igjen ved neste start.

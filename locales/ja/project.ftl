@@ -10,11 +10,19 @@ project-open-failed = プロジェクトを開けませんでした
 project-open-failed-detail = プロジェクトを開けませんでした。
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = このプロジェクトは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
-# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
-project-shaped = { $count ->
-    [1] 以前のバージョンのGlaukopisで作られたプロジェクトを1件更新しました。更新前のものは、そのプロジェクトの「以前のバージョン」にあります。
-   *[other] 以前のバージョンのGlaukopisで作られたプロジェクトを{ $count }件更新しました。更新前のものは、それぞれの「以前のバージョン」にあります。
+# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+project-shaping-title = 以前のバージョンのプロジェクト
+project-shaping-message = { $count ->
+    [1] 以前のバージョンのGlaukopisで作られたプロジェクトが1件あります。これからこのバージョン用に変換します。変換前のものは、そのプロジェクトの「以前のバージョン」に残ります。
+   *[other] 以前のバージョンのGlaukopisで作られたプロジェクトが{ $count }件あります。これからこのバージョン用に変換します。変換前のものは、それぞれの「以前のバージョン」に残ります。
 }
+project-shaping-convert = 変換
+project-shaping-quit = 終了
+# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
+project-shaping-looking = プロジェクトを確認しています
+# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
+project-shaping-converting = プロジェクトを変換しています：{ $done } / { $count }
+# Said after the start where a project made by an earlier version could not be read or converted.
 project-shaped-failed = { $count ->
     [1] 以前のバージョンのGlaukopisで作られたプロジェクト1件を更新できませんでした。次回の起動時にもう一度試します。
    *[other] 以前のバージョンのGlaukopisで作られたプロジェクト{ $count }件を更新できませんでした。次回の起動時にもう一度試します。
