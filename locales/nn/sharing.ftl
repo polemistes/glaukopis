@@ -30,6 +30,14 @@ sharing-later = Det er skrive i dette prosjektet med ein nyare versjon av Glauko
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrive i med ein nyare versjon
 sharing-your-name-seen = Slik dei andre ser deg.
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = Ta med kvar ting kom frå
+sharing-whence-on-title = Ta med kvar ting kom frå?
+sharing-whence-on = Dei andre vil sjå kvar kvart element kom frå og kva som er kjent om det.
+sharing-whence-on-confirm = Ta med
+sharing-whence-off-title = Utelate kvar ting kom frå?
+sharing-whence-off = Det blir teke ut av prosjektet og ligg att på denne datamaskina. Det dei andre har fått, blir ikkje teke tilbake.
+sharing-whence-off-confirm = Utelat
 
 ## Invitations
 

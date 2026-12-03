@@ -5,6 +5,7 @@
 sync-title = Synkronisering
 sync-about = Prosjekta, biblioteket, snuttane og innstillingane dine blir synkroniserte mellom einingane.
 # Under the heading on a device that takes the snippets only, a phone.
+sync-about-nothing = Det du samlar her, blir sendt til datamaskinene dine.
 
 ## Before it is on.
 
@@ -30,7 +31,7 @@ sync-last = Sist synkronisert { $when }
 sync-never = Ikkje synkronisert enno
 sync-offline = Tenaren kan ikkje nåast. Det som blir skrive her, blir teke vare på og sendt når det lèt seg gjere.
 sync-refused = Synkroniseringa har stansa på denne eininga
-# The line over the notes of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
+# The line over the snippets of a phone whose app is older than the form of something that is synchronized: the synchronization has stopped on it until the app is updated. The words are the owner's, and the core says the same in the settings (core-sync-update-needed).
 sync-outdated = Oppdatering trengst for synkronisering.
 sync-now = Synkroniser no
 sync-computers = Einingar
@@ -51,7 +52,8 @@ sync-stop = Slutt å synkronisere på denne eininga
 sync-stop-title = Slutte å synkronisere på denne eininga?
 sync-stop-message = Det som er på denne eininga, blir verande her slik det er. Det som blir skrive på dei andre einingane dine, kjem ikkje lenger hit, og det som blir skrive her, går ikkje lenger til dei.
 sync-stop-message-alone = Det som er på denne eininga, blir verande her slik det er. Den er den einaste eininga som blir synkronisert, så ingenting blir att på tenaren.
-# Where the device that stops is the last, and takes the notes only, a phone: what the server keeps of the rest goes too.
+# Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
+sync-stop-message-alone-nothing = Det som vart samla her, blir verande her. Den er den einaste eininga som blir synkronisert, så ingenting blir att på tenaren. Prosjekta dine, snuttane dine og filene i biblioteket er ikkje på denne eininga: det tenaren har av dei, blir sletta.
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringa kunne ikkje stansast
 

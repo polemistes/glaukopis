@@ -11,6 +11,8 @@ look-scope = Desse endringane gjeld for
 look-scope-document = Heile dokumentet: { $name }
 # Only one element under the document, by its name.
 look-scope-only = Berre { $name }
+look-pointed-whole = I heile dokumentet
+look-pointed-only = I «{ $name }» og det som står under
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = Endra i dette dokumentet
@@ -22,6 +24,8 @@ look-reset = Tilbakestill
 look-search = Finn ei innstilling: skrift, margar, sidetal …
 look-search-nothing = Inga innstilling har desse orda.
 look-sections = Delane av utsjånaden
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = Vis alt
 
 look-section-page = Side
 look-section-type = Skrift
@@ -48,6 +52,7 @@ look-at-bibliography = Litteraturliste
 look-parts-add = Legg til
 # Under the parts the type suggests: a menu of the other kinds there are.
 look-parts-another = Ein annan del …
+look-parts-look = Korleis det ser ut
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Ta ut av «{ $name }»
 # On the second element of a kind a document has one of.
@@ -106,6 +111,8 @@ look-type-name = Namnet på dokumenttypen
 look-editing = Redigerer dokumenttypen «{ $name }»
 look-done = Ferdig
 look-section-document-type = Dokumenttype
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = Utsjånad som i …
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = Endra i dette dokumentet
 

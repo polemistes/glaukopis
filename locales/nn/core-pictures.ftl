@@ -22,3 +22,16 @@ core-pictures-nothing-changed = ingenting vart endra
 # Likewise, of a copy without what the image says of itself, where and when
 # it was taken and with what: "plate (without details).jpg".
 core-pictures-without-details = utan opplysningar
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+# Put before the ending of a half's name: "plate (left).jpg", "plate (right).jpg".
+core-pictures-left = venstre
+core-pictures-right = høgre
+core-pictures-split-too-narrow = biletet er for smalt til å delast i to
+
+# Many images at once: their folds looked for, and the images split (stage 5 of the same plan).
+core-pictures-batch-stopped = Arbeidet med bileta vart stoppa.
+core-pictures-batch-time = Arbeidet med bileta tok lengre tid enn det får, og vart stoppa. Eit bilete kan vere skadd, eller laga slik at det ikkje kan lesast.
+core-pictures-batch-memory = Arbeidet med bileta tok meir minne enn det får, og vart stoppa. Eit bilete kan vere skadd, eller laga slik at det ikkje kan lesast.
+core-pictures-batch-failed = Arbeidet med bileta kunne ikkje gjerast: { $message }
+core-pictures-batch-not-started = Arbeidet med bileta kunne ikkje gjerast, fordi ingen prosess kunne startast for å gjere det i: { $message }

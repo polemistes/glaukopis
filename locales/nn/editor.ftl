@@ -157,6 +157,8 @@ editor-cite-here = Vis til eit verk her
 editor-note = Note
 editor-note-selection = Gjer det merkte til ein note
 editor-insert = Set inn
+editor-spelling-checked = Staving · kontrollert medan du skriv
+editor-spelling-unchecked = Staving · ikkje kontrollert
 editor-equation = Likning
 editor-table = Tabell …
 editor-table-file = Tabell frå ei fil …
@@ -248,6 +250,8 @@ editor-note-placeholder = Teksten i noten
 editor-words-kind = Slag ord
 editor-words-kind-now = Slag ord: { $kind }
 editor-marks = Merke
+# The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
+editor-more = Meir
 editor-marks-shown = Teikn for mellomrom og avsnitt
 editor-breaks = Skift og mellomrom
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.
@@ -298,3 +302,6 @@ editor-highlight-grey = Grå
 editor-highlight-other = Ein annan …
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Uthevingsfarge
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
+editor-language-document-title = Språket i dokumentet

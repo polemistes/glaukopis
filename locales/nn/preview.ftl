@@ -58,6 +58,9 @@ preview-works-missing = { $count ->
 preview-works-missing-where = verken i biblioteket ditt eller i prosjektet. Stadene er merkte i teksten.
 # Over what Pandoc and Typst said while they made the document.
 preview-remarks-warnings = Meldingar medan dokumentet vart laga
+# Over the elements of which a frame of an arrangement was given more than it has room for; each is pressed to go to it.
+preview-remarks-too-much = Meir enn det er plass til i ei ramme
+preview-too-much-unnamed = Eit element utan namn
 
 ## The export: the kinds of file a document is made as.
 
@@ -106,7 +109,7 @@ preview-what-note = Note
 preview-what-bibliography = Litteraturliste
 preview-what-figure = Figur
 preview-what-table = Tabell
-preview-what-front = Framside
+preview-what-front = Tittelside
 # What the chip does, as it is told to those who cannot see it; what the line is: Quotation, Heading 1.
 preview-what-open = Korleis «{ $what }» ser ut …
 # The switch at the foot of the preview, while the chips are not shown and while they are.

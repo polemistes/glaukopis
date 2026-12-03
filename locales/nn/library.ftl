@@ -90,6 +90,8 @@ library-reason-file = same fil
 library-reason-name = namnet stemmer
 library-reason-first-page = første sida stemmer
 library-reason-folder = namnet på mappa stemmer
+library-reason-searched = frå tenestene, etter tittelen
+library-reason-words = frå orda det vart søkt etter
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } og { $last }
 
@@ -208,11 +210,16 @@ library-search = Søk i biblioteket
 library-search-in = Søk i { $name }
 library-search-clear = Tøm søket
 library-sort = Sorter
-library-sort-author = Forfattar
-library-sort-year = År
-library-sort-title = Tittel
-library-sort-added = Dato lagd til
-library-sort-modified = Dato endra
+library-sort-author = Etter forfattar
+library-sort-year = Etter år
+library-sort-title = Etter tittel
+library-sort-added = Etter dato lagd til
+library-sort-modified = Etter dato endra
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = A til Å
+library-sort-z-a = Å til A
+library-sort-newest = Nyaste først
+library-sort-oldest = Eldste først
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 

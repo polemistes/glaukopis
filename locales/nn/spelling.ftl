@@ -46,3 +46,8 @@ spelling-settings-failed = Ordbøkene kunne ikkje listast opp
 spelling-remove-failed = Ordet kunne ikkje takast bort
 # $language is the name of a language: German. $reason is why, as the log has it.
 spelling-dictionary-failed = Ordboka for { $language } kunne ikkje lesast: { $reason }
+spelling-menu = Staving
+spelling-menu-check = Kontroller stavinga
+spelling-case = Skil mellom store og små bokstavar
+spelling-menu-document-language = Språket i dokumentet
+spelling-menu-selection-language = Språket i det som er merkt

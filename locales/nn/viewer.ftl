@@ -39,6 +39,8 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = Som det var
 viewer-edit-start-again = Byrj på nytt
 viewer-edit-keep = Ta vare på som ny fil
+# Where the image edited is the image of a snippet, which the edited image takes the place of.
+viewer-edit-keep-in-place = Ta vare på
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Skore til { $width } × { $height } av { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Gå ut utan å ta vare på endringane?
@@ -107,3 +109,25 @@ viewer-to-notebook = Til Snuttar
 viewer-mark-part = Merk ein del av sida
 # The menu at the button, where the file belongs to more than one reference.
 viewer-to-notebook-which = Kva for ein referanse?
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+viewer-edit-split = Del i to
+viewer-edit-split-line = Linja biletet blir delt langs
+viewer-edit-split-order = Rekkjefølgja på sidene
+viewer-edit-split-left-first = Venstre side først
+viewer-edit-split-right-first = Høgre side først
+viewer-edit-cut-away = Skjer bort
+viewer-edit-cut-none = Ingenting
+viewer-edit-cut-little = Litt
+viewer-edit-cut-more = Meir
+viewer-edit-keep-split = Ta vare på som to filer
+# Where the image split is the image of a snippet, which the two take the place of.
+viewer-edit-keep-split-in-place = Ta vare på som to snuttar
+viewer-edit-split-kept = Biletet er delt i to filer
+# Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+viewer-edit-straighten = Rett opp
+viewer-edit-angle = { $degrees }°
+viewer-edit-straighten-find = Finn
+viewer-edit-no-lines = Fann ingen tekstlinjer
+# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+viewer-edit-keep-all = Ta vare på for alle i bunken

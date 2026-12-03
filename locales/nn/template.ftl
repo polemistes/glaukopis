@@ -100,6 +100,7 @@ template-called-screenplay = Filmmanus
 template-called-letter = Brev
 template-called-blog-post = Blogginnlegg
 template-called-news-article = Nyheitsartikkel
+template-called-presentation = Presentasjon
 
 ## Fewer words, stage 3: the requirement of anonymity, in Look and in the editor of a document type.
 

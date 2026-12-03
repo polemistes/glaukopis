@@ -66,6 +66,7 @@ core-sharing-home-files-full = Det er ikkje plass til fila: filene som blir synk
 core-sharing-picture-too-large = { $host } tek ikkje imot eit så stort bilete.
 core-sharing-picture-larger = Eit bilete er større enn { $host } tek imot (høgst { $most } MB), og kjem ikkje fram til dei andre.
 core-sharing-picture-not-sent = Eit bilete kunne ikkje sendast: { $error }.
+core-sharing-picture-says = Eit bilete som seier kvar, når eller med kva det vart laga, vart ikkje sendt: { $name }.
 core-sharing-picture-not-fetched = Eit bilete kunne ikkje hentast: { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
 core-sharing-picture-not-as-listed = Eit bilete { $host } gav, er ikkje det den oppgav: det vart skadd på vegen eller der det blir lagra.

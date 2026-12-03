@@ -43,6 +43,13 @@ tables-right = Til høgre
 tables-right-hint = Innhaldet i cella står til høgre
 tables-table-hint = Om den er nummerert, kor brei den er; fjern den
 tables-numbered = Nummerert
+# A table's number: as the document says, or said of it (record 0140).
+tables-number = Nummer
+tables-number-usual = { $numbered ->
+    [yes] Som dokumentet seier: nummerert
+   *[no] Som dokumentet seier: ikkje nummerert
+}
+tables-number-not = Ikkje nummerert
 tables-the-table = Tabellen …
 tables-remove = Fjern tabellen
 

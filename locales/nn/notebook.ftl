@@ -15,6 +15,9 @@ notebook-empty = Ingen snuttar enno
 notebook-unreadable = Snuttane kunne ikkje lesast
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Snuttane er skrivne av ein nyare versjon av Glaukopis. Oppdater Glaukopis for å opne dei.
+# Shown in place of the snippets the first time they are opened in this version, while a round of the synchronization is waited for, so that they are made into elements from what the other computers wrote.
+notebook-waiting = Ventar på dei andre datamaskinene dine
+notebook-waiting-open = Opne utan å vente
 notebook-nothing-found = Ingen snuttar funne
 notebook-empty-note = Tom snutt
 # What a stack is called that has no name.
@@ -35,13 +38,13 @@ notebook-went-figure = bilete
 notebook-went-reference = referanse
 notebook-went-file = fil
 notebook-went-element = element
-# How a box is shown: as its surface, or as a list.
+# How a folder is shown: as its surface, or as a list.
 notebook-shown-as = Vist som
 notebook-surface = Flate
 notebook-list = Liste
 notebook-close-note = Lukk snutten
 notebook-resize-note = Breidda på snutten
-notebook-box-empty = Ingen snuttar i denne boksen
+notebook-box-empty = Ingen snuttar i denne mappa
 # What the plugin for Firefox handed over has arrived.
 notebook-arrived = Lagt i Snuttar
 notebook-arrived-from = Lagt i Snuttar: { $title }
@@ -52,7 +55,7 @@ notebook-arrived-many = { $count ->
 
 ## A snippet and its text
 
-# The first box of Snippets, named so in the copy of Snippets written as Org until it is given a name.
+# The first folder of Snippets, named so in the copy of Snippets written as Org until it is given a name.
 notebook-org-first-box = Usortert
 
 # A file a snippet holds, as it stands in the snippet: opened by two presses.
@@ -100,6 +103,11 @@ notebook-source-passages = Teke frå den
 notebook-source-changed = Endra sidan det vart teke inn. Det stod:
 notebook-source-bring-back = Hent tilbake
 notebook-source-own-words = Mine eigne ord
+# A source that is an element of another project, which this was copied from (record 0142).
+notebook-source-element-line = { $name }, i { $project }
+notebook-source-element-project = Prosjekt
+notebook-source-element = Element
+notebook-source-copied = Kopiert
 
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
 notebook-from = Frå
@@ -116,6 +124,10 @@ notebook-about-device = Eining
 notebook-about-writer = Samla av
 # Of a thing shared on a phone: the app it came from.
 notebook-about-app = App
+# Of a part of the screen cut: a window that showed in it, the one in front first, each a line.
+notebook-about-window = Vindauge
+# The title of such a window, and the program it is a window of, in brackets.
+notebook-about-window-of = { $title } ({ $program })
 notebook-about-camera = Kamera
 # Of an image: its width and height in pixels.
 notebook-about-pixels = Storleik
@@ -132,22 +144,23 @@ notebook-way-page = Side i Firefox
 notebook-way-window = Vindauge for ein snutt
 notebook-way-shared = Delt på ein telefon
 notebook-way-camera = Kamera på ein telefon
+notebook-way-screen = Klipt ut frå skjermen
 notebook-way-read = Lese i ei fil
 notebook-way-import = Importert
 
-## Boxes and tags
+## Folders and tags (the folders are the boxes of the code: record 0159)
 
 notebook-all-notes = Alle snuttar
-notebook-boxes = Boksar
-# The first box, where everything lands, until it is given a name.
+notebook-boxes = Mapper
+# The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Usortert
-notebook-box-new = Ny boks
-notebook-box-name = Namn på boksen
+notebook-box-new = Ny mappe
+notebook-box-name = Namn på mappa
 notebook-box-receives = Snuttar utanfrå kjem hit
 notebook-box-delete-title = Slette { $name }?
 notebook-box-delete-message = { $count ->
-    [one] Snutten i boksen går til { $first }.
-   *[other] Dei { $count } snuttane i boksen går til { $first }.
+    [one] Snutten i mappa går til { $first }.
+   *[other] Dei { $count } snuttane i mappa går til { $first }.
 }
 notebook-move-to = Flytt til
 notebook-tags = Merkelappar
@@ -164,6 +177,8 @@ notebook-tags-off = Vis alle, uansett merkelappar
 # The field under the name of a snippet, where a tag is added.
 notebook-tag-add = Legg til ein merkelapp
 notebook-tag-take-away = Fjern { $tag }
+# The button beside a tag in the filter, which opens its menu.
+notebook-tag-menu = Fleire val for { $tag }
 notebook-tags-offered = Merkelappar
 notebook-join = Slå saman
 notebook-joined = { $count } snuttar er slått saman
@@ -177,6 +192,7 @@ notebook-surface-new-note-here = Ny snutt her
 # The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
 notebook-make-stack = Lag bunke
 notebook-take-apart = Løys opp
+notebook-take-out = Ta ut av bunken
 notebook-stack-fold = Brett saman
 notebook-stack-unfold = Brett ut
 notebook-stack-menu = Meny
@@ -192,16 +208,21 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } snuttar og bunkar er sletta
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = I { $name }
+# A stack shown at the right: the stacks it lies in, and its folder.
 notebook-stack-path = Kvar bunken ligg
 notebook-stack-name = Namnet på bunken
 notebook-stack-empty = Ingenting i denne bunken
 
 ## Finding, and starting texts
 
-# How the list of snippets is sorted, in a menu at a button beside the filters.
+# How the list of snippets is sorted, in a menu at a button beside the filters: what it is sorted by, then which way.
 notebook-sort = Sorter
-notebook-sort-made = Nyaste først
+notebook-sort-made = Etter dato samla
 notebook-sort-name = Etter namn
+notebook-sort-newest = Nyaste først
+notebook-sort-oldest = Eldste først
+notebook-sort-a-z = A til Å
+notebook-sort-z-a = Å til A
 
 # The filters of the list, in a window at a button beside the field that finds.
 notebook-filters = Filtrer
@@ -266,8 +287,8 @@ notebook-pdf-failed-pages = { $count ->
    *[other] Orda på { $count } sider kunne ikkje lesast.
 }
 notebook-pdf-left-out = { $count ->
-    [one] Eitt bilete kunne ikkje gjerast til ei side.
-   *[other] { $count } bilete kunne ikkje gjerast til sider.
+    [one] Éin snutt kunne ikkje gjerast til ei side.
+   *[other] { $count } snuttar kunne ikkje gjerast til sider.
 }
 notebook-pdf-failed = Det kunne ikkje lagast nokon PDF av { $name }
 
@@ -279,6 +300,7 @@ notebook-without-details-nothing = Fila seier ikkje noko om seg sjølv som kan t
 notebook-without-details-failed = Kopien utan opplysningane i fila kunne ikkje lagast
 # Starting texts: a new snippet that begins with lines given.
 notebook-new-note-from = Ny snutt frå ein starttekst
+# In the menu of the + of Snippets: a part of the screen cut as an image snippet (record 0164).
 notebook-starts = Starttekstar …
 notebook-starts-title = Starttekstar
 notebook-start-new = Ny
@@ -359,6 +381,7 @@ notebook-pane-picture-not-moved = { $name } kunne ikkje leggjast blant filene i 
 notebook-pane-file-not-into-text = Ei fil kan ikkje setjast inn i ein tekst
 notebook-pane-not-into-text = Snutten kunne ikkje setjast inn i teksten
 notebook-pane-not-into-map = Snuttane kunne ikkje setjast inn i kartet
+notebook-into-snippets-failed = Elementa kunne ikkje leggjast i Snuttar
 
 ## The window of a snippet of its own (record 0109)
 
@@ -395,3 +418,121 @@ notebook-about-doi = DOI
 notebook-about-back = Adressa til orda
 # Of an image taken from a page in Firefox: the image's own address.
 notebook-about-image = Adressa til biletet
+
+## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of a PDF; a dialog follows.
+notebook-pages-to-snippets = Sider til Snuttar …
+notebook-pages-title = Sidene i «{ $name }» til Snuttar
+# Under the title of the dialog.
+notebook-pages-beside = Det blir laga ein bunke, med ein snutt for kvar side.
+notebook-pages-range = Sider
+notebook-pages-counting = Tel sidene …
+# The choice of every page of the PDF, with how many it has.
+notebook-pages-all = { $count ->
+    [one] Alle, éi side
+   *[other] Alle { $count } sidene
+}
+# Before the first page of a range, and before the last: from 4 to 9.
+notebook-pages-from = Frå
+notebook-pages-to = til
+notebook-pages-resolution = Oppløysing, i punkt per tomme
+# Under the resolution.
+notebook-pages-scans = Ei side som er ei skanning, blir verande slik biletet er.
+notebook-pages-go = Lag bunken
+# In the line at the foot of the window, while the pictures are made.
+notebook-pages-working = Lagar bilete av sidene i «{ $name }» …
+notebook-pages-progress = Lagar bilete av sidene i «{ $name }», side { $done } av { $count }
+# What a snippet made of a page is called where the PDF gives the page no number in print.
+notebook-page-named = Side { $number }
+# The message when the stack is made.
+notebook-pages-made = { $count ->
+    [one] Ein bunke på éi side er laga
+   *[other] Ein bunke på { $count } sider er laga
+}
+notebook-pages-left-out = { $count ->
+    [one] Éi side kunne ikkje teiknast.
+   *[other] { $count } sider kunne ikkje teiknast.
+}
+notebook-pages-failed = Sidene i «{ $name }» kunne ikkje gjerast om til ein bunke
+
+## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of an image snippet and above its image: opens the image in the editor of images.
+notebook-edit-image = Rediger
+# The message when the edited image has taken the place of the snippet's image, with Undo.
+notebook-image-edited = Biletet er redigert
+
+# An image snippet split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+notebook-image-split = Biletet er delt i to
+
+# The images of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 5).
+# In the menu of a stack and of image snippets selected.
+notebook-split-pages = Del sidene …
+notebook-split-pages-title = Del sidene i «{ $name }»
+notebook-split-pages-title-selected = Del sidene i bileta som er valde
+# What the pages are of, where the images were selected and are in no one stack.
+notebook-split-selected = bileta som er valde
+# How many of the images are to be split: "312 of 320 to be split".
+notebook-split-pages-to-split = { $split } av { $count } skal delast
+# The button that goes to the next image whose fold was not sure.
+notebook-split-pages-unsure = { $count ->
+    [one] Éin usikker
+   *[other] { $count } usikre
+}
+notebook-split-pages-not-sure = Usikker på kvar falsen er
+notebook-split-pages-alike = Same stad for alle
+notebook-split-pages-order = Rekkjefølgja på sidene
+notebook-split-pages-left-first = Venstre side først
+notebook-split-pages-right-first = Høgre side først
+notebook-split-pages-cut-away = Skjer bort
+notebook-split-pages-cut-none = Ingenting
+notebook-split-pages-cut-little = Litt
+notebook-split-pages-cut-more = Meir
+notebook-split-pages-go = Del
+# The mark in the corner of an image: pressed, it is to be split.
+notebook-split-pages-mark = Del dette biletet
+notebook-split-pages-large = Vis stort
+notebook-split-pages-back = Tilbake til alle bileta
+notebook-split-pages-previous = Biletet før
+notebook-split-pages-next = Biletet etter
+notebook-split-pages-images = Bileta
+# The line at the foot of the window while the folds are looked for, and while the images are split.
+notebook-split-looking = Leitar etter falsane i «{ $name }», bilete { $done } av { $count }
+notebook-split-working = Delar sidene i «{ $name }», bilete { $done } av { $count }
+notebook-split-failed = Sidene i «{ $name }» kunne ikkje delast
+# What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
+notebook-split-pages-stack-named = { $name } (sider)
+notebook-split-pages-stack = Sider
+notebook-split-made = { $count ->
+    [one] Ein bunke på éi side er laga
+   *[other] Ein bunke på { $count } sider er laga
+}
+notebook-split-left-whole = { $count ->
+    [one] Eitt bilete kunne ikkje delast, og ligg heilt i den.
+   *[other] { $count } bilete kunne ikkje delast, og ligg heile i den.
+}
+
+# Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+notebook-split-pages-straighten = Rett opp kvar side
+
+# One edit to all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+# The line at the foot of the window while the images are edited.
+notebook-edit-all-working = Redigerer bileta i «{ $name }», bilete { $done } av { $count }
+notebook-edit-all-failed = Bileta i «{ $name }» kunne ikkje redigerast
+notebook-edit-all-done = { $count ->
+    [one] Eitt bilete er redigert
+   *[other] { $count } bilete er redigerte
+}
+notebook-edit-all-left = { $count ->
+    [one] Eitt bilete kunne ikkje redigerast, og er som det var.
+   *[other] { $count } bilete kunne ikkje redigerast, og er som dei var.
+}
+# In the menu of what is chosen on the surface of Snippets: it lies there no more, and is kept where it was.
+notebook-remove-from-surface = Fjern frå flata
+# In the middle of the surface of Snippets where nothing lies on it.
+notebook-surface-empty = Dra snuttar og bunkar hit frå lista.
+# A stack shown at the right of the page, as a stack, as text or as a diagram.
+notebook-stack-as-stack = Bunke
+notebook-stack-as-text = Tekst
+notebook-stack-as-diagram = Diagram

@@ -475,6 +475,66 @@ dei same orda i nynorsk form, valde 2026-11-25.
 - **the web view** — **nettvisinga** (til systemet); *Software Update* i
   macOS står som macOS sjølv skriv det på norsk: **Programvareoppdatering**
 
+## Nytt 2026-12-03: filene i biblioteket, sideinndelinga, flata, PDF-ar, appen som samlar
+
+Orda for 0.3.1, valde av omsetjaren (nynorsk); bokmålsorda stod ved sida av.
+
+- **file type** — **filtype** (ei filtype, filtypa): *File type* i opplysningane
+  til ei fil, **Type** i filter og kolonnar, **Etter type**; **Alle typar**,
+  «denne typen fil». Aldri *slag*, som er til avsnitt og ord. Typane er **PDF**,
+  **Bilete**, **Dokument** og **Anna fil**. **File details** — **Filopplysningar**,
+  **File size** — **Filstorleik**, **Resolution** (av eit bilete, i pikslar) —
+  **Oppløysing**, **Description** (av eit bilete, for dei som ikkje kan sjå det)
+  — **Skildring**
+- **made smaller** (ein PDF gjort mindre ved bileta sine) — **gjort mindre**
+  (gjere – gjer – gjorde – gjort): **Gjer mindre …**, «Gjer «…» mindre»,
+  «Gjort mindre: 12 MB → 4 MB». Etter agreement: «ei fil gjord mindre», «filer
+  gjorde mindre»; elles **gjort**. *Kunne ikkje gjerast mindre*. Ikkje «mindre
+  utgåve» eller «komprimere»
+- **proposal** — **framlegg** (eit framlegg, framlegget, framlegg, framlegga):
+  referansen som blir funnen for ei fil, tilbydd den som skriv, som tek han eller
+  lèt han liggje; verbet er **føreslå** (føreslått), som `found.ftl` alt seier.
+  **Find its reference** — **Finn referansen …**; mens det går føre seg
+  **Leitar etter referansen …**
+- **unclutter** (ei PDF-fil) — **Rydd opp i fila …**: eit vindauge viser kva fila
+  har utanom sidene sine (kommentarar, lenkjer, bokmerke, skript …), og ein kopi
+  blir laga utan det som er valt
+- **arrangement** — **sideinndeling** (ei sideinndeling, sideinndelinga,
+  sideinndelingar): korleis ei side er delt i **rammer**. Same ord som i
+  bokmål («Sideinndeling»). Aldri *oppsett* eller *mal*
+- **frame** — **ramme** (ei ramme, ramma, rammer, rammene): eit felt på ei side
+  som tek ein del av det sida held; «Del på tvers», «Del nedover», «Slå saman»,
+  «Meir enn det er plass til». **Gap between frames** — «Avstand mellom rammene»
+- **the pile** (det som ikkje har nokon plass på flata) — har ikkje noko eige
+  ord i grensesnittet: **Ikkje plassert**. Ikkje «haug» eller «stabel»
+- **Spread out** — **Sprei utover** (spreie – spreier – spreidde – spreidd;
+  imperativ *sprei*); **Spread out on the surface** — **Sprei utover flata**;
+  **Remove from surface** — **Fjern frå flata**; **Take out of the stack** —
+  **Ta ut av bunken**. **the surface** er framleis **flata** (ei flate, flata)
+- **a part of the screen** — **ein del av skjermen**: klipt ut som eit bilete og
+  gjort til ein snutt (`core-cut.ftl`); **Cut from the screen** — **Klipt ut frå
+  skjermen**; **a window** (som synte i det klipte) — **vindauge**
+- **fold** (i ei dobbeltside) — **fals** (ein fals, falsen, falsar, falsane):
+  **Usikker på kvar falsen er**. Ikkje «brett», som nynorsk ikkje har slik
+- **split** (eit bilete eller sidene i ei skanning) — **del** (**Del i to**,
+  **Del sidene …**, **Del dette biletet**); sidene er **venstre** og **høgre**;
+  **Cut away** — **Skjer bort**; **Straighten** — **Rett opp** («Rett opp kvar
+  side»)
+- **a stack made of the pages of a PDF** — **ein bunke av sidene** («Sider til
+  Snuttar …», «Lag bunken»); sidene blir **teikna** («kunne ikkje teiknast»)
+- **Glaukopis snippets** (appen som samlar, på ein telefon) — **Glaukopis
+  snuttar**; **Collected** — **Samla**, **Not sent** — **Ikkje sendt**,
+  **Keep what was collected** — **Ta vare på det som er samla**
+  (nynorsk har ikkje *behalde*)
+- **the errors of a child process** (`core-pdf.ftl`, `core-pictures.ftl`, feil frå
+  ein eigen prosess): ein prosess som **vart stoppa**, ei fil som **er låst**, som **tok
+  lengre tid enn den får**, som **tok meir minne enn den får**; **no process
+  could be started** — «ingen prosess kunne startast»
+- **Projects updated** (`project-shaped`) — «vart oppdatert»; kvar ligg mellom
+  **dei tidlegare versjonane** sine, som `sync-apart-earlier` seier
+- **title page** — **tittelside** (tittelsida), ikkje *framside*, i
+  Utsjånad og i førehandsvisinga (*Anonymiser tittelsida*, *Tittelside*)
+
 ## Referansar og tilvisingar
 
 - **the library** — biblioteket

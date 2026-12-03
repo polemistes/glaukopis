@@ -10,6 +10,15 @@ project-open-failed = Prosjektet kunne ikkje opnast
 project-open-failed-detail = Prosjektet kunne ikkje opnast.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Dette prosjektet er skrive av ein nyare versjon av Glaukopis. Oppdater Glaukopis for å opne det.
+# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
+project-shaped = { $count ->
+    [one] Eit prosjekt laga av ein tidlegare versjon vart oppdatert. Slik det var, ligg det mellom dei tidlegare versjonane sine.
+   *[other] { $count } prosjekt laga av ein tidlegare versjon vart oppdatert. Slik dei var, ligg dei mellom dei tidlegare versjonane sine.
+}
+project-shaped-failed = { $count ->
+    [one] Eit prosjekt laga av ein tidlegare versjon kunne ikkje oppdaterast. Det blir prøvd att ved neste start.
+   *[other] { $count } prosjekt laga av ein tidlegare versjon kunne ikkje oppdaterast. Dei blir prøvde att ved neste start.
+}
 project-back = Tilbake til prosjekta
 project-fetching = Hentar prosjektet
 project-fetching-offline = Tenaren kan ikkje nåast. Prosjektet blir henta når det lèt seg gjere.
@@ -21,6 +30,7 @@ project-redo = Gjer om
 project-view-this = Vising av dette kartet
 project-diagram = Diagram
 project-text = Tekst
+project-surface = Flate
 project-one-at-a-time = Eitt om gongen
 project-side-by-side = Delt vising
 # The menu of the Split view button: what the second side shows.
@@ -90,6 +100,9 @@ project-open-beside = Opne ved sida av
 project-open-beside-hint = To kart side om side, for å flytte element mellom dei
 # The count is of those found in the element in view, and under it.
 project-found-hint = { $count } å gå gjennom og gjere til kjeldetilvisingar
+# Where an element came from: its sources and what is known of it, from its menu (record 0142).
+project-from = Kvar det kom frå …
+project-from-title = Kvar «{ $name }» kom frå
 project-copied-to = Kopiert til «{ $name }»
 project-moved-to = Flytta til «{ $name }»
 project-other-projects = Andre prosjekt
@@ -101,9 +114,19 @@ project-send-no-element = Elementet er ikkje lenger i det prosjektet.
 project-write-text = Skriv teksten
 project-associate = Knyt til …
 project-leave-out = Utelat frå dokumentet
+# Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
+project-printed = Namnet som overskrift
+project-printed-usual = Slik dokumentet seier
+project-printed-yes = Blir skrive ut
+project-printed-no = Blir ikkje skrive ut
+# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
+project-arrangement = Sideinndeling
+project-arrangement-usual = Slik dokumentet seier
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Kopier til
 project-cut = Klipp ut
+project-join = Slå saman
+project-joined = { $count } element er slått saman
 project-cut-not-removed = Det som vart klipt ut, vart lima inn, men kunne ikkje takast bort frå prosjektet det kom frå
 project-copy = Kopier
 # Pasting what was copied under the element the menu is of.

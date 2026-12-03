@@ -81,7 +81,7 @@ settings-chat-read-off = Av
 ## Programs: Pandoc and Typst
 
 settings-programs = Program
-settings-pandoc-need = Trengst for førehandsvisinga og for all eksport.
+settings-pandoc-need = Trengst for kjeldetilvisingar og formlar, og for all eksport utanom PDF.
 settings-looking = Leitar …
 # "need" is what the program is needed for: settings-pandoc-need.
 settings-program-missing = Ikkje funne. { $need } Installer det med pakkehandsamaren på systemet ditt, eller skriv nedanfor kvar det er.
