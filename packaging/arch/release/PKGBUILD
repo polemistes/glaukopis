@@ -22,7 +22,7 @@ options=(!lto !debug)
 
 url='https://github.com/polemistes/glaukopis'
 source=("$pkgbase-$pkgver.tar.gz::https://github.com/polemistes/glaukopis/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('a133f4d66fbce8144fca8e06ca325e5bb4475363c83d6df768e2ef32e8d3b24c')
+sha256sums=('d7a28ec354a399bd206611aef2014905aa3833efe566424ae0956b06e23e1fb9')
 
 prepare() {
   cd "$srcdir/$pkgbase-$pkgver"
