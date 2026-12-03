@@ -181,7 +181,7 @@ check(
   `${bytes.length} bytes`,
 );
 check('and the inbox is empty', !(await inbox()).trim(), await inbox());
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 let listed = await rows();
 check('started from the launcher, the snippets show it at the top, not looked at', listed[0]?.words.includes('Owls see in the dark.') && listed[0].unseen, JSON.stringify(listed[0]));
 let shown = await opened(listed[0].id);
@@ -196,7 +196,7 @@ await home();
 await endPage();
 quiet = await neverInFront(() => share({ text: 'https://example.org/owls', subject: 'The owl of Athena' }));
 check('an address shared: nothing of Glaukopis comes to the front', quiet, await where());
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 listed = await rows();
 const address = listed.find((r) => r.title === 'The owl of Athena');
 check('an address alone is a snippet named by the subject', !!address, JSON.stringify(listed.slice(0, 3)));
@@ -211,7 +211,7 @@ const running = (await shell(`pidof ${PACKAGE} || true`)).trim();
 quiet = await neverInFront(() => share({ text: 'Shared with the app behind.' }));
 check('with the app behind, a share does not bring it to the front', quiet && !!running, await where());
 check('and its process is the one that ran', (await shell(`pidof ${PACKAGE} || true`)).trim() === running);
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 listed = await until(async () => {
   const r = await rows();
   return r[0]?.words.includes('Shared with the app behind.') ? r : null;
@@ -225,7 +225,7 @@ check('and the inbox is empty', !(await inbox()).trim(), await inbox());
 await home();
 quiet = await neverInFront(() => processText('Words of the selection menu'));
 check('the words of the selection’s menu are kept, with nothing opened', quiet, await where());
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 listed = await rows();
 check('and are a snippet', listed.some((r) => r.words.includes('Words of the selection menu')), JSON.stringify(listed.slice(0, 3)));
 
@@ -269,7 +269,7 @@ await shell('am clear-debug-app');
 await shell('rm -f /data/local/tmp/chrome-command-line');
 await adb('reverse', '--remove', 'tcp:8766');
 pageServed.close();
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 listed = await rows();
 const selected = listed[0];
 check('the word selected in Chrome is a snippet at the top', !!selected && !selected.stack && /Athena|kept|owl|beside/.test(selected.words), JSON.stringify(selected));
@@ -288,7 +288,7 @@ await home();
 const filesQuiet = await neverInFront(() => shareFile('owl-dot.png'));
 check('a picture shared from the app of files: the app of files stays in front', filesQuiet && (await where()) === 'com.google.android.documentsui', await where());
 check('and nothing is left in notebook/sharing', !(await sharing()).trim(), await sharing());
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 listed = await rows();
 check('it is an image snippet at the top of the list', listed[0]?.picture === true, JSON.stringify(listed[0]));
 shown = await opened(listed[0].id);
@@ -306,25 +306,25 @@ const pdfQuiet = await neverInFront(async () => {
   await screenshot('share-5-pdf');
 });
 check('a PDF shared: nothing of Glaukopis comes to the front', pdfQuiet, await where());
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 check('and no snippet is made of it', (await rows()).length === before, '');
 
 // ---- 8. a share of nothing ----
 await home();
-quiet = await neverInFront(() => shell(`am start -a android.intent.action.SEND -t text/plain -n ${PACKAGE}/.StartActivity`), 3000);
+quiet = await neverInFront(() => shell(`am start -a android.intent.action.SEND -t text/plain -n ${PACKAGE}/${START}`), 3000);
 check('a share of nothing: the app does not come to the front', quiet, await where());
 
 // ---- 9. a picture larger than 50 MB ----
 await shell('dd if=/dev/zero of=/sdcard/Download/too-large.png bs=1048576 count=51 2>/dev/null');
 await shell('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/too-large.png');
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 const notesBefore = (await rows()).length;
 await home();
 await shareFile('too-large.png');
 await sleep(2500);
 await screenshot('share-6-too-large');
 check('a picture larger than 50 MB: the app of files stays in front', (await where()) === 'com.google.android.documentsui', await where());
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 check('and no snippet is made of it', (await rows()).length === notesBefore, '');
 await shell('rm -f /sdcard/Download/too-large.png /sdcard/Download/owl-dot.png /sdcard/Download/paper.pdf');
 

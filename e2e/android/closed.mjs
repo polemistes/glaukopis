@@ -33,6 +33,7 @@ import { join } from 'node:path';
 import { App, freePort, root } from '../harness.mjs';
 import {
   PACKAGE,
+  START,
   adb,
   endPage,
   page,
@@ -220,7 +221,7 @@ try {
     return false;
   }, 'the round under way', 60000, 2000).catch(() => false);
   check('the round with no window is under way', underWay);
-  await shell(`am start -n ${PACKAGE}/.StartActivity`);
+  await shell(`am start -n ${PACKAGE}/${START}`);
   const shown = await withPage((p) => until(() => p.evaluate(`!!document.querySelector('[data-phone-notes]')`), 'the notes', 20000)).catch(() => false);
   check('started from the launcher meanwhile, the notes are shown', shown);
   const inUse = await withPage((p) => p.evaluate(`document.body.textContent`)).catch(() => '');

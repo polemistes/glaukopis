@@ -15,7 +15,10 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
 
-export const PACKAGE = 'org.glaukopis.app';
+/** The app's id, which is its own beside a full Glaukopis (record 0145); its code keeps the namespace org.glaukopis.app. */
+export const PACKAGE = 'org.glaukopis.snippets';
+/** The activity the launcher starts, by its name in the code's namespace. */
+export const START = 'org.glaukopis.app.StartActivity';
 export const OUTPUT = join(here, '..', 'output');
 
 const ADB = process.env.ADB || 'adb';
@@ -70,7 +73,7 @@ export const tap = (x, y) => shell(`input tap ${Math.round(x)} ${Math.round(y)}`
 export async function start() {
   await shell(`am force-stop ${PACKAGE}`);
   // The way in the launcher takes, which looks at the web view before the page.
-  await shell(`am start -n ${PACKAGE}/.StartActivity`);
+  await shell(`am start -n ${PACKAGE}/${START}`);
   return until(async () => (await shell(`pidof ${PACKAGE}`)).trim(), 'the app to start');
 }
 
@@ -123,13 +126,13 @@ export function share({ text, subject }) {
   const quote = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
   const extras = [`--es android.intent.extra.TEXT ${quote(text)}`];
   if (subject !== undefined) extras.push(`--es android.intent.extra.SUBJECT ${quote(subject)}`);
-  return shell(`am start -a android.intent.action.SEND -t text/plain ${extras.join(' ')} -n ${PACKAGE}/.StartActivity`);
+  return shell(`am start -a android.intent.action.SEND -t text/plain ${extras.join(' ')} -n ${PACKAGE}/${START}`);
 }
 
 /** Words selected in another app, handed over as its menu over them does. */
 export function processText(text) {
   const quote = `'${text.replace(/'/g, `'\\''`)}'`;
-  return shell(`am start -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT ${quote} -n ${PACKAGE}/.StartActivity`);
+  return shell(`am start -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT ${quote} -n ${PACKAGE}/${START}`);
 }
 
 /**

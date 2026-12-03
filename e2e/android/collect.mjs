@@ -30,7 +30,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PACKAGE, adb, endPage, inFront, onScreen, page, screenshot, shell, sleep, start, tap, tapWords, until } from './device.mjs';
+import { PACKAGE, START, adb, endPage, inFront, onScreen, page, screenshot, shell, sleep, start, tap, tapWords, until } from './device.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -40,7 +40,7 @@ function check(name, ok, detail = '') {
 
 const keyboardUp = async () =>
   /mInputShown=true|isInputViewShown=true/.test(await shell('dumpsys input_method | grep -E "mInputShown|isInputViewShown"'));
-const newNote = () => shell(`am start -a org.glaukopis.app.NEW_NOTE -n ${PACKAGE}/.StartActivity`);
+const newNote = () => shell(`am start -a org.glaukopis.app.NEW_NOTE -n ${PACKAGE}/${START}`);
 const front = async () => (await inFront()) === PACKAGE;
 
 let port = 9370;
@@ -119,7 +119,7 @@ connected.measured = true;
 await press('[data-phone-done]');
 await sleep(1200);
 check('Done from a new snippet asked for from outside: the app is left', !(await front()), await inFront());
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 await notesShown();
 await sleep(800);
 let listed = await rows();

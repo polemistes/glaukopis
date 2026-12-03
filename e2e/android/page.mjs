@@ -15,7 +15,7 @@
 
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { PACKAGE, adb, page, screenshot, shell, sleep, start, tap, until } from './device.mjs';
+import { PACKAGE, START, adb, page, screenshot, shell, sleep, start, tap, until } from './device.mjs';
 import { key, type } from './gboard.mjs';
 
 const run = promisify(execFile);
@@ -100,14 +100,14 @@ await shell('input keyevent 4');
 await sleep(1500);
 check('at the notes, Back puts the app behind the others', !(await inFront()));
 check('and its process is kept', (await pid()) === before && before !== '', `${before} → ${await pid()}`);
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 await sleep(2500);
 check('started again, it is the same process and in front', (await pid()) === before && (await inFront()));
 
 // ---- home, and back in front ----
 await shell('input keyevent KEYCODE_HOME');
 await sleep(2000);
-await shell(`am start -n ${PACKAGE}/.StartActivity`);
+await shell(`am start -n ${PACKAGE}/${START}`);
 await sleep(2500);
 const said = await log();
 check('the engine said it was not in front', said.includes('the app is not in front'));
