@@ -18,5 +18,5 @@ chooser-start-nothing = Ingenting
 chooser-create = Opret
 # On a document type of the writer's own in use: edits it in Look.
 chooser-edit = Rediger
-
-# In the menu of an element.
+# Beside Edit on the plain document: takes away what the writer changed of it.
+chooser-reset = Nulstil

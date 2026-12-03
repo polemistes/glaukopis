@@ -2,9 +2,7 @@
 
 ## The kinds of document layout, as the layouts are grouped by them.
 
-
 ## Layouts of the writer's own, kept from the changes of a document.
-
 
 ## Words that stand in several parts.
 
@@ -35,6 +33,11 @@ format-stands-right = Til højre
 ## The page.
 
 format-page-custom = En anden størrelse
+# Sizes of a page shaped as a screen, as a presentation has them.
+format-page-screen-16-9 = Skærm 16:9
+format-page-screen-4-3 = Skærm 4:3
+# Every element begins a page; one with nothing under it stands on the page of the element it is under.
+format-page-each-element = Hvert element på en ny side
 format-page-width = Bredde
 format-page-height = Højde
 format-margins = Margener
@@ -42,6 +45,43 @@ format-margin-top = Top
 format-margin-bottom = Bund
 format-margin-left = Venstre
 format-margin-right = Højre
+# The arrangement of a page (record 0153): how it is divided into frames. Never "layout" or "template".
+format-arrangement = Sideinddeling
+format-arrangement-text = Kun teksten
+format-arrangement-two-columns = To spalter
+format-arrangement-three-columns = Tre spalter
+format-arrangement-heading-over-one = Overskrift over én
+format-arrangement-heading-over-two = Overskrift over to
+format-arrangement-heading-over-three = Overskrift over tre
+format-arrangement-heading-over-six = Overskrift over seks
+format-arrangement-picture-beside-words = Et billede ved siden af tekst
+format-arrangement-whole-page = Et billede over hele siden
+format-arrangement-no-heading = Ingen ramme har overskriften: navnene udskrives ikke på disse sider.
+# The name of an arrangement of one's own.
+format-arrangement-name = Navn
+format-arrangement-gap = Afstand mellem rammerne
+# What the kinds of document other than the PDF do with frames.
+format-arrangement-elsewhere = Kun PDF holder en side inden for den plads, den har. Word, Writer og LaTeX sætter rammerne side om side og lader dem løbe videre, websiden som et gitter; e-bogen og Markdown sætter den ene ting efter den anden.
+# A frame of an arrangement, pressed in the drawing of the page.
+format-frame-split-across = Del på tværs
+format-frame-split-down = Del nedad
+format-frame-join = Slå sammen
+format-frame-holds = Rummer
+format-frame-heading = Overskriften
+format-frame-heading-and-next = Overskriften og det næste
+format-frame-next = Det næste
+format-frame-item = Noget fra sidehovedet
+format-frame-item-which = Hvad
+format-frame-too-much = Mere, end der er plads til
+format-frame-runs-on = Fortsætter på næste side
+format-frame-not-shown = Vises ikke
+format-frame-smaller = Gøres mindre, så der er plads til det
+format-frame-stands = Hvor det står
+format-frame-top = Øverst
+format-frame-middle = I midten
+format-frame-foot = Nederst
+# Of frames side by side: the text runs from one into the next, as columns.
+format-frame-runs-across = Teksten løber fra den ene over i den næste
 format-lengths-hint = Længder skrives med deres enhed: 2,5cm, 1in, 25mm, 12pt.
 ## Numbers belong to what they number (ADR 0041): the lines one numbers
 ## are shown as the layout says where they do not say otherwise; the lines
@@ -56,6 +96,8 @@ format-line-numbers = Nummerer linjerne
 ## Type and spacing, and paragraphs.
 
 format-typeface = Skrift
+format-colour = Farve
+format-colour-automatic = Automatisk
 format-hyphenate = Del ord ved linjeskift
 format-indent-first = Også efter en overskrift
 format-space-between = Luft mellem afsnit
@@ -80,6 +122,8 @@ format-level-centred = centreret
 format-level-right = højre
 format-level-run-in = løber ind i teksten
 format-level-indent = Indrykket som et afsnit
+# Whether the names of the elements of a level are printed as headings; an element can say otherwise of its own.
+format-level-printed = Navnene udskrives
 format-level-begins-text = I teksten
 format-level-begins-page = På en ny side
 format-level-begins-right-page = På en højreside
@@ -143,6 +187,7 @@ format-kind-resolved-failed = Hvordan det kommer til at stå, kunne ikke regnes 
 format-as-the-base = Som grundlaget
 # "As the base", with what the base comes to: "As the base (Yes)", "As the base (11 pt)".
 format-as-the-base-is = Som grundlaget ({ $value })
+format-as-the-text-is = Som teksten ({ $value })
 # In an empty field for a size, in the place of its number.
 format-as-the-base-blank = som grundlaget
 format-yes = Ja
@@ -290,6 +335,7 @@ format-margin-separator = Mellem det, der står
 format-margin-text-placeholder = Dine ord
 format-item-page-number = Sidetal
 format-item-title = Titel
+format-item-subtitle = Undertitel
 format-item-author = Forfatter
 format-item-chapter = Kapitel
 format-item-date = Dato
@@ -309,7 +355,9 @@ format-level-begins-paragraph = Indleder afsnittet
 format-level-placement = Placering
 format-title-include = Medtag
 format-title-formatting = Formatering
-format-title-anonymize = Anonymiser forsiden
+format-title-printed = Titlen udskrives
+format-title-anonymize = Anonymiser titelbladet
+format-part-own-page = På en side for sig
 format-table-inside = Inde i tabellen
 
 ## Fewer words, stage 4: the two lengths of paragraphs, and the warning of long quotations.
@@ -333,3 +381,7 @@ format-indent-step = Indrykningstrin
 # The distance of the numbers and the annotations from the text (docs/plans/the-distance-of-numbers-and-annotations.md).
 format-verse-numbers-gap = Numrenes afstand fra teksten
 format-verse-annotations-gap = Bemærkningernes afstand fra teksten
+
+# A picture numbered only where Look says so (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+format-figures-numbered = Nummerer billeder, som »Figur 1«
+format-tables-numbered = Nummerer tabeller, som »Tabel 1«

@@ -3,6 +3,9 @@
 
 ## Making a document.
 
+# A frame of an arrangement was given more than it has room for; the name is the element's.
+core-export-too-much = Mere, end der er plads til i en ramme: { $name }
+core-export-too-much-unnamed = et element uden navn
 core-export-picture-missing = Billedet »{ $name }« findes ikke på denne computer og er udeladt af dokumentet.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
@@ -40,6 +43,8 @@ core-export-formula-unknown = { $command } kendes ikke.
 core-export-formula-unexpected = { $what } var ikke ventet, hvor det står.
 core-export-formula-unreadable = Formlen kunne ikke læses.
 core-export-formula-too-long = Formlen er for lang.
+# In what is said of a document that was made: a formula that could not be read. The formula is as it was written, cut where it is long; the problem is one of the sentences above.
+core-export-formula-as-written = »{ $formula }« er sat, som den blev skrevet. { $problem }
 
 ## Reference styles.
 
@@ -65,6 +70,7 @@ core-export-not-a-length = »{ $length }« er ikke en længde
 core-export-template-bad-id = »{ $id }« kan ikke være id for en dokumenttype
 core-export-template-needs-name = En dokumenttype skal have et navn.
 core-export-template-own-only = Kun dine egne dokumenttyper kan slettes.
+core-export-template-bad-look = Udseendet af dokumenttypen »{ $id }« kan ikke læses: { $message }
 core-export-the-template = dokumenttypen »{ $id }«
 core-export-output-not-yet = Dokumenttypens fil »{ $id }« kan ikke laves endnu: det kan kun dokumentet.
 core-export-output-unknown = Dokumenttypen har ingen fil »{ $id }«.

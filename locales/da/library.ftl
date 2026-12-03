@@ -90,6 +90,8 @@ library-reason-file = samme fil
 library-reason-name = lignende navn
 library-reason-first-page = første side stemmer overens
 library-reason-folder = i en mappe med et lignende navn
+library-reason-searched = fra tjenesterne, efter titlen
+library-reason-words = fra de ord, der blev søgt efter
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } og { $last }
 
@@ -208,11 +210,16 @@ library-search = Søg i biblioteket
 library-search-in = Søg i { $name }
 library-search-clear = Ryd søgningen
 library-sort = Sortér
-library-sort-author = Forfatter
-library-sort-year = År
-library-sort-title = Titel
-library-sort-added = Dato tilføjet
-library-sort-modified = Dato ændret
+library-sort-author = Efter forfatter
+library-sort-year = Efter år
+library-sort-title = Efter titel
+library-sort-added = Efter dato tilføjet
+library-sort-modified = Efter dato ændret
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = A til Å
+library-sort-z-a = Å til A
+library-sort-newest = Nyeste først
+library-sort-oldest = Ældste først
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 
@@ -539,4 +546,3 @@ library-import-bibtex = Importer Bib(La)TeX…
 
 # The files of a reference in its pane (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
 library-back-to-references = Tilbage til referencerne
-

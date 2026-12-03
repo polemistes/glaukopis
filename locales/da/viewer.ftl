@@ -39,6 +39,8 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = Som det var
 viewer-edit-start-again = Begynd forfra
 viewer-edit-keep = Gem som en ny fil
+# Where the image edited is the image of a snippet, which the edited image takes the place of.
+viewer-edit-keep-in-place = Gem
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Beskæres til { $width } × { $height } ud af { $fullWidth } × { $fullHeight }
 viewer-edit-leave-title = Forlad uden at gemme?
@@ -107,3 +109,27 @@ viewer-to-notebook = Til Udklip
 viewer-mark-part = Markér en del af siden
 # The menu at the button, where the file belongs to more than one reference.
 viewer-to-notebook-which = Hvilken reference?
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+viewer-edit-split = Del i to
+viewer-edit-split-line = Linjen, billedet deles langs
+viewer-edit-split-order = Siderne i rækkefølge
+viewer-edit-split-left-first = Venstre side først
+viewer-edit-split-right-first = Højre side først
+viewer-edit-cut-away = Skær bort
+viewer-edit-cut-none = Intet
+viewer-edit-cut-little = Lidt
+viewer-edit-cut-more = Mere
+viewer-edit-keep-split = Gem som to filer
+# Where the image split is the image of a snippet, which the two take the place of.
+viewer-edit-keep-split-in-place = Gem som to udklip
+viewer-edit-split-kept = Billedet er delt i to filer
+
+# Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+viewer-edit-straighten = Ret op
+viewer-edit-angle = { $degrees }°
+viewer-edit-straighten-find = Find
+viewer-edit-no-lines = Ingen tekstlinjer fundet
+
+# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+viewer-edit-keep-all = Gem for alle i bunken

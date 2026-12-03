@@ -567,6 +567,68 @@ noget forskelligt, gælder dette.
 - **web view** (det, systemets vindue tegnes med) — webvisning; *Software
   Update* — Softwareopdatering (macOS' eget danske navn).
 
+## Nyt i 0.3.1 (2026-12-03)
+
+Hvor dette afsnit og et ældre siger noget forskelligt, gælder dette.
+
+- **folder** (hvor udklip ligger, i listen til venstre; hed *box*) — mappe
+  (mappen, mapper, mapperne), som projekternes og filernes mapper. Afløser
+  *boks*, som ikke siges mere: »Ingen udklip i denne mappe«, »Ny mappe«,
+  »Mappens navn«. Koden kalder dem stadig bokse.
+- **arrangement** (hvordan en side er delt i rammer; aldrig *layout* eller
+  *template*) — sideinddeling (sideinddelingen, sideinddelinger); **frame**
+  — ramme (rammen, rammer): en ramme tager en del af det, siden rummer.
+  *Two columns* — To spalter (sidens spalter; tabellens er kolonner);
+  *Split across / Split down* — Del på tværs / Del nedad; *Join* — Slå
+  sammen; *Holds* — Rummer; *Runs on to the next page* — Fortsætter på næste
+  side; *Is made smaller to fit* — Gøres mindre, så der er plads til det.
+- **surface** (hvor udklip og bunker ligger som kort) — flade (fladen,
+  flader), som keys-notebook-whole altid har sagt det: »På fladen«, »Fjern
+  fra fladen«, »Spred ud på fladen«. **card** — kort (et udklips eller en
+  bunkes plads på fladen). **pile** (det, der ikke har nogen plads for sig på
+  fladen) — vises ikke som ord; »Ikke placeret« står for den. **Spread out**
+  — Spred ud; **Remove from surface** — Fjern fra fladen; **Take out of the
+  stack** — Tag ud af bunken.
+- **made smaller** (en PDF, hvis billeder gøres mindre tætte) — gøres mindre
+  (»Gør mindre…«, »Gjort mindre: 12 MB → 4 MB«), ikke »komprimere«. Hører
+  ikke sammen med *en mindre kopi*, som er et billede.
+- **proposal** (det, et søg efter en fils reference foreslår, som skribenten
+  tager eller lader ligge) — forslag (forslaget, forslag): *Proposals* —
+  Forslag; *Given to { $reference }* — Knyttet til { $reference }, som *assign*
+  altid er knytte til.
+- **Unclutter file** — Ryd op i filen…; det, en PDF rummer ud over siderne:
+  kommentarer og markeringer, billeder, der går igen, links, bogmærker,
+  vedhæftede filer, formularer, scripts, miniaturer, det, filen siger om sig
+  selv.
+- **fold** (midten af en dobbeltside i en skanning, hvor billedet deles) —
+  falsen (falsene), bogbinderens ord for den; ikke »folden«, som
+  forveksles med *fold sammen*. *Split* — Del; *Split the pages…* — Del
+  siderne…; *Straighten* — Ret op; *Cut away* — Skær bort.
+- **title page** (det første, et dokument har, med titel og navne; hed
+  *front page*) — titelblad (titelbladet), som parts-title-page siger det;
+  ikke »forside«, som ikke siges mere.
+- **file type** — filtype (filtypen), som *Type* i filtrene; *File details*
+  — Filoplysninger; *File size* — Filstørrelse; *Resolution* — Opløsning
+  (hvor engelsk sagde *Pixels*); *Description* — Beskrivelse (hvor engelsk
+  sagde *What it shows, in words*).
+- **a part of the screen cut** (en del af skærmen klippet ud som et billede
+  og gjort til et udklip) — en del af skærmen; *cut* — klippe ud, som
+  udklip gør. *The same area again* — det samme område igen. Kernens ord for
+  skærmen: skærmbilledportalen, skærmoptagelse (macOS: Anonymitet og
+  sikkerhed i Systemindstillinger), skrivebordet (det, en Linux-session
+  kører).
+- **the app that collects** (*Glaukopis snippets*, på danske: *Glaukopis
+  udklip*; navnet står i ingen besked) — **Collected** — Indsamlet (som
+  filteret siger det, ikke »samlet«); **Not sent** — Ikke sendt.
+- **sort** (menuen i hovedet af en liste) — Sortér; *By name* — Efter navn;
+  *A to Z* — A til Å; *Newest first* — Nyeste først; *Oldest first* —
+  Ældste først; *Largest first* — Største først; *Smallest first* — Mindste
+  først.
+- **where things came from** (det, et element har af kilder, og hvad der
+  vides om det) — hvor tingene kom fra: »Tag med, hvor tingene kom fra«.
+- **typesetting in a window of its own** — ombrydningspanelet i et vindue
+  for sig.
+
 ## Navne, der ikke oversættes
 
 Glaukopis; Pandoc, Typst, Tesseract, Hunspell, LaTeX, LuaLaTeX, BibLaTeX,

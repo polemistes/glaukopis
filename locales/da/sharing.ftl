@@ -30,6 +30,14 @@ sharing-later = Der er skrevet i dette projekt med en nyere version af Glaukopis
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrevet i med en nyere version
 sharing-your-name-seen = Som de andre ser dig.
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = Tag med, hvor tingene kom fra
+sharing-whence-on-title = Tag med, hvor tingene kom fra?
+sharing-whence-on = De andre vil se, hvor hvert element kom fra, og hvad der vides om det.
+sharing-whence-on-confirm = Tag med
+sharing-whence-off-title = Udelad, hvor tingene kom fra?
+sharing-whence-off = Det tages ud af projektet og beholdes på denne computer. Det, de andre har fået, tages ikke tilbage.
+sharing-whence-off-confirm = Udelad
 
 ## Invitations
 

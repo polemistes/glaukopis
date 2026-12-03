@@ -20,9 +20,9 @@ files-selected = { $count ->
    *[other] { $count } filer valgt
 }
 
-## The kinds of files.
+## The types of files (a type, never a kind: kind is an element's, a paragraph's and a run of words').
 
-files-kind = Type
+files-kind = Filtype
 files-kind-pdf = PDF
 files-kind-picture = Billede
 files-kind-document = Dokument
@@ -59,7 +59,7 @@ files-take-in-failed = Filerne kunne ikke tages ind
 ## Empty, searched and filtered.
 
 files-empty = Ingen filer endnu
-files-empty-text = Tilføj filer eller en mappe, eller slip dem her. Filer af enhver art gemmes i bibliotekets eget lager, og en mappe beholder mapperne i den.
+files-empty-text = Tilføj filer eller en mappe, eller slip dem her. Filer af enhver type gemmes i bibliotekets eget lager, og en mappe beholder mapperne i den.
 files-folder-empty = Intet i denne mappe
 files-folder-empty-text = Slip filer her, eller træk dem hertil fra en anden mappe.
 files-search = Søg i filerne
@@ -81,12 +81,28 @@ files-filter-document = Dokumenter
 files-filter-other = Andre filer
 files-filter-unassigned = Kun dem uden reference
 files-filter-search-all = Søg i alle mapper
+# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
+files-filter-snippets = Filer fra Udklip
+files-filter-snippets-shown = Vist
+files-filter-snippets-out = Udeladt
+files-filter-snippets-only = Kun disse
+# A row of a type over the folders, with no file of it.
+files-type-empty = Ingen filer af denne type
 files-filter-clear = Ryd filtrene
 files-sort = Sortér
 files-sort-name = Efter navn
 files-sort-reference = Efter reference
 files-sort-added = Efter tilføjelsesdato
 files-sort-size = Efter størrelse
+# Which way the files are sorted, in the menu of Sort under what they are sorted by: the words fit what that is.
+files-sort-a-z = A til Å
+files-sort-z-a = Å til A
+files-sort-newest = Nyeste først
+files-sort-oldest = Ældste først
+files-sort-largest = Største først
+files-sort-smallest = Mindste først
+files-sort-pdfs-first = PDF'er først
+files-sort-others-first = Andre filer først
 
 ## The list.
 
@@ -148,8 +164,8 @@ files-assign-title = Knyt »{ $name }« til en reference
 files-assign-failed = Filen kunne ikke knyttes til referencen
 files-unassign = Fjern fra »{ $name }«
 files-unassign-failed = Filen kunne ikke fjernes fra referencen
-files-about = Om filen
-files-size = Størrelse
+files-about = Filoplysninger
+files-size = Filstørrelse
 files-pages = Sider
 # $text is one of the three below.
 files-pdf-pages = { $count ->
@@ -194,6 +210,13 @@ files-remove-many-assigned = { $count ->
    *[other] { $count } af dem hører til referencer, som mister dem. De slettes fra bibliotekets lager.
 }
 files-remove-failed = Filen kunne ikke fjernes
+# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
+files-remove-held = Udklip har »{ $name }«: den forsvinder, når intet udklip har den
+files-remove-held-also = Udklip har den også: den bliver der, øverst blandt filerne, til intet udklip har den.
+files-remove-held-passed = { $count ->
+    [one] Én af dem har kun Udklip og bliver, til intet udklip har den.
+   *[other] { $count } af dem har kun Udklip og bliver, til intet udklip har dem.
+}
 # Said in the question where removing the files leaves folders empty; folders empty before are not counted.
 files-remove-folders-left = { $count ->
     [one] Det efterlader én mappe tom.
@@ -391,6 +414,25 @@ files-export-all = Eksporter alle filer…
 files-show = Tilføj til et projekts faner…
 files-open-elsewhere = Åbn i et andet program
 
+## The pane of a file in order (record 0161).
+
+# Shows a PDF or an image on the side of the details.
+files-view-file = Vis
+files-back-to-details = Tilbage til oplysningerne
+files-rename = Omdøb
+# The tooltip of the file's name at the head of its pane.
+files-rename-hint = Tryk to gange, eller F2, for at omdøbe
+# Where a program was chosen for files of the type: "Open in GIMP".
+files-open-in = Åbn i { $program }
+files-open-with = Åbn med…
+# The title of the window in which the program is chosen as a file.
+files-open-with-title = Åbn »{ $name }« med
+# What the window offers to choose, on macOS.
+files-open-with-programs = Programmer
+# Where a program was chosen for the type: another, or the one the system has.
+files-open-with-other = Et andet program…
+files-open-with-system = Systemets eget program
+
 # One place for files: images are files of the library (ADR 0070).
 files-add-images = Tilføj billeder…
 # After images were taken in to be figures; $name is the first of them.
@@ -413,9 +455,10 @@ files-column-used = Brugt i
 files-used-figure = En figur i { $project }
 files-used-figures = En figur i { $count } projekter
 files-used-nowhere = Ikke brugt endnu
-files-pixels-label = Pixel
+files-pixels-label = Opløsning
 files-pixels = { $width } × { $height }
-files-alt = Hvad det viser, i ord
+# Of an image, for those who cannot see it.
+files-alt = Beskrivelse
 files-preview-none = Ingen forhåndsvisning for denne type fil
 # Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
 files-made-from = Lavet af
@@ -427,7 +470,6 @@ files-remove-used = { $count ->
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Kopier lavet af den
-
 
 # Files by their references, named on request, and a menu of projects for the tabs.
 files-tabs-no-project = Intet projekt at tilføje til
@@ -445,3 +487,305 @@ files-named-kept = { $count ->
    *[other] { $count } filer uden reference beholdt deres navne
 }
 files-named-none = Navnene var allerede efter referencerne
+
+## A file of the store taken out of Glaukopis from wherever it is seen (2026-11-26).
+
+# On the clipboard as a file, which a file manager or another program pastes; a picture as a picture too.
+files-copy = Kopiér
+files-copy-chosen = Kopiér disse { $count }
+# Of image snippets selected, their pictures.
+files-copy-images = { $count ->
+    [one] Kopiér billedet
+   *[other] Kopiér de { $count } billeder
+}
+files-copied = { $count ->
+    [one] Kopieret
+   *[other] { $count } filer kopieret
+}
+files-copy-failed = Filen kunne ikke kopieres
+
+## A PDF made smaller by its images (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 2).
+
+# In the menu of a PDF; a dialog follows.
+files-make-smaller = Gør mindre…
+files-smaller-title = Gør »{ $name }« mindre
+# Under the title of the dialog.
+files-smaller-beside = En ny fil laves ved siden af.
+files-smaller-resolution = Opløsning, i punkter pr. tomme
+# Of the resolution and of the colour: the images as they are.
+files-smaller-as-it-is = Som den er
+# How good the JPEG of each image is made.
+files-smaller-quality = Kvalitet
+files-smaller-high = Høj
+files-smaller-medium = Mellem
+files-smaller-low = Lav
+files-smaller-colour = Farve
+files-smaller-grey = Gråtoner
+files-smaller-black-white = Sort og hvid
+# What it will come to, found on a few of its images: the size now, and the size after.
+files-smaller-about = Omtrent { $before } → { $after }
+files-smaller-trying = Prøver…
+files-smaller-no-images = Den har ingen billeder.
+files-smaller-none = Intet ville blive mindre.
+files-smaller-go = Gør mindre
+# In the line at the foot of the window, while it is made.
+files-smaller-working = Gør »{ $name }« mindre…
+files-smaller-progress = Gør »{ $name }« mindre, billede { $done } af { $count }
+# The message when it is made: the size before, and the size after.
+files-smaller-made = Gjort mindre: { $before } → { $after }
+files-smaller-left = { $count ->
+    [one] Ét billede blev ladt, som det var
+   *[other] { $count } billeder blev ladt, som de var
+}
+files-smaller-nothing = Intet i »{ $name }« kunne gøres mindre
+files-smaller-failed = »{ $name }« kunne ikke gøres mindre
+
+## The reference of one file, and the services searched by title (record 0156).
+
+files-find = Find dens reference…
+files-find-title = Referencen for »{ $name }«
+files-find-finding = Finder referencen…
+files-find-read = Læst i filen
+files-find-read-title = Titel
+files-find-read-people = Personer
+files-find-read-year = År
+files-find-read-number = Nummer
+files-find-read-nothing = Intet kunne læses i den.
+files-find-proposals = Forslag
+files-find-words = Søg efter
+files-find-search = Søg
+files-find-stop = Stop
+files-find-this = Denne
+files-find-other = En anden reference…
+files-find-new = Ny reference
+files-find-given = Knyttet til { $reference }
+files-find-failed = Referencen kunne ikke findes
+files-find-give-failed = Filen kunne ikke knyttes til referencen
+files-proposed-searched = En ny reference · fra { $source }, efter titlen
+files-proposed-words = En ny reference · fra { $source }, efter de ord, der blev søgt efter
+files-proposed-sent = Søgt efter: { $words }
+files-going-search-titles = Søg efter titel, hvor der ikke findes noget nummer
+files-going-searching = Søger efter titel…
+## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
+
+# In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.
+files-unclutter = Ryd op i filen…
+# The same, for several PDFs at once.
+files-unclutter-many = Ryd op i filerne…
+files-without-title = En kopi af »{ $name }« uden…
+# Under the title of the window.
+files-without-beside = En ny fil laves ved siden af.
+files-without-reading = Læser…
+files-without-nothing = Den rummer intet, der kan tages ud.
+# The kinds of things a PDF holds besides its pages, each with a box.
+files-without-kind-comments = Kommentarer og markeringer
+files-without-kind-repeated = Billeder, der går igen på siderne
+files-without-kind-links = Links
+files-without-kind-bookmarks = Bogmærker
+files-without-kind-attached = Vedhæftede filer
+files-without-kind-forms = Formularer
+files-without-kind-scripts = Scripts
+files-without-kind-thumbnails = Miniaturer
+files-without-kind-about = Det, filen siger om sig selv
+files-without-kind-programs = Det, programmer har efterladt til sig selv
+files-without-kind-unseen = Ordene under en skanning
+# How many of each kind there are.
+files-without-count-comments = { $count ->
+    [one] 1 kommentar
+   *[other] { $count } kommentarer
+}
+files-without-count-links = { $count ->
+    [one] 1 link
+   *[other] { $count } links
+}
+files-without-count-bookmarks = { $count ->
+    [one] 1 bogmærke
+   *[other] { $count } bogmærker
+}
+files-without-count-attached = { $count ->
+    [one] 1 fil
+   *[other] { $count } filer
+}
+files-without-count-forms = { $count ->
+    [one] 1 felt
+   *[other] { $count } felter
+}
+files-without-count-scripts = { $count ->
+    [one] 1 script
+   *[other] { $count } scripts
+}
+files-without-count-thumbnails = { $count ->
+    [one] på 1 side
+   *[other] på { $count } sider
+}
+files-without-count-programs = { $count ->
+    [one] på 1 sted
+   *[other] på { $count } steder
+}
+files-without-count-unseen = { $count ->
+    [one] på 1 side
+   *[other] på { $count } sider
+}
+# Of a picture repeated: on how many pages it is drawn.
+files-without-on-pages = { $count ->
+    [one] på 1 side
+   *[other] på { $count } sider
+}
+# What stands for a picture repeated: its size in pixels.
+files-without-picture-alt = Et billede på { $width } × { $height }
+files-without-signed = PDF'en er signeret; kopien er det ikke.
+files-without-filled = Det, der er udfyldt, forsvinder med formularen.
+# What the copy comes to: the size now, and the size after.
+files-without-comes-to = Omtrent { $before } → { $after }
+files-without-go = Lav kopien
+# In the line at the foot of the window, while it is made.
+files-without-working = Laver en kopi af »{ $name }«…
+files-without-progress = Laver en kopi af »{ $name }«, side { $done } af { $count }
+# The message when it is made: the size before, and the size after.
+files-without-made = Kopi lavet: { $before } → { $after }
+files-without-failed = Der kunne ikke laves nogen kopi af »{ $name }«
+
+## Many PDFs made smaller or copied together (record 0158; stage 4 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
+
+# Under the title of both windows for many.
+files-many-beside = Hver ny fil laves ved siden af sin PDF. Ingen fjernes.
+files-many-stop = Stop
+# Said where the estimates or the reading were stopped before the end.
+files-many-stopped = Standset efter { $done } af { $count }
+# A fold of the list: the files that could not be read.
+files-many-failed = { $count ->
+    [one] 1 fil kunne ikke læses
+   *[other] { $count } filer kunne ikke læses
+}
+# After Undo: the files made of many removed again.
+files-many-undone = { $count ->
+    [one] Den fil, der blev lavet, er fjernet
+   *[other] De { $count } filer, der blev lavet, er fjernet
+}
+files-many-undo-failed = De filer, der blev lavet, kunne ikke fjernes
+files-smaller-many-title = Gør { $count } PDF'er mindre
+# While what each comes to is found, one file after another.
+files-smaller-many-trying = Prøver { $done } af { $count }: { $name }
+# What one file comes to: its size now, and about what it will be.
+files-smaller-many-row = { $before } → omtrent { $after }
+files-smaller-many-no-images = Ingen billeder
+files-smaller-many-not-tried = Ikke prøvet
+# A fold of the list: the files that would be less than a tenth smaller.
+files-smaller-many-little = { $count ->
+    [one] 1 fil med lidt at spare
+   *[other] { $count } filer med lidt at spare
+}
+# Under the list: the files ticked, what they are together, and about what they come to.
+files-smaller-many-sum = { $count ->
+    [one] 1 fil, { $before } → omtrent { $after }
+   *[other] { $count } filer, { $before } → omtrent { $after }
+}
+files-smaller-many-go = Gør mindre ({ $count })
+files-smaller-many-unread = Det, filerne bliver til, kunne ikke findes
+# In the line at the foot of the window, while they are made.
+files-smaller-many-working = Gør { $count } PDF'er mindre…
+files-smaller-many-progress = Gør mindre, { $done } af { $count }: { $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-smaller-many-made = { $count ->
+    [one] 1 fil gjort mindre: { $before } → { $after }
+   *[other] { $count } filer gjort mindre: { $before } → { $after }
+}
+files-smaller-many-left = { $count ->
+    [one] 1 blev ikke mindre og fik ingen ny fil
+   *[other] { $count } blev ikke mindre og fik ingen ny fil
+}
+files-smaller-many-not-made = { $count ->
+    [one] 1 kunne ikke gøres mindre
+   *[other] { $count } kunne ikke gøres mindre
+}
+files-smaller-many-nothing = Intet kunne gøres mindre
+files-smaller-many-failed = Filerne kunne ikke gøres mindre
+files-without-many-title = Kopier af { $count } PDF'er uden…
+# While what each file holds is read, one file after another.
+files-without-many-reading = Læser { $done } af { $count }: { $name }
+# After how many of a kind there are, over many files: in how many files.
+files-without-in-files = { $count ->
+    [one] i 1 fil
+   *[other] i { $count } filer
+}
+# Under the pictures repeated, where more files have them than are shown.
+files-without-many-more = { $count ->
+    [one] 1 fil mere
+   *[other] { $count } filer mere
+}
+files-without-many-signed = { $count ->
+    [one] 1 fil er signeret; dens kopi er det ikke.
+   *[other] { $count } filer er signeret; deres kopier er det ikke.
+}
+files-without-many-filled = { $count ->
+    [one] Det, der er udfyldt, forsvinder med formularen, i 1 fil.
+   *[other] Det, der er udfyldt, forsvinder med formularen, i { $count } filer.
+}
+# What the copies come to: how many files hold something chosen, their sizes now, and about what they will be.
+files-without-many-comes-to = { $count ->
+    [one] 1 fil, { $before } → omtrent { $after }
+   *[other] { $count } filer, { $before } → omtrent { $after }
+}
+files-without-many-go = Lav kopierne ({ $count })
+files-without-many-unread = Det, filerne rummer, kunne ikke læses
+# In the line at the foot of the window, while they are made.
+files-without-many-working = Laver { $count } kopier…
+files-without-many-progress = Laver en kopi, { $done } af { $count }: { $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-without-many-made = { $count ->
+    [one] 1 kopi lavet: { $before } → { $after }
+   *[other] { $count } kopier lavet: { $before } → { $after }
+}
+files-without-many-not-made = { $count ->
+    [one] 1 kopi kunne ikke laves
+   *[other] { $count } kopier kunne ikke laves
+}
+files-without-many-nothing = Der kunne ikke laves nogen kopi
+files-without-many-failed = Kopierne kunne ikke laves
+
+# The columns of the list of files (record 0168): the headings, the menu that chooses them, and the sort by folder.
+files-column-folder = Mappe
+files-column-name = Filnavn
+files-column-size = Størrelse
+files-column-reference = Reference
+files-column-added = Tilføjet
+files-column-kind = Type
+files-columns = Kolonner
+files-sort-folder = Efter mappe
+
+# Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
+files-thing-show = Vis, hvad den rummer
+files-thing-hide = Skjul, hvad den rummer
+files-thing-show-page = Vis, hvor den ligger på siden
+files-thing-page = Side { $page }
+files-thing-more = { $count ->
+    [one] og 1 til
+   *[other] og { $count } til
+}
+files-thing-none = Intet af det kunne læses.
+files-thing-untitled = Uden navn
+files-thing-empty = Intet skrevet i det
+# The kinds of comments and markings.
+files-thing-note = Notat
+files-thing-highlight = Fremhævning
+files-thing-underline = Understreget
+files-thing-struckOut = Gennemstreget
+files-thing-text = Tekst på siden
+files-thing-line = Linje
+files-thing-shape = Form
+files-thing-drawing = Tegning
+files-thing-stamp = Stempel
+files-thing-marking = Markering
+# Where a link leads.
+files-thing-to-page = Til side { $page }
+files-thing-to-named = Til »{ $name }« i filen
+files-thing-to-file = Til filen { $name }
+files-thing-to-nowhere = Fører ikke til noget, der kan siges
+# Where a script runs.
+files-thing-runs-opening = Når filen åbnes
+files-thing-runs-name = Ved navnet »{ $name }«
+files-thing-runs-field = Ved feltet »{ $name }«
+files-thing-runs-page = Når side { $page } åbnes eller lukkes
+files-thing-runs-marking = Ved en markering på side { $page }
+files-thing-runs-document = Når filen lukkes, gemmes eller udskrives
+files-thing-runs-other = Et andet sted i filen

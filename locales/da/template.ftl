@@ -16,9 +16,6 @@ template-group-journal = Tidsskrifter
 template-group-publisher = Forlag
 template-group-style-guide = Stilmanualer
 
-## Where a kind of element stands in the document.
-
-
 ## The parts of a document the application makes itself.
 
 template-generated-half-title = Smudstitel
@@ -43,7 +40,7 @@ template-target-markdown = Markdown
 template-target-html = Webside
 template-target-epub = E-bog
 
-## The template editor.
+## Saving and deleting a document type of the writer's own.
 
 # The name a document type of one's own is first given, made from that of the type it is made from.
 template-name-changed = { $name }, ændret
@@ -55,21 +52,6 @@ template-delete-title = Slet dokumenttypen »{ $name }«?
 template-delete-message = Elementer, der bruger den, vil bruge den dokumenttype, den blev lavet ud fra, i stedet.
 template-delete-confirm = Slet dokumenttype
 
-## The parts of the editor, as they are chosen at the left.
-
-
-## About the template.
-
-
-## The layout and the reference style it brings.
-
-
-## The contents: the order of the document.
-
-
-## The kinds in hand.
-
-
 ## The requirements.
 
 template-requirement-words = Ord i teksten
@@ -78,10 +60,7 @@ template-requirement-keywords = Nøgleord
 # Beside a number of 0, in the place of its unit.
 template-no-limit = ingen grænse
 
-## The files the template makes.
-
-
-## The names of the kinds of text that come with Glaukopis, as the chooser of what you are writing
+## The names of the document types that come with Glaukopis, as the chooser of what you are writing
 ## and the button over the preview give them; journals, publishers and style guides keep their own.
 
 template-called-plain = Almindeligt dokument
@@ -100,11 +79,13 @@ template-called-screenplay = Filmmanuskript
 template-called-letter = Brev
 template-called-blog-post = Blogindlæg
 template-called-news-article = Nyhedsartikel
+template-called-presentation = Præsentation
 
 ## Fewer words, stage 3: the requirement of anonymity, in Look and in the editor of a document type.
 
 template-requirement-anonymity = Anonymt
 
-## Stage 4 of the settings, the zoom and the keys of the kinds: the kinds Ctrl+Alt and a digit gives.
+## What is said in words of a document type that comes with Glaukopis, over
+## what it brings: only where its name does not say what it is.
 
 template-described-plain = Generel tekst.

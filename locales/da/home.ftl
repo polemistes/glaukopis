@@ -24,6 +24,9 @@ home-folder-name-placeholder = Hvad mappen rummer
 home-folder-name-missing = Giv mappen et navn.
 home-menu-move = Flyt til mappe
 home-menu-out = Ud af mapperne
+home-folder-open-at-start = Foldet ud ved start
+# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
+home-spread-out = Spred ud på fladen
 home-folder-delete-title = Slet mappen »{ $name }«?
 home-folder-delete-message = Mapperne og projekterne i den beholdes: de flyttes op, hvor mappen var.
 home-folder-delete-confirm = Slet mappen
@@ -163,6 +166,10 @@ home-file-open-title = Importer en projektfil
 home-file-filter = Glaukopis-projekt
 home-file-save-title = Eksporter projektet som en fil
 home-file-saved = »{ $name }« blev eksporteret som en fil
+# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+home-whence-title = Eksporter »{ $name }«
+home-whence = Tag med, hvor tingene kom fra
+home-whence-export = Eksporter
 home-file-save-failed = Projektet kunne ikke eksporteres som en fil
 home-file-open-failed = Projektfilen kunne ikke importeres
 home-file-opened = »{ $name }« blev lavet af filen
@@ -321,6 +328,15 @@ home-mindmap-left-out-references = { $count ->
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favoritter
+home-snippets = Udklip
+# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+home-sort = Sortér
+home-sort-name = Efter navn
+home-sort-changed = Efter dato ændret
+home-sort-a-z = A til Å
+home-sort-z-a = Å til A
+home-sort-newest = Nyeste først
+home-sort-oldest = Ældste først
 home-favourite-add = Føj til favoritter
 home-favourite-remove = Fjern fra favoritter
 

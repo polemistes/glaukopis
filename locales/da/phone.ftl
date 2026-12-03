@@ -23,12 +23,12 @@ phone-stack-count = { $count ->
 }
 # Said in the place of a stack that holds nothing.
 phone-stack-empty = Intet i denne bunke
-# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
 phone-stack-put = Læg i en bunke
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
 phone-stack-take-out = Tag ud af bunken
-# Said in the sheet of the stacks where its box has none.
-phone-stack-none = Ingen bunker i denne boks
+# Said in the sheet of the stacks where its folder has none.
+phone-stack-none = Ingen bunker i denne mappe
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
 phone-not-a-picture = { $name } er ikke et billede. Kun billeder kan føjes til her.
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
@@ -45,6 +45,7 @@ phone-from-web = Webside
 phone-from-reference = Reference
 phone-from-file = Fil
 phone-from-words = Ord
+phone-from-element = Et projekt
 # Before a value in the lines under About.
 phone-about-collected = Indsamlet
 phone-about-way = Hvordan
@@ -70,7 +71,7 @@ phone-way-import = Importeret
 phone-kind = Type
 phone-kind-text = Tekst
 phone-kind-image = Billede
-# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
 phone-receives = Udklip udefra går til
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = Navne begynder med
@@ -105,3 +106,29 @@ phone-photographs-longest = Længste side, i pixel
 phone-photographs-quality = Kvalitet, 1 til 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Kun det mindre billede gemmes, ikke billedet, som det kom.
+
+## The app that collects (stage 6 of the plan of a general writing program).
+
+# The title of the first place: what was collected on the phone.
+phone-collected-title = Indsamlet
+phone-new-snippet = Nyt udklip
+# Pictures or other files chosen in the system's picker, collected as one thing.
+phone-collect-files = Billede eller fil
+phone-file-not-collected = Filen blev ikke indsamlet
+phone-text-not-sent = Teksten blev ikke sendt
+# Said under the buttons where the phone is in no home of synchronization.
+phone-collected-no-home = Intet sendes, før telefonen er koblet til dine computere, i indstillingerne.
+phone-collected-kept = Det, du samler, går til Udklip på dine computere og bliver også her.
+phone-collected-not-kept = Det, du samler, går til Udklip på dine computere og forsvinder fra telefonen, når det er sendt.
+# The mark on something collected that has not yet gone to the server.
+phone-collected-unsent = Ikke sendt
+phone-collected-none = Intet indsamlet endnu
+phone-collected-delete = Slet
+phone-collected-delete-title = Slet fra telefonen?
+phone-collected-delete-sent = Det er sendt og bliver i Udklip på dine computere.
+phone-collected-delete-unsent = Det er ikke sendt og når ikke frem til dine computere.
+phone-collected-not-deleted = Det kunne ikke slettes
+# The setting of whether what was collected stays on the phone once it is sent.
+phone-keep = Behold det indsamlede på denne telefon
+phone-keep-on = Behold på telefonen
+phone-keep-off = Fjern, når det er sendt

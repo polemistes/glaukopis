@@ -11,6 +11,8 @@ look-scope = Disse ændringer gælder for
 look-scope-document = Hele dokumentet: { $name }
 # Only one element under the document, by its name.
 look-scope-only = Kun { $name }
+look-pointed-whole = I hele dokumentet
+look-pointed-only = I »{ $name }« og det, der er under det
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = Ændret i dette dokument
@@ -22,6 +24,8 @@ look-reset = Nulstil
 look-search = Find en indstilling: skrift, margener, sidetal…
 look-search-nothing = Ingen indstilling har disse ord.
 look-sections = Udseendets dele
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = Vis alt
 
 look-section-page = Side
 look-section-type = Skrift
@@ -39,7 +43,6 @@ look-first-headings-numbered = Overskrifterne nummereres
 look-at-citations = Kildehenvisninger
 look-at-bibliography = Litteraturliste
 
-
 ## The parts of the document type, a section of Look: the parts the program
 ## makes itself and the kinds of elements given a place of their own, in one
 ## list in the order they are printed, and what is required. What is changed
@@ -48,6 +51,7 @@ look-at-bibliography = Litteraturliste
 look-parts-add = Tilføj
 # Under the parts the type suggests: a menu of the other kinds there are.
 look-parts-another = En anden del…
+look-parts-look = Sådan ser den ud
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Tag ud af »{ $name }«
 # On the second element of a kind a document has one of.
@@ -60,7 +64,6 @@ look-contents-requirements-note = Hvad grænserne tæller: { $note }
 
 look-style = Referencestil
 look-style-change = Ændr denne referencestil…
-
 
 # The groups of the fonts to choose from.
 look-fonts-document = I dette dokument
@@ -106,6 +109,8 @@ look-type-name = Dokumenttypens navn
 look-editing = Redigerer dokumenttypen »{ $name }«
 look-done = Færdig
 look-section-document-type = Dokumenttype
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = Udseende som i…
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = Ændret i dette dokument
 
