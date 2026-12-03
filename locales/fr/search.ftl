@@ -78,7 +78,7 @@ search-everything-found-notebook = { $count ->
    *[other] dans { $projects } projets et les extraits
 }
 search-where-details = Les détails du document
-# An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
+# An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
 search-where-association = L’association { $ends }
 search-where-note = Ce que vous pensez de { $work }
 # Said before what was found in a note.

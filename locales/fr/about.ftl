@@ -67,7 +67,7 @@ about-requirement-anonymous = Pour l’évaluation : le document ne nomme pas 
 # The tab of what the document is: what you are writing, its template.
 about-section-type = Type de document
 
-## Fewer words, stage 3: the source of a layout's requirements, under the layout the type brings.
+## Under the type in use: where its requirements were found, by the name of the page, which opens it.
 
 about-layout-source = Source : { $name }
 

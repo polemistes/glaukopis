@@ -49,7 +49,6 @@ editor-line-number-press = Le numéro de cette ligne : appuyez pour le changer
 
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
-
 # After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
 editor-bracket-numbered = lignes numérotées
 editor-run-label-hint = { $kind } · appuyez pour voir ce qui est dit de ces paragraphes
@@ -159,6 +158,8 @@ editor-cite-here = Citer une œuvre ici
 editor-note = Note
 editor-note-selection = Faire de la sélection une note
 editor-insert = Insérer
+editor-spelling-checked = Orthographe · vérifiée pendant que vous écrivez
+editor-spelling-unchecked = Orthographe · non vérifiée
 editor-equation = Équation
 editor-table = Tableau…
 editor-table-file = Tableau depuis un fichier…
@@ -250,6 +251,8 @@ editor-note-placeholder = Le texte de la note
 editor-words-kind = Type de mots
 editor-words-kind-now = Type de mots : { $kind }
 editor-marks = Marques
+# The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
+editor-more = Plus
 editor-marks-shown = Caractères invisibles
 editor-breaks = Sauts et espaces
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.
@@ -300,3 +303,6 @@ editor-highlight-grey = Gris
 editor-highlight-other = Une autre…
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Couleur de surlignage
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
+editor-language-document-title = La langue du document

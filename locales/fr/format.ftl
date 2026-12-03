@@ -5,7 +5,6 @@
 
 ## Layouts of the writer's own, kept from the changes of a document.
 
-
 ## Words that stand in several parts.
 
 format-size = Taille
@@ -35,6 +34,11 @@ format-stands-right = À droite
 ## The page.
 
 format-page-custom = Une autre taille
+# Sizes of a page shaped as a screen, as a presentation has them.
+format-page-screen-16-9 = Écran 16:9
+format-page-screen-4-3 = Écran 4:3
+# Every element begins a page; one with nothing under it stands on the page of the element it is under.
+format-page-each-element = Chaque élément sur une nouvelle page
 format-page-width = Largeur
 format-page-height = Hauteur
 format-margins = Marges
@@ -42,6 +46,43 @@ format-margin-top = Haut
 format-margin-bottom = Bas
 format-margin-left = Gauche
 format-margin-right = Droite
+# The arrangement of a page (record 0153): how it is divided into frames. Never "layout" or "template".
+format-arrangement = Disposition
+format-arrangement-text = Le texte seul
+format-arrangement-two-columns = Deux colonnes
+format-arrangement-three-columns = Trois colonnes
+format-arrangement-heading-over-one = Titre au-dessus d’un
+format-arrangement-heading-over-two = Titre au-dessus de deux
+format-arrangement-heading-over-three = Titre au-dessus de trois
+format-arrangement-heading-over-six = Titre au-dessus de six
+format-arrangement-picture-beside-words = Une image à côté du texte
+format-arrangement-whole-page = Une image sur toute la page
+format-arrangement-no-heading = Aucun cadre ne contient le titre : les noms ne sont pas imprimés sur ces pages.
+# The name of an arrangement of one's own.
+format-arrangement-name = Nom
+format-arrangement-gap = Espace entre les cadres
+# What the kinds of document other than the PDF do with frames.
+format-arrangement-elsewhere = Seul le PDF tient une page dans la place qu’elle a. Word, Writer et LaTeX placent les cadres côte à côte et les laissent se poursuivre, la page web en grille ; le livre numérique et Markdown mettent une chose après l’autre.
+# A frame of an arrangement, pressed in the drawing of the page.
+format-frame-split-across = Diviser en largeur
+format-frame-split-down = Diviser en hauteur
+format-frame-join = Fusionner
+format-frame-holds = Contient
+format-frame-heading = Le titre
+format-frame-heading-and-next = Le titre et ce qui suit
+format-frame-next = Ce qui suit
+format-frame-item = Un élément de l’en-tête
+format-frame-item-which = Lequel
+format-frame-too-much = Plus que ce qui tient
+format-frame-runs-on = Continue sur la page suivante
+format-frame-not-shown = N’est pas montré
+format-frame-smaller = Est réduit pour tenir
+format-frame-stands = Où il se trouve
+format-frame-top = En haut
+format-frame-middle = Au milieu
+format-frame-foot = En bas
+# Of frames side by side: the text runs from one into the next, as columns.
+format-frame-runs-across = Le texte passe de l’un au suivant
 format-lengths-hint = Les longueurs s’écrivent avec leur unité : 2.5cm, 1in, 25mm, 12pt.
 ## Numbers belong to what they number (ADR 0041): the lines one numbers
 ## are shown as the layout says where they do not say otherwise; the lines
@@ -56,6 +97,8 @@ format-line-numbers = Numéroter les lignes
 ## Type and spacing, and paragraphs.
 
 format-typeface = Police
+format-colour = Couleur
+format-colour-automatic = Automatique
 format-hyphenate = Couper les mots en fin de ligne
 format-indent-first = Aussi après un titre
 format-space-between = Espace entre les paragraphes
@@ -80,6 +123,8 @@ format-level-centred = centré
 format-level-right = à droite
 format-level-run-in = dans le texte
 format-level-indent = Avec l’alinéa d’un paragraphe
+# Whether the names of the elements of a level are printed as headings; an element can say otherwise of its own.
+format-level-printed = Noms imprimés
 format-level-begins-text = Dans le texte
 format-level-begins-page = Sur une nouvelle page
 format-level-begins-right-page = Sur une page de droite
@@ -95,6 +140,7 @@ format-level-numbering-roman-lower = i, ii, iii
 format-level-counted = Comptage
 format-level-counted-under = Sous le niveau du dessus
 format-level-counted-through = Dans tout le document
+# How a level is counted, said among its look.
 format-level-counted-through-said = compté dans tout le document
 # How a level is numbered, said among its look: "numbered I, II, III".
 format-level-numbered-as = numéroté { $style }
@@ -142,6 +188,7 @@ format-kind-resolved-failed = Ce que ce sera n’a pas pu être établi : { $r
 format-as-the-base = Comme la base
 # "As the base", with what the base comes to: "As the base (Yes)", "As the base (11 pt)".
 format-as-the-base-is = Comme la base ({ $value })
+format-as-the-text-is = Comme le texte ({ $value })
 # In an empty field for a size, in the place of its number.
 format-as-the-base-blank = comme la base
 format-yes = Oui
@@ -289,6 +336,7 @@ format-margin-separator = Séparateur
 format-margin-text-placeholder = Vos mots
 format-item-page-number = Numéro de page
 format-item-title = Titre
+format-item-subtitle = Sous-titre
 format-item-author = Auteur
 format-item-chapter = Chapitre
 format-item-date = Date
@@ -308,7 +356,9 @@ format-level-begins-paragraph = Ouvre le paragraphe
 format-level-placement = Placement
 format-title-include = Inclure
 format-title-formatting = Mise en forme
-format-title-anonymize = Anonymiser la première page
+format-title-printed = Titre imprimé
+format-title-anonymize = Anonymiser la page de titre
+format-part-own-page = Sur une page à part
 format-table-inside = À l’intérieur du tableau
 
 ## Fewer words, stage 4: the two lengths of paragraphs, and the warning of long quotations.
@@ -332,3 +382,7 @@ format-indent-step = Retrait par tabulation
 # The distance of the numbers and the annotations from the text (docs/plans/the-distance-of-numbers-and-annotations.md).
 format-verse-numbers-gap = Distance des numéros au texte
 format-verse-annotations-gap = Distance des annotations au texte
+
+# A picture numbered only where Look says so (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+format-figures-numbered = Numéroter les images, comme « Figure 1 »
+format-tables-numbered = Numéroter les tableaux, comme « Tableau 1 »

@@ -55,6 +55,7 @@ review-element-removed = Élément supprimé
 review-element-moved = Élément déplacé
 review-element-heading = Imprimé comme titre
 review-element-no-heading = Plus imprimé comme titre
+review-element-printed-usual = Nom imprimé selon le document
 review-element-excluded = Laissé hors du document
 review-element-included = Remis dans le document
 review-element-other = Élément modifié

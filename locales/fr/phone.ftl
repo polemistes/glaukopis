@@ -24,12 +24,12 @@ phone-stack-count = { $count ->
 }
 # Said in the place of a stack that holds nothing.
 phone-stack-empty = Rien dans cette pile
-# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
 phone-stack-put = Mettre dans une pile
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
 phone-stack-take-out = Sortir de la pile
-# Said in the sheet of the stacks where its box has none.
-phone-stack-none = Aucune pile dans cette boîte
+# Said in the sheet of the stacks where its folder has none.
+phone-stack-none = Aucune pile dans ce dossier
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
 phone-not-a-picture = { $name } n’est pas une image. Seules des images peuvent être ajoutées ici.
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
@@ -47,6 +47,7 @@ phone-from-web = Page web
 phone-from-reference = Référence
 phone-from-file = Fichier
 phone-from-words = Mots
+phone-from-element = Un projet
 # Before a value in the lines under About.
 phone-about-collected = Recueilli
 phone-about-way = Arrivé
@@ -72,7 +73,7 @@ phone-way-import = Importé
 phone-kind = Type
 phone-kind-text = Texte
 phone-kind-image = Image
-# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
 phone-receives = Les extraits venus de l’extérieur vont dans
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = Les noms commencent par
@@ -108,3 +109,29 @@ phone-photographs-longest = Plus grand côté, en pixels
 phone-photographs-quality = Qualité, de 1 à 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Seule la photographie réduite est gardée, pas celle d’origine.
+
+## The app that collects (stage 6 of the plan of a general writing program).
+
+# The title of the first place: what was collected on the phone.
+phone-collected-title = Recueillis
+phone-new-snippet = Nouvel extrait
+# Pictures or other files chosen in the system's picker, collected as one thing.
+phone-collect-files = Image ou fichier
+phone-file-not-collected = Le fichier n’a pas été recueilli
+phone-text-not-sent = Le texte n’a pas été envoyé
+# Said under the buttons where the phone is in no home of synchronization.
+phone-collected-no-home = Rien n’est envoyé tant que le téléphone n’a pas rejoint vos ordinateurs, dans les réglages.
+phone-collected-kept = Ce que vous recueillez va dans les extraits de vos ordinateurs, et est aussi gardé ici.
+phone-collected-not-kept = Ce que vous recueillez va dans les extraits de vos ordinateurs, et quitte le téléphone une fois envoyé.
+# The mark on something collected that has not yet gone to the server.
+phone-collected-unsent = Non envoyé
+phone-collected-none = Rien de recueilli pour l’instant
+phone-collected-delete = Supprimer
+phone-collected-delete-title = Supprimer du téléphone ?
+phone-collected-delete-sent = Il a été envoyé, et reste dans les extraits de vos ordinateurs.
+phone-collected-delete-unsent = Il n’a pas été envoyé, et n’arrivera pas sur vos ordinateurs.
+phone-collected-not-deleted = Il n’a pas pu être supprimé
+# The setting of whether what was collected stays on the phone once it is sent.
+phone-keep = Garder sur ce téléphone ce qui a été recueilli
+phone-keep-on = Garder sur le téléphone
+phone-keep-off = Retirer une fois envoyé

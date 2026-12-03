@@ -45,6 +45,13 @@ tables-right = À droite
 tables-right-hint = Le contenu de la cellule se place à droite
 tables-table-hint = S’il est numéroté, sa largeur ; le retirer
 tables-numbered = Numéroté
+# A table's number: as the document says, or said of it (record 0140).
+tables-number = Numéro
+tables-number-usual = { $numbered ->
+    [yes] Selon le document : numéroté
+   *[no] Selon le document : non numéroté
+}
+tables-number-not = Non numéroté
 tables-the-table = Le tableau…
 tables-remove = Retirer le tableau
 

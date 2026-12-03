@@ -28,7 +28,7 @@ core-sync-problem-notebook = Les extraits n’ont pas pu être synchronisés. { 
 core-sync-problem-library = La bibliothèque n’a pas pu être synchronisée. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = « { $name } » est plus gros que ce que le serveur accepte ({ $most } Mo au plus), et n’est pas sur vos autres appareils.
-# The server has no room for more files: how many files on this device were not sent for that, those of the notes apart (core-sync-server-full-notes). Said for as long as it is so.
+# The server has no room for more files: how many files on this device were not sent for that, those of the snippets apart (core-sync-server-full-notes). Said for as long as it is so.
 core-sync-server-full = { $count ->
     [one] Le serveur est plein. Un fichier n’est pas sur vos autres appareils.
     [many] Le serveur est plein. { $count } fichiers ne sont pas sur vos autres appareils.

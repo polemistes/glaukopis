@@ -46,3 +46,11 @@ spelling-settings-failed = Les dictionnaires n’ont pas pu être listés
 spelling-remove-failed = Le mot n’a pas pu être retiré
 # $language is the name of a language: German. $reason is why, as the log has it.
 spelling-dictionary-failed = Le dictionnaire pour « { $language } » n’a pas pu être lu : { $reason }
+
+## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.
+
+spelling-menu = Orthographe
+spelling-menu-check = Vérifier l’orthographe
+spelling-case = Respecter la casse
+spelling-menu-document-language = Langue du document
+spelling-menu-selection-language = Langue de la sélection

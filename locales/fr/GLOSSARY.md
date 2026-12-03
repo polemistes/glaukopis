@@ -358,8 +358,10 @@ est devenu **Propriétés du document** ; « Ouvrir comme carte » est devenu
   le second.
 - **Editors and translators** (Look, the front page) → **Éditeurs
   scientifiques et traducteurs**
-- **Front page** (Look) → la **Première page**, comme plus haut ;
-  **Anonymize the front page** → **Anonymiser la première page** ;
+- **Front page** (Look) → la **Page de titre** depuis 0.3.1 (l’anglais dit
+  *title page*, comme la partie *Page de titre*) ; **Anonymize the title
+  page** → **Anonymiser la page de titre** ; « première page » ne reste que
+  pour la première page d’un fichier ou d’un document ;
   **Anonymous** (the requirement) → **Anonyme**
 - **Line numbering from here** → **Numérotation des lignes à partir
   d’ici** ; **Numbering of this line** → **Numérotation de cette ligne** ;
@@ -601,10 +603,13 @@ ci-dessous remplacent ceux du carnet et de ses notes, dans tous les fichiers.
   stack** → **Sortir de la pile**. Pas « collection », qui est le mot de la
   bibliothèque pour un groupe de références ; pas « groupe » ni « paquet » ;
   pas « tas », qui dit le désordre.
-- **box** → la **boîte** (féminin) : où les extraits se rangent, une surface
-  où les placer ou une liste ; une boîte reçoit ce qui vient de l’extérieur.
-  Ce n’est pas la boîte d’un diagramme (un élément dessiné), qui n’a pas de
-  mot dans l’interface. « Boîte » était déjà le mot du carnet.
+- **box** → ne se dit plus depuis 0.3.1 : l’anglais dit **folder**, et le
+  français le **dossier** (masculin) : où les extraits se rangent, une
+  surface où les placer ou une liste ; un dossier reçoit ce qui vient de
+  l’extérieur (« Aucun extrait dans ce dossier », « Nouveau dossier », « Nom
+  du dossier », « L’extrait qu’il contient va dans… »). « Boîte » était le
+  mot d’avant, et celui du carnet. Ce n’est pas la boîte d’un diagramme (un
+  élément dessiné), qui n’a pas de mot dans l’interface.
 - **card** (ce qui se dessine sur la surface : un extrait ou une pile) →
   **pas de mot** : « carte » est la carte mentale. Là où l’anglais dit *card*
   (*Go from one card to the next*), on dit « un extrait ou une pile ».
@@ -629,6 +634,77 @@ ci-dessous remplacent ceux du carnet et de ses notes, dans tous les fichiers.
   d’extraits sans nom, dont le reste est l’heure).
 - **Put in as a quotation** → **Mettre comme citation** : la commande qui fait
   d’un extrait de texte une citation ; un extrait n’en est pas une avant.
+
+## Les fichiers de la bibliothèque, la disposition, la surface, les images scindées (0.3.1)
+
+Ces mots remplacent, là où ils diffèrent, ceux de plus haut.
+
+- **type** (d’un fichier, d’un extrait, d’une référence) → **type**, jamais
+  *genre* : **File type** → **Type de fichier**, **All types** → **Tous les
+  types**, **By type** → **Par type**. Les détails d’un fichier : **File
+  details** → **Détails du fichier**, **File size** → **Taille du fichier**,
+  **Resolution** (ce qui s’appelait *Pixels*) → **Résolution**, **Description**
+  (ce qui s’appelait *Ce qu’il montre, en mots*) → **Description**.
+- **sort** (la liste des fichiers, des références, des projets, des
+  extraits) → **Trier** ; **By name** / **By reference** / **By date added** /
+  **By size** / **By author** / **By year** / **By title** → **Par nom** / **Par
+  référence** / **Par date d’ajout** / **Par taille** / **Par auteur** / **Par
+  année** / **Par titre** ; le sens : **A to Z** → **De A à Z**, **Newest
+  first** → **Les plus récents d’abord** (**récentes** pour les références,
+  **plus anciens** pour **Oldest first**).
+- **the files of Snippets** (les fichiers que seuls les extraits gardent, en
+  haut de la liste) → les **fichiers des extraits** : **Shown** / **Left out**
+  / **Only these** → **Affichés** / **Laissés de côté** / **Seulement
+  ceux-ci**.
+- **made smaller** (un PDF dont les images sont rendues moins denses) →
+  **réduire la taille** : « Réduire la taille… », « Réduire la taille de
+  « X » », « Taille réduite : 12 Mo → 4 Mo », « La taille de « X » n’a pas pu
+  être réduite » ; la copie qui en est faite est **réduite**, comme plus haut
+  (« planche (réduite).jpg »). **Resolution, in dots to the inch** →
+  **Résolution, en points par pouce** ; **As it is** → **Comme à l’origine** ;
+  **Quality** → **Qualité** (**Haute**, **Moyenne**, **Basse**) ; **Colour** /
+  **Grey** / **Black and white** → **Couleur** / **Gris** / **Noir et blanc**.
+  Pas « compresser » ni « alléger », qui disent autre chose à qui lit.
+- **find its reference** (la référence d’un fichier cherchée auprès des
+  services, par ce qui est lu dans le fichier ou par son titre) → **Trouver sa
+  référence…** ; ce qui est trouvé est une **proposition** (**Propositions**) que
+  la personne qui écrit prend ou laisse ; **Given to** → **Attribué à** (verbe
+  *attribuer*, comme plus haut) ; **Searched for** → **Cherché**.
+- **unclutter a file** (ce qu’un PDF contient en plus de ses pages : commentaires,
+  liens, signets, fichiers joints, formulaires, scripts, vignettes, ce que le
+  fichier dit de lui-même) → **Nettoyer le fichier…** ; la copie est « une copie
+  de « X » **sans**… » ; **markings** → les **annotations**, **thumbnails** → les
+  **vignettes**.
+- **title page** → la **page de titre** (voir plus haut, *Front page*).
+- **arrangement** (la page divisée en cadres, dans l’Aspect et dans les
+  propriétés d’un élément) → la **disposition** ; jamais « mise en page »,
+  ni « modèle ». **frame** → le **cadre** (un cadre de la disposition, comme
+  un cadre de texte en composition) ; **Split across** / **Split down** →
+  **Diviser en largeur** / **Diviser en hauteur** (deux cadres côte à côte,
+  ou l’un sous l’autre) ; **Join** → **Fusionner**, comme pour les extraits
+  et les éléments ; **More than fits** → **Plus que ce qui tient**.
+- **surface** → la **surface** (où les extraits et les piles, ou les éléments,
+  se posent comme des cartes) ; il n’y a pas de mot pour *card* (voir plus
+  haut), ni pour *pile* au sens de ce qui n’a pas de place à soi sur la
+  surface, que le français ne dit que par son titre, **Non placés**. **Spread
+  out** → **Étaler** (« Étaler sur la surface ») ; **Remove from surface** →
+  **Retirer de la surface** ; **Take out of the stack** → **Sortir de la pile**.
+  « Pile » reste le mot de *stack*.
+- **where it came from** (les sources d’un élément et ce qu’on en sait) →
+  **la provenance** : « D’où il vient… », « Inclure la provenance des choses ».
+- **earlier versions** (d’un projet) → **versions antérieures**, comme plus
+  haut : « Tel qu’il était, il se trouve parmi ses versions antérieures. »
+- **split** (une image coupée en deux le long d’une ligne) → **scinder** :
+  « Scinder », « Scinder les pages… », comme *Vue scindée* ; **the fold**
+  (le milieu d’une double page) → le **pli** ; **cut away** (une bande retirée
+  le long de la ligne) → **Couper** (**Rien**, **Un peu**, **Plus**) ;
+  **Straighten** → **Redresser** (« Redresser chaque page »).
+- **a part of the screen cut** → une partie de l’écran **découpée** :
+  **Cut from the screen** → **Découpé de l’écran** ; pas « capturée ».
+- **Collected** (le titre de la première place du téléphone) → **Recueillis**
+  (les extraits recueillis, au pluriel, comme un titre de liste) ; **Not sent**
+  → **Non envoyé** (la marque d’un extrait) ; l’application s’appelle
+  *Glaukopis snippets* et son nom n’est dans aucun message.
 
 ## Les noms qui ne se traduisent pas
 

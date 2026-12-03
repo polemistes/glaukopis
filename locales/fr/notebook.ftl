@@ -15,6 +15,9 @@ notebook-empty = Pas encore d’extraits
 notebook-unreadable = Les extraits n’ont pas pu être lus
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Les extraits ont été écrits par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour les ouvrir.
+# Shown in place of the snippets the first time they are opened in this version, while a round of the synchronization is waited for, so that they are made into elements from what the other computers wrote.
+notebook-waiting = En attente de vos autres ordinateurs
+notebook-waiting-open = Ouvrir sans attendre
 notebook-nothing-found = Aucun extrait trouvé
 notebook-empty-note = Extrait vide
 # What a stack is called that has no name.
@@ -36,13 +39,13 @@ notebook-went-figure = image
 notebook-went-reference = référence
 notebook-went-file = fichier
 notebook-went-element = élément
-# How a box is shown: as its surface, or as a list.
+# How a folder is shown: as its surface, or as a list.
 notebook-shown-as = Affichage
 notebook-surface = Surface
 notebook-list = Liste
 notebook-close-note = Fermer l’extrait
 notebook-resize-note = Largeur de l’extrait
-notebook-box-empty = Aucun extrait dans cette boîte
+notebook-box-empty = Aucun extrait dans ce dossier
 # What the plugin for Firefox handed over has arrived.
 notebook-arrived = Ajouté aux extraits
 notebook-arrived-from = Ajouté aux extraits : { $title }
@@ -54,7 +57,7 @@ notebook-arrived-many = { $count ->
 
 ## A snippet and its text
 
-# The first box of Snippets, named so in the copy of Snippets written as Org until it is given a name.
+# The first folder of Snippets, named so in the copy of Snippets written as Org until it is given a name.
 notebook-org-first-box = Non classés
 
 # A file a snippet holds, as it stands in the snippet: opened by two presses.
@@ -102,6 +105,11 @@ notebook-source-passages = Ce qui en a été recueilli
 notebook-source-changed = Modifié depuis qu’il a été recueilli. Il disait :
 notebook-source-bring-back = Ramener
 notebook-source-own-words = Mes propres mots
+# A source that is an element of another project, which this was copied from (record 0142).
+notebook-source-element-line = { $name }, dans { $project }
+notebook-source-element-project = Projet
+notebook-source-element = Élément
+notebook-source-copied = Copié
 
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
 notebook-from = Provenance
@@ -118,6 +126,10 @@ notebook-about-device = Appareil
 notebook-about-writer = Recueilli par
 # Of a thing shared on a phone: the app it came from.
 notebook-about-app = Application
+# Of a part of the screen cut: a window that showed in it, the one in front first, each a line.
+notebook-about-window = Fenêtre
+# The title of such a window, and the program it is a window of, in brackets.
+notebook-about-window-of = { $title } ({ $program })
 notebook-about-camera = Appareil photo
 # Of an image: its width and height in pixels.
 notebook-about-pixels = Taille
@@ -134,23 +146,24 @@ notebook-way-page = Page dans Firefox
 notebook-way-window = Fenêtre d’un extrait
 notebook-way-shared = Partagé depuis un téléphone
 notebook-way-camera = Appareil photo d’un téléphone
+notebook-way-screen = Découpé de l’écran
 notebook-way-read = Lu dans un fichier
 notebook-way-import = Importé
 
-## Boxes and tags
+## Folders and tags (the folders are the boxes of the code: record 0159)
 
 notebook-all-notes = Tous les extraits
-notebook-boxes = Boîtes
-# The first box, where everything lands, until it is given a name.
+notebook-boxes = Dossiers
+# The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Non classés
-notebook-box-new = Nouvelle boîte
-notebook-box-name = Nom de la boîte
+notebook-box-new = Nouveau dossier
+notebook-box-name = Nom du dossier
 notebook-box-receives = Les extraits venus de l’extérieur arrivent ici
 notebook-box-delete-title = Supprimer { $name } ?
 notebook-box-delete-message = { $count ->
-    [one] L’extrait qu’elle contient va dans { $first }.
-    [many] Les { $count } extraits qu’elle contient vont dans { $first }.
-   *[other] Les { $count } extraits qu’elle contient vont dans { $first }.
+    [one] L’extrait qu’il contient va dans { $first }.
+    [many] Les { $count } extraits qu’il contient vont dans { $first }.
+   *[other] Les { $count } extraits qu’il contient vont dans { $first }.
 }
 notebook-move-to = Déplacer vers
 notebook-tags = Étiquettes
@@ -168,6 +181,8 @@ notebook-tags-off = Tout afficher, quelles que soient les étiquettes
 # The field under the name of a snippet, where a tag is added.
 notebook-tag-add = Ajouter une étiquette
 notebook-tag-take-away = Retirer { $tag }
+# The button beside a tag in the filter, which opens its menu.
+notebook-tag-menu = Autres choix pour { $tag }
 notebook-tags-offered = Étiquettes
 notebook-join = Fusionner
 notebook-joined = { $count } extraits fusionnés
@@ -181,6 +196,7 @@ notebook-surface-new-note-here = Nouvel extrait ici
 # The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
 notebook-make-stack = Empiler
 notebook-take-apart = Dégrouper
+notebook-take-out = Sortir de la pile
 notebook-stack-fold = Replier
 notebook-stack-unfold = Déplier
 notebook-stack-menu = Menu
@@ -198,16 +214,21 @@ notebook-stack-deleted = { $count ->
 notebook-deleted-together = { $count } extraits et piles supprimés
 # A snippet in a list that is searched or filtered, which lies in a stack.
 notebook-in-stack = Dans { $name }
+# A stack shown at the right: the stacks it lies in, and its folder.
 notebook-stack-path = Où se trouve la pile
 notebook-stack-name = Nom de la pile
 notebook-stack-empty = Rien dans cette pile
 
 ## Finding, and starting texts
 
-# How the list of snippets is sorted, in a menu at a button beside the filters.
+# How the list of snippets is sorted, in a menu at a button beside the filters: what it is sorted by, then which way.
 notebook-sort = Trier
 notebook-sort-made = Les plus récents d’abord
 notebook-sort-name = Par nom
+notebook-sort-newest = Les plus récents d’abord
+notebook-sort-oldest = Les plus anciens d’abord
+notebook-sort-a-z = De A à Z
+notebook-sort-z-a = De Z à A
 
 # The filters of the list, in a window at a button beside the field that finds.
 notebook-filters = Filtrer
@@ -293,6 +314,7 @@ notebook-without-details-nothing = Le fichier ne dit rien de lui-même qui puiss
 notebook-without-details-failed = La copie sans ses détails n’a pas pu être créée
 # Starting texts: a new snippet that begins with lines given.
 notebook-new-note-from = Nouvel extrait à partir d’un texte de départ
+# In the menu of the + of Snippets: a part of the screen cut as an image snippet (record 0164).
 notebook-starts = Textes de départ…
 notebook-starts-title = Textes de départ
 notebook-start-new = Nouveau
@@ -377,6 +399,7 @@ notebook-pane-picture-not-moved = { $name } n’a pas pu être placé parmi les 
 notebook-pane-file-not-into-text = Un fichier ne se met pas dans un texte
 notebook-pane-not-into-text = L’extrait n’a pas pu être mis dans le texte
 notebook-pane-not-into-map = Les extraits n’ont pas pu être mis dans la carte
+notebook-into-snippets-failed = Les éléments n’ont pas pu être mis dans les extraits
 
 ## The window of a snippet of its own (record 0109)
 
@@ -414,3 +437,129 @@ notebook-about-doi = DOI
 notebook-about-back = Adresse des mots
 # Of an image taken from a page in Firefox: the image's own address.
 notebook-about-image = Adresse de l’image
+
+## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of a PDF; a dialog follows.
+notebook-pages-to-snippets = Pages vers les extraits…
+notebook-pages-title = Pages de « { $name } » vers les extraits
+# Under the title of the dialog.
+notebook-pages-beside = Une pile est créée, avec un extrait pour chaque page.
+notebook-pages-range = Pages
+notebook-pages-counting = Comptage des pages…
+# The choice of every page of the PDF, with how many it has.
+notebook-pages-all = { $count ->
+    [one] Toutes, une page
+    [many] Toutes les { $count } pages
+   *[other] Toutes les { $count } pages
+}
+# Before the first page of a range, and before the last: from 4 to 9.
+notebook-pages-from = De
+notebook-pages-to = à
+notebook-pages-resolution = Résolution, en points par pouce
+# Under the resolution.
+notebook-pages-scans = Une page qui est une numérisation garde l’image qu’elle est.
+notebook-pages-go = Créer la pile
+# In the line at the foot of the window, while the pictures are made.
+notebook-pages-working = Création des images des pages de « { $name } »…
+notebook-pages-progress = Création des images des pages de « { $name } », page { $done } sur { $count }
+# What a snippet made of a page is called where the PDF gives the page no number in print.
+notebook-page-named = Page { $number }
+# The message when the stack is made.
+notebook-pages-made = { $count ->
+    [one] Une pile d’une page a été créée
+    [many] Une pile de { $count } pages a été créée
+   *[other] Une pile de { $count } pages a été créée
+}
+notebook-pages-left-out = { $count ->
+    [one] Une page n’a pas pu être dessinée.
+    [many] { $count } pages n’ont pas pu être dessinées.
+   *[other] { $count } pages n’ont pas pu être dessinées.
+}
+notebook-pages-failed = Les pages de « { $name } » n’ont pas pu former une pile
+
+## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of an image snippet and above its image: opens the image in the editor of images.
+notebook-edit-image = Modifier
+# The message when the edited image has taken the place of the snippet's image, with Undo.
+notebook-image-edited = L’image est modifiée
+
+# An image snippet split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+notebook-image-split = L’image est scindée en deux
+
+# The images of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 5).
+# In the menu of a stack and of image snippets selected.
+notebook-split-pages = Scinder les pages…
+notebook-split-pages-title = Scinder les pages de « { $name } »
+notebook-split-pages-title-selected = Scinder les pages des images sélectionnées
+# What the pages are of, where the images were selected and are in no one stack.
+notebook-split-selected = les images sélectionnées
+# How many of the images are to be split: "312 of 320 to be split".
+notebook-split-pages-to-split = { $split } sur { $count } à scinder
+# The button that goes to the next image whose fold was not sure.
+notebook-split-pages-unsure = { $count ->
+    [one] Une incertaine
+    [many] { $count } incertaines
+   *[other] { $count } incertaines
+}
+notebook-split-pages-not-sure = Pas sûr de l’endroit du pli
+notebook-split-pages-alike = Au même endroit pour toutes
+notebook-split-pages-order = Ordre des pages
+notebook-split-pages-left-first = Page de gauche d’abord
+notebook-split-pages-right-first = Page de droite d’abord
+notebook-split-pages-cut-away = Couper
+notebook-split-pages-cut-none = Rien
+notebook-split-pages-cut-little = Un peu
+notebook-split-pages-cut-more = Plus
+notebook-split-pages-go = Scinder
+# The mark in the corner of an image: pressed, it is to be split.
+notebook-split-pages-mark = Scinder cette image
+notebook-split-pages-large = Afficher en grand
+notebook-split-pages-back = Retour à toutes les images
+notebook-split-pages-previous = L’image précédente
+notebook-split-pages-next = L’image suivante
+notebook-split-pages-images = Les images
+# The line at the foot of the window while the folds are looked for, and while the images are split.
+notebook-split-looking = Recherche du pli de « { $name } », image { $done } sur { $count }
+notebook-split-working = Scission des pages de « { $name } », image { $done } sur { $count }
+notebook-split-failed = Les pages de « { $name } » n’ont pas pu être scindées
+# What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
+notebook-split-pages-stack-named = { $name } (pages)
+notebook-split-pages-stack = Pages
+notebook-split-made = { $count ->
+    [one] Une pile d’une page a été créée
+    [many] Une pile de { $count } pages a été créée
+   *[other] Une pile de { $count } pages a été créée
+}
+notebook-split-left-whole = { $count ->
+    [one] Une image n’a pas pu être scindée, et s’y trouve entière.
+    [many] { $count } images n’ont pas pu être scindées, et s’y trouvent entières.
+   *[other] { $count } images n’ont pas pu être scindées, et s’y trouvent entières.
+}
+
+# Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+notebook-split-pages-straighten = Redresser chaque page
+
+# One edit to all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+# The line at the foot of the window while the images are edited.
+notebook-edit-all-working = Modification des images de « { $name } », image { $done } sur { $count }
+notebook-edit-all-failed = Les images de « { $name } » n’ont pas pu être modifiées
+notebook-edit-all-done = { $count ->
+    [one] Une image est modifiée
+    [many] { $count } images sont modifiées
+   *[other] { $count } images sont modifiées
+}
+notebook-edit-all-left = { $count ->
+    [one] Une image n’a pas pu être modifiée, et est comme avant.
+    [many] { $count } images n’ont pas pu être modifiées, et sont comme avant.
+   *[other] { $count } images n’ont pas pu être modifiées, et sont comme avant.
+}
+# In the menu of what is chosen on the surface of Snippets: it lies there no more, and is kept where it was.
+notebook-remove-from-surface = Retirer de la surface
+# In the middle of the surface of Snippets where nothing lies on it.
+notebook-surface-empty = Faites glisser ici des extraits et des piles depuis la liste.
+# A stack shown at the right of the page, as a stack, as text or as a diagram.
+notebook-stack-as-stack = Pile
+notebook-stack-as-text = Texte
+notebook-stack-as-diagram = Diagramme

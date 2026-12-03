@@ -44,7 +44,7 @@ core-sharing-project-full = Il n’y a pas de place pour le fichier : les fich
 ## devices, which it keeps together as what it calls a home.
 
 core-sharing-no-home = Le serveur ne garde plus ce que ces appareils synchronisent.
-# The texts of a project, the notebook or the library use something this version does not know.
+# The texts of a project, the snippets or the library use something this version does not know.
 core-sharing-later = Une version plus récente de Glaukopis a écrit quelque chose sur un autre appareil. Mettez celui-ci à jour pour le synchroniser.
 core-sharing-home-not-admitted = Le serveur n’admet plus cet appareil : il a peut-être été retiré de ceux qui sont synchronisés.
 core-sharing-home-full = Le serveur synchronise les appareils d’autant de personnes qu’il est réglé pour en accepter.
@@ -66,6 +66,7 @@ core-sharing-home-files-full = Il n’y a pas de place pour le fichier : les f
 core-sharing-picture-too-large = { $host } n’accepte pas une image aussi grosse.
 core-sharing-picture-larger = Une image est plus grosse que ce que { $host } accepte ({ $most } Mo au plus), et ne parvient pas aux autres.
 core-sharing-picture-not-sent = Une image n’a pas pu être envoyée : { $error }.
+core-sharing-picture-says = Une image qui dit où, quand ou avec quoi elle a été faite n’a pas été envoyée : { $name }.
 core-sharing-picture-not-fetched = Une image n’a pas pu être récupérée : { $error }.
 # The server gave a picture whose content is not what its name says: damaged on the way or where the server keeps it.
 core-sharing-picture-not-as-listed = Une image donnée par { $host } n’est pas celle qu’il annonçait : elle a été abîmée en chemin, ou là où elle est gardée.

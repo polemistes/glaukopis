@@ -90,6 +90,8 @@ library-reason-file = le même fichier
 library-reason-name = un nom semblable
 library-reason-first-page = la première page concorde
 library-reason-folder = dans un dossier au nom semblable
+library-reason-searched = trouvée auprès des services, par son titre
+library-reason-words = trouvée d’après les mots cherchés
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } et { $last }
 
@@ -219,11 +221,16 @@ library-search = Rechercher dans la bibliothèque
 library-search-in = Rechercher dans { $name }
 library-search-clear = Effacer la recherche
 library-sort = Trier
-library-sort-author = Auteur
-library-sort-year = Année
-library-sort-title = Titre
-library-sort-added = Date d’ajout
-library-sort-modified = Date de modification
+library-sort-author = Par auteur
+library-sort-year = Par année
+library-sort-title = Par titre
+library-sort-added = Par date d’ajout
+library-sort-modified = Par date de modification
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = De A à Z
+library-sort-z-a = De Z à A
+library-sort-newest = Les plus récentes d’abord
+library-sort-oldest = Les plus anciennes d’abord
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 
@@ -553,7 +560,7 @@ library-notes-kept = Gardée avec la référence dans votre bibliothèque. Elle 
 library-notes-unread = Vos notes n’ont pas pu être lues
 library-notes-unsaved = Votre note n’a pas pu être gardée
 
-## The switch at the head of the library: its references, the notebook, which stands in the library's place too, and its files.
+## The switch at the head of the library: its references, Snippets, which stands in the library's place too, and its files.
 
 library-switch = Références ou fichiers
 library-switch-references = Références

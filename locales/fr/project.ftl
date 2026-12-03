@@ -10,6 +10,17 @@ project-open-failed = Le projet n’a pas pu être ouvert
 project-open-failed-detail = Le projet n’a pas pu être ouvert.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Ce projet a été écrit par une version plus récente de Glaukopis. Mettez Glaukopis à jour pour l’ouvrir.
+# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
+project-shaped = { $count ->
+    [one] Un projet créé par une version antérieure a été mis à jour. Tel qu’il était, il se trouve parmi ses versions antérieures.
+    [many] { $count } projets créés par une version antérieure ont été mis à jour. Tels qu’ils étaient, ils se trouvent parmi leurs versions antérieures.
+   *[other] { $count } projets créés par une version antérieure ont été mis à jour. Tels qu’ils étaient, ils se trouvent parmi leurs versions antérieures.
+}
+project-shaped-failed = { $count ->
+    [one] Un projet créé par une version antérieure n’a pas pu être mis à jour. Une nouvelle tentative aura lieu au prochain démarrage.
+    [many] { $count } projets créés par une version antérieure n’ont pas pu être mis à jour. Une nouvelle tentative aura lieu au prochain démarrage.
+   *[other] { $count } projets créés par une version antérieure n’ont pas pu être mis à jour. Une nouvelle tentative aura lieu au prochain démarrage.
+}
 project-back = Retour aux projets
 project-fetching = Récupération du projet
 project-fetching-offline = Le serveur ne peut pas être joint. Le projet sera récupéré dès que possible.
@@ -21,6 +32,7 @@ project-redo = Rétablir
 project-view-this = Vue de cette carte
 project-diagram = Diagramme
 project-text = Texte
+project-surface = Surface
 project-one-at-a-time = Une à la fois
 project-side-by-side = Vue scindée
 # The menu of the Split view button: what the second side shows.
@@ -92,6 +104,9 @@ project-open-beside = Ouvrir à côté
 project-open-beside-hint = Deux cartes côte à côte, pour déplacer des éléments de l’une à l’autre
 # The count is of those found in the element in view, and under it.
 project-found-hint = { $count } à passer en revue, pour en faire des citations
+# Where an element came from: its sources and what is known of it, from its menu (record 0142).
+project-from = D’où il vient…
+project-from-title = D’où vient « { $name } »
 project-copied-to = Copié dans « { $name } »
 project-moved-to = Déplacé dans « { $name } »
 project-other-projects = Autres projets
@@ -103,9 +118,23 @@ project-send-no-element = L’élément n’est plus dans ce projet-là.
 project-write-text = Écrire son texte
 project-associate = Associer à…
 project-leave-out = Laisser hors du document
+# Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
+project-printed = Nom comme titre
+project-printed-usual = Selon le document
+project-printed-yes = Imprimé
+project-printed-no = Non imprimé
+# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
+project-arrangement = Disposition
+project-arrangement-usual = Selon le document
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Copier dans
 project-cut = Couper
+project-join = Fusionner
+project-joined = { $count ->
+    [one] { $count } élément fusionné
+    [many] { $count } éléments fusionnés
+   *[other] { $count } éléments fusionnés
+}
 project-cut-not-removed = Ce qui a été coupé a été collé, mais n’a pas pu être retiré du projet d’où il venait
 project-copy = Copier
 # Pasting what was copied under the element the menu is of.
@@ -209,6 +238,7 @@ project-nothing-said = Rien n’en est encore dit
 project-no-pictures = Pas encore d’images
 project-no-pictures-hint = Les images des figures du projet sont listées ici. Chaque image de la bibliothèque se trouve sous Toutes.
 project-pictures-drag =Glissez une image dans un texte pour en faire une figure à cet endroit, ou sur un élément pour la mettre à la fin de son texte.
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } de ce projet n’est pas sur cet ordinateur.
     [many] { $count } de ce projet ne sont pas sur cet ordinateur.
@@ -311,6 +341,7 @@ project-bar-export = Exporter…
 project-print-setting = Composition des pages…
 
 ## Fewer words, stage 2 (agent "chrome"): the clone, which has nothing of its own but its name.
+
 project-clone-other = Cloner un autre élément…
 # The submenu of a clone, and the mark of a clone in the diagram: the original's name.
 project-clone-of = Clone de « { $name } »
@@ -334,6 +365,7 @@ project-show-file-named = Afficher « { $name } »
 # Over the document pane while the side that has the focus shows a file: the document is that of the other side.
 project-document-of-other = Le document de l’autre côté
 
+# One place for files (ADR 0070): what the list of all the images says where there are none.
 project-library-no-images = La bibliothèque n’a pas d’images
 project-library-no-images-hint = Ajoutez des images depuis des fichiers, ou déposez-les sur un texte.
 

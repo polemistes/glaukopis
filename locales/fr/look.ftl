@@ -11,6 +11,8 @@ look-scope = Ces modifications valent pour
 look-scope-document = Tout le document : { $name }
 # Only one element under the document, by its name.
 look-scope-only = Seulement « { $name } »
+look-pointed-whole = Dans tout le document
+look-pointed-only = Dans « { $name } » et ce qui est dessous
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = Modifié dans ce document
@@ -22,6 +24,8 @@ look-reset = Réinitialiser
 look-search = Trouver un réglage : police, marges, numéros de page…
 look-search-nothing = Aucun réglage ne contient ces mots.
 look-sections = Rubriques de l’aspect
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = Tout afficher
 
 look-section-page = Page
 look-section-type = Caractères
@@ -39,7 +43,6 @@ look-first-headings-numbered = Les titres sont numérotés
 look-at-citations = Citations
 look-at-bibliography = Bibliographie
 
-
 ## The parts of the document type, a section of Look: the parts the program
 ## makes itself and the kinds of elements given a place of their own, in one
 ## list in the order they are printed, and what is required. What is changed
@@ -48,6 +51,7 @@ look-at-bibliography = Bibliographie
 look-parts-add = Ajouter
 # Under the parts the type suggests: a menu of the other kinds there are.
 look-parts-another = Une autre partie…
+look-parts-look = Son aspect
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Retirer de « { $name } »
 # On the second element of a kind a document has one of.
@@ -60,7 +64,6 @@ look-contents-requirements-note = Ce que comptent les limites : { $note }
 
 look-style = Style de référence
 look-style-change = Modifier ce style de référence…
-
 
 # The groups of the fonts to choose from.
 look-fonts-document = Dans ce document
@@ -107,6 +110,8 @@ look-type-name = Nom du type de document
 look-editing = Modification du type de document « { $name } »
 look-done = Terminé
 look-section-document-type = Type de document
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = Aspect comme dans…
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = Modifié dans ce document
 

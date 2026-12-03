@@ -3,6 +3,9 @@
 
 ## Making a document.
 
+# A frame of an arrangement was given more than it has room for; the name is the element's.
+core-export-too-much = Plus que ce qui tient dans un cadre : { $name }
+core-export-too-much-unnamed = un élément sans nom
 core-export-picture-missing = L’image « { $name } » n’est pas sur cet ordinateur ; le document se fait sans elle.
 # Pictures that are in the store, and could not be put where the document is made: $error is why the first could not.
 core-export-files-not-placed = { $count ->
@@ -43,6 +46,8 @@ core-export-formula-unknown = { $command } n’est pas connu.
 core-export-formula-unexpected = { $what } n’était pas attendu à cet endroit.
 core-export-formula-unreadable = La formule n’a pas pu être lue.
 core-export-formula-too-long = La formule est trop longue.
+# In what is said of a document that was made: a formula that could not be read. The formula is as it was written, cut where it is long; the problem is one of the sentences above.
+core-export-formula-as-written = « { $formula } » est composée telle qu’elle a été écrite. { $problem }
 
 ## Reference styles.
 
@@ -68,6 +73,7 @@ core-export-not-a-length = « { $length } » n’est pas une longueur
 core-export-template-bad-id = « { $id } » ne peut pas être l’identifiant d’un type de document
 core-export-template-needs-name = Un type de document doit avoir un nom.
 core-export-template-own-only = Seuls vos propres types de document peuvent être supprimés.
+core-export-template-bad-look = L’aspect du type de document « { $id } » ne peut pas être lu : { $message }
 core-export-the-template = le type de document « { $id } »
 core-export-output-not-yet = Le fichier « { $id } » du type de document ne peut pas encore être produit : seul le document peut l’être.
 core-export-output-unknown = Le type de document n’a pas de fichier « { $id } ».

@@ -36,10 +36,13 @@ document-the-file = le fichier
 document-sample-see = voir
 document-sample-argues = soutient le contraire.
 
-## The contributors.
+## The contributors: the lines of the editors and the translators on the title
+## page; the braces stand for their names.
 
 document-edited-by = Édité par {"{}"}
 document-translated-by = Traduit par {"{}"}
 document-edited-and-translated-by = Édité et traduit par {"{}"}
+# Between the names of the editors or the translators on the title page,
+# and before the last of them: "A, B and C". A space is written {" "}.
 document-names-between = ,{" "}
 document-names-last = {" "}et{" "}

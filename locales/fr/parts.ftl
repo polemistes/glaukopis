@@ -32,6 +32,7 @@ parts-signature = Signature
 # The cover.
 parts-blurb = Quatrième de couverture
 
+# What Glaukopis makes itself, printed where an element of the kind stands.
 parts-title-page = Page de titre
 parts-half-title = Faux-titre
 parts-keywords = Mots-clés

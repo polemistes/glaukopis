@@ -81,7 +81,7 @@ settings-chat-read-off = Désactivé
 ## Programs: Pandoc and Typst
 
 settings-programs = Programmes
-settings-pandoc-need = Nécessaire pour l’aperçu et pour toute exportation.
+settings-pandoc-need = Nécessaire pour les citations et les formules, et pour toute exportation sauf le PDF.
 settings-looking = Recherche…
 # "need" is what the program is needed for: settings-pandoc-need.
 settings-program-missing = Introuvable. { $need } Installez-le avec le gestionnaire de paquets de votre système, ou indiquez ci-dessous où il se trouve.
@@ -147,6 +147,7 @@ settings-data-move-button = Déplacer
 settings-data-use-button = Utiliser
 settings-data-copying = Copie… { $done } sur { $count } fichiers
 settings-data-failed = Le dossier n’a pas pu être changé
+
 # Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
 settings-snippets = Extraits
 settings-snippets-receives = Les extraits venus de l’extérieur arrivent dans
