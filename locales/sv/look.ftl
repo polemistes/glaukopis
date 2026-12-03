@@ -11,6 +11,8 @@ look-scope = De här ändringarna gäller för
 look-scope-document = Hela dokumentet: { $name }
 # Only one element under the document, by its name.
 look-scope-only = Bara { $name }
+look-pointed-whole = I hela dokumentet
+look-pointed-only = I ”{ $name }” och det som ligger under
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = Ändrat i det här dokumentet
@@ -22,6 +24,8 @@ look-reset = Återställ
 look-search = Hitta en inställning: typsnitt, marginaler, sidnummer…
 look-search-nothing = Ingen inställning har de här orden.
 look-sections = Utseendets delar
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = Visa allt
 
 look-section-page = Sida
 look-section-type = Typografi
@@ -39,7 +43,6 @@ look-first-headings-numbered = Rubrikerna numreras
 look-at-citations = Källhänvisningar
 look-at-bibliography = Litteraturförteckning
 
-
 ## The parts of the document type, a section of Look: the parts the program
 ## makes itself and the kinds of elements given a place of their own, in one
 ## list in the order they are printed, and what is required. What is changed
@@ -48,6 +51,7 @@ look-at-bibliography = Litteraturförteckning
 look-parts-add = Lägg till
 # Under the parts the type suggests: a menu of the other kinds there are.
 look-parts-another = En annan del…
+look-parts-look = Hur det ser ut
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Ta bort ur ”{ $name }”
 # On the second element of a kind a document has one of.
@@ -60,7 +64,6 @@ look-contents-requirements-note = Vad gränserna räknar: { $note }
 
 look-style = Referensstil
 look-style-change = Ändra den här referensstilen…
-
 
 # The groups of the fonts to choose from.
 look-fonts-document = I det här dokumentet
@@ -106,6 +109,8 @@ look-type-name = Dokumenttypens namn
 look-editing = Redigerar dokumenttypen ”{ $name }”
 look-done = Klar
 look-section-document-type = Dokumenttyp
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = Utseende som i…
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = Ändrat i det här dokumentet
 

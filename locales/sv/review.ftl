@@ -54,6 +54,7 @@ review-element-removed = Element raderat
 review-element-moved = Element flyttat
 review-element-heading = Skrivs ut som rubrik
 review-element-no-heading = Skrivs inte längre ut som rubrik
+review-element-printed-usual = Namnet skrivs ut som dokumentet säger
 review-element-excluded = Utelämnat ur dokumentet
 review-element-included = Återinsatt i dokumentet
 review-element-other = Element ändrat

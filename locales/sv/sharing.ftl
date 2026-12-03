@@ -30,6 +30,14 @@ sharing-later = Någon har skrivit i det här projektet med en senare version av
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrivet i med en senare version
 sharing-your-name-seen = Som de andra ser dig.
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = Ta med varifrån saker kom
+sharing-whence-on-title = Ta med varifrån saker kom?
+sharing-whence-on = De andra kommer att se varifrån varje element kom och vad som är känt om det.
+sharing-whence-on-confirm = Ta med
+sharing-whence-off-title = Lämna utanför varifrån saker kom?
+sharing-whence-off = Det tas ut ur projektet och sparas på den här datorn. Det som de andra har fått tas inte tillbaka.
+sharing-whence-off-confirm = Lämna utanför
 
 ## Invitations
 

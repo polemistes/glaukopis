@@ -1,6 +1,5 @@
 # What you are writing: the chooser of what a document is, which is the
-# template of its element. Opened from the button over the preview, from the
-# top of Look, from the menu of an element and from the palette.
+# template of its element, the Document type tab of Document properties.
 
 chooser-title = Vad skriver du?
 chooser-search = Sök bland det som kan skrivas
@@ -19,3 +18,5 @@ chooser-start-nothing = Ingenting
 chooser-create = Skapa
 # On a document type of the writer's own in use: edits it in Look.
 chooser-edit = Redigera
+# Beside Edit on the plain document: takes away what the writer changed of it.
+chooser-reset = Återställ

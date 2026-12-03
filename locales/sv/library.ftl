@@ -90,6 +90,8 @@ library-reason-file = samma fil
 library-reason-name = med ett liknande namn
 library-reason-first-page = första sidan stämmer
 library-reason-folder = i en mapp med ett liknande namn
+library-reason-searched = från tjänsterna, efter titeln
+library-reason-words = från de sökta orden
 # Several reasons: those before the last, set apart by commas, and the last.
 library-reasons = { $others } och { $last }
 
@@ -208,11 +210,16 @@ library-search = Sök i biblioteket
 library-search-in = Sök i { $name }
 library-search-clear = Rensa sökningen
 library-sort = Sortera
-library-sort-author = Författare
-library-sort-year = År
-library-sort-title = Titel
-library-sort-added = Tillagd
-library-sort-modified = Ändrad
+library-sort-author = Efter författare
+library-sort-year = Efter år
+library-sort-title = Efter titel
+library-sort-added = Efter datum tillagt
+library-sort-modified = Efter datum ändrat
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = A till Ö
+library-sort-z-a = Ö till A
+library-sort-newest = Nyast först
+library-sort-oldest = Äldst först
 
 ## The filters, beside the search: what kind of publication, who published it, and when.
 
@@ -221,7 +228,7 @@ library-filters-on = { $count ->
     [one] Filter: { $count } på
    *[other] Filter: { $count } på
 }
-library-filter-kind = Slag
+library-filter-kind = Typ
 library-filter-publisher = Förlag
 library-filter-publisher-hint = Del av namnet
 library-filter-any-publisher = Vilket förlag som helst

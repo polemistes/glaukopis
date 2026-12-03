@@ -23,12 +23,12 @@ phone-stack-count = { $count ->
 }
 # Said in the place of a stack that holds nothing.
 phone-stack-empty = Inget i den här bunten
-# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
 phone-stack-put = Lägg i en bunt
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
 phone-stack-take-out = Ta ut ur bunten
-# Said in the sheet of the stacks where its box has none.
-phone-stack-none = Inga buntar i den här lådan
+# Said in the sheet of the stacks where its folder has none.
+phone-stack-none = Inga buntar i den här mappen
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
 phone-not-a-picture = { $name } är ingen bild. Bara bilder kan läggas till här.
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
@@ -45,6 +45,7 @@ phone-from-web = Webbsida
 phone-from-reference = Referens
 phone-from-file = Fil
 phone-from-words = Ord
+phone-from-element = Ett projekt
 # Before a value in the lines under About.
 phone-about-collected = Samlad
 phone-about-way = Hur
@@ -67,10 +68,10 @@ phone-way-camera = Fotograferad
 phone-way-read = Läst i en fil
 phone-way-import = Importerad
 # Over the choices in the filter that narrow the snippets to a kind: text or image.
-phone-kind = Slag
+phone-kind = Typ
 phone-kind-text = Text
 phone-kind-image = Bild
-# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
+# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
 phone-receives = Snuttar utifrån går till
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = Namn börjar med
@@ -105,3 +106,29 @@ phone-photographs-longest = Längsta sidan, i pixlar
 phone-photographs-quality = Kvalitet, 1 till 100
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = Bara det mindre fotot sparas, inte fotot så som det kom.
+
+## The app that collects (stage 6 of the plan of a general writing program).
+
+# The title of the first place: what was collected on the phone.
+phone-collected-title = Insamlat
+phone-new-snippet = Ny snutt
+# Pictures or other files chosen in the system's picker, collected as one thing.
+phone-collect-files = Bild eller fil
+phone-file-not-collected = Filen samlades inte in
+phone-text-not-sent = Texten skickades inte
+# Said under the buttons where the phone is in no home of synchronization.
+phone-collected-no-home = Inget skickas förrän telefonen går med bland dina datorer, i inställningarna.
+phone-collected-kept = Det du samlar in går till Snuttar på dina datorer, och sparas här också.
+phone-collected-not-kept = Det du samlar in går till Snuttar på dina datorer, och lämnar telefonen när det har skickats.
+# The mark on something collected that has not yet gone to the server.
+phone-collected-unsent = Inte skickat
+phone-collected-none = Inget insamlat än
+phone-collected-delete = Radera
+phone-collected-delete-title = Radera från telefonen?
+phone-collected-delete-sent = Det har skickats och finns kvar i Snuttar på dina datorer.
+phone-collected-delete-unsent = Det har inte skickats och kommer inte att nå dina datorer.
+phone-collected-not-deleted = Det kunde inte raderas
+# The setting of whether what was collected stays on the phone once it is sent.
+phone-keep = Behåll det som samlats in på den här telefonen
+phone-keep-on = Behåll på telefonen
+phone-keep-off = Ta bort när det har skickats

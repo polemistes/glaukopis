@@ -21,7 +21,7 @@ figures-choose-picture = En bild
 # What the files that can be chosen there are called.
 figures-picture-files = Bilder
 
-## The store of pictures, as the text reads it.
+## The images of the library, as the text reads them.
 
 figures-picture-not-taken = Bilden kunde inte läggas till
 figures-picture-not-kept = Det som sades om bilden kunde inte sparas
@@ -151,3 +151,11 @@ figures-kind-svg = SVG, en ritning
 figures-versions = Versioner
 # The size of a version, after its name in the menu.
 figures-version-size = { $width } × { $height }
+
+# A picture's number: as the document says, or said of it (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+figures-number = Nummer
+figures-number-usual = { $numbered ->
+    [yes] Som dokumentet säger: numrerad
+   *[no] Som dokumentet säger: inte numrerad
+}
+figures-number-not = Inte numrerad

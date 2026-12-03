@@ -22,3 +22,16 @@ core-pictures-smaller = mindre
 core-pictures-without-details = utan uppgifter
 core-pictures-not-editable = en ritning har inga pixlar att redigera
 core-pictures-nothing-changed = inget ändrades
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+# Put before the ending of a half's name: "plate (left).jpg", "plate (right).jpg".
+core-pictures-left = vänster
+core-pictures-right = höger
+core-pictures-split-too-narrow = bilden är för smal för att delas
+
+# Many images at once: their folds looked for, and the images split (stage 5 of the same plan).
+core-pictures-batch-stopped = Arbetet med bilderna avbröts.
+core-pictures-batch-time = Arbetet med bilderna tog längre tid än det får, och stoppades. En bild kan vara skadad, eller gjord på ett sätt som inte kan läsas.
+core-pictures-batch-memory = Arbetet med bilderna tog mer minne än det får, och stoppades. En bild kan vara skadad, eller gjord på ett sätt som inte kan läsas.
+core-pictures-batch-failed = Arbetet med bilderna kunde inte utföras: { $message }
+core-pictures-batch-not-started = Arbetet med bilderna kunde inte utföras, eftersom ingen process kunde startas för att utföra det: { $message }

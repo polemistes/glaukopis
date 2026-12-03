@@ -5,7 +5,6 @@
 
 ## Layouts of the writer's own, kept from the changes of a document.
 
-
 ## Words that stand in several parts.
 
 format-size = Storlek
@@ -35,6 +34,11 @@ format-stands-right = Till höger
 ## The page.
 
 format-page-custom = En annan storlek
+# Sizes of a page shaped as a screen, as a presentation has them.
+format-page-screen-16-9 = Skärm 16:9
+format-page-screen-4-3 = Skärm 4:3
+# Every element begins a page; one with nothing under it stands on the page of the element it is under.
+format-page-each-element = Varje element på en ny sida
 format-page-width = Bredd
 format-page-height = Höjd
 format-margins = Marginaler
@@ -42,6 +46,43 @@ format-margin-top = Övre
 format-margin-bottom = Nedre
 format-margin-left = Vänster
 format-margin-right = Höger
+# The arrangement of a page (record 0153): how it is divided into frames. Never "layout" or "template".
+format-arrangement = Sidindelning
+format-arrangement-text = Bara texten
+format-arrangement-two-columns = Två spalter
+format-arrangement-three-columns = Tre spalter
+format-arrangement-heading-over-one = Rubrik över en
+format-arrangement-heading-over-two = Rubrik över två
+format-arrangement-heading-over-three = Rubrik över tre
+format-arrangement-heading-over-six = Rubrik över sex
+format-arrangement-picture-beside-words = En bild bredvid ord
+format-arrangement-whole-page = En bild över hela sidan
+format-arrangement-no-heading = Ingen ram rymmer rubriken: namnen skrivs inte ut på de här sidorna.
+# The name of an arrangement of one's own.
+format-arrangement-name = Namn
+format-arrangement-gap = Avstånd mellan ramarna
+# What the kinds of document other than the PDF do with frames.
+format-arrangement-elsewhere = Bara PDF-filen håller en sida inom det utrymme den har. Word, Writer och LaTeX sätter ramarna sida vid sida och låter dem löpa vidare, webbsidan som ett rutnät; e-boken och Markdown sätter en sak efter en annan.
+# A frame of an arrangement, pressed in the drawing of the page.
+format-frame-split-across = Dela tvärs
+format-frame-split-down = Dela på längden
+format-frame-join = Slå ihop
+format-frame-holds = Rymmer
+format-frame-heading = Rubriken
+format-frame-heading-and-next = Rubriken och nästa sak
+format-frame-next = Nästa sak
+format-frame-item = Något ur sidhuvudet
+format-frame-item-which = Vilket
+format-frame-too-much = Mer än vad som ryms
+format-frame-runs-on = Fortsätter på nästa sida
+format-frame-not-shown = Visas inte
+format-frame-smaller = Görs mindre för att passa
+format-frame-stands = Var det står
+format-frame-top = Överst
+format-frame-middle = I mitten
+format-frame-foot = Nederst
+# Of frames side by side: the text runs from one into the next, as columns.
+format-frame-runs-across = Texten löper från den ena till nästa
 format-lengths-hint = Längder skrivs med sin enhet: 2.5cm, 1in, 25mm, 12pt.
 ## Numbers belong to what they number (ADR 0041): the lines one numbers
 ## are shown as the layout says where they do not say otherwise; the lines
@@ -56,6 +97,8 @@ format-line-numbers = Numrera raderna
 ## Type and spacing, and paragraphs.
 
 format-typeface = Typsnitt
+format-colour = Färg
+format-colour-automatic = Automatisk
 format-hyphenate = Avstava ord vid radslut
 format-indent-first = Också efter en rubrik
 format-space-between = Mellanrum mellan stycken
@@ -80,6 +123,8 @@ format-level-centred = centrerad
 format-level-right = höger
 format-level-run-in = löper in i texten
 format-level-indent = Indragen som ett stycke
+# Whether the names of the elements of a level are printed as headings; an element can say otherwise of its own.
+format-level-printed = Namnen skrivs ut
 format-level-begins-text = I texten
 format-level-begins-page = På en ny sida
 format-level-begins-right-page = På en högersida
@@ -95,6 +140,7 @@ format-level-numbering-roman-lower = i, ii, iii
 format-level-counted = Räkning
 format-level-counted-under = Under nivån ovanför
 format-level-counted-through = Genom hela dokumentet
+# How a level is counted, said among its look.
 format-level-counted-through-said = räknad genom hela dokumentet
 # How a level is numbered, said among its look: "numbered I, II, III".
 format-level-numbered-as = numrerad { $style }
@@ -142,6 +188,7 @@ format-kind-resolved-failed = Hur det kommer att stå kunde inte räknas ut: { $
 format-as-the-base = Som grunden
 # "As the base", with what the base comes to: "As the base (Yes)", "As the base (11 pt)".
 format-as-the-base-is = Som grunden ({ $value })
+format-as-the-text-is = Som texten ({ $value })
 # In an empty field for a size, in the place of its number.
 format-as-the-base-blank = som grunden
 format-yes = Ja
@@ -289,6 +336,7 @@ format-margin-separator = Mellan det som står
 format-margin-text-placeholder = Dina ord
 format-item-page-number = Sidnummer
 format-item-title = Titel
+format-item-subtitle = Undertitel
 format-item-author = Författare
 format-item-chapter = Kapitel
 format-item-date = Datum
@@ -308,7 +356,9 @@ format-level-begins-paragraph = Inleder stycket
 format-level-placement = Placering
 format-title-include = Ta med
 format-title-formatting = Utformning
-format-title-anonymize = Anonymisera framsidan
+format-title-printed = Titeln skrivs ut
+format-title-anonymize = Anonymisera titelsidan
+format-part-own-page = På en egen sida
 format-table-inside = Inne i tabellen
 
 ## Fewer words, stage 4: the two lengths of paragraphs, and the warning of long quotations.
@@ -332,3 +382,7 @@ format-indent-step = Indragssteg
 # The distance of the numbers and the annotations from the text (docs/plans/the-distance-of-numbers-and-annotations.md).
 format-verse-numbers-gap = Numrens avstånd från texten
 format-verse-annotations-gap = Anmärkningarnas avstånd från texten
+
+# A picture numbered only where Look says so (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+format-figures-numbered = Numrera bilder, som ”Figur 1”
+format-tables-numbered = Numrera tabeller, som ”Tabell 1”

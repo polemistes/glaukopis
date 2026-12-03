@@ -47,9 +47,6 @@ editor-side-right = Höger
 # Over a number in the margin of the text, which opens a field for it when pressed.
 editor-line-number-press = Den här radens nummer: tryck för att ändra det
 
-## Numbers belong to what they number (ADR 0041): the Numbers menu offers
-## the three, each saying what it numbers.
-
 ## The bracket at the left of paragraphs of one kind standing together (a
 ## run), named by the kind; its menu says what is said of them.
 # After the name of the kind, where the lines of the run are numbered: "Verse · numbered".
@@ -160,6 +157,8 @@ editor-cite-here = Hänvisa till ett verk här
 editor-note = Not
 editor-note-selection = Gör det markerade till en not
 editor-insert = Infoga
+editor-spelling-checked = Stavning · kontrolleras medan du skriver
+editor-spelling-unchecked = Stavning · kontrolleras inte
 editor-equation = Ekvation
 editor-table = Tabell…
 editor-table-file = Tabell från en fil…
@@ -251,6 +250,8 @@ editor-note-placeholder = Notens text
 editor-words-kind = Slag av ord
 editor-words-kind-now = Slag av ord: { $kind }
 editor-marks = Märkning
+# The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
+editor-more = Mer
 editor-marks-shown = Osynliga tecken
 editor-breaks = Brytningar och mellanrum
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.
@@ -301,3 +302,6 @@ editor-highlight-grey = Grå
 editor-highlight-other = En annan…
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = Överstrykningsfärg
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
+editor-language-document-title = Dokumentets språk

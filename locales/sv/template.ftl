@@ -16,9 +16,6 @@ template-group-journal = Tidskrifter
 template-group-publisher = Förlag
 template-group-style-guide = Stilguider
 
-## Where a kind of element stands in the document.
-
-
 ## The parts of a document the application makes itself.
 
 template-generated-half-title = Smutstitel
@@ -43,9 +40,9 @@ template-target-markdown = Markdown
 template-target-html = Webbsida
 template-target-epub = E-bok
 
-## The template editor.
+## Saving and deleting a document type of the writer's own.
 
-# The name a template of one's own is first given, made from that of the template it is made from.
+# The name a document type of one's own is first given, made from that of the type it is made from.
 template-name-changed = { $name }, ändrad
 template-saved = ”{ $name }” är sparad bland dina egna dokumenttyper
 template-save-failed = Dokumenttypen kunde inte sparas.
@@ -55,21 +52,6 @@ template-delete-title = Radera dokumenttypen ”{ $name }”?
 template-delete-message = Element som använder den kommer att använda den dokumenttyp den gjordes av i stället.
 template-delete-confirm = Radera dokumenttypen
 
-## The parts of the editor, as they are chosen at the left.
-
-
-## About the template.
-
-
-## The layout and the reference style it brings.
-
-
-## The contents: the order of the document.
-
-
-## The kinds in hand.
-
-
 ## The requirements.
 
 template-requirement-words = Ord i texten
@@ -78,10 +60,7 @@ template-requirement-keywords = Nyckelord
 # Beside a number of 0, in the place of its unit.
 template-no-limit = ingen gräns
 
-## The files the template makes.
-
-
-## The names of the kinds of text that come with Glaukopis, as the chooser of what you are writing
+## The names of the document types that come with Glaukopis, as the chooser of what you are writing
 ## and the button over the preview give them; journals, publishers and style guides keep their own.
 
 template-called-plain = Vanligt dokument
@@ -100,11 +79,13 @@ template-called-screenplay = Filmmanus
 template-called-letter = Brev
 template-called-blog-post = Blogginlägg
 template-called-news-article = Nyhetsartikel
+template-called-presentation = Presentation
 
 ## Fewer words, stage 3: the requirement of anonymity, in Look and in the editor of a document type.
 
 template-requirement-anonymity = Anonymt
 
-## Stage 4 of the settings, the zoom and the keys of the kinds: the kinds Ctrl+Alt and a digit gives.
+## What is said in words of a document type that comes with Glaukopis, over
+## what it brings: only where its name does not say what it is.
 
 template-described-plain = Allmän text.

@@ -10,6 +10,15 @@ project-open-failed = Projektet kunde inte öppnas
 project-open-failed-detail = Projektet kunde inte öppnas.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = Det här projektet skrevs av en senare version av Glaukopis. Uppdatera Glaukopis för att öppna det.
+# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
+project-shaped = { $count ->
+    [one] Ett projekt som gjordes av en tidigare version uppdaterades. Så som det var finns det bland sina tidigare versioner.
+   *[other] { $count } projekt som gjordes av en tidigare version uppdaterades. Så som de var finns de bland sina tidigare versioner.
+}
+project-shaped-failed = { $count ->
+    [one] Ett projekt som gjordes av en tidigare version kunde inte uppdateras. Det prövas igen vid nästa start.
+   *[other] { $count } projekt som gjordes av en tidigare version kunde inte uppdateras. De prövas igen vid nästa start.
+}
 project-back = Tillbaka till projekten
 project-fetching = Hämtar projektet
 project-fetching-offline = Servern kan inte nås. Projektet hämtas när det går.
@@ -21,6 +30,7 @@ project-redo = Gör om
 project-view-this = Den här kartans vy
 project-diagram = Diagram
 project-text = Text
+project-surface = Yta
 project-one-at-a-time = En i taget
 project-side-by-side = Delad vy
 # The menu of the Split view button: what the second side shows.
@@ -90,6 +100,9 @@ project-open-beside = Öppna bredvid
 project-open-beside-hint = Två kartor sida vid sida, för att flytta element mellan dem
 # The count is of those found in the element in view, and under it.
 project-found-hint = { $count } att gå igenom och göra till källhänvisningar
+# Where an element came from: its sources and what is known of it, from its menu (record 0142).
+project-from = Varifrån det kom…
+project-from-title = Varifrån ”{ $name }” kom
 project-copied-to = Kopierat till ”{ $name }”
 project-moved-to = Flyttat till ”{ $name }”
 project-other-projects = Andra projekt
@@ -101,9 +114,19 @@ project-send-no-element = Elementet finns inte längre i det projektet.
 project-write-text = Skriv dess text
 project-associate = Associera med…
 project-leave-out = Utelämna ur dokumentet
+# Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
+project-printed = Namnet som rubrik
+project-printed-usual = Som dokumentet säger
+project-printed-yes = Skrivs ut
+project-printed-no = Skrivs inte ut
+# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
+project-arrangement = Sidindelning
+project-arrangement-usual = Som dokumentet säger
 # Copying or moving elements to the project itself, to one of its trees, or to another project.
 project-copy-to = Kopiera till
 project-cut = Klipp ut
+project-join = Slå ihop
+project-joined = { $count } element slogs ihop
 project-cut-not-removed = Det som klipptes ut klistrades in, men kunde inte tas bort från projektet det kom från
 project-copy = Kopiera
 # Pasting what was copied under the element the menu is of.
@@ -200,6 +223,7 @@ project-nothing-said = Inget sägs om den än
 project-no-pictures = Inga bilder än
 project-no-pictures-hint = Bilderna i projektets figurer listas här. Varje bild i biblioteket finns under Alla.
 project-pictures-drag = Dra en bild in i en text för att göra en figur av den där, eller till ett element för att sätta den i slutet av dess text.
+# The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
     [one] { $count } i det här projektet finns inte på den här datorn.
    *[other] { $count } i det här projektet finns inte på den här datorn.
@@ -316,6 +340,7 @@ project-show-file-named = Visa ”{ $name }”
 # Over the document pane while the side that has the focus shows a file: the document is that of the other side.
 project-document-of-other = Den andra sidans dokument
 
+# One place for files (ADR 0070): what the list of all the images says where there are none.
 project-library-no-images = Biblioteket har inga bilder
 project-library-no-images-hint = Lägg till bilder från filer, eller släpp dem på en text.
 

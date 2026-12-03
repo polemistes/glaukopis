@@ -58,11 +58,14 @@ preview-works-missing = { $count ->
 preview-works-missing-where = varken i ditt bibliotek eller i projektet. De är märkta i texten.
 # Over what Pandoc and Typst said while they made the document.
 preview-remarks-warnings = Sagt medan dokumentet gjordes
+# Over the elements of which a frame of an arrangement was given more than it has room for; each is pressed to go to it.
+preview-remarks-too-much = Mer än vad som ryms i en ram
+preview-too-much-unnamed = Ett element utan namn
 
 ## The export: the kinds of file a document is made as.
 
 preview-export = Exportera
-preview-export-kind = Slag av fil
+preview-export-kind = Filtyp
 preview-export-pdf-about = Som förhandsvisningen visar det
 preview-export-pdflatex = PDF, satt av LaTeX
 preview-export-pdflatex-about = Samma dokument i LaTeX typsättning. Det tar lite längre tid.
@@ -106,7 +109,7 @@ preview-what-note = Not
 preview-what-bibliography = Litteraturförteckning
 preview-what-figure = Figur
 preview-what-table = Tabell
-preview-what-front = Framsida
+preview-what-front = Titelsida
 # What the chip does, as it is told to those who cannot see it; what the line is: Quotation, Heading 1.
 preview-what-open = Hur ”{ $what }” ser ut…
 # The switch at the foot of the preview, while the chips are not shown and while they are.

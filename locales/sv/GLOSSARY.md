@@ -445,9 +445,10 @@ program som hämtas in (*Importera anteckningar…*).
   anteckning är en snutt. Anteckning är anteckningen på en referens i
   biblioteket (*Dina anteckningar*), och en not vid sidans fot heter *not*
   som förut; de blandas inte ihop med en snutt.
-- **box** — låda (lådan, lådor): snuttarna ligger i lådor, som papper i
-  lådor på ett skrivbord. Aldrig *ruta*, som är hur ett element ritas i
-  diagrammet. **Unsorted** — Osorterat (den första lådan).
+- **box** — sägs inte längre (sedan 0.3.1): engelskan säger *folder*, och
+  svenskan *mapp* (mappen, mappar): snuttarna ligger i mappar, som projekten i
+  listan. Förut *låda*. Aldrig *ruta*, som är hur ett element ritas i
+  diagrammet. **Unsorted** — Osorterat (den första mappen).
 - **stack** — **bunt** (bunten, buntar, buntarna): snuttar i ordning, med
   buntar i sig, som går in i en karta som element. *Bunta ihop* gör en
   (*Stack*, kommandot), *Ta isär* löser upp den (*Take apart*), *Fäll
@@ -550,6 +551,58 @@ program som hämtas in (*Importera anteckningar…*).
   *Radbrytning* (*Line break*).
 - **what another app shared** (core-notebook-shared-…) — gement, eftersom de
   står efter andra ord: *ingenting delades*, *{ $name } kunde inte läsas*.
+
+## Filerna, ytan, sidindelningen och det nya i 0.3.1 (2026-12-03)
+
+- **type** (för en fil, en snutt, en referens) — typ (typen, typer): *Filtyp*,
+  *Alla typer*, *Efter typ*, *Den här typen av fil*, *Typ* som filter bland
+  referenserna, filerna och snuttarna. Aldrig *slag*, som bara är ett
+  elements, ett styckes och ett ords (*kind*). *Document type* heter som
+  förut dokumenttyp.
+- **File details** — Filuppgifter (förut *Om filen*); **File size** —
+  Filstorlek; **Resolution** (en bilds pixlar) — Upplösning; **Description**
+  (vad en bild visar, i ord) — Beskrivning.
+- **sort by …** — *Efter författare*, *Efter år*, *Efter titel*, *Efter datum
+  tillagt*, *Efter datum ändrat*; riktningen *A till Ö*, *Ö till A*, *Nyast
+  först*, *Äldst först*, *Störst först*, *Minst först*.
+- **the files of Snippets** — *Filer i Snuttar*, med valen *Visas*,
+  *Utelämnas*, *Bara de här*; Snuttar *har* en fil, som ligger kvar överst
+  bland filerna tills ingen snutt har den.
+- **proposal** — förslag (förslaget, förslag): det en fils referens hittas
+  som, och som skribenten tar eller lämnar (*Förslag*, *Hitta dess
+  referens…*, *Kopplad till …*).
+- **made smaller** (en PDF vars bilder görs mindre täta) — *Gör mindre…*,
+  *Gör ”…” mindre*, *Gjordes mindre*; **Unclutter file** — *Rensa upp
+  filen…*: en kopia av en PDF utan det som väljs (*En kopia av ”…” utan…*).
+- **frame** — ram (ramen, ramar, ramarna): en sida delad i ramar, där var och
+  en tar en del av det sidan rymmer; **arrangement** (av en sida) —
+  sidindelning (*Sidindelning* i Utseende, *Sidindelning* i elementets
+  meny). Aldrig *mall* eller *layout*. *Split across* = Dela tvärs, *Split
+  down* = Dela på längden, *Join* = Slå ihop, *Holds* = Rymmer.
+- **title page** — titelsida (titelsidan), inte framsida (som sägs om
+  omslaget): *Anonymisera titelsidan*, *Titelsida* bland delarna.
+- **surface** — yta (ytan), som förut; **card** — kort; **the pile** (det som
+  inte har någon plats på ytan) — högen, men gränssnittet säger bara *Inte
+  placerade*; **Spread out** — Sprid ut (*Sprid ut på ytan*); **Remove from
+  surface** — Ta bort från ytan (snutten raderas inte); **Take out of the
+  stack** — Ta ut ur bunten; **On the surface** — På ytan.
+- **fold** (i en bild av två sidor) — veck (vecket, vecken): *Osäker på var
+  vecket är*, *Letar efter vecken i …*; **split** — dela (*Dela sidorna…*,
+  *Vänstra sidan först*, *Högra sidan först*, *Skär bort*); **straighten** —
+  räta upp (*Räta upp varje sida*).
+- **a part of the screen** (core-cut) — en del av skärmen, som klipps ut och
+  blir en snutt; *Cut from the screen* = Utklippt från skärmen.
+- **Glaukopis snippets** (appen som samlar) — *Glaukopis snuttar*;
+  **Collected** (platsen med det som samlats) — Insamlat, verbet *samla in*;
+  **Not sent** — Inte skickat; **Keep what was collected** — Behåll det som
+  samlats in.
+- **typesetting in a window of its own** — *I ett eget fönster*,
+  *Sätt tillbaka i fönstret*; fönstrets titel *Ombrytning · …*.
+- **where things came from** — varifrån saker kom (*Ta med varifrån saker
+  kom*), vad en källa och det som är känt om den säger; **Copied** (att ett
+  element kopierats från ett annat projekt) — Kopierad.
+- **earlier versions** (av ett projekt som en nyare version uppdaterat vid
+  första starten) — tidigare versioner, som i historiken.
 
 ## Namn som inte översätts
 
