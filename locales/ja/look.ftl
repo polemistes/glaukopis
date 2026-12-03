@@ -11,6 +11,8 @@ look-scope = この変更の適用範囲
 look-scope-document = 文書全体：{ $name }
 # 文書の下の一つの要素だけ。その名前で。
 look-scope-only = { $name }のみ
+look-pointed-whole = 文書全体で
+look-pointed-only = 「{ $name }」とその下で
 
 # Under a setting the document sets otherwise than its type.
 look-changed-here = この文書で変更
@@ -22,6 +24,8 @@ look-reset = リセット
 look-search = 設定を検索：フォント、余白、ページ番号…
 look-search-nothing = この語を含む設定はありません。
 look-sections = 見た目の各部
+# At the foot of Look: every part, also those of what the document does not have (record 0140).
+look-show-everything = すべて表示
 
 look-section-page = ページ
 look-section-type = 文字
@@ -48,6 +52,7 @@ look-at-bibliography = 参考文献
 look-parts-add = 追加
 # Under the parts the type suggests: a menu of the other kinds there are.
 look-parts-another = 別の部分…
+look-parts-look = 見た目
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = 「{ $name }」から外す
 # 文書に一つだけ置く種類の、二つ目の要素に。
@@ -105,6 +110,8 @@ look-type-name = 文書種別の名前
 look-editing = 文書種別「{ $name }」を編集中
 look-done = 完了
 look-section-document-type = 文書種別
+# Takes what another document type comes to into the document, as its own changes.
+look-as-in = 見た目を他の文書種別に合わせる…
 # Over the list of what the document sets otherwise than its type.
 look-changed-list = この文書で変更
 

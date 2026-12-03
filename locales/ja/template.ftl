@@ -84,6 +84,7 @@ template-called-screenplay = 脚本
 template-called-letter = 手紙
 template-called-blog-post = ブログ記事
 template-called-news-article = ニュース記事
+template-called-presentation = プレゼンテーション
 
 ## 言葉を減らす、第3段階：匿名の要件。見た目と文書種別のエディターで。
 

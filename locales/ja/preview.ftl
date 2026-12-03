@@ -53,6 +53,9 @@ preview-works-missing = { $count ->
 preview-works-missing-where = ライブラリにもプロジェクトにも見つかりませんでした。テキストに印を付けてあります。
 # Pandoc と Typst が文書の作成中に出したメッセージの上に。
 preview-remarks-warnings = 文書の作成中のメッセージ
+# Over the elements of which a frame of an arrangement was given more than it has room for; each is pressed to go to it.
+preview-remarks-too-much = フレームに収まらない分があります
+preview-too-much-unnamed = 名前のない要素
 
 ## 書き出し：文書を作成できるファイルの種類。
 
@@ -100,7 +103,7 @@ preview-what-note = 注
 preview-what-bibliography = 参考文献
 preview-what-figure = 図
 preview-what-table = 表
-preview-what-front = 最初のページ
+preview-what-front = タイトルページ
 # ラベルが何をするか。画面を見られない人に伝えるときの言い方。what はその行が何であるか：引用文、見出し1。
 preview-what-open = 「{ $what }」の見た目…
 # プレビューの下端のスイッチ。ラベルを表示していないときと、表示しているとき。

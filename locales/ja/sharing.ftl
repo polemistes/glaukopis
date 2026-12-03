@@ -30,6 +30,14 @@ sharing-later = このプロジェクトには、より新しいバージョン�
 # The title of the dialog that says sharing-later.
 sharing-later-title = より新しいバージョンで書き込まれました
 sharing-your-name-seen = ほかの人に表示される名前です。
+# Whether the sources of the elements, what is known of them and what the pictures say of themselves go to the others (record 0148).
+sharing-whence = 出どころを含める
+sharing-whence-on-title = 出どころを含めますか？
+sharing-whence-on = 各要素の出どころと、それについてわかっていることが、ほかの人に表示されます。
+sharing-whence-on-confirm = 含める
+sharing-whence-off-title = 出どころを除外しますか？
+sharing-whence-off = プロジェクトから取り除かれ、このコンピューターに保管されます。すでにほかの人が受け取ったものは取り戻されません。
+sharing-whence-off-confirm = 除外
 
 ## 招待
 

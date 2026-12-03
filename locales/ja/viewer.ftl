@@ -12,7 +12,7 @@ viewer-zoom-percent = { $percent }%
 viewer-not-drawn = このページを描けませんでした：{ $why }
 viewer-not-found = ファイルはもうライブラリにありません。
 viewer-locked = ファイルはパスワードを求めるため、表示できません。
-viewer-not-shown = この種類のファイルはここでは表示できません。別のプログラムで開いてください。
+viewer-not-shown = この種別のファイルはここでは表示できません。別のプログラムで開いてください。
 viewer-loading = ファイルを開いています…
 # 画像のズームの一つ。全体が見えるように合わせる。どんなに小さくなっても。
 viewer-fit-image = 画像全体を表示
@@ -39,6 +39,8 @@ viewer-edit-percent = { $percent }%
 viewer-edit-as-it-was = 元の値に戻す
 viewer-edit-start-again = 最初からやり直す
 viewer-edit-keep = 新しいファイルとして保存
+# Where the image edited is the image of a snippet, which the edited image takes the place of.
+viewer-edit-keep-in-place = 保存
 # 切り抜きの大きさと、全体の大きさ：「1600 × 1200のうち800 × 600に切り抜く」。
 viewer-edit-cut-to = { $fullWidth } × { $fullHeight }のうち{ $width } × { $height }に切り抜く
 viewer-edit-leave-title = 保存せずに終了しますか？
@@ -104,3 +106,27 @@ viewer-to-notebook = スニペットへ
 viewer-mark-part = ページの一部を選ぶ
 # The menu at the button, where the file belongs to more than one reference.
 viewer-to-notebook-which = どの文献ですか？
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+viewer-edit-split = 分割
+viewer-edit-split-line = 画像を分割する線
+viewer-edit-split-order = ページの順序
+viewer-edit-split-left-first = 左のページが先
+viewer-edit-split-right-first = 右のページが先
+viewer-edit-cut-away = 切り落とし
+viewer-edit-cut-none = なし
+viewer-edit-cut-little = 少し
+viewer-edit-cut-more = 多め
+viewer-edit-keep-split = 2つのファイルとして保存
+# Where the image split is the image of a snippet, which the two take the place of.
+viewer-edit-keep-split-in-place = 2つのスニペットとして保存
+viewer-edit-split-kept = 画像を2つのファイルに分割しました
+
+# Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+viewer-edit-straighten = 傾きを補正
+viewer-edit-angle = { $degrees }°
+viewer-edit-straighten-find = 検出
+viewer-edit-no-lines = テキストの行が見つかりませんでした
+
+# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+viewer-edit-keep-all = スタックのすべてに保存

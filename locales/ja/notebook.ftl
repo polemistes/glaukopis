@@ -15,6 +15,9 @@ notebook-empty = スニペットはまだありません
 notebook-unreadable = スニペットを読み込めませんでした
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = スニペットは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
+# Shown in place of the snippets the first time they are opened in this version, while a round of the synchronization is waited for, so that they are made into elements from what the other computers wrote.
+notebook-waiting = ほかのコンピューターを待っています
+notebook-waiting-open = 待たずに開く
 notebook-nothing-found = スニペットが見つかりません
 notebook-empty-note = 空のスニペット
 # What a stack is called that has no name.
@@ -35,13 +38,13 @@ notebook-went-figure = 画像
 notebook-went-reference = 文献
 notebook-went-file = ファイル
 notebook-went-element = 要素
-# How a box is shown: as its surface, or as a list.
+# How a folder is shown: as its surface, or as a list.
 notebook-shown-as = 表示形式
 notebook-surface = キャンバス
 notebook-list = リスト
 notebook-close-note = スニペットを閉じる
 notebook-resize-note = スニペットの幅
-notebook-box-empty = このボックスにはスニペットがありません
+notebook-box-empty = このフォルダーにはスニペットがありません
 # What the plugin for Firefox handed over has arrived.
 notebook-arrived = スニペットに追加しました
 notebook-arrived-from = スニペットに追加しました：{ $title }
@@ -51,7 +54,7 @@ notebook-arrived-many = { $count ->
 
 ## A snippet and its text
 
-# The first box of Snippets, named so in the copy of Snippets written as Org until it is given a name.
+# The first folder of Snippets, named so in the copy of Snippets written as Org until it is given a name.
 notebook-org-first-box = 未整理
 
 # A file a snippet holds, as it stands in the snippet: opened by two presses.
@@ -99,6 +102,11 @@ notebook-source-passages = ここから取り込んだもの
 notebook-source-changed = 取り込んだ後に変更されています。もとの内容：
 notebook-source-bring-back = 復元
 notebook-source-own-words = 自分の言葉にする
+# A source that is an element of another project, which this was copied from (record 0142).
+notebook-source-element-line = { $project }内の{ $name }
+notebook-source-element-project = プロジェクト
+notebook-source-element = 要素
+notebook-source-copied = コピーした日
 
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
 notebook-from = 出典
@@ -115,6 +123,10 @@ notebook-about-device = デバイス
 notebook-about-writer = 集めた人
 # Of a thing shared on a phone: the app it came from.
 notebook-about-app = アプリ
+# Of a part of the screen cut: a window that showed in it, the one in front first, each a line.
+notebook-about-window = ウィンドウ
+# The title of such a window, and the program it is a window of, in brackets.
+notebook-about-window-of = { $title }（{ $program }）
 notebook-about-camera = カメラ
 # Of an image: its width and height in pixels.
 notebook-about-pixels = サイズ
@@ -131,17 +143,18 @@ notebook-way-page = Firefoxのページ
 notebook-way-window = スニペットのウィンドウ
 notebook-way-shared = 電話で共有
 notebook-way-camera = 電話のカメラ
+notebook-way-screen = 画面から切り取り
 notebook-way-read = ファイルで読み取り
 notebook-way-import = インポート
 
-## Boxes and tags
+## Folders and tags (the folders are the boxes of the code: record 0159)
 
 notebook-all-notes = すべてのスニペット
-notebook-boxes = ボックス
-# The first box, where everything lands, until it is given a name.
+notebook-boxes = フォルダー
+# The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = 未整理
-notebook-box-new = 新しいボックス
-notebook-box-name = ボックスの名前
+notebook-box-new = 新しいフォルダー
+notebook-box-name = フォルダーの名前
 notebook-box-receives = 外部からのスニペットはここに入る
 notebook-box-delete-title = 「{ $name }」を削除しますか？
 notebook-box-delete-message = { $count ->
@@ -162,6 +175,8 @@ notebook-tags-off = タグに関係なくすべて表示
 # The field under the name of a snippet, where a tag is added.
 notebook-tag-add = タグを追加
 notebook-tag-take-away = 「{ $tag }」を外す
+# The button beside a tag in the filter, which opens its menu.
+notebook-tag-menu = 「{ $tag }」のその他の操作
 notebook-tags-offered = タグ
 notebook-join = 結合
 notebook-joined = { $count }件のスニペットを結合しました
@@ -175,6 +190,7 @@ notebook-surface-new-note-here = ここに新しいスニペット
 # The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
 notebook-make-stack = スタックにまとめる
 notebook-take-apart = スタックを解除
+notebook-take-out = スタックから取り出す
 notebook-stack-fold = 折りたたむ
 notebook-stack-unfold = 展開する
 notebook-stack-menu = メニュー
@@ -195,17 +211,21 @@ notebook-stack-empty = このスタックには何もありません
 
 ## Finding, and starting texts
 
-# How the list of snippets is sorted, in a menu at a button beside the filters.
+# How the list of snippets is sorted, in a menu at a button beside the filters: what it is sorted by, then which way.
 notebook-sort = 並べ替え
-notebook-sort-made = 新しい順
+notebook-sort-made = 集めた日順
 notebook-sort-name = 名前順
+notebook-sort-newest = 新しい順
+notebook-sort-oldest = 古い順
+notebook-sort-a-z = 昇順
+notebook-sort-z-a = 降順
 
 # The filters of the list, in a window at a button beside the field that finds.
 notebook-filters = 絞り込み
 notebook-filters-on = { $count ->
    *[other] 絞り込み（{ $count }）
 }
-notebook-filter-kind = 種類
+notebook-filter-kind = 種別
 notebook-filter-kind-all = すべて
 notebook-filter-text = テキスト
 notebook-filter-image = 画像
@@ -260,7 +280,8 @@ notebook-pdf-failed-pages = { $count ->
    *[other] { $count }ページの語を読み取れませんでした。
 }
 notebook-pdf-left-out = { $count ->
-   *[other] { $count }枚の画像をページにできませんでした。
+    [1] 1件のスニペットをページにできませんでした。
+   *[other] { $count }件のスニペットをページにできませんでした。
 }
 notebook-pdf-failed = { $name }のPDFを作成できませんでした
 
@@ -348,6 +369,7 @@ notebook-pane-picture-not-moved = { $name }をライブラリのファイルに�
 notebook-pane-file-not-into-text = ファイルはテキストに入れられません
 notebook-pane-not-into-text = スニペットをテキストに入れられませんでした
 notebook-pane-not-into-map = スニペットをマップに入れられませんでした
+notebook-into-snippets-failed = 要素をスニペットに入れられませんでした
 
 ## The window of a snippet of its own (record 0109)
 
@@ -384,3 +406,121 @@ notebook-about-doi = DOI
 notebook-about-back = 語句のアドレス
 # Of an image taken from a page in Firefox: the image's own address.
 notebook-about-image = 画像のアドレス
+
+## The pages of a PDF made a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of a PDF; a dialog follows.
+notebook-pages-to-snippets = ページをスニペットに…
+notebook-pages-title = 「{ $name }」のページをスニペットに
+# Under the title of the dialog.
+notebook-pages-beside = スタックを作り、ページごとにスニペットを1つ入れます。
+notebook-pages-range = ページ
+notebook-pages-counting = ページを数えています…
+# The choice of every page of the PDF, with how many it has.
+notebook-pages-all = { $count ->
+    [1] すべて（1ページ）
+   *[other] すべて（{ $count }ページ）
+}
+# Before the first page of a range, and before the last: from 4 to 9.
+notebook-pages-from = ページ
+notebook-pages-to = ～
+notebook-pages-resolution = 解像度（dpi）
+# Under the resolution.
+notebook-pages-scans = スキャンのページは、その画像のまま保たれます。
+notebook-pages-go = スタックを作る
+# In the line at the foot of the window, while the pictures are made.
+notebook-pages-working = 「{ $name }」のページを画像にしています…
+notebook-pages-progress = 「{ $name }」のページを画像にしています：{ $count }ページ中{ $done }ページ目
+# What a snippet made of a page is called where the PDF gives the page no number in print.
+notebook-page-named = { $number }ページ
+# The message when the stack is made.
+notebook-pages-made = { $count ->
+    [1] 1ページのスタックを作りました
+   *[other] { $count }ページのスタックを作りました
+}
+notebook-pages-left-out = { $count ->
+    [1] 1ページを描けませんでした。
+   *[other] { $count }ページを描けませんでした。
+}
+notebook-pages-failed = 「{ $name }」のページをスタックにできませんでした
+
+## The image of a snippet edited (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 3)
+
+# In the menu of an image snippet and above its image: opens the image in the editor of images.
+notebook-edit-image = 編集
+# The message when the edited image has taken the place of the snippet's image, with Undo.
+notebook-image-edited = 画像を編集しました
+
+# An image snippet split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+notebook-image-split = 画像を二つに分割しました
+
+# The images of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 5).
+# In the menu of a stack and of image snippets selected.
+notebook-split-pages = ページを分割…
+notebook-split-pages-title = 「{ $name }」のページを分割
+notebook-split-pages-title-selected = 選択した画像のページを分割
+# What the pages are of, where the images were selected and are in no one stack.
+notebook-split-selected = 選択した画像
+# How many of the images are to be split: "312 of 320 to be split".
+notebook-split-pages-to-split = { $count }枚中{ $split }枚を分割
+# The button that goes to the next image whose fold was not sure.
+notebook-split-pages-unsure = { $count ->
+    [1] 不確かなもの1枚
+   *[other] 不確かなもの{ $count }枚
+}
+notebook-split-pages-not-sure = 折り目の位置が不確かです
+notebook-split-pages-alike = すべて同じ位置
+notebook-split-pages-order = ページの順序
+notebook-split-pages-left-first = 左のページが先
+notebook-split-pages-right-first = 右のページが先
+notebook-split-pages-cut-away = 切り落とし
+notebook-split-pages-cut-none = なし
+notebook-split-pages-cut-little = 少し
+notebook-split-pages-cut-more = 多め
+notebook-split-pages-go = 分割
+# The mark in the corner of an image: pressed, it is to be split.
+notebook-split-pages-mark = この画像を分割
+notebook-split-pages-large = 大きく表示
+notebook-split-pages-back = すべての画像に戻る
+notebook-split-pages-previous = 前の画像
+notebook-split-pages-next = 次の画像
+notebook-split-pages-images = 画像
+# The line at the foot of the window while the folds are looked for, and while the images are split.
+notebook-split-looking = 「{ $name }」の折り目を探しています：画像{ $count }枚中{ $done }枚目
+notebook-split-working = 「{ $name }」のページを分割しています：画像{ $count }枚中{ $done }枚目
+notebook-split-failed = 「{ $name }」のページを分割できませんでした
+# What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
+notebook-split-pages-stack-named = { $name }（ページ）
+notebook-split-pages-stack = ページ
+notebook-split-made = { $count ->
+    [1] 1ページのスタックを作りました
+   *[other] { $count }ページのスタックを作りました
+}
+notebook-split-left-whole = { $count ->
+    [1] 1枚の画像は分割できず、そのままスタックに入っています。
+   *[other] { $count }枚の画像は分割できず、そのままスタックに入っています。
+}
+
+# Straightening each page of a stack split together (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
+notebook-split-pages-straighten = 各ページの傾きを補正
+
+# One edit to all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
+# The line at the foot of the window while the images are edited.
+notebook-edit-all-working = 「{ $name }」の画像を編集しています：画像{ $count }枚中{ $done }枚目
+notebook-edit-all-failed = 「{ $name }」の画像を編集できませんでした
+notebook-edit-all-done = { $count ->
+    [1] 1枚の画像を編集しました
+   *[other] { $count }枚の画像を編集しました
+}
+notebook-edit-all-left = { $count ->
+    [1] 1枚の画像は編集できず、そのままです。
+   *[other] { $count }枚の画像は編集できず、そのままです。
+}
+# In the menu of what is chosen on the surface of Snippets: it lies there no more, and is kept where it was.
+notebook-remove-from-surface = キャンバスから外す
+# In the middle of the surface of Snippets where nothing lies on it.
+notebook-surface-empty = ここに、一覧からスニペットとスタックをドラッグしてください。
+# A stack shown at the right of the page, as a stack, as text or as a diagram.
+notebook-stack-as-stack = スタック
+notebook-stack-as-text = テキスト
+notebook-stack-as-diagram = ダイアグラム

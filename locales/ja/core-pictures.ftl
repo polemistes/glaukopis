@@ -21,3 +21,16 @@ core-pictures-smaller = 縮小
 core-pictures-without-details = 情報削除済み
 core-pictures-not-editable = 描画（SVG）にはピクセルがないため、編集できません
 core-pictures-nothing-changed = 何も変更されていません
+
+# An image split in two (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 4).
+# Put before the ending of a half's name: "plate (left).jpg", "plate (right).jpg".
+core-pictures-left = 左
+core-pictures-right = 右
+core-pictures-split-too-narrow = 画像の幅が狭すぎて、分割できません
+
+# Many images at once: their folds looked for, and the images split (stage 5 of the same plan).
+core-pictures-batch-stopped = 画像の処理を中止しました。
+core-pictures-batch-time = 画像の処理が許される時間を超えたため、中止しました。画像が壊れているか、読み取れない作り方をされているのかもしれません。
+core-pictures-batch-memory = 画像の処理が許されるメモリを超えたため、中止しました。画像が壊れているか、読み取れない作り方をされているのかもしれません。
+core-pictures-batch-failed = 画像の処理ができませんでした：{ $message }
+core-pictures-batch-not-started = 画像の処理ができませんでした。そのためのプロセスを開始できませんでした：{ $message }

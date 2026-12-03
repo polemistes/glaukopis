@@ -155,6 +155,8 @@ editor-cite-here = ここで作品を引用
 editor-note = 注
 editor-note-selection = 選択範囲を注にする
 editor-insert = 挿入
+editor-spelling-checked = スペルチェック · 入力しながらチェック
+editor-spelling-unchecked = スペルチェック · チェックしない
 editor-equation = 別行立ての数式
 editor-table = 表…
 editor-table-file = ファイルから表…
@@ -245,6 +247,8 @@ editor-note-placeholder = 注の本文
 editor-words-kind = 語句の種類
 editor-words-kind-now = 語句の種類：{ $kind }
 editor-marks = 文字飾り
+# The button of the row of tools over a phone's keyboard that holds, as submenus, the menus the row has no room for: Words kind, Marks, Highlight colour, Insert.
+editor-more = その他
 editor-marks-shown = 編集記号
 editor-breaks = 改行と空白
 # The heading over the two choices of what the Enter key makes in a text: a break between paragraphs, or a break of the line within the paragraph.
@@ -295,3 +299,7 @@ editor-highlight-grey = グレー
 editor-highlight-other = その他の色…
 # The button in the bar of a text that opens that menu of colours.
 editor-highlight-colour = ハイライトの色
+
+## The menu of spelling in the row of writing tools (record 0170), and the dialog of the document's language.
+
+editor-language-document-title = 文書の言語

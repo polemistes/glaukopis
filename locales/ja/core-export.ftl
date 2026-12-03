@@ -3,6 +3,9 @@
 
 ## 文書を作成する。
 
+# A frame of an arrangement was given more than it has room for; the name is the element's.
+core-export-too-much = フレームに収まらない分があります：{ $name }
+core-export-too-much-unnamed = 名前のない要素
 core-export-picture-missing = 画像「{ $name }」はこのコンピューターにないため、文書から除かれます。
 # 画像庫にあって、文書を作成する場所に置けなかった画像：$error は最初のものが置けなかった理由。
 core-export-files-not-placed = { $count ->
@@ -36,6 +39,8 @@ core-export-formula-unknown = { $command }は不明です。
 core-export-formula-unexpected = この位置に{ $what }は置けません。
 core-export-formula-unreadable = 数式を読み取れませんでした。
 core-export-formula-too-long = 数式が長すぎます。
+# In what is said of a document that was made: a formula that could not be read. The formula is as it was written, cut where it is long; the problem is one of the sentences above.
+core-export-formula-as-written = 「{ $formula }」は、書かれたとおりに組まれます。{ $problem }
 
 ## 引用スタイル。
 
@@ -61,6 +66,7 @@ core-export-not-a-length = 「{ $length }」は長さではありません
 core-export-template-bad-id = 「{ $id }」は文書種別のIDにできません
 core-export-template-needs-name = 文書種別には名前が必要です。
 core-export-template-own-only = 削除できるのは独自の文書種別だけです。
+core-export-template-bad-look = 文書種別「{ $id }」の見た目を読み取れませんでした：{ $message }
 core-export-the-template = 文書種別「{ $id }」
 core-export-output-not-yet = 文書種別の出力「{ $id }」はまだ作成できません。作成できるのは文書だけです。
 core-export-output-unknown = 文書種別に出力「{ $id }」はありません。

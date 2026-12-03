@@ -18,3 +18,5 @@ chooser-start-nothing = なし
 chooser-create = 作成
 # On a document type of the writer's own in use: edits it in Look.
 chooser-edit = 編集
+# Beside Edit on the plain document: takes away what the writer changed of it.
+chooser-reset = リセット

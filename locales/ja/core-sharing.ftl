@@ -43,7 +43,7 @@ core-sharing-project-full = ファイルを置く余地がありません。こ�
 ## devices, which it keeps together as what it calls a home.
 
 core-sharing-no-home = サーバーには、これらのデバイスが同期するものがもうありません。
-# The texts of a project, the notebook or the library use something this version does not know.
+# The texts of a project, the snippets or the library use something this version does not know.
 core-sharing-later = ほかのデバイスで、より新しいバージョンのGlaukopisによって書き込まれたものがあります。同期するには、このデバイスのGlaukopisを更新してください。
 core-sharing-home-not-admitted = サーバーはこのデバイスをもう受け付けません。同期するデバイスから外された可能性があります。
 core-sharing-home-full = サーバーが同期できる書き手の数は、設定された上限までです。
@@ -65,6 +65,7 @@ core-sharing-home-files-full = ファイルを置く余地がありません。�
 core-sharing-picture-too-large = { $host }はこれほど大きな画像を受け付けません。
 core-sharing-picture-larger = ある画像が{ $host }で受け付ける大きさ（{ $most }MBまで）を超えているため、ほかの人に届きません。
 core-sharing-picture-not-sent = 画像を送れませんでした：{ $error }。
+core-sharing-picture-says = 作成された場所、時期、機器の情報を含む画像は送られませんでした：{ $name }。
 core-sharing-picture-not-fetched = 画像を取得できませんでした：{ $error }。
 # サーバーが渡した画像の中身が、その名前の示すものと違う：途中で、またはサーバーが保存している場所で壊れた。
 core-sharing-picture-not-as-listed = { $host }から受け取った画像が、一覧にあったものと違います。途中で、または保存されている場所で壊れました。

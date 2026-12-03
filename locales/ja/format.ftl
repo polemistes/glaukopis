@@ -35,6 +35,11 @@ format-stands-right = 右
 ## ページ。
 
 format-page-custom = その他のサイズ
+# Sizes of a page shaped as a screen, as a presentation has them.
+format-page-screen-16-9 = 画面16:9
+format-page-screen-4-3 = 画面4:3
+# Every element begins a page; one with nothing under it stands on the page of the element it is under.
+format-page-each-element = 要素ごとに新しいページ
 format-page-width = 幅
 format-page-height = 高さ
 format-margins = 余白
@@ -42,6 +47,43 @@ format-margin-top = 上
 format-margin-bottom = 下
 format-margin-left = 左
 format-margin-right = 右
+# The arrangement of a page (record 0153): how it is divided into frames. Never "layout" or "template".
+format-arrangement = 区割り
+format-arrangement-text = 本文のみ
+format-arrangement-two-columns = 2段組
+format-arrangement-three-columns = 3段組
+format-arrangement-heading-over-one = 見出しの下に1フレーム
+format-arrangement-heading-over-two = 見出しの下に2フレーム
+format-arrangement-heading-over-three = 見出しの下に3フレーム
+format-arrangement-heading-over-six = 見出しの下に6フレーム
+format-arrangement-picture-beside-words = テキストの隣に画像
+format-arrangement-whole-page = ページ全面に画像
+format-arrangement-no-heading = 見出しを入れるフレームがありません：これらのページには名前が印刷されません。
+# The name of an arrangement of one's own.
+format-arrangement-name = 名前
+format-arrangement-gap = フレームの間隔
+# What the kinds of document other than the PDF do with frames.
+format-arrangement-elsewhere = ページを、そのもつ広さに収めるのはPDFだけです。Word、Writer、LaTeXはフレームを横に並べ、はみ出すぶんは続けて流します。Webページはグリッドになります。電子書籍とMarkdownは、ひとつずつ順に並べます。
+# A frame of an arrangement, pressed in the drawing of the page.
+format-frame-split-across = 左右に分割
+format-frame-split-down = 上下に分割
+format-frame-join = 結合
+format-frame-holds = 入れるもの
+format-frame-heading = 見出し
+format-frame-heading-and-next = 見出しと次のもの
+format-frame-next = 次のもの
+format-frame-item = ヘッダーの項目のひとつ
+format-frame-item-which = どれ
+format-frame-too-much = 収まらない分
+format-frame-runs-on = 次のページに続く
+format-frame-not-shown = 表示しない
+format-frame-smaller = 収まるように小さくする
+format-frame-stands = 置く位置
+format-frame-top = 上
+format-frame-middle = 中央
+format-frame-foot = 下
+# Of frames side by side: the text runs from one into the next, as columns.
+format-frame-runs-across = テキストが次のフレームへ流れる
 format-lengths-hint = 長さは単位を付けて書きます：2.5cm、1in、25mm、12pt。
 ## 番号は、それが番号を振るものに属する（ADR 0041）：番号を振った行は、
 ## その行が別に指定しない限りレイアウトのとおりに表示される。ページの行は
@@ -56,6 +98,8 @@ format-line-numbers = 行番号を振る
 ## 文字と行間、段落。
 
 format-typeface = フォント
+format-colour = 色
+format-colour-automatic = 自動
 format-hyphenate = 行末で語を分割する
 format-indent-first = 見出しの直後も
 format-space-between = 段落の間隔
@@ -80,6 +124,8 @@ format-level-centred = 中央
 format-level-right = 右
 format-level-run-in = 本文に続ける
 format-level-indent = 段落と同じく字下げ
+# Whether the names of the elements of a level are printed as headings; an element can say otherwise of its own.
+format-level-printed = 名前を印刷
 format-level-begins-text = 本文中
 format-level-begins-page = 新しいページから
 format-level-begins-right-page = 右ページから
@@ -142,6 +188,7 @@ format-kind-resolved-failed = 仕上がりを求められませんでした：{ 
 format-as-the-base = 基準と同じ
 # 「基準と同じ」に、基準が実際にどうなるかを添えたもの：「基準と同じ（はい）」「基準と同じ（11pt）」。
 format-as-the-base-is = 基準と同じ（{ $value }）
+format-as-the-text-is = 本文と同じ（{ $value }）
 # サイズの欄が空のとき、数の位置に出る。
 format-as-the-base-blank = 基準と同じ
 format-yes = はい
@@ -289,6 +336,7 @@ format-margin-separator = 項目のあいだ
 format-margin-text-placeholder = 文言を入力
 format-item-page-number = ページ番号
 format-item-title = タイトル
+format-item-subtitle = サブタイトル
 format-item-author = 著者
 format-item-chapter = 章
 format-item-date = 日付
@@ -308,7 +356,9 @@ format-level-begins-paragraph = 段落の冒頭に置く
 format-level-placement = 配置
 format-title-include = 含めるもの
 format-title-formatting = 体裁
-format-title-anonymize = 最初のページを匿名にする
+format-title-printed = タイトルを印刷
+format-title-anonymize = タイトルページを匿名にする
+format-part-own-page = 専用のページに
 format-table-inside = 表の中
 
 ## 言葉を減らす、第4段階：段落の二つの長さと、長い引用の警告。
@@ -332,3 +382,7 @@ format-indent-step = 字下げ1段の幅
 # 本文から番号と注記までの距離（docs/plans/the-distance-of-numbers-and-annotations.md）。
 format-verse-numbers-gap = 番号と本文の間隔
 format-verse-annotations-gap = 注記と本文の間隔
+
+# A picture numbered only where Look says so (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 1).
+format-figures-numbered = 「図1」のように画像に番号を振る
+format-tables-numbered = 「表1」のように表に番号を振る

@@ -46,3 +46,11 @@ spelling-settings-failed = 辞書を一覧にできませんでした
 spelling-remove-failed = 語を取り除けませんでした
 # $language は言語の名前：ドイツ語。$reason はその理由で、ログにあるとおり。
 spelling-dictionary-failed = { $language }の辞書を読み込めませんでした：{ $reason }
+
+## The menu of spelling in the row of writing tools (record 0170); Case sensitive stands in the settings too.
+
+spelling-menu = スペルチェック
+spelling-menu-check = スペルをチェック
+spelling-case = 大文字と小文字を区別
+spelling-menu-document-language = 文書の言語
+spelling-menu-selection-language = 選択範囲の言語

@@ -11,9 +11,9 @@ files-shown-of = { $count }個中{ $shown }個のファイル
 files-selected-of = { $count }個中{ $selected }個を選択
 files-selected = { $count }個のファイルを選択中
 
-## ファイルの種類。
+## ファイルの種別（種別であって種類ではない：種類は要素、段落、語句のもの）。
 
-files-kind = 種類
+files-kind = ファイルの種別
 files-kind-pdf = PDF
 files-kind-picture = 画像
 files-kind-document = 文書
@@ -41,7 +41,7 @@ files-take-in-failed = ファイルを収められませんでした
 ## 空のとき、検索、フィルター。
 
 files-empty = ファイルはまだありません
-files-empty-text = ファイルやフォルダーを追加するか、ここにドロップしてください。どの種類のファイルもライブラリ独自の保管場所に保管され、フォルダーはその中のフォルダーを保ちます。
+files-empty-text = ファイルやフォルダーを追加するか、ここにドロップしてください。どの種別のファイルもライブラリ独自の保管場所に保管され、フォルダーはその中のフォルダーを保ちます。
 files-folder-empty = このフォルダーには何もありません
 files-folder-empty-text = ここにファイルをドロップするか、別のフォルダーからドラッグしてください。
 files-search = ファイルを検索
@@ -52,20 +52,36 @@ files-nothing-found-text = 名前にも、属する文献にも、その語を�
 files-nothing-passes = ここにはフィルターに合うファイルがありません。
 files-filters = フィルター
 files-filters-on = フィルター：{ $count }個がオン
-files-filter-kind = 種類
-files-filter-all = すべての種類
+files-filter-kind = 種別
+files-filter-all = すべての種別
 files-filter-pdf = PDF
 files-filter-picture = 画像
 files-filter-document = 文書
 files-filter-other = その他のファイル
 files-filter-unassigned = 未割り当てのみ
 files-filter-search-all = すべてのフォルダーで検索
+# The files Snippets holds alone, which the list shows at the top (record 0162): shown, left out, or alone.
+files-filter-snippets = スニペットのファイル
+files-filter-snippets-shown = 表示
+files-filter-snippets-out = 除外
+files-filter-snippets-only = これらだけ
+# A row of a type over the folders, with no file of it.
+files-type-empty = この種別のファイルはありません
 files-filter-clear = フィルターをクリア
 files-sort = 並べ替え
 files-sort-name = 名前順
 files-sort-reference = 文献順
 files-sort-added = 追加日順
 files-sort-size = サイズ順
+# Which way the files are sorted, in the menu of Sort under what they are sorted by: the words fit what that is.
+files-sort-a-z = 昇順
+files-sort-z-a = 降順
+files-sort-newest = 新しい順
+files-sort-oldest = 古い順
+files-sort-largest = 大きい順
+files-sort-smallest = 小さい順
+files-sort-pdfs-first = PDFが先
+files-sort-others-first = その他のファイルが先
 
 ## ファイルの一覧。
 
@@ -127,8 +143,8 @@ files-assign-title = 「{ $name }」を文献に割り当てる
 files-assign-failed = ファイルを割り当てられませんでした
 files-unassign = 「{ $name }」から外す
 files-unassign-failed = ファイルを文献から外せませんでした
-files-about = ファイルについて
-files-size = サイズ
+files-about = ファイルの詳細
+files-size = ファイルサイズ
 files-pages = ページ
 # $text は下の三つのうちの一つ。
 files-pdf-pages = { $count }ページ · { $text }
@@ -167,6 +183,13 @@ files-remove-many-assigned = { $count ->
    *[other] そのうち{ $count }個は文献に属していて、それらの文献からはなくなります。ファイルはライブラリの保管場所から削除されます。
 }
 files-remove-failed = ファイルを外せませんでした
+# A file Snippets holds alone is not removed from the list: it leaves with its last snippet (record 0162).
+files-remove-held = スニペットが「{ $name }」を保持しています：どのスニペットも保持しなくなると外れます
+files-remove-held-also = スニペットも保持しているため、どのスニペットも保持しなくなるまで、ファイルの最上位にそのまま残ります。
+files-remove-held-passed = { $count ->
+    [1] そのうち1個はスニペットだけが保持していて、どのスニペットも保持しなくなるまで残ります。
+   *[other] そのうち{ $count }個はスニペットだけが保持していて、どのスニペットも保持しなくなるまで残ります。
+}
 # ファイルを外すとフォルダーが空になるところで、問いの中で言う。前から空だったフォルダーは数えない。
 files-remove-folders-left = これにより、{ $count }個のフォルダーが空になります。
 files-remove-with-folders = 外して、空のフォルダーも削除
@@ -313,6 +336,25 @@ files-export-all = すべてのファイルを書き出す…
 files-show = プロジェクトのタブに追加…
 files-open-elsewhere = 別のプログラムで開く
 
+## The pane of a file in order (record 0161).
+
+# Shows a PDF or an image on the side of the details.
+files-view-file = ファイルを表示
+files-back-to-details = 詳細に戻る
+files-rename = 名前を変更
+# The tooltip of the file's name at the head of its pane.
+files-rename-hint = 2回押すか、F2キーで名前を変更
+# Where a program was chosen for files of the type: "Open in GIMP".
+files-open-in = { $program }で開く
+files-open-with = プログラムを指定して開く…
+# The title of the window in which the program is chosen as a file.
+files-open-with-title = 「{ $name }」を開くプログラム
+# What the window offers to choose, on macOS.
+files-open-with-programs = アプリケーション
+# Where a program was chosen for the type: another, or the one the system has.
+files-open-with-other = 別のプログラム…
+files-open-with-system = システムのプログラム
+
 # 一か所にまとめたファイル：画像はライブラリのファイル（ADR 0070）。
 files-add-images = 画像を追加…
 # 図にするために画像を収めた後。$name はその最初のもの。
@@ -329,16 +371,16 @@ files-size-small = 小
 files-size-medium = 中
 files-size-large = 大
 files-include-subfolders = サブフォルダーも含める
-files-sort-kind = 種類順
+files-sort-kind = 種別順
 # 文献に属さないファイルがどこで使われているか：図として。
 files-column-used = 使用先
 files-used-figure = { $project }の図
 files-used-figures = { $count }件のプロジェクトの図
 files-used-nowhere = まだ使われていません
-files-pixels-label = ピクセル
+files-pixels-label = 解像度
 files-pixels = { $width } × { $height }
-files-alt = 内容を言葉で
-files-preview-none = この種類のファイルにはプレビューがありません
+files-alt = 説明
+files-preview-none = この種別のファイルにはプレビューがありません
 # コピーの元になったファイルの名前の前に。図にするため、編集して、または縮小して作ったコピー。名前はリンク。
 files-made-from = 作成元
 # プロジェクトで図になっているファイルを外そうとするときに言う。
@@ -358,3 +400,306 @@ files-name-by-references = それぞれの文献に基づいて名前を付け�
 files-named = { $count }個のファイルに、文献に基づく名前を付けました
 files-named-kept = 文献のない{ $count }個は名前をそのままにしました
 files-named-none = 名前はすでに文献に基づいていました
+
+## A file of the store taken out of Glaukopis from wherever it is seen (2026-11-26).
+
+# On the clipboard as a file, which a file manager or another program pastes; a picture as a picture too.
+files-copy = コピー
+files-copy-chosen = この{ $count }個をコピー
+# Of image snippets selected, their pictures.
+files-copy-images = { $count ->
+    [1] 画像をコピー
+   *[other] { $count }枚の画像をコピー
+}
+files-copied = { $count ->
+    [1] コピーしました
+   *[other] { $count }個のファイルをコピーしました
+}
+files-copy-failed = ファイルをコピーできませんでした
+
+## A PDF made smaller by its images (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 2).
+
+# In the menu of a PDF; a dialog follows.
+files-make-smaller = 小さくする…
+files-smaller-title = 「{ $name }」を小さくする
+# Under the title of the dialog.
+files-smaller-beside = 新しいファイルをその隣に作ります。
+files-smaller-resolution = 解像度（dpi）
+# Of the resolution and of the colour: the images as they are.
+files-smaller-as-it-is = そのまま
+# How good the JPEG of each image is made.
+files-smaller-quality = 品質
+files-smaller-high = 高
+files-smaller-medium = 中
+files-smaller-low = 低
+files-smaller-colour = 色
+files-smaller-grey = グレースケール
+files-smaller-black-white = 白黒
+# What it will come to, found on a few of its images: the size now, and the size after.
+files-smaller-about = { $before } → 約{ $after }
+files-smaller-trying = 試しています…
+files-smaller-no-images = 画像がありません。
+files-smaller-none = 小さくなるものはありません。
+files-smaller-go = 小さくする
+# In the line at the foot of the window, while it is made.
+files-smaller-working = 「{ $name }」を小さくしています…
+files-smaller-progress = 「{ $name }」を小さくしています：画像{ $count }枚中{ $done }枚目
+# The message when it is made: the size before, and the size after.
+files-smaller-made = 小さくしました：{ $before } → { $after }
+files-smaller-left = { $count ->
+    [1] 1枚の画像はそのままにしました
+   *[other] { $count }枚の画像はそのままにしました
+}
+files-smaller-nothing = 「{ $name }」には、小さくできるものがありませんでした
+files-smaller-failed = 「{ $name }」を小さくできませんでした
+
+## The reference of one file, and the services searched by title (record 0156).
+
+files-find = 文献を探す…
+files-find-title = 「{ $name }」の文献
+files-find-finding = 文献を探しています…
+files-find-read = ファイルから読み取ったもの
+files-find-read-title = タイトル
+files-find-read-people = 著者等
+files-find-read-year = 年
+files-find-read-number = 番号
+files-find-read-nothing = 何も読み取れませんでした。
+files-find-proposals = 提案
+files-find-words = 検索する語
+files-find-search = 検索
+files-find-stop = 中止
+files-find-this = これ
+files-find-other = 別の文献…
+files-find-new = 新しい文献
+files-find-given = { $reference }に割り当てました
+files-find-failed = 文献を見つけられませんでした
+files-find-give-failed = ファイルを文献に割り当てられませんでした
+files-proposed-searched = 新しい文献 · { $source }から、タイトルで
+files-proposed-words = 新しい文献 · { $source }から、検索した語で
+files-proposed-sent = 検索した語：{ $words }
+files-going-search-titles = 番号が見つからないものはタイトルで検索
+files-going-searching = タイトルで検索しています…
+## A copy of a PDF without what is chosen (record 0157; stage 2 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
+
+# In the menu of a PDF, beside Make smaller… (Unclutter file, record 0169); a window follows that lists what the file holds besides its pages.
+files-unclutter = ファイルを整理…
+# The same, for several PDFs at once.
+files-unclutter-many = ファイルを整理…
+files-without-title = 「{ $name }」から次を除いたコピー
+# Under the title of the window.
+files-without-beside = 新しいファイルをその隣に作ります。
+files-without-reading = 読み取っています…
+files-without-nothing = 取り除けるものは含まれていません。
+# The kinds of things a PDF holds besides its pages, each with a box.
+files-without-kind-comments = コメントと注釈
+files-without-kind-repeated = ページに繰り返される画像
+files-without-kind-links = リンク
+files-without-kind-bookmarks = ブックマーク
+files-without-kind-attached = 添付ファイル
+files-without-kind-forms = フォーム
+files-without-kind-scripts = スクリプト
+files-without-kind-thumbnails = サムネイル
+files-without-kind-about = ファイル自身の情報
+files-without-kind-programs = プログラムが自分用に残したもの
+files-without-kind-unseen = スキャンの下の語
+# How many of each kind there are.
+files-without-count-comments = { $count ->
+    [1] 1件のコメント
+   *[other] { $count }件のコメント
+}
+files-without-count-links = { $count ->
+    [1] 1個のリンク
+   *[other] { $count }個のリンク
+}
+files-without-count-bookmarks = { $count ->
+    [1] 1個のブックマーク
+   *[other] { $count }個のブックマーク
+}
+files-without-count-attached = { $count ->
+    [1] 1個のファイル
+   *[other] { $count }個のファイル
+}
+files-without-count-forms = { $count ->
+    [1] 1個のフィールド
+   *[other] { $count }個のフィールド
+}
+files-without-count-scripts = { $count ->
+    [1] 1個のスクリプト
+   *[other] { $count }個のスクリプト
+}
+files-without-count-thumbnails = { $count ->
+    [1] 1ページに
+   *[other] { $count }ページに
+}
+files-without-count-programs = { $count ->
+    [1] 1か所に
+   *[other] { $count }か所に
+}
+files-without-count-unseen = { $count ->
+    [1] 1ページに
+   *[other] { $count }ページに
+}
+# Of a picture repeated: on how many pages it is drawn.
+files-without-on-pages = { $count ->
+    [1] 1ページに
+   *[other] { $count }ページに
+}
+# What stands for a picture repeated: its size in pixels.
+files-without-picture-alt = { $width } × { $height }の画像
+files-without-signed = PDFは署名されていますが、コピーは署名されません。
+files-without-filled = 入力した内容は、フォームといっしょになくなります。
+# What the copy comes to: the size now, and the size after.
+files-without-comes-to = { $before } → 約{ $after }
+files-without-go = コピーを作る
+# In the line at the foot of the window, while it is made.
+files-without-working = 「{ $name }」のコピーを作っています…
+files-without-progress = 「{ $name }」のコピーを作っています：{ $count }ページ中{ $done }ページ目
+# The message when it is made: the size before, and the size after.
+files-without-made = コピーを作りました：{ $before } → { $after }
+files-without-failed = 「{ $name }」のコピーを作れませんでした
+
+## Many PDFs made smaller or copied together (record 0158; stage 4 of docs/plans/the-reference-of-a-file-what-a-pdf-holds-and-its-size.md).
+
+# Under the title of both windows for many.
+files-many-beside = それぞれの新しいファイルは、元のPDFの隣に作られます。元のファイルは削除されません。
+files-many-stop = 中止
+# Said where the estimates or the reading were stopped before the end.
+files-many-stopped = { $count }個中{ $done }個で中止しました
+# A fold of the list: the files that could not be read.
+files-many-failed = { $count ->
+    [1] 1個のファイルを読み取れませんでした
+   *[other] { $count }個のファイルを読み取れませんでした
+}
+# After Undo: the files made of many removed again.
+files-many-undone = { $count ->
+    [1] 作成したファイルを削除しました
+   *[other] 作成した{ $count }個のファイルを削除しました
+}
+files-many-undo-failed = 作成したファイルを削除できませんでした
+files-smaller-many-title = { $count }個のPDFを小さくする
+# While what each comes to is found, one file after another.
+files-smaller-many-trying = { $count }個中{ $done }個を試しています：{ $name }
+# What one file comes to: its size now, and about what it will be.
+files-smaller-many-row = { $before } → 約{ $after }
+files-smaller-many-no-images = 画像なし
+files-smaller-many-not-tried = 未試行
+# A fold of the list: the files that would be less than a tenth smaller.
+files-smaller-many-little = { $count ->
+    [1] 効果の小さいファイルが1個
+   *[other] 効果の小さいファイルが{ $count }個
+}
+# Under the list: the files ticked, what they are together, and about what they come to.
+files-smaller-many-sum = { $count ->
+    [1] 1個のファイル、{ $before } → 約{ $after }
+   *[other] { $count }個のファイル、{ $before } → 約{ $after }
+}
+files-smaller-many-go = 小さくする（{ $count }）
+files-smaller-many-unread = ファイルがどれだけ小さくなるか調べられませんでした
+# In the line at the foot of the window, while they are made.
+files-smaller-many-working = { $count }個のPDFを小さくしています…
+files-smaller-many-progress = { $count }個中{ $done }個を小さくしています：{ $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-smaller-many-made = { $count ->
+    [1] 1個のファイルを小さくしました：{ $before } → { $after }
+   *[other] { $count }個のファイルを小さくしました：{ $before } → { $after }
+}
+files-smaller-many-left = { $count ->
+    [1] 1個は小さくならなかったため、新しいファイルは作りませんでした
+   *[other] { $count }個は小さくならなかったため、新しいファイルは作りませんでした
+}
+files-smaller-many-not-made = { $count ->
+    [1] 1個は小さくできませんでした
+   *[other] { $count }個は小さくできませんでした
+}
+files-smaller-many-nothing = 小さくできるものはありませんでした
+files-smaller-many-failed = ファイルを小さくできませんでした
+files-without-many-title = { $count }個のPDFから次を除いたコピー
+# While what each file holds is read, one file after another.
+files-without-many-reading = { $count }個中{ $done }個を読み取っています：{ $name }
+# After how many of a kind there are, over many files: in how many files.
+files-without-in-files = { $count ->
+    [1] 1個のファイルに
+   *[other] { $count }個のファイルに
+}
+# Under the pictures repeated, where more files have them than are shown.
+files-without-many-more = { $count ->
+    [1] ほか1個のファイル
+   *[other] ほか{ $count }個のファイル
+}
+files-without-many-signed = { $count ->
+    [1] 1個のファイルは署名されていますが、そのコピーは署名されません。
+   *[other] { $count }個のファイルは署名されていますが、それらのコピーは署名されません。
+}
+files-without-many-filled = { $count ->
+    [1] 1個のファイルで、入力した内容はフォームといっしょになくなります。
+   *[other] { $count }個のファイルで、入力した内容はフォームといっしょになくなります。
+}
+# What the copies come to: how many files hold something chosen, their sizes now, and about what they will be.
+files-without-many-comes-to = { $count ->
+    [1] 1個のファイル、{ $before } → 約{ $after }
+   *[other] { $count }個のファイル、{ $before } → 約{ $after }
+}
+files-without-many-go = コピーを作る（{ $count }）
+files-without-many-unread = ファイルの内容を読み取れませんでした
+# In the line at the foot of the window, while they are made.
+files-without-many-working = { $count }個のコピーを作っています…
+files-without-many-progress = { $count }個中{ $done }個のコピーを作っています：{ $name }
+# The message when they are made: how many, and their sizes together before and after.
+files-without-many-made = { $count ->
+    [1] 1個のコピーを作りました：{ $before } → { $after }
+   *[other] { $count }個のコピーを作りました：{ $before } → { $after }
+}
+files-without-many-not-made = { $count ->
+    [1] 1個のコピーを作れませんでした
+   *[other] { $count }個のコピーを作れませんでした
+}
+files-without-many-nothing = 作れたコピーはありません
+files-without-many-failed = コピーを作れませんでした
+
+# The columns of the list of files (record 0168): the headings, the menu that chooses them, and the sort by folder.
+files-column-folder = フォルダー
+files-column-name = ファイル名
+files-column-size = サイズ
+files-column-reference = 文献
+files-column-added = 追加日
+files-column-kind = 種別
+files-columns = 列
+files-sort-folder = フォルダー順
+
+
+# Unclutter file (record 0169): a kind unfolded lists what it holds, thing by thing, and a thing on a page shows the page.
+files-thing-show = 含まれるものを表示
+files-thing-hide = 含まれるものを隠す
+files-thing-show-page = ページ上の位置を表示
+files-thing-page = { $page }ページ
+files-thing-more = { $count ->
+    [1] ほか1個
+   *[other] ほか{ $count }個
+}
+files-thing-none = 読み取れるものはありませんでした。
+files-thing-untitled = 名前なし
+files-thing-empty = 何も書かれていません
+# The kinds of comments and markings.
+files-thing-note = 付箋
+files-thing-highlight = ハイライト
+files-thing-underline = 下線
+files-thing-struckOut = 取り消し線
+files-thing-text = ページ上のテキスト
+files-thing-line = 線
+files-thing-shape = 図形
+files-thing-drawing = 手書き
+files-thing-stamp = スタンプ
+files-thing-marking = 注釈
+# Where a link leads.
+files-thing-to-page = { $page }ページへ
+files-thing-to-named = ファイル内の「{ $name }」へ
+files-thing-to-file = ファイル「{ $name }」へ
+files-thing-to-nowhere = 行き先がわかりません
+# Where a script runs.
+files-thing-runs-opening = ファイルを開いたとき
+files-thing-runs-name = 名前「{ $name }」で
+files-thing-runs-field = フィールド「{ $name }」で
+files-thing-runs-page = { $page }ページを開いたとき、または閉じたとき
+files-thing-runs-marking = { $page }ページの注釈で
+files-thing-runs-document = ファイルを閉じたとき、保存したとき、印刷したとき
+files-thing-runs-other = ファイルのほかの場所で

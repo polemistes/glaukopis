@@ -51,6 +51,7 @@ review-element-removed = 要素の削除
 review-element-moved = 要素の移動
 review-element-heading = 見出しとして印刷するようになった
 review-element-no-heading = 見出しとして印刷しなくなった
+review-element-printed-usual = 名前を文書のとおりに印刷するようになった
 review-element-excluded = 文書から除外
 review-element-included = 文書に戻した
 review-element-other = 要素の変更

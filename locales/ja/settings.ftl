@@ -82,7 +82,7 @@ settings-chat-read-off = オフ
 ## プログラム：PandocとTypst
 
 settings-programs = プログラム
-settings-pandoc-need = プレビューとすべての書き出しに必要です。
+settings-pandoc-need = 引用と数式、およびPDF以外のすべての書き出しに必要です。
 settings-looking = 探しています…
 # need はそのプログラムが何に必要か：settings-pandoc-need。
 settings-program-missing = 見つかりません。{ $need }システムのパッケージマネージャーでインストールするか、下で場所を指定してください。
@@ -151,7 +151,7 @@ settings-data-failed = フォルダーを変更できませんでした
 
 # Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
 settings-snippets = スニペット
-settings-snippets-receives = 外部からのスニペットを入れるボックス
+settings-snippets-receives = 外部からのスニペットの入れ先
 settings-snippets-prefix = 名前の先頭
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-snippets-images = 切り取った画像の保存形式

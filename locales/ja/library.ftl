@@ -88,6 +88,8 @@ library-reason-file = 同じファイル
 library-reason-name = 名前が似ている
 library-reason-first-page = 1ページ目が一致
 library-reason-folder = 似た名前のフォルダーにある
+library-reason-searched = サービスからタイトルで
+library-reason-words = 検索した語から
 # 理由がいくつかあるとき：最後より前のもの（コンマで区切られる）と、最後のもの。
 library-reasons = { $others }、{ $last }
 
@@ -195,11 +197,16 @@ library-search = ライブラリを検索
 library-search-in = { $name }を検索
 library-search-clear = 検索をクリア
 library-sort = 並べ替え
-library-sort-author = 著者
-library-sort-year = 年
-library-sort-title = タイトル
-library-sort-added = 追加日
-library-sort-modified = 変更日
+library-sort-author = 著者順
+library-sort-year = 年順
+library-sort-title = タイトル順
+library-sort-added = 追加日順
+library-sort-modified = 変更日順
+# Which way the references are sorted, under what they are sorted by: the words fit what that is.
+library-sort-a-z = 昇順
+library-sort-z-a = 降順
+library-sort-newest = 新しい順
+library-sort-oldest = 古い順
 
 ## 検索の隣の絞り込み：出版物の種類、出版社、出版年。
 
@@ -207,7 +214,7 @@ library-filters = 絞り込み
 library-filters-on = { $count ->
    *[other] 絞り込み（{ $count }）
 }
-library-filter-kind = 種類
+library-filter-kind = 種別
 library-filter-publisher = 出版社
 library-filter-publisher-hint = 名前の一部
 library-filter-any-publisher = すべての出版社

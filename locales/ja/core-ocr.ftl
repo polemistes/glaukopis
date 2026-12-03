@@ -60,5 +60,5 @@ ocr-remark-fraktur = 亀の子文字で組まれた本（1900年ごろより前�
 # 同じもの。ノルウェー語またはデンマーク語を読み取ったところ：Glaukopisのサーバーにある、æ、ø、åを認識できるフラクトゥール・モデル。
 ocr-remark-fraktur-dan = 亀の子文字で組まれたノルウェー語とデンマーク語の本（1900年ごろより前には多かった）は、「フラクトゥール（亀の子文字）、ノルウェー語とデンマーク語」で読み取ります。Glaukopisのサーバーからインポートし、ほかにどの言語を選んでいても、最初に、または単独で選んでください。このモデルはæ、ø、åを認識できますが、ドイツ語のモデルはできません。
 
-# Making a PDF of images: none of them could be laid in as a page.
-ocr-book-no-pages = どの画像もページにできませんでした。
+# Making a PDF of a stack: none of its images or texts could be made a page.
+ocr-book-no-pages = ページにできたものはありませんでした。

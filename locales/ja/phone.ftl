@@ -22,12 +22,12 @@ phone-stack-count = { $count ->
 }
 # Said in the place of a stack that holds nothing.
 phone-stack-empty = このスタックには何もありません
-# In the menu of a snippet: opens the sheet of the stacks of its box, to put it in one. The title of that sheet too.
+# In the menu of a snippet: opens the sheet of the stacks of its folder, to put it in one. The title of that sheet too.
 phone-stack-put = スタックに入れる
-# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its box.
+# In the sheet of the stacks, where the snippet lies in one: takes it out, loose in its folder.
 phone-stack-take-out = スタックから出す
-# Said in the sheet of the stacks where its box has none.
-phone-stack-none = このボックスにスタックはありません
+# Said in the sheet of the stacks where its folder has none.
+phone-stack-none = このフォルダーにスタックはありません
 # Said under the heading that some files could not be taken in, of a file chosen that is no picture: a snippet is a text or a picture, and a phone has no Files to put it in. $name is the file's name.
 phone-not-a-picture = { $name }は画像ではありません。ここに追加できるのは画像だけです。
 # Said when pictures have been put beside a snippet, with Show to go to them; $count is how many.
@@ -44,6 +44,7 @@ phone-from-web = ウェブページ
 phone-from-reference = 文献
 phone-from-file = ファイル
 phone-from-words = 言葉
+phone-from-element = プロジェクト
 # Before a value in the lines under About.
 phone-about-collected = 集めた日時
 phone-about-way = 集め方
@@ -66,11 +67,11 @@ phone-way-camera = 撮影
 phone-way-read = ファイルで読み取り
 phone-way-import = インポート
 # Over the choices in the filter that narrow the snippets to a kind: text or image.
-phone-kind = 種類
+phone-kind = 種別
 phone-kind-text = テキスト
 phone-kind-image = 画像
-# In the settings, under Snippets, the name of the choice of the box that receives what comes from outside, as a snippet shared from another app does.
-phone-receives = 外部からのスニペットを入れるボックス
+# In the settings, under Snippets, the name of the choice of the folder that receives what comes from outside, as a snippet shared from another app does.
+phone-receives = 外部からのスニペットの入れ先
 # In the settings, under Snippets, the name of the field for what the names of snippets that are given none begin with.
 phone-prefix = 名前の先頭
 # Under that field, a name as one made now would be; $name is the name.
@@ -103,3 +104,29 @@ phone-photographs-longest = 長辺（ピクセル）
 phone-photographs-quality = 品質（1～100）
 # Under Smaller: that the photograph as it came is not kept beside the smaller one.
 phone-photographs-not-kept = 縮小した写真だけが保存されます。撮影したままの写真は残りません。
+
+## The app that collects (stage 6 of the plan of a general writing program).
+
+# The title of the first place: what was collected on the phone.
+phone-collected-title = 集めたもの
+phone-new-snippet = 新しいスニペット
+# Pictures or other files chosen in the system's picker, collected as one thing.
+phone-collect-files = 画像またはファイル
+phone-file-not-collected = ファイルは集められませんでした
+phone-text-not-sent = テキストは送られませんでした
+# Said under the buttons where the phone is in no home of synchronization.
+phone-collected-no-home = 設定で電話がコンピューターに参加するまで、何も送られません。
+phone-collected-kept = ここで集めたものは、コンピューターのスニペットに送られ、ここにも残ります。
+phone-collected-not-kept = ここで集めたものは、コンピューターのスニペットに送られ、送信後は電話から消えます。
+# The mark on something collected that has not yet gone to the server.
+phone-collected-unsent = 未送信
+phone-collected-none = まだ何も集めていません
+phone-collected-delete = 削除
+phone-collected-delete-title = 電話から削除しますか？
+phone-collected-delete-sent = 送信済みで、コンピューターのスニペットには残ります。
+phone-collected-delete-unsent = 送信されていないため、コンピューターには届きません。
+phone-collected-not-deleted = 削除できませんでした
+# The setting of whether what was collected stays on the phone once it is sent.
+phone-keep = 集めたものをこの電話に残す
+phone-keep-on = 電話に残す
+phone-keep-off = 送信後に削除

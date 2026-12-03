@@ -37,6 +37,13 @@ tables-right = 右
 tables-right-hint = セルの内容を右に
 tables-table-hint = 番号を振るか、幅をどうするか。表の削除
 tables-numbered = 番号を振る
+# A table's number: as the document says, or said of it (record 0140).
+tables-number = 番号
+tables-number-usual = { $numbered ->
+    [yes] 文書のとおり：番号あり
+   *[no] 文書のとおり：番号なし
+}
+tables-number-not = 番号なし
 tables-the-table = 表…
 tables-remove = 表を削除
 

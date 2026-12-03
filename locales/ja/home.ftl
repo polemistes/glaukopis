@@ -24,6 +24,9 @@ home-folder-name-placeholder = フォルダーに入れるもの
 home-folder-name-missing = フォルダーに名前を付けてください。
 home-menu-move = フォルダーに移動
 home-menu-out = フォルダーから出す
+home-folder-open-at-start = 起動時に展開
+# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
+home-spread-out = キャンバスに広げて配置
 home-folder-delete-title = フォルダー「{ $name }」を削除しますか？
 home-folder-delete-message = 中のフォルダーとプロジェクトは残り、フォルダーがあった場所へ上がります。
 home-folder-delete-confirm = フォルダーを削除
@@ -160,6 +163,10 @@ home-file-open-title = プロジェクトファイルをインポート
 home-file-filter = Glaukopisプロジェクト
 home-file-save-title = プロジェクトをファイルとして書き出す
 home-file-saved = 「{ $name }」をファイルとして書き出しました
+# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+home-whence-title = 「{ $name }」を書き出す
+home-whence = 出どころを含める
+home-whence-export = 書き出す
 home-file-save-failed = プロジェクトをファイルとして書き出せませんでした
 home-file-open-failed = プロジェクトファイルをインポートできませんでした
 home-file-opened = ファイルから「{ $name }」を作りました
@@ -263,6 +270,15 @@ home-mindmap-left-out-references = 図や部分への相互参照{ $count }件�
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = お気に入り
+home-snippets = スニペット
+# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+home-sort = 並べ替え
+home-sort-name = 名前順
+home-sort-changed = 変更日順
+home-sort-a-z = 昇順
+home-sort-z-a = 降順
+home-sort-newest = 新しい順
+home-sort-oldest = 古い順
 home-favourite-add = お気に入りに追加
 home-favourite-remove = お気に入りから外す
 

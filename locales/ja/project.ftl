@@ -10,6 +10,15 @@ project-open-failed = プロジェクトを開けませんでした
 project-open-failed-detail = プロジェクトを開けませんでした。
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
 project-later = このプロジェクトは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
+# Said once, at the start, where projects made by an earlier version of Glaukopis were brought into the shape of this one without being opened.
+project-shaped = { $count ->
+    [1] 以前のバージョンのGlaukopisで作られたプロジェクトを1件更新しました。更新前のものは、そのプロジェクトの「以前のバージョン」にあります。
+   *[other] 以前のバージョンのGlaukopisで作られたプロジェクトを{ $count }件更新しました。更新前のものは、それぞれの「以前のバージョン」にあります。
+}
+project-shaped-failed = { $count ->
+    [1] 以前のバージョンのGlaukopisで作られたプロジェクト1件を更新できませんでした。次回の起動時にもう一度試します。
+   *[other] 以前のバージョンのGlaukopisで作られたプロジェクト{ $count }件を更新できませんでした。次回の起動時にもう一度試します。
+}
 project-back = プロジェクト一覧に戻る
 project-fetching = プロジェクトを取得しています
 project-fetching-offline = サーバーに接続できません。接続でき次第、プロジェクトを取得します。
@@ -21,6 +30,7 @@ project-redo = やり直す
 project-view-this = このマップの表示
 project-diagram = ダイアグラム
 project-text = テキスト
+project-surface = キャンバス
 project-one-at-a-time = 一つだけ表示
 project-side-by-side = 分割表示
 # 「分割表示」ボタンのメニュー：もう一方の側に何を表示するか。
@@ -90,6 +100,9 @@ project-open-beside = 隣に開く
 project-open-beside-hint = 二つのマップを並べて、要素をあいだで移動する
 # 数は、表示中の要素とその下で見つかったもの。
 project-found-hint = 確認して引用にするもの{ $count }件
+# Where an element came from: its sources and what is known of it, from its menu (record 0142).
+project-from = 出どころ…
+project-from-title = 「{ $name }」の出どころ
 project-copied-to = 「{ $name }」にコピーしました
 project-moved-to = 「{ $name }」に移動しました
 project-other-projects = ほかのプロジェクト
@@ -101,9 +114,19 @@ project-send-no-element = その要素はもうそのプロジェクトにあり
 project-write-text = テキストを書く
 project-associate = 関連付ける…
 project-leave-out = 文書から除外
+# Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
+project-printed = 見出しとしての名前
+project-printed-usual = 文書のとおり
+project-printed-yes = 印刷する
+project-printed-no = 印刷しない
+# The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
+project-arrangement = 区割り
+project-arrangement-usual = 文書のとおり
 # 要素を、プロジェクト自体へ、そのツリーの一つへ、または別のプロジェクトへコピーまたは移動する。
 project-copy-to = コピー先
 project-cut = 切り取り
+project-join = 結合
+project-joined = { $count }個の要素を結合しました
 project-cut-not-removed = 切り取ったものを貼り付けましたが、元のプロジェクトから取り除けませんでした
 project-copy = コピー
 # コピーしたものを、メニューの要素の下に貼り付ける。
