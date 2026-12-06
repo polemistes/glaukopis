@@ -2210,7 +2210,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "base64 0.22.1",
  "core-foundation",
@@ -2237,7 +2237,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-core"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "base64 0.22.1",
  "calamine",
@@ -2289,7 +2289,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-phone"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "base64 0.22.1",
  "glaukopis-core",
@@ -2308,7 +2308,7 @@ dependencies = [
 
 [[package]]
 name = "glaukopis-server"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "axum",
  "clap",
