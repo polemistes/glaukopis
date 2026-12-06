@@ -263,7 +263,10 @@ which starts it where it takes `src-tauri` for the application.
    three minutes; run those of the part you changed, not all. A hang means a
    loop in the page: kill by PID only, never `pkill -f`. Never drive the
    owner's own screen or keyboard. `e2e/languages.mjs` finds English left in
-   the Norwegian interface.
+   the Norwegian interface. The harness runs WebKitGTK without the graphics
+   card, so what depends on how a real window is drawn is not seen: a script
+   that must see it asks for the card as `e2e/long-text-with-the-card.mjs`
+   does (record 0178).
 
    **Which checks, when** (the owner's word, 2026-11-05):
    - *Every change*: steps 2 and 3 (step 3 where the Rust changed), and the

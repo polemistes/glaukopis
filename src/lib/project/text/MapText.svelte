@@ -161,8 +161,16 @@
 
   const KEPT_ACTIVE = 10;
 
-  /** What the reader does in the text that ends the holding of the element it was left at. */
-  const READING = ['wheel', 'pointerdown', 'keydown', 'touchstart'] as const;
+  /**
+   * What the reader does in the text, other than scrolling it, that ends the
+   * holding of the element it was left at. Not the wheel, a touch or the
+   * pointer: WebKitGTK works out where such listeners apply from every line
+   * of text under them, and from 2.54.4 it went on doing so after they were
+   * taken away, at each redraw, which made a long text stand still for
+   * seconds at a time (record 0178). That the reader scrolls is seen from
+   * the scrolling itself.
+   */
+  const READING = ['mousedown', 'keydown'] as const;
 
   interface DropSlot {
     /** Where the elements go: under which, at which place among those under it. */
@@ -287,21 +295,31 @@
     const scrolling = scroller;
     const section = scrolling?.querySelector(`[data-section="${id}"]`);
     if (!scrolling || !section || !column) return;
+    /** Where the holding last put the text. */
+    let held = scrolling.scrollTop;
     const align = () => {
       heldUntil = performance.now() + 400;
       toTop(section);
       atTop = id;
+      held = scrolling.scrollTop;
     };
     align();
     const watch = new ResizeObserver(align);
     watch.observe(column);
     watch.observe(scrolling);
+    // The text is elsewhere than the holding put it: the reader scrolled
+    // it, by the wheel, a finger, the keys or the bar.
+    const scrolled = () => {
+      if (Math.abs(scrolling.scrollTop - held) > 1) stop();
+    };
     const stop = () => {
       watch.disconnect();
       clearTimeout(timer);
+      scrolling.removeEventListener('scroll', scrolled);
       for (const name of READING) scrolling.removeEventListener(name, stop);
     };
     const timer = setTimeout(stop, SETTLING_MS);
+    scrolling.addEventListener('scroll', scrolled, { passive: true });
     for (const name of READING) scrolling.addEventListener(name, stop, { passive: true });
   }
 
