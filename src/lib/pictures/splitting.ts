@@ -21,7 +21,7 @@ import { lyingOn } from '$lib/project/model/changing/surface';
 import type { ThingPlace } from '$lib/project/model/changing/things';
 import type { Project } from '$lib/project/model/project.svelte';
 import { placeBeside, sizeOfThing } from '$lib/surface/layout';
-import { placedBoxes } from '$lib/surface/order';
+import { placedBoxes, sizeIn } from '$lib/surface/order';
 import { thingOf, type Thing } from './elements';
 import type { About } from '$lib/project/model/sources';
 
@@ -103,7 +103,7 @@ export function replaceByHalves(
     if (width) project.yNodes.get(first)?.set('card', { width });
     const second = addHalf(project, thing, halves[1], two, { after: first });
     for (const { on, at } of lying) {
-      const of = { ...at, ...sizeOfThing(false, 0, project.node(first)?.card) };
+      const of = { ...at, ...sizeIn(project, first) };
       const taken = placedBoxes(project, on).filter((b) => b.x !== at.x || b.y !== at.y);
       project.placeOnSurface(on, {
         [second]: placeBeside(of, sizeOfThing(false, 0, null), taken),

@@ -556,13 +556,13 @@ pub fn opening(format: &DocumentFormat, p: &Particulars) -> String {
         "#let gk-on(label, p) = query(label).any(o => o.location().page() == p)
 #let gk-blank(p) = gk-on(<gk-before-right>, p - 1) and gk-on(<gk-opener>, p + 1) and not gk-on(<gk-opener>, p)"
     );
-    // A frame of an arrangement (ADR 0153): one that runs on grows with what
-    // it holds; one that does not is the room it was given, and what it holds
-    // stands at its top, in its middle or at its foot, is cut at its foot
-    // where it does not fit, or is made smaller until it fits, down to its
-    // smallest share, by halving. Where it did not fit, the element is told
-    // by a mark. Its notes stand at its foot, numbered on with the others,
-    // since it has no foot of a page of its own.
+    // A page of frames (ADR 0153 and its addendum of 2026-12-08). The core
+    // tells Typst the frames as they are split, each with what it holds
+    // (`export::arranged`), and Typst gives each its room: the page divided
+    // by the shares, a share of nought being what the part needs.
+    //
+    // The notes of a frame that does not run on stand at its foot, numbered
+    // on with the others, since it has no foot of a page of its own.
     let _ = writeln!(
         out,
         "#let gk-frame-notes = state(\"gk-frame-notes\", ())
@@ -581,42 +581,115 @@ pub fn opening(format: &DocumentFormat, p: &Particulars) -> String {
     line(length: 30%, stroke: 0.5pt)
     for (n, b) in notes {{ block(above: 0.4em, text(size: 0.8em)[#super(numbering(footnote.numbering, n)) #b]) }}
   }}
+}}"
+    );
+    // The room of each frame: how wide a part is of itself (`gk-wide`), the
+    // sizes of the parts of a split (`gk-parts`), and how high a frame is of
+    // itself at a width, nothing in it made to fit (`gk-high`).
+    let _ = writeln!(
+        out,
+        "#let gk-wide(node) = if \"body\" in node {{ measure((node.body)(none)).width }} else {{ 0pt }}
+#let gk-parts(shares, total, gap, needs) = {{
+  let own = shares.enumerate().map(((i, s)) => if s == 0 {{ needs(i) }} else {{ 0pt }})
+  let rest = calc.max(0pt, total - gap * (shares.len() - 1) - own.sum(default: 0pt))
+  let all = shares.sum(default: 0)
+  shares.enumerate().map(((i, s)) => if s == 0 {{ own.at(i) }} else {{ rest * s / all }})
 }}
-#let gk-frame(too-much, smallest, stands, element, given) = {{
-  if too-much == \"runs-on\" {{
-    block(width: 100%, given)
-  }} else {{
-    let body = {{ gk-frame-notes.update(()); given; gk-frame-foot }}
-    layout(room => {{
-      let (w, h) = (room.width, room.height)
-      let fits(s) = measure(block(width: w / s, body)).height * s <= h
-      let at = if stands == \"middle\" {{ horizon }} else if stands == \"foot\" {{ bottom }} else {{ top }}
-      if fits(1.0) {{
-        block(width: w, height: h, align(at, body))
-      }} else if too-much == \"smaller\" and fits(smallest) {{
-        let (lo, hi) = (smallest, 1.0)
-        for _ in range(8) {{
-          let mid = (lo + hi) / 2
-          if fits(mid) {{ lo = mid }} else {{ hi = mid }}
-        }}
-        block(width: w, height: h, align(at, scale(lo * 100%, origin: top + left, reflow: true, block(width: w / lo, body))))
-      }} else {{
-        [#metadata(element) <{TOO_MUCH}>]
-        block(width: w, height: h, clip: true, body)
-      }}
-    }})
+#let gk-high(node, w, gap) = {{
+  if \"body\" in node {{ measure(block(width: w, (node.body)(none))).height }}
+  else if node.split == \"down\" {{ node.parts.map(p => gk-high(p, w, gap)).sum(default: 0pt) + gap * (node.parts.len() - 1) }}
+  else {{
+    let ws = gk-parts(node.shares, w, gap, i => gk-wide(node.parts.at(i)))
+    calc.max(0pt, ..node.parts.zip(ws).map(((p, pw)) => gk-high(p, pw, gap)))
   }}
 }}"
     );
-    // A picture is never higher than the room it stands in, kept to its shape (ADR 0153).
+    // What a frame holds is written as what the room of its pictures gives
+    // (`gk-room`), so that it can be tried: its pictures are made no higher
+    // than lets all of it stand in the frame's room, down to a quarter of
+    // the room, where that can be (`gk-fitted`, which says whether it did).
     let _ = writeln!(
         out,
-        "#let gk-picture(path, ..said) = box(layout(room => {{
+        "#let gk-fitted(given, w, h) = {{
+  let tall(c) = measure(block(width: w, given(c))).height
+  let t = tall(h)
+  if t <= h {{ return (given(h), true) }}
+  let least = h / 4
+  let c = h - (t - h) - 0.1pt
+  if c >= least and tall(c) <= h {{ return (given(c), true) }}
+  if tall(least) > h {{ return (given(h), false) }}
+  let (lo, hi) = (least, calc.max(least, calc.min(c, h)))
+  for _ in range(6) {{
+    let mid = (lo + hi) / 2
+    if tall(mid) <= h {{ lo = mid }} else {{ hi = mid }}
+  }}
+  (given(lo), true)
+}}"
+    );
+    // A frame in its room (`gk-frame`). One that runs on grows with what it
+    // holds, its pictures fitted to its room first. One that does not is the
+    // room it was given: what it holds stands at its top, in its middle or
+    // at its foot, is cut at its foot where it does not fit, or is made
+    // smaller until it fits, down to its smallest share, by halving; where it
+    // did not fit, the element is told by a mark. A split is a grid of its
+    // parts (`gk-lay`); a page is the room it has, or grows where its frames
+    // run on, and a page of the whole page is a page of its own (`gk-page`).
+    let _ = writeln!(
+        out,
+        "#let gk-frame(node, w, h, grows) = {{
+  let too-much = if grows {{ \"runs-on\" }} else {{ node.too-much }}
+  let given = node.body
+  if too-much == \"runs-on\" {{
+    block(width: w, if node.pictures {{ gk-fitted(given, w, h).first() }} else {{ given(none) }})
+  }} else {{
+    let whole(c) = {{ gk-frame-notes.update(()); given(c); gk-frame-foot }}
+    let (body, fits) = if node.pictures {{ gk-fitted(whole, w, h) }} else {{ (whole(h), measure(block(width: w, whole(h))).height <= h) }}
+    let fits-at(s) = measure(block(width: w / s, body)).height * s <= h
+    let at = if node.stands == \"middle\" {{ horizon }} else if node.stands == \"foot\" {{ bottom }} else {{ top }}
+    if fits {{
+      block(width: w, height: h, align(at, body))
+    }} else if too-much == \"smaller\" and fits-at(node.smallest) {{
+      let (lo, hi) = (node.smallest, 1.0)
+      for _ in range(8) {{
+        let mid = (lo + hi) / 2
+        if fits-at(mid) {{ lo = mid }} else {{ hi = mid }}
+      }}
+      block(width: w, height: h, align(at, scale(lo * 100%, origin: top + left, reflow: true, block(width: w / lo, body))))
+    }} else {{
+      [#metadata(node.element) <{TOO_MUCH}>]
+      block(width: w, height: h, clip: true, body)
+    }}
+  }}
+}}
+#let gk-lay(node, w, h, gap, grows) = {{
+  if \"body\" in node {{ return gk-frame(node, w, h, grows) }}
+  let down = node.split == \"down\"
+  let ws = if down {{ (w,) }} else {{ gk-parts(node.shares, w, gap, i => gk-wide(node.parts.at(i))) }}
+  let hs = if down {{ gk-parts(node.shares, h, gap, i => gk-high(node.parts.at(i), w, gap)) }} else {{ (h,) }}
+  let cells = node.parts.enumerate().map(((i, p)) => gk-lay(p, if down {{ w }} else {{ ws.at(i) }}, if down {{ hs.at(i) }} else {{ h }}, gap, grows))
+  grid(columns: ws, rows: if grows {{ (auto,) * hs.len() }} else {{ hs }}, gutter: gap, ..cells)
+}}
+#let gk-page(gap, grows, whole, node) = {{
+  let all = layout(room => {{
+    let (w, h) = (room.width, room.height)
+    if grows and not whole {{ gk-lay(node, w, h, gap, true) }}
+    else {{ block(width: w, height: h, breakable: false, gk-lay(node, w, h, gap, false)) }}
+  }})
+  if whole {{ page(margin: 0pt, header: none, footer: none, all) }} else {{ all }}
+}}"
+    );
+    // A picture is never higher than the room it stands in, kept to its
+    // shape (ADR 0153): the room it is told, in a frame of a page, else the
+    // room Typst gives it.
+    let _ = writeln!(
+        out,
+        "#let gk-picture(path, cap: none, ..said) = box(layout(room => {{
+  let high = if cap == none {{ room.height }} else {{ cap }}
   let picture = image(path, ..said)
-  if room.height > 0pt and measure(picture, width: room.width).height > room.height {{
+  if high > 0pt and measure(picture, width: room.width).height > high {{
     let named = said.named()
     let _ = named.remove(\"width\", default: none)
-    image(path, ..named, height: room.height)
+    image(path, ..named, height: high)
   }} else {{ picture }}
 }}))"
     );

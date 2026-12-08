@@ -229,7 +229,7 @@ try {
   // ---- one page given another arrangement ----
   await app.elementMenu('Owls', 'Arrangement');
   await app.clickText('.menu [role="menuitem"]', 'A picture beside words');
-  check('A picture beside words is set in its frames, two thirds and one', await typstHas(/grid\(columns: \(2fr, 1fr,\)/));
+  check('A picture beside words is set in its frames, two thirds and one', await typstHas(/\(split: "across", shares: \(2, 1, \), parts: \(/));
   words = await until(pages, (p) => p.length === 3, 15000);
   check('and the pages stay three', words.length === 3, `${words.length}`);
   await sleep(1500);

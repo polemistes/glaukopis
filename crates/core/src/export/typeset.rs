@@ -605,6 +605,44 @@ mod tests {
     }
 
     #[test]
+    fn a_picture_in_a_frame_is_made_to_fit_with_what_stands_with_it() {
+        // A frame that runs on, on a page whose room is 80 by 60 mm, holding a
+        // name and a picture ten times as high as wide: of itself the picture
+        // would be the height of the room, and the name would push it to a
+        // second page. The same in two frames one over the other, where each
+        // has half the room.
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(
+            tmp.path().join("tall.svg"),
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="100" viewBox="0 0 10 100"><rect width="10" height="100"/></svg>"#,
+        )
+        .unwrap();
+        let opening = crate::formats::typst::opening(&crate::formats::DocumentFormat::default(), &Default::default());
+        let leaf = "(body: gk-room => [A name\n\n#gk-picture(\"tall.svg\", width: 100%, cap: gk-room)], \
+            too-much: \"runs-on\", smallest: 0.5, stands: \"top\", element: \"e\", pictures: true),";
+        let page = "#set page(width: 100mm, height: 80mm, margin: 10mm)";
+        for (frames, most) in [
+            (leaf.trim_end_matches(',').to_owned(), 170.1),
+            (format!("(split: \"down\", shares: (1, 1, ), parts: ({leaf}{leaf})),"), 85.1),
+        ] {
+            std::fs::write(
+                tmp.path().join("document.typ"),
+                format!("{opening}\n{page}\n#gk-page(0pt, true, false, {frames})\n"),
+            )
+            .unwrap();
+            let set = set(tmp.path(), "document.typ").unwrap();
+            assert!(set.warnings.is_empty(), "{:?}", set.warnings);
+            assert_eq!(set.document.pages().len(), 1, "{frames}");
+            let mut heights = Vec::new();
+            picture_heights(&set.document.pages()[0].frame, &mut heights);
+            assert!(
+                !heights.is_empty() && heights.iter().all(|h| *h < most - 8.0 && *h > most / 2.0),
+                "{frames}: {heights:?}"
+            );
+        }
+    }
+
+    #[test]
     fn the_text_of_a_page_and_the_places_of_the_elements_are_found() {
         let tmp = tempfile::tempdir().unwrap();
         let marked = "#set page(width: 100mm, height: 80mm)\n#show heading: it => block(above: 2em, below: 1em, it)\n\

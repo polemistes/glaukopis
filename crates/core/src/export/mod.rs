@@ -3743,8 +3743,8 @@ mod tests {
         assert!(first.contains(&title) && first.contains("A study") && first.contains("For the defence."), "{pages:?}");
         assert!(!pages[1].contains("For the defence."), "the text of the element on the title page: {pages:?}");
         let t = fs::read_to_string(s.work.join("title-framed/preview/document.typ")).unwrap();
-        let grid = t.find("grid(columns: (1fr, 1fr,)").expect("the frames of the title page");
-        assert!(t.find("<gk-title>").is_some_and(|at| at > t.find("gk-frame(").unwrap()), "{t}");
+        let grid = t.find("(split: \"across\", shares: (1, 1, ), parts: (").expect("the frames of the title page");
+        assert!(t.rfind("<gk-title>").is_some_and(|at| at > t.find("#gk-page(").unwrap()), "{t}");
         assert!(grid < t.find("For the defence.").unwrap(), "{t}");
         // Word: the title in its style over the table of the two frames, the authors in their style in it.
         let out = s.work.join("out");
@@ -3771,18 +3771,37 @@ mod tests {
     fn a_page_of_frames_holds_the_name_and_what_the_element_holds() {
         use crate::formats::arrangement::{Holds, TooMuch};
         let Some(s) = setup() else { return };
-        let r = arranged("heading-over-two", &["Left words.", "Right words."]);
+        let r = arranged("heading-over-three", &["Left words.", "Right words."]);
         let p = preview(&s.ctx(), &r).unwrap();
         let pages = page_words(&p);
         assert!(p.warnings.is_empty(), "{:?}", p.warnings);
         // The title, then Rome's page with its own text and the two under it.
         assert_eq!(p.count, 2, "{pages:?}");
         assert!(pages[1].contains("Rome") && pages[1].contains("Left words.") && pages[1].contains("Right words."));
-        let t = fs::read_to_string(s.work.join("arranged-heading-over-two/preview/document.typ")).unwrap();
-        assert!(t.contains("grid(columns: (1fr, 1fr,)"), "{t}");
-        // The city stands in the first frame, the things after it: Left in the second, Right with it.
-        let at = |w: &str| p.pages[1].texts.iter().find(|r| r.text.contains(w)).map(|r| (r.x, r.baseline)).unwrap();
-        assert!(at("Left").0 > at("city").0, "beside the text of Rome: {:?} {:?}", at("Left"), at("city"));
+        let t = fs::read_to_string(s.work.join("arranged-heading-over-three/preview/document.typ")).unwrap();
+        assert!(t.contains("(split: \"across\", shares: (1, 1, 1, ), parts: ("), "{t}");
+        // The city stands in the first frame, the things after it: Left in the second, Right in the third.
+        let at = |n: usize, w: &str| {
+            p.pages[n].texts.iter().find(|r| r.text.contains(w)).map(|r| (r.x, r.baseline)).unwrap()
+        };
+        assert!(at(1, "Left").0 > at(1, "city").0, "beside the text of Rome: {:?} {:?}", at(1, "Left"), at(1, "city"));
+        assert!(at(1, "Right").0 > at(1, "Left").0, "beside it: {:?} {:?}", at(1, "Right"), at(1, "Left"));
+        assert!(p.too_much.is_empty());
+
+        // More things than frames: what is left when each frame has its one
+        // goes on a new page of the same frames, from the first, without the name.
+        let r = arranged("heading-over-two", &["Left words.", "Right words."]);
+        let p = preview(&s.ctx(), &r).unwrap();
+        let pages = page_words(&p);
+        assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+        assert_eq!(p.count, 3, "{pages:?}");
+        assert!(pages[1].contains("Rome") && pages[1].contains("The city.") && pages[1].contains("Left words."));
+        assert!(pages[2].contains("Right words.") && !pages[2].contains("Rome"), "{pages:?}");
+        let at = |n: usize, w: &str| {
+            p.pages[n].texts.iter().find(|r| r.text.contains(w)).map(|r| (r.x, r.baseline)).unwrap()
+        };
+        assert!(at(1, "Left").0 > at(1, "city").0, "beside the text of Rome: {:?} {:?}", at(1, "Left"), at(1, "city"));
+        assert!((at(2, "Right").0 - at(1, "city").0).abs() < 1.0, "in the first frame again");
         assert!(p.too_much.is_empty());
 
         // No frame for the heading: the name is not printed.
@@ -3944,7 +3963,12 @@ mod tests {
             let r = arranged(id, &UNDER);
             let arrangement = Arrangement::given(id).unwrap();
             let heading = arrangement.has_heading();
+            // Rome's own text and the six under it: where several frames take a
+            // thing each, the frames are given again until all have theirs.
+            let rooms = crate::document::pages::rooms(&arrangement);
+            let times = if rooms > 1 { (UNDER.len() + 1).div_ceil(rooms) } else { 1 };
             let (tables, cells) = splits_across(&arrangement.frame);
+            let (tables, cells) = (tables * times, cells * times);
             let file = |extension: &str| out.join(format!("{id}.{extension}"));
 
             // Word: a table without lines for each split across, a cell for each part.
@@ -4092,7 +4116,7 @@ mod tests {
         }
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
-        let mut r = arranged("heading-over-two", &["Wordsone.", "Wordstwo.", "Wordsthree."]);
+        let mut r = arranged("heading-over-two", &["Wordsone.", "Wordstwo."]);
         let note = Inline::Footnote { content: vec![crate::document::fixtures::text("Zznotezz.")], place: None };
         if let Block::Paragraph { content, .. } = &mut r.document.sections[1].blocks[0] {
             content.push(note);
@@ -4111,7 +4135,7 @@ mod tests {
             let text = String::from_utf8_lossy(&text.stdout);
             // Beside each other on one line, and the note numbered, not lettered, at the foot of the page.
             assert!(text.lines().any(|l| l.contains("The city.") && l.contains("Thing0")), "{text}");
-            assert!(text.contains("Wordsone.1") && at(&text, "Zznotezz.") > at(&text, "Wordsthree."), "{text}");
+            assert!(text.contains("Wordsone.1") && at(&text, "Zznotezz.") > at(&text, "Wordstwo."), "{text}");
         }
     }
 
@@ -7312,5 +7336,115 @@ mod tests {
         let e = preview(&ctx, &request("apa")).unwrap_err();
         assert_eq!(e.kind(), "missing-program");
         assert_eq!(e.to_string(), "Pandoc is not installed or could not be found");
+    }
+
+    /// A stack of eight pictures, each named, under one element.
+    fn eight_pictures(s: &Setup, arrangement: &str) -> Request {
+        use crate::document::fixtures::text;
+        use crate::document::{Block, Section};
+        let mut r = request("chicago-author-date");
+        let shapes = [(400, 200), (200, 400), (300, 300), (500, 150), (150, 450), (400, 300), (300, 400), (640, 360)];
+        let mut sections = vec![Section {
+            level: 1,
+            heading: Some(vec![text("Stack")]),
+            element: Some("stack".into()),
+            depth: 1,
+            ..Section::default()
+        }];
+        for (i, (w, h)) in shapes.iter().enumerate() {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="{w}" height="{h}" fill="#{:02x}80c0"/><rect x="10" y="10" width="{}" height="{}" fill="none" stroke="black" stroke-width="4"/></svg>"##,
+                40 + i * 25,
+                w - 20,
+                h - 20
+            );
+            let picture = add_picture(&s.pictures, &format!("p{i}.svg"), svg.as_bytes());
+            sections.push(Section {
+                level: 2,
+                heading: Some(vec![text(&format!("Picture{i}"))]),
+                blocks: vec![Block::Figure {
+                    id: format!("fig{i}"),
+                    align: None,
+                    wrap: None,
+                    file: picture.hash,
+                    extension: "svg".into(),
+                    name: picture.name,
+                    caption: vec![],
+                    alt: String::new(),
+                    width: 100,
+                    numbered: None,
+                }],
+                element: Some(format!("picture{i}")),
+                depth: 2,
+                ..Section::default()
+            });
+        }
+        r.document.sections = sections;
+        r.document.parts.clear();
+        r.document.order = None;
+        r.format.page.each_element = true;
+        r.format.page.arrangement = crate::formats::arrangement::Arrangement::given(arrangement);
+        r.key = format!("eight-{arrangement}");
+        r
+    }
+
+    #[test]
+    fn eight_pictures_in_six_frames_are_six_made_to_fit_and_two_in_the_same_frames_again() {
+        let Some(s) = setup() else { return };
+        // On a page higher than wide and on one wider than high, with the
+        // frames running on, as they do where nothing else is said.
+        for size in ["a4", "screen-16-9"] {
+            let mut r = eight_pictures(&s, "heading-over-six");
+            r.format.page.size = size.into();
+            r.key = format!("eight-{size}");
+            let p = preview(&s.ctx(), &r).unwrap();
+            assert!(p.warnings.is_empty(), "{size}: {:?}", p.warnings);
+            let pages = page_words(&p);
+            // The title; six pictures, each no larger than its frame, so that
+            // the page does not grow; and the two left over.
+            assert_eq!(p.count, 3, "{size}: {pages:?}");
+            assert!((0..6).all(|i| pages[1].contains(&format!("Picture{i}"))), "{size}: {pages:?}");
+            assert!(pages[2].contains("Picture6") && pages[2].contains("Picture7"), "{size}: {pages:?}");
+            assert!(pages[1].contains("Stack") && !pages[2].contains("Stack"), "the name once: {pages:?}");
+            assert!(p.too_much.is_empty(), "{size}: {:?}", p.too_much);
+            // Two rows of three, and the two left over in the first two frames.
+            let at = |n: usize, w: &str| {
+                p.pages[n].texts.iter().find(|t| t.text.contains(w)).map(|t| (t.x, t.baseline)).unwrap()
+            };
+            assert!(at(1, "Picture3").1 > at(1, "Picture0").1 + 50.0, "{size}");
+            assert!((at(1, "Picture3").0 - at(1, "Picture0").0).abs() < 1.0, "{size}");
+            assert!((at(2, "Picture6").0 - at(1, "Picture0").0).abs() < 1.0, "{size}");
+            assert!((at(2, "Picture7").0 - at(1, "Picture1").0).abs() < 1.0, "{size}");
+        }
+
+        // Kept to the room of the page, the same.
+        let mut r = eight_pictures(&s, "heading-over-six");
+        let mut a = r.format.page.arrangement.clone().unwrap();
+        fn all(f: &mut crate::formats::arrangement::Frame) {
+            f.too_much = crate::formats::arrangement::TooMuch::Smaller;
+            f.parts.iter_mut().for_each(all);
+        }
+        all(&mut a.frame);
+        r.format.page.arrangement = Some(a);
+        r.key = "eight-smaller".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert_eq!(p.count, 3, "{:?}", page_words(&p));
+        assert!(p.too_much.is_empty(), "{:?}", p.too_much);
+
+        // One frame takes all it is given, as before.
+        let r = eight_pictures(&s, "heading-over-one");
+        let t = {
+            let dir = s.work.join("eight-heading-over-one/preview/document.typ");
+            preview(&s.ctx(), &r).unwrap();
+            fs::read_to_string(dir).unwrap()
+        };
+        assert_eq!(t.matches("#gk-page(").count(), 1, "{t}");
+
+        // In a kind of document without pages of a height, the frames again under the first.
+        let r = eight_pictures(&s, "heading-over-six");
+        let html = s.work.join("eight.html");
+        export(&s.ctx(), &r, Target::Html, &html, &ExportOptions::default()).unwrap();
+        let h = fs::read_to_string(&html).unwrap();
+        assert_eq!(h.matches("class=\"gk-arranged\"").count(), 2, "{h}");
     }
 }

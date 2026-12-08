@@ -40,3 +40,13 @@ Nothing is lost or changed in any document. The width of the column of boxes kep
 - `home/SnippetsRows.svelte.test.ts`: the folders under Snippets, the first *Unsorted* with the tray; folded and unfolded and kept so; a press on Snippets, a folder and a stack showing each; the stacks of a folder folded away and kept so; a folder made, renamed by two presses and by a letter, deleted with the question first, made the one that receives, moved up and down with the first staying first.
 - `notebook/TagFilter.svelte.test.ts`: the tags with their counts, on and off, renamed in place with the question first.
 - The scripts, written and not run (the main thread runs them after the merge): `e2e/snippets-folders.mjs` (new), `e2e/notebook-boxes.mjs` made anew for the folders in the list, and `notebook-plugin`, `notebook-import`, `notebook-stacks`, `notebook-stack-long`, `notebook-surface`, `split-pages`, `snippets-into-map` and `window-row` mended where they pressed what is gone.
+
+## Addendum, 2026-12-08: a press on a folder folds it, and the folder that receives says so
+
+Asked for by the owner on 2026-12-08 (their words are in the brief of that day).
+
+- **A press on a folder's row, its name too, unfolds it and folds it again**, as a press on a folder of projects does (`pressFolder` in `SnippetsRows.svelte`), and shows that folder on the page as before; Enter on the row does the same. A folder that holds nothing has nothing to unfold and is only shown. Two presses still rename it.
+- **The entry of the menu is *Receive snippets here*** (*Motta snutter her*), and the setting *Receive snippets in* (*Motta snutter i*), in place of "Snippets from outside come here" and "come into".
+- **The folder that receives is marked**: the tray in place of the folder's icon, white on the accent colour, and the word *Receives* (*Mottar*) after its name, where before only the icon differed, in the colour of the others. The name comes first: where the list is too narrow for the name and the word, the word gives way whole and the tray alone says it (it says the word to the pointer that rests on it).
+
+Choices of the builder: the setting's label was changed with the menu's, so that the two say the same thing; the word gives way to the name, since at the list's usual width a name of a few words and the word do not both fit.

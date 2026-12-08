@@ -380,12 +380,19 @@ try {
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(200);
   await app.screenshot('notebook-plugin-7-menu-of-a-box');
-  await app.clickText('.menu [role="menuitem"]', 'Snippets from outside come here');
+  await app.clickText('.menu [role="menuitem"]', 'Receive snippets here');
   column = await until(() => boxes(app), (b) => b.find((x) => x.name === 'From the web')?.tray === true);
   check(
     'made the one where notes from outside come, it has the tray, and the first has not',
     column.find((b) => b.name === 'From the web')?.tray === true && column.find((b) => b.name === 'Unsorted')?.tray === false,
     JSON.stringify(column),
+  );
+  check(
+    // The addendum of 2026-12-08 to record 0159: the folder that receives says so in a word after its name.
+    'the folder that receives says Receives after its name, and no other does',
+    (await app.exec(
+      `return Array.from(document.querySelectorAll('[data-projects-pane] [data-snippets-folders] [data-row-kind="folder"]')).filter((r) => r.querySelector('.receiving')?.textContent.trim() === 'Receives').map((r) => r.querySelector('.name').textContent.trim()).join(',')`,
+    )) === 'From the web',
   );
   await app.rightClick(await boxRow(app, 'From the web'));
   await app.waitFor('.menu [role="menuitem"]', 3000);
@@ -393,7 +400,7 @@ try {
   check(
     'its menu says so with a tick',
     await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Snippets from outside come here') && !!m.querySelector('.check svg'))`,
+      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('Receive snippets here') && !!m.querySelector('.check svg'))`,
     ),
   );
   await app.screenshot('notebook-plugin-8-receiving');

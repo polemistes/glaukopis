@@ -19,10 +19,15 @@
      * picture.
      */
     whole?: boolean;
+    /**
+     * As large as where it stands lets it be, kept to its shape, also where
+     * it is smaller of itself: where the frame is made for the picture.
+     */
+    fill?: boolean;
     alt?: string;
   }
 
-  let { hash, extension, small = false, whole = false, alt = '' }: Props = $props();
+  let { hash, extension, small = false, whole = false, fill = false, alt = '' }: Props = $props();
 
   const shown = $derived(pictures.of(hash, extension, small));
 </script>
@@ -32,6 +37,7 @@
   class="thumb"
   class:small
   class:whole
+  class:fill
   data-state={shown.url ? undefined : shown.state}
   data-store-file={hash}
   data-store-ending={extension}
@@ -88,6 +94,10 @@
     width: 100%;
     height: auto;
     max-height: none;
+  }
+  .thumb.fill img {
+    width: 100%;
+    height: 100%;
   }
   /* While it is read, or where it is not here, a frame of the height a small picture has. */
   .thumb.whole[data-state] {

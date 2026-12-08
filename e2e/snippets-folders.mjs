@@ -5,7 +5,7 @@
 // list; the page has no column of its own. Folders are made from the menu
 // of Snippets' row; a stack dragged from the page onto a folder goes into
 // it and stands under it in the list; a folder's stacks are folded away by
-// its arrow. The keys of the list go through the folders: Alt+Up moves a
+// its arrow, and by a press on its name. The keys of the list go through the folders: Alt+Up moves a
 // folder up, the left arrow goes to Snippets, a letter begins a new name,
 // Delete deletes an empty folder. An element of a project dragged onto a
 // folder is copied into it. Snippets folds as a folder does: its arrow folds
@@ -133,11 +133,17 @@ try {
   await app.waitFor(`[data-notes] [data-stack-row="${made.stack}"]`, 5000);
   shown = await until(() => folders(app), (f) => f[0]?.count === '4');
   check('a folder says how many snippets it holds, those in its stacks too', shown[0]?.count === '4', JSON.stringify(shown));
-  // What a folder holds stands under it once it is unfolded by its arrow: its stacks, then its loose snippets (record 0176).
+  // What a folder holds stands under it once it is unfolded: its stacks, then its loose snippets (record 0176).
+  // The press on its name unfolded it, as a press on a folder of projects does (the addendum of 2026-12-08 to record 0159).
   const arrow = async (name) => app.click(await app.exec(`return arguments[0].querySelector('.fold')`, await folderRow(app, name)));
+  await until(() => rowsUnder(app), (r) => r.includes('  Barn owls'));
+  check('a press on the name of a folder unfolds it: the stack stands under it in the list, the loose snippet after it', (await rowsUnder(app)).join('|') === 'Unsorted|  Barn owls|Loose 1|Owls|Herons', (await rowsUnder(app)).join('|'));
+  await app.click(await app.exec(`return arguments[0].querySelector('.name')`, await folderRow(app, 'Unsorted')));
+  await until(() => rowsUnder(app), (r) => !r.includes('  Barn owls'));
+  check('another press on its name folds it again, the folder still shown', (await rowsUnder(app)).join('|') === 'Unsorted|Owls|Herons' && (await folders(app)).find((f) => f.name === 'Unsorted')?.on === true, (await rowsUnder(app)).join('|'));
   await arrow('Unsorted');
   await until(() => rowsUnder(app), (r) => r.includes('  Barn owls'));
-  check('the stack stands under its folder in the list, the loose snippet after it', (await rowsUnder(app)).join('|') === 'Unsorted|  Barn owls|Loose 1|Owls|Herons', (await rowsUnder(app)).join('|'));
+  check('and its arrow unfolds it as before', (await rowsUnder(app)).includes('Loose 1'));
   await app.drag(`[data-notes] [data-stack-row="${made.stack}"]`, await folderRow(app, 'Owls'));
   shown = await until(() => folders(app), (f) => f.find((x) => x.name === 'Owls')?.count === '3');
   check('a stack dragged onto a folder goes into it', shown.find((x) => x.name === 'Owls')?.count === '3' && shown[0].count === '1', JSON.stringify(shown));

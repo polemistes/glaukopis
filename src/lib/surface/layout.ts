@@ -12,7 +12,10 @@
  * Three things lie on a surface, each with a size known beforehand:
  *
  * - a **card**, an element with nothing under it, of the usual size or the
- *   one the writer gave it (`card` of the element);
+ *   one the writer gave it (`card` of the element); one that is a picture
+ *   is as high as its picture is at the card's width, with its name and
+ *   the line of where it is kept, so that it holds the picture and nothing
+ *   more (`pictureCardSize`);
  * - a **stack**, an element with elements under it, a head and one line for
  *   each thing it holds, which scrolls inside, also for what of it lies on
  *   the surface itself;
@@ -32,6 +35,8 @@
  * All that is given back is in pixels of the surface, top left corners.
  */
 
+import { cardWidth } from '$lib/notebook/model/places';
+
 /** A point of the surface: a top left corner, in pixels of the surface. */
 export interface Point {
   x: number;
@@ -49,6 +54,8 @@ export const CARD_NAME = 26;
 export const PICTURE_INSET = 4;
 /** The line at the foot of a card that says where it is kept. */
 export const CARD_FOOT = 20;
+/** The most a picture is high on its card, where the writer gave the card no size. */
+export const PICTURE_HIGH = 240;
 /** The usual width of a stack, and the most it is high where it was given no height. */
 export const STACK_WIDTH = 260;
 export const STACK_HEIGHT = 300;
@@ -101,6 +108,16 @@ export interface OwnSize {
   height?: number | null;
 }
 
+/** The shape of the picture a card is. */
+export interface PictureShape {
+  /** Its width over its height. */
+  ratio: number;
+  /** How wide it is of itself, in its pixels, where that is known. */
+  wide?: number;
+  /** Whether the card has a name over the picture. */
+  named: boolean;
+}
+
 /** What the layout reads of the tree and of the surface. */
 export interface SurfaceSource {
   /** The element whose surface it is. */
@@ -113,6 +130,10 @@ export interface SurfaceSource {
   places: Readonly<Record<string, Point>>;
   /** The size the writer gave something. */
   sizeOf?: (id: string) => OwnSize | null | undefined;
+  /** The shape of the picture a card is; none where it is no picture, or its shape is not known. */
+  pictureOf?: (id: string) => PictureShape | null | undefined;
+  /** Whether a card says at its foot where it is kept, being a line of `within` or loose. */
+  footed?: (id: string, within: string | null) => boolean;
   /** Whether what stands under `at` are folders. */
   folders?: boolean;
   /** Whether what is loose and has no place waits on the surface, in the pile: it does, unless told otherwise. */
@@ -138,18 +159,56 @@ export function stackHeight(lines: number): number {
   return Math.min(STACK_HEIGHT, STACK_HEAD + Math.max(1, lines) * LINE + STACK_FOOT);
 }
 
-/** The size of a card or a stack: the writer's, or the usual. */
+/**
+ * The size of a card or a stack: the writer's, or the usual. A card that is
+ * a picture (`picture`, with whether it says at its foot where it is kept)
+ * is as high as its picture makes it.
+ */
 export function sizeOfThing(
   stack: boolean,
   lines: number,
   given: OwnSize | null | undefined,
+  picture?: (PictureShape & { footed?: boolean }) | null,
 ): { width: number; height: number } {
   if (stack)
     return {
       width: own(given?.width) ?? STACK_WIDTH,
       height: own(given?.height) ?? stackHeight(lines),
     };
+  if (picture && picture.ratio > 0) return pictureCardSize(given, picture);
   return { width: own(given?.width) ?? CARD_WIDTH, height: own(given?.height) ?? CARD_HEIGHT };
+}
+
+/** What stands on a card beside its picture, in its height: its name, the line of where it is kept, the room round the picture. */
+export function aroundPicture(named: boolean, footed: boolean): number {
+  return (named ? CARD_NAME : 0) + (footed ? CARD_FOOT : 0) + 2 * PICTURE_INSET;
+}
+
+/**
+ * The size of a card that is a picture, which holds the picture and nothing
+ * more: as wide as the writer made it, and as high as the picture is at
+ * that width. Where the writer gave it no width, it is as wide as the
+ * height given makes it; and where the writer gave it no size at all, the
+ * usual width, but no wider than the picture is of itself, and no wider
+ * than leaves the picture `PICTURE_HIGH` high. Never narrower than a card
+ * may be.
+ */
+export function pictureCardSize(
+  given: OwnSize | null | undefined,
+  picture: PictureShape & { footed?: boolean },
+): { width: number; height: number } {
+  const { ratio, named, footed = false } = picture;
+  const sides = 2 * PICTURE_INSET;
+  let width = own(given?.width);
+  if (width === null) {
+    const height = own(given?.height);
+    width =
+      height !== null
+        ? (height - aroundPicture(named, footed)) * ratio + sides
+        : Math.min(CARD_WIDTH, PICTURE_HIGH * ratio + sides, (picture.wide ?? Infinity) + sides);
+  }
+  width = cardWidth(width);
+  return { width, height: pictureCardHeight(width, ratio, named, footed) };
 }
 
 /** How high a card that is a picture is at a width, so that the picture keeps its proportions (width over height); with the line of where it is kept where `footed`. */
@@ -159,12 +218,7 @@ export function pictureCardHeight(
   named: boolean,
   footed = false,
 ): number {
-  return Math.round(
-    (named ? CARD_NAME : 0) +
-      (footed ? CARD_FOOT : 0) +
-      2 * PICTURE_INSET +
-      (width - 2 * PICTURE_INSET) / ratio,
-  );
+  return Math.round(aroundPicture(named, footed) + (width - 2 * PICTURE_INSET) / ratio);
 }
 
 /**
@@ -202,10 +256,16 @@ export function laySurface(source: SurfaceSource): Laid {
     if (!kept) continue;
     const holds = source.under(id);
     const stack = holds.length > 0;
+    const picture = stack ? null : source.pictureOf?.(id);
     things.push({
       id,
       at: { x: p.x, y: p.y },
-      ...sizeOfThing(stack, holds.length, source.sizeOf?.(id)),
+      ...sizeOfThing(
+        stack,
+        holds.length,
+        source.sizeOf?.(id),
+        picture && { ...picture, footed: source.footed?.(id, kept.within) ?? false },
+      ),
       stack,
       holds,
       count: stack ? countUnder(source.under, id) : 0,

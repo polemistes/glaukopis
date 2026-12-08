@@ -10,7 +10,7 @@
  */
 
 import type { Bounds, View } from '$lib/ui/camera';
-import { CARD_HEIGHT, LINE, STACK_HEAD, type Laid, type Point } from './layout';
+import { LINE, STACK_HEAD, type Laid, type Point } from './layout';
 
 /** The room between cards laid one under another. */
 const CARD_GAP = 24;
@@ -176,15 +176,18 @@ export function nearestTo(point: Point, boxes: CardBox[]): string | null {
 }
 
 /**
- * Where elements made of files dropped at a point lie: the first with its top
- * left corner there, each of the others under the one before, as high as a
- * card is of the usual size.
+ * Where things brought to a point lie: the first with its top left corner
+ * there, each of the others under the one before, by how high each is, so
+ * that none lies over another whatever their sizes: a picture's card is as
+ * high as its picture.
  */
-export function stacked(at: Point, count: number, height = CARD_HEIGHT): Point[] {
-  return Array.from({ length: count }, (_, i) => ({
-    x: Math.round(at.x),
-    y: Math.round(at.y + i * (height + CARD_GAP)),
-  }));
+export function stacked(at: Point, heights: readonly number[]): Point[] {
+  let y = at.y;
+  return heights.map((height) => {
+    const point = { x: Math.round(at.x), y: Math.round(y) };
+    y += height + CARD_GAP;
+    return point;
+  });
 }
 
 /** Where a card let go at a point of the surface lies: its top left corner. */

@@ -137,13 +137,19 @@ describe('the nearest card in a direction', () => {
 });
 
 describe('where snippets lie', () => {
-  it('made of files dropped: one under the other from where they were dropped', () => {
-    expect(stacked({ x: 10.4, y: 20 }, 3)).toEqual([
+  it('made of files dropped: one under the other from where they were dropped, each by how high the one before is', () => {
+    expect(stacked({ x: 10.4, y: 20 }, [CARD_HEIGHT, CARD_HEIGHT, CARD_HEIGHT])).toEqual([
       { x: 10, y: 20 },
       { x: 10, y: 20 + CARD_HEIGHT + CARD_GAP },
       { x: 10, y: 20 + 2 * (CARD_HEIGHT + CARD_GAP) },
     ]);
-    expect(stacked({ x: 0, y: 0 }, 0)).toEqual([]);
+    // A low picture and a high one: none over another.
+    expect(stacked({ x: 0, y: 0 }, [60, 280, 150])).toEqual([
+      { x: 0, y: 0 },
+      { x: 0, y: 60 + CARD_GAP },
+      { x: 0, y: 60 + 280 + 2 * CARD_GAP },
+    ]);
+    expect(stacked({ x: 0, y: 0 }, [])).toEqual([]);
   });
 
   it('let go on the ground: with the pointer over its head', () => {

@@ -37,3 +37,12 @@ Of what the plan asked: a project's surface by the same rules; a card dropped on
 - `surface/SurfaceView.svelte` is shorter than before (936 lines, was 1038): the layout, what is under the pointer, what a drop does, the choosing, the keys, the associations and the moving and sizing are modules beside it. Snippets' page is too (1262, was 1289).
 
 The checks: `layout.test.ts`, `geometry.test.ts`, `sizing.test.ts`, `model/surface.test.ts`, `SurfaceView.svelte.test.ts` (12 on the drawn surface, frames among them); `e2e/surface.mjs` (19, among them that every other card and stack is where it was to the pixel, and as many drawn, while one is dragged), `notebook-surface.mjs` (17), `notebook-stacks.mjs` (23), `notebook-stack-long.mjs` (15; the surface with a stack of a thousand drawn in 11 ms), `notebook-boxes.mjs`, `snippets-folders.mjs`, `snippets-stack-views.mjs` (7), `element-tools.mjs` and `huge-shared.mjs` (the surface of a book of thousands drawn with the window still for at most 41 ms).
+
+## Addendum, 2026-12-08: a card that is a picture is as high as its picture
+
+Asked for by the owner on 2026-12-08 (their words are in the brief of that day): a part cut from the screen lay on the surface in the usual card of 240 by 150 whatever its shape, with empty room round it, and a small one stayed small in a card made larger.
+
+- **The card of a picture is laid out by the picture's proportions** (`pictureCardSize` in `surface/layout.ts`): as wide as the usual card, or narrower where the picture would be higher than 240 or is itself narrower, and as high as the picture is at that width with its name over it and the name of its stack under it. A width the writer gave is kept and the height follows it; two presses on any edge give back the usual, width and height.
+- **The proportions are known before the card is drawn** (`surface/shapes.svelte.ts`): from what was kept of the element when its picture was taken in (its pixels, and how the camera was held), and from the picture itself once it was shown. Where neither says, the card is the usual one until the picture is shown. This replaces "read from the picture once shown".
+- **The picture fills its card** (`Thumb` with `fill`): a small picture is drawn larger in a card made larger, where it stayed its own size.
+- **Things brought to the surface together lie one under another by how high each is** (`stacked` in `surface/geometry.ts`), where each was given the room of the usual card: a tall picture lay over the one under it.

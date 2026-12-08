@@ -333,7 +333,7 @@ try {
         JSON.stringify({ edge: at(rect.x, mid), blue: at(rect.x + 2, mid), inside, outside: at(rect.x - 1, mid) }),
       );
       check(`and it takes no focus (${turn})`, focusOf() === viewer, `${focusOf()} has it`);
-      const frameId = spawnSync('xdotool', ['search', '--name', '^Glaukopis$'], onTheDisplay(app.display)).stdout?.trim().split('\n').pop();
+      const frameId = spawnSync('xdotool', ['search', '--name', '^Glaukopis, a part of the screen$'], onTheDisplay(app.display)).stdout?.trim().split('\n').pop();
       const hints = frameId ? spawnSync('xprop', ['-id', frameId, 'WM_HINTS'], onTheDisplay(app.display)).stdout ?? '' : '';
       check(`nor asks a window manager for it (${turn})`, /input focus: False/.test(hints), hints.trim().replace(/\s+/g, ' '));
     } else check(`and frames the part for a moment (${turn})`, false, framed.split('\n').filter((l) => /cut::|frame|panick/.test(l)).join(' / ').slice(0, 600));

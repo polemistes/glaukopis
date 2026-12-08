@@ -3140,3 +3140,17 @@ After 0.3.1 was made and before it was published:
 - **Several snippets are chosen in the usual way** and put on the surface
   together.
 - **A folder dragged onto the surface** puts all it holds there.
+
+## 2026-12-08 — a picture's card, the cut's flicker, the folder that receives, and pictures in frames
+
+> Image snippets from glaukopis-cut are shown by default in in a kind of 16:9 ratio whatever the size of the image. It should just contain the image, nothing more. Now, even when I try to resize it, there is a big empty border around the image. When running gaukopis-cut, the screen(s) flicker(s) before it starts. The  menu "snippets from outside come here" menu item, should be called "receive snippets here", and the folder should be clearly marked as the receiving  folder. The folders of the snippets should open and close when clicking the folder name, just as with the project folders. When I have a stack of eight images, and I choose an arrangment of six images on each page, it does show six images on the first page (but I had to change the margins for them to fit. Should they not just be resized to fit the available space?), but on the two last images are shown each on its own page.
+
+- **A card that is a picture holds the picture and nothing more**, from the
+  first and after its size is changed.
+- **The screens are not to flicker** before a cut begins.
+- **Receive snippets here** is the name of the entry in a folder's menu, and
+  the folder that receives is clearly marked.
+- **A press on the name of a folder of Snippets opens and closes it**, as
+  with the folders of projects.
+- **Pictures in frames are made to fit the room they have**, and what is
+  left when each frame has its thing does not get a page each.

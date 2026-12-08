@@ -110,6 +110,8 @@ function setUp(tree: SnippetTree) {
       name: r.querySelector('.name')!.textContent!.trim(),
       count: r.querySelector('.count')!.textContent!.trim(),
       tray: r.querySelector('svg.lucide-inbox') !== null,
+      // The word beside the name of the folder that receives.
+      receives: r.querySelector('.receiving')?.textContent?.trim() ?? null,
     }));
   const row = (key: string) => target.querySelector<HTMLElement>(`[data-row="${key}"]`)!;
   const naming = () => target.querySelector<HTMLInputElement>('[data-naming]');
@@ -136,9 +138,9 @@ describe('Snippets in the list at the left', () => {
     nb.addSnippet({ box: homer });
     const { folders, row } = setUp(nb);
     expect(folders()).toEqual([
-      { id: FIRST_BOX, name: 'Unsorted', count: '1', tray: true },
-      { id: homer, name: 'Homer', count: '2', tray: false },
-      { id: plato, name: 'Plato', count: '0', tray: false },
+      { id: FIRST_BOX, name: 'Unsorted', count: '1', tray: true, receives: 'Receives' },
+      { id: homer, name: 'Homer', count: '2', tray: false, receives: null },
+      { id: plato, name: 'Plato', count: '0', tray: false, receives: null },
     ]);
     expect(row(SNIPPETS_KEY).querySelector('.count')!.textContent).toBe('3');
     expect(row(folderKey(homer)).dataset.rowParent).toBe(SNIPPETS_KEY);
@@ -179,17 +181,19 @@ describe('Snippets in the list at the left', () => {
     expect(folders()).toEqual([]);
   });
 
-  it('shows all snippets for a press on Snippets, a folder for a press on it; a stack or a snippet pressed is asked to be shown at the right, and the folder stays', () => {
+  it('shows all snippets for a press on Snippets, a folder for a press on it, which unfolds it; a stack or a snippet pressed is asked to be shown at the right, and the folder stays', () => {
     const nb = treeKeptNowhere();
     const homer = nb.addBox('Homer');
     const snippet = nb.addSnippet({ box: homer });
     const stack = nb.stack([nb.addSnippet({ box: homer })])!;
-    settings.value.snippetsList = { unfolded: [homer] };
     const { row, state } = setUp(nb);
+    expect(row(stackKey(stack))).toBeNull();
     row(folderKey(homer)).click();
     flushSync();
     expect([pageView.box, pageView.stack]).toEqual([homer, null]);
     expect(state.selected).toBe(folderKey(homer));
+    // Unfolded by the press, as a folder of projects is.
+    expect(settings.value.snippetsList.unfolded).toEqual([homer]);
     row(stackKey(stack)).click();
     flushSync();
     expect(right.take()).toEqual({ kind: 'stack', id: stack });
@@ -201,6 +205,32 @@ describe('Snippets in the list at the left', () => {
     row(SNIPPETS_KEY).click();
     flushSync();
     expect(pageView.box).toBeNull();
+  });
+
+  it('folds a folder again by a second press on its row, and by Enter as the keys of the list give it; an empty folder is shown and nothing else', () => {
+    const nb = treeKeptNowhere();
+    const homer = nb.addBox('Homer');
+    const plato = nb.addBox('Plato');
+    const snippet = nb.addSnippet({ box: homer });
+    const { row, rows } = setUp(nb);
+    row(folderKey(homer)).click();
+    flushSync();
+    expect(row(snippetKey(snippet))).not.toBeNull();
+    expect(row(folderKey(homer)).getAttribute('aria-expanded')).toBe('true');
+    row(folderKey(homer)).click();
+    flushSync();
+    expect(row(snippetKey(snippet))).toBeNull();
+    expect(settings.value.snippetsList.unfolded).toEqual([]);
+    expect(pageView.box).toBe(homer);
+    // Enter on its row, as the list gives it.
+    rows.open(folderKey(homer));
+    flushSync();
+    expect(row(snippetKey(snippet))).not.toBeNull();
+    // A folder that holds nothing has nothing to unfold.
+    row(folderKey(plato)).click();
+    flushSync();
+    expect(pageView.box).toBe(plato);
+    expect(settings.value.snippetsList.unfolded).toEqual([homer]);
   });
 
   it('shows under a folder unfolded by hand its loose stacks by name and then its loose snippets, kept so; folded at first', () => {
@@ -488,13 +518,14 @@ describe('Snippets in the list at the left', () => {
     const { row, folders } = setUp(nb);
     const offered = (id: string) => {
       row(folderKey(id)).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
-      return (menu.items as Offered[]).find((i) => i.label === 'Snippets from outside come here')!;
+      return (menu.items as Offered[]).find((i) => i.label === 'Receive snippets here')!;
     };
     expect(offered(FIRST_BOX).checked).toBe(true);
     offered(homer).action();
     flushSync();
     expect(nb.receiving).toBe(homer);
     expect(folders().map((r) => r.tray)).toEqual([false, true]);
+    expect(folders().map((r) => r.receives)).toEqual([null, 'Receives']);
     offered(homer).action();
     flushSync();
     expect(nb.receiving).toBe(FIRST_BOX);

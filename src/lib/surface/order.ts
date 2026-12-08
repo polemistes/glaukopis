@@ -8,13 +8,20 @@
 
 import type { Project } from '$lib/project/model/project.svelte';
 import { laySurface, readOrder, sizeOfThing, type Box, type SurfaceSource } from './layout';
+import { shapeOf } from './shapes.svelte';
 
-/** What the layout reads of a project, for the surface of `at`; with `folders`, what stands under it are folders; `waits` false where what has no place does not wait on it. */
+/**
+ * What the layout reads of a project, for the surface of `at`; with
+ * `folders`, what stands under it are folders; `waits` false where what has
+ * no place does not wait on it; `footed` says whether a card says at its
+ * foot where it is kept, which whoever shows the surface knows.
+ */
 export function sourceOf(
   project: Project,
   at: string,
   folders = false,
   waits = true,
+  footed?: SurfaceSource['footed'],
 ): SurfaceSource {
   const tree = project.tree();
   return {
@@ -23,6 +30,8 @@ export function sourceOf(
     parentOf: (id) => tree.parent.get(id),
     places: project.node(at)?.surface ?? {},
     sizeOf: (id) => project.node(id)?.card,
+    pictureOf: (id) => shapeOf(project, id),
+    footed,
     folders,
     waits,
   };
@@ -44,8 +53,18 @@ export function placedBoxes(project: Project, on: string, except?: string): Box[
     }));
 }
 
-/** The size of something as it lies on a surface, as a project holds it. */
+/**
+ * The size of something as it lies on a surface, as a project holds it: a
+ * card that is a picture by its picture, without the line of where it is
+ * kept, which only whoever shows the surface knows of.
+ */
 export function sizeIn(project: Project, id: string): { width: number; height: number } {
   const holds = project.tree().children.get(id) ?? [];
-  return sizeOfThing(holds.length > 0, holds.length, project.node(id)?.card);
+  const stack = holds.length > 0;
+  return sizeOfThing(
+    stack,
+    holds.length,
+    project.node(id)?.card,
+    stack ? null : shapeOf(project, id),
+  );
 }

@@ -7,6 +7,12 @@
   picture is what the user chose in the desktop's own window, Enter takes it
   whole. Nothing else is in it.
 
+  The page has no ground until the picture is drawn, and the window none
+  either (`make_window` in `src-tauri/src/cut.rs`): whatever a desktop shows
+  of the window before the first frame is then the screen itself, and not a
+  dark sheet over each monitor. Once the picture is there the ground is
+  black, which is seen only round a picture fitted into the window.
+
   The window that frames the part cut again (`glaukopis --cut-again`) shows
   that part as it was cut, one pixel to one over where it lies, with a frame
   drawn round it, for a moment: it takes no focus, and nothing is marked in it.
@@ -36,6 +42,8 @@
   let to = $state<{ x: number; y: number } | null>(null);
   const marked = $derived(from && to ? rectBetween(from, to) : null);
   const shown = $derived(lying && marked && isMarked(marked) ? shownOf(lying, marked) : null);
+  /** Whether the picture has been drawn: the page has its ground from then. */
+  let drawn = $state(false);
   /** Once the cut is made or given up, nothing more is done here: the role ends. */
   let ended = false;
 
@@ -80,6 +88,8 @@
         // once the canvas is there, and not at a frame, which a hidden window never has.
         await tick();
         draw();
+        drawn = true;
+        await tick();
         await window_.show();
         if (!given.frame) await window_.setFocus().catch(() => {});
         await cutShown();
@@ -150,6 +160,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="cut"
+  class:drawn
   class:frame={view?.frame}
   data-cut
   onpointerdown={pressed}
@@ -202,7 +213,7 @@
   :global(body) {
     margin: 0;
     overflow: hidden;
-    background: #000;
+    background: transparent;
   }
   .cut {
     position: fixed;
@@ -210,6 +221,9 @@
     cursor: crosshair;
     user-select: none;
     touch-action: none;
+  }
+  .cut.drawn {
+    background: #000;
   }
   canvas {
     position: absolute;

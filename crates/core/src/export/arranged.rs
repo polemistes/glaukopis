@@ -9,7 +9,8 @@ use serde_json::{Value, json};
 use super::{Particulars, Stretches, Target, frames, look_switch, raw};
 use crate::document::pages::{self, Laid};
 use crate::document::pandoc::{Converter, meta_text};
-use crate::document::{Block, BreakKind, Section, typst::FRAMED};
+use crate::document::typst::{FRAMED, ROOMED};
+use crate::document::{Block, BreakKind, Section};
 use crate::formats::DocumentFormat;
 use crate::formats::arrangement::{Arrangement, Frame, Holds, Split, Stands, TooMuch};
 
@@ -159,7 +160,13 @@ pub(super) fn write_page(
     // A frame of the PDF is a cell of a grid, in which Typst allows no break
     // of the page: the page is divided at its page breaks instead.
     let contained = converter.extras.contained.replace(converter.extras.contained.get() || elsewhere.is_none());
-    for (n, sheet) in sheets(converter, page, elsewhere.is_none()).into_iter().enumerate() {
+    // Where several frames take a thing each, what is left when each has its
+    // one goes on in the same frames again: on a new page in the PDF, under
+    // the first elsewhere.
+    let rooms = pages::rooms(arrangement);
+    let sheets =
+        sheets(converter, page, elsewhere.is_none()).into_iter().flat_map(|sheet| pages::divided(sheet, rooms));
+    for (n, sheet) in sheets.enumerate() {
         if n > 0 && !arrangement.whole_page {
             // A page of the whole page is a page of its own already.
             out.push(raw("typst", "#pagebreak()"));
@@ -271,35 +278,18 @@ pub(super) fn write_frames(
     }
 
     // The page is the room it has, unless a frame of what the element holds
-    // runs on; the frame of the name takes what it needs either way.
+    // runs on; the frame of the name takes what it needs either way. A page
+    // of the whole page is always the room it has.
     let fixed = leaves
         .iter()
         .filter(|l| matches!(l.holds(), Holds::Next | Holds::HeadingAndNext))
         .all(|l| l.too_much != TooMuch::RunsOn);
     let gap = arrangement.gap.to_string();
-    let (open, close) = if arrangement.whole_page {
-        // The frames take the whole page, which is a page of its own.
-        ("#page(margin: 0pt, header: none, footer: none)[#block(width: 100%, height: 100%)[#grid(columns: (1fr,), rows: (1fr,),\n".to_owned(), ")]]")
-    } else if fixed {
-        ("#block(width: 100%, height: 100%, breakable: false)[#grid(columns: (1fr,), rows: (1fr,),\n".to_owned(), ")]")
-    } else {
-        ("#grid(columns: (1fr,),\n".to_owned(), ")")
-    };
-    out.push(raw("typst", open));
+    let grows = !fixed && !arrangement.whole_page;
+    out.push(raw("typst", format!("#gk-page({gap}, {grows}, {},", arrangement.whole_page)));
     let mut next = held.into_iter();
-    frame(&arrangement.frame, &mut next, fixed, &gap, element, out);
-    out.push(raw("typst", close));
-}
-
-/// The tracks of a split, as Typst has them: a share of nought is what the
-/// part needs; a share where the page grows is what the part needs too.
-fn tracks(frame: &Frame, fixed: bool) -> String {
-    let all: Vec<String> = frame
-        .shares()
-        .iter()
-        .map(|s| if *s == 0.0 || (!fixed && frame.split == Split::Down) { "auto".to_owned() } else { format!("{s}fr") })
-        .collect();
-    format!("({},)", all.join(", "))
+    frame(&arrangement.frame, &mut next, &gap, element, out);
+    out.push(raw("typst", ")"));
 }
 
 fn word(stands: Stands) -> &'static str {
@@ -310,53 +300,58 @@ fn word(stands: Stands) -> &'static str {
     }
 }
 
-/// Writes a frame as an argument of the grid it stands in: a grid of its
-/// parts, or `gk-frame` with what it holds.
-fn frame(
-    f: &Frame,
-    held: &mut impl Iterator<Item = Vec<Value>>,
-    fixed: bool,
-    gap: &str,
-    element: &str,
-    out: &mut Vec<Value>,
-) {
+/// Whether something in what a frame holds is a picture.
+fn holds_picture(v: &Value) -> bool {
+    match v {
+        Value::Object(o) => o.get("t").and_then(Value::as_str) == Some("Image") || o.values().any(holds_picture),
+        Value::Array(a) => a.iter().any(holds_picture),
+        _ => false,
+    }
+}
+
+/// Writes a frame as Typst is told it (`gk-page`, `formats::typst`): a
+/// split with its shares and its parts, or a frame with what it holds,
+/// which is written as what the room of its pictures gives (`gk-room`), so
+/// that Typst can try it in its room before it is set.
+fn frame(f: &Frame, held: &mut impl Iterator<Item = Vec<Value>>, gap: &str, element: &str, out: &mut Vec<Value>) {
     if f.is_leaf() || f.runs_across() {
         let content = held.next().unwrap_or_default();
         let too_much = match f.too_much {
-            _ if !fixed => "runs-on",
             TooMuch::RunsOn => "runs-on",
             TooMuch::NotShown => "not-shown",
             TooMuch::Smaller => "smaller",
         };
         let smallest = f.smallest.clamp(0.1, 1.0);
-        out.push(raw("typst", format!("gk-frame(\"{too_much}\", {smallest}, \"{}\", \"{element}\")[", word(f.stands))));
         let columns = f.runs_across().then_some(f.parts.len());
+        // What stands in columns is not tried in its room: it is as high as its columns are.
+        let pictures = columns.is_none() && content.iter().any(holds_picture);
+        out.push(raw("typst", "(body: gk-room => ["));
         if let Some(n) = columns {
             out.push(raw("typst", format!("#columns({n}, gutter: {gap})[")));
         }
-        if too_much == "runs-on" {
-            out.extend(content);
-        } else {
-            out.push(serde_json::json!({"t": "Div", "c": [["", [FRAMED], []], content]}));
-        }
+        // A frame that does not run on has its notes at its foot.
+        let classes: &[&str] = if f.too_much == TooMuch::RunsOn { &[ROOMED] } else { &[ROOMED, FRAMED] };
+        out.push(serde_json::json!({"t": "Div", "c": [["", classes, []], content]}));
         if columns.is_some() {
             out.push(raw("typst", "]"));
         }
-        out.push(raw("typst", "],"));
+        out.push(raw(
+            "typst",
+            format!(
+                "], too-much: \"{too_much}\", smallest: {smallest}, stands: \"{}\", element: \"{element}\", pictures: {pictures}),",
+                word(f.stands)
+            ),
+        ));
         return;
     }
-    let (tracks_of, gutter) = match f.split {
-        Split::Across => ("columns", "column-gutter"),
-        Split::Down => ("rows", "row-gutter"),
+    let split = match f.split {
+        Split::Across => "across",
+        Split::Down => "down",
     };
-    let other = match f.split {
-        Split::Down => "columns: (1fr,)",
-        Split::Across if fixed => "rows: (1fr,)",
-        Split::Across => "rows: (auto,)",
-    };
-    out.push(raw("typst", format!("grid({tracks_of}: {}, {other}, {gutter}: {gap},", tracks(f, fixed))));
+    let shares: String = f.shares().iter().map(|s| format!("{s}, ")).collect();
+    out.push(raw("typst", format!("(split: \"{split}\", shares: ({shares}), parts: (")));
     for part in &f.parts {
-        frame(part, held, fixed, gap, element, out);
+        frame(part, held, gap, element, out);
     }
-    out.push(raw("typst", "),"));
+    out.push(raw("typst", ")),"));
 }

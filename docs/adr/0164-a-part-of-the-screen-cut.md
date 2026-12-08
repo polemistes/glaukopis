@@ -36,3 +36,13 @@ Date: 2026-12-01. Status: built the same day; stage 2 of `docs/plans/a-part-of-t
 ## Untried
 
 Windows, macOS, the portal for real and Wayland's windows over monitors could not be tried here: Windows and macOS are compiled by the workflow `try-screen` (clippy on `windows-latest` and `macos-latest`); the portal is played by the unit tests on a bus of their own (given plainly; refused, then interactively; given up; no piece; no portal; the registry refusing); the laying of windows on monitors is tested as a function of the picture and the monitors Tauri names.
+
+## Addendum, 2026-12-08: the windows have no ground until the still screen is drawn
+
+The owner saw the screens flicker before a cut began (their words are in the brief, 2026-12-08). The windows were shown only after the picture was drawn on the page, but each was an opaque window with a black page: where the system shows a window before its first drawn frame is there, the screen went black or white for a moment and then showed itself again.
+
+- **The windows of a cut are transparent** (`cut.rs`, not on macOS, where a transparent window asks for the private interface), and the page has no ground until the picture is drawn in it (`CutPage.svelte`, `drawn`): what shows before the still screen is the screen itself.
+
+- **The windows of a cut have a title of their own**, *Glaukopis, a part of the screen* (`WINDOW_TITLE`), where they were named as the application's window is. On the owner's desktop, Hyprland, every new window grows in from 87 % of its size while it fades in (`windowsIn`, `fadeIn`), and so the still screen did on each monitor: that is the compositor's doing, which no program decides for itself, but a rule in the compositor's settings turns it off for windows of a name, and the name makes such a rule possible without touching the application's own window.
+
+None of this could be seen where it was built: the scripts run off-screen without a compositor, and the owner's screen is not driven. The rule is the owner's to write in the settings of the compositor.

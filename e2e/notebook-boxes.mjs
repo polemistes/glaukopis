@@ -298,7 +298,7 @@ try {
   // The folder deleted from its menu, after the question: its snippets go back to the first.
   await app.rightClick(await boxRow(app, 'Olympians'));
   const boxMenu = await menuItems(app);
-  check('the menu of a folder offers Spread out on the surface, Rename, Snippets from outside come here and Delete', boxMenu.length === 4 && boxMenu[0] === 'Spread out on the surface' && boxMenu[1].startsWith('Rename') && boxMenu[2].startsWith('Snippets from outside come here') && boxMenu[3].startsWith('Delete'), boxMenu.join(' | '));
+  check('the menu of a folder offers Spread out on the surface, Rename, Receive snippets here and Delete', boxMenu.length === 4 && boxMenu[0] === 'Spread out on the surface' && boxMenu[1].startsWith('Rename') && boxMenu[2].startsWith('Receive snippets here') && boxMenu[3].startsWith('Delete'), boxMenu.join(' | '));
   await chooseItem(app, null, 'Delete');
   const asked = await question(app);
   check('deleting a folder that holds notes is asked first', asked.includes('Delete Olympians?') && asked.includes('2 snippets in it go to Unsorted'), asked.replace(/\s+/g, ' '));
@@ -308,7 +308,7 @@ try {
   check('the folder is gone, and its notes are back in the first', !column.some((x) => x.name === 'Olympians') && column[0].count === '3', JSON.stringify(column));
   await app.rightClick(await boxRow(app, 'Unsorted'));
   const firstMenu = await menuItems(app);
-  check('the first folder is never deleted: its menu does not offer it', firstMenu.length === 3 && firstMenu[1].startsWith('Rename') && firstMenu[2].startsWith('Snippets from outside come here'), firstMenu.join(' | '));
+  check('the first folder is never deleted: its menu does not offer it', firstMenu.length === 3 && firstMenu[1].startsWith('Rename') && firstMenu[2].startsWith('Receive snippets here'), firstMenu.join(' | '));
   await app.press('Escape');
   await sleep(200);
 

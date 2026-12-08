@@ -175,13 +175,18 @@ impl Out {
 
 /// The blocks of a document as Typst.
 pub fn written(blocks: &[Value]) -> String {
-    let mut w = Writer { out: Out::new(), term: false, framed: 0 };
+    let mut w = Writer { out: Out::new(), term: false, framed: 0, roomed: 0 };
     w.blocks(blocks);
     w.out.finish()
 }
 
 /// The class of what a frame that does not run on holds (ADR 0153).
 pub const FRAMED: &str = "gk-framed";
+
+/// The class of what a frame of a page holds, whichever it is: its pictures
+/// are told the room they may take, by the name the frame gives it
+/// (`gk-room`, `formats::typst`).
+pub const ROOMED: &str = "gk-roomed";
 
 struct Writer {
     out: Out,
@@ -190,6 +195,9 @@ struct Writer {
     /// Within how many frames that do not run on, where a note stands at
     /// the foot of the frame and not of the page (ADR 0153).
     framed: usize,
+    /// Within how many frames of a page, where a picture is told the room
+    /// it may take (`ROOMED`).
+    roomed: usize,
 }
 
 fn tag(v: &Value) -> &str {
@@ -416,10 +424,15 @@ impl Writer {
             "Table" => self.table(c),
             "Figure" => self.blocks(list(&c[2])),
             // What a frame that does not run on holds: its notes stand at its foot (ADR 0153).
-            "Div" if has_class(&c[0], FRAMED) => {
-                self.framed += 1;
+            // And what any frame holds: its pictures are told their room.
+            "Div" if has_class(&c[0], FRAMED) || has_class(&c[0], ROOMED) => {
+                let framed = usize::from(has_class(&c[0], FRAMED));
+                let roomed = usize::from(has_class(&c[0], ROOMED));
+                self.framed += framed;
+                self.roomed += roomed;
                 self.blocks(list(&c[1]));
-                self.framed -= 1;
+                self.framed -= framed;
+                self.roomed -= roomed;
             }
             "Div" => {
                 let inner = list(&c[1]);
@@ -790,6 +803,10 @@ impl Writer {
                 };
                 if !alt.is_empty() {
                     said.push_str(&format!(", alt: {}", quoted(&alt)));
+                }
+                // In a frame of a page, no higher than the frame lets it be.
+                if self.roomed > 0 {
+                    said.push_str(", cap: gk-room");
                 }
                 // In a box, without which a picture is a block of its own.
                 self.out.raw(&format!("#gk-picture({said})"));

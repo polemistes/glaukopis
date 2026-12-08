@@ -5,9 +5,12 @@
    * name on one line, then the beginning of its text, cut where the card ends;
    * or its picture, shown whole, never cropped; at its foot, on one line,
    * where it is kept (`docs/plans/the-surface-without-frames.md`). It has a definite size, the
-   * usual or the one the writer gave it, and is never measured. Chosen, its
-   * edges and corner make it larger or smaller (a picture by its proportions,
-   * which it tells once its picture is shown), two presses on them give back
+   * usual or the one the writer gave it, and is never measured: a card that
+   * is a picture is as high as its picture is at its width, and the picture
+   * fills it, so that it holds the picture and nothing more (`layout.ts`;
+   * how large the picture is of itself it tells once it is shown,
+   * `shapes.svelte.ts`). Chosen, its edges and corner make it larger or
+   * smaller (a picture by its proportions), two presses on them give back
    * the usual, and where it is the one chosen the handle at its foot draws an
    * association. What a press means is the surface's (`SurfaceView.svelte`).
    */
@@ -18,6 +21,7 @@
   import CardPieces from './CardPieces.svelte';
   import type { CardEdge } from './geometry';
   import type { Point } from './layout';
+  import { pictureShown } from './shapes.svelte';
 
   interface Props {
     project: Project;
@@ -44,8 +48,6 @@
     onresize?: (event: PointerEvent, id: string, edge: CardEdge) => void;
     onusual?: (id: string, edge: CardEdge) => void;
     onlinkstart?: (event: PointerEvent, id: string) => void;
-    /** Told the proportions of its picture (width over height) once it is shown. */
-    onratio?: (id: string, ratio: number) => void;
   }
 
   let {
@@ -67,7 +69,6 @@
     onresize,
     onusual,
     onlinkstart,
-    onratio,
   }: Props = $props();
 
   let card = $state<HTMLDivElement>();
@@ -82,13 +83,15 @@
   const picture = $derived(pieces.length === 1 && pieces[0].kind === 'figure' ? pieces[0] : null);
   const empty = $derived(!name && !pieces.length);
 
-  // The proportions of its picture, told once it is shown.
+  // How large its picture is of itself, told once it is shown.
   $effect(() => {
-    if (!card || !picture || !onratio || ghost) return;
+    if (!card || !picture || ghost) return;
     const el = card;
+    const hash = picture.hash;
     const tell = () => {
       const img = el.querySelector('img');
-      if (img?.naturalWidth && img.naturalHeight) onratio(id, img.naturalWidth / img.naturalHeight);
+      if (img?.naturalWidth && img.naturalHeight)
+        pictureShown(hash, img.naturalWidth, img.naturalHeight);
     };
     tell();
     el.addEventListener('load', tell, true);
@@ -136,7 +139,7 @@
   {/if}
   {#if picture}
     <div class="picture" data-card-picture>
-      <Thumb hash={picture.hash} extension={picture.extension} alt={name} />
+      <Thumb hash={picture.hash} extension={picture.extension} alt={name} fill />
     </div>
   {:else}
     <div class="frame">

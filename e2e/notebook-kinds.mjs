@@ -255,7 +255,7 @@ try {
   await app.waitForText('dialog[open] header h2', 'Settings');
   await app.waitFor('[data-snippets-prefix]', 8000);
   const settingsText = await app.text('dialog[open] [data-snippets]');
-  check('the settings have a section Snippets, with the box that receives', settingsText.includes('Snippets from outside come into'), settingsText.replace(/\s+/g, ' '));
+  check('the settings have a section Snippets, with the box that receives', settingsText.includes('Receive snippets in'), settingsText.replace(/\s+/g, ' '));
   await app.type('[data-snippets-prefix]', 'Field');
   await app.press('Tab');
   await sleep(300);

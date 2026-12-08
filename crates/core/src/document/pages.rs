@@ -6,8 +6,11 @@
 //! begins no page, with all under that. The name goes to the first frame
 //! that holds the heading, and nowhere where none does; the things go one
 //! to each frame that holds the next thing, in the order the frames are
-//! read, the last taking the rest. In the PDF a page break in what a page
-//! holds begins a page of the same frames (`export::arranged`).
+//! read. Where several frames hold the next thing, what is left when each
+//! has its one goes on in the same frames again, on a new page in the PDF
+//! (`divided`); where one frame holds it, that frame takes it all. In the
+//! PDF a page break in what a page holds begins a page of the same frames
+//! too (`export::arranged`).
 
 use std::ops::Range;
 
@@ -38,6 +41,30 @@ pub fn lay(arrangement: &Arrangement, things: usize) -> Laid {
         None => Vec::new(),
     };
     Laid { heading, things }
+}
+
+/// How many frames of an arrangement take a thing each: those that hold
+/// the next thing, a split whose text runs from part to part being one.
+pub fn rooms(arrangement: &Arrangement) -> usize {
+    arrangement.frame.leaves().iter().filter(|f| matches!(f.holds(), Holds::Next | Holds::HeadingAndNext)).count()
+}
+
+/// The things of a page, divided among as many pages of the same frames as
+/// they need: where several frames take a thing each (`rooms`), as many
+/// things to a page as there are such frames, so that the last frame is not
+/// given all that is left; where one frame takes them, or none, all in one.
+pub fn divided<T>(things: Vec<T>, rooms: usize) -> Vec<Vec<T>> {
+    if rooms < 2 || things.len() <= rooms {
+        return vec![things];
+    }
+    let mut out: Vec<Vec<T>> = Vec::new();
+    for thing in things {
+        match out.last_mut() {
+            Some(last) if last.len() < rooms => last.push(thing),
+            _ => out.push(vec![thing]),
+        }
+    }
+    out
 }
 
 /// The pieces of a text between its column breaks, those with nothing in
@@ -103,6 +130,23 @@ mod tests {
             ..Arrangement::default()
         };
         assert_eq!(lay(&odd, 2), Laid { heading: Some(0), things: vec![1, 2] });
+    }
+
+    #[test]
+    fn what_is_left_when_each_frame_has_its_thing_goes_on_in_the_same_frames() {
+        // Eight things in six frames: six, and two.
+        assert_eq!(rooms(&given("heading-over-six")), 6);
+        assert_eq!(divided((0..8).collect(), 6), vec![vec![0, 1, 2, 3, 4, 5], vec![6, 7]]);
+        assert_eq!(divided((0..6).collect(), 6), vec![(0..6).collect::<Vec<_>>()]);
+        assert_eq!(divided((0..5).collect(), 2), vec![vec![0, 1], vec![2, 3], vec![4]]);
+        // One frame takes all it is given, and so do columns, which are one frame.
+        assert_eq!(rooms(&given("heading-over-one")), 1);
+        assert_eq!(rooms(&given("two-columns")), 1);
+        assert_eq!(rooms(&given("whole-page")), 1);
+        assert_eq!(divided((0..4).collect(), 1), vec![vec![0, 1, 2, 3]]);
+        // Nothing is one page of nothing, and no frame for things divides nothing.
+        assert_eq!(divided(Vec::<u8>::new(), 6), vec![Vec::<u8>::new()]);
+        assert_eq!(divided((0..3).collect(), 0), vec![vec![0, 1, 2]]);
     }
 
     #[test]

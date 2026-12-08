@@ -1185,8 +1185,11 @@ outline follow it.
   what is not placed. A band drawn on the ground with **Shift** takes all it
   touches; **Ctrl+A** takes all; the arrows go to the nearest card that way.
 - **Size**: a card or a stack that is chosen is made larger or smaller at its
-  right edge, its lower edge and its corner; a picture keeps its proportions.
-  Two presses on an edge give back the usual.
+  right edge, its lower edge and its corner. A card that is a picture holds
+  its picture and nothing more: it is as high as the picture is at the
+  card's width, a wide picture low and a tall one narrow, and it stays so
+  whichever edge is dragged, the picture filling it. Two presses on an edge
+  give back the usual.
 - **Associations** are drawn from the small handle at the foot of the card
   chosen to another card; two presses on one write its words, and the right
   button gives it an arrow or a colour, or removes it.
@@ -2025,7 +2028,8 @@ Snippets stands with the projects: its row is the first in the list at the
 left, over the projects, and under it stand its folders, and under each
 folder its stacks and its snippets (see *Folders and tags* below). A press
 on **Snippets** opens its page beside the list with all snippets; a press on
-a folder shows that folder; a press on a stack or a snippet shows it at the
+a folder shows that folder, and unfolds it or folds it again as a press on a
+folder of projects does; a press on a stack or a snippet shows it at the
 right of the page. What is shown is marked in the list. **Ctrl+3** goes to
 Snippets from anywhere, at the snippet you had chosen when you left it.
 
@@ -2093,8 +2097,9 @@ list at the left, in their order, each with how many snippets it holds. The
 arrow before **Snippets** folds them away and shows them again, as a folder
 of projects does: they are folded when Glaukopis starts, unless **Unfolded
 at start** is ticked in the menu of Snippets, and while it runs they stay as
-you put them. The arrow before a folder unfolds it: its stacks by name, and
-after them its snippets, in the order the list on the page has them. The
+you put them. A press on a folder, on its name or on the arrow before it,
+unfolds it: its stacks by name, and after them its snippets, in the order
+the list on the page has them; another press folds it again. The
 arrow before a stack unfolds what it holds. Folders and stacks are folded
 until you unfold them, and the list remembers what you unfolded. A snippet
 or a stack that lies on the surface has a small arrow at the end of its row.
@@ -2123,10 +2128,11 @@ the list undoes what was last done in Snippets.
 Snippets that come from outside, from the window of a snippet, the plugin
 for Firefox, a file read in Glaukopis or what is shared on a phone, come
 into the first folder.
-To have them in another, choose **Snippets from outside come here** in the
-menu of that folder: it has the tray for its mark then, and the menu a tick.
-Choose it again, or delete the folder, and they come into the first folder as
-before. The same is chosen in the settings (see *The settings of
+To have them in another, choose **Receive snippets here** in the
+menu of that folder. The folder that receives has the tray for its mark, on
+the colour of what is chosen, and where the list is wide enough for it,
+**Receives** after its name; its menu has a tick. Choose it again, or delete the folder, and they come into the first
+folder as before. The same is chosen in the settings (see *The settings of
 Snippets*).
 
 A snippet has any number of **tags**, written in the field under its name.
@@ -2197,7 +2203,7 @@ folder or its stack. It goes into another only when you put it there:
   at the foot of the card chosen, as an association is.
 - The right button on the ground makes a **New snippet here**, in the
   folder chosen at the left, or with none chosen in the folder that
-  snippets from outside come into. Files dropped on the surface are
+  receives. Files dropped on the surface are
   snippets of the same folder, and lie where they were dropped.
 - **From a project**: an element of a project, dragged from its row in the
   list at the left, is copied onto the surface, in the folder chosen or
@@ -2907,7 +2913,7 @@ seconds after the last change, and Glaukopis never reads it back.
 the snippets so that they are the same on every device that has them, the
 phone too:
 
-- **Snippets from outside come into**: the folder that receives, as its menu
+- **Receive snippets in**: the folder that receives, as its menu
   says it.
 - **Names begin with**: what the name of a snippet made without one begins
   with, before its time; nothing, and the name is the time alone. Under the
@@ -4839,7 +4845,11 @@ changes do where they hold for that element; it begins a page of its own.
 What goes into the frames is what the element that begins the page holds,
 in its order: its name in the frame of the heading, then the pieces of its
 own text, divided where a column break stands, then each element under it,
-with all under that, one to each frame, the last frame taking the rest.
+with all under that, one to each frame. Where there is more than the
+frames take, it goes on in the same frames again, on a new page, without the
+heading: eight pictures in six frames are six on one page and two on the
+next. A single frame, or columns, takes all there is. A picture is made to
+fit its frame, with its name and what else stands in the frame with it.
 Where no frame holds the heading, the name is not printed on that page, and
 Look says so. With **Each element on a new page**, an element with elements
 under it is a page, and those under it with nothing under them stand in its
@@ -4871,7 +4881,8 @@ two columns. An arrangement of your own has a **Name**, and goes into a
 document type of your own as everything in Look does.
 
 Only the PDF keeps a page to the room it has. Word, Writer and LaTeX set
-the frames side by side, as tables without lines, and let them run on; text
+the frames side by side, as tables without lines, and let them run on, the
+same frames again below where there is more than they take; text
 that runs from frame to frame they set in columns of their own. The web
 page sets them as a grid; the e-book and Markdown set one thing after
 another. Look says so under the arrangement.

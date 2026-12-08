@@ -370,6 +370,37 @@ describe('the surface of an element', () => {
     expect(s.deleted).toEqual([]);
   });
 
+  it('lays a card that is a picture as high as its picture, keeps it so when an edge is dragged, and gives back the usual whole by two presses on any edge', () => {
+    let a = '';
+    const s = setUp((p) => {
+      a = p.addPicture(
+        { hash: 'a'.repeat(64), extension: 'png', name: 'cut.png' },
+        { under: PROJECT },
+        // Three times as wide as it is high, as was kept when it was taken in.
+        { name: 'A cut', about: { way: 'screen', pixels: { width: 1200, height: 400 } } },
+      );
+      p.placeOnSurface(PROJECT, { [a]: { x: 0, y: 0 } });
+    });
+    // The usual width; its name, the room round the picture, and the picture a third as high as it is wide.
+    const high = (width: number) => 26 + 8 + Math.round((width - 8) / 3);
+    const size = () => [s.card(a)!.style.width, s.card(a)!.style.height];
+    expect(size()).toEqual([`${CARD_WIDTH}px`, `${high(CARD_WIDTH)}px`]);
+    expect(s.card(a)!.querySelector('[data-card-picture] .thumb.fill')).not.toBeNull();
+    pointer(s.card(a)!, 'pointerdown', 510, 410);
+    pointer(s.card(a)!, 'pointerup', 510, 410);
+    // Wider by its right edge: higher with it.
+    dragFrom(s.card(a)!.querySelector('[data-card-edge]')!, [740, 420], [860, 420]);
+    expect(size()).toEqual([`${CARD_WIDTH + 120}px`, `${high(CARD_WIDTH + 120)}px`]);
+    expect(s.p.node(a)!.card.width).toBe(CARD_WIDTH + 120);
+    // Two presses on its lower edge: the usual again, its width too.
+    s.card(a)!
+      .querySelector('[data-card-edge-bottom]')!
+      .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    flushSync();
+    expect(s.p.node(a)!.card).toEqual({ width: null, height: null });
+    expect(size()).toEqual([`${CARD_WIDTH}px`, `${high(CARD_WIDTH)}px`]);
+  });
+
   it('opens a card by two presses or Enter, enters a stack, and asks to delete with Delete', () => {
     let a = '';
     let st = '';

@@ -246,6 +246,16 @@
     });
   }
 
+  /**
+   * A folder pressed by its row, or entered by the keys: it is shown on the
+   * page, and folded or unfolded where it holds something, as a folder of
+   * projects is by a press.
+   */
+  function pressFolder(id: string) {
+    showFolder(id);
+    if (rows.some((r) => r.kind === 'folder' && r.folder.id === id && r.holds)) toggleUnfolded(id);
+  }
+
   // ---- naming in place ----
 
   /** The folder being named: by its id, or 'new' for one to be made. */
@@ -467,11 +477,11 @@
     else if (thing?.kind === 'folder' || thing?.kind === 'stack') toggleUnfolded(thing.id);
   }
 
-  /** What a press on a row does: shows all snippets or a folder; a stack or a snippet at the right. */
+  /** What a press on a row does: shows all snippets, or a folder, which it folds or unfolds; a stack or a snippet at the right. */
   export function open(key: string) {
     const thing = snippetsThing(key);
     if (thing?.kind === 'snippets') showFolder(null);
-    else if (thing?.kind === 'folder') showFolder(thing.id);
+    else if (thing?.kind === 'folder') pressFolder(thing.id);
     else if (thing) showThing(thing.kind, thing.id);
   }
 
@@ -673,7 +683,7 @@
         {#each drawn as row (row.key)}
           {#if row.kind === 'folder'}
             {@const b = row.folder}
-            {@const Icon = b.id === tree.receiving ? Inbox : FolderIcon}
+            {@const receives = b.id === tree.receiving}
             {#if naming?.id === b.id}
               {@render nameField(left + step)}
             {:else}
@@ -698,6 +708,7 @@
                 data-row-own={b.id === FIRST_BOX ? undefined : ''}
                 data-depth={1}
                 data-box-row={b.id}
+                data-receives={receives ? '' : undefined}
                 style:padding-left="{left + step}px"
                 use:dropTarget={{
                   accepts: (p) => {
@@ -715,7 +726,7 @@
                 }}
                 onclick={() => {
                   onselect(row.key);
-                  showFolder(b.id);
+                  pressFolder(b.id);
                 }}
                 ondblclick={() => void nameInPlace(b.id, b.name)}
                 oncontextmenu={(e) => openContextMenu(e, folderItems(b))}
@@ -737,8 +748,20 @@
                 >
                   <ChevronRight size={12} />
                 </button>
-                <Icon size={15} strokeWidth={1.6} />
+                {#if receives}
+                  <!-- The folder that receives: the tray in the colour of what is marked, and a word beside its name. -->
+                  <span class="receives" title={t('notebook-box-receiving')}>
+                    <Inbox size={15} strokeWidth={2} />
+                  </span>
+                {:else}
+                  <FolderIcon size={15} strokeWidth={1.6} />
+                {/if}
                 <span class="name truncate">{boxName(b)}</span>
+                {#if receives}
+                  <span class="says"
+                    ><span class="receiving">{t('notebook-box-receiving')}</span></span
+                  >
+                {/if}
                 <span class="count">{number(row.count)}</span>
                 <button
                   type="button"
@@ -830,6 +853,54 @@
     font-size: var(--text-xs);
     color: var(--ink-4);
     font-variant-numeric: tabular-nums;
+  }
+  /*
+   * The folder that receives what comes from outside: its tray on the colour
+   * of what is marked, and a word after its name. The name comes first: where
+   * the list is too narrow for both, the word gives way whole (it goes to a
+   * second line of its holder, which shows one), and the tray alone says it.
+   */
+  .receives {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin: 0 -2px;
+    border-radius: var(--radius-s);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .row[data-receives] .name {
+    flex: 1 1 auto;
+  }
+  .says {
+    display: flex;
+    flex: 0 1000 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+    height: 16px;
+    overflow: hidden;
+  }
+  /* Something of no width before the word: only what is not first on its line goes to the next. */
+  .says::before {
+    content: '';
+    width: 0;
+    height: 16px;
+  }
+  .receiving {
+    flex: none;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: var(--text-xs);
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  .row.current .receiving {
+    background: var(--paper);
   }
   /* What is shown on the page of Snippets, as the list marks the project in view. */
   .row.current {

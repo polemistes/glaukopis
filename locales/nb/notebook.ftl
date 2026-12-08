@@ -145,7 +145,9 @@ notebook-boxes = Mapper
 notebook-box-unsorted = Usortert
 notebook-box-new = Ny mappe
 notebook-box-name = Navn på mappen
-notebook-box-receives = Snutter utenfra kommer hit
+notebook-box-receives = Motta snutter her
+# På raden til mappen som tar imot det som kommer utenfra (en snutt fra tillegget, et utklipp av skjermen, det en telefon deler): ett ord ved siden av navnet, som merker den som den mappen.
+notebook-box-receiving = Mottar
 notebook-box-delete-title = Slette { $name }?
 notebook-box-delete-message = { $count ->
     [one] Snutten i den går til { $first }.

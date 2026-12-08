@@ -7,7 +7,7 @@
 
 import { cardHeight, cardWidth } from '$lib/notebook/model/places';
 import type { CardEdge } from './geometry';
-import { CARD_FOOT, CARD_NAME, PICTURE_INSET, pictureCardHeight } from './layout';
+import { aroundPicture, PICTURE_INSET, pictureCardHeight } from './layout';
 
 export interface Sized {
   width: number;
@@ -31,10 +31,8 @@ export function sizedBy(
   const height = edge === 'right' ? from.height : from.height + dy;
   const { ratio, named = false, footed = false } = kind;
   if (!ratio) return { width: cardWidth(width), height: cardHeight(height) };
-  if (edge === 'bottom') {
-    const around = (named ? CARD_NAME : 0) + (footed ? CARD_FOOT : 0) + 2 * PICTURE_INSET;
-    width = (cardHeight(height) - around) * ratio + 2 * PICTURE_INSET;
-  }
+  if (edge === 'bottom')
+    width = (cardHeight(height) - aroundPicture(named, footed)) * ratio + 2 * PICTURE_INSET;
   width = cardWidth(width);
   return { width, height: pictureCardHeight(width, ratio, named, footed) };
 }

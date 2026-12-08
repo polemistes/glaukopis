@@ -44,3 +44,15 @@ Built so:
 - The field `heading` of an element written before 0065 is no longer read; `printed` is a new field, so an old `heading: false` hides nothing. Nothing is lost or damaged.
 - An element without a name now begins its page where its level begins one; before, its text ran on under the page before.
 - Not built: an element's own look inside a page of frames that changes Word's section without beginning a page would put the section's mark in a cell of the table; a split within a frame in LaTeX, and LaTeX without `paracol`, cut a frame longer than a page.
+
+## Addendum, 2026-12-08: what is left goes on in the same frames, and a picture is made to fit its frame
+
+Asked for by the owner on 2026-12-08 (their words are in the brief, *a picture's card, the cut's flicker, the folder that receives, and pictures in frames*): a stack of eight pictures in *Heading over six* showed six on the first page only after the margins were changed, and the last two each on a page of its own.
+
+Two things were wrong. The last frame took all that was left, so it held three pictures, which no frame of a sixth of a page can; and a picture knew nothing of the room of its frame, so it was set as wide as the frame and as high as that made it, and what was too high went over the page.
+
+- **Where several frames hold the next thing, each takes one, and what is left goes on in the same frames again** (`document::pages::divided`, by `pages::rooms`): on a new page in the PDF, without the heading, as after a page break in the text; in Word, Writer, LaTeX and the web page the same frames again below. Eight things in six frames are six and two. **One frame takes all it is given**, and columns, which are one frame, do too: an ordinary page, *Heading over one* and a page of a presentation are as before. This replaces "the last frame taking the rest".
+- **The frames are told to Typst as a tree, and Typst gives each its room** (`gk-page` in `formats/typst.rs`, written by `export/arranged.rs`): a frame's share of what its split has, after the parts that take only what they need (the heading's) are measured. A page that does not run on is laid out in rooms of that size, as before; one that runs on grows by its rows.
+- **A picture in a frame is made to fit it** (`gk-picture` with `cap`): no higher than the room of its frame, and where its name or other text stands in the frame with it, lower by what they take (`gk-fitted`, which sets the frame's content with a lower cap until it fits, down to a quarter of the room). This holds whatever *More than fits* says, since a picture cannot run on; text is treated as *More than fits* says, as before. Outside a frame a picture is no higher than the page, as before.
+
+Choices of the builder: the picture is fitted by setting the content again with a lower cap, a few times at most, and only in a frame that holds a picture; a frame that takes only what it needs is measured at the width it gets; the pages that go on have no heading, as the pages after a page break have none.

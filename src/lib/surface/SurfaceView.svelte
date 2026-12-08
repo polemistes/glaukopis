@@ -59,11 +59,12 @@
     type CardBox,
   } from './geometry';
   import { surfaceKey } from './keys';
-  import { laySurface, PILE, readOrder, sizeOfThing, type Laid, type Point } from './layout';
+  import { laySurface, PILE, readOrder, type Laid, type Point } from './layout';
   import { linksDrawn } from './links';
   import { SurfaceLinking } from './linking.svelte';
   import { SurfaceMoving } from './moving.svelte';
-  import { sourceOf } from './order';
+  import { sizeIn, sourceOf } from './order';
+  import { shapeOf } from './shapes.svelte';
   import SurfaceCard from './SurfaceCard.svelte';
   import SurfaceStack from './SurfaceStack.svelte';
 
@@ -179,6 +180,7 @@
     laid: () => laid,
     scale: () => pan.view.k,
     footed: (id) => !!keptLine(id),
+    ratio: (id) => shapeOf(project, id)?.ratio,
     focus,
   });
   /** How far each stack's lines are scrolled, and the pile's under `PILE`. */
@@ -187,7 +189,10 @@
   const tree = $derived(project.tree());
   const under = (id: string) => tree.children.get(id) ?? [];
   const laid: Laid = $derived.by((): Laid => {
-    const source = sourceOf(project, at, folders, waits);
+    // Whether a card says at its foot where it is kept, as `keptLine` has it, from what the layout itself knows.
+    const footed = (id: string, within: string | null) =>
+      !!(keptAs ? keptAs(id) : within && stackName(within));
+    const source = sourceOf(project, at, folders, waits, footed);
     const p = moves.pile;
     const s = moves.sizing;
     return laySurface({
@@ -354,8 +359,7 @@
     if (thing)
       return { id, at: thing.at, width: thing.width, height: thing.height, stack: thing.stack };
     const holds = under(id);
-    const size = sizeOfThing(holds.length > 0, holds.length, project.node(id)?.card);
-    return { id, at: null, ...size, stack: holds.length > 0 };
+    return { id, at: null, ...sizeIn(project, id), stack: holds.length > 0 };
   }
 
   /** What dragging these would do with the pointer at a point; with `inLines`, what has no place lies in lines. */
@@ -545,11 +549,14 @@
 
   // ---- what is dropped from elsewhere ----
 
-  /** What was made of what was dropped lies where it was let go, one under another, and is chosen. */
+  /** What was made of what was dropped lies where it was let go, one under another by how high each is, and is chosen. */
   async function madeAt(made: Promise<string[]>, point: Point) {
     const ids = await made;
     if (!ids.length) return;
-    const places = stacked(point, ids.length);
+    const places = stacked(
+      point,
+      ids.map((id) => sizeIn(project, id).height),
+    );
     project.placeOnSurface(at, Object.fromEntries(ids.map((id, i) => [id, places[i]])));
     select(ids);
   }
@@ -808,7 +815,6 @@
             onresize={(e, id, edge) => moves.resize(e, id, edge)}
             onusual={(id, edge) => moves.usual(id, edge)}
             onlinkstart={(e, id) => links.start(e, id)}
-            onratio={(id, r) => moves.ratios.get(id) !== r && moves.ratios.set(id, r)}
           />
         {/if}
       {/if}

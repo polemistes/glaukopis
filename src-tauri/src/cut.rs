@@ -480,9 +480,22 @@ fn say(message: String) {
     }
 }
 
+/// The title of the windows of a cut, their own: no one reads it on the
+/// screen, since they have no frame and stand in no list of windows, but a
+/// desktop that lets the user say how windows of a name are treated, as a
+/// compositor that animates every new window does, can be told of these by
+/// it (the addendum of 2026-12-08 to record 0164).
+const WINDOW_TITLE: &str = "Glaukopis, a part of the screen";
+
 /// Makes a window that marks over its monitor: no frame, filling it, above
 /// the rest, in no list of windows, hidden until its page has drawn the
-/// still screen and shows it. Placed and sized as the monitor is, and asked
+/// still screen and shows it; and with no ground of its own, since a
+/// desktop puts a window on the screen before the page's first frame is
+/// there, and a window with a ground then lies over the monitor as a dark
+/// or a light sheet for a moment: without one, what is seen until the still
+/// screen is there is the screen itself (the addendum of 2026-12-08 to
+/// record 0164). Not on macOS, where a window without a ground is had only
+/// by an interface that is not the one the system gives programs. Placed and sized as the monitor is, and asked
 /// to be fullscreen there: what places it on X11 and Windows, where a
 /// program places its windows, and on Wayland, where it can only ask to be
 /// fullscreen on a monitor (which Tauri asks of the monitor its place lies on).
@@ -490,7 +503,7 @@ fn make_window(app: &AppHandle, label: &str, laid: &Laid) -> tauri::Result<()> {
     let place = laid.on;
     let scale = if place.scale > 0.0 { place.scale } else { 1.0 };
     let mut builder = tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::default())
-        .title("Glaukopis")
+        .title(WINDOW_TITLE)
         .decorations(false)
         .resizable(false)
         .skip_taskbar(true)
@@ -500,6 +513,10 @@ fn make_window(app: &AppHandle, label: &str, laid: &Laid) -> tauri::Result<()> {
         .inner_size(place.width as f64 / scale, place.height as f64 / scale)
         .fullscreen(true)
         .visible(false);
+    #[cfg(not(target_os = "macos"))]
+    {
+        builder = builder.transparent(true);
+    }
     if starting::testing() {
         builder = builder.initialization_script("window.__glaukopisTesting = true;");
     }
@@ -520,7 +537,7 @@ fn make_frame(app: &AppHandle, laid: &Laid) -> tauri::Result<()> {
     let place = laid.on;
     let scale = if place.scale > 0.0 { place.scale } else { 1.0 };
     let mut builder = tauri::WebviewWindowBuilder::new(app, FRAME_WINDOW, tauri::WebviewUrl::default())
-        .title("Glaukopis")
+        .title(WINDOW_TITLE)
         .decorations(false)
         .resizable(true)
         .skip_taskbar(true)

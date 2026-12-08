@@ -1,12 +1,11 @@
 /**
  * What is moved and sized on a surface by its edges and head
  * (`SurfaceView.svelte`): the pile by its head; a card or a stack by its
- * edges and corner, a picture by its proportions (`sizing.ts`). While it goes
+ * edges and corner, a picture by its proportions (`sizing.ts`, `shapes.svelte.ts`). While it goes
  * on, the layout reads the place and the size as they are now (`moving`,
  * `sizing`); each is kept when let go, as one step of undo.
  */
 
-import { SvelteMap } from 'svelte/reactivity';
 import type { Project } from '$lib/project/model/project.svelte';
 import { followPointer } from '$lib/ui/pan-zoom.svelte';
 import type { CardEdge } from './geometry';
@@ -22,6 +21,8 @@ export interface MovingOptions {
   scale: () => number;
   /** Whether a card shows the line of where it is kept at its foot. */
   footed: (id: string) => boolean;
+  /** The proportions of the picture a card is, its width over its height; none where it is no picture. */
+  ratio: (id: string) => number | undefined;
   focus: () => void;
 }
 
@@ -30,9 +31,6 @@ export class SurfaceMoving {
   sizing = $state<{ id: string; width: number; height: number } | null>(null);
   /** The pile being moved: where it is now. */
   pile = $state<Point | null>(null);
-  /** The proportions of the pictures of cards, as they were shown: not kept anywhere. */
-  readonly ratios = new SvelteMap<string, number>();
-
   readonly #o: MovingOptions;
   constructor(options: MovingOptions) {
     this.#o = options;
@@ -76,7 +74,7 @@ export class SurfaceMoving {
     const from = this.#o.laid().things.find((x) => x.id === id);
     if (!from) return;
     const kind = {
-      ratio: from.stack ? undefined : this.ratios.get(id),
+      ratio: from.stack ? undefined : this.#o.ratio(id),
       named: !!project.node(id)?.title,
       footed: this.#o.footed(id),
     };
@@ -101,12 +99,17 @@ export class SurfaceMoving {
     );
   }
 
-  /** Two presses on an edge of a card or a stack, or its corner: the usual again. */
+  /**
+   * Two presses on an edge of a card or a stack, or its corner: the usual
+   * again. A card that is a picture has one size, its height being its
+   * picture's at its width: whichever edge it is, the whole is the usual again.
+   */
   usual(id: string, edge: CardEdge) {
     const project = this.#o.project();
+    const picture = !!this.#o.ratio(id);
     project.checkpoint();
-    if (edge !== 'bottom') project.setCardSize(id, 'width', null);
-    if (edge !== 'right') project.setCardSize(id, 'height', null);
+    if (edge !== 'bottom' || picture) project.setCardSize(id, 'width', null);
+    if (edge !== 'right' || picture) project.setCardSize(id, 'height', null);
     project.checkpoint();
   }
 }

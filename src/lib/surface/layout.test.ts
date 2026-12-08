@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   APART,
+  CARD_FOOT,
   CARD_HEIGHT,
+  CARD_NAME,
   CARD_WIDTH,
   countUnder,
   inLines,
@@ -9,6 +11,8 @@ import {
   laySurface,
   LINE,
   PER_LINE,
+  PICTURE_HIGH,
+  PICTURE_INSET,
   PILE,
   placeBeside,
   readOrder,
@@ -18,6 +22,7 @@ import {
   STACK_HEIGHT,
   STACK_WIDTH,
   stackHeight,
+  type PictureShape,
   type Point,
   type SurfaceSource,
 } from './layout';
@@ -94,6 +99,65 @@ describe('the surface of an element', () => {
       source({ gone: { x: 0, y: 0 }, book: { x: 9, y: 9 }, two: { x: 1, y: 1 } }),
     );
     expect(laid.things.map((t) => t.id)).toEqual(['two']);
+  });
+
+  it('gives a card that is a picture the height of its picture at its width, with its name and the line of where it is kept, and nothing more', () => {
+    const laid = (
+      shape: PictureShape | null,
+      size: { width?: number | null; height?: number | null } | null = null,
+      footed = false,
+    ) =>
+      laySurface(
+        source(
+          { two: { x: 0, y: 0 } },
+          { pictureOf: () => shape, sizeOf: () => size, footed: () => footed },
+        ),
+      ).things[0];
+    const sides = 2 * PICTURE_INSET;
+    // Twice as wide as high: the usual width, and as high as that makes the picture.
+    expect(laid({ ratio: 2, named: false })).toMatchObject({
+      width: CARD_WIDTH,
+      height: sides + (CARD_WIDTH - sides) / 2,
+    });
+    // With a name over it and the line of where it is kept under it.
+    expect(laid({ ratio: 2, named: true }, null, true)).toMatchObject({
+      width: CARD_WIDTH,
+      height: CARD_NAME + CARD_FOOT + sides + (CARD_WIDTH - sides) / 2,
+    });
+    // Higher than wide: narrower, so that the picture is no higher than the most a picture is.
+    expect(laid({ ratio: 0.75, named: false })).toMatchObject({
+      width: PICTURE_HIGH * 0.75 + sides,
+      height: PICTURE_HIGH + sides,
+    });
+    // Smaller of itself than the usual card: no wider than it is.
+    expect(laid({ ratio: 2, wide: 180, named: false })).toMatchObject({
+      width: 180 + sides,
+      height: 90 + sides,
+    });
+    // Never narrower than a card may be, however narrow the picture.
+    expect(laid({ ratio: 0.25, named: false })).toMatchObject({
+      width: 160,
+      height: sides + (160 - sides) / 0.25,
+    });
+    // As wide as the writer made it: the height follows, whatever height is kept.
+    expect(laid({ ratio: 2, named: false }, { width: 400, height: 999 })).toMatchObject({
+      width: 400,
+      height: sides + (400 - sides) / 2,
+    });
+    // A height of the writer's and no width: as wide as the height makes it.
+    expect(laid({ ratio: 2, named: false }, { width: null, height: 108 })).toMatchObject({
+      width: 208,
+      height: 108,
+    });
+    // No shape known: the usual card.
+    expect(laid(null)).toMatchObject({ width: CARD_WIDTH, height: CARD_HEIGHT });
+  });
+
+  it('never takes a stack for a picture', () => {
+    const laid = laySurface(
+      source({ one: { x: 0, y: 0 } }, { pictureOf: () => ({ ratio: 2, named: false }) }),
+    ).things[0];
+    expect(laid).toMatchObject({ stack: true, width: STACK_WIDTH });
   });
 
   it('gives a card or a stack the size the writer gave it, and a stack no higher than the usual however many it holds', () => {

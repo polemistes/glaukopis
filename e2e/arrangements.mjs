@@ -110,8 +110,8 @@ try {
   check('the text alone is in force where nothing is said', (await app.text('.side .look .given .choice.on .name')) === 'The text alone');
   await app.screenshot('arrangements-1-given');
   await press('.side .look .given .choice', 'Heading over two');
-  check('Heading over two chosen, the pages are set in its frames', await typstHas(/grid\(columns: \(1fr, 1fr,\)/), '');
-  check('and the name of each page stands in the frame of the heading', await typstHas(/gk-frame\("runs-on"[^\n]*\)\[\n*(#metadata[^\n]*\n*)?=+ Rome/));
+  check('Heading over two chosen, the pages are set in its frames', await typstHas(/\(split: "across", shares: \(1, 1, \), parts: \(/), '');
+  check('and the name of each page stands in the frame of the heading', await typstHas(/\(body: gk-room => \[\s*(#metadata[^\n]*\s*)?=+ Rome/));
 
   // --- The header and the footer on the page drawn ---
   const bands = await app.exec(
@@ -150,7 +150,7 @@ try {
   check('and the first of the two is the one pressed then', (await app.count('.side .look .own .page.large button.leaf.chosen')) === 1);
   check('and the arrangement is one’s own, none of those that come marked', !(await app.exists('.side .look .given .choice.on')));
   await app.lookChoose('More than fits', 'smaller');
-  check('a frame made smaller to fit is so in the Typst', await typstHas(/gk-frame\("smaller"/));
+  check('a frame made smaller to fit is so in the Typst', await typstHas(/too-much: "smaller"/));
   await app.screenshot('arrangements-3-own');
 
   // --- Too much in a frame, not shown and told ---
@@ -159,7 +159,7 @@ try {
   // The type made large: Forum's words do not fit their frame.
   await app.lookSection('Type');
   await app.lookWrite('Size', '36');
-  check('a frame that does not show more than fits is so in the Typst', await typstHas(/gk-frame\("not-shown"/));
+  check('a frame that does not show more than fits is so in the Typst', await typstHas(/too-much: "not-shown"/));
   const told = await app
     .waitUntil(`return !!document.querySelector('.side.typesetting button.issues')`, 20000, 'remarks')
     .then(() => true, () => false);
@@ -179,7 +179,7 @@ try {
   // --- An element's own arrangement, from its menu ---
   await app.elementMenu('Naples', 'Arrangement');
   await app.clickText('.menu [role="menuitem"]', 'A picture over the whole page');
-  check('an element given a picture over the whole page has a page with no margins', await typstHas(/#page\(margin: 0pt/));
+  check('an element given a picture over the whole page has a page with no margins', await typstHas(/#gk-page\([^,\n]*, false, true,/));
   check('and its name is not printed there', await typstHas(/= Naples/, false));
   await app.screenshot('arrangements-5-whole-page');
 
