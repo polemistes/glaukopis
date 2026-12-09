@@ -91,7 +91,9 @@ Glaukopis also takes, under *Import from files…*:
 ## A server
 
 A server is a folder on the web, or on the computer, that holds the
-packages and an `index.json` that lists them:
+packages and a list of them, `languages.txt`. The list is JSON, though its
+name ends in `.txt`: some web servers refuse every address that ends in
+`.json`, the project's own among them.
 
 ```json
 {

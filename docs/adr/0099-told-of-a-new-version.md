@@ -22,3 +22,21 @@ Date: 2026-11-14. Status: built on 2026-11-14 from the owner's words of the same
 - The message stays until it is closed, rather than going after some seconds, since a start is when one looks elsewhere; and the version stays named under About for those who closed it.
 - The file is its own, not a field of the index of the language packages, which another script makes.
 - An updater that installs the new version itself is not built; should it come, the file the updater of Tauri reads is another, `latest.json`, so that the two need not meet.
+
+## Addendum, 2026-12-09: the file is `version.txt`
+
+An installation on Windows was never told of a new version. The site
+robertemilberge.no refuses every address that ends in `.json` (and `.xml`
+and `.md`) with *403 Forbidden*, whatever the file and whoever asks, so the
+asking failed at every start, and a failure is only written in the log.
+The refusal is the site's own precaution and is left as it is.
+
+- **The file is `version.txt`**, its content the same JSON,
+  `{"version": "0.3.3"}`, kept in `packaging/web/packages/` and uploaded
+  with each release as before. `.txt` is served.
+- Versions up to 0.3.3 ask for `version.json` and are told of nothing:
+  their users are told by hand, once.
+- The list of the language packages had the same fault and is renamed the
+  same day (the addendum of 2026-12-09 to record 0032).
+- Should an updater of Tauri come, its `latest.json` would be refused the
+  same way, and needs another name.

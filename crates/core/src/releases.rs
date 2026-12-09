@@ -6,6 +6,8 @@
 //! The site holds, beside the installers, a file [`VERSION_FILE`] of one
 //! field, `{"version": "0.2.12"}`, put there with the installers of each
 //! release. Nothing is sent in asking for it but what any request carries.
+//! Its name ends in `.txt` though it holds JSON: the site refuses every
+//! address that ends in `.json`.
 
 use serde::Deserialize;
 
@@ -18,7 +20,7 @@ use crate::tr;
 pub const DEFAULT_SERVER: &str = languages::DEFAULT_SERVER;
 
 /// The file that names the newest version.
-pub const VERSION_FILE: &str = "version.json";
+pub const VERSION_FILE: &str = "version.txt";
 
 /// The most the file may be.
 const LIMIT: u64 = 64 * 1024;

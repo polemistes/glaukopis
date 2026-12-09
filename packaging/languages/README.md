@@ -19,7 +19,7 @@ scripts/make-language-packages.py
 
 fetches LibreOffice's dictionaries and Tesseract's `tessdata_best` into
 `packaging/build/languages` (again with `--fetch`), and writes a package
-for each language, and `index.json`, into `out/`. The version of a
+for each language, and the list of them, `languages.txt`, into `out/`. The version of a
 dictionary is the day it was fetched or made, which the script names for
 LibreOffice's and for the Norwegian, so that only what changed is offered
 anew (`--version` gives them all another); the zips are made the same from
@@ -33,9 +33,9 @@ deleted:
 rsync -av packaging/languages/out/ <server>:<the glaukopis folder>/
 ```
 
-Packages of versions no longer in `index.json` can then be taken away from
+Packages of versions no longer in `languages.txt` can then be taken away from
 the server by hand.
 
-`index.json` should be served as `application/json`, and the folder over
-HTTPS. `e2e/language-packages.mjs` tries the packages in the application,
+The list is JSON under a name ending in `.txt`, since the site refuses
+every address that ends in `.json`; the folder is served over HTTPS. `e2e/language-packages.mjs` tries the packages in the application,
 with `out/` as the server.

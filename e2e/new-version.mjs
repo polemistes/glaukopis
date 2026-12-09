@@ -38,7 +38,7 @@ try {
   // The site, as a folder of the script's own.
   const site = join(app.dataDir, 'site');
   mkdirSync(site, { recursive: true });
-  const offer = (version) => writeFileSync(join(site, 'version.json'), JSON.stringify({ version }));
+  const offer = (version) => writeFileSync(join(site, 'version.txt'), JSON.stringify({ version }));
   const ask = () => app.execAsync(`await window.__glaukopisAskForNewVersion(${JSON.stringify(site)});`);
 
   offer('99.0.0');
@@ -107,7 +107,7 @@ try {
   check('another newer version is told of again', true);
   await app.click('.toaster .toast .close');
 
-  writeFileSync(join(site, 'version.json'), 'not a version');
+  writeFileSync(join(site, 'version.txt'), 'not a version');
   await ask();
   await sleep(500);
   check('a file that cannot be read tells of nothing', !/is out|could not/.test(await toastText(app)));

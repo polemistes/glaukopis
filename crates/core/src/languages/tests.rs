@@ -203,8 +203,8 @@ fn the_server_is_the_projects_unless_another_is_said() {
     assert_eq!(server(None), DEFAULT_SERVER);
     assert_eq!(server(Some("  ")), DEFAULT_SERVER);
     assert_eq!(server(Some("https://example.org/languages")), "https://example.org/languages");
-    assert_eq!(address("https://example.org/l/", "index.json"), "https://example.org/l/index.json");
-    assert_eq!(address("https://example.org/l", "index.json"), "https://example.org/l/index.json");
+    assert_eq!(address("https://example.org/l/", "languages.txt"), "https://example.org/l/languages.txt");
+    assert_eq!(address("https://example.org/l", "languages.txt"), "https://example.org/l/languages.txt");
 }
 
 #[test]

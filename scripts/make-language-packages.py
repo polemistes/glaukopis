@@ -5,8 +5,10 @@ lists them, for the server Glaukopis imports languages from (ADR 0032):
     scripts/make-language-packages.py [--out DIR] [--work DIR] [--fetch] [--version V]
 
 The packages are written to `packaging/languages/out` (unless --out says
-otherwise), with `index.json`; everything in that folder is put on the
-server as it is, by default at https://robertemilberge.no/glaukopis/.
+otherwise), with the list `languages.txt` (JSON, under a name the site
+serves: it refuses every address that ends in `.json`); everything in that
+folder is put on the server as it is, by default at
+https://robertemilberge.no/glaukopis/.
 
 Each package is a zip of a `manifest.json` and the files, as
 docs/language-packages.md describes. The dictionaries of spelling are
@@ -30,6 +32,8 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# The list of the packages, as Glaukopis asks for it (`INDEX` in crates/core/src/languages.rs).
+INDEX = "languages.txt"
 LIBREOFFICE = "https://raw.githubusercontent.com/LibreOffice/dictionaries/master"
 TESSDATA = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main"
 NORWEGIAN = ROOT / "packaging" / "languages" / "dictionaries"
@@ -304,13 +308,13 @@ def main() -> None:
               "(packaging/languages/fraktur/README.md says how it is made)", file=sys.stderr)
 
     index = {"format": 1, "packages": packages}
-    (args.out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (args.out / INDEX).write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     # Packages of versions no longer listed are taken away.
-    listed = {p["file"] for p in packages} | {"index.json"}
+    listed = {p["file"] for p in packages} | {INDEX}
     for old in args.out.iterdir():
         if old.is_file() and old.name not in listed:
             old.unlink()
-    print(f"{len(packages)} packages and index.json are in {args.out}", file=sys.stderr)
+    print(f"{len(packages)} packages and {INDEX} are in {args.out}", file=sys.stderr)
 
 
 if __name__ == "__main__":

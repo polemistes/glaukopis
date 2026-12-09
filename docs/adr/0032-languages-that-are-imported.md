@@ -83,3 +83,19 @@ from files, with instructions for how such a file is made.
   packages are made and put there.
 - The tests of spelling use the dictionaries kept in
   `packaging/languages/dictionaries`.
+
+## Addendum, 2026-12-09: the list is `languages.txt`
+
+The site robertemilberge.no refuses every address that ends in `.json`, so
+the list of the packages, `index.json`, could not be fetched, and nothing
+could be imported from the project's server, on any system. The refusal is
+the site's own precaution and is left as it is.
+
+- **The list is `languages.txt`**, its content the same JSON, made by
+  `scripts/make-language-packages.py` beside the packages. A server or a
+  folder of one's own names its list so too; one with `index.json` is no
+  longer read.
+- Versions up to 0.3.3 ask for `index.json` and cannot import from the
+  project's server; a language can still be imported from a file.
+- The file that names the newest version had the same fault and is renamed
+  the same day (the addendum of 2026-12-09 to record 0099).

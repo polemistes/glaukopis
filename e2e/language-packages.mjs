@@ -21,7 +21,7 @@ function check(name, ok, detail = '') {
 }
 
 const server = join(root, 'packaging/languages/out');
-if (!existsSync(join(server, 'index.json'))) {
+if (!existsSync(join(server, 'languages.txt'))) {
   console.error('No packages: run scripts/make-language-packages.py first.');
   process.exit(1);
 }

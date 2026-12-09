@@ -497,9 +497,9 @@
 
       <h2 id="languages">Languages of spelling and of reading text</h2>
       <p>
-        Glaukopis imports these itself, from the list <a href="index.json">index.json</a>, and
+        Glaukopis imports these itself, from the list <a href="languages.txt">languages.txt</a>, and
         checks each against the checksum it gives. They are here as well for a computer without the
-        network, or for a server of your own: download them with <code>index.json</code> into one
+        network, or for a server of your own: download them with <code>languages.txt</code> into one
         folder, and give that folder as the server with <kbd>Change</kbd> beside the server's address
         in the same places in the settings. How such a package is made is told in
         <a href="https://github.com/polemistes/glaukopis/blob/main/docs/language-packages.md"
@@ -690,7 +690,7 @@
         In the folder you downloaded to, <code>sha256sum -c SHA256SUMS --ignore-missing</code> on
         Linux or <code>shasum -a 256 -c SHA256SUMS --ignore-missing</code> on macOS checks them; on
         Windows, <code>Get-FileHash</code> in PowerShell shows a file's checksum to compare. The
-        checksums of the languages are in <a href="index.json">index.json</a>.
+        checksums of the languages are in <a href="languages.txt">languages.txt</a>.
       </p>
 
       <h2>Reading on, and reporting</h2>

@@ -11,9 +11,11 @@
 //! zip of dictionaries, the `.aff` and `.dic` of one, or a `.traineddata`.
 //!
 //! Packages are offered by a server, by default the project's own
-//! ([`DEFAULT_SERVER`]), whose `index.json` lists them with their size and
+//! ([`DEFAULT_SERVER`]), whose list [`INDEX`] names them with their size and
 //! their SHA-256, which what is fetched must match. The server may be
-//! another, or a folder on the computer.
+//! another, or a folder on the computer. The list is JSON, but its name
+//! ends in `.txt`: the project's site refuses every address that ends in
+//! `.json`.
 //!
 //! What is imported is kept in the data directory, under `languages/`:
 //!
@@ -49,9 +51,9 @@ use crate::tr;
 /// Where packages are offered from, unless the settings say otherwise.
 pub const DEFAULT_SERVER: &str = "https://robertemilberge.no/glaukopis/";
 
-/// The name of the manifest within a package, and of the index on a server.
+/// The name of the manifest within a package, and of the list on a server.
 pub const MANIFEST: &str = "manifest.json";
-pub const INDEX: &str = "index.json";
+pub const INDEX: &str = "languages.txt";
 
 /// The most a package may hold, unpacked, and the most that is fetched.
 const LIMIT: u64 = 400 * 1024 * 1024;
@@ -142,7 +144,7 @@ pub struct Offered {
     pub source: String,
 }
 
-/// What a server offers: its `index.json`.
+/// What a server offers: its list, [`INDEX`].
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Index {

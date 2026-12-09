@@ -3311,3 +3311,20 @@ frequency lists.
 Of the thirteen asked about:
 
 > take away enshet, uenshet, konstanthet, afrohet and daglighet. Take in the rest.
+
+## 2026-12-09 — no new version told of on Windows
+
+> I have received a bug report that Glaukopis on windows does not notify the user when a new version is out. Could you check that?
+
+The site refuses every address that ends in `.json` with *Forbidden*, the
+file that names the newest version and the list of the language packages
+alike, so neither was ever read; the application only logged it.
+
+> Do we need to have a .json file there? There is a reason for rejecting it, right?
+
+> Build the renaming.
+
+- **The two files are named so that the site serves them**: `version.txt`
+  and `languages.txt`, with the same JSON in them. The site's rule stays.
+  Versions up to 0.3.3 still ask for the old names; their users are told
+  by hand.
