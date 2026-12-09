@@ -9,18 +9,20 @@ words, `.dic`. They are not part of the code of Glaukopis: each has its own
 licence, which is said below and whose text is beside it. The English ones
 are taken from LibreOffice's repository of dictionaries,
 <https://github.com/LibreOffice/dictionaries>; the Norwegian ones are made
-here, from the word lists of Bokmålsordboka and Nynorskordboka.
+here, from the word lists of Bokmålsordboka and Nynorskordboka and from
+Norsk ordbank.
 
 | Files | Language | From |
 | --- | --- | --- |
 | `en_US.aff`, `en_US.dic` | English (United States) | `en/`, version 2020.12.07 of the list, from SCOWL |
 | `en_GB.aff`, `en_GB.dic` | English (Great Britain) | `en/`, the list of 2025 |
-| `nb_NO.dic` | Norwegian Bokmål | the word list of Bokmålsordboka, <https://ord.uib.no/bm/fil/lemma_expanded.json> |
-| `nn_NO.dic` | Norwegian Nynorsk | the word list of Nynorskordboka, <https://ord.uib.no/nn/fil/lemma_expanded.json> |
+| `nb_NO.dic` | Norwegian Bokmål | the word list of Bokmålsordboka, <https://ord.uib.no/bm/fil/lemma_expanded.json>, and Norsk ordbank for Bokmål, <https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/> |
+| `nn_NO.dic` | Norwegian Nynorsk | the word list of Nynorskordboka, <https://ord.uib.no/nn/fil/lemma_expanded.json>, and Norsk ordbank for Nynorsk, <https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-41/> |
 | `nb_NO.aff`, `nn_NO.aff` | Norwegian Bokmål and Nynorsk | `no/`, the rules of spell-norwegian, as LibreOffice has them in UTF-8 |
 
 The English dictionaries and the Norwegian rules were fetched 2026-09-28,
-the Norwegian word lists 2026-10-01. `scripts/update-norwegian-dictionaries.sh`
+the Norwegian word lists 2026-12-09, with Norsk ordbank as it stood
+2022-02-01. `scripts/update-norwegian-dictionaries.sh`
 fetches them anew, and makes the Norwegian lists by
 `scripts/make-norwegian-dictionaries.py`; see `README_NO.txt`.
 
@@ -51,6 +53,17 @@ which every entry gets flags by its word class:
 - adverbs, prepositions, determiners, pronouns, conjunctions,
   interjections, abbreviations and symbols get no flags.
 
+A dictionary leaves out the words that explain themselves: Bokmålsordboka
+has *instabilitet* and no *ustabilitet*, and few of the words in *-het* and
+*-ing* that anyone makes as they write. **Norsk ordbank**, the full list of
+forms of each language that the National Library (Språkbanken) has for
+download, has them, and every form of it is an entry too, with flags by the
+same rule: 311,304 entries in Bokmål and 80,617 in Nynorsk that the
+dictionaries' lists lack. Its adverbs, prepositions and conjunctions are
+not taken: among them are *idag*, *istedet*, *ihvertfall* and *ombord* as
+one word, which the norm writes as two; nor the one form *tilstede*, for the
+same reason. The small words are the dictionaries' to say.
+
 Nothing shorter than four letters is a part of a compound (COMPOUNDMIN 4),
 and a compound that would put three of the same letter together is wrong
 (CHECKCOMPOUNDTRIPLE, in Bokmål). Forms with a space in them (expressions,
@@ -67,7 +80,8 @@ flags above are the ones they define.
   [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
   (CC BY 4.0), to be named thus:
   *Bokmålsordboka/Nynorskordboka, Universitetet i Bergen og Språkrådet,
-  ordbøkene.no, CC-BY 4.0.* Their inflections come from **Norsk ordbank**,
+  ordbøkene.no, CC-BY 4.0.* Their inflections, and the words the
+  dictionaries leave out, come from **Norsk ordbank**,
   of the National Library of Norway (Nasjonalbiblioteket, Språkbanken),
   under CC BY 4.0 as well. What was found of the licence, and where, is
   written out in `README_NO.txt`; the page of the licence that the

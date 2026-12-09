@@ -9,8 +9,9 @@
 # dictionaries as it is. Of Norwegian (Bokmål and Nynorsk) only the affix
 # files and their licence come from there, the rules of spell-norwegian; the
 # word lists are made from the word lists of Bokmålsordboka and
-# Nynorskordboka by scripts/make-norwegian-dictionaries.py, which this runs
-# last, and are described in packaging/languages/dictionaries/README_NO.txt, which is
+# Nynorskordboka and from Norsk ordbank by
+# scripts/make-norwegian-dictionaries.py, which this runs last, and are
+# described in packaging/languages/dictionaries/README_NO.txt, which is
 # written here and not fetched. Needs curl and python3.
 
 set -euo pipefail

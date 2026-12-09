@@ -5530,7 +5530,10 @@ after the cursor (**Shift+F7**, to the one before), and its menu has:
   lets nearly any two words be one, and near a word the dictionary does not
   know there are many such that nobody would write: what is offered is the
   words the dictionary holds, and words it only puts together where none of
-  its own is near, three at most.
+  its own is near, three at most. A word split in two is offered for the
+  space that was not typed (*kommer ikke* for *kommerikke*); in Norwegian
+  never with a hyphen, and never with a single letter set apart, but after
+  *i* and *å*.
 - **Add to my words**: the word is right from then on, in all your projects,
   in the language of the text. A word added in English holds in American and
   British English alike.
@@ -5577,10 +5580,13 @@ checked.
 
 The Norwegian dictionaries are made from the word lists of Bokmålsordboka
 and Nynorskordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no,
-CC-BY 4.0), with every form of every word, and the rules of spell-norwegian
-that put words together and make the genitive. They are large, and are read
-the first time a text in Norwegian is checked: the first underlines of a
-session come after a moment.
+CC-BY 4.0), with every form of every word; from Norsk ordbank
+(Nasjonalbiblioteket, Språkbanken, CC-BY 4.0), which has the many words the
+dictionaries leave out because they explain themselves, as *ustabilitet*
+and *målrettethet*; and the rules of spell-norwegian that put words together
+and make the genitive. They are large, and are read the first time a text
+in Norwegian is checked: the first underlines of a session come after a
+moment.
 
 ## Colours
 

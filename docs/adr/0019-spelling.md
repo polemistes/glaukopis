@@ -70,8 +70,8 @@ them.
 
 - **What is suggested is the words the dictionary holds.** A dictionary that
   puts words together is read a second time without that rule when a
-  suggestion is first asked for (some twenty megabytes for Bokmål, a tenth
-  of a second), and a suggestion the second one does not know is a word
+  suggestion is first asked for (a few tens of megabytes for Bokmål, a
+  tenth of a second or two), and a suggestion the second one does not know is a word
   that is only put together.
 - **Words put together are given only where the quick ways find no word of
   the dictionary's own**, after what the slow way finds among the words it
@@ -93,3 +93,35 @@ them.
   tests hold both. `crates/core/Cargo.toml` says it where the commit is
   named.
 
+The same day, on the owner's word ("Make the fuller word list, drop the
+kinds of split. No offer to join words", and that it holds for Nynorsk too):
+
+- **The Norwegian dictionaries are made from two lists together.** The
+  lists of Bokmålsordboka and Nynorskordboka are those of dictionaries,
+  which leave out the words that explain themselves: *instabilitet* is
+  there and *ustabilitet* is not, nor *ensrettethet*, *målrettethet*,
+  *uoversiktlighet*. Norsk ordbank, the full list of forms that the
+  National Library publishes (CC BY 4.0, as it stood in 2022), has them,
+  and every form of it that the dictionary's list lacks is an entry too,
+  with flags by the same rule: 765,329 entries in Bokmål where there were
+  455,277, and 541,306 in Nynorsk where there were 460,564, its edition
+  being the smaller. A rule for *-het* on every adjective, which was the
+  other way, would have passed forms nobody writes and missed the rest.
+- **The small words are the dictionaries' to say.** Norsk ordbank has
+  *idag*, *ikveld*, *istedet*, *ihvertfall*, *forøvrig*, *ombord* among
+  its adverbs and prepositions, which the norm writes as two words and the
+  dictionaries do not have: none of its adverbs, prepositions and
+  conjunctions is taken, nor the one form *tilstede*, a verb nobody writes
+  and what *til stede* is most often miswritten as. The tests hold these
+  to be wrong.
+- **In Norwegian the splits that mend nothing are not suggested.** A word
+  split in two mends the space that was not typed (*kommer ikke*, *i
+  huset*) and stays. The engine gives every split with a hyphen as well
+  (*kommer-ikke*), and tries every place, so that a letter is set apart
+  (*mulighet r*, *u stabilitet*): both are left out, but a split after *i*
+  or *å*, which are words. It is done where the core knows the words of
+  one letter of a language, which is Bokmål and Nynorsk; other languages
+  are as the engine gives them.
+- **Not built:** an offer to join two neighbouring words that are one word
+  in the dictionary, for the commoner mistake of writing one word as two.
+  A list of words cannot see it, both words being right.

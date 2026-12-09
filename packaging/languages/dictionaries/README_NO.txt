@@ -1,12 +1,14 @@
 Norwegian (Bokmål and Nynorsk) spelling dictionaries for Glaukopis
 ==================================================================
 
-Made 2026-10-01, from the word lists fetched that day.
+Made 2026-12-09, from the word lists fetched that day and Norsk ordbank
+as the National Library had it for download, of 2022-02-01.
 Made by: scripts/make-norwegian-dictionaries.py (in the tree of Glaukopis)
 
 These are Hunspell dictionaries of full forms for Norwegian Bokmål
 (nb_NO) and Norwegian Nynorsk (nn_NO). The word lists are made from the
-official word lists of Bokmålsordboka and Nynorskordboka; the affix files
+official word lists of Bokmålsordboka and Nynorskordboka and from Norsk
+ordbank; the affix files
 are those of the spell-norwegian project, recoded to UTF-8, as LibreOffice
 has them.
 
@@ -14,15 +16,19 @@ has them.
 Spell-check word lists
 ----------------------
 
-nb_NO.dic  455277 entries  (Norwegian Bokmål)
-nn_NO.dic  460564 entries  (Norwegian Nynorsk)
+nb_NO.dic  765329 entries  (Norwegian Bokmål)
+nn_NO.dic  541306 entries  (Norwegian Nynorsk)
+
+Of them 311304 and 80617 are entries that only Norsk ordbank has. The
+lists of 2026-10-01, made from the dictionaries' lists alone, had 455277
+and 460564 entries.
 
 Encoding: UTF-8 (SET UTF-8 in the corresponding .aff files).
 
 Sizes before, for comparison: LibreOffice's version 3.0 of the Norwegian
 dictionaries had 708615 and 540664 entries, 9.3 MB and 6.5 MB, and
 Glaukopis read the lists of version 2.2 beside them, 5.3 MB and 3.3 MB,
-for their flags of compounding; these lists are 6.6 MB and 6.5 MB and
+for their flags of compounding; these lists are 12.0 MB and 7.7 MB and
 replace both.
 
 
@@ -41,7 +47,23 @@ codes, and a list of inflected forms for each paradigm; and
 inflection_tags.json, which says what each form is (the headword itself
 is the first tagged form and is not repeated in the lists). The word
 classes are those of Universal Dependencies (word_class.json,
-sub_word_class.json). Bokmål has 107167 lemmas, Nynorsk 122656.
+sub_word_class.json). Bokmål has 106962 lemmas, Nynorsk 122690.
+
+A dictionary explains words, and leaves out those that explain themselves:
+Bokmålsordboka has "instabilitet" and no "ustabilitet", and few of the
+words in -het and -ing that anyone makes as they write. Norsk ordbank,
+the full list of forms of each language, which the National Library of
+Norway (Språkbanken) has for download, has them:
+
+  https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nob_2005.tar.gz
+  https://www.nb.no/sbfil/leksikalske_databaser/ordbank/20220201_norsk_ordbank_nno_2012.tar.gz
+
+(Bokmål by the norm of 2005, 154824 lemmas; Nynorsk by that of 2012,
+117445 lemmas; both as they stood 2022-02-01.) Of each archive the list
+of forms is read (fullformsliste.txt, fullformer_2012.txt), which has for
+each form the number of its lemma and what the form is, in words ("subst
+mask appell ent ub", "verb inf", "adj <perf-part> fl"), and the list of
+lemmas (lemma.txt, lemma_2012.txt).
 
 
 How the lists are made
@@ -53,6 +75,15 @@ share has the union of their flags. Forms with a space in them
 (expressions, "17. mai") and bare affixes ("-ere") are left out. A slash
 in a word is written "\/". The entries are sorted, and the first line is
 their number, as Hunspell wants.
+
+Every form of Norsk ordbank that is within the norm is an entry in the
+same way, those the dictionary's list has already and those it lacks,
+but for the small words that do not inflect: its adverbs, prepositions
+and conjunctions (adv, prep, konj, sbu) are not taken. Among them are
+"idag", "ikveld", "istedet", "ihvertfall", "forøvrig" and "ombord" as one
+word, which the norm writes as two and the dictionaries do not have. The
+one form "tilstede" is left out for the same reason: a verb, to grant,
+which nobody writes, and what "til stede" is most often miswritten as.
 
 The flags are those the affix files define: COMPOUNDFLAG z, with which a
 word may begin, continue or end a compound, and SFX J, which adds the
@@ -72,6 +103,21 @@ CHECKCOMPOUNDTRIPLE. By word class:
   COMPPFX    hyphen, with z, when at least four letters long
   the rest   no flags (adverbs, prepositions, determiners, pronouns,
              conjunctions, interjections, abbreviations, symbols)
+
+and in the words of Norsk ordbank, by the same rule:
+
+  subst      every form: z J; the lemma + "s" with z
+  subst prop every form: J
+  adj        every form: z; but a participle (<perf-part>, <pres-part>),
+             which the dictionary's list has among the forms of the
+             verb: no flags
+  verb       the infinitive that is not a passive, and the imperative: z;
+             the other forms: no flags
+  pref       as PFX
+  the rest   no flags, where taken at all (see above)
+
+The passive infinitive (skrives) had z in the lists of 2026-10-01, as an
+infinitive; it has none now.
 
 With one flag for compounding, any form of a noun may begin a compound,
 so a word such as "husenebil" passes, as it did with the earlier lists.
@@ -118,9 +164,11 @@ Licence and attribution
    - https://ord.uib.no/ord_2_API.html, the page of the API, says nothing
      of the licence.
 
-2. The inflections: Norsk ordbank
+2. The inflections, and the words the dictionaries leave out: Norsk ordbank
 
-   The inflections in the word lists are those of Norsk ordbank, the
+   The inflections in the word lists of the dictionaries are those of
+   Norsk ordbank, and the forms the dictionaries' lists lack are taken
+   from it as it is downloaded (see Source). It is the
    lexical database of Bokmål and Nynorsk, which the National Library of
    Norway (Nasjonalbiblioteket, Språkbanken) publishes under CC BY 4.0,
    with Nasjonalbiblioteket as the holder of the rights:
@@ -142,8 +190,9 @@ Licence and attribution
      Copyright: The spell-norwegian project
      Licence: GNU GPL version 2 (see COPYING)
 
-The lists are not the dictionaries as published: they are the inflected
-forms picked out of them, with flags added, as said above.
+The lists are not the dictionaries or Norsk ordbank as published: they
+are the inflected forms picked out of them, put together, with flags
+added and some left out, as said above.
 
 
 Attribution summary
@@ -151,6 +200,6 @@ Attribution summary
 
   Bokmålsordboka/Nynorskordboka, Universitetet i Bergen og Språkrådet,
       ordbøkene.no, CC-BY 4.0 — the words and their forms
-  Norsk ordbank, Nasjonalbiblioteket (Språkbanken) — the inflections
-      (CC BY 4.0)
+  Norsk ordbank, Nasjonalbiblioteket (Språkbanken) — the inflections,
+      and the words the dictionaries leave out (CC BY 4.0)
   The spell-norwegian project — the affix files (GNU GPL v2)

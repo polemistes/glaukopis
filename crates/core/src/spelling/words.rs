@@ -109,6 +109,17 @@ pub fn prepared(word: &str) -> Cow<'_, str> {
     }
 }
 
+/// The words of one letter of a language (`nb`), in small letters, where
+/// the core knows them: every other single letter is the name of a letter,
+/// which a dictionary holds too. None, for a language it does not know them
+/// of, in which nothing is concluded from a single letter.
+pub fn of_one_letter(language: &str) -> Option<&'static [&'static str]> {
+    match language {
+        "nb" | "nn" | "no" => Some(&["i", "å"]),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

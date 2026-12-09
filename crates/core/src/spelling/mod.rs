@@ -323,6 +323,10 @@ impl Spelling {
     /// find none of those are words it puts together given as well, after
     /// what the slow way finds and [`PUT_TOGETHER`] at most: a long word
     /// with one letter wrong is most often such a word.
+    ///
+    /// A word split in two is suggested for the space that was not typed
+    /// (*kommerikke*). In Norwegian the splits that mend nothing are left
+    /// out ([`without_idle_splits`]).
     pub fn suggest(&self, language: Option<&str>, word: &str) -> Result<Vec<String>> {
         let read = self.read_for(language)?;
         let word = words::prepared(word);
@@ -345,11 +349,14 @@ impl Spelling {
     /// What one dictionary suggests for a word.
     fn suggested(&self, read: &Read, word: &str) -> Vec<String> {
         let dictionary = read.dictionary.read().unwrap_or_else(PoisonError::into_inner);
+        let language = found::primary(&read.tag);
         let mut quick = Vec::new();
         dictionary.suggester().with_ngram_suggestions(false).suggest(word, &mut quick);
+        without_idle_splits(&language, &mut quick);
         let Some(held) = self.held(read) else {
             if quick.is_empty() {
                 dictionary.suggest(word, &mut quick);
+                without_idle_splits(&language, &mut quick);
             }
             return quick;
         };
@@ -358,6 +365,7 @@ impl Spelling {
             quick.into_iter().partition(|suggestion| holds(&held, suggestion));
         if words.is_empty() {
             held.suggest(word, &mut words);
+            without_idle_splits(&language, &mut words);
             let put_together: Vec<String> =
                 put_together.into_iter().filter(|s| !words.contains(s)).take(PUT_TOGETHER).collect();
             words.truncate(SUGGESTIONS - put_together.len());
@@ -455,6 +463,30 @@ fn without_putting_together(aff: &str) -> Option<String> {
 /// several with spaces between.
 fn holds(held: &Dictionary, suggestion: &str) -> bool {
     held.check(suggestion) || (suggestion.contains(' ') && suggestion.split(' ').all(|word| held.check(word)))
+}
+
+/// Takes out of what is suggested the splits that mend nothing, in a
+/// language whose words of one letter the core knows
+/// ([`words::of_one_letter`]): a split that sets a single letter apart which
+/// is no word (*mulighet r*; *i dag* stays), and the split written with a
+/// hyphen, which the engine gives beside every one with a space
+/// (*kommer-ikke* beside *kommer ikke*). A word with a hyphen that is no
+/// such twin stays.
+fn without_idle_splits(language: &str, suggestions: &mut Vec<String>) {
+    let Some(letters) = words::of_one_letter(language) else { return };
+    let given = suggestions.clone();
+    suggestions.retain(|suggestion| {
+        if suggestion.contains(' ') {
+            return suggestion
+                .split(' ')
+                .all(|part| part.chars().count() != 1 || letters.contains(&part.to_lowercase().as_str()));
+        }
+        !suggestion.match_indices('-').any(|(at, _)| {
+            let mut spaced = suggestion.clone();
+            spaced.replace_range(at..=at, " ");
+            given.contains(&spaced)
+        })
+    });
 }
 
 /// Whether the dictionary has the word. A typographic apostrophe is tried

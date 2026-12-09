@@ -12,8 +12,9 @@ Each package is a zip of a `manifest.json` and the files, as
 docs/language-packages.md describes. The dictionaries of spelling are
 LibreOffice's (https://github.com/LibreOffice/dictionaries), but the
 Norwegian, which are made here from the word lists of Bokmålsordboka and
-Nynorskordboka and kept in packaging/languages/dictionaries; the data for
-Tesseract is tessdata_best (https://github.com/tesseract-ocr/tessdata_best).
+Nynorskordboka and from Norsk ordbank, and kept in
+packaging/languages/dictionaries; the data for Tesseract is tessdata_best
+(https://github.com/tesseract-ocr/tessdata_best).
 What is downloaded is kept in packaging/build/languages (unless --work says
 otherwise) and fetched again only with --fetch. The zips are made the same
 from the same files, so that their checksums change only when what is in
@@ -21,7 +22,6 @@ them does.
 """
 
 import argparse
-import datetime
 import hashlib
 import json
 import sys
@@ -33,6 +33,13 @@ ROOT = Path(__file__).resolve().parent.parent
 LIBREOFFICE = "https://raw.githubusercontent.com/LibreOffice/dictionaries/master"
 TESSDATA = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main"
 NORWEGIAN = ROOT / "packaging" / "languages" / "dictionaries"
+
+# The version of a dictionary is the day it was fetched or made, so that an
+# installation is offered a new one only of what changed: LibreOffice's as
+# they were fetched, the Norwegian as scripts/make-norwegian-dictionaries.py
+# last made them. --version gives all of them another.
+LIBREOFFICE_VERSION = "2026.10.06"
+NORWEGIAN_VERSION = "2026.12.09"
 
 # The dictionaries of spelling: the name the files are given when imported,
 # the language, what it is called in itself, its licence, and its files as
@@ -53,18 +60,18 @@ SPELLING = [
                   ("local:LGPL-2.1.txt", "COPYING-LGPL-2.1.txt")],
     },
     {
-        "name": "nb_NO", "language": "nb-NO", "title": "Norsk bokmål",
+        "name": "nb_NO", "language": "nb-NO", "title": "Norsk bokmål", "version": NORWEGIAN_VERSION,
         "licence": "CC-BY-4.0 AND GPL-2.0-only",
-        "source": "Bokmålsordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no, CC BY 4.0), "
-                  "with the inflections of Norsk ordbank (Nasjonalbiblioteket) and the rules of spell-norwegian",
+        "source": "Bokmålsordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no, CC BY 4.0) and "
+                  "Norsk ordbank (Nasjonalbiblioteket, Språkbanken, CC BY 4.0), with the rules of spell-norwegian",
         "files": [("local:nb_NO.aff", "nb_NO.aff"), ("local:nb_NO.dic", "nb_NO.dic"),
                   ("local:README_NO.txt", "README_NO.txt"), ("local:COPYING", "COPYING")],
     },
     {
-        "name": "nn_NO", "language": "nn-NO", "title": "Norsk nynorsk",
+        "name": "nn_NO", "language": "nn-NO", "title": "Norsk nynorsk", "version": NORWEGIAN_VERSION,
         "licence": "CC-BY-4.0 AND GPL-2.0-only",
-        "source": "Nynorskordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no, CC BY 4.0), "
-                  "with the inflections of Norsk ordbank (Nasjonalbiblioteket) and the rules of spell-norwegian",
+        "source": "Nynorskordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no, CC BY 4.0) and "
+                  "Norsk ordbank (Nasjonalbiblioteket, Språkbanken, CC BY 4.0), with the rules of spell-norwegian",
         "files": [("local:nn_NO.aff", "nn_NO.aff"), ("local:nn_NO.dic", "nn_NO.dic"),
                   ("local:README_NO.txt", "README_NO.txt"), ("local:COPYING", "COPYING")],
     },
@@ -228,8 +235,9 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "packaging" / "languages" / "out")
     parser.add_argument("--work", type=Path, default=ROOT / "packaging" / "build" / "languages")
     parser.add_argument("--fetch", action="store_true", help="fetch again what was fetched before")
-    parser.add_argument("--version", default=datetime.date.today().strftime("%Y.%m.%d"),
-                        help="the version of the dictionaries (default: today, as 2026.10.06)")
+    parser.add_argument("--version",
+                        help="one version for all the dictionaries, as 2026.10.06 (default: each its own, "
+                             "the day it was fetched or made)")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     packages = []
@@ -240,17 +248,18 @@ def main() -> None:
         aff = next(data for inside, data in files if inside.endswith(".aff"))
         files = [(inside, mend(aff, data) if inside.endswith(".dic") else data) for inside, data in files]
         first = d["files"][0][0]
+        version = args.version or d.get("version", LIBREOFFICE_VERSION)
         manifest = {
             "format": 1,
             "kind": "spelling",
             "language": d["language"],
             "name": d["name"],
             "title": d["title"],
-            "version": args.version,
+            "version": version,
             "licence": d["licence"],
             "source": d.get("source", f"LibreOffice's dictionaries, {LIBREOFFICE}/{first.rsplit('/', 1)[0]}"),
         }
-        packages.append(package(args.out, f"spelling-{d['name']}-{args.version}.zip", manifest, files))
+        packages.append(package(args.out, f"spelling-{d['name']}-{version}.zip", manifest, files))
 
     print("OCR", file=sys.stderr)
     licence = fetch(f"{TESSDATA}/LICENSE", args.work / "tessdata_best" / "LICENSE", args.fetch).read_bytes()

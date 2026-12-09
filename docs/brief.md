@@ -3243,3 +3243,50 @@ session write over, as a file in no git:
 
 - **The briefs of single tasks stay out of the repository.** What every
   agent is to read is in it, as `docs/agents.md`.
+
+## 2026-12-09 — non-words suggested, and a fuller list of Norwegian words
+
+> There is a problem with the norwegian tesseract file. I get a lot of non-words as suggestions for some words marked as incorrect. See the two examples.
+
+(Spelling was meant, as the owner said at once. The examples were
+*ustabilitet*, offered *ustabilteit*, *ustabilintet* and five more of the
+kind, and *ensrettethet*, offered *ensrettekthet*, *ensrettehett*.)
+
+What this settles:
+
+- **What is suggested is the words the dictionary holds.** Words it only
+  puts together of two are offered where nothing of its own is near, three
+  at most.
+- **Spellbook is taken from its repository until a version is released with
+  its mend**, asked and answered yes: the released one let *sansynlig* and
+  *kildekritikseminar* pass.
+
+Asked whether the dictionaries should accept *-het* on every adjective, so
+that words as *ensrettethet* are right:
+
+> Some of these are normal words. Why are they not in the proper list instead of having to be construed?
+
+They were not because the list was that of the dictionaries alone, which
+leave out the words that explain themselves; Norsk ordbank, the National
+Library's full list, has them. And asked whether a suggestion that splits
+a single letter off a word should be left out:
+
+> Does splitting words really make sense for Norwegian? I guess the opposite would be more helpful, since it is common to split words that should not be split. What do you think?
+
+The answer given: a split mends the space that was not typed (*kommerikke*)
+and is kept; the split with a hyphen and the one that sets a letter apart
+mend nothing in Norwegian; and a word list cannot see two words that should
+be one, both being right, so that could only be an offer to join them.
+
+> Make the fuller word list, drop the kinds of split. No offer to join words.
+
+> By the way, should not all of this apply to Nynorsk also?
+
+- **The Norwegian dictionaries are made from the lists of Bokmålsordboka and
+  Nynorskordboka and from Norsk ordbank together**, Bokmål and Nynorsk
+  alike. Of Norsk ordbank the adverbs, prepositions and conjunctions are
+  not taken, nor *tilstede*: it has *idag*, *istedet*, *ihvertfall* and
+  their like as one word.
+- **In Norwegian a split is suggested with a space only, and never one that
+  sets a single letter apart**, but *i* and *å*, which are words.
+- **No offer to join two words into one.**

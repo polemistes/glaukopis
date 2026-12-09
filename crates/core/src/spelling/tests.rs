@@ -71,6 +71,20 @@ fn norwegian_compounds_and_genitives_are_right() {
         right(spelling, Some("nb"), &["sansynlig", "kildekritikseminar", "sykelverkstedeier", "ustabileitet"]),
         [false, false, false, false]
     );
+    // Words that explain themselves, which the dictionaries leave out and
+    // Norsk ordbank has.
+    assert_eq!(
+        right(spelling, Some("nb"), &["ustabilitet", "ensrettethet", "uoversiktlighet", "målrettethet"]),
+        [true, true, true, true]
+    );
+    assert_eq!(right(spelling, Some("nn"), &["armeringsduk", "åtfinningane"]), [true, true]);
+    // What the norm writes as two words is wrong as one, though Norsk
+    // ordbank has it so.
+    assert_eq!(
+        right(spelling, Some("nb"), &["idag", "istedet", "ihvertfall", "forøvrig", "tilstede", "ombord"]),
+        [false, false, false, false, false, false]
+    );
+    assert_eq!(right(spelling, Some("nn"), &["idag", "ikveld", "ifjor"]), [false, false, false]);
     // Norwegian without more is Bokmål.
     assert_eq!(right(spelling, Some("no"), &["ikke", "ikkje"]), [true, false]);
     assert_eq!(right(spelling, Some("nn"), &["ikke", "ikkje", "kjeldekritikk"]), [false, true, true]);
@@ -205,13 +219,10 @@ fn a_word_is_right_in_any_case_where_case_is_not_kept() {
 fn what_is_suggested_is_words_the_dictionary_holds() {
     let spelling = shared();
     // Near a word the list does not have there are many that the rules put
-    // together of two words (ustabil·teit, ensrett·ekthet): none of them is
-    // given where a word the list holds is near.
-    let near = spelling.suggest(Some("nb"), "ustabilitet").unwrap();
-    assert_eq!(near.first().map(String::as_str), Some("stabilitet"));
-    assert!(near.iter().all(|s| !s.starts_with("ustabil")), "{near:?}");
-    let near = spelling.suggest(Some("nb"), "ensrettethet").unwrap();
-    assert!(near.iter().all(|s| s.starts_with("ensrettet ") || s.starts_with("ensrettet-")), "{near:?}");
+    // together of two words (sammen·vevet, forvirre·hett): none of them is
+    // given where words the list holds are near.
+    assert_eq!(spelling.suggest(Some("nb"), "sammenvevdhet").unwrap(), ["sammenvevd het"]);
+    assert_eq!(spelling.suggest(Some("nb"), "forvirrethet").unwrap(), ["forvirret het"]);
     assert_eq!(spelling.suggest(Some("nb"), "arbeidsplasen").unwrap(), ["arbeidsplassen", "arbeidsplanen"]);
     // Where the quick ways find only words put together, the slow way looks
     // among the words the list holds, and those come first.
@@ -251,4 +262,30 @@ fn a_dictionary_that_puts_no_words_together_suggests_as_it_did() {
         without_putting_together("SET UTF-8\nCOMPOUNDFLAG z\n\nCOMPOUNDMIN 4\nCOMPOUNDBEGIN x\nTRY e").as_deref(),
         Some("SET UTF-8\n\nCOMPOUNDMIN 4\nTRY e\n")
     );
+}
+
+#[test]
+fn splits_that_mend_nothing_are_left_out_in_norwegian() {
+    let spelling = shared();
+    // The space that was not typed, also after a word of one letter.
+    assert!(spelling.suggest(Some("nb"), "ihuset").unwrap().contains(&"i huset".to_owned()));
+    assert!(spelling.suggest(Some("nn"), "ågjera").unwrap().contains(&"å gjera".to_owned()));
+    // No letter set apart, and no hyphen where there is a space.
+    assert_eq!(
+        spelling.suggest(Some("nb"), "mulighetr").unwrap(),
+        ["mulighet", "muligheter", "mulighets", "muligheta"]
+    );
+    assert_eq!(spelling.suggest(Some("nb"), "sansynlig").unwrap(), ["sannsynlig", "san synlig"]);
+
+    let given = || vec!["e-post".to_owned(), "kommer ikke".to_owned(), "kommer-ikke".to_owned(), "post e".to_owned()];
+    let mut norwegian = given();
+    without_idle_splits("nb", &mut norwegian);
+    assert_eq!(norwegian, ["e-post", "kommer ikke"]);
+    let mut capital = vec!["I dag".to_owned(), "Å se".to_owned(), "U stabilitet".to_owned()];
+    without_idle_splits("nn", &mut capital);
+    assert_eq!(capital, ["I dag", "Å se"]);
+    // A language whose words of one letter are not known is left as it is.
+    let mut english = given();
+    without_idle_splits("en", &mut english);
+    assert_eq!(english, given());
 }
