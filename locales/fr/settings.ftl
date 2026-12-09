@@ -150,7 +150,7 @@ settings-data-failed = Le dossier n’a pas pu être changé
 
 # Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
 settings-snippets = Extraits
-settings-snippets-receives = Les extraits venus de l’extérieur arrivent dans
+settings-snippets-receives = Recevoir les extraits dans
 settings-snippets-prefix = Les noms commencent par
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-snippets-images = Les images découpées sont gardées en

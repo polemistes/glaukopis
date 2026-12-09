@@ -156,7 +156,9 @@ notebook-boxes = Mapper
 notebook-box-unsorted = Usortert
 notebook-box-new = Ny mappe
 notebook-box-name = Namn på mappa
-notebook-box-receives = Snuttar utanfrå kjem hit
+notebook-box-receives = Ta imot snuttar her
+# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
+notebook-box-receiving = Tek imot
 notebook-box-delete-title = Slette { $name }?
 notebook-box-delete-message = { $count ->
     [one] Snutten i mappa går til { $first }.

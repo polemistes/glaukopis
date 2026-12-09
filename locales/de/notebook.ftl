@@ -156,7 +156,9 @@ notebook-boxes = Ordner
 notebook-box-unsorted = Unsortiert
 notebook-box-new = Neuer Ordner
 notebook-box-name = Name des Ordners
-notebook-box-receives = Schnipsel von außen kommen hierher
+notebook-box-receives = Schnipsel hier empfangen
+# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
+notebook-box-receiving = Empfängt
 notebook-box-delete-title = „{ $name }“ löschen?
 notebook-box-delete-message = { $count ->
     [one] Der Schnipsel darin kommt in „{ $first }“.

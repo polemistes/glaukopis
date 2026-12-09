@@ -150,7 +150,7 @@ settings-data-failed = Mappen kunde inte ändras
 
 # Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
 settings-snippets = Snuttar
-settings-snippets-receives = Snuttar utifrån hamnar i
+settings-snippets-receives = Ta emot snuttar i
 settings-snippets-prefix = Namn börjar med
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-snippets-images = Utklippta bilder sparas som

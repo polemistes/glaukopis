@@ -151,7 +151,7 @@ settings-data-failed = フォルダーを変更できませんでした
 
 # Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
 settings-snippets = スニペット
-settings-snippets-receives = 外部からのスニペットの入れ先
+settings-snippets-receives = スニペットの受け取り先
 settings-snippets-prefix = 名前の先頭
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-snippets-images = 切り取った画像の保存形式

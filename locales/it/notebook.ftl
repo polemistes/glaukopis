@@ -162,7 +162,9 @@ notebook-boxes = Cartelle
 notebook-box-unsorted = Da ordinare
 notebook-box-new = Nuova cartella
 notebook-box-name = Nome della cartella
-notebook-box-receives = I ritagli dall'esterno arrivano qui
+notebook-box-receives = Ricevi i ritagli qui
+# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
+notebook-box-receiving = Riceve
 notebook-box-delete-title = Eliminare «{ $name }»?
 notebook-box-delete-message = { $count ->
     [one] Il ritaglio che contiene va in «{ $first }».

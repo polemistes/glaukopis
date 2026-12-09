@@ -158,7 +158,9 @@ notebook-boxes = Dossiers
 notebook-box-unsorted = Non classés
 notebook-box-new = Nouveau dossier
 notebook-box-name = Nom du dossier
-notebook-box-receives = Les extraits venus de l’extérieur arrivent ici
+notebook-box-receives = Recevoir les extraits ici
+# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
+notebook-box-receiving = Reçoit
 notebook-box-delete-title = Supprimer { $name } ?
 notebook-box-delete-message = { $count ->
     [one] L’extrait qu’il contient va dans { $first }.

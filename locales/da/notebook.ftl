@@ -156,7 +156,9 @@ notebook-boxes = Mapper
 notebook-box-unsorted = Usorteret
 notebook-box-new = Ny mappe
 notebook-box-name = Mappens navn
-notebook-box-receives = Udklip udefra kommer hertil
+notebook-box-receives = Modtag udklip her
+# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
+notebook-box-receiving = Modtager
 notebook-box-delete-title = Slet { $name }?
 notebook-box-delete-message = { $count ->
     [one] Udklippet i den kommer til { $first }.

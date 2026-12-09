@@ -150,7 +150,7 @@ settings-data-failed = Mappen kunne ikke ændres
 
 # Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
 settings-snippets = Udklip
-settings-snippets-receives = Udklip udefra kommer ind i
+settings-snippets-receives = Modtag udklip i
 settings-snippets-prefix = Navne begynder med
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-snippets-images = Billeder, der klippes ud, gemmes som

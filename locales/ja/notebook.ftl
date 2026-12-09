@@ -155,7 +155,9 @@ notebook-boxes = フォルダー
 notebook-box-unsorted = 未整理
 notebook-box-new = 新しいフォルダー
 notebook-box-name = フォルダーの名前
-notebook-box-receives = 外部からのスニペットはここに入る
+notebook-box-receives = ここでスニペットを受け取る
+# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
+notebook-box-receiving = 受け取り
 notebook-box-delete-title = 「{ $name }」を削除しますか？
 notebook-box-delete-message = { $count ->
     [1] 中のスニペットは「{ $first }」に移ります。

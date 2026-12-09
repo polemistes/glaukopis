@@ -150,7 +150,7 @@ settings-data-failed = La cartella non si è potuta cambiare
 
 # Snippets: the box that receives what is collected outside the page of Snippets, and what the names of snippets made without one begin with, the same on every device.
 settings-snippets = Ritagli
-settings-snippets-receives = I ritagli dall'esterno arrivano in
+settings-snippets-receives = Ricevi i ritagli in
 settings-snippets-prefix = I nomi cominciano con
 # What the images Glaukopis cuts out of a page or a picture are kept as: PNG or JPEG, and for JPEG how good it is.
 settings-snippets-images = Le immagini ritagliate si conservano come
