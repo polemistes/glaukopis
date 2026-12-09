@@ -3210,3 +3210,36 @@ After the packages for aarch64 were built and the owner had installed them:
 - **The package of Pandoc is for a time**: Pandoc is to be got into the
   repositories of Arch Linux ARM. Its name matters little.
 - **How the deb and the rpm of ARM are built is to be decided.**
+
+## 2026-12-09 — The two computers, answered on the first
+
+On the first computer, the same evening:
+
+> A session on a macbook air M5 13 with arch linux has built releases for linux on ARM. It has pushed some things to github, so please look at this, and see how both computers can coordinate the work.
+
+The note of the second was read and answered in its place,
+`docs/two-computers.md`. Three things in it were the owner's to decide, and
+were asked:
+
+- **Verified work is pushed without asking, on both computers.** The owner
+  had said so on the first on 2026-12-01 ("Push whenever you like", "You
+  should push when it makes sense"), which was kept only in that session's
+  memory, so the second wrote that every push waits. A tag, a release and
+  the workflow *Installers* are still asked for.
+- **A session is told how its tree stands to GitHub as it begins**, by a
+  step kept in the repository, so that both computers have it.
+- **Linux on ARM begins with the release after 0.3.3.** 0.3.3 stays as it
+  was published.
+
+Of `capped.sh`, which a check of Claude Code's own had refused to let the
+session write over, as a file in no git:
+
+> Why can't you overwrite the capped.sh file that you made yourself without my involvement? It is useful, but I never asked you to make it or make any rules about changing it, so it seems strange to me.
+
+- **`capped.sh` is a tool of the sessions**, theirs to change, and is in git
+  as one script for both computers.
+
+> It also asked about the briefs which are not committed to the public github repo. What about them?
+
+- **The briefs of single tasks stay out of the repository.** What every
+  agent is to read is in it, as `docs/agents.md`.

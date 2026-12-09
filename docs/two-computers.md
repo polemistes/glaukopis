@@ -8,27 +8,36 @@ through the repository on GitHub:
 - **the second**, a MacBook Air with Apple silicon and Arch Linux ARM
   (aarch64), set up that day, where the packages for Linux on ARM are made.
 
-This note is how the session that set up the second thinks the two should
-work together. It was written on the owner's word, to be read on the first
-computer; the owner has not gone through its points one by one, and
-whoever reads it there should say where it is wrong. Its last part is what
-it asks of the first computer.
+This note was proposed by the session that set up the second, and answered
+the same day by a session on the first, with the owner's answers to what was
+the owner's to decide. Whoever finds it wrong, on either computer, says so
+and mends it here.
 
 ## One tree, on GitHub
 
 `main` on GitHub is the tree. What is only on one computer does not exist
 for the other.
 
-- **Before anything is changed**, `git fetch`, and where `origin/main` has
-  moved, `git pull --rebase`. The other computer may have pushed since the
-  last session, as it did twice on the first day.
+- **A session is told how its tree stands to GitHub as it begins.**
+  `.claude/settings.json` has Claude Code run `scripts/stands-to-github.sh`
+  at the start of a session: it fetches, and says what `origin/main` has
+  that is not here, what is here and not pushed, and what is changed and
+  not committed. Where it says that GitHub has commits that are not here,
+  `git pull --rebase` before anything is changed. Where it says that GitHub
+  was not reached, fetch by hand first. The script can be run at any time.
 - **One's own commits are put on top of `origin/main` by rebase**, never
   merged, and `main` is never pushed by force: the log stays one line, as
   it is.
-- **A session ends by saying what is not pushed.** Pushing waits for the
-  owner's word, as CLAUDE.md has it; but commits that stay on one computer
-  are where the two come apart, so the owner is told each time, and is
-  asked.
+- **Verified work is pushed without asking** (the owner, 2026-12-09, for
+  both computers; said on the first on 2026-12-01 and never written down
+  where the second could read it). When a piece of work is whole and the
+  checks of CLAUDE.md pass, it is committed and pushed: commits that stay
+  on one computer are where the two come apart. A session ends by saying
+  what is not pushed, and why. A tag, a release and the workflow
+  *Installers* are started only when the owner asks.
+- **GitHub runs the tests on every push** (`tests.yml`). A push that fails
+  them is mended by whoever pushed it, before the other computer builds on
+  it.
 - **The brief** is written at its end by both. Where both wrote, both
   sections are kept, in the order of their dates.
 - **A record's number** is taken after a fetch. Where both took the same
@@ -43,11 +52,24 @@ Git carries what is in it. These are on one computer only:
 - what `.gitignore` leaves out: `target/`, `node_modules/`, `.tools/`,
   `resources/bin/`, `.claude/briefs/`, `.claude/worktrees/`, built packages,
   `packaging/installers`, the folder of a release `packaging/release-x.y.z/`,
-  logs;
-- what was never in git: **`capped.sh`**, which CLAUDE.md names;
-- what Claude remembers between sessions: each computer has its own memory,
-  and neither knows what the other was told. What both must know goes into
-  the repository: the brief, a record, CLAUDE.md, this note;
+  logs, the progress notes of agents;
+- what a clone leaves out for itself in `.git/info/exclude`. On the first
+  computer that is two tests which try a conversion on a copy of the
+  owner's own notes, and are kept out of git for that reason;
+- **what Claude remembers between sessions**: each computer has its own
+  memory, and neither knows what the other was told. On 2026-12-09 the
+  session on the first went through what it had been told that the
+  repository did not say, and wrote it into CLAUDE.md (*With the owner*).
+  From now on a standing word of the owner's is written there, or into the
+  brief, in the same commit as the work it was said about, on whichever
+  computer it was said: a memory is for what only that computer needs;
+- **the owner's own instructions for every project** (`~/.claude/CLAUDE.md`),
+  which are no part of this repository: the owner brings them to each
+  computer;
+- **how a release is made in its details**: the script that makes the page
+  of packages and the notes of a release are in
+  `.claude/briefs/release-x.y.z/` on the first computer, outside git, as is
+  the folder of the release;
 - the keys: the key the app for Android is signed with (`~/.android/`) is on
   the first computer;
 - the writer's own data, which no session touches on either.
@@ -55,11 +77,48 @@ Git carries what is in it. These are on one computer only:
 So a file CLAUDE.md names may not be on the computer one works on. Look
 before leaning on it.
 
+**The tools are not the same on both.** Nothing in the repository says
+which Rust, Node, pnpm or Pandoc is used: each computer has what its Arch
+gives it on the day. On 2026-12-09:
+
+| | The first | The second |
+| --- | --- | --- |
+| Rust | 1.100.1 | 1.100.1 |
+| Node | 26.13 | 26.14 |
+| pnpm | 12.25 | 12.26 |
+| WebKitGTK | 2.54.4 | 2.54.4 |
+| Pandoc | 3.11 (`pandoc-cli`) | 3.14 (`pandoc-bin`) |
+
+A test that passes on one and fails on the other is looked at for this
+first. A lock file that an install rewrites on one computer, with nothing
+asked of it, is not committed.
+
 ## What each computer is
 
-**The first** (to be written by a session there: its memory, what a full
-build and a full run of the scripts take, what is installed for LaTeX and
-Tesseract).
+**The first**: x86_64, sixteen processors, 30 GB of memory with 15 GB of
+compressed swap kept in that memory, pages of 4 kB.
+
+- The sessions run inside the owner's editor, which with the desktop often
+  holds 20 of the 30 GB. A build that runs out of memory in the editor's
+  own scope takes the editor down, and the session with it: this is why
+  heavy commands go through `capped.sh`. Half of the memory, which is its
+  cap where nothing is said, is too much when the desktop is full: read
+  `MemAvailable` first, and with less than 10 GB free give
+  `CAPPED_MEMORY=5G`, which is two compilers.
+- Installed for the tests: the whole of TeX Live, so every test of LaTeX
+  runs there; Tesseract 5.5.5 with the data of Danish, German, English,
+  French, ancient Greek, Italian, Latin, Norwegian, Spanish and Swedish;
+  Typst; Xvfb and WebKitWebDriver for the scripts of `e2e/`; the SDK and
+  the NDK of Android (`packaging/android/env.sh`).
+- What things take there: the tests of the interface and the check of its
+  types half a minute each; the tests of the workspace a minute or two; a
+  script of `e2e/` two to three minutes, and all 156 of them about an hour
+  as a capped unit; the Arch packages from the archive of a tag, without
+  their tests, five minutes with the memory free and twenty-five with two
+  compilers under 5 GB. A new `target/` of the development profile is about
+  26 GB on the disk.
+- It holds what a release needs and git does not carry: the key of the app
+  for Android, the folders of the releases, the script of the page.
 
 **The second**: 14 GB of memory and no swap, ten cores, pages of 16 kB;
 `sudo` asks for the owner's password, so the owner installs packages, given
@@ -70,17 +129,37 @@ the exact command.
   core's test program in the release profile does not: one compiler takes
   more than 6 GB. So the packages are made with `makepkg --nocheck`, and the
   tests are run in the development profile. A heavy command is run under a
-  cap of 6 GB with four compilers at once (`CAPPED_MEMORY=6G ./capped.sh
-  <name> env CARGO_BUILD_JOBS=4 …`); a cap of two thirds of the memory once
-  ran the whole machine out of it.
+  cap of 6 GB (`CAPPED_MEMORY=6G ./capped.sh <name> …`, which is three
+  compilers; `CARGO_BUILD_JOBS=4` before it for the four that were used
+  there); a cap of two thirds of the memory once ran the whole machine out
+  of it.
 - Arch Linux ARM has no Pandoc: `pandoc-bin` from
   `packaging/arch/pandoc/PKGBUILD` is installed there (record 0179). The
   owner means to get Pandoc into the repositories of Arch Linux ARM; that
   package is for the time until then.
 - `makepkg` there names packages `.pkg.tar.xz` unless given
   `PKGEXT=.pkg.tar.zst`.
+- TeX Live there is without `texlive-langenglish`, which one test of the
+  core asks for (`export::tests::latex_markdown_and_pdf`).
 - The scripts of `e2e/` run there (Xvfb and WebKitWebDriver are installed);
   only `e2e/smoke.mjs` has been run, against the packaged program.
+
+## `capped.sh`
+
+One script for both, in git from 2026-12-09: the first computer's, made to
+take its cap from the machine it runs on. `./capped.sh <name> <command>
+[arguments…]` runs the command as a systemd unit of its own and writes what
+it says to `run-<name>.log`, whose last line is `exit <code>`.
+
+- The cap is `CAPPED_MEMORY` (`6G`), and half of the machine's memory where
+  nothing is said. The unit gets no swap, so the cap is what it says.
+- Cargo gets one compiler for every 2 GB of the cap, unless
+  `CARGO_BUILD_JOBS` says how many.
+- Several arguments are the command as it was given, with its quoting. One
+  argument is a line for the shell, for a pipe or two commands after one
+  another. (The script of before joined its arguments into one line, and a
+  quoted pipe among them ran as something else, with exit 0.)
+- Its own exit code is the command's.
 
 ## A release, between the two
 
@@ -88,43 +167,59 @@ The first computer makes the release as before: the version, the tag, the
 workflow *Installers*, the Arch packages of x86_64, the folder of the
 release, the page, the checksums, the release on GitHub.
 
-For Linux on ARM, proposed:
+Linux on ARM begins with the release after 0.3.3 (the owner, 2026-12-09):
 
-1. **The Arch packages of aarch64** are built on the second computer, from
-   `packaging/arch/release/PKGBUILD` once the tag is pushed and that
-   PKGBUILD has the checksum of its archive, so that they are built from
-   the same archive as those of x86_64; and `pandoc-bin` with them while
-   Arch Linux ARM has no Pandoc.
-2. **They reach the release through the release on GitHub**: the second
+1. **The sign that the second can build** is the commit on `origin/main`
+   that gives `packaging/arch/release/PKGBUILD` the checksum of the tag's
+   archive, which the first pushes when the tag is out.
+2. **The Arch packages of aarch64** are built on the second computer from
+   that PKGBUILD, so that they come from the same archive as those of
+   x86_64 (`PKGEXT=.pkg.tar.zst makepkg --nocheck`, capped); and
+   `pandoc-bin` with them while Arch Linux ARM has no Pandoc.
+3. **They reach the release through the release on GitHub**: the second
    computer adds its files to it (`gh release upload vX.Y.Z …`), on the
-   owner's word, and the first fetches them into the folder of the release
-   (`gh release download`), where they get their checksums and their lines
-   on the page. Nothing is carried by hand.
-3. **The deb and the rpm of ARM** are made on GitHub with the others, by a
-   row of the workflow on a machine with an ARM processor: not yet decided
-   (asked of the owner on 2026-12-09), and not built.
+   owner's word, since it publishes. Nothing is carried by hand.
+4. **The first fetches them** into the folder of the release (`gh release
+   download vX.Y.Z --pattern '*aarch64*'`), checks them against the digests
+   GitHub gives, makes `SHA256SUMS` anew in its three places (the folder,
+   the release on GitHub, `packaging/web/packages/` in git), and gives the
+   page its lines for aarch64 under *Arch Linux*, with `pandoc-bin` and why
+   it is there.
+5. **The owner uploads the folder** when the files of ARM are in it; or
+   before, where a release should not wait for them, and once more after.
+6. **The deb and the rpm of ARM** are not decided and not built. GitHub
+   offers machines with ARM processors to public repositories
+   (`ubuntu-24.04-arm`); a row of the workflow *Installers* on one is the
+   likely way, and untried.
 
-Until this is settled a release is complete without ARM, and the packages
-of ARM follow it.
+Where 0.3.3 stands: the release is out and complete, without ARM, and stays
+so. `glaukopis`, `glaukopis-server` and `pandoc-bin` for aarch64 are built
+on the second computer from the tree at the tag `v0.3.3`, and installed
+there, for the owner's own use.
 
-Where 0.3.3 stands: the release is out, without ARM. `glaukopis`,
-`glaukopis-server` and `pandoc-bin` for aarch64 are built on the second
-computer, from the tree at the tag `v0.3.3` by the PKGBUILD of the tree,
-and installed there. They are in no folder of a release, not on GitHub and
-not on the page.
+## What was asked of the first computer, and answered
 
-## Asked of the first computer
+1. **`capped.sh`** is in git, as above.
+2. **`.claude/briefs/common.md`** is in git as `docs/agents.md`, without
+   what CLAUDE.md already says, and CLAUDE.md points there. The folder
+   `.claude/briefs/` stays out of git: it holds the briefs of single tasks.
+3. **The page of packages** gets its place for ARM with the first release
+   that has the files, as step 4 above says.
+4. **The part about the first computer** is written, and the rest corrected
+   where it was wrong: pushing, which the owner had already given leave for
+   on the first computer.
 
-1. **`capped.sh`**: put yours into git, if the owner agrees. It is the one
-   that has been used; the second computer wrote one of its own for want of
-   it, which is untracked there and gives way to yours. It must let the cap
-   be set for the machine it runs on (the second's reads `CAPPED_MEMORY`,
-   and takes half of the memory where nothing is said); say how yours does.
-2. **`.claude/briefs/common.md`**, which CLAUDE.md tells agents in worktrees
-   to read, is ignored by git and so not on the second computer. Should it
-   be in git?
-3. **The page of packages** has no place for ARM. When the owner wants the
-   packages of ARM on it: a line for aarch64 under *Arch Linux*, with
-   `pandoc-bin` and why it is there, and later the deb and the rpm.
-4. **Write the part about the first computer above**, and correct what is
-   wrong in the rest.
+## Asked of the second computer
+
+1. **Move your own `capped.sh` away before the pull** that brings this
+   note: it is untracked there, and git will not write over it. Say here
+   where the one in git does not serve.
+2. **The first session after the pull** may be asked by Claude Code whether
+   the project's settings are trusted; `/hooks` shows the one step there
+   is. If the fetch cannot reach GitHub from there (a key that asks for its
+   passphrase), the script says so and the session fetches by hand.
+3. **Go through your own memory** for what the owner told you that the
+   repository does not say, and write it into CLAUDE.md as the first did.
+4. **Is `gh` installed and signed in there?** Step 3 of a release needs it.
+5. `sudo pacman -S texlive-langenglish`, for the owner to run, lets the one
+   test of LaTeX pass there.

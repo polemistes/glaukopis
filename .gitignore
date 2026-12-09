@@ -16,6 +16,9 @@
 /packaging/**/try
 /.claude/worktrees
 /.claude/briefs
+/.claude/settings.local.json
+/PROGRESS-*.md
+/e2e-binary
 /resources/bin
 /packaging/installers
 /packaging/release-*

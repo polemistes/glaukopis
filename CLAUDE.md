@@ -29,7 +29,7 @@ records are history, not a map: read the one your work touches, not the rest.
 - `docs/two-computers.md`: Glaukopis is developed on two computers, which
   meet only through GitHub: what each is, what does not travel between
   them, and who makes what of a release. Read it before the first change of
-  a session.
+  a session. `docs/agents.md` is for an agent given a part of the work.
 - `README.md` is for GitHub. `PLAN.md` is from the first weeks and not kept up.
 
 ## The map
@@ -164,7 +164,11 @@ which starts it where it takes `src-tauri` for the application.
   `gboard.mjs` types on the real keyboard key by key. A script names its
   device (`ANDROID_SERIAL`), and never reaches a phone that is plugged in.
 - `scripts/`: checks of the locales and templates, the language packages, the
-  Norwegian dictionaries, the CSL update.
+  Norwegian dictionaries, the CSL update; `stands-to-github.sh`, which says
+  how the tree stands to GitHub, and which `.claude/settings.json` has Claude
+  Code run as a session begins.
+- `capped.sh`: a heavy command run as a unit of its own under a cap on its
+  memory (*Checking*, step 5).
 - `packaging/`: `android/` (what a build for Android needs of the machine,
   `env.sh`; the owl set for a launcher, `make-icon.py`; `out/`, not in git,
   for an app built to be tried), `arch/` (PKGBUILD, and `release/` for the tagged one; `pandoc/`, Pandoc as a package for Arch Linux ARM, which has none: record 0179),
@@ -287,7 +291,10 @@ which starts it where it takes `src-tauri` for the application.
 5. **Heavy builds** (makepkg, a release build, a full e2e run) run as a capped
    systemd unit of their own: `./capped.sh <name> <command>` (output in
    `run-<name>.log`). An out-of-memory kill inside the editor's scope takes
-   the whole editor down, and with it the session.
+   the whole editor down, and with it the session. The cap is half of the
+   machine's memory, or `CAPPED_MEMORY=5G` before the command: read
+   `MemAvailable` first and give less where little is free
+   (`docs/two-computers.md` has what each computer bears).
 
 CI (`tests.yml`) runs `pnpm build`, `cargo fmt --check`, clippy with
 `-D warnings`, `cargo test --workspace --locked`, `prettier --check src`,
@@ -295,11 +302,15 @@ CI (`tests.yml`) runs `pnpm build`, `cargo fmt --check`, clippy with
 
 ## Committing
 
-- Commit verified work without asking. Push, tag, or start the Installers
-  workflow only when asked.
-- `git fetch` before anything is changed, and put your commits on top of
-  `origin/main` by rebase: the other computer may have pushed. End by saying
-  what is not pushed (`docs/two-computers.md`).
+- Commit verified work without asking, and push it to `main` when the checks
+  pass (the owner's word for both computers, 2026-12-09): what stays on one
+  computer does not exist for the other. Tag, make a release, or start the
+  Installers workflow only when asked.
+- A session is told as it begins how its tree stands to GitHub
+  (`scripts/stands-to-github.sh`). Where `origin/main` has moved, take it
+  before anything is changed, and put your commits on top of it by rebase,
+  never by a merge or by force: the other computer may have pushed. End by
+  saying what is not pushed, and why (`docs/two-computers.md`).
 - A commit message is full sentences in plain words, saying what changed and
   why, for someone reading the log a year on: the first line a sentence
   (often long), no prefix, no ticket. It ends with
@@ -307,10 +318,41 @@ CI (`tests.yml`) runs `pnpm build`, `cargo fmt --check`, clippy with
 - A change carries with it: the guide, the Fluent files in `en` and `nb`, the
   tests, a record or an addendum where a decision was made, and
   `contract.generated.ts` where the contract changed.
-- **Agents in worktrees** read `.claude/briefs/common.md`, commit every step
+- **Agents in worktrees** read `docs/agents.md`, commit every step
   on their branch, and keep a progress note at the worktree root. A merged
   worktree is removed (`git worktree remove`): each holds its own `target/`,
   tens of gigabytes.
+
+## With the owner
+
+What the owner has said about the work itself, on either computer. A
+standing word of this kind is written here in the commit of the work it was
+said about: what a session only remembers, the other computer never learns.
+
+- **English is the working language**, also where a message comes in
+  Norwegian (2026-11-30).
+- **Say what a decision was, in plain words.** In a reply to the owner never
+  a record's number, a stage's number or a name out of the code that was
+  not explained (2026-10-12).
+- **A plan before a build.** Where the owner asks for comments, a plan or
+  answers, give those, with every question of theirs answered, and build
+  when they say so: answers to your own questions are no go-ahead
+  (2026-12-01).
+- **What the owner did not ask for is asked, not built.** In a plan it
+  stands among the questions, never as *Proposed* (2026-12-01).
+- **Only what comes of a conversation is written down.** A suggestion not
+  gone further with is no decision, and gets no line in the brief, a plan
+  or a record (2026-11-30).
+- **Effort in proportion.** A judgement that was asked for stays small. A
+  large build whose design is settled and whose parts are separable goes
+  to agents, the main thread designing, reviewing and running the
+  application (2026-10-01, 2026-11-13).
+- **The address to write to, anywhere public, is
+  `develop@robertemilberge.no`.** No other address of the owner's goes into
+  anything that is published (2026-10-05).
+- **No fees as things are now**: nothing is planned around a paid store, a
+  membership or a bought certificate (2026-11-15). Nothing closed beyond
+  what a platform forces, and no browser engine brought along.
 
 ## Releases, only when asked
 
