@@ -1,0 +1,38 @@
+# Maintainer: The Glaukopis contributors
+#
+# Pandoc for Arch Linux ARM, which has no package of it: the program Pandoc
+# itself publishes for ARM, as it is, with its manual pages. The package of
+# Glaukopis depends on `pandoc-cli`, which on x86_64 is in the repositories;
+# for aarch64 this package is offered beside those of Glaukopis and
+# installed with them.
+#
+# It has the name of `pandoc-bin` in the AUR and says the same of itself,
+# since it is the same program from the same place: whoever has that one
+# needs nothing from here, and a helper for the AUR keeps this one up to
+# date with it.
+#
+# For a new Pandoc: `pkgver`, and the checksum GitHub says of the file,
+# `gh api repos/jgm/pandoc/releases/latest`.
+
+pkgname=pandoc-bin
+pkgver=3.14
+pkgrel=1
+pkgdesc='Conversion between markup formats: Pandoc as it is published for ARM'
+arch=(aarch64)
+url='https://pandoc.org'
+license=(GPL-2.0-or-later)
+provides=("pandoc=$pkgver" "pandoc-cli=$pkgver")
+conflicts=(pandoc-cli)
+# The program is packaged as it was published, with nothing taken from it.
+options=(!strip !debug)
+source=("https://github.com/jgm/pandoc/releases/download/$pkgver/pandoc-$pkgver-linux-arm64.tar.gz")
+sha256sums=('c692f3d78a415741bbbac4cdbbbe26fa7edca1f43d2301b982fbf4009cc8cf7f')
+
+package() {
+  cd "$srcdir/pandoc-$pkgver"
+  install -Dm755 bin/pandoc "$pkgdir/usr/bin/pandoc"
+  # The same program under its two other names, as Pandoc publishes it.
+  ln -s pandoc "$pkgdir/usr/bin/pandoc-lua"
+  ln -s pandoc "$pkgdir/usr/bin/pandoc-server"
+  install -Dm644 -t "$pkgdir/usr/share/man/man1" share/man/man1/*.1.gz
+}

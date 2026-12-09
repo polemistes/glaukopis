@@ -163,7 +163,7 @@ which starts it where it takes `src-tauri` for the application.
   Norwegian dictionaries, the CSL update.
 - `packaging/`: `android/` (what a build for Android needs of the machine,
   `env.sh`; the owl set for a launcher, `make-icon.py`; `out/`, not in git,
-  for an app built to be tried), `arch/` (PKGBUILD, and `release/` for the tagged one),
+  for an app built to be tried), `arch/` (PKGBUILD, and `release/` for the tagged one; `pandoc/`, Pandoc as a package for Arch Linux ARM, which has none: record 0179),
   `macos/` (Tesseract built from its sources for the oldest macOS, for the installers),
   `linux/` (the desktop file, the commands `glaukopis-snippet`, `glaukopis-note`, `glaukopis-cut` and
   `glaukopis-cut-again`, the desktop template of the deb and the rpm, and the file that

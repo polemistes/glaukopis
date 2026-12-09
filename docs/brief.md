@@ -3154,3 +3154,46 @@ After 0.3.1 was made and before it was published:
   with the folders of projects.
 - **Pictures in frames are made to fit the room they have**, and what is
   left when each frame has its thing does not get a page each.
+
+## 2026-12-09 — Glaukopis for Linux on ARM, and Pandoc where there is no package of it
+
+On a new clone, on a MacBook Air with Arch Linux ARM:
+
+> We are working on a new clone of Glaukopis on arch linux on a macbook air m5 13. I need to make Glaukopis available for this platform. We will offer arch, deb and rpm packages, but start with making the arch package on this machinie.
+
+- **Glaukopis is to be offered for Linux on ARM**: packages for Arch, a deb
+  and an rpm. The Arch package first, built on that machine.
+
+Told that Arch Linux ARM has no package of Pandoc, which the package depends
+on, and that the package for ARM could bring Pandoc along inside it as the
+deb and the rpm do:
+
+> Can you not make a pandoc arch package?
+
+> Yes, is it possible to make a pandoc package to be installed alongside the linux Glaukopis packages if there are no official package in the repos?
+
+- **Pandoc is a package of its own where the repositories have none**,
+  installed beside the packages of Glaukopis, and not put inside them.
+
+> Why do we not make a pandoc-cli package for ARM that compiles from source?
+
+Answered: it can be done, and gives little. Arch Linux ARM has no Haskell,
+neither the compiler nor one of the two hundred libraries the package of
+x86_64 is linked against, so the compiler would be fetched as a program
+built elsewhere all the same, and every library compiled with Pandoc, long
+and heavy on memory, for a program of the same kind as the one Pandoc
+publishes for ARM, which is what the deb, the rpm and the installers for
+Windows and macOS already carry. Kept: Pandoc's own build, packaged as it is.
+
+> This pandoc is almost 200Mb. It is not extremely much, but just as a curiosity, how much work would it be to use the sources of pandoc to make our own library in our preferred language that do only the conversions we need?
+
+Answered: months for all of it, very unevenly. Writing Markdown, HTML, LaTeX
+and EPUB from the tree the core already makes is days each, as the Typst
+was (record 0152); the formulas and the citations are a contained piece
+each, the citations either by Typst's own processor, which is in the core
+and does not give quite what Pandoc's gives, or by a large port; writing
+DOCX and ODT is weeks each, and reading the documents brought in the
+largest and the least bounded. Proposed instead, should it be wanted:
+citations and formulas moved into the core, so that the pages and the PDF
+need no Pandoc, and Pandoc optional, for Word, Writer, EPUB and what is
+brought in. Nothing decided; a curiosity.

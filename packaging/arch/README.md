@@ -15,8 +15,12 @@ Tesseract's data (`tesseract-data-*`) serve as well.
 ```
 cd packaging/arch
 makepkg -s
-sudo pacman -U glaukopis-0.1.0-17-x86_64.pkg.tar.zst
+sudo pacman -U glaukopis-0.3.3-1-x86_64.pkg.tar.zst
 ```
+
+The packages are made for the processor they are built on: x86_64 on Arch
+Linux, aarch64 on Arch Linux ARM (as on a Mac with Apple silicon); see *On
+ARM* below.
 
 
 What the application needs on Arch comes from the repositories rather than
@@ -31,6 +35,37 @@ into this build, as they are into the installers for Windows and macOS, since
 here they are packages (`ttf-dejavu` for code, among the optional ones).
 There is no package of New Computer Modern in the repositories; `otf-latin-modern`
 stands in for it.
+
+## On ARM
+
+Arch Linux ARM has no package of Pandoc, which `glaukopis` depends on
+(`pandoc-cli`) and its tests are run with. `pandoc/PKGBUILD` makes one,
+`pandoc-bin`, for aarch64: the program Pandoc itself publishes for ARM, as
+it is, under the name it has in the AUR, where the same package is. It is
+built and installed first, and offered beside the packages of Glaukopis, to
+be installed with them:
+
+```
+cd packaging/arch/pandoc
+PKGEXT=.pkg.tar.zst makepkg
+sudo pacman -U pandoc-bin-3.14-1-aarch64.pkg.tar.zst
+cd ..
+PKGEXT=.pkg.tar.zst makepkg -s
+sudo pacman -U glaukopis-0.3.3-1-aarch64.pkg.tar.zst
+```
+
+`makepkg` on Arch Linux ARM names its packages `.pkg.tar.xz` unless told
+otherwise; `PKGEXT=.pkg.tar.zst` names them as on x86_64, which is how the
+packages of a release are named. Whoever has `pandoc-bin` from the AUR
+already needs nothing but the package of Glaukopis.
+
+In a new clone, run `pnpm install` in the tree once before `makepkg`: the
+building is done inside the tree, and the tests of the interface do not
+start there while the tree itself has no `node_modules` (record 0179).
+
+The tests `makepkg` runs build the core once more in the release profile,
+where one compiler takes more than 6 GB of memory. On a machine that has not
+that much to spare, `makepkg --nocheck` makes the packages without them.
 
 ## The PKGBUILD of a release
 

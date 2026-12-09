@@ -7,7 +7,7 @@
 .DS_Store
 /packaging/**/pkg
 /packaging/**/src
-/packaging/**/*.pkg.tar.zst
+/packaging/**/*.pkg.tar.*
 /packaging/**/*.tar.gz
 /packaging/**/build
 /e2e/output
