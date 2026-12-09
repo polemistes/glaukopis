@@ -606,6 +606,9 @@ impl Sync {
             unreached: Mutex::new(None),
             amiss: Mutex::new(BTreeSet::new()),
         };
+        if on {
+            sync.files_go(Some(files::TAKEN_UNLESS_SAID));
+        }
         // Before any thread runs and anything is asked of a server: see `heed_amiss`.
         if let Err(error) = sync.heed_amiss() {
             tracing::error!(%error, "what was agreed on of a damaged or lost file of the library could not be forgotten: it is tried again before every round");
@@ -723,10 +726,20 @@ impl Sync {
         self.kept.joined()?.ok_or_else(|| Error::invalid(tr!("core-sync-not-on")))
     }
 
+    /// Tells the store of the library whether its files go to the writer's
+    /// other devices, and how large one may be and still go: while this
+    /// device is in a home, and sends the files of its library there. The
+    /// store tells the writer of a file too large as it is put in it.
+    fn files_go(&self, at_most: Option<u64>) {
+        let at_most = at_most.filter(|_| self.takes == Takes::Everything);
+        crate::library::attachments::goes_elsewhere(held(&self.library).dir(), at_most);
+    }
+
     fn enter(&self, server: String, entered: remote::Entered, name: &str) -> Result<Status> {
         let joined =
             Joined { server, home: entered.home, device: entered.device, name: name.to_owned(), takes: self.takes };
         self.kept.join(&joined, &entered.token)?;
+        self.files_go(Some(files::TAKEN_UNLESS_SAID));
         *held(&self.round) = Round::default();
         {
             let mut said = held(&self.said);
@@ -821,6 +834,7 @@ impl Sync {
             }
             self.kept.leave()?;
         }
+        self.files_go(None);
         *held(&self.round) = Round::default();
         {
             let mut said = held(&self.said);

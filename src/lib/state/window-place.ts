@@ -17,6 +17,7 @@ import {
   type Window,
 } from '@tauri-apps/api/window';
 import type { ListPane, WindowPlace } from '$lib/api/system';
+import type { WindowSays } from '$lib/shell/as-drawn';
 
 /** The least the window may be, as its configuration has it. */
 const LEAST = { width: 480, height: 400 };
@@ -124,4 +125,26 @@ export async function placeWindow(window: Window, kept: unknown): Promise<void> 
     if (onAScreen(place, screens)) await window.setPosition(new LogicalPosition(place.x, place.y));
   });
   if (place.maximized) await ask('maximising', () => window.maximize());
+}
+
+/**
+ * What the window says of its size and its scale now, in the points of the
+ * screen: for the log of the run (`shell/as-drawn.ts`), beside what the
+ * page believes.
+ */
+export async function windowSays(window: Window): Promise<WindowSays> {
+  const [inner, outer, scale, maximized, fullscreen] = await Promise.all([
+    window.innerSize(),
+    window.outerSize(),
+    window.scaleFactor(),
+    window.isMaximized(),
+    window.isFullscreen(),
+  ]);
+  return {
+    inner: { width: inner.width, height: inner.height },
+    outer: { width: outer.width, height: outer.height },
+    scale,
+    maximized,
+    fullscreen,
+  };
 }

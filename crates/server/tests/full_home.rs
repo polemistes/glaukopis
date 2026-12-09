@@ -41,6 +41,7 @@ use glaukopis_core::library::files::store_paths;
 use glaukopis_core::library::{Entry, Library, attachments, draft_from_source};
 use glaukopis_core::net::Client;
 use glaukopis_core::notebook::Notebook;
+use glaukopis_core::notices;
 use glaukopis_core::paths::DataDir;
 use glaukopis_core::projects::Projects;
 use glaukopis_core::sync::home::HomeDoc;
@@ -627,6 +628,38 @@ async fn a_refusal_for_want_of_room_that_does_arrive_is_known_from_one_of_a_file
             let refused = send(&[3u8; 700]).expect_err("the file is too large");
             assert!(matches!(refused, Error::Refused { kind: "too-large", .. }), "{refused:?}");
             assert_eq!(computer.home_files().len(), 1);
+        },
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_file_larger_than_the_server_takes_is_told_of_as_it_is_taken_in() {
+    with_server_set(
+        |config| config.max_home_file_bytes = 600,
+        |address| {
+            // What the core has told of a file, by its name; other tests tell nothing of these names.
+            let told = |name: &str| notices::take().iter().filter(|said| said.contains(name)).count();
+            let computer = Device::computer();
+            // In no home the files go nowhere, and nothing is told of any.
+            computer.take_in("before-the-home.bin", &[1u8; 700]);
+            assert_eq!(told("before-the-home.bin"), 0);
+            assert!(computer.sync.start(&address, "The desk", None).unwrap().on);
+            // The round finds it too large, and says so as a round does; the server has said what it takes.
+            let problems = computer.sync.round().expect("the round is made");
+            assert!(problems.iter().any(|problem| problem.contains("before-the-home.bin")), "{problems:?}");
+            assert_eq!(told("before-the-home.bin"), 0, "a file that was there is not told of as one taken in");
+            // From then on a file too large is told of as it is taken in, and no other.
+            computer.take_in("a-large-scan.bin", &[2u8; 650]);
+            assert_eq!(told("a-large-scan.bin"), 1);
+            computer.take_in("a-small-scan.bin", &[3u8; 600]);
+            assert_eq!(told("a-small-scan.bin"), 0);
+            computer.take_into_a_note("a-large-recording.bin", &[4u8; 700]);
+            assert_eq!(told("a-large-recording.bin"), 1, "a file put into a snippet as any file");
+            // Out of the home, the files go nowhere again.
+            assert!(!computer.sync.stop().unwrap().on);
+            computer.take_in("after-the-home.bin", &[5u8; 700]);
+            assert_eq!(told("after-the-home.bin"), 0);
         },
     )
     .await;

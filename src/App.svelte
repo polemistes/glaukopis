@@ -3,7 +3,7 @@
   import { getCurrentWebview } from '@tauri-apps/api/webview';
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import { inTauri } from '$lib/api/backend';
-  import { languageSet, languagesInfo } from '$lib/api/system';
+  import { languageSet, languagesInfo, logPage } from '$lib/api/system';
   import { listPane, newWindow, toSearch } from '$lib/home/list.svelte';
   import { noticesTake, onNotices } from '$lib/api/notices';
   import { languageName, languages, load, t } from '$lib/i18n';
@@ -14,7 +14,8 @@
   import { projects } from '$lib/state/projects.svelte';
   import { asItCloses } from '$lib/state/closing';
   import { followChanges } from '$lib/state/changes.svelte';
-  import { madeAfterTheFirst, placeWindow, windowPlace } from '$lib/state/window-place';
+  import { madeAfterTheFirst, placeWindow, windowPlace, windowSays } from '$lib/state/window-place';
+  import { watchDrawn } from '$lib/shell/as-drawn';
   import { askIfToldHere } from '$lib/state/new-version.svelte';
   import { keysUi, shortcuts } from '$lib/shell/keys.svelte';
   import KeySheet from '$lib/shell/KeySheet.svelte';
@@ -251,6 +252,15 @@
         await window
           .setFocus()
           .catch((error) => console.warn('The window was not brought to the front', error));
+      // What the page has of the window it is drawn in, for the log of the
+      // run: a window drawn for another size or scale than it is shown at
+      // is no fault the page can see.
+      watchDrawn({
+        window: () => windowSays(window),
+        zoom: () => (settings.value.interfaceSize > 0 ? settings.value.interfaceSize : 1),
+        more: () => `view ${router.route.view}, list ${listPane.shown ? 'shown' : 'hidden'}`,
+        write: (level, line) => void logPage(level, line).catch(() => {}),
+      });
     }
   }
 

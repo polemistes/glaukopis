@@ -241,13 +241,15 @@ pub fn zip_write(path: String, entries: Vec<ZipEntry>) -> CommandResult<()> {
 /// error the page wrote to its console, an error that was not caught, or a
 /// promise that failed with no one to hear it. The page sends a few a
 /// second at most (`shell/page-log.ts`); a line is cut at 4000 characters.
+/// And what the page has of the window it is drawn in (`shell/as-drawn.ts`),
+/// which is nothing gone wrong.
 #[tauri::command(async)]
 pub fn log_page(level: String, message: String) {
     let message: String = message.chars().take(4000).collect();
-    if level == "error" {
-        tracing::error!(target: "page", "{message}");
-    } else {
-        tracing::warn!(target: "page", "{message}");
+    match level.as_str() {
+        "error" => tracing::error!(target: "page", "{message}"),
+        "info" => tracing::info!(target: "page", "{message}"),
+        _ => tracing::warn!(target: "page", "{message}"),
     }
 }
 

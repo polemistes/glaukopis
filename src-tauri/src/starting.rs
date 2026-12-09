@@ -193,7 +193,8 @@ pub(crate) fn show_late(window: &tauri::WebviewWindow) {
 
 /// Logs what becomes of a window that the log of the run cannot see from
 /// the events of Tauri: taken off the screen or put back by the desktop,
-/// and the end of the page's own process, with why.
+/// the end of the page's own process, with why, and the size and the scale
+/// it is drawn at (`drawn`).
 #[cfg(desktop)]
 pub(crate) fn watch(window: &tauri::WebviewWindow) {
     #[cfg(target_os = "linux")]
@@ -209,14 +210,73 @@ pub(crate) fn watch(window: &tauri::WebviewWindow) {
         }
         let page = label.clone();
         let _ = window.with_webview(move |webview| {
-            let page = page.clone();
-            webview.inner().connect_web_process_terminated(move |_, reason| {
-                tracing::error!(window = page, ?reason, "the page's own process ended")
+            use gtk::glib::Cast;
+            let view = webview.inner();
+            let ended = page.clone();
+            view.connect_web_process_terminated(move |_, reason| {
+                tracing::error!(window = ended, ?reason, "the page's own process ended")
+            });
+            // The size and the scale GTK has of the window, as it comes on
+            // the screen and a while after, when the desktop has given it
+            // its place, and whenever its scale changes: a window drawn
+            // for another size or scale than the screen shows it at cannot
+            // be told from the page (the page says its own, `shell/as-drawn.ts`).
+            let Some(top) = view.toplevel().and_then(|top| top.downcast::<gtk::Window>().ok()) else { return };
+            let (shown, seen) = (page.clone(), view.clone());
+            top.connect_map(move |top| {
+                drawn(&shown, 0, top, &seen);
+                for after in [1, 5] {
+                    let (label, top, seen) = (shown.clone(), top.clone(), seen.clone());
+                    gtk::glib::timeout_add_seconds_local_once(after, move || drawn(&label, after, &top, &seen));
+                }
+            });
+            let (scaled, seen) = (page, view);
+            top.connect_scale_factor_notify(move |top| {
+                tracing::info!(window = scaled, "the scale of the window changes");
+                drawn(&scaled, 0, top, &seen);
             });
         });
     }
     #[cfg(not(target_os = "linux"))]
     let _ = window;
+}
+
+/// Writes into the log what GTK has of a window, `after` seconds after it
+/// came on the screen: its size and that of the page in it, the scale each
+/// is drawn at, the page's zoom, and the screen it is on with its scale,
+/// all in the points of GTK. The scale the environment asks of GTK is said
+/// where it asks for one.
+#[cfg(all(desktop, target_os = "linux"))]
+fn drawn(label: &str, after: u32, window: &gtk::Window, view: &webkit2gtk::WebView) {
+    use gtk::gdk::prelude::MonitorExt;
+    use gtk::prelude::{GtkWindowExt, WidgetExt};
+    use webkit2gtk::WebViewExt;
+    let (width, height) = window.size();
+    let monitor = window.window().and_then(|surface| surface.display().monitor_at_window(&surface));
+    let screen = monitor.as_ref().map(|monitor| {
+        let at = monitor.geometry();
+        format!("{}x{} at {},{}", at.width(), at.height(), at.x(), at.y())
+    });
+    let asked: Vec<String> = ["GDK_SCALE", "GDK_DPI_SCALE"]
+        .into_iter()
+        .filter_map(|name| std::env::var(name).ok().map(|value| format!("{name}={value}")))
+        .collect();
+    tracing::info!(
+        window = label,
+        after,
+        width,
+        height,
+        scale = window.scale_factor(),
+        maximized = window.is_maximized(),
+        page_width = view.allocated_width(),
+        page_height = view.allocated_height(),
+        page_scale = view.scale_factor(),
+        zoom = view.zoom_level(),
+        screen = screen.as_deref().unwrap_or("none"),
+        screen_scale = monitor.map(|monitor| monitor.scale_factor()),
+        asked = asked.join(" "),
+        "the window as GTK has it"
+    );
 }
 
 #[cfg(test)]

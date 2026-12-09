@@ -67,8 +67,11 @@
 //! written under another name in the folder where it is to stand, and given
 //! its own by the library (`Library::keep_arrived`) when it is whole and
 //! holds what its name says. A file larger than the server takes is not
-//! sent, and said once in a run. The library is held only while something
-//! is looked up or kept, never while the network is waited for.
+//! sent, and said once in a run; and the store is told how large a file
+//! may be and still go (`attachments::goes_elsewhere`), so that the writer
+//! is told of one too large as it is put there, which is when they can do
+//! something about it. The library is held only while something is looked
+//! up or kept, never while the network is waited for.
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -88,6 +91,11 @@ use super::hex;
 use super::home::HomeDoc;
 use super::library::{RECORD, STORED};
 use super::remote::Home;
+
+/// The most a server takes of one file of a home where it has said nothing
+/// else (the server's `MAX_HOME_FILE_BYTES`): what is taken to hold until
+/// the server has been asked, which it is when there is a file to send.
+pub const TAKEN_UNLESS_SAID: u64 = 512 << 20;
 
 fn locked(library: &Mutex<Library>) -> MutexGuard<'_, Library> {
     library.lock().unwrap_or_else(PoisonError::into_inner)
@@ -373,6 +381,8 @@ pub fn bring(
         .collect();
     if !offered.is_empty() {
         let (there, most) = home.files()?;
+        // The store says it of a file too large as one is put in it, from now on by what this server takes.
+        attachments::goes_elsewhere(&dir, Some(most));
         let used: u64 = there.iter().map(|file| file.size).sum();
         let of_notes: u64 = there
             .iter()

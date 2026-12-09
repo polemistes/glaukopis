@@ -5130,8 +5130,9 @@ library brings together. A reference or a file deleted on one computer is delete
 others, unless it was changed there since: then it is kept, on all of them.
 
 **A file larger than the server takes** stays on the computer that has it,
-which says so; the others know of the file and show it as missing. Whoever
-runs the server can let it take larger files (see `server.md`).
+which says so at the foot of the window as the file is added; the others
+know of the file and show it as missing. Whoever runs the server can let it
+take larger files (see `server.md`).
 
 **A server that is full.** The server keeps so much for each writer and no
 more. A file there is not room for stays on the device that has it, and the
@@ -5635,7 +5636,8 @@ on a desk of another shade, so that where the text goes is seen.
   over each other's library.
 - **What Glaukopis did is written down.** Each run keeps a log in the folder
   `logs`, beside the rest, and the last ten are kept: what was done, what
-  went wrong, and what became of the window. **The log**, under *Settings*,
+  went wrong, what became of the window, and the size and the scale the
+  window was drawn at. **The log**, under *Settings*,
   opens the folder. When something has gone wrong, such as a window that
   closed, the log of that run is what to look at, or to send.
 - **To read your text without Glaukopis**, export it, or open its folder:

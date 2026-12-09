@@ -85,3 +85,15 @@ Found on the owner's computer: a library of some 25 GB and a home that holds 10.
 - The server does not tell the form of a document in its list, and does not read the form of a document of maps: see 4 and 5.
 - A file that takes more than twenty minutes to send is never sent: the network's client gives up then, as before.
 - The settings do not show how much of the home is used.
+
+## Addendum, 2026-12-09: a file too large is told of as it is added
+
+The owner found in the log of a run that three files of the library, each over 512 MB, were never sent, and had not known: "Could you make a warning when importing files over 512 mb that they will not be synchronized?" Until now a file larger than the server takes was said once in a run, among the problems of the round that found it, which the settings show until the next round: where nobody looks while adding files, and gone again within the half minute.
+
+1. **A file larger than the server takes is told of as it is put in the library's store**, at the foot of the window, where it stays until it is dismissed: the sentence the round says already (`core-sync-file-too-large`), with the file's name and the most the server takes. Only on a device that is in a home and sends the files of its library there.
+2. **It is told where every file enters the store** (`library/attachments.rs`, `store_file` and `store_bytes`), not in each way of adding one: a file given to a reference, files taken into the library, a file or a picture put into a snippet, and what is brought in from other programs are all told of alike. The store sends nothing itself; whoever sends its files tells it how large one may be and still go (`attachments::goes_elsewhere`, by the folder of the library).
+3. **The most is the server's own.** A server says it when it is asked which files it holds, which a round asks when there is a file to send; until then it is taken to be 512 MB, what a server takes where whoever runs it has said nothing else (`sync::files::TAKEN_UNLESS_SAID`). A device that leaves its home tells of no file.
+4. **What is there already is not told of again**: the same content is stored once, and a file that was in the library before, found too large by a round, is said among the problems of that round as before, and is no notice.
+
+Chosen here, not said by the owner: that it is a notice that stays until dismissed and not a question before the file is added (the file is still wanted on this device); and that it is told for every way a file enters, not for the import of files alone. Left as it was, for the owner to say: the files that were too large already are said by one round in a run and by no other, so the settings do not go on saying it, as they do of a server that is full.
+

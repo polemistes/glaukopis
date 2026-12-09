@@ -1,9 +1,11 @@
 //! Files that belong to entries. They are copied into the store and kept by
 //! the hash of their content, so the same file is never stored twice.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -123,6 +125,38 @@ pub fn find_by_hash(library_dir: &Path, hash: &str) -> Option<String> {
     found
 }
 
+/// The stores whose files go to the writer's other devices, by the folder
+/// of the library, each with the most one file may hold and still go, in
+/// bytes. Whoever sends the files says so (`sync`); the store itself sends
+/// nothing, and knows only this of it.
+static GOES_ELSEWHERE: Mutex<BTreeMap<PathBuf, u64>> = Mutex::new(BTreeMap::new());
+
+/// Says that the files of the store in `library_dir` go to the writer's
+/// other devices, those of `at_most` bytes and less; or, with none, that
+/// they go nowhere. A file larger than that is told of as it is put in
+/// the store (`told_if_stays`).
+pub fn goes_elsewhere(library_dir: &Path, at_most: Option<u64>) {
+    let mut stores = GOES_ELSEWHERE.lock().unwrap_or_else(PoisonError::into_inner);
+    match at_most {
+        Some(most) => stores.insert(library_dir.to_owned(), most),
+        None => stores.remove(library_dir),
+    };
+}
+
+/// Tells the writer, as a file of `size` bytes is put in a store whose
+/// files go to their other devices, that this one is too large to go:
+/// where it is said only among the settings, when it is next looked for
+/// on another device it is not there, and nothing said why. Whether it
+/// was told.
+fn told_if_stays(library_dir: &Path, name: &str, size: u64) -> bool {
+    let most = GOES_ELSEWHERE.lock().unwrap_or_else(PoisonError::into_inner).get(library_dir).copied();
+    let Some(most) = most.filter(|most| size > *most) else { return false };
+    tracing::info!(name, size, most, "a file put in the library is larger than the server takes, and will not be sent");
+    let name = name.to_owned();
+    crate::notices::tell(move || tr!("core-sync-file-too-large", name = name.as_str(), most = most >> 20));
+    true
+}
+
 /// Copies a file into the store and returns its stored path. When the content
 /// is already there, nothing is copied and the existing path is returned.
 pub fn store_file(library_dir: &Path, source: &Path, name: &str) -> Result<String> {
@@ -150,6 +184,7 @@ pub fn store_file(library_dir: &Path, source: &Path, name: &str) -> Result<Strin
         return Err(Error::io(tr!("io-flushing", path = &target), e));
     }
     fs::rename(&tmp, &target).context(|| tr!("io-storing", path = &target))?;
+    told_if_stays(library_dir, &name, meta.len());
     Ok(format!("{dir}/{name}"))
 }
 
@@ -162,6 +197,7 @@ pub fn store_bytes(library_dir: &Path, bytes: &[u8], name: &str) -> Result<Strin
     let target_dir = library_dir.join(&dir);
     let name = safe_file_name(name, "file");
     crate::fsutil::write_atomic(&target_dir.join(&name), bytes)?;
+    told_if_stays(library_dir, &name, bytes.len() as u64);
     Ok(format!("{dir}/{name}"))
 }
 
@@ -261,6 +297,25 @@ mod tests {
         delete(&lib, &first).unwrap();
         assert!(!describe(&lib, &first).exists);
         assert!(fs::read_dir(lib.join(DIR)).unwrap().next().is_none());
+    }
+
+    /// What is told is not taken here: the test of `notices` takes it at
+    /// the same time, and must find its own. That it reaches the writer as
+    /// a file is taken in is tried with a server (`full_home.rs`).
+    #[test]
+    fn a_file_is_told_of_where_it_is_too_large_to_go_to_the_other_devices() {
+        let tmp = tempfile::tempdir().unwrap();
+        let lib = tmp.path().join("library");
+        // A store whose files go nowhere says nothing of any file.
+        assert!(!told_if_stays(&lib, "large-scan.pdf", 700));
+        // One whose files go elsewhere says it of a file larger than goes, and of no other.
+        goes_elsewhere(&lib, Some(600));
+        assert!(!told_if_stays(&lib, "small-scan.pdf", 600), "a file as large as may go is not told of");
+        assert!(told_if_stays(&lib, "large-scan.pdf", 601));
+        assert!(!told_if_stays(&tmp.path().join("another library"), "large-scan.pdf", 700), "each store by itself");
+        // And nothing once they go nowhere any more.
+        goes_elsewhere(&lib, None);
+        assert!(!told_if_stays(&lib, "large-scan.pdf", 700));
     }
 
     #[test]

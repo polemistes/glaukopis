@@ -20,3 +20,14 @@ A review of the code on 2026-10-18 found the owner's rule that nothing may fail 
 - A command lets the page write a line into the log; `src/main.ts` sends the console through it.
 - One worker client in `src/lib/util/` serves the search, the history and the readable copy.
 - The tests read damaged files, have workers throw and stall, and check what the user is told.
+
+## Addendum, 2026-12-09: the size and the scale a window is drawn at
+
+On 2026-12-09 the owner's window came up on Hyprland showing the project alone, with neither the list at the left nor the row at the top; closed and opened again it was as it should be. The log of that run had no fault in it: the page drew everything and said nothing, and the log said nothing of the size or the scale the window was drawn at, so what happened could not be read from it. The owner suspects the scale, which differs between the laptop's own screen and the screens of the dock. On the owner's word, "put these things in the log":
+
+1. **The page says what it has of the window** (`shell/as-drawn.ts`, a line of the page at `info`): the size it believes it has, how many points of the screen one of its own is, the zoom of the interface, the size inside and outside and the scale the window itself says, the view shown and whether the list is; as the window is shown, a second and five seconds after, and each time its size has changed and settled.
+2. **The shell says what GTK has of the same window** (`starting.rs`, on Linux): the size of the window and of the page in it, the scale each is drawn at, the page's zoom, the screen it is on with its scale, and the scale the environment asks of GTK where it asks; as the window comes on the screen, a second and five seconds after, and whenever its scale changes.
+3. **A page scrolled as a whole is a fault, and is said as a warning**: nothing of what stands around a view scrolls, and where the page or any of that is scrolled, what stands at its edges is pushed out of the window. It is looked for each time the line is written, and said at once when the page itself is scrolled.
+
+Nothing is mended by this: the next time it happens, the log says which of the two it was.
+
