@@ -36,3 +36,9 @@ Pandoc publishes a build of its own for Linux on ARM, one program that needs not
 - The page of packages has no place yet for the packages of ARM; the folder of a release is made on the owner's other computer, where these files have to be brought.
 - When Pandoc publishes a new version, `pandoc/PKGBUILD` gets its number and checksum; nothing else follows it.
 - The deb and the rpm for ARM bring Pandoc along as those of x86_64 do, from Pandoc's build for ARM; the workflow builds them on GitHub's machines for x86_64 only, and how those of ARM are built is to be decided when they are made.
+
+## Addendum, 2026-12-09: the package of Pandoc is for a time
+
+The owner, having installed the package and tried the program (*it seems to work fine*): Pandoc is to be got into the repositories of Arch Linux ARM itself, so a package of our own is for the time until then, and its name matters little. It stays `pandoc-bin`. When Arch Linux ARM has `pandoc-cli`, `packaging/arch/pandoc/` is taken away and nothing else changes: the package of Glaukopis depends on `pandoc-cli` already.
+
+How the two computers Glaukopis is now developed on work together, and who makes what of a release, is in `docs/two-computers.md`.

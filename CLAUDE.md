@@ -26,6 +26,10 @@ records are history, not a map: read the one your work touches, not the rest.
 - `docs/server.md`, `docs/language-packages.md`, `locales/README.md`,
   `locales/TRANSLATING.md`, `locales/GLOSSARY.md`: the server, the language
   packages, the words and their translation.
+- `docs/two-computers.md`: Glaukopis is developed on two computers, which
+  meet only through GitHub: what each is, what does not travel between
+  them, and who makes what of a release. Read it before the first change of
+  a session.
 - `README.md` is for GitHub. `PLAN.md` is from the first weeks and not kept up.
 
 ## The map
@@ -293,6 +297,9 @@ CI (`tests.yml`) runs `pnpm build`, `cargo fmt --check`, clippy with
 
 - Commit verified work without asking. Push, tag, or start the Installers
   workflow only when asked.
+- `git fetch` before anything is changed, and put your commits on top of
+  `origin/main` by rebase: the other computer may have pushed. End by saying
+  what is not pushed (`docs/two-computers.md`).
 - A commit message is full sentences in plain words, saying what changed and
   why, for someone reading the log a year on: the first line a sentence
   (often long), no prefix, no ticket. It ends with

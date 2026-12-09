@@ -3197,3 +3197,16 @@ largest and the least bounded. Proposed instead, should it be wanted:
 citations and formulas moved into the core, so that the pages and the PDF
 need no Pandoc, and Pandoc optional, for Word, Writer, EPUB and what is
 brought in. Nothing decided; a curiosity.
+
+After the packages for aarch64 were built and the owner had installed them:
+
+> Please consider that there are now two places where glaukopis is developed. This computer and my other arch computer. I am quite sure the github repo is up to date now, since the last thing I did on the other one was to create a new release for all platforms. (This release may not be completed yet, though)
+
+> I tried it and it seems to work fine. [...] We will get pandoc into the official arch arm repo, so having our own package is temporary, so the name matters little. Please make a note about how you think the cooperations should happen with the other computer and push it so it can read it. Yes, we should decide how to build the arm rpm and deb packages. Is there debian based arm distributions, by the way?
+
+- **Glaukopis is developed on two computers**, which meet through GitHub.
+  How they work together is written in `docs/two-computers.md`, a proposal
+  of the session on the second, pushed for the first to read.
+- **The package of Pandoc is for a time**: Pandoc is to be got into the
+  repositories of Arch Linux ARM. Its name matters little.
+- **How the deb and the rpm of ARM are built is to be decided.**
