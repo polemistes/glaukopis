@@ -78,6 +78,12 @@ fn norwegian_compounds_and_genitives_are_right() {
         [true, true, true, true]
     );
     assert_eq!(right(spelling, Some("nn"), &["armeringsduk", "åtfinningane"]), [true, true]);
+    // Nouns in -het that neither list has, taken from a list read by hand,
+    // in their forms and as a part of a compound.
+    assert_eq!(
+        right(spelling, Some("nb"), &["rolighet", "fornærmetheten", "søkbarheter", "ergerlighetsfølelse"]),
+        [true, true, true, true]
+    );
     // What the norm writes as two words is wrong as one, though Norsk
     // ordbank has it so.
     assert_eq!(
@@ -219,10 +225,10 @@ fn a_word_is_right_in_any_case_where_case_is_not_kept() {
 fn what_is_suggested_is_words_the_dictionary_holds() {
     let spelling = shared();
     // Near a word the list does not have there are many that the rules put
-    // together of two words (sammen·vevet, forvirre·hett): none of them is
-    // given where words the list holds are near.
-    assert_eq!(spelling.suggest(Some("nb"), "sammenvevdhet").unwrap(), ["sammenvevd het"]);
-    assert_eq!(spelling.suggest(Some("nb"), "forvirrethet").unwrap(), ["forvirret het"]);
+    // together of two words: none of them is given where words the list
+    // holds are near.
+    assert_eq!(spelling.suggest(Some("nb"), "kulerundhet").unwrap(), ["kule rundhet", "kulerund het"]);
+    assert_eq!(spelling.suggest(Some("nb"), "hvitgulhet").unwrap(), ["hvit gulhet", "hvitgul het"]);
     assert_eq!(spelling.suggest(Some("nb"), "arbeidsplasen").unwrap(), ["arbeidsplassen", "arbeidsplanen"]);
     // Where the quick ways find only words put together, the slow way looks
     // among the words the list holds, and those come first.

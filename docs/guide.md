@@ -5583,7 +5583,9 @@ and Nynorskordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no,
 CC-BY 4.0), with every form of every word; from Norsk ordbank
 (Nasjonalbiblioteket, Språkbanken, CC-BY 4.0), which has the many words the
 dictionaries leave out because they explain themselves, as *ustabilitet*
-and *målrettethet*; and the rules of spell-norwegian that put words together
+and *målrettethet*; in Bokmål, from a list of the nouns in *-het* that
+neither has and that are found in the National Library's word frequency
+lists, as *rolighet* and *søkbarhet*; and the rules of spell-norwegian that put words together
 and make the genitive. They are large, and are read the first time a text
 in Norwegian is checked: the first underlines of a session come after a
 moment.

@@ -16,10 +16,11 @@ has them.
 Spell-check word lists
 ----------------------
 
-nb_NO.dic  765329 entries  (Norwegian Bokmål)
+nb_NO.dic  784793 entries  (Norwegian Bokmål)
 nn_NO.dic  541306 entries  (Norwegian Nynorsk)
 
-Of them 311304 and 80617 are entries that only Norsk ordbank has. The
+Of them 311304 and 80617 are entries that only Norsk ordbank has, and
+19464 in Bokmål are the nouns in -het of nb_NO-het.txt (below). The
 lists of 2026-10-01, made from the dictionaries' lists alone, had 455277
 and 460564 entries.
 
@@ -119,6 +120,26 @@ and in the words of Norsk ordbank, by the same rule:
 The passive infinitive (skrives) had z in the lists of 2026-10-01, as an
 infinitive; it has none now.
 
+Neither list has every noun in -het that is made of an adjective and
+written ("rolighet", "fornærmethet", "søkbarhet"). For Bokmål, the file
+nb_NO-het.txt in the tree of Glaukopis is a list of 3244 such nouns, each
+an entry in all its forms (-het, -heta, -heten, -heter, -hetene) with z J,
+and with the linking s (-hets) with z, as a noun of the lists. It was made
+2026-12-09: every adjective of the two lists, and every past participle
+used as one, whose word in -het they lacked was looked up in two word
+frequency lists of the National Library of Norway (Språkbanken, CC0):
+
+  https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-12/
+      (N-gram - bokmål, the unigrams of newspapers)
+  https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-70/
+      (N-grammer fra NBdigital 2021, the Bokmål unigrams of books,
+      counted from 1950 on)
+
+and the 3575 found at least once were read one by one. What was clearly
+wrong was left out: forms run together by the scanning ("utseendehet"),
+words where another noun does the work ("fleksibelhet", "likehet"), and
+those that would let a misspelling through ("vissthet", "bevisthet").
+
 With one flag for compounding, any form of a noun may begin a compound,
 so a word such as "husenebil" passes, as it did with the earlier lists.
 The linking -e of compounds (barnehage) has no rule: such compounds pass
@@ -203,3 +224,5 @@ Attribution summary
   Norsk ordbank, Nasjonalbiblioteket (Språkbanken) — the inflections,
       and the words the dictionaries leave out (CC BY 4.0)
   The spell-norwegian project — the affix files (GNU GPL v2)
+  The word frequency lists of Nasjonalbiblioteket (Språkbanken), CC0 —
+      used to choose the nouns in -het of Bokmål; none of them is copied

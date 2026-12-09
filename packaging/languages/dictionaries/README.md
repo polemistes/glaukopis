@@ -59,7 +59,17 @@ has *instabilitet* and no *ustabilitet*, and few of the words in *-het* and
 forms of each language that the National Library (Språkbanken) has for
 download, has them, and every form of it is an entry too, with flags by the
 same rule: 311,304 entries in Bokmål and 80,617 in Nynorsk that the
-dictionaries' lists lack. Its adverbs, prepositions and conjunctions are
+dictionaries' lists lack.
+
+Neither has every noun in *-het* that is made of an adjective and written
+(*rolighet*, *fornærmethet*, *søkbarhet*). For Bokmål, `nb_NO-het.txt` is
+a list of 3,244 of them: every adjective of the two lists whose word in
+*-het* they lacked was looked up in two word frequency lists of the
+National Library, of newspapers and of the books it has digitised from 1950
+on (both CC0), and those found were read one by one, what was clearly wrong
+left out. Each is a noun in all its forms, with `z` and `J`, and with the
+linking *s*: 19,464 entries more, 784,793 in all. The list is kept in the
+tree and may be changed by hand; how it was chosen is said at its head. Its adverbs, prepositions and conjunctions are
 not taken: among them are *idag*, *istedet*, *ihvertfall* and *ombord* as
 one word, which the norm writes as two; nor the one form *tilstede*, for the
 same reason. The small words are the dictionaries' to say.

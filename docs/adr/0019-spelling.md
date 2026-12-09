@@ -125,3 +125,28 @@ kinds of split. No offer to join words", and that it holds for Nynorsk too):
 - **Not built:** an offer to join two neighbouring words that are one word
   in the dictionary, for the commoner mistake of writing one word as two.
   A list of words cannot see it, both words being right.
+
+## Addendum, 2026-12-09: the nouns in -het of Bokmål
+
+Asked how hard it would be to go through the adjectives of the Bokmål list
+and add their words in *-het* where right, and then, on the owner's word,
+"We leave out the ones that are clearly wrong. See how many new we get with
+the frequency lists if it is possible", and "Do it":
+
+- **A noun in *-het* is added where it is written, not wherever it can be
+  made.** Of the 21,000 adjectives of the two lists, 2,226 had their word in
+  *-het*; of the rest, those found at least once in the National Library's
+  word frequency lists of newspapers and of books from 1950 on (CC0) were
+  read one by one, with the past participles used as adjectives: 3,575 in
+  all. 318 were left out as clearly wrong (forms run together by the
+  scanning, words where another noun does the work, as *fleksibelhet*
+  beside *fleksibilitet*, and those that would let a misspelling through,
+  as *vissthet*), and 13 are asked of the owner. 3,244 are kept in
+  `packaging/languages/dictionaries/nb_NO-het.txt`, which the script reads
+  and which may be changed by hand: 19,464 entries more, in all the forms
+  of a noun. The rule for every adjective, which the addendum before set
+  aside, is still not taken: the lists find only three in four of the
+  words in *-het* the dictionary already had, so that a correct word that is
+  rare in print stays underlined.
+- **Bokmål's package has a version of its own**, 2026.12.09.2, so that
+  Nynorsk's, unchanged byte for byte, is not offered anew.

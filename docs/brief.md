@@ -3290,3 +3290,20 @@ be one, both being right, so that could only be an offer to join them.
 - **In Norwegian a split is suggested with a space only, and never one that
   sets a single letter apart**, but *i* and *å*, which are words.
 - **No offer to join two words into one.**
+
+## 2026-12-09 — the nouns in -het of Bokmål
+
+> How hard would it be for you to go through the adjectives in the Bokmål spelling dictionary and see which ones could have -het added in a way that would be correct, and add them if they are not in the list already?
+
+The answer: not hard, an hour or two, most of it reading; and the
+question whether the words that are well formed and hardly ever written
+should go in, or evidence be had from the National Library's word
+frequency lists.
+
+> We leave out the ones that are clearly wrong. See how many new we get with the frequency lists if it is possible.
+
+> Do it. Please feel free to ask me about uncertain cases in the end, as long the list is not too long.
+
+- **A noun in *-het* is added to Bokmål where the frequency lists of
+  newspapers and of books find it**, read one by one and what is clearly
+  wrong left out, kept as a list in the tree that may be changed by hand.

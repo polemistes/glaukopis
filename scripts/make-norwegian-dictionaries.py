@@ -24,6 +24,11 @@ language, is older, of 2022, and half again as large, and has them. Its
 archive is downloaded beside the lists, and every form in it that the
 dictionary's list lacks is an entry too, with flags by the same rule.
 
+Neither has every noun in -het that is made of an adjective and written:
+`nb_NO-het.txt`, beside the dictionaries, is a list of those in Bokmål that
+were found in the National Library's word frequency lists and read one by
+one, and each of them is a noun of the dictionary too, in all its forms.
+
 Needs only Python 3 and the standard library. The lists are 16 MB each, the
 archives of Norsk ordbank 15 MB.
 """
@@ -58,6 +63,9 @@ ORDBANK_NOT = ("adv", "prep", "konj", "sbu")
 # And one form of a verb, for the same reason: `tilstede` is to grant, which
 # nobody writes, and is what `til stede` is most often miswritten as.
 ORDBANK_NOT_FORMS = {"tilstede"}
+
+# Nouns in -het, of Bokmål, chosen by hand: see the head of the file.
+HET = {"bm": "nb_NO-het.txt"}
 
 # The flags, as the affix files of spell-norwegian define them. They have one
 # flag for compounding, COMPOUNDFLAG z, which lets a word begin, continue or
@@ -248,6 +256,23 @@ def add_ordbank(folder: Path, language: str, entries: dict[str, set[str]], count
     counts["from ordbank"] = len(entries) - before
 
 
+def add_het(source: Path, entries: dict[str, set[str]], counts: dict[str, int]) -> None:
+    """Adds the nouns in -het of a list chosen by hand, one to a line, each in
+    the forms a noun in -het has in Bokmål (-het, -heta, -heten, -heter,
+    -hetene) with the flags of a noun, and with the linking s."""
+    before = len(entries)
+    for line in source.read_text(encoding="utf-8").splitlines():
+        word = line.strip()
+        if not word or word.startswith("#"):
+            continue
+        if not word.endswith("het") or not usable(word):
+            sys.exit(f"{source}: {word!r} is no noun in -het")
+        for ending in ("", "a", "en", "er", "ene"):
+            entries[word + ending].update(COMPOUND + GENITIVE)
+        entries[word + "s"].update(COMPOUND)
+    counts["from the list in -het"] = len(entries) - before
+
+
 def write(entries: dict[str, set[str]], target: Path) -> int:
     """Writes the entries as a `.dic` file: the count, then each word with
     its flags, sorted."""
@@ -276,13 +301,15 @@ def main() -> None:
         folder = fetch(args.work, language, args.fetch)
         entries, counts = build(folder)
         add_ordbank(folder, language, entries, counts)
+        if language in HET:
+            add_het(args.out / HET[language], entries, counts)
         target = args.out / f"{name}.dic"
         count = write(entries, target)
         size = target.stat().st_size
         print(f"{target}: {count} entries, {size / 1e6:.1f} MB, from {counts['NOUN']} nouns, "
               f"{counts['ADJ']} adjectives, {counts['VERB']} verbs; {counts['linking s']} words with a linking s, "
               f"{counts['compounding prefixes']} compounding prefixes; {counts['from ordbank']} entries that only "
-              f"Norsk ordbank has; fetched {date.today().isoformat()}")
+              f"Norsk ordbank has; {counts['from the list in -het']} entries of the list in -het; fetched {date.today().isoformat()}")
 
 
 if __name__ == "__main__":
