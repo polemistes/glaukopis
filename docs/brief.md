@@ -3211,6 +3211,15 @@ After the packages for aarch64 were built and the owner had installed them:
   repositories of Arch Linux ARM. Its name matters little.
 - **How the deb and the rpm of ARM are built is to be decided.**
 
+Told what Debian and Fedora there are for ARM, and that the deb and the rpm
+of ARM are best made on GitHub, by a row of the workflow *Installers* on a
+machine with an ARM processor, as those of x86_64 are:
+
+> Yes, write the workflow change
+
+- **The deb and the rpm of ARM are made on GitHub**, in the workflow
+  *Installers*, for the application and for the server.
+
 ## 2026-12-09 — The two computers, answered on the first
 
 On the first computer, the same evening:

@@ -207,10 +207,18 @@ Linux on ARM begins with the release after 0.3.3 (the owner, 2026-12-09):
    it is there.
 5. **The owner uploads the folder** when the files of ARM are in it; or
    before, where a release should not wait for them, and once more after.
-6. **The deb and the rpm of ARM** are not decided and not built. GitHub
-   offers machines with ARM processors to public repositories
-   (`ubuntu-24.04-arm`); a row of the workflow *Installers* on one is the
-   likely way, and untried.
+6. **The deb and the rpm of ARM** are made on GitHub with the others (the
+   owner's word, 2026-12-09): the workflow *Installers* has a row on
+   `ubuntu-24.04-arm` in each of its jobs, which makes
+   `Glaukopis_X.Y.Z_arm64.deb`, `Glaukopis-X.Y.Z-1.aarch64.rpm`,
+   `glaukopis-server_X.Y.Z_arm64.deb` and
+   `glaukopis-server-X.Y.Z-1.aarch64.rpm`, kept as the artifacts
+   `glaukopis-linux-arm` and `glaukopis-server-linux-arm` of the run. The
+   rows are written and have not yet run: the first run, by hand or at the
+   next tag, is their trial, and the files are to be tried on a Debian or
+   an Ubuntu and a Fedora on ARM before they are offered. `docs/server.md`
+   and the page name only the files of x86_64 until a release has those of
+   ARM.
 
 Where 0.3.3 stands: the release is out and complete, without ARM, and stays
 so. `glaukopis`, `glaukopis-server` and `pandoc-bin` for aarch64 are built

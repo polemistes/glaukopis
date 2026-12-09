@@ -4,12 +4,14 @@
 # systemd unit, the settings, kept when the package is upgraded, and the
 # guide. The unit runs the server as a user of its own that systemd makes
 # (DynamicUser), with its data in /var/lib/glaukopis-server, so the package
-# makes none. Run from the root of the repository with VERSION set:
+# makes none. Run from the root of the repository with VERSION set, and
+# ARCH, the processor the program was built for as a deb names it (amd64,
+# arm64; nfpm gives an rpm its own name for it, x86_64 or aarch64):
 #
-#   VERSION=0.2.5 nfpm package --config packaging/server/nfpm.yaml --packager deb --target <file>
+#   VERSION=0.2.5 ARCH=amd64 nfpm package --config packaging/server/nfpm.yaml --packager deb --target <file>
 
 name: glaukopis-server
-arch: amd64
+arch: ${ARCH}
 platform: linux
 version: ${VERSION}
 release: 1

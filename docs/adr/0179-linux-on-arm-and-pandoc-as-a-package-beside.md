@@ -42,3 +42,16 @@ Pandoc publishes a build of its own for Linux on ARM, one program that needs not
 The owner, having installed the package and tried the program (*it seems to work fine*): Pandoc is to be got into the repositories of Arch Linux ARM itself, so a package of our own is for the time until then, and its name matters little. It stays `pandoc-bin`. When Arch Linux ARM has `pandoc-cli`, `packaging/arch/pandoc/` is taken away and nothing else changes: the package of Glaukopis depends on `pandoc-cli` already.
 
 How the two computers Glaukopis is now developed on work together, and who makes what of a release, is in `docs/two-computers.md`.
+
+## Addendum, 2026-12-09: the deb and the rpm of ARM are made on GitHub
+
+Asked how the deb and the rpm of ARM are to be built, the owner took what was proposed: on GitHub, in the workflow *Installers*, as those of x86_64 are.
+
+1. **Each job of the workflow has a row on `ubuntu-24.04-arm`**, the machine with an ARM processor that GitHub gives a public repository, beside the row on `ubuntu-24.04`. The steps are the same for both and ask the machine which it is: the Pandoc that comes along is the one of its processor (`…-linux-arm64.tar.gz`), and so is nfpm, by a checksum of its own.
+2. **The files** are `Glaukopis_X.Y.Z_arm64.deb` and `Glaukopis-X.Y.Z-1.aarch64.rpm`, as Tauri names them, and the server's `glaukopis-server_X.Y.Z_arm64.deb` and `glaukopis-server-X.Y.Z-1.aarch64.rpm`; the artifacts of the run are `glaukopis-linux-arm` and `glaukopis-server-linux-arm`.
+3. **`packaging/server/nfpm.yaml` reads the processor from `ARCH`**, as a deb names it (amd64, arm64); nfpm gives an rpm its own name for it.
+4. The steps that were for the row named `linux` are for any machine with Linux (`runner.os == 'Linux'`); the server's zip is for those without.
+
+Not built on the Mac itself: a program built on Arch asks for newer libraries of the system than Debian 13 and Ubuntu 24.04 have.
+
+What was checked: both files read as YAML, each job with its five machines and its steps for Linux; that nfpm 2.48.0 takes `arch` from the environment and names an rpm of `arm64` `aarch64`, read in its sources; the checksum of its build for ARM, as GitHub and its own list of checksums say it; and that Pandoc's build for ARM runs, on the Mac. **The rows have not run**: the workflow is started by the owner or by a tag, and its first run is the trial. The files it makes are to be tried on a Debian or an Ubuntu and a Fedora on ARM before they are offered. The guide of the server and the page of packages name the files of x86_64 alone until a release has those of ARM.

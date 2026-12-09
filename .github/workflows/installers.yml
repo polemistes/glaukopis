@@ -1,6 +1,10 @@
 # Installers for Windows and macOS, and packages for Debian, Ubuntu and
 # Fedora, made on GitHub's machines, since macOS can only be built on a Mac;
 # and the collaboration server for each of them (the job `server`).
+# The packages of Linux are made twice, for x86_64 on ubuntu-24.04 and for
+# ARM (arm64 to a deb, aarch64 to an rpm) on ubuntu-24.04-arm, by the same
+# steps: each machine builds for its own processor and brings the Pandoc of
+# that processor (record 0179).
 # macOS is made twice, for Apple silicon on macos-latest and for Intel on
 # macos-15-intel. That is the last Intel Mac GitHub offers, until the autumn
 # of 2027; after it, the Intel build has to be cross-compiled on Apple
@@ -63,6 +67,9 @@ jobs:
           - os: ubuntu-24.04
             name: linux
             bundles: deb,rpm
+          - os: ubuntu-24.04-arm
+            name: linux-arm
+            bundles: deb,rpm
     runs-on: ${{ matrix.os }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -88,7 +95,7 @@ jobs:
       # What Tauri builds and bundles with on Linux, and what the tests of the
       # core run with.
       - name: The libraries and programs of the system, on Linux
-        if: matrix.name == 'linux'
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -120,12 +127,14 @@ jobs:
           rm -rf ./*.html ./*.jar doc
           TESSDATA_PREFIX="$PWD/tessdata" ./tesseract.exe --list-langs
 
+      # The Pandoc of the machine's own processor, x86_64 or ARM.
       - name: Pandoc for Linux
-        if: matrix.name == 'linux'
+        if: runner.os == 'Linux'
         run: |
           mkdir -p resources/bin/licenses work
-          gh release download -R jgm/pandoc --pattern '*-linux-amd64.tar.gz' -D work
-          tar -xzf work/pandoc-*-linux-amd64.tar.gz -C work
+          case "$(uname -m)" in aarch64) arch=arm64 ;; *) arch=amd64 ;; esac
+          gh release download -R jgm/pandoc --pattern "*-linux-$arch.tar.gz" -D work
+          tar -xzf work/pandoc-*-linux-$arch.tar.gz -C work
           cp work/pandoc-*/bin/pandoc resources/bin/
           cp work/pandoc-*/share/doc/pandoc/COPYRIGHT* resources/bin/licenses/ 2>/dev/null || true
           resources/bin/pandoc --version | head -1
@@ -177,7 +186,8 @@ jobs:
         run: cargo test -p glaukopis-base -p glaukopis-document -p glaukopis-pages -p glaukopis-core --features glaukopis-core/bundled-sqlite --no-fail-fast
 
   # The collaboration server (docs/server.md), which Tauri does not bundle: a
-  # deb and an rpm made by nfpm on Linux, the same files as the Arch package,
+  # deb and an rpm made by nfpm on Linux, for x86_64 and for ARM, each on a
+  # machine of its processor, the same files as the Arch package,
   # each tried by installing it, the deb started and asked what it is; and on
   # Windows and macOS the program in a zip with a README of how to run it by
   # hand.
@@ -195,6 +205,8 @@ jobs:
             name: macos-x86_64
           - os: ubuntu-24.04
             name: linux
+          - os: ubuntu-24.04-arm
+            name: linux-arm
     runs-on: ${{ matrix.os }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -212,20 +224,35 @@ jobs:
       - name: Build the server
         run: cargo build --release --locked -p glaukopis-server
 
+      # The processor has three names: nfpm's own files say x86_64 and
+      # arm64, a deb amd64 and arm64, an rpm x86_64 and aarch64. nfpm is told
+      # the deb's (ARCH, read by nfpm.yaml) and gives the rpm its own.
       - name: The deb and the rpm
-        if: matrix.name == 'linux'
+        if: runner.os == 'Linux'
         run: |
           mkdir -p work server-packages
-          gh release download v2.48.0 -R goreleaser/nfpm --pattern 'nfpm_2.48.0_Linux_x86_64.tar.gz' -D work
-          echo '6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750  work/nfpm_2.48.0_Linux_x86_64.tar.gz' | sha256sum -c
-          tar -xzf work/nfpm_2.48.0_Linux_x86_64.tar.gz -C work nfpm
-          work/nfpm package --config packaging/server/nfpm.yaml --packager deb --target "server-packages/glaukopis-server_${VERSION}_amd64.deb"
-          work/nfpm package --config packaging/server/nfpm.yaml --packager rpm --target "server-packages/glaukopis-server-${VERSION}-1.x86_64.rpm"
+          case "$(uname -m)" in
+            aarch64)
+              nfpm=nfpm_2.48.0_Linux_arm64.tar.gz
+              sum=a9a75213763783b7669719e505474c748c5ad7dc66591a195619deb50f85c2f4
+              ;;
+            *)
+              nfpm=nfpm_2.48.0_Linux_x86_64.tar.gz
+              sum=6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750
+              ;;
+          esac
+          gh release download v2.48.0 -R goreleaser/nfpm --pattern "$nfpm" -D work
+          echo "$sum  work/$nfpm" | sha256sum -c
+          tar -xzf "work/$nfpm" -C work nfpm
+          export ARCH="$(dpkg --print-architecture)"
+          work/nfpm package --config packaging/server/nfpm.yaml --packager deb --target "server-packages/glaukopis-server_${VERSION}_${ARCH}.deb"
+          work/nfpm package --config packaging/server/nfpm.yaml --packager rpm --target "server-packages/glaukopis-server-${VERSION}-1.$(uname -m).rpm"
+          ls -l server-packages
 
       - name: The deb installed, started and answering
-        if: matrix.name == 'linux'
+        if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y "./server-packages/glaukopis-server_${VERSION}_amd64.deb"
+          sudo apt-get install -y "./server-packages/glaukopis-server_${VERSION}_$(dpkg --print-architecture).deb"
           echo 'GLAUKOPIS_SERVER_PASSWORD=tried on GitHub' | sudo tee -a /etc/glaukopis-server.conf > /dev/null
           sudo systemctl start glaukopis-server
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8375/api/info
@@ -234,13 +261,13 @@ jobs:
           sudo apt-get purge -y glaukopis-server
 
       - name: The rpm installed on Fedora
-        if: matrix.name == 'linux'
+        if: runner.os == 'Linux'
         run: |
           docker run --rm -v "$PWD/server-packages:/p:ro" fedora:42 sh -c \
             'dnf install -y /p/glaukopis-server-*.rpm && glaukopis-server --version && test -f /usr/lib/systemd/system/glaukopis-server.service && test -f /etc/glaukopis-server.conf'
 
       - name: The program in a zip
-        if: matrix.name != 'linux'
+        if: runner.os != 'Linux'
         run: |
           dir="glaukopis-server-${VERSION}-${{ matrix.name }}"
           mkdir -p "work/$dir" server-packages
