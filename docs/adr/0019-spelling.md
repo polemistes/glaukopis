@@ -141,12 +141,15 @@ the frequency lists if it is possible", and "Do it":
   all. 318 were left out as clearly wrong (forms run together by the
   scanning, words where another noun does the work, as *fleksibelhet*
   beside *fleksibilitet*, and those that would let a misspelling through,
-  as *vissthet*), and 13 are asked of the owner. 3,244 are kept in
+  as *vissthet*), and 13 were asked of the owner, who took in eight
+  (*rikhet*, *grimhet*, *homohet*, *dyphet*, *kaldhet*, *formellhet*,
+  *komfortabelhet*, *ukomfortabelhet*) and left out five (*enshet*,
+  *uenshet*, *konstanthet*, *afrohet*, *daglighet*). 3,252 are kept in
   `packaging/languages/dictionaries/nb_NO-het.txt`, which the script reads
-  and which may be changed by hand: 19,464 entries more, in all the forms
+  and which may be changed by hand: 19,512 entries more, in all the forms
   of a noun. The rule for every adjective, which the addendum before set
   aside, is still not taken: the lists find only three in four of the
   words in *-het* the dictionary already had, so that a correct word that is
   rare in print stays underlined.
-- **Bokmål's package has a version of its own**, 2026.12.09.2, so that
+- **Bokmål's package has a version of its own**, 2026.12.09.3, so that
   Nynorsk's, unchanged byte for byte, is not offered anew.

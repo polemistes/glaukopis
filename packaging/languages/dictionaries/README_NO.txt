@@ -16,11 +16,11 @@ has them.
 Spell-check word lists
 ----------------------
 
-nb_NO.dic  784793 entries  (Norwegian Bokmål)
+nb_NO.dic  784841 entries  (Norwegian Bokmål)
 nn_NO.dic  541306 entries  (Norwegian Nynorsk)
 
 Of them 311304 and 80617 are entries that only Norsk ordbank has, and
-19464 in Bokmål are the nouns in -het of nb_NO-het.txt (below). The
+19512 in Bokmål are the nouns in -het of nb_NO-het.txt (below). The
 lists of 2026-10-01, made from the dictionaries' lists alone, had 455277
 and 460564 entries.
 
@@ -122,7 +122,7 @@ infinitive; it has none now.
 
 Neither list has every noun in -het that is made of an adjective and
 written ("rolighet", "fornærmethet", "søkbarhet"). For Bokmål, the file
-nb_NO-het.txt in the tree of Glaukopis is a list of 3244 such nouns, each
+nb_NO-het.txt in the tree of Glaukopis is a list of 3252 such nouns, each
 an entry in all its forms (-het, -heta, -heten, -heter, -hetene) with z J,
 and with the linking s (-hets) with z, as a noun of the lists. It was made
 2026-12-09: every adjective of the two lists, and every past participle

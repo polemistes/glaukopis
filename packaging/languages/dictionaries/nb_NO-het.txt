@@ -413,6 +413,7 @@ durkdrevenhet
 dushet
 dydsirethet
 dynamiskhet
+dyphet
 dyregodhet
 dyrekjærhet
 dyrevennlighet
@@ -688,6 +689,7 @@ forkuethet
 forkvaklethet
 forlesthet
 forlovethet
+formellhet
 formfasthet
 formfullendthet
 formidlethet
@@ -917,6 +919,7 @@ gravalvorlighet
 grepenhet
 greskhet
 grimethet
+grimhet
 grinethet
 grisethet
 gromhet
@@ -1044,6 +1047,7 @@ hofferdighet
 hogstmodenhet
 holdenhet
 hollandskhet
+homohet
 hornethet
 hovmodighet
 hugstmodenhet
@@ -1205,6 +1209,7 @@ jyskhet
 jålethet
 jødefiendtlighet
 jødiskhet
+kaldhet
 kalkfattighet
 kalkholdighet
 kalkrikhet
@@ -1298,6 +1303,7 @@ kokekyndighet
 koketthet
 koldhet
 kollethet
+komfortabelhet
 kommunistvennlighet
 kompliserthet
 komprimerthet
@@ -2083,6 +2089,7 @@ rettsstatlighet
 rettvinklethet
 reverserbarhet
 ribbethet
+rikhet
 risikofrihet
 risikoutsatthet
 risikovillighet
@@ -2893,6 +2900,7 @@ ukameratslighet
 ukirkelighet
 ukjærlighet
 uknuselighet
+ukomfortabelhet
 ukompletthet
 ukonsentrerthet
 ukontrollerthet

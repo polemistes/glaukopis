@@ -3307,3 +3307,7 @@ frequency lists.
 - **A noun in *-het* is added to Bokmål where the frequency lists of
   newspapers and of books find it**, read one by one and what is clearly
   wrong left out, kept as a list in the tree that may be changed by hand.
+
+Of the thirteen asked about:
+
+> take away enshet, uenshet, konstanthet, afrohet and daglighet. Take in the rest.

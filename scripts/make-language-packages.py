@@ -42,7 +42,7 @@ LIBREOFFICE_VERSION = "2026.10.06"
 NORWEGIAN_VERSION = "2026.12.09"
 # Bokmål was made a second time that day, with the nouns in -het of
 # packaging/languages/dictionaries/nb_NO-het.txt.
-BOKMAAL_VERSION = "2026.12.09.2"
+BOKMAAL_VERSION = "2026.12.09.3"
 
 # The dictionaries of spelling: the name the files are given when imported,
 # the language, what it is called in itself, its licence, and its files as
