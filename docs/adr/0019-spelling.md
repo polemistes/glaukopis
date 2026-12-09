@@ -151,5 +151,3 @@ the frequency lists if it is possible", and "Do it":
   aside, is still not taken: the lists find only three in four of the
   words in *-het* the dictionary already had, so that a correct word that is
   rare in print stays underlined.
-- **Bokmål's package has a version of its own**, 2026.12.09.3, so that
-  Nynorsk's, unchanged byte for byte, is not offered anew.

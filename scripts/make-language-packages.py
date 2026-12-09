@@ -40,9 +40,6 @@ NORWEGIAN = ROOT / "packaging" / "languages" / "dictionaries"
 # last made them. --version gives all of them another.
 LIBREOFFICE_VERSION = "2026.10.06"
 NORWEGIAN_VERSION = "2026.12.09"
-# Bokmål was made a second time that day, with the nouns in -het of
-# packaging/languages/dictionaries/nb_NO-het.txt.
-BOKMAAL_VERSION = "2026.12.09.3"
 
 # The dictionaries of spelling: the name the files are given when imported,
 # the language, what it is called in itself, its licence, and its files as
@@ -63,7 +60,7 @@ SPELLING = [
                   ("local:LGPL-2.1.txt", "COPYING-LGPL-2.1.txt")],
     },
     {
-        "name": "nb_NO", "language": "nb-NO", "title": "Norsk bokmål", "version": BOKMAAL_VERSION,
+        "name": "nb_NO", "language": "nb-NO", "title": "Norsk bokmål", "version": NORWEGIAN_VERSION,
         "licence": "CC-BY-4.0 AND GPL-2.0-only",
         "source": "Bokmålsordboka (Universitetet i Bergen og Språkrådet, ordbøkene.no, CC BY 4.0) and "
                   "Norsk ordbank (Nasjonalbiblioteket, Språkbanken, CC BY 4.0), with the rules of spell-norwegian",
