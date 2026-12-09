@@ -5526,7 +5526,11 @@ after the cursor (**Shift+F7**, to the one before), and its menu has:
 
 - **What it may be**, the likeliest first. What you choose takes the word's
   place. In Norwegian, whose words are long, it can take half a second to
-  find.
+  find. A language that puts words together, as Norwegian and German do,
+  lets nearly any two words be one, and near a word the dictionary does not
+  know there are many such that nobody would write: what is offered is the
+  words the dictionary holds, and words it only puts together where none of
+  its own is near, three at most.
 - **Add to my words**: the word is right from then on, in all your projects,
   in the language of the text. A word added in English holds in American and
   British English alike.

@@ -56,3 +56,40 @@ one the same, and it reads the dictionary in less than a fifth of a second.
   they are read when a text in the language is first checked.
 - What is suggested for a misspelt word is found when it is asked for, and
   may take half a second in Norwegian, whose words are long.
+
+## Addendum, 2026-12-09: what is suggested is the words a dictionary holds
+
+The owner found non-words among what a misspelt word may be, in Bokmål:
+*ustabilteit*, *ustabilintet* for *ustabilitet*, *ensrettekthet*,
+*ensrettehett* for *ensrettethet*. The Norwegian dictionaries let any two
+words of four letters or more be one (the rule that makes
+*kaffemaskinreparatør* right), so near a word that is not in the list there
+are always some that are two words by chance, *ustabil* and *teit*, and the
+engine gave every one of them, though it reads the limit Hunspell has on
+them.
+
+- **What is suggested is the words the dictionary holds.** A dictionary that
+  puts words together is read a second time without that rule when a
+  suggestion is first asked for (some twenty megabytes for Bokmål, a tenth
+  of a second), and a suggestion the second one does not know is a word
+  that is only put together.
+- **Words put together are given only where the quick ways find no word of
+  the dictionary's own**, after what the slow way finds among the words it
+  holds, and three at most, as Hunspell gives. A long word with one letter
+  wrong is most often such a word (*språkrådsdirektr*), which is why they
+  are not left out altogether.
+- **The slow way is now taken where the quick ways find only words put
+  together**, which it was not: *intresant* got *intersant* and no
+  *interessant*.
+- A dictionary that puts no words together, as the English ones, suggests
+  as before.
+- **Spellbook is taken from its repository, at one commit, until a version
+  is released with what was mended there in June 2026** (the owner's yes,
+  the same day). Version 0.4.2 has a mistake in the rule by which three of
+  a letter are written as two where words meet (*buss* and *stopp*,
+  *busstopp*): it dropped a letter where any two words met, so that
+  *sansynlig*, *kildekritikseminar* and *sykelverkstedeier* passed as
+  right, and *ustabileitet* (*ustabil* and *leitet*) was suggested. The
+  tests hold both. `crates/core/Cargo.toml` says it where the commit is
+  named.
+

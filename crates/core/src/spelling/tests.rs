@@ -63,6 +63,14 @@ fn norwegian_compounds_and_genitives_are_right() {
     // Words of the revision of Bokmålsordboka, which only the newer list has.
     assert_eq!(right(spelling, Some("nb"), &["koronapandemi", "klimaflyktning"]), [true, true]);
     assert_eq!(right(spelling, Some("nb"), &["forsjell", "kaffemaskinreperatør"]), [false, false]);
+    // Three of a letter where two words meet are written as two
+    // (busstopp, of buss and stopp); two are never written as one, which
+    // Spellbook 0.4.2 let pass.
+    assert_eq!(right(spelling, Some("nb"), &["busstoppskilt", "trafikkorkmelding"]), [true, true]);
+    assert_eq!(
+        right(spelling, Some("nb"), &["sansynlig", "kildekritikseminar", "sykelverkstedeier", "ustabileitet"]),
+        [false, false, false, false]
+    );
     // Norwegian without more is Bokmål.
     assert_eq!(right(spelling, Some("no"), &["ikke", "ikkje"]), [true, false]);
     assert_eq!(right(spelling, Some("nn"), &["ikke", "ikkje", "kjeldekritikk"]), [false, true, true]);
@@ -191,4 +199,56 @@ fn a_word_is_right_in_any_case_where_case_is_not_kept() {
     // capital or capitals, and a word written in a case of its own where it
     // has small letters. A word it does not have is wrong still.
     assert_eq!(spelling.check(Some("nb"), &words, Case::Any).unwrap(), [true, true, true, true, true, false, false]);
+}
+
+#[test]
+fn what_is_suggested_is_words_the_dictionary_holds() {
+    let spelling = shared();
+    // Near a word the list does not have there are many that the rules put
+    // together of two words (ustabil·teit, ensrett·ekthet): none of them is
+    // given where a word the list holds is near.
+    let near = spelling.suggest(Some("nb"), "ustabilitet").unwrap();
+    assert_eq!(near.first().map(String::as_str), Some("stabilitet"));
+    assert!(near.iter().all(|s| !s.starts_with("ustabil")), "{near:?}");
+    let near = spelling.suggest(Some("nb"), "ensrettethet").unwrap();
+    assert!(near.iter().all(|s| s.starts_with("ensrettet ") || s.starts_with("ensrettet-")), "{near:?}");
+    assert_eq!(spelling.suggest(Some("nb"), "arbeidsplasen").unwrap(), ["arbeidsplassen", "arbeidsplanen"]);
+    // Where the quick ways find only words put together, the slow way looks
+    // among the words the list holds, and those come first.
+    let near = spelling.suggest(Some("nb"), "intresant").unwrap();
+    assert_eq!(near.first().map(String::as_str), Some("interessant"));
+    assert!(near.len() <= SUGGESTIONS);
+    // A word put together, with a letter wrong: it is given, with at most
+    // two more of its kind.
+    let near = spelling.suggest(Some("nb"), "språkrådsdirektr").unwrap();
+    assert!(near.contains(&"språkrådsdirektør".to_owned()), "{near:?}");
+    assert!(near.iter().filter(|s| s.starts_with("språkråds")).count() <= PUT_TOGETHER);
+}
+
+#[test]
+fn words_put_together_are_suggested_last_and_few() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("dictionaries");
+    let aff = "SET UTF-8\nTRY aeikrstbdlmnoøu\nCOMPOUNDFLAG z\nCOMPOUNDMIN 3\n";
+    let dic = "9\nbrev/z\nbord/z\nbark/z\nbork/z\nborg/z\nbort/z\nborr/z\nskrive/z\nskrivebok\n";
+    small_dictionary(&dir, "nb_NO", aff, dic, encoding_rs::UTF_8);
+    let spelling = Spelling::new(vec![Place::new(&dir, Source::Own)], tmp.path().join("words"));
+    assert_eq!(right(&spelling, Some("nb"), &["skrivebord", "brevbok", "skrivebok"]), [true, false, true]);
+    // A word the list holds is near: nothing that is only put together.
+    assert_eq!(spelling.suggest(Some("nb"), "skrivebook").unwrap(), ["skrivebok"]);
+    // None is: what the slow way finds among the words the list holds, and
+    // after it three of the words put together, of the five there are.
+    assert_eq!(spelling.suggest(Some("nb"), "brevborx").unwrap(), ["brev", "brevbork", "brevborr", "brevbort"]);
+    // One of the writer's own words is a word that is held.
+    spelling.add_word(Some("nb"), "brevbors").unwrap();
+    assert_eq!(spelling.suggest(Some("nb"), "brevborx").unwrap(), ["brevbors"]);
+}
+
+#[test]
+fn a_dictionary_that_puts_no_words_together_suggests_as_it_did() {
+    assert!(without_putting_together("SET UTF-8\nCOMPOUNDRULE 1\nCOMPOUNDRULE n*1t\nCOMPOUNDMIN 1\n").is_none());
+    assert_eq!(
+        without_putting_together("SET UTF-8\nCOMPOUNDFLAG z\n\nCOMPOUNDMIN 4\nCOMPOUNDBEGIN x\nTRY e").as_deref(),
+        Some("SET UTF-8\n\nCOMPOUNDMIN 4\nTRY e\n")
+    );
 }

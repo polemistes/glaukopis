@@ -61,7 +61,11 @@ fluent-syntax = "0.12"
 intl_pluralrules = "7"
 unic-langid = "0.9"
 sys-locale = "0.3"
-spellbook = "0.4"
+# Spellbook as its repository has it, not yet released: 0.4.2 takes any two
+# words as one with a letter dropped where they meet, so that `sansynlig`
+# passes in Norwegian (the addendum of 2026-12-09 to record 0019). To be a
+# plain version again when one is released with the mend.
+spellbook = { git = "https://github.com/helix-editor/spellbook", rev = "119625e5b6fb374e818e2372c8860aa7202e16bb" }
 icu_properties = "2"
 # Typst, within the application: the pages of the preview are set once and
 # drawn as they are looked at, and the PDF is made by the same (ADR 0023).

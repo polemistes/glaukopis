@@ -47,6 +47,14 @@ pub use own::OwnWords;
 /// How many suggestions are given for a word, at most.
 const SUGGESTIONS: usize = 8;
 
+/// How many of them may be words a dictionary only puts together, at most:
+/// as many as Hunspell gives.
+const PUT_TOGETHER: usize = 3;
+
+/// What lets a dictionary put words together freely, in its affix file: any
+/// word that bears the flag with any other.
+const PUTS_TOGETHER: [&str; 5] = ["COMPOUNDFLAG", "COMPOUNDBEGIN", "COMPOUNDMIDDLE", "COMPOUNDLAST", "COMPOUNDEND"];
+
 /// The dictionaries, those that have been read, and the writer's words.
 pub struct Spelling {
     places: Vec<Place>,
@@ -71,6 +79,12 @@ struct Read {
     /// The script its words are written in; the words of other scripts are
     /// not checked with it.
     script: Option<Script>,
+    /// Where it was found: its files are read once more for [`Read::held`].
+    found: Found,
+    /// The same dictionary without its rules for putting words together,
+    /// which has only the words it holds: made when a suggestion is first
+    /// asked for, and none where the dictionary puts no words together.
+    held: OnceLock<Option<RwLock<Dictionary>>>,
 }
 
 /// Whether a word is right only in the case the dictionary has it in.
@@ -207,22 +221,29 @@ impl Spelling {
 
     fn load(&self, found: &Found) -> Result<Read> {
         let started = Instant::now();
-        let aff_path = found.aff();
-        let dic_path = found.dic();
-        let aff_bytes = fs::read(&aff_path).context(|| tr!("io-reading", path = &aff_path))?;
-        let dic_bytes = fs::read(&dic_path).context(|| tr!("io-reading", path = &dic_path))?;
-        let extra_bytes = fs::read(found.extra()).ok();
-        let encoding =
-            encoding_of(&aff_bytes).ok_or_else(|| Error::invalid(tr!("spelling-encoding", name = &found.name)))?;
-        let (aff, _, _) = encoding.decode(&aff_bytes);
-        let (mut dic, _, _) = encoding.decode(&dic_bytes);
-        if let Some(extra) = &extra_bytes {
-            let (extra, _, _) = encoding.decode(extra);
-            dic = Cow::Owned(joined(&dic, &extra));
-        }
-        let mut dictionary = Dictionary::new(&aff, &dic)
-            .map_err(|e| Error::invalid(tr!("spelling-unreadable", name = &found.name, message = e.to_string())))?;
+        let (aff, dic, extra) = texts(found)?;
+        let dictionary = self.made_of(found, &aff, &dic)?;
         let script = dictionary_script(&aff, &dic);
+        tracing::info!(
+            dictionary = %found.name,
+            extra,
+            ms = started.elapsed().as_millis() as u64,
+            "dictionary read"
+        );
+        Ok(Read {
+            tag: found.tag.clone(),
+            dictionary: RwLock::new(dictionary),
+            script,
+            found: found.clone(),
+            held: OnceLock::new(),
+        })
+    }
+
+    /// A dictionary made of its rules and its words, with the writer's own
+    /// words taken in.
+    fn made_of(&self, found: &Found, aff: &str, dic: &str) -> Result<Dictionary> {
+        let mut dictionary = Dictionary::new(aff, dic)
+            .map_err(|e| Error::invalid(tr!("spelling-unreadable", name = &found.name, message = e.to_string())))?;
         // Own words that cannot be read are set aside by `list`, which the
         // writer is told; the dictionary is used without them. A list that
         // could not even be set aside is said in the log.
@@ -233,14 +254,38 @@ impl Spelling {
         for word in &own {
             take_in(&mut dictionary, word);
         }
-        tracing::info!(
-            dictionary = %found.name,
-            extra = extra_bytes.is_some(),
-            own = own.len(),
-            ms = started.elapsed().as_millis() as u64,
-            "dictionary read"
-        );
-        Ok(Read { tag: found.tag.clone(), dictionary: RwLock::new(dictionary), script })
+        Ok(dictionary)
+    }
+
+    /// The words a dictionary holds, where it also puts words together (see
+    /// [`Read::held`]): made now if it was not. No word is added to the
+    /// writer's own while it is made, so that it has them all.
+    fn held<'a>(&self, read: &'a Read) -> Option<&'a RwLock<Dictionary>> {
+        read.held
+            .get_or_init(|| {
+                let _writing = lock(&self.writing);
+                let started = Instant::now();
+                let made = texts(&read.found).and_then(|(aff, dic, _)| {
+                    without_putting_together(&aff).map(|aff| self.made_of(&read.found, &aff, &dic)).transpose()
+                });
+                match made {
+                    Ok(held) => {
+                        if held.is_some() {
+                            tracing::info!(
+                                dictionary = %read.found.name,
+                                ms = started.elapsed().as_millis() as u64,
+                                "the words a dictionary holds read"
+                            );
+                        }
+                        held.map(RwLock::new)
+                    }
+                    Err(e) => {
+                        tracing::warn!(%e, "the words a dictionary holds could not be read");
+                        None
+                    }
+                }
+            })
+            .as_ref()
     }
 
     /// For each word, whether it is right in the language, in the case the
@@ -270,21 +315,18 @@ impl Spelling {
     /// the replacements a dictionary names); the slow one, which goes
     /// through all the words of the dictionary for those that look alike,
     /// only where the quick ones find nothing.
+    ///
+    /// A dictionary that puts words together (Norwegian, German) passes
+    /// nearly any two of its words as one, and near a word that is not in
+    /// it there are many such: *ustabilteit* for *ustabilitet*. What is
+    /// suggested is therefore the words it holds. Only where the quick ways
+    /// find none of those are words it puts together given as well, after
+    /// what the slow way finds and [`PUT_TOGETHER`] at most: a long word
+    /// with one letter wrong is most often such a word.
     pub fn suggest(&self, language: Option<&str>, word: &str) -> Result<Vec<String>> {
         let read = self.read_for(language)?;
         let word = words::prepared(word);
-        let lists: Vec<Vec<String>> = read
-            .iter()
-            .map(|r| {
-                let dictionary = r.dictionary.read().unwrap_or_else(PoisonError::into_inner);
-                let mut out = Vec::new();
-                dictionary.suggester().with_ngram_suggestions(false).suggest(&word, &mut out);
-                if out.is_empty() {
-                    dictionary.suggest(&word, &mut out);
-                }
-                out
-            })
-            .collect();
+        let lists: Vec<Vec<String>> = read.iter().map(|r| self.suggested(r, &word)).collect();
         let mut suggestions: Vec<String> = Vec::new();
         let longest = lists.iter().map(Vec::len).max().unwrap_or(0);
         for i in 0..longest {
@@ -298,6 +340,30 @@ impl Spelling {
         }
         suggestions.truncate(SUGGESTIONS);
         Ok(suggestions)
+    }
+
+    /// What one dictionary suggests for a word.
+    fn suggested(&self, read: &Read, word: &str) -> Vec<String> {
+        let dictionary = read.dictionary.read().unwrap_or_else(PoisonError::into_inner);
+        let mut quick = Vec::new();
+        dictionary.suggester().with_ngram_suggestions(false).suggest(word, &mut quick);
+        let Some(held) = self.held(read) else {
+            if quick.is_empty() {
+                dictionary.suggest(word, &mut quick);
+            }
+            return quick;
+        };
+        let held = held.read().unwrap_or_else(PoisonError::into_inner);
+        let (mut words, put_together): (Vec<String>, Vec<String>) =
+            quick.into_iter().partition(|suggestion| holds(&held, suggestion));
+        if words.is_empty() {
+            held.suggest(word, &mut words);
+            let put_together: Vec<String> =
+                put_together.into_iter().filter(|s| !words.contains(s)).take(PUT_TOGETHER).collect();
+            words.truncate(SUGGESTIONS - put_together.len());
+            words.extend(put_together);
+        }
+        words
     }
 
     /// The writer's own words, by language.
@@ -314,6 +380,9 @@ impl Spelling {
         self.own.add(&key, &word)?;
         for read in self.read_of(&key) {
             take_in(&mut read.dictionary.write().unwrap_or_else(PoisonError::into_inner), &word);
+            if let Some(Some(held)) = read.held.get() {
+                take_in(&mut held.write().unwrap_or_else(PoisonError::into_inner), &word);
+            }
         }
         crate::changes::changed(crate::changes::Area::Words);
         Ok(())
@@ -346,6 +415,46 @@ impl Spelling {
 /// Whether a dictionary has been read, and is of the language (`en`).
 fn of_language(slot: &Slot, language: &str) -> bool {
     slot.get().and_then(|r| r.as_ref().ok()).is_some_and(|read| found::primary(&read.tag) == language)
+}
+
+/// The files of a dictionary as text: its rules, and its words with those of
+/// its extra list, and whether it has such a list.
+fn texts(found: &Found) -> Result<(String, String, bool)> {
+    let aff_path = found.aff();
+    let dic_path = found.dic();
+    let aff_bytes = fs::read(&aff_path).context(|| tr!("io-reading", path = &aff_path))?;
+    let dic_bytes = fs::read(&dic_path).context(|| tr!("io-reading", path = &dic_path))?;
+    let extra_bytes = fs::read(found.extra()).ok();
+    let encoding =
+        encoding_of(&aff_bytes).ok_or_else(|| Error::invalid(tr!("spelling-encoding", name = &found.name)))?;
+    let (aff, _, _) = encoding.decode(&aff_bytes);
+    let (mut dic, _, _) = encoding.decode(&dic_bytes);
+    if let Some(extra) = &extra_bytes {
+        let (extra, _, _) = encoding.decode(extra);
+        dic = Cow::Owned(joined(&dic, &extra));
+    }
+    Ok((aff.into_owned(), dic.into_owned(), extra_bytes.is_some()))
+}
+
+/// The rules of a dictionary without those that let it put words together
+/// freely ([`PUTS_TOGETHER`]). None, where it has no such rule.
+fn without_putting_together(aff: &str) -> Option<String> {
+    let puts_together = |line: &&str| line.split_whitespace().next().is_some_and(|name| PUTS_TOGETHER.contains(&name));
+    if !aff.lines().any(|line| puts_together(&line)) {
+        return None;
+    }
+    let mut rules = String::with_capacity(aff.len());
+    for line in aff.lines().filter(|line| !puts_together(line)) {
+        rules.push_str(line);
+        rules.push('\n');
+    }
+    Some(rules)
+}
+
+/// Whether a suggestion is of words the dictionary holds: one word, or
+/// several with spaces between.
+fn holds(held: &Dictionary, suggestion: &str) -> bool {
+    held.check(suggestion) || (suggestion.contains(' ') && suggestion.split(' ').all(|word| held.check(word)))
 }
 
 /// Whether the dictionary has the word. A typographic apostrophe is tried

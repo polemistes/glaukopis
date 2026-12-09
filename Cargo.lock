@@ -5690,11 +5690,10 @@ dependencies = [
 [[package]]
 name = "spellbook"
 version = "0.4.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d204abcbdf8e88729306a8d0ca01a79d8a49969fe1f84696909d6dbc4321c1a"
+source = "git+https://github.com/helix-editor/spellbook?rev=119625e5b6fb374e818e2372c8860aa7202e16bb#119625e5b6fb374e818e2372c8860aa7202e16bb"
 dependencies = [
  "foldhash",
- "hashbrown 0.17.1",
+ "hashbrown 0.16.1",
 ]
 
 [[package]]
