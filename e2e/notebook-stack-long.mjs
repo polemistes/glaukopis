@@ -84,7 +84,8 @@ try {
   await sleep(300);
   if (!(await app.exists(SURFACE))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
   await app.waitFor(SURFACE, 5000);
-  await app.click('[data-box-row="first"] .fold');
+  // The press on the row unfolded it already, where it holds anything.
+  if ((await app.attr('[data-box-row="first"]', 'aria-expanded')) !== 'true') await app.click('[data-box-row="first"] .fold');
   const item = await until(
     () => app.exec(`const i = document.querySelector('[data-box-stack="${stack}"]'); return i ? { count: i.querySelector('.count')?.textContent.trim() } : null;`),
     Boolean,

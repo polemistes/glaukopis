@@ -270,6 +270,9 @@ try {
   await dragOntoGround(app, `[data-surface] [data-stack-line="${snippet.id}"]`);
   await app.waitFor(`[data-surface] [data-card="${snippet.id}"]`, 5000);
   const cardAt = (id) => app.exec(`return document.querySelector('[data-surface] [data-card="' + arguments[0] + '"]')?.style.transform ?? null`, id);
+  // A card that is a picture is as high as its picture: let go near the corner, it is fitted into view first.
+  await app.click('[data-surface] .controls button[aria-label="Show it all"]');
+  await sleep(600);
   const lay = await cardAt(snippet.id);
   await app.rightClick(await app.find(`[data-surface] [data-card="${snippet.id}"]`));
   await app.waitFor('.menu [role="menuitem"]', 3000);
