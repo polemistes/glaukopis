@@ -33,7 +33,7 @@ editor-line-numbers-every = Show a number every
 editor-line-numbers-number = A whole number is wanted.
 editor-line-number = Its number or label
 editor-line-number-placeholder = Counted as the others are
-editor-line-number-held = Counted, and not shown in the document. Press to give it a number of its own.
+editor-line-number-held = Counted, and not printed. Press to give it a number of its own.
 # How the lines of a stretch are numbered: see ADR 0041.
 editor-numbering = Numbering
 editor-numbering-none = Not numbered
@@ -76,7 +76,7 @@ editor-code-hint = A line of code or of anything kept letter for letter
 editor-break = Break
 editor-break-hint = A pause between parts, with the sign Look gives it
 editor-draft = Draft note
-editor-draft-hint = For your eyes: it goes into no document
+editor-draft-hint = For your eyes: it is not printed
 editor-foreign = Foreign words
 editor-foreign-hint = Words in another language, which spelling follows
 editor-title-of-work = Title of a work
@@ -86,7 +86,7 @@ editor-term-hint = A term where it is first used
 editor-mention = Mention
 editor-mention-hint = A word spoken of as a word, in quotation marks
 editor-highlight = Highlight
-editor-highlight-hint = For the eye on the screen: it goes into no document
+editor-highlight-hint = For the eye on the screen: it is not printed
 editor-underline = Underlined
 editor-code-words = Code in the line
 editor-scene = Scene heading
@@ -180,7 +180,7 @@ editor-picker = Choose a reference
 editor-picker-placeholder = Cite: author, title, year
 editor-picker-search = Search references
 editor-picker-results = References
-editor-picker-in-project = In this project
+editor-picker-in-project = In this document
 editor-picker-recent = Recently added
 editor-picker-empty = Your library is empty.
 editor-picker-no-match = Nothing in your library holds these words.
@@ -210,9 +210,9 @@ editor-citation-suppress-author = The author is named in my sentence: give the y
 editor-citation-remove-work = Remove this work
 # A reference was dropped where a citation cannot stand, and the cursor is in no such place either.
 editor-citation-no-place = A citation cannot stand there
-# The project keeps a copy of every reference it cites; this one could not be read from the library.
-editor-reference-not-kept = The reference could not be kept with the project
-# Stands in the text in place of a citation of a work that is in neither the library nor the project.
+# The document keeps a copy of every reference it cites; this one could not be read from the library.
+editor-reference-not-kept = The reference could not be kept with the document
+# Stands in the text in place of a citation of a work that is in neither the library nor the document.
 editor-citation-missing = [reference not found]
 # Stands in the text in place of a citation of no work.
 editor-citation-empty = (citation)

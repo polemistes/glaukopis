@@ -8,7 +8,7 @@ settings-error-fonts = The fonts of this computer could not be listed
 settings-error-templates = The document types could not be listed
 # A damaged file of settings was renamed and left beside where it was; $path is where it is now.
 settings-set-aside = The settings could not be read, and are set aside as { $path }; the defaults are used
-settings-set-aside-person = The settings could not be read, and are set aside as { $path }; the defaults are used, and this device is a new person in the history of projects
+settings-set-aside-person = The settings could not be read, and are set aside as { $path }; the defaults are used, and this device is a new person in the history of documents
 
 ## Appearance
 
@@ -73,7 +73,7 @@ settings-email = Email
 settings-orcid = ORCID
 settings-orcid-problem = An ORCID iD is four groups of four digits: 0000-0002-1825-0097.
 settings-contact-problem = That does not look like an address.
-# Whether one's mark of how far one has read in the chat of a shared project is shown to the others.
+# Whether one's mark of how far one has read in the chat of a shared document is shown to the others.
 settings-chat-read = Show the others what I have read in the chat
 settings-chat-read-on = On
 settings-chat-read-off = Off
@@ -127,10 +127,10 @@ settings-logs = The log
 settings-page-chips-on = On
 settings-page-chips-off = Off
 
-## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
+## The settings in plain words, stage 1: the defaults of new documents, and the look chips.
 
-# Whether a new project opens in its diagram or in its text; the choices are the names of the two views.
-settings-default-view = Default view for new projects
+# Whether a new document opens in its diagram or in its text; the choices are the names of the two views.
+settings-default-view = Default view for new documents
 settings-default-type = Default document type
 # Whether a line of the preview, pressed, shows a chip at the edge of the page that says what it is and opens Look at it.
 settings-look-chips = Display look chips in the preview window

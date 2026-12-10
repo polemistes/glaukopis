@@ -1,38 +1,38 @@
-# A project: its view, the bar over the map, what is done to elements, and
+# A document: its view, the bar over the map, what is done to elements, and
 # the panels at the side with the references and the pictures.
 
-project-list-unreadable = The projects could not be read
+project-list-unreadable = The documents could not be read
 
-## The view of a project
+## The view of a document
 
-project-open-failed = The project could not be opened
+project-open-failed = The document could not be opened
 # Shown under the words above when nothing more is known of why.
-project-open-failed-detail = The project could not be opened.
-# Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
-project-later = This project was written by a later version of Glaukopis. Update Glaukopis to open it.
-# Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
-project-shaping-title = Projects from an earlier version
+project-open-failed-detail = The document could not be opened.
+# Said in the place of a document that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
+project-later = This document was written by a later version of Glaukopis. Update Glaukopis to open it.
+# Asked at the start, before anything else is shown, where documents made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
+project-shaping-title = Documents from an earlier version
 project-shaping-message = { $count ->
-    [one] A project was made by an earlier version of Glaukopis. It is converted to this version now, and kept as it was among its earlier versions.
-   *[other] { $count } projects were made by an earlier version of Glaukopis. They are converted to this version now, and each is kept as it was among its earlier versions.
+    [one] A document was made by an earlier version of Glaukopis. It is converted to this version now, and kept as it was among its earlier versions.
+   *[other] { $count } documents were made by an earlier version of Glaukopis. They are converted to this version now, and each is kept as it was among its earlier versions.
 }
 project-shaping-convert = Convert
 project-shaping-quit = Quit
-# Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
-project-shaping-looking = Looking through the projects
-# Said in the otherwise empty window while the projects are converted: how many are done, of how many.
-project-shaping-converting = Converting the projects: { $done } of { $count }
-# Said after the start where a project made by an earlier version could not be read or converted.
+# Said in the otherwise empty window at the start, while the documents are read to see whether any was made by an earlier version.
+project-shaping-looking = Looking through the documents
+# Said in the otherwise empty window while the documents are converted: how many are done, of how many.
+project-shaping-converting = Converting the documents: { $done } of { $count }
+# Said after the start where a document made by an earlier version could not be read or converted.
 project-shaped-failed = { $count ->
-    [one] A project made by an earlier version could not be updated. It is tried again at the next start.
-   *[other] { $count } projects made by an earlier version could not be updated. They are tried again at the next start.
+    [one] A document made by an earlier version could not be updated. It is tried again at the next start.
+   *[other] { $count } documents made by an earlier version could not be updated. They are tried again at the next start.
 }
-project-back = Back to the projects
-project-fetching = Fetching the project
-project-fetching-offline = The server cannot be reached. The project is fetched when it can be.
+project-back = Back to the documents
+project-fetching = Fetching the document
+project-fetching-offline = The server cannot be reached. The document is fetched when it can be.
 project-fetching-on-the-way = It is on its way from the server.
-project-name = Name of the project
-project-rename = Rename the project
+project-name = Name of the document
+project-rename = Rename the document
 project-not-saved = Not saved
 project-redo = Redo
 project-view-this = View of this map
@@ -44,11 +44,11 @@ project-side-by-side = Split view
 # The menu of the Split view button: what the second side shows.
 project-beside-this = This element, as diagram and text
 project-beside-element = Another element…
-project-beside-project = Another project…
+project-beside-project = Another document…
 project-beside-element-title = Beside: choose an element
 project-beside-show = Show beside
-project-beside-title = Beside: choose a project
-project-beside-subtitle = A project, or an element in its tree, to show beside this one
+project-beside-title = Beside: choose a document
+project-beside-subtitle = A document, or an element in its tree, to show beside this one
 project-close-side = Close view
 project-references = References
 project-pictures = Images
@@ -61,16 +61,16 @@ project-between-references = Between the sides and the document pane
 
 ## When the sharing ends from the other side
 
-project-unshared = The project is no longer shared
-project-unshared-this = This project is no longer shared
+project-unshared = The document is no longer shared
+project-unshared-this = This document is no longer shared
 project-left-out = You are no longer among the collaborators
 project-unshared-unfetched = It had not been fetched, so there is nothing of it on this computer.
-project-unshared-not-removed = The project had not been fetched, and could not be taken off the list of projects
-project-unshared-kept = The one who shared it has taken it off the server. You keep the project as it is now, and can go on working on it on your own.
-project-left-out-kept = You keep the project as it is now, and can go on working on it on your own. What the others write after this does not reach you.
+project-unshared-not-removed = The document had not been fetched, and could not be taken off the list of documents
+project-unshared-kept = The one who shared it has taken it off the server. You keep the document as it is now, and can go on working on it on your own.
+project-left-out-kept = You keep the document as it is now, and can go on working on it on your own. What the others write after this does not reach you.
 project-understood = Understood
 
-## Files dropped on the project
+## Files dropped on the document
 
 project-drop-picture = Drop an image on the element it belongs to
 project-cited-in = { $count ->
@@ -92,17 +92,17 @@ project-where = Where you are
 project-up-hint = Up to “{ $name }” · Alt+Shift+Up
 # The small round button by the element in view, in the diagram and the text: up to the element over it.
 project-leave-map = Up to “{ $name }”
-# The owl before the name of the project itself, in the first pane: up to all the projects.
-# The sign of a project, read aloud, where it is shared.
+# The owl before the name of the document itself, in the first pane: up to all the documents.
+# The sign of a document, read aloud, where it is shared.
 project-badge-shared = { $name }, shared by you
 project-badge-joined = { $name }, joined
-# Two projects side by side.
-project-beside-failed = The project could not be opened beside this one
-project-beside-no-comments = The comments are those of the project you opened: open the other on its own to comment in it
-# Said over the other pane while elements of one project are dragged over it.
+# Two documents side by side.
+project-beside-failed = The document could not be opened beside this one
+project-beside-no-comments = The comments are those of the document you opened: open the other on its own to comment in it
+# Said over the other pane while elements of one document are dragged over it.
 project-copy-to-project = Copy to “{ $name }”
 project-move-to-project = Move to “{ $name }”
-project-document-into = A document into it…
+project-document-into = A file into it…
 project-drop-on-map = Drop on a map to move there · hold Ctrl to copy
 project-open-beside = Open beside
 project-open-beside-hint = Two maps side by side, to move elements between them
@@ -113,15 +113,15 @@ project-from = Where it came from…
 project-from-title = Where “{ $name }” came from
 project-copied-to = Copied to “{ $name }”
 project-moved-to = Moved to “{ $name }”
-project-other-projects = Other projects
+project-other-projects = Other documents
 project-send-failed = Could not write in “{ $project }”. Nothing was changed here.
-project-send-no-element = The element is no longer in that project.
+project-send-no-element = The element is no longer in that document.
 
 ## What is done to elements, in the diagram and in the text
 
 project-write-text = Write its text
 project-associate = Associate with…
-project-leave-out = Leave out of the document
+project-leave-out = Not printed
 # Whether the element's name is printed as a heading: as the document says (by the level in Look), or said of the element.
 project-printed = Name as a heading
 project-printed-usual = As the document says
@@ -130,17 +130,17 @@ project-printed-no = Not printed
 # The arrangement of the element's pages (record 0153): as the document says, or one that comes with the program.
 project-arrangement = Arrangement
 project-arrangement-usual = As the document says
-# Copying or moving elements to the project itself, to one of its trees, or to another project.
+# Copying or moving elements to the document itself, to one of its trees, or to another document.
 project-copy-to = Copy to
 project-cut = Cut
 project-join = Join
 project-joined = { $count } elements joined
-project-cut-not-removed = What was cut was pasted, but could not be taken away from the project it came from
+project-cut-not-removed = What was cut was pasted, but could not be taken away from the document it came from
 project-copy = Copy
 # Pasting what was copied under the element the menu is of.
 project-paste-under = Paste under it
 project-move-to = Move to
-# Opening a dialog with the tree of the project, to choose where the elements go: first in Copy to and Move to.
+# Opening a dialog with the tree of the document, to choose where the elements go: first in Copy to and Move to.
 project-choose-where = Choose where…
 # The title of the dialog that chooses where elements are copied to: the name of the one copied, or how many.
 project-pick-copy-title = { $count ->
@@ -158,11 +158,11 @@ project-pick-find = Find an element by name
 project-pick-none = No element has that name
 # Why an element cannot be chosen, when it is hovered.
 project-pick-itself = An element cannot go into itself, or into what is under it
-project-pick-loop = The document would hold itself
+project-pick-loop = The element would hold itself
 project-tidy-branch = Tidy this branch
 project-place-automatically = Place automatically
-project-itself-stays = The project itself stays
-project-itself-stays-detail = Delete the project from the list.
+project-itself-stays = The document itself stays
+project-itself-stays-detail = Delete the document from the list.
 # One element was deleted, with the elements that were under it.
 project-deleted = { $under ->
     [0] “{ $name }” was deleted
@@ -192,13 +192,13 @@ project-words = { $count ->
    *[other] { $count } words
 }
 project-read-on = Double-click to read on
-project-left-out-of-document = Left out of the document
+project-left-out-of-document = Not printed
 
 ## The panels at the side: the references and the pictures
 
-# The two choices of the references: those the project cites anywhere in it, or every one of the library.
+# The two choices of the references: those the document cites anywhere in it, or every one of the library.
 project-references-cited = Cited
-# The two choices of the images: those the figures of the project show, or every one of the library.
+# The two choices of the images: those the figures of the document show, or every one of the library.
 project-pictures-used = Used
 # The second choice of both lists.
 project-all = All
@@ -213,12 +213,12 @@ project-library-empty-hint = Add a reference, or import those you have.
 project-no-references = No references yet
 project-no-references-hint = What you cite while writing is listed here. To cite, choose Cite over the text, or type @.
 project-cited-in-heading = Cited in
-project-not-cited = Not cited in this project.
+project-not-cited = Not cited in this document.
 project-references-drag = Drag a reference into a text to cite it there, or onto an element to cite it at the end of its text.
-# The count is of the references the project cites that the library lacks.
+# The count is of the references the document cites that the library lacks.
 project-references-foreign = { $count ->
-    [one] { $count } in this project is not in your library.
-   *[other] { $count } in this project are not in your library.
+    [one] { $count } in this document is not in your library.
+   *[other] { $count } in this document are not in your library.
 }
 project-open-picture = Open…
 project-put-into-text = Put it into the text
@@ -229,12 +229,12 @@ project-a-picture = An image
 project-not-on-computer = Not on this computer
 project-nothing-said = Nothing is said of it yet
 project-no-pictures = No images yet
-project-no-pictures-hint = The images of the figures of the project are listed here. Every image of the library is under All.
+project-no-pictures-hint = The images of the figures of the document are listed here. Every image of the library is under All.
 project-pictures-drag = Drag an image into a text to make a figure of it there, or onto an element to put it at the end of its text.
 # The count is of the images that are used and are not among the files of this computer.
 project-pictures-absent-project = { $count ->
-    [one] { $count } in this project is not on this computer.
-   *[other] { $count } in this project are not on this computer.
+    [one] { $count } in this document is not on this computer.
+   *[other] { $count } in this document are not on this computer.
 }
 
 ## Shared by the diagram and the text
@@ -244,7 +244,7 @@ project-elements = { $count ->
     [one] { $count } element
    *[other] { $count } elements
 }
-# One of the others who work on a shared project is at an element.
+# One of the others who work on a shared document is at an element.
 project-other-here = { $name } is here
 project-link-placeholder = How they are related
 project-link-label = Label of the association
@@ -304,8 +304,8 @@ status-words-written = { $count ->
 status-progress = How far the map has come
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
-# The chevron at the start of a path, which opens the menu of all projects.
-project-all-projects-menu = All projects
+# The chevron at the start of a path, which opens the menu of all documents.
+project-all-projects-menu = All documents
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = More of the path
 project-switch-sides = Switch sides
@@ -331,7 +331,7 @@ project-clone-of = Clone of “{ $name }”
 project-clone-choose = Choose another element…
 project-clone-go = Go to the original
 project-clone-none = No longer a clone
-# The dialog with the tree of the project, choosing the original of a clone.
+# The dialog with the tree of the document, choosing the original of a clone.
 project-pick-clone-title = Clone which element into “{ $name }”?
 project-pick-clone = Clone it
 project-pick-clone-self = An element cannot be a clone of itself
@@ -353,10 +353,10 @@ project-library-no-images = The library has no images
 project-library-no-images-hint = Add images from files, or drop them on a text.
 
 # The tabs opened (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-project-beside-tabs = The project's tabs
+project-beside-tabs = The document's tabs
 
-# The element marked as the document (docs/plans/the-document-marked-in-the-tree.md).
-# In the menu of an element; checked on the element that is the document, where choosing it takes the mark off.
-project-make-document = Make this the document
-# The sign of the element marked as the document, in the path, the list and the head of the typesetting pane.
-project-the-document = The document
+# The element the typesetting starts at (docs/plans/the-document-marked-in-the-tree.md).
+# In the menu of an element; checked on the element the typesetting starts at, where choosing it takes the mark off.
+project-make-document = Typeset from here
+# The sign of the element the typesetting starts at, in the path, the list and the head of the typesetting pane.
+project-the-document = Typeset from here

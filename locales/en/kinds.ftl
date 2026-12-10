@@ -2,11 +2,11 @@
 
 kinds-kind = Kind
 kinds-title = Kinds of elements
-kinds-subtitle = What the elements of this project can be: as many kinds as the work needs, each with a colour.
+kinds-subtitle = What the elements of this document can be: as many kinds as the work needs, each with a colour.
 kinds-new = New kind
 kinds-new-ellipsis = New kind…
 kinds-change = Change the kind
-kinds-manage = Kinds of this project…
+kinds-manage = Kinds of this document…
 kinds-none-of-them = None
 kinds-none = No kinds yet. A kind is a name and a colour: character, place, event, source, argument, whatever the work needs.
 kinds-name = Name

@@ -1,4 +1,4 @@
-# Snippets, which was the notebook: what is collected outside all projects, each thing a snippet (record 0101).
+# Snippets, which was the notebook: what is collected outside all documents, each thing a snippet (record 0101).
 
 ## The place in the row, and the page
 
@@ -11,7 +11,7 @@ notebook-new-note = New snippet
 notebook-add-files = Add files…
 notebook-add-files-title = Add files to Snippets
 notebook-empty = No snippets yet
-    .text = Collect here whatever turns up, outside all projects: words, images and files, each a snippet that keeps where it came from.
+    .text = Collect here whatever turns up, outside all documents: words, images and files, each a snippet that keeps where it came from.
 notebook-unreadable = The snippets could not be read
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.
@@ -103,9 +103,9 @@ notebook-source-passages = Taken from it
 notebook-source-changed = Changed since it was taken. It read:
 notebook-source-bring-back = Bring back
 notebook-source-own-words = My own words
-# A source that is an element of another project, which this was copied from (record 0142).
+# A source that is an element of another document, which this was copied from (record 0142).
 notebook-source-element-line = { $name }, in { $project }
-notebook-source-element-project = Project
+notebook-source-element-project = Document
 notebook-source-element = Element
 notebook-source-copied = Copied
 

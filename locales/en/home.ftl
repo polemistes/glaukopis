@@ -1,22 +1,22 @@
-# The projects: the list of them, and what is done with them.
+# The documents: the list of them, and what is done with them.
 
-home-join = Join a shared project
-home-from-document = A project from a document…
-home-new = New project
+home-join = Join a shared document
+home-from-document = A document from a file…
+home-new = New document
 
-## The three forms of the page: the last used projects as cards, all of them as a list, all of them as a map around the owl
+## The three forms of the page: the last used documents as cards, all of them as a list, all of them as a map around the owl
 
-# Under the cards, when there are more projects than they show.
+# Under the cards, when there are more documents than they show.
 # The button that opens the menu of the page.
 home-page-menu = More
-home-search = Find a project
-# The field of the list searches what is written, in all projects or the last; its glass has a menu of what is searched.
+home-search = Find a document
+# The field of the list searches what is written, in all documents or the last; its glass has a menu of what is searched.
 home-search-what = What is searched
-home-search-last = Search the last project
-home-search-none = No project has that name.
-home-list-none = There are no projects.
+home-search-last = Search the last document
+home-search-none = No document has that name.
+home-list-none = There are no documents.
 
-## Folders of projects
+## Folders of documents
 
 home-new-folder = New folder
 home-folder-rename-title = Rename folder
@@ -28,82 +28,82 @@ home-folder-open-at-start = Unfolded at start
 # In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
 home-spread-out = Spread out on the surface
 home-folder-delete-title = Delete the folder “{ $name }”?
-home-folder-delete-message = The folders and projects in it are kept: they move up to where the folder was.
+home-folder-delete-message = The folders and documents in it are kept: they move up to where the folder was.
 home-folder-delete-confirm = Delete folder
 home-folder-failed = That could not be done with the folder
 home-moved-to = “{ $name }” was moved to { $folder }
 home-moved-out = “{ $name }” is in no folder now
-home-move-failed = The project could not be moved
+home-move-failed = The document could not be moved
 
-## The pane of projects, at the left of a project
+## The pane of documents, at the left of a document
 
-home-pane = The list of projects
-home-pane-toggle = The list of projects
-home-pane-between = Between the list of projects and the project
-# On the chevron before an element of the open project, in the pane: what is under it is shown, or hidden.
-# Why the project that is open cannot be renamed or deleted from its menu.
+home-pane = The list of documents
+home-pane-toggle = The list of documents
+home-pane-between = Between the list of documents and the document
+# On the chevron before an element of the open document, in the pane: what is under it is shown, or hidden.
+# Why the document that is open cannot be renamed or deleted from its menu.
 home-open-now = It is open now
-# On the menu of a project, or of an element of one, in the pane: shows it in a second pane, beside the project that is open.
+# On the menu of a document, or of an element of one, in the pane: shows it in a second pane, beside the document that is open.
 home-open-beside = Open beside
 home-enter-beside = Enter beside
 home-enter = Enter
 home-open = Open
 home-close = Close
-home-new-menu = New project, folder, or join or open one
+home-new-menu = New document, folder, or join or open one
 home-start-recent = Last opened
 home-fold = Fold
 home-unfold = Unfold
-# Under a project that is not open, in the pane, when what it holds could not be read.
+# Under a document that is not open, in the pane, when what it holds could not be read.
 home-tree-unreadable = It could not be read
-# Under a project that is not open, in the pane, when it holds no elements yet.
+# Under a document that is not open, in the pane, when it holds no elements yet.
 home-tree-empty = Nothing in it yet
 
-## The owl map: the projects drawn around the owl, the folders as plain labels
+## The owl map: the documents drawn around the owl, the folders as plain labels
 
 # The button that shows all of the map at once.
-# On a folder of the map: its projects are hidden, or shown.
+# On a folder of the map: its documents are hidden, or shown.
 # The map itself, as a list read aloud.
-# The corner of a card that opens the project, and of a folder that shows it at the centre of the map.
+# The corner of a card that opens the document, and of a folder that shows it at the centre of the map.
 # The corner of the folder at the centre: up to what holds it.
 # The menus of the map and of a folder on it: a new one made here, its name written in place.
-home-owl-new-project = New project here
+home-owl-new-project = New document here
 home-owl-new-folder = New folder here
 # The bar over the map, at a folder: what holds it.
 
-## A map of the projects
+## A map of the documents
 
-home-map-menu = A project of all the projects…
-home-map-title = A project of all the projects
-home-map-about = A new project: the folders as elements, and under each folder the projects in it.
-home-map-name-default = Projects
+home-map-menu = A document of all the documents…
+home-map-title = A document of all the documents
+home-map-about = A new document: the folders as elements, and under each folder the documents in it.
+home-map-name-default = Documents
 home-map-what = What the map holds
 home-map-names = Only the names
-home-map-names-hint = An element for each project, with its description as its text.
+home-map-names-hint = An element for each document, with its description as its text.
 home-map-everything = With everything in them
-home-map-everything-hint = Under each project all its elements, with their names and texts.
-home-map-note = The citations keep their references. A cross-reference to a figure or a part points at nothing in the new project, and comments stay behind.
+home-map-everything-hint = Under each document all its elements, with their names and texts.
+home-map-note = The citations keep their references. A cross-reference to a figure or a part points at nothing in the new document, and comments stay behind.
 home-map-reading = Reading “{ $name }”…
 home-map-working = Making the map…
 home-map-make = Make the map
-home-map-failed = The map of the projects could not be made
+home-map-failed = The map of the documents could not be made
 
 ## When there are none yet
 
 home-welcome = Welcome to Glaukopis
 home-welcome-text = An ideas-oriented writing program
-home-begin = Begin a project
+home-begin = Begin a document
 
-## A project in the list
+## A document in the list
 
 # "ago" is how long ago it was: "3 hours ago", "yesterday", "12 March".
-# The button that opens the menu of a project.
+# The button that opens the menu of a document.
 home-more-for = More for { $name }
 home-deleted-projects = { $count ->
-    [one] { $count } deleted project
-   *[other] { $count } deleted projects
+    [one] { $count } deleted document
+   *[other] { $count } deleted documents
 }
 
-## The menu of a project
+## The menu of a document
 
 home-menu-rename = Rename…
 home-menu-duplicate = Duplicate…
@@ -111,67 +111,67 @@ home-menu-history = Earlier versions…
 home-menu-save-file = Export as a file…
 home-menu-save-org = Export as Org…
 
-## Naming a project
+## Naming a document
 
-home-rename-title = Rename project
-home-duplicate-title = Duplicate project
+home-rename-title = Rename document
+home-duplicate-title = Duplicate document
 home-name = Name
 home-name-placeholder = The working title of the book or article
-home-name-missing = Give the project a name.
+home-name-missing = Give the document a name.
 home-create = Create
 home-duplicate = Duplicate
-# The name a copy of a project is given, until it is given another.
+# The name a copy of a document is given, until it is given another.
 home-copy-name = { $name }, copy
 home-failed = That did not work.
 
-## Deleting a project
+## Deleting a document
 
 home-delete-title = Delete “{ $name }”?
-home-delete-message = The project is moved to the trash of Glaukopis, from which it can be brought back. Your references are not touched.
-home-delete-owner = The project is moved to the trash of Glaukopis, from which it can be brought back. It stays on the server and with those you share it with; to take it off the server, open it and stop sharing it first.
-home-delete-member = The project is moved to the trash of Glaukopis, from which it can be brought back. The others keep theirs.
-home-delete-confirm = Delete project
+home-delete-message = The document is moved to the trash of Glaukopis, from which it can be brought back. Your references are not touched.
+home-delete-owner = The document is moved to the trash of Glaukopis, from which it can be brought back. It stays on the server and with those you share it with; to take it off the server, open it and stop sharing it first.
+home-delete-member = The document is moved to the trash of Glaukopis, from which it can be brought back. The others keep theirs.
+home-delete-confirm = Delete document
 home-deleted = “{ $name }” was moved to the trash
-home-delete-failed = The project could not be deleted
+home-delete-failed = The document could not be deleted
 
 ## The trash
 
-home-trash-title = Deleted projects
+home-trash-title = Deleted documents
 home-trash-none = There are none.
 home-deleted-ago = Deleted { $ago }
 home-restore = Bring back
-home-restored = “{ $name }” is back among the projects
-home-restore-failed = The project could not be brought back
+home-restored = “{ $name }” is back among the documents
+home-restore-failed = The document could not be brought back
 home-purge = Remove for good
 home-purge-title = Remove “{ $name }” for good?
-home-purge-message = What the project holds cannot be brought back after this. Your references are not touched.
-home-purge-failed = The project could not be removed
+home-purge-message = What the document holds cannot be brought back after this. Your references are not touched.
+home-purge-failed = The document could not be removed
 
-## Earlier versions of a project
+## Earlier versions of a document
 
 home-history-title = Earlier versions
-home-history-about = Of “{ $name }”. A version is opened as a project of its own; this one stays as it is.
+home-history-about = Of “{ $name }”. A version is opened as a document of its own; this one stays as it is.
 home-history-none = None has been kept yet. A version is kept every now and then while you work: closely for what is recent, more sparsely for what is old.
 home-history-open = Open a copy
-# The name of the project an earlier version is opened as; "day" is the day it was kept.
+# The name of the document an earlier version is opened as; "day" is the day it was kept.
 home-history-copy-name = { $name }, as of { $day }
 home-history-unread = The earlier versions could not be read
 home-history-open-failed = That version could not be opened
 
-## A project as one file
+## A document as one file
 
-home-file-open = Import a project file…
-home-file-open-title = Import a project file
+home-file-open = Import a document file…
+home-file-open-title = Import a document file
 # The kind of file, in the dialog that asks for one.
-home-file-filter = Glaukopis project
-home-file-save-title = Export the project as a file
+home-file-filter = Glaukopis document
+home-file-save-title = Export the document as a file
 home-file-saved = “{ $name }” was exported as a file
-# Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
+# Asked before a document is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
 home-whence-title = Export “{ $name }”
 home-whence = Include where things came from
 home-whence-export = Export
-home-file-save-failed = The project could not be exported as a file
-home-file-open-failed = The project file could not be imported
+home-file-save-failed = The document could not be exported as a file
+home-file-open-failed = The document file could not be imported
 home-file-opened = “{ $name }” was made of the file
 home-file-opened-added = “{ $name }” was made of the file. { $count ->
     [one] One work was
@@ -181,8 +181,8 @@ home-file-problems = { $count ->
     [one] One work could not be brought into your library. It is cited as it was in the file.
    *[other] { $count } works could not be brought into your library. They are cited as they were in the file.
 }
-# The dialog that asks what is to be done with the works a project file cites.
-home-file-references-title = The works the project cites
+# The dialog that asks what is to be done with the works a document file cites.
+home-file-references-title = The works the document cites
 home-file-references-about = Before “{ $name }” is made: these works are in your library, but not as they are in the file.
 home-file-in-file = In the file
 home-file-same-id = In your library as the same entry, written otherwise
@@ -201,18 +201,18 @@ home-file-added = { $count ->
     [one] One work is not in your library, and is added to it.
    *[other] { $count } works are not in your library, and are added to it.
 }
-home-file-make = Make the project
+home-file-make = Make the document
 
-## A project as Org: its readable copy in a folder, and a new project made of an Org file
+## A document as Org: its readable copy in a folder, and a new document made of an Org file
 
 home-org-open = Import an Org file…
 home-org-open-title = Import an Org file
 # The kind of file, in the dialog that asks for one.
 home-org-filter = Org file
 home-org-open-failed = The Org file could not be imported
-home-org-save-title = Choose the folder to export the project as Org in
+home-org-save-title = Choose the folder to export the document as Org in
 home-org-saved = “{ $name }” was exported as Org
-home-org-save-failed = The project could not be exported as Org
+home-org-save-failed = The document could not be exported as Org
 
 ## Changes of the home undone and done again
 home-redo = Redo
@@ -237,44 +237,44 @@ home-deleted-many = { $count ->
     [one] { $count } thing was deleted
    *[other] { $count } things were deleted
 }
-home-not-in-trash = The project is no longer in the trash.
+home-not-in-trash = The document is no longer in the trash.
 home-folders-delete-title = { $count ->
     [one] Delete { $count } folder?
    *[other] Delete { $count } folders?
 }
-home-folders-delete-message = The folders and projects in them are kept: they move up to where the folders were.
+home-folders-delete-message = The folders and documents in them are kept: they move up to where the folders were.
 home-folders-delete-confirm = Delete folders
 home-delete-many-title = { $count ->
-    [one] Delete { $count } project?
-   *[other] Delete { $count } projects?
+    [one] Delete { $count } document?
+   *[other] Delete { $count } documents?
 }
-home-delete-many-message = The projects are moved to the trash of Glaukopis, from which they can be brought back. Your references are not touched.
-home-delete-many-shared = The projects are moved to the trash of Glaukopis, from which they can be brought back. Those you share stay on the server and with the others.
-home-delete-many-confirm = Delete projects
+home-delete-many-message = The documents are moved to the trash of Glaukopis, from which they can be brought back. Your references are not touched.
+home-delete-many-shared = The documents are moved to the trash of Glaukopis, from which they can be brought back. Those you share stay on the server and with the others.
+home-delete-many-confirm = Delete documents
 
 ## The path over a side (stage 4 of the list, the path and the window as it was left)
-# In the menu of all projects, under a folder with nothing in it.
+# In the menu of all documents, under a folder with nothing in it.
 
 ## Stage 3 of the sides, the panes and the bars (agent "bars")
 home-share = Share…
 
-## Mind maps of other programs: Freeplane, FreeMind and XMind opened as projects, and projects saved as them and as OPML (agent "mindmaps")
+## Mind maps of other programs: Freeplane, FreeMind and XMind opened as documents, and documents saved as them and as OPML (agent "mindmaps")
 home-mindmap-open = Import a mind map…
 home-mindmap-open-title = Import a mind map
 home-mindmap-filter = Mind map (Freeplane, FreeMind, XMind)
 home-mindmap-open-failed = The mind map could not be imported
 home-menu-save-mindmap = Export as a mind map…
-home-mindmap-save-title = Export the project as a mind map
+home-mindmap-save-title = Export the document as a mind map
 home-mindmap-filter-freeplane = Freeplane and FreeMind
 home-mindmap-filter-xmind = XMind
 home-mindmap-filter-opml = OPML
 home-mindmap-saved = “{ $name }” was exported as a mind map
-home-mindmap-save-failed = The project could not be exported as a mind map
+home-mindmap-save-failed = The document could not be exported as a mind map
 home-mindmap-not-a-map = “{ $name }” is not a mind map of Freeplane, FreeMind or XMind.
 # Said over the lines below, after a mind map was opened.
-home-mindmap-left-out = Some of what the mind map holds has no place in a project, and was left out:
-# Said over the lines below, after a project was saved as a mind map.
-home-mindmap-left-out-saving = Some of what the project holds has no place in a mind map, and was left out:
+home-mindmap-left-out = Some of what the mind map holds has no place in a document, and was left out:
+# Said over the lines below, after a document was saved as a mind map.
+home-mindmap-left-out-saving = Some of what the document holds has no place in a mind map, and was left out:
 home-mindmap-left-out-images = { $count ->
     [one] One image
    *[other] { $count } images
@@ -325,11 +325,11 @@ home-mindmap-left-out-references = { $count ->
    *[other] { $count } references to figures or parts, which have nothing to point to there
 }
 
-## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
+## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favourites
 home-snippets = Snippets
-# How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
+# How the documents of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = Sort
 home-sort-name = By name
 home-sort-changed = By date changed

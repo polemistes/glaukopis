@@ -1,4 +1,4 @@
-# Comments: threads of notes on an element, or on a passage of its text, at the side of a project.
+# Comments: threads of notes on an element, or on a passage of its text, at the side of a document.
 
 comments-title = Comments
 comments-between = Between the map and the comments

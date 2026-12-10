@@ -263,7 +263,7 @@ library-exported = { $count ->
 }
 library-export-failed = The export failed
 library-empty = Your library is empty
-    .text = References you add here are available in all your projects. Begin with one, or bring in those you already have.
+    .text = References you add here are available in all your documents. Begin with one, or bring in those you already have.
 library-collection-empty = Nothing in this collection yet
     .text = Drag references here from the library, or add a new one.
 library-nothing-found = Nothing found
@@ -286,16 +286,16 @@ library-delete-many-title = { $count ->
     [one] Delete { $count } reference?
    *[other] Delete { $count } references?
 }
-# $projects is the number of projects that cite what is deleted, which keep copies of their own.
+# $projects is the number of documents that cite what is deleted, which keep copies of their own.
 library-delete-one-message = This removes the reference from your library and from every collection.{ $projects ->
         [0] {""}
-        [one] {" "}It is cited in a project, which keeps a copy of it.
-       *[other] {" "}It is cited in { $projects } projects, which keep a copy of it.
+        [one] {" "}It is cited in a document, which keeps a copy of it.
+       *[other] {" "}It is cited in { $projects } documents, which keep a copy of it.
     }
 library-delete-many-message = This removes them from your library and from every collection.{ $projects ->
         [0] {""}
-        [one] {" "}A project that cites some of them keeps a copy of those.
-       *[other] {" "}{ $projects } projects that cite some of them keep a copy of those.
+        [one] {" "}A document that cites some of them keeps a copy of those.
+       *[other] {" "}{ $projects } documents that cite some of them keep a copy of those.
     }
 # Said after the message above, where what is deleted has files.
 library-delete-files = { $files ->
@@ -309,10 +309,10 @@ library-not-done = That could not be done
 ## Collections.
 
 library-collections = Collections
-# The projects that cite a work, in its pane.
+# The documents that cite a work, in its pane.
 library-cited-in = Cited in
-library-not-cited = Not cited in any project.
-library-cited-reading = Reading the projects…
+library-not-cited = Not cited in any document.
+library-cited-reading = Reading the documents…
 library-collections-hint = Collections gather references for a subject or a piece of work. A reference can be in any number of them.
 library-collection-new = New collection
 library-collection-new-inside = New collection inside
@@ -342,16 +342,16 @@ library-collection-count = { $count ->
    *[other] { $count } collections
 }
 
-## A map of the library, or of a collection: a tree of elements at the top of a project, new or chosen.
+## A map of the library, or of a collection: a tree of elements at the top of a document, new or chosen.
 
 library-map-title-library = A map of the library
 library-map-title-collection = A map of a collection
-# The name a project made of the whole library is given.
+# The name a document made of the whole library is given.
 library-map-library-name = The library
 library-map-name = Name
-library-map-name-hint = The name of the element at the top of the map, and of a new project made for it.
-library-map-into = Into the project
-library-map-new-project = A new project, named after it
+library-map-name-hint = The name of the element at the top of the map, and of a new document made for it.
+library-map-into = Into the document
+library-map-new-project = A new document, named after it
 library-map-what-library = The collections become elements, nested as they are, and every reference an element under its collection, whose text is a citation of it. References in no collection stand at the top.
 library-map-what-collection = The collections within it become elements, nested as they are, and every reference an element under its collection, whose text is a citation of it.
 library-map-nothing = There are no references to put on the map.
@@ -519,12 +519,12 @@ library-notes-read = Read your notes
 library-notes-write = Write a note
 library-notes-write-on-work = Write a note on this work
 library-notes-not-in-library = A reference that is not in your library
-library-notes-this-project = In this project
-library-notes-all-projects = In all projects
-library-notes-keep-for-all = Keep it for all projects
-library-notes-write-for-all = Write for all projects
-library-notes-carried = The reference came with the project, and is not in your library. What is written here is with everyone who has the project.
-library-notes-kept = Kept with the reference in your library. It goes with a project that cites the work.
+library-notes-this-project = In this document
+library-notes-all-projects = In all documents
+library-notes-keep-for-all = Keep it for all documents
+library-notes-write-for-all = Write for all documents
+library-notes-carried = The reference came with the document, and is not in your library. What is written here is with everyone who has the document.
+library-notes-kept = Kept with the reference in your library. It goes with a document that cites the work.
 library-notes-unread = Your notes could not be read
 library-notes-unsaved = Your note could not be kept
 

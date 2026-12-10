@@ -1,4 +1,4 @@
-# Text read from PDFs and pictures by Tesseract: in the dialog of documents
+# Text read from PDFs and pictures by Tesseract: in the dialog of files
 # brought in, in the files of a reference, in the store of pictures, and in
 # the settings. See locales/README.md.
 
@@ -59,7 +59,7 @@ ocr-language-vertical = { $language }, written downwards
 
 ocr-searchable-button = Make searchable…
 ocr-searchable-title = Make the PDF searchable
-ocr-searchable-damaged = The PDF could not be taken apart to be changed: it may be damaged. Its text can still be brought into a project as a map.
+ocr-searchable-damaged = The PDF could not be taken apart to be changed: it may be damaged. Its text can still be brought into a document as a map.
 ocr-searchable-make = Make searchable
 ocr-searchable-done = { $count ->
     [one] The PDF is searchable: one page was read
@@ -74,12 +74,12 @@ ocr-searchable-poorly = { $count ->
    *[other] { $count } pages were read poorly: { $pages }.
 } Try a page with another language, or with the Fraktur model for Gothic type.
 
-## A PDF of the library read into a project, as a tree of elements
+## A PDF of the library read into a document, as a tree of elements
 
 ocr-map-button = Import its text as a map…
 ocr-map-title = Import the text as a map
-ocr-map-into = Into the project
-ocr-map-new-project = A new project, named after it
+ocr-map-into = Into the document
+ocr-map-new-project = A new document, named after it
 ocr-map-make = Import
 ocr-map-making = Importing…
 ocr-map-failed = The elements could not be made.
@@ -135,7 +135,7 @@ ocr-searchable-readable-done = { $count ->
 
 ocr-shape = Keep the shape of the pages
 ocr-shape-hint = Headings, lines kept as lines, numbers in the margin, and the running heads left out. Off, the pages become plain paragraphs.
-# How a PDF read with its shape kept becomes a map: the document's own tree, or an element for each page.
+# How a PDF read with its shape kept becomes a map: the PDF's own tree, or an element for each page.
 ocr-structure = Elements
 ocr-structure-headings = By its headings
 ocr-page-marks = Mark where each page begins
@@ -173,7 +173,7 @@ ocr-styles-often = { $count ->
 ocr-styles-kind = What it is
 ocr-styles-own = A kind of your own…
 ocr-styles-own-name = Name of the kind
-ocr-styles-own-hint = Made when the document is brought in, with no look of its own until you give it one.
+ocr-styles-own-hint = Made when the file is brought in, with no look of its own until you give it one.
 # The first guess of the name of a kind of your own: the look of the style in words, put together as "{ $look } text", "Smaller italic text", "Indented text", or for lines kept as lines, "{ $look } lines kept", "Lines kept". $kept is yes for lines kept, where a language bends the words of the look by it.
 ocr-style-guess = { $kept ->
     [yes] { $look } lines kept

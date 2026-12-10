@@ -64,7 +64,7 @@ viewer-tab-again = Open again in a new tab
 viewer-tab-in-library = Show in the library
 viewer-tab-gone = No longer in the library
 viewer-tabs-none = No files here yet
-# The tooltip of the project's name in the cell of a file side.
+# The tooltip of the document's name in the cell of a file side.
 viewer-sources-of = The tabs of { $name }
 viewer-places = Bookmarks and contents
 viewer-bookmark-here = Mark this place

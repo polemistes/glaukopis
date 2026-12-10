@@ -41,5 +41,5 @@ core-sync-server-full-notes = { $count ->
 core-sync-file-not-sent = “{ $name }” could not be sent to the server. { $why }
 core-sync-file-not-fetched = “{ $name }” could not be fetched from the server. { $why }
 core-sync-file-not-as-named = What the server gave is not the file that was asked for: it was damaged on its way or where it is kept.
-# The name of a project that came from another device and says no name of its own.
+# The name of a document that came from another device and says no name of its own.
 core-sync-unnamed = Without a name

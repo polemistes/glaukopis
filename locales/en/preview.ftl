@@ -55,7 +55,7 @@ preview-works-missing = { $count ->
     [one] { $count } work cited was not found,
    *[other] { $count } works cited were not found,
 }
-preview-works-missing-where = neither in your library nor in the project. They are marked in the text.
+preview-works-missing-where = neither in your library nor in the document. They are marked in the text.
 # Over what Pandoc and Typst said while they made the document.
 preview-remarks-warnings = Said while the document was made
 # Over the elements of which a frame of an arrangement was given more than it has room for; each is pressed to go to it.
@@ -79,12 +79,12 @@ preview-export-epub = E-book
 preview-export-epub-about = EPUB, for e-readers and the apps that read them; the reader sets the text
 preview-export-latex-missing = LaTeX is needed for this, and was not found. It is installed as TeX Live.
 preview-export-biblatex = Keep the citations as commands of BibLaTeX
-preview-export-biblatex-hint = The references are written to a .bib file beside the document. The reference style is then that of BibLaTeX nearest to the one chosen.
+preview-export-biblatex-hint = The references are written to a .bib file beside the file. The reference style is then that of BibLaTeX nearest to the one chosen.
 # The title of the window where the file is named; the kind is PDF, Word, and so on.
 preview-export-as = Export as { $kind }
 preview-export-run = Export…
-preview-export-working = Making the document…
-preview-export-failed = The document could not be made.
+preview-export-working = Making the file…
+preview-export-failed = The file could not be made.
 preview-export-stop = Stop
 preview-export-stopped = The making was stopped. No file was written.
 # Under the name of the file that was made: another file made with it.

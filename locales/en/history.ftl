@@ -1,4 +1,4 @@
-# The full history of a project, in English.
+# The full history of a document, in English.
 # See locales/README.md.
 
 history-title = History
@@ -9,10 +9,10 @@ history-reading = Reading the history…
 
 ## When it is not kept
 
-history-off = The history of this project is not kept.
+history-off = The history of this document is not kept.
 history-on-word = Every change is kept
 history-off-word = Not kept
-history-off-about = While it is kept, every change is kept, with who made it and when: the project can be looked at as it was at any moment, and brought back. It takes room, and in a shared project it shows the others what each wrote, and when.
+history-off-about = While it is kept, every change is kept, with who made it and when: the document can be looked at as it was at any moment, and brought back. It takes room, and in a shared document it shows the others what each wrote, and when.
 history-turn-on = Keep the history
 
 ## The moments
@@ -51,9 +51,9 @@ history-bring-back-element = Bring this element back as it was
 history-bring-back-map = Bring back everything in view as it was
 history-brought-back = Brought back as it was. Undo takes it back.
 history-bring-back-failed = It could not be brought back.
-history-open-copy = Open as a project of its own
+history-open-copy = Open as a document of its own
 history-copy-name = { $name }, as it was { $day }
-history-copy-failed = The project could not be made.
+history-copy-failed = The document could not be made.
 
 ## Archives
 
@@ -68,8 +68,8 @@ history-archive-close = Close
 history-keep = Keep the history
 history-room = The history takes { $size }.
 history-turn-off-title = Stop keeping the history?
-history-turn-off-message = What was kept is deleted. The project itself stays as it is.
-history-turn-off-shared = What was kept is deleted, here and on the computers of those the project is shared with. The project itself stays as it is.
+history-turn-off-message = What was kept is deleted. The document itself stays as it is.
+history-turn-off-shared = What was kept is deleted, here and on the computers of those the document is shared with. The document itself stays as it is.
 history-turn-off = Delete the history
 history-finely = Older history
 history-finely-about = Older changes are merged, so that they take less room and are read sooner; moments within them can then no longer be told apart. Named moments, and those reviews compare with, are kept.
@@ -90,7 +90,7 @@ history-archive = Archive…
 history-delete = Delete
 history-archive-title = Archive the history before { $when }?
 history-delete-title = Delete the history before { $when }?
-history-cut-message = What is left begins with the project as it was then.
+history-cut-message = What is left begins with the document as it was then.
 history-cut-kept = { $count ->
     [one] A named or reviewed moment is before it, and can no longer be looked at here.
    *[other] { $count } named or reviewed moments are before it, and can no longer be looked at here.

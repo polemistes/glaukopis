@@ -11,11 +11,11 @@ keys-palette-hint = Everything that has a key, and some that have none. All the 
 ## Where the keys hold
 
 keys-place-everywhere = Everywhere
-keys-place-project = In a project
+keys-place-project = In a document
 keys-place-review = While changes are reviewed
 keys-place-tree = In the tree: the diagram, the text, the list at the left
 keys-place-diagram = In the diagram
-keys-place-list = In the list of projects at the left
+keys-place-list = In the list of documents at the left
 keys-place-text = In the text of a map
 keys-place-writing = Writing
 keys-place-library = In the library
@@ -24,7 +24,7 @@ keys-place-notebook = In Snippets
 
 ## What they do
 
-keys-projects = The projects
+keys-projects = The documents
 keys-library = The library
 keys-files = The files of the library
 keys-notebook = Snippets
@@ -35,15 +35,15 @@ keys-palette = What is to be done?
 keys-sheet = The keys
 keys-diagram-or-text = Diagram or text
 keys-surface = The surface
-keys-projects-pane = The list of projects at the left
+keys-projects-pane = The list of documents at the left
 keys-preview = Typesetting
 keys-document-settings = Document properties
 keys-what-document = Document type…
-keys-mark-document = Make this the document
+keys-mark-document = Typeset from here
 keys-side-look = Look
 keys-look-type = Change the font…
 keys-side-references = References
-keys-side-pictures = The images of the project
+keys-side-pictures = The images of the document
 keys-side-notes = The snippets
 keys-side-comments = Comments
 keys-side-chat = Chat
@@ -62,7 +62,7 @@ keys-review-next = The next change, leaving this one for later
 keys-review-previous = The change before
 keys-review-accept = Accept the change
 keys-review-reject = Reject the change
-keys-tree-new = A new element after this one; in a text, the paragraph or the selection made an element; in the list, a new project
+keys-tree-new = A new element after this one; in a text, the paragraph or the selection made an element; in the list, a new document
 keys-tree-new-under = A new element under this one, the first; in a text, the paragraph or the selection made an element; in the list, a new folder
 keys-tree-fold = Fold or unfold the element; in a text, with the cursor in a name
 keys-tree-fold-all = Unfold all sub-elements of the element in view, or fold all sub-elements at the first level
@@ -70,7 +70,7 @@ keys-tree-shift = Move the element up or down, among those beside it
 keys-tree-depth = Move the element deeper, or less deep: in the diagram as the arrow points, in the text Right is deeper
 keys-tree-enter = Enter: the element selected becomes the one in view
 keys-tree-up = Up to the element over the one in view
-keys-tree-open = Open: the text of the element; in the list, the project in its text
+keys-tree-open = Open: the text of the element; in the list, the document in its text
 keys-tree-rename = Rename; in a text, go to the name
 keys-tree-delete = Delete
 keys-tree-go = Go from one to the next
@@ -136,8 +136,8 @@ keys-notebook-farther = Farther
 keys-notebook-go = Go from one card to the next
 keys-notebook-open = Open the snippet chosen
 keys-notebook-note-window-send = In the window of a snippet: to Snippets
-keys-list-undo = Undo what was done to folders and projects
-keys-list-redo = Redo what was done to folders and projects
+keys-list-undo = Undo what was done to folders and documents
+keys-list-redo = Redo what was done to folders and documents
 
 ## The sides (stage 4 of the list, the path and the window as it was left)
 keys-close-side = Close the tab, or the view

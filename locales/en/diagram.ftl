@@ -32,7 +32,7 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = Paste here
 diagram-nothing-copied = Nothing is copied yet
-diagram-pasted-elsewhere = What was copied is of another project, and cannot be pasted here
+diagram-pasted-elsewhere = What was copied is of another document, and cannot be pasted here
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 

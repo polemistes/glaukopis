@@ -7,15 +7,15 @@ look-between = Between the pages and the look of the document
 look-whole = What makes the look
 
 look-scope = These changes hold for
-# The whole document, by the name of its element.
-look-scope-document = The whole document: { $name }
-# Only one element under the document, by its name.
+# All that is typeset, by the name of the element the typesetting starts at.
+look-scope-document = All that is typeset: { $name }
+# Only one element under it, by its name.
 look-scope-only = Only { $name }
-look-pointed-whole = In the whole document
+look-pointed-whole = In all that is typeset
 look-pointed-only = In “{ $name }” and what is under it
 
 # Under a setting the document sets otherwise than its type.
-look-changed-here = Changed in this document
+look-changed-here = Changed here
 # A change made on an element over this one, as a book over its chapters.
 look-changed-in = Changed in “{ $name }”
 # Takes a change away.
@@ -66,8 +66,8 @@ look-style = Reference style
 look-style-change = Change this reference style…
 
 # The groups of the fonts to choose from.
-look-fonts-document = In this document
-look-fonts-project = Elsewhere in this project
+look-fonts-document = In what is typeset
+look-fonts-project = Elsewhere in this document
 look-fonts-all = All fonts
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
@@ -96,8 +96,8 @@ look-kind-key-taken = { $keys }, now { $kind }
 
 # How many changes the document has over its type, at the top of Look.
 look-changes-here = { $count ->
-    [one] { $count } change in this document
-   *[other] { $count } changes in this document
+    [one] { $count } change here
+   *[other] { $count } changes here
   }
 # Puts what the document sets otherwise into its type, a type of the writer's own, by its name.
 look-save-to = Save to “{ $name }”
@@ -112,7 +112,7 @@ look-section-document-type = Document type
 # Takes what another document type comes to into the document, as its own changes.
 look-as-in = Look as in…
 # Over the list of what the document sets otherwise than its type.
-look-changed-list = Changed in this document
+look-changed-list = Changed here
 
 # What a document type of the writer's own is beside its look and its parts, under Document type in Look.
 look-type-field-name = Name

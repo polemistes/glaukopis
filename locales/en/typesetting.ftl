@@ -4,6 +4,6 @@
 typesetting-window-take-out = In a window of its own
 # The × of the pane in its own window, which closes that window and puts the pane back.
 typesetting-window-put-back = Put back into the window
-# The title of the window: the name of the project.
+# The title of the window: the name of the document.
 typesetting-window-title = Typesetting · { $name }
 typesetting-window-failed = The typesetting pane could not be put in a window of its own

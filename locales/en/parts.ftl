@@ -47,6 +47,6 @@ parts-doubled = Not printed: another element of this kind comes first among its 
 ## Where a kind puts an element in the document, where not where it stands.
 
 parts-placed-cover = Printed on the cover only
-parts-placed-none = Not printed in the document
+parts-placed-none = Not printed
 parts-placed-cover-short = on the cover only
 parts-placed-none-short = not printed

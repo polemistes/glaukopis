@@ -16,7 +16,7 @@ surface-new-here = New element here
 # In the head of the pile of what is not placed: places all of it on the surface.
 surface-spread-out = Spread out
 surface-make-stack = Stack
-# The pile of what has no place on the surface of a project.
+# The pile of what has no place on the surface of a document.
 surface-not-placed = Not placed
 # In the menu of what is a line of a stack: it is loose where the stack is, and lies where it lay.
 surface-take-out = Take out of the stack

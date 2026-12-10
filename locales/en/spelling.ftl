@@ -5,7 +5,7 @@
 spelling-looking = Looking for what it may be…
 spelling-no-suggestions = Nothing like it in the dictionary
 spelling-add-word = Add to my words
-spelling-ignore = Ignore in this project
+spelling-ignore = Ignore in this document
 spelling-add-failed = The word could not be added
 spelling-suggest-failed = What it may be could not be looked up
 

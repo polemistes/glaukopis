@@ -55,8 +55,8 @@ review-element-moved = Element moved
 review-element-heading = Printed as a heading
 review-element-no-heading = No longer printed as a heading
 review-element-printed-usual = Name printed as the document says
-review-element-excluded = Left out of the document
-review-element-included = Put back into the document
+review-element-excluded = No longer printed
+review-element-included = Printed again
 review-element-other = Element changed
 # Where a change is: the name of the element.
 review-in = In “{ $element }”
@@ -91,7 +91,7 @@ review-use-version = Use this version
 
 ## Without the history.
 
-review-no-history = The history of this project is not kept
-review-no-history-text = Changes are reviewed from the history of the project, which tells who changed what, and when. It is kept from the moment it is turned on.
+review-no-history = The history of this document is not kept
+review-no-history-text = Changes are reviewed from the history of the document, which tells who changed what, and when. It is kept from the moment it is turned on.
 review-turn-on = Keep the history
-review-turn-on-elsewhere = It is turned on with the history of the project.
+review-turn-on-elsewhere = It is turned on with the history of the document.

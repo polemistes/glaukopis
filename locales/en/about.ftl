@@ -59,7 +59,7 @@ about-language = Language of the text
 
 about-checklist-clear = Nothing to remark on.
 about-requirement-words = Words of text
-about-requirement-anonymous = For review: the contributors are left out of the document.
+about-requirement-anonymous = For review: the contributors are not printed.
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
 

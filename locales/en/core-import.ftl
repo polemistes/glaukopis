@@ -91,32 +91,32 @@ core-import-table-rows = The table has { $rows } rows. A table in a text can hav
 core-import-table-columns = The table has { $columns } columns. A table in a text can have { $most } at most: it is not a spreadsheet.
 core-import-table-more-than = more than { $count }
 
-## Documents brought in, to become maps.
+## Files brought in, to become maps.
 
 core-import-document-stopped = The reading was stopped.
 core-import-pdfs-stopped = Finding out what the files are was stopped. Nothing was added.
-core-import-document-kind = “{ $file }” is not of a kind that can be brought in as a document. Those that can are Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst and plain text.
-core-import-document-too-large = “{ $file }” is larger than 50 MB, which is more than can be brought in as a document.
+core-import-document-kind = “{ $file }” is not of a kind that can be brought in. Those that can are Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst and plain text.
+core-import-document-too-large = “{ $file }” is larger than 50 MB, which is more than can be brought in.
 core-import-document-too-deep = “{ $file }” is nested too deep to be brought in: its parts lie within one another deeper than can be read, some hundreds of levels. A page saved from a web site may be saved again as plain HTML, or its text copied into a new document.
 # The kind is the kind of file: Word (DOCX), plain text.
 core-import-document-unreadable = “{ $file }” could not be read as { $kind }. It may be damaged, or of another kind than its name says. Pandoc, which reads it, said: { $message }
 core-import-document-pandoc-unreadable = what Pandoc made of “{ $file }” could not be read: { $error }
-# The title of a map made of a document that has none, nor a name of its file.
+# The title of a map made of a file that has none, nor a name.
 core-import-document-untitled = Untitled
 core-import-document-plain-text = plain text
 core-import-document-notebook = Jupyter notebook
 
-## What the one who brings a document in should know of it.
+## What the one who brings a file in should know of it.
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] { $count } citation was found that is not yet tied to a reference of your library, made by a program that keeps references. It stands as the text it was written as, and can be gone through when the document has been brought in, and later.
-       *[none] { $count } citation was found that is not yet tied to a reference of your library. It stands as the text it was written as, and can be gone through when the document has been brought in, and later.
+        [all] { $count } citation was found that is not yet tied to a reference of your library, made by a program that keeps references. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
+       *[none] { $count } citation was found that is not yet tied to a reference of your library. It stands as the text it was written as, and can be gone through when the file has been brought in, and later.
     }
    *[other] { $made ->
-        [all] { $count } citations were found that are not yet tied to references of your library, all made by a program that keeps references. They stand as the text they were written as, and can be gone through when the document has been brought in, and later.
-        [some] { $count } citations were found that are not yet tied to references of your library, { $some } of them made by a program that keeps references. They stand as the text they were written as, and can be gone through when the document has been brought in, and later.
-       *[none] { $count } citations were found that are not yet tied to references of your library. They stand as the text they were written as, and can be gone through when the document has been brought in, and later.
+        [all] { $count } citations were found that are not yet tied to references of your library, all made by a program that keeps references. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
+        [some] { $count } citations were found that are not yet tied to references of your library, { $some } of them made by a program that keeps references. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
+       *[none] { $count } citations were found that are not yet tied to references of your library. They stand as the text they were written as, and can be gone through when the file has been brought in, and later.
     }
 }
 core-import-document-endnote = { $count ->
@@ -124,18 +124,18 @@ core-import-document-endnote = { $count ->
    *[other] { $count } citations made by EndNote are brought in as the text they show, and are not among the loose citations: what EndNote says of the works could not be read.
 }
 core-import-document-bookmarks = { $count ->
-    [one] The document keeps { $count } citation in a bookmark, and what it cites could not be read: it is text as it stands. Zotero keeps them otherwise where its document preferences say so.
-   *[other] The document keeps { $count } citations in bookmarks, and what they cite could not be read: they are text as they stand. Zotero keeps them otherwise where its document preferences say so.
+    [one] The file keeps { $count } citation in a bookmark, and what it cites could not be read: it is text as it stands. Zotero keeps them otherwise where its document preferences say so.
+   *[other] The file keeps { $count } citations in bookmarks, and what they cite could not be read: they are text as they stand. Zotero keeps them otherwise where its document preferences say so.
 }
-core-import-document-bibliography = The document has a list of what it cites, under “{ $heading }”. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
-core-import-document-bibliography-made = The document has a list of what it cites, made by the program that keeps its references. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
-core-import-document-tracked = The document has changes that are tracked. The text is brought in as it stands when all of them are accepted.
-core-import-document-comments = The document has comments in the margin, which are left out.
+core-import-document-bibliography = The file has a list of what it cites, under “{ $heading }”. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
+core-import-document-bibliography-made = The file has a list of what it cites, made by the program that keeps its references. It is brought in as text, like the rest. Glaukopis makes a bibliography of its own from what is cited.
+core-import-document-tracked = The file has changes that are tracked. The text is brought in as it stands when all of them are accepted.
+core-import-document-comments = The file has comments in the margin, which are left out.
 core-import-document-heading-notes = { $count ->
     [one] A note on a heading stands at the beginning of the text under it: a heading cannot have a note.
    *[other] { $count } notes on headings stand at the beginning of the text under it: a heading cannot have a note.
 }
-# What a caption began with is shown as the document has it: “Figure 1:”.
+# What a caption began with is shown as the file has it: “Figure 1:”.
 core-import-document-labels = { $count ->
     [one] { $count } caption began with a word and a number, such as “{ $first }”. It is left out: Glaukopis numbers figures and tables itself. Where the text names one of them by its number, that is text as it was written, and does not follow the numbers as they are printed.
    *[other] { $count } captions began with a word and a number, such as “{ $first }”. They are left out: Glaukopis numbers figures and tables itself. Where the text names one of them by its number, that is text as it was written, and does not follow the numbers as they are printed.
@@ -162,15 +162,15 @@ core-import-document-rules = { $count ->
    *[other] { $count } lines across the page are left out.
 }
 core-import-document-raw = { $count ->
-    [one] { $count } piece written in HTML or TeX for the one kind of document only is left out.
-   *[other] { $count } pieces written in HTML or TeX for the one kind of document only are left out.
+    [one] { $count } piece written in HTML or TeX for the one kind of file only is left out.
+   *[other] { $count } pieces written in HTML or TeX for the one kind of file only are left out.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] { $count } image that the file holds is not in the text that was read, and is left out. It may stand in the head or the foot of the pages, or in a drawing.
    *[other] { $count } images that the file holds are not in the text that was read, and are left out. They may stand in the head or the foot of the pages, or in a drawing.
 }
 
-## A picture of a document that is left out, and why.
+## A picture of a file brought in that is left out, and why.
 
 core-import-document-picture-left-out = The image “{ $name }” is left out: { $why }.
 core-import-document-picture-kind = it is of a kind that is not read ({ $kind })
@@ -179,22 +179,22 @@ core-import-document-picture-unreadable = it could not be read
 core-import-document-picture-network = it is on the network, and nothing is fetched from there
 core-import-document-picture-not-taken-out = it could not be taken out of the file
 core-import-document-picture-outside = it is not in the file, but elsewhere on this computer, and is not taken from there
-core-import-document-picture-outside-folder = it is outside the document’s folder, and a document brought in takes only the files in its own folder and below
-core-import-document-picture-not-found = the file was not found where the document says it is
+core-import-document-picture-outside-folder = it is outside the folder of the file brought in, which takes only the files in its own folder and below
+core-import-document-picture-not-found = it was not found where the file brought in says it is
 core-import-document-picture-too-large = it is larger than 50 MB
 core-import-document-picture-file-unreadable = the file could not be read
 
-## What a document takes in from other files (LaTeX's \input, the includes
+## What a file brought in takes in from other files (LaTeX's \input, the includes
 ## of reStructuredText, Org, AsciiDoc and Typst), and what was left out.
-## $name is the file as the document names it.
+## $name is the file as the file brought in names it.
 
-core-import-document-include-outside = The file “{ $name }”, which the document takes in, is outside the document’s folder and was left out: a document brought in reads only the files in its own folder and below.
-core-import-document-include-not-found = The file “{ $name }”, which the document takes in, was not found in the document’s folder and was left out.
-core-import-document-include-network = “{ $name }”, which the document takes in, is on the network, and nothing is fetched from there: it was left out.
-core-import-document-include-unreadable = The file “{ $name }”, which the document takes in, could not be read as text (UTF-8) and was left out.
+core-import-document-include-outside = The file “{ $name }”, which is taken in, is outside the folder of the file brought in and was left out: a file brought in reads only the files in its own folder and below.
+core-import-document-include-not-found = The file “{ $name }”, which is taken in, was not found in the folder of the file brought in and was left out.
+core-import-document-include-network = “{ $name }”, which is taken in, is on the network, and nothing is fetched from there: it was left out.
+core-import-document-include-unreadable = The file “{ $name }”, which is taken in, could not be read as text (UTF-8) and was left out.
 core-import-document-include-circle = The file “{ $name }” takes itself in, through the files it takes in; it was read once.
-core-import-document-include-too-deep = The file “{ $name }” was left out: the files the document takes in take in others more than { $count } deep.
-core-import-document-include-too-large = The file “{ $name }” was left out: with the files the document takes in, it would be larger than 50 MB.
+core-import-document-include-too-deep = The file “{ $name }” was left out: the files taken in take in others more than { $count } deep.
+core-import-document-include-too-large = The file “{ $name }” was left out: with the files taken in, it would be larger than 50 MB.
 # A Typst module imported as a whole (#import "file.typ" or #import "file.typ" as name).
 core-import-document-include-module = The Typst file “{ $name }” is imported as a whole, under a name of its own, which is not read here; it was left out. What is imported from it by name is read.
 

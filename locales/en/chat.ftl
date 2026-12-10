@@ -1,19 +1,19 @@
-# The chat of a shared project (record 0092): a tab of the document pane.
+# The chat of a shared document (record 0092): a tab of the document pane.
 
 chat-title = Chat
 chat-between = Between the map and the chat
 chat-none = No messages yet
-chat-none-detail = What is written here is seen by everyone who shares the project, and kept with it. It is never part of the text.
+chat-none-detail = What is written here is seen by everyone who shares the document, and kept with it. It is never part of the text.
 chat-write = Write a message
 chat-send = Send
 chat-someone = Someone
-# Under the messages, where the project is not shared now: nothing can be written.
-chat-not-shared = The project is not shared now.
+# Under the messages, where the document is not shared now: nothing can be written.
+chat-not-shared = The document is not shared now.
 chat-message-menu = Message
 chat-deleted = The message was deleted
 chat-delete-all = Delete the conversation
 chat-delete-all-title = Delete the conversation?
-chat-delete-all-message = Every message of this project’s chat is deleted. This cannot be undone.
+chat-delete-all-message = Every message of this document’s chat is deleted. This cannot be undone.
 # A message of another that arrived: their name and its first words.
 chat-said = { $name }: { $words }
 chat-arrived = { $count ->

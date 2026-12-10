@@ -1,6 +1,6 @@
 # The frame of the application: the places in the row at the top of the window.
 
-shell-projects = Projects
+shell-projects = Documents
 shell-library = Library
 shell-notebook = Snippets
 shell-settings = Settings

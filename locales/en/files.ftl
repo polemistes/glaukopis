@@ -25,7 +25,7 @@ files-selected = { $count ->
 files-kind = File type
 files-kind-pdf = PDF
 files-kind-picture = Image
-files-kind-document = Document
+files-kind-document = Text file
 files-kind-other = Other file
 
 ## Taking in.
@@ -77,7 +77,7 @@ files-filter-kind = Type
 files-filter-all = All types
 files-filter-pdf = PDFs
 files-filter-picture = Images
-files-filter-document = Documents
+files-filter-document = Text files
 files-filter-other = Other files
 files-filter-unassigned = Unassigned only
 files-filter-search-all = Search in all folders
@@ -411,7 +411,7 @@ files-export-all = Export all files…
 
 ## A file shown in a side of the window (2026-10-26).
 
-files-show = Add to a project's tabs…
+files-show = Add to a document's tabs…
 files-open-elsewhere = Open in another program
 
 ## The pane of a file in order (record 0161).
@@ -453,7 +453,7 @@ files-sort-kind = By type
 # Where a file is used, where it belongs to no reference: as a figure.
 files-column-used = Used in
 files-used-figure = A figure in { $project }
-files-used-figures = A figure in { $count } projects
+files-used-figures = A figure in { $count } documents
 files-used-nowhere = Not used yet
 files-pixels-label = Resolution
 files-pixels = { $width } × { $height }
@@ -462,17 +462,17 @@ files-alt = Description
 files-preview-none = No preview for this type of file
 # Before the name of the file a copy was made from, to be a figure, by editing or to be smaller; the name is a link.
 files-made-from = Made from
-# Said when a file that is a figure in projects is to be removed.
+# Said when a file that is a figure in documents is to be removed.
 files-remove-used = { $count ->
-    [one] It is a figure in a project, which will show nothing in its place.
-   *[other] It is a figure in { $count } projects, which will show nothing in its place.
+    [one] It is a figure in a document, which will show nothing in its place.
+   *[other] It is a figure in { $count } documents, which will show nothing in its place.
 }
 
 # A simple image editor (docs/plans/a-simple-image-editor.md): the copies made from a file, as links.
 files-copies = Copies made from it
 
-# Files by their references, named on request, and a menu of projects for the tabs.
-files-tabs-no-project = No project to add to
+# Files by their references, named on request, and a menu of documents for the tabs.
+files-tabs-no-project = No document to add to
 files-added-to-tabs = Added to the tabs of { $project }
 files-already-in-tabs = Already in the tabs of { $project }
 files-show-tabs = Show

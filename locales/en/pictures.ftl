@@ -1,4 +1,4 @@
-## The tools of pictures on the elements of a project (record 0147). Snippets says the same of its snippets in notebook.ftl.
+## The tools of pictures on the elements of a document (record 0147). Snippets says the same of its snippets in notebook.ftl.
 
 # Make text of it: the elements made of the words read in pictures.
 pictures-made-text = { $count ->

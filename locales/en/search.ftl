@@ -41,33 +41,33 @@ search-labels-outside = What stands outside the texts as well
 
 ## The search through everything
 
-search-everything-field = Search the projects
-search-last-project = The last project
-search-all-projects = All projects
+search-everything-field = Search the documents
+search-last-project = The last document
+search-all-projects = All documents
 search-reading = Reading { $name }…
-search-no-projects = There are no projects to search.
+search-no-projects = There are no documents to search.
 search-more = { $count ->
     [one] and one more
    *[other] and { $count } more
 }
 search-in-project = { $count ->
-    [one] One in this project
-   *[other] { $count } in this project
+    [one] One in this document
+   *[other] { $count } in this document
 }
 search-everything-found = { $count ->
     [one] One found
    *[other] { $count } found
 } { $projects ->
-    [one] in one project
-   *[other] in { $projects } projects
+    [one] in one document
+   *[other] in { $projects } documents
 }
 search-everything-found-notebook = { $count ->
     [one] One found
    *[other] { $count } found
 } { $projects ->
     [0] in Snippets
-    [one] in one project and Snippets
-   *[other] in { $projects } projects and Snippets
+    [one] in one document and Snippets
+   *[other] in { $projects } documents and Snippets
 }
 search-where-details = The details of the document
 # An association that has a name, with the elements at its ends and the sign of its arrow between: "Part 1 → Part 2", "Part 1 – Part 2" where it has none.
