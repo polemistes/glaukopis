@@ -1,9 +1,9 @@
 // Where a document's changes hold (ADR 0059). In the Odyssey, with the
 // text at Book one, Look offers to set the changes on Book one alone; the
 // type set larger there is larger in Book one's stretch of the preview and
-// not before or after it; the footer turned off for Book one begins it on a
-// page of its own; the pages may be counted anew there; and the chip on a
-// line of Book two opens Look with Book two chosen.
+// not before or after it; with the pages numbered, the footer turned off for
+// Book one begins it on a page of its own; the pages may be counted anew
+// there; and the chip on a line of Book two opens Look with Book two chosen.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -117,11 +117,23 @@ try {
     'and all that is typeset has none',
     (await app.exec(`return Number(document.querySelector('.side .look .state-line')?.dataset.changes ?? -1)`)) === 0,
   );
+  // --- No footer for Book one: it begins a page of its own ---
+  // A plain page has no number (record 0181): the pages of all that is typeset are numbered first,
+  // in the middle of the footer, so that Book one has a footer to be without.
+  await app.lookSection('Page');
+  await app.lookWrite('Pages are numbered', true);
+  await app.waitFor('.side .look [data-place="footer.center"] [data-item="page-number"]', 5000);
+  check(
+    'the pages of all that is typeset are numbered, in the footer',
+    await typstHas(/footer: context[\s\S]*= Book one[\s\S]*= Book two/),
+  );
   await chooseScope(one);
   await sleep(300);
-
-  // --- No footer for Book one: it begins a page of its own ---
   await app.lookSection('Page');
+  check(
+    'Book one has the footer of all that is typeset, until it is changed there',
+    await app.exec(`return document.querySelector('.side .look h4[data-at="footer"] + label.row input[type="checkbox"]')?.checked === true`),
+  );
   check('the pages of Book one may be counted anew', await app.exists(`.side .look .part[data-part="page"] input[type="checkbox"]`) &&
     (await app.exec(`return Array.from(document.querySelectorAll('.side .look .row .what')).some((w) => w.firstChild.textContent.trim() === 'Begins counting the pages anew here')`)));
   await app.click('.side .look h4[data-at="footer"] + label.row input[type="checkbox"]');
