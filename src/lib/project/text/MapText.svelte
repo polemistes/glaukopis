@@ -95,7 +95,10 @@
 
   interface Props {
     project: Project;
-    /** The element in view: the title of the text, whose branch is the text. */
+    /**
+     * The element in view, whose branch is the text: its name is the title
+     * and is not drawn, its text begins the view (record 0181).
+     */
     at: string;
     /**
      * The element whose document the numbers and the words that point are
@@ -106,8 +109,8 @@
     onkeep: (id: string) => void;
     /** Enters an element: it becomes the one in view. */
     onenter: (id: string) => void;
-    /** Goes up, to the element over the one in view, where there is one to go up to. */
-    onleave?: () => void;
+    /** Makes the name of the element in view editable where it stands, in the path over the side (record 0181). */
+    onrename?: () => void;
     /** Whether the pane of the text has the focus: only there is the cursor put in an empty text when it is shown. */
     focused?: boolean;
     /** An element to bring into view when the map appears. */
@@ -141,7 +144,7 @@
     documentAt,
     onkeep,
     onenter,
-    onleave,
+    onrename,
     focused = true,
     reveal = null,
     folding,
@@ -399,6 +402,12 @@
 
   async function go(id: string | undefined | null, part: Part, at: FocusAt) {
     if (!id) return;
+    // The element in view has no name drawn: the cursor goes to its text, and
+    // where it is a clone, which has none of its own, nowhere.
+    if (id === tree.root) {
+      if (project.node(id)?.include) return;
+      part = 'body';
+    }
     // A clone has no text of its own: the cursor goes to its name.
     if (part === 'body' && project.node(id)?.include) part = 'title';
     // What is folded away is shown before the cursor goes there.
@@ -667,11 +676,13 @@
         else return false;
         return true;
       case 'up-out':
+        if (part === 'body' && id === tree.root) return false;
         if (part === 'body') go(id, 'title', 'end');
         else if (rows[i - 1]) go(rows[i - 1].id, endOf(rows[i - 1].id), 'end');
         else return false;
         return true;
       case 'backspace-at-start': {
+        if (part === 'body' && id === tree.root) return false;
         if (part === 'body') {
           go(id, 'title', 'end');
           return true;
@@ -700,14 +711,16 @@
       }
       case 'delete-at-end':
         return false;
-      // In a name, Tab folds what is under the element, or unfolds it, and
-      // Shift+Tab all under the element in view; in a text, Tab that nothing
-      // else takes does nothing: the cursor stays in the text.
+      // In a name, Tab folds what is under the element, or unfolds it; in a
+      // text, Tab that nothing else takes does nothing: the cursor stays in
+      // the text. Shift+Tab that nothing else takes folds or unfolds all
+      // under the element in view, from a name or a text: the element in
+      // view has no name to do it from (record 0181).
       case 'tab':
         if (part === 'title') fold(id);
         return true;
       case 'shift-tab':
-        if (part === 'title') foldEverything();
+        foldEverything();
         return true;
       case 'escape':
         if (editorUi.picking || editorUi.citation) return false;
@@ -752,11 +765,13 @@
       return;
     }
 
-    // F2 goes to the name of the element the cursor is in, the name selected.
+    // F2 goes to the name of the element the cursor is in, the name selected;
+    // in the text of the element in view, to its name in the path.
     if (event.key === 'F2' && !mod && !event.altKey && !event.shiftKey) {
       event.preventDefault();
       event.stopPropagation();
-      void go(id, 'title', 'all');
+      if (id === tree.root) onrename?.();
+      else void go(id, 'title', 'all');
       return;
     }
 
@@ -939,6 +954,8 @@
 
   // What was found by the search through everything is gone to when the map is shown.
   onMount(() => {
+    // The element in view is never folded here: it has no name to unfold it from.
+    if (folding.has(tree.root)) folding.open(tree.root);
     const jump = takeJump(at);
     if (jump) void tick().then(() => jumpTo(jump));
     else {
@@ -967,7 +984,7 @@
   function beginEmpty() {
     const root = tree.root;
     const node = project.node(root);
-    if (!focused || !node?.empty || node.include || folding.has(root)) return;
+    if (!focused || !node?.empty || node.include) return;
     if (reveal && reveal !== root) return;
     void go(root, 'body', 'start');
   }
@@ -990,8 +1007,10 @@
     const id = before.dataset.section;
     if (!id) return;
     event.preventDefault();
-    // An empty text is opened by the press, under the name it belongs to.
-    if (before.getBoundingClientRect().top > event.clientY) void go(id, 'title', 'start');
+    // An empty text is opened by the press, under the name it belongs to;
+    // over the text of the element in view, which has no name, at its start.
+    if (before.getBoundingClientRect().top > event.clientY)
+      void go(id, id === tree.root ? 'body' : 'title', 'start');
     else void go(id, folding.hides(tree, id) ? 'title' : 'body', 'end');
   }
 
@@ -1055,7 +1074,7 @@
   // ---- the menu of an element ----
 
   const actions: ElementActions = {
-    rename: (id) => go(id, 'title', 'all'),
+    rename: (id) => (id === tree.root ? onrename?.() : go(id, 'title', 'all')),
     edit: (id) => go(id, 'body', 'end'),
     select: (ids) => ids[0] && go(ids[0], 'title', 'start'),
     add: (id, where) => (where === 'under' ? addUnder(id) : addAfter(id)),
@@ -1172,13 +1191,16 @@
     if (extra.length) extra.push({ kind: 'separator' });
     const folds: MenuItem[] = [];
     if (folding.can(tree, id)) {
-      const folded = folding.hides(tree, id);
-      folds.push({
-        label: folded ? t('text-unfold') : t('text-fold-this'),
-        icon: folded ? UnfoldVertical : FoldVertical,
-        shortcut: keysFor('tree-fold'),
-        action: () => fold(id),
-      });
+      // The element in view is never folded: there is no name to show of it.
+      if (id !== tree.root) {
+        const folded = folding.hides(tree, id);
+        folds.push({
+          label: folded ? t('text-unfold') : t('text-fold-this'),
+          icon: folded ? UnfoldVertical : FoldVertical,
+          shortcut: keysFor('tree-fold'),
+          action: () => fold(id),
+        });
+      }
       if (folding.anyFolded(tree, id))
         folds.push({
           label: t('text-unfold-all-under'),
@@ -1194,6 +1216,11 @@
       folds.push({ kind: 'separator' });
     }
     return [...extra, ...folds, ...base];
+  }
+
+  /** The menu of the element in view, which has no name in the text to open it from: for the path over the side. */
+  export function menuInView(anchor: HTMLElement | null): MenuItem[] {
+    return menuFor(tree.root, anchor);
   }
 
   function onmenu(id: string, event: MouseEvent, anchor: HTMLElement) {
@@ -1593,7 +1620,6 @@
               onpick={pick}
               {onkeep}
               {onenter}
-              onleave={row.id === tree.root ? onleave : undefined}
               onready={(id, e) => {
                 if (e) editors.set(id, e);
                 else editors.delete(id);

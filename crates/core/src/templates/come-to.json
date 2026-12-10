@@ -2739,7 +2739,9 @@
       "size": 11.5
     },
     "footer": {
-      "firstPage": false
+      "center": [],
+      "firstPage": false,
+      "shown": false
     },
     "header": {
       "firstPage": false

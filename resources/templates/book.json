@@ -10,6 +10,16 @@
     "notes": "Publishers ask for structure, not appearance (docs/research/formats-publishers.md); the order here is the customary one, and a part the book has not is simply not printed. The publishers' own templates are based on this one."
   },
   "basedOn": "plain",
+  "look": {
+    "footer": {
+      "center": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    }
+  },
   "contents": [
     {
       "part": "half-title"

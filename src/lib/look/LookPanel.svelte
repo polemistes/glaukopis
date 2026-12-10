@@ -1187,7 +1187,6 @@
   // over these rows; then what the title page shows; then how it is set.
   const titleRows: Row<F>[] = $derived([
     { subheading: t('format-title-include'), at: 'title-shown' },
-    toggle(t('format-title-printed'), 'title.printed'),
     toggle(t('format-title-anonymize'), 'title.anonymous'),
     toggle(t('format-title-authors'), 'title.showAuthors', { when: named }),
     toggle(t('format-title-affiliations'), 'title.showAffiliations', { when: named }),

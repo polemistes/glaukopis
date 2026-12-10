@@ -239,8 +239,8 @@
           <ArrowRight size={13} />
         </button>
       {/each}
-      <!-- The title page is made by the core where the type places it, element or none: its rows are there either way. -->
-      {#if look && (elements.length || kind.id === 'title-page')}
+      <!-- How a part looks, where an element of its kind stands: the title page as the others (record 0181). -->
+      {#if look && elements.length}
         <details class="look" data-part-look={kind.id}>
           <summary>{t('look-parts-look')}</summary>
           {@render look(kind.id)}

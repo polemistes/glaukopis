@@ -726,20 +726,12 @@ enum Item<'a> {
 }
 
 /// The order of a document. That of the tree, where the document says it
-/// (`order_of_tree`), with the title page at its head where the type has
-/// one and no element of its kind stands (ADR 0154); else that of the
-/// template's contents.
+/// (`order_of_tree`), in which a title page stands where an element of its
+/// kind does and nowhere else, whatever the type suggests (record 0181);
+/// else that of the template's contents.
 fn order<'a>(template: &Template, doc: &'a Document) -> Vec<Item<'a>> {
     match &doc.order {
-        Some(placed) => {
-            let mut out = order_of_tree(doc, placed);
-            let typed = template.contents.contains(&ContentsItem::Part { part: GeneratedPart::TitlePage });
-            let placed = out.iter().any(|i| matches!(i, Item::Made(GeneratedPart::TitlePage, _)));
-            if typed && !placed {
-                out.insert(0, Item::Made(GeneratedPart::TitlePage, None));
-            }
-            out
-        }
+        Some(placed) => order_of_tree(doc, placed),
         None => order_of_template(template, doc),
     }
 }
@@ -1302,10 +1294,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Made(GeneratedPart::TitlePage, by) => {
-                    // The title can be turned off, by the look or by the element printed (ADR 0154).
-                    if !doc.title_printed.unwrap_or(f.title.printed) {
-                        break 'item;
-                    }
                     let subtitle = doc.subtitle.as_deref().map(str::trim).filter(|s| !s.is_empty());
                     let affiliations = if f.title.show_affiliations { affiliation_lines(&authors) } else { Vec::new() };
                     // An element of the kind Title page with an arrangement of its own, on a
@@ -3059,7 +3047,24 @@ mod tests {
         let mut document = sample();
         document.parts = vec![part("abstract", "Abstract", "p-abs", "What the wrath of Achilles is.")];
         document.keywords = vec!["Homer".into(), "wrath".into()];
-        Request::new(document, style, DocumentFormat { name: "Test".into(), ..Default::default() }, "test")
+        let mut r = Request::new(document, style, DocumentFormat { name: "Test".into(), ..Default::default() }, "test");
+        r.template = with_title_page();
+        r
+    }
+
+    /// The plain document as it was before it suggested no part (record
+    /// 0181): a title page, the text, the notes and the bibliography. The
+    /// documents of the tests are made elsewhere than of a tree, and are
+    /// printed in the order of the template they are given.
+    fn with_title_page() -> Template {
+        use GeneratedPart::{Bibliography, Body, Notes, TitlePage};
+        Template {
+            contents: [TitlePage, Body, Notes, Bibliography]
+                .into_iter()
+                .map(|part| ContentsItem::Part { part })
+                .collect(),
+            ..Template::plain()
+        }
     }
 
     /// The order of a document of the kind a journal asks for, with the
@@ -3107,9 +3112,8 @@ mod tests {
 
     /// A document of a tree is printed in the order of the tree: every part
     /// where its element stands, the text between them, and what the core
-    /// makes where an element of its kind stands and nowhere else; but the
-    /// title page the type has, which stands at the head where no element
-    /// places it (ADR 0154).
+    /// makes where an element of its kind stands and nowhere else, the title
+    /// page among it, whatever the type suggests (record 0181).
     #[test]
     fn the_order_of_a_tree_is_the_documents() {
         use crate::document::Placed;
@@ -3153,14 +3157,17 @@ mod tests {
             ]
         );
         // Text no item names is never lost: it stands at the end. Where no element
-        // places the title page the type has, it stands at the head.
+        // places it, there is no title page, though the type has one (record 0181).
         r.document.order = Some(vec![Placed::Part(0)]);
+        assert!(r.template.contents.contains(&ContentsItem::Part { part: GeneratedPart::TitlePage }));
         let all = order(&r.template, &r.document);
-        assert_eq!(all.len(), 3, "the title page, the dedication, then the text");
-        assert!(matches!(all[0], Item::Made(GeneratedPart::TitlePage, None)));
-        // A type without a title page has none.
-        r.template.contents.retain(|c| *c != ContentsItem::Part { part: GeneratedPart::TitlePage });
-        assert_eq!(order(&r.template, &r.document).len(), 2, "the dedication, then the text");
+        assert_eq!(all.len(), 2, "the dedication, then the text");
+        assert!(matches!(all[0], Item::Part(p) if p.kind == "dedication"));
+        assert!(matches!(all[1], Item::Body(_)));
+        // Nor where nothing is placed at all: the text alone.
+        r.document.order = Some(Vec::new());
+        let all = order(&r.template, &r.document);
+        assert!(matches!(all[..], [Item::Body(_)]));
     }
 
     #[test]
@@ -3193,10 +3200,10 @@ mod tests {
                 "Bibliography"
             ]
         );
-        // The plain template lists no kind: the front matter before the
-        // body, the back matter after what is listed.
+        // A template that lists no kind: the front matter before the body,
+        // the back matter after what is listed.
         assert_eq!(
-            names(&Template::plain()),
+            names(&with_title_page()),
             [
                 "TitlePage",
                 "dedication:p-ded",
@@ -3207,6 +3214,11 @@ mod tests {
                 "appendix:p-app",
                 "acknowledgements:p-ack"
             ]
+        );
+        // The plain document lists the text and the notes, and suggests no part.
+        assert_eq!(
+            names(&Template::plain()),
+            ["dedication:p-ded", "abstract:p-abs", "Body", "Notes", "appendix:p-app", "acknowledgements:p-ack"]
         );
         // A template that lists no body has it after what it lists; a part listed twice is printed once.
         let odd = Template {
@@ -3377,7 +3389,7 @@ mod tests {
         let mut r = with_parts();
         // The plain template lists no kind: the dedication goes before the
         // body, the appendix and the acknowledgements after the bibliography.
-        r.template = Template::plain();
+        r.template = with_title_page();
         let typ = out.join("unlisted.typ");
         export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
         let t = fs::read_to_string(&typ).unwrap();
@@ -3717,7 +3729,7 @@ mod tests {
     }
 
     #[test]
-    fn the_title_page_is_turned_off_or_set_in_the_frames_of_its_element() {
+    fn the_title_page_stands_where_its_element_does_and_is_set_in_its_frames() {
         use crate::document::{ElementLook, Placed};
         use crate::formats::arrangement::Arrangement;
         let Some(s) = setup() else { return };
@@ -3756,15 +3768,20 @@ mod tests {
         assert!(document[..table].contains("w:val=\"Title\""), "{document}");
         assert!(document[table..].contains("w:val=\"Author\""), "{document}");
 
-        // Turned off by the look, and by the element printed, which wins.
-        for (look, element, shown) in [(false, None, false), (false, Some(true), true), (true, Some(false), false)] {
-            let mut r = request("chicago-author-date");
-            r.format.title.printed = look;
-            r.document.title_printed = element;
-            r.key = format!("title-{look}-{element:?}");
-            let p = preview(&s.ctx(), &r).unwrap();
-            assert_eq!(page_words(&p)[0].contains(&title), shown, "{look} {element:?}: {:?}", page_words(&p));
-        }
+        // In a document of a tree the title page stands where its element does, and
+        // nowhere where none does, whatever the type suggests (record 0181).
+        let mut r = request("chicago-author-date");
+        r.template = article();
+        r.document.parts = vec![part("title-page", "Title page", "tp", "")];
+        r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0)]);
+        r.key = "title-after".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        let words = page_words(&p).join(" ");
+        assert!(at(&words, "Before the first section.") < at(&words, &title), "{words}");
+        r.document.order = Some(vec![Placed::Sections(0, n)]);
+        r.key = "title-none".into();
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert!(!page_words(&p).join(" ").contains(&title), "{:?}", page_words(&p));
     }
 
     #[test]
@@ -5356,7 +5373,7 @@ mod tests {
         assert!(meta.contains("<dc:creator>A. Scholar</dc:creator>"), "{meta}");
 
         // Anonymous, for review: the author neither on the page nor in the properties.
-        r.template = Template::plain();
+        r.template = with_title_page();
         r.format.title.anonymous = true;
         let docx = out.join("anonymous.docx");
         export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
@@ -5669,6 +5686,60 @@ mod tests {
         let text: String = names.iter().filter(|n| n.starts_with("EPUB/text/")).map(|n| unzip(&epub, n)).collect();
         assert!(!text.contains("gk-title"), "{text}");
         assert!(unzip(&epub, "EPUB/content.opf").contains("Wrath and the hero</dc:title>"));
+    }
+
+    /// A document of a tree with no element of the kind title page has no
+    /// title at its head in any kind of file, though its type has a title
+    /// page among its parts; and every kind of file still carries the title
+    /// as its own, where it has a place for it outside its pages (record 0181).
+    #[test]
+    fn a_document_without_a_title_page_carries_its_title_and_prints_none() {
+        use crate::document::Placed;
+        let Some(s) = setup() else { return };
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let mut r = with_parts();
+        r.document.parts.clear();
+        r.document.order = Some(vec![Placed::Sections(0, r.document.sections.len())]);
+        r.key = "untitled-tree".into();
+        let title = "Wrath and the hero";
+        let file = |target: Target, name: &str| {
+            let path = out.join(name);
+            export(&s.ctx(), &r, target, &path, &ExportOptions::default()).unwrap();
+            path
+        };
+        // The PDF by Typst: its properties, and nothing of the title on its pages.
+        let typ = fs::read_to_string(file(Target::Typst, "plain.typ")).unwrap();
+        assert!(typ.contains(&format!("#set document(title: \"{title}\"")), "{typ}");
+        let p = preview(&s.ctx(), &r).unwrap();
+        assert!(page_words(&p)[0].starts_with("Before the first section."), "{:?}", page_words(&p));
+        // LaTeX: the PDF's properties, and no title of the class's own.
+        let l = fs::read_to_string(file(Target::Latex, "plain.tex")).unwrap();
+        assert!(l.contains(&format!("pdftitle={{{title}}}")), "{l}");
+        assert!(!l.contains("\\maketitle"), "{l}");
+        // Word and Writer: in the file's properties, in no style of the title.
+        let docx = file(Target::Docx, "plain.docx");
+        assert!(!unzip(&docx, "word/document.xml").contains("w:val=\"Title\""));
+        assert!(unzip(&docx, "docProps/core.xml").contains(&format!("<dc:title>{title}</dc:title>")));
+        let odt = file(Target::Odt, "plain.odt");
+        assert!(!unzip(&odt, "content.xml").contains("text:style-name=\"Title\""));
+        assert!(unzip(&odt, "meta.xml").contains(&format!("<dc:title>{title}</dc:title>")));
+        // The web: in the page's head, with no title block of Pandoc's own.
+        let h = fs::read_to_string(file(Target::Html, "plain.html")).unwrap();
+        assert!(h.contains(&format!("<title>{title}</title>")), "{h}");
+        assert!(!h.contains("title-block-header") && !h.contains("class=\"gk-title\""), "{h}");
+        assert!(!h.contains("class=\"gk-front\""), "{h}");
+        // The e-book: in its package, and on no page of it.
+        let epub = file(Target::Epub, "plain.epub");
+        let archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
+        let names: Vec<String> = archive.file_names().map(str::to_owned).collect();
+        let text: String = names.iter().filter(|n| n.starts_with("EPUB/text/")).map(|n| unzip(&epub, n)).collect();
+        assert!(!text.contains("class=\"gk-title\"") && !text.contains("title-block"), "{text}");
+        assert!(unzip(&epub, "EPUB/content.opf").contains(&format!("{title}</dc:title>")));
+        // Markdown: as metadata at its head, which is no page.
+        let m = fs::read_to_string(file(Target::Markdown, "plain.md")).unwrap();
+        assert!(m.starts_with("---") && m.contains(&format!("title: {title}")), "{m}");
+        assert!(!m.contains("gk-front"), "{m}");
     }
 
     #[test]

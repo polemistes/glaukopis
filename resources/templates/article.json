@@ -10,6 +10,16 @@
     "notes": "Every journal in docs/research/formats-journals.md asks for an abstract and most for keywords; appendices go before the references, and acknowledgements are a section or a note. The journals' own templates are based on this one and bring their limits, their anonymity and their layout."
   },
   "basedOn": "plain",
+  "look": {
+    "footer": {
+      "center": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    }
+  },
   "contents": [
     {
       "part": "title-page"

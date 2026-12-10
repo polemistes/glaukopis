@@ -15,7 +15,13 @@
       "size": 12
     },
     "footer": {
-      "firstPage": true
+      "center": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "firstPage": true,
+      "shown": true
     },
     "header": {
       "firstPage": true

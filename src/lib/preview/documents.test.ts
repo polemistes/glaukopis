@@ -38,7 +38,7 @@ vi.mock('$lib/api/documents', async (original) => ({
   toolsInfo: async () => ({ tools: {}, resources: '' }),
 }));
 
-const { documents } = await import('./documents.svelte');
+const { documents, documentRequest } = await import('./documents.svelte');
 
 /** A type of the writer's own as a project carries it. */
 const own = (id: string, basedOn: string, look: Template['look']): Template => ({
@@ -84,5 +84,25 @@ describe('what a type comes to for a document (record 0149)', () => {
     p.setDocument(a, { look: { style: 'mla' } });
     expect(documents.choice(p.documentOf(a).settings, p, a).style).toBe('mla');
     expect((await documents.formatFor(p, a)).style).toBe('mla');
+  });
+});
+
+describe('a type of its own for an element (record 0181)', () => {
+  it('holds where the typesetting starts at the element, and not where it starts higher up', async () => {
+    const p = new Project(null);
+    p.begin('Wrath');
+    const chapter = p.addChild(PROJECT, { title: 'A chapter', body: 'Its text.' })!;
+    p.setDocument(chapter, { template: 'journal' });
+    // Typeset from the chapter: the chapter's type, and its look.
+    const fromChapter = await documentRequest(p, 'wrath', chapter);
+    expect(fromChapter.template.id).toBe('journal');
+    expect(fromChapter.format.font.family).toBe('Journal Serif');
+    expect(fromChapter.style).toBe('apa');
+    // Typeset from the top: the top's type, and the chapter in the top's look, with none of its own.
+    const fromTop = await documentRequest(p, 'wrath', PROJECT);
+    expect(fromTop.template.id).toBe('plain');
+    expect(fromTop.format.font.family).not.toBe('Journal Serif');
+    expect(fromTop.style).toBe('chicago');
+    expect(fromTop.document.looks ?? []).toEqual([]);
   });
 });

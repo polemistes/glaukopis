@@ -7,7 +7,10 @@
    * the last in the strongest type. A folder opens the menu of all projects
    * at that folder, the project shows the project at its top, an element
    * enters it. What can be done with an element is in its menu, in the
-   * diagram and the text (ADR 0064). Where the project could not be saved,
+   * diagram and the text (ADR 0064). The last crumb is where one is, whose
+   * name is drawn nowhere over the text (record 0181): a press makes it
+   * editable in place, and a right-click opens the menu of the element in
+   * view. Where the project could not be saved,
    * its crumb has a sign, Not saved, with the fault in its tooltip.
    *
    * Where the path does not fit, the crumbs in the middle hide behind one,
@@ -20,14 +23,15 @@
   import FolderIcon from '@lucide/svelte/icons/folder';
   import Book from '@lucide/svelte/icons/book';
   import BookOpenText from '@lucide/svelte/icons/book-open-text';
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { ProjectInfo } from '$lib/api/projects';
   import ProjectBadge from '$lib/home/ProjectBadge.svelte';
+  import { renameProject } from '$lib/home/changes';
   import { ProjectActions } from '$lib/home/project-actions.svelte';
   import ProjectList from '$lib/home/ProjectList.svelte';
   import { t } from '$lib/i18n';
   import { projects } from '$lib/state/projects.svelte';
-  import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
+  import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import Popover from '$lib/ui/Popover.svelte';
   import { tooltip } from '$lib/ui/tooltip';
   import type { Project } from './model/project.svelte';
@@ -35,6 +39,7 @@
   import { viewing } from './ProjectView.svelte';
   import FilesMenu from '$lib/viewer/FilesMenu.svelte';
   import { crumbsOf, fitCrumbs, type Crumb } from './path';
+  import { pathRenaming } from './path-rename.svelte';
 
   interface Props {
     project: Project;
@@ -55,6 +60,10 @@
     onproject: (id: string, at?: string) => void;
     /** Shows a file of the library in this side, chosen in the menu of files (ADR 0069). */
     onfile: (hash: string) => void;
+    /** The side the path is over: where its text asks for the name of where one is to be written (`pathRenaming`). */
+    side?: string;
+    /** The menu of the element in view, as its view has it, for a right-click on the last crumb. */
+    menuInView?: (anchor: HTMLElement) => MenuItem[];
   }
 
   let {
@@ -68,6 +77,8 @@
     onselect,
     onproject,
     onfile,
+    side,
+    menuInView,
   }: Props = $props();
 
   // The crumbs as a string first, so that what follows them, the drawing and
@@ -174,6 +185,60 @@
     else onselect(c.id);
   }
 
+  // ---- the name of where one is, written in place ----
+
+  /** What is written in the last crumb while it is renamed; nothing while it is not. */
+  let renaming = $state<string | null>(null);
+  let field = $state<HTMLInputElement>();
+
+  /** The name as it is: the project's element's, else the list's, at the top; the element's below it. */
+  function nameNow(): string {
+    if (at === PROJECT) return project.node(PROJECT)?.title || info.name;
+    return project.node(at)?.title ?? '';
+  }
+
+  function beginRename() {
+    renaming = nameNow();
+    void tick().then(() => {
+      field?.focus();
+      field?.select();
+    });
+  }
+
+  /**
+   * Enter keeps what is written: the project is renamed as the list renames
+   * it, an element is named in the project, one step of undo each. Escape,
+   * or leaving the field, leaves the name as it was.
+   */
+  function endRename(keep: boolean) {
+    const written = renaming;
+    renaming = null;
+    if (!keep || written === null) return;
+    const name = written.replace(/\s+/g, ' ').trim();
+    if (!name || name === nameNow()) return;
+    if (at === PROJECT) void renameProject(info, name);
+    else {
+      project.checkpoint();
+      project.setTitle(at, name);
+      project.checkpoint();
+    }
+  }
+
+  // Asked by the text of this side. Only what is asked after the path is there.
+  let seen = untrack(() => pathRenaming.asked?.count ?? 0);
+  $effect(() => {
+    const asked = pathRenaming.asked;
+    if (!asked || asked.count <= seen) return;
+    seen = asked.count;
+    if (asked.side === side) untrack(beginRename);
+  });
+
+  function menuOfLast(event: MouseEvent) {
+    const items = menuInView?.(event.currentTarget as HTMLElement) ?? [];
+    if (!items.length) return;
+    openContextMenu(event, items);
+  }
+
   /** The menu of the crumbs hidden behind …, each doing what it does: a folder opens the tree there. */
   function openHidden(event: MouseEvent, hidden: number[]) {
     const anchor = event.currentTarget as HTMLElement;
@@ -199,7 +264,28 @@
     (c.kind === 'element' && c.id === marked) || (c.kind === 'project' && marked === PROJECT)}
   <span class="step" class:last>
     {#if i > 0}<span class="sep" aria-hidden="true">›</span>{/if}
-    {#if measured}
+    {#if !measured && last && renaming !== null}
+      <!-- The name of where one is, written in place. -->
+      <input
+        bind:this={field}
+        class="crumb rename"
+        data-crumb-rename
+        aria-label={t('common-rename')}
+        size={Math.max(8, renaming.length + 1)}
+        bind:value={renaming}
+        onkeydown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            endRename(true);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            endRename(false);
+          }
+        }}
+        onblur={() => endRename(false)}
+      />
+    {:else if measured}
       <span class="crumb {c.kind}" class:last>
         {#if c.kind === 'project'}<ProjectBadge name={c.name} {sharing} size={15} />{/if}
         {#if isDocument}<span class="document"><BookOpenText size={13} /></span>{/if}
@@ -224,7 +310,8 @@
             (isDocument ? ` · ${t('project-the-document')}` : ''),
           side: 'bottom',
         }}
-        onclick={(e) => go(c, e.currentTarget)}
+        onclick={(e) => (last ? beginRename() : go(c, e.currentTarget))}
+        oncontextmenu={last ? menuOfLast : undefined}
       >
         {#if c.kind === 'project'}<ProjectBadge name={c.name} {sharing} size={15} />{/if}
         {#if isDocument}
@@ -431,6 +518,19 @@
     font-family: var(--font-text);
     font-size: 15px;
     font-weight: 600;
+  }
+  /* The name of where one is, written in place: as the last crumb looks. */
+  input.crumb.rename {
+    min-width: 6em;
+    max-width: 100%;
+    border: 1px solid var(--accent);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: text;
+    font-family: var(--font-text);
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
   }
   /* The tree of all projects, under the chevron. */
   .tree {

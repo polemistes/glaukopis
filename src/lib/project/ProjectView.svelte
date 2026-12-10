@@ -1237,6 +1237,11 @@
               onselect={(id) => sideApis.get(spec.key)?.show(id)}
               onproject={(id, element) => projectIn(spec, id, element)}
               onfile={(hash) => fileIn(spec, hash)}
+              side={spec.key}
+              menuInView={(anchor) => {
+                const api = sideApis.get(spec.key);
+                return api?.text()?.menuInView(anchor) ?? api?.diagram()?.menuInView(anchor) ?? [];
+              }}
             />
           {/if}
           <!-- At the right end of the cell: the path gives way, the × stays. With one side, closing it brings the start screen; Split view stands before it. -->

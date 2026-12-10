@@ -55,11 +55,16 @@ describe('an element as a document', () => {
     expect(said).toEqual([null, false, null, true]);
     p.setPrinted([idea], null);
     expect(buildDocument(p, PROJECT).sections[1].printed).toBeUndefined();
-    // Of the element printed, it says whether the title is (record 0154).
-    expect(buildDocument(p, PROJECT).titlePrinted).toBeUndefined();
-    p.setPrinted([PROJECT], false);
-    expect(buildDocument(p, PROJECT).titlePrinted).toBe(false);
-    expect(buildDocument(p, a).titlePrinted).toBeUndefined();
+    // Where the typesetting starts at an element, its name is the title and no
+    // heading, and what it says of its name is not read (record 0181).
+    p.setPrinted([idea], false);
+    const typeset = buildDocument(p, idea);
+    expect(typeset.title).toEqual([{ kind: 'text', text: 'an idea of mine', marks: {} }]);
+    expect('titlePrinted' in typeset).toBe(false);
+    expect(typeset.sections.map((s) => [s.level, s.printed ?? null])).toEqual([
+      [0, null],
+      [1, null],
+    ]);
   });
 
   it('says how deep each element stands, whatever names there are', () => {

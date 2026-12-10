@@ -246,12 +246,9 @@ export function buildDocument(project: Project, id: string): ExportDocument {
     look,
   }));
 
-  // Whether the title is printed, where the element printed says (record 0154).
-  const titlePrinted = project.node(id)?.printed;
   return {
     title,
     subtitle: settings.subtitle,
-    ...(titlePrinted != null ? { titlePrinted } : {}),
     contributors: (settings.contributors ?? []).filter((c) => c.name?.trim()),
     date: settings.date,
     keywords: settings.keywords ?? [],

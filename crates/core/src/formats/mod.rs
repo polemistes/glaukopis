@@ -459,17 +459,15 @@ pub fn styled_number(n: u32, style: NumberStyle) -> String {
 
 /// The title and what stands with it: how the title looks, in the one form
 /// (`looks::title`), the subtitle in its font and colour, all of it where
-/// the title stands across the line; and what is its own: whether it is
-/// printed, and what it shows. Whether it has a page of its own is said of
-/// the part *Title page*, as of the other parts (ADR 0154).
+/// the title stands across the line; and what is its own: what it shows.
+/// Whether it has a page of its own is said of the part *Title page*, as of
+/// the other parts (ADR 0154); it is printed where an element of that kind
+/// stands, and nowhere else (record 0181).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct TitleBlock {
     #[serde(flatten)]
     pub look: kinds::Look,
-    /// The title is printed, with the subtitle, the contributors and the
-    /// date; the element printed can say otherwise (ADR 0154).
-    pub printed: bool,
     pub show_authors: bool,
     pub show_affiliations: bool,
     /// The lines of the editors and the translators, *Edited by …* and *Translated by …*.
@@ -493,7 +491,6 @@ impl Default for TitleBlock {
                 case: Some(Case::None),
                 ..kinds::Look::default()
             },
-            printed: true,
             show_authors: true,
             show_affiliations: true,
             show_roles: true,

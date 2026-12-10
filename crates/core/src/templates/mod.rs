@@ -200,15 +200,13 @@ impl Template {
     /// no requirements; the document output with every target. The same as
     /// `resources/templates/plain.json`, for where the file is not there.
     pub fn plain() -> Self {
-        use GeneratedPart::{Bibliography, Body, Notes, TitlePage};
+        use GeneratedPart::{Body, Notes};
         Template {
             id: PLAIN.into(),
             name: "Plain document".into(),
             group: Group::Plain,
-            contents: [TitlePage, Body, Notes, Bibliography]
-                .into_iter()
-                .map(|part| ContentsItem::Part { part })
-                .collect(),
+            // The text and where the notes go: it suggests no part (record 0181).
+            contents: [Body, Notes].into_iter().map(|part| ContentsItem::Part { part }).collect(),
             // The kinds most writers reach for, after text, which is 0.
             kind_keys: [
                 ("1", "quote"),
@@ -730,7 +728,7 @@ mod tests {
         assert_eq!(saved.id, "my-journal-s-wishes");
         assert_eq!(saved.based_on.as_deref(), Some("plain"));
         assert_eq!(saved.group, Group::Own);
-        assert_eq!(templates.get("plain").unwrap().contents.len(), 4);
+        assert_eq!(templates.get("plain").unwrap().contents.len(), 2);
         // It is saved whole, and read whole: what it says is not filled from its base.
         let text = fs::read_to_string(tmp.path().join("own/my-journal-s-wishes.json")).unwrap();
         assert!(text.contains("\"outputs\"") && text.contains("\"abstract\""));
@@ -769,9 +767,17 @@ mod bundled {
         let thesis = templates.get("thesis").unwrap();
         assert_eq!(
             thesis.look,
-            Some(serde_json::json!({ "figures": { "numbered": true }, "tables": { "numbered": true } }))
+            Some(serde_json::json!({
+                "figures": { "numbered": true },
+                "footer": { "center": [{ "kind": "page-number" }], "shown": true },
+                "tables": { "numbered": true }
+            }))
         );
-        assert_eq!(templates.get("article").unwrap().look, None, "a look is not filled in from the base");
+        assert_eq!(
+            templates.get("article").unwrap().look,
+            Some(serde_json::json!({ "footer": { "center": [{ "kind": "page-number" }], "shown": true } })),
+            "a look is not filled in from the base: the article's is its page number alone"
+        );
     }
 
     /// Every template that comes with the application must be readable, be

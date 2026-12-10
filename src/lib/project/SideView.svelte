@@ -36,6 +36,7 @@
   import { openProjects } from './open-projects.svelte';
   import { outlineItems } from './outline';
   import { panes } from './panes.svelte';
+  import { pathRenaming } from './path-rename.svelte';
   import SideBar from './SideBar.svelte';
   import { sideApis, type SideApi } from './side-api.svelte';
   import { sides, type MapSide } from './sides.svelte';
@@ -392,7 +393,7 @@
               {marking}
               onkeep={keep}
               onenter={(id) => show(id)}
-              onleave={project.tree().parent.get(at) ? up : undefined}
+              onrename={() => pathRenaming.ask(key)}
               reveal={active ? reveal : null}
               focused={active}
               folding={open.folding}

@@ -31,7 +31,6 @@
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import FileInput from '@lucide/svelte/icons/file-input';
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
-  import Maximize2 from '@lucide/svelte/icons/maximize-2';
   import MessageSquare from '@lucide/svelte/icons/message-square';
   import type { EditorView } from 'prosemirror-view';
   import type { KeyAction } from '$lib/editor/plugins';
@@ -70,7 +69,10 @@
     /** The element whose document this is part of: where what stands in its text is numbered and pointed to (record 0081). */
     documentAt: string;
     node: NodeRecord;
-    /** 0 for the element in view, whose name is the title of the document. */
+    /**
+     * 0 for the element in view, whose name is the title and no heading: it
+     * is not drawn over its text, which begins the view (record 0181).
+     */
     level: number;
     /** How deep it stands is shown: by its number, by dots, or set in, with lines. On the screen only. */
     depthShown?: TextDepth;
@@ -106,10 +108,8 @@
     onmenu: (id: string, event: MouseEvent, anchor: HTMLElement) => void;
     onpick: (id: string) => void;
     onkeep: (ref: string) => void;
-    /** Enters an element: this one, by the button by its name, or the one it stands for. */
+    /** Enters the element a clone stands for. */
     onenter: (id: string) => void;
-    /** On the element in view: goes up, to the element over it, by the button by its name. */
-    onleave?: () => void;
     onready?: (
       id: string,
       editors: { title?: ReturnType<typeof RichText>; body?: ReturnType<typeof RichText> } | null,
@@ -144,9 +144,11 @@
     onpick,
     onkeep,
     onenter,
-    onleave,
     onready,
   }: Props = $props();
+
+  /** Whether it is the element in view, which has its text and no name over it. */
+  const top = $derived(level === 0);
 
   let titleEditor = $state<ReturnType<typeof RichText>>();
   let bodyEditor = $state<ReturnType<typeof RichText>>();
@@ -219,13 +221,6 @@
   const doubled = $derived(!!kind?.part && isDoubled(project, node.id));
   /** The threads of comments on it that are open: a marker in the right margin. */
   const commented = $derived(project.threadsOf(node.id).filter((th) => !th.resolved));
-  /** The name of the element over it, which going up enters: said only of the element in view. */
-  const above = $derived.by(() => {
-    if (level !== 0 || !onleave) return '';
-    const parent = project.tree().parent.get(node.id);
-    return (parent && project.node(parent)?.title) || t('project-untitled');
-  });
-
   $effect(() => {
     const id = node.id;
     onready?.(id, active ? { title: titleEditor, body: bodyEditor } : null);
@@ -292,7 +287,7 @@
     const section = event.currentTarget as HTMLElement;
     const heading = section.querySelector<HTMLElement>(':scope > .content > .heading');
     const text = section.querySelector<HTMLElement>(':scope > .content > .body');
-    if (!heading) return;
+    if (!heading && !text) return;
     event.preventDefault();
     const within = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
@@ -302,9 +297,9 @@
         top: clamp(event.clientY, r.top + 1, r.bottom - 1),
       };
     };
-    if (text && event.clientY >= heading.getBoundingClientRect().bottom)
+    if (text && (!heading || event.clientY >= heading.getBoundingClientRect().bottom))
       onactivate(node.id, 'body', within(text));
-    else onactivate(node.id, 'title', within(heading));
+    else if (heading) onactivate(node.id, 'title', within(heading));
   }
 </script>
 
@@ -329,6 +324,7 @@
   style:--by={changedAsElement?.colour}
 >
   <div class="gutter">
+    <!-- The element in view has no row of its name: no grip, no fold, no number (record 0181). -->
     {#if depthShown === 'indent' && level > 1}
       <!-- A faint line for each level over it, down from the names of those it is under. -->
       {#each Array.from({ length: level - 1 }, (_, i) => i + 1) as over (over)}
@@ -341,7 +337,7 @@
             ></i>{/each}{/if}
       </span>
     {/if}
-    {#if foldable}
+    {#if foldable && !top}
       <button
         type="button"
         class="fold"
@@ -359,34 +355,19 @@
         {#if folded}<ChevronRight size={15} />{:else}<ChevronDown size={15} />{/if}
       </button>
     {/if}
-    <button
-      type="button"
-      class="grip"
-      aria-label={t('text-grip')}
-      tabindex="-1"
-      onpointerdown={(e) => ongrip(node.id, e)}
-      onclick={(e) => onmenu(node.id, e, e.currentTarget)}
-    >
-      <GripVertical size={15} />
-    </button>
-    <!-- No button to open an element as a map by its name: the menu of the element and Alt+Shift+Down do it. -->
-    {#if level === 0 && onleave}
+    {#if !top}
       <button
         type="button"
-        class="corner leave"
-        aria-label={t('project-leave-map', { name: above })}
-        use:tooltip={{
-          text: t('project-leave-map', { name: above }),
-          shortcut: keysFor('tree-up'),
-          side: 'top',
-        }}
+        class="grip"
+        aria-label={t('text-grip')}
         tabindex="-1"
-        onmousedown={(e) => e.preventDefault()}
-        onclick={() => onleave()}
+        onpointerdown={(e) => ongrip(node.id, e)}
+        onclick={(e) => onmenu(node.id, e, e.currentTarget)}
       >
-        <Maximize2 size={11} />
+        <GripVertical size={15} />
       </button>
     {/if}
+    <!-- No button to open an element as a map by its name: the menu of the element and Alt+Shift+Down do it. -->
     {#each others.slice(0, 3) as o (o.client)}
       <span
         class="other"
@@ -410,80 +391,82 @@
         <MessageSquare size={13} />{#if commented.length > 1}<span>{commented.length}</span>{/if}
       </button>
     {/if}
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="heading" data-part="title" onmousedown={(e) => press(e, 'title')}>
-      {#if kind}
-        <span class="tag kind" style:--kind={kindColour(kind.colour).ink}
-          ><span class="dot"></span>{kind.name}{#if doubled}<span
-              class="doubled"
-              title={t('parts-doubled')}><CircleOff size={10} /></span
-            >{/if}</span
-        >
-        {#if placed}<span class="tag placed">{placed}</span>{/if}
-      {/if}
-      {#if node.when}
-        <span class="tag when"
-          >{describeWhen(
-            node.when,
-            (id) => project.node(id)?.title || t('project-untitled'),
-            saidWords(),
-          )}</span
-        >
-      {/if}
-      <div class="named">
-        {#if headingNumber}<span class="number" aria-hidden="true">{headingNumber}</span>{/if}
-        {#if active && title}
-          <RichText
-            bind:this={titleEditor}
-            holder={holderOf(project)}
-            fragment={title}
-            kind="title"
-            placeholder={level === 0 ? t('text-title') : t('text-name')}
-            autofocus={focus?.part === 'title' ? focus.at : null}
-            onaction={(a, v) => onaction(node.id, 'title', a, v)}
-            onfocus={() => onfocused(node.id, 'title')}
-          />
-        {:else if node.titleHtml}
-          <!-- The name holds only the marks a name can have; its text is escaped. -->
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          <div
-            class="prose title static"
-            use:spellingMarks={{
-              project,
-              element: node.id,
-              part: 'title',
-              language,
-              ignored: project.ignored,
-              html: node.titleHtml,
-            }}
-            use:reviewDrawn={{ marks, part: 'title', fragment: title, html: node.titleHtml }}
+    {#if !top}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div class="heading" data-part="title" onmousedown={(e) => press(e, 'title')}>
+        {#if kind}
+          <span class="tag kind" style:--kind={kindColour(kind.colour).ink}
+            ><span class="dot"></span>{kind.name}{#if doubled}<span
+                class="doubled"
+                title={t('parts-doubled')}><CircleOff size={10} /></span
+              >{/if}</span
           >
-            {@html node.titleHtml}
-          </div>
-        {:else}
-          <div class="prose title static unnamed">
-            {level === 0 ? t('text-title') : t('text-name')}
-          </div>
+          {#if placed}<span class="tag placed">{placed}</span>{/if}
         {/if}
-        {#if folded}
-          <!-- What is folded away is marked at the end of the name, and opened from there. -->
-          <button
-            type="button"
-            class="more"
-            aria-label={t('text-unfold')}
-            tabindex="-1"
-            use:tooltip={{ text: unfoldTip, shortcut: keysFor('tree-fold'), side: 'top' }}
-            onmousedown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-            onclick={(e) => onfold?.(node.id, e.shiftKey)}
+        {#if node.when}
+          <span class="tag when"
+            >{describeWhen(
+              node.when,
+              (id) => project.node(id)?.title || t('project-untitled'),
+              saidWords(),
+            )}</span
           >
-            <Ellipsis size={14} />
-          </button>
         {/if}
+        <div class="named">
+          {#if headingNumber}<span class="number" aria-hidden="true">{headingNumber}</span>{/if}
+          {#if active && title}
+            <RichText
+              bind:this={titleEditor}
+              holder={holderOf(project)}
+              fragment={title}
+              kind="title"
+              placeholder={t('text-name')}
+              autofocus={focus?.part === 'title' ? focus.at : null}
+              onaction={(a, v) => onaction(node.id, 'title', a, v)}
+              onfocus={() => onfocused(node.id, 'title')}
+            />
+          {:else if node.titleHtml}
+            <!-- The name holds only the marks a name can have; its text is escaped. -->
+            <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+            <div
+              class="prose title static"
+              use:spellingMarks={{
+                project,
+                element: node.id,
+                part: 'title',
+                language,
+                ignored: project.ignored,
+                html: node.titleHtml,
+              }}
+              use:reviewDrawn={{ marks, part: 'title', fragment: title, html: node.titleHtml }}
+            >
+              {@html node.titleHtml}
+            </div>
+          {:else}
+            <div class="prose title static unnamed">
+              {t('text-name')}
+            </div>
+          {/if}
+          {#if folded}
+            <!-- What is folded away is marked at the end of the name, and opened from there. -->
+            <button
+              type="button"
+              class="more"
+              aria-label={t('text-unfold')}
+              tabindex="-1"
+              use:tooltip={{ text: unfoldTip, shortcut: keysFor('tree-fold'), side: 'top' }}
+              onmousedown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onclick={(e) => onfold?.(node.id, e.shiftKey)}
+            >
+              <Ellipsis size={14} />
+            </button>
+          {/if}
+        </div>
       </div>
-    </div>
+    {/if}
 
     {#if included && !folded}
       <button type="button" class="include" onclick={() => onenter(included.id)}>
@@ -572,38 +555,6 @@
     display: flex;
     justify-content: flex-end;
     padding: 0 4px 0 0;
-  }
-  /*
-   * Opens the element as a map, or, on the element in view, goes up: before
-   * the grip, out in the margin, while the pointer is at the name or beside it.
-   */
-  .corner {
-    position: absolute;
-    top: calc(var(--grip-top, 4px) + 3px);
-    right: 100%;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--accent);
-    border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    cursor: pointer;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--fast) var(--ease);
-  }
-  .section:has(> .content > .heading:hover) > .gutter .corner,
-  .section > .gutter:hover .corner {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .corner:hover {
-    background: var(--accent);
-    color: var(--accent-ink);
   }
   .fold {
     display: inline-flex;
@@ -798,13 +749,6 @@
     font-variant-numeric: tabular-nums;
     user-select: none;
   }
-  /* The element in view numbered by the document above it, which is marked (record 0081). */
-  .level-0 .heading .number {
-    font-size: 2em;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
-  }
   .level-1 .heading .number {
     font-size: 1.42em;
     font-weight: 600;
@@ -842,17 +786,9 @@
     overflow: hidden;
   }
 
-  /* The title of the document */
+  /* The element in view: its text, with no name over it, begins the view (record 0181). */
   .level-0 {
-    margin-bottom: 1.2em;
-    --grip-top: 10px;
-  }
-  .level-0 .heading :global(.prose.title) {
-    font-size: 2em;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
-    margin-bottom: 0.5em;
+    --grip-top: 0px;
   }
   .level-1 {
     margin-top: 1.9em;

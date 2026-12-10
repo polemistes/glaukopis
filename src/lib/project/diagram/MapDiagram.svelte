@@ -350,6 +350,11 @@
     requestAnimationFrame(() => open(id));
   }
 
+  /** The menu of the element in view, for the path over the side (record 0181). */
+  export function menuInView(anchor: HTMLElement): MenuItem[] {
+    return menuFor([tree.root], anchor);
+  }
+
   /** The elements that are selected. */
   export function chosen(): string[] {
     return selection;

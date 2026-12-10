@@ -10,6 +10,16 @@
     "notes": "The title is the element's name and the date and author are in the details; both go into the Markdown's metadata, which static site generators read."
   },
   "basedOn": "plain",
+  "look": {
+    "footer": {
+      "center": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    }
+  },
   "contents": [
     {
       "part": "body"

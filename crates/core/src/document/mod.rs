@@ -765,11 +765,6 @@ pub struct CarriedReference {
 pub struct Document {
     pub title: Vec<Inline>,
     pub subtitle: Option<String>,
-    /// Whether the element printed says its name, the title, is printed,
-    /// which wins over what the look says; nothing where it says nothing
-    /// (ADR 0154).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub title_printed: Option<bool>,
     /// The persons of the document, each with their role, in their order.
     /// A document sent as it was before the roles, with `authors`, is read
     /// as one whose contributors are its authors.

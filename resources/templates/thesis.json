@@ -11,6 +11,14 @@
   },
   "basedOn": "plain",
   "look": {
+    "footer": {
+      "center": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    },
     "figures": {
       "numbered": true
     },

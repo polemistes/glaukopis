@@ -80,7 +80,8 @@ describe('the rows of the text', () => {
       ['two-a', 2],
       ['three', 1],
     ]);
-    expect(rows.every((r) => !r.away && !r.hidden && r.foldable)).toBe(true);
+    expect(rows.every((r) => !r.away && !r.hidden)).toBe(true);
+    expect(rows.slice(1).every((r) => r.foldable)).toBe(true);
   });
 
   it('a folded element hides all under it', () => {
@@ -97,6 +98,12 @@ describe('the rows of the text', () => {
     // What is left out of the document leaves out what is under it.
     expect(rows.find((r) => r.id === 'one-b')!.excluded).toBe(true);
     expect(rows.find((r) => r.id === 'two')!.excluded).toBe(false);
+  });
+
+  it('never folds the element in view, which has no name to show folded', () => {
+    const rows = textRows(tree, factsOf(), (id) => id === tree.root);
+    expect(rows[0]).toMatchObject({ id: tree.root, level: 0, foldable: false, hidden: null });
+    expect(rows.every((r) => !r.away)).toBe(true);
   });
 
   it('an empty element with nothing under it has nothing to fold, unless it takes in a branch', () => {

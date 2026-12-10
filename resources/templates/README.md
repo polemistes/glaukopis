@@ -16,10 +16,14 @@ document wins. The writer's changes of the plain document are kept among
 their own types, as `plain.json` holding only `look`, and hold for every
 type that does not say otherwise.
 
-`plain.json` is the root: a title page, the text, the notes and the
-bibliography, no kinds, no requirements, the document output with every
-target, and in `look` everything that differs from the bare settings of the
-core (`DocumentFormat::default()`). Every other type names the one it is
+`plain.json` is the root: the text and the notes, and no other part, no
+kinds, no requirements, the document output with every target, and in
+`look` everything that differs from the bare settings of the core
+(`DocumentFormat::default()`), among it a footer that shows nothing: a
+plain page has no number, and a type that numbers its pages says so in its
+own `look` (record 0181). The parts a type lists are suggested: none is
+printed where no element of its kind stands, the title page as the others.
+Every other type names the one it is
 based on in `basedOn`, and what a file leaves out is as its base has it,
 except `look`, which is never filled in; the core fills the chain in on
 reading. The files here are written whole all the same, so that each can be

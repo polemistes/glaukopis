@@ -1263,7 +1263,6 @@ export const format: documents.DocumentFormat = {
     "case": "none",
     "italic": false,
     "keywordsLabel": "Keywords",
-    "printed": true,
     "showAbstract": true,
     "showAffiliations": true,
     "showAuthors": true,
@@ -3834,16 +3833,10 @@ export const formatLooks: documents.FormatLooks = {
 export const template: templates.Template = {
   "contents": [
     {
-      "part": "title-page"
-    },
-    {
       "part": "body"
     },
     {
       "part": "notes"
-    },
-    {
-      "part": "bibliography"
     }
   ],
   "description": "",
@@ -3871,7 +3864,9 @@ export const template: templates.Template = {
       "size": 11.5
     },
     "footer": {
-      "firstPage": false
+      "center": [],
+      "firstPage": false,
+      "shown": false
     },
     "header": {
       "firstPage": false
@@ -3986,16 +3981,10 @@ export const templateSummaries: templates.TemplateSummary[] = [
     "confidence": "",
     "contents": [
       {
-        "part": "title-page"
-      },
-      {
         "part": "body"
       },
       {
         "part": "notes"
-      },
-      {
-        "part": "bibliography"
       }
     ],
     "description": "",

@@ -14,7 +14,9 @@
       "size": 11.5
     },
     "footer": {
-      "firstPage": false
+      "center": [],
+      "firstPage": false,
+      "shown": false
     },
     "header": {
       "firstPage": false
@@ -98,16 +100,10 @@
   },
   "contents": [
     {
-      "part": "title-page"
-    },
-    {
       "part": "body"
     },
     {
       "part": "notes"
-    },
-    {
-      "part": "bibliography"
     }
   ],
   "kinds": [],

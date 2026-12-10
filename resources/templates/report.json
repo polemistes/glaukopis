@@ -10,6 +10,16 @@
     "notes": "Institutions name the summary differently (abstract, summary, executive summary); here it is the abstract, and the element may be named as the institution has it."
   },
   "basedOn": "plain",
+  "look": {
+    "footer": {
+      "center": [
+        {
+          "kind": "page-number"
+        }
+      ],
+      "shown": true
+    }
+  },
   "contents": [
     {
       "part": "title-page"
