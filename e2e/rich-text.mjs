@@ -156,7 +156,8 @@ try {
         `let marked = null; for (const r of CSS.highlights.get('search-current') ?? []) marked = r;
          return { said: document.querySelector('.search-bar .said')?.textContent.replace(/[\\u2068\\u2069]/g, '').trim() ?? '', text: marked ? marked.toString() : null, boxed: !!marked?.startContainer.parentElement?.closest('.rich') };`,
       ),
-    (f) => f.said === '1 of 1',
+    // What is found is said a moment before it is marked: wait for both.
+    (f) => f.said === '1 of 1' && f.text !== null,
     5000,
   );
   check('Find finds a word that stands in the box, and shows it there', found.said === '1 of 1' && found.text === 'welcome' && found.boxed, JSON.stringify(found));
