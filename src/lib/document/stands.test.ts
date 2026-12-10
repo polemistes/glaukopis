@@ -64,6 +64,21 @@ describe('the parts that stand in a document', () => {
     expect([...partsInDocument(p, book).keys()]).toEqual(['appendix', 'glossary']);
   });
 
+  it('are those that stand in the tree, and not those a clone prints of its original', () => {
+    const { p, book } = project();
+    const elsewhere = p.addChild(PROJECT, { title: 'Elsewhere' })!;
+    part(p, elsewhere, 'Their works', 'bibliography');
+    const clone = p.addChild(book, { title: 'Theirs' })!;
+    expect(p.setInclude(clone, elsewhere)).toBe(true);
+    expect(partsInDocument(p, book).size).toBe(0);
+    // A clone of the document's own branch does not take the walk round.
+    const chapter = p.addChild(book, { title: 'Chapter' })!;
+    const works = part(p, chapter, 'Works', 'bibliography');
+    const again = p.addChild(book, { title: 'Chapter again' })!;
+    expect(p.setInclude(again, chapter)).toBe(true);
+    expect(partsInDocument(p, book)).toEqual(new Map([['bibliography', [works]]]));
+  });
+
   it('are those under the element asked for, and not those beside it', () => {
     const { p, book } = project();
     const chapter = p.addChild(book, { title: 'Chapter' })!;

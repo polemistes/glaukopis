@@ -49,9 +49,6 @@ look-at-bibliography = 参考文献
 ## 要件も示す。ここで変えたものは、文書が何であるかに対する文書自身の
 ## 変更として保存される。
 
-look-parts-add = 追加
-# Under the parts the type suggests: a menu of the other kinds there are.
-look-parts-another = 別の部分…
 look-parts-look = 見た目
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = 「{ $name }」から外す

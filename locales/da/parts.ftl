@@ -2,8 +2,6 @@
 # application (ADR 0038): what each is called in the kind menu and on the
 # label of an element. The core has the same kinds, with their looks.
 
-parts-more = Mere…
-
 # The bases.
 parts-front-section = Indledende afsnit
 parts-back-section = Afsluttende afsnit

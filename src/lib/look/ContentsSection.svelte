@@ -90,8 +90,9 @@
   /**
    * The elements that stand in the document, of each kind, wherever they
    * stand under this element: the kind itself, or a kind of the project
-   * based on it. The tree is walked once for all the kinds, from the tree
-   * and the kinds, and not for each of them.
+   * based on it. The tree is walked once for all the kinds, and again only
+   * when its shape, a kind or what is printed changes: never for a word
+   * typed (`partsInDocument`). The names are read row by row.
    */
   const partsOf = $derived(partsInDocument(project, at));
   /**

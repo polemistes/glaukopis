@@ -2,8 +2,6 @@
 # 種類のメニューと要素のラベルでの、それぞれの呼び名。中核にも同じ種類が
 # あり、その見た目をもつ。
 
-parts-more = その他…
-
 # 基準になる種類。
 parts-front-section = 前付けの部分
 parts-back-section = 後付けの部分

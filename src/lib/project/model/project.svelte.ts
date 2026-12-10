@@ -340,6 +340,13 @@ export class Project {
   styles = $state.raw<HeldStyle[]>([]);
   /** Rises when the shape of any tree changes. */
   structure = $state(0);
+  /**
+   * Rises when the kind of any element changes, or whether it is printed:
+   * with the shape of the tree, all that the list of the parts of a document
+   * reads of its elements (`partsInDocument`), which a word typed does not
+   * change.
+   */
+  elementKinds = $state(0);
   /** Rises with every change to the project, whoever made it. */
   revision = $state(0);
   canUndo = $state(false);
@@ -695,6 +702,7 @@ export class Project {
     this.#readChatReaders();
     this.#readChatReactions();
     this.structure++;
+    this.elementKinds++;
   }
 
   #readChat() {
@@ -1157,6 +1165,8 @@ export class Project {
 
   #nodesChanged(events: Y.YEvent<Y.AbstractType<unknown>>[]) {
     let structural = false;
+    /** Whether the kind of an element was changed, or whether it is printed. */
+    let kinded = false;
     const touched = new Set<string>();
     /** The elements whose text was changed. */
     const written = new Set<string>();
@@ -1175,6 +1185,7 @@ export class Project {
       if (where.own) {
         for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
           if (key === 'parent' || key === 'order') structural = true;
+          if (key === 'kind' || key === 'excluded') kinded = true;
           if (key === 'body') written.add(where.id);
         }
       } else if (where.text === 'body') {
@@ -1188,6 +1199,7 @@ export class Project {
     }
     for (const id of touched) this.#readNode(id, written.has(id));
     if (structural) this.structure++;
+    if (kinded) this.elementKinds++;
   }
 
   /**

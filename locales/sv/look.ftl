@@ -48,9 +48,6 @@ look-at-bibliography = Litteraturförteckning
 ## list in the order they are printed, and what is required. What is changed
 ## there is kept as the document's own changes over what it is.
 
-look-parts-add = Lägg till
-# Under the parts the type suggests: a menu of the other kinds there are.
-look-parts-another = En annan del…
 look-parts-look = Hur det ser ut
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Ta bort ur ”{ $name }”

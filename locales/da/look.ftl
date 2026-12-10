@@ -48,9 +48,6 @@ look-at-bibliography = Litteraturliste
 ## list in the order they are printed, and what is required. What is changed
 ## there is kept as the document's own changes over what it is.
 
-look-parts-add = Tilføj
-# Under the parts the type suggests: a menu of the other kinds there are.
-look-parts-another = En anden del…
 look-parts-look = Sådan ser den ud
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Tag ud af »{ $name }«

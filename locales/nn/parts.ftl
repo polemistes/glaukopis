@@ -2,8 +2,6 @@
 # application (ADR 0038): what each is called in the kind menu and on the
 # label of an element. The core has the same kinds, with their looks.
 
-parts-more = Fleire …
-
 # The bases.
 parts-front-section = Framre bolk
 parts-back-section = Bakre bolk

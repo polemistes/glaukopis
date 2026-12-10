@@ -48,9 +48,6 @@ look-at-bibliography = Bibliographie
 ## list in the order they are printed, and what is required. What is changed
 ## there is kept as the document's own changes over what it is.
 
-look-parts-add = Ajouter
-# Under the parts the type suggests: a menu of the other kinds there are.
-look-parts-another = Une autre partie…
 look-parts-look = Son aspect
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Retirer de « { $name } »
