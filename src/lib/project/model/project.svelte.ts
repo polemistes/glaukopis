@@ -33,8 +33,9 @@ import { heldFileOf, type HeldFile } from './files';
 import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
+import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
 import { cleanTemplate, templateChanges } from './changing/templates';
-import { HISTORY, LOAD, LOCAL, str, TIDY, WHENCE, WINDOW, type YNode } from './origins';
+import { HISTORY, LOAD, LOCAL, STYLE_COPY, str, TIDY, WHENCE, WINDOW, type YNode } from './origins';
 import {
   apart,
   ELEMENT_KEYS,
@@ -215,6 +216,7 @@ type ChatChanges = typeof chatChanges;
 type KindChanges = typeof kindChanges;
 type PassageKindChanges = typeof passageKindChanges;
 type TemplateChanges = typeof templateChanges;
+type StyleChanges = typeof styleChanges;
 
 /** Tags as the document holds them: words, each once, sorted as words are sorted. */
 function tagsOf(value: unknown): string[] {
@@ -245,7 +247,8 @@ export interface Project
     ChatChanges,
     KindChanges,
     PassageKindChanges,
-    TemplateChanges {}
+    TemplateChanges,
+    StyleChanges {}
 
 export class Project {
   readonly doc: Y.Doc;
@@ -294,6 +297,11 @@ export class Project {
    */
   readonly yTemplates: Y.Map<unknown>;
   /**
+   * The reference styles the project holds, as plain records by their id
+   * (record 0183). See `changing/styles.ts`. Not in the scope of undo.
+   */
+  readonly yStyles: Y.Map<unknown>;
+  /**
    * The people of a project whose history is on, as Yjs's
    * `PermanentUserData` keeps them: by person, the copies that are theirs
    * (`ids`) and what they deleted (`ds`); and their name.
@@ -329,6 +337,8 @@ export class Project {
   passageKinds = $state.raw<PassageKindRecord[]>([]);
   /** The templates the project carries a copy of, by name. */
   templates = $state.raw<Template[]>([]);
+  /** The reference styles the project holds, by their ids. */
+  styles = $state.raw<HeldStyle[]>([]);
   /** Rises when the shape of any tree changes. */
   structure = $state(0);
   /** Rises with every change to the project, whoever made it. */
@@ -386,6 +396,7 @@ export class Project {
     this.yKinds = this.doc.getMap('kinds');
     this.yPassageKinds = this.doc.getMap('passageKinds');
     this.yTemplates = this.doc.getMap('templates');
+    this.yStyles = this.doc.getMap('styles');
     this.yUsers = this.doc.getMap('users');
     this.#presence = new Presence(this.doc);
     this.#people = new People(this.doc, this.yUsers, () => this.history.on);
@@ -465,6 +476,7 @@ export class Project {
     this.yKinds.observeDeep(() => this.#readKinds());
     this.yPassageKinds.observeDeep(() => this.#readPassageKinds());
     this.yTemplates.observe(() => this.#readTemplates());
+    this.yStyles.observe(() => this.#readStyles());
     // Read when the chat changes, and only then: never on a keystroke in the text.
     this.yChat.observe(() => this.#readChat());
     this.yChatRead.observe(() => this.#readChatReaders());
@@ -491,7 +503,11 @@ export class Project {
         // What the program writes by itself, who is who in the history and
         // what is put in order when a project is read, is none of the
         // writer's writing: the writer's other computers are told so (record 0120).
-        this.#saving.change(update, transaction.local, origin === HISTORY || origin === TIDY);
+        this.#saving.change(
+          update,
+          transaction.local,
+          origin === HISTORY || origin === TIDY || origin === STYLE_COPY,
+        );
       },
     );
     // What a change held back of where things came from is not kept by the
@@ -675,6 +691,7 @@ export class Project {
     for (const id of this.yComments.keys()) this.#readThread(id);
     this.#readKinds();
     this.#readTemplates();
+    this.#readStyles();
     this.#readChat();
     this.#readChatReaders();
     this.#readChatReactions();
@@ -769,6 +786,21 @@ export class Project {
     }
     list.sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
     this.templates = list;
+  }
+
+  #readStyles() {
+    const list: HeldStyle[] = [];
+    for (const [id, value] of this.yStyles) {
+      const style = cleanStyle(value, id);
+      if (style) list.push(style);
+    }
+    list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    this.styles = list;
+  }
+
+  /** The project's copy of a reference style, by its id; nothing where it holds none. */
+  styleCopy(id: string | null | undefined): HeldStyle | undefined {
+    return id ? this.styles.find((s) => s.id === id) : undefined;
   }
 
   /** The project's copy of a template, by its id; nothing where it carries none. */
@@ -1619,6 +1651,7 @@ Object.assign(
   kindChanges,
   passageKindChanges,
   templateChanges,
+  styleChanges,
 );
 
 /**

@@ -57,6 +57,8 @@
     templateFor,
     templateName,
   } from '$lib/preview/documents.svelte';
+  import { styleChosen } from '$lib/preview/held-styles.svelte';
+  import NewStyleDialog from '$lib/preview/NewStyleDialog.svelte';
   import StyleBrowser from '$lib/preview/StyleBrowser.svelte';
   import StyleEditor from '$lib/preview/StyleEditor.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -277,6 +279,7 @@
       project.setDocument(who, { look: countOf(left) ? left : undefined });
     }
     project.checkpoint();
+    if (path === 'style') void styleChosen(project);
   }
 
   /** Where the value at a path comes from: nothing where it is the layout's. */
@@ -355,10 +358,20 @@
 
   const typeName = $derived(templateName(project, choice.template));
 
-  /** Sets the reference style in the rows: written as a change of the document, as every row is. */
+  /**
+   * Sets the reference style in the rows, written at once as a change of
+   * the document, as every row is; and the document takes the style as
+   * this computer has it now, the same style chosen again too (record 0183).
+   */
   function chooseStyle(id: string) {
-    if (effective && id) effective.style = id;
+    if (!effective || !id) return;
+    effective.style = id;
+    write();
+    void styleChosen(project, id);
   }
+
+  /** The style of the rows as the document holds it, where it does. */
+  const heldStyle = $derived(project.styleCopy(effective?.style));
 
   /**
    * Takes what another type comes to into the rows, *Look as in…*: what it
@@ -377,6 +390,8 @@
         lineNumbers: effective.lineNumbers,
       };
       write();
+      // The style it comes to is the document's, and one no longer named goes.
+      void styleChosen(project);
     } catch (e) {
       error = describeError(e) ?? t('template-save-failed');
     }
@@ -384,6 +399,8 @@
 
   let browsing = $state(false);
   let editingStyle = $state<string | null>(null);
+  /** New style… is open. */
+  let makingStyle = $state(false);
   let error = $state<string | null>(null);
 
   function setOwnAt(who: string, patch: Partial<DocumentSettings>) {
@@ -405,6 +422,7 @@
   function reset() {
     if (pending) write();
     resetDocument(project, target);
+    void styleChosen(project);
   }
 
   /** Whether the type is the writer's own, and the application has it: what is set can go into it. */
@@ -2052,18 +2070,25 @@
         if (v === '…') {
           e.currentTarget.value = f.style ?? '';
           browsing = true;
-        } else if (v) f.style = v;
+        } else if (v) chooseStyle(v);
       }}
     >
       {#each styleGroups() as [name, styles] (name)}
         <optgroup label={name}>
           {#each styles as s (s.id)}
-            <option value={s.id}>{s.title}</option>
+            <!-- The style of the document by the name its copy has (record 0183). -->
+            <option value={s.id}
+              >{s.id === heldStyle?.id && heldStyle.title ? heldStyle.title : s.title}</option
+            >
           {/each}
         </optgroup>
       {/each}
       {#if f.style && !documents.style(f.style)}
-        <option value={f.style}>{f.style}</option>
+        <option value={f.style} data-held={heldStyle ? '' : undefined}
+          >{heldStyle
+            ? t('style-held', { name: heldStyle.title || heldStyle.id })
+            : f.style}</option
+        >
       {/if}
       <option value="…">{t('preview-style-more')}</option>
     </select>
@@ -2304,6 +2329,9 @@
                 <Button size="sm" onclick={() => (editingStyle = effective?.style ?? choice.style)}
                   >{t('look-style-change')}</Button
                 >
+                <Button size="sm" data-new-style onclick={() => (makingStyle = true)}
+                  >{t('style-new')}</Button
+                >
               </div>
             {/if}
             {#if shown.piece('notes:bibliography')}
@@ -2383,12 +2411,28 @@
       browsing = false;
       chooseStyle(id);
     }}
+    onnew={() => {
+      browsing = false;
+      makingStyle = true;
+    }}
     onclose={() => (browsing = false)}
+  />
+{/if}
+{#if makingStyle}
+  <NewStyleDialog
+    oncreated={(id) => {
+      makingStyle = false;
+      // The document takes the new style, and it opens in the editor.
+      chooseStyle(id);
+      editingStyle = id;
+    }}
+    onclose={() => (makingStyle = false)}
   />
 {/if}
 {#if editingStyle}
   <StyleEditor
     id={editingStyle}
+    xml={documents.style(editingStyle) ? undefined : project.styleCopy(editingStyle)?.xml}
     references={project.usedReferences(at)}
     language={inherited.settings.language}
     onsaved={(id) => {

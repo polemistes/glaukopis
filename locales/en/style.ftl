@@ -26,6 +26,18 @@ style-browser-import-title = Import a reference style
 style-browser-fetch-failed = The style could not be fetched.
 style-browser-file-unread = The file could not be read.
 
+## A new style, and a style kept in a document.
+
+style-new = New style…
+style-new-title = New style
+style-new-name = Name
+# What a new style is first made of: a shape (Author and date, Numbers, Notes) or a style there is.
+style-new-from = Begin from
+style-new-create = Create
+style-new-failed = The style could not be made.
+# A reference style kept in the document and not on this computer, in the list of styles of Look.
+style-held = { $name } (kept in the document)
+
 ## The style editor.
 
 style-editor = Reference style

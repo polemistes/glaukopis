@@ -311,6 +311,7 @@ pub fn run() {
             commands::documents::styles_fetch,
             commands::documents::styles_import,
             commands::documents::styles_read,
+            commands::documents::styles_shape,
             commands::documents::styles_save,
             commands::documents::styles_delete,
             commands::documents::style_sample,

@@ -26,6 +26,16 @@ style-browser-import-title = Importer en referansestil
 style-browser-fetch-failed = Stilen kunne ikke hentes.
 style-browser-file-unread = Filen kunne ikke leses.
 
+## En ny stil, og en stil som er lagret i et dokument.
+
+style-new = Ny stil …
+style-new-title = Ny stil
+style-new-name = Navn
+style-new-from = Start fra
+style-new-create = Lag
+style-new-failed = Stilen kunne ikke lages.
+style-held = { $name } (lagret i dokumentet)
+
 ## Redigeringen av en stil.
 
 style-editor = Referansestil

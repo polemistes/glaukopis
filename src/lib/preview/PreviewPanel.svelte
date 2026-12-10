@@ -46,7 +46,13 @@
   import Spinner from '$lib/ui/Spinner.svelte';
   import { describeError, notifyError } from '$lib/ui/toast.svelte';
   import { paneOpened, printSetPages, type Printed } from '$lib/print/document';
-  import { documentRequest, looksWithin, templateUsed } from './documents.svelte';
+  import {
+    documentRequest,
+    looksWithin,
+    styleAsked,
+    styleMark,
+    templateUsed,
+  } from './documents.svelte';
   import ExportDialog from './ExportDialog.svelte';
 
   interface Props {
@@ -406,13 +412,15 @@
         let document = lean();
         // With what has been changed under the same name: a style saved anew is made anew.
         const style = f.style || FIRST_STYLE;
-        const from = `${documents.changed}\n${style}\n${JSON.stringify(f)}\n${JSON.stringify(tp)}\n${JSON.stringify(looks)}\n${documentMark(document)}`;
+        // The style as the document holds it, where it does: a copy taken anew is set anew (record 0183).
+        const styled = styleAsked(project, style);
+        const from = `${documents.changed}\n${style}\n${styleMark(styled.styleXml)}\n${JSON.stringify(f)}\n${JSON.stringify(tp)}\n${JSON.stringify(looks)}\n${documentMark(document)}`;
         if (!must && from === shownFrom && status === 'shown') continue;
         status = count ? 'working' : 'waiting';
         format = f;
         template = tp;
         const began = performance.now();
-        const asked = { style, format: f, template: tp, key: projectId };
+        const asked = { ...styled, format: f, template: tp, key: projectId };
         let preview: Preview;
         try {
           preview = await documentPreview({ ...asked, document }, near());

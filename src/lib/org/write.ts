@@ -16,6 +16,7 @@ import {
   writeElementKinds,
   writeParagraphKinds,
   writeProperties,
+  writeStyle,
   writeTemplate,
 } from './properties';
 import type { OrgElement, OrgProject, OrgTextOptions } from './types';
@@ -80,9 +81,12 @@ function elementLines(
     if (p.paragraphKinds.length) out.push(...writeParagraphKinds(p.paragraphKinds, slugs));
   }
   out.push(...writeComments(p.comments.filter((c) => c.element === e.id)));
-  if (first)
+  if (first) {
     for (const [id, template] of Object.entries(p.templates))
       out.push('', ...writeTemplate(id, template));
+    for (const [id, style] of Object.entries(p.styles ?? {}))
+      out.push('', ...writeStyle(id, style));
+  }
   const body = bodyLines(e.blocks, ctx);
   if (body.length) out.push('', ...body);
   return out;

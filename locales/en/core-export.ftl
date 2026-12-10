@@ -50,6 +50,8 @@ core-export-not-a-style = This is not a style: { $error }.
 core-export-not-a-style-begin = This is not a style: it does not begin with <style>.
 core-export-dependent-style = This style only names another style, which it takes its form from. Fetch it by its name instead.
 core-export-style-unreadable = The style could not be read back.
+# The reference style kept in the document is not a style; Harvard is used in its place. $error is what is wrong with it, a sentence.
+core-export-style-held-unread = The reference style kept in the document could not be read, and Harvard is used in its place. { $error }
 core-export-style-needs-name = A style needs a name.
 core-export-style-own-only = Only your own styles can be deleted.
 # Shown after "not found: ".

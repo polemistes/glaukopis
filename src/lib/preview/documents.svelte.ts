@@ -22,6 +22,7 @@ import {
 import { composed, type CompositionChanges } from '$lib/document/composition';
 import { has, t } from '$lib/i18n';
 import { countOf, laidOver, pathsOf, type LookChanges } from '$lib/look/changes';
+import type { HeldStyle } from '$lib/project/model/changing/styles';
 import { buildDocument } from '$lib/project/model/document';
 import type { Project } from '$lib/project/model/project.svelte';
 import { settings } from '$lib/state/settings.svelte';
@@ -32,7 +33,7 @@ import { SvelteMap } from 'svelte/reactivity';
 export const PLAIN_TEMPLATE = 'plain';
 
 /** The reference style where nothing says one: the plain document's, as it comes with the application. */
-export const FIRST_STYLE = 'chicago-notes-bibliography';
+export const FIRST_STYLE = 'harvard-cite-them-right';
 
 /** What a document uses: its type, and the reference style its look says. */
 export interface Choice {
@@ -135,6 +136,15 @@ class Documents {
 
   style(id: string | undefined): StyleSummary | undefined {
     return this.styles.find((s) => s.id === id);
+  }
+
+  /**
+   * A style as a document of a project uses it (record 0183): as the
+   * project holds it, where it does, else as this computer has it.
+   */
+  styleOf(project: Project | null | undefined, id: string | undefined): StyleSummary | undefined {
+    const held = project?.styleCopy(id);
+    return held ? heldSummary(held) : this.style(id);
   }
 
   /** What a type the application has comes to, worked out by the core once and kept. */
@@ -346,6 +356,19 @@ class Documents {
   }
 
   /**
+   * The reference style the look of a document comes to at `at`, as
+   * `choice` has it, where that is known: nothing while the type it comes
+   * from has not been worked out, where `choice` would say the first style.
+   */
+  styleKnown(document: { template?: string }, project: Project, at: string): string | undefined {
+    const changed = project.lookOf(at).changes.style;
+    if (typeof changed === 'string' && changed) return changed;
+    const template = document.template || settings.value.defaultTemplate || PLAIN_TEMPLATE;
+    const type = this.typeFormatCached(project, template);
+    return type ? type.style || FIRST_STYLE : undefined;
+  }
+
+  /**
    * The same choice, made once the type has been worked out: for what is
    * done once, as a copy is, and cannot be done again when it arrives.
    */
@@ -483,13 +506,48 @@ export async function documentRequest(
   const template = await templateUsed(project, at);
   const format = await documents.formatFor(project, at);
   const looks = await looksWithin(project, at);
+  const style = format.style || FIRST_STYLE;
   return {
     document: { ...buildDocument(project, at), ...(looks.length ? { looks } : {}) },
-    style: format.style || FIRST_STYLE,
+    ...styleAsked(project, style),
     format,
     template,
     output: 'document',
     key: projectId,
+  };
+}
+
+/**
+ * The reference style of a request for a document of a project: its id,
+ * and the style as the project holds it, where it does (record 0183), which
+ * the core then uses and never the computer's style of the id.
+ */
+export function styleAsked(project: Project, style: string): { style: string; styleXml?: string } {
+  const held = project.styleCopy(style);
+  return held ? { style, styleXml: held.xml } : { style };
+}
+
+/**
+ * A style's text in few signs, by which what was made with it is told from
+ * what was made with another text under the same id: its length and a
+ * number made of all its signs; empty for none.
+ */
+export function styleMark(xml: string | undefined): string {
+  if (!xml) return '';
+  let a = 0x811c9dc5;
+  for (let i = 0; i < xml.length; i++) a = Math.imul(a ^ xml.charCodeAt(i), 0x01000193);
+  return `${xml.length}.${(a >>> 0).toString(36)}`;
+}
+
+/** What a style a project holds says of itself, read from its beginning as the core reads one. */
+export function heldSummary(held: HeldStyle): StyleSummary {
+  const head = held.xml.slice(0, 8000);
+  return {
+    id: held.id,
+    title: held.title || held.id,
+    kind: /citation-format="([^"]*)"/.exec(head)?.[1] ?? '',
+    own: false,
+    bibliography: held.xml.includes('<bibliography'),
   };
 }
 

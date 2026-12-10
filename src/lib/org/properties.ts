@@ -25,6 +25,7 @@
 
 import { aboutOf, sourceOf, type About, type Source } from '$lib/project/model/sources';
 import type { Template } from '$lib/api/templates';
+import type { HeldStyle } from '$lib/project/model/changing/styles';
 import type { KindFamily, Look } from '$lib/api/documents';
 import { KIND_COLOURS } from '$lib/project/kinds';
 import {
@@ -781,6 +782,31 @@ export function readTemplate(lines: string[]): Template | null {
     typeof (got as Template).id === 'string'
     ? (got as Template)
     : null;
+}
+
+// ---- reference styles ----
+
+/** A reference style the project holds (record 0183), as a block of its CSL named by its id. */
+export function writeStyle(id: string, style: HeldStyle): string[] {
+  return [
+    `#+BEGIN_SRC xml :style ${id}`,
+    ...style.xml.split('\n').map(escapeCodeLine),
+    '#+END_SRC',
+  ];
+}
+
+/** A reference style from the lines of its block, titled as it says it is; nothing where there is no style in them. */
+export function readStyle(id: string, lines: string[]): HeldStyle | null {
+  const xml = lines.map(unescapeCodeLine).join('\n');
+  if (!/<style[\s>]/.test(xml)) return null;
+  const said = /<title>([^<]*)<\/title>/.exec(xml)?.[1]?.trim() ?? '';
+  const title = said
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+  return { id, title, xml };
 }
 
 // ---- comments ----

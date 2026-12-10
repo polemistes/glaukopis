@@ -153,6 +153,11 @@ pub struct Request {
     pub document: Document,
     /// The id of the reference style.
     pub style: String,
+    /// The reference style as the document holds it, its CSL (record 0183):
+    /// where it is given, it is used, and the computer's style of the id is
+    /// never looked at. Where it is not, the computer's.
+    #[serde(default)]
+    pub style_xml: Option<String>,
     pub format: DocumentFormat,
     /// The template whole (ADR 0038); the plain one where nothing is given.
     #[serde(default = "Template::plain")]
@@ -175,11 +180,33 @@ impl Request {
         Request {
             document,
             style: style.into(),
+            style_xml: None,
             format,
             template: Template::plain(),
             output: document_output(),
             key: key.into(),
         }
+    }
+
+    /// What the reference style says of itself: as the document holds it,
+    /// else as the computer has it (record 0183).
+    fn style_summary(&self, styles: &Styles) -> Option<crate::styles::StyleSummary> {
+        styles.summary_for(&self.style, self.style_xml.as_deref())
+    }
+
+    /// The file Pandoc reads the reference style from, written into `dir`
+    /// where the document holds it.
+    fn style_file(&self, styles: &Styles, dir: &Path) -> Result<PathBuf> {
+        styles.file_for(&self.style, self.style_xml.as_deref(), dir)
+    }
+
+    /// What is wrong with the style the document holds, where it holds one
+    /// that is no style: said among the remarks of the document.
+    fn style_fault(&self) -> Option<String> {
+        let xml = self.style_xml.as_deref()?;
+        crate::styles::check_style(xml)
+            .err()
+            .map(|error| tr!("core-export-style-held-unread", error = error.to_string()))
     }
 
     /// Only the document output is made in this piece; a request of another
@@ -1094,8 +1121,9 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         &request.format,
         matches!(target, Target::Pdf | Target::Typst),
     );
+    let style = request.style_summary(ctx.styles);
     if !keep_citations {
-        let notes = ctx.styles.get(&request.style).is_ok_and(|s| s.kind == "note");
+        let notes = style.as_ref().is_some_and(|s| s.kind == "note");
         crate::document::beside::place_citations(&mut document, notes);
     }
     let doc = &document;
@@ -1103,8 +1131,9 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let not_placed = placed.remark();
     let bibliography = gather(doc, ctx.library);
     let has_citations = !bibliography.keys.is_empty();
-    let style_has_bibliography =
-        ctx.styles.get(&request.style).map(|s| s.bibliography).unwrap_or(true) || keep_citations;
+    let style_has_bibliography = style.as_ref().map(|s| s.bibliography).unwrap_or(true) || keep_citations;
+    // A style the document holds that is no style is said where the document cites.
+    let style_fault = if has_citations && !keep_citations { request.style_fault() } else { None };
 
     let mut converter = Converter {
         keys: &bibliography.keys,
@@ -1638,6 +1667,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     }
     let remarks: Vec<String> = not_placed
         .into_iter()
+        .chain(style_fault)
         .chain(converter.extras.absent().into_iter().map(|name| tr!("core-export-picture-missing", name = name)))
         .chain(match converter.extras.astray() {
             0 => None,
@@ -1661,7 +1691,7 @@ fn arguments(
     let mut args: Vec<String> =
         vec!["-f".into(), "json".into(), "-t".into(), target.pandoc().into(), "--wrap=none".into()];
     if prepared.has_citations && !keep_citations {
-        let style = ctx.styles.path_or_default(&request.style)?;
+        let style = request.style_file(ctx.styles, bib.parent().unwrap_or(ctx.work.as_path()))?;
         args.push("--citeproc".into());
         args.push("--csl".into());
         args.push(style.display().to_string());
@@ -1757,7 +1787,7 @@ fn citing(ctx: &Context, request: &Request, prepared: &Prepared, dir: &Path) -> 
     ctx.tools.pandoc()?;
     let bib = dir.join("references.bib");
     write_atomic(&bib, prepared.bibliography.text.as_bytes())?;
-    let style = ctx.styles.path_or_default(&request.style)?;
+    let style = request.style_file(ctx.styles, dir)?;
     Ok(Some(asked::citation_arguments(&style, &bib)))
 }
 
@@ -2236,7 +2266,7 @@ pub fn export_until(
                 args.push("--number-sections".into());
             }
             if target == Target::Latex && options.biblatex && prepared.has_citations {
-                let kind = ctx.styles.get(&request.style).map(|s| s.kind).unwrap_or_default();
+                let kind = request.style_summary(ctx.styles).map(|s| s.kind).unwrap_or_default();
                 let target_bib = beside_bib();
                 args.push("--biblatex".into());
                 args.push("--bibliography".into());
@@ -2760,7 +2790,8 @@ pub struct Cited {
 /// it is made; without one, the works are the entries of `refs`, as the
 /// bibliography has them, in its order.
 ///
-/// `style` is the id of a style. The works are read from the library where
+/// `style` is the id of a style, and `held` the style as a document holds
+/// it, which is used where it is given (record 0183). The works are read from the library where
 /// it has them, and from `references` otherwise, as a document's are; one
 /// that neither has, or that is given by its id alone and is not the
 /// library's, is an error, since what was written of it would be a question
@@ -2768,6 +2799,7 @@ pub struct Cited {
 pub fn style_written(
     ctx: &Context,
     style: &str,
+    held: Option<&str>,
     references: &[crate::document::CarriedReference],
     citation: Option<&Cited>,
     language: Option<&str>,
@@ -2793,8 +2825,8 @@ pub fn style_written(
         references: references.iter().filter(|r| !r.entry_type.is_empty()).cloned().collect(),
         ..Default::default()
     };
-    let csl = ctx.styles.path_or_default(style)?;
     let dir = work_dir(ctx, "style-written", "written")?;
+    let csl = ctx.styles.file_for(style, held, &dir)?;
     let written = written_by(ctx, &csl, &dir, &document)?;
     if !written.missing.is_empty() {
         return Err(Error::not_found(tr!("core-export-a-reference-cited")));
@@ -4603,7 +4635,7 @@ mod tests {
         let templates = crate::templates::Templates::new(&s.resources, &s.work.join("templates"));
         for (t, _) in templates.all() {
             let format = templates.comes_to(&t.id).unwrap();
-            let mut r = request(format.style.as_deref().unwrap_or("chicago-notes-bibliography"));
+            let mut r = request(format.style.as_deref().unwrap_or(crate::styles::FALLBACK));
             r.key = format!("format-{}", format.id);
             r.format = format.clone();
             let p = preview(&s.ctx(), &r).unwrap_or_else(|e| panic!("{}: {e}", format.id));
@@ -6825,25 +6857,27 @@ mod tests {
         };
 
         // The works alone: the entries of the bibliography, one for each, and no more.
-        let html = style_written(&s.ctx(), "chicago-author-date", &references, None, Some("en-GB")).unwrap();
+        let html = style_written(&s.ctx(), "chicago-author-date", None, &references, None, Some("en-GB")).unwrap();
         assert_eq!(html.matches("class=\"csl-entry\"").count(), references.len(), "{html}");
         assert!(html.contains("Nagy, Gregory. 1979."), "{html}");
         assert!(html.contains("<em>The Best of the"), "{html}");
-        let one = style_written(&s.ctx(), "chicago-author-date", &references[..1], None, None).unwrap();
+        let one = style_written(&s.ctx(), "chicago-author-date", None, &references[..1], None, None).unwrap();
         assert_eq!(one.matches("class=\"csl-entry\"").count(), 1, "{one}");
 
         // A citation alone, as the first of a document: in the line, and with the author in the sentence.
         let cited = Cited { items: vec![item(Some("45"))], mode: CiteMode::Normal };
-        let html = style_written(&s.ctx(), "chicago-author-date", &references, Some(&cited), Some("en-GB")).unwrap();
+        let html =
+            style_written(&s.ctx(), "chicago-author-date", None, &references, Some(&cited), Some("en-GB")).unwrap();
         assert!(html.contains("id=\"gk-sample-1\""), "{html}");
         assert!(html.contains("(Nagy 1979, 45)"), "{html}");
         assert!(!html.contains("id=\"gk-sample-2\""), "{html}");
         let intext = Cited { items: vec![item(None)], mode: CiteMode::Intext };
-        let html = style_written(&s.ctx(), "chicago-author-date", &references, Some(&intext), None).unwrap();
+        let html = style_written(&s.ctx(), "chicago-author-date", None, &references, Some(&intext), None).unwrap();
         assert!(html.contains("Nagy (1979)"), "{html}");
 
         // In a style with notes, the citation is the note, whole as a first one is.
-        let html = style_written(&s.ctx(), "chicago-notes-bibliography", &references, Some(&cited), None).unwrap();
+        let html =
+            style_written(&s.ctx(), "chicago-notes-bibliography", None, &references, Some(&cited), None).unwrap();
         assert!(html.contains("class=\"gk-note\""), "{html}");
         assert!(html.contains("Gregory Nagy, <em>The Best of the"), "{html}");
         assert!(html.contains("45."), "{html}");
@@ -6851,11 +6885,172 @@ mod tests {
         // A work that nothing has is said to be lacking, not written as a question mark.
         let gone =
             Cited { items: vec![CiteItem { id: "nowhere".into(), ..Default::default() }], mode: CiteMode::Normal };
-        let e = style_written(&s.ctx(), "chicago-author-date", &references, Some(&gone), None).unwrap_err();
+        let e = style_written(&s.ctx(), "chicago-author-date", None, &references, Some(&gone), None).unwrap_err();
         assert_eq!(e.kind(), "not-found", "{e}");
         let bare = [crate::document::CarriedReference { id: "nowhere".into(), ..Default::default() }];
-        let e = style_written(&s.ctx(), "chicago-author-date", &bare, None, None).unwrap_err();
+        let e = style_written(&s.ctx(), "chicago-author-date", None, &bare, None, None).unwrap_err();
         assert_eq!(e.kind(), "not-found", "{e}");
+    }
+
+    /// A document is set with the style it holds, never with the computer's
+    /// style of the same id; a text that is no style is set aside for the
+    /// style used where none can be read, and said (record 0183).
+    #[test]
+    fn a_document_is_set_with_the_style_it_holds() {
+        let Some(s) = setup() else { return };
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let html = |r: &Request, name: &str| {
+            let path = out.join(format!("{name}.html"));
+            let made = export(&s.ctx(), r, Target::Html, &path, &ExportOptions::default()).unwrap();
+            (fs::read_to_string(&path).unwrap(), made.warnings)
+        };
+        // As the computer has the style of the id: in notes.
+        let mut r = request("chicago-notes-bibliography");
+        let (computer, _) = html(&r, "computer");
+        assert!(computer.contains("Gregory Nagy, <em>The Best"), "{computer}");
+        // As the document holds it, under the same id: by author and date.
+        r.style_xml = Some(s.styles.shape("author-date").unwrap());
+        let (held, said) = html(&r, "held");
+        assert!(held.contains("(Nagy 1979, 73)"), "{held}");
+        assert!(!held.contains("Gregory Nagy, <em>The Best"), "{held}");
+        assert!(said.is_empty(), "{said:?}");
+        // What a style says of itself is the held text's: the citation stands before the stop.
+        assert_eq!(r.style_summary(&s.styles).unwrap().kind, "author-date");
+        // A text that is no style: the style used where none can be read, and a word of it.
+        r.style_xml = Some("<html/>".into());
+        let (fallen, said) = html(&r, "fallen");
+        assert!(fallen.contains("(Nagy, 1979, p. 73)"), "{fallen}");
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert_eq!(r.style_summary(&s.styles).unwrap().id, crate::styles::FALLBACK);
+        // What is copied of a citation is written by the held text too.
+        let cited = Cited {
+            items: vec![crate::document::CiteItem {
+                id: "r1".into(),
+                locator: Some("45".into()),
+                ..Default::default()
+            }],
+            mode: crate::document::CiteMode::Normal,
+        };
+        let numbers = s.styles.shape("numeric").unwrap();
+        let written = style_written(
+            &s.ctx(),
+            "chicago-notes-bibliography",
+            Some(&numbers),
+            &sample().references,
+            Some(&cited),
+            None,
+        )
+        .unwrap();
+        assert!(written.contains("[1, p. 45]"), "{written}");
+    }
+
+    /// The three shapes a new style begins from (record 0183) each set a
+    /// book, a chapter in an edited book, an article, a thesis, a web page,
+    /// and a book with an editor or a translator, with et al., the letters
+    /// after a year of one author, and a locator.
+    #[test]
+    fn the_shapes_set_the_usual_kinds_of_work() {
+        use crate::document::fixtures::reference;
+        use crate::document::{CiteItem, CiteMode};
+        let Some(s) = setup() else { return };
+        let works = vec![
+            reference(
+                "b1",
+                "nagy1979",
+                "@book{nagy1979, author={Nagy, Gregory}, title={The Best of the {Achaeans}}, publisher={Johns Hopkins University Press}, location={Baltimore}, date={1979}}",
+            ),
+            reference(
+                "b2",
+                "nagy1979b",
+                "@book{nagy1979b, author={Nagy, Gregory}, title={Comparative Studies in {Greek} and {Indic} Meter}, publisher={Harvard University Press}, location={Cambridge, MA}, date={1979}}",
+            ),
+            reference(
+                "c1",
+                "west2001",
+                "@incollection{west2001, author={West, M. L.}, title={The Fragmentary Homeric Hymn to {Dionysus}}, booktitle={Homeric Hymns}, editor={Faulkner, Andrew and Smith, Jane}, publisher={Oxford University Press}, location={Oxford}, date={2001}, pages={12--34}}",
+            ),
+            reference(
+                "a1",
+                "west1988",
+                "@article{west1988, author={West, M. L. and Janko, Richard and Kirk, G. S. and Hainsworth, Bryan}, title={The Rise of the {Greek} Epic}, journaltitle={Journal of Hellenic Studies}, volume={108}, number={2}, date={1988}, pages={151--172}, doi={10.2307/632637}}",
+            ),
+            reference(
+                "t1",
+                "berge2010",
+                "@thesis{berge2010, author={Berge, Robert}, title={Wrath and the Hero}, type={phdthesis}, institution={University of Oslo}, date={2010}}",
+            ),
+            reference(
+                "w1",
+                "perseus",
+                "@online{perseus, author={Crane, Gregory}, title={The {Perseus} Digital Library}, organization={Tufts University}, url={https://www.perseus.tufts.edu}, date={2020}}",
+            ),
+            reference(
+                "e1",
+                "faulkner2011",
+                "@collection{faulkner2011, editor={Faulkner, Andrew}, title={The {Homeric} Hymns}, publisher={Oxford University Press}, location={Oxford}, date={2011}}",
+            ),
+            reference(
+                "h1",
+                "lattimore1951",
+                "@book{lattimore1951, translator={Lattimore, Richmond}, title={The {Iliad} of {Homer}}, publisher={University of Chicago Press}, location={Chicago}, date={1951}}",
+            ),
+        ];
+        let at = |id: &str, locator: Option<&str>| Cited {
+            items: vec![CiteItem { id: id.into(), locator: locator.map(str::to_owned), ..Default::default() }],
+            mode: CiteMode::Normal,
+        };
+        let written = |shape: &str, cited: Option<&Cited>| {
+            let xml = s.styles.shape(shape).unwrap();
+            assert!(crate::styles::check_style(&xml).is_ok(), "{shape}");
+            style_written(&s.ctx(), shape, Some(&xml), &works, cited, Some("en-GB")).unwrap()
+        };
+
+        // By author and date.
+        let all = written("author-date", None);
+        for said in [
+            "(Nagy 1979a)",
+            "(Nagy 1979b)",
+            "(West et al. 1988)",
+            "Nagy, Gregory. 1979a.",
+            "Baltimore: Johns Hopkins University Press",
+            "“The Fragmentary Homeric Hymn to Dionysus.” In <em>Homeric Hymns</em>, edited by Andrew Faulkner and Jane Smith, 12–34. Oxford: Oxford University Press.",
+            "<em>Journal of Hellenic Studies</em> 108 (2): 151–172. https://doi.org/10.2307/632637",
+            "<em>Wrath and the Hero</em>. PhD thesis, University of Oslo.",
+            "“The Perseus Digital Library.” Tufts University. https://www.perseus.tufts.edu",
+            "Faulkner, Andrew, ed. 2011.",
+            "Lattimore, Richmond, trans. 1951.",
+        ] {
+            assert!(all.contains(said), "{said}\n{all}");
+        }
+        assert!(written("author-date", Some(&at("b1", Some("45")))).contains("(Nagy 1979, 45)"));
+
+        // By numbers.
+        let all = written("numeric", None);
+        for said in [
+            "[1]",
+            "[8]",
+            "Gregory Nagy. <em>The Best of the Achaeans</em>. Baltimore: Johns Hopkins University Press, 1979.",
+            "<em>Journal of Hellenic Studies</em> 108, no. 2 (1988): 151–172.",
+            "Andrew Faulkner, ed.",
+        ] {
+            assert!(all.contains(said), "{said}\n{all}");
+        }
+        assert!(written("numeric", Some(&at("b1", Some("45")))).contains("[1, p. 45]"));
+
+        // In notes: the note whole, and the bibliography.
+        let all = written("note", None);
+        for said in [
+            "Gregory Nagy, <em>The Best of the Achaeans</em> (Baltimore: Johns Hopkins University Press, 1979)",
+            "M. L. West et al., “The Rise of the Greek Epic,” <em>Journal of Hellenic Studies</em> 108, no. 2 (1988)",
+            "in <em>Homeric Hymns</em>, edited by Andrew Faulkner and Jane Smith (Oxford: Oxford University Press, 2001)",
+            "Robert Berge, <em>Wrath and the Hero</em> (PhD thesis, University of Oslo, 2010)",
+            "Nagy, Gregory. <em>The Best of the Achaeans</em>. Baltimore: Johns Hopkins University Press, 1979.",
+        ] {
+            assert!(all.contains(said), "{said}\n{all}");
+        }
+        let one = written("note", Some(&at("a1", Some("160"))));
+        assert!(one.contains("(1988): 160, https://doi.org/10.2307/632637."), "{one}");
     }
 
     #[test]

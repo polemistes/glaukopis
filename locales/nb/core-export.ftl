@@ -47,6 +47,7 @@ core-export-not-a-style = Dette er ikke en stil: { $error }.
 core-export-not-a-style-begin = Dette er ikke en stil: den begynner ikke med <style>.
 core-export-dependent-style = Denne stilen viser bare til en annen stil, som den tar formen sin fra. Hent den heller ved navnet.
 core-export-style-unreadable = Stilen kunne ikke leses inn igjen.
+core-export-style-held-unread = Referansestilen som er lagret i dokumentet, kunne ikke leses, og Harvard brukes i stedet. { $error }
 core-export-style-needs-name = En stil må ha et navn.
 core-export-style-own-only = Bare dine egne stiler kan slettes.
 core-export-the-reference-style = referansestilen «{ $id }»

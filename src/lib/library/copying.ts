@@ -114,7 +114,14 @@ export async function citationWrittenIn(
       const r = project.refs.get(id);
       return r ? [{ id: r.id, key: r.key, type: r.type, fields: r.fields, names: r.names }] : [];
     });
-    html = await styleWritten(style, carried, said, document.language);
+    // Written by the style as the document holds it, where it does (record 0183).
+    html = await styleWritten(
+      style,
+      carried,
+      said,
+      document.language,
+      project.styleCopy(style)?.xml,
+    );
   } else {
     const style = await documents.plainStyle();
     html = await styleWritten(style, ids.map(byId), said, newTextLanguage());

@@ -48,6 +48,12 @@ export const CHAT = 'chat';
 export const TEMPLATE_COPY = 'template-copy';
 
 /**
+ * Origin of the copy of a reference style the project holds (record 0183):
+ * saved, but not undone, as the copy of a template is.
+ */
+export const STYLE_COPY = 'style-copy';
+
+/**
  * Origin of what a project records of itself, which is saved and not undone:
  * that an element was looked at, what was read in a picture, a file a text
  * was found to hold.

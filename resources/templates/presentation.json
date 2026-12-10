@@ -106,6 +106,7 @@
     "quote": {
       "size": 20
     },
+    "style": "chicago-notes-bibliography",
     "text": {
       "align": "left",
       "hyphenate": false,

@@ -471,6 +471,8 @@ export interface ElementLook {
 export interface DocumentRequest {
   document: ExportDocument;
   style: string;
+  /** The reference style as the document holds it (record 0183): used in place of the computer's of the id where it is given. */
+  styleXml?: string;
   format: DocumentFormat;
   /** The template whole (ADR 0038); the plain one where nothing is given. */
   template?: Template;
@@ -499,6 +501,7 @@ export interface LeanDocument extends Omit<ExportDocument, 'sections'> {
 export interface PreviewRequest {
   document: LeanDocument;
   style: string;
+  styleXml?: string;
   format: DocumentFormat;
   template?: Template;
   output?: string;
@@ -588,6 +591,9 @@ export const stylesSearch = (query: string) => call<StyleFound[]>('styles_search
 export const stylesFetch = (id: string) => call<StyleSummary>('styles_fetch', { id });
 export const stylesImport = (path: string) => call<StyleSummary>('styles_import', { path });
 export const stylesRead = (id: string) => call<string>('styles_read', { id });
+/** A shape a new style begins from, as its CSL (record 0183). */
+export type StyleShape = 'author-date' | 'numeric' | 'note';
+export const stylesShape = (name: StyleShape) => call<string>('styles_shape', { name });
 export const stylesSave = (id: string, title: string, xml: string) =>
   call<StyleSummary>('styles_save', { id, title, xml });
 export const stylesDelete = (id: string) => call<void>('styles_delete', { id });
@@ -612,14 +618,23 @@ export interface Cited {
  * them, as HTML: the citation alone in the block `gk-sample-1`, as the
  * first of a document; without one, the works as the entries of `refs`,
  * and each cited once in a block `gk-sample-…`. A work given by its id
- * alone is the library's.
+ * alone is the library's. With `xml`, the style as a document holds it,
+ * which is used in place of the computer's of the id (record 0183).
  */
 export const styleWritten = (
   style: string,
   references: ExportReference[],
   citation: Cited | null,
   language?: string,
-) => call<string>('style_written', { style, references, citation, language: language ?? null });
+  xml?: string,
+) =>
+  call<string>('style_written', {
+    style,
+    xml: xml ?? null,
+    references,
+    citation,
+    language: language ?? null,
+  });
 
 /** Works as a reference style writes them in a bibliography: the HTML, and the key each was given, by its id (record 0168). */
 export interface StyleEntries {

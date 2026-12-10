@@ -17,6 +17,15 @@ use crate::written::entities::resolve;
 
 const REPOSITORY: &str = "https://raw.githubusercontent.com/citation-style-language/styles/master";
 
+/// The style used where a document names none that can be read: the plain
+/// document's, as it comes with the application (record 0183).
+pub const FALLBACK: &str = "harvard-cite-them-right";
+
+/// The shapes a new style can begin from, by the kind of citation each
+/// makes: the smallest working style of its kind, in `csl/shapes/` of the
+/// resources, where the list of styles does not show them (record 0183).
+pub const SHAPES: [&str; 3] = ["author-date", "numeric", "note"];
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StyleSummary {
@@ -63,6 +72,7 @@ pub struct Styles {
     /// The index, read when it is first asked for.
     read_index: OnceLock<Vec<IndexEntry>>,
     own: PathBuf,
+    shapes: PathBuf,
 }
 
 fn check_id(id: &str) -> Result<()> {
@@ -95,7 +105,7 @@ pub fn escape(text: &str) -> String {
 }
 
 /// Whether the text is a style at all, and one that stands on its own.
-fn check_style(xml: &str) -> Result<()> {
+pub fn check_style(xml: &str) -> Result<()> {
     let doc = roxmltree::Document::parse(xml)
         .map_err(|e| Error::invalid(tr!("core-export-not-a-style", error = e.to_string())))?;
     let root = doc.root_element();
@@ -115,6 +125,7 @@ impl Styles {
             index: resources.join("csl").join("index.json"),
             read_index: OnceLock::new(),
             own: own.to_owned(),
+            shapes: resources.join("csl").join("shapes"),
         }
     }
 
@@ -158,7 +169,7 @@ impl Styles {
 
     /// The path of a style, or of the one used when it is not there.
     pub fn path_or_default(&self, id: &str) -> Result<PathBuf> {
-        self.path(id).or_else(|_| self.path("chicago-notes-bibliography")).or_else(|_| {
+        self.path(id).or_else(|_| self.path(FALLBACK)).or_else(|_| {
             self.list()
                 .first()
                 .ok_or_else(|| Error::not_found(tr!("core-export-any-reference-style")))
@@ -175,6 +186,47 @@ impl Styles {
     pub fn read(&self, id: &str) -> Result<String> {
         let path = self.path(id)?;
         fs::read_to_string(&path).context(|| tr!("io-reading", path = &path))
+    }
+
+    /// A shape a new style begins from, by its name among [`SHAPES`].
+    pub fn shape(&self, name: &str) -> Result<String> {
+        if !SHAPES.contains(&name) {
+            return Err(Error::not_found(tr!("core-export-the-style", id = name)));
+        }
+        let path = self.shapes.join(format!("{name}.csl"));
+        fs::read_to_string(&path).context(|| tr!("io-reading", path = &path))
+    }
+
+    /// The file a document's style is read from (record 0183): the text the
+    /// document holds, where it is given, written into `dir`, and never the
+    /// computer's style of the same id; a text that is no style is set
+    /// aside for the one used where none can be read, as a file that cannot
+    /// be read is. Where no text is given, the computer's style of the id.
+    pub fn file_for(&self, id: &str, held: Option<&str>, dir: &Path) -> Result<PathBuf> {
+        match held {
+            Some(xml) if check_style(xml).is_ok() => {
+                let path = dir.join("style.csl");
+                write_atomic(&path, xml.as_bytes())?;
+                Ok(path)
+            }
+            Some(_) => self.path_or_default(FALLBACK),
+            None => self.path_or_default(id),
+        }
+    }
+
+    /// What a document's style says of itself, as [`Styles::file_for`]
+    /// finds it: the text the document holds, else the computer's style of
+    /// the id, else the one used where none can be read.
+    pub fn summary_for(&self, id: &str, held: Option<&str>) -> Option<StyleSummary> {
+        match held {
+            Some(xml) if check_style(xml).is_ok() => {
+                let (title, kind, bibliography) = describe(xml);
+                let title = if title.is_empty() { id.to_owned() } else { title };
+                Some(StyleSummary { title, id: id.to_owned(), kind, own: false, bibliography })
+            }
+            Some(_) => self.get(FALLBACK).ok(),
+            None => self.get(id).or_else(|_| self.get(FALLBACK)).ok(),
+        }
     }
 
     /// The index of all styles there are, which comes with the
@@ -500,6 +552,43 @@ mod tests {
         assert!(s.delete("test").is_err());
         s.delete(&saved.id).unwrap();
         assert_eq!(s.path_or_default("gone").unwrap().file_name().unwrap(), "test.csl");
+    }
+
+    /// The style of a document is the text it holds where it holds one, and
+    /// the computer's of the id only where it does not (record 0183).
+    #[test]
+    fn the_style_a_document_holds() {
+        let (tmp, s) = styles();
+        let dir = tmp.path().join("work");
+        fs::create_dir_all(&dir).unwrap();
+        let mine = STYLE.replace("Test &amp; Trial", "Held").replace("author-date", "numeric");
+        let file = s.file_for("test", Some(&mine), &dir).unwrap();
+        assert_eq!(file, dir.join("style.csl"));
+        assert_eq!(fs::read_to_string(&file).unwrap(), mine);
+        let held = s.summary_for("test", Some(&mine)).unwrap();
+        assert_eq!((held.title.as_str(), held.kind.as_str()), ("Held", "numeric"));
+        // Without a text, the computer's.
+        assert_eq!(s.file_for("test", None, &dir).unwrap().file_name().unwrap(), "test.csl");
+        assert_eq!(s.summary_for("test", None).unwrap().title, "Test & Trial");
+        // A text that is no style is not written, and the computer's of the id is not taken.
+        let other = s.file_for("gone", Some("not a style"), &dir).unwrap();
+        assert_eq!(other.file_name().unwrap(), "test.csl", "the first there is, where the fallback is not");
+        assert_eq!(fs::read_to_string(&file).unwrap(), mine);
+    }
+
+    #[test]
+    fn the_shapes_come_with_the_application_and_are_no_styles_of_the_list() {
+        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources");
+        let own = tempfile::tempdir().unwrap();
+        let s = Styles::new(&resources, own.path());
+        for name in SHAPES {
+            let xml = s.shape(name).unwrap();
+            assert!(check_style(&xml).is_ok(), "{name}");
+            assert_eq!(describe(&xml).1, name, "{name} cites as it is named");
+            assert!(!s.list().iter().any(|l| l.id == name), "{name} is not listed");
+        }
+        assert!(s.shape("../plain").is_err());
+        assert!(s.get(FALLBACK).is_ok(), "the fallback comes with the application");
     }
 
     #[test]

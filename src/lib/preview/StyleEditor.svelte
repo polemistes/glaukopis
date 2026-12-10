@@ -32,6 +32,8 @@
   interface Props {
     /** The style to begin from. */
     id: string;
+    /** The style itself, where it is not read from this computer: as a document holds it (record 0183). */
+    xml?: string;
     /** Ids of references to show the style on: those of the project. */
     references?: string[];
     language?: string;
@@ -39,7 +41,7 @@
     onclose: () => void;
   }
 
-  let { id, references = [], language, onsaved, onclose }: Props = $props();
+  let { id, xml: given, references = [], language, onsaved, onclose }: Props = $props();
 
   let style = $state.raw<csl.Style | null>(null);
   /** Rises with every change to the style, which is changed in place. */
@@ -85,9 +87,10 @@
 
   $effect(() => {
     const wanted = id;
+    const held = given;
     untrack(async () => {
       try {
-        const text = await stylesRead(wanted);
+        const text = held ?? (await stylesRead(wanted));
         const parsed = csl.parse(text);
         style = parsed;
         original = csl.serialise(parsed);

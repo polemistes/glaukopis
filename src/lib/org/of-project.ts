@@ -16,6 +16,7 @@ import type { Template } from '$lib/api/templates';
 import { writeBody, writeName } from '$lib/project/model/blocks';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import { cleanLook, family } from '$lib/project/model/changing/passage-kinds';
+import { cleanStyle, type HeldStyle } from '$lib/project/model/changing/styles';
 import { cleanTemplate } from '$lib/project/model/changing/templates';
 import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
@@ -94,6 +95,8 @@ export function orgOf(project: Project): OrgProject {
 
   const templates: Record<string, Template> = {};
   for (const template of project.templates) templates[template.id] = template;
+  const styles: Record<string, HeldStyle> = {};
+  for (const style of project.styles) styles[style.id] = { ...style };
 
   return {
     title: project.name,
@@ -102,6 +105,7 @@ export function orgOf(project: Project): OrgProject {
     elementKinds: project.kinds.map((k) => ({ ...k })),
     paragraphKinds: project.passageKinds.map((k) => ({ ...k, look: { ...k.look } })),
     templates,
+    ...(project.styles.length ? { styles } : {}),
     links,
     comments,
     references: citedRecords(project),
@@ -230,6 +234,10 @@ export function intoProject(org: OrgProject, project: Project) {
     for (const [id, template] of Object.entries(org.templates)) {
       const clean = cleanTemplate(template, id);
       if (clean) project.yTemplates.set(clean.id, clean);
+    }
+    for (const [id, style] of Object.entries(org.styles ?? {})) {
+      const clean = cleanStyle(style, id);
+      if (clean) project.yStyles.set(clean.id, clean);
     }
     for (const r of org.references) project.yRefs.set(r.id, { ...r } satisfies RefRecord);
 

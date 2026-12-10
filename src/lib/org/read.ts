@@ -23,6 +23,7 @@ import {
   readElementKinds,
   readParagraphKinds,
   readProperties,
+  readStyle,
   readTemplate,
 } from './properties';
 import type { OrgElement, OrgLink, OrgProject, OrgTextOptions, OrgThread } from './types';
@@ -248,6 +249,16 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
         while (end < ls.length && !/^\s*#\+end_src\s*$/i.test(ls[end])) end++;
         const got: Template | null = readTemplate(ls.slice(i + 1, end));
         if (got) project.templates[template[1]] = got;
+        else kept.push(ls.slice(i, end + 1));
+        i = end + 1;
+        continue;
+      }
+      const style = /^#\+begin_src\s+xml\s+:style\s+(\S+)\s*$/i.exec(t);
+      if (style) {
+        let end = i + 1;
+        while (end < ls.length && !/^\s*#\+end_src\s*$/i.test(ls[end])) end++;
+        const got = readStyle(style[1], ls.slice(i + 1, end));
+        if (got) (project.styles ??= {})[style[1]] = got;
         else kept.push(ls.slice(i, end + 1));
         i = end + 1;
         continue;

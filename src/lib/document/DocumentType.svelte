@@ -26,6 +26,7 @@
   import type { DocumentFormat } from '$lib/api/documents';
   import { has, t } from '$lib/i18n';
   import { styleName } from '$lib/look/choosing.svelte';
+  import { styleChosen } from '$lib/preview/held-styles.svelte';
   import { lookUi } from '$lib/look/look.svelte';
   import {
     documents,
@@ -290,6 +291,8 @@
     if (said === null) return;
     write({ template: said });
     if (said) keep(said);
+    // The style it comes to is the document's, and one no longer named goes (record 0183).
+    void styleChosen(project);
   }
 
   function keep(id: string) {

@@ -70,6 +70,12 @@ pub fn styles_read(state: State<'_, AppState>, id: String) -> CommandResult<Stri
     Ok(state.styles.read(&id)?)
 }
 
+/// A shape a new style begins from, `author-date`, `numeric` or `note`, as its CSL (record 0183).
+#[tauri::command(async)]
+pub fn styles_shape(state: State<'_, AppState>, name: String) -> CommandResult<String> {
+    Ok(state.styles.shape(&name)?)
+}
+
 #[tauri::command(async)]
 pub fn styles_save(state: State<'_, AppState>, id: String, title: String, xml: String) -> CommandResult<StyleSummary> {
     Ok(state.styles.save(&id, &title, &xml)?)
@@ -192,6 +198,9 @@ pub struct LeanDocument {
 pub struct LeanRequest {
     pub document: LeanDocument,
     pub style: String,
+    /// The reference style as the document holds it (record 0183).
+    #[serde(default)]
+    pub style_xml: Option<String>,
     pub format: DocumentFormat,
     /// The template whole; the plain one where nothing is given.
     #[serde(default = "Template::plain")]
@@ -290,6 +299,7 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
         Request {
             document,
             style: request.style,
+            style_xml: request.style_xml,
             format,
             template: request.template,
             output: request.output,
@@ -417,18 +427,20 @@ pub fn style_sample(
 }
 
 /// What a reference style writes of works, or of one citation of them, as
-/// HTML: for what is copied. The style by its id; the works from the library
-/// where it has them, and from `references` otherwise.
+/// HTML: for what is copied. The style by its id, or as the document holds
+/// it where `xml` is given (record 0183); the works from the library where
+/// it has them, and from `references` otherwise.
 #[tauri::command(async)]
 pub fn style_written(
     state: State<'_, AppState>,
     style: String,
+    xml: Option<String>,
     references: Vec<glaukopis_core::document::CarriedReference>,
     citation: Option<export::Cited>,
     language: Option<String>,
 ) -> CommandResult<String> {
     with_context(&state, Of::Held, &state.writing, |ctx| {
-        export::style_written(ctx, &style, &references, citation.as_ref(), language.as_deref())
+        export::style_written(ctx, &style, xml.as_deref(), &references, citation.as_ref(), language.as_deref())
     })
 }
 

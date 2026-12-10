@@ -14,10 +14,12 @@
   interface Props {
     /** Called with the id of the style chosen. */
     onchoose: (id: string) => void;
+    /** New style…: a style of one's own made from a shape or from another (record 0183). */
+    onnew?: () => void;
     onclose: () => void;
   }
 
-  let { onchoose, onclose }: Props = $props();
+  let { onchoose, onnew, onclose }: Props = $props();
 
   let query = $state('');
   let found = $state.raw<StyleFound[]>([]);
@@ -139,6 +141,9 @@
   {#snippet footer()}
     <div class="left">
       <Button variant="ghost" onclick={fromFile}>{t('style-browser-import')}</Button>
+      {#if onnew}
+        <Button variant="ghost" data-new-style onclick={onnew}>{t('style-new')}</Button>
+      {/if}
     </div>
     <Button onclick={onclose}>{t('common-close')}</Button>
   {/snippet}

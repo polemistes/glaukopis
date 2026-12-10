@@ -205,7 +205,7 @@
   /** The look as the document uses it, with its changes: what the checklist judges the front page and the quotations by. */
   const used = $derived(format ? laidOver(format, project.lookOf(at).changes) : null);
   /** Whether the reference style of the document lists the works cited: one that has all in its notes asks for no bibliography. */
-  const listsWorks = $derived(documents.style(choice.style)?.bibliography ?? true);
+  const listsWorks = $derived(documents.styleOf(project, choice.style)?.bibliography ?? true);
   const remarks = $derived<Remark[]>(
     template ? checklist(project, at, template, used, listsWorks) : [],
   );
