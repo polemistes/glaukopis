@@ -17,13 +17,14 @@
   import { keysFor } from './keys.svelte';
 
   const view = $derived(router.route.view);
-  /** The list of projects stands beside a project, Snippets and the start screen, and nowhere else. */
+  /** The list of projects stands beside a project, a surface, Snippets and the start screen, and nowhere else. */
   const listed = $derived(
     view === 'project' ||
       view === 'file' ||
       view === 'home' ||
       view === 'settings' ||
-      view === 'notebook',
+      view === 'notebook' ||
+      view === 'surface',
   );
 
   /** The house goes back to the project shown last, where it was; else to the start screen. */
@@ -47,7 +48,7 @@
   <a
     href="#/"
     class="place"
-    class:current={view === 'project' || view === 'file' || view === 'home' || view === 'notebook'}
+    class:current={listed && view !== 'settings'}
     aria-label={t('shell-projects')}
     data-place="projects"
     onclick={toProjects}
