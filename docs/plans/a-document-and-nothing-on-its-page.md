@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2026-12-10: read the section of that day in `docs/brief.md` named *a document and nothing on its page, the Inbox, and surfaces*, which holds their words and what was decided from them. This plan is the half of it that is about a document. The other half, the Inbox and the surfaces, is `docs/plans/the-inbox-and-surfaces.md`; this half does not wait for it and is built first.
 
-**Being built**, on the owner's word of 2026-12-10. Built and pushed that day: stage 1 (record 0180), stage 2 (0181), the half of stage 3 that is Look's (0182) and stage 4 (0183). Remaining: the other half of stage 3 (what Glaukopis makes, wherever it stands) and stage 5.
+**Built**, on the owner's word of 2026-12-10, the same day: stage 1 (record 0180), stage 2 (0181), stage 3 (0182), stage 4 (0183) and stage 5 (0184). Each record lists, at its end, what was chosen in building it that the owner has not confirmed.
 
 | Stage | What |
 | --- | --- |
