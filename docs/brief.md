@@ -3438,5 +3438,22 @@ drag):
 - **One rule for every drag**: it moves, and Ctrl copies; onto a surface
   and off it, it copies.
 
-The plans: `docs/plans/a-document-and-nothing-on-its-page.md` and
-`docs/plans/the-inbox-and-surfaces.md`.
+The plans were written: `docs/plans/a-document-and-nothing-on-its-page.md`
+and `docs/plans/the-inbox-and-surfaces.md`, the second ending in four
+questions (how an element with elements under it is drawn on a surface; a
+whole document dragged into another; the list of snippets in the document
+pane; what the window of a snippet and the plugin call the thing):
+
+> 1. Let us make vertically expandable cards, so an element with elements becomes a bit wider and quite a bit higher (and scrollable), and its sub-elements are shown as cards inside under its own content. This goes for their sub-elements as well. 2. Not for shared documents. Give the user a message about why it cannot be done. Also for non-shared documents, the user should get a warning when doing this, I think. 3. I don't understand what you mean by this. 4. For the window, what about Quick document? And Glaukopis image grab? For the plugin, Send selection to Glaukopis and Capture image to Glaukopis?
+
+- **Cards expand vertically.** An element with elements under it is a card
+  a little wider and a good deal higher, which scrolls, with the elements
+  under it as cards inside it, under its own text; and those under them
+  the same.
+- **A whole document is moved into another after a warning**, and **a
+  shared one not at all**: a message says why.
+- **The window is *Quick document*, the cut of the screen *Glaukopis image
+  grab*.** The plugin says ***Send selection to Glaukopis*** and
+  ***Capture image to Glaukopis***.
+- The third question, of the tab *Snippets* in the document pane, was not
+  understood as asked, and is asked again in the plan.

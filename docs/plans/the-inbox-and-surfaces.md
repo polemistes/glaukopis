@@ -2,14 +2,14 @@
 
 Asked for by the owner on 2026-12-10: read the section of that day in `docs/brief.md` named *a document and nothing on its page, the Inbox, and surfaces*, which holds their words and what was decided from them. This plan is the half of it that is about Snippets and the surface. The other half, `docs/plans/a-document-and-nothing-on-its-page.md`, is built first; this plan says *document* for what the code still calls a project.
 
-**Not begun, and not yet whole.** Four things the owner has not spoken of stand at its end as questions. It is built when they are answered and the owner says so.
+**Not begun, and not yet whole.** One thing the owner has not answered stands at its end as a question. It is built when that is answered and the owner says so.
 
 | Stage | What |
 | --- | --- |
-| 1 | One rule for every drag between documents: it moves, and Ctrl copies |
-| 2 | Surfaces: made, named and listed above the Inbox; copies laid out, gathered, ordered and nested; saved as a document or copied into one |
+| 1 | One rule for every drag between documents: it moves, and Ctrl copies; a whole document moved into another, asked first |
+| 2 | Surfaces: made, named and listed above the Inbox; copies laid out as cards that expand, with the cards of what is under them inside; gathered, ordered and nested; saved as a document or copied into one |
 | 3 | Many documents: a home of thousands measured, and what is slow mended |
-| 4 | The Inbox: a folder with folders in it, one of which receives; everything taken in is a document |
+| 4 | The Inbox: a folder with folders in it, one of which receives; everything taken in is a document; *Quick document*, *Glaukopis image grab* and the words of the plugin |
 | 5 | Snippets converted into the Inbox, and Snippets taken out |
 | 6 | The surface of an element taken out; the guide, the words, the scripts, the records, the map |
 
@@ -24,10 +24,12 @@ Each stage is committed and checked before the next. The order matters: the surf
 - **No tags.** *Not looked at* and the starting texts go.
 - **Where many documents are too much for the synchronization, the synchronization is looked at**: a writer may have many documents outside the Inbox too.
 - **The app for a phone keeps its name for now.**
+- **The window in which a thing is written by itself is *Quick document*, and the cut of a part of the screen *Glaukopis image grab*.** The plugin for Firefox says ***Send selection to Glaukopis*** and ***Capture image to Glaukopis***.
 
 **Dragging.**
 
 - **One rule for every drag**: it moves, and Ctrl copies. Onto a surface and off it, a drag copies.
+- **A whole document is moved into another only after a warning, and never where it is shared**: then a message says why it cannot be done.
 
 **Surfaces.**
 
@@ -35,7 +37,7 @@ Each stage is committed and checked before the next. The order matters: the surf
 - **The surfaces stand in the list at the left as a third thing, above the Inbox**, tied to no document.
 - **Any document and any element is spread out on a surface**, of any document, as cards, rearranged and moved about for an overview.
 - **What is put on a surface is a copy.** Nothing changes where it came from, by anything done on the surface. The copy is not tied to its original: it neither changes nor goes with it, and no card says that its original changed.
-- **A card of text scrolls**, so that the whole text is read. It is not edited there.
+- **Cards that expand.** A card of text scrolls, so that the whole text is read. It is not edited there. **An element with elements under it is a card a little wider and a good deal higher, which scrolls: the elements under it are cards inside it, under its own text, and those under them inside them, as deep as it goes.**
 - **New elements are made of the others**, and things are moved into and out of one another. **No text is joined or divided.**
 - **No associations between cards.**
 - **An element on a surface is saved as a new document, or copied into a document at a place in its tree.**
@@ -66,6 +68,8 @@ Each stage is committed and checked before the next. The order matters: the surf
 - Today a drag between two trees depends on where it begins (`src/lib/notebook/between.ts`): out of Snippets it moves, out of a project it copies, and Ctrl does the other. **Every drag that goes from one document to another moves what is dragged, and Ctrl held copies it**, as within a text and within a tree. *Move to* and *Copy to* in the menu are the same two things.
 - A copy remembers where it came from, as today; a thing moved keeps what it remembered.
 - A move from a document that is shared, or that is not open, is one step that undo takes back in both, as a move with Ctrl is today.
+- **A whole document dragged into another**, onto its row or the row of one of its elements, is moved there as an element with all that stands under it, and is then no document of its own: it goes to the trash, from where it is brought back. **It is asked first**, each time, in a dialog that says what will happen, with *Move* and *Cancel*. With Ctrl it is copied, and nothing is asked.
+- **A document that is shared is not moved into another.** A message says so and why: others write in it. It can be copied, with Ctrl.
 - The guide wherever it says which of the two a drag does.
 
 ## Stage 2: surfaces
@@ -88,9 +92,15 @@ Each stage is committed and checked before the next. The order matters: the surf
 - **What is seen is the surface's own tree.** A thing dragged out of another onto the ground is out of it; dropped on another it is in it; dropped on a card, a new element holds the two. Nothing lies in one place and is kept in another.
 - ***Gather*** (Ctrl+G, and the menu) puts what is chosen under a new element, whose name is written at once. A name is changed by two presses on it or F2.
 - **Ordered** by dragging within what holds them.
-- **A card of text** shows the whole text, and scrolls: the wheel is the card's own only where the card is chosen, as a stack's is today, and moves the surface otherwise. The text is read and selected, and not changed. A card is sized by its edges, as today.
-- **A card that is a picture** is as high as its picture, as today.
-- **Not there**: writing or changing a text, *Join*, dividing (Alt+Enter), associations and their handle on a card, the pile of what has no place, *New*.
+- **A card is collapsed or expanded**, by the arrow in its head. Collapsed it is of the size cards have today and shows its name and how its text begins, and of one with elements under it how many. A thing arrives collapsed.
+- **Expanded, a card of text** is higher, shows the whole text, and scrolls. The text is read and selected, and not changed.
+- **Expanded, a card with elements under it** is a little wider and a good deal higher, and scrolls: its name, its own text, and under that the elements it holds as cards inside it, in their order, each collapsed or expanded by itself, and showing those under it inside it the same way, as deep as it goes. The stack of today, a head with a line for each thing, is not drawn any more.
+- **One card scrolls**: the one that lies on the surface. A card inside another is as high as what it shows. The wheel is the card's own only where the card is chosen, as a stack's is today, and moves the surface otherwise.
+- **Only what is in view inside a card is drawn** (*Many of a thing* in `CLAUDE.md`): a card may hold a book, or the three hundred pages of a scan.
+- **A card inside another is dragged as any**: onto the ground it is out of what held it; between two cards inside another, where a line shows, it stands there.
+- A card is sized by its edges, as today, collapsed and expanded each with its own size. **A card that is a picture** is as high as its picture, as today.
+- **Nothing is shown at the right of a surface**: the card is where a thing is read.
+- **Not there**: writing or changing a text, *Join*, dividing (Alt+Enter), associations and their handle on a card, the pile of what has no place, *New*, a stack opened as Stack, Text or Diagram.
 - ***Remove from surface*** by the right button takes the copy away, with what is under it. No key for it, as today.
 
 **Off a surface.**
@@ -120,16 +130,17 @@ What was measured, before and after, is said in the record. `e2e/huge-shared.mjs
 - **A document made of an element**: one operation, which makes a document whose top is the element, with all that stands under it, what it remembers of where it came from, when it was collected as the day the document was made, and what the document knows of its files. It is what the taking in uses, the conversion (stage 5), *Save as a document* (stage 2), and an element dragged onto a folder's row.
 - **Everything that made a snippet or a stack makes a document in the folder that receives**:
   - what the plugin for Firefox hands over, and what a phone collected (`src/lib/notebook/inbox.ts`; the core's `notebook/inbox.rs` and `sync/collected.rs`, which do not change);
-  - what is written in the window of its own (`src/lib/notebook/window/`);
+  - what is written in the window of its own (`src/lib/notebook/window/`), which is ***Quick document*** (*Hurtigdokument*): the entry of the system's menu that was *New snippet*, the window's own words, and its button, *To the Inbox*;
   - files added or dropped, and a paste outside any text (`taking.ts`, `from-file.ts`);
-  - a part of the screen cut;
+  - a part of the screen cut, which is ***Glaukopis image grab*** where it was *A part of the screen*; *The same part again* stays;
   - the pages of a PDF made pictures (`pdf-pages.svelte.ts`): one document, an element for each page;
   - the notes of other programs (`importing.ts`): a document for each note.
   A thing of several parts is one document with an element for each part. A file that is neither text nor picture goes to Files, as today.
 - **A document's name** is the name the thing has; one that has none is named by its first words, as its row showed it.
 - **In the code** the inbox is already what waits to be taken in (the core's `notebook/inbox.rs`, the map `inbox` of the home). The folder of the list is another thing and gets a name of its own there.
 - **The settings**: the section of Snippets is *Inbox*, with what a name begins with and the setting up of Firefox.
-- **The app for a phone and the plugin are not changed.**
+- **The plugin for Firefox** (`extension/firefox/_locales/`) says Glaukopis where it said Snippets, by two entries the owner worded and the others after them: *Send page to Glaukopis*, ***Send selection to Glaukopis***, *Send image to Glaukopis*, ***Capture image to Glaukopis*** (a part of the page marked and taken as a picture), *Capture the same part again*; its button *Send to Glaukopis*, its sign *Sent to Glaukopis*. Its name at Mozilla, *Glaukopis Snippets*, is left. A new version of it is signed by the owner (`packaging/firefox/README.md`).
+- **The app for a phone is not changed.**
 
 ## Stage 5: Snippets converted, and taken out
 
@@ -167,15 +178,15 @@ The owner can say otherwise of each before it is built.
 2. **A folder dragged onto a surface** lays out a copy of each document in it, as a folder of Snippets does today.
 3. **A document made of a thing without a name** is named by its first words.
 4. **A copy on a surface remembers where it came from**, as every copy does, and shows it under *Where it came from…*. It is not tied to it.
+5. **A card is collapsed until it is expanded, and one card scrolls**, the one that lies on the surface. The owner said cards that expand vertically, with the cards of what is under them inside; that a thing arrives collapsed, and that a card inside another does not scroll by itself, is the assistant's reading.
+6. **The plugin's other entries are worded after the two the owner gave**, and its name at Mozilla is left as the app's is.
+7. **A whole document moved into another goes to the trash**, so that the move can be taken back after the warning too.
 
 ## Asked
 
-Not spoken of by the owner, and not built until they are answered.
+Not answered by the owner, and not built until it is.
 
-1. **How is an element with elements under it drawn on a surface?** Today such a thing is a stack: a head with its name, and a line for each thing in it, scrolling. And is what is chosen still shown at the right of the surface, to be read, or is the card all there is? The assistant would keep the stack as it is drawn, and show nothing at the right.
-2. **A whole document dragged into another document**: today it is only ever copied. Under the one rule it would be moved in, as an element with all under it, and the document itself would go to the trash, from where it is brought back. Is that wanted, also for a document that is shared?
-3. **The list of snippets in the document pane**, from which a snippet is dragged into a text and becomes text there: does it go, now that the Inbox stands in the list at the left, or does it stay as a list of the Inbox?
-4. **The window in which a snippet is written by itself** (`glaukopis --snippet`, the command of the desktop), and the words of the plugin for Firefox: what do they call the thing now? The app for a phone keeps its name.
+1. **The tab *Snippets* of the document pane.** Beside a text that is being written, the pane at the right has three tabs: the references, the images, and a list of snippets with a field that finds them. A snippet dragged from that list among the elements is an element; dragged into the text it is text there, its paragraphs or its picture, and stays in Snippets; and its menu has *Put into the text* and *Put in as a quotation*, which cites the page it came from. When Snippets is gone: does the tab go, the Inbox being in the list at the left, or does it stay as a list of the Inbox beside the text? And where it goes, is a document dragged from the list at the left into a text put there as text, the document staying where it is, and is *Put in as a quotation* kept, in the menu of a document's row? The assistant would let the tab go and keep both of those.
 
 ## Checking
 
