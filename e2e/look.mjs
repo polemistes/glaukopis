@@ -313,6 +313,10 @@ try {
 
   // --- The header and the footer are places, and a chapter may begin on a right-hand page ---
   await app.lookSection('Page');
+  // A plain page has no number (record 0181): the pages are numbered first, in the middle of the footer.
+  check('a plain page is not numbered', !(await app.exists('.side .look [data-place="footer.center"] [data-item="page-number"]')));
+  await app.lookWrite('Pages are numbered', true);
+  await app.waitFor('.side .look [data-place="footer.center"] [data-item="page-number"]', 5000);
   await app.exec(
     `const s = document.querySelector('.side .look [data-place="footer.left"] select.add');
      s.value = 'title';

@@ -128,8 +128,9 @@ try {
   await app.waitFor('.side .look', 8000);
   check('the chip of a heading puts the heading at the top of Look', await pointedAt('heading:1'), JSON.stringify(await pointed()));
   let top = await pointed();
-  // Pressed in Book one, under the title that stands at the head (record 0155), it holds for Book one (record 0151).
-  check('named as the chip names it, and said to hold for the chapter it was pressed in', top?.name === 'Heading 1' && top?.where === 'In “Book one” and what is under it', JSON.stringify(top));
+  // Pressed on the first heading, where what is typeset begins, there being no title at its head (record 0181),
+  // it holds for all that is typeset, as before record 0155.
+  check('named as the chip names it, and said to hold for all that is typeset', top?.name === 'Heading 1' && top?.where === 'In all that is typeset', JSON.stringify(top));
   await app.exec(
     `const s = document.querySelector('.side .look select.scope'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true }));`,
   );

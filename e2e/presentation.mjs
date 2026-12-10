@@ -257,6 +257,8 @@ try {
   const made2 = await app.execAsync(`
     const invoke = window.__TAURI_INTERNALS__.invoke;
     const format = await invoke('templates_come_to', { id: 'presentation' });
+    // Made elsewhere than of a tree, it is printed in the order of its type, which has the title page first.
+    const template = await invoke('templates_get', { id: 'presentation' });
     const text = (t) => [{ kind: 'text', text: t, marks: {} }];
     const para = (t) => ({ kind: 'paragraph', content: text(t) });
     const document = {
@@ -270,7 +272,7 @@ try {
       ],
       order: null,
     };
-    const request = { document, style: 'chicago-author-date', format, key: 'presentation' };
+    const request = { document, style: 'chicago-author-date', format, template, key: 'presentation' };
     try {
       await invoke('document_export', { request, target: 'pdf', path: ${JSON.stringify(pdf)}, options: {}, ticket: 'presenting' });
       return 'made';

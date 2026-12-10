@@ -174,9 +174,8 @@ try {
   await english('a note');
   await app.press('Escape');
   await sleep(200);
-  await app.rightClick('.text-view .section .heading');
-  await app.waitFor('.menu');
-  await sleep(150);
+  // The menu of the element in view, by its name in the path, which the text does not show (record 0181).
+  await app.thisElement();
   await english('the menu of an element in the text');
   await app.press('Escape');
   await sleep(200);
