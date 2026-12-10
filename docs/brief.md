@@ -3328,3 +3328,8 @@ alike, so neither was ever read; the application only logged it.
   and `languages.txt`, with the same JSON in them. The site's rule stays.
   Versions up to 0.3.3 still ask for the old names; their users are told
   by hand.
+
+## 2026-12-10 — an archive
+
+- **`docs/archive/` is an archive.** It is not read unless the owner asks
+  for it to be looked at.

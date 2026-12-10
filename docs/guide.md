@@ -47,10 +47,11 @@ printed as a document of its own (see *One tree, entered anywhere*).
 ## A first project
 
 1. Choose **Begin a project** and give it the working title of the book or
-   article. It opens on its text, a sheet with one heading, named after the
-   project: a new project begins with writing. Write under the heading, or
-   press **Ctrl+D** for the diagram, a map with one element, the project
-   itself.
+   article. It opens on its diagram, a map with one element, the project
+   itself. Press **Ctrl+D** for its text, a sheet with one heading, named
+   after the project, and write under the heading. To have new projects
+   open on their text, choose **Text** for **Default view for new
+   projects** under *Settings* › *New documents*.
 2. In the diagram, press **Alt+Shift+Enter**. A new element appears under
    the project: type its name and press **Enter**.
 3. Press **Alt+Enter** for one beside it, **Alt+Shift+Enter** for one under
@@ -191,7 +192,7 @@ descriptions as text. With **everything in them**, each project has its
 whole tree of elements under it, names and texts, so that all your work can
 be seen and searched as one map. The citations keep their references; a
 cross-reference points at nothing in the new project, and comments stay
-behind. The new project opens on its text.
+behind. The new project opens in the view new projects open in.
 
 ## The diagram
 

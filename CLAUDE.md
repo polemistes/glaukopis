@@ -21,6 +21,8 @@ records are history, not a map: read the one your work touches, not the rest.
   a record. Every decision that changes what the program does or how it looks
   gets a record (or an addendum to one); a build of several stages gets a plan
   in `docs/plans/`.
+- `docs/archive/`: an archive. **Never read it, list it or search in it
+  unless the owner asks for it to be looked at** (2026-12-10).
 - `docs/guide.md`: the user's guide. Every change the user can see is written
   into the guide in the same commit, in the guide's own plain voice.
 - `docs/server.md`, `docs/language-packages.md`, `locales/README.md`,
@@ -342,7 +344,11 @@ said about: what a session only remembers, the other computer never learns.
   stands among the questions, never as *Proposed* (2026-12-01).
 - **Only what comes of a conversation is written down.** A suggestion not
   gone further with is no decision, and gets no line in the brief, a plan
-  or a record (2026-11-30).
+  or a record (2026-11-30). A plan says what is to be built as it stood
+  when the conversation ended: nothing of what was said on the way and made
+  irrelevant by what came after, and nothing of what is not being built;
+  whoever builds from it has not heard the conversation, and reads every
+  line as something to do (2026-12-10).
 - **Effort in proportion.** A judgement that was asked for stays small. A
   large build whose design is settled and whose parts are separable goes
   to agents, the main thread designing, reviewing and running the
