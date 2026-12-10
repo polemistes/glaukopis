@@ -1,6 +1,5 @@
 # A map as text: the elements one after another, each a heading and its text.
 
-text-title = Název
 text-name = Název prvku
 text-grip = Přesunout nebo změnit tento prvek
 text-join = Připojit k prvku nad ním

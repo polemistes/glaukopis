@@ -1,6 +1,5 @@
 # A map as text: the elements one after another, each a heading and its text.
 
-text-title = Titel
 text-name = Naam van het element
 text-grip = Dit element verplaatsen of wijzigen
 text-join = Aan het element erboven vastmaken

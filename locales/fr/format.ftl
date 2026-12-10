@@ -356,7 +356,6 @@ format-level-begins-paragraph = Ouvre le paragraphe
 format-level-placement = Placement
 format-title-include = Inclure
 format-title-formatting = Mise en forme
-format-title-printed = Titre imprimé
 format-title-anonymize = Anonymiser la page de titre
 format-part-own-page = Sur une page à part
 format-table-inside = À l’intérieur du tableau

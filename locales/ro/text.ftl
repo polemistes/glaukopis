@@ -1,6 +1,5 @@
 # A map as text: the elements one after another, each a heading and its text.
 
-text-title = Titlu
 text-name = Numele elementului
 text-grip = Mută sau modifică acest element
 text-join = Unește cu elementul de deasupra

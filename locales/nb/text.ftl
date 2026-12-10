@@ -1,7 +1,6 @@
-# Et element som tekst: navnet som tittel, elementene under etter hverandre,
-# hvert med overskrift og tekst.
+# Et element som tekst: sin egen tekst først, uten navnet over, elementene
+# under etter hverandre, hvert med overskrift og tekst.
 
-text-title = Tittel
 text-name = Navnet på elementet
 text-grip = Flytt eller endre dette elementet
 text-drop-under = Under «{ $name }»

@@ -1,6 +1,5 @@
 # A map as text: the elements one after another, each a heading and its text.
 
-text-title = Заглавие
 text-name = Название элемента
 text-grip = Переместить или изменить этот элемент
 text-join = Присоединить к элементу выше

@@ -1,7 +1,6 @@
 # An element as text: its name the title, the elements under it one after
 # another, each a heading and its text.
 
-text-title = Titolo
 text-name = Nome dell'elemento
 text-grip = Sposta o modifica questo elemento
 # Where elements dragged in the text would go, said by the line drawn there.

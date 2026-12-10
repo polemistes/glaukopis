@@ -1,6 +1,5 @@
 # A map as text: the elements one after another, each a heading and its text.
 
-text-title = Naslov
 text-name = Naziv elementa
 text-grip = Premjesti ili izmijeni ovaj element
 text-join = Spoji s elementom iznad
