@@ -5,11 +5,12 @@
 // texts, are dragged into the document from the list of Snippets in the
 // document pane: each is an element with elements under it, and so a page,
 // those under it standing in its frames. The pages are counted and their
-// headings read: the title on a page of its own, then a page for each
-// stack. One page is given another arrangement from its element's menu, A
-// picture beside words, and is set in its frames. The presentation is made
-// a PDF by the core, whose pages are counted and looked at. The title page
-// has its rows among the parts in Look. No errors in
+// headings read: a page for each stack, and no title until a title page is
+// added (record 0181); added from Parts in Look and moved first in the tree,
+// the title on a page of its own. One page is given another arrangement from
+// its element's menu, A picture beside words, and is set in its frames. The
+// presentation is made a PDF by the core, whose pages are counted and looked
+// at. The title page has its rows among the parts in Look. No errors in
 // the page. Screenshots in e2e/output/presentation-<n>-<what>.png.
 
 import { execFileSync } from 'node:child_process';
@@ -202,7 +203,22 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.preview .page')).map((p) => Array.from(p.querySelectorAll('.line')).map((l) => l.textContent.trim()).join(' '))`,
     );
-  let words = await until(pages, (p) => p.length >= 3 && p.some((w) => w.includes('Then they strike')), 20000);
+  let words = await until(pages, (p) => p.length >= 2 && p.some((w) => w.includes('Then they strike')), 20000);
+  check('two pages, Owls and Herons, and no title, which no element places', words.length === 2 && /^Owls/.test(words[0] ?? '') && !/Birds of the shore/.test(words.join(' ')), `${words.length}: ${JSON.stringify(words)}`);
+
+  // ---- a title page, suggested by the type, added and moved first ----
+  await app.addPart('Title page');
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 8000);
+  await sleep(300);
+  await app.click(await app.findByText('.diagram .node', 'Title page'));
+  await sleep(200);
+  await app.keys(['Alt', 'ArrowUp']);
+  await sleep(300);
+  await app.keys(['Alt', 'ArrowUp']);
+  await sleep(300);
+  await app.view('text');
+  words = await until(pages, (p) => p.length === 3 && /Birds of the shore/.test(p[0] ?? ''), 20000);
   check('three pages: the title, Owls, Herons', words.length === 3, `${words.length}: ${JSON.stringify(words)}`);
   check('the title stands on a page of its own', /Birds of the shore/.test(words[0] ?? '') && !/Owls|Herons/.test(words[0] ?? ''), words[0]);
   check(
@@ -220,8 +236,8 @@ try {
     `return Array.from(document.querySelectorAll('.side .look details[data-part-look="title-page"] .row .what')).map((w) => w.textContent.trim())`,
   );
   check(
-    'the title page’s rows stand among the parts: whether the title is printed, and on a page of its own',
-    titleRows.includes('Title printed') && titleRows.includes('On a page of its own'),
+    'the title page’s rows stand among the parts, with its element: on a page of its own, and no switch of the title',
+    !titleRows.includes('Title printed') && titleRows.includes('On a page of its own'),
     titleRows.join(' | '),
   );
   await app.screenshot('presentation-2b-title-page-rows');

@@ -1,12 +1,12 @@
 // The order of the tree (record 0118): a document is printed as its tree
 // stands, and what Glaukopis makes itself, a title page, a table of
-// contents, is printed only where an element of that kind stands; but the
-// title page the type has, which stands at the head where no element places
-// it (record 0155). A new document begins with its title; Parts in Look lists what the type suggests,
-// with Add, which puts the element last under the document; moved first in
-// the tree, the title page is printed first; a table of contents from
-// Another part is headed by the name of its element; and the checklist says
-// in what order the type has the parts, and moves nothing.
+// contents, is printed only where an element of that kind stands, the title
+// page as the others (record 0181). A new plain document begins with its
+// text, and Parts in Look lists nothing, since it suggests no part; a title
+// page from Another part is put last under the document; moved first in the
+// tree, it is printed first; a table of contents from Another part is headed
+// by the name of its element; and the checklist of a journal article says in
+// what order the type has the parts, and moves nothing.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -59,8 +59,8 @@ try {
 
   let source = await typWhen((s) => s.includes('The word'));
   check(
-    'a new document begins with the title page its type has, then its text',
-    titleAt(source) >= 0 && chapterAt(source) > titleAt(source),
+    'a new document begins with its text: no title page, though it has a name',
+    titleAt(source) < 0 && chapterAt(source) >= 0,
     `title at ${titleAt(source)}, chapter at ${chapterAt(source)}`,
   );
   check('and no table of contents', !/#outline\(/.test(source));
@@ -79,19 +79,22 @@ try {
     );
   let parts = await listed();
   check(
-    'Parts lists what a plain document suggests, the title page and the bibliography, each with Add and nothing turned on',
-    JSON.stringify(parts.map((p) => p.name)) === JSON.stringify(['Title page', 'Bibliography']) &&
-      parts.every((p) => p.add === 'Add' && !p.elements.length) &&
+    'Parts lists nothing for a plain document, which suggests no part, and nothing is turned on',
+    parts.length === 0 &&
+      (await app.exists('.side .look [data-make-another]')) &&
       !(await app.exists('.side .look [data-part-switch]')),
     JSON.stringify(parts),
   );
-  await app.click(await app.exec(`return document.querySelector('.side .look .place[data-kind="title-page"] [data-make]')`));
+  await app.click(await app.exec(`return document.querySelector('.side .look [data-make-another]')`));
+  await app.waitFor('[role="menu"] [role="menuitem"]', 3000);
+  await app.clickText('[role="menu"] [role="menuitem"]', 'Title page');
   await app.waitFor('.side .look .place[data-kind="title-page"] .element', 3000);
   parts = await listed();
+  const titlePage = parts.find((p) => p.name === 'Title page');
   check(
-    'added, the title page is an element, listed there, and no second is offered',
-    parts[0].elements.length === 1 && parts[0].elements[0] === 'Title page' && parts[0].add === null,
-    JSON.stringify(parts[0]),
+    'added from Another part, the title page is an element, listed there, and no second is offered',
+    !!titlePage && titlePage.elements.length === 1 && titlePage.elements[0] === 'Title page' && titlePage.add === null,
+    JSON.stringify(parts),
   );
   source = await typWhen((s) => titleAt(s) > chapterAt(s));
   check(
@@ -149,7 +152,15 @@ try {
   const remarks = await app.exec(
     `return Array.from(document.querySelectorAll('dialog[open] .remarks li')).map((l) => l.textContent.replace(/\\s+/g, ' ').trim())`,
   );
-  check('with the title page first and the text after it, the checklist has nothing to say of the order', !remarks.some((r) => /in this order/.test(r)), remarks.join(' | '));
+  check('a plain document suggests no part, and the checklist has nothing to say of the order', !remarks.some((r) => /in this order/.test(r)), remarks.join(' | '));
+  await app.closeAbout();
+  // A journal article suggests the title page first and the text after it.
+  await app.chooseWhat('Journal article');
+  await app.openAbout('Checklist');
+  const typed = await app.exec(
+    `return Array.from(document.querySelectorAll('dialog[open] .remarks li')).map((l) => l.textContent.replace(/\\s+/g, ' ').trim())`,
+  );
+  check('as a journal article, with the title page first and the text after it, it has nothing to say of the order', !typed.some((r) => /in this order: Title page · The text\./.test(r)), typed.join(' | '));
   await app.closeAbout();
   await app.click(await node('Title page'));
   await sleep(200);
@@ -163,7 +174,7 @@ try {
   );
   check(
     'with the title page after the chapter, it says the order the type has, and the tree stays as it is',
-    after.some((r) => r === 'The document type has these parts in this order: Title page · The text.'),
+    after.some((r) => /^The document type has these parts in this order: Title page · The text/.test(r)),
     after.join(' | '),
   );
   await app.screenshot('parts-5-checklist');
