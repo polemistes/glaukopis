@@ -2042,6 +2042,82 @@ program; for **Add PDF files…**, see *PDF files*.
 Before anything is added you are shown what was found and what is already
 there. Importing the same a second time adds nothing.
 
+## Surfaces
+
+A surface is a place to lay things out and look them over: the chapters of
+a book beside one another, the letters to be sorted, what a folder holds. It
+is a thing of its own, which you make and name, and you can have several.
+It is no document and no view of one: it is not searched, not shared and
+not typeset.
+
+**What lies on a surface is a copy.** Nothing you do on a surface changes
+the document a thing came from, and nothing done in that document changes
+the copy: it neither follows its original nor goes with it. What you make
+of the copies is taken off the surface again, as a new document or into a
+document.
+
+The surfaces stand first in the list at the left, under the row
+**Surfaces**, by name. **New surface**, in the + at the head of the list
+and in the menu of the row, makes one: write its name in its row, and it is
+shown. A press on a surface shows it. **F2**, or its menu, renames it;
+**Delete**, or its menu, deletes it, after asking, and **Ctrl+Z** in the
+list takes that back. The menu of the row *Surfaces* says how many
+surfaces are deleted, and lists them, to be brought back or removed for
+good as deleted documents are. The row is folded when Glaukopis starts, unless **Unfolded
+at start** is ticked in its menu. Your surfaces follow you to your other
+computers.
+
+**Onto a surface.** Drag a document from the list onto it, or an element of
+a document by its row, whether the document is open or not, or a folder,
+which lays out a copy of each document in it. Elements dragged out of the
+text or the diagram of a document are taken too. Dropped on the ground a
+thing lies where you let it go; dropped on the row of a surface in the list
+it is laid on that surface. It is always a copy, whatever key is held, with
+all that stands under it; it remembers where it came from, shown under
+**Where it came from…** in its menu.
+
+**Cards.** Each thing is a card with its name in its head. A card arrives
+collapsed: its name, how its text begins or its picture, and of one with
+elements under it how many. The arrow in its head expands it:
+
+- **a card of text** grows downwards and shows the whole text, which
+  scrolls. The text is read and can be marked and copied; it is not changed
+  there;
+- **a card with elements under it** grows a little wider and a good deal
+  higher, and shows under its own text the elements it holds as cards
+  inside it, each with its own arrow, and theirs inside them, as deep as it
+  goes.
+
+One card scrolls, the one that lies on the surface: click it, and the wheel
+scrolls it; otherwise the wheel moves the surface. A chosen card is made
+larger or smaller by its edges, collapsed and expanded each with a size of
+its own, and two presses on an edge give it the usual size again. A card
+that is a picture is as high as its picture. **Enter** expands and
+collapses what is chosen.
+
+**Arranging.** What you see is the surface's own order of things, and
+dragging changes it:
+
+- onto the ground, a card is taken out of what held it and lies there;
+- between two cards inside another, where a line shows, it stands there;
+  **Alt** with the arrows moves a card among those beside it;
+- onto a card that holds elements, it goes into it, last;
+- onto a card that holds nothing, a new element holds the two, and you
+  write its name at once.
+
+**Gather** (**Ctrl+G**, and the menu) puts what is chosen under a new
+element, whose name you write. A name is changed by two presses on it, or
+**F2**. No text is joined or divided on a surface, and nothing is written
+in one. **Remove from surface**, in the menu, takes a card away with what
+is under it. **Ctrl+Z** takes back what was last done on the surface.
+
+**Off a surface.** **Save as a document**, in the menu of a card, makes a
+new document of it, with all under it. **Copy to** copies it into a
+document, at the place you choose in its tree. Dragged onto the list at the
+left, a card is copied to the end of the document, or of the element, whose
+row you drop it on, and onto the row of a folder it is a new document in
+that folder. The card stays on the surface: nothing is ever moved off one.
+
 ## Snippets
 
 Snippets is for whatever turns up before it has a place: something read,
