@@ -257,7 +257,9 @@ async fn what_is_made_and_written_on_one_computer_is_on_the_other() {
         let there = b.projects.info(&iliad).unwrap();
         assert_eq!((there.name.as_str(), there.words), ("The Iliad", 2), "with what the list shows of it");
         assert_eq!(there.folder.as_deref(), Some(drafts.id.as_str()), "in its folder");
-        assert_eq!(b.projects.folders().unwrap()[0].name, "Drafts");
+        // Beside the Inbox, which every computer has by itself.
+        let made: Vec<_> = b.projects.folders().unwrap().into_iter().filter(|f| f.id != "inbox").collect();
+        assert_eq!(made[0].name, "Drafts");
         assert_eq!(b.projects.favourites().unwrap(), vec![iliad.clone()]);
         assert!(b.heard.lock().unwrap().apart.is_empty());
 

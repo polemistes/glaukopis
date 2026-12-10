@@ -19,6 +19,8 @@ import { projects } from '$lib/state/projects.svelte';
 import { notifyError } from '$lib/ui/toast.svelte';
 import { bringBack, trash } from './changes';
 import { closedTrees } from './closed.svelte';
+import { ancestors } from './folders';
+import { listUi } from './list.svelte';
 import { homeUndo } from './undo.svelte';
 
 /** A document made of an element, and the element as it stood, for the way back of a move. */
@@ -77,6 +79,8 @@ export async function elementsIntoFolder(
   }
   if (!made.length) return [];
   closedTrees.again(of.project);
+  // The folder is unfolded, so that what was made is seen.
+  listUi.reveal(ancestors(projects.folders, folder));
   const where = projects.folder(folder)?.name ?? '';
   homeUndo.remember({
     message:

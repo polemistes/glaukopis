@@ -33,9 +33,11 @@ async function until(probe, ok, ms = 8000) {
 }
 
 const LIST = '[data-projects-pane] .list';
-const INBOX = `${LIST} .row.folder[data-folder="inbox"]`;
+// The folders of the list, not those of Snippets while Snippets stands above them.
+const FOLDER = `${LIST} .row.folder[data-folder]`;
+const INBOX = `${FOLDER}[data-folder="inbox"]`;
 const row = (kind, name) =>
-  `Array.from(document.querySelectorAll('${LIST} .row.${kind}')).find((r) => r.querySelector('.name')?.textContent.trim() === ${JSON.stringify(name)})`;
+  `Array.from(document.querySelectorAll('${LIST} .row.${kind}${kind === 'folder' ? '[data-folder]' : ''}')).find((r) => r.querySelector('.name')?.textContent.trim() === ${JSON.stringify(name)})`;
 const rowOf = (app, kind, name) => app.exec(`return ${row(kind, name)} ?? null`);
 /** The folder a row stands under, by the folder's id; null at the top. */
 const holderOf = (app, kind, name) =>
@@ -44,7 +46,7 @@ const menuLabels = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 /** The folder whose row is marked as the one that receives, by its name. */
 const receives = (app) =>
-  app.exec(`return document.querySelector('${LIST} .row.folder[data-receives] .name')?.textContent.trim() ?? null`);
+  app.exec(`return document.querySelector('${FOLDER}[data-receives] .name')?.textContent.trim() ?? null`);
 const documents = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('${LIST} .row.project .name')).map((n) => n.textContent.trim())`);
 /** The row of an element under a document unfolded in the list, by its name. */
@@ -70,20 +72,21 @@ try {
 
   // ---- there from the start ----
   await app.waitFor(INBOX, 8000);
-  check('the Inbox stands in the list with nothing made', (await app.text(`${INBOX} .name`)).trim() === 'Inbox');
+  const named = await app.exec(`return document.querySelector('${INBOX} .name')?.textContent.trim() ?? null`);
+  check('the Inbox stands in the list with nothing made', named === 'Inbox', String(named));
   check('and the welcome of an empty list is still shown', await app.exists('[data-start] .welcome h2'));
   check('it receives', (await receives(app)) === 'Inbox', String(await receives(app)));
   await app.rightClick(INBOX);
   await app.waitFor('.menu');
   let menu = await menuLabels(app);
-  check('its menu makes a document and a folder in it, and says that it receives', ['New document here', 'New folder', 'Receive here'].every((l) => menu.includes(l)), JSON.stringify(menu));
+  check('its menu makes a document and a folder in it, and says that it receives', ['New document here', 'New folder here', 'Receive here'].every((l) => menu.includes(l)), JSON.stringify(menu));
   check('and has no Rename, Move or Delete', !menu.some((l) => /Rename|Move|Delete|Out of/.test(l)), JSON.stringify(menu));
   await app.press('Escape');
   await sleep(200);
   await app.exec(`document.querySelector('${INBOX}').focus()`);
   await app.press('F2');
   await sleep(300);
-  check('F2 does not rename it', !(await app.exists(`${LIST} [data-naming], ${LIST} input`)) && !(await app.exists('dialog[open]')));
+  check('F2 does not rename it', !(await app.exec(`return ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)`)) && !(await app.exists('dialog[open]')));
   await app.press('Delete');
   await sleep(400);
   check('Delete does not delete it', (await app.exists(INBOX)) && !(await app.exists('dialog[open]')));
@@ -96,7 +99,7 @@ try {
   await app.exec('location.reload();');
   await app.waitFor(`${LIST} .row.project`, 10000);
   await sleep(400);
-  const order = await app.exec(`return Array.from(document.querySelectorAll('${LIST} .row.folder .name')).map((n) => n.textContent.trim())`);
+  const order = await app.exec(`return Array.from(document.querySelectorAll('${FOLDER} .name')).map((n) => n.textContent.trim())`);
   check('the Inbox stands first of the folders, the folder in it under it', order.join() === 'Inbox,From the phone,Greek', order.join());
   await app.rightClick(await rowOf(app, 'folder', 'Greek'));
   await app.waitFor('.menu');
