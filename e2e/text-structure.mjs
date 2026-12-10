@@ -374,7 +374,7 @@ try {
 
   await choose('Set in, with lines');
   const lefts = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => Math.round(s.querySelector('.heading').getBoundingClientRect().left))`,
+    `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => Math.round((s.querySelector('.heading') ?? s.querySelector('.content')).getBoundingClientRect().left))`,
   );
   const guides = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => s.querySelectorAll('.gutter .guide').length)`,

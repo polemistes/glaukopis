@@ -145,7 +145,8 @@ try {
   const foldable = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).filter((s) => s.querySelector(':scope > .gutter .fold')).map((s) => s.querySelector('.heading .prose.title').textContent.trim())`,
   );
-  check('every element that has text or something under it can be folded', JSON.stringify(foldable) === JSON.stringify(ALL), JSON.stringify(foldable));
+  // The element in view is never folded: it has no name over its text to be folded under (record 0181).
+  check('every element under the one in view that has text or something under it can be folded', JSON.stringify(foldable) === JSON.stringify(ALL.slice(1)), JSON.stringify(foldable));
   const seen = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section > .gutter .fold')).map((f) => Number(getComputedStyle(f).opacity)).filter((o) => o < 0.3).length`,
   );
