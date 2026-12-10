@@ -4111,11 +4111,44 @@ A part belongs to the element it stands directly under: the abstract under
 the book is the book's, and the abstract under chapter three is chapter
 three's, printed in the chapter where it stands when the book is printed
 and as the abstract of what is typeset when the typesetting starts at the
-chapter. A title page or a bibliography under chapter three is likewise the
-chapter's: it is printed when the typesetting starts at the chapter, and not
-in the book. Of a kind that is printed once, such as the abstract, the first
-among the elements beside one another is used; the others are marked on their label,
-and the checklist of *Document properties* names them.
+chapter. What Glaukopis makes is likewise **about the element it stands
+under**, and is printed where it stands, in the book as when the
+typesetting starts at the chapter:
+
+- a **table of contents** under chapter three lists the headings in
+  chapter three, and a **list of figures** or **of tables** the figures or
+  the tables there;
+- a **bibliography** under chapter three lists the works cited in chapter
+  three. The citations there are set for that chapter alone: in a style of
+  numbers the first work cited in the chapter is 1, in a style of notes the
+  first note of a work in the chapter is in full again, and the letters
+  after a year begin anew. A bibliography of the book, directly under it,
+  lists every work cited in the book, those of the chapters too. A work can
+  stand in both; a citation is set for the nearest bibliography over it,
+  and a citation with no bibliography over it is set for the whole
+  document, which then prints none;
+- a **title page**, a **half title** or the **keywords** under chapter
+  three print the chapter's own details: its title, the name of the
+  chapter or the title written in its *Document properties*, and the
+  subtitle, the contributors, the date and the keywords as they are there.
+
+A part can stand in as many places as you want: a bibliography under every
+chapter, and one for the book at its end. Of a kind that is printed once,
+such as the abstract, the first among the elements beside one another is
+used; the others are marked on their label, and the checklist of *Document
+properties* names them. The checklist says where works are cited with no
+bibliography over them.
+
+Not every kind of file can do all of it. A PDF and the pages, LaTeX, Word,
+Writer, a web page and an e-book make it all; Word fills a table of contents
+and a list when the document is opened, and Writer, a web page, an e-book
+and Markdown have the contents and the lists of an element written out as a
+list of links, without page numbers. Markdown keeps the citations as they
+were written, for the program that sets them, and makes no bibliography for
+an element. In LaTeX for BibLaTeX the citations under a bibliography with no
+other under it begin anew; one with bibliographies under it lists what is
+cited under it, numbered as the whole document. Where a kind of file cannot
+do what is asked, the remarks under the preview or the export say so.
 
 The text written on an element itself comes before everything under it. An
 abstract under an article therefore comes after text written on the article;
@@ -4797,6 +4830,12 @@ under it in the order of the tree; pressing one goes to it in the text. One
 that stands under another element than this one says that element's name
 beside it, small, so that the bibliography of one chapter is told from that
 of the next. A document with no part lists none.
+
+A part can stand in several places, and what Glaukopis makes is about the
+element it stands under: a bibliography under each chapter lists the works
+cited in that chapter, with its citations numbered anew, and one directly
+under the book lists them all; a table of contents under a chapter lists
+the chapter's headings (see *What is printed*).
 
 **Add a part** offers every part there is: those the document type suggests
 first, in its usual order, then the others. Nothing leaves the list: a part
