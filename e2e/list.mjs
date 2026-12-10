@@ -67,7 +67,7 @@ try {
   await sleep(400);
 
   check('the start screen offers a new document, and no document was opened yet', (await app.exists('[data-start-new]')) && !(await app.exists('[data-start-recent]')));
-  check('the list begins with the folders and the documents in none, with no owl row', (await app.exec(`return document.querySelector('${LIST} .row:not(.snippets)')?.classList.contains('folder')`)) === true);
+  check('the list begins with the folders and the documents in none, with no owl row', (await app.exec(`return document.querySelector('${LIST} .row:not(.surfaces):not(.snippets)')?.classList.contains('folder')`)) === true);
   check('the folders are folded at the start', !(await hasRow(app, 'project', 'Iliad')) && (await hasRow(app, 'project', 'Notes')));
 
   // ---- a folder unfolded at the start, as its menu says ----

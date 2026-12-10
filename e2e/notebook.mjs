@@ -149,8 +149,8 @@ try {
   check('the notebook has no place of its own in the row at the top', !(await app.exists('[data-place="notebook"]')));
   await app.waitFor('[data-projects-pane] [data-snippets-row]', 8000);
   check(
-    'Snippets is the first row of the list at the left, over the documents',
-    await app.exec(`const row = document.querySelector('[data-projects-pane] [data-row]'); return row?.hasAttribute('data-snippets-row') && row.querySelector('.name')?.textContent.trim() === 'Snippets';`),
+    'Snippets is a row of the list at the left, under that of the surfaces and over the documents',
+    await app.exec(`const [first, second] = document.querySelectorAll('[data-projects-pane] [data-row]'); return first?.hasAttribute('data-surfaces-row') && second?.hasAttribute('data-snippets-row') && second.querySelector('.name')?.textContent.trim() === 'Snippets';`),
   );
   await app.click('[data-projects-pane] [data-snippets-row]');
   await app.waitFor('[data-notebook]', 8000);
