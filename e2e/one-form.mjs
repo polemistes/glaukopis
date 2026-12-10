@@ -6,7 +6,7 @@
 // the document has no changes left. New document type… in the chooser,
 // starting from Novel, opens Look on the new type; a change made while it is
 // edited goes into the type, and Done ends that. Delete this document type…
-// asks, and the document is of what the type was made from.
+// asks, and the document keeps the type as it holds it (record 0184).
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -50,7 +50,7 @@ const listed = () =>
        if (e.tagName === 'H4') group = e.textContent.trim();
        else out.push({ group, name: e.querySelector('.name').textContent.trim(), chosen: e.classList.contains('chosen'),
          brings: Array.from(e.querySelectorAll('[data-brings]')).map((b) => b.textContent.trim()),
-         edit: !!e.querySelector('[data-edit-type]') });
+         edit: !!e.querySelector('[data-edit-type]'), kept: /Kept in the document/.test(e.textContent) });
      }
      return out;`,
   );
@@ -300,7 +300,7 @@ try {
   top = await app.lookTop();
   check('Reset takes it away', top.changes === 0 && (await app.lookChosen('Line spacing')) === '1.5', JSON.stringify(top));
 
-  // --- Deleted: the document is of what the type was made from ---
+  // --- Deleted: the document keeps the type as it holds it (record 0184) ---
   await app.lookSection('Document type');
   await sleep(300);
   await app.screenshot('one-form-8-own-parts');
@@ -320,21 +320,25 @@ try {
   await app.clickText('dialog[open] footer button', 'Delete document type');
   await app.waitGone('dialog[open]', 5000);
   await app
-    .waitUntil(`return document.querySelector('.side .look .whole .type-line .name')?.textContent.trim() === 'Novel'`, 10000, 'the document to be of Novel')
+    .waitUntil(`return document.querySelector('.side .look .whole .type-line .name')?.textContent.trim() === 'My novel (kept in the document)'`, 10000, 'the type to be named as kept')
     .catch(() => {});
   await sleep(800);
   top = await app.lookTop();
   check(
-    'deleted, the type is gone, and the document is of Novel, which it was made from',
-    top.what === 'Novel' && !own('templates').includes('my-novel.json') && own('templates').includes('gentium-book.json'),
+    'deleted, the type is gone from the computer, and the document keeps it, named as kept in the document',
+    top.what === 'My novel (kept in the document)' && !own('templates').includes('my-novel.json') && own('templates').includes('gentium-book.json'),
     JSON.stringify({ top, files: own('templates') }),
   );
   await app.openChooser();
   types = await listed();
+  const keptHere = types.find((x) => x.name === 'My novel');
   check(
-    'the chooser lists the other type of one’s own still, and not the deleted',
-    types.some((x) => x.name === 'Gentium book' && x.group === 'Your own') && !types.some((x) => x.name === 'My novel'),
-    types.filter((x) => x.group === 'Your own').map((x) => x.name).join(' | '),
+    'the chooser lists the other type of one’s own still, and the deleted, chosen, as kept in the document',
+    types.some((x) => x.name === 'Gentium book' && x.group === 'Your own') &&
+      keptHere?.group === 'Your own' &&
+      keptHere?.chosen &&
+      keptHere.kept,
+    JSON.stringify(types.filter((x) => x.group === 'Your own')),
   );
   await app.screenshot('one-form-10-after');
   await app.closeChooser();
