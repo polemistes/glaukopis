@@ -1498,7 +1498,7 @@ file dropped on the list goes where its kind belongs (see *Where the file is
 dropped*).
 
 References are copied as the reference style of the plain document writes
-them in a list of references, Chicago's unless you have changed it (see
+them in a list of references, Harvard's unless you have changed it (see
 *Your own document types*), in the language new texts are given: select them and press **Ctrl+C**, or
 choose **Copy** in their menu, in the library and in the panel of references
 of a document alike. Each is a line, in the order the style puts them in; a
@@ -4219,9 +4219,12 @@ than the type it is based on: a journal article looks as the plain
 document does, a journal's type says what the journal asks for otherwise,
 and a type of your own says what you set otherwise than the type you made
 it from. The plain document says everything: the plain page, with no page
-number, Libertinus Serif at 11.5 points with close spacing, and Chicago's
-notes and bibliography; it suggests no part. The document types that number
-their pages, the journal article, the book and the rest, say so themselves. The reference style, how citations and the bibliography are
+number, Libertinus Serif at 11.5 points with close spacing, and Harvard
+(Cite Them Right), a common style by author and date, so that a citation
+reads *(Nagy 1979)*; it suggests no part. The document types that number
+their pages, the journal article, the book and the rest, say so themselves,
+and those that cite in notes, such as the book, the article and the thesis,
+say Chicago's notes and bibliography themselves. The reference style, how citations and the bibliography are
 written, is a setting of Look under **Notes and citations**, changed as the
 font is.
 
@@ -4740,7 +4743,26 @@ chosen is a change made here like any other, said under the row and
 taken back by **Reset**. **Change this
 reference style…** has the changes publishers most often ask for as simple
 choices, and the whole style, part by part, for the rest; what you change
-in it is kept as a style of your own.
+in it is kept as a style of your own, with its name, and the document takes
+it.
+
+**New style…**, beside it and in the window of **More styles…**, makes a
+style of your own: give it a name, and choose what it begins from, a
+shape, **Author and date**, **Numbers** or **Notes**, the smallest style of
+its kind, or any style there is on your computer, found by the words of its
+name. It opens in the editor, and the document takes it.
+
+A document **holds the styles it uses**: the style is kept in the document
+itself, as it was when it was chosen, and the document is typeset with that
+copy. So it goes wherever the document goes, to your other computers, to
+those you share it with and into a file of it, and is set the same there
+whether they have the style or not. A style they do not have is named in
+the list with *(kept in the document)*. A new version of Glaukopis, or a
+change you make later to a style of your own, does not change a document
+that holds the style. **Choosing the style again**, under **More
+styles…**, takes it as it is now. A document takes its style when
+the style is chosen, and otherwise when it first cites a work; one that
+cites nothing and has had no style chosen holds none.
 
 ### Parts
 
@@ -5703,7 +5725,8 @@ what Glaukopis works from:
   `[cite:@key]`. What is said of an element (its kind, how far it has come,
   when it is, its associations with their words, arrows and colours, its
   *Document properties*) is in a drawer under its headline, and its
-  comments in another.
+  comments in another. The reference styles the document holds follow
+  the first headline, each in a block of its own.
 - `references.bib`: the works the document cites, by the keys the citations
   use.
 - `pictures/`: the images its figures show.
