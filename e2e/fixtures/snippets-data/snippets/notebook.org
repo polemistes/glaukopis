@@ -1,0 +1,93 @@
+#+TITLE: Snippets
+
+* Unsorted
+
+** Loose 1
+:PROPERTIES:
+:ID:   gNSC8Av0V22H
+:MADE: 2026-12-10T18:46:49.809Z
+:END:
+
+Loose words 1
+
+** Barn owls
+:PROPERTIES:
+:ID:   ueK8jn6mFZBf
+:MADE: 2026-12-10T18:46:49.800Z
+:END:
+
+*** Owl 1
+:PROPERTIES:
+:ID:   BzD5WDH6qpYt
+:MADE: 2026-12-10T18:46:49.776Z
+:END:
+
+Owls hunt by night 1
+
+*** Owl 2
+:PROPERTIES:
+:ID:   Yazu7t273PWU
+:MADE: 2026-12-10T18:46:49.777Z
+:END:
+
+Owls hunt by night 2
+
+*** Owl 3
+:PROPERTIES:
+:ID:   233I3CeODo4N
+:MADE: 2026-12-10T18:46:49.778Z
+:END:
+
+Owls hunt by night 3
+
+* Owls
+
+** Night bird 2
+:PROPERTIES:
+:ID:   WWxJPrN24R84
+:MADE: 2026-12-10T18:46:49.815Z
+:END:
+
+They call at night 2
+
+** Night bird 1
+:PROPERTIES:
+:ID:   FnfCZWbQ40VI
+:MADE: 2026-12-10T18:46:49.814Z
+:END:
+
+They call at night 1
+
+* Letters
+
+** 2026-12-10 19:46:49
+:PROPERTIES:
+:ID:   Wm7ENiYuFc57
+:MADE: 2026-12-10T18:46:49.914Z
+:END:
+
+#+NAME: fig:Wm7ENiYuFc57
+#+ATTR_GLAUKOPIS: :width 100 :file-name "An owl at dusk.png"
+[[file:pictures/7a3098898038e756a834b2537a3056914fc67ced5bf2e6c8edde415b8af30f65.png]]
+
+— An owl at dusk.png
+
+** 2026-12-10 19:46:49 2
+:PROPERTIES:
+:ID:   9DxdR71GQ62e
+:MADE: 2026-12-10T18:46:49.913Z
+:END:
+
+Dear Porson,
+
+the edition is late, and the owls are loud.
+
+— A letter to Porson.txt
+
+** To Bentley 1
+:PROPERTIES:
+:ID:   HPUBBJ7niH3E
+:MADE: 2026-12-10T18:46:49.828Z
+:END:
+
+Dear Bentley 1

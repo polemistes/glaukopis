@@ -1,0 +1,23 @@
+{
+  "folders": [],
+  "files": [
+    {
+      "hash": "7a3098898038e756a834b2537a3056914fc67ced5bf2e6c8edde415b8af30f65",
+      "path": "attachments/7a/7a3098898038e756a834b2537a3056914fc67ced5bf2e6c8edde415b8af30f65/An owl at dusk.png",
+      "name": "An owl at dusk.png",
+      "origin": "/tmp/claude-1000/-home-proteus-koding-glaukopis/5192b59c-9d8c-43b5-8131-0a111d602d6d/scratchpad/fixture/work/An owl at dusk.png",
+      "added": "2026-12-10T18:46:49Z",
+      "width": 120,
+      "height": 80,
+      "notebook": "only"
+    },
+    {
+      "hash": "8ad8178f2733ae2ae7ade74f719d205a61694a5cc3ee3de1d832fd64a1cc68bc",
+      "path": "attachments/8a/8ad8178f2733ae2ae7ade74f719d205a61694a5cc3ee3de1d832fd64a1cc68bc/A letter to Porson.txt",
+      "name": "A letter to Porson.txt",
+      "origin": "/tmp/claude-1000/-home-proteus-koding-glaukopis/5192b59c-9d8c-43b5-8131-0a111d602d6d/scratchpad/fixture/work/A letter to Porson.txt",
+      "added": "2026-12-10T18:46:49Z",
+      "notebook": "only"
+    }
+  ]
+}

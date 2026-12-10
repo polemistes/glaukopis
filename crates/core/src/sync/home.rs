@@ -42,7 +42,13 @@ use crate::tr;
 /// The form of the home document this version writes and reads. Raised
 /// when a version before could not write into it without harm; one that
 /// does not know the form of a home leaves it alone.
-pub const HOME_FORM: u32 = 1;
+///
+/// 2: what comes from outside is a document in the Inbox, and Snippets is
+/// converted into it (`docs/plans/the-inbox-and-surfaces.md`, stage 5). A
+/// version before would go on taking what a phone collected into a
+/// Snippets that no other computer reads: it makes no more rounds, and
+/// says that an update is needed.
+pub const HOME_FORM: u32 = 2;
 
 pub struct HomeDoc {
     doc: Doc,
@@ -179,7 +185,7 @@ mod tests {
         let home = HomeDoc::new();
         assert!(home.begin(HOME_FORM));
         assert!(!home.begin(HOME_FORM), "said once");
-        assert_eq!(home.form(), 1);
+        assert_eq!(home.form(), HOME_FORM);
         assert!(home.set("settings", &changes(&[("theme", Some("\"dark\"")), ("language", Some("\"nb\""))])));
         assert!(!home.set("settings", &changes(&[("theme", Some("\"dark\""))])), "what it says already is not written");
         assert!(home.set("settings", &changes(&[("language", None)])));

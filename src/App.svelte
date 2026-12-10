@@ -48,6 +48,8 @@
   import { watchInbox } from '$lib/notebook/arriving.svelte';
   import { bringProjectsIntoShape, type ShapingNow } from '$lib/home/shaping';
   import ShapingFirst from '$lib/home/ShapingFirst.svelte';
+  import { convertSnippets, type ConvertingNow } from '$lib/notebook/converting';
+  import ConvertingFirst from '$lib/notebook/ConvertingFirst.svelte';
   import ProjectView, { viewing } from '$lib/project/ProjectView.svelte';
   import { openProjects } from '$lib/project/open-projects.svelte';
   import { sides } from '$lib/project/sides.svelte';
@@ -68,6 +70,8 @@
   let ready = $state(false);
   /** What is shown of the projects of an earlier version, before anything else is (`home/shaping.ts`). */
   let shaping = $state.raw<ShapingNow | null>(null);
+  /** What is shown of Snippets converted into the Inbox, before anything else is (`notebook/converting.ts`). */
+  let converting = $state.raw<ConvertingNow | null>(null);
 
   onMount(async () => {
     let goOn = true;
@@ -119,6 +123,30 @@
     }
   }
 
+  /**
+   * What Snippets holds made documents in the Inbox, once, by the first
+   * window, after the projects are in shape and before anything is shown
+   * or opened: asked first, as the projects are, and shown in the same way.
+   * Whether the window goes on.
+   */
+  async function snippetsFirst(): Promise<boolean> {
+    if (madeAfterTheFirst()) return true;
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const say = (now: ConvertingNow | null) => {
+      converting = now;
+      if (now) void showWindow();
+    };
+    try {
+      return await convertSnippets((now) => {
+        clearTimeout(late);
+        if (now?.kind === 'looking') late = setTimeout(() => say(now), SAY_LOOKING_AFTER);
+        else say(now);
+      });
+    } finally {
+      clearTimeout(late);
+    }
+  }
+
   /** The program is left as it was started, with nothing written: the window goes without what closing it writes. */
   async function leave() {
     if (!inTauri) return;
@@ -159,6 +187,8 @@
     if (spoken) languages.current = tag;
     // Before any project is opened: opening one converts it.
     if (!(await projectsFirst())) return false;
+    // And what Snippets holds is made documents before the list is shown.
+    if (!(await snippetsFirst())) return false;
     await goToPlaceKept().catch((error) => console.warn('The place kept was not gone to', error));
     return true;
   }
@@ -548,6 +578,8 @@
   <DragGhost />
 {:else if shaping}
   <ShapingFirst now={shaping} />
+{:else if converting}
+  <ConvertingFirst now={converting} />
 {/if}
 <Toaster />
 
