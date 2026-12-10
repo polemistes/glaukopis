@@ -3770,7 +3770,7 @@ out of what it reads.
 
 Beside the pages stand the languages of the text, the likeliest first. Those chosen under *Settings* are given at first; where
 none are chosen there, the language of the text, as far as it is known (that
-of new texts, of the project, or of the reference), and that of the
+of new texts, of the document, or of the reference), and that of the
 interface. Tesseract reads only the
 languages it has data for, and each one more makes the reading slower, and
 not always better. The data of more languages is imported under *Settings* ›
@@ -4916,77 +4916,77 @@ can. Nothing is said to the speaker, and Glaukopis does not show it itself.
 
 ## Working together
 
-A project can be shared, so that several write in it at the same time. This
+A document can be shared, so that several write in it at the same time. This
 needs a server, which you or your institution runs: see `server.md`.
 
-**To share a project**, choose **Share…** in its menu in the list of
-projects at the left. Enter the address of the server, and the password of the server if it asks
+**To share a document**, choose **Share…** in its menu in the list of
+documents at the left. Enter the address of the server, and the password of the server if it asks
 for one. Then **Make an invitation code**, and send the code and the address
 of the server to the one you invite. A code is shown only once, when it is
 made; to invite someone later, make a new one.
 
-**To join a project**, choose **Join a shared project…** under the **+** at
-the head of the list of projects, and enter the address and the code. An invitation that is pasted whole is
+**To join a document**, choose **Join a shared document…** under the **+** at
+the head of the list of documents, and enter the address and the code. An invitation that is pasted whole is
 taken apart for you.
 
 From then on:
 
 - What one writes is seen by the others at once, with a cursor that carries
   the name of who is writing.
-- Those who have the project open are counted by a small sign with people
+- Those who have the document open are counted by a small sign with people
   in the head of the document pane; rest the pointer on it to see who. The
-  sign of the project in the list and in the path says whether the server
+  sign of the document in the list and in the path says whether the server
   is within reach.
-- Each has the whole project on their own computer. Without the network, or
+- Each has the whole document on their own computer. Without the network, or
   without the server, the work goes on; what was written meanwhile is brought
   together when the server is reached again.
 - Undo takes back what you wrote yourself, and leaves what others wrote.
-- The one who shared the project can see who has it, remove someone, and stop
-  sharing. Those who are removed keep the project as it was then.
+- The one who shared the document can see who has it, remove someone, and stop
+  sharing. Those who are removed keep the document as it was then.
 
-**Where things came from.** When you share a project, **Include where things
+**Where things came from.** When you share a document, **Include where things
 came from** is not ticked. Left so, the sources of the elements, what is
 known of them and what the pictures say of themselves are taken out of the
-project before it goes to the server, and kept with it on your computer:
+document before it goes to the server, and kept with it on your computer:
 you still see them, the others do not. What anyone adds afterwards, an
-element copied from another project, a photograph, is kept the same way,
+element copied from another document, a photograph, is kept the same way,
 each on their own computer. Each picture is sent as a copy that says
 nothing of where, when or with what it was made, and the copy is kept
-beside the picture in your library. The one who shared the project can
+beside the picture in your library. The one who shared the document can
 change this in its **Share…** window, and the others see how it stands.
-Ticked, what your computer kept goes into the project, and the others see
+Ticked, what your computer kept goes into the document, and the others see
 it; unticked again, it is taken out, but what the others have received
 already is not taken back. When the sharing ends, it goes back into your
-project. It is kept on this computer only: on another computer of yours the
-shared project says nothing of where things came from.
+document. It is kept on this computer only: on another computer of yours the
+shared document says nothing of where things came from.
 
-Those who share a project do best with the same version of Glaukopis. A
+Those who share a document do best with the same version of Glaukopis. A
 later version may put into a text something an earlier one does not know:
 rich text is such a thing, and a highlight.
-Where someone has, the earlier version is kept out of the project by the
-server, and says that the project has been written in by a later version:
+Where someone has, the earlier version is kept out of the document by the
+server, and says that the document has been written in by a later version:
 update Glaukopis. What you wrote meanwhile is kept, and brought along when
 you have. A version up to 0.2.13 says only that the server is not within
 reach.
 
 The files of the library are not shared; the references themselves are.
-The images of the figures of the project are shared: they are sent to the
+The images of the figures of the document are shared: they are sent to the
 server when they are put in, and fetched by the others from there, into
 their own stores. No other image of your store is sent. An image that
 has not arrived yet is shown as an empty frame until it has.
 
 ### The chat
 
-A shared project has a chat, for what is said about the work as a whole,
+A shared document has a chat, for what is said about the work as a whole,
 or simply to talk: **Chat** is the last tab of the document pane, there as
-long as the project is shared. **Ctrl+K** finds it as well.
+long as the document is shared. **Ctrl+K** finds it as well.
 
 - The messages stand from the oldest to the newest, each with who wrote it
   and when; those one person writes close together stand under one name,
   and a line with the date comes where the day changes.
 - Write in the field at the foot. **Enter** sends; **Shift+Enter** makes a
   new line. What you have written and not yet sent stays in the field while
-  you look at something else, another tab, another project or the library,
+  you look at something else, another tab, another document or the library,
   and is there when the program is opened again, with what it answers and
   quotes. It is kept on your computer: nobody else sees it until you send
   it.
@@ -5035,18 +5035,18 @@ long as the project is shared. **Ctrl+K** finds it as well.
 - A message of yours can be deleted from its menu; **Undo** in the message
   that says so puts it back, with its answers and reactions. Nobody changes
   or deletes another's message.
-- The messages are kept in the project, so they are there for whoever opens
+- The messages are kept in the document, so they are there for whoever opens
   it later, and what you write without the server is sent when it is
   reached again. Undo in the text never takes a message back.
 - A message that comes while the chat is not shown is told at the foot of
   the window, with **Show**, which opens the chat. How many messages you
   have not read is counted on the tab, and a dot on **Document**, in the bar
   of the side, says that there are some while the pane is closed. Which you
-  have read is remembered on your computer, and kept in the project for the
+  have read is remembered on your computer, and kept in the document for the
   circles of the others, unless you turn off **Show the others what I have
   read in the chat** under *Settings* › *Your details*. Then no circle
   of yours is shown to anyone, and one shown before goes the next time you
-  look at the chat of that project; you still see the circles of the
+  look at the chat of that document; you still see the circles of the
   others.
 - Since an answer stands under its message, what is new is not always at
   the foot. A new message has a thin line in the colour of the program at
@@ -5056,14 +5056,14 @@ long as the project is shared. **Ctrl+K** finds it as well.
   takes you to the nearest of them.
 
 The chat is never part of the text: it is not typeset or exported, not in
-the Org copy of the project, not found by the search, and not copied with
-elements into another project; the history does not count a message, a
-reaction or who has read as a change. A duplicate of the project, and the
-project exported as a file, carry it.
+the Org copy of the document, not found by the search, and not copied with
+elements into another document; the history does not count a message, a
+reaction or who has read as a change. A duplicate of the document, and the
+document exported as a file, carry it.
 
-When the project is no longer shared, a chat that holds messages stays in
+When the document is no longer shared, a chat that holds messages stays in
 the pane, to be read, without the field; **Delete the conversation**, at
-the head of the pane, takes every message out of the project, after it has
+the head of the pane, takes every message out of the document, after it has
 asked.
 
 ## Your computers, the same
@@ -5075,8 +5075,8 @@ turned on once for each computer, under **Synchronization** in the settings.
 There they are called devices, since a phone is one of them too; what a
 phone holds is told in its own chapter.
 
-It is not sharing. Nobody else is let in, and nothing is chosen project by
-project: every project is on every computer, those you make later too. It
+It is not sharing. Nobody else is let in, and nothing is chosen document by
+document: every document is on every computer, those you make later too. It
 is also a kind of backup, since the server and every computer hold
 everything.
 
@@ -5089,11 +5089,11 @@ the field for it comes up.
 synchronized already. It shows a code, which can be used once, within an
 hour. On the new computer, enter the same server and a name, choose **Join
 with a code**, enter the code, and press **Join**. What each held before is
-kept: the projects of both are on both after. Where both had a setting
+kept: the documents of both are on both after. Where both had a setting
 of their own, the one the others had stands.
 
 From then on, what is written on one computer reaches the others within
-half a minute, and a few seconds after it was written on the one. A project
+half a minute, and a few seconds after it was written on the one. A document
 that is open on two computers follows along, though you do not see the
 other computer's cursor. Without the network, or without the server, you
 work as before, and what was written meanwhile is brought along when the
@@ -5102,11 +5102,11 @@ once; beside it the settings say when it was last done, or what is wrong.
 
 What follows you from computer to computer:
 
-- The projects, their folders and favourites, and the folder each is in. A
-  project you share is shared from each of your computers, as one and the
+- The documents, their folders and favourites, and the folder each is in. A
+  document you share is shared from each of your computers, as one and the
   same collaborator.
 - The library: the references, the collections, and the files with their
-  folders, names and bookmarks. The images of the figures of a project and
+  folders, names and bookmarks. The images of the figures of a document and
   the pictures of snippets are among them.
 - The snippets.
 - Your settings: your name and details, the languages, the colours, the
@@ -5118,13 +5118,13 @@ What stays on each computer:
 
 - What belongs to its screen: the size and place of the window, the size of
   the interface and of the text, the widths of the panes.
-- Where you left things: the place you were at, the projects opened last,
-  where you left each project and the files beside it, how Snippets and
+- Where you left things: the place you were at, the documents opened last,
+  where you left each document and the files beside it, how Snippets and
   the files were looked at.
 - What is installed on it: the font of the editor, Pandoc, Tesseract, the
   languages of spelling and of text read from scans.
-- The full history of each project, and its earlier versions: each computer
-  keeps its own. The trash, and the Org copies of the projects, too.
+- The full history of each document, and its earlier versions: each computer
+  keeps its own. The trash, and the Org copies of the documents, too.
 
 **The library** is brought together reference by reference and field by
 field: a title corrected on one computer and a year corrected on another are
@@ -5161,15 +5161,15 @@ written meanwhile is brought along.
 
 When two computers were both written in while they could not reach each
 other, nothing is lost: when they meet, each is given what the other wrote,
-and the project holds both. Before it is brought together, the project as it
+and the document holds both. Before it is brought together, the document as it
 stood is kept among its earlier versions, and you are told: **“Name” was
 written in on two devices while they were apart.** **Show the changes**
-opens the project, with the changes since the two met in the document pane,
+opens the document, with the changes since the two met in the document pane,
 to be gone through as in **Reviewing changes** below, those of your other
-computer among them. The review needs the history of the project; where it
+computer among them. The review needs the history of the document; where it
 is not kept, the message offers **Earlier versions** instead, where the
-project as it was before can be opened as a project of its own. If you
-leave the message, it comes again the next time you open the project.
+document as it was before can be opened as a document of its own. If you
+leave the message, it comes again the next time you open the document.
 
 What lands where it is not seen is what to look for: a sentence rewritten
 on both computers stands twice, and what was written in a paragraph that
@@ -5177,7 +5177,7 @@ the other computer deleted is gone with it.
 
 ### Deleted, removed, stopped
 
-**A project deleted** on one computer goes to the trash of the others,
+**A document deleted** on one computer goes to the trash of the others,
 unless it was written in on one of them since: then it is kept, on all of
 them. Brought back from the trash, it comes back on the others too.
 Emptying the trash is done on each computer.
@@ -5202,7 +5202,7 @@ computer keeps of its own.
 *Glaukopis snippets* is an app for Android phones, Android 8.0 or newer,
 that collects what turns up away from your desk, words, pages, photographs
 and files, and sends it to Snippets on your computers. It holds no Snippets
-of its own, no projects and no library: what you collect arrives on your
+of its own, no documents and no library: what you collect arrives on your
 computers, in the box that receives, not yet looked at, and is ordered
 there.
 
@@ -5294,23 +5294,23 @@ Every computer of your home is to be updated together with the phone: one
 with an earlier version says that an update is needed and stops
 synchronizing until it is updated.
 
-## The history of a project
+## The history of a document
 
-A project can keep its whole history: every change, with who made it and
-when. The project can then be looked at as it was at any moment, and what
-stood there brought back. It is off at first, and turned on for one project
+A document can keep its whole history: every change, with who made it and
+when. The document can then be looked at as it was at any moment, and what
+stood there brought back. It is off at first, and turned on for one document
 at a time.
 
 **To open the history**, choose its tab in the document pane, or press
 **Ctrl+Shift+H**. While the history is not kept, the panel says so and has one
 button, **Keep the history**: from that moment the history begins with the
-project as it is, and nothing written after it is thrown away. The setting
-is in the project, so in a shared project the others keep the history too.
+document as it is, and nothing written after it is thrown away. The setting
+is in the document, so in a shared document the others keep the history too.
 
 The panel lists the moments, the newest first:
 
 - **What one person wrote before a pause**, with when they began and ended
-  and how much was written and deleted. In a shared project each has the
+  and how much was written and deleted. In a shared document each has the
   colour they have while they write.
 - **Moments with a name**, marked with a bookmark.
 - **The history begins**, at the bottom.
@@ -5326,12 +5326,12 @@ From a moment:
 
 - **Name this moment**, the bookmark at the top. A named moment is easy to
   find again, is never merged away, and is seen by those you share the
-  project with.
+  document with.
 - **Bring this element back as it was**, the arrow that comes up beside the
   heading of an element; or **Bring the map back as it was**, the arrow at
   the top. What is brought back is a change of yours like any other: undo
   takes it back, and the others see it.
-- **Open as a project of its own**: a new project, named after the day it
+- **Open as a document of its own**: a new document, named after the day it
   was, which you can read and write in without touching this one.
 
 ### The room it takes, and taking some of it out
@@ -5340,39 +5340,39 @@ From a moment:
 the history takes, and holds:
 
 - **Keep the history**, which turns it off again. What was kept is then
-  deleted, after it has asked — in a shared project, on every computer. The
-  project itself stays as it is.
+  deleted, after it has asked — in a shared document, on every computer. The
+  document itself stays as it is.
 - **Older history**, which is merged so that it takes less room and is read
   sooner: everything within an hour into one after some weeks, everything
   within a day into one after some months; four weeks and six months at
   first. Moments within what is merged can no longer be told apart. Named
   moments, and those a review compares with, are always kept. It is done
-  once each time the project is opened.
+  once each time the document is opened.
 - **What came before**: choose a moment in the list first, then open the
   settings, and the history before that moment can be put in a file of its
-  own (**Archive…**) or **deleted**. What is left begins with the project as
+  own (**Archive…**) or **deleted**. What is left begins with the document as
   it was at that moment. Where named or reviewed moments lie before it, it
   says how many before it asks.
 
 An archive is a file ending in `.glaukopis-history`. **Open an archive…**, at
-the top of the panel, shows it in the place of the project's own history: the
-moments in it can be looked at, and opened as projects of their own, though
-not named or brought back. **Close** goes back to the history of the project.
+the top of the panel, shows it in the place of the document's own history: the
+moments in it can be looked at, and opened as documents of their own, though
+not named or brought back. **Close** goes back to the history of the document.
 
-The history is kept beside the project on your own computer, and holds the
-project and all its changes: a project of two hundred thousand words takes
+The history is kept beside the document on your own computer, and holds the
+document and all its changes: a document of two hundred thousand words takes
 some megabytes when the history is turned on. Keeping it does not make
-writing slower, and a project with a long history opens as quickly as one
+writing slower, and a document with a long history opens as quickly as one
 without: the history is read only when you open the panel, and that takes
 well under a second.
 
 ## Reviewing changes
 
-What the others have written in a shared project can be gone through
+What the others have written in a shared document can be gone through
 afterwards, change by change, and accepted or rejected, much as in Word or
 LibreOffice. Nobody's writing is held back meanwhile: what is written is in
 the text at once, and the review comes after. It needs the history of the
-project, which tells who changed what, and when; where the history is not
+document, which tells who changed what, and when; where the history is not
 kept, the panel says so, and offers to keep it from then on.
 
 **Changes**, in the document pane (**Ctrl+Shift+E**), is where the
@@ -5396,7 +5396,7 @@ What is one change:
   paragraphs written one after another are one change.
 - **A paragraph moved**: deleted in one place and written, with nearly the
   same words, in another.
-- **An element** added, deleted, moved, left out of the document or put back.
+- **An element** added, deleted, moved, no longer printed or printed again.
   An element added with its text is one
   change.
 - **A figure, an equation or a table** put in or taken out, and a citation, a
@@ -5430,8 +5430,8 @@ that one, and leaves those after it to be reviewed; **Use this version**
 makes the text what it was then, and accepts it.
 
 The review goes from where you last reviewed: what you have accepted is kept
-in the project, so that it holds on every computer you work on. When nothing
-is left that you have not accepted, anywhere in the project, the review
+in the document, so that it holds on every computer you work on. When nothing
+is left that you have not accepted, anywhere in the document, the review
 begins anew from then. Your first review goes from when the history began.
 At the top of the panel another moment can be chosen to review from: a
 session of the history, or a moment given a name. Your own changes are left
@@ -5452,13 +5452,13 @@ of the computer, where it has it, and English where it does not.
 Your texts have a language of their own, which need not be that of
 Glaukopis. It is chosen under **Language** in *Document properties* for an
 element (**Ctrl+Shift+D**, or **Languages…** in the menu of the element in
-view, which opens it there): that of the project, for everyone it is shared
+view, which opens it there): that of the document, for everyone it is shared
 with, and that of an element written in another language than the rest,
-which holds for everything under it that is given no other. See *About this
-document*.
+which holds for everything under it that is given no other. See *Document
+properties*.
 
-The language of an element decides what its document prints in words of its
-own: the headings of the notes, the abstract and the bibliography, what a
+The language of an element decides what is printed of it in words of
+Glaukopis's own: the headings of the notes, the abstract and the bibliography, what a
 figure and a table are called, and the words of the reference style, such as
 "and", "p." and "edited by". A look that has words of its own keeps them;
 those it has as they are in English are printed in the language of the
@@ -5467,25 +5467,25 @@ text.
 ## The words of Glaukopis
 
 The words of the interface in any language can be read through and mended
-in Glaukopis itself. At the foot of *Settings*, **Make a translation project
-of Glaukopis strings** makes a project, *Words:* and the language, with an element
+in Glaukopis itself. At the foot of *Settings*, **Make a translation document
+of Glaukopis strings** makes a document, *Words:* and the language, with an element
 for each part of the application, and under it an element for each message,
 named by it.
 In its text the English stands above, as a quotation, with what it says to
 translators where it says anything; under it are the words of the language,
 which are what you change. Spelling is checked in the language, search and
-replace work as in any project, and the status of an element can say what
+replace work as in any document, and the status of an element can say what
 you have read.
 
 The words are written as Fluent, as in the files: `{ $count }` is a number
 the program puts in, and a choice by number stands on several lines. Keep
 those as they are, and change the words around them.
 
-**Write as Fluent files…**, in the bar over the project, writes what you
+**Write as Fluent files…**, in the bar over the document, writes what you
 changed into the Fluent files of a folder: the folder of the language in a
 copy of Glaukopis's code (`locales/nb`), or any folder, to send the files to
 develop@robertemilberge.no. Only what you changed is written, and nothing
-that was changed in the files since the project was made. What cannot be
+that was changed in the files since the document was made. What cannot be
 written, because it has lost a variable of the English or a form of the
 plural, or is no longer good Fluent, is listed, to be mended and written
 again.
@@ -5520,9 +5520,9 @@ spelling is checked:
   poem written in small letters only: a word is then right where the
   dictionary has it in small letters, with a capital or in capitals. Both
   stand in the settings too, under *Settings* › *Language* › *Spelling*.
-- **Language of the document**: the language the document of the text is
-  written in, as *Document properties* sets it: where it is set, on the
-  element or for the whole project.
+- **Language of the document**: the language the text is written in, as
+  *Document properties* sets it: where it is set, on the element or for the
+  whole document.
 - **Language of the selection**: a language of its own for what is
   selected (see *Kinds of paragraph and of words*).
 
@@ -5539,10 +5539,10 @@ after the cursor (**Shift+F7**, to the one before), and its menu has:
   space that was not typed (*kommer ikke* for *kommerikke*); in Norwegian
   never with a hyphen, and never with a single letter set apart, but after
   *i* and *å*.
-- **Add to my words**: the word is right from then on, in all your projects,
+- **Add to my words**: the word is right from then on, in all your documents,
   in the language of the text. A word added in English holds in American and
   British English alike.
-- **Ignore in this project**: the word is left alone in this project, and
+- **Ignore in this document**: the word is left alone in this document, and
   for those you share it with. One written in small letters is left alone
   with a capital as well.
 
@@ -5610,23 +5610,23 @@ on a desk of another shade, so that where the text goes is seen.
 
 ## Keeping things safe
 
-- **Earlier versions.** A version of each project is kept every now and then
-  while you work. Right-click a project and choose **Earlier versions…** to
-  open one as a project of its own.
-- **The whole history.** A project can keep every change, with who made it
-  and when: see *The history of a project*.
-- **Deleted projects** can be brought back, from the **⋯** at the head of the list of projects.
-- **A project as one file.** Right-click a project in the list of projects,
+- **Earlier versions.** A version of each document is kept every now and then
+  while you work. Right-click a document and choose **Earlier versions…** to
+  open one as a document of its own.
+- **The whole history.** A document can keep every change, with who made it
+  and when: see *The history of a document*.
+- **Deleted documents** can be brought back, from the **⋯** at the head of the list of documents.
+- **A document as one file.** Right-click a document in the list of documents,
   and choose **Export as a file…**: a `.glaukopis` file holds
-  the project, its comments, the images its figures show and the works it
-  cites, to keep, to move to another computer, or to send. **Import a project
-  file…**, in the **+** at the head of the list of projects, makes a
-  new project of one, never in the place of one you have. The works it cites
+  the document, its comments, the images its figures show and the works it
+  cites, to keep, to move to another computer, or to send. **Import a document
+  file…**, in the **+** at the head of the list of documents, makes a
+  new document of one, never in the place of one you have. The works it cites
   are compared with your library: those that are the same need nothing, new
   ones are added, and where the file's differs from yours, or looks like a
   work you have, you choose, in one window, which to keep; the citations follow
-  your choice. The history of the project, and the files of the library, do
-  not go with it. Where the project has sources, what is known of its
+  your choice. The history of the document, and the files of the library, do
+  not go with it. Where the document has sources, what is known of its
   elements, or pictures, **Include where things came from** is asked first,
   not ticked: left so, the file holds none of it, and its pictures are
   copies that say nothing of themselves.
@@ -5658,44 +5658,44 @@ on a desk of another shade, so that where the text goes is seen.
   opens the folder. When something has gone wrong, such as a window that
   closed, the log of that run is what to look at, or to send.
 - **To read your text without Glaukopis**, export it, or open its folder:
-  every project is kept there as Org as well (see below). The references are
+  every document is kept there as Org as well (see below). The references are
   in `library.bib` at all times, which other tools can read.
 
-### Your project as Org
+### Your document as Org
 
-Every project is also kept as plain text that you, and other programs, can
+Every document is also kept as plain text that you, and other programs, can
 read without Glaukopis. Its folder, under *projects* in the folder shown
 under *Settings* (each named by the letters and digits Glaukopis knows the
-project by; its `project.org` begins with the project's name), holds beside
+document by; its `project.org` begins with the document's name), holds beside
 what Glaukopis works from:
 
-- `project.org`: the whole project in Org, the plain text form of Org mode.
-  Each element is a headline at its depth in the tree, the project first;
+- `project.org`: the whole document in Org, the plain text form of Org mode.
+  Each element is a headline at its depth in the tree, the document first;
   its text is under it, with its kinds of paragraph as Org's blocks
   (`#+BEGIN_QUOTE`, `#+BEGIN_VERSE`, lists with `- `), its marks as Org's
   (`/italic/`, `*bold*`), its notes as `[fn::…]` and its citations as
   `[cite:@key]`. What is said of an element (its kind, how far it has come,
   when it is, its associations with their words, arrows and colours, its
-  settings as a document) is in a drawer under its headline, and its
+  *Document properties*) is in a drawer under its headline, and its
   comments in another.
-- `references.bib`: the works the project cites, by the keys the citations
+- `references.bib`: the works the document cites, by the keys the citations
   use.
 - `pictures/`: the images its figures show.
 
-It is written anew a few seconds after the project is saved, and Glaukopis
-never reads it back: it cannot get your project wrong, and nothing is lost
+It is written anew a few seconds after the document is saved, and Glaukopis
+never reads it back: it cannot get your document wrong, and nothing is lost
 if you change it or delete it. To have it somewhere else, right-click a
-project in the list of projects, and choose **Export as
+document in the list of documents, and choose **Export as
 Org…**, and choose a folder: the same three are written into it, without
 where things came from unless **Include where things came from** is
-ticked, as for a project file.
+ticked, as for a document file.
 
-**Import an Org file…**, in the **+** at the head of the list of projects, makes a new project of an Org file,
-or of a folder that holds `project.org`, as a project file does: its works
+**Import an Org file…**, in the **+** at the head of the list of documents, makes a new document of an Org file,
+or of a folder that holds `project.org`, as a document file does: its works
 are compared with your library, and you choose where they differ. A file
-written by Glaukopis comes back as the project it was; one you wrote
+written by Glaukopis comes back as the document it was; one you wrote
 yourself, or one from Org mode, is read as well as it can be, and what has
-no place in a project is kept as a draft paragraph, so that nothing is lost.
+no place in a document is kept as a draft paragraph, so that nothing is lost.
 
 **The clipboard** speaks Org too. What you copy is, as plain text, its Org
 form, so that a quotation or a list keeps its shape when it is pasted into a
@@ -5712,10 +5712,10 @@ marked, and within a changed line the words that changed.
 tables, and by Pandoc, which turns it into many other forms; any editor of
 plain text shows it as it is.
 
-### Your project as a mind map
+### Your document as a mind map
 
-A project can go to a program of mind maps, and a mind map can become a
-project. Right-click a project in the list of projects and choose **Export as
+A document can go to a program of mind maps, and a mind map can become a
+document. Right-click a document in the list of documents and choose **Export as
 a mind map…**; the kind of file is chosen in the save dialog, or by the
 ending of the name:
 
@@ -5726,7 +5726,7 @@ ending of the name:
 - **OPML** (`.opml`), the outline that outliners such as Workflowy,
   Dynalist and OmniOutliner share: names and texts only.
 
-The project's own element is the topic in the middle, and every element
+The document's own element is the topic in the middle, and every element
 under it a topic, in its order. What crosses: each name, with its italics,
 small capitals, raised and lowered letters in Freeplane; each text, as the
 topic's note, with its paragraphs, lists, quotations, marks and tables,
@@ -5734,25 +5734,25 @@ citations as their words, *(Nagy 1979, 12)*, notes in square brackets
 where they stand, a figure as its caption and an equation as its source;
 what is folded; how far the writing has come, as Freeplane's icons of an
 idea, a pencil and a tick, and as XMind's task markers; the kind, the time
-and *left out of the document*, as attributes named *Kind*, *Time* and
+and whether it is not printed, as attributes named *Kind*, *Time* and
 *Left out* in Freeplane and as labels in XMind, the kind also in its colour
 in Freeplane; and the associations with their words, and in Freeplane
 with their arrows and colours too, a colour brought to the nearest of the
 colours kinds have, and black or a grey to none. What does not cross:
 where you put elements by hand (a map opened is laid out anew), images,
 comments, that a clone is a clone, the look of documents, and the records
-of the works cited. Where something of the project has no place in the
+of the works cited. Where something of the document has no place in the
 file, Glaukopis says what and how much.
 
-**Import a mind map…**, in the **+** at the head of the list of projects, or
-a map dropped on the start screen, makes a new project of a file of
+**Import a mind map…**, in the **+** at the head of the list of documents, or
+a map dropped on the start screen, makes a new document of a file of
 Freeplane, FreeMind or XMind: named after the topic in the middle, the
 topics under it its elements, read as above. A file of XMind with several
 sheets gives an element for each sheet; floating topics stand under the
-topic in the middle. What the map holds that has no place in a project
+topic in the middle. What the map holds that has no place in a document
 (images, clouds, summaries, boundaries, links to web pages, icons of other
 meaning) is left out, and you are told what and how much. An OPML file is
-opened as a document, with **A project from a document…**.
+made a document with **A document from a file…**.
 
 ## Keys
 
@@ -5764,14 +5764,14 @@ what is to be done by its name, and does it.
 | --- | --- |
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
 | **Ctrl+K** | What is to be done: anything that has a key, and some that have none, found by its name |
-| **Ctrl+1**, **Ctrl+2**, **Ctrl+3**, **Ctrl+4** | The projects; the references of the library; Snippets; the files of the library |
+| **Ctrl+1**, **Ctrl+2**, **Ctrl+3**, **Ctrl+4** | The documents; the references of the library; Snippets; the files of the library |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
 | **Ctrl+D** | Diagram or text |
-| **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a project, to its row in the list of projects |
+| **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a document, to its row in the list of documents |
 | **Ctrl+Shift+O** | The outline beside the text |
-| **Ctrl+Shift+L** | The list of projects at the left: hide it, or show it again; also the button after the house and the library in the row at the top |
-| **Ctrl+P** | Print: the document of the side you are in, or the file shown in it |
-| **Ctrl+E** | Export: the document of the side you are in, as a file |
+| **Ctrl+Shift+L** | The list of documents at the left: hide it, or show it again; also the button after the house and the library in the row at the top |
+| **Ctrl+P** | Print: what is typeset in the side you are in, or the file shown in it |
+| **Ctrl+E** | Export: what is typeset in the side you are in, as a file |
 | **Ctrl+T** | Typesetting: the pages of the side you are in, beside the sides |
 | **Ctrl++**, **Ctrl+-**, **Ctrl+0** | In the typesetting pane and in a file: larger pages, smaller pages, pages as wide as the pane |
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
@@ -5781,17 +5781,17 @@ what is to be done by its name, and does it.
 | **Ctrl+J** | In the diagram, on a surface and in Snippets: join what is chosen |
 | **Alt+Enter** | In the text of a snippet: the paragraph, or the words selected, and all after them a snippet of its own |
 | **Ctrl+G**, **Ctrl+Shift+G** | In Snippets: a stack of what is selected; the stack selected taken apart |
-| **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another project beside it, switch sides, or one at a time |
-| **Ctrl+W** | Close the side you are in; with one side, the project. In the tabs of files, the tab shown, and the side with its last |
-| **Ctrl+Shift+D** | Document properties: the details, the document type, the language and the checklist of the document, the element in view unless one is marked as the document |
+| **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, switch sides, or one at a time |
+| **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
+| **Ctrl+Shift+D** | Document properties: the details, the document type, the language and the checklist of what is typeset, from the element in view unless the typesetting starts elsewhere |
 | **Ctrl+Shift+Space** | In the text: a hard space |
-| **Ctrl+Shift+A** | The look of the document: font, page, the looks of the kinds |
+| **Ctrl+Shift+A** | The look of what is typeset: font, page, the looks of the kinds |
 | **Ctrl+Shift+R** | The references |
-| **Ctrl+Shift+P** | The images of the project |
+| **Ctrl+Shift+P** | The images of the document |
 | **Ctrl+Shift+M** | The comments |
 | **Ctrl+Alt+C** | A comment on the passage selected, or on the element |
-| **Ctrl+Shift+H** | The history of the project |
-| **Ctrl+Z**, **Ctrl+Shift+Z** | Undo, redo; in the list of projects, what was done to folders and projects |
+| **Ctrl+Shift+H** | The history of the document |
+| **Ctrl+Z**, **Ctrl+Shift+Z** | Undo, redo; in the list of documents, what was done to folders and documents |
 | **Alt+Enter** | In the diagram: a new element after the one selected; in the text, the paragraph at the cursor (its line, where it has line breaks), or the words selected, made a new element |
 | **Alt+Shift+Enter** | In the diagram: a new element under the one selected, the first; in the text, the same, with the new element under the one the cursor is in |
 | **Tab** | In the diagram, and in a name in the text: fold or unfold the element |
@@ -5866,22 +5866,22 @@ robertemilberge.no, where the language packages come from too; nothing
 about you is sent. On Linux, Glaukopis is updated with the system's
 packages, and does not ask.
 
-A project that a later version of Glaukopis has written in, in a way this
+A document that a later version of Glaukopis has written in, in a way this
 version does not know, is not opened by this one, and neither is
 Snippets: it says that it was written by a later version, and nothing in it
 is changed. Update Glaukopis to open it.
 
-The other way round, projects that an earlier version made are converted
+The other way round, documents that an earlier version made are converted
 the first time a new version starts, whether you open them or not. You are
 asked first, before anything else is shown: Glaukopis says how many
-projects were made by an earlier version, with **Convert** and **Quit**.
+documents were made by an earlier version, with **Convert** and **Quit**.
 **Convert** converts them, and each is kept as it was among its earlier
 versions. **Quit** leaves the program, and nothing has been changed; the
-next start asks again. Where no project is from an earlier version, nothing
+next start asks again. Where no document is from an earlier version, nothing
 is asked.
 
 Pandoc makes the citations and reads the formulas of the pages and the PDF,
-and makes every other kind of document: Pandoc 3.1.10 or newer. One that is
+and makes every other kind of file: Pandoc 3.1.10 or newer. One that is
 older is said to be so under *Settings*. It is installed with Glaukopis when Glaukopis is
 installed as a package, and where it is found is shown under *Settings*.
 Typst, which sets the pages of the typesetting and of the PDF, is part of
@@ -5896,7 +5896,7 @@ it is installed, since it knows the fonts of the computer and can turn to
 another font for letters that the font of the document lacks, such as Greek
 with its accents.
 
-A drawing (SVG) in a PDF set by LaTeX, or in a Word document, is made into
+A drawing (SVG) in a PDF set by LaTeX, or in a Word file, is made into
 what those can hold by `rsvg-convert`, which comes with librsvg and is on
 most computers.
 
