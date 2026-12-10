@@ -9,7 +9,6 @@ import { ALL_COLUMNS, columnsOf, type ColumnSetting, type FileColumn } from '$li
 import type { KindFamily, Look } from '$lib/api/documents';
 import type { SnippetImages } from '$lib/api/notebook';
 import type { Person } from '$lib/project/model/types';
-import type { Camera } from '$lib/ui/camera';
 import { recentEmojisOf } from '$lib/ui/emoji';
 import { t } from '$lib/i18n';
 import { notifyError } from '$lib/ui/toast.svelte';
@@ -65,104 +64,6 @@ export function filesViewOf(kept: unknown): FilesViewSettings {
     descending: typeof k.descending === 'boolean' ? k.descending : FILES_VIEW.descending,
     below: typeof k.below === 'boolean' ? k.below : FILES_VIEW.below,
     columns: columnsOf(k.columns),
-  };
-}
-
-/** How the page of the notebook was left (stage 2): what was in view, how each box was looked at, the widths. */
-export interface NotebookViewSettings {
-  /** The box in view; null for all snippets. */
-  box: string | null;
-  /** The stack opened alone, where one is (`docs/plans/snippets-and-stacks.md`, stage 2); null where none is. */
-  stack: string | null;
-  /** The tags that are on: only the snippets that have them all are shown. */
-  tags: string[];
-  /** Whether Snippets is shown as a list; else as its one surface, with all its folders as frames. */
-  asList: boolean;
-  /** Where the surface of Snippets was looked at; none where it never was. */
-  camera: Camera | null;
-  /** How a stack opened alone was last looked at: as a stack, as text or as a diagram. */
-  stackAs: 'stack' | 'text' | 'diagram';
-  /** How wide the list of snippets is, where a snippet stands beside it. */
-  list: number;
-  /** How wide the snippet is, where it stands beside the surface. */
-  note: number;
-  /** What the list is sorted by: when each was collected, or its name. */
-  sortBy: 'made' | 'name';
-  /** Whether it is sorted the other way: the newest first, or by name from Z to A. */
-  descending: boolean;
-}
-
-export const NOTEBOOK_VIEW: NotebookViewSettings = {
-  box: null,
-  stack: null,
-  tags: [],
-  asList: false,
-  camera: null,
-  stackAs: 'stack',
-  list: 320,
-  note: 460,
-  sortBy: 'made',
-  descending: true,
-};
-
-/** A camera as it was kept, or none where it is not one. */
-function cameraOf(kept: unknown): Camera | null {
-  const c = (kept && typeof kept === 'object' ? kept : {}) as Partial<
-    Record<keyof Camera, unknown>
-  >;
-  const n = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
-  return n(c.cx) && n(c.cy) && n(c.k) && (c.k as number) > 0
-    ? { cx: c.cx as number, cy: c.cy as number, k: c.k as number }
-    : null;
-}
-
-/**
- * The page of the notebook as it was kept, read with care: what is not what
- * it should be is the default. The width of the list was kept on its own
- * before (`notebookListWidth`): it is read where this has none.
- */
-export function notebookViewOf(kept: unknown, listWidth?: unknown): NotebookViewSettings {
-  const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
-    Record<keyof NotebookViewSettings, unknown>
-  >;
-  const width = (...given: unknown[]) =>
-    given.find((v): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0);
-  return {
-    box: typeof k.box === 'string' && k.box ? k.box : null,
-    stack: typeof k.stack === 'string' && k.stack ? k.stack : null,
-    tags: Array.isArray(k.tags)
-      ? k.tags.filter((t): t is string => typeof t === 'string' && !!t)
-      : [],
-    asList: k.asList === true,
-    camera: cameraOf(k.camera),
-    stackAs: k.stackAs === 'text' || k.stackAs === 'diagram' ? k.stackAs : 'stack',
-    list: width(k.list, listWidth) ?? NOTEBOOK_VIEW.list,
-    note: width(k.note) ?? NOTEBOOK_VIEW.note,
-    sortBy: k.sortBy === 'name' ? 'name' : 'made',
-    descending: typeof k.descending === 'boolean' ? k.descending : k.sortBy !== 'name',
-  };
-}
-
-/**
- * How Snippets stands in the list at the left, on this computer (record
- * 0159, and `docs/plans/the-surface-filled-from-the-list.md`): the folders
- * and stacks unfolded by hand, by id; everything else is folded. Whether its
- * folders are shown under its row is the list's while the program runs,
- * and `snippetsUnfolded` at the start.
- */
-export interface SnippetsListSettings {
-  unfolded: string[];
-}
-
-/** The row of Snippets as it was kept, read with care: nothing unfolded, where nothing is kept. */
-export function snippetsListOf(kept: unknown): SnippetsListSettings {
-  const k = (kept && typeof kept === 'object' ? kept : {}) as Partial<
-    Record<keyof SnippetsListSettings, unknown>
-  >;
-  return {
-    unfolded: Array.isArray(k.unfolded)
-      ? k.unfolded.filter((id): id is string => typeof id === 'string' && !!id)
-      : [],
   };
 }
 
@@ -242,18 +143,12 @@ export interface MoreSettings {
   projectsShaped: number;
   /** The conversion of Snippets into the Inbox this computer has made (`notebook/converting.ts`): nought for none. */
   snippetsConverted: number;
-  /** How the page of the notebook was left. */
-  notebookView: NotebookViewSettings;
-  /** How Snippets stands in the list at the left: what of it was unfolded by hand. */
-  snippetsList: SnippetsListSettings;
   /**
-   * Whether the favourites, and the folders of Snippets, are unfolded in
-   * the list when the program starts, as a folder says of itself
-   * (*Unfolded at start*): folded, where nothing else was said. While the
-   * program runs each stays as it was put.
+   * Whether the favourites are unfolded in the list when the program
+   * starts, as a folder says of itself (*Unfolded at start*): folded, where
+   * nothing else was said. While the program runs they stay as they were put.
    */
   favouritesUnfolded: boolean;
-  snippetsUnfolded: boolean;
   /**
    * The folder that receives what comes from outside, by its id: the Inbox
    * or a folder in it (`home/inbox.ts`). Empty for the Inbox itself.
@@ -396,13 +291,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   versionTold: typeof kept.versionTold === 'string' ? kept.versionTold : '',
   projectsShaped: typeof kept.projectsShaped === 'number' ? kept.projectsShaped : 0,
   snippetsConverted: typeof kept.snippetsConverted === 'number' ? kept.snippetsConverted : 0,
-  notebookView: notebookViewOf(
-    kept.notebookView,
-    (kept as { notebookListWidth?: unknown }).notebookListWidth,
-  ),
-  snippetsList: snippetsListOf(kept.snippetsList),
   favouritesUnfolded: kept.favouritesUnfolded === true,
-  snippetsUnfolded: kept.snippetsUnfolded === true,
   inboxReceives: typeof kept.inboxReceives === 'string' ? kept.inboxReceives : '',
   inboxPrefix: typeof kept.inboxPrefix === 'string' ? kept.inboxPrefix : '',
   surfacesUnfolded: kept.surfacesUnfolded === true,

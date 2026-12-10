@@ -15,7 +15,7 @@ vi.mock('./pieces', async (original) => {
 });
 
 const { Notebook } = await import('./notebook.svelte');
-const { cleanTag, compareWords } = await import('./tags');
+const { cleanTag, compareWords, offeredTags } = await import('./tags');
 
 function two() {
   const a = new Notebook();
@@ -186,5 +186,23 @@ describe('the tags of snippets', () => {
     nb.addText(ids[2], 'More words');
     expect(counted.readings).toBe(1);
     expect(nb.tags).toBe(before);
+  });
+});
+
+describe('the tags offered as a tag is typed', () => {
+  const tags = ['Athena', 'athletes', 'Homer', 'owls', 'Pallas Athena'].map((tag) => ({
+    tag,
+    count: 1,
+  }));
+
+  it('are those that begin with what is typed, then those that hold it, not those the snippet has', () => {
+    expect(offeredTags(tags, 'ath', [])).toEqual(['Athena', 'athletes', 'Pallas Athena']);
+    expect(offeredTags(tags, 'ATH', ['Athena'])).toEqual(['athletes', 'Pallas Athena']);
+    expect(offeredTags(tags, '#ow', [])).toEqual(['owls']);
+  });
+
+  it('are none where nothing is typed, and no more than so many', () => {
+    expect(offeredTags(tags, '  ', [])).toEqual([]);
+    expect(offeredTags(tags, 'a', [], 2)).toEqual(['Athena', 'athletes']);
   });
 });

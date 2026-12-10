@@ -123,8 +123,6 @@ viewer-edit-cut-none = Niente
 viewer-edit-cut-little = Poco
 viewer-edit-cut-more = Di più
 viewer-edit-keep-split = Conserva come due file
-# Where the image split is the image of a snippet, which the two take the place of.
-viewer-edit-keep-split-in-place = Conserva come due ritagli
 viewer-edit-split-kept = L'immagine è stata divisa in due file
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -133,5 +131,3 @@ viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Trova
 viewer-edit-no-lines = Nessuna riga di testo trovata
 
-# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
-viewer-edit-keep-all = Conserva per tutte nella pila

@@ -482,18 +482,6 @@ try {
   await sleep(200);
   await app.keys(['Control', '4']);
   await sleep(500);
-  // Snippets (record 0101): empty, then with a snippet being written.
-  await app.keys(['Control', '3']);
-  await app.waitFor('[data-notebook-empty]', 8000);
-  await sleep(300);
-  await english('Snippets, empty');
-  await app.click('[data-notebook-empty] button');
-  await app.waitFor('[data-notebook] [data-note-text] .ProseMirror', 5000);
-  await sleep(300);
-  await app.keys('Ugla ser i skumringen.');
-  await sleep(600);
-  await english('a snippet in Snippets');
-  await app.screenshot('languages-5a-notebook');
   // The search through everything is the field of the list of documents (record 0098): its menu, and what it finds.
   await app.keys(['Control', 'Shift', 'F']);
   await sleep(500);

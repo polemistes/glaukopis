@@ -20,14 +20,12 @@ keys-place-text = Nel testo di una mappa
 keys-place-writing = Scrivendo
 keys-place-library = Nella biblioteca
 keys-place-files = Tra i file della biblioteca
-keys-place-notebook = In Ritagli
 
 ## What they do
 
 keys-projects = I progetti
 keys-library = La biblioteca
 keys-files = I file della biblioteca
-keys-notebook = Ritagli
 keys-settings = Impostazioni
 keys-help = Guida
 keys-search-everything = Cerca in tutto
@@ -44,7 +42,6 @@ keys-side-look = Aspetto
 keys-look-type = Cambia il font…
 keys-side-references = Riferimenti
 keys-side-pictures = Le immagini del progetto
-keys-side-notes = I ritagli
 keys-side-comments = Commenti
 keys-side-chat = Chat
 keys-comment = Commenta il passo selezionato, o l'elemento
@@ -122,20 +119,6 @@ keys-library-find = Cerca nella biblioteca
 keys-library-new = Un nuovo riferimento
 keys-library-copy = Copia i riferimenti selezionati
 keys-files-find = Cerca tra i file
-keys-notebook-find = Cerca nei ritagli
-keys-notebook-new = Un nuovo ritaglio
-keys-notebook-undo = Annulla
-keys-notebook-redo = Ripeti
-keys-notebook-redo-y = Ripeti
-keys-notebook-join = Unisci i ritagli selezionati
-keys-notebook-stack = Impila ciò che è selezionato
-keys-notebook-take-apart = Disfa la pila selezionata
-keys-notebook-whole = Mostra tutto il tavolo
-keys-notebook-closer = Più vicino
-keys-notebook-farther = Più lontano
-keys-notebook-go = Passa da un cartellino al successivo
-keys-notebook-open = Apri il ritaglio scelto
-keys-notebook-note-window-send = Nella finestra di un ritaglio: a Ritagli
 keys-list-undo = Annulla ciò che si è fatto a cartelle e progetti
 keys-list-redo = Ripeti ciò che si è fatto a cartelle e progetti
 

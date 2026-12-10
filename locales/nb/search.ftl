@@ -61,22 +61,12 @@ search-everything-found = { $count ->
     [one] i ett dokument
    *[other] i { $projects } dokumenter
 }
-search-everything-found-notebook = { $count ->
-    [one] Ett treff
-   *[other] { $count } treff
-} { $projects ->
-    [0] i Snutter
-    [one] i ett dokument og i Snutter
-   *[other] i { $projects } dokumenter og i Snutter
-}
 search-where-details = Opplysningene om dokumentet
 # En assosiasjon som har et navn, med elementene i endene og tegnet for pilen imellom: «Del 1 → Del 2», «Del 1 – Del 2» der den ikke har noen.
 search-where-association = Assosiasjonen { $ends }
 search-where-note = Det du tenker om { $work }
 # Står foran det som ble funnet i en note.
 search-in-note = note
-# Står foran det som ble funnet i et bilde: navnet, eller ordene som er lest i det.
-search-in-image = bilde
 search-untitled = Uten navn
 search-could-not-read = { $name } kunne ikke leses.
 search-read-in-part = { $name } ble bare delvis lest, og søkes uten { $count ->

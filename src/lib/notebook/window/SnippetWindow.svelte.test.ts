@@ -124,7 +124,7 @@ describe('the window of a snippet', () => {
   it('is shown with its title, the field and the row, and sends nothing while empty', async () => {
     const { target, button, name } = await setUp();
     expect(shell.show).toHaveBeenCalled();
-    expect(shell.setTitle).toHaveBeenCalledWith('Snippet');
+    expect(shell.setTitle).toHaveBeenCalledWith('Quick document');
     expect(target.querySelector('[data-note-window-add]')).toBeTruthy();
     expect(button().textContent).toContain('To the Inbox');
     expect(button().disabled).toBe(true);

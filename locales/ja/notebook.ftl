@@ -3,53 +3,14 @@
 ## The place in the row, and the page
 
 notebook-title = スニペット
-notebook-notes = スニペット
-notebook-note = スニペット
-notebook-search = スニペットを検索
-notebook-search-clear = 検索をクリア
-notebook-new-note = 新しいスニペット
 notebook-add-files = ファイルを追加…
-notebook-add-files-title = スニペットにファイルを追加
-notebook-empty = スニペットはまだありません
-    .text = プロジェクトの外で出会ったものを、何でもここに集めます：言葉、画像、ファイル。それぞれが、出どころを覚えているスニペットになります。
-notebook-unreadable = スニペットを読み込めませんでした
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = スニペットは、より新しいバージョンのGlaukopisで書かれています。開くにはGlaukopisを更新してください。
-# Shown in place of the snippets the first time they are opened in this version, while a round of the synchronization is waited for, so that they are made into elements from what the other computers wrote.
-notebook-waiting = ほかのコンピューターを待っています
-notebook-waiting-open = 待たずに開く
-notebook-nothing-found = スニペットが見つかりません
-notebook-empty-note = 空のスニペット
-# What a stack is called that has no name.
-notebook-stack = スタック
-notebook-resize-list = スニペット一覧の幅
-notebook-choose = スニペットを選ぶか、新しく作ってください
-notebook-selected = { $count }件のスニペットを選択中
-notebook-deleted = { $count ->
-    [1] スニペットを削除しました
-   *[other] { $count }件のスニペットを削除しました
-}
 notebook-redo = やり直す
 notebook-name = 名前
 notebook-write = 書くか、見つけたものを貼り付けてください
-notebook-went-text = テキスト
-notebook-went-quotation = 引用文
-notebook-went-figure = 画像
-notebook-went-reference = 文献
-notebook-went-file = ファイル
-notebook-went-element = 要素
-# How a folder is shown: as its surface, or as a list.
-notebook-shown-as = 表示形式
-notebook-surface = キャンバス
-notebook-list = リスト
-notebook-close-note = スニペットを閉じる
-notebook-resize-note = スニペットの幅
-notebook-box-empty = このフォルダーにはスニペットがありません
 
 ## A snippet and its text
-
-# The first folder of Snippets, named so in the copy of Snippets written as Org until it is given a name.
-notebook-org-first-box = 未整理
 
 # A file a snippet holds, as it stands in the snippet: opened by two presses.
 notebook-file-open-named = { $name }を開く
@@ -62,9 +23,6 @@ notebook-files-not-taken = 取り込めなかったファイルがあります
 notebook-from-file-added = スニペットに追加しました
 notebook-from-file-not-added = スニペットに追加できませんでした
 
-# A picture pasted or dropped into the text of a snippet, which holds text only, made a snippet of its own beside it.
-notebook-picture-beside = 画像を別のスニペットにしました
-
 ## Sources
 
 notebook-source-none = 出典なし
@@ -75,14 +33,9 @@ notebook-source-east = 東経{ $degrees }°
 notebook-source-west = 西経{ $degrees }°
 
 notebook-sources = 出典
-notebook-source = 出典
-notebook-source-sort = 種別
-notebook-source-web = ウェブページ
 notebook-source-reference = 文献
-notebook-source-other = その他
 notebook-source-url = アドレス
 notebook-source-page-title = タイトル
-notebook-source-choose-reference = 文献を選択…
 notebook-source-place = 参照位置
 notebook-source-words = 出どころ
 notebook-source-file-name = 名前
@@ -90,12 +43,6 @@ notebook-source-file-changed = 最終変更日
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = 撮影日
 notebook-source-file-where = 撮影場所
-notebook-source-make-reference = 文献を作る
-notebook-source-in-library = ライブラリ内：
-notebook-source-passages = ここから取り込んだもの
-notebook-source-changed = 取り込んだ後に変更されています。もとの内容：
-notebook-source-bring-back = 復元
-notebook-source-own-words = 自分の言葉にする
 # A source that is an element of another project, which this was copied from (record 0142).
 notebook-source-element-line = { $project }内の{ $name }
 notebook-source-element-project = プロジェクト
@@ -105,10 +52,8 @@ notebook-source-copied = コピーした日
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
 notebook-from = 出典
 notebook-about = 詳細
-notebook-source-add = 出典を追加
 # Of a web page: the day it was read.
 notebook-source-read = 閲覧日
-notebook-about-made = 集めた日時
 # The way a snippet came: one of notebook-way-….
 notebook-about-way = 集め方
 # Of a snippet imported from another program: the program.
@@ -134,7 +79,6 @@ notebook-way-selection = Firefoxの選択部分
 notebook-way-area = Firefoxのページの一部
 notebook-way-image = Firefoxの画像
 notebook-way-page = Firefoxのページ
-notebook-way-window = スニペットのウィンドウ
 notebook-way-shared = 電話で共有
 notebook-way-camera = 電話のカメラ
 notebook-way-screen = 画面から切り取り
@@ -143,107 +87,17 @@ notebook-way-import = インポート
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-notebook-all-notes = すべてのスニペット
-notebook-boxes = フォルダー
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = 未整理
-notebook-box-new = 新しいフォルダー
-notebook-box-name = フォルダーの名前
-notebook-box-receives = ここでスニペットを受け取る
-# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
-notebook-box-receiving = 受け取り
-notebook-box-delete-title = 「{ $name }」を削除しますか？
-notebook-box-delete-message = { $count ->
-    [1] 中のスニペットは「{ $first }」に移ります。
-   *[other] 中の{ $count }件のスニペットは「{ $first }」に移ります。
-}
-notebook-move-to = 移動先
-notebook-tags = タグ
-notebook-tag-name = タグの名前
-notebook-tag-remove = すべてのスニペットから外す
-notebook-tag-remove-title = すべてのスニペットから「{ $tag }」を外しますか？
-notebook-tag-remove-message = { $count ->
-   *[other] { $count }件のスニペットに付いています。
-}
-notebook-tag-merge-title = 「{ $from }」の名前を「{ $to }」に変更しますか？
-notebook-tag-merge-message = 「{ $from }」と「{ $to }」は一つのタグになります。
-notebook-tags-off = タグに関係なくすべて表示
 # The field under the name of a snippet, where a tag is added.
 notebook-tag-add = タグを追加
 notebook-tag-take-away = 「{ $tag }」を外す
-# The button beside a tag in the filter, which opens its menu.
-notebook-tag-menu = 「{ $tag }」のその他の操作
 notebook-tags-offered = タグ
-notebook-join = 結合
-notebook-joined = { $count }件のスニペットを結合しました
-
-## The surface
-
-notebook-surface-new-note-here = ここに新しいスニペット
-
-## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
-
-# The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
-notebook-make-stack = スタックにまとめる
-notebook-take-apart = スタックを解除
-notebook-take-out = スタックから取り出す
-notebook-stack-fold = 折りたたむ
-notebook-stack-unfold = 展開する
-notebook-stack-menu = メニュー
-notebook-stack-count = { $count ->
-   *[other] { $count }件のスニペット
-}
-notebook-stack-deleted = { $count ->
-    [1] スタックを削除しました
-   *[other] { $count }件のスタックを削除しました
-}
-# Snippets and stacks deleted together.
-notebook-deleted-together = { $count }件のスニペットとスタックを削除しました
-# A snippet in a list that is searched or filtered, which lies in a stack.
-notebook-in-stack = { $name }内
-notebook-stack-path = スタックの場所
-notebook-stack-name = スタックの名前
-notebook-stack-empty = このスタックには何もありません
 
 ## Finding, and starting texts
 
-# How the list of snippets is sorted, in a menu at a button beside the filters: what it is sorted by, then which way.
-notebook-sort = 並べ替え
-notebook-sort-made = 集めた日順
-notebook-sort-name = 名前順
-notebook-sort-newest = 新しい順
-notebook-sort-oldest = 古い順
-notebook-sort-a-z = 昇順
-notebook-sort-z-a = 降順
-
-# The filters of the list, in a window at a button beside the field that finds.
-notebook-filters = 絞り込み
-notebook-filters-on = { $count ->
-   *[other] 絞り込み（{ $count }）
-}
-notebook-filter-kind = 種別
-notebook-filter-kind-all = すべて
-notebook-filter-text = テキスト
-notebook-filter-image = 画像
-notebook-filter-link = ほかのスニペットへのリンク
-notebook-filter-collected = 集めた日
-notebook-filter-from = 開始
-notebook-filter-to = 終了
-notebook-filter-came = 出典
-notebook-filter-web = ウェブページ
-notebook-filter-reference = 文献
-notebook-filter-file-source = ファイル
-notebook-filter-other = その他
-notebook-filter-no-source = 出典なし
-notebook-filter-unseen = 未読
-notebook-filter-clear = 絞り込みを解除
-notebook-nothing-passes = 表示中のスニペットに、絞り込みの条件に合うものはありません。
-# A snippet taken in that has not been looked at: the dot before its name.
-notebook-unseen = 未読
 # Words read in the images of snippets, kept for finding.
 notebook-read-text = テキストを読み取る
-notebook-read-again = もう一度読み取る
-notebook-text-read = 読み取ったテキスト
 notebook-reading = { $count ->
     [1] { $name }を読み取っています…
    *[other] { $name }を読み取っています（{ $count }件中{ $done }件）…
@@ -258,10 +112,6 @@ notebook-read-failed = { $name }のテキストを読み取れませんでした
 notebook-make-text = 読み取った語をテキストにする
 # The name of a text snippet made of the words read in an image, by the image's name.
 notebook-text-of-image = { $name } (テキスト)
-notebook-made-text = { $count ->
-    [1] テキストスニペットを作りました
-   *[other] { $count }件のテキストスニペットを作りました
-}
 notebook-made-text-none = これらの画像には、読み取れた語がありませんでした
 notebook-make-pdf = PDFを作成
 notebook-making-pdf = { $count ->
@@ -275,32 +125,13 @@ notebook-pdf-without-words = ページの下に語がありません：語を読
 notebook-pdf-failed-pages = { $count ->
    *[other] { $count }ページの語を読み取れませんでした。
 }
-notebook-pdf-left-out = { $count ->
-    [1] 1件のスニペットをページにできませんでした。
-   *[other] { $count }件のスニペットをページにできませんでした。
-}
 notebook-pdf-failed = { $name }のPDFを作成できませんでした
 
 # A copy of the image without what the file says of itself (where and when a
 # photograph was taken, with what, and by whom), which the snippet then shows.
 notebook-without-details = 情報を除いたコピー
-notebook-without-details-done = スニペットに{ $name }を表示しています
 notebook-without-details-nothing = ファイルに、取り除く情報がありません
 notebook-without-details-failed = 情報を除いたコピーを作れませんでした
-# Starting texts: a new snippet that begins with lines given.
-notebook-new-note-from = 開始テキストから新しいスニペット
-notebook-starts = 開始テキスト…
-notebook-starts-title = 開始テキスト
-notebook-start-new = 新規
-notebook-start-unnamed = 名前なし
-notebook-start-name = 名前
-notebook-start-lines = 行
-notebook-start-kind = 行の種類
-notebook-start-up = 上へ移動
-notebook-start-down = 下へ移動
-notebook-start-none = 開始テキストはまだありません。
-notebook-start-delete-title = 「{ $name }」を削除しますか？
-notebook-start-delete-message = これから作ったスニペットは、そのまま残ります。
 
 ## Notes from other programs
 
@@ -346,26 +177,8 @@ notebook-import-problems = { $count ->
 
 ## The list in the document pane, and what goes into a text
 
-notebook-between = 側とスニペットの境
-notebook-pane-find = スニペットを探す
-notebook-pane-open = スニペットを開く
-notebook-pane-unread = スニペットを読み込めませんでした
-notebook-pane-empty = スニペットはまだありません
-notebook-pane-nothing-found = この言葉を含むスニペットはありません
-notebook-pane-drag = スニペットやスタックを、要素のあいだか、テキストの中にドラッグしてください。
-notebook-pane-put-into-text = テキストに入れる
-# A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
-notebook-pane-put-quotation = 引用として入れる
-notebook-pane-open-note = スニペットで開く
 notebook-pane-a-picture = 画像
-# A source made a reference of the library, as what was taken from it went into a text.
-notebook-pane-reference-made = ライブラリに追加しました：{ $title }
-notebook-pane-reference-not-made = { $source }をライブラリに追加できませんでした
 notebook-pane-picture-not-moved = { $name }をライブラリのファイルに入れられませんでした
-notebook-pane-file-not-into-text = ファイルはテキストに入れられません
-notebook-pane-not-into-text = スニペットをテキストに入れられませんでした
-notebook-pane-not-into-map = スニペットをマップに入れられませんでした
-notebook-into-snippets-failed = 要素をスニペットに入れられませんでした
 
 ## The window of a snippet of its own (record 0109)
 
@@ -481,10 +294,6 @@ notebook-split-failed = 「{ $name }」のページを分割できませんで�
 # What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
 notebook-split-pages-stack-named = { $name }（ページ）
 notebook-split-pages-stack = ページ
-notebook-split-made = { $count ->
-    [1] 1ページのスタックを作りました
-   *[other] { $count }ページのスタックを作りました
-}
 notebook-split-left-whole = { $count ->
     [1] 1枚の画像は分割できず、そのままスタックに入っています。
    *[other] { $count }枚の画像は分割できず、そのままスタックに入っています。
@@ -505,11 +314,3 @@ notebook-edit-all-left = { $count ->
     [1] 1枚の画像は編集できず、そのままです。
    *[other] { $count }枚の画像は編集できず、そのままです。
 }
-# In the menu of what is chosen on the surface of Snippets: it lies there no more, and is kept where it was.
-notebook-remove-from-surface = キャンバスから外す
-# In the middle of the surface of Snippets where nothing lies on it.
-notebook-surface-empty = ここに、一覧からスニペットとスタックをドラッグしてください。
-# A stack shown at the right of the page, as a stack, as text or as a diagram.
-notebook-stack-as-stack = スタック
-notebook-stack-as-text = テキスト
-notebook-stack-as-diagram = ダイアグラム

@@ -61,22 +61,12 @@ search-everything-found = { $count ->
     [one] i ett projekt
    *[other] i { $projects } projekt
 }
-search-everything-found-notebook = { $count ->
-    [one] En träff
-   *[other] { $count } träffar
-} { $projects ->
-    [0] i Snuttar
-    [one] i ett projekt och i Snuttar
-   *[other] i { $projects } projekt och i Snuttar
-}
 search-where-details = Dokumentets uppgifter
 # An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
 search-where-association = Associationen { $ends }
 search-where-note = Vad du tycker om { $work }
 # Said before what was found in a note.
 search-in-note = not
-# Said before what was found in an image: its name, or the words read in it.
-search-in-image = bild
 search-untitled = Utan titel
 search-could-not-read = { $name } kunde inte läsas.
 search-read-in-part = { $name } lästes bara delvis, och genomsöks utan { $count ->

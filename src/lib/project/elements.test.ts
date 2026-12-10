@@ -11,6 +11,7 @@ import {
   standsAt,
   type ElementsPayload,
 } from './elements';
+import { closedHere, openHere } from './elsewhere';
 import { Project } from './model/project.svelte';
 import { PROJECT } from './model/types';
 import { PARTS } from './parts';
@@ -129,6 +130,20 @@ describe('elements dragged to a place in the order', () => {
     expect(moved.length).toBe(1);
     expect(names()).toBe('Wrath -A --B --B -B -C');
     expect(other.names()).toBe('Wrath -A -C');
+  });
+
+  it('only the copy remembers the document it came from; what is moved says of none that it was copied from it', () => {
+    const { p, a } = project();
+    const other = project();
+    for (const id of ['pa', 'pb']) closedHere(id);
+    openHere('pa', other.p);
+    openHere('pb', p);
+    const copied = putDragged(p, dragged(other.p, [other.b]), { parent: a, index: 0 }, true);
+    expect(p.sourcesOf(copied[0])).toMatchObject([{ sort: 'element', project: 'pa' }]);
+    const moved = putDragged(p, dragged(other.p, [other.b]), { parent: a, index: 0 }, false);
+    expect(p.sourcesOf(moved[0])).toEqual([]);
+    expect(other.p.node(other.b)).toBeUndefined();
+    for (const id of ['pa', 'pb']) closedHere(id);
   });
 });
 

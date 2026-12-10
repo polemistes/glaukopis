@@ -31,8 +31,6 @@
     height: number;
     /** Where it is kept, at its foot; none for nothing. */
     kept?: string | null;
-    /** Drawn faint: it is not kept in the folder chosen. */
-    faint?: boolean;
     selected?: boolean;
     /** Something dragged would make a stack of it and this card. */
     lit?: boolean;
@@ -57,7 +55,6 @@
     width,
     height,
     kept = null,
-    faint = false,
     selected = false,
     lit = false,
     left = false,
@@ -113,7 +110,6 @@
   class:lit
   class:left
   class:ghost
-  class:faint
   role="option"
   aria-selected={selected}
   aria-label={name || t('project-untitled')}
@@ -230,9 +226,6 @@
   }
   .card.left {
     opacity: 0.35;
-  }
-  .card.faint {
-    opacity: 0.4;
   }
   .card.ghost {
     z-index: 8;

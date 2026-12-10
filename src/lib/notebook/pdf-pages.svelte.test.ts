@@ -52,23 +52,10 @@ vi.mock('$lib/ui/toast.svelte', () => ({
 }));
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
 vi.mock('./tree/open.svelte', () => ({ theSnippets: { open: async () => opened.notebook } }));
-const view = vi.hoisted(() => ({
-  box: null as string | null,
-  stack: null as { stack: string | null; box: string | null | undefined } | null,
-}));
-vi.mock('./page-view.svelte', () => ({
-  pageView: {
-    get box() {
-      return view.box;
-    },
-    setStack: (stack: string | null, box?: string | null) => (view.stack = { stack, box }),
-  },
-}));
 
-const { boxForPages, canMakePages, pagesItems, pdfPages, settingsOf, FIRST_CHOICES, showStack } =
+const { canMakePages, pagesItems, pdfPages, settingsOf, FIRST_CHOICES } =
   await import('./pdf-pages.svelte');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');
-const { right } = await import('./right.svelte');
 
 const A = 'a'.repeat(64);
 
@@ -149,25 +136,6 @@ describe('where Pages to Snippets is offered', () => {
   });
 });
 
-describe('the box the stack is made in', () => {
-  it('the box in view where Snippets is open and shows one, else the box that receives', () => {
-    const nb = treeKeptNowhere();
-    const plates = nb.addBox('Plates');
-    const inbox = nb.addBox('Inbox');
-    nb.receiveIn(inbox);
-    where.router.route = { view: 'files' };
-    view.box = plates;
-    expect(boxForPages(nb)).toBe(inbox);
-    where.router.route = { view: 'notebook' };
-    expect(boxForPages(nb)).toBe(plates);
-    // All snippets in view, or a box gone: the one that receives.
-    view.box = null;
-    expect(boxForPages(nb)).toBe(inbox);
-    view.box = 'gone';
-    expect(boxForPages(nb)).toBe('first');
-  });
-});
-
 describe('the dialog and the making', () => {
   beforeEach(() => {
     store.files.clear();
@@ -187,8 +155,6 @@ describe('the dialog and the making', () => {
     said.shown = [];
     said.failed = [];
     where.router.route = { view: 'files' };
-    view.box = null;
-    view.stack = null;
     opened.notebook = treeKeptNowhere();
     pdfPages.close();
   });
@@ -242,13 +208,11 @@ describe('the dialog and the making', () => {
     const [stack] = [...nb.stacks.values()];
     expect(stack.name).toBe('Book');
     expect(stack.snippets.length).toBe(3);
-    // Said, with Show, which opens Snippets at the stack.
+    // Made in the folder that receives, and said.
+    expect(stack.box).toBe(nb.receiving);
     expect(said.shown).toHaveLength(1);
     expect(said.shown[0].message).toBe('A stack of 3 pages is made');
     expect(said.shown[0].detail).toBeUndefined();
-    said.shown[0].action!.run();
-    expect(right.take()).toEqual({ kind: 'stack', id: stack.id });
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook' });
   });
 
   it('says the pages that could not be drawn', async () => {
@@ -288,18 +252,5 @@ describe('the dialog and the making', () => {
     await pdfPages.make();
     expect(said.failed).toEqual(['The pages of “Book.pdf” could not be made a stack']);
     expect(said.shown).toEqual([]);
-  });
-
-  it('shows a stack at the right of the page, asked of it, the folder in view unchanged', () => {
-    const nb = treeKeptNowhere();
-    const box = nb.addBox('Plates');
-    const stack = nb.transact(() => {
-      const made = nb.addStack({ name: 'S', box });
-      nb.layInStack(made, [nb.addTextSnippet({ box })]);
-      return made;
-    });
-    showStack(nb, stack);
-    expect(right.take()).toEqual({ kind: 'stack', id: stack });
-    expect(view.stack).toBeNull();
   });
 });

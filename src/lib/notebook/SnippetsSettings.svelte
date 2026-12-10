@@ -14,7 +14,7 @@
   import TextField from '$lib/ui/TextField.svelte';
   import { nameFor } from './model/names';
   import { theSnippets } from './tree/open.svelte';
-  import { boxName } from './page.svelte';
+  import { boxName } from './model/boxes';
 
   onMount(() => {
     // Said in the section where it cannot be read.

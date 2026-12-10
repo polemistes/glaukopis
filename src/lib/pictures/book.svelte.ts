@@ -30,8 +30,7 @@ import { newId } from '$lib/util/id';
 import type { Block } from '$lib/project/model/text';
 import type { Project } from '$lib/project/model/project.svelte';
 import { eachBlock, eachInline } from '$lib/notebook/model/pieces';
-import { plainBlocks } from '$lib/notebook/out';
-import { isUnlisted } from '$lib/project/elsewhere';
+import { plainBlocks } from '$lib/notebook/plain';
 import { isGroup, nameOf, picturesIn, thingsIn, type Thing } from './elements';
 import { imageReading, type ReadingNow } from './reading.svelte';
 import { aboutOf } from '$lib/notebook/whence.svelte';
@@ -51,7 +50,7 @@ function holdsWords(blocks: Block[]): boolean {
 
 /** The text of an element as it goes into a page: its blocks as plain text (a file that is no picture is no block). */
 function blocksOfThing(project: Project, id: string): Block[] {
-  return plainBlocks(project.blocksOf(id)).blocks;
+  return plainBlocks(project.blocksOf(id));
 }
 
 /**
@@ -139,10 +138,7 @@ export async function makeTextOf(project: Project, ids: readonly string[]): Prom
     if (imageReading.stopped || project.closed) return [];
   }
   const made = textOfImages(project, picturesIn(project, ids));
-  if (made.length)
-    notifyOk(
-      t(isUnlisted(project) ? 'notebook-made-text' : 'pictures-made-text', { count: made.length }),
-    );
+  if (made.length) notifyOk(t('pictures-made-text', { count: made.length }));
   else if (!unread.length) notify(t('notebook-made-text-none'));
   return made;
 }
@@ -166,14 +162,12 @@ export function referenceOf(project: Project, things: readonly Thing[]): string 
   return null;
 }
 
-/** What the message says once a PDF is made, under its count of pages: of snippets in Snippets, of elements elsewhere. */
-function madeDetail(made: MadeBook, inSnippets: boolean): string | undefined {
+/** What the message says once a PDF is made, under its count of pages. */
+function madeDetail(made: MadeBook): string | undefined {
   const told = [
     made.withWords ? '' : t('notebook-pdf-without-words'),
     made.failed ? t('notebook-pdf-failed-pages', { count: made.failed }) : '',
-    made.leftOut
-      ? t(inSnippets ? 'notebook-pdf-left-out' : 'pictures-pdf-left-out', { count: made.leftOut })
-      : '',
+    made.leftOut ? t('pictures-pdf-left-out', { count: made.leftOut }) : '',
   ].filter(Boolean);
   return told.length ? told.join(' ') : undefined;
 }
@@ -246,7 +240,7 @@ class BookMaking {
       toasts.show({
         kind: 'ok',
         message: t('notebook-pdf-made', { count: made.pages }),
-        detail: madeDetail(made, isUnlisted(project)),
+        detail: madeDetail(made),
         action: {
           label: t('common-show'),
           run: () => router.go({ view: 'files', file: made.file.hash }),

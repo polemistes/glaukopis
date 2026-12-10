@@ -51,9 +51,10 @@ vi.mock('$lib/notebook/tree/open.svelte', () => ({
     },
   },
 }));
+// Show goes to what was made, in whatever shows the tree (`show.ts`).
 const shown = vi.hoisted(() => ({ stacks: [] as string[] }));
-vi.mock('$lib/notebook/pdf-pages.svelte', () => ({
-  showStack: (_notebook: unknown, stack: string) => shown.stacks.push(stack),
+vi.mock('./show', () => ({
+  showMade: (_project: unknown, id: string) => shown.stacks.push(id),
 }));
 
 const { splitPages } = await import('./split-pages.svelte');
@@ -303,7 +304,7 @@ describe('splitting', () => {
     // The old stack is as it was.
     expect(nb.stacks.get(stack)!.snippets).toHaveLength(4);
     expect(said.shown).toHaveLength(1);
-    expect(said.shown[0].message).toBe('A stack of 7 pages is made');
+    expect(said.shown[0].message).toBe('7 pages are made, under a new element');
     expect(said.shown[0].more).toBeUndefined();
     said.shown[0].action!.run();
     expect(shown.stacks).toEqual([made.id]);
@@ -318,7 +319,7 @@ describe('splitting', () => {
       answers(asked).map((a, i) => (i === 1 ? { ...a, halves: null } : a)),
     );
     await splitPages.split();
-    expect(said.shown[0].message).toBe('A stack of 6 pages is made');
+    expect(said.shown[0].message).toBe('6 pages are made, under a new element');
     // In a line of its own, and the message stays until it is dismissed.
     expect(said.shown[0].more).toEqual(['One image could not be split, and lies in it whole.']);
     expect(said.shown[0].ms).toBe(0);
@@ -443,7 +444,7 @@ describe('straightening each page', () => {
     expect(cover.image!.hash).not.toBe(hashOf(1));
     expect(made.snippets).toHaveLength(7);
     // The line at the foot tells of the images the core was asked about.
-    expect(said.shown[0].message).toBe('A stack of 7 pages is made');
+    expect(said.shown[0].message).toBe('7 pages are made, under a new element');
   });
 
   it('leaves the images as they lie, with no angle asked, where it is off', async () => {

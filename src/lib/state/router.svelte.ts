@@ -20,8 +20,6 @@ export type Route =
    * file selected.
    */
   | { view: 'files'; folder?: string; type?: FileKind; file?: string }
-  /** The notebook (record 0101), and the note chosen in it. */
-  | { view: 'notebook'; note?: string }
   /** A project, and the element in view within it (ADR 0037): the project itself where none is named. */
   | { view: 'project'; project: string; at?: string; mode?: MapMode }
   /**
@@ -73,8 +71,6 @@ export function parseRoute(hash: string): Route {
         file: params.get('file') ?? undefined,
       };
     }
-    case 'notebook':
-      return { view: 'notebook', note: params.get('note') ?? undefined };
     case 'project':
       if (!parts[1]) return { view: 'home' };
       return {
@@ -102,7 +98,8 @@ export function parseRoute(hash: string): Route {
     default:
       // The start screen, as `#/`; and the old places of the home, `#/owl` and
       // `#/projects`; the search through everything, `#/search`, which is in the
-      // list of projects since record 0098; and anything not known.
+      // list of projects since record 0098; the page of Snippets, `#/notebook`;
+      // and anything not known.
       return { view: 'home' };
   }
 }
@@ -127,8 +124,6 @@ export function formatRoute(route: Route): string {
       const q = params.toString();
       return '#/files' + (q ? `?${q}` : '');
     }
-    case 'notebook':
-      return '#/notebook' + (route.note ? `?note=${e(route.note)}` : '');
     case 'project': {
       let s = `#/project/${e(route.project)}`;
       if (route.at) s += `/${e(route.at)}`;
@@ -170,11 +165,6 @@ class Router {
     if (this.#lastShelf === 'files') return this.lastFiles;
     return this.lastReferences;
   }
-  /**
-   * Snippets as it was left while the application has run, at the snippet
-   * chosen in it: where its row in the list at the left goes back to.
-   */
-  lastNotebook = $state<Extract<Route, { view: 'notebook' }> | null>(null);
 
   constructor() {
     this.#follow(this.route);
@@ -194,7 +184,7 @@ class Router {
     } else if (route.view === 'files') {
       this.lastFiles = route;
       this.#lastShelf = 'files';
-    } else if (route.view === 'notebook') this.lastNotebook = route;
+    }
   }
 
   /** The project shown last was closed: the house goes to the start screen. */

@@ -1,15 +1,16 @@
 <script lang="ts">
   /**
-   * The line at the foot of the window while the images of snippets are read
-   * (`reading.svelte.ts`), or a PDF is made of a stack (`book.svelte.ts`):
-   * what is being done, and Stop; as the library says its long work
+   * The line at the foot of the window while the words in pictures are read
+   * (`reading.svelte.ts`), or a PDF is made of a group of them
+   * (`book.svelte.ts`), in whatever document they stand: what is being done,
+   * and Stop; as the library says its long work
    * (`library/ReferenceHost.svelte`).
    */
   import { t } from '$lib/i18n';
   import Button from '$lib/ui/Button.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import { bookMaking } from '$lib/pictures/book.svelte';
-  import { imageReading } from '$lib/pictures/reading.svelte';
+  import { bookMaking } from './book.svelte';
+  import { imageReading } from './reading.svelte';
 </script>
 
 {#if imageReading.now}

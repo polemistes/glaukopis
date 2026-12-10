@@ -25,8 +25,6 @@ home-folder-name-missing = Give the folder a name.
 home-menu-move = Move to folder
 home-menu-out = Out of folders
 home-folder-open-at-start = Unfolded at start
-# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
-home-spread-out = Spread out on the surface
 home-folder-delete-title = Delete the folder “{ $name }”?
 home-folder-delete-message = The folders and documents in it are kept: they move up to where the folder was.
 home-folder-delete-confirm = Delete folder
@@ -328,7 +326,6 @@ home-mindmap-left-out-references = { $count ->
 ## Favourite documents (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favourites
-home-snippets = Snippets
 # How the documents of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = Sort
 home-sort-name = By name

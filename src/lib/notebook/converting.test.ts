@@ -36,7 +36,7 @@ vi.mock('$lib/state/settings.svelte', () => ({ settings: api.settings, authorOf:
 vi.mock('$lib/sync/sync.svelte', () => ({ sync: api.sync }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 vi.mock('$lib/api/projects', () => ({ INBOX: 'inbox', projectTrash: api.projectTrash }));
-vi.mock('./between', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
+vi.mock('./to-library', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
 
 const { CONVERTED, conversionOf, convert, convertSnippets } = await import('./converting');
 const { treeKeptNowhere } = await import('./tree/snippets.svelte');

@@ -118,8 +118,6 @@ viewer-edit-cut-none = なし
 viewer-edit-cut-little = 少し
 viewer-edit-cut-more = 多め
 viewer-edit-keep-split = 2つのファイルとして保存
-# Where the image split is the image of a snippet, which the two take the place of.
-viewer-edit-keep-split-in-place = 2つのスニペットとして保存
 viewer-edit-split-kept = 画像を2つのファイルに分割しました
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -128,5 +126,3 @@ viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = 検出
 viewer-edit-no-lines = テキストの行が見つかりませんでした
 
-# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
-viewer-edit-keep-all = スタックのすべてに保存

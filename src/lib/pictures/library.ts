@@ -3,8 +3,9 @@
  * as files Snippets holds, in the library's store and out of its lists
  * (`library/notebook.rs`); in a project the pictures of its elements are
  * files of the library, so there they are put among the library's files,
- * with where they came from, as a picture dragged out of Snippets into a
- * project is (`notebook/out.ts`). In Snippets they stay as they are.
+ * with where they came from, as the files of what is taken in are before
+ * it is a document (`notebook/to-library.ts`). In a tree that is no document
+ * of the list they stay as they are.
  */
 
 import { notebookToLibrary } from '$lib/api/notebook';

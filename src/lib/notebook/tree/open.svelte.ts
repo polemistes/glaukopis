@@ -2,12 +2,12 @@
  * The one tree of Snippets of the window (stage 5 of
  * `docs/plans/a-general-writing-program.md`, record 0144): read from disk
  * once, when it is first asked for, and kept open while the window is, as
- * the notebook was (`../open.svelte.ts`, which a phone still opens until the
- * app that collects takes its place). What another window or a round of the
- * synchronization writes into it comes to it; what is written here is
- * appended to its log; a moment after its whole state is saved, its
- * readable copy is written into its folder as Org; which files its snippets
- * hold is said to the core as that changes.
+ * the notebook was. What another window or a round of the synchronization
+ * writes into it comes to it; what is written here is appended to its log;
+ * which files its snippets hold is said to the core as that changes. It has
+ * no page: what is still taken in through it (a part of a file read in
+ * Glaukopis, the pages of a PDF) is made in it, and its readable copy is
+ * written no more.
  *
  * Where there is no tree yet, it is made of the notebook (`intoElements`),
  * whose folder is left as it was: the folder from before. Where the computer
@@ -25,7 +25,6 @@ import {
   onSnippetsUpdate,
   snippetsAppend,
   snippetsLoad,
-  snippetsReadableWrite,
   snippetsSaveState,
   snippetsSayHeld,
   notebookHold,
@@ -33,13 +32,11 @@ import {
 } from '$lib/api/notebook';
 import { FORM, formOfStored, LaterForm } from '$lib/editor/form';
 import { t } from '$lib/i18n';
-import { Copying } from '$lib/org/folder';
 import { Project } from '$lib/project/model/project.svelte';
 import { beforeClose } from '$lib/state/closing';
 import { sync } from '$lib/sync/sync.svelte';
 import { Notebook } from '../model/notebook.svelte';
 import { intoElements } from '../model/to-elements';
-import { orgOfNotebook } from '../org';
 import { keepToFiles } from '../to-files';
 import { loadWhence } from '../whence.svelte';
 import { SnippetTree } from './snippets.svelte';
@@ -55,8 +52,7 @@ interface Said {
 /**
  * Says to the core which files the snippets hold: once the sweep of this
  * run has answered, and from then on a second after any change, where it
- * is another list than was last said or saved (as the notebook said it:
- * see `../open.svelte.ts`).
+ * is another list than was last said or saved.
  */
 function sayHeld(tree: SnippetTree, said: Said, atRead: string[], ready: Promise<boolean>) {
   let begun = false;
@@ -140,17 +136,12 @@ class TheSnippets {
       }
       if (formOfStored(loaded.state, loaded.updates) > FORM)
         throw new LaterForm(t('notebook-later'));
-      const copy = new Copying(() => {
-        const { org, pictures, files } = orgOfNotebook(tree);
-        return snippetsReadableWrite(org, pictures, files);
-      }, 'the readable copy of Snippets');
       const project = new Project({
         append: (update, _here, time) => snippetsAppend(update, time),
         saveState: async (state) => {
           const summary = tree?.summary() ?? { notes: 0, files: [] };
           await snippetsSaveState(state, summary);
           said.files = summary.files;
-          copy.schedule();
         },
       });
       project.load(loaded.state, loaded.updates);
@@ -166,7 +157,6 @@ class TheSnippets {
       if (made) await project.snapshot(true);
       beforeClose(async () => {
         await project.snapshot();
-        await copy.finish();
       });
     } catch (error) {
       unlisten();

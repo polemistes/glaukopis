@@ -128,7 +128,7 @@ describe('the split of an image in two, in the row', () => {
   });
 
   it('keeps two snippets where the image is a snippet’s', () => {
-    expect(setUp(true, LINE).keep.textContent?.trim()).toBe('Keep as two snippets');
+    expect(setUp(true, LINE).keep.textContent?.trim()).toBe('Keep as two images');
   });
 
   it('shows that the fold is being looked for', () => {
@@ -199,7 +199,7 @@ describe('the slight turn, in the row', () => {
   });
 });
 
-describe('Keep for all in the stack, in the row', () => {
+describe('Keep for all, in the row', () => {
   function withStack(
     keepsForAll: boolean,
     edit = { ...nothing(), brightness: 120 },
@@ -241,7 +241,7 @@ describe('Keep for all in the stack, in the row', () => {
 
   it('is a second button beside Keep where the snippet lies in a stack of images, and Keep is as it was', () => {
     const { all, keep, onkeep, onkeepall } = withStack(true);
-    expect(all!.textContent?.trim()).toBe('Keep for all in the stack');
+    expect(all!.textContent?.trim()).toBe('Keep for all');
     expect(keep.textContent?.trim()).toBe('Keep');
     all!.click();
     expect(onkeepall).toHaveBeenCalledTimes(1);

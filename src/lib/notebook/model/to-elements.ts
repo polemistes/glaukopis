@@ -31,7 +31,7 @@ import { makeNode } from '$lib/project/model/changing/elements';
 import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { readingOrder } from '../page.svelte';
+import { readingOrder } from './places';
 import { FIRST_BOX } from './boxes';
 import type { Notebook } from './notebook.svelte';
 import type { SnippetRecord, StackRecord } from './types';

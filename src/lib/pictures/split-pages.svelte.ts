@@ -24,7 +24,6 @@ import { dialogs } from '$lib/library/references.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
 import { CUTS, type CutName, clampedAngle, clampedLine } from '$lib/viewer/editing';
-import { isUnlisted } from '$lib/project/elsewhere';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isGroup, nameOf, pixelPicturesIn } from './elements';
 import { intoLibraryOf } from './library';
@@ -228,7 +227,7 @@ class SplitPages {
     toasts.show(
       {
         kind: 'ok',
-        message: t(isUnlisted(project) ? 'notebook-split-made' : 'pictures-split-made', {
+        message: t('pictures-split-made', {
           count: made.count,
         }),
         more: made.whole ? [t('notebook-split-left-whole', { count: made.whole })] : undefined,

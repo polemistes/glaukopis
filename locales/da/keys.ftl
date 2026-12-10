@@ -20,14 +20,12 @@ keys-place-text = I et korts tekst
 keys-place-writing = Skrivning
 keys-place-library = I biblioteket
 keys-place-files = Blandt bibliotekets filer
-keys-place-notebook = I Udklip
 
 ## What they do
 
 keys-projects = Projekterne
 keys-library = Biblioteket
 keys-files = Bibliotekets filer
-keys-notebook = Udklip
 keys-settings = Indstillinger
 keys-help = Hjælp
 keys-search-everything = Søg gennem alt
@@ -44,7 +42,6 @@ keys-side-look = Udseende
 keys-look-type = Ændr skriften…
 keys-side-references = Referencer
 keys-side-pictures = Projektets billeder
-keys-side-notes = Udklippene
 keys-side-comments = Kommentarer
 keys-side-chat = Chat
 keys-comment = Kommenter det markerede, eller elementet
@@ -122,20 +119,6 @@ keys-library-find = Søg i biblioteket
 keys-library-new = En ny reference
 keys-library-copy = Kopiér de valgte referencer
 keys-files-find = Søg i filerne
-keys-notebook-find = Søg i udklippene
-keys-notebook-new = Et nyt udklip
-keys-notebook-undo = Fortryd
-keys-notebook-redo = Gentag
-keys-notebook-redo-y = Gentag
-keys-notebook-join = Slå de valgte udklip sammen
-keys-notebook-stack = Lav en bunke af det valgte
-keys-notebook-take-apart = Skil den valgte bunke ad
-keys-notebook-whole = Vis hele fladen
-keys-notebook-closer = Nærmere
-keys-notebook-farther = Længere væk
-keys-notebook-go = Gå fra det ene kort til det næste
-keys-notebook-open = Åbn det valgte udklip
-keys-notebook-note-window-send = I vinduet til et udklip: til Udklip
 keys-list-undo = Fortryd det, der blev gjort med mapper og projekter
 keys-list-redo = Gentag det, der blev gjort med mapper og projekter
 

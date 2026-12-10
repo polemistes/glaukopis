@@ -312,51 +312,7 @@ describe('how the files are shown, as it was kept', () => {
   });
 });
 
-describe('how the page of the notebook was left, as it was kept', () => {
-  it('is read with care, and takes the width of the list kept on its own before', async () => {
-    const { notebookViewOf, NOTEBOOK_VIEW } = await import('./settings.svelte');
-    expect(notebookViewOf(undefined)).toEqual(NOTEBOOK_VIEW);
-    expect(notebookViewOf(undefined, 410).list).toBe(410);
-    expect(
-      notebookViewOf({ asList: true, camera: { cx: 'x', cy: 0, k: 1 }, stackAs: 'text' }),
-    ).toMatchObject({ asList: true, camera: null, stackAs: 'text' });
-    expect(
-      notebookViewOf(
-        {
-          box: 'b1',
-          stack: 's1',
-          tags: ['owls', 3, ''],
-          asList: 'yes',
-          camera: { cx: 10, cy: -4, k: 1.5 },
-          list: 300,
-          note: -2,
-          sortBy: 'name',
-        },
-        410,
-      ),
-    ).toEqual({
-      box: 'b1',
-      stack: 's1',
-      tags: ['owls'],
-      asList: false,
-      camera: { cx: 10, cy: -4, k: 1.5 },
-      stackAs: 'stack',
-      list: 300,
-      note: NOTEBOOK_VIEW.note,
-      sortBy: 'name',
-      descending: false,
-    });
-  });
-});
-
-describe('how Snippets stands in the list, and how the projects are sorted, as it was kept', () => {
-  it('has nothing unfolded under Snippets where nothing is kept, and reads what was', async () => {
-    const { snippetsListOf } = await import('./settings.svelte');
-    expect(snippetsListOf(undefined)).toEqual({ unfolded: [] });
-    expect(snippetsListOf({ unfolded: ['b1', 3, ''] })).toEqual({ unfolded: ['b1'] });
-    expect(snippetsListOf({ folded: ['b1'] })).toEqual({ unfolded: [] });
-  });
-
+describe('how the projects are sorted, as it was kept', () => {
   it('sorts the projects by name from A to Z where nothing is kept, the last changed first by date', async () => {
     const { projectsSortOf } = await import('./settings.svelte');
     expect(projectsSortOf(undefined)).toEqual({ by: 'name', descending: false });

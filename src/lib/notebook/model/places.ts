@@ -12,7 +12,7 @@
  */
 
 import type { Notebook } from './notebook.svelte';
-import type { Point } from './types';
+import type { Point, SnippetRecord } from './types';
 
 /** The usual width of a card, in pixels of the surface. */
 export const CARD_WIDTH = 280;
@@ -125,3 +125,26 @@ export const placeChanges = {
     return { x: record.at.x + (record.width ?? CARD_WIDTH) + CARD_GAP, y: record.at.y };
   },
 };
+
+/** How near the tops of two cards are, in pixels of the surface, for them to stand in one line. */
+export const SAME_LINE = 40;
+
+/**
+ * Snippets on a surface in the order they are read: by their places, top to
+ * bottom, then left to right, cards whose tops are within `SAME_LINE` of
+ * the first card of a line standing in that line; after them the snippets not
+ * yet put, as the strip has them (in the order given).
+ */
+export function readingOrder(snippets: readonly Pick<SnippetRecord, 'id' | 'at'>[]): string[] {
+  const put = snippets
+    .filter((n): n is Pick<SnippetRecord, 'id'> & { at: Point } => !!n.at)
+    .sort((a, b) => a.at.y - b.at.y || a.at.x - b.at.x);
+  const lines: (typeof put)[] = [];
+  for (const n of put) {
+    const line = lines[lines.length - 1];
+    if (line && n.at.y - line[0].at.y <= SAME_LINE) line.push(n);
+    else lines.push([n]);
+  }
+  const read = lines.flatMap((line) => line.sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y));
+  return [...read.map((n) => n.id), ...snippets.filter((n) => !n.at).map((n) => n.id)];
+}

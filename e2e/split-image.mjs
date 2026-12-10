@@ -13,14 +13,7 @@
 // 4. Keep as two files: two new files made from the image, named (left) and
 //    (right), of the sizes the line and the strip give, the image as it was;
 //    the message says so, with Show;
-// 5. a PDF of one such scan made a stack (Pages to Snippets…), its snippet
-//    made a card on the surface of Snippets and edited beside it (the plan of
-//    the surface anew, part 5), the window still at Snippets, and split with
-//    the right page first: the snippet becomes two in its place, named Page 1
-//    1 and Page 1 2, the right half first, with the PDF as their source and
-//    without the words read in the whole, two cards where the one lay, the
-//    second beside the first; Undo brings the one snippet back;
-// 6. no errors in the page.
+// 5. no errors in the page.
 //
 // Screenshots in e2e/output/split-image-<n>-<what>.png.
 
@@ -90,7 +83,6 @@ function pdfOf(jpeg, width, height, pageWidth, pageHeight) {
 
 const toasts = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`);
-const read = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
 const lineAt = (app) => app.exec(`return Number(document.querySelector('[data-split-frame]')?.dataset.at ?? NaN)`);
 const numbers = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-split-number]')).map((n) => n.textContent.trim())`);
@@ -99,20 +91,6 @@ const choose = async (app, words) => {
   await app.click(radio);
   await sleep(250);
 };
-
-/** Drags an element to a point of the surface low and to the right, where nothing lies. */
-async function dragOntoGround(app, selector) {
-  const el = await app.exec(`return document.querySelector(arguments[0])`, selector);
-  const to = await app.exec(
-    `const s = document.querySelector('[data-surface]').getBoundingClientRect();
-     const e = arguments[0].getBoundingClientRect();
-     const x = s.right - 160, y = s.bottom - 110;
-     return { dx: Math.round(x - (e.left + e.width / 2)), dy: Math.round(y - (e.top + e.height / 2)) };`,
-    el,
-  );
-  await app.drag(el, to);
-  await sleep(500);
-}
 
 const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-split-image-desk-'));
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-split-image-'));
@@ -236,94 +214,7 @@ try {
   await sleep(600);
   await app.screenshot('split-image-4-shown');
 
-  // ---- 5. a snippet of a scan, split ----
-  await app.go('#/files');
-  const row = (hash) => `[data-file-list] [data-hash="${hash}"]`;
-  await app.waitFor(row(book.hash), 8000);
-  await app.click(await app.find(row(book.hash)));
-  await sleep(200);
-  await app.rightClick(await app.find(row(book.hash)));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Pages to Snippets…');
-  await app.waitFor('[data-pdf-pages]', 5000);
-  await until(() => app.exec(`return document.querySelector('[data-pdf-pages]')?.textContent.includes('All 1 page')`), (x) => x);
-  await app.click(await app.find('[data-pages-go]'));
-  await app.waitGone('[data-pdf-pages]', 5000);
-  await until(async () => (await toasts(app)).some((w) => w.startsWith('A stack of')), (x) => x, 60000);
-  await app.clickText('.toaster .toast button', 'Show');
-  let got = await until(() => read(app), (r) => r?.snippets.length === 1, 10000);
-  const snippet = got?.snippets[0];
-  const whole = snippet?.image.hash;
-  check('a stack of the one page has a snippet named Page 1, with the words read in its image', snippet?.name === 'Page 1' && got.files[whole]?.text?.includes('quick brown fox'), snippet?.name);
-  // Its line dragged out of the stack on the surface, to lie as a card; edited from the card's menu.
-  // The stack at the right is closed.
-  if (await app.exists('[data-stack-view-close]')) await app.click('[data-stack-view-close]');
-  await sleep(400);
-  if (!(await app.exists('[data-surface]'))) await app.click('[data-shown-as-choice] [role="radio"][aria-label="Surface"]');
-  await app.waitFor('[data-surface]', 5000);
-  await app.click('[data-projects-pane] [data-snippets-row]');
-  await sleep(600);
-  await app.spreadOutFolder();
-  await app.click('[data-surface] .controls button[aria-label="Show it all"]');
-  await sleep(600);
-  await dragOntoGround(app, `[data-surface] [data-stack-line="${snippet.id}"]`);
-  await app.waitFor(`[data-surface] [data-card="${snippet.id}"]`, 5000);
-  const cardAt = (id) => app.exec(`return document.querySelector('[data-surface] [data-card="' + arguments[0] + '"]')?.style.transform ?? null`, id);
-  // A card that is a picture is as high as its picture: let go near the corner, it is fitted into view first.
-  await app.click('[data-surface] .controls button[aria-label="Show it all"]');
-  await sleep(600);
-  const lay = await cardAt(snippet.id);
-  await app.rightClick(await app.find(`[data-surface] [data-card="${snippet.id}"]`));
-  await app.waitFor('.menu [role="menuitem"]', 3000);
-  await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Edit');
-  await app.waitFor('[data-picture-beside] [data-edit-row]', 10000);
-  check(
-    'the picture is edited beside the surface, and the window is still at Snippets',
-    (await app.exists('[data-surface]')) && !(await app.exists('[data-file-side]')) && (await app.exec(`return location.hash`)).startsWith('#/notebook'),
-  );
-  await app.click(await app.find('[data-edit-split]'));
-  await app.waitFor('[data-split-line]', 5000);
-  await until(() => lineAt(app), (at) => Math.abs(at - 0.46) < 0.03, 8000);
-  check('the fold of the scan in the PDF is found too', Math.abs((await lineAt(app)) - 0.46) < 0.03, String(await lineAt(app)));
-  await choose(app, 'Right page first');
-  check('its Keep reads Keep as two snippets', (await app.text('[data-edit-keep]')).trim() === 'Keep as two snippets');
-  await app.screenshot('split-image-5-snippet');
-  await app.click(await app.find('[data-edit-keep]'));
-  const split = await until(async () => toasts(app), (all) => all.some((w) => w.startsWith('The image is split in two')), 20000);
-  check('the message says the image is split in two, with Undo', split.some((w) => /^The image is split in two.*Undo/.test(w)), split.join(' | '));
-  const named = (r, name) => r?.snippets.find((x) => x.name === name);
-  got = await until(() => read(app), (r) => !!named(r, 'Page 1 1') && !!named(r, 'Page 1 2'), 10000);
-  const [one, two] = [named(got, 'Page 1 1'), named(got, 'Page 1 2')];
-  check(
-    'the snippet has become two in its place, in its folder',
-    !!one && !!two && one.box === snippet.box && two.box === snippet.box && !got.snippets.some((x) => x.id === snippet.id),
-  );
-  check('named Page 1 1 and Page 1 2', !!one && !!two, `${one?.name} | ${two?.name}`);
-  const [first, second] = [await invoke('notebook_file', { hash: one.image.hash }), await invoke('notebook_file', { hash: two.image.hash })];
-  // The right half is the first with the right page first: 1200 less 576 (the line at 0.48 of the cut, or where it stands) is the wider.
-  check('the first is the right half, the wider', first.width > second.width && first.height === 800 && second.height === 800, JSON.stringify([first.width, second.width]));
-  check('made from the whole', got.files[one.image.hash]?.madeFrom === whole && got.files[two.image.hash]?.madeFrom === whole);
-  check('without the words read in the whole, which keeps them', got.files[one.image.hash]?.text == null && got.files[whole]?.text?.includes('quick brown fox'));
-  check('with the sources of the page', one.sources.length === 1 && JSON.stringify(one.sources) === JSON.stringify(snippet.sources), JSON.stringify(one.sources));
-  // Shown whole: what lies out of the view is not drawn.
-  await app.click('[data-surface] .controls button[aria-label="Show it all"]');
-  await sleep(600);
-  const [atOne, atTwo] = [await until(() => cardAt(one.id), Boolean, 5000), await cardAt(two.id)];
-  const xy = (t) => (/translate\(([-\d.]+)px(?:, ([-\d.]+)px)?\)/.exec(t ?? '') ?? []).slice(1).map((v) => Number(v ?? 0));
-  check(
-    'two cards lie where the one lay, the second beside the first',
-    atOne === lay && !!atTwo && xy(atTwo)[1] === xy(lay)[1] && xy(atTwo)[0] > xy(lay)[0] + 200,
-    `${lay} → ${atOne} and ${atTwo}`,
-  );
-  await app.screenshot('split-image-6-two-snippets');
-  await app.exec(`document.querySelector('[data-surface]').focus(); return null;`);
-  await app.keys(['Control', 'z']);
-  got = await until(() => read(app), (r) => r?.snippets.some((x) => x.id === snippet.id) && !named(r, 'Page 1 1'), 5000);
-  check('Undo brings the one snippet back', got?.snippets.some((x) => x.id === snippet.id) && !named(got, 'Page 1 1'));
-
-  // ---- 6. ----
+  // ---- 5. ----
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
 } catch (error) {

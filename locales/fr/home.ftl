@@ -25,8 +25,6 @@ home-folder-name-missing = Donnez un nom au dossier.
 home-menu-move = Déplacer dans un dossier
 home-menu-out = Hors des dossiers
 home-folder-open-at-start = Déplié au démarrage
-# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
-home-spread-out = Étaler sur la surface
 home-folder-delete-title = Supprimer le dossier « { $name } » ?
 home-folder-delete-message = Les dossiers et les projets qu’il contient sont gardés : ils remontent là où était le dossier.
 home-folder-delete-confirm = Supprimer le dossier
@@ -350,7 +348,6 @@ home-mindmap-left-out-references = { $count ->
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favoris
-home-snippets = Extraits
 # How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = Trier
 home-sort-name = Par nom

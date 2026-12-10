@@ -380,7 +380,7 @@
 
   // ---- the window ----
 
-  // Its title is the word for a snippet, in the language of the settings.
+  // Its title is its name, Quick document, in the language of the settings.
   $effect(() => {
     const title = t('notebook-note');
     document.title = title;
@@ -411,7 +411,7 @@
       {#snippet middle()}
         <IconButton
           label={t('common-undo')}
-          shortcut={keysFor('notebook-undo')}
+          shortcut={keysFor('undo')}
           size="sm"
           disabled={!canUndo}
           data-note-window-undo
@@ -420,7 +420,7 @@
         >
         <IconButton
           label={t('notebook-redo')}
-          shortcut={keysFor('notebook-redo')}
+          shortcut={keysFor('redo')}
           size="sm"
           disabled={!canRedo}
           data-note-window-redo

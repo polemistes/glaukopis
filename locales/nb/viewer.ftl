@@ -110,7 +110,7 @@ viewer-edit-cut-none = Ingenting
 viewer-edit-cut-little = Litt
 viewer-edit-cut-more = Mer
 viewer-edit-keep-split = Behold som to filer
-viewer-edit-keep-split-in-place = Behold som to snutter
+viewer-edit-keep-split-in-place = Behold som to bilder
 viewer-edit-split-kept = Bildet er delt i to filer
 
 # Å rette opp et skeivt skann (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, trinn 7).
@@ -120,4 +120,4 @@ viewer-edit-straighten-find = Finn
 viewer-edit-no-lines = Fant ingen tekstlinjer
 
 # Én redigering beholdt for alle bildene i en bunke (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, senere trinn 8).
-viewer-edit-keep-all = Behold for alle i bunken
+viewer-edit-keep-all = Behold for alle

@@ -8,7 +8,7 @@
  */
 
 import { t } from '$lib/i18n';
-import type { ElementsOf } from '$lib/notebook/between';
+import type { ElementsOf } from './elements-of';
 import { documentOf } from '$lib/project/document-of';
 import { writeElsewhere } from '$lib/project/elsewhere';
 import { makePortable, portable, type Portable } from '$lib/project/model/portable';

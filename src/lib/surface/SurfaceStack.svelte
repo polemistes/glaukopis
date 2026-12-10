@@ -34,8 +34,6 @@
     name: string;
     /** Where it is kept, in its head under its name; none for nothing. */
     kept?: string | null;
-    /** Drawn faint: it is not kept in the folder chosen. */
-    faint?: boolean;
     /** What lies on the surface itself, whose lines are marked. */
     lyingOut?: { has(id: string): boolean };
     /** How many it holds, at every depth. */
@@ -88,7 +86,6 @@
     id,
     name,
     kept = null,
-    faint = false,
     lyingOut,
     count,
     holds,
@@ -147,7 +144,6 @@
   class:left
   class:ghost
   class:lit
-  class:faint
   role="option"
   aria-selected={selected}
   aria-label={name}
@@ -326,9 +322,6 @@
   }
   .stack.left {
     opacity: 0.35;
-  }
-  .stack.faint {
-    opacity: 0.4;
   }
   .stack.ghost {
     z-index: 8;

@@ -39,7 +39,7 @@ viewer-edit-percent = { $percent } %
 viewer-edit-as-it-was = As it was
 viewer-edit-start-again = Start again
 viewer-edit-keep = Keep as a new file
-# Where the image edited is the image of a snippet, which the edited image takes the place of.
+# Where the image edited is the picture of an element, which the edited image takes the place of.
 viewer-edit-keep-in-place = Keep
 # The size the crop cuts to, of the size of the whole: "Cut to 800 × 600 of 1600 × 1200".
 viewer-edit-cut-to = Cut to { $width } × { $height } of { $fullWidth } × { $fullHeight }
@@ -121,8 +121,8 @@ viewer-edit-cut-none = None
 viewer-edit-cut-little = A little
 viewer-edit-cut-more = More
 viewer-edit-keep-split = Keep as two files
-# Where the image split is the image of a snippet, which the two take the place of.
-viewer-edit-keep-split-in-place = Keep as two snippets
+# Where the image split is the picture of an element, which the two take the place of, each an element.
+viewer-edit-keep-split-in-place = Keep as two images
 viewer-edit-split-kept = The image is split into two files
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -131,5 +131,5 @@ viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Find
 viewer-edit-no-lines = No lines of text found
 
-# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
-viewer-edit-keep-all = Keep for all in the stack
+# One edit kept for all the pictures that stand under one element (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8): said where the element is not named (pictures-keep-all-under names it).
+viewer-edit-keep-all = Keep for all

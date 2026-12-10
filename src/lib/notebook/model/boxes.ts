@@ -19,6 +19,7 @@
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 import * as Y from 'yjs';
+import { t } from '$lib/i18n';
 import { str } from '$lib/project/model/origins';
 import { newId } from '$lib/util/id';
 import type { Notebook } from './notebook.svelte';
@@ -181,3 +182,8 @@ export const boxChanges = {
     return this.list.filter((n) => n.box === box);
   },
 };
+
+/** What a box is called: its name, or for the first while it has none, Unsorted. Reactive, as `t` is. */
+export function boxName(box: Pick<BoxRecord, 'id' | 'name'>): string {
+  return box.name || (box.id === FIRST_BOX ? t('notebook-box-unsorted') : '');
+}

@@ -33,8 +33,6 @@
   import { citationLabel } from '$lib/editor/references.svelte';
   import { numbering, pointerText } from '$lib/figures/numbering.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
-  import { draggedSnippets, SNIPPETS } from '$lib/notebook/dragged';
-  import { snippetsIntoProject } from '$lib/notebook/between';
   import { jumpAsked, takeJump, type Jump } from '$lib/search/everything.svelte';
   import SearchBar from '$lib/search/SearchBar.svelte';
   import { remembered, TextSearch, type Surface } from '$lib/search/text.svelte';
@@ -1328,15 +1326,13 @@
   }
 
   /** Whether what is dragged goes among the elements, where an element dragged there would stand. */
-  const amongElements = (payload: DropEvent['payload']) =>
-    payload.kind === 'elements' || payload.kind === SNIPPETS;
+  const amongElements = (payload: DropEvent['payload']) => payload.kind === 'elements';
 
   function ondrop(event: DropEvent) {
     if (amongElements(event.payload)) {
       const at = slotAt(event);
       slot = null;
-      if (at && event.payload.kind === 'elements') dropElements(event, at);
-      else if (at) dropSnippets(event, at);
+      if (at) dropElements(event, at);
       return;
     }
     const target = drop ?? targetAt(event);
@@ -1380,22 +1376,6 @@
     const payload = event.payload.data as ElementsPayload;
     if (!takes(payload)) return;
     showMade(putDragged(project, payload, place, event.copy));
-  }
-
-  /**
-   * Moves the snippets and stacks dragged out of Snippets to where the place
-   * chosen says, as elements dragged there would stand; with Ctrl, copies
-   * them. One step of undo.
-   */
-  function dropSnippets(event: DropEvent, place: DropSlot) {
-    const ids = draggedSnippets(event.payload);
-    if (!ids) return;
-    void snippetsIntoProject(
-      project,
-      ids,
-      { under: place.parent, index: place.index },
-      event.copy,
-    ).then(showMade);
   }
 
   /** The first of the elements put somewhere is the current one, shown where it stands. */
@@ -1527,8 +1507,7 @@
       accepts: (p) =>
         (p.kind === 'elements' && takes(p.data as ElementsPayload)) ||
         p.kind === PICTURES_DRAGGED ||
-        p.kind === 'references' ||
-        p.kind === SNIPPETS,
+        p.kind === 'references',
       ondrop,
       onover: (e) => {
         drop = e && !amongElements(e.payload) ? targetAt(e) : null;

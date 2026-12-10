@@ -256,11 +256,9 @@
 
     <section class="used" data-used>
       <h3 class="overline">{t('files-column-used')}</h3>
-      <!-- Snippets, where it holds the file (record 0162). -->
+      <!-- Snippets, where what it left on this computer holds the file (record 0162): it has no page to go to. -->
       {#if file.snippets}
-        <a href={formatRoute({ view: 'notebook' })} class="link" data-used-snippets
-          >{t('notebook-title')}</a
-        >
+        <span class="held" data-used-snippets>{t('notebook-title')}</span>
       {/if}
       {#each used as project (project.id)}
         <a href={formatRoute({ view: 'project', project: project.id })} class="link"
@@ -522,6 +520,10 @@
   }
   .used .link:hover {
     background: var(--paper-hover);
+  }
+  .used .held {
+    padding: 3px 8px;
+    font-family: var(--font-text);
   }
   .copies {
     display: flex;

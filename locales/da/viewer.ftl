@@ -121,8 +121,6 @@ viewer-edit-cut-none = Intet
 viewer-edit-cut-little = Lidt
 viewer-edit-cut-more = Mere
 viewer-edit-keep-split = Gem som to filer
-# Where the image split is the image of a snippet, which the two take the place of.
-viewer-edit-keep-split-in-place = Gem som to udklip
 viewer-edit-split-kept = Billedet er delt i to filer
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -131,5 +129,3 @@ viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Find
 viewer-edit-no-lines = Ingen tekstlinjer fundet
 
-# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
-viewer-edit-keep-all = Gem for alle i bunken

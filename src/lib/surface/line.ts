@@ -1,7 +1,6 @@
 /**
- * What a line shows of a snippet or a stack, wherever it stands as a line:
- * in a stack on a surface (`SurfaceStack.svelte`), and in the list at the
- * left (`home/SnippetsThingRow.svelte`). A stack its name and how many it
+ * What a line shows of an element, wherever it stands as a line: in a stack
+ * on a surface (`SurfaceStack.svelte`). A stack its name and how many it
  * holds; anything else its small picture where it has one, and its name or
  * its first words, or the name of the first file it holds.
  */

@@ -19,7 +19,7 @@
 import { receiving } from '$lib/home/inbox';
 import { documentOf } from '$lib/project/document-of';
 import { settings } from '$lib/state/settings.svelte';
-import { filesIntoLibrary } from './between';
+import { filesIntoLibrary } from './to-library';
 import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
 
 /**

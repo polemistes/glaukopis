@@ -14,8 +14,6 @@
   import { numbering } from '$lib/figures/numbering.svelte';
   import { settings as writerSettings } from '$lib/state/settings.svelte';
   import { pictures, PICTURES_DRAGGED } from '$lib/figures/pictures.svelte';
-  import { draggedSnippets, SNIPPETS } from '$lib/notebook/dragged';
-  import { snippetsIntoProject } from '$lib/notebook/between';
   import { t } from '$lib/i18n';
   import { keyLabel, keysFor } from '$lib/shell/keys.svelte';
   import { drag, dropTarget, startDrag, type DropEvent } from '$lib/ui/drag.svelte';
@@ -254,12 +252,7 @@
   const dropOn = $derived.by(() => {
     const p = drag.payload;
     if (!p || !drag.welcome || drag.copy === undefined) return null;
-    if (
-      p.kind !== 'elements' &&
-      p.kind !== 'references' &&
-      p.kind !== PICTURES_DRAGGED &&
-      p.kind !== SNIPPETS
-    )
+    if (p.kind !== 'elements' && p.kind !== 'references' && p.kind !== PICTURES_DRAGGED)
       return null;
     if (!panZoom.pointerInside(drag.x, drag.y)) return null;
     const world = toWorld(drag.x, drag.y);
@@ -278,16 +271,14 @@
    */
   const slot = $derived.by(() => {
     const p = drag.payload;
-    if ((p?.kind !== 'elements' && p?.kind !== SNIPPETS) || !drag.welcome || drag.alone)
-      return null;
-    // Snippets and stacks stand where elements from elsewhere would.
-    const data = p.kind === 'elements' ? (p.data as ElementsPayload) : null;
-    if ((data && !takes(data)) || !panZoom.pointerInside(drag.x, drag.y)) return null;
+    if (p?.kind !== 'elements' || !drag.welcome || drag.alone) return null;
+    const data = p.data as ElementsPayload;
+    if (!takes(data) || !panZoom.pointerInside(drag.x, drag.y)) return null;
     const world = toWorld(drag.x, drag.y);
-    const own = data?.project === project;
+    const own = data.project === project;
     const except = own ? lifted : new Set<string>();
     if (hit(world, except)) return null;
-    return slotAt(lay, tree, world, except, (parent) => !own || !underItself(data!, parent));
+    return slotAt(lay, tree, world, except, (parent) => !own || !underItself(data, parent));
   });
 
   /**
@@ -580,27 +571,6 @@
       project.checkpoint();
       for (const ref of refs) onkeep(ref);
       select([target]);
-      return;
-    }
-
-    const snippets = draggedSnippets(payload);
-    if (snippets) {
-      // Moved out of Snippets, or copied with Ctrl, as an element from
-      // elsewhere: onto an element, under it; between two, there in the
-      // order; else under the element in view, where dropped. One step of undo.
-      const target = hit(world);
-      const where = target || event.alone ? null : slotAt(lay, tree, world);
-      const place = target
-        ? { under: target, keepFolded: true }
-        : where
-          ? { under: where.parent, index: where.index }
-          : { under: at, pos: world };
-      void snippetsIntoProject(project, snippets, place, event.copy).then((made) => {
-        if (!made.length) return;
-        // Onto a folded element: it stays folded, and is itself what is selected.
-        select(target && project.node(target)?.collapsed ? [target] : made);
-        viewport?.focus({ preventScroll: true });
-      });
       return;
     }
 
@@ -1269,8 +1239,7 @@
         takes(p.data as ElementsPayload) &&
         !holdsThis(p.data as ElementsPayload)) ||
       p.kind === 'references' ||
-      p.kind === PICTURES_DRAGGED ||
-      p.kind === SNIPPETS,
+      p.kind === PICTURES_DRAGGED,
     ondrop,
     // What stands on this map is shown held where the pointer is: no label is wanted beside it.
     quiet: (p) =>

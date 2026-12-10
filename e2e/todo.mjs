@@ -7,9 +7,7 @@
 // list's dot (the screenshot shows the boxes; the script reads that no dot
 // and no sign of a font stands before the words); they are there, ticked as
 // they were, after the document is closed and opened again, in the text as
-// it is shown before it is written in; in a snippet the same,
-// the note there after the application is closed and opened again on the
-// same data folder. Screenshots at each stage in
+// it is shown before it is written in. Screenshots at each stage in
 // e2e/output/todo-<n>-<what>.png.
 
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -27,8 +25,6 @@ const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-todo-'));
 const TEXT = '.text-view .section .body .ProseMirror';
 /** The text of a section as it is shown, written in or not. */
 const SHOWN = '.text-view .section .body';
-const NOTE = '[data-note-text] .ProseMirror';
-const ROWS = '[data-notes] [role="option"]';
 
 /** The points to tick in what the selector names, each as `[X] words` or `[ ] words`. */
 const points = (app, scope) =>
@@ -202,35 +198,6 @@ try {
   );
   await app.screenshot('todo-5-reopened');
 
-  // --- In a snippet, the same ---
-  await app.keys(['Control', '3']);
-  await app.waitFor('[data-notebook]', 8000);
-  await app.waitFor('[data-notebook-empty]', 8000);
-  await app.clickText('[data-notebook-empty] button', 'New snippet');
-  await app.waitFor(NOTE, 5000);
-  await app.waitUntil(`return !!document.activeElement?.closest?.('[data-note-text]')`, 3000, 'the note to have the cursor');
-  await app.keys('[ ] Feed the owl');
-  got = await pointsUntil(app, NOTE, ['[ ] Feed the owl']);
-  check('in a note, [ ] makes a point to tick', got.join('|') === '[ ] Feed the owl', got.join(' | '));
-  await pressBox(app, NOTE, 'Feed the owl');
-  got = await pointsUntil(app, NOTE, ['[X] Feed the owl']);
-  check('in a note, a press on the box ticks it', got.join('|') === '[X] Feed the owl', got.join(' | '));
-  await app.keys(['Control', 'Enter']);
-  got = await pointsUntil(app, NOTE, ['[ ] Feed the owl']);
-  check('in a note, Ctrl+Enter unticks it', got.join('|') === '[ ] Feed the owl', got.join(' | '));
-  await app.keys(['Control', 'Enter']);
-  await app.press('End');
-  await app.press('Enter');
-  await app.keys('Clean the cage');
-  got = await pointsUntil(app, NOTE, ['[X] Feed the owl', '[ ] Clean the cage']);
-  check(
-    'in a note, Enter gives a new point, not ticked',
-    got.join('|') === '[X] Feed the owl|[ ] Clean the cage',
-    got.join(' | '),
-  );
-  await app.screenshot('todo-6-note');
-  await sleep(1500);
-
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));
   await app.quit();
@@ -239,33 +206,7 @@ try {
   await app.screenshot('todo-failure').catch(() => {});
   checks.push({ name: 'the first run completed', ok: false });
   await app.close();
-}
-
-// ---- Run 2: the same data folder ----
-app = await App.launch({ dataDir, keepData: true, width: 1400, height: 900 });
-try {
-  await app.installErrorHook();
-  await app.waitFor('#app > *', 15000);
-  await app.go('#/notebook');
-  // Snippets opens as its surface (record 0173): its list is chosen.
-  await app.click(await app.waitFor('[data-shown-as-choice] [role="radio"][aria-label="List"]', 8000));
-  await app.waitFor(ROWS, 10000);
-  // No note is chosen where the place names none: the note is chosen from the list.
-  await app.clickText(ROWS, 'Feed the owl');
-  await app.waitFor(NOTE, 10000);
-  const got = await pointsUntil(app, NOTE, ['[X] Feed the owl', '[ ] Clean the cage'], 8000);
-  check(
-    'after the application is closed and opened, the note holds its points, ticked as they were',
-    got.join('|') === '[X] Feed the owl|[ ] Clean the cage',
-    got.join(' | '),
-  );
-  await app.screenshot('todo-7-note-again');
-} catch (error) {
-  console.error(error);
-  await app.screenshot('todo-failure-2').catch(() => {});
-  checks.push({ name: 'the second run completed', ok: false });
 } finally {
-  await app.close();
   rmSync(dataDir, { recursive: true, force: true });
   rmSync(`${dataDir}-config`, { recursive: true, force: true });
 }

@@ -44,8 +44,6 @@ export type Row = FavouritesRow | FolderRow | ProjectRow;
 
 /** What folds the heading of the favourites, kept among the folders that are closed. */
 export const FAVOURITES = 'favourites';
-/** What folds the row of Snippets, among what was folded and unfolded by hand. */
-export const SNIPPETS = 'snippets';
 /** What folds the row of the surfaces, among what was folded and unfolded by hand. */
 export const SURFACES = 'surfaces';
 

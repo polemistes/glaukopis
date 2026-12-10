@@ -41,7 +41,7 @@
   import { smallerItems } from '$lib/files/smaller.svelte';
   import { pagesItems } from '$lib/notebook/pdf-pages.svelte';
   import { openContextMenu } from '$lib/ui/menu.svelte';
-  import NotebookView from '$lib/notebook/NotebookView.svelte';
+  import ReadingLine from '$lib/pictures/ReadingLine.svelte';
   import SplitPagesView from '$lib/pictures/SplitPagesView.svelte';
   import { splitPages } from '$lib/pictures/split-pages.svelte';
   import { isUnlisted } from '$lib/project/elsewhere';
@@ -90,8 +90,8 @@
     if (!goOn) return void leave();
     // Whether a newer version is out, asked once, by the first window (record 0099).
     if (!madeAfterTheFirst()) void askIfToldHere();
-    // What lies in the notebook's inbox is taken in by the first window: what the plugin for
-    // Firefox handed over (record 0102), and the snippets of the window of a snippet (record 0109).
+    // What waits to be taken in is taken in by the first window: what the plugin for Firefox
+    // handed over (record 0102), and what was written in the window Quick document (record 0109).
     if (!madeAfterTheFirst()) watchInbox();
   });
 
@@ -442,8 +442,6 @@
       // (The book in the row goes to whichever of the library's three was shown last.)
       library: () => go(router.lastReferences ?? { view: 'library' }),
       files: () => go(router.lastFiles ?? { view: 'files' }),
-      // To the notebook, at the snippet chosen in it when it was left.
-      notebook: () => go(router.lastNotebook ?? { view: 'notebook' }),
       settings: () => settingsUi.toggle(),
       // The user's guide, at the part about where one is.
       help: () => toggleHelp(),
@@ -495,24 +493,6 @@
           {:else}
             <FilesView />
           {/if}
-        </div>
-      {:else if route.view === 'notebook'}
-        <!-- Snippets stands with the projects (record 0146): the list at the left, its page beside it. -->
-        <div class="in-project">
-          {#if listPane.shown}
-            <ProjectsPane />
-          {/if}
-          <div class="project-view">
-            <TopRow start={!listPane.shown} />
-            <div class="under-row">
-              <!-- The pages of a stack split together take the page's place while it goes on (record 0137). -->
-              {#if splitPages.now && isUnlisted(splitPages.now.project)}
-                <SplitPagesView />
-              {:else}
-                <NotebookView />
-              {/if}
-            </div>
-          </div>
         </div>
       {:else if route.view === 'surface'}
         <!-- A surface stands with the documents: the list at the left, the surface beside it. -->
@@ -568,6 +548,8 @@
   <ConfirmHost />
   <PickerHost />
   <ElementFrom />
+  <!-- What is being done with pictures, wherever they stand, and Stop. -->
+  <ReadingLine />
   <!-- What is told of a project written in on two computers apart (record 0120). -->
   <ApartHost />
   {#if keysUi.sheet}<KeySheet onclose={() => (keysUi.sheet = false)} />{/if}

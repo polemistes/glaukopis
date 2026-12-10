@@ -30,7 +30,7 @@
   import { newId } from '$lib/util/id';
   import { snippetsOfRead } from './importing';
   import type { SnippetTree } from './tree/snippets.svelte';
-  import { boxName } from './page.svelte';
+  import { boxName } from './model/boxes';
 
   interface Props {
     notebook: SnippetTree;

@@ -39,7 +39,7 @@ import { PROJECT } from '$lib/project/model/types';
 import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { sync } from '$lib/sync/sync.svelte';
-import { filesIntoLibrary } from './between';
+import { filesIntoLibrary } from './to-library';
 import { FIRST_BOX } from './model/boxes';
 import { Notebook } from './model/notebook.svelte';
 import { intoElements } from './model/to-elements';

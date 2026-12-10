@@ -1,8 +1,8 @@
 /**
  * The window of a snippet as the holder of its one text (record 0109): what
  * an editor asks of whatever holds its text (`editor/holder.ts`), answered
- * for a snippet that is not yet in the notebook, a third beside the project's
- * (`project/holder.ts`) and the notebook's (`notebook/holder.ts`). The text
+ * for what is written before it is sent, beside the project's
+ * (`project/holder.ts`). The text
  * is a Yjs document of its own, kept by the window until it is sent. It
  * belongs to no element and to no document, cites nothing, has no
  * comments and no words to pass over; its pictures and files are copied

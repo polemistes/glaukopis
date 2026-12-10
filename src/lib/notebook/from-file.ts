@@ -10,7 +10,6 @@
 
 import { notebookTakeImage } from '$lib/api/notebook';
 import { t } from '$lib/i18n';
-import { router } from '$lib/state/router.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { toasts } from '$lib/ui/toast.svelte';
 import { toBase64 } from '$lib/util/base64';
@@ -307,11 +306,7 @@ export async function snippetOfPicture(
   return id;
 }
 
-/** Says that a snippet was added, with Show, which goes to it in the notebook. */
-export function sayAdded(snippet: string) {
-  toasts.show({
-    kind: 'ok',
-    message: t('notebook-from-file-added'),
-    action: { label: t('common-show'), run: () => router.go({ view: 'notebook', note: snippet }) },
-  });
+/** Says that what was taken from a file was added. */
+export function sayAdded(_snippet: string) {
+  toasts.show({ kind: 'ok', message: t('notebook-from-file-added') });
 }

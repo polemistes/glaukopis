@@ -1,19 +1,18 @@
 /**
- * The image of an image snippet edited (the plan
- * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 3; and
- * the plan of the surface anew, part 5): *Edit* on a picture of Snippets
- * opens it in the editor of images beside the surface, or beside the list,
- * and the window stays where it is (`beside`, drawn by Snippets' page); on a
- * picture of a project, in a side of the window in the image editor that
- * files have (`viewer/FileSide.svelte`, record 0071), editing begun at once. There *Keep* makes the edited image a new file of the store,
- * made from the first, and the snippet shows that in the place of the first,
- * in one step of undo of Snippets; the words read in the first are not
- * carried to it, since they were of the image as it was. The first image
- * stays in the store. Where the editing was begun from is where it comes back
- * to, to the snippet, whether it was kept or not.
+ * The picture of an element edited (the plan
+ * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stage 3):
+ * *Edit* on a picture opens it in a side of the window, in the image editor
+ * that files have (`viewer/FileSide.svelte`, record 0071), editing begun at
+ * once. There *Keep* makes the edited image a new file of the store, made
+ * from the first, and the element shows that in the place of the first, in
+ * one step of undo; the words read in the first are not carried to it,
+ * since they were of the image as it was. The first image stays in the
+ * store. Where the editing was begun from is where the window comes back
+ * to, whether it was kept or not.
  *
- * What the side knows of it is here: which snippet is being edited, and the
- * file it showed. The side begins to edit when it shows that file
+ * What the side knows of it is here: which element's picture is being
+ * edited (`snippet`, as the code has called it since the tools were
+ * Snippets' alone), and the file it showed. The side begins to edit when it shows that file
  * (`wanted`), and tells here when it has kept (`kept`) or left (`leave`) or
  * been shown something else (`drop`).
  */
@@ -26,7 +25,6 @@ import { fileEnding } from '$lib/util/file-name';
 import { showFile } from '$lib/viewer/show';
 import { editAll, imagesOfStackOf } from './edit-all.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
-import { isUnlisted } from '$lib/project/elsewhere';
 import { groupOf, nameOf, ofPixels } from './elements';
 import { intoLibraryOf } from './library';
 import { replaceByHalves } from './splitting';
@@ -36,16 +34,10 @@ export function canEditImage(project: Project, id: string): boolean {
   return ofPixels(project.pictureOf(id));
 }
 
-/** What the button that keeps for all says: in Snippets, in the stack; in a project, under the element the picture stands under, by its name. */
+/** What the button that keeps for all says: under the element the picture stands under, by its name. */
 export function keepAllLabelOf(project: Project, id: string): string {
-  if (isUnlisted(project)) return t('viewer-edit-keep-all');
   const group = groupOf(project, id);
   return t('pictures-keep-all-under', { name: group ? nameOf(project, group) : '' });
-}
-
-/** Whether an edit can be kept for all the pictures of the stack the picture lies in: there is more than one. */
-export function keepsForAllOf(project: Project, id: string): boolean {
-  return imagesOfStackOf(project, id).length > 1;
 }
 
 /**
@@ -105,13 +97,6 @@ export async function putForAll(project: Project, id: string, edit: Edit): Promi
   return true;
 }
 
-/** A picture of Snippets edited beside the surface. */
-export interface Beside {
-  project: Project;
-  snippet: string;
-  file: string;
-}
-
 /** What is being edited, and where it came from. */
 interface Under {
   /** The tree it is in. */
@@ -130,26 +115,16 @@ interface Under {
 
 class SnippetImageEdit {
   now = $state<Under | null>(null);
-  /** The picture of Snippets edited beside the surface or the list, where one is. */
-  beside = $state<Beside | null>(null);
 
-  /** Whether a picture is being edited, beside the surface or in a side: another is not begun. */
+  /** Whether a picture is being edited: another is not begun. */
   get busy(): boolean {
-    return !!this.now || !!this.beside;
+    return !!this.now;
   }
 
-  /**
-   * Opens the picture of an element to be edited: of Snippets, beside the
-   * surface, on Snippets' page; of a project, in a side.
-   */
+  /** Opens the picture of an element to be edited, in a side. */
   begin(project: Project, id: string) {
     const image = project.pictureOf(id);
     if (this.busy || !image || !canEditImage(project, id)) return;
-    if (isUnlisted(project)) {
-      this.beside = { project, snippet: id, file: image.hash };
-      if (router.route.view !== 'notebook') router.go({ view: 'notebook', note: id });
-      return;
-    }
     this.now = {
       project,
       snippet: id,
@@ -159,11 +134,6 @@ class SnippetImageEdit {
       stackImages: imagesOfStackOf(project, id).length,
     };
     showFile(image.hash);
-  }
-
-  /** The editing beside the surface is over. */
-  closeBeside() {
-    this.beside = null;
   }
 
   /** What the button that keeps for all says, for what is edited in a side. */
@@ -188,7 +158,7 @@ class SnippetImageEdit {
     if (this.now) this.now.begun = true;
   }
 
-  /** The editing is left, or never began: back to where it was asked for, to the snippet. */
+  /** The editing is left, or never began: back to where it was asked for. */
   leave() {
     const now = this.now;
     this.now = null;
@@ -201,9 +171,9 @@ class SnippetImageEdit {
   }
 
   /**
-   * The edit was kept as `made`: it takes the place of the snippet's image,
-   * one step of undo, and the window comes back to the snippet, which says
-   * so with Undo.
+   * The edit was kept as `made`: it takes the place of the element's
+   * picture, one step of undo, and the window comes back to where the
+   * editing was asked for, which is said with Undo.
    */
   async kept(made: FileView) {
     const now = this.now;
@@ -214,23 +184,24 @@ class SnippetImageEdit {
 
   /**
    * The edit was kept as two images, in the order they are to be read (the
-   * plan of the pages of a scan, stage 4): the snippet becomes two in its
-   * place, one step of undo, and the window comes back to the first of them,
-   * which says so with Undo. The words read in the image are not carried.
+   * plan of the pages of a scan, stage 4): the element becomes two in its
+   * place, one step of undo, and the window comes back to where the editing
+   * was asked for, which is said with Undo. The words read in the image are
+   * not carried.
    */
   async keptSplit(halves: readonly [FileView, FileView]) {
     const now = this.now;
     this.now = null;
     if (!now) return;
     const made = await putSplit(now.project, now.snippet, halves);
-    if (made) this.#back(now, made[0]);
+    if (made) this.#back(now);
   }
 
   /**
-   * The edit is kept for every image of the stack: the core edits them one
-   * after another, and the picture of each snippet is replaced, one step of
-   * undo; the window comes back to the snippet, and says how many, with
-   * Undo. Whether it was kept: where it was stopped or failed nothing is
+   * The edit is kept for every image of the group: the core edits them one
+   * after another, and the picture of each element is replaced, one step of
+   * undo; the window comes back to where the editing was asked for, and says
+   * how many, with Undo. Whether it was kept: where it was stopped or failed nothing is
    * changed, and the editing goes on.
    */
   async keptForAll(snippet: string, edit: Edit): Promise<boolean> {
@@ -242,8 +213,8 @@ class SnippetImageEdit {
     return true;
   }
 
-  #back(now: Under, snippet = now.snippet) {
-    router.go(now.back.view === 'notebook' ? { view: 'notebook', note: snippet } : now.back);
+  #back(now: Under) {
+    router.go(now.back);
   }
 }
 

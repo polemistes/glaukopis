@@ -57,7 +57,6 @@ vi.mock('$lib/notebook/tree/open.svelte', () => ({
     },
   },
 }));
-vi.mock('$lib/notebook/pdf-pages.svelte', () => ({ showStack: vi.fn() }));
 
 const { flushSync, mount, unmount } = await import('svelte');
 const { default: SplitPagesView } = await import('./SplitPagesView.svelte');

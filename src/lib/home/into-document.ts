@@ -17,7 +17,7 @@
  */
 
 import { t } from '$lib/i18n';
-import type { ElementsOf } from '$lib/notebook/between';
+import type { ElementsOf } from './elements-of';
 import { readElsewhere, writeElsewhere } from '$lib/project/elsewhere';
 import { makePortable, portable, portableWhole, type Portable } from '$lib/project/model/portable';
 import { inlineText } from '$lib/project/model/text';

@@ -1,12 +1,11 @@
-// A document and the notebook that a later version has written in (record
-// 0111): each says which form its texts are in, and one of a later form
+// A document that a later version has written in (record
+// 0111): it says which form its texts are in, and one of a later form
 // than this version knows is not opened, since the editor would take out of
 // it what it does not know. Two documents are made; the change a later
 // version would make, saying a form not known yet, is written into the log of
 // one of them on disk, as the application writes changes; that document is
 // not opened and says why, in a side, and nothing more is written into it;
-// the other opens as before; the same change written into the tree of
-// Snippets keeps its page from opening it, with its own words.
+// the other opens as before.
 // Screenshots in e2e/output/later-form-<n>-<what>.png.
 
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -47,19 +46,6 @@ const idOf = (app, name) =>
     `const list = await window.__TAURI_INTERNALS__.invoke('project_list');
      return list.find((p) => p.name === arguments[0])?.id ?? null;`,
     name,
-  );
-
-/** Adds a change to the log of the tree of Snippets, as the application does. */
-const snippetsAppend = (app, update64) =>
-  app.execAsync(
-    `const update = Uint8Array.from(atob(arguments[0]), (c) => c.charCodeAt(0));
-     const head = new TextEncoder().encode(JSON.stringify({ time: null }));
-     const body = new Uint8Array(4 + head.length + update.length);
-     new DataView(body.buffer).setUint32(0, head.length, true);
-     body.set(head, 4);
-     body.set(update, 4 + head.length);
-     return await window.__TAURI_INTERNALS__.invoke('snippets_append', body);`,
-    update64,
   );
 
 const said = (app) =>
@@ -119,25 +105,6 @@ try {
   await app.waitFor('.text-view .section', 8000);
   check('a document of the form known is opened', await app.exists('.text-view .section'));
   await app.home();
-
-  // ---- Snippets ----
-  // Its tree is read once, as the window starts, for the list at the left:
-  // the change is written into its log, and the application started anew.
-  await snippetsAppend(app, saysLaterForm());
-  await app.quit();
-  app = await App.launch({ width: 1360, height: 880, dataDir });
-  await app.go('#/notebook');
-  const page = await until(
-    () => app.exec(`return (document.querySelector('main, body')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`),
-    (t) => t.includes('later version'),
-  );
-  check(
-    'a notebook of a later form is not opened, and says why',
-    page.includes('The snippets could not be read') &&
-      page.includes('The snippets were written by a later version of Glaukopis. Update Glaukopis to open them.'),
-    page.slice(0, 300),
-  );
-  await app.screenshot('later-form-2-notebook');
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

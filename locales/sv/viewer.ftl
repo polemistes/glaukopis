@@ -121,8 +121,6 @@ viewer-edit-cut-none = Inget
 viewer-edit-cut-little = Lite
 viewer-edit-cut-more = Mer
 viewer-edit-keep-split = Spara som två filer
-# Where the image split is the image of a snippet, which the two take the place of.
-viewer-edit-keep-split-in-place = Spara som två snuttar
 viewer-edit-split-kept = Bilden är delad i två filer
 
 # Straightening a crooked scan (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, stage 7).
@@ -131,5 +129,3 @@ viewer-edit-angle = { $degrees }°
 viewer-edit-straighten-find = Hitta
 viewer-edit-no-lines = Inga textrader hittades
 
-# One edit kept for all the images of a stack (docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md, later stage 8).
-viewer-edit-keep-all = Spara för alla i bunten

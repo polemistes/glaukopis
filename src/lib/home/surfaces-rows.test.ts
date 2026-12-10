@@ -1,18 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { pressed, type ListRow, type ListSurface } from './list-keys';
 import { SURFACES_KEY, surfaceKey, surfacesKeyRows, surfacesThing } from './surfaces-rows';
-import { SNIPPETS_KEY, snippetsThing } from './snippets-rows';
 
 describe('the rows of the surfaces in the list at the left', () => {
   it('names the row of the surfaces and each surface by keys no other row has', () => {
     expect(surfacesThing(SURFACES_KEY)).toEqual({ kind: 'surfaces' });
     expect(surfacesThing(surfaceKey('abc'))).toEqual({ kind: 'surface', id: 'abc' });
     // The rows of the folders, the projects, their elements and the favourites are none of these.
-    for (const key of ['f:abc', 'p:abc', 'e:abc/def', 'v:abc', 'h:favourites', SNIPPETS_KEY])
+    for (const key of ['f:abc', 'p:abc', 'e:abc/def', 'v:abc', 'h:favourites'])
       expect(surfacesThing(key), key).toBeNull();
-    // Nor is a row of these one of Snippets.
-    expect(snippetsThing(SURFACES_KEY)).toBeNull();
-    expect(snippetsThing(surfaceKey('abc'))).toBeNull();
   });
 
   it('gives the keys the row, which folds, and under it each surface, which is renamed and deleted', () => {

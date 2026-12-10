@@ -2,7 +2,6 @@
 
 shell-projects = Projekte
 shell-library = Bibliothek
-shell-notebook = Schnipsel
 shell-settings = Einstellungen
 
 # Closing the window: what is said while saving is waited for, and when it fails.

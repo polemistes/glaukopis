@@ -1,13 +1,12 @@
 // The row over the window (records 0096, 0097, 0098): no rail; the
-// places of the window in the row at its top, the house, the library (in
-// whose place Snippets stands, between its references and its files)
+// places of the window in the row at its top, the house, the library
 // and the list's button at its start, Help (where it is offered), the keys and the
 // settings at its end, in that
 // order, in every view: the start screen with the list shown (the start in
 // the list's head) and hidden (the start in the row over it), a document with
 // the list shown and hidden, the library and its files. Each place is lit
 // where it should be and goes where it goes; the list's button is disabled
-// where there is no list; the switch References | Snippets | Files stands in the row
+// where there is no list; the switch References | Files stands in the row
 // over the library and its files. The search through everything is no place
 // of the row: Ctrl+Shift+F from the library goes to the field of the list of
 // documents. Screenshots of each view, and of a document with two sides in the

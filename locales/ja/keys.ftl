@@ -20,14 +20,12 @@ keys-place-text = マップのテキストの中
 keys-place-writing = 執筆中
 keys-place-library = ライブラリの中
 keys-place-files = ライブラリのファイルの中
-keys-place-notebook = スニペットの中
 
 ## キーがすること
 
 keys-projects = プロジェクト
 keys-library = ライブラリ
 keys-files = ライブラリのファイル
-keys-notebook = スニペット
 keys-settings = 設定
 keys-help = ヘルプ
 keys-search-everything = すべてを検索
@@ -44,7 +42,6 @@ keys-side-look = 見た目
 keys-look-type = フォントを変更…
 keys-side-references = 文献
 keys-side-pictures = プロジェクトの画像
-keys-side-notes = スニペット
 keys-side-comments = コメント
 keys-side-chat = チャット
 keys-comment = 選択した箇所、または要素にコメント
@@ -122,20 +119,6 @@ keys-library-find = ライブラリを検索
 keys-library-new = 新しい文献
 keys-library-copy = 選択した文献をコピー
 keys-files-find = ファイルを検索
-keys-notebook-find = スニペットを検索
-keys-notebook-new = 新しいスニペット
-keys-notebook-undo = 元に戻す
-keys-notebook-redo = やり直す
-keys-notebook-redo-y = やり直す
-keys-notebook-join = 選択したスニペットを結合
-keys-notebook-stack = 選択したものをスタックにまとめる
-keys-notebook-take-apart = 選択したスタックを解除
-keys-notebook-whole = キャンバス全体を表示
-keys-notebook-closer = 拡大
-keys-notebook-farther = 縮小
-keys-notebook-go = カードからカードへ移動
-keys-notebook-open = 選択したスニペットを開く
-keys-notebook-note-window-send = スニペットのウィンドウで：スニペットへ送る
 keys-list-undo = フォルダーとプロジェクトへの操作を元に戻す
 keys-list-redo = フォルダーとプロジェクトへの操作をやり直す
 

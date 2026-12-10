@@ -20,14 +20,12 @@ keys-place-text = In the text of a map
 keys-place-writing = Writing
 keys-place-library = In the library
 keys-place-files = Among the files of the library
-keys-place-notebook = In Snippets
 
 ## What they do
 
 keys-projects = The documents
 keys-library = The library
 keys-files = The files of the library
-keys-notebook = Snippets
 keys-settings = Settings
 keys-help = Help
 keys-search-everything = Search through everything
@@ -44,7 +42,6 @@ keys-side-look = Look
 keys-look-type = Change the font…
 keys-side-references = References
 keys-side-pictures = The images of the document
-keys-side-notes = The snippets
 keys-side-comments = Comments
 keys-side-chat = Chat
 keys-comment = Comment on the passage selected, or the element
@@ -122,20 +119,7 @@ keys-library-find = Search the library
 keys-library-new = A new reference
 keys-library-copy = Copy the references selected
 keys-files-find = Search the files
-keys-notebook-find = Search the snippets
-keys-notebook-new = A new snippet
-keys-notebook-undo = Undo
-keys-notebook-redo = Redo
-keys-notebook-redo-y = Redo
-keys-notebook-join = Join the snippets selected
-keys-notebook-stack = Make a stack of what is selected
-keys-notebook-take-apart = Take the stack selected apart
-keys-notebook-whole = Show the whole surface
-keys-notebook-closer = Closer
-keys-notebook-farther = Farther
-keys-notebook-go = Go from one card to the next
-keys-notebook-open = Open the snippet chosen
-keys-notebook-note-window-send = In the window of a snippet: to Snippets
+keys-notebook-note-window-send = In the window Quick document: to the Inbox
 keys-list-undo = Undo what was done to folders and documents
 keys-list-redo = Redo what was done to folders and documents
 

@@ -1,18 +1,17 @@
 // A file of the store taken out of Glaukopis from wherever it is seen: two
-// images drawn in the page's canvas, a PNG and a JPEG, taken in as image
-// snippets. The menu of one selected in the list offers Open in another
-// program, Copy the image and Show in the file manager; Copy the image puts
-// it on the clipboard, as another program on the same display reads it
-// (Python's GTK): as files (text/uri-list and GNOME's copied files, with the
-// file under its own name) and as a picture of its size, in its own kind and
-// as PNG; the application's own paste reads it as one picture, by its file,
-// and not twice. The JPEG's snippet opened: the right button on its picture
+// images drawn in the page's canvas, a PNG and a JPEG, taken into Files. The
+// menu of one selected in the list of Files offers Open in another program,
+// Copy and Show in the file manager; Copy puts it on the clipboard, as
+// another program on the same display reads it (Python's GTK): as files
+// (text/uri-list and GNOME's copied files, with the file under its own
+// name) and as a picture of its size, in its own kind and as PNG; the
+// application's own paste reads it as one picture, by its file, and not
+// twice. The JPEG selected: the right button on its picture in the pane
 // gives the same three, from the window, and Copy puts it on the clipboard
-// as JPEG with PNG beside it. Both selected: Copy the 2 images puts both
-// files and no picture. The Files view: the menu of a file has Open, Copy
-// and Show; of both, Copy these 2. Nothing is opened in another program and
-// no folder is shown: that would reach past the virtual display. No errors in
-// the page. (The image of a snippet is put among the files of Files first.) Screenshots in e2e/output/files-outward-<n>-<what>.png.
+// as JPEG with PNG beside it. Both selected: Copy these 2 puts both files
+// and no picture. Nothing is opened in another program and no folder is
+// shown: that would reach past the virtual display. No errors in the page.
+// Screenshots in e2e/output/files-outward-<n>-<what>.png.
 
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -70,8 +69,6 @@ function clipboard(app) {
   return JSON.parse(out);
 }
 
-/** The snippets as the page's test hook reads them. */
-const read = (app) => app.exec(`return window.__glaukopisNotebook?.read() ?? null`);
 async function menuItems(app) {
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(150);
@@ -86,10 +83,6 @@ async function choose(app, words) {
   await app.click(item);
   await sleep(400);
 }
-const closeMenu = async (app) => {
-  await app.keys(['Escape']);
-  await sleep(200);
-};
 const messages = (app) => app.exec(`return Array.from(document.querySelectorAll('.toast .message')).map((m) => m.textContent.trim())`);
 const invoke = (app, command, args = {}) =>
   app.execAsync(`return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1])`, command, args);
@@ -119,26 +112,23 @@ try {
     writeFileSync(p.path, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
   }
 
-  await app.keys(['Control', '3']);
-  await app.waitFor('[data-notebook-empty]', 8000);
-  await app.execAsync(`await window.__glaukopisNotebook.addFiles(arguments[0]); return null;`, PICTURES.map((p) => p.path));
-  const got = await until(() => read(app), (r) => r?.snippets.filter((s) => s.kind === 'image').length === 2, 10000);
-  const ids = PICTURES.map((p) => got.snippets.find((s) => s.image?.name === p.file)?.id);
-  check('the two pictures are two image snippets', ids.every(Boolean));
-  const [owl, olive] = ids;
+  // ---- the two pictures, files of the library ----
+  const taken = await invoke(app, 'files_take_in', { paths: PICTURES.map((p) => p.path), folder: null, structure: false, ticket: null });
+  const hashes = PICTURES.map((p) => taken.files.find((f) => f.name === p.file)?.hash);
+  check('the two pictures are taken into Files', hashes.every(Boolean), JSON.stringify(taken.files?.map((f) => f.name)));
+  const [owl, olive] = hashes;
+  await app.go('#/files');
+  const row = (hash) => `[data-file-list] [data-hash="${hash}"]`;
+  await app.waitFor(row(owl), 8000);
 
-  // ---- one selected on the surface ----
-  // What is added waits in the first folder of the list: it is spread out on the surface.
-  await app.spreadOutFolder();
-  const row = (id) => `[data-notebook] [data-card="${id}"]`;
-  await app.waitFor(row(owl), 5000);
+  // ---- one selected in the list ----
   await app.click(await app.find(row(owl)));
   await sleep(300);
   await app.rightClick(await app.find(row(owl)));
   let items = await menuItems(app);
-  check('the menu of an image snippet offers to open, copy and show it', THREE.every((w) => items.includes(w)) && items.includes('Copy the image'), items.join(' | '));
+  check('the menu of a file in Files offers to open, copy and show it', THREE.every((w) => items.includes(w)) && items.includes('Copy'), items.join(' | '));
   await app.screenshot('files-outward-1-menu');
-  await choose(app, 'Copy the image');
+  await choose(app, 'Copy');
   const copied = await until(() => messages(app), (m) => m.some((w) => w === 'Copied'), 4000);
   check('it says Copied', copied.includes('Copied'), copied.join(' | '));
   let board = clipboard(app);
@@ -155,15 +145,14 @@ try {
     JSON.stringify(pasted.pictures.map((p) => p.path ?? p.mime)),
   );
 
-  // ---- the picture of a snippet opened, by the window's right button ----
+  // ---- the picture of a file in its pane, by the window's right button ----
   await app.click(await app.find(row(olive)));
-  await app.keys(['Enter']);
-  const picture = `[data-snippet-image] [data-store-file]`;
+  const picture = `[data-preview] [data-store-file="${olive}"]`;
   await app.waitFor(picture, 6000);
   await sleep(500);
   await app.rightClick(await app.find(picture));
   items = await menuItems(app);
-  check('the right button on the picture of a snippet offers to open, copy and show it', THREE.every((w) => items.includes(w)) && items.includes('Copy'), items.join(' | '));
+  check('the right button on the picture in the pane offers to open, copy and show it', THREE.every((w) => items.includes(w)) && items.includes('Copy'), items.join(' | '));
   await app.screenshot('files-outward-2-picture');
   await choose(app, 'Copy');
   board = clipboard(app);
@@ -172,8 +161,6 @@ try {
     board.targets.includes('image/jpeg') && board.targets.includes('image/png') && board.uris[0]?.endsWith('/Olive.jpg') && board.image?.[0] === 400,
     JSON.stringify(board),
   );
-  await app.keys(['Escape']);
-  await sleep(300);
 
   // ---- both selected ----
   await app.click(await app.find(row(owl)));
@@ -181,31 +168,13 @@ try {
   await sleep(300);
   await app.rightClick(await app.find(row(olive)));
   items = await menuItems(app);
-  check('of both, Copy the 2 images, and no Open', items.includes('Copy the 2 images') && !items.includes('Open in another program'), items.join(' | '));
-  await choose(app, 'Copy the 2 images');
+  check('of both, Copy these 2, and no Open', items.includes('Copy these 2') && !items.includes('Open in another program'), items.join(' | '));
+  await app.screenshot('files-outward-3-both');
+  await choose(app, 'Copy these 2');
   board = clipboard(app);
   check('both are on the clipboard as files, and no picture', board.uris.length === 2 && board.image === null, JSON.stringify(board));
   pasted = await invoke(app, 'clipboard_read', { primary: false });
   check('the application pastes the two', pasted.pictures.length === 2, JSON.stringify(pasted.pictures.map((p) => p.path)));
-
-  // ---- the Files view ----
-  // The image of a snippet is in the store and not in the lists of Files until it is put there.
-  const owlHash = got.snippets.find((n) => n.id === owl)?.image?.hash;
-  await invoke(app, 'notebook_to_library', { hash: owlHash, origin: null });
-  await app.go('#/files');
-  const fileRow = `[data-file-list] [data-hash]`;
-  const found = await until(() => app.exec(`return document.querySelectorAll(arguments[0]).length`, fileRow), (n) => n > 0, 6000);
-  if (found) {
-    await app.click(await app.find(fileRow));
-    await sleep(200);
-    await app.rightClick(await app.find(fileRow));
-    items = await menuItems(app);
-    check('the menu of a file in Files offers to open, copy and show it', THREE.every((w) => items.includes(w)) && items.includes('Copy'), items.join(' | '));
-    await app.screenshot('files-outward-3-files');
-    await closeMenu(app);
-  } else {
-    check('the Files view lists the files of the snippets', false, 'no row found');
-  }
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

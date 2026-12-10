@@ -403,12 +403,9 @@ describe('what is sent is a new snippet', () => {
     }
   });
 
-  it('said in a message with Show, which goes to the snippet', () => {
+  it('said in a message', () => {
     sayAdded('N1');
     const shown = toast.toasts.show.mock.calls[0][0];
     expect(shown.message).toBe('Added to Snippets');
-    expect(shown.action.label).toBe('Show');
-    shown.action.run();
-    expect(go).toHaveBeenCalledWith({ view: 'notebook', note: 'N1' });
   });
 });

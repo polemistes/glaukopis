@@ -1,11 +1,11 @@
 // A presentation (stage 16 of the plan of a general writing program,
 // record 0155): a document type among the others, on pages shaped as a
 // screen, 16:9. A document is made a Presentation in Document properties.
-// Two stacks made in Snippets, one with a picture and words, one of two
-// texts, are dragged into the document from the list of Snippets in the
-// document pane: each is an element with elements under it, and so a page,
-// those under it standing in its frames. The pages are counted and their
-// headings read: a page for each stack, and no title until a title page is
+// Two elements are made under its top, each with two under it: Owls, with a
+// picture (a file dropped on the text of the element Plate) and words, and
+// Herons, with two texts. Each is a page, those under it standing in its
+// frames. The pages are counted and their headings read: a page for each of
+// the two, and no title until a title page is
 // added (record 0181); added from Parts in Look and moved first in the tree,
 // the title on a page of its own. One page is given another arrangement from
 // its element's menu, A picture beside words, and is set in its frames. The
@@ -79,8 +79,6 @@ function png(width, height) {
   ]);
 }
 
-const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
-const PANE = '[data-snippets-pane]';
 const TEXT = '.text-view';
 
 const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-desk-'));
@@ -106,29 +104,34 @@ async function typstHas(pattern, yes = true, ms = 20000) {
 try {
   await app.installErrorHook();
 
-  /** Drags from an element and lets go at a point of the window. */
-  const dragTo = async (from, x, y) => {
-    const a = await app.el(from);
-    await app.cmd('POST', '/actions', {
-      actions: [
-        {
-          type: 'pointer',
-          id: 'mouse',
-          parameters: { pointerType: 'mouse' },
-          actions: [
-            { type: 'pointerMove', origin: { [ELEMENT]: a }, x: 0, y: 0 },
-            { type: 'pointerDown', button: 0 },
-            { type: 'pause', duration: 60 },
-            { type: 'pointerMove', origin: 'viewport', x: Math.round(x) - 30, y: Math.round(y) - 20, duration: 160 },
-            { type: 'pointerMove', origin: 'viewport', x: Math.round(x), y: Math.round(y), duration: 100 },
-            { type: 'pause', duration: 100 },
-            { type: 'pointerUp', button: 0 },
-          ],
-        },
-      ],
-    });
-    await app.cmd('DELETE', '/actions');
+  /** Makes a new element under the one selected on the diagram, by its name. */
+  const child = async (name) => {
+    await app.keys(['Alt', 'Shift', 'Enter']);
+    await app.waitFor('.diagram .node.renaming .prose', 3000);
+    await sleep(120);
+    await app.keys(name);
+    await app.press('Enter');
+    await app.waitGone('.diagram .node.renaming', 3000);
+    await sleep(200);
   };
+  /** The element of that name in the text view. */
+  const sectionOf = async (name) =>
+    `${TEXT} .section[data-section="${await app.exec(
+      `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes(arguments[0])).dataset.section`,
+      name,
+    )}"]`;
+  /** Files dropped from the desktop at a point of the window, as the system tells of it. */
+  const drop = (paths, x, y) =>
+    app.execAsync(
+      `const emit = (event, payload) => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', { event, payload });
+       const position = { x: arguments[1] * devicePixelRatio, y: arguments[2] * devicePixelRatio };
+       await emit('tauri://drag-enter', { paths: arguments[0], position });
+       await emit('tauri://drag-over', { position });
+       await emit('tauri://drag-drop', { paths: arguments[0], position });`,
+      paths,
+      x,
+      y,
+    );
   /** The names of the elements of the text view, with how deep each stands. */
   const sections = () =>
     app.exec(
@@ -138,30 +141,8 @@ try {
        }))`,
     );
 
-  // ---- two stacks in Snippets ----
-  await app.waitForText('h2', 'Welcome to Glaukopis');
-  await app.waitFor('[data-projects-pane] [data-snippets-row]', 8000);
-  await app.click('[data-projects-pane] [data-snippets-row]');
-  await app.waitFor('[data-notebook-empty]', 8000);
-  await until(() => app.exec(`return !!window.__glaukopisNotebook`), Boolean);
-  await app.execAsync(`await window.__glaukopisNotebook.addFiles(arguments[0]); return true;`, [join(desk, 'Owl.png')]);
-  const owl = await until(
-    () => app.exec(`return window.__glaukopisNotebook?.read()?.snippets.find((s) => s.kind === 'image')?.id ?? null`),
-    Boolean,
-    10000,
-  );
-  const made = await app.exec(
-    `const nb = window.__glaukopisNotebook;
-     const words = nb.makeSnippets(1, 'Hearing', 'Owls hunt by sound, and fly without a sound.');
-     const owls = nb.stack([arguments[0], ...words], 'Owls');
-     const herons = nb.stack([...nb.makeSnippets(1, 'Waiting', 'Herons wait in the shallows.'), ...nb.makeSnippets(1, 'Striking', 'Then they strike.')], 'Herons');
-     return { owls, herons };`,
-    owl,
-  );
-  check('a stack of a picture and words, and a stack of two texts, are made in Snippets', !!owl && !!made.owls && !!made.herons, JSON.stringify(made));
-
   // ---- a document that is a Presentation ----
-  await app.keys(['Control', '1']);
+  await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.beginProject();
   await app.type('dialog input', 'Birds of the shore');
   await app.clickText('dialog footer button', 'Create');
@@ -170,25 +151,49 @@ try {
   const chosen = await app.chooseWhat('Presentation');
   check('Presentation is among the types, and chosen for the document', chosen !== false && (await app.whatIs()) === 'Presentation', await app.whatIs());
 
-  // ---- the stacks dragged in from Snippets ----
-  await app.documentPane('references');
-  await app.documentPane('notes');
-  await app.waitFor(`${PANE} [data-stack-row="${made.owls}"]`, 8000);
-  // Each dropped on the document's own element on the diagram: an element directly under it.
+  // ---- two elements under its top, each with two under it ----
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(400);
-  for (const stack of [made.owls, made.herons]) {
-    const root = await app.exec(
-      `const r = document.querySelector('.diagram .node.root').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`,
-    );
-    await dragTo(`${PANE} [data-stack-row="${stack}"]`, root.x, root.y);
-    await sleep(800);
-  }
+  await app.click('.diagram .node.root');
+  await child('Owls');
+  await child('Plate');
+  await app.click(await app.findByText('.diagram .node', 'Owls'));
+  await child('Hearing');
+  await app.click('.diagram .node.root');
+  await child('Herons');
+  await child('Waiting');
+  await app.click(await app.findByText('.diagram .node', 'Herons'));
+  await child('Striking');
   await app.view('text');
+  await app.waitFor(`${TEXT} [data-section]`, 8000);
+  await sleep(400);
+  for (const [name, words] of [
+    ['Hearing', 'Owls hunt by sound, and fly without a sound.'],
+    ['Waiting', 'Herons wait in the shallows.'],
+    ['Striking', 'Then they strike.'],
+  ]) {
+    const body = `${await sectionOf(name)} .body`;
+    await app.click(body);
+    await app.waitFor(`${body} .prose[contenteditable="true"]`);
+    await sleep(150);
+    await app.keys(words);
+  }
+  // The text of Plate is a picture: a file dropped on it.
+  const plate = `${await sectionOf('Plate')} .body`;
+  await app.click(plate);
+  await app.waitFor(`${plate} .prose[contenteditable="true"]`);
+  await sleep(150);
+  const on = await app.exec(
+    `const r = document.querySelector(arguments[0]).getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`,
+    `${plate} .prose`,
+  );
+  await drop([join(desk, 'Owl.png')], on.x, on.y);
+  const figure = await until(() => app.exists(`${plate} figure img`), Boolean, 10000);
+  check('a picture dropped on the text of an element is a figure there', figure === true);
   const tree = await until(sections, (s) => s.some((e) => e.name === 'Herons') && s.some((e) => e.name === 'Owls'));
   check(
-    'each stack is an element of its name, its snippets under it',
+    'Owls and Herons stand under the top, each with two elements under it',
     tree.find((e) => e.name === 'Owls')?.level === 1 && tree.find((e) => e.name === 'Herons')?.level === 1 && tree.filter((e) => e.level === 2).length === 4,
     JSON.stringify(tree),
   );
@@ -223,7 +228,7 @@ try {
   check('three pages: the title, Owls, Herons', words.length === 3, `${words.length}: ${JSON.stringify(words)}`);
   check('the title stands on a page of its own', /Birds of the shore/.test(words[0] ?? '') && !/Owls|Herons/.test(words[0] ?? ''), words[0]);
   check(
-    'each stack is a page, its name at the top and what lies under it on it',
+    'each of the two is a page, its name at the top and what lies under it on it',
     /^Owls/.test(words[1] ?? '') && /hunt by sound/.test(words[1] ?? '') && /^Herons/.test(words[2] ?? '') && /shallows/.test(words[2] ?? '') && /strike/.test(words[2] ?? ''),
     JSON.stringify(words.slice(1)),
   );

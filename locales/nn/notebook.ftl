@@ -3,53 +3,14 @@
 ## The place in the row, and the page
 
 notebook-title = Snuttar
-notebook-notes = Snuttar
-notebook-note = Snutt
-notebook-search = Søk i snuttane
-notebook-search-clear = Tøm søket
-notebook-new-note = Ny snutt
 notebook-add-files = Legg til filer …
-notebook-add-files-title = Legg til filer i Snuttar
-notebook-empty = Ingen snuttar enno
-    .text = Samle her det du kjem over, utanfor alle prosjekt: ord, bilete og filer, kvar ein snutt som hugsar kvar den kom frå.
-notebook-unreadable = Snuttane kunne ikkje lesast
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Snuttane er skrivne av ein nyare versjon av Glaukopis. Oppdater Glaukopis for å opne dei.
-# Shown in place of the snippets the first time they are opened in this version, while a round of the synchronization is waited for, so that they are made into elements from what the other computers wrote.
-notebook-waiting = Ventar på dei andre datamaskinene dine
-notebook-waiting-open = Opne utan å vente
-notebook-nothing-found = Ingen snuttar funne
-notebook-empty-note = Tom snutt
-# What a stack is called that has no name.
-notebook-stack = Bunke
-notebook-resize-list = Breidda på lista over snuttar
-notebook-choose = Vel ein snutt, eller lag ein ny
-notebook-selected = { $count } snuttar valde
-notebook-deleted = { $count ->
-    [one] Snutten er sletta
-   *[other] { $count } snuttar er sletta
-}
 notebook-redo = Gjer om
 notebook-name = Namn
 notebook-write = Skriv, eller lim inn det du har funne
-notebook-went-text = tekst
-notebook-went-quotation = sitat
-notebook-went-figure = bilete
-notebook-went-reference = referanse
-notebook-went-file = fil
-notebook-went-element = element
-# How a folder is shown: as its surface, or as a list.
-notebook-shown-as = Vist som
-notebook-surface = Flate
-notebook-list = Liste
-notebook-close-note = Lukk snutten
-notebook-resize-note = Breidda på snutten
-notebook-box-empty = Ingen snuttar i denne mappa
 
 ## A snippet and its text
-
-# The first folder of Snippets, named so in the copy of Snippets written as Org until it is given a name.
-notebook-org-first-box = Usortert
 
 # A file a snippet holds, as it stands in the snippet: opened by two presses.
 notebook-file-open-named = Opne { $name }
@@ -62,9 +23,6 @@ notebook-files-not-taken = Nokre filer kunne ikkje takast inn
 notebook-from-file-added = Lagt i Snuttar
 notebook-from-file-not-added = Kunne ikkje leggjast i Snuttar
 
-# A picture pasted or dropped into the text of a snippet, which holds text only, made a snippet of its own beside it.
-notebook-picture-beside = Biletet er ein eigen snutt
-
 ## Sources
 
 notebook-source-none = Inga kjelde
@@ -75,14 +33,9 @@ notebook-source-east = { $degrees }° Ø
 notebook-source-west = { $degrees }° V
 
 notebook-sources = Kjelder
-notebook-source = Kjelde
-notebook-source-sort = Kva det er
-notebook-source-web = Nettside
 notebook-source-reference = Referanse
-notebook-source-other = Anna
 notebook-source-url = Adresse
 notebook-source-page-title = Tittel
-notebook-source-choose-reference = Vel ein referanse …
 notebook-source-place = Stad
 notebook-source-words = Kvar det kom frå
 notebook-source-file-name = Namn
@@ -90,12 +43,6 @@ notebook-source-file-changed = Sist endra
 # Of a photograph: when it was taken, and where.
 notebook-source-file-taken = Teke
 notebook-source-file-where = Kvar
-notebook-source-make-reference = Lag ein referanse
-notebook-source-in-library = I biblioteket:
-notebook-source-passages = Teke frå den
-notebook-source-changed = Endra sidan det vart teke inn. Det stod:
-notebook-source-bring-back = Hent tilbake
-notebook-source-own-words = Mine eigne ord
 # A source that is an element of another project, which this was copied from (record 0142).
 notebook-source-element-line = { $name }, i { $project }
 notebook-source-element-project = Prosjekt
@@ -105,10 +52,8 @@ notebook-source-copied = Kopiert
 # The lists under a snippet: where it came from (its sources), and what else is known of it, each a name and a value.
 notebook-from = Frå
 notebook-about = Om
-notebook-source-add = Legg til ei kjelde
 # Of a web page: the day it was read.
 notebook-source-read = Lese
-notebook-about-made = Samla
 # The way a snippet came: one of notebook-way-….
 notebook-about-way = Kom
 # Of a snippet imported from another program: the program.
@@ -134,7 +79,6 @@ notebook-way-selection = Utval i Firefox
 notebook-way-area = Del av ei side i Firefox
 notebook-way-image = Bilete i Firefox
 notebook-way-page = Side i Firefox
-notebook-way-window = Vindauge for ein snutt
 notebook-way-shared = Delt på ein telefon
 notebook-way-camera = Kamera på ein telefon
 notebook-way-screen = Klipt ut frå skjermen
@@ -143,111 +87,17 @@ notebook-way-import = Importert
 
 ## Folders and tags (the folders are the boxes of the code: record 0159)
 
-notebook-all-notes = Alle snuttar
-notebook-boxes = Mapper
 # The first folder, where everything lands, until it is given a name.
 notebook-box-unsorted = Usortert
-notebook-box-new = Ny mappe
-notebook-box-name = Namn på mappa
-notebook-box-receives = Ta imot snuttar her
-# On the row of the folder that receives what comes from outside (a snippet from the plugin, a cut of the screen, what a phone shares): one word beside its name, which marks it as that folder.
-notebook-box-receiving = Tek imot
-notebook-box-delete-title = Slette { $name }?
-notebook-box-delete-message = { $count ->
-    [one] Snutten i mappa går til { $first }.
-   *[other] Dei { $count } snuttane i mappa går til { $first }.
-}
-notebook-move-to = Flytt til
-notebook-tags = Merkelappar
-notebook-tag-name = Namn på merkelappen
-notebook-tag-remove = Fjern frå alle snuttar
-notebook-tag-remove-title = Fjerne { $tag } frå alle snuttar?
-notebook-tag-remove-message = { $count ->
-    [one] Éin snutt har den.
-   *[other] { $count } snuttar har den.
-}
-notebook-tag-merge-title = Gi { $from } namnet { $to }?
-notebook-tag-merge-message = { $from } og { $to } blir éin merkelapp.
-notebook-tags-off = Vis alle, uansett merkelappar
 # The field under the name of a snippet, where a tag is added.
 notebook-tag-add = Legg til ein merkelapp
 notebook-tag-take-away = Fjern { $tag }
-# The button beside a tag in the filter, which opens its menu.
-notebook-tag-menu = Fleire val for { $tag }
 notebook-tags-offered = Merkelappar
-notebook-join = Slå saman
-notebook-joined = { $count } snuttar er slått saman
-
-## The surface
-
-notebook-surface-new-note-here = Ny snutt her
-
-## Stacks (docs/plans/snippets-and-stacks.md, stage 2)
-
-# The command that makes one stack of the snippets and stacks selected; notebook-stack is the name of a stack that has none.
-notebook-make-stack = Lag bunke
-notebook-take-apart = Løys opp
-notebook-take-out = Ta ut av bunken
-notebook-stack-fold = Brett saman
-notebook-stack-unfold = Brett ut
-notebook-stack-menu = Meny
-notebook-stack-count = { $count ->
-    [one] Éin snutt
-   *[other] { $count } snuttar
-}
-notebook-stack-deleted = { $count ->
-    [one] Bunken er sletta
-   *[other] { $count } bunkar er sletta
-}
-# Snippets and stacks deleted together.
-notebook-deleted-together = { $count } snuttar og bunkar er sletta
-# A snippet in a list that is searched or filtered, which lies in a stack.
-notebook-in-stack = I { $name }
-# A stack shown at the right: the stacks it lies in, and its folder.
-notebook-stack-path = Kvar bunken ligg
-notebook-stack-name = Namnet på bunken
-notebook-stack-empty = Ingenting i denne bunken
 
 ## Finding, and starting texts
 
-# How the list of snippets is sorted, in a menu at a button beside the filters: what it is sorted by, then which way.
-notebook-sort = Sorter
-notebook-sort-made = Etter dato samla
-notebook-sort-name = Etter namn
-notebook-sort-newest = Nyaste først
-notebook-sort-oldest = Eldste først
-notebook-sort-a-z = A til Å
-notebook-sort-z-a = Å til A
-
-# The filters of the list, in a window at a button beside the field that finds.
-notebook-filters = Filtrer
-notebook-filters-on = { $count ->
-    [one] Filter: { $count } på
-   *[other] Filter: { $count } på
-}
-notebook-filter-kind = Type
-notebook-filter-kind-all = Alle
-notebook-filter-text = Tekst
-notebook-filter-image = Bilete
-notebook-filter-link = Ei lenkje til ein annan snutt
-notebook-filter-collected = Samla
-notebook-filter-from = Frå
-notebook-filter-to = Til
-notebook-filter-came = Frå
-notebook-filter-web = Ei nettside
-notebook-filter-reference = Ein referanse
-notebook-filter-file-source = Ei fil
-notebook-filter-other = Anna
-notebook-filter-no-source = Inga kjelde
-notebook-filter-unseen = Ikkje sett på
-notebook-filter-clear = Fjern filtera
-notebook-nothing-passes = Ingen av snuttane som er viste, slepp gjennom filtera.
-# A snippet taken in that has not been looked at: the dot before its name.
-notebook-unseen = Ikkje sett på
 # Words read in the images of snippets, kept for finding.
 notebook-read-text = Les teksten
-notebook-read-again = Les på nytt
-notebook-text-read = Lesen tekst
 notebook-reading = { $count ->
     [one] Les { $name } …
    *[other] Les { $name } ({ $done } av { $count }) …
@@ -262,10 +112,6 @@ notebook-read-failed = Teksten i { $name } kunne ikkje lesast
 notebook-make-text = Lag tekst av det
 # The name of a text snippet made of the words read in an image, by the image's name.
 notebook-text-of-image = { $name } (tekst)
-notebook-made-text = { $count ->
-    [one] Ein tekstsnutt er laga
-   *[other] { $count } tekstsnuttar er laga
-}
 notebook-made-text-none = Det vart ikkje lese nokre ord i desse bileta
 notebook-make-pdf = Lag ein PDF
 notebook-making-pdf = { $count ->
@@ -281,33 +127,13 @@ notebook-pdf-failed-pages = { $count ->
     [one] Orda på éi side kunne ikkje lesast.
    *[other] Orda på { $count } sider kunne ikkje lesast.
 }
-notebook-pdf-left-out = { $count ->
-    [one] Éin snutt kunne ikkje gjerast til ei side.
-   *[other] { $count } snuttar kunne ikkje gjerast til sider.
-}
 notebook-pdf-failed = Det kunne ikkje lagast nokon PDF av { $name }
 
 # A copy of the image without what the file says of itself (where and when a
 # photograph was taken, with what, and by whom), which the snippet then shows.
 notebook-without-details = Utan opplysningane i fila
-notebook-without-details-done = Snutten viser { $name }
 notebook-without-details-nothing = Fila seier ikkje noko om seg sjølv som kan takast ut
 notebook-without-details-failed = Kopien utan opplysningane i fila kunne ikkje lagast
-# Starting texts: a new snippet that begins with lines given.
-notebook-new-note-from = Ny snutt frå ein starttekst
-# In the menu of the + of Snippets: a part of the screen cut as an image snippet (record 0164).
-notebook-starts = Starttekstar …
-notebook-starts-title = Starttekstar
-notebook-start-new = Ny
-notebook-start-unnamed = Utan namn
-notebook-start-name = Namn
-notebook-start-lines = Linjer
-notebook-start-kind = Linjene er
-notebook-start-up = Flytt opp
-notebook-start-down = Flytt ned
-notebook-start-none = Ingen starttekstar enno.
-notebook-start-delete-title = Slette { $name }?
-notebook-start-delete-message = Snuttane som er byrja frå den, blir ståande som dei er.
 
 ## Notes from other programs
 
@@ -357,26 +183,8 @@ notebook-import-problems = { $count ->
 
 ## The list in the document pane, and what goes into a text
 
-notebook-between = Mellom sidene og snuttane
-notebook-pane-find = Finn ein snutt
-notebook-pane-open = Opne Snuttar
-notebook-pane-unread = Snuttane kunne ikkje lesast
-notebook-pane-empty = Ingen snuttar enno
-notebook-pane-nothing-found = Ingen snutt har desse orda
-notebook-pane-drag = Dra ein snutt eller ein bunke inn mellom elementa, eller inn i ein tekst.
-notebook-pane-put-into-text = Set inn i teksten
-# A text snippet put into the text as paragraphs of the kind Quotation, with the citation of its sources.
-notebook-pane-put-quotation = Set inn som sitat
-notebook-pane-open-note = Opne i Snuttar
 notebook-pane-a-picture = Eit bilete
-# A source made a reference of the library, as what was taken from it went into a text.
-notebook-pane-reference-made = Lagt til i biblioteket: { $title }
-notebook-pane-reference-not-made = { $source } kunne ikkje leggjast til i biblioteket
 notebook-pane-picture-not-moved = { $name } kunne ikkje leggjast blant filene i biblioteket
-notebook-pane-file-not-into-text = Ei fil kan ikkje setjast inn i ein tekst
-notebook-pane-not-into-text = Snutten kunne ikkje setjast inn i teksten
-notebook-pane-not-into-map = Snuttane kunne ikkje setjast inn i kartet
-notebook-into-snippets-failed = Elementa kunne ikkje leggjast i Snuttar
 
 ## The window of a snippet of its own (record 0109)
 
@@ -492,10 +300,6 @@ notebook-split-failed = Sidene i «{ $name }» kunne ikkje delast
 # What the new stack is called: the old one's name with (pages) after it; for images selected, no stack.
 notebook-split-pages-stack-named = { $name } (sider)
 notebook-split-pages-stack = Sider
-notebook-split-made = { $count ->
-    [one] Ein bunke på éi side er laga
-   *[other] Ein bunke på { $count } sider er laga
-}
 notebook-split-left-whole = { $count ->
     [one] Eitt bilete kunne ikkje delast, og ligg heilt i den.
    *[other] { $count } bilete kunne ikkje delast, og ligg heile i den.
@@ -516,11 +320,3 @@ notebook-edit-all-left = { $count ->
     [one] Eitt bilete kunne ikkje redigerast, og er som det var.
    *[other] { $count } bilete kunne ikkje redigerast, og er som dei var.
 }
-# In the menu of what is chosen on the surface of Snippets: it lies there no more, and is kept where it was.
-notebook-remove-from-surface = Fjern frå flata
-# In the middle of the surface of Snippets where nothing lies on it.
-notebook-surface-empty = Dra snuttar og bunkar hit frå lista.
-# A stack shown at the right of the page, as a stack, as text or as a diagram.
-notebook-stack-as-stack = Bunke
-notebook-stack-as-text = Tekst
-notebook-stack-as-diagram = Diagram

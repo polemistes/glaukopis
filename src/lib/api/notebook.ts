@@ -144,13 +144,6 @@ export const snippetsSaveState = (document: Uint8Array, summary: NotebookSummary
 /** Says which files the snippets of the tree hold now, as `notebookSayHeld` of the notebook. */
 export const snippetsSayHeld = (files: string[]) => call<void>('snippets_say_held', { files });
 
-/** Writes the readable copy of Snippets into the folder of its tree, as `notebookReadableWrite`. */
-export const snippetsReadableWrite = (
-  org: string,
-  pictures: string[],
-  files: { hash: string; name: string }[],
-) => call<void>('snippets_readable_write', { org, pictures, files });
-
 /** Hears what the other windows, and the writer's other computers, write into the tree of Snippets. */
 export async function onSnippetsUpdate(heard: (update: Uint8Array) => void): Promise<() => void> {
   if (!inTauri) return () => {};

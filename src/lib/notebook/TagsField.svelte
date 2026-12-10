@@ -17,7 +17,7 @@
   import { place } from '$lib/ui/floating';
   import { onTop } from '$lib/ui/top';
   import type { TagCount } from './model/types';
-  import { offeredTags } from './page.svelte';
+  import { offeredTags } from './model/tags';
 
   interface Props {
     /** The tags the snippet has. */

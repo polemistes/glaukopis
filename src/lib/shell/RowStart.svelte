@@ -1,8 +1,7 @@
 <script lang="ts">
   /**
    * The start of the row at the top of the window (ADR 0096): the house, the
-   * library, in whose place the notebook stands too (record 0101, its
-   * addendum), then the list's button. It stands in the head of the list of
+   * library, then the list's button. It stands in the head of the list of
    * projects while the list is shown, else at the left end of the row over
    * the view.
    */
@@ -17,13 +16,12 @@
   import { keysFor } from './keys.svelte';
 
   const view = $derived(router.route.view);
-  /** The list of projects stands beside a project, a surface, Snippets and the start screen, and nowhere else. */
+  /** The list of projects stands beside a project, a surface and the start screen, and nowhere else. */
   const listed = $derived(
     view === 'project' ||
       view === 'file' ||
       view === 'home' ||
       view === 'settings' ||
-      view === 'notebook' ||
       view === 'surface',
   );
 

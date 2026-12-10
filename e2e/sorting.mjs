@@ -1,11 +1,8 @@
 // Sorting, the same in every list (record 0160): the menu of Sort says what
 // the list is sorted by and then, under a line, which way, in words that fit
-// it, in Snippets, the list of documents, the references and the files.
-// Snippets is the newest first where nothing was chosen, then the oldest
-// first, by name from A to Z and from Z to A, and choosing what is chosen
-// already leaves it as it is; the documents of the list by name from A to Z
-// where nothing was chosen, from Z to A, and by date changed, the newest
-// first and the oldest first; the references by an author from A to Z and by
+// it, in the list of documents, the references and the files. The documents
+// of the list are by name from A to Z where nothing was chosen, from Z to A,
+// and by date changed, the newest first and the oldest first; the references by an author from A to Z and by
 // the date added, the newest first; the files by name from A to Z and by
 // size, the largest first. No errors in the page. Screenshots in
 // e2e/output/sorting-<n>-<what>.png.
@@ -77,47 +74,6 @@ const app = await App.launch({ width: 1360, height: 880 });
 try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
-
-  // ---- Snippets ----
-  await app.keys(['Control', '3']);
-  await app.waitFor('[data-notebook]', 8000);
-  await until(() => app.exec(`return !!window.__glaukopisNotebook`), Boolean);
-  // Made one after another, so that each was collected after the one before.
-  for (const name of ['Beta', 'Alpha', 'Gamma']) {
-    await app.exec(`window.__glaukopisNotebook.makeSnippets(1, arguments[0], 'Words of ' + arguments[0]); return null;`, name);
-    await sleep(50);
-  }
-  await app.click('[data-projects-pane] [data-snippets-row]');
-  // The page opens as its surface: its list is sorted (record 0160).
-  await app.waitFor('[data-shown-as-choice]', 5000);
-  await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
-  const names = () =>
-    app.exec(`return Array.from(document.querySelectorAll('[data-notes] [role="option"] .title')).map((t) => t.textContent.trim())`);
-  let listed = await until(names, (n) => n.length === 3);
-  check('Snippets is the newest first where nothing was chosen', same(listed, ['Gamma 1', 'Alpha 1', 'Beta 1']), listed.join(' | '));
-  let items = await openSort(app, '[data-notebook-sort]');
-  check(
-    'its menu says what it is sorted by, and under a line which way',
-    same(items, ['✓ By date collected', 'By name', '—', '✓ Newest first', 'Oldest first']),
-    items.join(' | '),
-  );
-  await app.screenshot('sorting-1-snippets-menu');
-  await choose(app, 'Oldest first');
-  listed = await until(names, (n) => n[0] === 'Beta 1');
-  check('Oldest first', same(listed, ['Beta 1', 'Alpha 1', 'Gamma 1']), listed.join(' | '));
-  await openSort(app, '[data-notebook-sort]');
-  await choose(app, 'By name');
-  listed = await until(names, (n) => n[0] === 'Alpha 1');
-  check('by name, from A to Z', same(listed, ['Alpha 1', 'Beta 1', 'Gamma 1']), listed.join(' | '));
-  items = await openSort(app, '[data-notebook-sort]');
-  check('by name, the ways are A to Z and Z to A', same(items, ['By date collected', '✓ By name', '—', '✓ A to Z', 'Z to A']), items.join(' | '));
-  await choose(app, 'Z to A');
-  listed = await until(names, (n) => n[0] === 'Gamma 1');
-  check('Z to A', same(listed, ['Gamma 1', 'Beta 1', 'Alpha 1']), listed.join(' | '));
-  await openSort(app, '[data-notebook-sort]');
-  await choose(app, 'By name');
-  listed = await names();
-  check('choosing By name again leaves it as it is', same(listed, ['Gamma 1', 'Beta 1', 'Alpha 1']), listed.join(' | '));
 
   // ---- the documents of the list ----
   for (const name of ['Beta', 'Alpha', 'Gamma']) {

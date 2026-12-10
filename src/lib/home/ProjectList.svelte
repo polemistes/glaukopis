@@ -52,12 +52,10 @@
   import { pressed, type ListRow, type ListSurface } from './list-keys';
   import { indent, outdent, sendElements, shift as shiftElement } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
-  import { ELEMENTS_OF, elementsOf, snippetsToProject } from '$lib/notebook/between';
-  import { draggedSnippets } from '$lib/notebook/dragged';
+  import { ELEMENTS_OF, elementsOf } from './elements-of';
   import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
   import ProjectBadge from './ProjectBadge.svelte';
-  import SnippetsRows from './SnippetsRows.svelte';
   import SurfacesRows from './SurfacesRows.svelte';
   import { homeUndo } from './undo.svelte';
 
@@ -93,12 +91,6 @@
     /** Whether the field that finds a project has the cursor when the list is shown. */
     focusField?: boolean;
     /**
-     * Whether Snippets stands at the top, over the projects (record 0146):
-     * the list at the left. It opens the page of Snippets, and takes elements
-     * dragged from a project, copied into the box that receives.
-     */
-    snippets?: boolean;
-    /**
      * Whether the surfaces stand first, over everything else: the list at
      * the left. A press on one shows it in the window.
      */
@@ -120,7 +112,6 @@
     revealAt,
     focusField = false,
     search = false,
-    snippets = false,
     surfaces = false,
   }: Props = $props();
 
@@ -333,31 +324,24 @@
     return project ? { project, ids: data.ids } : null;
   }
 
-  // ---- between the trees (record 0146): Snippets and the projects, dropped on their rows ----
-
   /** The rows of the surfaces, first in the list, which answer the keys of their own rows. */
   let surfacesRows = $state<ReturnType<typeof SurfacesRows>>();
   /** The rows of the surfaces, where a key names one of them. */
   const surfacesOf = (key: string) => (surfacesRows?.owns(key) ? surfacesRows : null);
 
-  /** The rows of Snippets, which answer the keys of their own rows (record 0159). */
-  let snippetsRows = $state<ReturnType<typeof SnippetsRows>>();
-  /** The rows of Snippets, where a key names one of them. */
-  const snippetsOf = (key: string) => (snippetsRows?.owns(key) ? snippetsRows : null);
+  // ---- between the documents: what is dropped on their rows ----
 
   /**
-   * What the row of a project takes, and the row of one of its elements
-   * (`element`): another project whole, and elements of another project,
-   * dragged out of its views or by their rows in this list; the row of the
-   * project itself, snippets and stacks too.
+   * What the row of a project takes, and the row of one of its elements:
+   * another project whole, and elements of another project, dragged out of
+   * its views or by their rows in this list.
    */
-  function takesInto(projectId: string, element = false) {
+  function takesInto(projectId: string) {
     return (payload: DragPayload) => {
       if (choose) return false;
       if (payload.kind === 'project') return payload.data !== projectId;
       const of = elementsOf(payload);
       if (of) return of.project !== projectId;
-      if (draggedSnippets(payload)) return !element;
       if (payload.kind !== 'elements') return false;
       return openProjectIdOf(payload.data as ElementsPayload) !== projectId;
     };
@@ -383,11 +367,6 @@
     const of = elementsOf(payload);
     if (of) {
       void elementsInto(of, { project: projectId, at }, event.copy);
-      return;
-    }
-    const ids = draggedSnippets(payload);
-    if (ids) {
-      void snippetsToProject(projectId, ids, event.copy);
       return;
     }
     if (payload.kind !== 'elements') return;
@@ -520,20 +499,14 @@
   const tabOf = (key: string) =>
     selected === key || (!selected && rows[0] && key === rowKey(rows[0])) ? 0 : -1;
 
-  /**
-   * The rows as they stand, top to bottom: those of Snippets as its rows
-   * know them, of which only those in view are drawn, and the rest read
-   * from the page.
-   */
+  /** The rows as they stand, top to bottom, read from the page. */
   function rowsNow(): ListRow[] {
-    const own = snippetsRows?.keyRows() ?? [];
     const drawn = Array.from(listEl?.querySelectorAll<HTMLElement>('[data-row]') ?? []).filter(
-      (el) => !surfacesOf(el.dataset.row!) && (!own.length || !snippetsOf(el.dataset.row!)),
+      (el) => !surfacesOf(el.dataset.row!),
     );
     return [
       // The surfaces stand first, as their rows know them.
       ...(surfacesRows?.keyRows() ?? []),
-      ...own,
       ...drawn.map((el) => ({
         key: el.dataset.row!,
         kind: el.dataset.rowKind as ListRow['kind'],
@@ -606,19 +579,12 @@
       return selected;
     },
     select(key) {
-      snippetsRows?.went(key, false);
-      selectRow(key);
-    },
-    extend(key) {
-      snippetsRows?.went(key, true);
       selectRow(key);
     },
     toggle(key) {
       if (key === favouritesKey) return toggle(FAVOURITES);
       const ofSurfaces = surfacesOf(key);
       if (ofSurfaces) return ofSurfaces.toggle(key);
-      const own = snippetsOf(key);
-      if (own) return own.toggle(key);
       const f = folderOfRow(key);
       const p = projectOf(key);
       const e = elementOf(key);
@@ -642,22 +608,17 @@
       // A new thing, where a row of the surfaces is selected, is a surface.
       const ofSurfaces = key ? surfacesOf(key) : null;
       if (ofSurfaces && kind === 'project') return ofSurfaces.newSurface();
-      // A new folder, where a row of Snippets is selected, is a folder of Snippets.
-      const own = key ? snippetsOf(key) : null;
-      if (own && kind === 'folder') return own.newFolder();
       const into = key ? (folderOfRow(key)?.id ?? holderOf(key)) : null;
       if (kind === 'project') actions.newProject(into);
       else actions.newFolder(into);
     },
     shift(key, by) {
-      const own = snippetsOf(key);
-      if (own) return own.shift(key, by);
       const e = elementOf(key);
       if (e?.src.live) shiftElement(e.src.live, e.src.tree, e.id, by);
     },
     deeper(key) {
-      // A folder of Snippets lies in Snippets alone, and a surface in no folder.
-      if (snippetsOf(key) || surfacesOf(key)) return;
+      // A surface lies in no folder.
+      if (surfacesOf(key)) return;
       const e = elementOf(key);
       if (e) {
         if (e.src.live) indent(e.src.live, e.src.tree, e.id);
@@ -667,7 +628,7 @@
       if (into) void moveThings(thingOf(key), into);
     },
     shallower(key) {
-      if (snippetsOf(key) || surfacesOf(key)) return;
+      if (surfacesOf(key)) return;
       const e = elementOf(key);
       if (e) {
         if (e.src.live) outdent(e.src.live, e.src.tree, e.id);
@@ -682,11 +643,9 @@
       const e = elementOf(key);
       const v = favouriteOf(key);
       // A folder is not entered: it is folded and unfolded; nor the heading of the favourites.
-      const own = snippetsOf(key);
       const ofSurfaces = surfacesOf(key);
       if (key === favouritesKey) toggle(FAVOURITES);
       else if (ofSurfaces) ofSurfaces.open(key);
-      else if (own) own.open(key);
       else if (v) open(v);
       else if (f) toggle(f.id);
       else if (p) open(p);
@@ -703,8 +662,6 @@
     rename(key, startingWith) {
       const ofSurfaces = surfacesOf(key);
       if (ofSurfaces) return ofSurfaces.rename(key, startingWith);
-      const own = snippetsOf(key);
-      if (own) return own.rename(key, startingWith);
       const f = folderOfRow(key);
       const p = projectOf(key);
       if (f) actions.renameFolder(f);
@@ -713,8 +670,6 @@
     remove(key) {
       const ofSurfaces = surfacesOf(key);
       if (ofSurfaces) return ofSurfaces.remove(key);
-      const own = snippetsOf(key);
-      if (own) return own.remove(key);
       const f = folderOfRow(key);
       const p = projectOf(key);
       if (f) void actions.removeFolder(f);
@@ -725,11 +680,6 @@
       const ofSurfaces = surfacesOf(key);
       if (ofSurfaces) {
         if (el) ofSurfaces.menu(key, el);
-        return;
-      }
-      const own = snippetsOf(key);
-      if (own) {
-        if (el) own.menu(key, el);
         return;
       }
       const f = folderOfRow(key);
@@ -750,8 +700,6 @@
       if (el && items) openMenu(el, items, { align: 'start' });
     },
     bringIntoView(key) {
-      // A row of Snippets that is not drawn is drawn first.
-      snippetsOf(key)?.bringIntoView(key);
       rowEl(key)?.scrollIntoView({ block: 'nearest' });
     },
   };
@@ -774,14 +722,11 @@
     )
       return;
     // The changes of folders and projects are undone here, not those of the
-    // project beside; on a row of Snippets, those of Snippets.
+    // project beside.
     if (!choose && (event.ctrlKey || event.metaKey) && !event.altKey && event.code === 'KeyZ') {
       event.preventDefault();
       event.stopPropagation();
-      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-row]')?.dataset.row;
-      const own = row ? snippetsOf(row) : null;
-      if (own) own.undo(event.shiftKey);
-      else void (event.shiftKey ? homeUndo.redo() : homeUndo.undo());
+      void (event.shiftKey ? homeUndo.redo() : homeUndo.undo());
       return;
     }
     // Where the list chooses, it is gone through, folded and chosen from, and nothing is changed.
@@ -832,11 +777,6 @@
   {#if surfaces && !choose && !finding}
     <!-- The surfaces, first in the list: their row, and under it the surfaces by name. -->
     <SurfacesRows bind:this={surfacesRows} {selected} {tabOf} {left} {step} onselect={selectRow} />
-  {/if}
-
-  {#if snippets && !choose && !finding}
-    <!-- Snippets, over the projects (records 0146, 0159): its row, and under it its folders and their stacks. -->
-    <SnippetsRows bind:this={snippetsRows} {selected} {tabOf} {left} {step} onselect={selectRow} />
   {/if}
 
   {#if finding}
@@ -1156,7 +1096,7 @@
               label: name || t('project-untitled'),
             }))}
       use:dropTarget={{
-        accepts: takesInto(src.project, true),
+        accepts: takesInto(src.project),
         ondrop: (e) => dropInto(e, src.project, id),
       }}
     >

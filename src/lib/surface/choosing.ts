@@ -1,12 +1,12 @@
 /**
  * What is chosen on a surface by a press (`SurfaceView.svelte`): as a press
- * chooses wherever snippets and elements stand (`notebook/page.svelte.ts`),
+ * chooses wherever things stand in an order (`ui/selecting.ts`),
  * alone, with Ctrl one more or one less, with Shift all from the one pressed
  * last in the order the surface is read; a press without a key on one already
  * chosen keeps what is chosen, to be dragged together.
  */
 
-import { selectionAfter, selectionHow } from '$lib/notebook/page.svelte';
+import { selectionAfter, selectionHow } from '$lib/ui/selecting';
 
 export interface Pressed {
   /** What is chosen after the press. */

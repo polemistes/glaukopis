@@ -40,7 +40,7 @@ const ofTheInterface = [
  * (`state/settings.svelte.ts`): they are not among the keys of the window's
  * settings, so they are named here by hand.
  */
-const readFromEarlier = ['headingNumbers', 'notebookListWidth'];
+const readFromEarlier = ['headingNumbers'];
 
 describe('the settings that follow the writer and those that stay on each computer', () => {
   const follow = listed('FOLLOW');

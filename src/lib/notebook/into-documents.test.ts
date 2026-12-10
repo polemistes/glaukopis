@@ -29,7 +29,7 @@ vi.mock('$lib/state/settings.svelte', () => ({
   settings: { value: { inboxPrefix: 'Clip' } },
   authorOf: () => null,
 }));
-vi.mock('./between', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
+vi.mock('./to-library', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
 
 const { documentsOf } = await import('./into-documents');
 

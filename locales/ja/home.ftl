@@ -25,8 +25,6 @@ home-folder-name-missing = フォルダーに名前を付けてください。
 home-menu-move = フォルダーに移動
 home-menu-out = フォルダーから出す
 home-folder-open-at-start = 起動時に展開
-# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
-home-spread-out = キャンバスに広げて配置
 home-folder-delete-title = フォルダー「{ $name }」を削除しますか？
 home-folder-delete-message = 中のフォルダーとプロジェクトは残り、フォルダーがあった場所へ上がります。
 home-folder-delete-confirm = フォルダーを削除
@@ -270,7 +268,6 @@ home-mindmap-left-out-references = 図や部分への相互参照{ $count }件�
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = お気に入り
-home-snippets = スニペット
 # How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = 並べ替え
 home-sort-name = 名前順

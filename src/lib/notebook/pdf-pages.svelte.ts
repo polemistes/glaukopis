@@ -9,7 +9,7 @@
  * line at the foot of the window with Stop, which the library's long work
  * uses (`dialogs.working`); a run that is stopped keeps nothing. When it is
  * done the stack is made (`stackOfPages`, one step of undo) and said in a
- * message with *Show*, which opens Snippets at the stack.
+ * message.
  */
 
 import Layers from '@lucide/svelte/icons/layers';
@@ -21,15 +21,10 @@ import { files } from '$lib/files/store.svelte';
 import type { Outward } from '$lib/files/outward';
 import { t } from '$lib/i18n';
 import { dialogs } from '$lib/library/references.svelte';
-import { router } from '$lib/state/router.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { newId } from '$lib/util/id';
-import type { SnippetTree } from './tree/snippets.svelte';
 import { theSnippets } from './tree/open.svelte';
-import { boxInView } from './page.svelte';
-import { right } from './right.svelte';
-import { pageView } from './page-view.svelte';
 import { stackOfPages } from './pdf-pages';
 
 /** The resolutions offered for the pages that are drawn, in dots to the inch. */
@@ -74,25 +69,6 @@ export function pagesItems(chosen: readonly Outward[]): MenuItem[] {
   ];
 }
 
-/**
- * The box a stack of pages is made in: the box in view where Snippets is
- * open and shows one, else the box that receives what is made outside the
- * page.
- */
-export function boxForPages(notebook: SnippetTree): string {
-  if (router.route.view === 'notebook') {
-    const inView = boxInView(pageView.box, notebook.boxes);
-    if (inView !== null) return inView;
-  }
-  return notebook.receiving;
-}
-
-/** Opens Snippets with a stack of its own shown at the right. */
-export function showStack(_notebook: SnippetTree, stack: string) {
-  right.ask({ kind: 'stack', id: stack });
-  if (router.route.view !== 'notebook') router.go({ view: 'notebook' });
-}
-
 class PdfPages {
   /** The PDF the dialog is open for, and how many pages it has: not known at first. */
   asking = $state<{ hash: string; name: string; pages: number | null } | null>(null);
@@ -127,8 +103,8 @@ class PdfPages {
 
   /**
    * Makes the pictures of the pages as they are chosen, and the stack of
-   * them in Snippets. The message says how many pages are in it, with *Show*;
-   * where pages could not be drawn, that is said under it.
+   * them, in the folder that receives. The message says how many pages are
+   * in it; where pages could not be drawn, that is said under it.
    */
   async make() {
     const asked = this.asking;
@@ -152,7 +128,7 @@ class PdfPages {
       const notebook = await theSnippets.open();
       const pdf = files.get(hash);
       if (notebook.closed || !pdf) return;
-      const stack = stackOfPages(notebook, made, pdf, boxForPages(notebook));
+      const stack = stackOfPages(notebook, made, pdf, notebook.receiving);
       if (!stack) {
         notifyError(t('notebook-pages-failed', { name }));
         return;
@@ -161,7 +137,6 @@ class PdfPages {
         kind: 'ok',
         message: t('notebook-pages-made', { count: stack.count }),
         detail: stack.leftOut ? t('notebook-pages-left-out', { count: stack.leftOut }) : undefined,
-        action: { label: t('common-show'), run: () => showStack(notebook, stack.stack) },
       });
     } catch (error) {
       if (!(isBackendError(error) && error.kind === 'stopped'))

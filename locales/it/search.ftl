@@ -67,24 +67,12 @@ search-everything-found = { $count ->
     [many] in { $projects } progetti
    *[other] in { $projects } progetti
 }
-search-everything-found-notebook = { $count ->
-    [one] Uno trovato
-    [many] { $count } trovati
-   *[other] { $count } trovati
-} { $projects ->
-    [0] in Ritagli
-    [one] in un progetto e in Ritagli
-    [many] in { $projects } progetti e in Ritagli
-   *[other] in { $projects } progetti e in Ritagli
-}
 search-where-details = I dati del documento
 # An association that has a name, with the elements at its ends: "Part 1 ↔ Part 2".
 search-where-association = L'associazione { $ends }
 search-where-note = Che cosa pensi di { $work }
 # Said before what was found in a note.
 search-in-note = nota
-# Said before what was found in an image: its name, or the words read in it.
-search-in-image = immagine
 search-untitled = Senza titolo
 search-could-not-read = { $name } non si è potuto leggere.
 search-read-in-part = { $name } è stato letto solo in parte, e si cerca senza { $count ->

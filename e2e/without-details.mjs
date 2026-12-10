@@ -5,9 +5,7 @@
 // `figures::fixtures::photograph(1)`) is taken into Files; its pane offers Without its details,
 // which keeps a copy named "Harbour (without details).jpg", made from it, and chooses it: the
 // copy's bytes in the store have no Exif and none of what was said, and the photograph's still
-// have; Without its details on the copy makes no copy and says so; an image snippet of the same
-// photograph (a letter of its colour profile changed, to be a file of its own) has Without its details under its picture,
-// which shows the copy in the snippet, the old file kept, and Ctrl+Z shows the old one again; an
+// have; Without its details on the copy makes no copy and says so; an
 // anonymized document exported to Word holds the photograph without its Exif, and one not
 // anonymized holds it as it is; no errors in the page. Screenshots in
 // e2e/output/without-details-<n>-<what>.png.
@@ -55,18 +53,13 @@ const SAID = ['Exif\0\0', 'Samsung', 'Galaxy S22 Ultra', 'Someone', '2026:11:15'
 /** The words of those found in these bytes. */
 const saysOf = (bytes) => SAID.filter((word) => bytes.includes(Buffer.from(word, 'latin1')));
 
-// ---- what is on the desk: the photograph, and the same with a colour profile of its own ----
+// ---- what is on the desk: the photograph ----
 const desk = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-without-details-'));
 const photograph = readFileSync(join(root, 'e2e', 'fixtures', 'photograph.jpg'));
 copyFileSync(join(root, 'e2e', 'fixtures', 'photograph.jpg'), join(desk, 'Harbour.jpg'));
-// A letter of its profile changed, which is kept: its copy is a file of its own, not the other's.
-const quay = Buffer.from(photograph);
-quay[quay.indexOf(Buffer.from('a profile of colours')) + 19] = 0x7a;
-writeFileSync(join(desk, 'Quay.jpg'), quay);
 check('the photograph says where, when and with what it was taken', saysOf(photograph).length === SAID.length, saysOf(photograph).join(', '));
 
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-without-details-data-'));
-const ROWS = '[data-notes] [role="option"]';
 
 const app = await App.launch({ dataDir, keepData: true, width: 1360, height: 880 });
 try {
@@ -112,40 +105,6 @@ try {
   const nothing = await app.waitForText('.toaster .toast', 'says nothing of itself', 10000).then(() => true).catch(() => false);
   check('Without its details on the copy says there is nothing to take out', nothing);
   check('and makes no copy', (await listing()).filter((f) => f.name.includes('without details')).length === 1);
-
-  // ---- an image snippet ----
-  await app.keys(['Control', '3']);
-  await app.waitFor('[data-notebook]', 8000);
-  await app.execAsync(`await window.__glaukopisNotebook.addFiles(arguments[0]);`, [join(desk, 'Quay.jpg')]);
-  const snippets = () => app.exec(`return (window.__glaukopisNotebook?.read()?.snippets ?? []).filter((s) => s.kind === 'image')`);
-  const [quay] = await until(snippets, (s) => s.length === 1);
-  check('the photograph is an image snippet', !!quay?.image, JSON.stringify(quay?.image));
-  // The page opens as its surface: in its list, the snippet chosen is shown at the right (record 0176).
-  await app.waitFor('[data-shown-as-choice]', 5000);
-  await app.click('[data-shown-as-choice] [role="radio"][aria-label="List"]');
-  await app.waitFor(`${ROWS}[data-note="${quay.id}"]`, 5000);
-  const before = quay?.image?.hash;
-  check('whose file says it all', !!before && saysOf(bytesOf(before)).length === SAID.length);
-  await app.click(`${ROWS}[data-note="${quay.id}"]`);
-  await app.waitFor('[data-snippet-image] [data-without-details]', 5000);
-  check('under its picture is Without its details', (await app.text('[data-snippet-image] [data-without-details]')).includes('Without its details'));
-  await app.click('[data-snippet-image] [data-without-details]');
-  const shown = await app.waitForText('.toaster .toast', 'The snippet shows', 10000).then(() => true).catch(() => false);
-  check('the snippet shows the copy, and says so', shown);
-  const [after] = await until(snippets, (s) => s[0]?.image?.hash && s[0].image.hash !== before);
-  check(
-    'its image is the copy, named for it',
-    after?.image?.hash !== before && after?.image?.name === 'Quay (without details).jpg',
-    JSON.stringify(after?.image),
-  );
-  check('which says nothing of itself', !!after?.image && saysOf(bytesOf(after.image.hash)).length === 0, after?.image && saysOf(bytesOf(after.image.hash)).join(', '));
-  check('the picture shown is the copy', await until(() => app.exists(`[data-snippet-image="${after?.image?.hash}"]`), (x) => x));
-  check('and the old file is kept as it was', saysOf(bytesOf(before)).length === SAID.length);
-  await app.screenshot('without-details-3-snippet');
-  await app.click(`${ROWS}[data-note="${quay.id}"]`);
-  await app.keys(['Control', 'z']);
-  const [undone] = await until(snippets, (s) => s[0]?.image?.hash === before);
-  check('Ctrl+Z shows the photograph again', undone?.image?.hash === before, JSON.stringify(undone?.image));
 
   // ---- an anonymized document, and one not ----
   const out = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-without-details-out-'));

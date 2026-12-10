@@ -1,11 +1,11 @@
 <script lang="ts">
   /**
    * Where an element came from, in a window of its own (record 0142): *From*,
-   * its sources, each as the window of a source of Snippets says it; and
+   * its sources, each line by line (`notebook/sources.ts`); and
    * *About*, what is known of how it came. Nothing here is printed.
    */
   import { t } from '$lib/i18n';
-  import { aboutWords } from '$lib/notebook/page.svelte';
+  import { aboutWords } from '$lib/notebook/about-words';
   import { sourceLines } from '$lib/notebook/sources';
   import Dialog from '$lib/ui/Dialog.svelte';
   import { elementFrom } from './from.svelte';

@@ -17,7 +17,6 @@ export const HEADINGS = {
   surface: 'The surface',
   library: 'The library',
   files: 'The files of the library',
-  notebook: 'Snippets',
   file: 'A file in a view',
 } as const;
 
@@ -35,8 +34,6 @@ export function headingFor(route: Route, side: SideSpec | undefined): string | n
       return HEADINGS.library;
     case 'files':
       return HEADINGS.files;
-    case 'notebook':
-      return HEADINGS.notebook;
     // A surface of its own: what the guide says of the surface, until it has a part about these.
     case 'surface':
       return HEADINGS.surface;

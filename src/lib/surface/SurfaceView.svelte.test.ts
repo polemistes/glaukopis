@@ -448,64 +448,7 @@ describe('the surface of an element', () => {
   });
 });
 
-describe('the folders of Snippets', () => {
-  function folders(chosen = false) {
-    const ids: Record<string, string> = {};
-    const s = setUp(
-      (p) => {
-        ids.f = p.addChild(PROJECT, { title: 'F' })!;
-        ids.g = p.addChild(PROJECT, { title: 'G' })!;
-        ids.a = p.addChild(ids.f, { title: 'A' })!;
-        ids.b = p.addChild(ids.g, { title: 'B' })!;
-        ids.w = p.addChild(ids.g, { title: 'Waits' })!;
-        ids.v = p.addChild(ids.f, { title: 'Waits too' })!;
-        p.placeOnSurface(PROJECT, { [ids.a]: { x: 40, y: 60 }, [ids.b]: { x: 600, y: 60 } });
-      },
-      {
-        folders: true,
-        keptAs: (id: string) => (id === ids.a ? 'F' : 'G'),
-        faint: (id: string) => chosen && id !== ids.a,
-      },
-    );
-    return { s, ids };
-  }
-
-  it('draws no folder: what is kept in them lies where it was placed, saying where it is kept', () => {
-    const { s, ids } = folders();
-    expect(s.target.querySelector('[data-frame]')).toBeNull();
-    expect(s.card(ids.a)!.style.transform).toBe('translate(40px, 60px)');
-    expect(s.card(ids.b)!.style.transform).toBe('translate(600px, 60px)');
-    expect(s.card(ids.a)!.querySelector('[data-kept]')!.textContent).toBe('F');
-    expect(s.pile()!.querySelectorAll('[data-stack-line]')).toHaveLength(2);
-  });
-
-  it('with a folder chosen, the rest faint; nothing moves', () => {
-    const { s, ids } = folders();
-    const before = s.card(ids.b)!.style.transform;
-    done?.();
-    const chosen = folders(true);
-    expect(chosen.s.card(chosen.ids.b)!.style.transform).toBe(before);
-    expect(chosen.s.card(chosen.ids.b)!.classList.contains('faint')).toBe(true);
-    expect(chosen.s.card(chosen.ids.a)!.classList.contains('faint')).toBe(false);
-  });
-
-  it('where what has no place does not wait, has no pile, and says its own line where nothing lies', () => {
-    const ids: Record<string, string> = {};
-    const s = setUp(
-      (p) => {
-        ids.f = p.addChild(PROJECT, { title: 'F' })!;
-        ids.a = p.addChild(ids.f, { title: 'A' })!;
-      },
-      { folders: true, waits: false, emptyLine: 'Drag here.' },
-    );
-    expect(s.pile()).toBeNull();
-    expect(s.target.querySelector('[data-surface-empty]')!.textContent).toBe('Drag here.');
-    s.p.placeOnSurface(PROJECT, { [ids.a]: { x: 0, y: 0 } });
-    flushSync();
-    expect(s.target.querySelector('[data-surface-empty]')).toBeNull();
-    expect(s.card(ids.a)).not.toBeNull();
-  });
-
+describe('the ground in view', () => {
   it('is never shown onto empty ground where something lies on it: it shows all', () => {
     let a = '';
     const s = setUp(
@@ -517,12 +460,5 @@ describe('the folders of Snippets', () => {
       -5000,
     );
     expect(s.card(a)).not.toBeNull();
-  });
-
-  it('moves a card of one folder over the ground anywhere, and it stays in its folder', () => {
-    const { s, ids } = folders();
-    dragFrom(s.card(ids.a)!, [550, 470], [1400, 900]);
-    expect(s.p.tree().parent.get(ids.a)).toBe(ids.f);
-    expect(s.p.node(PROJECT)!.surface[ids.a]).toEqual({ x: 40 + 850, y: 60 + 430 });
   });
 });

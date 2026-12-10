@@ -76,21 +76,9 @@ describe('the library as it was left', () => {
   });
 });
 
-describe('the notebook', () => {
-  it('is a place of its own, with the note chosen in it', () => {
-    expect(parseRoute('#/notebook')).toEqual({ view: 'notebook', note: undefined });
-    expect(parseRoute('#/notebook?note=n1')).toEqual({ view: 'notebook', note: 'n1' });
-    expect(formatRoute({ view: 'notebook' })).toBe('#/notebook');
-    expect(formatRoute({ view: 'notebook', note: 'n 1' })).toBe('#/notebook?note=n%201');
-    expect(parseRoute(formatRoute({ view: 'notebook', note: 'n 1' }))).toEqual({
-      view: 'notebook',
-      note: 'n 1',
-    });
-  });
-
-  it('is gone back to at the note that was chosen when it was left', () => {
-    router.replace({ view: 'notebook', note: 'n1' });
-    router.replace({ view: 'library' });
-    expect(router.lastNotebook).toEqual({ view: 'notebook', note: 'n1' });
+describe('a place that is no more', () => {
+  it('is the start screen: the page of Snippets, which was a place of its own', () => {
+    expect(parseRoute('#/notebook')).toEqual({ view: 'home' });
+    expect(parseRoute('#/notebook?note=n1')).toEqual({ view: 'home' });
   });
 });

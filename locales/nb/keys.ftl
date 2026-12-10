@@ -17,14 +17,12 @@ keys-place-text = I teksten til et kart
 keys-place-writing = Skriving
 keys-place-library = I biblioteket
 keys-place-files = Blant filene i biblioteket
-keys-place-notebook = I Snutter
 
 ## Hva de gjør
 
 keys-projects = Dokumentene
 keys-library = Biblioteket
 keys-files = Filene i biblioteket
-keys-notebook = Snutter
 keys-settings = Innstillinger
 keys-help = Hjelp
 keys-search-everything = Søk gjennom alt
@@ -41,7 +39,6 @@ keys-side-look = Utseende
 keys-look-type = Endre skriften …
 keys-side-references = Referanser
 keys-side-pictures = Bildene i dokumentet
-keys-side-notes = Snuttene
 keys-side-comments = Kommentarer
 keys-side-chat = Samtale
 keys-comment = Kommenter det merkede, eller elementet
@@ -119,20 +116,7 @@ keys-library-find = Søk i biblioteket
 keys-library-new = En ny referanse
 keys-library-copy = Kopier referansene som er valgt
 keys-files-find = Søk i filene
-keys-notebook-find = Søk i snuttene
-keys-notebook-new = En ny snutt
-keys-notebook-undo = Angre
-keys-notebook-redo = Gjør om
-keys-notebook-redo-y = Gjør om
-keys-notebook-join = Slå sammen snuttene som er valgt
-keys-notebook-stack = Lag en bunke av det som er valgt
-keys-notebook-take-apart = Løs opp bunken som er valgt
-keys-notebook-whole = Vis hele flaten
-keys-notebook-closer = Nærmere
-keys-notebook-farther = Lenger unna
-keys-notebook-go = Gå fra det ene kortet til det neste
-keys-notebook-open = Åpne snutten som er valgt
-keys-notebook-note-window-send = I vinduet for en snutt: til Snutter
+keys-notebook-note-window-send = I vinduet Hurtigdokument: til innboksen
 keys-list-undo = Angre det som ble gjort med mapper og dokumenter
 keys-list-redo = Gjør om det som ble gjort med mapper og dokumenter
 

@@ -25,8 +25,6 @@ home-folder-name-missing = Ge mappen ett namn.
 home-menu-move = Flytta till mapp
 home-menu-out = Ut ur mapparna
 home-folder-open-at-start = Utfälld vid start
-# In the menu of a folder or a stack of Snippets in the list: what it holds and has no place is laid out on the surface.
-home-spread-out = Sprid ut på ytan
 home-folder-delete-title = Radera mappen ”{ $name }”?
 home-folder-delete-message = Mapparna och projekten i den behålls: de flyttas upp dit mappen var.
 home-folder-delete-confirm = Radera mappen
@@ -328,7 +326,6 @@ home-mindmap-left-out-references = { $count ->
 ## Favourite projects (plan: the data folder, more than one window, favourites and the copied space)
 
 home-favourites = Favoriter
-home-snippets = Snuttar
 # How the projects of the list are sorted, in a menu at a button at its head: what they are sorted by, then which way.
 home-sort = Sortera
 home-sort-name = Efter namn

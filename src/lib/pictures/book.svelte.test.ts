@@ -173,7 +173,7 @@ describe('Make text of it', () => {
     );
     expect(made).toHaveLength(3);
     expect(namesIn(nb, stack)).toContain('page 2.png (text)');
-    expect(notifyOk).toHaveBeenCalledWith('3 text snippets are made');
+    expect(notifyOk).toHaveBeenCalledWith('3 elements of the words read are made');
   });
 
   it('makes nothing where the reading was stopped', async () => {
@@ -359,12 +359,12 @@ describe('Make a PDF', () => {
     expect(api.ocrBook).not.toHaveBeenCalled();
   });
 
-  it('says how many snippets could not be made pages', async () => {
+  it('says how many elements could not be made pages', async () => {
     const { nb, stack } = aBook();
     api.ocrBook.mockResolvedValue(made(2, { leftOut: 2 }));
     await bookMaking.make(nb.project, stack);
     expect(vi.mocked(toasts.show).mock.calls[0][0].detail).toBe(
-      '2 snippets could not be made pages.',
+      '2 elements could not be made pages.',
     );
   });
 

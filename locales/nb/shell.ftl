@@ -2,7 +2,6 @@
 
 shell-projects = Dokumenter
 shell-library = Bibliotek
-shell-notebook = Snutter
 shell-settings = Innstillinger
 
 # Når vinduet lukkes: det som sies mens lagringen ventes på, og når den mislykkes.

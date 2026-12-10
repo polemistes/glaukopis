@@ -2,7 +2,6 @@
 
 shell-projects = Projets
 shell-library = Bibliothèque
-shell-notebook = Extraits
 shell-settings = Réglages
 
 # Closing the window: what is said while saving is waited for, and when it fails.

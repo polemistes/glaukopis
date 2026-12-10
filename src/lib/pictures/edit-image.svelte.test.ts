@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FileView } from '$lib/api/files';
 import type { Route } from '$lib/state/router.svelte';
 
+/** Where the window is when a picture is asked to be edited: a document, at the element. */
+const ASKED: Route = { view: 'project', project: 'p1', at: 'e1' };
 const where = vi.hoisted(() => ({
-  router: { route: { view: 'notebook' } as Route, go: vi.fn() },
+  router: { route: { view: 'home' } as Route, go: vi.fn() },
 }));
 vi.mock('$lib/state/router.svelte', () => where);
 const shown = vi.hoisted(() => ({ showFile: vi.fn() }));
@@ -22,13 +24,6 @@ vi.mock('$lib/ui/toast.svelte', () => ({
 const opened = vi.hoisted(() => ({ notebook: null as unknown }));
 vi.mock('$lib/notebook/tree/open.svelte', () => ({
   theSnippets: { open: async () => opened.notebook },
-}));
-// Whether the tree is Snippets' own: its pictures are edited beside the surface; a project's in a side.
-// The way through a side is tried on a tree of Snippets read as a project's.
-const kind = vi.hoisted(() => ({ snippets: false }));
-vi.mock('$lib/project/elsewhere', async (original) => ({
-  ...(await original<typeof import('$lib/project/elsewhere')>()),
-  isUnlisted: () => kind.snippets,
 }));
 // The files made going among a project's library is no part of what is tried here.
 vi.mock('./library', () => ({ intoLibraryOf: async () => {} }));
@@ -68,40 +63,15 @@ function withImage() {
 }
 
 beforeEach(() => {
-  where.router.route = { view: 'notebook' };
+  where.router.route = ASKED;
   where.router.go.mockClear();
   shown.showFile.mockClear();
   said.shown = [];
   all.run.mockReset();
   snippetImageEdit.drop();
-  snippetImageEdit.closeBeside();
-  kind.snippets = false;
 });
 
-describe('a picture of Snippets edited', () => {
-  it('is edited beside the surface: no side is opened, and the window stays where it is', () => {
-    kind.snippets = true;
-    const { nb, id } = withImage();
-    snippetImageEdit.begin(nb.project, id);
-    expect(snippetImageEdit.beside).toMatchObject({ snippet: id, file: FIRST });
-    expect(shown.showFile).not.toHaveBeenCalled();
-    expect(where.router.go).not.toHaveBeenCalled();
-    expect(snippetImageEdit.busy).toBe(true);
-    // One at a time.
-    snippetImageEdit.begin(nb.project, id);
-    expect(snippetImageEdit.now).toBeNull();
-    snippetImageEdit.closeBeside();
-    expect(snippetImageEdit.busy).toBe(false);
-  });
-
-  it('asked for from elsewhere, goes to the page of Snippets', () => {
-    kind.snippets = true;
-    const { nb, id } = withImage();
-    where.router.route = { view: 'project', project: 'p1' };
-    snippetImageEdit.begin(nb.project, id);
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: id });
-  });
-
+describe('a picture edited, put in its place', () => {
   it('kept, the edited picture takes the place of the first, in one step of undo, with Undo', async () => {
     const { nb, id } = withImage();
     expect(await putKept(nb.project, id, edited)).toBe(true);
@@ -161,7 +131,7 @@ describe('an image snippet edited', () => {
     expect(snippetImageEdit.now).toBeNull();
   });
 
-  it('what is kept takes the place of the image, without the words of the first, in one step of undo, and the window comes back to the snippet', async () => {
+  it('what is kept takes the place of the image, without the words of the first, in one step of undo, and the window comes back to where it was asked for', async () => {
     const { nb, id } = withImage();
     snippetImageEdit.begin(nb.project, id);
     snippetImageEdit.started();
@@ -174,7 +144,7 @@ describe('an image snippet edited', () => {
     // The first stays held, with its words.
     expect(nb.files.get(FIRST)!.text).toBe('Hoo');
     expect(snippetImageEdit.now).toBeNull();
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: id });
+    expect(where.router.go).toHaveBeenCalledWith(ASKED);
     // Said, with Undo, which brings the first image back.
     expect(said.shown).toHaveLength(1);
     expect(said.shown[0].message).toBe('The image is edited');
@@ -182,21 +152,21 @@ describe('an image snippet edited', () => {
     expect(nb.snippet(id)!.image!.hash).toBe(FIRST);
   });
 
-  it('comes back to where it was asked for from, where that was not Snippets', async () => {
+  it('comes back to where it was asked for from, whatever that was', async () => {
     const { nb, id } = withImage();
-    where.router.route = { view: 'project', project: 'p1' };
+    where.router.route = { view: 'files', folder: 'f1' };
     snippetImageEdit.begin(nb.project, id);
     where.router.route = { view: 'file', file: FIRST };
     await snippetImageEdit.kept(edited);
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'project', project: 'p1' });
+    expect(where.router.go).toHaveBeenCalledWith({ view: 'files', folder: 'f1' });
   });
 
-  it('leaving it, or not being able to begin, takes the window back to the snippet and changes nothing', () => {
+  it('leaving it, or not being able to begin, takes the window back to where it was asked for and changes nothing', () => {
     const { nb, id } = withImage();
     snippetImageEdit.begin(nb.project, id);
     where.router.route = { view: 'file', file: FIRST };
     snippetImageEdit.leave();
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: id });
+    expect(where.router.go).toHaveBeenCalledWith(ASKED);
     expect(nb.snippet(id)!.image!.hash).toBe(FIRST);
     expect(snippetImageEdit.now).toBeNull();
     // Leaving with nothing to leave does nothing.
@@ -238,7 +208,7 @@ describe('an image snippet split in two', () => {
     alt: '',
   } as FileView;
 
-  it('becomes two in its place, in the order given, and the window comes back to the first with Undo', async () => {
+  it('becomes two in its place, in the order given, and the window comes back to where it was asked for, with Undo', async () => {
     const { nb, id } = withImage();
     const stack = nb.addStack({ name: 'Book' });
     nb.layInStack(stack, [id]);
@@ -259,7 +229,7 @@ describe('an image snippet split in two', () => {
     expect(nb.files.get(right.hash)!.text).toBeUndefined();
     expect(nb.files.get(FIRST)!.text).toBe('Hoo');
     expect(snippetImageEdit.now).toBeNull();
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: first });
+    expect(where.router.go).toHaveBeenCalledWith(ASKED);
     expect(said.shown).toHaveLength(1);
     expect(said.shown[0].message).toBe('The image is split in two');
     said.shown[0].action!.run();
@@ -267,12 +237,12 @@ describe('an image snippet split in two', () => {
     expect(nb.stacks.get(stack)!.snippets).toEqual([id]);
   });
 
-  it('comes back to where it was asked for from, where that was not Snippets', async () => {
+  it('comes back to where it was asked for from, whatever that was', async () => {
     const { nb, id } = withImage();
-    where.router.route = { view: 'project', project: 'p1' };
+    where.router.route = { view: 'files', folder: 'f1' };
     snippetImageEdit.begin(nb.project, id);
     await snippetImageEdit.keptSplit([left, right]);
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'project', project: 'p1' });
+    expect(where.router.go).toHaveBeenCalledWith({ view: 'files', folder: 'f1' });
   });
 
   it('the snippet gone meanwhile, nothing is made', async () => {
@@ -332,7 +302,7 @@ describe('the edit kept for all the images of a stack', () => {
     expect(snippetImageEdit.keepsForAll).toBe(false);
   });
 
-  it('goes back to the snippet once it is kept, and says how many are edited, with Undo', async () => {
+  it('goes back to where it was asked for once it is kept, and says how many are edited, with Undo', async () => {
     const { nb, ids } = withStack(3);
     snippetImageEdit.begin(nb.project, ids[1]);
     snippetImageEdit.started();
@@ -341,7 +311,7 @@ describe('the edit kept for all the images of a stack', () => {
     expect(await snippetImageEdit.keptForAll(ids[1], NOTHING_EDIT)).toBe(true);
     expect(all.run).toHaveBeenCalledWith(nb.project, ids[1], NOTHING_EDIT);
     expect(snippetImageEdit.now).toBeNull();
-    expect(where.router.go).toHaveBeenCalledWith({ view: 'notebook', note: ids[1] });
+    expect(where.router.go).toHaveBeenCalledWith(ASKED);
     expect(said.shown).toHaveLength(1);
     expect(said.shown[0].message).toBe('2 images are edited');
     expect(said.shown[0].detail).toBe('One image could not be edited, and is as it was.');

@@ -8,9 +8,9 @@
 // with the words marked in the text and the first in view; Escape empties
 // the field, and Escape again closes Help; the question mark in the row at
 // the top opens it, lit, and pressing there again closes it; opening the
-// settings closes Help, and F1 closes the settings; in Snippets F1 opens
-// it at Snippets, and in the text of a new document, the cursor in the
-// text, at The text; F1 closes it again. Then, with the interface in
+// settings closes Help, and F1 closes the settings; in the text of a new
+// document, the cursor in the text, F1 opens it at The text; F1 closes it
+// again. Then, with the interface in
 // Norwegian, the window's own words are Norwegian (the title, the field,
 // the step to the next chapter). No errors in the page. Screenshots in
 // e2e/output/help-<n>-<what>.png.
@@ -209,17 +209,6 @@ try {
   check('F1 opens Help in place of the settings', !(await app.exists('.settings')));
   await app.keys([F1]);
   check('F1 closes Help', await closed(app));
-
-  // ---- in Snippets ----
-  await app.keys(['Control', '3']);
-  await app.waitFor('[data-notebook]', 8000);
-  await sleep(400);
-  await openByKey(app);
-  now = await shown(app);
-  check('F1 in Snippets opens Help at Snippets', now?.chapter === 'snippets' && now.heading === 'Snippets', JSON.stringify(now));
-  await app.screenshot('help-5-notebook');
-  await app.keys([F1]);
-  check('F1 closes it there too', await closed(app));
 
   // ---- in the text, with the cursor in it ----
   await app.beginProject();

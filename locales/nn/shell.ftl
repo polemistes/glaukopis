@@ -2,7 +2,6 @@
 
 shell-projects = Prosjekt
 shell-library = Bibliotek
-shell-notebook = Snuttar
 shell-settings = Innstillingar
 
 # Closing the window: what is said while saving is waited for, and when it fails.

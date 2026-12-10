@@ -28,7 +28,6 @@ import { fileWithoutDetails } from '$lib/api/files';
 import { outwardItems } from '$lib/files/outward';
 import { files } from '$lib/files/store.svelte';
 import { t } from '$lib/i18n';
-import { isUnlisted } from '$lib/project/elsewhere';
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
 import type { MenuItem } from '$lib/ui/menu.svelte';
@@ -79,7 +78,7 @@ export async function withoutDetails(project: Project, id: string) {
     // The copy is in Files where the picture is.
     void files.reload();
     notifyOk(
-      t(isUnlisted(project) ? 'notebook-without-details-done' : 'pictures-without-details-done', {
+      t('pictures-without-details-done', {
         name: made.name,
       }),
     );

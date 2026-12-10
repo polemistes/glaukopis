@@ -13,7 +13,7 @@ import { windowNew, type ListPane } from '$lib/api/system';
 import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { madeAfterTheFirst } from '$lib/state/window-place';
-import { FAVOURITES, SNIPPETS, SURFACES } from './folders';
+import { FAVOURITES, SURFACES } from './folders';
 
 /**
  * The folders that are closed, by id, and `FAVOURITES` where the
@@ -47,17 +47,6 @@ class ListUi {
 
   toggle(id: string) {
     this.byHand = new Map(this.byHand).set(id, this.collapsed.has(id));
-  }
-
-  /** Whether the folders of Snippets are shown under its row: as it was put by hand, else as it is to be at the start. */
-  readonly snippetsUnfolded = $derived(
-    this.byHand.get(SNIPPETS) ?? settings.value.snippetsUnfolded,
-  );
-
-  /** Folds the row of Snippets, or unfolds it, by hand. */
-  foldSnippets(unfolded: boolean) {
-    if (unfolded !== this.snippetsUnfolded)
-      this.byHand = new Map(this.byHand).set(SNIPPETS, unfolded);
   }
 
   /** Whether the surfaces are shown under their row: as it was put by hand, else as it is to be at the start. */

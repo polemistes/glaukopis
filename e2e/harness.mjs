@@ -130,16 +130,14 @@ export class App {
     // The scripts were written when a new document opened on its text: so it
     // does for them, where the settings say nothing yet. `newProjectView:
     // null` leaves the settings as the application makes them.
-    // And when the favourites and the folders of Snippets stood unfolded in
-    // the list at the start: so they do, unless `unfolded: false` leaves
-    // them folded, as the application starts with them.
+    // And when the favourites stood unfolded in the list at the start: so
+    // they do, unless `unfolded: false` leaves them folded, as the
+    // application starts with them.
     const settingsFile = join(app.dataDir, 'settings.json');
     const view = options.newProjectView === undefined ? 'text' : options.newProjectView;
-    // `snippetsAsList: true`: Snippets shown as a list, as it was before it opened as its surface.
     const first = {
       ...(view ? { newProjectView: view } : {}),
-      ...(options.snippetsAsList ? { notebookView: { asList: true } } : {}),
-      ...(options.unfolded === false ? {} : { favouritesUnfolded: true, snippetsUnfolded: true }),
+      ...(options.unfolded === false ? {} : { favouritesUnfolded: true }),
     };
     if (Object.keys(first).length && !existsSync(settingsFile))
       writeFileSync(settingsFile, JSON.stringify(first));
@@ -636,34 +634,6 @@ export class App {
     }
     await this.go('#/');
     await this.waitFor('[data-start]', 10000);
-  }
-
-  /**
-   * *New snippet* from the menu of the + at the head of the list at the left
-   * (docs/plans/the-surface-filled-from-the-list.md), or with `from` the
-   * starting text of that name, or the window of starting texts where `from`
-   * is true. The page of Snippets is shown, with the snippet at the right.
-   */
-  async newSnippet(from) {
-    await this.click('[data-projects-pane] [data-projects-new]');
-    await this.waitFor('.menu [role="menuitem"]', 3000);
-    await sleep(150);
-    if (from === undefined) {
-      await this.clickText('.menu [role="menuitem"]', 'New snippet');
-      return;
-    }
-    await this.clickText('.menu [role="menuitem"]', 'New snippet from a starting text');
-    await sleep(250);
-    await this.clickText('.menu [role="menuitem"]', from === true ? 'Starting texts' : from);
-  }
-
-  /** *Spread out on the surface* from the menu of a folder of Snippets in the list at the left: the first, where none is named by its id. */
-  async spreadOutFolder(folder = 'first') {
-    await this.rightClick(`[data-projects-pane] [data-snippets-folders] [data-box-row="${folder}"]`);
-    await this.waitFor('.menu [role="menuitem"]', 3000);
-    await sleep(150);
-    await this.clickText('.menu [role="menuitem"]', 'Spread out on the surface');
-    await sleep(600);
   }
 
   /** Begins a document from the start screen: Begin a document on the welcome, or New document. The dialog that asks its name is then open. */

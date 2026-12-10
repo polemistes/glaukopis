@@ -19,7 +19,6 @@ import FilePlus from '@lucide/svelte/icons/file-plus';
 import FileText from '@lucide/svelte/icons/file-text';
 import FolderDown from '@lucide/svelte/icons/folder-down';
 import Network from '@lucide/svelte/icons/network';
-import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 import FolderInput from '@lucide/svelte/icons/folder-input';
 import FolderOpen from '@lucide/svelte/icons/folder-open';
 import FolderOutput from '@lucide/svelte/icons/folder-output';
@@ -53,8 +52,6 @@ import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
 import { surfaces } from '$lib/surfaces/list.svelte';
 import { formatRoute, router, type MapMode } from '$lib/state/router.svelte';
-import { right, type PageAsked } from '$lib/notebook/right.svelte';
-import { theSnippets } from '$lib/notebook/tree/open.svelte';
 import { askTicked } from '$lib/ui/confirm.svelte';
 import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
 import { describeError, notify, notifyError, notifyOk } from '$lib/ui/toast.svelte';
@@ -209,12 +206,6 @@ function foldItem(fold: Folding | undefined): MenuItem[] {
       action: fold.toggle,
     },
   ];
-}
-
-/** Asks the page of Snippets to make a snippet, or to open the window of starting texts: shown where it is not. */
-function askSnippets(what: PageAsked) {
-  right.ask(what);
-  if (router.route.view !== 'notebook') router.go({ view: 'notebook' });
 }
 
 export class ProjectActions {
@@ -724,25 +715,6 @@ export class ProjectActions {
         },
         // A surface, named in its row among the surfaces and then shown.
         { label: t('surfaces-new'), icon: LayoutDashboard, action: () => surfaces.askNew() },
-        // A snippet, in the folder chosen of Snippets, shown at the right of its page to be written (`docs/plans/the-surface-filled-from-the-list.md`).
-        {
-          label: t('notebook-new-note'),
-          icon: NotebookPen,
-          shortcut: keysFor('notebook-new'),
-          action: () => askSnippets({ kind: 'new', start: null }),
-        },
-        {
-          kind: 'submenu',
-          label: t('notebook-new-note-from'),
-          items: [
-            ...(theSnippets.current?.starts ?? []).map((s): MenuItem => ({
-              label: s.name || t('notebook-start-unnamed'),
-              action: () => askSnippets({ kind: 'new', start: s.id }),
-            })),
-            ...(theSnippets.current?.starts.length ? [{ kind: 'separator' } as const] : []),
-            { label: t('notebook-starts'), action: () => askSnippets({ kind: 'starts' }) },
-          ],
-        },
         { kind: 'separator' },
         { label: t('home-join') + '…', icon: Users, action: () => (this.joining = true) },
         {

@@ -2,12 +2,10 @@
   /**
    * The surface of an element (`docs/plans/the-surface-without-frames.md`,
    * part 2; records 0143, 0147 and 0173 before it), the fourth view of a side
-   * beside the diagram, the text and the timeline, and the one surface of
-   * Snippets, whose folders are never drawn (`folders`): what is kept in the
-   * folder chosen is drawn as it is, the rest faint (`faint`). Cards, stacks
-   * and the pile of what is not placed (`layout.ts`), each card saying where
-   * it is kept (`keptAs`), on a ground panned and
-   * zoomed as the diagram is (`ui/pan-zoom.svelte.ts`). Nothing moves by
+   * beside the diagram, the text and the timeline. Cards, stacks and the pile
+   * of what is not placed (`layout.ts`), a card that is a line of a stack
+   * saying which, on a ground panned and zoomed as the diagram is
+   * (`ui/pan-zoom.svelte.ts`). Nothing moves by
    * itself; nothing is measured; only what the view shows, and a little round
    * it, is drawn.
    *
@@ -72,16 +70,8 @@
     project: Project;
     /** The element whose surface it is. */
     at: string;
-    /** What stands under it are folders, never drawn (Snippets' top). */
-    folders?: boolean;
-    /** Whether what has no place waits on it in a pile: it does, unless told otherwise (Snippets' does not). */
-    waits?: boolean;
     /** The line in the middle where nothing lies on it. */
     emptyLine?: string;
-    /** The line at the foot of a card that says where it is kept; where it is not given, the name of the stack it is a line of. */
-    keptAs?: (id: string) => string | null;
-    /** Whether a card or a stack is drawn faint. */
-    faint?: (id: string) => boolean;
     camera?: Camera | null;
     oncamera?: (camera: Camera) => void;
     /** Enters an element with elements under it: a side shows its surface; Snippets opens a stack alone. */
@@ -131,11 +121,7 @@
   let {
     project,
     at,
-    folders = false,
-    waits = true,
     emptyLine,
-    keptAs,
-    faint,
     camera = null,
     oncamera,
     onenter,
@@ -190,9 +176,8 @@
   const under = (id: string) => tree.children.get(id) ?? [];
   const laid: Laid = $derived.by((): Laid => {
     // Whether a card says at its foot where it is kept, as `keptLine` has it, from what the layout itself knows.
-    const footed = (id: string, within: string | null) =>
-      !!(keptAs ? keptAs(id) : within && stackName(within));
-    const source = sourceOf(project, at, folders, waits, footed);
+    const footed = (_id: string, within: string | null) => !!(within && stackName(within));
+    const source = sourceOf(project, at, false, true, footed);
     const p = moves.pile;
     const s = moves.sizing;
     return laySurface({
@@ -209,7 +194,6 @@
   const waiting = $derived(new Set(laid.pile?.holds));
   /** The line at the foot of a card or a stack that says where it is kept. */
   function keptLine(id: string): string | null {
-    if (keptAs) return keptAs(id);
     const within = lying.get(id) ?? tree.parent.get(id);
     return within && within !== at ? stackName(within) : null;
   }
@@ -384,12 +368,12 @@
     if (drop.kind === 'gather') {
       if (ongather) ongather(drop.ids);
       else {
-        const made = project.gatherOnSurface(at, drop.ids, folders);
+        const made = project.gatherOnSurface(at, drop.ids);
         if (made) select([made]);
       }
       return;
     }
-    project.moveOnSurface(at, drop.ids, drop.target, folders);
+    project.moveOnSurface(at, drop.ids, drop.target);
   }
 
   /**
@@ -776,7 +760,6 @@
             width={thing.width}
             height={thing.height}
             kept={keptLine(thing.id)}
-            faint={faint?.(thing.id) ?? false}
             lyingOut={lying}
             selected={selected.has(thing.id)}
             wheel={takesWheel(thing.holds, thing.id)}
@@ -804,7 +787,6 @@
             width={thing.width}
             height={thing.height}
             kept={keptLine(thing.id)}
-            faint={faint?.(thing.id) ?? false}
             selected={selected.has(thing.id)}
             lit={shown?.kind === 'card' && shown.id === thing.id}
             left={draggedIds.has(thing.id)}
@@ -841,7 +823,7 @@
         onlinepress={press}
         onlineopen={openLine}
         onlinemenu={menu}
-        onspread={() => project.spreadOutOnSurface(at, null, folders)}
+        onspread={() => project.spreadOutOnSurface(at, null)}
         onscroll={(top) => scrolls.set(PILE, top)}
       />
     {/if}

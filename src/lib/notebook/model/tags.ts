@@ -9,6 +9,7 @@
 
 import * as Y from 'yjs';
 import type { Notebook } from './notebook.svelte';
+import type { TagCount } from './types';
 
 /** How many signs a tag has at most. */
 export const MAX_TAG_LENGTH = 60;
@@ -128,4 +129,28 @@ export class TagCounts {
       .map(([tag, count]) => ({ tag, count }))
       .sort((a, b) => compareWords(a.tag, b.tag));
   }
+}
+
+/** How many tags the field of tags offers at most. */
+export const OFFERED = 8;
+
+/**
+ * The tags offered as a tag is typed (`TagsField.svelte`): those there are,
+ * and the snippet has not, that begin with what is typed, then those that
+ * hold it, each as words are sorted; none where nothing is typed. Case is
+ * not minded.
+ */
+export function offeredTags(
+  tags: readonly TagCount[],
+  typed: string,
+  has: readonly string[],
+  max = OFFERED,
+): string[] {
+  const q = cleanTag(typed).toLocaleLowerCase();
+  if (!q) return [];
+  const free = tags.map((t) => t.tag).filter((t) => !has.includes(t));
+  const low = (t: string) => t.toLocaleLowerCase();
+  const begins = free.filter((t) => low(t).startsWith(q));
+  const holds = free.filter((t) => !low(t).startsWith(q) && low(t).includes(q));
+  return [...begins, ...holds].slice(0, max);
 }
