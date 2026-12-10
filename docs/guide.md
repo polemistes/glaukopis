@@ -291,14 +291,16 @@ of the map on the screen.
 
 ## The text
 
-**Ctrl+D** turns between the diagram and the text. In the text, the element
-in view is the title, and each element under it is a section: its name is
-the heading, and the depth of the heading is how deep the element stands
-under the one in view. Of a document entered at its top, as a new one is, the
-document's name is the title, and its text comes before the first section.
-When the element in view has no text yet, the cursor is in its text as it
-is shown, and what is typed goes there; an empty text is a line high, and a
-press on it, or beside it, puts the cursor in it.
+**Ctrl+D** turns between the diagram and the text. The text begins with the
+text of the element in view, with no name over it: the name of the document,
+or of the element you entered, stands in the path at the top and in the list
+of documents, and is renamed there (see *One tree, entered anywhere*). Each
+element under it is a section: its name is the heading, and the depth of the
+heading is how deep the element stands under the one in view. So a new
+document is plain text until you add the first element, whose name is the
+first heading. When the element in view has no text yet, the cursor is in
+its text as it is shown, and what is typed goes there; a press anywhere on
+the page above the first heading puts the cursor in it.
 How deep each element stands is shown in the margin beside its heading, on
 the screen only: by its number, as in an outline (1, 1.2, 1.2.3, counting
 only the names printed as headings), by a dot for each level, or by setting
@@ -391,12 +393,14 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | The same, with the new element under the one the cursor is in, the first | **Alt+Shift+Enter** |
 | Make the element deeper or less deep | **Alt+Right**, **Alt+Left** |
 | Fold or unfold the element | **Tab** in its name, or the arrow beside it |
-| Unfold all sub-elements of the element in view; where nothing is folded, fold all sub-elements at the first level | **Shift+Tab** in a name |
-| Go to the name of the element the cursor is in, the name selected | **F2** |
+| Unfold all sub-elements of the element in view; where nothing is folded, fold all sub-elements at the first level | **Shift+Tab**, in a name or a text, where it does nothing else there, as in a list |
+| Go to the name of the element the cursor is in, the name selected; in the text of the element in view, write its name in the path | **F2** |
+| Rename the element in view, or the document | Press its name, the last in the path at the top; **Enter** keeps the name, **Esc** or a press elsewhere leaves it as it was |
+| Open the menu of the element in view | Right-click its name, the last in the path |
 | Move the element up or down among those beside it | **Alt+Up**, **Alt+Down**; the cursor stays where it is |
 | Join an element to the one above | Right-click: **Join to the element above** |
 | Enter an element, to see it alone with what is under it | **Alt+Shift+Down**; the small round button before its heading, which shows when the pointer is on the heading; or **Enter**, from the grip beside it |
-| Go up, to the element over the one in view | **Alt+Shift+Up**, with the cursor anywhere in the text; the small round button before the title, which shows when the pointer is on it; or its name in the path at the top |
+| Go up, to the element over the one in view | **Alt+Shift+Up**, with the cursor anywhere in the text; or its name in the path at the top |
 | Move an element to another place | Drag it by the grip beside its heading: the line shows where it goes, and how far to the right the pointer is says how deep, under the element above, after it, or as far out as before the element below |
 
 **A paragraph made an element.** **Alt+Enter** makes the paragraph the
@@ -497,8 +501,9 @@ the way. Every element that has text, or other elements under it, has a
 small arrow beside its name. Press it, and the element is folded away: its
 name stays, with a small **…** after it, and its own text and all that is
 under it are hidden. Press the arrow or the **…** to open it again. **Tab**, with the cursor in the element's name, does the same,
-and **Shift+Tab** there unfolds all that is folded or, where nothing is,
-folds everything at the first level.
+and **Shift+Tab**, in any name or text, unfolds all that is folded or, where
+nothing is, folds everything at the first level. The element in view is
+never folded: it has no name over its text to be folded under.
 
 Each element is folded by itself. What was folded under an element is
 folded still when the element over it is folded and opened again, so the
@@ -506,12 +511,14 @@ text stays as you arranged it. To open an element with everything under
 it at once, however deep:
 
 - press the arrow or the **…** with **Shift** held down; or
-- **Unfold all sub-elements**, in the menu of the element. From the title
-  of the document, that opens the whole text.
+- **Unfold all sub-elements**, in the menu of the element. In the menu of
+  the element in view, which a right-click on its name in the path opens,
+  that opens the whole text.
 
 **Fold all sub-elements**, in the same menu, does the opposite: the
-element stays open, and all under it is folded. From the title, that leaves
-the parts of the document by their names, to be opened one at a time.
+element stays open, and all under it is folded. From the element in view,
+that leaves the parts of the document by their names, to be opened one at a
+time.
 
 The name of a folded element can be changed as any other. **Enter** in the
 name opens the element, and the cursor goes into its text; the arrows up
@@ -3350,7 +3357,8 @@ in its history like everything else.
 ## One tree, entered anywhere
 
 A document is one tree, and any element of it can be **entered**: it is then
-the element in view, at the centre of the diagram, the title of the text and
+the element in view, at the centre of the diagram, the text that the text
+view begins with, its name the last in the path, and
 where the typesetting starts, with all that is under it, and the rest of the
 document is out of the way. The document itself is an element, at the top: a
 new document opens there, with everything in it. Enter an element with the
@@ -3358,11 +3366,11 @@ small round button that appears at its corner in the diagram, when the
 pointer is on it or it is selected, and before its heading in the text, when
 the pointer is on the heading; with **Alt+Shift+Down**; or with
 **Enter** in its menu, in the diagram and from the grip beside its
-heading in the text. Go up with **Alt+Shift+Up**; with the button of the same kind
-on the element in view, at its corner in the diagram and before the title in
-the text; or by pressing the name of the element over it in the path at the
-top. The document itself has no such button: **Alt+Shift+Up** at its top
-comes to its row in the list of documents.
+heading in the text. Go up with **Alt+Shift+Up**, with the cursor anywhere
+in the text too; with the button of the same kind on the element in view,
+at its corner in the diagram; or by pressing the name of the element over
+it in the path at the top. The document itself has no such button:
+**Alt+Shift+Up** at its top comes to its row in the list of documents.
 
 Entering narrows the view; what is typeset starts at the element in view,
 unless you have said where it starts. To work in one chapter of a book while
@@ -3373,8 +3381,8 @@ you are in the document: the typesetting pane sets the book, with its pages
 following the text where you write in it; **Export** and **Print** make the
 book; Look, **Ctrl+Shift+D** and **Document type…** in Look are of the book;
 and the numbers of the headings in the text view, the diagram and the
-outline are those the book prints, so that chapter four entered reads *4*
-before its title and *4.1* before its first section. An element outside what
+outline are those the book prints, so that in chapter four entered the
+first section reads *4.1*. An element outside what
 is typeset carries no number, as it prints none. Where you are does not
 change: entering, going up, the diagram, the text, what is folded and the
 path are of the element in view, as always. The element the typesetting
@@ -3391,7 +3399,13 @@ is opened again; it is not written into the document or shared.
 document lies in, small; the document, in bold with its sign; and the
 elements from the top of the document down to the element in view, the last
 the strongest. Each is a button: the document goes to its top, an element
-enters it, and a folder opens the tree at that folder. The chevron at the
+enters it, and a folder opens the tree at that folder. The last, where you
+are, is the name of the element in view, which the text does not show over
+its text: press it, and it is written in its place; **Enter** keeps the new
+name, **Esc** or a press elsewhere leaves it as it was. At the top of a
+document that is the document's name, the same as in the list of documents.
+**F2** in the text of the element in view does the same. A right-click on it
+opens the menu of the element in view. The chevron at the
 start of the path opens the tree of all documents, unfolded down to the
 element in view, which is marked, with a field that finds a document by its
 name: a document chosen opens at its top in that side, an element is
@@ -3404,7 +3418,8 @@ Where the path does not fit, the names in the middle make way for
 **…**, which lists them; the first name, the document and the element in
 view always show. Where the document could not be saved, its name in the
 path has a red sign, and the pointer on it says why. What is done with an
-element is in its right-click menu, in the diagram and in the text:
+element is in its right-click menu, in the diagram, in the text, and for the
+element in view on its name in the path:
 **Rename**, **Document properties…**, **Typeset from here**, **A file
 into it…**, **Add
 child element**, **Delete**, and the rest. **Delete with sub-elements**
@@ -4031,7 +4046,8 @@ the page of Snippets.
 ## What is printed
 
 Everything under the element the typesetting starts at, in its order: the
-element's name is the title, its text comes first, and each element under it
+element's name is the title, and no heading; its text comes first, plain
+text, and each element under it
 is a part, its name the heading, with the parts under that, as deep as they
 go. Any element prints so: the document itself prints the whole document,
 and a chapter that is entered prints the chapter. One thing changes that, in
@@ -4045,7 +4061,9 @@ An element's name is printed as its heading, unless the look says that
 the names of its level are not (**Names printed**, under each level in
 *Headings* of Look), or the element says otherwise of its own: **Name as a
 heading** in its menu, *As the document says*, *Printed* or *Not printed*.
-What the element says wins. A name not printed is no heading in any kind of
+What the element says wins. The element the typesetting starts at says
+nothing of it there: its name is the title and never a heading, and at the
+top of a document the menu does not offer it. A name not printed is no heading in any kind of
 file, is not in the contents and is not numbered; what is under the
 element stands as deep as it would. Where its level begins a new page, an
 element begins its page whether its name is printed or not, and whether it
@@ -4073,12 +4091,15 @@ the **title page**, the **half title**, the **keywords**, the **table of
 contents**, the **list of figures**, the **list of tables** and the
 **bibliography**. Each is printed where its element stands, and **not at all
 where there is none**: no bibliography, though the text cites, until you
-add one. The **title page** is the one that stands without an element, where
-the document type has one: at the head of what is typeset, the title at the
-top of the first page, or on a page of its own where the type says so, until
-**Title printed** among the parts in Look, or **Name as a heading** of the
-element the typesetting starts at, turns it off; an element of the kind *Title page*
-puts it where that stands instead. The name of the element is the heading over the table of
+add one, and no title, though the document has a name, until you add a
+**title page**: a document type suggests one among its parts, and puts none
+in. The title page prints the title, the subtitle, the contributors and the
+date where its element stands, at the top of its page, or on a page of its
+own where the part says so. The title is the name of the element the
+typesetting starts at, or the title written in *Document properties*; it is
+in the file's own properties all the same, in a PDF, Word, Writer, an
+e-book or a web page, and a header or a footer prints it where it is asked
+to. The name of the element is the heading over the table of
 contents, the lists and the bibliography, so *Works cited* is a bibliography
 named so; the title page, the half title and the keywords print no name.
 Text written in such an element is printed after what it makes.
@@ -4105,8 +4126,10 @@ moved.
 
 ## What you are writing
 
-Every document begins as a **plain document**: generic text, on the plain
-page. Nothing is asked when a document is made. A document holds elements,
+Every document begins as a **plain document**: a blank page, with the font
+and what plain text needs, and no title, no date and no page number. Nothing
+enters the page before you put it there, and nothing is asked when a
+document is made. A document holds elements,
 and the typesetting can start at any of them: a thesis, the letters about it
 and a play may stand in one document, each an element typeset on its own.
 When you know what you are writing, say so, and the parts, the pages and the
@@ -4177,7 +4200,11 @@ A document type holds for everything under the element it is chosen on:
 a chapter typeset alone is what the book is. Any element may be something
 else: a clone of a chapter (see *One tree, entered anywhere*) sends the
 chapter as an article, with the journal's document type, while the book
-stays a book. Where it is taken from an element over this one, the chooser
+stays a book. An element's own document type holds where the typesetting
+starts at it, or under it, and not where it starts higher up: the book
+typeset whole prints that chapter as the book, with what the chapter has
+changed in Look laid over the book's look, and not its own type or its
+reference style. Where it is taken from an element over this one, the chooser
 says **From** which. To have an element follow the one over it again, choose
 for it the document type the one over it has, and at the top of a document
 the type new documents have: it then says nothing of its own, and is
@@ -4191,9 +4218,10 @@ reference style among the rest, and it says only what it has otherwise
 than the type it is based on: a journal article looks as the plain
 document does, a journal's type says what the journal asks for otherwise,
 and a type of your own says what you set otherwise than the type you made
-it from. The plain document says everything: the plain page, Libertinus
-Serif at 11.5 points with close spacing, and Chicago's notes and
-bibliography. The reference style, how citations and the bibliography are
+it from. The plain document says everything: the plain page, with no page
+number, Libertinus Serif at 11.5 points with close spacing, and Chicago's
+notes and bibliography; it suggests no part. The document types that number
+their pages, the journal article, the book and the rest, say so themselves. The reference style, how citations and the bibliography are
 written, is a setting of Look under **Notes and citations**, changed as the
 font is.
 
@@ -4731,11 +4759,9 @@ kind there is, **How it looks** opens the rows of its look: whether
 it stands **On a page of its own**, as a dedication does until you say
 otherwise, and its letters: a dedication is in italics and centred.
 
-The **title page** has its rows there whether an element of its kind stands
-or the type places it. **Include**: **Title printed**, which turns the title
-off, with the subtitle, the contributors and the date, and **Name as a
-heading** of the element the typesetting starts at, in its menu, says the
-same and wins; **Anonymize the title page**; the authors, their
+The **title page** is a part as the others are: it is printed where an
+element of its kind stands, and its rows are there where one does.
+**Include**: **Anonymize the title page**; the authors, their
 affiliations, the **Editors and translators**, the date, the abstract. Then
 how the title looks, and **On a page of its own**; the subtitle is in the
 title's font and colour. An anonymous title page leaves every contributor
@@ -4896,8 +4922,8 @@ another. Look says so under the arrangement.
 
 A **presentation** is a document type among the others, under *Other* in
 Document properties: pages shaped as a screen, 16:9, in large type without
-serifs, its title on a page of its own, and every element directly under it
-a page, its name at the top. An element with elements under it is a page
+serifs, a title page on a page of its own where you add one, and every
+element directly under it a page, its name at the top. An element with elements under it is a page
 of its own too, and those under it with nothing under them stand on its
 page, in its frames: a stack of pictures and words dragged in from Snippets
 is one page, with each of them on it. Pictures and tables have no numbers.
