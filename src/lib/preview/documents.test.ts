@@ -95,12 +95,12 @@ describe('a type of its own for an element (record 0181)', () => {
     p.setDocument(chapter, { template: 'journal' });
     // Typeset from the chapter: the chapter's type, and its look.
     const fromChapter = await documentRequest(p, 'wrath', chapter);
-    expect(fromChapter.template.id).toBe('journal');
+    expect(fromChapter.template?.id).toBe('journal');
     expect(fromChapter.format.font.family).toBe('Journal Serif');
     expect(fromChapter.style).toBe('apa');
     // Typeset from the top: the top's type, and the chapter in the top's look, with none of its own.
     const fromTop = await documentRequest(p, 'wrath', PROJECT);
-    expect(fromTop.template.id).toBe('plain');
+    expect(fromTop.template?.id).toBe('plain');
     expect(fromTop.format.font.family).not.toBe('Journal Serif');
     expect(fromTop.style).toBe('chicago');
     expect(fromTop.document.looks ?? []).toEqual([]);
