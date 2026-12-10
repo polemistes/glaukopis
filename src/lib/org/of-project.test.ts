@@ -172,6 +172,27 @@ describe('the Org form of a project as the program has it', () => {
     expect({ ...back, references: [] }).toEqual({ ...want, references: [] });
   });
 
+  it('the reference styles a project holds are written as Org and read back whole (record 0183)', () => {
+    const first = made();
+    const xml = [
+      '<?xml version="1.0" encoding="utf-8"?>',
+      '<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">',
+      '  <info><title>Mine &amp; Yours</title></info>',
+      '* not a headline',
+      '#+ not a keyword',
+      '  <citation><layout><text variable="title"/></layout></citation>',
+      '</style>',
+    ].join('\n');
+    first.keepStyle({ id: 'mine', title: 'Mine & Yours', xml });
+    const text = writeProject(orgOf(first));
+    expect(text).toContain('#+BEGIN_SRC xml :style mine');
+    const second = new Project(null);
+    intoProject(readProject(text, orgOf(first).references), second);
+    expect(second.styles).toEqual([{ id: 'mine', title: 'Mine & Yours', xml }]);
+    // A project that holds none writes none.
+    expect(writeProject(orgOf(made()))).not.toContain(':style');
+  });
+
   it('a project written as Org, read back and made anew is the same project', () => {
     const first = made();
     const org = orgOf(first);

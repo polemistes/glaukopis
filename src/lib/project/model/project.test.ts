@@ -1194,6 +1194,63 @@ describe('the language of the text', () => {
   });
 });
 
+describe('the reference styles the project holds (record 0183)', () => {
+  const held = (id: string, title = id, xml = `<style><title>${title}</title></style>`) => ({
+    id,
+    title,
+    xml,
+  });
+
+  it('are held, read by id, replaced, let go, and none of it is undone', () => {
+    const { p } = project();
+    expect(p.styles).toEqual([]);
+    expect(p.keepStyle(held('mla'))).toBe(true);
+    expect(p.keepStyle(held('apa', 'APA'))).toBe(true);
+    expect(p.styles.map((s) => s.id)).toEqual(['apa', 'mla']);
+    expect(p.styleCopy('apa')).toEqual(held('apa', 'APA'));
+    expect(p.styleCopy(undefined)).toBeUndefined();
+    // The same again writes nothing; another text takes the place of the copy.
+    const before = p.revision;
+    p.keepStyle(held('apa', 'APA'));
+    expect(p.revision).toBe(before);
+    p.keepStyle(held('apa', 'APA', '<style>changed</style>'));
+    expect(p.styleCopy('apa')?.xml).toBe('<style>changed</style>');
+    expect(p.canUndo).toBe(false);
+    p.dropStyle('mla');
+    p.dropStyle('no such');
+    expect(p.styles.map((s) => s.id)).toEqual(['apa']);
+    expect(p.canUndo).toBe(false);
+  });
+
+  it('never one without an id or a text', () => {
+    const { p } = project();
+    expect(p.keepStyle(held(' '))).toBe(false);
+    expect(p.keepStyle({ id: 'x', title: 'X', xml: '  ' })).toBe(false);
+    expect(p.yStyles.size).toBe(0);
+  });
+
+  it('go to another copy of the project, and what is not a style is passed over', () => {
+    const { a, b, sync } = two();
+    a.keepStyle(held('apa', 'APA'));
+    sync();
+    expect(b.styleCopy('apa')).toEqual(held('apa', 'APA'));
+    b.transact(() => {
+      b.yStyles.set('odd', 'not a style');
+      b.yStyles.set('bare', { xml: '<style/>' });
+    });
+    expect(b.styles.map((s) => s.id)).toEqual(['apa', 'bare']);
+    expect(b.styleCopy('bare')).toEqual({ id: 'bare', title: '', xml: '<style/>' });
+  });
+
+  it('are read with the project from what was saved of it', () => {
+    const { p } = project();
+    p.keepStyle(held('apa', 'APA'));
+    const again = new Project(null);
+    again.load(Y.encodeStateAsUpdate(p.doc), []);
+    expect(again.styleCopy('apa')).toEqual(held('apa', 'APA'));
+  });
+});
+
 describe('the templates the project carries a copy of', () => {
   it('are kept, read, told by name, and let go', () => {
     const { p, root } = project();

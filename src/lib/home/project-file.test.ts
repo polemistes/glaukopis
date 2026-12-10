@@ -134,8 +134,16 @@ function state(): Uint8Array {
   );
   p.putReference(record('r1', 'One, as the file has it'));
   p.putReference(record('r2', 'Two, as the file has it'));
+  p.keepStyle(HELD);
   return Y.encodeStateAsUpdate(p.doc);
 }
+
+/** The reference style the project holds (record 0183), which goes with it into the file and out of it. */
+const HELD = {
+  id: 'harvard-cite-them-right',
+  title: 'Cite Them Right',
+  xml: '<style>held</style>',
+};
 
 describe('names', () => {
   it('a project made of a file is given a name no project has', () => {
@@ -254,6 +262,7 @@ describe('a project file', () => {
     const written = new Project(null);
     written.load(bytes, []);
     expect(written.refs.get('r1')!.title).toBe('One, as the library has it');
+    expect(written.styles).toEqual([HELD]);
   });
 
   it('is made a new project, its citations written anew where the library has its works otherwise', async () => {
@@ -315,6 +324,7 @@ describe('a project file', () => {
     expect(saved.refs.has('r1')).toBe(false);
     expect(saved.tree().sequence).toEqual([PROJECT]);
     expect(saved.name).toBe('Wrath (2)');
+    expect(saved.styles).toEqual([HELD]);
     expect(api.projectDescribe).toHaveBeenCalledWith('new', 'On wrath');
     expect(api.library.reload).toHaveBeenCalled();
     expect(made).toMatchObject({ added: 1, pictures: 1, problems: [] });
