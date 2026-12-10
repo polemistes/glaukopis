@@ -194,9 +194,10 @@
    * An empty text takes no room, so that a name follows the name before it
    * closely: it opens when the cursor goes into it, by a press under the
    * name or by Enter in it, and closes when the cursor leaves it with nothing
-   * written.
+   * written. The text of the element in view is never closed: it has no
+   * name over it, and is all there is to press on an empty sheet (record 0181).
    */
-  const closed = $derived(node.empty && !(writing && active) && !(lent && asking));
+  const closed = $derived(!top && node.empty && !(writing && active) && !(lent && asking));
 
   function intoText() {
     writing = true;

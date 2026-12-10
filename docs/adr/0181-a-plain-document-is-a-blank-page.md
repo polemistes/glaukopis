@@ -34,6 +34,7 @@ Asked, they said that a plain page has no page number; that the name of a docume
 - A document written before prints without the title it had at its head, until an element of the kind *Title page* is put in. Nothing is converted, and nothing written is lost.
 - The row of the name of the element in view had a grip, a fold mark, the number of the outline, the number the heading prints, a kind's chip, the time of a timeline and the button that went up. They are gone with it: the element in view is not dragged within its own text and is never folded there; going up is the path's and Alt+Shift+Up's. Its open comments and those who share the document and are at it are marked beside the first line of its text.
 - A chapter typeset from the top of a book, which has a type of its own and a change of its own in Look, now prints as the book with its change, where it printed in its own type's look.
+- The text of the element in view is never closed when it is empty, as the text of an empty element under it is: with no name over it, it is all there is to press on an empty sheet. It is a line high, takes a press and the cursor, and a press on the empty page below it goes to it. Built first without this, an empty document shown again from the diagram was a blank sheet that took no press (`e2e/editors.mjs` found it).
 
 ## Choices made in building this, which the owner has not been asked about
 

@@ -1,5 +1,7 @@
 // A plain document is a blank page (record 0181). A new document has no name
-// over its text, and the cursor is in its text; typeset, its page is blank:
+// over its text, and the cursor is in its text, also back from the diagram,
+// where its empty text takes a press, a press on the sheet below it, and
+// typing; typeset, its page is blank:
 // no title, no date, no page number. Text written, the page holds that text
 // and nothing else. An element added, from the menu a right-click on the last
 // crumb of the path opens, its name is the first heading, after the text. A
@@ -54,6 +56,49 @@ try {
     `const a = document.activeElement; return { part: a?.closest?.('[data-part]')?.dataset.part ?? null, level0: !!a?.closest?.('.section.level-0') };`,
   );
   check('and the cursor is in its text', focus.part === 'body' && focus.level0, JSON.stringify(focus));
+
+  // --- To the diagram and back by Ctrl+D: the empty text is there, takes the cursor, a press and typing ---
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 8000);
+  await sleep(300);
+  await app.keys(['Control', 'd']);
+  await app.waitFor('.text-view .section.level-0', 8000);
+  await sleep(600);
+  const back = await app.exec(
+    `const a = document.activeElement;
+     const b = document.querySelector('.text-view .section.level-0 .body')?.getBoundingClientRect();
+     return { part: a?.closest?.('[data-part]')?.dataset.part ?? null, level0: !!a?.closest?.('.section.level-0'), height: b ? Math.round(b.height) : 0 };`,
+  );
+  check('back in the text from the diagram, its empty text is there and has the cursor', back.height > 0 && back.part === 'body' && back.level0, JSON.stringify(back));
+  await app.exec(`document.activeElement?.blur?.()`);
+  await sleep(200);
+  await app.click('.text-view .section.level-0 .body');
+  await sleep(300);
+  await app.keys('Pressed. ');
+  await sleep(300);
+  // A press on the empty sheet below it goes to it as well, at its end.
+  await app.exec(`document.activeElement?.blur?.()`);
+  await sleep(200);
+  const sheet = await app.exec(
+    `const r = document.querySelector('.text-view .page').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height * 0.7) };`,
+  );
+  await app.cmd('POST', '/actions', {
+    actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [
+      { type: 'pointerMove', x: sheet.x, y: sheet.y, origin: 'viewport' },
+      { type: 'pointerDown', button: 0 },
+      { type: 'pointerUp', button: 0 },
+    ] }],
+  });
+  await app.cmd('DELETE', '/actions');
+  await sleep(300);
+  await app.keys('Below.');
+  await sleep(400);
+  const typedBack = await app.exec(`return document.querySelector('.text-view .section.level-0 .body')?.textContent.trim() ?? ''`);
+  check('it takes a press, and a press on the empty sheet below it, and typing', typedBack === 'Pressed. Below.', typedBack);
+  // Emptied again, for what follows.
+  await app.keys(['Control', 'a']);
+  await app.press('Backspace');
+  await sleep(300);
 
   // --- Typeset: a blank page ---
   await app.keys(['Control', 't']);

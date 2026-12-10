@@ -298,9 +298,11 @@ of documents, and is renamed there (see *One tree, entered anywhere*). Each
 element under it is a section: its name is the heading, and the depth of the
 heading is how deep the element stands under the one in view. So a new
 document is plain text until you add the first element, whose name is the
-first heading. When the element in view has no text yet, the cursor is in
-its text as it is shown, and what is typed goes there; a press anywhere on
-the page above the first heading puts the cursor in it.
+first heading. Its text is always there, a line high where it is empty.
+When the element in view has no text yet, the cursor is in its text as it
+is shown, also when you come back to it from the diagram, and what is typed
+goes there; a press on it, anywhere on the page above the first heading, or
+on an empty page below it, puts the cursor in it.
 How deep each element stands is shown in the margin beside its heading, on
 the screen only: by its number, as in an outline (1, 1.2, 1.2.3, counting
 only the names printed as headings), by a dot for each level, or by setting
