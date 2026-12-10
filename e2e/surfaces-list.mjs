@@ -201,6 +201,7 @@ try {
   await focusRow(app, await rowOf(app, 'Zoology letters'));
   await app.press('Delete');
   await app.waitForText('dialog[open] h2, dialog[open] h3', 'Delete “Zoology letters”?', 5000);
+  await sleep(400);
   await app.screenshot('surfaces-list-3-asked');
   await app.clickText('dialog[open] footer button', 'Delete surface');
   await until(() => names(app), (n) => !n.includes('Zoology'));
