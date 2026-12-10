@@ -22,7 +22,7 @@ Each stage is committed and checked before the next. The order matters: the surf
 - **What comes from outside is a document**, and nothing else is special about it. The names *snippet* and *stack* go.
 - **The Inbox is a folder**, with folders in it, and the writer chooses which of them receives what comes in.
 - **No tags.** *Not looked at* and the starting texts go.
-- **The tab *Snippets* of the document pane goes**, and *Put in as a quotation* with it.
+- **The tab *Snippets* of the document pane goes**, and with it *Put in as a quotation* and a thing dragged into a text becoming text there.
 - **Where many documents are too much for the synchronization, the synchronization is looked at**: a writer may have many documents outside the Inbox too.
 - **The app for a phone keeps its name for now.**
 - **The window in which a thing is written by itself is *Quick document*, and the cut of a part of the screen *Glaukopis image grab*.** The plugin for Firefox says ***Send selection to Glaukopis*** and ***Capture image to Glaukopis***.
@@ -138,7 +138,7 @@ What was measured, before and after, is said in the record. `e2e/huge-shared.mjs
   - the notes of other programs (`importing.ts`): a document for each note.
   A thing of several parts is one document with an element for each part. A file that is neither text nor picture goes to Files, as today.
 - **A document's name** is the name the thing has; one that has none is named by its first words, as its row showed it.
-- **Into a text.** A document dragged from the list at the left into a text that is being written is put there as text, its paragraphs or its picture, and stays where it was: it has become words, and no element (what a snippet dropped in a text does today, `src/lib/notebook/out.ts`). ***Put in as a quotation* goes**, with *Put into the text* of the tab's menu.
+- **Nothing is dropped into a text as text.** What a snippet dropped in a text did (`src/lib/notebook/out.ts`: its paragraphs or its picture put where it was dropped), *Put into the text* and *Put in as a quotation* go with the tab *Snippets*. A document or an element dragged over a text view is dropped among the elements, as any element is.
 - **In the code** the inbox is already what waits to be taken in (the core's `notebook/inbox.rs`, the map `inbox` of the home). The folder of the list is another thing and gets a name of its own there.
 - **The settings**: the section of Snippets is *Inbox*, with what a name begins with and the setting up of Firefox.
 - **The plugin for Firefox** (`extension/firefox/_locales/`) says Glaukopis where it said Snippets, by two entries the owner worded and the others after them: *Send page to Glaukopis*, ***Send selection to Glaukopis***, *Send image to Glaukopis*, ***Capture image to Glaukopis*** (a part of the page marked and taken as a picture), *Capture the same part again*; its button *Send to Glaukopis*, its sign *Sent to Glaukopis*. Its name at Mozilla, *Glaukopis Snippets*, is left. A new version of it is signed by the owner (`packaging/firefox/README.md`).
@@ -158,7 +158,7 @@ What was measured, before and after, is said in the record. `e2e/huge-shared.mjs
 
 **Older versions are stopped.** The form of the home rises, so that a computer with an earlier version makes no more rounds and says that an update is needed (the rule there is, `State::Outdated`): otherwise it would go on taking what a phone collected into a Snippets that no other computer reads.
 
-**Taken out**: the tab *Snippets* of the document pane (`SnippetsPanel.svelte`, `SnippetCard`), whose place the list at the left has; the page of Snippets and what it alone uses (`NotebookView.svelte`, `SnippetList`, `SnippetEditor`, `SnippetImage`, `SnippetFacts`, the filter and the tags, the starting texts, `StackView` and `StackAs`, `PictureBeside`, `right.svelte.ts`, `page*.ts`, `tree/`), its rows in the list (`src/lib/home/SnippetsRows.svelte`, `SnippetsThingRow.svelte`, `snippets-rows.ts`), the route `notebook`, the drags of snippets (`dragged.ts`, `between.ts` beyond what stage 1 left), the words *snippet* and *stack* wherever the interface of a computer says them. A picture of a document in the Inbox is edited as a picture of any document is, in a side. The notebook's own model (`src/lib/notebook/model/`) stays only as far as the conversion reads it.
+**Taken out**: the tab *Snippets* of the document pane (`SnippetsPanel.svelte`, `SnippetCard`), whose place the list at the left has, and the ways into a text (`out.ts`); the page of Snippets and what it alone uses (`NotebookView.svelte`, `SnippetList`, `SnippetEditor`, `SnippetImage`, `SnippetFacts`, the filter and the tags, the starting texts, `StackView` and `StackAs`, `PictureBeside`, `right.svelte.ts`, `page*.ts`, `tree/`), its rows in the list (`src/lib/home/SnippetsRows.svelte`, `SnippetsThingRow.svelte`, `snippets-rows.ts`), the route `notebook`, the drags of snippets (`dragged.ts`, `between.ts` beyond what stage 1 left), the words *snippet* and *stack* wherever the interface of a computer says them. A picture of a document in the Inbox is edited as a picture of any document is, in a side. The notebook's own model (`src/lib/notebook/model/`) stays only as far as the conversion reads it.
 
 ## Stage 6: the surface of an element, and the rest
 
@@ -183,7 +183,6 @@ The owner can say otherwise of each before it is built.
 5. **A card is collapsed until it is expanded, and one card scrolls**, the one that lies on the surface. The owner said cards that expand vertically, with the cards of what is under them inside; that a thing arrives collapsed, and that a card inside another does not scroll by itself, is the assistant's reading.
 6. **The plugin's other entries are worded after the two the owner gave**, and its name at Mozilla is left as the app's is.
 7. **A whole document moved into another goes to the trash**, so that the move can be taken back after the warning too.
-8. **A document dragged into a text is text there**, the document staying where it is. It is what the tab did, which the assistant said it would keep when it asked whether the tab should go; the owner answered that the tab goes, and then took *Put in as a quotation* away and left this.
 
 ## Checking
 

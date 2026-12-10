@@ -3470,3 +3470,7 @@ text becoming text there, and *Put in as a quotation*:
 > No put in as quotation.
 
 - ***Put in as a quotation* goes.**
+
+> Remove the document drag as well.
+
+- **A document dragged into a text does not become text there.**
