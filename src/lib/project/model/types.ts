@@ -221,6 +221,13 @@ export interface NodeRecord {
   first: string | null;
   /** The width and the most height of its card on a surface, in pixels; none for the usual. */
   card: { width: number | null; height: number | null };
+  /**
+   * Whether its card is expanded on a surface of cards (`surfaces/cards.ts`),
+   * and the size it has expanded where the writer gave it one: kept with the
+   * element as `card` is, so that a surface looks the same on the writer's
+   * other computers.
+   */
+  expanded: { on: boolean; width: number | null; height: number | null };
 }
 
 /**

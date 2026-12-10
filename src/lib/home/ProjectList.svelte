@@ -57,6 +57,7 @@
   import type { ProjectActions } from './project-actions.svelte';
   import ProjectBadge from './ProjectBadge.svelte';
   import SurfacesRows from './SurfacesRows.svelte';
+  import { broughtBy, takeOntoRow } from '$lib/surfaces/taking';
   import { homeUndo } from './undo.svelte';
 
   interface Props {
@@ -776,7 +777,16 @@
 
   {#if surfaces && !choose && !finding}
     <!-- The surfaces, first in the list: their row, and under it the surfaces by name. -->
-    <SurfacesRows bind:this={surfacesRows} {selected} {tabOf} {left} {step} onselect={selectRow} />
+    <SurfacesRows
+      bind:this={surfacesRows}
+      {selected}
+      {tabOf}
+      {left}
+      {step}
+      onselect={selectRow}
+      takes={(payload) => !!broughtBy(payload)}
+      ondrop={(event, surface) => void takeOntoRow(surface, event.payload)}
+    />
   {/if}
 
   {#if finding}

@@ -243,6 +243,12 @@ function cardOf(value: unknown): NodeRecord['card'] {
   return { width: size(v.width), height: size(v.height) };
 }
 
+/** Whether a card is expanded and the size it then has, as the document holds it. */
+function expandedOf(value: unknown): NodeRecord['expanded'] {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  return { on: v.on === true, ...cardOf(v) };
+}
+
 /** What changes a project, in `changing/`: its methods, which it takes in below. */
 export interface Project
   extends
@@ -1137,6 +1143,7 @@ export class Project {
       seen: n.get('seen') !== false,
       first: typeof n.get('first') === 'string' ? (n.get('first') as string) : null,
       card: cardOf(n.get('card')),
+      expanded: expandedOf(n.get('expanded')),
       about: aboutOf(here?.about ? { ...here.about, ...recordIn(n.get('about')) } : n.get('about')),
     };
     // The text as it was read is kept with the record, which is made anew

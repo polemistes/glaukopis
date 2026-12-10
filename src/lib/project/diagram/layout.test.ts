@@ -95,6 +95,7 @@ function make(spec: Record<string, Partial<NodeRecord> & { parent: string | null
       seen: true,
       first: null,
       card: { width: null, height: null },
+      expanded: { on: false, width: null, height: null },
       ...s,
     });
     sizes.set(id, { w: 100, h: 40 });

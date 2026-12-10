@@ -12,6 +12,13 @@ vi.mock(
   // @ts-expect-error: the same.
   () => import('../../../node_modules/svelte/src/reactivity/index-client.js'),
 );
+// The page of a surface follows its size: jsdom has nothing that tells it.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 // The surfaces are kept on a disk in memory, in the place of the core.
 vi.mock('$lib/api/surfaces', async () => {
   const { calls, theDisk } = await import('./fixtures');
@@ -79,20 +86,22 @@ async function setUp(id: string, drawn = settle) {
     mounted = false;
     target.remove();
   };
-  const name = () => target.querySelector('[data-surface-name]')?.textContent ?? null;
-  const count = () => target.querySelector('[data-surface-count]')?.textContent ?? null;
-  return { target, state, name, count };
+  // As the page of a surface says them: its name, and whether nothing lies on it.
+  const name = () =>
+    target.querySelector('[data-surface-cards]')?.getAttribute('aria-label') ?? null;
+  const empty = () => !!target.querySelector('[data-surface-empty]');
+  return { target, state, name, empty };
 }
 
 describe('what the route of a surface shows', () => {
   it('opens the surface named and gives it to its page, which follows what is laid on it', async () => {
     disk.put('a', 'Letters to sort');
-    const { name, count } = await setUp('a');
+    const { name, empty } = await setUp('a');
     expect(name()).toBe('Letters to sort');
-    expect(count()).toBe('0');
+    expect(empty()).toBe(true);
     openedSurface('a')!.addChild(PROJECT, { title: 'A letter' });
     flushSync();
-    expect(count()).toBe('1');
+    expect(empty()).toBe(false);
   });
 
   it('shows another where another is named, and lets the first go', async () => {
