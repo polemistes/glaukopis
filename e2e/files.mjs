@@ -444,14 +444,15 @@ try {
     return /Lord 1960/.test(r?.reference ?? '') ? r : null;
   }, 5000).catch(() => null);
   check('an image is given to a reference as any file is', !!given, given?.reference);
-  // Its line says the reference as the usual style writes it in a bibliography, once written (record 0168).
+  // Its line says the reference as the usual style writes it in a bibliography, once written (record 0168):
+  // the plain document's style, Harvard (Cite Them Right), which writes titles in sentence case.
   const writtenRow = await until('the reference to be written in the style', async () => {
     const r = (await rows()).find((x) => x.hash === plate.hash);
     return r?.written ? r : null;
   }, 15000).catch(() => null);
   check(
     'a file of a reference shows it as the style writes it in a bibliography',
-    /Lord/.test(writtenRow?.written ?? '') && /1960/.test(writtenRow?.written ?? '') && /The Singer of Tales/.test(writtenRow?.written ?? '') && /Harvard University Press/.test(writtenRow?.written ?? ''),
+    /^Lord, A\.B\. \(1960\) The singer of tales\./.test(writtenRow?.written ?? '') && /Harvard University Press/.test(writtenRow?.written ?? ''),
     writtenRow?.written,
   );
   check(
@@ -460,7 +461,7 @@ try {
   );
   check(
     'and the whole of it under the pointer',
-    /The Singer of Tales/.test((await app.exec(`return document.querySelector('[data-file-list] [data-hash="' + arguments[0] + '"] [data-cell="reference"]').getAttribute('title')`, plate.hash)) ?? ''),
+    /The singer of tales/.test((await app.exec(`return document.querySelector('[data-file-list] [data-hash="' + arguments[0] + '"] [data-cell="reference"]').getAttribute('title')`, plate.hash)) ?? ''),
   );
   check('and the file’s own name in its own column', given?.name === 'plate.png' && given?.nameShown === true, JSON.stringify(given));
   // The pane names it by its own name, large, at its head; the reference stands under References (record 0161).

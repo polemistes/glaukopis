@@ -71,15 +71,16 @@ try {
   await app.click(await app.findByText('.list .item', 'The Best of the Achaeans'));
   await sleep(300);
   await app.keys(['Control', 'c']);
-  let held = await copied(/^Nagy, Gregory\./);
+  // The usual style is the plain document's: Harvard (Cite Them Right).
+  let held = await copied(/^Nagy, G\./);
   check(
     'Ctrl+C in the list copies the reference as the usual style writes it in a bibliography',
-    /^Nagy, Gregory\. The Best of the Achaeans.*1979\.$/.test(held.text) && !held.text.includes('\n'),
+    /^Nagy, G\. \(1979\) The best of the Achaeans.*Press\.$/.test(held.text) && !held.text.includes('\n'),
     short(held.text),
   );
   check(
     'and as HTML, with the title in italics',
-    /<(em|i)\b[^>]*>The Best of the/.test(held.html) && !/<script|data-cites|csl-entry/.test(held.html),
+    /<(em|i)\b[^>]*>The best of the/.test(held.html) && !/<script|data-cites|csl-entry/.test(held.html),
     short(held.html),
   );
   await app.waitForText('.toast', 'Copied', 4000);
@@ -102,14 +103,14 @@ try {
     items.join(' | '),
   );
   await choose('Copy');
-  held = await copied(/Lord, Albert B\./);
+  held = await copied(/Lord, A\.B\./);
   const lines = held.text.split('\n');
   check(
     'Copy in the menu copies every reference selected, a line each, in the order of the style',
     lines.length === count &&
       lines.every((l) => l.trim().length > 20) &&
-      lines.some((l) => l.startsWith('Nagy, Gregory.')) &&
-      lines.some((l) => l.startsWith('West, M. L.')) &&
+      lines.some((l) => l.startsWith('Nagy, G. (1979)')) &&
+      lines.some((l) => l.startsWith('West, M.L.')) &&
       JSON.stringify(lines) === JSON.stringify([...lines].sort((a, b) => a.localeCompare(b, 'en'))),
     `${lines.length} of ${count}: ${short(held.text)}`,
   );
@@ -148,14 +149,34 @@ try {
   const cited = () => app.exec(`return Array.from(document.querySelectorAll('${body} .citation')).map((c) => c.textContent.trim())`);
   check('the text holds the citation, in its neutral form', JSON.stringify(await cited()) === '["(Nagy 1979, 45)"]', (await cited()).join(' | '));
 
-  // Opened, it has a button that copies it: in the style of a new document, a note.
+  // Opened, it has a button that copies it: in the style of a new document, Harvard's.
   await app.click(`${body} .citation`);
   await app.waitFor('.editor [data-citation-copy]', 3000);
   await app.screenshot('copying-3-citation-opened');
   await app.click('.editor [data-citation-copy]');
+  held = await copied(/^\(Nagy, 1979, p\. 45\)$/);
+  check(
+    'Copy the citation copies it as the style of its document writes it: in Harvard’s way, with its page',
+    held.text === '(Nagy, 1979, p. 45)' && /data-citation=/.test(held.html),
+    `${short(held.text)} / ${short(held.html)}`,
+  );
+  await app.press('Escape');
+  await app.waitGone('.editor');
+
+  // The document is given another style, one of notes: the citation is copied in that.
+  await app.openLook();
+  const offered = await app.lookChoose('Reference style', 'chicago-notes-bibliography');
+  await sleep(600);
+  check(
+    'the document is given the style of Chicago’s notes',
+    offered && (await app.lookChosen('Reference style')) === 'chicago-notes-bibliography',
+  );
+  await app.click(`${body} .citation`);
+  await app.waitFor('.editor [data-citation-copy]', 3000);
+  await app.click('.editor [data-citation-copy]');
   held = await copied(/^Gregory Nagy,/);
   check(
-    'Copy the citation copies it as the style of its document writes it: a note, whole, with its page',
+    'in a document of another style, the citation is copied in that style: a note, whole, with its page',
     /^Gregory Nagy, The Best of the Achaeans.*1979\), 45\.$/.test(held.text),
     short(held.text),
   );
@@ -163,23 +184,6 @@ try {
     'its HTML has the italics, and says which citation it is',
     /<(em|i)\b[^>]*>The Best of the/.test(held.html) && /data-citation=/.test(held.html),
     short(held.html),
-  );
-  await app.press('Escape');
-  await app.waitGone('.editor');
-
-  // The document is given another style: the citation is copied in that.
-  await app.openLook();
-  const offered = await app.lookChoose('Reference style', 'apa');
-  await sleep(600);
-  check('the document is given the style of the APA', offered && (await app.lookChosen('Reference style')) === 'apa');
-  await app.click(`${body} .citation`);
-  await app.waitFor('.editor [data-citation-copy]', 3000);
-  await app.click('.editor [data-citation-copy]');
-  held = await copied(/^\(Nagy, 1979, p\. 45\)$/);
-  check(
-    'in a document of another style, the citation is copied in that style',
-    held.text === '(Nagy, 1979, p. 45)',
-    short(held.text),
   );
   await app.press('Escape');
   await app.waitGone('.editor');
@@ -199,10 +203,10 @@ try {
   // Something else on the clipboard first, so that what comes is this copy's.
   await app.execAsync(`await navigator.clipboard.writeText('something else')`);
   await app.keys(['Control', 'c']);
-  held = await copied(/^\(Nagy, 1979, p\. 45\)$/);
+  held = await copied(/^Gregory Nagy,/);
   check(
     'Ctrl+C on a citation selected alone copies it as the style of its document writes it',
-    selected && held.text === '(Nagy, 1979, p. 45)' && /data-citation=/.test(held.html),
+    selected && /^Gregory Nagy, The Best of the Achaeans.*1979\), 45\.$/.test(held.text) && /data-citation=/.test(held.html),
     `${selected} ${short(held.text)} / ${short(held.html)}`,
   );
 
@@ -237,10 +241,10 @@ try {
   await app.waitFor('.panel [role="option"]', 5000);
   await app.rightClick(await app.findByText('.panel [role="option"]', 'The Best of the Achaeans'));
   await choose('Copy');
-  held = await copied(/^Nagy, Gregory\./);
+  held = await copied(/^Nagy, G\./);
   check(
     'a reference copied in the pane of a document is written in the usual style, not the document’s',
-    /^Nagy, Gregory\. The Best of the Achaeans.*1979\.$/.test(held.text),
+    /^Nagy, G\. \(1979\) The best of the Achaeans.*Press\.$/.test(held.text),
     short(held.text),
   );
   await app.screenshot('copying-5-document-pane');
