@@ -5,10 +5,10 @@ a thesis, a novel, a play, a report, a letter. The work is done in one place:
 working out what you think, collecting what you have read, writing, and
 producing the finished text in the form it is to be published in.
 
-It has two places, reached from the row at the top of the window: the **projects**,
+It has two places, reached from the row at the top of the window: the **documents**,
 one for each piece of writing, with **Snippets** over them, where anything
-that turns up is collected before it has a place in any project; and the
-**library**, which is the same for all projects and holds your references
+that turns up is collected before it has a place in any document; and the
+**library**, which is the same for all documents and holds your references
 and your files.
 
 Every window that opens over the others, such as the settings or the window
@@ -17,15 +17,16 @@ it; a double-click on the title puts it back in the middle.
 
 ## The idea
 
-You do not write a document in Glaukopis. You make a **map** of your ideas,
-and write into it, and the map *is* the document.
+You do not write a document in Glaukopis from the top of a page down. You
+make a **map** of your ideas, and write into it, and the map *is* the
+document.
 
-Every idea is an **element** of the project. An element has a name and may
+Every idea is an **element** of the document. An element has a name and may
 have text. Elements stand under one another: that is the order of the
-argument. They may also be *associated* across the project, where one idea
-bears on another without belonging under it. A project is one tree, and at
-its top stands the project itself, an element like the others: its name is
-the project's name, and its text is what comes before everything else.
+argument. They may also be *associated* across the document, where one idea
+bears on another without belonging under it. A document is one tree, and at
+its top stands the document itself, an element like the others: its name is
+the document's name, and its text is what comes before everything else.
 
 Any element can be looked at in three ways, with all that is under it, and
 it is the same element in all of them:
@@ -40,118 +41,118 @@ So there is no moment at which the outline is put away and the writing
 begins. An element with a name and nothing else is a thought to come back to;
 one with three paragraphs and citations is a section that is nearly done.
 Both are in the same tree. A thought that has no place yet is a tree of its
-own under the project, until it is moved to where it belongs; and any
-element, a chapter or the whole book, can be entered, to be seen alone and
-printed as a document of its own (see *One tree, entered anywhere*).
+own under the top of the document, until it is moved to where it belongs;
+and any element, a chapter or the whole book, can be entered, to be seen
+alone and typeset on its own (see *One tree, entered anywhere*).
 
-## A first project
+## A first document
 
-1. Choose **Begin a project** and give it the working title of the book or
-   article. It opens on its diagram, a map with one element, the project
+1. Choose **Begin a document** and give it the working title of the book or
+   article. It opens on its diagram, a map with one element, the document
    itself. Press **Ctrl+D** for its text, a sheet with one heading, named
-   after the project, and write under the heading. To have new projects
+   after the document, and write under the heading. To have new documents
    open on their text, choose **Text** for **Default view for new
-   projects** under *Settings* › *New documents*.
+   documents** under *Settings* › *New documents*.
 2. In the diagram, press **Alt+Shift+Enter**. A new element appears under
-   the project: type its name and press **Enter**.
+   the document's top: type its name and press **Enter**.
 3. Press **Alt+Enter** for one beside it, **Alt+Shift+Enter** for one under
    it.
 4. Double-click an element, or press **Enter**, to write its text.
 
 Everything is saved as you work. There is nothing to press.
 
-**The list of projects** stands at the left: **Snippets** at the top (see
-*Snippets*), then the folders and the projects in them. The chevron before a project unfolds its tree under it, and the
+**The list of documents** stands at the left: **Snippets** at the top (see
+*Snippets*), then the folders and the documents in them. The chevron before a document unfolds its tree under it, and the
 chevron before an element what is under that; nothing unfolds by itself,
-not when a project is opened either, and what you unfold stays so until you
+not when a document is opened either, and what you unfold stays so until you
 fold it. The element in view is marked where it is in sight. A click on a
-project opens it, and a click on an element enters it (see *One tree,
+document opens it, and a click on an element enters it (see *One tree,
 entered anywhere*).
 **Ctrl+Shift+L**, or the button after the house and the library at the left
 of the row at the top of the window, hides it and shows it again; its edge can be dragged to make it
 wider. It stays as you leave it.
 
-### Many projects
+### Many documents
 
-The list is where projects are kept, opened and closed. At its head, the
-**+** has **New project…**, **New folder**, **Join a shared project…**, **A
-project from a document…**, **Import a project file…** and **Import an Org
-file…**; the **⋯** beside it has the deleted projects, with their number,
-and **A project of all the projects…**. Under the head, a field searches
-what is written in the projects, or, chosen in the menu of its glass, finds a
-project by its name (see *Searching through everything*); beside it are
+The list is where documents are kept, opened and closed. At its head, the
+**+** has **New document…**, **New folder**, **Join a shared document…**, **A
+document from a file…**, **Import a document file…** and **Import an Org
+file…**; the **⋯** beside it has the deleted documents, with their number,
+and **A document of all the documents…**. Under the head, a field searches
+what is written in the documents, or, chosen in the menu of its glass, finds a
+document by its name (see *Searching through everything*); beside it are
 **Sort** and the button that makes a folder.
 
 A folder is opened and closed with a click. The folders are closed when Glaukopis starts; tick
-**Unfolded at start** in a folder's menu to have that one open. Make one inside another from that folder's menu; drag a project onto
+**Unfolded at start** in a folder's menu to have that one open. Make one inside another from that folder's menu; drag a document onto
 a folder, or choose **Move to folder** in its menu, and **Out of folders**
 to take it out again. Deleting a folder keeps what is in it, which moves up
 to where the folder was. The folders are kept on this computer alone, not in
-the projects: a project you share is in your folders, not in the others'.
-In each folder its folders stand first, by name, and then its projects, by
+the documents: a document you share is in your folders, not in the others'.
+In each folder its folders stand first, by name, and then its documents, by
 name unless **Sort** says otherwise: **By name** or **By date changed**, and
 then which way, **A to Z** or **Z to A**, **Newest first** or **Oldest
-first**. A project is dragged into a folder, whatever the order; it is not
+first**. A document is dragged into a folder, whatever the order; it is not
 put in a place of its own among the others. The order is kept on this
 computer.
 
-**Favourites** are the projects you work in most, kept at the top of the
-list. **Add to favourites** in a project's menu puts it there, under the
+**Favourites** are the documents you work in most, kept at the top of the
+list. **Add to favourites** in a document's menu puts it there, under the
 heading **Favourites**, after those already there; **Remove from
 favourites** takes it off. The favourites stand in the order you added
 them, before the folders, and the heading folds and unfolds as a folder
 does: folded when Glaukopis starts, unless **Unfolded at start** is ticked
-in its menu. A favourite opens with a click and has the project's menu; the
-project's tree stands under its own row further down, not here. With words
+in its menu. A favourite opens with a click and has the document's menu; the
+document's tree stands under its own row further down, not here. With words
 in the field, the favourites that match are shown too. Like the folders, the
-favourites are kept on this computer alone, and a project deleted is no
+favourites are kept on this computer alone, and a document deleted is no
 longer one, nor when it is brought back.
 
-A project and a folder have one menu each. A project's begins with
-**Open**; **Open beside**, while another project is open, which shows it in
-the second side (see *Another project beside*); **Close**, for a project
+A document and a folder have one menu each. A document's begins with
+**Open**; **Open beside**, while another document is open, which shows it in
+the second side (see *Another document beside*); **Close**, for a document
 that is shown, which closes its side; and **Fold** or **Unfold**, which
-shows its tree under it, read from the disk for a project that is not open.
+shows its tree under it, read from the disk for a document that is not open.
 Then come renaming, copying, its earlier versions and exporting it as a file;
-moving it among the folders; and deleting it. A project that is open is
+moving it among the folders; and deleting it. A document that is open is
 renamed and deleted from here too: the name goes into its own element, as its
 views show at once, and its sides close before it goes to the trash. A folder's menu has **Fold** and **Unfolded at start**, then what is
 made in it, renaming, moving and deleting. The menu of an element under a
-project that is not open has **Enter**, which opens the project there, and
+document that is not open has **Enter**, which opens the document there, and
 **Enter beside**.
 
 The list has the keys of the tree, as the diagram and the text have them:
 the arrows go from row to row, **Left** to the row it stands under and
 **Right** to the first under it; **Tab** folds and **Shift+Tab** folds all;
-**Alt+Enter** makes a project and **Alt+Shift+Enter** a folder, in the
-folder selected or beside the project selected; **Alt** and the arrows move
-a project into the folder before it or out, and an element of an open
-project as in its map; **Enter** and **Alt+Shift+Down** do what a click
+**Alt+Enter** makes a document and **Alt+Shift+Enter** a folder, in the
+folder selected or beside the document selected; **Alt** and the arrows move
+a document into the folder before it or out, and an element of an open
+document as in its map; **Enter** and **Alt+Shift+Down** do what a click
 does; **F2** renames, a letter begins a new name, **Delete** deletes, and
 **Shift+F10** opens the menu.
 
-Every change to folders and projects says itself in a message at the foot
-of the window with **Undo**: a name, a move, a new folder or project, a
-deletion. A project deleted is brought back from the trash, and a folder
+Every change to folders and documents says itself in a message at the foot
+of the window with **Undo**: a name, a move, a new folder or document, a
+deletion. A document deleted is brought back from the trash, and a folder
 deleted is made again with what was in it. In the list, **Ctrl+Z** and
 **Ctrl+Shift+Z** undo and redo them, one after another, as long as
-Glaukopis runs; in a project they undo what was written.
+Glaukopis runs; in a document they undo what was written.
 
 ### More than one window
 
-**New window**, in the **⋯** at the head of the list of projects, or
+**New window**, in the **⋯** at the head of the list of documents, or
 **Ctrl+Shift+N**, opens another window with the start screen, a little down
 and to the right of the one you are in. **Open in a new window**, in a
-project's menu, opens the project there. Every window shows the same
-projects and the same library. A project may be open in two windows at once,
-and it is one project: what you write in one is in the other at once. Undo
-in a window undoes what was written in that window. The list of projects
+document's menu, opens the document there. Every window shows the same
+documents and the same library. A document may be open in two windows at once,
+and it is one document: what you write in one is in the other at once. Undo
+in a window undoes what was written in that window. The list of documents
 is each window's own, shown or hidden and as wide as you made it there,
 since what room there is differs from window to window; a new window begins
 with the list as the window it came from has it. Closing a window closes
 it alone, saving what it holds; closing the last ends Glaukopis, and the
 next start opens one window, where the last window closed was and with its
-list of projects as that window had it. Starting
+list of documents as that window had it. Starting
 Glaukopis again while it runs opens a new window of the one that runs, and
 brings it to the front.
 
@@ -162,37 +163,37 @@ made.
 
 ### The start screen
 
-While no project is open, the start screen stands beside the list: the owl,
-**New project**, your favourites, in the order you added them, and then the
-projects you opened last, the newest first, a favourite not repeated among
+While no document is open, the start screen stands beside the list: the owl,
+**New document**, your favourites, in the order you added them, and then the
+documents you opened last, the newest first, a favourite not repeated among
 them; each with its folder and when it was changed. A click opens one, and
-the right button gives the project's menu. With no project
-at all, it welcomes you, with **Begin a project** and the other ways to
-begin. A document dropped on it becomes a project of its own.
+the right button gives the document's menu. With no document
+at all, it welcomes you, with **Begin a document** and the other ways to
+begin. A file dropped on it becomes a document of its own.
 
-The house at the top left and **Ctrl+1** go back to the project you were in, at
-the element and in the view you left; from there, closing the project comes
+The house at the top left and **Ctrl+1** go back to the document you were in, at
+the element and in the view you left; from there, closing the document comes
 to the start screen.
 
-**Glaukopis opens as you left it**: in the project you were in, with the
+**Glaukopis opens as you left it**: in the document you were in, with the
 same sides, each at the element and in the view it showed, the text at the
 heading that stood at its top and the diagram where it was looked at, the
 side you were in, and the sides switched if they were; or in the library or
 its files, if that is where you were. The window has
-the size and the place it had, where your screen allows. A project that has
+the size and the place it had, where your screen allows. A document that has
 been deleted since gives the start screen. So does a start after one that
 never got to where you were, as when Glaukopis had to be ended while a
-project was opening: the project is in the list, to be opened when you
+document was opening: the document is in the list, to be opened when you
 choose.
 
-**A project of all the projects…**, in the **⋯** at the head of the list,
-makes a new project of the projects themselves: the folders as elements,
-nested as the folders are, and under each the projects in it, with their
-descriptions as text. With **everything in them**, each project has its
+**A document of all the documents…**, in the **⋯** at the head of the list,
+makes a new document of the documents themselves: the folders as elements,
+nested as the folders are, and under each the documents in it, with their
+descriptions as text. With **everything in them**, each document has its
 whole tree of elements under it, names and texts, so that all your work can
 be seen and searched as one map. The citations keep their references; a
-cross-reference points at nothing in the new project, and comments stay
-behind. The new project opens in the view new projects open in.
+cross-reference points at nothing in the new document, and comments stay
+behind. The new document opens in the view new documents open in.
 
 ## The diagram
 
@@ -213,7 +214,7 @@ behind. The new project opens in the view new projects open in.
 | Move it up or down among those beside it | **Alt+Up**, **Alt+Down** |
 | Move it sideways, as the arrow points: deeper on the right of the map, less deep on the left | **Alt+Right**, **Alt+Left** |
 | Copy elements, with all under them; paste them under the element selected, or, where none is, under the element in view, where the pointer is | **Ctrl+C**, **Ctrl+V**; or the menu |
-| Cut elements, to move them where they are pasted: elsewhere in the project, or in another project | **Ctrl+X**, then **Ctrl+V**; or the menu |
+| Cut elements, to move them where they are pasted: elsewhere in the document, or in another document | **Ctrl+X**, then **Ctrl+V**; or the menu |
 | Go from element to element | The arrows |
 | Select several | **Ctrl**-click or **Shift**-click, or drag a frame around them |
 | Delete | **Delete** |
@@ -230,8 +231,8 @@ line: an element with little under it stands close beside one with much,
 whose children fan out past it, and an element stands midway between its
 first child and its last. From the second level down the boxes are smaller.
 Where the element in view has one thing under it with things of its own,
-that stands under it, and the map spreads from there: a project that is one
-book is laid out about the book, with the project's name over it.
+that stands under it, and the map spreads from there: a document that holds
+one book is laid out about the book, with the document's name over it.
 
 The map reads in the order of the document: down the right side of the
 element the map spreads from, then down the left, and each branch from the
@@ -244,7 +245,7 @@ over the first or under the last: a line shows across them where it will go,
 and it flows there with the rest. Where the look prints no numbers on the
 headings, **Of every element** in the settings numbers every box of the map
 from the element in view, so that the order is read off it (see *The text*).
-A project opens with the project itself in view, and its whole tree about
+A document opens with the document itself in view, and its whole tree about
 it. With nothing selected,
 **Alt+Enter** adds an element under the element in view, and **Enter** selects it.
 In the name of a new element, **Enter** keeps the name, and **Alt+Enter**
@@ -284,7 +285,7 @@ diagram as an image…**, in the menu of the background, write the map as it
 stands: folded as it is folded, in the colours of your theme, named after
 the element in view. What belongs to working on the map is left out: what
 is selected, the buttons, the others who are there, the comments and the
-sign of the document. The SVG keeps the names as text, to be found and
+sign of where the typesetting starts. The SVG keeps the names as text, to be found and
 copied, and carries its fonts with it. The image is a PNG at twice the size
 of the map on the screen.
 
@@ -293,8 +294,8 @@ of the map on the screen.
 **Ctrl+D** turns between the diagram and the text. In the text, the element
 in view is the title, and each element under it is a section: its name is
 the heading, and the depth of the heading is how deep the element stands
-under the one in view. Of a project entered at its top, as a new one is, the
-project's name is the title, and its text comes before the first section.
+under the one in view. Of a document entered at its top, as a new one is, the
+document's name is the title, and its text comes before the first section.
 When the element in view has no text yet, the cursor is in its text as it
 is shown, and what is typed goes there; an empty text is a line high, and a
 press on it, or beside it, puts the cursor in it.
@@ -320,7 +321,7 @@ and redo; **Find**; spelling, and the marks of whitespace; **Insert**;
 **Typesetting**, which opens the pane of the pages (see *Typesetting*);
 **Document**, which opens the pane of what goes with it (see *The document
 pane*); and **More**, the three dots, which holds **Print…** and **Export…**,
-to print the document and make a file of it, as the typesetting pane does
+to print what is typeset and make a file of it, as the typesetting pane does
 too. The **×** that closes the side stands in the row above.
 
 The bar is always one line. Where the side is too narrow for all of it, what
@@ -354,7 +355,8 @@ is under **More** (see *Glaukopis snippets, on a phone*).
 - **The highlighter**, beside Marks, puts a colour behind the words
   selected: **None**, seven colours of marker pens, and **Another…** for
   any colour. **Ctrl+Alt+H** highlights in the colour you chose last, and
-  takes a highlight away. A highlight goes into every document.
+  takes a highlight away. A highlight is printed, and goes into every kind of
+  file.
 - **Insert** puts in what is not typed: a **Citation**, a **Note**, a
   **Comment**, an **Image**, a **Table**, a table from a file, a
   **Formula** in the line, an **Equation** on a line of its own, a
@@ -515,11 +517,11 @@ The name of a folded element can be changed as any other. **Enter** in the
 name opens the element, and the cursor goes into its text; the arrows up
 and down go past a text that is folded away.
 
-What is folded away is remembered with the project on this computer, and is
-as you left it when you open the project again. It is about what you see,
-and not about the document: nothing is folded for those you share the
-project with, the diagram is not changed by it, and the typesetting and the
-documents that are made hold the whole text. The words counted under the
+What is folded away is remembered with the document on this computer, and is
+as you left it when you open the document again. It is about what you see,
+and not about what is printed: nothing is folded for those you share the
+document with, the diagram is not changed by it, and the typesetting and the
+files that are made hold the whole text. The words counted under the
 text are those of the whole text as well.
 
 When something takes you to an element that is folded away, as a cross-reference,
@@ -532,7 +534,7 @@ A note is written in a small panel that opens where the note stands. In the
 text it is shown where it stands, as its number and then what it says, so
 that it is read without being opened; pressing it opens it. The number is
 the one the note has in the document: the notes are numbered through all
-its elements. An element that is left out of the document numbers its own.
+its elements. An element that is not printed numbers its own.
 
 Whether notes stand at the foot of the page or at the end of the text is
 said by the look of the document. Some books keep two kinds of notes apart: the
@@ -547,7 +549,7 @@ An *image* is a file: a photograph, a drawing. A *figure* is an image as
 it stands in a text, with what is said of it there, its caption, and its
 number in the document. The same image can be a figure in many texts.
 
-Put a figure in with **Insert** › **Image**, from the images of the project or of the library, or a new one from a file;
+Put a figure in with **Insert** › **Image**, from the images of the document or of the library, or a new one from a file;
 by dropping a file on the text where it is to stand; by pasting an image
 that was copied; or by dragging an image from the images in the document
 pane (see *Images* below). An image dropped
@@ -566,7 +568,7 @@ Pressing the image opens the rest that can be said of it:
   figure at a side, whether **the text flows around it**. See *Where things
   stand* below.
 - **What it shows**, in words, for those who cannot see it. This goes into
-  the documents that can hold it.
+  the kinds of file that can hold it.
 - Its **number**: as the document says, numbered, or not numbered. The
   figures are numbered through the document: the number shown where you
   write is the one the figure has there.
@@ -591,7 +593,7 @@ gathered at the end of the document, as many journals ask of a manuscript;
 a line in the text then says where each belongs.
 
 PNG, JPEG and SVG are kept as they are. GIF, WebP, TIFF and BMP are made
-into PNG when they are put in, since not every kind of document can hold
+into PNG when they are put in, since not every kind of file can hold
 them. One image may hold 50 MB.
 
 ### Tables
@@ -681,7 +683,7 @@ shorter lines of lyric, and Shift+Tab takes it back; over several lines
 selected, each of them. In any other kind of paragraph Tab sets the whole
 paragraph in. The step is the look's **Indentation step**, 0.6 cm unless
 it says otherwise (see *Look*, **Paragraphs**), and the steps stand where
-you write and in every document: in the PDF, in LaTeX, on a page of the
+you write and in every kind of file: in the PDF, in LaTeX, on a page of the
 web, and in Word and Writer as four spaces that do not break for each step.
 A **Speaker** or a **Stage direction** is a paragraph of its own kind among
 the lines, and does not part them from each other; the same two are kinds
@@ -711,9 +713,9 @@ Numbers belong to what they number. **Line numbering from here…** and
 **Numbering of this line…**, in the right-click menu of the text, number
 the lines you write, the right press putting the cursor on the line it is
 pressed on, unless it is pressed within a selection; **Inline number…**, under **Insert**, marks a place in
-prose (see *Inline numbers*); and **Number the lines of the page**, in
-*Document properties* under **Details**, numbers every line of the printed
-page in the margin, for the document and all under it, over what its
+prose (see *Inline numbers*); and **Number every line of the printed page**,
+in *Document properties* under **Details**, numbers every line of the printed
+page in the margin, for the element and all under it, over what its
 look says.
 
 **Line numbering from here…** numbers the lines from the paragraph the
@@ -745,7 +747,7 @@ fifth line, at the left, in the looks that ship.
 only, chosen among the kinds of the paragraphs from here: with *Verse*, a
 quotation among the lines is passed over as a speaker is, and shows only a
 number you gave it. An empty line is never counted. The numbers stand in
-the margin, in the text and in the document, as far from the text as the
+the margin, in the text and on the pages, as far from the text as the
 look says (see *Look*, **Line numbers**); in Word and Writer they stand
 at the head of their lines, small.
 
@@ -753,7 +755,7 @@ Which numbers are shown: of the counted lines, those that fall on every
 so many. Counted from 1 or from 41, every fifth shown, the first line shows
 nothing, and 5 or 45 is the first number shown. A number you give a line
 yourself, in its window or in the margin, is always shown, in the text and
-in the document, since you put it there to be seen, and the count goes on
+on the pages, since you put it there to be seen, and the count goes on
 from it. *Every so many* is counted by the numbers of the edition, not by
 the lines on the page: with numbers every five, the lines numbered 1235 and
 1240 show theirs, whatever lines were passed over between them.
@@ -773,7 +775,7 @@ as those of Greek drama do not:
   not counted shows only a label of its own.
 - **Its number is shown**: **As the others are**, **Always** or **Never**.
   Never: the count goes on through the line, but no number stands beside it
-  in the document, even where one would fall, as where a number would crowd
+  on the pages, even where one would fall, as where a number would crowd
   a short line; where you write, the number it holds back stands faint in
   parentheses. Always: its number stands beside it where the count would not
   show it.
@@ -807,12 +809,12 @@ offers every part of a script first while the cursor is in one. The
 **Two texts side by side**, under *Insert*, puts an original beside its
 translation: two columns, each a text of its own, in which verse and
 paragraphs are written as anywhere else. Tab goes from the left side to
-the right. The document sets them side by side; a word processor gets them
+the right. They are typeset side by side; a word processor gets them
 as a table without lines.
 
 **Page break** and **Column break**, under *Insert*, begin what follows on a
 new page, or at the top of the next column. Where you write each is a dashed
-line across the text with its name on it; every kind of document sets it.
+line across the text with its name on it; every kind of file sets it.
 The text is set in columns by its arrangement: **Two columns** or **Three
 columns**, in the *Page* part of Look (see *Arrangements*). Where the text
 stands in no columns, a column break begins a new page.
@@ -825,7 +827,7 @@ sheet takes the line's place; with paragraphs selected it is put around
 them; otherwise it is put after the paragraph the cursor is in. You write
 in it as anywhere else, with the same keys, kinds of paragraph, marks,
 citations, notes, figures and tables, and what it holds is counted, found,
-numbered and set in the document as the rest of the text is.
+numbered and typeset as the rest of the text is.
 
 - **Enter** in an empty paragraph at its end leaves the sheet, as an empty
   point leaves a list. **Backspace** in a sheet that holds nothing takes it
@@ -877,14 +879,14 @@ What you do not set is as the Look sets it, and so are the page, the
 headings, the notes at the foot and the bibliography: **The look of the
 whole document…**, under the **…**, opens the Look where the font and the
 size of all of it are set. An empty paragraph in a sheet is a blank line
-in the document.
+on the page.
 
 What is set by hand lives only in the sheet. A paragraph dragged out of
 it, and what is pasted elsewhere, is ordinary text there; **Make it
 ordinary text** asks first where anything is set by hand, since it is
 taken away with the sheet.
 
-Every kind of document sets it: the typesetting pane and the PDF, LaTeX,
+Everything Glaukopis makes sets it: the typesetting pane and the PDF, LaTeX,
 a page of the web and a book for e-readers (whose reader may put its own
 font and colours over it), and Word and Writer, where each look set by
 hand is a style named *Rich text …* for what it sets. Markdown has the
@@ -898,8 +900,8 @@ which is of no document, a sheet is drawn as the text
 around it.
 
 A version of Glaukopis from before rich text (0.2.13 and earlier) does not
-know it. A project that holds rich text is not opened by such a version,
-and a project file of it is refused the same way. In a project that is
+know it. A document that holds rich text is not opened by such a version,
+and a document file of it is refused the same way. In a document that is
 shared, those who have an earlier version are kept out of it from the
 first rich text on, until they have updated (see *Working together*).
 
@@ -910,8 +912,8 @@ an epigraph, a line of verse, the heading of a scene, a point of a list, a
 word in another language. A kind says what the words are, not how they
 look, and it is a label and nothing more: no kind follows another, and the
 keys are the same in all of them. The look comes from the look of the
-document, which has one for every kind; where you write, the editor shows each kind by cues of its own, which go
-into no document: a speaker in small capitals, a direction in italics,
+document, which has one for every kind; where you write, the editor shows each kind by cues of its own, which are
+not printed: a speaker in small capitals, a direction in italics,
 and only what stands apart from the text by nature set in — a quotation,
 its attribution, code, an epigraph, and the lists, whose marks hang. The
 lines of a verse and the parts of a play or a script stand at the edge
@@ -969,7 +971,7 @@ The menu shows first the kinds written together with those where the
 cursor is — at a line of verse, **Verse**, **Speaker** and **Stage
 direction**; in a script, every part; at a headword, **Headword** and
 **Gloss** — then the kinds **at hand**: **Text**, **Quotation**, **List**
-and **Numbered list**, every kind the project's texts use, and those the
+and **Numbered list**, every kind the document's texts use, and those the
 document type brings. There is nothing to pin: the menu learns from what you
 write. **More…** has every kind, by its group:
 
@@ -980,7 +982,7 @@ write. **More…** has every kind, by its group:
 | **Verse** | **Verse**, a stanza of poetry, drama or a transcript, its lines kept as lines; **Speaker** and **Stage direction**: see *Lines and paragraphs, verse, and texts side by side* |
 | **Script** | **Scene heading**, **Action**, **Character**, **Dialogue**, **Parenthetical** and **Transition**: the parts of a screenplay |
 | **List** | **List**, a point with a mark before it; **Numbered list**, a point that is counted; and **To do**, a point with a box before it, to tick when it is done; an indent makes a list within the list |
-| **More** | **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the look gives it; **Draft note**, for your eyes, which goes into no document |
+| **More** | **Headword** and **Gloss**, the two paragraphs of a glossary; **Code**, a line kept letter for letter; **Break**, a pause between parts, which holds no text and prints the sign the look gives it; **Draft note**, for your eyes, which is not printed |
 
 Typing `> `, `- ` or `1. ` at the start of a paragraph of text makes it a
 quotation, a point or a numbered point, as Markdown has it; `7. ` begins a
@@ -994,9 +996,9 @@ box, and its words are a little fainter. **Enter** at the end of a point
 gives a new one, not ticked; on an empty one, it leaves the list. Typing
 `[ ] ` at the start of a paragraph of text, or of a point just begun with
 `- `, makes a point to do, and `[x] ` one that is ticked. The points to do
-are a list in the document, each with its box, ticked or not, in a PDF,
+are printed as a list, each with its box, ticked or not, in a PDF,
 in Word and Writer and on the web alike; in the Org copy they are written
-`- [ ]` and `- [X]`, as Org writes a box, and a list to tick in a document
+`- [ ]` and `- [X]`, as Org writes a box, and a list to tick in a file
 brought in, from Markdown or Word, comes in as points to do.
 
 **Marks** are a look set by hand on any letters, from one to many
@@ -1007,7 +1009,7 @@ through** and **Code in the line**. They are only looks.
 
 **Words kind**, beside it, has the kinds of words, which say what the words
 are, and whose look the look gives: **Foreign words**, with their language,
-which the spelling follows and which goes into every document; the
+which the spelling follows and which goes into every kind of file; the
 **Title of a work**; a **Term** where it is first used; a **Mention** of a
 word spoken of as a word, which stands in the quotation marks of the
 language of the text, « » in Norwegian, “ ” in English, „ “ in German;
@@ -1027,7 +1029,7 @@ menu offers the languages of texts; **Other language…** takes any other by
 its tag, such as *grc* for Ancient Greek, *hbo* for Biblical Hebrew or *non*
 for Old Norse, and offers some that scholars often quote; **The text's own
 language** takes it away. Spelling checks the words by the dictionary of
-their language, and leaves them alone where there is none, and every document
+their language, and leaves them alone where there is none, and every file
 that is made carries the language, for Word's dictionaries, for the
 hyphenation of Typst and LaTeX. Where foreign words say one language and
 the words around them another, the latter holds: foreign words are a kind, and
@@ -1042,15 +1044,15 @@ is set as the kind it is based on — one based on a line of verse is a
 stanza of verse, and its lines are indented one by one — and paragraphs of
 it standing together have a bracket named by it, so that paragraphs of a
 kind *Letter* stand together as a letter. What was selected is given the
-kind at once. A kind of your own is kept with the project, so that those
+kind at once. A kind of your own is kept with the document, so that those
 you share it with have it, and works in every look, since it says no more
 than how it differs from a kind the look knows; its name is offered in
-your other projects when a kind is named there.
+your other documents when a kind is named there.
 
 At the foot of the kind menu, **How “Quotation” looks…**, named for the
 kind the cursor is in, opens Look in the typesetting pane at the look of that kind, where it is
 changed; see *The look of a document*. A draft note is for
-the screen alone, and goes into no document.
+the screen alone, and is not printed.
 
 ### Mathematics
 
@@ -1084,8 +1086,8 @@ them. Each has its share of the width, its own caption and its own number;
 the images stand with their feet on one line. **By itself again** takes
 one out of the row.
 
-Where you write, things stand as they will in the document. How the text
-breaks around a figure differs a little between the kinds of document, as
+Where you write, things stand as they will on the pages. How the text
+breaks around a figure differs a little between the kinds of file, as
 each has its own way of doing it; the PDF that is set by Typst is what the
 preview shows.
 
@@ -1112,8 +1114,8 @@ to change how it is shown, to go to what it refers to, or to have it refer
 to something else.
 
 In a PDF and on a web page a cross-reference leads to what it refers to when
-it is pressed. If that is taken away, or left out of the document, it is
-shown as **?** in red where you write and as **[?]** in the document, and
+it is pressed. If that is taken away, or is not typeset, it is
+shown as **?** in red where you write and as **[?]** on the page, and
 the typesetting remarks on it.
 
 ### Inline numbers

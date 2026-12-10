@@ -118,7 +118,7 @@ describe('the window of Help', () => {
   });
 
   it('shows a chapter pressed in the contents, and the one after at its foot', async () => {
-    const target = await opened('A first project');
+    const target = await opened('A first document');
     target.querySelector<HTMLElement>('[data-help-chapter="the-diagram"]')!.click();
     flushSync();
     expect(current(target)).toBe('the-diagram');
@@ -129,7 +129,7 @@ describe('the window of Help', () => {
   });
 
   it('finds words, goes to the part with Enter, and marks them in the text', async () => {
-    const target = await opened('A first project');
+    const target = await opened('A first document');
     type(target, 'plugin Firefox');
     const hits = [...target.querySelectorAll<HTMLElement>('[data-help-hit]')];
     expect(hits.length).toBeGreaterThan(0);

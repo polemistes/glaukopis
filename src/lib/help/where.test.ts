@@ -16,13 +16,13 @@ const file: FileSide = { kind: 'file', key: 'f', project: 'p', own: null };
 
 describe('where Help opens', () => {
   it('opens at the part about the view the router names', () => {
-    expect(headingFor({ view: 'home' }, undefined)).toBe('A first project');
+    expect(headingFor({ view: 'home' }, undefined)).toBe('A first document');
     expect(headingFor({ view: 'library' }, undefined)).toBe('The library');
     expect(headingFor({ view: 'files' }, undefined)).toBe('The files of the library');
     expect(headingFor({ view: 'notebook' }, map('text'))).toBe('Snippets');
   });
 
-  it('opens in a project at the part about what the side that has the focus shows', () => {
+  it('opens in a document at the part about what the side that has the focus shows', () => {
     const project = { view: 'project', project: 'p' } as const;
     expect(headingFor(project, map('diagram'))).toBe('The diagram');
     expect(headingFor(project, map('text'))).toBe('The text');

@@ -10,7 +10,7 @@ import type { SideSpec } from '$lib/project/sides.svelte';
 
 /** The headings of the guide that places open at, by the place. A test holds them to the guide. */
 export const HEADINGS = {
-  start: 'A first project',
+  start: 'A first document',
   diagram: 'The diagram',
   text: 'The text',
   timeline: 'Timelines',
@@ -24,7 +24,7 @@ export const HEADINGS = {
 /**
  * The heading of the guide about where the writer is, given the place the
  * router names and the side that has the focus; nothing where the place
- * does not say, as a project whose side is not yet shown.
+ * does not say, as a document whose side is not yet shown.
  */
 export function headingFor(route: Route, side: SideSpec | undefined): string | null {
   switch (route.view) {
