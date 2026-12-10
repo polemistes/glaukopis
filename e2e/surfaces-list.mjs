@@ -228,7 +228,9 @@ try {
   check('the menu of the row says that one is deleted', after.includes('1 deleted surface'), after.join(', '));
   await app.clickText('.menu [role="menuitem"]', '1 deleted surface');
   await app.waitForText('dialog[open]', 'Deleted surfaces', 5000);
-  check('the deleted surface is listed, by its name', (await app.text('dialog[open] li .name')).trim() === 'The order of part two');
+  const listed = await until(() => app.exec(`return document.querySelector('dialog[open] li .name')?.textContent.trim() ?? null`), (name) => name === 'The order of part two');
+  check('the deleted surface is listed, by its name', listed === 'The order of part two', String(listed));
+  await sleep(400);
   await app.screenshot('surfaces-list-4-deleted');
   await app.clickText('dialog[open] li button', 'Bring back');
   await until(() => names(app), (n) => n.includes('part two'));
