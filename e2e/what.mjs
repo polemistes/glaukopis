@@ -185,9 +185,12 @@ try {
 
   // --- What the layout puts in the margins has its chip, which puts it at the top of Look (ADR 0056, record 0151) ---
   const numberLine = '.preview .page .line[data-what="footer"]';
-  // The plain page has no number on the first page, and this document has one page: the number asked for there too.
+  // A plain page has no number (record 0181): the pages are numbered, and this document has one page, so the
+  // number is asked for on the first page too.
   if (!(await app.exists('.side .look'))) await app.openLook();
   await app.lookSection('Page');
+  await app.lookWrite('Pages are numbered', true);
+  await sleep(300);
   await app.lookWrite('On the first page too', true);
   await app.waitFor(numberLine, 15000);
   await app.exec(`document.querySelector(arguments[0]).scrollIntoView({ block: 'center' });`, numberLine);
