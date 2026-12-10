@@ -1234,7 +1234,7 @@ and on the surface, and so has an element with such elements under it:
 - **Without its details** puts a copy of the picture without what it says
   of itself in its place.
 - **Read the text** reads the words in the pictures, at any depth, and keeps
-  them with the project; **Make text of it** puts after each picture an
+  them with the document; **Make text of it** puts after each picture an
   element of the words read in it (see *A book from a stack*).
 - **Make a PDF**, on an element with elements under it, makes a PDF of all
   under it, in the order of the tree.
@@ -1248,18 +1248,18 @@ The pictures they make go into the library's files.
 
 ## Images
 
-Images are files of the library, as PDFs and documents are (see *The files
-of the library*). An image that is used in several texts or projects is the
+Images are files of the library, as PDFs and text files are (see *The files
+of the library*). An image that is used in several texts or documents is the
 same file in all of them, and is kept once.
 
-In a project, **Insert** › **Image** or **Ctrl+Shift+P** opens the images in
+In a document, **Insert** › **Image** or **Ctrl+Shift+P** opens the images in
 the document pane (see *The document pane*). **Used** lists the images the
-figures of the project show, wherever they stand in it; **All** lists every
+figures of the document show, wherever they stand in it; **All** lists every
 image of the library. New ones are added there with the **+**, from a file,
 or dropped on the list, and go into the library at the top of its files, in
 no folder, found under **Images** in Files; they are then shown under
 **All**, the new image chosen. An image pasted into a text, dropped on it or
-in a document brought in goes there too, and its project says it uses it. Drag one
+in a file brought in goes there too, and its document says it uses it. Drag one
 into a text, onto an element of the diagram or onto a part of the text to
 make a figure of it there; **Open…** in the menu of a row shows it among the
 files.
@@ -1271,7 +1271,7 @@ cannot see it, is said of the image, in its pane among the files, and every
 new figure of it begins with those words; a figure's own panel can say it
 otherwise for that figure.
 
-**Images of other kinds.** Every kind of document can hold PNG, JPEG and SVG.
+**Images of other kinds.** Every kind of file Glaukopis makes can hold PNG, JPEG and SVG.
 A figure of an image of another kind, GIF, WebP, TIFF or BMP, shows a PNG made
 of it, and a photograph that is on its side shows a copy turned upright; the
 copy is made once, stands beside the image in its folder, and says what it
@@ -1280,7 +1280,7 @@ was made from. The image itself is never changed.
 Images have no notes: notes belong to works, and what there is to say of a
 picture is said in the notes of the work it belongs to. An image that is
 removed from the library leaves the figures made with it without an image;
-before it goes you are told in how many projects it is a figure.
+before it goes you are told in how many documents it is a figure.
 
 Earlier versions kept images in a store of their own. They are taken into the
 library once, at the start, at the top of its files, with their names and
@@ -1327,18 +1327,18 @@ selected alone, as the arrows select it on their way through the text. It is
 copied as words, and for a program that takes more with the titles in
 italics. Pasted into a text in Glaukopis it is the citation again, not its
 words. Words copied together with their citations are copied as all text is,
-the citations by their keys (see *Your project as Org*).
+the citations by their keys (see *Your document as Org*).
 
-What you cite is thereby among the references of the project: there is
+What you cite is thereby among the references of the document: there is
 nothing else to do to put it there. The panel of references
-(**Ctrl+Shift+R**) lists them: **Cited** shows those the project cites,
+(**Ctrl+Shift+R**) lists them: **Cited** shows those the document cites,
 wherever in it, and **All** every reference of the library. A reference
 dragged from the panel is cited where it is dropped in a text; dropped on an
 element of the diagram, it is cited at the end of that element's text.
 
-A reference chosen in the panel shows where it is cited in the project,
+A reference chosen in the panel shows where it is cited in the document,
 element by element; a click goes there. In the library, a work
-shows the projects that cite it, and a click opens the project at the work.
+shows the documents that cite it, and a click opens the document at the work.
 
 ### What you think of a work
 
@@ -1346,7 +1346,7 @@ Beside what is cited there is what you make of it: a summary, a doubt, where
 it bears on your argument. Such notes belong to the reference, not to the
 document. The small notebook that is shown with a reference opens them,
 wherever the reference is shown: in the library, in the references of a
-project, where a work is chosen to be cited, and in a citation in the text.
+document, where a work is chosen to be cited, and in a citation in the text.
 Where something is written, the notebook is in view; where nothing is, it
 appears when the pointer is near.
 
@@ -1354,14 +1354,14 @@ There are two kinds:
 
 | | Kept | Seen |
 | --- | --- | --- |
-| **In all projects** | With the reference, in `library.bib` | Wherever you cite the work |
-| **In this project** | In the project | In this project, by everyone it is shared with |
+| **In all documents** | With the reference, in `library.bib` | Wherever you cite the work |
+| **In this document** | In the document | In this document, by everyone it is shared with |
 
-What is written in the library is for all projects. What is written in a
-project is for that project, until you choose **Keep it for all projects**.
+What is written in the library is for all documents. What is written in a
+document is for that document, until you choose **Keep it for all documents**.
 
-When a project is shared, the notes you have on the works it cites go with
-it. To those you share it with they are notes of the project, to read and to
+When a document is shared, the notes you have on the works it cites go with
+it. To those you share it with they are notes of the document, to read and to
 add to; your own stay as you wrote them.
 
 References are found by what is written about them, as by their authors and
@@ -1407,8 +1407,8 @@ the list of all there is.
 A citation that is made takes the place of its text, and reads from then
 on as the reference style has it. What is left as text is no longer marked,
 and not asked about again. What is put off stays as it was: the marks are
-kept in the project, so the citations can be gone through a few today and
-the rest another day, and by anyone the project is shared with; the panel
+kept in the document, so the citations can be gone through a few today and
+the rest another day, and by anyone the document is shared with; the panel
 can be closed and opened again at any time.
 
 Where the library has every work of a citation for certain, as by the key
@@ -1418,7 +1418,7 @@ step. A citation in a note is then treated as when it is gone through by
 hand: a note that is nothing but the citation becomes a citation in the
 line, and a note that says more keeps it, unless you have said otherwise
 for all notes (below). The same holds when citations are made at once as a
-document is brought in.
+file is brought in.
 
 Text that only looks like a citation is not marked. It is looked for while
 the panel is open, if you say so at its top, under **What is taken for
@@ -1482,7 +1482,7 @@ stands in the file can be seen and changed with **Edit the source…**, in the
 menu of a reference, by those who want to.
 
 References can be added wherever they are used: from the library, from the
-picker that **@** opens, and from the panel of references of a project. It
+picker that **@** opens, and from the panel of references of a document. It
 is the same form in all three. The **+** of the panel has the whole menu of
 adding the library has: **New reference**, then **Import Bib(La)TeX…**,
 **Import from Zotero…**, **Paste references…** and **Add PDF files…** (see
@@ -1494,7 +1494,7 @@ References are copied as the reference style of the plain document writes
 them in a list of references, Chicago's unless you have changed it (see
 *Your own document types*), in the language new texts are given: select them and press **Ctrl+C**, or
 choose **Copy** in their menu, in the library and in the panel of references
-of a project alike. Each is a line, in the order the style puts them in; a
+of a document alike. Each is a line, in the order the style puts them in; a
 program that takes more than words gets the titles in italics. **Copy
 citation key** and **Copy as BibLaTeX**, in the same menu, copy the key of a
 reference and its entry as the file has it.
@@ -1529,14 +1529,14 @@ collections are, and under it every reference as an element of its own,
 named as the list shows it. The text of each is a citation of the reference,
 so the bibliography of the tree lists them all, in the reference style
 chosen. References in no collection stand at the top. The tree goes **into
-the project** you choose, or into **a new project, named after it**. While
+the document** you choose, or into **a new document, named after it**. While
 a collection is in view, the item is **A map of “…”**, and the tree holds
-that collection and what lies within it. The project keeps copies of the
-references, as every project does of what it cites.
+that collection and what lies within it. The document keeps copies of the
+references, as every document does of what it cites.
 
-A project keeps its own copy of every work it cites. A reference deleted from
+A document keeps its own copy of every work it cites. A reference deleted from
 the library therefore leaves the citations of it as they are; before it is
-deleted, Glaukopis says how many projects cite it.
+deleted, Glaukopis says how many documents cite it.
 
 ### What is already there
 
@@ -1606,7 +1606,7 @@ came from. A file that is a program or a script is kept as any other, and
 is not opened from Glaukopis, which starts no programs.
 
 **Types of files.** Under **All files**, at the left, stand **Images**,
-**PDFs**, **Documents** and **Other files**, each with how many. Each shows
+**PDFs**, **Text files** and **Other files**, each with how many. Each shows
 every file of its type, wherever it lies, the folder of each said in the
 list. They are no folders: they are not renamed, moved or deleted, and nothing
 is put in them; a file is in one by what it is. Glaukopis makes no folder of
@@ -1674,7 +1674,7 @@ text of the pages to be selected and copied. The list stays beside it: press
 another file in it, or go down the list with the arrow keys, and that file is
 shown in its turn, so that a folder is looked through file by file. The side
 is as wide as you last made it while a file was shown, and keeps the width of
-the pane apart. Nothing of your projects is touched, and where you read to is
+the pane apart. Nothing of your documents is touched, and where you read to is
 not kept. **Back to the details**, at its head, or **Escape**, brings the pane
 of the file back.
 
@@ -1688,7 +1688,7 @@ the top down:
 - of an image, its **Description**: what it shows, in words, for those who
   cannot see it, the same wherever it is a figure;
 - what can be done with it, in rows, a line between the groups (below);
-- **Used in**: the projects in which it is a figure, and those that have it
+- **Used in**: the documents in which it is a figure, and those that have it
   in their tabs, each a link;
 - **References**: the references it belongs to, with **Find its
   reference…** and **Assign to a reference…** (see *Files and references*);
@@ -1705,15 +1705,15 @@ the same and in the same order:
 | Group | What can be done |
 | --- | --- |
 | Looking at it | **View** (a PDF or an image); **Open in another program**; **Open with…**; **Show in the file manager** |
-| Out of the library | **Add to a project's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
-| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to Snippets…**; of an image, **Import the text as a map…**, **Without its details**; of a document (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
+| Out of the library | **Add to a document's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
+| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to Snippets…**; of an image, **Import the text as a map…**, **Without its details**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
 | The file itself | **Rename**; **Name by the reference** (a file of a reference); **Move…**; **Remove** |
 
 The menu has **Find its reference…** and **Assign to a reference…** too,
 before the file itself.
 
 **Import the text as a map…** reads the text of a PDF or of an image, as
-text read from a scan is (see *Text in scans and images*), into a project
+text read from a scan is (see *Text in scans and images*), into a document
 you choose, or a new one named after the file: an image is read as a PDF of
 one page.
 
@@ -1847,9 +1847,9 @@ any file is removed.
 **Pages to Snippets…**, of a PDF, makes a stack in Snippets of its pages, a
 snippet to each (see *The pages of a PDF*, under *Snippets*).
 
-**Add to a project's tabs…** asks which project, the one you were last in
+**Add to a document's tabs…** asks which document, the one you were last in
 first, and leaves you in the library: the message after it says where the
-file went, and its **Show** opens that project with the file beside it. The
+file went, and its **Show** opens that document with the file beside it. The
 menu of several files chosen adds the PDFs and images among them together.
 **Print…** prints a PDF or an image as a file in a view is printed (see
 *Reading*, under *A file in a view*): a PDF asks which pages first, an
@@ -1945,7 +1945,7 @@ staying.
 
 **Files stay.** A file leaves the library only when you remove the file
 itself, and you are told first which references it belongs to, and in how
-many projects it is a figure. Where
+many documents it is a figure. Where
 removing files leaves folders empty, you are asked whether those folders go
 with them; folders that were empty already are not asked about, and stay. Taking a file
 from a reference keeps it among the files. When references are removed,
@@ -1979,7 +1979,7 @@ offers four things:
 
 This holds for the files in Files, the files of a reference, the picture of
 an image snippet and the files a snippet holds, a picture in a text, the
-pictures of a project, and the file shown in a side and its tab. Where what
+pictures of a document, and the file shown in a side and its tab. Where what
 was pressed has a menu of its own, as a row in Files or a snippet in the
 list, the three stand in that menu.
 Of a PDF the right button offers **Make smaller…**, **Unclutter file…** and **Pages to Snippets…** too.
@@ -2005,19 +2005,19 @@ there. Importing the same a second time adds nothing.
 
 Snippets is for whatever turns up before it has a place: something read,
 a page of the web, a picture taken on a walk, a thought. It stands outside
-all projects, and there is one. What is put in it is a **snippet**: a piece
+all documents, and there is one. What is put in it is a **snippet**: a piece
 of text or an image, and nothing else, always with a name, and with as much
 as is known of where it came from. A file that is neither goes to Files.
 Snippets lie in **folders**, and those that belong together are put in a
 **stack**: a name, and snippets in an order.
 
-Snippets is made of elements, as a project is, and belongs to no project:
+Snippets is made of elements, as a document is, and belongs to no document:
 a folder is an element directly under Snippets, a stack an element with others
 under it, and a snippet one with none. When something in it proves useful,
-you move it into a project, where it has found its place: dropped among
+you move it into a document, where it has found its place: dropped among
 elements, a snippet or a stack is an element there and leaves Snippets;
-dropped in a text, it is text (see *Into a project*). An element of a
-project goes into Snippets the other way, as a copy. A text snippet is no
+dropped in a text, it is text (see *Into a document*). An element of a
+document goes into Snippets the other way, as a copy. A text snippet is no
 quotation, and where it came from is no reference, until you make it one.
 
 The first time Snippets is opened in this version of Glaukopis, what you
@@ -2027,12 +2027,12 @@ computers, Snippets first waits for them, **Waiting for your other
 computers**, so that what they wrote is in it; **Open without waiting**
 opens it at once.
 
-Snippets stands with the projects: its row is the first in the list at the
-left, over the projects, and under it stand its folders, and under each
+Snippets stands with the documents: its row is the first in the list at the
+left, over the documents, and under it stand its folders, and under each
 folder its stacks and its snippets (see *Folders and tags* below). A press
 on **Snippets** opens its page beside the list with all snippets; a press on
 a folder shows that folder, and unfolds it or folds it again as a press on a
-folder of projects does; a press on a stack or a snippet shows it at the
+folder of documents does; a press on a stack or a snippet shows it at the
 right of the page. What is shown is marked in the list. **Ctrl+3** goes to
 Snippets from anywhere, at the snippet you had chosen when you left it.
 
@@ -2052,7 +2052,7 @@ finds snippets by their words (**Ctrl+F**) in what is chosen, and beside it
 **Add files…**, which puts what it makes in the folder in view, or in the
 first folder where all snippets are in view. **New snippet** (**Ctrl+N** on
 the page) is in the menu of the **+** at the head of the list at the left,
-under **New project** and **New folder**: it makes a snippet in the same
+under **New document…** and **New folder**: it makes a snippet in the same
 folder, and shows it at the right to be written. The edges between the
 parts can be dragged.
 
@@ -2098,7 +2098,7 @@ the text's, elsewhere on the page those of Snippets.
 A snippet lies in one **folder**. The folders stand under **Snippets** in the
 list at the left, in their order, each with how many snippets it holds. The
 arrow before **Snippets** folds them away and shows them again, as a folder
-of projects does: they are folded when Glaukopis starts, unless **Unfolded
+of documents does: they are folded when Glaukopis starts, unless **Unfolded
 at start** is ticked in the menu of Snippets, and while it runs they stay as
 you put them. A press on a folder, on its name or on the arrow before it,
 unfolds it: its stacks by name, and after them its snippets, in the order
@@ -2124,8 +2124,8 @@ go to the first folder, which is never deleted. Snippets and stacks dragged
 onto a folder in the list, from the surface, the page or the list itself,
 move to it, and onto a stack's row go into it; either way they lie on the
 surface no more. **Move to** in the menu of the right button moves them too,
-and leaves them where they lie. Elements of a project dragged onto a folder
-are copied into it (see *Into a project*). **Ctrl+Z** on a row of Snippets in
+and leaves them where they lie. Elements of a document dragged onto a folder
+are copied into it (see *Into a document*). **Ctrl+Z** on a row of Snippets in
 the list undoes what was last done in Snippets.
 
 Snippets that come from outside, from the window of a snippet, the plugin
@@ -2208,13 +2208,13 @@ folder or its stack. It goes into another only when you put it there:
   folder chosen at the left, or with none chosen in the folder that
   receives. Files dropped on the surface are
   snippets of the same folder, and lie where they were dropped.
-- **From a project**: an element of a project, dragged from its row in the
+- **From a document**: an element of a document, dragged from its row in the
   list at the left, is copied onto the surface, in the folder chosen or
   the one that receives, and lies where you let it go; hold **Ctrl** to move
-  it out of the project instead. A whole project dragged by its row is
-  copied as one stack with the project's name, holding all that stands at
-  its top; the project stays as it was, whether **Ctrl** is held or not. The
-  project need not be open.
+  it out of the document instead. A whole document dragged by its row is
+  copied as one stack with the document's name, holding all that stands at
+  its top; the document stays as it was, whether **Ctrl** is held or not. The
+  document need not be open.
 
 The field that finds, and the tags chosen in the filter, hold in the list;
 on the surface every snippet is shown.
@@ -2244,7 +2244,7 @@ their type, with **Snippets** under **Used in**. One that only a snippet holds
 is none of the library's own: it leaves the computer's store once no snippet
 holds it, so that the pages of a PDF made a stack and given up do not stay
 behind. **Remove** does not take it away, and says so. Put in a folder, given
-to a reference or used in a project, it is the library's, and stays. **Files
+to a reference or used in a document, it is the library's, and stays. **Files
 of Snippets**, under the filter button in Files, shows them with the others,
 leaves them out, or shows only them; they are not counted among the files of
 no reference.
@@ -2528,7 +2528,7 @@ everything that came from it, in every snippet.
 window for a new reference, filled in with what the source says, for you to
 complete or look up; once it is saved, the source is that reference, and the
 window says **In the library**. **Make a reference** in the menu of the right
-button on a snippet, on the page or in the document pane of a project, makes
+button on a snippet, on the page or in the document pane, makes
 a reference at once of each source of it that is none yet, a page of the web
 a **Web page** with its address, title and day, and a message says what was
 added.
@@ -2545,7 +2545,7 @@ each is known: of what came from a page of the web, what the page said of
 itself (author, when it was published, site, language, DOI), the address of
 the words selected and of an image; of a photograph, the camera, its size
 and which way it was held; of what was shared on a phone, the app it came
-from. It stays in Snippets: nothing of it goes into a project.
+from. It stays in Snippets: nothing of it goes into a document.
 
 ### Finding snippets
 
@@ -2599,7 +2599,7 @@ links and the sources of all of them. It says so with **Undo**. A stack is
 not joined: **Stack** gathers it.
 
 **Alt+Enter** in the text of a snippet, or the button with the scissors in
-its bar, divides it as a paragraph of a project's text is made an element:
+its bar, divides it as a paragraph of a document's text is made an element:
 the paragraph the cursor is in (its line, where it has line breaks) and all
 after it become a snippet of its own; with words selected, those words and
 all after them. Since a snippet is named by its time, the words stay the
@@ -2652,15 +2652,15 @@ snippet in it show the snippet, with the stack's name over it to go back;
 on a stack in it, that stack.
 
 **Stack** | **Text** | **Diagram** says how it is looked at, and it is shown
-as it was looked at last. **Text** shows it as the text of a project shows
+as it was looked at last. **Text** shows it as the text of a document shows
 an element: the name of each snippet is a heading with its text under it,
 and you write in there. **Diagram** shows the stack at the centre with what
-it holds around it, as the diagram of a project does. The edge between the
+it holds around it, as the diagram of a document does. The edge between the
 surface and the right is dragged to give it more room.
 
-### Into a project
+### Into a document
 
-In a project, **Snippets** is the third tab of the document pane, after the
+In a document, **Snippets** is the third tab of the document pane, after the
 references and the images. Over its list you choose a folder, or **All
 snippets**; the list shows the stacks and the snippets that lie loose in it,
 the newest first, as the list of the page does. A stack opens where it
@@ -2669,7 +2669,7 @@ those in its stacks too, in one list. **Open Snippets** beside the field
 goes to the page, and **Enter** on a snippet, or **Open in Snippets** in its
 menu, opens it there.
 
-Drag a snippet or a stack from the list into the project. One rule says
+Drag a snippet or a stack from the list into the document. One rule says
 what it becomes: dropped among elements, it is an element, and it is
 **moved** there out of Snippets, since it has found its place; dropped in a
 text, it is text, and it stays in Snippets. Hold **Ctrl** as you let go to
@@ -2706,20 +2706,20 @@ commands in the menu of the right button do that when you want it:
   snippet with no source arrives without a citation.
 - **Make a reference**, as on the page (see *Sources*).
 
-On the page of Snippets the list of projects stands beside it: a snippet or
-a stack dragged onto a project's row there is moved to the end of that
-project, whether it is open or not.
+On the page of Snippets the list of documents stands beside it: a snippet or
+a stack dragged onto a document's row there is moved to the end of that
+document, whether it is open or not.
 
-The other way, an element of a project dragged by its grip onto the list of
+The other way, an element of a document dragged by its grip onto the list of
 Snippets in the document pane is **copied** into the folder the list shows, or
 the folder that receives where it shows all snippets; dropped on the row of
 Snippets in the list at the left, into the folder that receives. The rows of
-a project's elements in the list at the left are dragged the same way, onto
-a folder, onto the row of Snippets or onto its surface, whether the project
-is open or not. The project keeps it, and the copy says which project it
+a document's elements in the list at the left are dragged the same way, onto
+a folder, onto the row of Snippets or onto its surface, whether the document
+is open or not. The document keeps it, and the copy says which document it
 came from (see *Where an element came from*). Hold **Ctrl** to move it
 instead. An element with others under it arrives as a stack. A whole
-project is only ever copied, onto the surface (see *The surface* under
+document is only ever copied, onto the surface (see *The surface* under
 Snippets).
 
 ### A book from a stack
@@ -2762,8 +2762,8 @@ in the list, at its head where it is shown at the right):
   installed) is told as a snippet that could not be made a page.
 
 Images are read as they are: nothing straightens or mends a photograph.
-The same is offered on the pictures of any project (see *Pictures of
-elements*); there the words read are kept with the project.
+The same is offered on the pictures of any document (see *Pictures of
+elements*); there the words read are kept with the document.
 
 The menu of an image snippet has, too, **Open in another program**, **Copy
 the image** and **Show in the file manager**; of several, or of a stack,
@@ -2817,8 +2817,8 @@ carried to the new one, since they were of the picture as it was: **Read the
 text** reads it anew. **Cancel** or **Escape** leaves the editing, and the
 snippet is as it was. A picture split there (see *A double page split in
 two*) becomes two snippets in its place, the second lying beside the first
-on the surface. A drawing (SVG) is not edited. A picture of a project is
-edited in a side beside the project.
+on the surface. A drawing (SVG) is not edited. A picture of a document is
+edited in a side beside the document.
 
 Where the snippet lies in a **stack of more than one image**, a second button
 stands beside **Keep**: **Keep for all in the stack**. It gives every image of the
@@ -2900,8 +2900,8 @@ leaves the view with nothing made.
 
 ### Snippets as Org
 
-Snippets are kept as plain text too, as every project is (see *Your
-project as Org*): `notebook.org` in the folder *snippets*, in the folder
+Snippets are kept as plain text too, as every document is (see *Your
+document as Org*): `notebook.org` in the folder *snippets*, in the folder
 shown under *Settings*, with `pictures/` beside it. Each folder is a headline,
 and under it each of its snippets that lie loose, the newest first, with its
 tags at the end of the line and, in a drawer, when it was made; then its text, or its picture as a figure with the words read in
@@ -2936,31 +2936,31 @@ The third is a setting like the others, and goes with you to every computer:
 
 The references, the images, the snippets, the comments, the
 loose citations, the history and the changes to review of a document, and
-the chat of a shared project, share one pane beside the sides, one at a time. **Document**, the button with the pane on it in the bar of a side,
+the chat of a shared document, share one pane beside the sides, one at a time. **Document**, the button with the pane on it in the bar of a side,
 opens it as it was last, and closes it; the tabs at its head change what it
 shows. The tab chosen says its name where there is room; in a pane too narrow
 for all the tabs it is an icon like the others, and its name is in its
 tooltip. Each has its key as well: **Ctrl+Shift+R**, **Ctrl+Shift+P**,
 **Ctrl+Shift+M**, **Ctrl+Shift+T**, **Ctrl+Shift+H** and **Ctrl+Shift+E**.
-The pane always shows the document of the active side, the element in view
-there with all under it, named in the line over its tabs, with its project
+The pane is always of the active side: the element in view there, with all
+under it, named in the line over its tabs, with the name of its document
 where two are shown; it turns with the focus. The snippets have no key of
-their own; **Ctrl+K** finds them, and they are the same in every project
+their own; **Ctrl+K** finds them, and they are the same in every document
 (see *Snippets*). The history is of the whole
-project, and so are the chat and the two lists of what goes into a text, the
-references and the images: **Cited** and **Used** are what the project cites
+document, and so are the chat and the two lists of what goes into a text, the
+references and the images: **Cited** and **Used** are what the document cites
 and shows in figures, wherever in it, and **All** is what the library has.
 What is added to either list is shown under **All**, with it chosen, and
 files dropped on either go where their kind belongs: images become images of
 the library, PDFs and `.bib` files become references. The pane turns to the
-tab where what came now stands. While others are in a shared project, a
+tab where what came now stands. While others are in a shared document, a
 small sign with people in the pane's head says how many; rest the pointer on
 it to see who.
 
 ## A file in a view
 
 A view of the window can show files of the library beside your text, in
-tabs: PDFs, page by page, and images. They are the project's **tabs**,
+tabs: PDFs, page by page, and images. They are the document's **tabs**,
 whatever you read in them, books and articles, dictionaries, editions or
 plates, and each tab remembers where you were in it, so that moving between
 files, or between two places in one file, is a press on a tab. The same file
@@ -2968,12 +2968,12 @@ may stand in two tabs, each at its own place.
 
 ### Where a file comes
 
-A file is added to the project's tabs from:
+A file is added to the document's tabs from:
 
-- **Add to a project's tabs…** in the pane of a PDF or an image among the
-  files of the library, or in its menu: this asks which project, and
+- **Add to a document's tabs…** in the pane of a PDF or an image among the
+  files of the library, or in its menu: this asks which document, and
   leaves you in the library, and **Show** in the message after opens that
-  project with the file (see *The files of the library*);
+  document with the file (see *The files of the library*);
 - **Show the file** in the editor of a citation, beside each work that has a
   file, and in the menu of a work among the references of a document;
 - the plus at the end of the row of tabs, which asks for the files by their
@@ -2986,7 +2986,7 @@ The file goes to the view of tabs there is, as a new tab, or to its tab
 where it has one already. Where there is none, the other view becomes one,
 or one is made beside the text. Your text never gives way to the file you
 read. A file chosen in the menu of files over a view, the button beside the
-chevron, comes in that view. **The project's tabs**, in the menu of Split
+chevron, comes in that view. **The document's tabs**, in the menu of Split
 view, opens the tabs as they were, without adding a file.
 
 A file read only to make its reference is read in the library itself: see
@@ -2994,31 +2994,31 @@ A file read only to make its reference is read in the library itself: see
 
 ### Whose tabs
 
-A view of tabs shows the tabs of the project beside it. Its cell in the top
+A view of tabs shows the tabs of the document beside it. Its cell in the top
 row names the file alone; the pointer over the name says whose tabs these
-are. When the map is closed, the view keeps its project: with only the PDF
-open, the tabs are still that project's, and a file you add goes to it.
-When another project is opened beside it, the view shows that project's
-tabs instead. A file added with no project open goes among the tabs of the
-project you were last in.
+are. When the map is closed, the view keeps its document: with only the PDF
+open, the tabs are still that document's, and a file you add goes to it.
+When another document is opened beside it, the view shows that document's
+tabs instead. A file added with no document open goes among the tabs of the
+document you were last in.
 
 A tab whose file belongs to a reference is named by it, *Lord 1960*; the
 pointer over it shows the title and the file's name.
 
-The tabs are kept with the project, on this computer alone: they are not
-shared with those who share the project, and a copy of the project takes
-them along. While the tabs have the focus, the document pane shows the
-document of the other view, and says so; with no map shown, it closes.
+The tabs are kept with the document, on this computer alone: they are not
+shared with those who share the document, and a copy of the document takes
+them along. While the tabs have the focus, the document pane is of the
+other view, and says so; with no map shown, it closes.
 
-**A project comes back as it was shown.** A project remembers whether its
-tabs stood beside it when you left it, or the project itself the other way,
+**A document comes back as it was shown.** A document remembers whether its
+tabs stood beside it when you left it, or the document itself the other way,
 diagram and text, each at its element, or that nothing stood beside it.
 Opened again from the list, a link or the start screen, it comes back so,
 where the other view is free: left alone, it comes alone, and the tabs or the
-second view of the project it takes the place of go with that project.
-Beside another project's map, it comes alone, and that map stays; the tabs
+second view of the document it takes the place of go with that document.
+Beside another document's map, it comes alone, and that map stays; the tabs
 or the second view are one press away in Split view. When Glaukopis starts, the window is laid out
-as you left it, two projects side by side as well.
+as you left it, two documents side by side as well.
 
 ### The tabs
 
@@ -3031,7 +3031,7 @@ smaller or a copy of it without what you choose (**Make smaller…** and **Make
 a copy without…**, as in the library).
 **Ctrl+PageDown** and **Ctrl+PageUp** go to the next tab and the one before,
 and **Ctrl+W** closes the tab shown; the view closes with its last tab. Its
-× in the top row closes the view and leaves its tabs with the project.
+× in the top row closes the view and leaves its tabs with the document.
 
 ### Reading
 
@@ -3050,8 +3050,8 @@ that words can be selected and copied as letters; a scan that has no text
 shows its pages alone, and **Make searchable…** gives it text.
 
 The printer in the bar, **Print…**, or **Ctrl+P** while the file has the
-focus, prints the file through the printing of your computer, as a
-document is printed (see *Printing*). A PDF asks first which pages, all of
+focus, prints the file through the printing of your computer, as what is
+typeset is printed (see *Printing*). A PDF asks first which pages, all of
 them or from one to another, the first being the page in view, since its
 pages must be drawn for printing, at the resolution print wants, which
 takes a moment for a long scan; a notice counts them and can stop them.
@@ -3066,7 +3066,7 @@ The bookmark button in the bar of a PDF, or **Ctrl+Shift+B**, opens a list.
 view begins, under a name that is offered as the page, *Page 12*, and can be
 written over. Under it stand the bookmarks in the order of their places; a
 press goes to one, and its menu renames or removes it. A bookmark belongs to
-the file, not to the project: it is there in every project the file is read
+the file, not to the document: it is there in every document the file is read
 in, it stays when the file is renamed or moved, and it goes when the file is
 removed from the library. It stays on this computer.
 
@@ -3189,25 +3189,25 @@ another kind keeps it.
 
 A kind may also say what an element of it is in the document, under **In
 the document** in the kind's dialog: an abstract, an appendix, a page of its
-own, chosen among the kinds that come with Glaukopis (see *What goes into
-the document*). An *Author's note* that is a front section is then printed
+own, chosen among the kinds that come with Glaukopis (see *What is
+printed*). An *Author's note* that is a front section is then printed
 before the text, in every look. A kind that is **nothing in particular**
 there is a name and a colour, as before.
 
-**Kind** in the element's menu has the kinds of the project, in their
+**Kind** in the element's menu has the kinds of the document, in their
 colours; then the kinds that come with Glaukopis which the document type puts in
-hand, or which the project uses already, such as **Abstract** or
+hand, or which the document uses already, such as **Abstract** or
 **Appendix**; and **More…**, with all of them in one list. **New kind…** makes a kind and gives it to
-the element, and **Kinds of this project…** shows the project's own, with
+the element, and **Kinds of this document…** shows the document's own, with
 how many elements are of each, to change or delete them. A name you have
-used in another project is offered as you type, with the colour it had
+used in another document is offered as you type, with the colour it had
 there.
 
 An element of a kind carries the colour at its left edge in the diagram,
 as a dot in the outline, and as a small label over its name in the text; an
 element of a kind that comes with Glaukopis carries the kind's name in
-plain grey. Nothing of it goes into the document, unless the kind says what
-the element is there.
+plain grey. None of it is printed, unless the kind says what the element is
+there.
 
 ## Timelines
 
@@ -3257,7 +3257,7 @@ its own. **Add a chronology to the map**, among the timeline's controls,
 adds an element under the element in view with a table of everything
 placed, in the order of time, with when and what: a copy of what the
 timeline knows at the moment, to be written on and printed with the
-document.
+rest.
 
 The timeline has an **axis**: the dates of the world, or **units of your
 own** for an invented one — years, days, cycles, whatever you call them — in
@@ -3307,7 +3307,7 @@ in words.
 
 A comment is a note on an element, or on a passage of its text: a question
 to yourself, a doubt, a word to someone you write with. It is never part of
-the text, and goes into no document.
+the text, and is not printed.
 
 - **On a passage:** select the words and press **Comment** in the bar over
   the text, or **Ctrl+Alt+C**. The panel opens with the passage quoted, and
@@ -3344,16 +3344,16 @@ sent.
 
 When an element is deleted, its comments go with it. When the words a
 comment was on are deleted, the comment stays on the element, with the
-words it was on quoted. Comments travel with a shared project, and are kept
+words it was on quoted. Comments travel with a shared document, and are kept
 in its history like everything else.
 
 ## One tree, entered anywhere
 
-A project is one tree, and any element of it can be **entered**: it is then
+A document is one tree, and any element of it can be **entered**: it is then
 the element in view, at the centre of the diagram, the title of the text and
-the document of the typesetting, with all that is under it, and the rest of the
-project is out of the way. The project itself is an element, at the top: a
-new project opens there, with everything in it. Enter an element with the
+where the typesetting starts, with all that is under it, and the rest of the
+document is out of the way. The document itself is an element, at the top: a
+new document opens there, with everything in it. Enter an element with the
 small round button that appears at its corner in the diagram, when the
 pointer is on it or it is selected, and before its heading in the text, when
 the pointer is on the heading; with **Alt+Shift+Down**; or with
@@ -3361,52 +3361,52 @@ the pointer is on the heading; with **Alt+Shift+Down**; or with
 heading in the text. Go up with **Alt+Shift+Up**; with the button of the same kind
 on the element in view, at its corner in the diagram and before the title in
 the text; or by pressing the name of the element over it in the path at the
-top. The project itself has no such button: **Alt+Shift+Up** at its top
-comes to its row in the list of projects.
+top. The document itself has no such button: **Alt+Shift+Up** at its top
+comes to its row in the list of documents.
 
-Entering narrows the view; what is made is **the document**, which is the
-element in view unless an element is marked as the document. To work in
-one chapter of a book while the book stays what is made, choose **Make this
-the document** in the book's right-click menu, in the diagram or the text,
-or in the palette (**Ctrl+K**) for the element in view. While it is marked,
-the book is the document wherever you are in the project: the typesetting
-pane sets the book, with its pages following the text where you write in
-it; **Export** and **Print** make the book; Look, **Ctrl+Shift+D** and
-**Document type…** in Look are of the book; and the numbers of the headings
-in the text view, the diagram and the outline are those the book prints, so
-that chapter four entered reads *4* before its title and *4.1* before its
-first section. An element outside the marked document carries no number,
-as it prints none. Where you are does not change: entering, going up, the
-diagram, the text, what is folded and the path are of the element in view,
-as always. The marked element has the open book of the **Typesetting**
-button before its name on its box in the diagram and in the path, and
-after it in the list of projects.
-One element of a project is marked at a time: marking another moves the
-mark, and the item, checked on the element that is marked, takes the mark
-off there. The mark is kept with the project on this computer, as its folds
-are, and is there when the project is opened again; it is not written into
-the project or shared.
+Entering narrows the view; what is typeset starts at the element in view,
+unless you have said where it starts. To work in one chapter of a book while
+the book stays what is typeset, choose **Typeset from here** in the book's
+right-click menu, in the diagram or the text, or in the palette (**Ctrl+K**)
+for the element in view. Then the typesetting starts at the book wherever
+you are in the document: the typesetting pane sets the book, with its pages
+following the text where you write in it; **Export** and **Print** make the
+book; Look, **Ctrl+Shift+D** and **Document type…** in Look are of the book;
+and the numbers of the headings in the text view, the diagram and the
+outline are those the book prints, so that chapter four entered reads *4*
+before its title and *4.1* before its first section. An element outside what
+is typeset carries no number, as it prints none. Where you are does not
+change: entering, going up, the diagram, the text, what is folded and the
+path are of the element in view, as always. The element the typesetting
+starts at has the open book of the **Typesetting** button before its name
+on its box in the diagram and in the path, and after it in the list of
+documents; the pointer on it says *Typeset from here*.
+The typesetting starts at one element of a document: **Typeset from here**
+on another moves it there, and the item, checked on the element it starts
+at, takes it back to the element in view. Where it starts is kept with the
+document on this computer, as its folds are, and is there when the document
+is opened again; it is not written into the document or shared.
 
 **The path** at the top of the window says where you are: the folders the
-project lies in, small; the project, in bold with its sign; and the
-elements from the top of the project down to the element in view, the last
-the strongest. Each is a button: the project goes to its top, an element
+document lies in, small; the document, in bold with its sign; and the
+elements from the top of the document down to the element in view, the last
+the strongest. Each is a button: the document goes to its top, an element
 enters it, and a folder opens the tree at that folder. The chevron at the
-start of the path opens the tree of all projects, unfolded down to the
-element in view, which is marked, with a field that finds a project by its
-name: a project chosen opens at its top in that side, an element is
+start of the path opens the tree of all documents, unfolded down to the
+element in view, which is marked, with a field that finds a document by its
+name: a document chosen opens at its top in that side, an element is
 entered. Beside the chevron stands the button of the **files of the
 library**, with a menu of its own: the PDFs and images of the library in
 their folders, folded until opened, under a field that finds a file by its
 name or by the work it belongs to; one chosen is shown in that side, in the
 place of what it showed, and **Enter** in the field shows the first found.
 Where the path does not fit, the names in the middle make way for
-**…**, which lists them; the first name, the project and the element in
-view always show. Where the project could not be saved, its name in the
+**…**, which lists them; the first name, the document and the element in
+view always show. Where the document could not be saved, its name in the
 path has a red sign, and the pointer on it says why. What is done with an
 element is in its right-click menu, in the diagram and in the text:
-**Rename**, **Document properties…**, **Make this the document**, **A
-document into it…**, **Add
+**Rename**, **Document properties…**, **Typeset from here**, **A file
+into it…**, **Add
 child element**, **Delete**, and the rest. **Delete with sub-elements**
 takes all under the element with it; **Delete and promote sub-elements**
 keeps them, one level up.
@@ -3414,9 +3414,9 @@ keeps them, one level up.
 The top row holds, over each side, its path and at its right end the
 **×** that closes the side, **Close view**, with the button of **Split view**
 just before it. At the left end of the row stand the house, the library
-and the button of the list of projects, in the head of the list while it is
+and the button of the list of documents, in the head of the list while it is
 shown; at the right end the keys and the settings. The search through all
-the projects is the field at the top of the list (see *Searching through
+the documents is the field at the top of the list (see *Searching through
 everything*). Under the path, each side
 has its bar (see *The text*).
 
@@ -3424,7 +3424,7 @@ This is what makes it safe to write. A tree that is valuable as it is, the
 first sketch of the argument, or the plan for the whole book, need not be
 consumed by the writing:
 
-- A thought that has no place yet is a tree of its own under the project:
+- A thought that has no place yet is a tree of its own under the document:
   **New element here**, in the menu of the diagram's background, or a double
   click there, makes one under the element in view where you clicked. Move
   it into the argument when it has found its place.
@@ -3434,43 +3434,43 @@ consumed by the writing:
   the mark, or **Compare with the original…** in its menu, shows where the
   two differ now. The copy can then take the original's name and text, or
   keep its own.
-- **Copy to** and **Move to**, in the menu of an element, list the project
+- **Copy to** and **Move to**, in the menu of an element, list the document
   itself and the other trees under it: a chapter is lifted out of the plan
   for the book as a tree of its own, or a tree is put into the book where it
   belongs. Enter the tree to work in it alone. **Choose where…**, first in
   both, shows the whole tree, with a field that finds an element by its
-  name, so that the elements can be put under any element of the project;
+  name, so that the elements can be put under any element of the document;
   what cannot take them, they themselves and what is under them, is grey.
-- **To another project** as well: below them, **Copy to** and **Move to**
-  list the other projects; the elements go in under the top of the project
+- **To another document** as well: below them, **Copy to** and **Move to**
+  list the other documents; the elements go in under the top of the document
   chosen, without its having to be open, and **Show** in the message that
   follows opens it. Or copy them with **Ctrl+C** in the diagram, open the
-  other project, and paste them with **Ctrl+V**. Cut them with **Ctrl+X**
+  other document, and paste them with **Ctrl+V**. Cut them with **Ctrl+X**
   instead, and they move: they stay where they are until they are pasted,
-  and within the project the move is one step, which one **Ctrl+Z** takes
+  and within the document the move is one step, which one **Ctrl+Z** takes
   back. **Cut**, **Copy** and **Paste under it** are in the menu of an
   element, in the diagram and in the text, and **Paste here** in the menu of
   the diagram's background, which puts what is pasted under the element in
   view, where you clicked. They go with their names, texts and notes, their
-  kinds, colours and times, and all that is under them; kinds the project
-  made for itself go with them, unless the other project has kinds of the
-  same names. Comments stay behind, and a copy in another project does not
-  remember its original as a copy within a project does, but it remembers
+  kinds, colours and times, and all that is under them; kinds the document
+  made for itself go with them, unless the other document has kinds of the
+  same names. Comments stay behind, and a copy in another document does not
+  remember its original as a copy within a document does, but it remembers
   where it came from: see *Where an element came from* below. A move to
-  another project can be undone here, which brings the elements back, but
+  another document can be undone here, which brings the elements back, but
   leaves the copy there.
 - An element can be a **clone** of another element: **Clone other
-  element…**, in its menu, shows the tree of the project, and the element
+  element…**, in its menu, shows the tree of the document, and the element
   chosen is printed in the clone's place, its text and all under it, under
-  the clone's own name; what would make the document hold itself cannot be
+  the clone's own name; what would make the element hold itself cannot be
   chosen. A clone has a name of its own and nothing else: no text and no
   elements under it. So **Clone other element…** is offered only on an
   element that has neither, and grey on one that has; on a clone, nothing
   can be added, written or pasted under it, but it can be renamed. The tree
   of the book then has one clone for each chapter, written elsewhere in the
-  project, and the chapter can have another title in the book than where it
+  document, and the chapter can have another title in the book than where it
   is written. The original is printed at its own place as well, where that
-  is within the document. On a clone the menu says **Clone of “…”**, with
+  is within what is typeset. On a clone the menu says **Clone of “…”**, with
   **Choose another element…**, **Go to the original** and **No longer a
   clone**; a clone of a clone is a clone of the original. In the text, a
   clone is its name, with a line that says what it is a clone of: its text
@@ -3478,10 +3478,10 @@ consumed by the writing:
 - **Split view**, the button before the **×** of the side's path
   (**Ctrl+Shift+S**), opens a menu of what the other side shows. **This
   element, as diagram and text** shows the element in view both ways,
-  beside one another. **Another element…** shows the tree of the project,
+  beside one another. **Another element…** shows the tree of the document,
   with a field that finds an element by its name, and the element chosen
   stands in the other side. Enter another element on either side to see
-  two parts of the project, and move elements between them, by dragging or
+  two parts of the document, and move elements between them, by dragging or
   by cutting and pasting. Each side can be diagram, text or timeline, and
   has its own outline. The window is split all the way up: each side has
   its own path at the top. The side you are in has its path in the colour
@@ -3491,74 +3491,74 @@ consumed by the writing:
   menu has **Switch sides**, which puts the two the other way round.
   **One at a time** closes the side you are not in; the **×** at the right
   end of a side's path, or **Ctrl+W**, closes that side. With one side,
-  they close the project, and the start screen comes.
-- **Another project beside**: **Another project…**, in the same menu, shows
-  the list of projects, with its folders and its field; choose a project to
+  they close the document, and the start screen comes.
+- **Another document beside**: **Another document…**, in the same menu, shows
+  the list of documents, with its folders and its field; choose a document to
   see it in the other side, or unfold it with the chevron before its name
   and choose an element of its tree to see it there. **Open beside**, in
-  the menu of a project in the list at the left, and **Enter beside**, in
+  the menu of a document in the list at the left, and **Enter beside**, in
   the menu of an element of its tree, do the same at once. Then each path
-  begins with its own project, so that two names say two projects and one
+  begins with its own document, so that two names say two documents and one
   name twice says one; the list marks both, and the line between the sides
-  is doubled. The two sides are alike: each project has its own sharing,
+  is doubled. The two sides are alike: each document has its own sharing,
   history and panes. Elements dragged from one to the other are copied
   there, or moved with **Ctrl** held, as **Copy to** and **Move to** another
-  project do; undo takes a move back in both. Dragged onto a project's row in
-  the list at the left, they are copied to the end of that project in the
+  document do; undo takes a move back in both. Dragged onto a document's row in
+  the list at the left, they are copied to the end of that document in the
   same way.
-- **A project opened** from the list, from the path or from a link goes into
+- **A document opened** from the list, from the path or from a link goes into
   the side you are in, where it was left; the other side stays as it was.
 
 The line between the two sides can be dragged, as can those beside the
 typesetting, its Look and the document pane, and the outline. A double click
 on a line puts it back.
 
-A project made before this version, with maps, opens as one tree: each map
-is a tree under the project, folded, with the map's settings on it, and the
+A document made before this version, with maps, opens as one tree: each map
+is a tree under the document, folded, with the map's settings on it, and the
 elements that were loose stand after them.
 
 ### Where an element came from
 
 An element remembers where it came from, as a snippet does: its sources,
-and what is known of how it came. An element copied from another project,
-or from a project into Snippets, remembers the project and the element it was copied from, by the names
+and what is known of how it came. An element copied from another document,
+or from a document into Snippets, remembers the document and the element it was copied from, by the names
 they had then, and when; it keeps the sources its original had. A copy
-within the project keeps them too. Two elements joined in the text keep
+within the document keeps them too. Two elements joined in the text keep
 the sources of both, and a paragraph or a selection made an element of its
 own has the sources of the element it was taken from. An element written
 where it stands says nothing of where it came from.
 
 **Where it came from…**, in the menu of an element that has anything to
 say of it, shows **From**, its sources, and **About**, what is known of it.
-None of it is printed. It goes into the Org copy of the project.
+None of it is printed. It goes into the Org copy of the document.
 
-Where it came from goes to others only when you say so. When a project is
+Where it came from goes to others only when you say so. When a document is
 shared, or exported as a file or as Org, **Include where things came from**
-is asked, not ticked. Left so, the others are given the project without the
+is asked, not ticked. Left so, the others are given the document without the
 sources of its elements, without what is known of them, and with its
 pictures as copies that say nothing of where, when or with what they were
 made; the pictures in your library stay as they were, with the copies
 beside them. You still see where each element came from: it is kept with
-the project on your computer (see *Working together*).
+the document on your computer (see *Working together*).
 
-### A document you have written
+### A file brought in
 
 A text that was written elsewhere can be brought in, and becomes a tree of
 elements under the element in view. The file it came from is read and not
 changed.
 
-- In a project, **A document into it…** in the right-click menu of an
+- In a document, **A file into it…** in the right-click menu of an
   element, or drop the file on the bar of a side, or on the side.
-- Among the projects, **A project from a document…**, or drop the file
-  there. The project is named after the document.
+- Among the documents, **A document from a file…**, or drop the file
+  there. The document is named after the file.
 
 The title becomes an element under the element in view, the top of what is
 brought in. Every heading becomes an element under the heading above it,
 with the text under the heading as its text; what stands before the first
 heading becomes the text of the element at the top. Author, date, keywords
-and language are set on that element, as the details of its document; the
+and language are set on that element, as its details; the
 abstract becomes an element of the kind **Abstract**, first under the top
-(see *What goes into the document*).
+(see *What is printed*).
 
 Before anything is made you are shown what was found: the title, which you
 can change, how many parts, words, notes, figures, tables and citations, and
@@ -3586,13 +3586,13 @@ line is read as a paragraph to a line. In Markdown, Org and reStructuredText
 too a line break is a break, and an empty line parts paragraphs; several
 empty lines count as one.
 
-What becomes of what is in the document:
+What becomes of what is in the file:
 
 - **Notes** become notes. A note on a heading stands at the beginning of the
   text under it.
 - **Images** are taken into the library, at the top of its files, and stand
   in the text as figures, with what is said of them. Those that a Word or OpenDocument file
-  holds are called after the document. An image that is to be fetched from
+  holds are called after the file. An image that is to be fetched from
   the network is left out: nothing is fetched.
 - **Lists** become lists. The paragraphs of a point that have no number of
   their own, as a word processor writes them between the points, stand
@@ -3600,10 +3600,10 @@ What becomes of what is in the document:
   them.
 - **Tables** become tables, with their headings, cells that span, and what
   is said of them.
-- **Captions** are found where the document has them: with the figure or
+- **Captions** are found where the file has them: with the figure or
   the table, or as a paragraph beside it, as Word and LibreOffice write
   them, also where the image stands in a frame. *Figure 1:* before the
-  words is left out, since the document numbers its figures and tables
+  words is left out, since Glaukopis numbers the figures and tables
   itself.
   Where the running text says *see Figure 1*, that stays text as it was
   written; put a cross-reference in its place if the number is to follow.
@@ -3615,12 +3615,12 @@ What becomes of what is in the document:
   as, and are marked as *loose* citations. You are told how many
   there are, and choose whether those that Zotero made of works your
   library has are made citations at once, and whether the rest are gone
-  through when the document is brought in: see *Loose citations*.
-- **A list of works cited** is brought in as text. The document makes its
-  own from what is cited in it, so the part can be left out of the document
-  or deleted.
+  through when the file is brought in: see *Loose citations*.
+- **A list of works cited** is brought in as text. Glaukopis makes a
+  bibliography of its own from what is cited, so the element can be made
+  **Not printed**, or deleted.
 - **Code, lists of terms, lines across the page** and what is written for
-  one kind of document only have no place in the tree: what has text is kept
+  one kind of file only have no place in the tree: what has text is kept
   as paragraphs, the rest is left out, and you are told.
 
 A file with changes that are tracked is brought in as it stands when all of
@@ -3640,19 +3640,19 @@ A scan is an image of a page: its text cannot be searched, copied or
 quoted until it is read. Glaukopis reads it with Tesseract, a program that
 reads text in images, in four places.
 
-- **A PDF or an image becomes a tree of elements.** In a project, choose
-  **A document into it…** in the menu of the element in view, and choose
+- **A PDF or an image becomes a tree of elements.** In a document, choose
+  **A file into it…** in the menu of the element in view, and choose
   the file, or drop the file on the bar over the map; dropped elsewhere in a
-  project, a PDF is taken into the library and an image becomes a figure.
-  Among the projects, **A project from a document…**, or drop the file
+  document, a PDF is taken into the library and an image becomes a figure.
+  Among the documents, **A document from a file…**, or drop the file
   there. An element is made for the PDF under the element in view, named by
   the title found on its pages, else as the PDF names itself, else after its
   file. What is made of it is chosen after the reading, under **What is
   made of it**, when the headings of the book are known: with the shape of
-  the pages kept (below), the document becomes a map **by its headings**:
+  the pages kept (below), the PDF becomes a map **by its headings**:
   the headings of the text are elements under it, each level under the one
   above, holding what follows each; what stands before the first heading,
-  an author or a date, is the document element's own text; and a mark with
+  an author or a date, is the own text of the element made for it; and a mark with
   the page's number as it is printed (*xiv*, *23*) stands where each page
   began, so that what you quote can still be found on its page, unless
   **Mark where each page begins** is turned off. **By its pages** makes an
@@ -3672,12 +3672,12 @@ reads text in images, in four places.
   file.
 - **A PDF of the library becomes elements.** Beside it, or in the pane of
   the file, **Import its text as a map…** reads the PDF where it is stored, and makes elements of what
-  is read, as of a PDF brought in, **into the project** you choose, under
-  the element in view where that project is open, or into **a new project,
+  is read, as of a PDF brought in, **into the document** you choose, under
+  the element in view where that document is open, or into **a new document,
   named after it**. The file stays in the library as it was.
 - **The text of an image is read.** **Read the text…**, in the pane of an
   image among the files, shows the text, to be copied. From the images of a
-  project, in the menu of a row, **Make an element of it** makes an element
+  document, in the menu of a row, **Make an element of it** makes an element
   of the text there, under the element in view.
 
 **The window of a reading** is the same wherever a PDF is read, into
@@ -3700,7 +3700,7 @@ the PDF has** on that page, where it has any; and **what Tesseract read** of
 it, once it has been tried. Beside the panes stand the settings again, for
 the pages selected, and **Try page …**.
 
-Many PDFs have text already: those made from a written document, and scans
+Many PDFs have text already: those made from a written text, and scans
 that a scanner or another program has read. A line says what each page will
 get, *412 pages take the text the PDF has; 147 are read with Tesseract*, and
 the small badge on each page in the strip says the same of that page. A
@@ -3817,11 +3817,12 @@ text a PDF has and for what Tesseract reads, and kept in the elements made:
 - *Headings*, a line or two set larger or bolder than the text and standing
   apart from it, become elements, each holding what follows it up to the
   next heading. Their levels, three at most, come from the surest source
-  there is: the outline a PDF made from a written document carries of its
+  there is: the outline a PDF made from a written text carries of its
   own headings, which also finds those set no larger than the text; their
   numbers, *1*, *1.2*, *1.2.3*, where two or more are numbered; else their
   sizes over the whole file. The first heading, where it is larger than every
-  other and alone in its size, is the title, and names the document.
+  other and alone in its size, is the title, and names the element made of
+  the PDF.
 - *The text goes on across the pages*: a paragraph that runs over a page's
   edge is one paragraph, with the smaller text that stood at the page's foot
   after it, and lines kept as lines go on as one block.
@@ -3851,8 +3852,8 @@ that of the body and the headings, such as smaller text at the foot of the
 pages, or indented text set apart, is a style found. After the reading,
 under **Styles found**, each is shown with a sample in its look and how often
 it occurs, and you say under **What it is** what it is: a kind of paragraph
-of the project, **A kind of your own…**, named there and made when the
-document is brought in, with no look until you give it one, or text, which
+of the document, **A kind of your own…**, named there and made when the
+file is brought in, with no look until you give it one, or text, which
 it is where you say nothing. One name given to two styles makes one kind.
 
 Glaukopis does not guess what a text is. It does not call lines verse,
@@ -3938,7 +3939,7 @@ whole with them.
 
 A PDF that is locked with a password cannot be made searchable, since what
 is added would have to be locked in the same way. Its text can still be
-brought into a project as elements, where its pages can be drawn.
+brought into a document as elements, where its pages can be drawn.
 
 ## Searching
 
@@ -3951,8 +3952,8 @@ the bar and leaves the cursor at what was found, selected.
 
 All of the text is searched, not only what is in view: the names of the
 elements, their text, the notes, what is said of figures and tables, and
-their cells, in elements that are folded away and in those left out of the
-document as well. What is shown is opened: what it is folded away under,
+their cells, in elements that are folded away and in those not printed as
+well. What is shown is opened: what it is folded away under,
 and the note it is in.
 
 Beside the words are the options:
@@ -3999,31 +4000,31 @@ glass turns to the text and searches it.
 
 ### Searching through everything
 
-The field at the top of the list of projects searches all you have written,
-in all projects. **Ctrl+Shift+F** puts the cursor there, and shows the list
+The field at the top of the list of documents searches all you have written,
+in all documents. **Ctrl+Shift+F** puts the cursor there, and shows the list
 if it was hidden. What is found stands in the list, in the place of the tree:
-by project, and within it by the tree under the project, each with the words
-around it. Choose one, and the project opens beside the list there, with the
+by document, and within it by the tree under the document, each with the words
+around it. Choose one, and the document opens beside the list there, with the
 words in the bar over the text; the list keeps what was found, so that you
 can go on to the next. Clear the field, by its **×** or by **Escape**, and the
 tree is back.
 
 The small menu of the glass at the left of the field says what it searches:
-**All projects**, **The last project**, the one you had open last, or **Find
-a project**, which only finds projects by their names, the tree showing those
+**All documents**, **The last document**, the one you had open last, or **Find
+a document**, which only finds documents by their names, the tree showing those
 that have the words in their names.
 
 Over what is found stand the options, as over the text: capitals, whole
 words, accents, regular expressions, and, with the last of them, what stands
 outside the texts: citations as they are shown, formulas and
 cross-references, the details of the documents, what you have written about
-the works cited in each project, and the words that name associations.
+the works cited in each document, and the words that name associations.
 
-A project that is not open is read for the search, which takes a moment for
+A document that is not open is read for the search, which takes a moment for
 a large one. It is read again only when it has changed.
 
-With **All projects**, Snippets is searched as well, the names and the
-texts of its snippets. What is found there stands after the projects, under
+With **All documents**, Snippets is searched as well, the names and the
+texts of its snippets. What is found there stands after the documents, under
 **Snippets**, by the snippet it is in; choose one, and the snippet opens on
 the page of Snippets.
 
