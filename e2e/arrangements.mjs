@@ -117,11 +117,21 @@ try {
   const bands = await app.exec(
     `return Array.from(document.querySelectorAll('.side .look .own .band')).map((b) => ({ which: b.dataset.band, faint: b.classList.contains('faint'), words: b.textContent.trim() }))`,
   );
+  // A plain page has no number (record 0181): both bands are faint, the footer empty, until the pages are numbered.
   check(
-    'the header and the footer stand on the page drawn, the footer with the number of the page',
-    bands.length === 2 && bands.some((b) => b.which === 'footer' && !b.faint && b.words === '1') && bands.some((b) => b.which === 'header'),
+    'the header and the footer stand on the page drawn, faint and empty on a plain page',
+    bands.length === 2 && bands.every((b) => b.faint && b.words === ''),
     JSON.stringify(bands),
   );
+  await app.lookWrite('Pages are numbered', true);
+  const numbered = await app.waitUntil(
+    `return Array.from(document.querySelectorAll('.side .look .own .band')).some((b) => b.dataset.band === 'footer' && !b.classList.contains('faint') && b.textContent.trim() === '1')`,
+    5000,
+    'the footer with the number',
+  ).then(() => true, () => false);
+  check('the pages numbered, the footer holds the number of the page', numbered, JSON.stringify(await app.exec(
+    `return Array.from(document.querySelectorAll('.side .look .own .band')).map((b) => ({ which: b.dataset.band, faint: b.classList.contains('faint'), words: b.textContent.trim() }))`,
+  )));
   await app.click('.side .look .own .band[data-band="header"]');
   await sleep(900);
   const near = await app.exec(

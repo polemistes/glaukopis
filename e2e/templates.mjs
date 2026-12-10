@@ -109,7 +109,7 @@ try {
     'the plain document is generic text, and lists its parts and how its pages are set',
     ofPlain?.length === 3 &&
       ofPlain[0] === 'Generic text.' &&
-      ofPlain[1] === 'Title page · The text · Notes · Bibliography' &&
+      ofPlain[1] === 'The text · Notes' &&
       /^A4 · Libertinus Serif 11.5 pt · Line spacing 1.25\b/.test(ofPlain[2]),
     JSON.stringify(ofPlain),
   );

@@ -188,6 +188,11 @@ try {
   // A plain page has no number (record 0181): the pages are numbered, and this document has one page, so the
   // number is asked for on the first page too.
   if (!(await app.exists('.side .look'))) await app.openLook();
+  // For all that is typeset: the header and the footer are of the whole, not of a chapter's stretch.
+  await app.exec(
+    `const s = document.querySelector('.side .look select.scope'); if (s && s.value !== '') { s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }`,
+  );
+  await sleep(400);
   await app.lookSection('Page');
   await app.lookWrite('Pages are numbered', true);
   await sleep(300);
