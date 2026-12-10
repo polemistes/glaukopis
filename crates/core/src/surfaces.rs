@@ -227,7 +227,7 @@ mod tests {
         surfaces.save_state(&id, b"STATE", None).unwrap();
         surfaces.delete(&id).unwrap();
         let listed: Vec<String> = surfaces.list().unwrap().into_iter().map(|s| s.id).collect();
-        assert_eq!(listed, [other.clone()], "the deleted one is listed no more");
+        assert_eq!(listed, [other.as_str()], "the deleted one is listed no more");
         assert!(surfaces.load(&id).is_err());
         let trash = surfaces.trash().unwrap();
         assert_eq!(trash.len(), 1);
