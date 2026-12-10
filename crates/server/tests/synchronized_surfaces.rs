@@ -146,7 +146,7 @@ fn two(address: &str) -> (Computer, Computer) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_surface_made_named_and_filled_on_one_computer_is_on_the_other() {
-    with_server(|address, kept| {
+    with_server(|address, _| {
         let a = Computer::new();
         a.sync.start(&address, "The desk", None).unwrap();
         let letters = a.surface("Letters to sort", "a letter");
@@ -163,14 +163,17 @@ async fn a_surface_made_named_and_filled_on_one_computer_is_on_the_other() {
         for computer in [&a, &b] {
             assert!(Projects::new(&computer.data).list().unwrap().is_empty());
         }
-        let docs = std::fs::read_dir(kept.join("homes"))
-            .unwrap()
-            .flatten()
-            .map(|entry| entry.path().join("docs"))
-            .find(|docs| docs.is_dir())
-            .expect("the home keeps documents");
-        assert!(docs.join("surface").join(&letters).is_dir(), "a document of a kind of its own");
-        assert!(!docs.join("project").exists());
+        let (joined, token) = sync::kept::Kept::new(&a.data).joined().unwrap().expect("the first is in the home");
+        let client = glaukopis_core::net::Client::new();
+        let home = sync::remote::Home::new(&client, &joined.server, &joined.home, &token).unwrap();
+        let sync::remote::Listing::Docs { docs, .. } = home.list(None).unwrap() else {
+            panic!("the home says what it keeps")
+        };
+        assert!(
+            docs.iter().any(|doc| doc.kind == "surface" && doc.id == letters),
+            "the home keeps it as a document of a kind of its own"
+        );
+        assert!(!docs.iter().any(|doc| doc.kind == "project"));
 
         // What is laid on it on the second is on the first after a round of each, and handed to its windows.
         b.lay(&letters, "a postcard");
