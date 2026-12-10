@@ -28,10 +28,10 @@ describe('the words of a project', () => {
     expect(t('project-words', { count: 1 })).toBe('1 word');
     expect(t('project-words', { count: 12345 })).toBe('12,345 words');
     expect(t('project-references-foreign', { count: 1 })).toBe(
-      '1 in this project is not in your library.',
+      '1 in this document is not in your library.',
     );
     expect(t('project-pictures-absent-project', { count: 3 })).toBe(
-      '3 in this project are not on this computer.',
+      '3 in this document are not on this computer.',
     );
   });
 

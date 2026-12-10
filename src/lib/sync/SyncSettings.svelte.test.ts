@@ -129,14 +129,14 @@ describe('the synchronization in the settings', () => {
     const computer = await setUp();
     expect(computer.about()).toBe(t('sync-about'));
     expect(computer.about()).toBe(
-      'Projects, the library, the snippets and your settings will be synchronized between devices.',
+      'Documents, the library, the snippets and your settings will be synchronized between devices.',
     );
     done();
     done = () => {};
     const phone = await setUp({ takes: 'nothing' });
     expect(phone.about()).toBe(t('sync-about-nothing'));
     expect(phone.about()).toBe('What you collect here is sent to your computers.');
-    expect(phone.about()).not.toContain('projects');
+    expect(phone.about()).not.toContain('documents');
     languages.current = 'nb';
     flushSync();
     expect(phone.about()).toBe('Det du samler her, blir sendt til datamaskinene dine.');
@@ -210,7 +210,7 @@ describe('the synchronization in the settings', () => {
       expect(question?.title).toBe('Stop synchronizing on this device?');
       expect(question?.message).toBe(t('sync-stop-message-alone-nothing'));
       expect(question?.message).toContain(
-        'Your projects, your snippets and the files of your library',
+        'Your documents, your snippets and the files of your library',
       );
       expect(question?.message).toContain('what the server keeps of them is deleted');
     });
@@ -219,7 +219,7 @@ describe('the synchronization in the settings', () => {
       const { stop } = await setUp({ status: ON });
       const question = await stop();
       expect(question?.message).toBe(t('sync-stop-message-alone'));
-      expect(question?.message).not.toContain('Your projects');
+      expect(question?.message).not.toContain('Your documents');
     });
 
     it('is the usual one where there are other devices, however much the device takes', async () => {

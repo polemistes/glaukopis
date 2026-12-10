@@ -58,10 +58,10 @@ describe('the words of the library that were put together', () => {
       'This removes the reference from your library and from every collection.',
     );
     expect(t('library-delete-one-message', { projects: 2 })).toBe(
-      'This removes the reference from your library and from every collection. It is cited in 2 projects, which keep a copy of it.',
+      'This removes the reference from your library and from every collection. It is cited in 2 documents, which keep a copy of it.',
     );
     expect(t('library-delete-many-message', { projects: 1 })).toBe(
-      'This removes them from your library and from every collection. A project that cites some of them keeps a copy of those.',
+      'This removes them from your library and from every collection. A document that cites some of them keeps a copy of those.',
     );
     // The files stay, unless they are asked to go too.
     expect(t('library-delete-files', { files: 1 })).toBe(

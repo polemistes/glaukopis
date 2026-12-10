@@ -131,8 +131,8 @@ describe('the language of the interface', () => {
     languages.current = 'nb';
     const norwegian = t('shell-projects');
     languages.current = 'en';
-    expect(english).toBe('Projects');
-    expect(norwegian).toBe('Prosjekter');
+    expect(english).toBe('Documents');
+    expect(norwegian).toBe('Dokumenter');
     expect(t('no-such-message')).toBe('no-such-message');
   });
 
