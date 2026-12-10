@@ -3380,7 +3380,7 @@ change: entering, going up, the diagram, the text, what is folded and the
 path are of the element in view, as always. The element the typesetting
 starts at has the open book of the **Typesetting** button before its name
 on its box in the diagram and in the path, and after it in the list of
-documents; the pointer on it says *Typeset from here*.
+documents; in the diagram the pointer on it says *Typeset from here*.
 The typesetting starts at one element of a document: **Typeset from here**
 on another moves it there, and the item, checked on the element it starts
 at, takes it back to the element in view. Where it starts is kept with the
