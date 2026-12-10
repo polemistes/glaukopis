@@ -40,9 +40,9 @@ const HEADING = `${LIST} [data-favourites]`;
 /** The names of the favourites' rows, top to bottom. */
 const favourites = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('${LIST} .row[data-favourite] .name')).map((n) => n.textContent.trim())`);
-/** The keys of the rows of the list, top to bottom, Snippets' rows over them left out. */
+/** The keys of the rows of the list, top to bottom, the rows of the surfaces and of Snippets over them left out. */
 const rowKeys = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('${LIST} [data-row]')).map((r) => r.dataset.row).filter((k) => !/^s[a-z]*:/.test(k))`);
+  app.exec(`return Array.from(document.querySelectorAll('${LIST} [data-row]')).map((r) => r.dataset.row).filter((k) => k !== 'h:surfaces' && !/^s[a-z]*:/.test(k))`);
 const menuLabels = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 /** The names of the cards of a strip of the start screen. */
