@@ -266,8 +266,8 @@
     const r = el?.getBoundingClientRect();
     if (!r) return null;
     if (drag.x < r.left || drag.x > r.right || drag.y < r.top || drag.y > r.bottom) return null;
-    // Copied into another project, and moved with Ctrl held (record 0146).
-    return { name: project.name, copy: !drag.copy };
+    // Moved into another project, and copied with Ctrl held.
+    return { name: project.name, copy: !!drag.copy };
   });
 </script>
 

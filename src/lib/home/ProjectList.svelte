@@ -43,12 +43,13 @@
   import { ancestors, FAVOURITES, folderOf, rowKey, rows as makeRows } from './folders';
   import { moveThings, thingsOf, wouldMove } from './changes';
   import { closedTrees } from './closed.svelte';
+  import { documentInto, elementsInto } from './into-document';
   import { listUi } from './list.svelte';
   import ListField from './ListField.svelte';
   import { pressed, type ListRow, type ListSurface } from './list-keys';
   import { indent, outdent, sendElements, shift as shiftElement } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
-  import { ELEMENTS_OF, snippetsToProject } from '$lib/notebook/between';
+  import { ELEMENTS_OF, elementsOf, snippetsToProject } from '$lib/notebook/between';
   import { draggedSnippets } from '$lib/notebook/dragged';
   import { notifyError } from '$lib/ui/toast.svelte';
   import type { ProjectActions } from './project-actions.svelte';
@@ -309,11 +310,19 @@
   /** The rows of Snippets, where a key names one of them. */
   const snippetsOf = (key: string) => (snippetsRows?.owns(key) ? snippetsRows : null);
 
-  /** What a project's row takes: snippets and stacks, and elements of another project. */
-  function takesInto(projectId: string) {
+  /**
+   * What the row of a project takes, and the row of one of its elements
+   * (`element`): another project whole, and elements of another project,
+   * dragged out of its views or by their rows in this list; the row of the
+   * project itself, snippets and stacks too.
+   */
+  function takesInto(projectId: string, element = false) {
     return (payload: DragPayload) => {
       if (choose) return false;
-      if (draggedSnippets(payload)) return true;
+      if (payload.kind === 'project') return payload.data !== projectId;
+      const of = elementsOf(payload);
+      if (of) return of.project !== projectId;
+      if (draggedSnippets(payload)) return !element;
       if (payload.kind !== 'elements') return false;
       return openProjectIdOf(payload.data as ElementsPayload) !== projectId;
     };
@@ -325,19 +334,30 @@
   }
 
   /**
-   * Snippets and stacks dropped on a project's row are moved to the end of
-   * it, copied with Ctrl; elements of another project are copied there,
-   * moved with Ctrl.
+   * What is dropped on the row of a project, or of one of its elements
+   * (`at`), goes to the end of what stands under it, by the one rule of a
+   * drag between documents: it is moved, and copied with Ctrl. A whole
+   * project is asked about first (`into-document.ts`).
    */
-  function dropInto(event: DropEvent, projectId: string) {
-    const ids = draggedSnippets(event.payload);
+  function dropInto(event: DropEvent, projectId: string, at?: string) {
+    const { payload } = event;
+    if (payload.kind === 'project') {
+      void documentInto(payload.data as string, { project: projectId, at }, event.copy);
+      return;
+    }
+    const of = elementsOf(payload);
+    if (of) {
+      void elementsInto(of, { project: projectId, at }, event.copy);
+      return;
+    }
+    const ids = draggedSnippets(payload);
     if (ids) {
       void snippetsToProject(projectId, ids, event.copy);
       return;
     }
-    if (event.payload.kind !== 'elements') return;
-    const data = event.payload.data as ElementsPayload;
-    sendElements(data.project, data.ids, { project: projectId }, event.copy).catch((error) => {
+    if (payload.kind !== 'elements') return;
+    const data = payload.data as ElementsPayload;
+    sendElements(data.project, data.ids, { project: projectId, at }, !event.copy).catch((error) => {
       const name = projects.list.find((p) => p.id === projectId)?.name ?? '';
       notifyError(t('project-send-failed', { project: name }), error);
     });
@@ -1066,6 +1086,10 @@
               data: { project: src.project, ids: [id] },
               label: name || t('project-untitled'),
             }))}
+      use:dropTarget={{
+        accepts: takesInto(src.project, true),
+        ondrop: (e) => dropInto(e, src.project, id),
+      }}
     >
       <button
         type="button"
@@ -1139,6 +1163,7 @@
     outline-offset: -2px;
   }
   .row.folder:global([data-drop-over]),
+  .row.element:global([data-drop-over]),
   .row.project:global([data-drop-over]) {
     background: var(--accent-soft);
     box-shadow: inset 0 0 0 1.5px var(--accent);

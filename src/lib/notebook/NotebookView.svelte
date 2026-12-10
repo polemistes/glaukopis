@@ -649,15 +649,15 @@
 
   /**
    * Elements of a project dragged from the list at the left onto the
-   * surface: copied into the folder chosen, else the one that receives,
-   * moved with Ctrl; a whole project, copied as one stack with its name,
+   * surface: moved into the folder chosen, else the one that receives,
+   * copied with Ctrl; a whole project, copied as one stack with its name,
    * whatever key is held. The surface puts what was made where it was let go.
    */
   async function broughtToSurface(payload: DragPayload, copy: boolean): Promise<string[]> {
     const nb = notebook;
     if (!nb) return [];
     const of = elementsOf(payload);
-    if (of) return elementsOfIntoSnippets(of, nb.boxFor(inView), copy);
+    if (of) return elementsOfIntoSnippets(of, nb.boxFor(inView), !copy);
     if (payload.kind !== 'project' || typeof payload.data !== 'string') return [];
     const name = projects.list.find((p) => p.id === payload.data)?.name ?? '';
     const made = await projectIntoSnippets(payload.data, name, nb.boxFor(inView));

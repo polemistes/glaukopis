@@ -344,3 +344,18 @@ home-favourite-remove = Remove from favourites
 
 home-new-window = New window
 home-open-window = Open in a new window
+
+## A document, or elements of one, dropped on the row of another document or of one of its elements
+
+# Asked before a whole document is moved into another. $name is the document dragged, $into the document it was dropped in.
+home-into-title = Move “{ $name }” into “{ $into }”?
+home-into-message = It becomes an element there, with all that stands under it, and is no longer a document of its own. The document goes to the trash, from which it can be brought back.
+home-into-confirm = Move
+# Said where a shared document was dragged into another: it is not moved.
+home-into-shared-title = “{ $name }” cannot be moved into another document
+home-into-shared-message = It is shared, and others write in it. Hold Ctrl while you drag to copy it.
+# Said after it was done, with Undo. $name is a document or an element, $into a document.
+home-moved-into = “{ $name }” was moved into “{ $into }”
+home-copied-into = “{ $name }” was copied into “{ $into }”
+home-moved-many-into = { $count } elements were moved into “{ $into }”
+home-copied-many-into = { $count } elements were copied into “{ $into }”

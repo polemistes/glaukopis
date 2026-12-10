@@ -155,12 +155,28 @@ const alike = (a: string, b: string) =>
  * it came from.
  */
 export function portable(p: Project, ids: string[], from?: string | null): Portable {
-  const empty: Portable = { elements: [], links: [], kinds: [], passageKinds: [], references: [] };
-  const tree = p.tree();
   const tops = topmost(
-    tree,
+    p.tree(),
     ids.filter((id) => id !== PROJECT && p.node(id)),
   );
+  return carry(p, tops, from);
+}
+
+/**
+ * A whole project as one element, in a form another project can take: its
+ * top as an element named as the project is, with its text, its sources and
+ * what `TOP_TAKES` names of what is said of it, and all that stands in the
+ * project under it. What a document moved or copied into another is made
+ * of, and a document laid out on a surface.
+ */
+export function portableWhole(p: Project, from?: string | null): Portable {
+  return carry(p, p.node(PROJECT) ? [PROJECT] : [], from);
+}
+
+/** The elements named, which are none under another of them, each with all under it; the top of the project among them is read as an element. */
+function carry(p: Project, tops: string[], from?: string | null): Portable {
+  const empty: Portable = { elements: [], links: [], kinds: [], passageKinds: [], references: [] };
+  const tree = p.tree();
   if (!tops.length) return empty;
   const carried = new Set<string>();
 
@@ -169,6 +185,8 @@ export function portable(p: Project, ids: string[], from?: string | null): Porta
     const facts: Record<string, unknown> = {};
     for (const [key, value] of p.yNodes.get(id) ?? []) {
       if (LEFT.has(key) || value instanceof Y.AbstractType || value === undefined) continue;
+      // Of the top of a project, only what an element under another can say too.
+      if (id === PROJECT && !TOP_TAKES.includes(key)) continue;
       facts[key] = structuredClone(value);
     }
     // What is known of it and when it came, where it stays here and not in the document.

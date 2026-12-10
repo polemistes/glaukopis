@@ -167,6 +167,25 @@ export async function writeElsewhere<T>(id: string, what: (project: Project) => 
 }
 
 /**
+ * Reads a project, open in the view or not: one that is not open is opened
+ * for it and let go, with nothing written. What reads it from disk
+ * meanwhile waits.
+ */
+export async function readElsewhere<T>(id: string, what: (project: Project) => T): Promise<T> {
+  const there = await openElsewhere(id);
+  if (there.here) return what(there.project);
+  const done = (async () => {
+    try {
+      return what(there.project);
+    } finally {
+      await there.close();
+    }
+  })();
+  projects.closing(id, done);
+  return done;
+}
+
+/**
  * Carries elements, each with all under it, from one project open in the
  * view to another, as a drop from one pane onto the other does: they are
  * made there through the form another project can take, in one step undo
@@ -174,7 +193,9 @@ export async function writeElsewhere<T>(id: string, what: (project: Project) => 
  * what is under the element they go to. A move then removes them from the
  * project they came from; the two steps are one: undone, or done again, in
  * either project, they are in the other as well, so that nothing is lost
- * between them. Returns the ids of the topmost of what was made.
+ * between them. A copy remembers the project it was copied from; what is
+ * moved does not, and keeps what it remembered. Returns the ids of the
+ * topmost of what was made.
  */
 export function carryAcross(
   from: Project,
@@ -187,7 +208,9 @@ export function carryAcross(
     from.tree(),
     ids.filter((id) => id !== PROJECT && from.node(id)),
   );
-  return carryCarried(from, going, portable(from, going, openProjectId(from)), to, place, move);
+  // A copy remembers the project it was copied from; what is moved keeps what it remembered, and no more.
+  const carried = portable(from, going, move ? null : openProjectId(from));
+  return carryCarried(from, going, carried, to, place, move);
 }
 
 /**
@@ -205,6 +228,8 @@ export function carryCarried(
   move: boolean,
 ): string[] {
   if (!carried.elements.length || !to.node(place.under)) return [];
+  // What is moved is not a copy of anything: it says of no project that it was copied from it.
+  if (move && carried.came) carried = { ...carried, came: undefined };
   to.checkpoint();
   let made = makePortable(
     to,

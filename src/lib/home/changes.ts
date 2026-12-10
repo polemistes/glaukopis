@@ -75,7 +75,7 @@ export async function renameFolder(f: Folder, name: string) {
 }
 
 /** Brings a project back from the trash, the last it went there: what undoes its making or its deletion. */
-async function bringBack(id: string) {
+export async function bringBack(id: string) {
   const entry = (await projectTrash()).find((x) => x.info.id === id);
   if (!entry) throw new Error(t('home-not-in-trash'));
   await projects.restore(entry.entry);
@@ -90,7 +90,7 @@ async function bringBack(id: string) {
  * disk; where it is still open after that, nothing is done, and the writer
  * is told why.
  */
-async function trash(id: string) {
+export async function trash(id: string) {
   if (openedHere(id)) {
     if (!closeHere(id)) router.go({ view: 'home' });
     if (!(await goneHere(id, 10_000))) throw new NotNow(t('home-open-now'));

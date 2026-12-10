@@ -549,12 +549,12 @@
     if (ids) return moveInto(ids, b.id);
     if (event.payload.kind === 'elements') {
       const data = event.payload.data as ElementsPayload;
-      void elementsIntoSnippets(data.project, data.ids, b.id, event.copy);
+      void elementsIntoSnippets(data.project, data.ids, b.id, !event.copy);
       return;
     }
     const of = elementsOf(event.payload);
     if (of) {
-      void elementsOfIntoSnippets(of, b.id, event.copy);
+      void elementsOfIntoSnippets(of, b.id, !event.copy);
       return;
     }
     const folder = draggedFolder(event.payload);
@@ -564,16 +564,16 @@
     nb.checkpoint();
   }
 
-  /** Elements dropped on the row of Snippets are copied into the folder that receives, moved with Ctrl. */
+  /** Elements dropped on the row of Snippets are moved into the folder that receives, copied with Ctrl. */
   function dropOnSnippets(event: DropEvent) {
     const of = elementsOf(event.payload);
     if (of) {
-      void elementsOfIntoSnippets(of, null, event.copy);
+      void elementsOfIntoSnippets(of, null, !event.copy);
       return;
     }
     if (event.payload.kind !== 'elements') return;
     const data = event.payload.data as ElementsPayload;
-    void elementsIntoSnippets(data.project, data.ids, null, event.copy);
+    void elementsIntoSnippets(data.project, data.ids, null, !event.copy);
   }
 </script>
 

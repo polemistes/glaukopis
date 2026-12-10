@@ -1,12 +1,12 @@
 /**
  * Between the trees (stage 7 of `docs/plans/a-general-writing-program.md`,
- * record 0146): what a drag does that goes from one tree to another, Snippets
- * and the projects. Dragged within a tree an element is moved, as it always
- * was. **From Snippets into a project it is moved**: it has found its place.
- * **From a project into another tree**, Snippets or another project, **it is
- * copied**, and the copy remembers the project it came from (record 0142).
- * Ctrl (or Alt) held does the other of the two. Dropped in a text, a snippet
- * is text, and stays in Snippets (`out.ts`).
+ * record 0146; the one rule of `docs/plans/the-inbox-and-surfaces.md`, stage
+ * 1): what a drag does that goes from one tree to another, Snippets and the
+ * projects. **It moves what is dragged, and Ctrl (or Alt) held copies it**,
+ * whichever tree it comes from, as a drag within a tree does. A copy
+ * remembers the project it came from (record 0142); what is moved keeps
+ * what it remembered. Dropped in a text, a snippet is text, and stays in
+ * Snippets (`out.ts`).
  *
  * Every way goes through the form another project can take
  * (`project/model/portable.ts`), as elements carried between two projects
@@ -41,15 +41,6 @@ import { eachInline } from './model/pieces';
 import { heldIntoLibrary } from './out';
 import type { SnippetTree } from './tree/snippets.svelte';
 import { theSnippets } from './tree/open.svelte';
-
-/**
- * Whether a drag from one tree into another moves what is dragged: from
- * Snippets into a project it does, from a project into another tree it
- * copies, and Ctrl (`other`) does the other of the two.
- */
-export function movesAcross(fromSnippets: boolean, other: boolean): boolean {
-  return fromSnippets !== other;
-}
 
 /** The works cited in the texts carried, each once. */
 function citedIn(carried: Portable): Set<string> {
@@ -170,8 +161,8 @@ function carryInto(
 
 /**
  * Elements of a project into Snippets, at the top of a box (the one that
- * receives, where none is given): copied, each remembering the project, or
- * moved where `move`. One step of undo in Snippets, and with a move one in
+ * receives, where none is given): moved where `move`, else copied, each
+ * remembering the project. One step of undo in Snippets, and with a move one in
  * the project, which are undone together. Returns the ids of the topmost
  * made, which are snippets and stacks from then.
  */
@@ -193,8 +184,9 @@ export async function elementsIntoSnippets(
 /**
  * What the rows of a project's elements in the list at the left are dragged
  * as (`docs/plans/the-surface-filled-from-the-list.md`, part 3): the project
- * by its id, whether it is open or not, and the element. Only Snippets takes
- * it: its surface, its row and the rows of its folders.
+ * by its id, whether it is open or not, and the element. Snippets takes it
+ * (its surface, its row and the rows of its folders), and the rows of
+ * another project and of its elements (`home/into-document.ts`).
  */
 export const ELEMENTS_OF = 'elements-of';
 
@@ -214,7 +206,7 @@ export function elementsOf(payload: DragPayload): ElementsOf | null {
 
 /**
  * Elements of a project of the list, open or not, into Snippets, as
- * `elementsIntoSnippets` carries them: copied, moved where `move`.
+ * `elementsIntoSnippets` carries them: moved where `move`, else copied.
  */
 export async function elementsOfIntoSnippets(
   of: ElementsOf,

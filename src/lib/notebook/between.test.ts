@@ -35,7 +35,6 @@ const {
   elementsOf,
   elementsOfIntoSnippets,
   ELEMENTS_OF,
-  movesAcross,
   projectIntoSnippets,
   snippetsIntoProject,
 } = await import('./between');
@@ -107,15 +106,6 @@ function project(id = 'p1', name = 'Wrath') {
 
 const nameOf = (p: Project, id: string) => words(readTitle(p.fragment(id, 'title')!));
 const textOf = (p: Project, id: string) => shape(readBody(p.fragment(id, 'body')!));
-
-describe('which way a drag between two trees goes', () => {
-  it('from Snippets into a project it moves, from a project into another tree it copies, and Ctrl does the other', () => {
-    expect(movesAcross(true, false)).toBe(true);
-    expect(movesAcross(true, true)).toBe(false);
-    expect(movesAcross(false, false)).toBe(false);
-    expect(movesAcross(false, true)).toBe(true);
-  });
-});
 
 describe('from Snippets into a project', () => {
   it('a snippet is moved: an element with its name, its text and what it remembers, gone from Snippets', async () => {
@@ -325,16 +315,17 @@ describe('from the list at the left onto Snippets’ surface', () => {
 });
 
 describe('from a project into another', () => {
-  it('a drop copies, and with Ctrl moves', () => {
+  it('a drop moves, and with Ctrl copies; only the copy remembers the project it came from', () => {
     const a = project('pa', 'One');
     const b = project('pb', 'Two');
     const payload = { project: a.p, at: PROJECT, ids: [a.element], grab: { x: 0, y: 0 } };
-    const copied = putDragged(b.p, payload, { parent: b.element, index: 0 }, false);
+    const copied = putDragged(b.p, payload, { parent: b.element, index: 0 }, true);
     expect(copied).toHaveLength(1);
     expect(a.p.node(a.element)).toBeTruthy();
     expect(b.p.sourcesOf(copied[0])).toMatchObject([{ sort: 'element', project: 'pa' }]);
-    const moved = putDragged(b.p, payload, { parent: b.element, index: 0 }, true);
+    const moved = putDragged(b.p, payload, { parent: b.element, index: 0 }, false);
     expect(moved).toHaveLength(1);
+    expect(b.p.sourcesOf(moved[0])).toEqual([]);
     expect(a.p.node(a.element)).toBeUndefined();
   });
 });

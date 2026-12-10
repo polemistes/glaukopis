@@ -629,9 +629,9 @@
     const data = payload.data as ElementsPayload;
     if (!takes(data)) return;
     if (data.project !== project) {
-      // From the project beside, copied, or moved with Ctrl (record 0146):
-      // onto an element, under it; between two, there in the order; else
-      // under the element in view, where dropped.
+      // From the project beside, moved, or copied with Ctrl: onto an
+      // element, under it; between two, there in the order; else under the
+      // element in view, where dropped.
       const target = hit(world);
       const where = target || event.alone ? null : slotAt(lay, tree, world);
       const made = carryAcross(
@@ -643,7 +643,7 @@
           : where
             ? { under: where.parent, index: where.index }
             : { under: at, pos: world },
-        event.copy,
+        !event.copy,
       );
       if (made.length) {
         // Onto a folded element: it stays folded, and is itself what is selected.

@@ -7,8 +7,8 @@
 // takes a card off and deletes nothing; Spread out on the surface, on a
 // folder and on a stack, places what they hold, seen in the view after; a
 // surface left looking at empty ground shows all when Snippets is shown
-// again; an element of a document dragged from the list lies on the surface as
-// a copy, the document unchanged, and with Ctrl is moved; a document dragged
+// again; an element of a document dragged from the list is moved onto the
+// surface, gone from the document, and with Ctrl is copied; a document dragged
 // from the list lies on the surface as one stack with its name, holding what
 // the document holds, the document unchanged, with Ctrl held too; and no errors
 // in the page. Screenshots in e2e/output/notebook-surface-<n>-<what>.png.
@@ -246,13 +246,13 @@ try {
   to = await surfacePoint(app, 120, 520);
   await dragTo(app, await elementRow(app, project, 'Anger'), to.x, to.y);
   const anger = await until(() => thing(app, 'Anger'), (x) => !!x?.at, 8000);
-  check('an element dragged from the list lies on the surface as a copy', !!anger?.at && !!(await card(app, anger.id)), JSON.stringify(anger));
-  check('and the document still holds it', (await until(() => elementRows(app, project), (e) => e.includes('Anger'))).includes('Anger'));
+  check('an element dragged from the list lies on the surface', !!anger?.at && !!(await card(app, anger.id)), JSON.stringify(anger));
+  check('it is moved: gone from the document', !(await until(() => elementRows(app, project), (e) => !e.includes('Anger'), 8000)).includes('Anger'));
   to = await surfacePoint(app, 420, 520);
   await dragTo(app, await elementRow(app, project, 'Grief'), to.x, to.y, ['Control']);
   const grief = await until(() => thing(app, 'Grief'), (x) => !!x?.at, 8000);
-  const after = await until(() => elementRows(app, project), (e) => !e.includes('Grief'), 8000);
-  check('with Ctrl it is moved: on the surface, and gone from the document', !!grief?.at && !after.includes('Grief'), after.join(', '));
+  const after = await until(() => elementRows(app, project), (e) => e.includes('Grief'), 3000);
+  check('with Ctrl it is copied: on the surface, and still in the document', !!grief?.at && after.includes('Grief'), after.join(', '));
   await app.screenshot('notebook-surface-4-elements');
 
   // ---- a whole document, copied with Ctrl held too ----
@@ -263,9 +263,9 @@ try {
   const held = wrath ? [...wrath.snippets, ...wrath.stacks] : [];
   const r = await read(app);
   const names = held.map((id) => r.snippets.find((x) => x.id === id)?.name ?? r.stacks.find((x) => x.id === id)?.name);
-  check('a document dragged onto the surface lies there as one stack with its name, holding what it holds', !!wrath?.at && names.join() === 'Anger', JSON.stringify(names));
+  check('a document dragged onto the surface lies there as one stack with its name, holding what it holds', !!wrath?.at && names.join() === 'Grief', JSON.stringify(names));
   const now = await elementRows(app, project);
-  check('copied with Ctrl held too: the document unchanged', JSON.stringify(now) === JSON.stringify(before) && (await howMany(app, 'Anger')) === 2, now.join(', '));
+  check('copied with Ctrl held too: the document unchanged', JSON.stringify(now) === JSON.stringify(before) && (await howMany(app, 'Grief')) === 2, now.join(', '));
   await app.screenshot('notebook-surface-5-project');
 
   check('still, nothing called New anywhere', !(await app.exists('[data-pile]')));

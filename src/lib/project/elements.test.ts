@@ -118,14 +118,14 @@ describe('elements dragged to a place in the order', () => {
     expect(names()).toBe('Wrath -A -B -B -C');
   });
 
-  it('are copied from the project beside, and with Ctrl moved, taken away there (record 0146)', () => {
+  it('are moved from the project beside, taken away there, and with Ctrl copied', () => {
     const { p, a, names } = project();
     const other = project();
-    const copied = putDragged(p, dragged(other.p, [other.b]), { parent: a, index: 0 }, false);
+    const copied = putDragged(p, dragged(other.p, [other.b]), { parent: a, index: 0 }, true);
     expect(copied.length).toBe(1);
     expect(names()).toBe('Wrath -A --B -B -C');
     expect(other.names()).toBe('Wrath -A -B -C');
-    const moved = putDragged(p, dragged(other.p, [other.b]), { parent: a, index: 0 }, true);
+    const moved = putDragged(p, dragged(other.p, [other.b]), { parent: a, index: 0 }, false);
     expect(moved.length).toBe(1);
     expect(names()).toBe('Wrath -A --B --B -B -C');
     expect(other.names()).toBe('Wrath -A -C');

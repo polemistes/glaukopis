@@ -96,6 +96,22 @@ first**. A document is dragged into a folder, whatever the order; it is not
 put in a place of its own among the others. The order is kept on this
 computer.
 
+**One rule holds for everything dragged from one document to another: it is
+moved, and with Ctrl held it is copied.** So it is between two documents
+shown side by side, and for what is dropped on a row of this list. A
+document dragged onto the row of another document, or onto the row of one of
+its elements, is moved into it: it becomes an element there, named as the
+document was, with its text and all that stood in it, and is no longer a
+document of its own. You are asked first, each time; the document then goes
+to the trash, from which it can be brought back, and **Ctrl+Z** in the list
+takes the move back. A document you share is not moved into another, since
+others write in it, and you are told so. With **Ctrl** held a document is
+copied into the other, shared or not, and nothing is asked. An element
+dragged by its row onto the row of another document, or of one of its
+elements, is moved there in the same way, and copied with **Ctrl**. A copy
+says which document it came from (see *Where an element came from*); what is
+moved keeps what it said before.
+
 **Favourites** are the documents you work in most, kept at the top of the
 list. **Add to favourites** in a document's menu puts it there, under the
 heading **Favourites**, after those already there; **Remove from
@@ -2134,7 +2150,7 @@ onto a folder in the list, from the surface, the page or the list itself,
 move to it, and onto a stack's row go into it; either way they lie on the
 surface no more. **Move to** in the menu of the right button moves them too,
 and leaves them where they lie. Elements of a document dragged onto a folder
-are copied into it (see *Into a document*). **Ctrl+Z** on a row of Snippets in
+are moved into it, or copied with **Ctrl** held (see *Into a document*). **Ctrl+Z** on a row of Snippets in
 the list undoes what was last done in Snippets.
 
 Snippets that come from outside, from the window of a snippet, the plugin
@@ -2218,9 +2234,9 @@ folder or its stack. It goes into another only when you put it there:
   receives. Files dropped on the surface are
   snippets of the same folder, and lie where they were dropped.
 - **From a document**: an element of a document, dragged from its row in the
-  list at the left, is copied onto the surface, in the folder chosen or
-  the one that receives, and lies where you let it go; hold **Ctrl** to move
-  it out of the document instead. A whole document dragged by its row is
+  list at the left, is moved onto the surface, into the folder chosen or
+  the one that receives, and lies where you let it go; hold **Ctrl** to copy
+  it and leave the document as it was. A whole document dragged by its row is
   copied as one stack with the document's name, holding all that stands at
   its top; the document stays as it was, whether **Ctrl** is held or not. The
   document need not be open.
@@ -2720,14 +2736,14 @@ a stack dragged onto a document's row there is moved to the end of that
 document, whether it is open or not.
 
 The other way, an element of a document dragged by its grip onto the list of
-Snippets in the document pane is **copied** into the folder the list shows, or
+Snippets in the document pane is **moved** into the folder the list shows, or
 the folder that receives where it shows all snippets; dropped on the row of
 Snippets in the list at the left, into the folder that receives. The rows of
 a document's elements in the list at the left are dragged the same way, onto
 a folder, onto the row of Snippets or onto its surface, whether the document
-is open or not. The document keeps it, and the copy says which document it
-came from (see *Where an element came from*). Hold **Ctrl** to move it
-instead. An element with others under it arrives as a stack. A whole
+is open or not. Hold **Ctrl** to copy it instead: the document keeps it, and
+the copy says which document it came from (see *Where an element came
+from*). An element with others under it arrives as a stack. A whole
 document is only ever copied, onto the surface (see *The surface* under
 Snippets).
 
@@ -3519,11 +3535,11 @@ consumed by the writing:
   begins with its own document, so that two names say two documents and one
   name twice says one; the list marks both, and the line between the sides
   is doubled. The two sides are alike: each document has its own sharing,
-  history and panes. Elements dragged from one to the other are copied
-  there, or moved with **Ctrl** held, as **Copy to** and **Move to** another
+  history and panes. Elements dragged from one to the other are moved
+  there, or copied with **Ctrl** held, as **Move to** and **Copy to** another
   document do; undo takes a move back in both. Dragged onto a document's row in
-  the list at the left, they are copied to the end of that document in the
-  same way.
+  the list at the left, or onto the row of one of its elements, they are
+  moved to the end of what stands there in the same way.
 - **A document opened** from the list, from the path or from a link goes into
   the side you are in, where it was left; the other side stays as it was.
 

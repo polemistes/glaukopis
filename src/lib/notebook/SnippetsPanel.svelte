@@ -16,8 +16,8 @@
    * snippet, as a quotation, and has Make a reference of its sources.
    *
    * From record 0146 a snippet dragged into the project is moved there, and
-   * elements of the project dropped on the list are copied into the box it
-   * shows (the box that receives, where it shows all), moved with Ctrl.
+   * elements of the project dropped on the list are moved into the box it
+   * shows (the box that receives, where it shows all), copied with Ctrl.
    */
   import { onMount } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
@@ -100,10 +100,10 @@
     router.go(snippet ? { view: 'notebook', note: snippet } : { view: 'notebook' });
   }
 
-  /** Elements of the project dropped on the list: copied into the box it shows, moved with Ctrl. */
+  /** Elements of the project dropped on the list: moved into the box it shows, copied with Ctrl. */
   function dropElements(event: DropEvent) {
     const data = event.payload.data as ElementsPayload;
-    void elementsIntoSnippets(data.project, data.ids, box, event.copy);
+    void elementsIntoSnippets(data.project, data.ids, box, !event.copy);
   }
 
   function toggle(id: string, opened: boolean) {
