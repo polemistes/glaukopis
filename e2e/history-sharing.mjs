@@ -1,4 +1,4 @@
-// The history of a shared project (ADR 0021): two people, each with the
+// The history of a shared document (ADR 0021): two people, each with the
 // application and a data directory of their own, through the real server.
 // Each keeps the history; each one's changes are theirs, on both computers.
 
@@ -79,7 +79,7 @@ try {
   await owner.waitFor('dialog input');
   await owner.type('dialog input', 'Wrath');
   await owner.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await owner.waitFor('.text-view .section', 8000);
   await owner.view('diagram');
   await owner.waitFor('.diagram .node.root', 8000);
@@ -93,7 +93,7 @@ try {
   await ask(owner, `await h.turnOn();`);
 
   await owner.shareWindow();
-  await owner.waitForText('dialog h2', 'Share this project');
+  await owner.waitForText('dialog h2', 'Share this document');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await owner.click('dialog input[placeholder="As the others know you"]');
   await owner.waitFor('dialog input[type="password"]', 5000);
@@ -109,8 +109,8 @@ try {
 
   // ---- the guest joins ----
   await guest.waitForText('h2', 'Welcome to Glaukopis');
-  await guest.clickText('button', 'Join a shared project');
-  await guest.waitForText('dialog h2', 'Join a shared project');
+  await guest.clickText('button', 'Join a shared document');
+  await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', code);
   await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
@@ -121,7 +121,7 @@ try {
   await until('the guest to keep the history as well', () =>
     existsSync(join(guest.dataDir, 'projects', id, 'changes.log')),
   );
-  check('the one who joins keeps the history too, as the project says', true);
+  check('the one who joins keeps the history too, as the document says', true);
 
   // ---- each writes ----
   const since = await ask(owner, `return Array.from((await h.now()).snapshot);`);

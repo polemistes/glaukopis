@@ -75,7 +75,7 @@ try {
   await sleep(700);
 
   // ==== The text ====
-  // From the empty text of the project: Alt+Enter the first element.
+  // From the empty text of the document: Alt+Enter the first element.
   await app.keys(['Alt', 'Enter']);
   await sleep(400);
   await app.keys('One');

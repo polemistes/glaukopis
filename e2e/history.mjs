@@ -1,4 +1,4 @@
-// The full history of a project (ADR 0021), in the running application: it
+// The full history of a document (ADR 0021), in the running application: it
 // is turned on, what is written is kept, and the history answers as the
 // review asks it (`src/lib/history/types.ts`).
 
@@ -12,7 +12,7 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-/** Asks the history of the project that is open, in the page. */
+/** Asks the history of the document that is open, in the page. */
 const ask = (app, body, ...args) =>
   app.execAsync(`const { history: h, positions } = window.__glaukopisHistory; ${body}`, ...args);
 
@@ -26,7 +26,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -68,7 +68,7 @@ try {
     JSON.stringify(changes),
   );
   const people = await ask(app, `return await h.people();`);
-  check('the project knows its people', people.some((p) => p.id === settings.person), JSON.stringify(people));
+  check('the document knows its people', people.some((p) => p.id === settings.person), JSON.stringify(people));
 
   // ---- versions ----
   const versions = await ask(
@@ -210,7 +210,7 @@ try {
   const after = await ask(app, `return (await h.sessions()).length;`);
   check('history before a moment is archived into a file that can be read again', existsSync(archive) && archived > 0 && after < before, `${before} → ${after} sessions, ${archived} bytes`);
   const first = await ask(app, `const s = await h.sessions(); return [s[0].first, s[0].person];`);
-  check('what is left begins with the project as it was', first[0] === 0 && first[1] === null && (await bodyText(app)) === 'Nothing.', JSON.stringify(first));
+  check('what is left begins with the document as it was', first[0] === 0 && first[1] === null && (await bodyText(app)) === 'Nothing.', JSON.stringify(first));
 
   // Deleted before a moment, from the settings: the moment of what is written now.
   await writeAtEnd(' And more.');

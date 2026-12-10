@@ -1,5 +1,5 @@
-// A new project opens in its diagram, as the settings have it at first; when
-// the settings say its text, the next new project opens on its text.
+// A new document opens in its diagram, as the settings have it at first; when
+// the settings say its text, the next new document opens on its text.
 
 import { App, sleep } from './harness.mjs';
 
@@ -28,7 +28,7 @@ try {
 
   // ---- at first, in the diagram ----
   await begin('First');
-  check('a new project opens in its diagram', (await app.exists('.diagram .node.root')) && !(await app.exists('.text-view .section')), String(await view()));
+  check('a new document opens in its diagram', (await app.exists('.diagram .node.root')) && !(await app.exists('.text-view .section')), String(await view()));
   check('and the diagram is the view chosen', (await view()) === 'diagram', String(await view()));
   await app.screenshot('new-project-view-1-diagram');
 
@@ -40,7 +40,7 @@ try {
     app.exec(
       `return document.querySelector('[data-new-project-view] [role="radio"][aria-checked="true"]')?.textContent.trim() ?? null`,
     );
-  check('the settings say that new projects open in the diagram', (await chosen()) === 'Diagram', String(await chosen()));
+  check('the settings say that new documents open in the diagram', (await chosen()) === 'Diagram', String(await chosen()));
   await app.exec(`document.querySelector('[data-new-project-view]').scrollIntoView({ block: 'center' })`);
   await sleep(200);
   await app.screenshot('new-project-view-2-settings');
@@ -54,15 +54,15 @@ try {
   // ---- then, on its text ----
   await begin('Second');
   await app.waitFor('.text-view .section', 8000);
-  check('a new project then opens on its text', (await view()) === 'text', String(await view()));
+  check('a new document then opens on its text', (await view()) === 'text', String(await view()));
 
-  // ---- a project that is opened again opens as it was left ----
+  // ---- a document that is opened again opens as it was left ----
   await app.go('#/');
   await app.waitFor('[data-start]', 8000);
   await sleep(1500);
   await app.openProject('First');
   await sleep(800);
-  check('a project opened again opens where it was left', (await view()) === 'diagram', String(await view()));
+  check('a document opened again opens where it was left', (await view()) === 'diagram', String(await view()));
 
   const errors = await app.pageErrors();
   check('no errors in the page', errors.length === 0, errors.join(' | '));

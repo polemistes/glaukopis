@@ -325,7 +325,7 @@ try {
     await app.waitFor('dialog input');
     await app.type('dialog input', 'Networks');
     await app.clickText('dialog footer button', 'Create');
-    // A new project opens as text: the diagram is turned to.
+    // A new document opens as text: the diagram is turned to.
     await app.waitFor('.text-view .section', 8000);
     await app.view('diagram');
     await app.waitFor('.diagram .node.root', 8000);
@@ -356,7 +356,7 @@ try {
     await sleep(300);
     await app.screenshot('sources-10-panel');
     const listed = await app.exec(`return document.querySelector('.panel .body').textContent`);
-    check('what is cited is among the references of the project', /Kossinets/.test(listed) && /Homophily/.test(listed), listed.replace(/\s+/g, ' ').slice(0, 120));
+    check('what is cited is among the references of the document', /Kossinets/.test(listed) && /Homophily/.test(listed), listed.replace(/\s+/g, ' ').slice(0, 120));
   }
 
   const errors = await app.pageErrors();

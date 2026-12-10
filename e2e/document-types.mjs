@@ -88,7 +88,7 @@ try {
   let top = await app.lookTop();
   check(
     'another style is a change of the document, counted at the top and said on its row',
-    top.changes === 1 && (await fromOf('Reference style')) === 'Changed in this document · Reset',
+    top.changes === 1 && (await fromOf('Reference style')) === 'Changed here · Reset',
     `${JSON.stringify(top)} ${await fromOf('Reference style')}`,
   );
   await app.click('.side .look .whole [data-reset]');

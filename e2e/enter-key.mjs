@@ -1,7 +1,7 @@
 // The breaks of a text chosen from the button with ¶ in the bar: its menu,
 // with the marks of whitespace and what the Enter key makes; and Enter as a
 // line break: once for a new line, twice for a new paragraph, Shift+Enter
-// for the paragraph at once, the choice kept when the project is opened anew.
+// for the paragraph at once, the choice kept when the document is opened anew.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

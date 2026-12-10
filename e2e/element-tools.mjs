@@ -1,6 +1,6 @@
-// The tools of Snippets on the elements of a project (stage 8 of the plan of
+// The tools of Snippets on the elements of a document (stage 8 of the plan of
 // a general writing program): two pictures of printed words, drawn in the
-// page's canvas, dropped on the surface of a project become two elements
+// page's canvas, dropped on the surface of a document become two elements
 // whose text is a picture, where they were let go, and their files are among
 // the library's; gathered by Ctrl+G under a new element, a stack; its menu
 // offers Read the text, Make text of it, Make a PDF and Split the pages…; a
@@ -111,7 +111,7 @@ try {
     writeFileSync(page.path, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
   }
 
-  // ---- a project, its surface, the pictures dropped on it ----
+  // ---- a document, its surface, the pictures dropped on it ----
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Leaves');

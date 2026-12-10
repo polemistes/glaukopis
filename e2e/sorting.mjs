@@ -1,9 +1,9 @@
 // Sorting, the same in every list (record 0160): the menu of Sort says what
 // the list is sorted by and then, under a line, which way, in words that fit
-// it, in Snippets, the list of projects, the references and the files.
+// it, in Snippets, the list of documents, the references and the files.
 // Snippets is the newest first where nothing was chosen, then the oldest
 // first, by name from A to Z and from Z to A, and choosing what is chosen
-// already leaves it as it is; the projects of the list by name from A to Z
+// already leaves it as it is; the documents of the list by name from A to Z
 // where nothing was chosen, from Z to A, and by date changed, the newest
 // first and the oldest first; the references by an author from A to Z and by
 // the date added, the newest first; the files by name from A to Z and by
@@ -16,7 +16,7 @@ const invoke = (app, cmd, args) =>
   app.execAsync(`return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1]);`, cmd, args);
 
 /**
- * The names of the projects by the date each was changed as the core keeps it,
+ * The names of the documents by the date each was changed as the core keeps it,
  * the newest first or the oldest; those of one time by name either way, as
  * the list has them.
  */
@@ -119,7 +119,7 @@ try {
   listed = await names();
   check('choosing By name again leaves it as it is', same(listed, ['Gamma 1', 'Beta 1', 'Alpha 1']), listed.join(' | '));
 
-  // ---- the projects of the list ----
+  // ---- the documents of the list ----
   for (const name of ['Beta', 'Alpha', 'Gamma']) {
     await app.beginProject();
     await app.type('dialog input', name);
@@ -130,7 +130,7 @@ try {
   const projectNames = () =>
     app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] .row.project[data-project] .name')).map((n) => n.textContent.trim())`);
   let projects = await until(projectNames, (p) => p.length === 3);
-  check('the projects stand by name, from A to Z, where nothing was chosen', same(projects, ['Alpha', 'Beta', 'Gamma']), projects.join(' | '));
+  check('the documents stand by name, from A to Z, where nothing was chosen', same(projects, ['Alpha', 'Beta', 'Gamma']), projects.join(' | '));
   items = await openSort(app, '[data-projects-sort]');
   check('the menu of the list says what they are sorted by, and which way', same(items, ['✓ By name', 'By date changed', '—', '✓ A to Z', 'Z to A']), items.join(' | '));
   await app.screenshot('sorting-2-projects-menu');
@@ -139,7 +139,7 @@ try {
   check('Z to A', same(projects, ['Gamma', 'Beta', 'Alpha']), projects.join(' | '));
   await openSort(app, '[data-projects-sort]');
   await choose(app, 'By date changed');
-  // A project's date changed is written each time it is saved, which may be
+  // A document's date changed is written each time it is saved, which may be
   // after the next was made: the order is read against the dates the core
   // keeps, once they have stopped changing.
   let expected = await byDateChanged(app);
@@ -152,7 +152,7 @@ try {
   const newest = await until(projectNames, (p) => same(p, expected));
   items = await openSort(app, '[data-projects-sort]');
   check('by date changed, the newest first, the ways Newest first and Oldest first', same(items, ['By name', '✓ By date changed', '—', '✓ Newest first', 'Oldest first']), items.join(' | '));
-  check('the project changed last stands first', same(newest, expected), `${newest.join(' | ')} / ${expected.join(' | ')}`);
+  check('the document changed last stands first', same(newest, expected), `${newest.join(' | ')} / ${expected.join(' | ')}`);
   await choose(app, 'Oldest first');
   const reversed = await byDateChanged(app, false);
   const oldest = await until(projectNames, (p) => same(p, reversed));

@@ -1,5 +1,5 @@
 // An element is folded away in the text, its own text and what is under
-// it; it is as it was left when the project is opened again; and all that
+// it; it is as it was left when the document is opened again; and all that
 // is folded under an element is opened at once. A folded element is marked
 // by a small … at the end of its name, with nothing under it, and the mark
 // opens it. What is folded away is no part of how far the text is scrolled.
@@ -119,7 +119,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Folding');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -129,7 +129,7 @@ try {
   );
   await drop([join(desk, 'book.md')], at.x, at.y);
   await app.waitFor('dialog [data-fact="words"]', 15000);
-  // The document is a tree under the project; entered from the bar, its text is read alone.
+  // The file is a tree under the document; entered from the bar, its text is read alone.
   await app.clickText('dialog footer button', 'Bring it in');
   await app.waitGone('dialog[open]', 15000);
   await app.waitForText('.text-view .section .heading .prose.title', 'The book', 8000);
@@ -175,14 +175,14 @@ try {
   check('three are folded, of which one is hidden', JSON.stringify(await folded()) === JSON.stringify(['One …', 'Two …']), JSON.stringify(await folded()));
   await app.screenshot('folding-2-several');
 
-  // ---- it is as it was left when the project is opened again ----
+  // ---- it is as it was left when the document is opened again ----
   const before = JSON.stringify(await shown());
   await app.home();
   await sleep(2000);
   await app.openProject('Folding');
   await app.waitFor('.text-view .section', 10000);
   await sleep(600);
-  check('the project opened again has the text as it was left', JSON.stringify(await shown()) === before, `${JSON.stringify(await shown())} / ${before}`);
+  check('the document opened again has the text as it was left', JSON.stringify(await shown()) === before, `${JSON.stringify(await shown())} / ${before}`);
 
   // And when the application is started again.
   await app.close();

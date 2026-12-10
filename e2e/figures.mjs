@@ -105,13 +105,13 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
   const project = (await invoke('project_list'))[0].id;
-  // The pictures are files of the library, and not with the project.
+  // The pictures are files of the library, and not with the document.
   const libraryOf = (dataDir) => join(dataDir, 'library');
   /** The files of the library, as `<hash>.<ending>`, as figures name them. */
   const recordsOf = (dataDir) =>
@@ -213,12 +213,12 @@ try {
   check('as wide as suits what it holds', given === '50%', given);
   check('it is kept among the files of the library, by what it holds', files().length === 1 && /^[0-9a-f]{64}\.png$/.test(files()[0]), files().join(', '));
   check('as it was', readFileSync(pathOf(app.dataDir, files()[0])).equals(readFileSync(join(desk, 'The shield.png'))));
-  check('and not with the project', !existsSync(join(app.dataDir, 'projects', project, 'files')));
+  check('and not with the document', !existsSync(join(app.dataDir, 'projects', project, 'files')));
   await sleep(200);
   await app.keys('The shield of Achilles, as the poem has it');
   const caption = await app.text('.box .text figure figcaption');
   check('what is typed then is what is said of it', caption === 'The shield of Achilles, as the poem has it', caption);
-  // A new project's document numbers no pictures (Look, Number pictures, is off): no word and no number before it.
+  // What is typeset of a new document numbers no pictures (Look, Number pictures, is off): no word and no number before it.
   await sleep(500);
   const label = await app.exec(`return document.querySelector('.box .text figure figcaption').dataset.label || null`);
   check('before which stand no word and no number: the document numbers no pictures', label === null, JSON.stringify(label));
@@ -307,7 +307,7 @@ try {
   await until('the figures in the text of the map', async () => (await app.count('.text-view figure img[src^="blob:"]')) === 3, 10000);
   check('in the text of the map the figures are shown', true);
   check('and the mathematics', (await app.count('.text-view .math math')) === 2, String(await app.count('.text-view .math math')));
-  // The document of the element in view, the project, numbers no pictures:
+  // What is typeset of the element in view, the document, numbers no pictures:
   // none of the three has a word and a number. The label of a figure may be
   // set a moment after it is drawn.
   await sleep(800);

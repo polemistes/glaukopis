@@ -70,7 +70,7 @@ try {
   const singer = listing.entries.find((e) => /Singer of Tales/.test(e.title));
   await invoke(app, 'attachment_add', { id: singer.id, paths: [pdf] });
 
-  // ---- a project, and the file shown in its side ----
+  // ---- a document, and the file shown in its side ----
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
@@ -83,19 +83,19 @@ try {
     const s = await fileSide(app);
     return s?.drawn.includes(1) ? s : null;
   }, 20000);
-  check('the file comes beside the map, among the sources of its project', first.kinds.join() === 'map,file', first.kinds.join());
+  check('the file comes beside the map, among the sources of its document', first.kinds.join() === 'map,file', first.kinds.join());
   check('the bar says the page and how many', /^Page 1 of \d+/.test(first.bar), first.bar);
   check('the first page is drawn by the core, in colour', first.drawn.includes(1));
   const cell = await app.exec(`return document.querySelector('.top .cell [data-path][data-file] [data-crumb-last] .name')?.textContent.trim()`);
   check('the path over the side names the file', /structure/.test(cell ?? ''), cell);
   const named = await app.exec(`return document.querySelector('.top .cell [data-path][data-file]')?.dataset.projectName`);
-  check('and knows the project whose tabs these are, without naming it', named === 'Wrath and the hero' && !(await app.exists('.top .cell [data-path][data-file] [data-crumb="project"]')), named);
+  check('and knows the document whose tabs these are, without naming it', named === 'Wrath and the hero' && !(await app.exists('.top .cell [data-path][data-file] [data-crumb="project"]')), named);
   const tabWords = await until('the tab named by its reference', async () => {
     const tab = await app.exec(`const t = document.querySelector('[data-file-side] [data-tab][aria-selected="true"]'); return t ? { name: t.querySelector('.name').textContent.trim(), title: t.title } : null`);
     return tab?.name === 'Lord 1960' ? tab : null;
   }, 5000).catch(async () => app.exec(`const t = document.querySelector('[data-file-side] [data-tab][aria-selected="true"]'); return t ? { name: t.querySelector('.name').textContent.trim(), title: t.title } : null`));
   check('the tab of a file of a reference is named by it, its title and the file in the tooltip', tabWords?.name === 'Lord 1960' && /Singer of Tales/.test(tabWords?.title ?? '') && /structure\.pdf/.test(tabWords?.title ?? ''), JSON.stringify(tabWords));
-  // The text of a project just made takes the focus a moment later; the place follows the side that has it.
+  // The text of a document just made takes the focus a moment later; the place follows the side that has it.
   await app.click('[data-viewer-pages]');
   const placeNow = await until('the place of the file', async () => {
     const hash = await app.exec('return location.hash');
@@ -252,7 +252,7 @@ try {
   await until('one side', async () => (await app.count('[data-side-key]')) === 1);
   check('closing the file side leaves the map as it was', !(await app.exists('[data-file-side]')) && (await app.exists('.text-view .section')));
 
-  // ---- the project from the list, and the file beside it ----
+  // ---- the document from the list, and the file beside it ----
   await app.openProject('Wrath and the hero');
   await app.waitFor('.text-view .section', 8000);
   await app.execAsync(`window.__glaukopisViewer.beside(arguments[0]);`, pdfHash);
@@ -313,10 +313,10 @@ try {
     return s?.file === pdfHash && s.drawn.length ? s : null;
   }, 20000);
   check('Enter shows the file found in that side, and the menu closes', fromTree.kinds.join() === 'map,file' && !(await app.exists('[data-files-menu]')));
-  // The chevron of a side has the projects alone; the menu of files stands over a map side too.
+  // The chevron of a side has the documents alone; the menu of files stands over a map side too.
   await app.click('.top [data-path]:not([data-file]) [data-path-all]');
   await app.waitFor('[data-path-tree]', 3000);
-  check('the chevron has the projects alone', !(await app.exists('[data-path-tree] [data-library-trees]')) && (await app.exists('.top [data-path]:not([data-file]) [data-path-files]')));
+  check('the chevron has the documents alone', !(await app.exists('[data-path-tree] [data-library-trees]')) && (await app.exists('.top [data-path]:not([data-file]) [data-path-files]')));
   await app.press('Escape');
   await sleep(200);
   await app.click('[data-viewer-pages]');
@@ -347,8 +347,8 @@ try {
   check('the file at the page it was left at', again.page === 2, `page ${again.page}`);
   await app.screenshot('file-view-5-as-left');
 
-  // ---- from the files of the library: Add to a project's tabs…, a menu of projects (ADR 0074) ----
-  // Two more PDFs, neither among the project's tabs.
+  // ---- from the files of the library: Add to a document's tabs…, a menu of documents (ADR 0074) ----
+  // Two more PDFs, neither among the document's tabs.
   const more = await invoke(app, 'files_take_in', { paths: [shape, porson, dot], folder: null, structure: true, ticket: null });
   shapeHash = more.files.find((f) => f.name.startsWith('shape'))?.hash ?? '';
   porsonHash = more.files.find((f) => f.name.startsWith('porson'))?.hash ?? '';
@@ -366,14 +366,14 @@ try {
     await app.clickText('[role="menuitem"]', 'Wrath and the hero');
   };
   await toProject(shapeHash);
-  check('a PDF is added to the tabs of the project chosen', !!(await notice(/^Added to the tabs of Wrath and the hero$/)));
+  check('a PDF is added to the tabs of the document chosen', !!(await notice(/^Added to the tabs of Wrath and the hero$/)));
   const stayed = await app.exec(`return { place: location.hash, sides: document.querySelectorAll('[data-file-side], [data-side-key]').length }`);
   check('and the library stays as it was, nothing of the window shown', stayed.place.startsWith('#/files') && stayed.sides === 0, JSON.stringify(stayed));
   const keptTabs = await until('the tabs to be kept', async () => {
     const kept = await invoke(app, 'project_sources', { id: projectId });
     return kept?.tabs?.some((t) => t.file === shapeHash) ? kept : null;
   }, 5000).catch(() => null);
-  check('the project keeps it among its tabs', !!keptTabs, JSON.stringify(keptTabs?.tabs?.map((t) => t.file)));
+  check('the document keeps it among its tabs', !!keptTabs, JSON.stringify(keptTabs?.tabs?.map((t) => t.file)));
   await app.exec(`document.querySelectorAll('.toast .close').forEach((b) => b.click())`);
   await toProject(pdfHash);
   check('a file among the tabs already is not given twice: the notice says so', !!(await notice(/^Already in the tabs of Wrath and the hero$/)));
@@ -383,9 +383,9 @@ try {
     const s = await fileSide(app);
     return s?.file === pdfHash && (await app.exec('return location.hash')).startsWith('#/file/') ? s : null;
   }, 10000).catch(() => null);
-  check('Show in the notice opens the project with the file among its tabs', !!fromFiles, JSON.stringify(fromFiles));
+  check('Show in the notice opens the document with the file among its tabs', !!fromFiles, JSON.stringify(fromFiles));
   const besideIt = await app.exec(`return document.querySelector('.top .cell [data-path][data-file]')?.dataset.projectName`);
-  check('the tabs of the project chosen', besideIt === 'Wrath and the hero', besideIt);
+  check('the tabs of the document chosen', besideIt === 'Wrath and the hero', besideIt);
 
   // ---- from a citation: the file beside the text ----
   await app.openProject('Wrath and the hero');
@@ -433,7 +433,7 @@ try {
   await app.click('.top button[data-side-by-side]');
   await app.waitFor('.menu [role="menuitem"]', 3000);
   const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
-  check("Split view offers the project's tabs, and no files", offered.some((o) => /The project's tabs/.test(o)) && !offered.some((o) => /files/i.test(o)), offered.join(' | '));
+  check("Split view offers the document's tabs, and no files", offered.some((o) => /The project's tabs/.test(o)) && !offered.some((o) => /files/i.test(o)), offered.join(' | '));
   await app.press('Escape');
   await sleep(200);
   await app.click('[data-file-side] [data-tab-add]');

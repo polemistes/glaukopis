@@ -284,7 +284,7 @@ try {
   await app.go('#/projects');
   await sleep(300);
   await app.execAsync(
-    `await window.__TAURI_INTERNALS__.invoke('library_add', { draft: { type: 'book', fields: { title: 'Added from a project' } } });`,
+    `await window.__TAURI_INTERNALS__.invoke('library_add', { draft: { type: 'book', fields: { title: 'Added from a document' } } });`,
   );
   await app.go('#/library');
   await app.waitForText('.list .item', 'The East Face of Helicon', 4000).catch(() => {});
@@ -300,16 +300,16 @@ try {
   check(
     'what could not be read stays in the file when it is written again',
     rewritten.includes('@book{broken, title = {A brace that is never closed}') &&
-      rewritten.includes('Added from a project'),
+      rewritten.includes('Added from a document'),
   );
 
-  // --- A map of the library: a new project ---
+  // --- A map of the library: a new document ---
   await app.click('.split-more');
   await app.clickText('[role="menuitem"]', 'A map of the library');
   await app.waitFor('dialog .map-of', 3000);
   await sleep(200);
   check(
-    'the project is named after the library',
+    'the document is named after the library',
     (await app.exec(`return document.querySelector('dialog .map-of input').value`)) ===
       'The library',
   );
@@ -329,7 +329,7 @@ try {
   await app.waitFor('.text-view .section', 15000);
   await sleep(600);
   const projectName = await app.exec(`return document.title.replace(/^Glaukopis – /, '')`);
-  check('a project is opened, named after the library', projectName === 'The library', projectName);
+  check('a document is opened, named after the library', projectName === 'The library', projectName);
   const mapParts = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => {
        const name = s.querySelector('.heading .prose.title');

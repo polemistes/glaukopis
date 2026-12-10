@@ -1,6 +1,6 @@
 // From a file read in Glaukopis to the notebook (docs/plans/the-notebook.md, stage 3): a PDF
 // with text (structure.pdf) is taken into the library and attached to a reference (Lord 1960),
-// and shown in a side of a project; two lines of its first page selected by script and To the
+// and shown in a side of a document; two lines of its first page selected by script and To the
 // notebook pressed in the bar: a message says it was added, with Show, which opens the snippet in
 // the notebook; the snippet is a text snippet of the lines joined into running text, which keeps
 // how they first read, came as read in Glaukopis, and has the reference with the page as its
@@ -235,7 +235,7 @@ try {
   const singer = listing.entries.find((e) => /Singer of Tales/.test(e.title));
   await invoke(app, 'attachment_add', { id: singer.id, paths: [structure] });
 
-  // ---- a project, and the file with a reference in its side ----
+  // ---- a document, and the file with a reference in its side ----
   await app.beginProject();
   await app.type('dialog input', 'From the files');
   await app.clickText('dialog footer button', 'Create');

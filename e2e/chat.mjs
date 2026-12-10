@@ -1,10 +1,10 @@
-// The chat of a shared project (record 0092): the real server, and the
+// The chat of a shared document (record 0092): the real server, and the
 // application running twice, each with a data directory of its own. Neither
-// has the tab of the chat before the project is shared, both have it after;
+// has the tab of the chat before the document is shared, both have it after;
 // a message of the owner is told to the guest by a toast and a dot on the
 // Document button, and Show opens the chat; an answer of two lines reaches
 // the owner; the owner's message, deleted, goes for both; undo in the text
-// takes no message back; the messages are there when the project is opened
+// takes no message back; the messages are there when the document is opened
 // again.
 
 import { spawn } from 'node:child_process';
@@ -97,7 +97,7 @@ try {
   await owner.installErrorHook();
   await guest.installErrorHook();
 
-  // ---- the owner makes a project, which has no chat while it is not shared ----
+  // ---- the owner makes a document, which has no chat while it is not shared ----
   await owner.beginProject();
   await owner.waitFor('dialog input');
   await owner.type('dialog input', NAME);
@@ -115,21 +115,21 @@ try {
   await owner.waitGone('.diagram .node.renaming', 3000);
 
   await openPane(owner);
-  check('a project that is not shared has no tab of the chat', !(await owner.exists(chatTab)));
+  check('a document that is not shared has no tab of the chat', !(await owner.exists(chatTab)));
   check('nor does the palette find it', (await palette(owner, 'chat')) !== 'Chat');
   await owner.click('[data-bar] [data-document]');
   await owner.waitGone('[data-document-pane]', 3000);
 
   // ---- the owner shares it, and the guest joins ----
   await owner.shareWindow();
-  await owner.waitForText('dialog h2', 'Share this project');
+  await owner.waitForText('dialog h2', 'Share this document');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await owner.click('dialog input[placeholder="As the others know you"]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   await owner.keys('Robert');
   await owner.type('dialog input[type="password"]', 'sesame');
   await owner.clickText('dialog footer button', 'Share');
-  await owner.waitForText('dialog h2', 'Shared project', 8000);
+  await owner.waitForText('dialog h2', 'Shared document', 8000);
   await owner.waitForText('dialog .state', 'Connected', 8000);
   await owner.clickText('dialog button', 'Make an invitation code');
   await owner.waitFor('dialog .code', 5000);
@@ -138,8 +138,8 @@ try {
   await owner.waitGone('dialog[open]');
 
   await guest.waitForText('h2', 'Welcome to Glaukopis');
-  await guest.clickText('button', 'Join a shared project');
-  await guest.waitForText('dialog h2', 'Join a shared project');
+  await guest.clickText('button', 'Join a shared document');
+  await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', code);
   await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
@@ -241,13 +241,13 @@ try {
   await guest.press('Escape');
   await guest.waitGone('.box', 3000).catch(() => {});
 
-  // ---- the messages are there when the project is opened again ----
+  // ---- the messages are there when the document is opened again ----
   await guest.openProject(NAME);
   await guest.waitFor('.diagram .node.root, .text-view .section', 10000);
   await sleep(500);
   await showChat(guest);
   await until('the messages to be shown', async () => (await messages(guest)).length === 1, 10000);
-  check('the messages are there when the project is opened again', (await messages(guest))[0] === 'Yes, with the wrath.\nThen the quarrel.');
+  check('the messages are there when the document is opened again', (await messages(guest))[0] === 'Yes, with the wrath.\nThen the quarrel.');
   await guest.screenshot('chat-5-guest-again');
 
   for (const [who, app] of [['owner', owner], ['guest', guest]]) {

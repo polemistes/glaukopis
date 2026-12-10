@@ -1,10 +1,10 @@
 // Mind maps of other programs: a map of Freeplane opened from the plus at
-// the head of the list becomes a project, the names of the map in its
+// the head of the list becomes a document, the names of the map in its
 // diagram, the folded one folded, the association with its words, and a
-// message of what had no place; the project saved as a mind map is a map
-// of Freeplane again, which opens as a project with the same names. A file
+// message of what had no place; the document saved as a mind map is a map
+// of Freeplane again, which opens as a document with the same names. A file
 // of XMind, made here from the fixture by the core's own zip command, is
-// opened, saved and opened again; and a project saved as OPML is brought
+// opened, saved and opened again; and a document saved as OPML is brought
 // in as a document, its names as elements and its notes as their text.
 //
 // The dialogs that choose a file cannot be answered off-screen: the items
@@ -75,7 +75,7 @@ try {
       `return Array.from(document.querySelectorAll('${LIST} .row.project')).find((r) => r.querySelector('.name')?.textContent.trim() === arguments[0]) ?? null`,
       name,
     );
-  /** Whether the menu of the project of that name, in the list, offers the item. */
+  /** Whether the menu of the document of that name, in the list, offers the item. */
   const projectMenu = async (name, item) => {
     if (!(await app.exists('[data-projects-pane]'))) {
       await app.click('[data-projects-button]');
@@ -93,7 +93,7 @@ try {
     await sleep(150);
     return offered;
   };
-  /** Waits for a project of that name to be open in the diagram, and for its boxes. */
+  /** Waits for a document of that name to be open in the diagram, and for its boxes. */
   const opened = async (name) => {
     await until(`${name} open`, async () => (await app.inView()) === name, 15000);
     await app.view('diagram');
@@ -107,7 +107,7 @@ try {
   await opened('The Odyssey');
   const names = await diagramNames();
   check(
-    'the map opens as a project, its names in the diagram',
+    'the map opens as a document, its names in the diagram',
     ['The Odyssey', 'Telemachy', 'The wanderings of Odysseus', 'Summary', 'Athena in disguise', 'Sparta'].every((n) =>
       names.includes(n),
     ),
@@ -132,7 +132,7 @@ try {
 
   // --- Saved as a map of Freeplane, and opened again ---
   const written = join(desk, 'again.mm');
-  check('the project’s menu offers to export it as a mind map', await projectMenu('The Odyssey', 'Export as a mind map…'));
+  check('the document’s menu offers to export it as a mind map', await projectMenu('The Odyssey', 'Export as a mind map…'));
   await saveAt('The Odyssey', written);
   await until('the map written', () => existsSync(written));
   await sleep(300);
@@ -201,11 +201,11 @@ try {
   check('the OPML has an outline to each element, the notes in _note', (outline.match(/<outline /g) ?? []).length === 8 && /_note="Telemachus goes/.test(outline));
   await app.exec(`void window.__glaukopisMindMaps.fromDocument(arguments[0])`, opml);
   // What is to be made of the document is asked first, as for any document.
-  await app.waitForText('dialog[open] footer button:not(:disabled)', 'Make the project', 20000);
+  await app.waitForText('dialog[open] footer button:not(:disabled)', 'Make the document', 20000);
   await sleep(300);
-  await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the project');
+  await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the document');
   await until(
-    'the project of the document',
+    'the document of the file',
     async () => !(await app.exists('dialog[open]')) && /^The Odyssey/.test((await app.inView()) ?? ''),
     30000,
   );

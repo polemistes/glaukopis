@@ -1,4 +1,4 @@
-// The typesetting pane in a window of its own (record 0172). A project with
+// The typesetting pane in a window of its own (record 0172). A document with
 // a few words, its typesetting pane opened with Look; In a window of its own,
 // in the head of the pane, takes the pane and its Look out into a second
 // window, and the sides of the first are wider for it. The second shows the
@@ -100,7 +100,7 @@ try {
   check('the second window shows the pages of the document', /Pallas Athena/.test(words), words.slice(0, 120));
   check('with Look beside them, as the pane had it', await app.exists('[data-typesetting-window] .look-column .look'));
   const title = await app.exec('return document.title');
-  check('its title names the project', title === 'Typesetting · Apart', title);
+  check('its title names the document', title === 'Typesetting · Apart', title);
   await app.screenshot('typesetting-window-2-apart');
 
   // ---- what is written in the first is set in the second ----

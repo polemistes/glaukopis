@@ -2,7 +2,7 @@
 // docs/plans/snippets-and-stacks.md): three snippets are made on the page of
 // Snippets (words written after New snippet; words pasted from a page of the
 // web, outside any text, whose source is given a title in its window; an
-// image dropped on the page); in a project the tab Snippets of the document
+// image dropped on the page); in a document the tab Snippets of the document
 // pane lists them, newest first, in rows, a text with its first words and an
 // image with its picture, and its field finds one; the writer's own words dragged into the
 // text are there as text; the words from the page dragged in are text too,
@@ -184,7 +184,7 @@ try {
   check('an image dropped on the page is a note of its own', true);
   await app.screenshot('notebook-out-1-notes');
 
-  // ---- a project, and its document pane ----
+  // ---- a document, and its document pane ----
   await app.keys(['Control', '1']);
   await app.beginProject();
   await app.waitFor('dialog input');

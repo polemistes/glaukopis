@@ -1,8 +1,8 @@
 // What is written in a field and not yet sent (record 0094): the real
 // server, and the application with a data directory of its own, run twice.
-// A message begun in the chat of a shared project, of two lines, is there
+// A message begun in the chat of a shared document, of two lines, is there
 // when another tab of the document pane has been shown, when the pane has
-// been closed, and when the library has been gone to and the project come
+// been closed, and when the library has been gone to and the document come
 // back to; so are an answer under a comment, a comment that is being begun
 // and a note that is being changed. All of it is there when the application
 // has been closed and opened again. A message sent leaves the field empty,
@@ -98,7 +98,7 @@ async function openPane(app) {
   await sleep(200);
 }
 
-/** Shows the chat in the document pane, with its field: there once the project is in touch with the server. */
+/** Shows the chat in the document pane, with its field: there once the document is in touch with the server. */
 async function showChat(app) {
   await openPane(app);
   await app.waitFor(chatTab, 10000);
@@ -128,7 +128,7 @@ const allThere = (u) =>
 let app;
 let projectId;
 try {
-  // ---- Run 1: a shared project, and things begun in it ----
+  // ---- Run 1: a shared document, and things begun in it ----
   app = await App.launch({ dataDir, keepData: true, width: 1280, height: 820 });
   await app.installErrorHook();
   await app.beginProject();
@@ -148,14 +148,14 @@ try {
   await app.waitGone('.diagram .node.renaming', 3000);
 
   await app.shareWindow();
-  await app.waitForText('dialog h2', 'Share this project');
+  await app.waitForText('dialog h2', 'Share this document');
   await app.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await app.click('dialog input[placeholder="As the others know you"]');
   await app.waitFor('dialog input[type="password"]', 5000);
   await app.keys('Robert');
   await app.type('dialog input[type="password"]', 'sesame');
   await app.clickText('dialog footer button', 'Share');
-  await app.waitForText('dialog h2', 'Shared project', 8000);
+  await app.waitForText('dialog h2', 'Shared document', 8000);
   await app.waitForText('dialog .state', 'Connected', 8000);
   await app.clickText('dialog footer button', 'Done');
   await app.waitGone('dialog[open]');
@@ -190,7 +190,7 @@ try {
   await app.go(`#/project/${encodeURIComponent(projectId)}`);
   await app.waitFor('.diagram .node.root, .text-view .section', 10000);
   await showChat(app);
-  check('and when the library has been gone to, and the project come back to', (await valueOf(app, field)) === MESSAGE, JSON.stringify(await valueOf(app, field)));
+  check('and when the library has been gone to, and the document come back to', (await valueOf(app, field)) === MESSAGE, JSON.stringify(await valueOf(app, field)));
   await app.screenshot('drafts-2-back-from-library');
 
   // ---- in the comments: a thread, an answer begun, a comment begun, a note being changed ----
@@ -242,7 +242,7 @@ try {
   await showComments(app);
   await app.waitFor('.thread', 5000);
   u = await unsent(app);
-  check('and when the library has been gone to, and the project come back to', allThere(u), JSON.stringify(u));
+  check('and when the library has been gone to, and the document come back to', allThere(u), JSON.stringify(u));
 
   // ---- Run 2: the application closed and opened again ----
   await app.quit();

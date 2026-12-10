@@ -127,7 +127,7 @@ export class App {
     // no script reads or writes the one of the computer it runs on.
     app.configDir = `${app.dataDir}-config`;
     mkdirSync(app.configDir, { recursive: true });
-    // The scripts were written when a new project opened on its text: so it
+    // The scripts were written when a new document opened on its text: so it
     // does for them, where the settings say nothing yet. `newProjectView:
     // null` leaves the settings as the application makes them.
     // And when the favourites and the folders of Snippets stood unfolded in
@@ -293,7 +293,7 @@ export class App {
 
   /** Runs an async function body in the page; `await` is allowed, `return` gives the result. */
   /**
-   * A project as it is on disk, with its state and changes in base64, as a
+   * A document as it is on disk, with its state and changes in base64, as a
    * script can carry them: `project_load` gives bytes (see `api/projects.ts`).
    */
   async projectLoad(id) {
@@ -312,7 +312,7 @@ export class App {
     );
   }
 
-  /** Adds a change, given in base64, to the log of a project, as the application does. */
+  /** Adds a change, given in base64, to the log of a document, as the application does. */
   async projectAppend(id, update64) {
     return this.execAsync(
       `const update = Uint8Array.from(atob(arguments[1]), (c) => c.charCodeAt(0));
@@ -627,7 +627,7 @@ export class App {
     await sleep(150);
   }
 
-  /** To the start screen, where no project is open (record 0063): the project open is let go. */
+  /** To the start screen, where no document is open (record 0063): the document open is let go. */
   async home() {
     // A dialog over the view, such as the settings, is closed first, as Ctrl+1 used to close it.
     if (await this.exists('dialog[open]')) {
@@ -666,16 +666,16 @@ export class App {
     await sleep(600);
   }
 
-  /** Begins a project from the start screen: Begin a project on the welcome, or New project. The dialog that asks its name is then open. */
+  /** Begins a document from the start screen: Begin a document on the welcome, or New document. The dialog that asks its name is then open. */
   async beginProject() {
     if (!(await this.exists('[data-start]'))) await this.home();
     await this.waitFor('[data-start-new], [data-start] .welcome h2', 10000);
     if (await this.exists('[data-start-new]')) await this.click('[data-start-new]');
-    else await this.clickText('[data-start] .welcome button', 'Begin a project');
+    else await this.clickText('[data-start] .welcome button', 'Begin a document');
     await this.waitFor('dialog input');
   }
 
-  /** Opens the project of that name, as a click on it in the list does: at its top, where it was left. */
+  /** Opens the document of that name, as a click on it in the list does: at its top, where it was left. */
   async openProject(name, ms = 10000) {
     const id = await this.execAsync(
       `const name = arguments[0];
@@ -683,8 +683,8 @@ export class App {
        return (list.find((p) => p.name === name) ?? list.find((p) => p.name.includes(name)))?.id ?? null;`,
       name,
     );
-    if (!id) throw new Error(`no project named ${name}`);
-    // From within a project, to the start screen first, so that the project is let go and opened anew.
+    if (!id) throw new Error(`no document named ${name}`);
+    // From within a document, to the start screen first, so that the document is let go and opened anew.
     if ((await this.exec('return location.hash')).startsWith('#/project/')) {
       await this.home();
       await sleep(300);
@@ -730,13 +730,13 @@ export class App {
     return true;
   }
 
-  /** The names of the elements beside the one in view, or under the project where it is in view. */
+  /** The names of the elements beside the one in view, or under the document where it is in view. */
   async mapNames() {
     return this.exec(`return JSON.parse(${this.path}?.dataset.siblings ?? '[]')`);
   }
 
   /**
-   * Unfolds, in the list, the project of the side that has the focus and the
+   * Unfolds, in the list, the document of the side that has the focus and the
    * way down to the element in view, that element too, so that the elements
    * beside the way and under it stand there: nothing in the list unfolds of
    * itself.
@@ -766,7 +766,7 @@ export class App {
 
   /**
    * Enters the element of this name: by its row in the list, under the
-   * project of the side, unfolded down to the element in view; else by a
+   * document of the side, unfolded down to the element in view; else by a
    * crumb of the path.
    */
   async openMap(name) {
@@ -941,7 +941,7 @@ export class App {
     await sleep(150);
   }
 
-  /** Opens the window of the sharing of the project of the side that has the focus, by Share… in its menu in the list. */
+  /** Opens the window of the sharing of the document of the side that has the focus, by Share… in its menu in the list. */
   async shareWindow() {
     if (!(await this.exists('[data-projects-pane]'))) {
       await this.click('[data-projects-button]');
@@ -1257,7 +1257,7 @@ export class App {
 
   /**
    * The top of the look: what the document is, how many changes it has over
-   * its type, and that line in words ("2 changes in this document"); and
+   * its type, and that line in words ("2 changes here"); and
    * whether a type is being edited there.
    */
   async lookTop() {
@@ -1405,7 +1405,7 @@ export class App {
 
   /**
    * Closes the window as the user does, through its close request, so that
-   * what is done before it closes is done (the projects saved, the settings
+   * what is done before it closes is done (the documents saved, the settings
    * written with the place and the window's size), waits until the
    * application has ended, and then ends the rest as `close` does. `close`
    * alone ends the driver, which takes the application with it without

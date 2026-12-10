@@ -1,7 +1,7 @@
 // Look by the thing pointed at (stage 12 of the plan of a general writing
 // program, record 0151). A heading pressed on the pages, and its chip
 // pressed, puts the heading at the top of Look with the rows of its look,
-// for the whole document; its size changed there, every heading of that
+// for all that is typeset; its size changed there, every heading of that
 // level follows, on the pages and in the Typst of the preview. The cursor
 // put in the name of an element in the text puts the heading of its level at
 // the top; in a paragraph, the kind of the paragraph or the text; in the
@@ -135,7 +135,7 @@ try {
   );
   await sleep(500);
   top = await pointed();
-  check('and, the whole document chosen, said to hold for the whole document', top?.name === 'Heading 1' && top?.where === 'In the whole document', JSON.stringify(top));
+  check('and, all that is typeset chosen, said to hold for all that is typeset', top?.name === 'Heading 1' && top?.where === 'In all that is typeset', JSON.stringify(top));
   check(
     'with the rows of its look, before the first rows',
     await app.exec(

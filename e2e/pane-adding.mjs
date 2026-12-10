@@ -139,7 +139,7 @@ try {
   await app.documentPane('references');
   await app.waitFor('.panel[aria-label="References"]', 5000);
   check('the references have two choices, Cited and All', (await choices()) === 'Cited|All', await choices());
-  check('and begin with those the project cites', (await chosen()) === 'Cited', await chosen());
+  check('and begin with those the document cites', (await chosen()) === 'Cited', await chosen());
   check(
     'there is one button beside them, and none that asks for a file',
     (await app.count('.panel .tools .row > button')) === 1 &&
@@ -178,7 +178,7 @@ try {
   // ---- a .bib file dropped on the list ----
   await app.clickText('.panel [role="radio"]', 'Cited');
   await sleep(300);
-  check('the project cites nothing yet, and Cited says so', /No references yet/.test(await app.text('.panel .body')));
+  check('the document cites nothing yet, and Cited says so', /No references yet/.test(await app.text('.panel .body')));
   // Something is in the search, to be seen emptied when what was brought in is shown.
   await app.type('.panel .search input', 'zzz');
   await sleep(300);

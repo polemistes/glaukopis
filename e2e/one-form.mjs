@@ -68,7 +68,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to, and a chapter made in it.
+  // A new document opens as text: the diagram is turned to, and a chapter made in it.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -102,13 +102,13 @@ try {
   check(
     'a font changed for the document is counted at the top of Look, with Save as document type… and Reset, and no Save to, the type being the plain document',
     top.what === 'Plain document' &&
-      top.line === '1 change in this document' &&
+      top.line === '1 change here' &&
       (await app.exists('.side .look .whole [data-save-as]')) &&
       (await app.exists('.side .look .whole [data-reset]')) &&
       !(await app.exists('.side .look .whole [data-save-to]')),
     JSON.stringify(top),
   );
-  check('and it is said on the row of the font, with Reset', (await fromOf('Font')) === 'Changed in this document · Reset', String(await fromOf('Font')));
+  check('and it is said on the row of the font, with Reset', (await fromOf('Font')) === 'Changed here · Reset', String(await fromOf('Font')));
   check('the preview is made in that font', await typstHas(/Gentium Plus/));
   await app.screenshot('one-form-1-changed');
 

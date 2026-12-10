@@ -1,6 +1,6 @@
 // A review in progress closes when the other side takes the focus: the
 // document pane follows the active side, and the review of the changes is of
-// the side it was begun in. Two sides of one project, as diagram and text;
+// the side it was begun in. Two sides of one document, as diagram and text;
 // the review begun in either side, the focus given to the other, the review
 // and the tab of changes gone; the focus given back, nothing reopened.
 
@@ -53,7 +53,7 @@ try {
   await app.press('Enter');
   await sleep(600);
 
-  // Two sides of the project, as diagram and text.
+  // Two sides of the document, as diagram and text.
   await app.click('.top button[data-side-by-side]');
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(150);

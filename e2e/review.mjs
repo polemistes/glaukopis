@@ -104,7 +104,7 @@ try {
   await robert.waitFor('dialog input');
   await robert.type('dialog input', 'Wrath');
   await robert.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await robert.waitFor('.text-view .section', 8000);
   await robert.view('diagram');
   await robert.waitFor('.diagram .node.root', 8000);
@@ -125,7 +125,7 @@ try {
   const said = await robert.text('.review-panel');
   check(
     'it says why there is nothing to review where the history is not kept',
-    said.includes('The history of this project is not kept'),
+    said.includes('The history of this document is not kept'),
     said.replace(/\s+/g, ' ').slice(0, 80),
   );
   await robert.screenshot('review-1-no-history');
@@ -138,7 +138,7 @@ try {
 
   // ---- Robert shares, Anna joins ----
   await robert.shareWindow();
-  await robert.waitForText('dialog h2', 'Share this project');
+  await robert.waitForText('dialog h2', 'Share this document');
   await robert.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await robert.click('dialog input[placeholder="As the others know you"]');
   await robert.waitFor('dialog input[type="password"]', 5000);
@@ -153,8 +153,8 @@ try {
   await robert.waitGone('dialog[open]');
 
   await anna.waitForText('h2', 'Welcome to Glaukopis');
-  await anna.clickText('button', 'Join a shared project');
-  await anna.waitForText('dialog h2', 'Join a shared project');
+  await anna.clickText('button', 'Join a shared document');
+  await anna.waitForText('dialog h2', 'Join a shared document');
   await anna.type('dialog input[name="server"]', address);
   await anna.type('dialog input[name="code"]', code);
   await anna.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
@@ -246,7 +246,7 @@ try {
      const mine = d.getMap('reviews').get(window.__glaukopisHistory.review.me);
      return mine ? mine.get('accepted').length : 0;`,
   );
-  check('what was accepted is kept in the project', kept > 0, `${kept} accepted`);
+  check('what was accepted is kept in the document', kept > 0, `${kept} accepted`);
 
   // ---- Reject ----
   await robert.exec(

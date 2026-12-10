@@ -1,5 +1,5 @@
 // Images that were kept apart, in the store of pictures and before that by
-// each project, are taken into the library's files when the application
+// each document, are taken into the library's files when the application
 // starts (ADR 0070): at the top of the files, in no folder (record 0162),
 // with what they show, without the captions and notes once kept with them;
 // the old store set aside.
@@ -19,7 +19,7 @@ function check(name, ok, detail = '') {
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const data = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-old-'));
 
-// A project that kept its own picture, as projects first did.
+// A document that kept its own picture, as documents first did.
 const drawing =
   '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><circle cx="100" cy="50" r="40" fill="#7a2e2e"/></svg>';
 const drawingHash = sha(drawing);
@@ -68,7 +68,7 @@ try {
   const record = JSON.parse(readFileSync(join(data, 'library', 'files.json'), 'utf8'));
   const byHash = Object.fromEntries(record.files.map((f) => [f.hash, f]));
   check('no folder is made for them', !record.folders?.length, JSON.stringify(record.folders));
-  check('the images of the store and of the project are files of the library, at the top', [owlHash, squareHash, drawingHash].every((h) => byHash[h] && !byHash[h].folder), Object.keys(byHash).length);
+  check('the images of the store and of the document are files of the library, at the top', [owlHash, squareHash, drawingHash].every((h) => byHash[h] && !byHash[h].folder), Object.keys(byHash).length);
   const owlFile = byHash[owlHash] ?? {};
   check('each keeps its name and when it was taken in', owlFile.name === 'The owl.png' && owlFile.added === '2026-10-01T10:00:00Z', JSON.stringify(owlFile));
   check('and what it shows, and how large it is', owlFile.alt === 'An owl, drawn in ink' && owlFile.width > 0 && owlFile.height > 0);
@@ -79,8 +79,8 @@ try {
   const aside = readdirSync(data).filter((n) => n.startsWith('pictures.old-'));
   check('the old store is set aside, as it was', aside.length === 1 && existsSync(join(data, aside[0], 'pictures.json')), aside.join());
   check('and is no longer where it was', !existsSync(store));
-  check('what the project kept is no longer with it', !existsSync(old));
-  check('the project is there as it was', existsSync(join(data, 'projects', id, 'project.json')));
+  check('what the document kept is no longer with it', !existsSync(old));
+  check('the document is there as it was', existsSync(join(data, 'projects', id, 'project.json')));
 
   // ---- in the window ----
   await app.go('#/pictures');

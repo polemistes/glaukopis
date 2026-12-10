@@ -32,7 +32,7 @@ writeFileSync(
   Array.from({ length: 2001 }, (_, i) => `${i},x`).join('\n'),
 );
 
-// Wide enough that the text, beside the list of projects and the preview, has room for a table with text around it.
+// Wide enough that the text, beside the list of documents and the preview, has room for a table with text around it.
 const app = await App.launch({ width: 1600, height: 900 });
 try {
   await app.installErrorHook();
@@ -137,7 +137,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -793,7 +793,7 @@ try {
   where = await at(`${text} > p:last-of-type`);
   await drop([join(desk, 'a letter.txt')], where.x, where.y);
   // It is a document then, of which a tree can be made under the element in view.
-  await app.waitForText('dialog', 'A document into the element in view', 8000);
+  await app.waitForText('dialog', 'A file into the element in view', 8000);
   check(
     'a text that holds no table is not taken for one',
     !(await app.exists('dialog .from-file')),

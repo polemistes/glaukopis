@@ -1,11 +1,11 @@
 // Working together: the real server, and the application running twice,
 // each with a data directory of its own. Where things came from does not go
 // to the others unless it is asked for (record 0148): an element copied
-// from another project, and a picture that says who made it, are shared
+// from another document, and a picture that says who made it, are shared
 // with the box not ticked, and the one who joins sees the element and no
 // Where it came from…, and is given the picture without what it said; the
 // server holds none of it; the owner still sees it, and has it back in the
-// project when the sharing ends.
+// document when the sharing ends.
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -109,7 +109,7 @@ try {
     '@book{lord1960, author={Lord, Albert B.}, title={The Singer of Tales}, date={1960}, annotation={Formula and theme.}}',
   );
 
-  // ---- a project of the owner's notes, with an element to be copied from it ----
+  // ---- a document of the owner's notes, with an element to be copied from it ----
   await owner.beginProject();
   await owner.waitFor('dialog input');
   await owner.type('dialog input', 'Notes at home');
@@ -127,12 +127,12 @@ try {
   await owner.waitGone('.diagram .node.renaming', 3000);
   await sleep(300);
 
-  // ---- the owner makes a project and shares it ----
+  // ---- the owner makes a document and shares it ----
   await owner.beginProject();
   await owner.waitFor('dialog input');
   await owner.type('dialog input', 'Wrath and the hero');
   await owner.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await owner.waitFor('.text-view .section', 8000);
   await owner.view('diagram');
   await owner.waitFor('.diagram .node.root', 8000);
@@ -208,10 +208,10 @@ try {
     );
   }
   await until('the picture in the library', () => anyHolds(join(owner.dataDir, 'library'), MAKER).length > 0, 8000);
-  check('the picture in the project says who made it', true);
+  check('the picture in the document says who made it', true);
 
   await owner.shareWindow();
-  await owner.waitForText('dialog h2', 'Share this project');
+  await owner.waitForText('dialog h2', 'Share this document');
   await owner.screenshot('sharing-1-share');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await owner.click('dialog input[placeholder="As the others know you"]');
@@ -230,9 +230,9 @@ try {
   await owner.keys('sesame');
   await owner.screenshot('sharing-2-password');
   await owner.clickText('dialog footer button', 'Share');
-  await owner.waitForText('dialog h2', 'Shared project', 8000);
+  await owner.waitForText('dialog h2', 'Shared document', 8000);
   await owner.waitForText('dialog .state', 'Connected', 8000);
-  check('the project is shared, and connected', true);
+  check('the document is shared, and connected', true);
   check(
     'the panel says that where things came from is left out, and the owner can change it',
     (await owner.exec(`const b = document.querySelector('dialog [data-whence] input'); return b ? !b.checked && !b.disabled : null`)) === true,
@@ -266,8 +266,8 @@ try {
 
   // ---- the guest joins ----
   await guest.waitForText('h2', 'Welcome to Glaukopis');
-  await guest.clickText('button', 'Join a shared project');
-  await guest.waitForText('dialog h2', 'Join a shared project');
+  await guest.clickText('button', 'Join a shared document');
+  await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', 'AAAA-BBBB-CCCC');
   await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
@@ -283,7 +283,7 @@ try {
     const t = await titles(guest);
     return t.length === 4 ? t : null;
   });
-  check('the one who joins is given the project', fetched.includes('The word mênis') && fetched.includes('Reception'), fetched.join(' | '));
+  check('the one who joins is given the document', fetched.includes('The word mênis') && fetched.includes('Reception'), fetched.join(' | '));
   const shownName = await guest.exec(`return document.title.replace(/^Glaukopis – /, '')`);
   check('under its name', shownName === 'Wrath and the hero', shownName);
   await guest.screenshot('sharing-5-joined');
@@ -394,7 +394,7 @@ try {
   await owner.waitGone('.box');
   await guest.waitGone('.box');
 
-  // ---- what the owner has written about a work goes with the project ----
+  // ---- what the owner has written about a work goes with the document ----
   await owner.doubleClick(await owner.findByText('.diagram .node', 'Reception'));
   await owner.waitFor('.box .text .prose');
   await sleep(300);
@@ -421,7 +421,7 @@ try {
   const came = await guest.exec(
     `return Array.from(document.querySelectorAll('.notes textarea')).map((t) => t.dataset.scope + ':' + t.value)`,
   );
-  check('a note of the owner comes with the project, as a note of the project', came.join('|') === 'project:Formula and theme.', came.join('|'));
+  check('a note of the owner comes with the document, as a note of the document', came.join('|') === 'project:Formula and theme.', came.join('|'));
   await guest.click('.notes textarea');
   await guest.keys([ 'Control', 'End' ]);
   await guest.keys(' And the singer?');
@@ -432,7 +432,7 @@ try {
   await sleep(200);
   await guest.press('Escape');
   await guest.waitGone('.box');
-  // The owner sees what the guest wrote, as a note of the project; the owner's own is as it was.
+  // The owner sees what the guest wrote, as a note of the document; the owner's own is as it was.
   await owner.keys(['Control', 'Shift', 'r']);
   await owner.waitFor('.panel .item', 5000);
   await sleep(300);
@@ -443,7 +443,7 @@ try {
     `return Array.from(document.querySelectorAll('.notes textarea')).map((t) => t.dataset.scope + ':' + t.value)`,
   );
   check(
-    'what a collaborator adds is a note of the project for both',
+    'what a collaborator adds is a note of the document for both',
     back.join('|') === 'project:Formula and theme. And the singer?|all:Formula and theme.',
     back.join('|'),
   );
@@ -478,7 +478,7 @@ try {
   const kept = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith('.')) : []);
   await dropOn(owner, join(desk, 'The shield.svg'), 'Virgil');
   await until('the server to be given the picture', () => kept(join(serverData, 'rooms', room, 'files')).length === 2, 15000);
-  check('a picture put into a shared project is sent to the server', true);
+  check('a picture put into a shared document is sent to the server', true);
   await guest.doubleClick(await guest.findByText('.diagram .node', 'Virgil'));
   await guest.waitFor('.box .text figure.figure', 10000);
   await until('the picture to be shown to the guest', () =>
@@ -521,8 +521,8 @@ try {
   await until('the guest to be given what the owner wrote', async () => (await titles(guest)).includes('Milton'), 45000);
   check('when the server is back, each is given what the other wrote meanwhile', true);
 
-  // ---- rich text in a shared project (record 0112): nothing is asked, and both, who know the form, go on ----
-  // Both know the second form of the texts, and tell the server so: neither is let go when the project comes to be of it.
+  // ---- rich text in a shared document (record 0112): nothing is asked, and both, who know the form, go on ----
+  // Both know the second form of the texts, and tell the server so: neither is let go when the document comes to be of it.
   await owner.view('text');
   await owner.click('.text-view .section .body');
   await owner.keys(['Control', 'End']);
@@ -530,7 +530,7 @@ try {
   await owner.press('Enter');
   await owner.insert('Rich text');
   await sleep(400);
-  check('rich text is put into a shared project without a question', !(await owner.exists('dialog[open]')));
+  check('rich text is put into a shared document without a question', !(await owner.exists('dialog[open]')));
   await owner.waitFor('.text-view .prose .rich', 5000);
   await owner.keys('In a box, for both.');
   await guest.view('text');
@@ -547,7 +547,7 @@ try {
   await owner.waitFor('.diagram .node.root', 8000);
   await guest.waitFor('.diagram .node.root', 8000);
 
-  // ---- the owner sees who has the project, and removes the guest ----
+  // ---- the owner sees who has the document, and removes the guest ----
   await owner.shareWindow();
   await owner.waitForText('dialog .people', 'Anna Lind', 8000);
   await owner.screenshot('sharing-9-people');
@@ -559,14 +559,14 @@ try {
   await guest.screenshot('sharing-10-removed');
   await guest.clickText('dialog footer button', 'Understood');
   await guest.waitGone('dialog[open]');
-  check('the one removed is told, and keeps the project', (await titles(guest)).includes('Milton'));
-  // The badge of the project in the path says how it is shared, and nothing where it is not.
+  check('the one removed is told, and keeps the document', (await titles(guest)).includes('Milton'));
+  // The badge of the document in the path says how it is shared, and nothing where it is not.
   check('which is no longer shared there', !(await guest.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')));
 
   // ---- the owner stops sharing ----
   await owner.waitGone('dialog .people button[aria-label="Remove Anna Lind"]', 8000);
   await owner.clickText('dialog footer button', 'Stop sharing');
-  await owner.waitForText('dialog h2', 'Stop sharing this project?');
+  await owner.waitForText('dialog h2', 'Stop sharing this document?');
   await sleep(300);
   // The question lies over the panel, which has a button of the same name.
   await owner.exec(`
@@ -575,7 +575,7 @@ try {
   await until('the sharing to end', async () => !(await owner.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')));
   const info = await fetch(`http://${address}/api/info`).then((r) => r.json());
   check('the server is still there', info.name === 'glaukopis-server');
-  check('and holds the project no more', !existsSync(join(serverData, 'rooms', room0)));
+  check('and holds the document no more', !existsSync(join(serverData, 'rooms', room0)));
   await owner.screenshot('sharing-11-ended');
   check(
     'the owner is not told that the one who shared it took it off the server',
@@ -583,7 +583,7 @@ try {
       !(await owner.exec(`return Array.from(document.querySelectorAll('dialog[open]')).some((d) => d.textContent.includes('no longer shared'))`)),
   );
   check(
-    'shared no more, where things came from is in the owner’s project again',
+    'shared no more, where things came from is in the owner’s document again',
     !existsSync(keptHere) && (await whenceIn(owner, 'A harbour at dawn')),
   );
 

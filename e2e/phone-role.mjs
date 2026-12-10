@@ -4,7 +4,7 @@
 // Android part lays what is shared (the kind `shared`, its words). The role
 // starts with one window, labelled `phone`, no wider than 420, showing what
 // was collected: the thing is listed, *Not sent*, and stays in the inbox,
-// since the app holds no Snippets. The commands of the projects, of Snippets
+// since the app holds no Snippets. The commands of the documents, of Snippets
 // and of taking the inbox in are refused; the synchronization says off, and
 // the device's name is given. No errors in the page.
 // Screenshots in e2e/output/phone-role-<n>-<what>.png.

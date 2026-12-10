@@ -1,5 +1,5 @@
 // The page of the notebook (record 0101, and stage 3 of
-// docs/plans/snippets-and-stacks.md): its row over the projects in the list
+// docs/plans/snippets-and-stacks.md): its row over the documents in the list
 // at the left (record 0146) and Ctrl+3; the empty page with New snippet and Add files; a new snippet written,
 // its name and its text, there again after going to the library and back; a
 // second snippet, named by its time, its first words under its name; the
@@ -145,11 +145,11 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
 
-  // Its place is with the projects, a row over them in the list at the left (record 0146); and Ctrl+3.
+  // Its place is with the documents, a row over them in the list at the left (record 0146); and Ctrl+3.
   check('the notebook has no place of its own in the row at the top', !(await app.exists('[data-place="notebook"]')));
   await app.waitFor('[data-projects-pane] [data-snippets-row]', 8000);
   check(
-    'Snippets is the first row of the list at the left, over the projects',
+    'Snippets is the first row of the list at the left, over the documents',
     await app.exec(`const row = document.querySelector('[data-projects-pane] [data-row]'); return row?.hasAttribute('data-snippets-row') && row.querySelector('.name')?.textContent.trim() === 'Snippets';`),
   );
   await app.click('[data-projects-pane] [data-snippets-row]');

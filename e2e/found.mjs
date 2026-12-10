@@ -226,16 +226,16 @@ try {
            .replace(/\\s+/g, ' '),
        };`,
     );
-  /** The trees under the project, as the bar lists them while the project is in view. */
+  /** The trees under the document, as the bar lists them while the document is in view. */
   const tabs = () => app.mapNames();
-  /** Enters a tree under the project from the list, by its whole name, so that its text is read alone. */
+  /** Enters a tree under the document from the list, by its whole name, so that its text is read alone. */
   const enter = async (name) => {
     await until(`${name} among the trees`, async () => (await app.mapNames()).includes(name));
     await app.openMap(name);
     await until(`${name} in view`, async () => (await app.inView()) === name);
     await sleep(400);
   };
-  /** Back up to the project, under which the next document is to go. */
+  /** Back up to the document, under which the next file is to go. */
   const up = async () => {
     while (await app.up());
     await sleep(300);
@@ -280,7 +280,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Homer');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -827,14 +827,14 @@ try {
   await openWindow();
   list = await rows();
   check(
-    'when the project is opened again later, the panel has what was left: nothing',
+    'when the document is opened again later, the panel has what was left: nothing',
     JSON.stringify(list) === '[]' && /Nothing to go through/.test(await app.text(W)),
     JSON.stringify(list),
   );
   await closeWindow();
 
   // =====================================================================
-  // A project that is made of a document
+  // A document that is made of a file
   // =====================================================================
   await app.home();
   await sleep(900);
@@ -848,21 +848,21 @@ try {
     await sleep(250);
   }
   check(
-    'among the projects, what was said of making citations at once is as it was left',
+    'among the documents, what was said of making citations at once is as it was left',
     (await choice('at-once')) === false && (await choice('go-through')) === true,
   );
   await press(
     await app.exec(`return document.querySelector('dialog input[data-choice="at-once"]')`),
   );
   await sleep(300);
-  await app.clickText('dialog footer button:not(:disabled)', 'Make the project');
+  await app.clickText('dialog footer button:not(:disabled)', 'Make the document');
   await opened(20000);
   await sleep(200);
   const named = await app.exec(`return document.title.replace(/^Glaukopis – /, '')`);
   list = await rows();
   text = await inText();
   check(
-    'when a project is made of a document, the panel opens in it for what is left',
+    'when a document is made of a file, the panel opens in it for what is left',
     named === 'The wrath, cited' && JSON.stringify(list) === '["(West 1988) | likely"]',
     JSON.stringify([named, list]),
   );

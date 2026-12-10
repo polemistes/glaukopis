@@ -1,6 +1,6 @@
-// The start screen, its welcome when there is no project; the list at the
-// left, its head with the plus and the ⋯, folders, finding a project; and
-// the project of all the projects (records 0031, 0063).
+// The start screen, its welcome when there is no document; the list at the
+// left, its head with the plus and the ⋯, folders, finding a document; and
+// the document of all the documents (records 0031, 0063).
 
 import { App, sleep } from './harness.mjs';
 
@@ -10,7 +10,7 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-/** A folder of projects, and not one of Snippets, whose rows stand first in the list. */
+/** A folder of documents, and not one of Snippets, whose rows stand first in the list. */
 const PROJECT_FOLDER = '[data-projects-pane] .row.folder:not([data-row^="s"])';
 
 /** The rows of the list, as "depth:kind:name". */
@@ -30,19 +30,19 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
 
-  // --- The welcome, where there is no project ---
+  // --- The welcome, where there is no document ---
   const welcome = await app.exec(
     `return Array.from(document.querySelectorAll('[data-start] .welcome button')).map((b) => b.textContent.trim())`,
   );
   check(
-    'with no project, the start screen welcomes, with the ways to begin',
-    ['Begin a project', 'Join a shared project', 'A project from a document…', 'Import a project file…', 'Import an Org file…'].every((w) => welcome.includes(w)),
+    'with no document, the start screen welcomes, with the ways to begin',
+    ['Begin a document', 'Join a shared document', 'A document from a file…', 'Import a document file…', 'Import an Org file…'].every((w) => welcome.includes(w)),
     JSON.stringify(welcome),
   );
-  check('and there is no page of projects', !(await app.exists('.home')));
+  check('and there is no page of documents', !(await app.exists('.home')));
   await app.screenshot('projects-0-welcome');
 
-  // --- A new project opens on its text ---
+  // --- A new document opens on its text ---
   const begin = async (name) => {
     await app.beginProject();
     await app.waitFor('dialog input');
@@ -52,13 +52,13 @@ try {
     await sleep(300);
   };
   await begin('Alpha');
-  check('a new project opens in the text view', await app.exists('.text-view .section'));
+  check('a new document opens in the text view', await app.exists('.text-view .section'));
   check(
     'with the one heading named after it',
     JSON.stringify(await headingsOf(app)) === '["Alpha"]',
     JSON.stringify(await headingsOf(app)),
   );
-  check('a project has no arrow back to a page of projects', !(await app.exists('.project > header button[aria-label="All projects"]')));
+  check('a document has no arrow back to a page of documents', !(await app.exists('.project > header button[aria-label="All documents"]')));
   await app.screenshot('projects-1-new-in-text');
 
   // --- The plus of the list's head ---
@@ -70,8 +70,8 @@ try {
     `return Array.from(document.querySelectorAll('[role="menuitem"]')).map((b) => b.textContent.trim())`,
   );
   check(
-    'the plus makes a project or a folder, and joins and opens them',
-    ['New project…', 'New folder', 'Join a shared project…', 'A project from a document…', 'Import a project file…', 'Import an Org file…'].every((w) =>
+    'the plus makes a document or a folder, and joins and opens them',
+    ['New document…', 'New folder', 'Join a shared document…', 'A document from a file…', 'Import a document file…', 'Import an Org file…'].every((w) =>
       plus.some((p) => p.startsWith(w)),
     ),
     JSON.stringify(plus),
@@ -88,7 +88,7 @@ try {
   await app.waitFor('[data-projects-pane] .list .row.project', 5000);
   await sleep(200);
   check(
-    'the list has a line for each project, by name',
+    'the list has a line for each document, by name',
     JSON.stringify(await rowsOf(app)) ===
       JSON.stringify(['0:project:Alpha', '0:project:Beta', '0:project:Gamma']),
     JSON.stringify(await rowsOf(app)),
@@ -103,19 +103,19 @@ try {
   await app.waitFor('[data-projects-pane] .row.folder:not([data-row^="s"])', 5000);
   await sleep(200);
   check(
-    'a folder is made, and stands first, with no count of its projects',
+    'a folder is made, and stands first, with no count of its documents',
     (await rowsOf(app))[0] === '0:folder:Greek' && !(await app.exists(`${PROJECT_FOLDER} .count`)),
     (await rowsOf(app))[0],
   );
   const greek = await app.exec(`return document.querySelector('[data-projects-pane] .row.folder:not([data-row^="s"])').dataset.folder`);
 
-  // A project moved into it through its menu.
+  // A document moved into it through its menu.
   await app.rightClick(await app.findByText('.row.project', 'Alpha'));
   await sleep(200);
   const menu = await app.exec(
     `return Array.from(document.querySelectorAll('[role="menuitem"]')).map((b) => b.textContent.trim())`,
   );
-  check('the menu of a project begins with Open', menu[0]?.startsWith('Open'), JSON.stringify(menu));
+  check('the menu of a document begins with Open', menu[0]?.startsWith('Open'), JSON.stringify(menu));
   await app.clickText('[role="menuitem"]', 'Move to folder');
   await sleep(350);
   await app.clickText('[role="menuitem"]', 'Greek');
@@ -134,7 +134,7 @@ try {
   await sleep(400);
   rows = await rowsOf(app);
   check(
-    'a project dragged onto a folder goes into it',
+    'a document dragged onto a folder goes into it',
     rows.includes('1:project:Beta'),
     JSON.stringify(rows),
   );
@@ -156,13 +156,13 @@ try {
   // Found by name, which the field does when its menu says so (record 0098).
   await app.click('[data-projects-pane] [data-list-field-menu]');
   await app.waitFor('[role="menu"]', 3000);
-  await app.clickText('[role="menu"] [role^="menuitem"]', 'Find a project');
+  await app.clickText('[role="menu"] [role^="menuitem"]', 'Find a document');
   await sleep(300);
   await app.type('[data-projects-pane] .list .tools input', 'bet');
   await sleep(300);
   rows = await rowsOf(app);
   check(
-    'the field finds a project by its name, in its folder',
+    'the field finds a document by its name, in its folder',
     JSON.stringify(rows) === JSON.stringify(['0:folder:Greek', '1:project:Beta']),
     JSON.stringify(rows),
   );
@@ -171,15 +171,15 @@ try {
   );
   await sleep(200);
 
-  // --- To the start screen from a project: nothing is marked in the list ---
+  // --- To the start screen from a document: nothing is marked in the list ---
   await app.openProject('Alpha');
   await sleep(600);
-  check('the project open is marked in the list', (await app.exec(`return document.querySelector('[data-projects-pane] [data-current] .name')?.textContent.trim()`)) === 'Alpha');
+  check('the document open is marked in the list', (await app.exec(`return document.querySelector('[data-projects-pane] [data-current] .name')?.textContent.trim()`)) === 'Alpha');
   await app.home();
   await sleep(300);
   check('on the start screen, nothing is marked', !(await app.exists('[data-projects-pane] [data-current]')));
 
-  // --- The ⋯ of the list's head: the trash, and a project of all the projects ---
+  // --- The ⋯ of the list's head: the trash, and a document of all the documents ---
   await app.click('[data-projects-more]');
   await sleep(250);
   check(
@@ -189,12 +189,12 @@ try {
     ),
   );
   await app.screenshot('projects-5-more');
-  await app.clickText('[role="menuitem"]', 'A project of all the projects');
+  await app.clickText('[role="menuitem"]', 'A document of all the documents');
   await app.waitFor('dialog input');
   await sleep(200);
   await app.screenshot('projects-6-map-dialog');
   check(
-    'the map is named Projects unless told otherwise',
+    'the map is named Documents unless told otherwise',
     (await app.exec(`return document.querySelector('dialog input').value`)) === 'Projects',
   );
   await app.clickText('dialog footer button', 'Make the map');
@@ -202,7 +202,7 @@ try {
   await sleep(500);
   const headings = await headingsOf(app);
   check(
-    'the map holds the folder, and under it its projects, then the rest',
+    'the map holds the folder, and under it its documents, then the rest',
     JSON.stringify(headings) === JSON.stringify(['Projects', 'Greek', 'Alpha', 'Beta', 'Gamma']),
     JSON.stringify(headings),
   );
@@ -210,7 +210,7 @@ try {
     `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => Array.from(s.classList).find((c) => c.startsWith('level-')))`,
   );
   check(
-    'the projects in the folder stand one level deeper than it',
+    'the documents in the folder stand one level deeper than it',
     levels[1] === 'level-1' && levels[2] === 'level-2' && levels[4] === 'level-1',
     JSON.stringify(levels),
   );
@@ -220,7 +220,7 @@ try {
   await app.waitFor('[data-projects-pane] .list .row', 8000);
   await sleep(200);
   check(
-    'the map is a project among the others',
+    'the map is a document among the others',
     (await rowsOf(app)).includes('0:project:Projects'),
     JSON.stringify(await rowsOf(app)),
   );

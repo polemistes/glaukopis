@@ -75,10 +75,10 @@ try {
   await app.waitFor('.text-view .section', 8000);
   await sleep(600);
 
-  // --- A new project: its text is empty, and the cursor is in it ---
+  // --- A new document: its text is empty, and the cursor is in it ---
   let at = await where();
   check(
-    'a new project opens with the cursor in its empty text',
+    'a new document opens with the cursor in its empty text',
     at.editor && at.part === 'body' && at.section === 'Icons',
     JSON.stringify(at),
   );
@@ -178,7 +178,7 @@ try {
   await sleep(350);
   check('it shows under the pointer', Number(await opacity(enterOf)) === 1, await opacity(enterOf));
   check(
-    'the element in view of the project has no button to go up: the owl does that',
+    'the element in view of the document has no button to go up: the owl does that',
     !(await app.exists('.diagram .node.root .corner')),
   );
   await app.screenshot('map-icons-2-hover');
@@ -240,7 +240,7 @@ try {
   await sleep(700);
   list = await sections();
   check('pressed, the text of the element over it is shown', list[0] === 'Icons:0', list.join(' | '));
-  check('with no button to go up from the project', !(await app.exists('.text-view .section.level-0 .corner')));
+  check('with no button to go up from the document', !(await app.exists('.text-view .section.level-0 .corner')));
 
   // No button to enter by the name of an element in the text: the menu and the key do it.
   const betaSection = await section('Beta');

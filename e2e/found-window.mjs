@@ -1,5 +1,5 @@
 // The panel at the side in which citations that were found are gone
-// through, with found text that is written into a project here: what can be
+// through, with found text that is written into a document here: what can be
 // seen of it whatever the library answers, and how what is looked at is
 // shown in the text beside it. What is brought in from files, and what the
 // library proposes, is tried in found.mjs.
@@ -114,7 +114,7 @@ function formula(tex) {
   return el;
 }
 
-/** The text that is written into the project element, the top of the project's one tree. */
+/** The text that is written into the document element, the top of the document's one tree. */
 const written = () => [
   paragraph(
     'The wrath is that of a hero ',
@@ -164,14 +164,14 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Homer');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
   const id = (await app.exec(`return location.hash`)).split('/')[2].split('?')[0];
 
-  // The project is closed, the text is written into it, and it is opened again.
+  // The document is closed, the text is written into it, and it is opened again.
   await app.home();
   await sleep(800);
   {

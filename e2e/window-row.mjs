@@ -4,13 +4,13 @@
 // and the list's button at its start, Help (where it is offered), the keys and the
 // settings at its end, in that
 // order, in every view: the start screen with the list shown (the start in
-// the list's head) and hidden (the start in the row over it), a project with
+// the list's head) and hidden (the start in the row over it), a document with
 // the list shown and hidden, the library and its files. Each place is lit
 // where it should be and goes where it goes; the list's button is disabled
 // where there is no list; the switch References | Snippets | Files stands in the row
 // over the library and its files. The search through everything is no place
 // of the row: Ctrl+Shift+F from the library goes to the field of the list of
-// projects. Screenshots of each view, and of a project with two sides in the
+// documents. Screenshots of each view, and of a document with two sides in the
 // light, the dark and the mellow theme.
 
 import { App, helpOffered, sleep } from './harness.mjs';
@@ -74,7 +74,7 @@ try {
   );
   check('the house and the list\'s button are lit', lit(shown) === 'projects list', lit(shown));
   check(
-    'the list\'s head has no word Projects and no ×, but its + and ⋯',
+    'the list\'s head has no word Documents and no ×, but its + and ⋯',
     await app.exec(`const h = document.querySelector('[data-projects-pane] header');
       return !h.querySelector('h2') && !!h.querySelector('[data-projects-new]') && !!h.querySelector('[data-projects-more]') && !Array.from(h.querySelectorAll('button')).some((b) => b.getAttribute('aria-label') === 'Close the list of projects');`),
   );
@@ -97,20 +97,20 @@ try {
   await sleep(300);
   check('and its button shows it again', await app.exists('[data-projects-pane] header [data-row-start]'));
 
-  // ---- a project, the list shown ----
+  // ---- a document, the list shown ----
   await app.openProject('Homer');
   await app.waitFor('.top [data-path]', 10000);
   await sleep(400);
   shown = await places(app);
   check(
-    'in a project with the list shown, the start of the row is in the list\'s head, the end at the right of the project\'s top row',
+    'in a document with the list shown, the start of the row is in the list\'s head, the end at the right of the document\'s top row',
     order(shown) === ORDER && ['projects', 'library', 'list'].every((p) => at(shown, p).in === 'list') && END.every((p) => at(shown, p).in === 'project'),
     JSON.stringify(shown.map((p) => `${p.place}:${p.in}`)),
   );
   check('the house and the list\'s button are lit', lit(shown) === 'projects list', lit(shown));
   check('in one line at the top of the window', await inOneLine(app));
   check(
-    'the list\'s head and the project\'s top row are as high, their lines meeting',
+    'the list\'s head and the document\'s top row are as high, their lines meeting',
     await app.exec(`const h = document.querySelector('[data-projects-pane] header').getBoundingClientRect(), t = document.querySelector('.project > .top').getBoundingClientRect();
       return Math.abs(h.bottom - t.bottom) < 1 && Math.abs(h.top - t.top) < 1;`),
   );
@@ -126,13 +126,13 @@ try {
   );
   await app.screenshot('window-row-3-project');
 
-  // ---- a project, the list hidden ----
+  // ---- a document, the list hidden ----
   await app.keys(['Control', 'Shift', 'l']);
   await app.waitGone('[data-projects-pane]', 3000);
   await sleep(400);
   shown = await places(app);
   check(
-    'in a project with the list hidden, the whole row is the project\'s top row, the list\'s button no longer lit',
+    'in a document with the list hidden, the whole row is the document\'s top row, the list\'s button no longer lit',
     order(shown) === ORDER && shown.every((p) => p.in === 'project') && lit(shown) === 'projects',
     JSON.stringify(shown),
   );
@@ -214,14 +214,14 @@ try {
   );
   await app.screenshot('window-row-8-files');
 
-  // ---- the house goes back to the project shown last ----
+  // ---- the house goes back to the document shown last ----
   await app.click('[data-place="projects"]');
   await app.waitFor('.project', 8000);
   await sleep(300);
-  check('the house goes back to the project shown last', (await app.exec('return location.hash')).includes(homer.id), await app.exec('return location.hash'));
+  check('the house goes back to the document shown last', (await app.exec('return location.hash')).includes(homer.id), await app.exec('return location.hash'));
   check('no rail anywhere', await noRail(app));
 
-  // ---- the search is the field of the list of projects (record 0098) ----
+  // ---- the search is the field of the list of documents (record 0098) ----
   await app.go('#/library');
   await app.waitFor('.library', 8000);
   await sleep(300);
@@ -230,7 +230,7 @@ try {
   await app.waitFor('[data-projects-pane] input[data-list-field="texts"]', 8000);
   await sleep(400);
   check(
-    'Ctrl+Shift+F from the library goes to the project shown last, the cursor in the field of the list',
+    'Ctrl+Shift+F from the library goes to the document shown last, the cursor in the field of the list',
     (await app.exec('return location.hash')).includes(homer.id) &&
       (await app.exec(`return document.activeElement === document.querySelector('[data-projects-pane] input[data-list-field]')`)),
     await app.exec('return location.hash'),

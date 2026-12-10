@@ -1,9 +1,9 @@
-// Every project kept as Org: a project with verse (numbered, with a
+// Every document kept as Org: a document with verse (numbered, with a
 // speaker), a quotation, a list, a note, a citation of a work of the
 // library and a comment, written in by pasting Org; its folder holds
 // project.org and references.bib once it is saved, each line as the Org
 // form has it; what is copied of the text is Org; and the folder, opened
-// as an Org file from the home page, makes a new project whose Org form
+// as an Org file from the home page, makes a new document whose Org form
 // is the first's.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ async function until(whatFor, fn, ms = 15000) {
   }
 }
 
-/** The folders of the projects on disk, each with what its project.org says, if it has one. */
+/** The folders of the documents on disk, each with what its project.org says, if it has one. */
 function projectFolders(data) {
   const root = join(data, 'projects');
   if (!existsSync(root)) return [];
@@ -82,7 +82,7 @@ try {
   await app.waitGone('dialog');
   await app.waitFor('.list .item');
 
-  // --- A project, an element with a kind, and its text pasted as Org ---
+  // --- A document, an element with a kind, and its text pasted as Org ---
   await app.go('#/');
   await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.beginProject();
@@ -206,18 +206,18 @@ try {
   await app.press('ArrowRight');
 
   // --- Saved: the folder holds the Org form and the works ---
-  // The project is closed by going home, which saves it and writes its copy at once.
+  // The document is closed by going home, which saves it and writes its copy at once.
   await app.go('#/');
   await app.waitFor('[data-start]', 8000);
-  const first = await until('project.org in the folder of the project', () =>
+  const first = await until('project.org in the folder of the document', () =>
     projectFolders(app.dataDir).find((f) => f.org && f.org.includes(':COMMENTS:')),
   );
   const org = first.org;
   const has = (line) => org.split('\n').some((l) => l.trim() === line);
   check('project.org begins with the title', org.startsWith('#+TITLE: Medea\n'), org.split('\n')[0]);
-  check('the project is the first headline, its elements under it', has('* Medea') && has('** The prologue') && has('** Nurse'));
+  check('the document is the first headline, its elements under it', has('* Medea') && has('** The prologue') && has('** Nurse'));
   check('an element has its id and its kind', /:KIND:\s+Character/.test(org) && /:ID:\s+project/.test(org));
-  check('the kinds of the project stand under its headline', org.includes(':ELEMENT_KINDS:\n- Character ::'));
+  check('the kinds of the document stand under its headline', org.includes(':ELEMENT_KINDS:\n- Character ::'));
   check('the verse is numbered, with its speaker', has('#+ATTR_GLAUKOPIS: :numbering counted :every 5') && has('#+BEGIN_VERSE') && has('@ Nurse'));
   check('the quotation', has('#+BEGIN_QUOTE') && has('Sing, goddess, the wrath of Achilles.'));
   check('the list', has('- The ship') && has('- The fleece'));
@@ -233,7 +233,7 @@ try {
   const bib = readFileSync(join(first.dir, 'references.bib'), 'utf8');
   check('references.bib holds the work cited, by its key', /@book\{nagy1979,/.test(bib) && /Best of the Achaeans/.test(bib), bib.split('\n')[0]);
 
-  // --- Opened as an Org file: a new project with the same Org form ---
+  // --- Opened as an Org file: a new document with the same Org form ---
   // As Import an Org file… does once the folder of the first is chosen: the
   // dialog that chooses a file cannot be answered from here.
   await app.click('[data-projects-new]');
@@ -242,17 +242,17 @@ try {
   await app.press('Escape');
   await app.exec(`void window.__glaukopisOrg.open(arguments[0])`, first.dir);
   // The work is in the library already: what to do with it may be asked.
-  const opened = await until('the new project, or the question about its works', async () =>
+  const opened = await until('the new document, or the question about its works', async () =>
     (await app.exists('dialog[open] footer button')) || (await app.exists('.text-view .section, .diagram .node.root')),
   );
   if (opened && (await app.exists('dialog[open] footer button'))) {
     const asked = await app.exec(`return document.querySelector('dialog[open] h2')?.textContent ?? ''`);
-    check('the works of the Org file are asked about as a project file’s', /works the project cites/.test(asked), asked);
-    await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the project');
+    check('the works of the Org file are asked about as a document file’s', /works the project cites/.test(asked), asked);
+    await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the document');
   }
   await app.waitFor('.text-view .section, .diagram .node.root', 15000);
   await sleep(600);
-  const second = await until('the folder of the new project with its Org form', () =>
+  const second = await until('the folder of the new document with its Org form', () =>
     projectFolders(app.dataDir).find((f) => f.id !== first.id && f.org),
   );
   const named = (text) => text.replace(/^#\+TITLE: .*$/m, '#+TITLE: ~').replace(/^\* .*$/m, '* ~');
@@ -264,8 +264,8 @@ try {
     const at = la.findIndex((l, i) => l !== lb[i]);
     console.log(`      first differs at line ${at + 1}:\n      ${la[at]}\n      ${lb[at]}`);
   }
-  check('the new project’s Org form is the first’s: names, kinds, texts, comments', a === b);
-  check('the new project is named as the first, or beside it', /^#\+TITLE: Medea/.test(second.org), second.org.split('\n')[0]);
+  check('the new document’s Org form is the first’s: names, kinds, texts, comments', a === b);
+  check('the new document is named as the first, or beside it', /^#\+TITLE: Medea/.test(second.org), second.org.split('\n')[0]);
   const shown = await app.exec(`return document.body.textContent.includes('If only the Argo') || document.body.textContent.includes('The prologue')`);
   check('and it is open', shown);
   await app.screenshot('org-2-opened');

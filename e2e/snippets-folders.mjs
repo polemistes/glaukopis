@@ -7,7 +7,7 @@
 // it and stands under it in the list; a folder's stacks are folded away by
 // its arrow, and by a press on its name. The keys of the list go through the folders: Alt+Up moves a
 // folder up, the left arrow goes to Snippets, a letter begins a new name,
-// Delete deletes an empty folder. An element of a project dragged onto a
+// Delete deletes an empty folder. An element of a document dragged onto a
 // folder is copied into it. Snippets folds as a folder does: its arrow folds
 // it while the application runs, and Unfolded at start in its menu says how
 // it stands when the application is opened again (here first ticked by the
@@ -134,7 +134,7 @@ try {
   shown = await until(() => folders(app), (f) => f[0]?.count === '4');
   check('a folder says how many snippets it holds, those in its stacks too', shown[0]?.count === '4', JSON.stringify(shown));
   // What a folder holds stands under it once it is unfolded: its stacks, then its loose snippets (record 0176).
-  // The press on its name unfolded it, as a press on a folder of projects does (the addendum of 2026-12-08 to record 0159).
+  // The press on its name unfolded it, as a press on a folder of documents does (the addendum of 2026-12-08 to record 0159).
   const arrow = async (name) => app.click(await app.exec(`return arguments[0].querySelector('.fold')`, await folderRow(app, name)));
   await until(() => rowsUnder(app), (r) => r.includes('  Barn owls'));
   check('a press on the name of a folder unfolds it: the stack stands under it in the list, the loose snippet after it', (await rowsUnder(app)).join('|') === 'Unsorted|  Barn owls|Loose 1|Owls|Herons', (await rowsUnder(app)).join('|'));
@@ -198,7 +198,7 @@ try {
   check('a letter typed on a folder begins its new name', shown.some((x) => x.name === 'Night birds') && !shown.some((x) => x.name === 'Owls'), JSON.stringify(shown));
   await app.screenshot('snippets-folders-3-keys');
 
-  // An element of a project dragged onto a folder: copied into it.
+  // An element of a document dragged onto a folder: copied into it.
   await app.keys(['Control', '1']);
   await app.beginProject();
   await app.type('dialog input', 'Dusk');
@@ -215,13 +215,13 @@ try {
     () => app.exec(`return Array.from(document.querySelectorAll('${TEXT} [data-section]')).find((s) => s.querySelector('[data-part="title"]')?.textContent.trim() === 'Hunting at dusk')?.dataset.section ?? null`),
     Boolean,
   );
-  check('an element of the project is written', !!dusk);
-  check('the folders stand in the list beside a project too', (await folders(app)).length === 2);
+  check('an element of the document is written', !!dusk);
+  check('the folders stand in the list beside a document too', (await folders(app)).length === 2);
   await app.drag(`${TEXT} [data-section="${dusk}"] .grip`, await folderRow(app, 'Night birds'));
   shown = await until(() => folders(app), (f) => f.find((x) => x.name === 'Night birds')?.count === '4');
   check('an element dragged onto a folder is copied into it', shown.find((x) => x.name === 'Night birds')?.count === '4', JSON.stringify(shown));
   check(
-    'and the project keeps it',
+    'and the document keeps it',
     await app.exec(`return Array.from(document.querySelectorAll('${TEXT} [data-section]')).some((s) => s.dataset.section === arguments[0])`, dusk),
   );
   await app.click(await folderRow(app, 'Night birds'));

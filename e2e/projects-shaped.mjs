@@ -1,14 +1,14 @@
-// Every project on the computer brought into the shape of this version at
+// Every document on the computer brought into the shape of this version at
 // the first start (`src/lib/home/shaping.ts`), opened or not, asked first. A
-// project is made and a change of the shape an earlier version wrote, maps
+// document is made and a change of the shape an earlier version wrote, maps
 // with a centre each, is written into its log, as the application writes
 // changes; the application is closed and started anew as though it had never
-// gone through its projects. Before it shows anything else it says that a
-// project was made by an earlier version, with Convert and Quit, and nothing
+// gone through its documents. Before it shows anything else it says that a
+// document was made by an earlier version, with Convert and Quit, and nothing
 // is written; Quit ends the program with nothing written and the pass not
 // marked done; started again it asks again, and Convert converts: the change
-// is in the log, the project as it was is among its earlier versions,
-// nothing is said after, and the project's tree is under it in the list
+// is in the log, the document as it was is among its earlier versions,
+// nothing is said after, and the document's tree is under it in the list
 // without its being opened. At the start after that nothing is asked and
 // nothing written. A first start with nothing old asks nothing.
 // Screenshots in e2e/output/projects-shaped-<n>-<what>.png.
@@ -36,7 +36,7 @@ async function until(probe, ok, ms = 10000) {
   return got;
 }
 
-/** A project as an earlier version wrote it: a map with its centre and a child, no element of the project. */
+/** A document as an earlier version wrote it: a map with its centre and a child, no element of the document. */
 function oldShape() {
   const doc = new Y.Doc();
   doc.transact(() => {
@@ -75,7 +75,7 @@ function alive(pid) {
 }
 const ASKING = '[data-shaping="asking"]';
 const said = (app) => app.exec(`return document.querySelector('${ASKING} .message')?.textContent.replace(/\\s+/g, ' ').trim() ?? null`);
-const MESSAGE = 'A project was made by an earlier version of Glaukopis. It is converted to this version now, and kept as it was among its earlier versions.';
+const MESSAGE = 'A document was made by an earlier version of Glaukopis. It is converted to this version now, and kept as it was among its earlier versions.';
 
 const toasts = (app) =>
   app.exec(
@@ -92,7 +92,7 @@ try {
   app = await App.launch({ dataDir });
   await app.waitFor('[data-projects-pane]', 15000);
   await sleep(1500);
-  check('a first start with no project asks nothing and says nothing', !(await app.exists('[data-shaping]')) && (await toasts(app)).length === 0, (await toasts(app)).join(' | '));
+  check('a first start with no document asks nothing and says nothing', !(await app.exists('[data-shaping]')) && (await toasts(app)).length === 0, (await toasts(app)).join(' | '));
   const info = await app.execAsync(
     `return await window.__TAURI_INTERNALS__.invoke('project_create', { name: 'Wrath', id: null, folder: null })`,
   );
@@ -101,7 +101,7 @@ try {
   await app.quit();
   app = null;
 
-  // ---- as though it had never gone through its projects ----
+  // ---- as though it had never gone through its documents ----
   const forget = () => {
     const settings = JSON.parse(readFileSync(settingsFile, 'utf8'));
     const was = settings.projectsShaped;
@@ -114,7 +114,7 @@ try {
   // ---- asked first, and Quit: the program ends with nothing written ----
   app = await App.launch({ dataDir });
   await app.waitFor(ASKING, 15000);
-  check('it says that a project is of an earlier version, before anything is converted', (await said(app)) === MESSAGE, await said(app));
+  check('it says that a document is of an earlier version, before anything is converted', (await said(app)) === MESSAGE, await said(app));
   const buttons = await app.exec(`return [...document.querySelectorAll('${ASKING} footer button')].map((b) => b.textContent.trim())`);
   check('with Quit and Convert', buttons.join() === 'Quit,Convert', buttons.join());
   check('and nothing else of the window is shown', !(await app.exists('[data-projects-pane]')) && !(await app.exists('.text-view')));
@@ -140,7 +140,7 @@ try {
   app = await App.launch({ dataDir });
   await app.waitFor(ASKING, 15000);
   now = await app.projectLoad(info.id);
-  check('after Quit the project is as it was', now.updates.length === before.updates.length && now.state === before.state && (await history(app, info.id)).length === 0);
+  check('after Quit the document is as it was', now.updates.length === before.updates.length && now.state === before.state && (await history(app, info.id)).length === 0);
   await app.click(`${ASKING} [data-shaping-convert]`);
   await app.waitFor('[data-projects-pane]', 15000);
   await sleep(1200);
@@ -151,17 +151,17 @@ try {
   const doc = new Y.Doc();
   if (after.state) Y.applyUpdate(doc, Buffer.from(after.state, 'base64'));
   for (const u of after.updates) Y.applyUpdate(doc, Buffer.from(u, 'base64'));
-  check('it is one tree with the element of the project', doc.getMap('maps').size === 0 && doc.getMap('nodes').has('project'), [...doc.getMap('nodes').keys()].join(','));
+  check('it is one tree with the element of the document', doc.getMap('maps').size === 0 && doc.getMap('nodes').has('project'), [...doc.getMap('nodes').keys()].join(','));
   const versions = await history(app, info.id);
-  check('the project as it was is among its earlier versions', Array.isArray(versions) && versions.length === 1, JSON.stringify(versions));
-  check('the project was not opened', !(await app.exists('.text-view .section')));
+  check('the document as it was is among its earlier versions', Array.isArray(versions) && versions.length === 1, JSON.stringify(versions));
+  check('the document was not opened', !(await app.exists('.text-view .section')));
 
   // Its tree in the list, read from the disk without its being opened.
   await app.exec(
     `document.querySelector('[data-projects-pane] .row.project[data-row="p:' + arguments[0] + '"] .fold')?.click(); return null;`,
     info.id,
   );
-  // The map's centre under the project, and what stood under it under that.
+  // The map's centre under the document, and what stood under it under that.
   await until(
     () => app.exec(`return document.querySelectorAll('[data-projects-pane] .row.element').length`),
     (n) => n > 0,

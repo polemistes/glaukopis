@@ -29,12 +29,12 @@ try {
   await app.press('Escape');
   await app.waitGone('dialog[open]');
 
-  // --- The palette, in a project ---
+  // --- The palette, in a document ---
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -80,10 +80,10 @@ try {
   await app.press('Escape');
   await app.waitGone('dialog[open]');
 
-  // --- The keys of a project go on as before, through the table ---
+  // --- The keys of a document go on as before, through the table ---
   await app.keys(['Control', 'Shift', 'h']);
   await app.waitFor('.history-panel', 3000);
-  check('the keys of a project are done from the table', await app.exists('.side-tabs [aria-label="History"][aria-selected="true"]'));
+  check('the keys of a document are done from the table', await app.exists('.side-tabs [aria-label="History"][aria-selected="true"]'));
 
   // --- Escape closes any menu: the text's right-click menu keeps the focus, and a menu closes whoever has it ---
   await app.keys(['Control', 'w']);

@@ -1,8 +1,8 @@
 // A presentation (stage 16 of the plan of a general writing program,
 // record 0155): a document type among the others, on pages shaped as a
-// screen, 16:9. A project is made a Presentation in Document properties.
+// screen, 16:9. A document is made a Presentation in Document properties.
 // Two stacks made in Snippets, one with a picture and words, one of two
-// texts, are dragged into the project from the list of Snippets in the
+// texts, are dragged into the document from the list of Snippets in the
 // document pane: each is an element with elements under it, and so a page,
 // those under it standing in its frames. The pages are counted and their
 // headings read: the title on a page of its own, then a page for each
@@ -159,7 +159,7 @@ try {
   );
   check('a stack of a picture and words, and a stack of two texts, are made in Snippets', !!owl && !!made.owls && !!made.herons, JSON.stringify(made));
 
-  // ---- a project that is a Presentation ----
+  // ---- a document that is a Presentation ----
   await app.keys(['Control', '1']);
   await app.beginProject();
   await app.type('dialog input', 'Birds of the shore');
@@ -167,13 +167,13 @@ try {
   await app.waitFor(`${TEXT} [data-section]`, 8000);
   await app.view('text');
   const chosen = await app.chooseWhat('Presentation');
-  check('Presentation is among the types, and chosen for the project', chosen !== false && (await app.whatIs()) === 'Presentation', await app.whatIs());
+  check('Presentation is among the types, and chosen for the document', chosen !== false && (await app.whatIs()) === 'Presentation', await app.whatIs());
 
   // ---- the stacks dragged in from Snippets ----
   await app.documentPane('references');
   await app.documentPane('notes');
   await app.waitFor(`${PANE} [data-stack-row="${made.owls}"]`, 8000);
-  // Each dropped on the project's own element on the diagram: an element directly under it.
+  // Each dropped on the document's own element on the diagram: an element directly under it.
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(400);

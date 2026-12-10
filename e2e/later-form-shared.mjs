@@ -1,13 +1,13 @@
-// A shared project that a later version writes in (record 0111): the real
+// A shared document that a later version writes in (record 0111): the real
 // server, the application running twice, and the script itself standing in
 // for a later version of Glaukopis, which speaks to the server as the
 // application does and says that it knows a form of the texts that no
 // version knows yet.
-// The owner makes a project, writes in it and shares it; a guest joins and
+// The owner makes a document, writes in it and shares it; a guest joins and
 // writes too. The later version then says that the texts are of that
 // form and puts a block into the text that neither application knows, both
 // in one change. The server lets both applications go before anything of
-// it reaches them; each says once, in a dialog, that the project has been
+// it reaches them; each says once, in a dialog, that the document has been
 // written in by a later version, and its sharing window says so after;
 // neither has lost a word, neither has the block, and neither can delete
 // it: what the later version wrote is still on the server, whole, for one
@@ -83,8 +83,8 @@ for (let i = 0; ; i++) {
 }
 
 /**
- * One who has the project open through the server, speaking as the
- * application does, and knowing the form `form` of the texts: the document
+ * One who has the document open through the server, speaking as the
+ * application does, and knowing the form `form` of the texts: the Yjs document
  * as the server gives it, and the code the server closed the socket with,
  * if it did.
  */
@@ -125,10 +125,10 @@ async function enter(room, token, form) {
   return one;
 }
 
-/** The text of the project's own element, as a document holds it. */
+/** The text of the document's own element, as a Yjs document holds it. */
 const textOf = (doc) => doc.getMap('nodes').get('project')?.get('body')?.toString() ?? '';
 
-/** A project as it is on disk, as a document. */
+/** A document as it is on disk, as a Yjs document. */
 async function onDisk(app, id) {
   const loaded = await app.projectLoad(id);
   const doc = new Y.Doc();
@@ -148,7 +148,7 @@ try {
   await owner.installErrorHook();
   await guest.installErrorHook();
 
-  // ---- the owner makes a project, writes in it and shares it ----
+  // ---- the owner makes a document, writes in it and shares it ----
   await owner.beginProject();
   await owner.waitFor('dialog input');
   await owner.type('dialog input', 'Shared, and written in later');
@@ -159,14 +159,14 @@ try {
   await until('the owner’s words', async () => (await written(owner)).includes(OWNERS));
 
   await owner.shareWindow();
-  await owner.waitForText('dialog h2', 'Share this project');
+  await owner.waitForText('dialog h2', 'Share this document');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await owner.click('dialog input[placeholder="As the others know you"]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   await owner.keys('Robert');
   await owner.type('dialog input[type="password"]', 'sesame');
   await owner.clickText('dialog footer button', 'Share');
-  await owner.waitForText('dialog h2', 'Shared project', 8000);
+  await owner.waitForText('dialog h2', 'Shared document', 8000);
   await owner.waitForText('dialog .state', 'Connected', 8000);
   await owner.clickText('dialog button', 'Make an invitation code');
   await owner.waitFor('dialog .code', 5000);
@@ -182,8 +182,8 @@ try {
 
   // ---- the guest joins, and writes too ----
   await guest.waitForText('h2', 'Welcome to Glaukopis');
-  await guest.clickText('button', 'Join a shared project');
-  await guest.waitForText('dialog h2', 'Join a shared project');
+  await guest.clickText('button', 'Join a shared document');
+  await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', code);
   await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
@@ -196,14 +196,14 @@ try {
   await guest.press('Enter');
   await guest.keys(GUESTS);
   await until('the guest’s words to reach the owner', async () => (await written(owner)).includes(GUESTS));
-  check('two share a project, and each has what the other wrote', true);
+  check('two share a document, and each has what the other wrote', true);
   const guestId = JSON.parse(
     await guest.execAsync(`return JSON.stringify(await window.__TAURI_INTERNALS__.invoke('project_list'));`),
   )[0].id;
 
   // ---- a later version enters, and writes in a form the two do not know ----
   const later = await enter(room, token, LATER);
-  await until('the later version to be given the project', () => later.synced && textOf(later.doc).includes(GUESTS));
+  await until('the later version to be given the document', () => later.synced && textOf(later.doc).includes(GUESTS));
   later.doc.transact(() => {
     later.doc.getMap('form').set(String(LATER), true);
     const text = later.doc.getMap('nodes').get('project').get('body');
@@ -233,7 +233,7 @@ try {
       await app.waitForText('dialog h2', 'Written in by a later version', 15000);
       const told = await app.text('dialog[open]');
       check(
-        `the ${who} is told that a later version has written in the project`,
+        `the ${who} is told that a later version has written in the document`,
         told.includes('Update Glaukopis to work on it with the others') && told.includes('What you write is kept here'),
         told.replace(/\s+/g, ' ').slice(0, 220),
       );
@@ -254,7 +254,7 @@ try {
     check(`the ${who} still has every word`, shown.includes(OWNERS) && shown.includes(GUESTS), shown);
     check(`and nothing of what the later version wrote`, !shown.includes(LATERS), shown);
     const badge = await badgeOf(app);
-    check(`the sign of the project of the ${who} says that the server is not within reach`, badge === 'offline', String(badge));
+    check(`the sign of the document of the ${who} says that the server is not within reach`, badge === 'offline', String(badge));
   }
 
   // ---- what is written after is kept ----
@@ -264,7 +264,7 @@ try {
   await owner.keys(AFTER);
   await until('the words written after', async () => (await written(owner)).includes(AFTER));
   await owner.shareWindow();
-  await owner.waitForText('dialog h2', 'Shared project', 8000);
+  await owner.waitForText('dialog h2', 'Shared document', 8000);
   // Read once it is shown: the text of what is still fading in is read as none.
   const state = await until('the state of the sharing', async () =>
     (await owner.text('dialog .state')).replace(/\s+/g, ' ').trim(),
@@ -274,7 +274,7 @@ try {
   await owner.screenshot('later-form-shared-2-window');
   await owner.clickText('dialog footer button', 'Done');
   await owner.waitGone('dialog[open]');
-  // To the start screen, so that the project is let go and written whole.
+  // To the start screen, so that the document is let go and written whole.
   await owner.home();
   await guest.home();
   await sleep(1200);
@@ -282,7 +282,7 @@ try {
     const doc = await onDisk(app, id);
     const text = textOf(doc);
     check(
-      `on the disk of the ${who} the project is of the first form, with every word and no block it does not know`,
+      `on the disk of the ${who} the document is of the first form, with every word and no block it does not know`,
       doc.getMap('form').size === 0 && text.includes(OWNERS) && text.includes(GUESTS) && !text.includes('of-a-later-form'),
       text.slice(0, 300),
     );
@@ -292,7 +292,7 @@ try {
   // ---- and nobody deleted what the later version wrote ----
   await sleep(1500);
   const again = await enter(room, token, LATER);
-  await until('one who knows the form to be given the project', () => again.synced);
+  await until('one who knows the form to be given the document', () => again.synced);
   const kept = textOf(again.doc);
   check(
     'what the later version wrote is on the server, whole, with what the two wrote',

@@ -1,6 +1,6 @@
-// The images at the side of a project (ADR 0070, record 0095): images of the
-// library, shown as those the figures of the project show or as all of the
-// library, and how they come into the texts of a project as figures. A
+// The images at the side of a document (ADR 0070, record 0095): images of the
+// library, shown as those the figures of the document show or as all of the
+// library, and how they come into the texts of a document as figures. A
 // figure's caption is the document's; one of an image of a kind not every
 // document holds shows a copy made of it beside it in the library.
 
@@ -140,7 +140,7 @@ try {
   await sleep(1500);
   await app.installErrorHook();
 
-  // ---- a project ----
+  // ---- a document ----
   await app.keys(['Control', '1']);
   await app.beginProject();
   await app.waitFor('dialog input');
@@ -157,7 +157,7 @@ try {
   await picturesKey();
   await app.waitFor('.panel[aria-label="Images"]', 5000);
   check('the panel of images takes the place of that of the references', !(await app.exists('.panel[aria-label="References"]')));
-  check('the project has no images yet', /No images yet/.test(await app.text('.panel .body')));
+  check('the document has no images yet', /No images yet/.test(await app.text('.panel .body')));
   const scopes = await app.exec(`return Array.from(document.querySelectorAll('.panel [role="radio"]')).map((r) => r.textContent.trim()).join('|')`);
   check('the panel shows the images the figures show, or all of the library', scopes === 'Used|All', scopes);
   await app.clickText('.panel [role="radio"]', 'All');
@@ -210,7 +210,7 @@ try {
   await app.drag(await row('forms.svg'), await app.findByText('.diagram .node', 'Forms'));
   await sleep(800);
   await app.clickText('.panel [role="radio"]', 'Used');
-  await until('the project to have two images', async () => (await rows()).length === 2);
+  await until('the document to have two images', async () => (await rows()).length === 2);
   check('an image dragged onto an element is a figure in its text', (await rows()).join('|') === 'forms.svg|The shield.png', (await rows()).join('|'));
 
   // ---- onto a section of the text ----
@@ -282,11 +282,11 @@ try {
   await app.clickText('.menu [role="menuitem"]', 'Open…');
   await app.waitFor(`.file-pane[data-file="${shield.hash}"]`, 8000);
   check('an image is opened among the files of the library', (await app.exec('return location.hash')).startsWith('#/files'));
-  const usedIn = await until('the project to be said', async () => {
+  const usedIn = await until('the document to be said', async () => {
     const said = await app.text('.file-pane [data-used]');
     return /Wrath and the hero/.test(said) ? said : null;
   }, 8000).catch(() => app.text('.file-pane [data-used]'));
-  check('its pane says the project in which it is a figure', /Wrath and the hero/.test(usedIn), usedIn);
+  check('its pane says the document in which it is a figure', /Wrath and the hero/.test(usedIn), usedIn);
   await app.screenshot('picture-panel-4-pane');
 
   const errors = await app.pageErrors();

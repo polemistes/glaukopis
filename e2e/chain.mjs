@@ -1,8 +1,8 @@
-// The chain under the element in view (record 0082): a project whose one
-// element has nothing under it has it beside the project's box; given three
-// parts, that element stands under the project and the parts go to both
+// The chain under the element in view (record 0082): a document whose one
+// element has nothing under it has it beside the document's box; given three
+// parts, that element stands under the document and the parts go to both
 // sides of it, drawn as the first level, their chapters as the second; the
-// line from the project to it runs straight down; entered, the book is in
+// line from the document to it runs straight down; entered, the book is in
 // the middle with its parts about it as before.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -60,9 +60,9 @@ try {
   await add('under', 'The book');
   await sleep(300);
   let b = await boxes(app);
-  check('a single element with nothing under it stands beside the project', b['The book'].x > b['A thesis'].x + b['A thesis'].w / 2 && Math.abs(b['The book'].y - b['A thesis'].y) < 2, JSON.stringify(b['The book']));
+  check('a single element with nothing under it stands beside the document', b['The book'].x > b['A thesis'].x + b['A thesis'].w / 2 && Math.abs(b['The book'].y - b['A thesis'].y) < 2, JSON.stringify(b['The book']));
 
-  // --- Given parts, it stands under the project, and they go to both sides ---
+  // --- Given parts, it stands under the document, and they go to both sides ---
   await add('under', 'Introduction');
   await add('after', 'Part one');
   await add('under', 'Chapter one');
@@ -81,14 +81,14 @@ try {
   b = await boxes(app);
   const book = b['The book'];
   const top = b['A thesis'];
-  check('the book stands under the project', Math.abs(book.x - top.x) < 2 && book.y > top.y + top.h / 2, `${JSON.stringify(top)} ${JSON.stringify(book)}`);
+  check('the book stands under the document', Math.abs(book.x - top.x) < 2 && book.y > top.y + top.h / 2, `${JSON.stringify(top)} ${JSON.stringify(book)}`);
   const parts = ['Introduction', 'Part one', 'Part two', 'Conclusion'];
   const right = parts.filter((p) => b[p].x > book.x + book.w / 2);
   const left = parts.filter((p) => b[p].x < book.x - book.w / 2);
   check('its parts go to both sides of it', right.length > 0 && left.length > 0 && right.length + left.length === parts.length, `right ${right}, left ${left}`);
   check('the book and its parts are drawn as the first level', ['The book', ...parts].every((p) => b[p].level === 'depth-1'), parts.map((p) => b[p].level).join(' '));
   check('the chapters as the second', ['Chapter one', 'Chapter four'].every((p) => b[p].level === 'depth-2'));
-  check('the project keeps its own look', top.root && top.level === 'depth-0');
+  check('the document keeps its own look', top.root && top.level === 'depth-0');
   const line = await app.exec(`
     const ls = [...document.querySelectorAll('.pane .diagram svg line, .pane .diagram svg path')];
     return ls.length;`);

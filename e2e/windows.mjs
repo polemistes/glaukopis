@@ -1,12 +1,12 @@
 // More than one window (record 0085): New window from the ⋯ at the head of
-// the list of projects; the same project open in two windows, a line typed
-// in one read in the other; a project renamed in one, its new name in the
+// the list of documents; the same document open in two windows, a line typed
+// in one read in the other; a document renamed in one, its new name in the
 // other's list; a favourite made in one, in the other's list; a reference
-// added in one, in the other's library; the list of projects of each window
+// added in one, in the other's library; the list of documents of each window
 // its own, hidden or made wider in one and left as it was in the other, and a
 // new window beginning with the list as the window it came from has it; the
 // second window closed and the first going on; Ctrl+Shift+N; and Open in a
-// new window from a project's row, the project open there. The windows are
+// new window from a document's row, the document open there. The windows are
 // reached by their handles.
 
 import { App, sleep } from './harness.mjs';
@@ -40,7 +40,7 @@ async function until(probe, ok, ms = 5000) {
   }
   return got;
 }
-/** The text of the project open in this window, turned to if the diagram is shown. */
+/** The text of the document open in this window, turned to if the diagram is shown. */
 async function toText(app) {
   await app.waitFor('.diagram, .text-view', 10000);
   if (!(await app.exists('.text-view'))) await app.keys(['Control', 'd']);
@@ -52,7 +52,7 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
 
-  // A project in the first window, with a line in it.
+  // A document in the first window, with a line in it.
   await app.beginProject();
   await app.type('dialog input', 'Shared notes');
   await app.clickText('dialog footer button', 'Create');
@@ -76,11 +76,11 @@ try {
   check('the second window shows the start screen', true);
   await app.screenshot('windows-1-second');
 
-  // The same project in the second window.
+  // The same document in the second window.
   await app.go(`#/project/${encodeURIComponent(id)}`);
   await toText(app);
   const read = await until(() => textOf(app), (t) => t.includes('Written in the first window.'));
-  check('the project opened in the second window has what was written in the first', read.includes('Written in the first window.'));
+  check('the document opened in the second window has what was written in the first', read.includes('Written in the first window.'));
   await app.clickText('.text-view p', 'Written in the first window.');
   await sleep(400);
   await app.keys(['End']);
@@ -89,7 +89,7 @@ try {
   const back = await until(() => textOf(app), (t) => t.includes('And in the second.'));
   check('a line typed in the second is read in the first, at once', back.includes('And in the second.'), back.slice(0, 80));
 
-  // A project made and renamed, a favourite made, a reference added in the first; seen in the
+  // A document made and renamed, a favourite made, a reference added in the first; seen in the
   // second. One that is open is renamed in its own element, and goes with the document.
   const other = await invoke(app, 'project_create', { name: 'Another', id: null, folder: null });
   await invoke(app, 'project_rename', { id: other.id, name: 'Notes, renamed' });
@@ -99,7 +99,7 @@ try {
   });
   await app.switchTo(second);
   const names = await until(() => listNames(app), (n) => n.includes('Notes, renamed'));
-  check('a project renamed in one window has its new name in the other’s list', names.includes('Notes, renamed'), names.join(', '));
+  check('a document renamed in one window has its new name in the other’s list', names.includes('Notes, renamed'), names.join(', '));
   const favs = await until(() => favouriteNames(app), (n) => n.includes('Shared notes'));
   check('a favourite made in one window is in the other’s list', favs.includes('Shared notes'), favs.join(', '));
   await app.keys(['Control', '2']);
@@ -111,11 +111,11 @@ try {
   check('a reference added in one window is in the other’s library', library.includes('Added in the first window'));
   await app.screenshot('windows-2-library');
 
-  // The list of projects is each window's own: hidden or made wider in one, as it was in the other.
+  // The list of documents is each window's own: hidden or made wider in one, as it was in the other.
   await app.switchTo(first);
   const shown = () => app.exec(`return !!document.querySelector('[data-projects-pane]')`);
   const width = () => app.exec(`return document.querySelector('[data-projects-pane]')?.getBoundingClientRect().width ?? 0`);
-  check('the list of projects is shown in the first', await shown());
+  check('the list of documents is shown in the first', await shown());
   await app.switchTo(second);
   await app.keys(['Control', '1']);
   await until(shown, (s) => s);
@@ -164,7 +164,7 @@ try {
   await app.click('[data-projects-button]');
   await until(shown, (s) => s);
 
-  // Open in a new window, from the project's row.
+  // Open in a new window, from the document's row.
   await app.home();
   await app.waitFor(`${LIST} .row.project[data-project]`, 8000);
   await app.rightClick(
@@ -179,7 +179,7 @@ try {
   await app.switchTo(last.find((h) => h !== first));
   await toText(app);
   const opened = await until(() => textOf(app), (t) => t.includes('And in the second.'));
-  check('Open in a new window opens the project there', opened.includes('Written in the first window. And in the second.'));
+  check('Open in a new window opens the document there', opened.includes('Written in the first window. And in the second.'));
   await app.screenshot('windows-3-opened');
 
   await app.switchTo(first);

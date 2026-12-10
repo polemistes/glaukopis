@@ -43,7 +43,7 @@ const target = join(root, 'e2e', 'output', `data-folder-moved-${process.pid}`);
 try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
-  // A project, so that there is something of the writer's to move.
+  // A document, so that there is something of the writer's to move.
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Moved along');
@@ -129,9 +129,9 @@ try {
     );
     check('on another disk, the files are copied before closing', existsSync(join(target, 'settings.json')));
     check(
-      'the project with them',
+      'the document with them',
       !!project && existsSync(join(target, 'projects', project, 'project.json')),
-      project ?? 'no project',
+      project ?? 'no document',
     );
     check('and the folders, empty or not', existsSync(join(target, 'library')) && existsSync(join(target, 'dictionaries')));
     check('the work folder is not among them', !existsSync(join(target, 'work')));

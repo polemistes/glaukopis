@@ -1,6 +1,6 @@
 // Searching: in the text of the element in view, with the options and
 // replacing; in the edit box of an element in the diagram; and through
-// everything, in two projects.
+// everything, in two documents.
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -118,7 +118,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -132,7 +132,7 @@ try {
   await app.waitGone('dialog[open]', 15000);
   await app.waitFor('.text-view .section', 8000);
   await sleep(600);
-  // The document is a tree under the project, which is entered, so that its text is the one searched.
+  // The file is a tree under the document, which is entered, so that its text is the one searched.
   await app.openMap('The wrath');
   await until('the tree of the document', async () => (await names())[0] === 'The wrath', 8000);
   await sleep(300);
@@ -318,14 +318,14 @@ try {
   await sleep(300);
   check('and closes the box after it', !(await app.exists('.box')));
 
-  // ---- through everything: a second project, and both searched ----
+  // ---- through everything: a second document, and both searched ----
   await app.home();
   await sleep(600);
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Second');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -335,16 +335,16 @@ try {
   await sleep(300);
   await app.keys('The anger of Achilles, and his wrath.');
   await sleep(800);
-  // The search through everything is the field of the list of projects (record 0098).
+  // The search through everything is the field of the list of documents (record 0098).
   check('there is no search in the row at the top', !(await app.exists('[data-place="search"]')));
   await app.keys(['Control', 'Shift', 'f']);
   await app.waitFor('[data-projects-pane] input[data-list-field="texts"]', 5000);
   const field = '[data-projects-pane] input[data-list-field]';
   await until('the cursor in the field', () => app.exec(`return document.activeElement === document.querySelector(arguments[0])`, field), 3000).catch(() => {});
   check(
-    'Ctrl+Shift+F puts the cursor in the field of the list, which searches the projects',
+    'Ctrl+Shift+F puts the cursor in the field of the list, which searches the documents',
     (await app.exec(`return document.activeElement === document.querySelector(arguments[0])`, field)) &&
-      (await app.exec(`return document.querySelector(arguments[0]).placeholder`, field)) === 'Search the projects',
+      (await app.exec(`return document.querySelector(arguments[0]).placeholder`, field)) === 'Search the documents',
     await app.exec(`return document.querySelector(arguments[0]).placeholder`, field),
   );
   const results = () =>
@@ -362,36 +362,36 @@ try {
     await sleep(300);
   };
   await app.keys('wrath');
-  await until('both projects', async () => (await results()).length === 2, 20000);
+  await until('both documents', async () => (await results()).length === 2, 20000);
   await sleep(500);
   let r = await results();
   check('what was found stands in the list in the place of the tree', !(await app.exists('[data-projects-pane] [data-row]')));
   const wrathProject = r.find((p) => p.name === 'Wrath');
-  // The first map of the project is named after it, and so is its centre: "Wrath".
-  check('all projects are searched, those not open read from disk', wrathProject?.hits.length === 6, JSON.stringify(r));
-  check('and it is said how much was found where', (await everythingSaid()) === '7 found in 2 projects', await everythingSaid());
+  // The first map of the document is named after it, and so is its centre: "Wrath".
+  check('all documents are searched, those not open read from disk', wrathProject?.hits.length === 6, JSON.stringify(r));
+  check('and it is said how much was found where', (await everythingSaid()) === '7 found in 2 documents', await everythingSaid());
   check('what was found is shown with the words around it', r.find((p) => p.name === 'Second')?.hits[0]?.includes('The anger of Achilles, and his wrath.'), JSON.stringify(r));
   check('with citations in the words around what was found, as the text shows them', wrathProject?.hits.some((h) => h.includes('the wrath of Achilles (Nagy 1979, 73).')), JSON.stringify(wrathProject?.hits));
   await app.screenshot('search-8-everything');
-  await searchIn('The last project');
-  await until('one project', async () => (await results()).length === 1, 15000);
+  await searchIn('The last document');
+  await until('one document', async () => (await results()).length === 1, 15000);
   r = await results();
   check(
-    'the menu of the glass searches the project opened last',
-    r.length === 1 && r[0].name === 'Second' && r[0].hits.length === 1 && (await app.exec(`return document.querySelector(arguments[0]).placeholder`, field)) === 'Search the last project',
+    'the menu of the glass searches the document opened last',
+    r.length === 1 && r[0].name === 'Second' && r[0].hits.length === 1 && (await app.exec(`return document.querySelector(arguments[0]).placeholder`, field)) === 'Search the last document',
     JSON.stringify(r),
   );
-  await searchIn('Find a project');
+  await searchIn('Find a document');
   await app.waitFor('[data-projects-pane] [data-row]', 5000);
   check(
-    'and finds a project by its name, the tree in the list again',
-    !(await app.exists('[data-found-list]')) && (await app.exec(`return document.querySelector(arguments[0]).placeholder`, field)) === 'Find a project',
+    'and finds a document by its name, the tree in the list again',
+    !(await app.exists('[data-found-list]')) && (await app.exec(`return document.querySelector(arguments[0]).placeholder`, field)) === 'Find a document',
   );
   await retype('Seco');
   await sleep(400);
   const rowsNamed = await app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] [data-row^="p:"] .name')).map((n) => n.textContent.trim())`);
-  check('only the project of that name is in the tree', rowsNamed.length >= 1 && rowsNamed.every((n) => n === 'Second'), JSON.stringify(rowsNamed));
-  await searchIn('All projects');
+  check('only the document of that name is in the tree', rowsNamed.length >= 1 && rowsNamed.every((n) => n === 'Second'), JSON.stringify(rowsNamed));
+  await searchIn('All documents');
   await retype('Nagy');
   await sleep(1500);
   check('what stands outside the texts is not searched', (await everythingSaid()) === 'Nothing found', await everythingSaid());
@@ -401,9 +401,9 @@ try {
   check('unless that is asked for', r.length === 1 && r[0].hits.some((h) => h.includes('Nagy 1979')), JSON.stringify(r));
   await app.click('[data-found-list] button[aria-label="What stands outside the texts as well"]');
   await retype('wrath');
-  await until('the projects again', async () => (await results()).length === 2, 15000);
+  await until('the documents again', async () => (await results()).length === 2, 15000);
   await sleep(400);
-  // Choosing what was found in the element that was folded opens the project at the tree that holds it.
+  // Choosing what was found in the element that was folded opens the document at the tree that holds it.
   await app.exec(`Array.from(document.querySelectorAll('[data-found-list] .hit')).find((h) => h.textContent.includes('Deep under')).dataset.pick = '1'`);
   const chosen = await app.exec(`return document.querySelector('[data-found-list] .hit[data-pick]').textContent.replace(/\\s+/g, ' ').trim()`);
   await app.click('[data-found-list] .hit[data-pick]');
@@ -415,7 +415,7 @@ try {
     const section = marked && marked.startContainer.parentElement.closest('[data-section]');
     return { said: document.querySelector('.search-bar .said').textContent.trim(), text: marked && marked.toString(), element: section && section.querySelector('.heading').textContent.trim() };`);
   const there = await markedNow();
-  check('choosing what was found opens the project at it, with the search in the bar', there.text === 'wrath' && there.element === 'One A' && there.said === '5 of 5', `${chosen} → ${JSON.stringify(there)}`);
+  check('choosing what was found opens the document at it, with the search in the bar', there.text === 'wrath' && there.element === 'One A' && there.said === '5 of 5', `${chosen} → ${JSON.stringify(there)}`);
   check('and what was found stays in the list beside it', (await results()).length === 2);
   // Another in the same text, shown already: the text goes to it.
   await app.exec(`Array.from(document.querySelectorAll('[data-found-list] .hit')).find((h) => h.textContent.includes('countless')).dataset.pick = '2'`);
@@ -462,9 +462,9 @@ $$E = mc^2$$
   const middleOfPanes = await app.exec(
     `const r = document.querySelector('.project .work .panes').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }`,
   );
-  // Up to the project, so that the document becomes a tree beside the first, and then into it.
+  // Up to the document, so that the file becomes a tree beside the first, and then into it.
   await app.up();
-  await until('the project in view', async () => (await names())[0] === 'Wrath', 8000);
+  await until('the document in view', async () => (await names())[0] === 'Wrath', 8000);
   await sleep(300);
   await drop([join(desk, 'table.md')], middleOfPanes.x, middleOfPanes.y);
   await app.waitFor('dialog [data-fact="words"]', 15000);

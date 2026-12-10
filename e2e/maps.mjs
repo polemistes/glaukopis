@@ -1,4 +1,4 @@
-// Projects and maps, exercised through the interface.
+// Documents and maps, exercised through the interface.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,7 +25,7 @@ const shownIn = () =>
     `return Array.from(document.querySelectorAll('.pane')).map((p, i) => (p.querySelector('.diagram') ? 'diagram' : p.querySelector('.text-view') ? 'text' : '?') + ':' + (document.querySelector('.top .cell[data-side="' + i + '"] [data-crumb-last] .name')?.textContent.trim() ?? ''))`,
   );
 const onJoin = () => app.exec(`return !!document.querySelector('.top .join button[data-side-by-side]') && !document.querySelector('.top .cell button[data-side-by-side]')`);
-/** Unfolds the tree under a project's row in a list, where it is folded: the folds of the list at the left and of the chooser are one. */
+/** Unfolds the tree under a document's row in a list, where it is folded: the folds of the list at the left and of the chooser are one. */
 const unfoldRow = (list, name) =>
   app.exec(
     `const row = Array.from(document.querySelectorAll(arguments[0] + ' .row.project')).find((r) => r.textContent.includes(arguments[1]));
@@ -57,18 +57,18 @@ try {
   await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.screenshot('maps-1-welcome');
 
-  // --- A new project opens on a map with one element ---
+  // --- A new document opens on a map with one element ---
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(400);
   check(
-    'a new project has one map with its centre',
+    'a new document has one map with its centre',
     JSON.stringify(await titles(app)) === '["Wrath and the hero"]',
   );
   await app.screenshot('maps-2-new-project');
@@ -687,9 +687,9 @@ try {
   check('a notch told twice as large zooms no further', Math.abs(k2 / k1 - 1.062) < 0.004, `${k1} → ${k2}`);
   check('and two notches back bring the scale back', Math.abs(k3 - k0) < 0.004, `${k2} → ${k3}`);
 
-  // --- A second tree under the project, entered and left; then two side by side ---
+  // --- A second tree under the document, entered and left; then two side by side ---
   // "Add child element" in the menu of the element in view adds a child
-  // of it, the project, and names it there; the view stays where it was.
+  // of it, the document, and names it there; the view stays where it was.
   await app.newElementUnder();
   await app.keys('Article');
   await app.press('Enter');
@@ -698,16 +698,16 @@ try {
   const rootName = () =>
     app.exec(`return document.querySelector('.diagram .node.root .caption')?.textContent.trim()`);
   check(
-    'a new element under the project is one of its trees',
+    'a new element under the document is one of its trees',
     (await app.mapNames()).includes('Article'),
     (await app.mapNames()).join(' | '),
   );
   check(
-    'and is in the diagram, under the project',
+    'and is in the diagram, under the document',
     (await titles(app)).includes('Article') && (await rootName()) === 'Wrath and the hero',
     (await titles(app)).join(' | '),
   );
-  // Entered from the list, where the trees of the project stand under it.
+  // Entered from the list, where the trees of the document stand under it.
   await app.openMap('Article');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
@@ -725,8 +725,8 @@ try {
   await app.click('.top button[data-side-by-side]');
   const one = await offered();
   check(
-    'Split view is a menu: this element, another element, another project, the project’s tabs',
-    JSON.stringify(one) === JSON.stringify(['This element, as diagram and text', 'Another element…', 'Another project…', "The project's tabs"]),
+    'Split view is a menu: this element, another element, another document, the document’s tabs',
+    JSON.stringify(one) === JSON.stringify(['This element, as diagram and text', 'Another element…', 'Another document…', "The document's tabs"]),
     one.join(' | '),
   );
   check('and the button stands in the cell of the one side', !(await onJoin()) && (await app.exists('.top .cell button[data-side-by-side]')));
@@ -783,7 +783,7 @@ try {
   );
   await app.screenshot('maps-13c-diagram-and-text');
 
-  // Another element of the project, chosen in its tree, in the other side.
+  // Another element of the document, chosen in its tree, in the other side.
   await app.click('.top button[data-side-by-side]');
   await offered();
   await app.clickText('.menu [role="menuitem"]', 'Another element…');
@@ -807,7 +807,7 @@ try {
   await sleep(500);
   check('this element again on both sides', new Set((await shownIn()).map((t) => t.split(':')[1])).size === 1, (await shownIn()).join(' | '));
 
-  // Leaving the project puts it in order on disk.
+  // Leaving the document puts it in order on disk.
   await app.home();
   await sleep(600);
 
@@ -828,7 +828,7 @@ try {
   await app.installErrorHook();
   await app.waitFor('[data-projects-pane] .row.project', 8000);
   await sleep(400);
-  check('the project is in the list when the application is opened again', !!(await app.findByText('[data-projects-pane] .row.project', 'Wrath').catch(() => null)));
+  check('the document is in the list when the application is opened again', !!(await app.findByText('[data-projects-pane] .row.project', 'Wrath').catch(() => null)));
   await app.screenshot('maps-14-projects');
   await app.openProject('Wrath');
   await app.waitFor('.pane', 8000);
@@ -845,12 +845,12 @@ try {
     `${kept.join('/')} → ${reopened.join('/')}`,
   );
   check(
-    'the project opens as it was left',
+    'the document opens as it was left',
     (await app.count('.pane')) === 2 && count >= 9,
     `${count} elements shown`,
   );
 
-  // --- Another project beside: chosen in the menu of Split view, at its top or at an element of its tree; and by Enter beside in the list at the left ---
+  // --- Another document beside: chosen in the menu of Split view, at its top or at an element of its tree; and by Enter beside in the list at the left ---
   await app.beginProject();
   await app.type('dialog input', 'Odyssey');
   await app.clickText('dialog footer button', 'Create');
@@ -862,7 +862,7 @@ try {
   await app.openProject('Wrath');
   await app.waitFor('.pane', 8000);
   await sleep(500);
-  await beside('Another project…');
+  await beside('Another document…');
   await app.waitFor('dialog [data-beside-chooser] .row.project', 5000);
   const chooser = await app.exec(
     `const d = document.querySelector('dialog [data-beside-chooser]');
@@ -874,24 +874,24 @@ try {
        menus: d.querySelectorAll('button.row-menu').length,
      };`,
   );
-  check('Another project… shows the list of projects, the open one greyed as open now', chooser.own && chooser.field, JSON.stringify(chooser));
+  check('Another document… shows the list of documents, the open one greyed as open now', chooser.own && chooser.field, JSON.stringify(chooser));
   check('with no owl row and no menus in it', !chooser.owl && chooser.menus === 0, JSON.stringify(chooser));
   await app.screenshot('maps-15-beside-chooser');
-  // The open project is not chosen.
+  // The open document is not chosen.
   await app.clickText('dialog [data-beside-chooser] .row.project', 'Wrath');
   await sleep(300);
-  check('the open project cannot be chosen', await app.exists('dialog [data-beside-chooser]'));
+  check('the open document cannot be chosen', await app.exists('dialog [data-beside-chooser]'));
   await app.clickText('dialog [data-beside-chooser] .row.project', 'Odyssey');
   await app.waitGone('dialog [data-beside-chooser]', 3000);
   await app.waitUntil(`return document.querySelector('.top .cell[data-side="1"] [data-crumb-last] .name')?.textContent.trim() === 'Odyssey'`, 8000, 'Odyssey beside').catch(() => {});
   let sides = await shownIn();
-  check('a project chosen is shown beside, at its top', sides.length === 2 && sides[1].endsWith(':Odyssey') && sides[0].endsWith(':Wrath and the hero'), sides.join(' | '));
+  check('a document chosen is shown beside, at its top', sides.length === 2 && sides[1].endsWith(':Odyssey') && sides[0].endsWith(':Wrath and the hero'), sides.join(' | '));
   await app.screenshot('maps-15b-project-beside');
   // At an element of its tree, unfolded under it in the chooser, from the first side:
   // what is chosen goes into the side without the focus.
   await app.exec(`document.querySelectorAll('.panes > .pane')[0].querySelector('.pane-body').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
   await sleep(200);
-  await beside('Another project…');
+  await beside('Another document…');
   await app.waitFor('dialog [data-beside-chooser] .row.project', 5000);
   await unfoldRow('dialog [data-beside-chooser]', 'Odyssey');
   await app.waitForText('dialog [data-closed-tree] .row.element', 'Ithaca', 5000);
@@ -900,16 +900,16 @@ try {
   await app.waitUntil(`return document.querySelector('.top .cell[data-side="1"] [data-crumb-last] .name')?.textContent.trim() === 'Ithaca'`, 8000, 'Ithaca beside').catch(() => {});
   sides = await shownIn();
   check('or at the element of its tree chosen', sides.length === 2 && sides[1].endsWith(':Ithaca'), sides.join(' | '));
-  check('the path of the other side has its project', (await app.exec(`return document.querySelector('.top .cell[data-side="1"] [data-crumb="project"] .name')?.textContent.trim() ?? ''`)) === 'Odyssey');
+  check('the path of the other side has its document', (await app.exec(`return document.querySelector('.top .cell[data-side="1"] [data-crumb="project"] .name')?.textContent.trim() ?? ''`)) === 'Odyssey');
   await app.screenshot('maps-15c-element-beside');
-  // One at a time closes the other project; in the list at the left, Enter beside on an
-  // element of its tree, and Open beside on the project, open it again. One at a time
+  // One at a time closes the other document; in the list at the left, Enter beside on an
+  // element of its tree, and Open beside on the document, open it again. One at a time
   // closes the side without the focus: the focus goes to the first side first.
   await app.exec(`document.querySelectorAll('.panes > .pane')[0].querySelector('.pane-body').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
   await sleep(200);
   await beside('One at a time');
   await sleep(400);
-  check('one at a time closes the project beside', (await app.count('.pane')) === 1);
+  check('one at a time closes the document beside', (await app.count('.pane')) === 1);
   if (!(await app.exists('[data-projects-pane]'))) await app.click('[data-projects-button]');
   await app.waitFor('[data-projects-pane] [data-project]', 5000);
   await unfoldRow('[data-projects-pane]', 'Odyssey');
@@ -929,7 +929,7 @@ try {
   await app.clickText('.menu [role="menuitem"]', 'Open beside');
   await app.waitUntil(`return document.querySelector('.top .cell[data-side="1"] [data-crumb-last] .name')?.textContent.trim() === 'Ithaca'`, 8000, 'Odyssey beside, where it was left').catch(() => {});
   sides = await shownIn();
-  check('and Open beside, in the menu of a project, where it was left', sides.length === 2 && sides[1].endsWith(':Ithaca'), sides.join(' | '));
+  check('and Open beside, in the menu of a document, where it was left', sides.length === 2 && sides[1].endsWith(':Ithaca'), sides.join(' | '));
   await app.screenshot('maps-15d-enter-beside');
 
   const errors = await app.pageErrors();

@@ -1,5 +1,5 @@
 // Help, the user's guide in a window over the view: F1 on the start screen
-// opens it at A first project, with the guide's chapters at the left; a
+// opens it at A first document, with the guide's chapters at the left; a
 // chapter pressed in the contents is shown, with its parts under it in the
 // contents and the chapter after it at its foot; Escape closes it, and F1
 // again at the same place opens it where it was left, at that chapter and
@@ -9,7 +9,7 @@
 // the field, and Escape again closes Help; the question mark in the row at
 // the top opens it, lit, and pressing there again closes it; opening the
 // settings closes Help, and F1 closes the settings; in Snippets F1 opens
-// it at Snippets, and in the text of a new project, the cursor in the
+// it at Snippets, and in the text of a new document, the cursor in the
 // text, at The text; F1 closes it again. Then, with the interface in
 // Norwegian, the window's own words are Norwegian (the title, the field,
 // the step to the next chapter). No errors in the page. Screenshots in
@@ -122,7 +122,7 @@ try {
   // ---- F1 on the start screen ----
   await openByKey(app);
   let now = await shown(app);
-  check('F1 on the start screen opens Help at A first project', now?.chapter === 'a-first-project' && now.heading === 'A first project', JSON.stringify(now));
+  check('F1 on the start screen opens Help at A first document', now?.chapter === 'a-first-document' && now.heading === 'A first document', JSON.stringify(now));
   const chapters = await app.exec(`return Array.from(document.querySelectorAll('[data-help-chapter]')).map((c) => c.textContent.trim())`);
   check('the contents list the chapters of the guide', chapters[0] === 'A guide to Glaukopis' && chapters.includes('Snippets') && chapters.includes('Keys'), chapters.slice(0, 4).join(' | '));
   check('the window says Help', (await app.text('dialog[open] header h2')) === 'Help');

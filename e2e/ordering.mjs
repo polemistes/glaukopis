@@ -106,7 +106,7 @@ try {
     return line;
   };
 
-  await app.clickText('button', 'Begin a project');
+  await app.clickText('button', 'Begin a document');
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Order');
   await app.clickText('dialog footer button', 'Create');
@@ -225,7 +225,7 @@ try {
     await app.waitGone('dialog[open]', 5000);
     await sleep(300);
   };
-  check('as the document prints them, a new project has no numbers', (await app.count('.diagram .node .caption .number')) === 0);
+  check('as the document prints them, a new document has no numbers', (await app.count('.diagram .node .caption .number')) === 0);
   await chooseNumbers('Of every element');
   await app.waitFor('.diagram .node .caption .number', 5000);
   const every = await mapNumbers();
@@ -242,7 +242,7 @@ try {
   const within = await mapNumbers();
   check('entered, the count begins at the element in view', within.join('|') === '1 Alpha one|Alpha', within.join('|'));
   await app.keys(['Alt', 'Shift', 'ArrowUp']);
-  await app.waitUntil(`return document.querySelector('.diagram .node.root .caption .name')?.textContent.trim() === 'Order'`, 5000, 'the project in view');
+  await app.waitUntil(`return document.querySelector('.diagram .node.root .caption .name')?.textContent.trim() === 'Order'`, 5000, 'the document in view');
   await sleep(300);
   await chooseNumbers('Hidden');
   check('hidden, none', (await app.count('.diagram .node .caption .number')) === 0);

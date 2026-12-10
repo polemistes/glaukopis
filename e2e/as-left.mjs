@@ -1,11 +1,11 @@
 // The window opens as it was left (record 0063): the place it was at, a
-// project with both its sides, the element at the top of a text, the side
+// document with both its sides, the element at the top of a text, the side
 // that had the focus, and the window's size; the typesetting pane for the
 // side it showed, with its Look column, and the document pane at its tab
 // (record 0064); the library where it was left there; the start screen
-// where the project left at is gone, without it among the projects last
+// where the document left at is gone, without it among the documents last
 // opened. The typesetting pane closes with the side it shows, and the
-// project shown again does not bring it back.
+// document shown again does not bring it back.
 //
 //     node e2e/as-left.mjs            in a data folder of its own, removed after
 //     node e2e/as-left.mjs <dir>      in that folder, made anew and kept
@@ -87,7 +87,7 @@ const fromTop = (app, pane, id) =>
     id,
   );
 
-// A document with a dozen parts and long texts, to be made a project of.
+// A file with a dozen parts and long texts, to be made a document of.
 const words =
   'Sing, goddess, the wrath of Achilles son of Peleus, the accursed wrath which brought countless sorrows upon the Achaeans, and sent down to Hades many valiant souls of warriors. ';
 let long = '---\ntitle: A long book\n---\n\n';
@@ -98,17 +98,17 @@ for (let part = 1; part <= 12; part++) {
 writeFileSync(join(desk, 'long-book.md'), long);
 
 let projectId = null;
-/** The elements by their names, as the text of the project shows them. */
+/** The elements by their names, as the text of the document shows them. */
 let ids = {};
 
-// ---- Run 1: a project, two sides, a text scrolled far, the focus in the second ----
+// ---- Run 1: a document, two sides, a text scrolled far, the focus in the second ----
 let app = await App.launch({ dataDir, keepData: true });
 try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.screenshot('as-left-1-first');
 
-  // A small project opened once, to stand among the projects last opened.
+  // A small document opened once, to stand among the documents last opened.
   await invoke(app, 'project_create', { name: 'Notes', id: null, folder: null });
   await app.exec('location.reload();');
   await app.waitFor('[data-projects-pane] .row.project', 10000);
@@ -117,7 +117,7 @@ try {
   await sleep(400);
   await app.home();
 
-  // The document dropped on the start screen becomes a project, open at its top in its text.
+  // The file dropped on the start screen becomes a document, open at its top in its text.
   const at = await app.exec(
     `const r = document.querySelector('[data-start]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }`,
   );
@@ -132,9 +132,9 @@ try {
     at.y,
   );
   // The button is disabled until the document is read: waited for enabled.
-  await app.waitForText('dialog[open] footer button:not(:disabled)', 'Make the project', 10000);
+  await app.waitForText('dialog[open] footer button:not(:disabled)', 'Make the document', 10000);
   await sleep(300);
-  await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the project');
+  await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the document');
   await until(async () => (await app.count('.text-view [data-section]')) >= 13, 20000);
   projectId = decodeURIComponent((await app.exec('return location.hash')).split('/')[2].split('?')[0]);
   ids = Object.fromEntries(
@@ -142,7 +142,7 @@ try {
       `return Array.from(document.querySelectorAll('.text-view [data-section]')).map((s) => [s.querySelector('[data-part="title"]')?.textContent.trim(), s.dataset.section])`,
     ),
   );
-  check('the document is a project of a dozen parts', !!projectId && !!ids['Part 2'] && !!ids['Part 10'], Object.keys(ids).join(' | '));
+  check('the file is made a document of a dozen parts', !!projectId && !!ids['Part 2'] && !!ids['Part 10'], Object.keys(ids).join(' | '));
 
   // The first side at Part 2, in its text.
   await app.home();
@@ -210,9 +210,9 @@ try {
   await app.quit();
 
   const kept = settingsKept();
-  // The place names the active side: the second, at the project's top, in its text.
+  // The place names the active side: the second, at the document's top, in its text.
   check(
-    'the place is kept: the active side, at the top of the project, in its text',
+    'the place is kept: the active side, at the top of the document, in its text',
     kept.lastPlace === `#/project/${encodeURIComponent(projectId)}/project?mode=text`,
     kept.lastPlace,
   );
@@ -244,7 +244,7 @@ try {
   await app.screenshot('as-left-2-first');
   const hash = await app.exec('return location.hash');
   check(
-    'it opens at the project, at the element of the active side and in its text',
+    'it opens at the document, at the element of the active side and in its text',
     hash === `#/project/${encodeURIComponent(projectId)}/project?mode=text`,
     hash,
   );
@@ -270,7 +270,7 @@ try {
   );
   check('and the document pane at the history', await app.exists('[data-document-pane] .side-tabs [data-kind="history"][aria-selected="true"]'));
 
-  // The side the pane shows closes: the pane closes with it, and the project shown again does not bring it.
+  // The side the pane shows closes: the pane closes with it, and the document shown again does not bring it.
   await focusSide(app, 0);
   await sleep(150);
   await app.keys(['Control', 'w']);
@@ -282,7 +282,7 @@ try {
   await app.clickText('.menu [role="menuitem"]', 'This element, as diagram and text');
   await until(async () => (await panes(app)).length === 2, 5000);
   await sleep(500);
-  check('the project shown again in a side does not bring the typesetting pane back', !(await app.exists('.side.typesetting')));
+  check('the document shown again in a side does not bring the typesetting pane back', !(await app.exists('.side.typesetting')));
 
   await app.go('#/library');
   await app.waitFor('.library', 8000);
@@ -299,7 +299,7 @@ try {
   await app.close();
 }
 
-// ---- Run 3: the library; then the project deleted ----
+// ---- Run 3: the library; then the document deleted ----
 app = await App.launch({ dataDir, keepData: true });
 try {
   await app.installErrorHook();
@@ -314,14 +314,14 @@ try {
   await app.clickText('[role="menuitem"]', 'Delete');
   await app.waitForText('dialog h2', 'Delete');
   await sleep(250);
-  await app.clickText('dialog[open] footer button', 'Delete project');
+  await app.clickText('dialog[open] footer button', 'Delete document');
   await until(async () => (await app.count('[data-projects-pane] .row.project')) === 1);
-  check('the project is deleted', (await app.count('[data-projects-pane] .row.project')) === 1);
+  check('the document is deleted', (await app.count('[data-projects-pane] .row.project')) === 1);
   await app.home();
   await sleep(500);
   await app.quit();
   check('the start screen is the place kept', settingsKept().lastPlace === '#/', settingsKept().lastPlace);
-  // The place kept made the project deleted, by hand, as if it had been deleted from elsewhere.
+  // The place kept made the document deleted, by hand, as if it had been deleted from elsewhere.
   const kept = settingsKept();
   kept.lastPlace = `#/project/${encodeURIComponent(projectId)}/${encodeURIComponent(ids['Part 2'])}?mode=text`;
   writeFileSync(join(dataDir, 'settings.json'), JSON.stringify(kept));
@@ -333,7 +333,7 @@ try {
   await app.close();
 }
 
-// ---- Run 4: the project left at is gone: the start screen ----
+// ---- Run 4: the document left at is gone: the start screen ----
 app = await App.launch({ dataDir, keepData: true });
 try {
   await app.installErrorHook();
@@ -341,11 +341,11 @@ try {
   await sleep(500);
   await app.screenshot('as-left-4-first');
   const hash = await app.exec('return location.hash');
-  check('a project that is gone gives the start screen', !hash.startsWith('#/project') && !(await app.exists('.panes')), hash);
+  check('a document that is gone gives the start screen', !hash.startsWith('#/project') && !(await app.exists('.panes')), hash);
   const recent = await app.exec(
     `return Array.from(document.querySelectorAll('[data-start-recent] [data-start-project] .name')).map((n) => n.textContent.trim())`,
   );
-  check('with the projects last opened, less the one deleted', recent.length === 1 && recent[0] === 'Notes', recent.join(' | '));
+  check('with the documents last opened, less the one deleted', recent.length === 1 && recent[0] === 'Notes', recent.join(' | '));
   const errors = await app.pageErrors();
   check('no errors in the page (run 4)', errors.length === 0, errors.join(' | '));
   await app.quit();

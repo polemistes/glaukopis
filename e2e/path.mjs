@@ -1,21 +1,21 @@
 // The top row over the sides (records 0063, 0096): a cell over each side with
-// its path, the places of the window at both ends. The path: the folders the project
-// lies in, the project, the elements down to the one in view, the last in the
+// its path, the places of the window at both ends. The path: the folders the document
+// lies in, the document, the elements down to the one in view, the last in the
 // strongest type; a crumb entered goes there; the chevron opens the tree of
-// all projects, unfolded down to the element in view, which is marked, and
-// an element or a project chosen in it opens in that side, the other side
+// all documents, unfolded down to the element in view, which is marked, and
+// an element or a document chosen in it opens in that side, the other side
 // staying as it was; in a narrow window the crumbs in the middle hide behind
 // one, whose menu has them. Two sides: the active cell in the accent, the other sunken, in the
 // light, the dark and the mellow theme; the colour follows the focus;
-// Switch sides draws them the other way round; another project beside, both
-// marked in the list, the panel at the side naming its project; the bar of
+// Switch sides draws them the other way round; another document beside, both
+// marked in the list, the panel at the side naming its document; the bar of
 // each side; the × of each side in its cell of the top row, at the right
 // end; Split view just before the × with one side, and on the join of the
 // cells with two, unlit, Switch sides in its menu and no button of its own;
 // the start of the row in the list's head, and with the list hidden at the
 // left of the top row, the first cell narrower by it and each cell still
 // over its side; the end of the row at the right end; no rail; a side closed by its ×, by Ctrl+W, by Close in
-// the list; the first side closed, the other project becomes the project of
+// the list; the first side closed, the other document becomes the document of
 // the view; the one side closed, the start screen.
 
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -108,7 +108,7 @@ try {
   await sleep(400);
 
   check(
-    'the top row stands over the sides, beginning with the first cell and ending with the end of the row; the start of the row in the list\'s head; no rail, and no bar of the project under it',
+    'the top row stands over the sides, beginning with the first cell and ending with the end of the row; the start of the row in the list\'s head; no rail, and no bar of the document under it',
     await app.exec(`const top = document.querySelector('.project > .top');
       return !!top && top.firstElementChild?.classList.contains('cells') && !!top.lastElementChild?.querySelector('[data-row-end]') && !top.querySelector('[data-row-start]') && !!document.querySelector('[data-projects-pane] header [data-row-start] [data-projects-button]') && !document.querySelector('.rail') && !document.querySelector('.project > header') && !!document.querySelector('.pane [data-bar]');`),
   );
@@ -122,7 +122,7 @@ try {
     oneSide.right < 12 && oneSide.count === 1 && oneSide.gap !== null && oneSide.gap >= 0 && oneSide.gap < 8 && oneSide.width === oneSide.x && !oneSide.lit,
     JSON.stringify(oneSide),
   );
-  check('at the project itself, the path is the folders and the project', JSON.stringify(await crumbs(app)) === JSON.stringify(['folder:Greek', 'folder:Epic', `project:${PROJECT}`]), JSON.stringify(await crumbs(app)));
+  check('at the document itself, the path is the folders and the document', JSON.stringify(await crumbs(app)) === JSON.stringify(['folder:Greek', 'folder:Epic', `project:${PROJECT}`]), JSON.stringify(await crumbs(app)));
 
   // A tree five deep, each made under the one in view from its menu and entered from the list.
   for (const name of NAMES) {
@@ -159,18 +159,18 @@ try {
   check('the crumb of the parent goes up', (await app.inView()) === NAMES[0], await app.inView());
   await app.click('.top [data-crumb="project"]');
   await sleep(300);
-  check('the project crumb shows the project at its top', (await app.inView()) === PROJECT, await app.inView());
+  check('the document crumb shows the document at its top', (await app.inView()) === PROJECT, await app.inView());
   await app.go(deepest);
   await until(async () => (await app.inView()) === NAMES[4]);
 
-  // The chevron: the tree of all projects, unfolded along the path to the element in view, which is marked.
+  // The chevron: the tree of all documents, unfolded along the path to the element in view, which is marked.
   await app.click('.top [data-path-all]');
   await app.waitFor('[data-path-tree] .row', 3000);
   await sleep(500);
   const rows = await treeRows(app);
   const want = ['folder:Greek', 'folder:Epic', `project:${PROJECT}`, ...NAMES.slice(0, 4).map((n) => `element:${n}`), `element:${NAMES[4]} *`, 'project:Notes'];
   check(
-    'the chevron opens the tree of all projects, unfolded down to the element in view, which is marked',
+    'the chevron opens the tree of all documents, unfolded down to the element in view, which is marked',
     want.every((r) => rows.includes(r)) && rows.filter((r) => r.endsWith(' *')).length === 1,
     JSON.stringify(rows),
   );
@@ -192,13 +192,13 @@ try {
       return !!g && g.hasAttribute('data-row-open') && Array.from(document.querySelectorAll('[data-path-tree] .row.folder')).some((r) => r.textContent.includes('Epic'));`),
   );
   check(
-    'a folder shows no count of its projects, in the tree nor in the list (Snippets\' folders count their snippets)',
+    'a folder shows no count of its documents, in the tree nor in the list (Snippets\' folders count their snippets)',
     await app.exec(`return Array.from(document.querySelectorAll('[data-path-tree] .row.folder, [data-projects-pane] .row.folder[data-row^="f:"]')).every((r) => !/\\d/.test(r.textContent) && !r.querySelector('.count'))`),
   );
   await app.press('Escape');
   await app.waitGone('[data-path-tree]', 3000);
-  // With another project beside, an element of this project chosen in the tree of that side opens there; the first side stays.
-  await splitMenu(app, 'Another project…');
+  // With another document beside, an element of this document chosen in the tree of that side opens there; the first side stays.
+  await splitMenu(app, 'Another document…');
   await app.waitFor('dialog [data-beside-chooser] .row.project', 5000);
   await app.clickText('dialog [data-beside-chooser] .row.project', 'Notes');
   await app.waitGone('dialog [data-beside-chooser]', 3000);
@@ -209,19 +209,19 @@ try {
   await app.click(await treeRow(app, 'element', NAMES[2]));
   await until(async () => (await crumbs(app, 1)).at(-1) === `element:${NAMES[2]}`, 8000);
   check(
-    'an element of another project chosen in the tree opens there, in this side; the other side stays',
+    'an element of another document chosen in the tree opens there, in this side; the other side stays',
     (await crumbs(app, 1)).at(-1) === `element:${NAMES[2]}` && (await crumbs(app, 0)).at(-1) === `element:${NAMES[4]}`,
     `${JSON.stringify(await crumbs(app, 0))} | ${JSON.stringify(await crumbs(app, 1))}`,
   );
   await app.click(await app.exec(`return document.querySelector('.top .cell[data-side="1"] [data-close-side]')`));
   await until(async () => (await app.count('.pane')) === 1, 5000);
-  // Another project chosen from it is shown in this side, at its top.
+  // Another document chosen from it is shown in this side, at its top.
   await app.click('.top [data-path-all]');
   await app.waitFor('[data-path-tree] .row', 3000);
   await sleep(300);
   await app.click(await treeRow(app, 'project', 'Notes'));
   await until(async () => JSON.stringify(await crumbs(app)) === JSON.stringify(['project:Notes']), 8000);
-  check('another project chosen from it is shown in this side, at its top', JSON.stringify(await crumbs(app)) === JSON.stringify(['project:Notes']), JSON.stringify(await crumbs(app)));
+  check('another document chosen from it is shown in this side, at its top', JSON.stringify(await crumbs(app)) === JSON.stringify(['project:Notes']), JSON.stringify(await crumbs(app)));
   await app.go(deepest);
   await app.waitFor('.top [data-path]', 10000);
   await until(async () => (await app.inView()) === NAMES[4], 8000);
@@ -247,7 +247,7 @@ try {
   await until(async () => (await crumbs(app)).includes('more'), 5000);
   const shown = await crumbs(app);
   check(
-    'in a narrow window the path is elided: the first crumb, the project and the last shown, … between',
+    'in a narrow window the path is elided: the first crumb, the document and the last shown, … between',
     shown[0] === 'folder:Greek' && shown[1] === 'more' && shown.includes(`project:${PROJECT}`) && shown[shown.length - 1] === `element:${NAMES[4]}` && shown.length < NAMES.length + 3,
     JSON.stringify(shown),
   );
@@ -268,7 +268,7 @@ try {
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(150);
   const hidden = (await menus(app)).filter((m) => m.length).at(-1) ?? [];
-  check('… opens a menu of the hidden crumbs: the folders before the project, the elements after it', JSON.stringify(folders) === JSON.stringify(['Epic']) && hidden.includes(NAMES[0]), `${JSON.stringify(folders)} | ${JSON.stringify(hidden)}`);
+  check('… opens a menu of the hidden crumbs: the folders before the document, the elements after it', JSON.stringify(folders) === JSON.stringify(['Epic']) && hidden.includes(NAMES[0]), `${JSON.stringify(folders)} | ${JSON.stringify(hidden)}`);
   await app.screenshot('path-4-hidden-crumbs');
   await app.click(await menuItem(app, NAMES[0]));
   await sleep(400);
@@ -371,19 +371,19 @@ try {
   await splitMenu(app, 'Switch sides');
   check('and back again', (await order()).cells === '01');
 
-  // Another project beside.
-  await splitMenu(app, 'Another project…');
+  // Another document beside.
+  await splitMenu(app, 'Another document…');
   await app.waitFor('dialog [data-beside-chooser] .row.project', 5000);
   await app.clickText('dialog [data-beside-chooser] .row.project', 'Notes');
   await app.waitGone('dialog [data-beside-chooser]', 3000);
-  // The other project goes into the side without the focus, whichever that is.
+  // The other document goes into the side without the focus, whichever that is.
   await until(async () => (await crumbs(app, 0))[0] === 'project:Notes' || (await crumbs(app, 1))[0] === 'project:Notes', 8000);
   const notesSide = (await crumbs(app, 0))[0] === 'project:Notes' ? 0 : 1;
   const first = await crumbs(app, 1 - notesSide);
   const second = await crumbs(app, notesSide);
-  check('two projects: each path has its own project', first.includes(`project:${PROJECT}`) && second[0] === 'project:Notes', `${JSON.stringify(first)} | ${JSON.stringify(second)}`);
+  check('two documents: each path has its own document', first.includes(`project:${PROJECT}`) && second[0] === 'project:Notes', `${JSON.stringify(first)} | ${JSON.stringify(second)}`);
   const marked = await app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] .row.project[data-shown]')).map((r) => r.querySelector('.name').textContent.trim()).sort()`);
-  check('the list marks both projects', JSON.stringify(marked) === JSON.stringify([PROJECT, 'Notes'].sort()), JSON.stringify(marked));
+  check('the list marks both documents', JSON.stringify(marked) === JSON.stringify([PROJECT, 'Notes'].sort()), JSON.stringify(marked));
   await focusSide(app, notesSide);
   await sleep(200);
   // The Document button of the side that has the focus opens the document pane, of that side
@@ -393,7 +393,7 @@ try {
   await app.waitFor('.side-map', 5000);
   await sleep(300);
   const about = await app.exec(`return document.querySelector('.side-map [data-side-project]')?.textContent.trim() ?? null`);
-  check('the panel at the side is of the active side, and names its project', about === 'Notes', String(about));
+  check('the panel at the side is of the active side, and names its document', about === 'Notes', String(about));
   await app.screenshot('path-7-two-projects');
   const bars = await app.exec(
     `return Array.from(document.querySelectorAll('.pane [data-bar]')).map((b) => ({
@@ -427,7 +427,7 @@ try {
     JSON.stringify(crosses),
   );
 
-  // The × in the bar of the other project's side closes it.
+  // The × in the bar of the other document's side closes it.
   await app.click(await app.exec(`return document.querySelector('.top .cell[data-side="' + arguments[0] + '"] [data-close-side]')`, notesSide));
   await sleep(500);
   check('the × of the side beside closes it', (await app.count('.pane')) === 1 && (await crumbs(app, 0)).includes(`project:${PROJECT}`));
@@ -440,8 +440,8 @@ try {
   await sleep(500);
   check('Ctrl+W closes the side that has the focus', (await app.count('.pane')) === 1 && (await app.exists('.project')));
 
-  // The first side closed while the other shows another project: that becomes the project of the view.
-  await splitMenu(app, 'Another project…');
+  // The first side closed while the other shows another document: that becomes the document of the view.
+  await splitMenu(app, 'Another document…');
   await app.waitFor('dialog [data-beside-chooser] .row.project', 5000);
   await app.clickText('dialog [data-beside-chooser] .row.project', 'Notes');
   await app.waitGone('dialog [data-beside-chooser]', 3000);
@@ -449,7 +449,7 @@ try {
   await app.click(await app.exec(`return document.querySelector('.top .cell[data-side="0"] [data-close-side]')`));
   await until(async () => (await app.exec('return location.hash')).includes(ids.notes) && (await app.count('.pane')) === 1, 8000);
   await until(async () => JSON.stringify(await crumbs(app, 0)) === JSON.stringify(['project:Notes']), 8000);
-  check('the first side closed, the other project is the project of the view', (await app.exec('return location.hash')).includes(ids.notes) && JSON.stringify(await crumbs(app, 0)) === JSON.stringify(['project:Notes']), await app.exec('return location.hash'));
+  check('the first side closed, the other document is the document of the view', (await app.exec('return location.hash')).includes(ids.notes) && JSON.stringify(await crumbs(app, 0)) === JSON.stringify(['project:Notes']), await app.exec('return location.hash'));
   await until(async () => (await app.exec(`return document.querySelector('[data-projects-pane] .row.project[data-current] .name')?.textContent.trim() ?? null`)) === 'Notes', 5000);
   check('the list marks it', (await app.exec(`return document.querySelector('[data-projects-pane] .row.project[data-current] .name')?.textContent.trim() ?? null`)) === 'Notes');
   await app.keys(['Control', '2']);
@@ -458,7 +458,7 @@ try {
   await sleep(600);
   check('and the house goes back to it', (await app.exec('return location.hash')).includes(ids.notes), await app.exec('return location.hash'));
 
-  // Close in the list's menu of a project closes its sides.
+  // Close in the list's menu of a document closes its sides.
   await app.openProject(PROJECT);
   await app.waitFor('.top [data-path]', 10000);
   await sleep(400);
@@ -467,7 +467,7 @@ try {
   await sleep(150);
   await app.clickText('.menu [role="menuitem"]', 'Close');
   await app.waitFor('[data-start]', 8000);
-  check('Close in the list closes the project: the start screen', await app.exists('[data-start]'));
+  check('Close in the list closes the document: the start screen', await app.exists('[data-start]'));
 
   // With one side, its × gives the start screen, and the list marks no row.
   await app.openProject(PROJECT);
@@ -477,7 +477,7 @@ try {
   await app.waitFor('[data-start]', 8000);
   await sleep(300);
   const left = await app.exec(`return document.querySelectorAll('[data-projects-pane] .row[data-shown], [data-projects-pane] .row[data-current]').length`);
-  check('the × of the one side closes the project: the start screen, and no row marked', (await app.exists('[data-start]')) && left === 0, `${left} marked`);
+  check('the × of the one side closes the document: the start screen, and no row marked', (await app.exists('[data-start]')) && left === 0, `${left} marked`);
   await app.screenshot('path-8-closed');
   await app.keys(['Control', '1']);
   await sleep(500);

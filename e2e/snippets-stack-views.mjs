@@ -93,7 +93,7 @@ try {
     `${placed}: ${JSON.stringify(second?.words ?? second?.first)}`,
   );
 
-  // What the menu of an element offers here, as the project's text has it: told, to be read.
+  // What the menu of an element offers here, as the document's text has it: told, to be read.
   const heading = await app.exec(`return Array.from(document.querySelectorAll('[data-stack-as="text"] [data-part="title"]')).find((h) => h.textContent.trim().endsWith('Leaf 1')) ?? null`);
   if (heading) {
     await app.rightClick(heading);

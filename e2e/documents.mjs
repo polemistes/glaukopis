@@ -175,7 +175,7 @@ try {
     const at = await middleOf('.project .work .panes');
     await drop([join(desk, file)], at.x, at.y);
   };
-  /** The trees under the project, as the bar lists them while the project is in view. */
+  /** The trees under the document, as the bar lists them while the document is in view. */
   const tabs = () => app.mapNames();
   const facts = () =>
     app.exec(
@@ -214,18 +214,18 @@ try {
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await invoke('import_apply', { plan: await invoke('import_bib_text', { text: bib }) });
 
-  // ---- among the projects ----
+  // ---- among the documents ----
   await app.waitForText('h2', 'Welcome to Glaukopis');
   check(
-    'where a project is begun, one can be made from a document',
-    /from a document/.test(await app.exec(`return document.querySelector('[data-start] .welcome').textContent`)),
+    'where a document is begun, one can be made from a file',
+    /from a file/.test(await app.exec(`return document.querySelector('[data-start] .welcome').textContent`)),
   );
 
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Homer');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -234,7 +234,7 @@ try {
   check(
     'in the menu of the element in view, a document can be brought into it',
     await app.exec(
-      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('A document into it'))`,
+      `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('A file into it'))`,
     ),
   );
   await app.closeMenu();
@@ -256,14 +256,14 @@ try {
     check('and nothing is made of it', (await tabs()).length === 0, JSON.stringify(await tabs()));
   }
 
-  // ---- a document dropped on the project, and let be ----
+  // ---- a file dropped on the document, and let be ----
   await dropOnProject('wrath.md');
   await app.waitFor('dialog [data-fact="words"]', 15000);
   await sleep(200);
   check(
-    'a document dropped on the project is read',
+    'a file dropped on the document is read',
     (await app.text('dialog h2, dialog .title, dialog header')).includes(
-      'A document into the element in view',
+      'A file into the element in view',
     ),
   );
   const title = await app.exec(`return document.querySelector('dialog input').value`);
@@ -336,12 +336,12 @@ try {
   await app.waitFor('.text-view .section', 8000);
   await sleep(600);
   check(
-    'the tree is made under the project',
+    'the tree is made under the document',
     JSON.stringify(await tabs()) === '["The wrath of Achilles"]',
     JSON.stringify(await tabs()),
   );
   check(
-    'and shown in the text, under the project',
+    'and shown in the text, under the document',
     JSON.stringify((await parts()).slice(0, 3)) ===
       JSON.stringify(['0 Homer', '1 The wrath of Achilles', '2 The word']),
     JSON.stringify(await parts()),
@@ -483,7 +483,7 @@ try {
   await sleep(500);
   await app.screenshot('documents-4-table-and-figure');
 
-  // The project keeps the work that is cited, and the map what the document says of itself.
+  // The document keeps the work that is cited, and the map what the file says of itself.
   await app.keys(['Control', 'Shift', 'r']);
   await app.waitFor('.side', 5000);
   await sleep(500);
@@ -553,7 +553,7 @@ try {
   );
   await app.screenshot('documents-5-diagram');
 
-  // ---- undo takes the whole tree back; the view, in it, goes up to the project ----
+  // ---- undo takes the whole tree back; the view, in it, goes up to the document ----
   await app.click('.pane-bar [data-undo]');
   await sleep(500);
   check(
@@ -562,7 +562,7 @@ try {
     JSON.stringify(await tabs()),
   );
   check(
-    'and what is shown is the project, which is left',
+    'and what is shown is the document, which is left',
     (await app.exec(
       `return document.querySelector('.diagram .node.root .caption')?.textContent.trim()`,
     )) === 'Homer',
@@ -667,9 +667,9 @@ try {
       files().join(', '),
     );
     await app.screenshot('documents-8-word-text');
-    // Back up to the project, under which the documents that follow are to go.
+    // Back up to the document, under which the files that follow are to go.
     await app.up();
-    await until('the project in view', async () => (await app.inView()) === 'Homer');
+    await until('the document in view', async () => (await app.inView()) === 'Homer');
     await sleep(300);
   } else {
     console.log('Pandoc is not installed: the document from Word is passed over');
@@ -713,7 +713,7 @@ try {
   await app.clickText('dialog footer button', 'Bring it in');
   await app.waitGone('dialog[open]', 60000);
   const made = Date.now() - clicked;
-  // A tree under the project, shown in the text of the project.
+  // A tree under the document, shown in the text of the document.
   await until(
     'the long document to be shown',
     () =>
@@ -758,7 +758,7 @@ try {
     JSON.stringify(await tabs()),
   );
   console.log(
-    `      the trees of the project, as they were last written: ${JSON.stringify(elements)}`,
+    `      the trees of the document, as they were last written: ${JSON.stringify(elements)}`,
   );
 
   // ---- while a file is read, the reading can be stopped ----
@@ -772,15 +772,15 @@ try {
     !(await app.exists('dialog[open]')) && !(await tabs()).includes('A long book'),
   );
 
-  // ---- a project from a document ----
+  // ---- a document from a file ----
   await app.home();
   await sleep(400);
   await app.click('[data-projects-new]');
   await sleep(200);
   check(
-    'where projects are made, one can be made from a document',
+    'where documents are made, one can be made from a file',
     await app.exec(
-      `return Array.from(document.querySelectorAll('[role="menuitem"]')).some((b) => b.textContent.includes('A project from a document…'))`,
+      `return Array.from(document.querySelectorAll('[role="menuitem"]')).some((b) => b.textContent.includes('A document from a file…'))`,
     ),
   );
   await app.press('Escape');
@@ -790,26 +790,26 @@ try {
   await app.waitFor('dialog [data-fact="words"]', 15000);
   await sleep(200);
   check(
-    'among the projects, a document is read likewise',
+    'among the documents, a file is read likewise',
     (await app.exec(`return document.querySelector('dialog').textContent`)).includes(
-      'A project from a document',
+      'A document from a file',
     ),
   );
   await app.screenshot('documents-11-project');
-  await app.clickText('dialog footer button:not(:disabled)', 'Make the project');
+  await app.clickText('dialog footer button:not(:disabled)', 'Make the document');
   await app.waitFor('.text-view .section', 15000);
   await sleep(600);
   const named = await app.exec(`return document.title.replace(/^Glaukopis – /, '')`);
-  check('the project is named after the document', named === 'The wrath of Achilles', named);
+  check('the document is named after the file', named === 'The wrath of Achilles', named);
   check(
-    'and has the document as its one tree, and no other',
+    'and has the file as its one tree, and no other',
     JSON.stringify(await tabs()) === '["The wrath of Achilles"]',
     JSON.stringify(await tabs()),
   );
-  // The project opens entered at the document's top element: its seven parts are read alone.
+  // The document opens entered at the file's top element: its seven parts are read alone.
   check('with its parts', (await parts()).length === 7, JSON.stringify(await parts()));
   check(
-    'there is nothing to take back: the project begins with it',
+    'there is nothing to take back: the document begins with it',
     (await app.exec(
       `return document.querySelector('.pane-bar [data-undo]').disabled`,
     )) === true,
@@ -817,7 +817,7 @@ try {
   await app.screenshot('documents-12-project-made');
   const listed = await invoke('project_list');
   check(
-    'it is among the projects',
+    'it is among the documents',
     listed.some(
       (p) => p.name === 'The wrath of Achilles' && p.maps.length === 1 && p.maps[0].elements === 7,
     ),
@@ -825,7 +825,7 @@ try {
   );
 
   // ---- from the library, where a work is cited ----
-  // The citations of the new project that were found are left to be gone through later.
+  // The citations of the new document that were found are left to be gone through later.
   if (await app.exists('dialog[open]')) {
     await app.press('Escape');
     await app.waitGone('dialog[open]', 15000);
@@ -838,7 +838,7 @@ try {
     `return Array.from(document.querySelectorAll('.pane .cited .citer')).map((b) => b.textContent.trim()).sort()`,
   );
   check(
-    'the library says which projects cite a work',
+    'the library says which documents cite a work',
     JSON.stringify(citers) === '["Homer","The wrath of Achilles"]',
     JSON.stringify(citers),
   );
@@ -846,7 +846,7 @@ try {
   await app.click(await app.findByText('.pane .cited .citer', 'Homer'));
   await app.waitFor('.side .cited .element', 10000);
   check(
-    'and a click opens the project at the work, with where it is cited',
+    'and a click opens the document at the work, with where it is cited',
     JSON.stringify(await citedIn()) === '["The wrath of Achilles: The word"]',
     JSON.stringify(await citedIn()),
   );

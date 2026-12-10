@@ -1,8 +1,8 @@
 // What an element remembers (record 0142, stage 3 of the plan of a general
 // writing program): an element written where it stands says nothing of
 // where it came from, and its menu offers nothing of it; copied in one
-// project and pasted in another, the copy's menu has Where it came from…,
-// whose window names the project and the element it was copied from and
+// document and pasted in another, the copy's menu has Where it came from…,
+// whose window names the document and the element it was copied from and
 // when.
 
 import { App, sleep } from './harness.mjs';
@@ -30,7 +30,7 @@ const app = await App.launch({ width: 1440, height: 900 });
 /** The words of the items of the menu open now. */
 const items = () =>
   app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.replace(/\\s+/g, ' ').trim())`);
-/** A project's row in the list at the left. */
+/** A document's row in the list at the left. */
 const row = (name) =>
   app
     .exec(
@@ -38,7 +38,7 @@ const row = (name) =>
       name,
     )
     .then((r) => r?.[ELEMENT] ?? null);
-/** Opens a project by its row, in the diagram. */
+/** Opens a document by its row, in the diagram. */
 async function openProject(name) {
   await app.click(await row(name));
   await until(`${name} open`, async () => (await app.exec(`return document.querySelector('[data-projects-pane] [data-current]')?.textContent ?? ''`)).includes(name));
@@ -53,7 +53,7 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
 
-  // ---- a project with an element written where it stands ----
+  // ---- a document with an element written where it stands ----
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath');
@@ -81,7 +81,7 @@ try {
   await app.press('Escape');
   await sleep(200);
 
-  // ---- a second project ----
+  // ---- a second document ----
   await app.beginProject();
   await app.type('dialog input', 'Odyssey');
   await app.clickText('dialog footer button', 'Create');
@@ -119,7 +119,7 @@ try {
      return out;`,
   );
   check(
-    'whose window says it was copied from an element of the other project, by their names, and when',
+    'whose window says it was copied from an element of the other document, by their names, and when',
     said?.Project === 'Wrath' && said?.Element === 'The quarrel' && !!said?.Copied,
     JSON.stringify(said),
   );

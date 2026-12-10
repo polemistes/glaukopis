@@ -385,7 +385,7 @@ try {
     `${gapBefore} ${gapAfter}`,
   );
   const lookTop = await app.lookTop();
-  check('the columns are the document’s change, not a new document type', lookTop.line === '1 change in this document' && lookTop.changes === 1, lookTop.line);
+  check('the columns are the document’s change, not a new document type', lookTop.line === '1 change here' && lookTop.changes === 1, lookTop.line);
   await app.screenshot('runs-10-layout-columns');
   const columned = await (async () => {
     const until = Date.now() + 20000;

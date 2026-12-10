@@ -2,13 +2,13 @@
 // application running twice, each with a data directory of its own, as two
 // computers of one writer. Synchronization is turned on in the settings of
 // the first (Start here, with the server's password) and a code made; the
-// second joins with the code. A project made on the first comes into the
+// second joins with the code. A document made on the first comes into the
 // list of the second, and words written on the first come into it there,
 // also while it is open. The server is taken away, both write, and it is
 // brought back: both hold both, the one that meets the server second says
-// that the project was written in apart, and Show the changes opens the
+// that the document was written in apart, and Show the changes opens the
 // review from the moment kept. A reference added to the library of one is
-// in the library of the other. A project deleted on one goes from the list
+// in the library of the other. A document deleted on one goes from the list
 // of the other, into its trash. Last, Stop synchronizing on this device,
 // on both: with the last, nothing is left on the server.
 //
@@ -38,15 +38,15 @@ async function until(what, fn, ms = 8000) {
 const invoke = (app, command, args = {}) =>
   app.execAsync(`return await window.__TAURI_INTERNALS__.invoke(arguments[0], arguments[1]);`, command, args);
 
-/** The names of the projects in the list at the left. */
+/** The names of the documents in the list at the left. */
 const listed = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] [data-row-kind="project"] .name')).map((e) => e.textContent.trim())`);
 
-/** What the text of the project open shows. */
+/** What the text of the document open shows. */
 const textOf = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.text-view .section .body .prose')).map((e) => e.textContent).join('\\n')`);
 
-/** Writes at the end of the text of the project open. */
+/** Writes at the end of the text of the document open. */
 async function writeAtEnd(app, words) {
   await app.click('.text-view .section .body');
   await sleep(300);
@@ -164,9 +164,9 @@ try {
   await desk.screenshot('synchronization-2-code');
   await closeSettings(desk);
 
-  // A project made on the first before the second joins, with its history kept, so that the review can show
-  // what came from elsewhere. The history, turned on here before the second has the project, is begun on the
-  // second as it opens it there: the setting is in the project.
+  // A document made on the first before the second joins, with its history kept, so that the review can show
+  // what came from elsewhere. The history, turned on here before the second has the document, is begun on the
+  // second as it opens it there: the setting is in the document.
   await desk.beginProject();
   await desk.type('dialog input', 'Wrath and the hero');
   await desk.clickText('dialog footer button', 'Create');
@@ -198,11 +198,11 @@ try {
   await laptop.screenshot('synchronization-4-joined');
   await closeSettings(laptop);
 
-  // ---- a project made on one is on the other ----
+  // ---- a document made on one is on the other ----
   // The engine asks the server every half minute; the first round after joining is made at once.
   await hurry(laptop);
-  await until('the project to come into the list of the second', async () => (await listed(laptop)).includes('Wrath and the hero'), 60000);
-  check('a project made on the first is in the list of the second', true);
+  await until('the document to come into the list of the second', async () => (await listed(laptop)).includes('Wrath and the hero'), 60000);
+  check('a document made on the first is in the list of the second', true);
   await laptop.screenshot('synchronization-5-listed');
   await laptop.openProject('Wrath and the hero');
   await laptop.view('text');
@@ -215,8 +215,8 @@ try {
   await writeAtEnd(desk, ' Of Achilles.');
   await sleep(4000);
   await hurry(laptop);
-  await until('the words to come while the project is open', async () => /Of Achilles/.test(await textOf(laptop)), 60000);
-  check('words written on the first come into the project open on the second', true);
+  await until('the words to come while the document is open', async () => /Of Achilles/.test(await textOf(laptop)), 60000);
+  check('words written on the first come into the document open on the second', true);
   await laptop.screenshot('synchronization-6-open-on-both');
 
   // ---- written apart ----
@@ -254,7 +254,7 @@ try {
   );
   const apartToast = await laptop.waitForText('.toaster .toast', 'was written in on two devices', 15000);
   const toast = await laptop.text(apartToast);
-  check('the second says that the project was written in on two computers apart', toast.includes('“Wrath and the hero” was written in on two devices while they were apart.'), toast);
+  check('the second says that the document was written in on two computers apart', toast.includes('“Wrath and the hero” was written in on two devices while they were apart.'), toast);
   // The history is kept on the second by then, which the toast asks; where it were not, the toast would
   // offer the earlier versions instead.
   check('with Show the changes', toast.includes('Show the changes'), toast);
@@ -309,21 +309,21 @@ try {
   await laptop.home();
   await sleep(4000);
   await hurry(desk);
-  await until('the second project to come to the first', async () => (await listed(desk)).includes('Scraps'), 60000);
+  await until('the second document to come to the first', async () => (await listed(desk)).includes('Scraps'), 60000);
   await desk.home();
   await desk.rightClick(await desk.findByText('[data-projects-pane] [data-row-kind="project"]', 'Scraps'));
   await desk.waitFor('.menu');
   await desk.clickText('.menu [role="menuitem"]', 'Delete');
   await desk.waitForText('dialog h2', 'Delete');
   await sleep(250);
-  await desk.clickText('dialog footer button', 'Delete project');
-  await until('the project to go from the first', async () => !(await listed(desk)).includes('Scraps'), 10000);
+  await desk.clickText('dialog footer button', 'Delete document');
+  await until('the document to go from the first', async () => !(await listed(desk)).includes('Scraps'), 10000);
   await sleep(4000);
   await hurry(laptop);
-  await until('the project to go from the list of the second', async () => !(await listed(laptop)).includes('Scraps'), 60000);
+  await until('the document to go from the list of the second', async () => !(await listed(laptop)).includes('Scraps'), 60000);
   const trash = await invoke(laptop, 'project_trash');
-  check('a project deleted on one is gone from the list of the other, into its trash', trash.some((e) => e.info.name === 'Scraps'), JSON.stringify(trash.map((e) => e.info.name)));
-  check('and the other project is still there', (await listed(laptop)).includes('Wrath and the hero'));
+  check('a document deleted on one is gone from the list of the other, into its trash', trash.some((e) => e.info.name === 'Scraps'), JSON.stringify(trash.map((e) => e.info.name)));
+  check('and the other document is still there', (await listed(laptop)).includes('Wrath and the hero'));
   await laptop.screenshot('synchronization-10-deleted');
 
   // ---- stopping ----

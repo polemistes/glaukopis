@@ -1,5 +1,5 @@
-// Putting things in order: duplicates in the library, deleted projects,
-// earlier versions of a project.
+// Putting things in order: duplicates in the library, deleted documents,
+// earlier versions of a document.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -77,14 +77,14 @@ try {
   await app.clickText('dialog footer button', 'Close');
   await app.waitGone('dialog[open]');
 
-  // ---- deleted projects ----
+  // ---- deleted documents ----
   await app.keys(['Control', '1']);
   await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -129,7 +129,7 @@ try {
     `return Array.from(document.querySelectorAll('.diagram .node .caption')).map((e) => e.textContent.trim())`,
   );
   check(
-    'it opens as a project of its own, as it was then',
+    'it opens as a document of its own, as it was then',
     then.includes('The word mênis') && !then.includes('Reception') && (await app.exec(`return location.hash.split('/')[2]`)) !== id,
     then.join(' | '),
   );
@@ -142,11 +142,11 @@ try {
   await app.clickText('[role="menuitem"]', 'Delete');
   await app.waitForText('dialog h2', 'Delete');
   await sleep(250);
-  await app.clickText('dialog footer button', 'Delete project');
+  await app.clickText('dialog footer button', 'Delete document');
   await until(async () => (await app.count('[data-projects-pane] .row.project')) === 1);
-  check('a project that is deleted is in the trash', (await app.count('[data-projects-pane] .row.project')) === 1);
+  check('a document that is deleted is in the trash', (await app.count('[data-projects-pane] .row.project')) === 1);
   await app.click('[data-projects-more]');
-  await app.clickText('[role="menuitem"]', '1 deleted project');
+  await app.clickText('[role="menuitem"]', '1 deleted document');
   await app.waitFor('dialog li', 5000);
   await sleep(250);
   await app.screenshot('housekeeping-4-trash');

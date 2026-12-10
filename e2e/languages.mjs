@@ -1,7 +1,7 @@
 // The languages: the interface in that of the system, which is Norwegian
 // here; every view in Norwegian, with no English left in it; the language
 // changed in the settings, at once; new texts written in the language of
-// the system; and the languages of a map and of the project, from the menu
+// the system; and the languages of a map and of the document, from the menu
 // of the map.
 
 import { readFileSync } from 'node:fs';
@@ -105,20 +105,20 @@ try {
     );
   check(
     'the interface is in the language of the system',
-    (await places()).join(' ') === `Prosjekter Bibliotek Prosjektlisten ${helpOffered ? 'Hjelp ' : ''}Taster Innstillinger`,
+    (await places()).join(' ') === `Dokumenter Bibliotek Dokumentlisten ${helpOffered ? 'Hjelp ' : ''}Taster Innstillinger`,
     (await places()).join(' '),
   );
   check('and the page says so', (await app.exec(`return document.documentElement.lang`)) === 'nb');
-  await english('the projects');
+  await english('the documents');
   await app.screenshot('languages-1-projects');
 
-  // ---- a project, its diagram and its text ----
-  await app.clickText('button', 'Begynn på et prosjekt');
+  // ---- a document, its diagram and its text ----
+  await app.clickText('button', 'Begynn på et dokument');
   await app.waitFor('dialog input');
-  await english('a new project');
+  await english('a new document');
   await app.type('dialog input', 'Vreden');
   await app.clickText('dialog footer button', 'Opprett');
-  // Et nytt prosjekt åpnes som tekst: diagrammet velges.
+  // Et nytt dokument åpnes som tekst: diagrammet velges.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -205,7 +205,7 @@ try {
   await settingsSection('Språk');
   await english('the language in the document settings');
   const written = await app.exec(`return document.querySelector('dialog select').value`);
-  check('a new project is written in the language of the system', written === 'nb', written);
+  check('a new document is written in the language of the system', written === 'nb', written);
   await closeSettings();
 
   // ---- Look: the top of it with a change made, the name asked for, and the part for the document type ----
@@ -241,8 +241,8 @@ try {
   await app.keys(['Control', 't']);
   await sleep(300);
 
-  // ---- the language of the element in view and of the project, from the menu of the element ----
-  // The language of the project is that of the project's own element; what
+  // ---- the language of the element in view and of the document, from the menu of the element ----
+  // The language of the document is that of the document's own element; what
   // an element does not say is taken from the nearest that does.
   const chosen = () =>
     app.exec(`return Array.from(document.querySelectorAll('dialog select')).map((s) => s.value)`);
@@ -271,9 +271,9 @@ try {
   await app.closeMenu();
   await sleep(200);
   await openLanguages();
-  await english('the language of the project');
+  await english('the language of the document');
   check(
-    'the project has the language of the system',
+    'the document has the language of the system',
     JSON.stringify(await chosen()) === '["nb"]',
     JSON.stringify(await chosen()),
   );
@@ -286,18 +286,18 @@ try {
     JSON.stringify(await chosen()),
   );
   await closeSettings();
-  // The first tree under the project takes its language, and is given one of its own.
+  // The first tree under the document takes its language, and is given one of its own.
   await app.openMap((await app.mapNames())[0]);
   await openLanguages();
   check(
-    'the first tree takes the language of the project',
+    'the first tree takes the language of the document',
     JSON.stringify(await chosen()) === '[""]' && /nynorsk/i.test(await inherited()),
     JSON.stringify(await chosen()) + ' ' + (await inherited()),
   );
   await choose('en-GB');
   await sleep(200);
   await closeSettings();
-  // Up to the project, and a new element made under it, in the language of the project.
+  // Up to the document, and a new element made under it, in the language of the document.
   await up();
   await app.thisElement('Legg til underelement');
   await sleep(300);
@@ -307,12 +307,12 @@ try {
   await app.openMap('Annen sang');
   await openLanguages();
   check(
-    'a new element is written in the language of the project',
+    'a new element is written in the language of the document',
     JSON.stringify(await chosen()) === '[""]' && /nynorsk/i.test(await inherited()),
     JSON.stringify(await chosen()) + ' ' + (await inherited()),
   );
   await closeSettings();
-  // The first tree keeps the language it was given; the project is put back as it was.
+  // The first tree keeps the language it was given; the document is put back as it was.
   await up();
   await app.openMap('Første sang');
   await openLanguages();
@@ -330,7 +330,7 @@ try {
   await sleep(200);
   await closeSettings();
 
-  // ---- the history of the project ----
+  // ---- the history of the document ----
   await app.keys(['Control', 'Shift', 'h']);
   await app.waitFor('.history-panel', 8000);
   await sleep(300);
@@ -387,10 +387,10 @@ try {
   await app.waitGone('.review-panel', 5000);
   await sleep(300);
 
-  // ---- the list of projects and the start screen ----
+  // ---- the list of documents and the start screen ----
   await app.home();
   await sleep(700);
-  await english('the start screen, with the list of projects');
+  await english('the start screen, with the list of documents');
   await app.click('[data-projects-new]');
   await app.waitFor('.menu', 3000);
   await sleep(300);
@@ -415,7 +415,7 @@ try {
   await app.rightClick('[data-projects-pane] .row.project');
   await app.waitFor('.menu', 3000);
   await sleep(300);
-  await english('the menu of a project in the list');
+  await english('the menu of a document in the list');
   await app.clickText('.menu [role="menuitem"]', 'Legg til i favoritter');
   await app.waitFor('[data-projects-pane] [data-favourites]', 3000);
   await app.waitFor('[data-start-favourites]', 3000);
@@ -495,7 +495,7 @@ try {
   await sleep(600);
   await english('a snippet in Snippets');
   await app.screenshot('languages-5a-notebook');
-  // The search through everything is the field of the list of projects (record 0098): its menu, and what it finds.
+  // The search through everything is the field of the list of documents (record 0098): its menu, and what it finds.
   await app.keys(['Control', 'Shift', 'F']);
   await sleep(500);
   await app.click('[data-projects-pane] [data-list-field-menu]').catch(() => {});
@@ -543,7 +543,7 @@ try {
   await sleep(300);
   check(
     'English is chosen, and the interface changes at once',
-    (await places()).join(' ') === `Projects Library The list of projects ${helpOffered ? 'Help ' : ''}Keys Settings`,
+    (await places()).join(' ') === `Documents Library The list of documents ${helpOffered ? 'Help ' : ''}Keys Settings`,
     (await places()).join(' '),
   );
   check('the page says so', (await app.exec(`return document.documentElement.lang`)) === 'en');

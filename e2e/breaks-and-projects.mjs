@@ -1,10 +1,10 @@
-// Breaks, elements across projects, and the pane of projects (ADR 0033): the
+// Breaks, elements across documents, and the pane of documents (ADR 0033): the
 // break within a paragraph is drawn with a sign that is not text; a regular
 // expression finds across a paragraph break with \p, and a replacement joins
-// and splits paragraphs and takes a break away; the pane of projects opens
-// with Ctrl+Shift+L, marks the project that is open and opens another with a
-// click, staying open; an element copied in one project is pasted in another
-// with its text; and the menu of an element offers the other projects.
+// and splits paragraphs and takes a break away; the pane of documents opens
+// with Ctrl+Shift+L, marks the document that is open and opens another with a
+// click, staying open; an element copied in one document is pasted in another
+// with its text; and the menu of an element offers the other documents.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -61,7 +61,7 @@ try {
       y,
     );
   const said = () => app.exec(`return document.querySelector('.search-bar .said')?.textContent.trim() ?? null`);
-  /** The paragraphs of the text of the document's top element, a tree under the project. */
+  /** The paragraphs of the text of the element at the top of the file's tree, a tree under the document. */
   const paragraphs = () =>
     app.exec(
       `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading .title')?.textContent.trim() === 'The wrath'); return Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent)`,
@@ -72,7 +72,7 @@ try {
     await sleep(700);
   };
 
-  // ---- a project of the document ----
+  // ---- a document of a file ----
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath');
@@ -84,7 +84,7 @@ try {
   );
   await drop([join(desk, 'wrath.md')], at.x, at.y);
   await app.waitFor('dialog [data-fact="words"]', 15000);
-  // The document is brought in as a tree under the project, and shown in the text.
+  // The file is brought in as a tree under the document, and shown in the text.
   await app.clickText('dialog footer button', 'Bring it in');
   await app.waitGone('dialog[open]', 15000);
   await app.waitForText('.text-view .section .heading .title', 'The wrath', 8000);
@@ -136,32 +136,32 @@ try {
   await app.keys(['Escape']);
   await sleep(300);
 
-  // ---- the pane of projects ----
-  check('the list of projects is shown at first', await app.exists('[data-projects-pane]'));
+  // ---- the pane of documents ----
+  check('the list of documents is shown at first', await app.exists('[data-projects-pane]'));
   await app.keys(['Control', 'Shift', 'l']);
   await app.waitGone('[data-projects-pane]', 3000);
   check('Ctrl+Shift+L hides it', !(await app.exists('[data-projects-pane]')));
   await app.keys(['Control', 'Shift', 'l']);
   await app.waitFor('[data-projects-pane]', 3000);
   const current = await app.exec(`return document.querySelector('[data-projects-pane] [data-current]')?.textContent.trim() ?? null`);
-  check('and shows it again, with the project that is open marked', !!current && current.includes('Wrath'), current);
+  check('and shows it again, with the document that is open marked', !!current && current.includes('Wrath'), current);
   check('and its button says it is shown', (await app.exec(`return document.querySelector('[data-projects-button]')?.getAttribute('aria-pressed')`)) === 'true');
   await app.screenshot('breaks-3-pane');
 
-  // A second project, made from the start screen.
+  // A second document, made from the start screen.
   await app.beginProject();
   await app.type('dialog input', 'Odyssey');
   await app.clickText('dialog footer button', 'Create');
   await app.waitFor('.text-view .section', 8000);
   await sleep(500);
-  check('the pane is open in the other project too', await app.exists('[data-projects-pane]'));
+  check('the pane is open in the other document too', await app.exists('[data-projects-pane]'));
   const row = (name) =>
     app.exec(
       `return Array.from(document.querySelectorAll('[data-projects-pane] [data-project]')).find((r) => r.textContent.includes(arguments[0])) || null`,
       name,
     ).then((r) => r?.[ELEMENT] ?? null);
 
-  // ---- an element copied in one project is pasted in another ----
+  // ---- an element copied in one document is pasted in another ----
   await app.click(await row('Wrath'));
   await until('Wrath open', async () => (await app.exec(`return document.querySelector('[data-projects-pane] [data-current]')?.textContent ?? ''`)).includes('Wrath'));
   await app.waitFor('[data-bar] [data-view]', 8000);
@@ -186,7 +186,7 @@ try {
   await app.keys(['Control', 'v']);
   await sleep(600);
   const pasted = await app.exec(`return Array.from(document.querySelectorAll('.diagram .node')).some((n) => n.textContent.includes('One'))`);
-  check('an element copied in one project is pasted in another', pasted);
+  check('an element copied in one document is pasted in another', pasted);
   await app.view('text');
   await app.waitFor('.text-view .section', 8000);
   await sleep(500);
@@ -196,7 +196,7 @@ try {
   check('with its text', !!text && text.includes('Under one, a text.'), text);
   await app.screenshot('breaks-4-pasted');
 
-  // ---- the menu of an element offers the project, its trees and the other projects ----
+  // ---- the menu of an element offers the document, its trees and the other documents ----
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
@@ -206,9 +206,9 @@ try {
   await app.clickText('.menu [role="menuitem"]', 'Copy to');
   await sleep(400);
   const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
-  check('Copy to offers the project itself', offered.some((m) => m === 'Odyssey'), offered.join(' | '));
-  check('and the other projects', offered.some((m) => m.includes('Wrath')), offered.join(' | '));
-  // Another project chosen: the element goes there at once, under its project element.
+  check('Copy to offers the document itself', offered.some((m) => m === 'Odyssey'), offered.join(' | '));
+  check('and the other documents', offered.some((m) => m.includes('Wrath')), offered.join(' | '));
+  // Another document chosen: the element goes there at once, under its document element.
   await app.clickText('.menu [role="menuitem"]', 'Wrath');
   const toast = await until('the toast of the copy', () => app.exec(`return Array.from(document.querySelectorAll('.toast, [role="status"]')).map((t) => t.textContent).find((t) => /copied/i.test(t)) ?? null`), 15000);
   check('and copies the element there', !!toast, toast);

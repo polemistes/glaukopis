@@ -1,6 +1,6 @@
 // A box of rich text (record 0112): a stretch of a text in which the look
 // is set by hand, shown as a white sheet with its name at its head. In the
-// text of a project: Insert › Rich text on an empty line puts a box in its
+// text of a document: Insert › Rich text on an empty line puts a box in its
 // place, with the cursor in it; what is written goes into it, a list among
 // it; Enter in an empty paragraph at its end leaves it. The sheet is white
 // and its words dark in the light scheme and in the dark one. Its head
@@ -8,9 +8,9 @@
 // selected, Insert puts the box around them. From the menu at its head it
 // is made ordinary text again, which undo takes back, and deleted;
 // Backspace takes an empty one away. The typesetting pane sets the text
-// with the box as it sets it without. The project says the second form of
+// with the box as it sets it without. The document says the second form of
 // its texts from the first box on, its readable copy has the box as a
-// block of Org, and the box is there when the project is opened again. In
+// block of Org, and the box is there when the document is opened again. In
 // a snippet, Insert puts a box in as well. The look is set by
 // hand from the tools in the head (record 0113), which show while the
 // cursor is in the box and leave the head as high as it was: a size, a
@@ -93,7 +93,7 @@ const idOf = (app, name) =>
     name,
   );
 
-/** A project as it is on disk, as a document. */
+/** A document as it is on disk, as a Yjs document. */
 async function onDisk(app, id) {
   const loaded = await app.projectLoad(id);
   const doc = new Y.Doc();
@@ -113,7 +113,7 @@ try {
   await app.keys('Before.');
   await app.press('Enter');
   const id = await idOf(app, 'A letter');
-  check('before any box, the project is of the first form of the texts', (await onDisk(app, id)).getMap('form').size === 0);
+  check('before any box, the document is of the first form of the texts', (await onDisk(app, id)).getMap('form').size === 0);
 
   await app.insert('Rich text');
   await app.waitFor(`${PROSE} .rich`, 5000);
@@ -232,7 +232,7 @@ try {
   await app.home();
   await sleep(1500);
   const doc = await onDisk(app, id);
-  check('the project says the second form of the texts', doc.getMap('form').has('2'), JSON.stringify([...doc.getMap('form').keys()]));
+  check('the document says the second form of the texts', doc.getMap('form').has('2'), JSON.stringify([...doc.getMap('form').keys()]));
   const orgPath = join(app.dataDir, 'projects', id, 'project.org');
   const org = await until(
     () => (existsSync(orgPath) ? readFileSync(orgPath, 'utf8') : ''),

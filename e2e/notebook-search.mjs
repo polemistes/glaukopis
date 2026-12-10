@@ -1,11 +1,11 @@
 // The notebook in the search through everything, and the notebook written
-// as Org: a snippet written on the notebook's page with a word no project
-// holds, and a second snippet after it; the field of the list of projects,
-// searching the texts of all projects, finds the word under Snippets, with
+// as Org: a snippet written on the notebook's page with a word no document
+// holds, and a second snippet after it; the field of the list of documents,
+// searching the texts of all documents, finds the word under Snippets, with
 // the snippet's name and the words around it, and says it was found in the
 // notebook; pressing the hit opens that snippet on the notebook's page; a
-// project given the same word is found beside it, the line saying one
-// project and the notebook; and, the notebook left and its whole state
+// document given the same word is found beside it, the line saying one
+// document and the notebook; and, the notebook left and its whole state
 // saved when it has been still for a while, notebook.org in the folder of the tree of Snippets,
 // snippets/, of the data folder holds the snippet's heading, its drawer and its
 // words. An image added by the hook of Add files is an image snippet: found
@@ -38,7 +38,7 @@ async function until(probe, ok, ms = 6000) {
   return got;
 }
 
-/** A word no project and no other snippet holds. */
+/** A word no document and no other snippet holds. */
 const WORD = 'glaukopiskos';
 const NOTE_NAME = 'Owls in Aristophanes';
 const NOTE_TEXT = `The little owl, the ${WORD}, is the bird of Athena.`;
@@ -55,7 +55,7 @@ const rowLines = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('${ROWS}')).map((r) => r.querySelector('[data-snippet-line]')?.textContent.trim() ?? '')`,
   );
-/** What the search through everything found: the projects, each by its name with its hits. */
+/** What the search through everything found: the documents, each by its name with its hits. */
 const projectsFound = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('[data-found-list] .project')).map((p) => ({ name: p.querySelector('.name').textContent.trim(), hits: Array.from(p.querySelectorAll('.hit')).map((h) => h.textContent.replace(/\\s+/g, ' ').trim()) }))`,
@@ -74,7 +74,7 @@ const kindsSaid = (app) =>
 const everythingSaid = (app) =>
   app.exec(`return document.querySelector('[data-found-list] .said')?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`);
 
-/** Puts the cursor in the field of the list of projects, and writes the words there in place of what it holds. */
+/** Puts the cursor in the field of the list of documents, and writes the words there in place of what it holds. */
 async function searchFor(app, words) {
   await app.keys(['Control', 'Shift', 'f']);
   await app.waitFor(FIELD, 5000);
@@ -109,7 +109,7 @@ try {
   await app.installErrorHook();
   await app.waitForText('h2', 'Welcome to Glaukopis');
 
-  // ---- a snippet with a word no project holds, and a second snippet after it ----
+  // ---- a snippet with a word no document holds, and a second snippet after it ----
   await app.keys(['Control', '3']);
   await app.waitFor('[data-notebook]', 8000);
   await app.waitFor('[data-notebook-empty]', 8000);
@@ -133,7 +133,7 @@ try {
   await sleep(800);
   await app.screenshot('notebook-search-1-notes');
 
-  // ---- the field of the list of projects finds it under Snippets ----
+  // ---- the field of the list of documents finds it under Snippets ----
   await searchFor(app, WORD);
   const found = await until(() => notebookFound(app), (f) => !!f, 15000);
   check(
@@ -146,7 +146,7 @@ try {
     !!found?.hits[0]?.startsWith(NOTE_NAME) && found.hits[0].includes(`the ${WORD}, is the bird of Athena.`),
     found?.hits[0] ?? '',
   );
-  check('no project is found, for none holds the word', (await projectsFound(app)).length === 0);
+  check('no document is found, for none holds the word', (await projectsFound(app)).length === 0);
   check('what is found in a text does not say what it is', (await kindsSaid(app)).length === 0, (await kindsSaid(app)).join(' | '));
   const saidFirst = await until(() => everythingSaid(app), (s) => s === 'One found in Snippets');
   check('the line says it was found in the notebook', saidFirst === 'One found in Snippets', saidFirst);
@@ -169,7 +169,7 @@ try {
       NOTE_NAME,
     ),
   );
-  // The list of what was found stands in the list of projects, which the notebook's page does not show: nothing of it is looked for here.
+  // The list of what was found stands in the list of documents, which the notebook's page does not show: nothing of it is looked for here.
   await app.screenshot('notebook-search-3-opened');
 
   // ---- an image added is an image snippet, found by its name and said to be an image ----
@@ -188,7 +188,7 @@ try {
   check('and says before it that it is an image', kinds.length > 0 && kinds.every((k) => k === 'image'), kinds.join(' | '));
   await app.screenshot('notebook-search-3b-image');
 
-  // ---- a project with the same word is found beside it ----
+  // ---- a document with the same word is found beside it ----
   await app.exec(`document.querySelector(arguments[0])?.focus()`, FIELD);
   await app.press('Escape');
   await sleep(300);
@@ -199,7 +199,7 @@ try {
   await app.click('.text-view .section .body');
   await sleep(300);
   await app.keys(`Of the ${WORD} and other birds.`);
-  // Written to the project's log, which the search reads.
+  // Written to the document's log, which the search reads.
   await sleep(1500);
   await searchFor(app, WORD);
   const both = await until(
@@ -208,42 +208,42 @@ try {
     20000,
   );
   check(
-    'a project holding the word is found beside the notebook',
+    'a document holding the word is found beside the notebook',
     both.projects[0]?.name === 'Birds' && both.projects[0].hits.some((h) => h.includes(`Of the ${WORD} and other birds.`)) && both.notebook?.count === '1',
     JSON.stringify(both),
   );
   check(
-    'the notebook stands after the projects',
+    'the notebook stands after the documents',
     await app.exec(
       `const list = document.querySelector('[data-found-list]');
        const p = list.querySelector('.project'), n = list.querySelector('[data-found-notebook]');
        return !!(p && n && (p.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING));`,
     ),
   );
-  const saidBoth = await until(() => everythingSaid(app), (s) => s === '2 found in one project and Snippets');
-  check('the line counts both, and says where', saidBoth === '2 found in one project and Snippets', saidBoth);
+  const saidBoth = await until(() => everythingSaid(app), (s) => s === '2 found in one document and Snippets');
+  check('the line counts both, and says where', saidBoth === '2 found in one document and Snippets', saidBoth);
   await app.screenshot('notebook-search-4-beside');
 
-  // With the last project chosen, the notebook is not searched.
+  // With the last document chosen, the notebook is not searched.
   await app.click('[data-projects-pane] [data-list-field-menu]');
   await app.waitFor('[role="menu"]', 3000);
-  await app.clickText('[role="menu"] [role^="menuitem"]', 'The last project');
+  await app.clickText('[role="menu"] [role^="menuitem"]', 'The last document');
   await sleep(300);
   const last = await until(
     async () => ({ projects: await projectsFound(app), notebook: await notebookFound(app) }),
     (b) => b.projects.length === 1 && !b.notebook,
     15000,
   );
-  check('with the last project chosen, the notebook is not searched', last.projects.length === 1 && !last.notebook, JSON.stringify(last));
+  check('with the last document chosen, the notebook is not searched', last.projects.length === 1 && !last.notebook, JSON.stringify(last));
   await app.click('[data-projects-pane] [data-list-field-menu]');
   await app.waitFor('[role="menu"]', 3000);
-  await app.clickText('[role="menu"] [role^="menuitem"]', 'All projects');
+  await app.clickText('[role="menu"] [role^="menuitem"]', 'All documents');
   await sleep(300);
   await app.exec(`document.querySelector(arguments[0])?.focus()`, FIELD);
   await app.press('Escape');
 
   // ---- notebook.org, written a moment after the notebook's whole state is saved ----
-  // The notebook is left (the project is in view); its whole state is saved
+  // The notebook is left (the document is in view); its whole state is saved
   // when it has been still for a minute and a half, and the copy a moment
   // after that.
   const orgFile = join(dataDir, 'snippets', 'notebook.org');

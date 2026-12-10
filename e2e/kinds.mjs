@@ -1,6 +1,6 @@
 // Kinds of elements: made from an element's menu with a name, a colour and
 // a text to begin with; shown on the element in the diagram, in the text
-// and in the outline; changed and deleted from the kinds of the project.
+// and in the outline; changed and deleted from the kinds of the document.
 
 import { App, sleep } from './harness.mjs';
 
@@ -18,7 +18,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -100,13 +100,13 @@ try {
   await sleep(300);
   check('and taken away', (await app.exec(`return document.querySelectorAll('.diagram .node.kinded').length`)) === 1);
 
-  // --- The kinds of the project: changed, and deleted ---
+  // --- The kinds of the document: changed, and deleted ---
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
   await app.clickText('.menu [role="menuitem"]', 'Kind');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Kinds of this project…');
+  await app.clickText('.menu [role="menuitem"]', 'Kinds of this document…');
   await app.waitForText('dialog[open] h2', 'Kinds of elements', 3000);
   const listed = await app.exec(`return document.querySelector('dialog[open] .kind').textContent.replace(/\\s+/g, ' ').trim()`);
   check('the kinds are listed with how many are of them', listed === 'Character 1 element', listed);
@@ -130,7 +130,7 @@ try {
   await sleep(150);
   await app.clickText('.menu [role="menuitem"]', 'Kind');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Kinds of this project…');
+  await app.clickText('.menu [role="menuitem"]', 'Kinds of this document…');
   await app.waitForText('dialog[open] h2', 'Kinds of elements', 3000);
   await app.click('dialog[open] .kind');
   await app.waitForText('dialog[open] h2', 'Change the kind', 3000);

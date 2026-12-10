@@ -1,9 +1,9 @@
-// A project and the notebook that a later version has written in (record
+// A document and the notebook that a later version has written in (record
 // 0111): each says which form its texts are in, and one of a later form
 // than this version knows is not opened, since the editor would take out of
-// it what it does not know. Two projects are made; the change a later
+// it what it does not know. Two documents are made; the change a later
 // version would make, saying a form not known yet, is written into the log of
-// one of them on disk, as the application writes changes; that project is
+// one of them on disk, as the application writes changes; that document is
 // not opened and says why, in a side, and nothing more is written into it;
 // the other opens as before; the same change written into the tree of
 // Snippets keeps its page from opening it, with its own words.
@@ -76,7 +76,7 @@ async function begin(app, name) {
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-'));
 let app = await App.launch({ width: 1360, height: 880, dataDir });
 try {
-  // ---- two projects, each written in ----
+  // ---- two documents, each written in ----
   await begin(app, 'Written later');
   await app.home();
   await begin(app, 'Written now');
@@ -85,7 +85,7 @@ try {
 
   const later = await idOf(app, 'Written later');
   const now = await idOf(app, 'Written now');
-  check('two projects are made', !!later && !!now);
+  check('two documents are made', !!later && !!now);
 
   // ---- a later version writes in one of them ----
   await app.projectAppend(later, saysLaterForm());
@@ -96,10 +96,10 @@ try {
     () => said(app),
     (t) => t.includes('later version'),
   );
-  check('a project of a later form is not opened', text.includes('The project could not be opened'), text.slice(0, 200));
+  check('a document of a later form is not opened', text.includes('The document could not be opened'), text.slice(0, 200));
   check(
     'and says why, and what to do',
-    text.includes('This project was written by a later version of Glaukopis. Update Glaukopis to open it.'),
+    text.includes('This document was written by a later version of Glaukopis. Update Glaukopis to open it.'),
     text.slice(0, 200),
   );
   check('no text of it is shown', !(await app.exists('.text-view .section')) && !(await app.exists('.ProseMirror')));
@@ -117,7 +117,7 @@ try {
   // ---- the other opens as before ----
   await app.go(`#/project/${encodeURIComponent(now)}`);
   await app.waitFor('.text-view .section', 8000);
-  check('a project of the form known is opened', await app.exists('.text-view .section'));
+  check('a document of the form known is opened', await app.exists('.text-view .section'));
   await app.home();
 
   // ---- Snippets ----

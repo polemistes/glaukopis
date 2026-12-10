@@ -1,16 +1,16 @@
 // The ground of words, a highlight with a colour (record 0116). In the
-// text of a project the highlighter in the bar, beside Marks, has None, the
+// text of a document the highlighter in the bar, beside Marks, has None, the
 // colours of marker pens and Another…; a colour chosen there stands behind
 // the words selected, drawn as it is with dark words on it; another colour
 // takes its place, and None takes it away. Ctrl+Alt+H highlights in the
 // colour chosen last and takes a highlight away, and Marks has Highlight
-// with that key. The first highlight has the project say the second form of
+// with that key. The first highlight has the document say the second form of
 // its texts. The highlight that was a kind of words is no longer under
 // Words kind. On a sheet of rich text the highlighter in the head sets the
 // same, shows what is set, and takes any colour as from the system's
 // chooser. The typesetting pane sets the ground of the words wherever they
 // stand, in the text and on the sheet. The readable copy says them, and
-// they are there, drawn the same, when the project is opened again.
+// they are there, drawn the same, when the document is opened again.
 // Screenshots in e2e/output/highlight-<n>-<what>.png.
 
 import { execFileSync } from 'node:child_process';
@@ -67,7 +67,7 @@ async function highlight(colour) {
   await sleep(300);
 }
 
-/** A project as it is on disk, as a document. */
+/** A document as it is on disk, as a Yjs document. */
 async function onDisk(id) {
   const loaded = await app.projectLoad(id);
   const doc = new Y.Doc();
@@ -94,9 +94,9 @@ try {
   await app.keys('alpha beta gamma delta');
   await sleep(300);
   await app.installErrorHook();
-  check('before any highlight, the project is of the first form of the texts', (await onDisk(id)).getMap('form').size === 0);
+  check('before any highlight, the document is of the first form of the texts', (await onDisk(id)).getMap('form').size === 0);
 
-  // ---- in the text of a project ----
+  // ---- in the text of a document ----
   await selectWord('beta');
   await sleep(250);
   await app.barMenu('data-highlight');
@@ -110,7 +110,7 @@ try {
   const button = await app.exec(`return document.querySelector('[data-highlight]')?.dataset.ground ?? null`);
   check('the highlighter shows the colour of what is selected', (await selectWord('beta')) && (await until(() => app.exec(`return document.querySelector('[data-highlight]')?.dataset.ground ?? null`), (g) => g === '#b7eb8f', 3000)) === '#b7eb8f', String(button));
   await sleep(1500);
-  check('the first highlight has the project say the second form of its texts', (await onDisk(id)).getMap('form').has('2'));
+  check('the first highlight has the document say the second form of its texts', (await onDisk(id)).getMap('form').has('2'));
   await selectWord('beta');
   await sleep(200);
   await highlight('Pink');

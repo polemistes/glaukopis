@@ -52,7 +52,7 @@ try {
   await sleep(1500);
   execFileSync('import', ['-display', app.display, '-window', 'root', join(root, 'e2e', 'output', 'instances-1-second.png')]);
   check('and says so, waiting to be read', ended === null);
-  check('it does not read the library or the projects', !said.includes('library read'), said.split('\n').filter(Boolean).slice(-3).join(' | '));
+  check('it does not read the library or the documents', !said.includes('library read'), said.split('\n').filter(Boolean).slice(-3).join(' | '));
 
   // Its message is answered, on the display of the test only: then it ends.
   const onTheDisplay = { env: { ...process.env, DISPLAY: app.display }, encoding: 'utf8' };
@@ -69,7 +69,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Still here');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);

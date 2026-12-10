@@ -1,4 +1,4 @@
-// What the user writes about a work: for all projects, or for one.
+// What the user writes about a work: for all documents, or for one.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -40,7 +40,7 @@ try {
     );
   const press = (el) => app.cmd('POST', '/execute/sync', { script: 'arguments[0].click()', args: [el] });
 
-  // ---- in the library: for all projects ----
+  // ---- in the library: for all documents ----
   await app.keys(['Control', '2']);
   await app.waitFor('.list .item', 8000);
   await sleep(300);
@@ -48,7 +48,7 @@ try {
   await press(await button('Singer of Tales'));
   await app.waitFor('.notes textarea', 3000);
   await sleep(300);
-  check('in the library there is one note, for all projects', (await app.count('.notes textarea')) === 1 && (await app.text('.notes .overline')).toLowerCase() === 'your notes');
+  check('in the library there is one note, for all documents', (await app.count('.notes textarea')) === 1 && (await app.text('.notes .overline')).toLowerCase() === 'your notes');
   await app.keys('Formula and theme. The singer composes as he sings.');
   await app.press('Enter');
   await app.keys('Compare Parry on the epithet.');
@@ -84,13 +84,13 @@ try {
   check('and not among the fields', !(await app.exists('.pane [data-field="annotation"]')));
   await app.screenshot('notes-2-pane');
 
-  // ---- in a project: for the project ----
+  // ---- in a document: for the document ----
   await app.keys(['Control', '1']);
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -109,7 +109,7 @@ try {
   await app.waitFor('.notes textarea', 3000);
   await sleep(300);
   const scopes = await app.exec(`return Array.from(document.querySelectorAll('.notes textarea')).map((t) => t.dataset.scope + ':' + t.value.slice(0, 12))`);
-  check('in a project there is a note for the project, and the one for all', scopes.join('|') === 'project:|all:Formula and ', scopes.join('|'));
+  check('in a document there is a note for the document, and the one for all', scopes.join('|') === 'project:|all:Formula and ', scopes.join('|'));
   await app.click('.notes textarea[data-scope="project"]');
   await app.keys('For chapter 2: performance.');
   await app.screenshot('notes-3-picker');
@@ -133,12 +133,12 @@ try {
   const fromText = await app.exec(`return document.querySelector('.notes textarea[data-scope="project"]').value`);
   check('from a citation in the text the note is read', fromText === 'For chapter 2: performance.', fromText);
 
-  // Made a note for all projects.
-  await app.clickText('.notes button', 'Keep it for all projects');
+  // Made a note for all documents.
+  await app.clickText('.notes button', 'Keep it for all documents');
   await sleep(1200);
   const moved = await app.exec(`return Array.from(document.querySelectorAll('.notes textarea')).map((t) => t.dataset.scope + ':' + t.value)`);
   check(
-    'a note of the project can be made one for all projects',
+    'a note of the document can be made one for all documents',
     moved[0] === 'project:' && /^all:Formula[^]*Compare Parry on the epithet\.\nFor chapter 2: performance\.$/.test(moved[1]),
     JSON.stringify(moved),
   );
@@ -149,7 +149,7 @@ try {
   await until('it to be in the library', async () => /For chapter 2: performance/.test(library()));
   check('and is then kept with the reference', true);
 
-  // Another note, which stays with the project.
+  // Another note, which stays with the document.
   await app.press('Escape');
   await app.waitGone('.box');
   await app.keys(['Control', 'Shift', 'r']);
@@ -164,24 +164,24 @@ try {
   await app.press('Escape');
   await app.waitGone('.notes');
   await sleep(600);
-  check('what is written for the project is not in the library', !/Only for this book/.test(library()));
+  check('what is written for the document is not in the library', !/Only for this book/.test(library()));
   const loaded = await app.projectLoad((await app.exec(`return location.hash`)).split('/')[2].split('?')[0]);
   const inProject = loaded.updates.length + (loaded.state ? 1 : 0);
-  check('it is in the project', inProject > 0);
+  check('it is in the document', inProject > 0);
 
-  // In another project the note for all is there, and the other is not.
+  // In another document the note for all is there, and the other is not.
   await app.home();
   await sleep(400);
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Another book');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
   await sleep(300);
-  // The panel is the window's: it may be open still from the project before.
+  // The panel is the window's: it may be open still from the document before.
   if (!(await app.exists('.panel'))) await app.keys(['Control', 'Shift', 'r']);
   await app.waitFor('.panel', 5000);
   await app.clickText('.panel [role="radio"]', 'All');
@@ -192,7 +192,7 @@ try {
   await sleep(400);
   const elsewhere = await app.exec(`return Array.from(document.querySelectorAll('.notes textarea')).map((t) => t.dataset.scope + ':' + t.value)`);
   check(
-    'in another project the note for all projects is there, and that of the first is not',
+    'in another document the note for all documents is there, and that of the first is not',
     elsewhere[0] === 'project:' && /^all:Formula/.test(elsewhere[1]) && !/Only for this book/.test(elsewhere.join()),
     JSON.stringify(elsewhere).slice(0, 200),
   );

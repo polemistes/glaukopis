@@ -1,7 +1,7 @@
 // Pictures on the surface and in the frames of a page (the addenda of
 // 2026-12-08 to records 0173 and 0153): eight pictures of three shapes, wide,
 // tall and square, drawn in the page's canvas, dropped on the surface of a
-// project are eight cards, each as high as its picture at the card's width,
+// document are eight cards, each as high as its picture at the card's width,
 // with nothing round the picture but the name over it; a card made wider by
 // its edge is higher with it, and its picture fills it; two presses on the
 // edge give back the usual; dropped together they lie one under another by
@@ -119,7 +119,7 @@ try {
     writeFileSync(plate.path, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
   }
 
-  // ---- a project, its surface, the plates dropped on it ----
+  // ---- a document, its surface, the plates dropped on it ----
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Plates');

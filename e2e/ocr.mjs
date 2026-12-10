@@ -1,5 +1,5 @@
 // Text read from PDFs and pictures by Tesseract (ADR 0018): a scanned PDF
-// and a picture brought into a project as trees under the element in view
+// and a picture brought into a document as trees under the element in view
 // (ADR 0037), through the workbench of a reading (ADR 0061): the pages, the
 // panes of the page in view, a page tried and tried again, stretches made by
 // selecting, what each page takes, and what is made of it chosen after the
@@ -211,37 +211,37 @@ try {
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await invoke('import_apply', { plan: await invoke('import_bib_text', { text: bib }) });
 
-  // ---- a scanned PDF becomes a project, among the projects ----
+  // ---- a scanned PDF becomes a document, among the documents ----
   await app.waitForText('h2', 'Welcome to Glaukopis');
   const onProjects = await middleOf('[data-start] .welcome');
   await drop([scan], onProjects.x, onProjects.y);
   await app.waitFor('dialog [data-ocr="asking"]', 15000);
   check(
-    'a scan dropped among the projects is to be read, to be a project of its own',
-    /A project from a document/.test(
+    'a scan dropped among the documents is to be read, to be a document of its own',
+    /A document from a file/.test(
       await app.exec(`return document.querySelector('dialog').textContent`),
     ),
   );
   await readIt();
   await app.waitFor('dialog [data-fact="words"]', 60000);
   await sleep(200);
-  await app.clickText('dialog footer button:not(:disabled)', 'Make the project');
+  await app.clickText('dialog footer button:not(:disabled)', 'Make the document');
   await app.waitFor('.text-view .section', 20000);
   await sleep(500);
   check(
-    'the project is made, and the scan is the tree under it',
+    'the document is made, and the scan is the tree under it',
     JSON.stringify(await tabs()) === '["The Wrath of Achilles"]',
     JSON.stringify(await tabs()),
   );
   await app.home();
   await sleep(300);
 
-  // ---- a scanned PDF becomes a tree under the element in view, in a project ----
+  // ---- a scanned PDF becomes a tree under the element in view, in a document ----
   await app.beginProject();
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Homer');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -486,7 +486,7 @@ try {
   await app.waitFor('.text-view .section', 8000);
   await sleep(500);
   check(
-    'a tree is made under the project, named after the document',
+    'a tree is made under the document, named after the file',
     JSON.stringify(await tabs()) === '["The Wrath of Achilles"]',
     JSON.stringify(await tabs()),
   );
@@ -516,7 +516,7 @@ try {
   );
   await app.screenshot('ocr-3-map');
 
-  // ---- a picture becomes a tree under the project ----
+  // ---- a picture becomes a tree under the document ----
   await app.up();
   await inView('Homer');
   await sleep(300);
@@ -832,7 +832,7 @@ try {
        .map((p) => p.dataset.kind)`,
   );
   check(
-    'the style found has the kind it was named, one of the project\'s own',
+    'the style found has the kind it was named, one of the document\'s own',
     footKinds.length === 4 && new Set(footKinds).size === 1 && footKinds[0] !== 'text',
     JSON.stringify(footKinds),
   );
@@ -1119,15 +1119,15 @@ try {
   await app.click('.pane [data-pdf-map]');
   await app.waitFor('dialog [data-ocr="asking"]', 15000);
   check(
-    'the dialog asks which project the map goes into',
+    'the dialog asks which document the map goes into',
     await app.exists('dialog [data-ocr-into] select'),
   );
   const intoOptions = await app.exec(
     `return Array.from(document.querySelectorAll('dialog [data-ocr-into] option')).map((o) => o.textContent.trim())`,
   );
   check(
-    'a new project, or one of those there are',
-    intoOptions[0] === 'A new project, named after it' && intoOptions.includes('Homer'),
+    'a new document, or one of those there are',
+    intoOptions[0] === 'A new document, named after it' && intoOptions.includes('Homer'),
     JSON.stringify(intoOptions),
   );
   await app.waitFor('dialog [data-workbench]', 15000);
@@ -1158,27 +1158,27 @@ try {
   await app.click('[data-actions] [data-action="map"]');
   await app.waitFor('dialog [data-ocr-into] select', 5000);
   check(
-    'and asks which project, a new one first',
+    'and asks which document, a new one first',
     (await app.exec(`return document.querySelector('dialog [data-ocr-into] option')?.textContent.trim()`)) ===
-      'A new project, named after it',
+      'A new document, named after it',
   );
   await app.waitFor('dialog [data-workbench]', 15000);
   await app.screenshot('ocr-6-picture');
   const projectsBefore = (await invoke('project_list')).length;
   await app.click('dialog [data-ocr-read]');
   const made = await until(
-    'the project made of the image',
+    'the document made of the image',
     async () => (await invoke('project_list')).find((p) => p.name === 'one'),
     90000,
   );
   check(
-    'an image of the library has its text read into a new project, named after it',
+    'an image of the library has its text read into a new document, named after it',
     !!made && (await invoke('project_list')).length === projectsBefore + 1,
   );
   await app.waitGone('dialog[open]', 10000);
-  await until('the project opened at its text', async () => (await app.exec('return location.hash')).startsWith('#/project'), 10000);
+  await until('the document opened at its text', async () => (await app.exec('return location.hash')).startsWith('#/project'), 10000);
   await until('the words read in the image', async () => /Homer sings of the quarrel/.test(await app.exec('return document.body.innerText')), 15000);
-  check('and the project is opened at the words read', /Homer sings of the quarrel/.test(await app.exec('return document.body.innerText')));
+  check('and the document is opened at the words read', /Homer sings of the quarrel/.test(await app.exec('return document.body.innerText')));
   await app.screenshot('ocr-6b-picture-map');
 
   // ---- Tesseract in the settings ----

@@ -1,5 +1,5 @@
 // Look shows what the document has (record 0140, stage 1 of the plan of a
-// general writing program): a new project of plain words has the page, the
+// general writing program): a new document of plain words has the page, the
 // type, the paragraphs, the headings, its parts and its type, and no line
 // numbers, notes, figures or front page; a table put in brings Figures and
 // tables with the tables alone, and is not numbered in a plain document;

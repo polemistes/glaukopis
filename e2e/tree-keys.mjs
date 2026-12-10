@@ -5,7 +5,7 @@
 // cursor stands, and in an empty paragraph an element with an empty name; and
 // with a citation in the paragraph, which a name cannot hold, nothing is
 // made and a message says what the paragraph holds. The same keys on the map of all
-// projects and in the list at the left. And the keys that once did these
+// documents and in the list at the left. And the keys that once did these
 // things do nothing now.
 
 import { readFileSync } from 'node:fs';
@@ -133,7 +133,7 @@ try {
   const toasts = () =>
     app.exec(`return Array.from(document.querySelectorAll('.toaster .toast')).map((t) => t.textContent.trim())`);
 
-  await app.clickText('button', 'Begin a project');
+  await app.clickText('button', 'Begin a document');
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Tree');
   await app.clickText('dialog footer button', 'Create');
@@ -539,7 +539,7 @@ try {
   await app.keys(['Alt', 'Enter']);
   await nameInDialog('Second');
   check(
-    'and Alt+Enter a project in the folder selected, which opens',
+    'and Alt+Enter a document in the folder selected, which opens',
     await until(async () => (await app.exec(`return ${rowOf('project', 'Second')}?.dataset.rowParent`)) === `f:${shelf}` && (await app.exec('return document.title')).includes('Second'), 8000),
     await app.exec('return document.title'),
   );
@@ -557,7 +557,7 @@ try {
   await focusRow('project', 'Tree');
   await app.press('F2');
   await app.waitFor('dialog input', 3000);
-  check('F2 renames the project of the row', (await app.exec(`return document.querySelector('dialog input').value`)) === 'Tree');
+  check('F2 renames the document of the row', (await app.exec(`return document.querySelector('dialog input').value`)) === 'Tree');
   await app.press('Escape');
   await app.waitGone('dialog[open]', 3000);
   await sleep(200);
@@ -565,7 +565,7 @@ try {
   await focusRow('project', 'Tree');
   await app.keys(['Alt', 'Shift', 'ArrowDown']);
   check(
-    'Alt+Shift+Down opens the project of the row',
+    'Alt+Shift+Down opens the document of the row',
     await until(async () => (await app.exec('return document.title')).includes('Tree'), 8000),
     await app.exec('return document.title'),
   );

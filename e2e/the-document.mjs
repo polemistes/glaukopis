@@ -1,10 +1,11 @@
-// An element marked as the document (record 0081): Make this the document in
-// an element's menu, on the project's own element and on a part of a book;
-// with a mark, the element entered beneath it carries the number the
-// document gives it in the text view and the diagram, the typesetting pane
-// sets the marked document and names it in its head, the sign of the
-// typesetting stands on the marked element's box in the diagram, on its crumb
-// in the path and on its row in the list; an element outside the marked document carries no number;
+// An element marked as where the typesetting starts (record 0081): Typeset
+// from here in an element's menu, on the document's own element and on a part
+// of a book; with a mark, the element entered beneath it carries the number
+// that what is typeset gives it in the text view and the diagram, the
+// typesetting pane sets what is marked and names it in its head, the sign of
+// the typesetting stands on the marked element's box in the diagram, on its
+// crumb in the path and on its row in the list; an element outside what is
+// typeset carries no number;
 // chosen again on the marked element, the item is checked and takes the mark
 // off, and the chapter entered prints alone again; the mark comes back when
 // the application is opened again.
@@ -38,7 +39,7 @@ const pagesWith = (app, word, has) =>
     20000,
     `the pages ${has ? 'with' : 'without'} ${word}`,
   );
-/** The name the head of the typesetting pane gives the document, or null. */
+/** The name the head of the typesetting pane gives what is typeset, or null. */
 const namedInPane = (app) =>
   app.exec(`return document.querySelector('.side.typesetting [data-document-name]')?.textContent.trim() ?? null`);
 /** The names of the crumbs of the path that carry the sign. */
@@ -56,12 +57,12 @@ const signedNodes = (app) =>
   app.exec(
     `return Array.from(document.querySelectorAll('.pane .diagram .node')).filter((n) => n.querySelector('[data-document-sign]')).map((n) => n.querySelector('.caption .name')?.textContent.trim())`,
   );
-/** Goes up to the project, by its crumb, which the path always shows. */
+/** Goes up to the document, by its crumb, which the path always shows. */
 const toTop = async (app) => {
   const crumb = await app.exec(`return ${app.path}?.querySelector('[data-crumb="project"]') ?? null`);
   if (!crumb || (await app.exec(`return !!${app.path}?.querySelector('[data-crumb="project"][data-crumb-last]')`))) return;
   await app.click(crumb);
-  await app.waitUntil(`return !!${app.path}?.querySelector('[data-crumb="project"][data-crumb-last]')`, 5000, 'the project in view');
+  await app.waitUntil(`return !!${app.path}?.querySelector('[data-crumb="project"][data-crumb-last]')`, 5000, 'the document in view');
   await sleep(300);
 };
 /** Enters the elements named, one under another, from the element in view. */
@@ -122,34 +123,34 @@ try {
   await app.waitGone('.side .look', 5000);
   await sleep(200);
 
-  // --- No mark: the chapter entered is the document, printed alone ---
+  // --- No mark: the chapter entered is what is typeset, printed alone ---
   await enter(app, 'Part one', 'Alpha');
   await inText(app);
   check('without a mark, the title of the chapter entered carries no number', (await titleNumber(app)) === null);
   await pagesWith(app, 'Gamma', false).catch(() => {});
   const alone = await pagesText(app);
-  // The chapter's own title is the document's, which stands on a title page
-  // only where the tree places one (record 0118): its pages hold nothing of
+  // The chapter's own title is that of what is typeset, which stands on a title
+  // page only where the tree places one (record 0118): its pages hold nothing of
   // the rest of the book.
   check('and the pages are of the chapter alone', !alone.includes('Beta') && !alone.includes('Gamma'), alone.slice(0, 80));
   check('nothing carries the sign', !(await app.exists('[data-document-sign], [data-document-name]')));
 
-  // --- The project's own element marked: the book is the document wherever one is ---
+  // --- The document's own element marked: the book is what is typeset wherever one is ---
   await toTop(app);
   await inText(app);
-  await app.thisElement('Make this the document');
+  await app.thisElement('Typeset from here');
   await app.waitFor('[data-path] [data-document-sign]', 5000);
-  check('marked, the project’s crumb carries the sign', JSON.stringify(await signedCrumbs(app)) === '["A book in parts"]', JSON.stringify(await signedCrumbs(app)));
-  check('while the pane names nothing, the project being in view', (await namedInPane(app)) === null);
+  check('marked, the document’s crumb carries the sign', JSON.stringify(await signedCrumbs(app)) === '["A book in parts"]', JSON.stringify(await signedCrumbs(app)));
+  check('while the pane names nothing, the document being in view', (await namedInPane(app)) === null);
   await app.view('diagram');
   await app.waitFor('.pane .diagram .node.root [data-document-sign]', 5000);
-  check('and in the diagram the sign stands on the project’s box alone', JSON.stringify(await signedNodes(app)) === '["A book in parts"]', JSON.stringify(await signedNodes(app)));
+  check('and in the diagram the sign stands on the document’s box alone', JSON.stringify(await signedNodes(app)) === '["A book in parts"]', JSON.stringify(await signedNodes(app)));
   await app.screenshot('the-document-0-sign-in-diagram');
   await enter(app, 'Part one', 'Alpha');
   await inText(app);
   check('the chapter entered under the marked book has its number in the title', (await titleNumber(app)) === '1.1', String(await titleNumber(app)));
-  check('the project’s crumb still carries the sign', (await signedCrumbs(app)).includes('A book in parts'));
-  check('so does the project’s row in the list', (await signedRows(app)).includes('A book in parts'), JSON.stringify(await signedRows(app)));
+  check('the document’s crumb still carries the sign', (await signedCrumbs(app)).includes('A book in parts'));
+  check('so does the document’s row in the list', (await signedRows(app)).includes('A book in parts'), JSON.stringify(await signedRows(app)));
   check('the head of the typesetting pane names the book', (await namedInPane(app)) === 'A book in parts', String(await namedInPane(app)));
   await pagesWith(app, 'Gamma', true);
   check('and the pages are the book’s', (await pagesText(app)).includes('Gamma'));
@@ -170,11 +171,11 @@ try {
   check(
     'the item is checked in the menu of the marked element',
     await app.exec(
-      `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((i) => i.textContent.trim() === 'Make this the document');
+      `const item = Array.from(document.querySelectorAll('.menu [role="menuitem"]')).find((i) => i.textContent.trim() === 'Typeset from here');
        return !!item?.querySelector('.check svg');`,
     ),
   );
-  await app.clickText('.menu [role="menuitem"]', 'Make this the document');
+  await app.clickText('.menu [role="menuitem"]', 'Typeset from here');
   await app.waitGone('[data-path] [data-document-sign]', 5000);
   check('chosen again, the mark is off', !(await app.exists('[data-document-sign], [data-document-name]')));
   await enter(app, 'Part one', 'Alpha');
@@ -185,12 +186,12 @@ try {
   // --- A part marked from its heading in the text view ---
   await toTop(app);
   await inText(app);
-  await app.elementMenu('Part one', 'Make this the document');
+  await app.elementMenu('Part one', 'Typeset from here');
   await sleep(300);
   check('a part marked from its heading carries the sign on its row', (await signedRows(app)).includes('Part one'), JSON.stringify(await signedRows(app)));
   await app.view('diagram');
   await app.waitFor('.pane .diagram .node [data-document-sign]', 5000);
-  check('and on its box in the diagram, the project’s box carrying none', JSON.stringify(await signedNodes(app)) === '["Part one"]', JSON.stringify(await signedNodes(app)));
+  check('and on its box in the diagram, the document’s box carrying none', JSON.stringify(await signedNodes(app)) === '["Part one"]', JSON.stringify(await signedNodes(app)));
   await app.screenshot('the-document-3-sign-on-a-part');
   await enter(app, 'Part one', 'Alpha');
   await inText(app);

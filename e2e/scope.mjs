@@ -76,7 +76,7 @@ try {
   await sleep(300);
   const one = await idOf('Book one');
   const two = await idOf('Book two');
-  check('a project of two books', !!one && !!two, `${one} ${two}`);
+  check('a document of two books', !!one && !!two, `${one} ${two}`);
 
   // --- The text at Book one: Look offers it ---
   const bookOne = `.text-view .section[data-section="${one}"] .body`;
@@ -90,8 +90,8 @@ try {
   await sleep(500);
   let line = await scopeLine();
   check(
-    'with the text at Book one, Look says where its changes hold: the whole document, or only Book one',
-    line?.value === '' && JSON.stringify(line?.options) === JSON.stringify(['The whole document: Odyssey', 'Only Book one']),
+    'with the text at Book one, Look says where its changes hold: all that is typeset, or only Book one',
+    line?.value === '' && JSON.stringify(line?.options) === JSON.stringify(['All that is typeset: Odyssey', 'Only Book one']),
     JSON.stringify(line),
   );
   await chooseScope(one);
@@ -114,7 +114,7 @@ try {
   await chooseScope('');
   await sleep(500);
   check(
-    'and the whole document has none',
+    'and all that is typeset has none',
     (await app.exec(`return Number(document.querySelector('.side .look .state-line')?.dataset.changes ?? -1)`)) === 0,
   );
   await chooseScope(one);

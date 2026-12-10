@@ -9,7 +9,7 @@
 // (any snippets are joined, as elements are, since 2026-11-29); what
 // names begin with set in Settings › Snippets, and a new snippet named with
 // it; a text snippet given a web page as its source, dropped into a text of
-// a project as plain paragraphs with no reference made, and Put in as a
+// a document as plain paragraphs with no reference made, and Put in as a
 // quotation from the menu of its card in the document pane making the
 // quotation with its citation and the reference. Screenshots in
 // e2e/output/notebook-kinds-<n>-<what>.png.
@@ -281,7 +281,7 @@ try {
   const given = await until(() => from(app), (s) => s.some((w) => w.includes('owls.example')));
   check('a source added under From is the snippet’s', given.some((w) => w.includes(PAGE)), given.join(' | '));
 
-  // ---- into a text of a project ----
+  // ---- into a text of a document ----
   await app.keys(['Control', '1']);
   await app.beginProject();
   await app.waitFor('dialog input');

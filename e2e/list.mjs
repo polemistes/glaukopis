@@ -1,9 +1,9 @@
-// The list of projects at the left is the one tree (record 0063): it is
-// shown from the start; its head begins, joins and opens projects and has
-// the deleted ones; a folder folds and is not entered; a project is opened,
+// The list of documents at the left is the one tree (record 0063): it is
+// shown from the start; its head begins, joins and opens documents and has
+// the deleted ones; a folder folds and is not entered; a document is opened,
 // opened beside and marked; the keys of the tree move things and undo; up
-// from the top of a project comes to its row; the start screen shows the
-// projects last opened; an open project is renamed and deleted from the
+// from the top of a document comes to its row; the start screen shows the
+// documents last opened; an open document is renamed and deleted from the
 // list, its sides closing first (record 0080).
 
 import { App, sleep } from './harness.mjs';
@@ -31,7 +31,7 @@ const row = (kind, name) =>
   `Array.from(document.querySelectorAll('${LIST} .row.${kind}')).find((r) => r.querySelector('.name')?.textContent.trim() === ${JSON.stringify(name)})`;
 const rowEl = (app, kind, name) => app.exec(`return ${row(kind, name)} ?? null`);
 const hasRow = (app, kind, name) => app.exec(`return !!${row(kind, name)}`);
-/** The folder a project's row stands under, by the folder's name; null at the top. */
+/** The folder a document's row stands under, by the folder's name; null at the top. */
 const folderOfRow = (app, name) =>
   app.exec(
     `const r = ${row('project', name)}; const parent = r?.dataset.rowParent;
@@ -53,10 +53,10 @@ try {
   // ---- nothing yet ----
   check('the list is shown from the start', await app.exists('[data-projects-pane]'));
   check('the start screen welcomes, with the ways to begin', await app.exists('[data-start] .welcome h2'));
-  check('there is no map of the projects any more', !(await app.exists('[data-owl-map]')) && !(await app.exists('[data-owl]')));
+  check('there is no map of the documents any more', !(await app.exists('[data-owl-map]')) && !(await app.exists('[data-owl]')));
   await app.screenshot('list-1-welcome');
 
-  // Two folders and three projects, made by the commands, then read anew.
+  // Two folders and three documents, made by the commands, then read anew.
   const greek = await invoke(app, 'folder_create', { name: 'Greek', parent: null, id: null });
   await invoke(app, 'folder_create', { name: 'Roman', parent: null, id: null });
   await invoke(app, 'project_create', { name: 'Iliad', id: null, folder: greek.id });
@@ -66,8 +66,8 @@ try {
   await app.waitFor(`${LIST} .row.project`, 10000);
   await sleep(400);
 
-  check('the start screen offers a new project, and no project was opened yet', (await app.exists('[data-start-new]')) && !(await app.exists('[data-start-recent]')));
-  check('the list begins with the folders and the projects in none, with no owl row', (await app.exec(`return document.querySelector('${LIST} .row:not(.snippets)')?.classList.contains('folder')`)) === true);
+  check('the start screen offers a new document, and no document was opened yet', (await app.exists('[data-start-new]')) && !(await app.exists('[data-start-recent]')));
+  check('the list begins with the folders and the documents in none, with no owl row', (await app.exec(`return document.querySelector('${LIST} .row:not(.snippets)')?.classList.contains('folder')`)) === true);
   check('the folders are folded at the start', !(await hasRow(app, 'project', 'Iliad')) && (await hasRow(app, 'project', 'Notes')));
 
   // ---- a folder unfolded at the start, as its menu says ----
@@ -84,22 +84,22 @@ try {
   check('its menu says so', await app.exec(`return !![...document.querySelectorAll('.menu [role="menuitem"]')].find((b) => b.textContent.includes('Unfolded at start'))?.querySelector('.check svg')`));
   await app.press('Escape');
   await sleep(150);
-  check('a project stands under its folder', (await folderOfRow(app, 'Iliad')) === 'Greek' && (await folderOfRow(app, 'Notes')) === null);
+  check('a document stands under its folder', (await folderOfRow(app, 'Iliad')) === 'Greek' && (await folderOfRow(app, 'Notes')) === null);
 
   // ---- the head ----
   await app.click('[data-projects-new]');
   await app.waitFor('.menu');
   const plus = await menuLabels(app);
   check(
-    'the plus of the head makes, joins and opens projects',
-    ['New project…', 'New folder', 'Join a shared project…', 'A project from a document…', 'Import a project file…', 'Import an Org file…'].every((l) => plus.includes(l)),
+    'the plus of the head makes, joins and opens documents',
+    ['New document…', 'New folder', 'Join a shared document…', 'A document from a file…', 'Import a document file…', 'Import an Org file…'].every((l) => plus.includes(l)),
     JSON.stringify(plus),
   );
   await app.press('Escape');
   await app.click('[data-projects-more]');
   await app.waitFor('.menu');
   const more = await menuLabels(app);
-  check('the ⋯ of the head has the deleted projects and the project of all the projects', more.some((l) => /deleted projects/i.test(l)) && more.includes('A project of all the projects…'), JSON.stringify(more));
+  check('the ⋯ of the head has the deleted documents and the document of all the documents', more.some((l) => /deleted projects/i.test(l)) && more.includes('A document of all the documents…'), JSON.stringify(more));
   await app.press('Escape');
   await sleep(150);
 
@@ -107,7 +107,7 @@ try {
   await app.rightClick(await rowEl(app, 'folder', 'Greek'));
   await app.waitFor('.menu');
   const folderMenu = await menuLabels(app);
-  check('a folder is folded, made in, renamed, moved and deleted, and not entered', folderMenu[0] === 'Fold' && !folderMenu.includes('Enter') && folderMenu.includes('New project here'), JSON.stringify(folderMenu));
+  check('a folder is folded, made in, renamed, moved and deleted, and not entered', folderMenu[0] === 'Fold' && !folderMenu.includes('Enter') && folderMenu.includes('New document here'), JSON.stringify(folderMenu));
   await app.press('Escape');
   await sleep(150);
   await app.click(await rowEl(app, 'folder', 'Greek'));
@@ -119,11 +119,11 @@ try {
   if (!(await hasRow(app, 'project', 'Iliad'))) await app.click(await rowEl(app, 'folder', 'Greek'));
   await until(() => hasRow(app, 'project', 'Iliad'));
 
-  // ---- a project's menu, while none is open ----
+  // ---- a document's menu, while none is open ----
   await app.rightClick(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.menu');
   const closedMenu = await menuLabels(app);
-  check('a project is opened from its menu, and nothing is closed while nothing is shown', closedMenu[0] === 'Open' && !closedMenu.includes('Close') && !closedMenu.includes('Open beside'), JSON.stringify(closedMenu));
+  check('a document is opened from its menu, and nothing is closed while nothing is shown', closedMenu[0] === 'Open' && !closedMenu.includes('Close') && !closedMenu.includes('Open beside'), JSON.stringify(closedMenu));
   await app.press('Escape');
   await sleep(150);
 
@@ -131,10 +131,10 @@ try {
   await app.click(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.project', 10000);
   await sleep(500);
-  check('a click opens a project, and the list marks it', (await app.exec(`return ${row('project', 'Notes')}?.hasAttribute('data-current')`)) === true);
+  check('a click opens a document, and the list marks it', (await app.exec(`return ${row('project', 'Notes')}?.hasAttribute('data-current')`)) === true);
   await app.screenshot('list-2-open');
 
-  // A project that is shown is not moved from the list: Odyssey, which is not, is.
+  // A document that is shown is not moved from the list: Odyssey, which is not, is.
   // From Iliad, which takes the focus, the arrow down comes to Odyssey.
   await app.exec(`${row('project', 'Iliad')}.focus()`);
   await sleep(100);
@@ -144,7 +144,7 @@ try {
   check('the arrows go from row to row', (await selectedRow(app)) === `p:${odyssey}`, String(await selectedRow(app)));
   await app.keys(['Alt', 'ArrowLeft']);
   await until(async () => (await folderOfRow(app, 'Odyssey')) === null);
-  check('Alt+Left takes a project out of its folder', (await folderOfRow(app, 'Odyssey')) === null, String(await folderOfRow(app, 'Odyssey')));
+  check('Alt+Left takes a document out of its folder', (await folderOfRow(app, 'Odyssey')) === null, String(await folderOfRow(app, 'Odyssey')));
   await app.exec(`${row('project', 'Odyssey')}.focus()`);
   await app.keys(['Control', 'z']);
   await until(async () => (await folderOfRow(app, 'Odyssey')) === 'Greek');
@@ -157,13 +157,13 @@ try {
   // ---- dragging into a folder ----
   await app.drag(await rowEl(app, 'project', 'Odyssey'), await rowEl(app, 'folder', 'Roman'));
   await until(async () => (await folderOfRow(app, 'Odyssey')) === 'Roman');
-  check('a project dragged onto a folder goes into it', (await folderOfRow(app, 'Odyssey')) === 'Roman', String(await folderOfRow(app, 'Odyssey')));
+  check('a document dragged onto a folder goes into it', (await folderOfRow(app, 'Odyssey')) === 'Roman', String(await folderOfRow(app, 'Odyssey')));
 
-  // ---- the menu of a project shown, and of another ----
+  // ---- the menu of a document shown, and of another ----
   await app.rightClick(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.menu');
   const shownMenu = await menuLabels(app);
-  check('the project that is shown is not opened again: it is open now', /^Open\s*It is open now$/.test(shownMenu[0] ?? ''), JSON.stringify(shownMenu));
+  check('the document that is shown is not opened again: it is open now', /^Open\s*It is open now$/.test(shownMenu[0] ?? ''), JSON.stringify(shownMenu));
   await app.press('Escape');
   await sleep(150);
   await app.rightClick(await rowEl(app, 'project', 'Iliad'));
@@ -174,27 +174,27 @@ try {
   await until(() => app.exec(`return document.querySelectorAll('.pane').length === 2`), 10000);
   await sleep(800);
   check(
-    'opened beside, both projects are marked in the list, the one with the focus most',
+    'opened beside, both documents are marked in the list, the one with the focus most',
     (await app.exec(`return ${row('project', 'Iliad')}?.hasAttribute('data-current')`)) === true &&
       (await app.exec(`return ${row('project', 'Notes')}?.classList.contains('shown')`)) === true,
   );
   await app.screenshot('list-3-beside');
 
   // ---- opening into the active side, and closing either ----
-  // The projects of the sides, in their order.
+  // The documents of the sides, in their order.
   const sideProjects = () =>
     app.exec(`return Array.from(document.querySelectorAll('.top .cell [data-path]')).map((p) => p.querySelector('[data-crumb="project"] .name')?.textContent.trim() ?? '')`);
   // Iliad has the focus, in the second side: Odyssey, opened from the list, takes its place; Notes stays.
   await app.click(await rowEl(app, 'project', 'Odyssey'));
   await until(async () => (await sideProjects()).includes('Odyssey'), 10000);
   await sleep(500);
-  check('a project opened from the list goes into the active side, and the other stays as it was', JSON.stringify(await sideProjects()) === JSON.stringify(['Notes', 'Odyssey']), JSON.stringify(await sideProjects()));
-  // Close on the project of the side without the focus closes that side.
+  check('a document opened from the list goes into the active side, and the other stays as it was', JSON.stringify(await sideProjects()) === JSON.stringify(['Notes', 'Odyssey']), JSON.stringify(await sideProjects()));
+  // Close on the document of the side without the focus closes that side.
   await app.rightClick(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.menu');
   await app.clickText('.menu [role="menuitem"]', 'Close');
   await until(async () => (await app.count('.pane')) === 1, 5000);
-  check('Close in the list closes the side of either project', JSON.stringify(await sideProjects()) === JSON.stringify(['Odyssey']), JSON.stringify(await sideProjects()));
+  check('Close in the list closes the side of either document', JSON.stringify(await sideProjects()) === JSON.stringify(['Odyssey']), JSON.stringify(await sideProjects()));
   // Notes again beside, for what follows.
   await app.rightClick(await rowEl(app, 'project', 'Notes'));
   await app.waitFor('.menu');
@@ -202,7 +202,7 @@ try {
   await until(async () => (await app.count('.pane')) === 2, 10000);
   await sleep(500);
 
-  // ---- up from the top of a project ----
+  // ---- up from the top of a document ----
   // The first side, Odyssey, at its top: Alt+Shift+Up comes to its row in the list.
   await app.click('.pane:first-of-type .pane-body');
   await sleep(300);
@@ -210,7 +210,7 @@ try {
   await app.keys(['Alt', 'Shift', 'ArrowUp']);
   const first = await projectId(app, 'Odyssey');
   await until(async () => (await selectedRow(app)) === `p:${first}`);
-  check('up from the top of a project comes to its row in the list', (await selectedRow(app)) === `p:${first}`, String(await selectedRow(app)));
+  check('up from the top of a document comes to its row in the list', (await selectedRow(app)) === `p:${first}`, String(await selectedRow(app)));
   check('and the row has the focus', (await app.exec(`return document.activeElement?.dataset?.row ?? null`)) === `p:${first}`);
 
   // The list hidden, up from the top shows it again.
@@ -223,26 +223,26 @@ try {
   await app.waitFor('[data-projects-pane]', 3000);
   check('up from the top shows the list where it was hidden', await app.exists('[data-projects-pane]'));
 
-  // ---- the start screen, after projects were opened ----
+  // ---- the start screen, after documents were opened ----
   await app.home();
   await sleep(400);
   const recent = await app.exec(`return Array.from(document.querySelectorAll('[data-start-recent] [data-start-project] .name')).map((n) => n.textContent.trim())`);
-  check('the start screen shows the projects last opened, newest first', JSON.stringify(recent) === JSON.stringify(['Notes', 'Odyssey', 'Iliad']), JSON.stringify(recent));
-  check('with no project marked in the list', !(await app.exists(`${LIST} [data-current]`)));
+  check('the start screen shows the documents last opened, newest first', JSON.stringify(recent) === JSON.stringify(['Notes', 'Odyssey', 'Iliad']), JSON.stringify(recent));
+  check('with no document marked in the list', !(await app.exists(`${LIST} [data-current]`)));
   await app.screenshot('list-4-start');
   await app.click('[data-start-project]');
   await app.waitFor('.project', 10000);
   check('a click on one opens it', (await app.exec('return location.hash')).includes('/project/'));
 
-  // ---- the house goes back to the project shown last ----
+  // ---- the house goes back to the document shown last ----
   await app.click('[data-place="library"]');
   await app.waitFor('.library, [data-library]', 8000).catch(() => {});
   await sleep(300);
   await app.click('[data-place="projects"]');
   await app.waitFor('.project', 8000);
-  check('the house goes back to the project shown last', (await app.exec('return location.hash')).includes('/project/'));
+  check('the house goes back to the document shown last', (await app.exec('return location.hash')).includes('/project/'));
 
-  // ---- an open project is renamed and deleted from the list (record 0080) ----
+  // ---- an open document is renamed and deleted from the list (record 0080) ----
   // Notes is open, from the start screen. The field of the dialog holds the old name: it is emptied first.
   const nameIn = async (name) => {
     await app.waitFor('dialog input');
@@ -258,17 +258,17 @@ try {
   // The labels carry their ellipsis and hint: "Rename…", "Open  It is open now".
   const openState = await menuState();
   const stateOf = (word) => openState.find(([l]) => l.startsWith(word))?.[1];
-  check('the menu of the open project renames and deletes it, and does not open it again', stateOf('Open') === true && stateOf('Rename') === false && stateOf('Delete') === false, JSON.stringify(openState));
+  check('the menu of the open document renames and deletes it, and does not open it again', stateOf('Open') === true && stateOf('Rename') === false && stateOf('Delete') === false, JSON.stringify(openState));
   await app.clickText('.menu [role="menuitem"]', 'Rename');
   await nameIn('Notebook');
   await until(() => hasRow(app, 'project', 'Notebook'));
-  check('the open project is renamed in the list', await hasRow(app, 'project', 'Notebook'));
+  check('the open document is renamed in the list', await hasRow(app, 'project', 'Notebook'));
   await until(async () => (await sideProjects())[0] === 'Notebook');
   check('and in its own element, as the path shows', (await sideProjects())[0] === 'Notebook', JSON.stringify(await sideProjects()));
   check('and the window is named after it', (await app.exec('return document.title')) === 'Glaukopis – Notebook', await app.exec('return document.title'));
   await app.screenshot('list-5-renamed-open');
 
-  // A project that is not open is renamed in its element too: the name holds when it is opened.
+  // A document that is not open is renamed in its element too: the name holds when it is opened.
   await app.rightClick(await rowEl(app, 'project', 'Iliad'));
   await app.waitFor('.menu');
   await app.clickText('.menu [role="menuitem"]', 'Rename');
@@ -279,17 +279,17 @@ try {
   await app.click(await rowEl(app, 'project', 'The Iliad'));
   await until(async () => (await sideProjects())[0] === 'The Iliad', 10000);
   await sleep(500);
-  check('a project renamed while closed opens under its new name', (await sideProjects())[0] === 'The Iliad', JSON.stringify(await sideProjects()));
+  check('a document renamed while closed opens under its new name', (await sideProjects())[0] === 'The Iliad', JSON.stringify(await sideProjects()));
 
-  // Deleting the open project closes its side first; with no side left, the window shows the start screen.
+  // Deleting the open document closes its side first; with no side left, the window shows the start screen.
   await app.rightClick(await rowEl(app, 'project', 'The Iliad'));
   await app.waitFor('.menu');
   await app.clickText('.menu [role="menuitem"]', 'Delete');
   await app.waitForText('dialog h2', 'Delete');
   await sleep(250);
-  await app.clickText('dialog footer button', 'Delete project');
+  await app.clickText('dialog footer button', 'Delete document');
   await until(async () => !(await hasRow(app, 'project', 'The Iliad')), 10000);
-  check('the open project is deleted from the list', !(await hasRow(app, 'project', 'The Iliad')));
+  check('the open document is deleted from the list', !(await hasRow(app, 'project', 'The Iliad')));
   await until(() => app.exists('[data-start]'), 5000);
   check('its side closed first, and the window shows the start screen', (await app.exists('[data-start]')) && (await app.count('.pane')) === 0);
   const trash = await invoke(app, 'project_trash');

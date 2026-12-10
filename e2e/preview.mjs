@@ -40,7 +40,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath and the hero');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -621,13 +621,13 @@ try {
   await zoomTo('Fit the width');
   check('Fit the width in the menu fits them again', (await zoomSaid()) === 'Fit the width', await zoomSaid());
 
-  // --- No copies are written beside the project ---
+  // --- No copies are written beside the document ---
   await app.home();
   await sleep(1500);
   const projects = join(app.dataDir, 'projects');
   const id = readdirSync(projects).find((n) => !n.startsWith('.'));
   check(
-    'the project is kept, and no copies of it beside it',
+    'the document is kept, and no copies of it beside it',
     existsSync(join(projects, id, 'state.bin')) && !existsSync(join(projects, id, 'maps')),
   );
 

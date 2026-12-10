@@ -1,4 +1,4 @@
-// Lists to tick, the kind of paragraph To do: in a text of a project, `[ ] `
+// Lists to tick, the kind of paragraph To do: in a text of a document, `[ ] `
 // typed at the start of a paragraph makes a point to tick; a press on its
 // box ticks it; Ctrl+Enter unticks it; Enter gives a new point, not
 // ticked; the points copied and pasted are points again, ticked as they
@@ -6,7 +6,7 @@
 // typeset pages set each with a box that is drawn, in the place of the
 // list's dot (the screenshot shows the boxes; the script reads that no dot
 // and no sign of a font stands before the words); they are there, ticked as
-// they were, after the project is closed and opened again, in the text as
+// they were, after the document is closed and opened again, in the text as
 // it is shown before it is written in; in a snippet the same,
 // the note there after the application is closed and opened again on the
 // same data folder. Screenshots at each stage in
@@ -196,7 +196,7 @@ try {
   await app.waitFor(`${SHOWN} p[data-kind="todo"]`, 10000);
   got = await pointsUntil(app, SHOWN, ['[X] Buy bread', '[ ] Read the proofs', '[X] Buy bread', '[ ] Read the proofs']);
   check(
-    'after the project is closed and opened, the points are there, ticked as they were',
+    'after the document is closed and opened, the points are there, ticked as they were',
     got.join('|') === '[X] Buy bread|[ ] Read the proofs|[X] Buy bread|[ ] Read the proofs',
     got.join(' | '),
   );

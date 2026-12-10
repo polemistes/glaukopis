@@ -10,8 +10,8 @@
 //                                        made by Zotero, which are found and not made
 //
 // With GLAUKOPIS_E2E_BINARY another build of the application is measured,
-// so that two can be compared on the same project. With GLAUKOPIS_E2E_HISTORY
-// the full history of the project is kept while it is measured (ADR 0021),
+// so that two can be compared on the same document. With GLAUKOPIS_E2E_HISTORY
+// the full history of the document is kept while it is measured (ADR 0021),
 // and how long the history takes to be read is measured as well, with the
 // panel of changes open beside the text (ADR 0022).
 // With GLAUKOPIS_E2E_OUTLINE the outline stands beside the text.
@@ -130,7 +130,7 @@ async function make() {
     await app.waitFor('dialog input');
     await app.type('dialog input', 'Large');
     await app.clickText('dialog footer button', 'Create');
-    // A new project opens as text: the diagram is turned to.
+    // A new document opens as text: the diagram is turned to.
     await app.waitFor('.text-view .section', 8000);
     await app.view('diagram');
     await app.waitFor('.diagram .node.root', 8000);
@@ -396,10 +396,10 @@ async function measure() {
          return { reading, comparing, sessions: sessions.length, passages, room: await h.room() };`,
       );
       console.log(
-        `      the history (${Math.round(read.room / 1024)} kB, ${read.sessions} sessions) is read in ${read.reading} ms; the whole project compared with where it began in ${read.comparing} ms, ${read.passages} passages changed`,
+        `      the history (${Math.round(read.room / 1024)} kB, ${read.sessions} sessions) is read in ${read.reading} ms; the whole document compared with where it began in ${read.comparing} ms, ${read.passages} passages changed`,
       );
       check(
-        'the history of a large project is read in seconds',
+        'the history of a large document is read in seconds',
         read.reading < 10000 && read.comparing < 10000,
         `${read.reading} ms, ${read.comparing} ms`,
       );

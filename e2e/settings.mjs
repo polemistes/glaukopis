@@ -318,7 +318,7 @@ try {
       !(await app.exists('.settings')),
     await app.exec(`return location.hash`),
   );
-  // The old place still works: it opens the window over the projects.
+  // The old place still works: it opens the window over the documents.
   await app.go('#/settings');
   await app.waitForText('dialog[open] header h2', 'Settings');
   check(

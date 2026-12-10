@@ -4,7 +4,7 @@
 // its pane open, and what each process holds is printed at each state, as
 // a table of PSS, RSS and anonymous memory in megabytes.
 // It measures, and fails only where memory is kept that should not be:
-// where the Rust process, twenty seconds after the typeset project was
+// where the Rust process, twenty seconds after the typeset document was
 // closed, holds more than 80 MB over what it held at the start screen (the
 // allocator keeps some of what was freed; a document kept is hundreds), or
 // a child of the typesetting is still alive then. The page's memory is
@@ -15,7 +15,7 @@
 // With GLAUKOPIS_E2E_BINARY another build of the application is measured,
 // so that two can be compared. The book is made the same way every run,
 // from a seeded generator, so that the numbers compare. Where the ⋯ menu
-// of the list of projects has New window, a second window is measured at
+// of the list of documents has New window, a second window is measured at
 // the start screen as well; where it has not, that state is passed over.
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-/** The most the Rust process may hold, twenty seconds after the typeset project was closed, over what it held at the start screen, in megabytes. */
+/** The most the Rust process may hold, twenty seconds after the typeset document was closed, over what it held at the start screen, in megabytes. */
 const KEPT_MOST = 80;
 
 /** The task of the child that sets the typesetting pane's document. */
@@ -172,7 +172,7 @@ try {
     `const list = await window.__TAURI_INTERNALS__.invoke('project_list');
      return list.find((p) => p.name.includes('memory'))?.name ?? list[0]?.name ?? null;`,
   );
-  check('the book is a project', !!name, name ?? '');
+  check('the book is a document', !!name, name ?? '');
   await settled(app, 'The book open in the text view', 10);
 
   // --- Typeset: the time to the first page, from the press of the button ---
@@ -196,21 +196,21 @@ try {
   const children = typesetting.rows.filter((p) => p.role === 'Typesetting');
   console.log(`      children of the typesetting while the pane is open: ${children.length}`);
 
-  // --- The pane closed, and the project closed ---
+  // --- The pane closed, and the document closed ---
   const stillOpen = await app.typeset();
   check('the typesetting pane closes', !stillOpen);
   await app.home();
-  const closed = await settled(app, 'Pane and project closed, twenty seconds later', 20);
+  const closed = await settled(app, 'Pane and document closed, twenty seconds later', 20);
   const rustStart = start.byRole.Rust ?? 0;
   const rustClosed = closed.byRole.Rust ?? 0;
   check(
-    `the Rust process holds no more than ${KEPT_MOST} MB over the start screen once the typeset project is closed`,
+    `the Rust process holds no more than ${KEPT_MOST} MB over the start screen once the typeset document is closed`,
     mb(rustClosed - rustStart) <= KEPT_MOST,
     `${mb(rustStart)} MB at the start, ${mb(rustClosed)} MB now, ${mb(rustClosed - rustStart)} MB over`,
   );
   const left = closed.rows.filter((p) => p.role === 'Typesetting');
   check(
-    'no child of the typesetting is alive once the project is closed',
+    'no child of the typesetting is alive once the document is closed',
     left.length === 0,
     left.map((p) => `${p.pid}, ${mb(p.pss)} MB`).join('; '),
   );
@@ -226,7 +226,7 @@ try {
   const again = await settled(app, 'The book opened again, typeset, and closed with its pane open', 10);
   const leftAgain = again.rows.filter((p) => p.role === 'Typesetting');
   check(
-    'no child of the typesetting is alive once the project is closed with its pane open',
+    'no child of the typesetting is alive once the document is closed with its pane open',
     leftAgain.length === 0,
     leftAgain.map((p) => `${p.pid}, ${mb(p.pss)} MB`).join('; '),
   );

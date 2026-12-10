@@ -7,7 +7,7 @@
 // on the row takes it away. The foot of the kind menu opens Look at the
 // kind the cursor is in; a change there is saved as a document type of the
 // writer's own, which the document then has with no changes. A change
-// made on the project is said in an element under it as made there. The
+// made on the document is said in an element under it as made there. The
 // document settings send to Look, and the palette changes the font. A level
 // of heading is given a font and a colour of its own in the one form
 // (record 0150), and the preview sets it so.
@@ -178,11 +178,11 @@ try {
   check('the search finds the font by its words', found.length > 1 && found.every((w) => w === 'Font'), found.join(' | '));
   await app.lookChoose('Font', 'Gentium Plus');
   await sleep(800);
-  check('the font changed says it is changed in this document', /^Changed in this document · Reset$/.test((await fromOf('Font')) ?? ''), await fromOf('Font'));
+  check('the font changed says it is changed here', /^Changed here · Reset$/.test((await fromOf('Font')) ?? ''), await fromOf('Font'));
   top = await app.lookTop();
   check(
     'and the line at the top counts the change, with Reset',
-    top.line === '1 change in this document' && top.changes === 1 && (await app.exists('.side .look .whole [data-reset]')),
+    top.line === '1 change here' && top.changes === 1 && (await app.exists('.side .look .whole [data-reset]')),
     top.line,
   );
   check('the preview is made in that font', await typstHas(/Gentium Plus/));
@@ -231,7 +231,7 @@ try {
   await sleep(800);
   check(
     'a change of a kind is said in its look',
-    await app.exec(`return document.querySelector('.side .look details[data-kind="quote"]').hasAttribute('data-changed') && /Changed in this document/.test(document.querySelector('.side .look details[data-kind="quote"] .from')?.textContent ?? '')`),
+    await app.exec(`return document.querySelector('.side .look details[data-kind="quote"]').hasAttribute('data-changed') && /Changed here/.test(document.querySelector('.side .look details[data-kind="quote"] .from')?.textContent ?? '')`),
   );
   top = await app.lookTop();
   check('and counted in the line at the top', top.changes === 1, top.line);
@@ -396,18 +396,18 @@ try {
   check('as the text again, the preview sets the heading in the text’s font and colour', await typstHas(headingRule, false));
   await app.lookWrite('Numbered', false);
 
-  // --- A change made on the project is said in an element under it ---
+  // --- A change made on the document is said in an element under it ---
   await app.lookSection('Type');
   await app.lookWrite('Size', '13');
   await sleep(800);
-  check('a change on the project is said as made in this document', /^Changed in this document/.test((await fromOf('Size')) ?? ''), await fromOf('Size'));
+  check('a change on the document is said as made here', /^Changed here/.test((await fromOf('Size')) ?? ''), await fromOf('Size'));
   await app.click(book);
   await sleep(300);
   await app.keys(['Alt', 'Shift', 'ArrowDown']);
   await sleep(1200);
   await app.openLook('Type');
   check(
-    'and in an element under it, as made in the project',
+    'and in an element under it, as made in the document',
     (await fromOf('Size')) === 'Changed in “Odyssey” · Reset',
     await fromOf('Size'),
   );
@@ -738,7 +738,7 @@ try {
     JSON.stringify({ before: beforeLengths.view.note, after: viewAfter.note, viewCm }),
   );
   const said = await fromOf('Annotations from the text');
-  check('and the row says it is changed in this document', said?.startsWith('Changed in this document') ?? false, String(said));
+  check('and the row says it is changed here', said?.startsWith('Changed here') ?? false, String(said));
   await app.lookWrite('Numbers from the text', '1.25');
   await typstHas(/#gk-beside\("right", 1\.25cm, gk-number\("1"\)\);/);
   await sleep(2500);

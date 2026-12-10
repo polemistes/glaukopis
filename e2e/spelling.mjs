@@ -1,6 +1,6 @@
 // Spelling: misspelt words are underlined as they are written, in English and
 // in Norwegian, and not those that are right; the menu of a word puts in what
-// it may be, adds it to one's words, or ignores it in the project; F7 finds
+// it may be, adds it to one's words, or ignores it in the document; F7 finds
 // the next; a note is checked; and the underline is there in text that is
 // drawn without an editor. The button of spelling in the bar opens its menu
 // (record 0170): Check spelling turns it off and on, and Case sensitive
@@ -96,7 +96,7 @@ async function newProject(name) {
   await app.beginProject();
   await app.type('dialog input', name);
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -169,7 +169,7 @@ try {
   check('the menu of a word says what it may be', items[0] === 'received', items.join(' | '));
   check(
     'and offers to add it, and to ignore it',
-    items.includes('Add to my words') && items.includes('Ignore in this project'),
+    items.includes('Add to my words') && items.includes('Ignore in this document'),
   );
   await app.screenshot('spelling-3-menu');
   await app.clickText('.menu [role="menuitem"]', 'received');
@@ -190,12 +190,12 @@ try {
   );
   check('a word added to one’s words is right, and is kept', true);
 
-  // Ignored in the project.
+  // Ignored in the document.
   await rightClickWord('colour');
   await app.waitFor('.menu [role="menuitem"]', 4000);
-  await app.clickText('.menu [role="menuitem"]', 'Ignore in this project');
+  await app.clickText('.menu [role="menuitem"]', 'Ignore in this document');
   await until('the word to be ignored', async () => !(await underlined()).includes('colour'));
-  check('a word ignored in the project is not underlined', true);
+  check('a word ignored in the document is not underlined', true);
 
   // F7 goes to the next misspelt word, and opens its menu.
   await app.click('.text-view .section .body');

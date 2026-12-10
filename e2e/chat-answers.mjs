@@ -208,7 +208,7 @@ try {
   await owner.installErrorHook();
   await guest.installErrorHook();
 
-  // ---- the owner makes a project and shares it; the guest joins ----
+  // ---- the owner makes a document and shares it; the guest joins ----
   await owner.beginProject();
   await owner.waitFor('dialog input');
   await owner.type('dialog input', NAME);
@@ -219,14 +219,14 @@ try {
   await sleep(300);
 
   await owner.shareWindow();
-  await owner.waitForText('dialog h2', 'Share this project');
+  await owner.waitForText('dialog h2', 'Share this document');
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await owner.click('dialog input[placeholder="As the others know you"]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   await owner.keys('Robert');
   await owner.type('dialog input[type="password"]', 'sesame');
   await owner.clickText('dialog footer button', 'Share');
-  await owner.waitForText('dialog h2', 'Shared project', 8000);
+  await owner.waitForText('dialog h2', 'Shared document', 8000);
   await owner.waitForText('dialog .state', 'Connected', 8000);
   await owner.clickText('dialog button', 'Make an invitation code');
   await owner.waitFor('dialog .code', 5000);
@@ -235,8 +235,8 @@ try {
   await owner.waitGone('dialog[open]');
 
   await guest.waitForText('h2', 'Welcome to Glaukopis');
-  await guest.clickText('button', 'Join a shared project');
-  await guest.waitForText('dialog h2', 'Join a shared project');
+  await guest.clickText('button', 'Join a shared document');
+  await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', code);
   await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');

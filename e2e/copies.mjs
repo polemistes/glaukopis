@@ -1,4 +1,4 @@
-// Copies between trees of a project: a copy says when its original has changed since it
+// Copies between trees of a document: a copy says when its original has changed since it
 // was made, and the two can be compared, and the copy take what the
 // original is now.
 
@@ -23,7 +23,7 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Wrath');
   await app.clickText('dialog footer button', 'Create');
-  // A new project opens as text: the diagram is turned to.
+  // A new document opens as text: the diagram is turned to.
   await app.waitFor('.text-view .section', 8000);
   await app.view('diagram');
   await app.waitFor('.diagram .node.root', 8000);
@@ -42,7 +42,7 @@ try {
   await app.click('.diagram .node.root');
   await add('under', 'The word menis');
 
-  // A second tree under the project, beside the first; the view stays at the project.
+  // A second tree under the document, beside the first; the view stays at the document.
   await app.newElementUnder();
   await app.keys('Article');
   await app.press('Enter');

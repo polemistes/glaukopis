@@ -1,16 +1,16 @@
-// A huge project that is shared, joined by another: how long the window of
-// the one who joins stands still while the project arrives and is drawn, and
-// when the application is started again at that project. It measures, and
+// A huge document that is shared, joined by another: how long the window of
+// the one who joins stands still while the document arrives and is drawn, and
+// when the application is started again at that document. It measures, and
 // fails where the window stands still for long: it stood still for minutes
 // when the diagram was laid out anew for each of its elements.
 //
 // And the way out: a start that never arrives at the place that was kept,
-// as when the window is ended from outside while a project is on its way,
+// as when the window is ended from outside while a document is on its way,
 // is followed by a start at the start screen.
 //
 //     node e2e/huge-shared.mjs            makes, shares, joins, starts again
 //
-// GLAUKOPIS_E2E_PARTS says how many elements the project has, 1500 where
+// GLAUKOPIS_E2E_PARTS says how many elements the document has, 1500 where
 // nothing is said, and GLAUKOPIS_E2E_PARAGRAPHS how many paragraphs each has,
 // of some 95 words, 2 where nothing is said. GLAUKOPIS_E2E_STILL says how
 // long the window may stand still, in milliseconds: 4000 where nothing is
@@ -113,7 +113,7 @@ try {
   owner = await App.launch({ width: 1280, height: 820 });
   await owner.installErrorHook();
 
-  // ---- the owner makes the project, of the book ----
+  // ---- the owner makes the document, of the book ----
   await owner.beginProject();
   await owner.waitFor('dialog input');
   await owner.type('dialog input', 'Huge');
@@ -155,14 +155,14 @@ try {
   // ---- and shares it ----
   began = Date.now();
   await owner.shareWindow();
-  await owner.waitForText('dialog h2', 'Share this project', 20000);
+  await owner.waitForText('dialog h2', 'Share this document', 20000);
   await owner.type('dialog input[placeholder="glaukopis.example.org"]', address);
   await owner.click('dialog input[placeholder="As the others know you"]');
   await owner.waitFor('dialog input[type="password"]', 5000);
   await owner.keys('Robert');
   await owner.type('dialog input[type="password"]', 'sesame');
   await owner.clickText('dialog footer button', 'Share');
-  await owner.waitForText('dialog h2', 'Shared project', 120000);
+  await owner.waitForText('dialog h2', 'Shared document', 120000);
   await owner.waitForText('dialog .state', 'Connected', 120000);
   console.log(`      shared in ${Date.now() - began} ms`);
   await owner.clickText('dialog button', 'Make an invitation code');
@@ -177,8 +177,8 @@ try {
   guest = await App.launch({ width: 1280, height: 820, dataDir: guestData });
   await guest.installErrorHook();
   await guest.waitForText('h2', 'Welcome to Glaukopis');
-  await guest.clickText('button', 'Join a shared project');
-  await guest.waitForText('dialog h2', 'Join a shared project');
+  await guest.clickText('button', 'Join a shared document');
+  await guest.waitForText('dialog h2', 'Join a shared document');
   await guest.type('dialog input[name="server"]', address);
   await guest.type('dialog input[name="code"]', code);
   await guest.type('dialog input[placeholder="As the others know you"]', 'Anna Lind');
@@ -187,7 +187,7 @@ try {
   await guest.clickText('dialog footer button', 'Join');
   await guest.waitFor('.project', 600000);
   const elements = await until(
-    'the project to arrive',
+    'the document to arrive',
     async () => {
       const n = await guest.exec(`return document.querySelectorAll('.diagram .node, .text-view .section').length`);
       return n > 1 ? n : null;
@@ -195,10 +195,10 @@ try {
     600000,
   );
   const arrived = Date.now() - began;
-  console.log(`      the project arrived with the one who joined after ${arrived} ms (${elements} elements drawn)`);
+  console.log(`      the document arrived with the one who joined after ${arrived} ms (${elements} elements drawn)`);
   let s = await stood(guest);
   console.log(`      while it arrived the window stood still for ${said(s)}`);
-  check('the window of the one who joins does not stand still while the project arrives', s.most < STILL, `${s.most} ms`);
+  check('the window of the one who joins does not stand still while the document arrives', s.most < STILL, `${s.most} ms`);
   // What comes after: the saving, the readable copy, the search, the history.
   await sleep(20000);
   s = await stood(guest);
@@ -206,13 +206,13 @@ try {
   check('nor in the time after', s.most < STILL, `${s.most} ms`);
   await guest.screenshot('huge-shared-1-joined');
 
-  // ---- the surface: of the project, the book a line of the pile; entered, its chapters in its pile, then spread out ----
+  // ---- the surface: of the document, the book a line of the pile; entered, its chapters in its pile, then spread out ----
   await stood(guest);
   await guest.keys(['Control', 'Shift', 'u']);
   await guest.waitFor('[data-element-surface] [data-pile] [data-stack-line]', 30000);
   await sleep(1500);
   const book = await guest.exec(`const l = document.querySelector('[data-element-surface] [data-pile] [data-stack-line]'); return l ? l.dataset.stackLine : null`);
-  check('on the surface of the project the book waits in the pile, a line of it', !!book, String(book));
+  check('on the surface of the document the book waits in the pile, a line of it', !!book, String(book));
   await guest.exec(`document.querySelector('[data-element-surface] [data-pile] [data-stack-line="' + arguments[0] + '"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`, book ?? '');
   await guest.waitUntil(`return Number(document.querySelector('[data-element-surface] [data-pile] [data-stack-count]')?.textContent) > 3`, 60000, 'the chapters in the pile');
   await sleep(1500);
@@ -235,7 +235,7 @@ try {
   const errors = await guest.pageErrors();
   check('nothing went wrong in the page of the one who joined', errors.length === 0, errors.slice(0, 3).join(' | '));
 
-  // ---- the application is started again, at the project ----
+  // ---- the application is started again, at the document ----
   const leaving = guest;
   guest = null;
   began = Date.now();
@@ -246,28 +246,28 @@ try {
   await guest.exec(PROBE);
   await guest.waitFor('.project', 600000);
   await until(
-    'the project to be shown',
+    'the document to be shown',
     async () =>
       (await guest.exec(`return document.querySelectorAll('.diagram .node, .text-view .section').length`)) > 1,
     600000,
   );
-  console.log(`      started again, the project is shown after ${Date.now() - began} ms`);
+  console.log(`      started again, the document is shown after ${Date.now() - began} ms`);
   await sleep(20000);
   s = await stood(guest);
   console.log(`      the window stood still, after it could be asked, for ${said(s)}`);
-  check('started again at the project, the window does not stand still', s.most < STILL, `${s.most} ms`);
+  check('started again at the document, the window does not stand still', s.most < STILL, `${s.most} ms`);
   await guest.screenshot('huge-shared-2-again');
   const kept = () => JSON.parse(readFileSync(join(guestData, 'settings.json'), 'utf8')).lastPlace ?? null;
   check('arrived at, the place is kept', /^#?\/project\//.test(kept() ?? ''), String(kept()));
 
   // ---- a start that never arrives ----
-  // The window is closed as one closes it, at the project: the place is kept. Then the project
+  // The window is closed as one closes it, at the document: the place is kept. Then the document
   // is as one that was joined and never fetched, and its server is gone: started, the
   // application goes to it and waits for what does not come.
   const closing = guest;
   guest = null;
   await closing.quit(120000);
-  check('closed at the project, the place is kept', /^#?\/project\//.test(kept() ?? ''), String(kept()));
+  check('closed at the document, the place is kept', /^#?\/project\//.test(kept() ?? ''), String(kept()));
   server.kill();
   const [joined] = readdirSync(join(guestData, 'projects')).filter((d) =>
     existsSync(join(guestData, 'projects', d, 'project.json')),
@@ -276,10 +276,10 @@ try {
   rmSync(join(guestData, 'projects', joined, 'updates.log'), { force: true });
   guest = await App.launch({ width: 1280, height: 820, dataDir: guestData });
   const place = (app) => app.exec(`return location.hash`);
-  await until('the project to be gone to', async () => (await place(guest)).startsWith('#/project/'), 30000);
+  await until('the document to be gone to', async () => (await place(guest)).startsWith('#/project/'), 30000);
   await sleep(3000);
   check(
-    'a project that is on its way is gone to, and nothing of it is shown yet',
+    'a document that is on its way is gone to, and nothing of it is shown yet',
     (await place(guest)).startsWith('#/project/') && (await guest.count('.diagram .node, .text-view .section')) <= 1,
   );
   check('the place is not kept before it is arrived at', kept() === null, String(kept()));
@@ -291,12 +291,12 @@ try {
   await guest.waitFor('[data-start]', 30000);
   await sleep(1000);
   check(
-    'the start after is at the start screen, not at the project again',
+    'the start after is at the start screen, not at the document again',
     !(await place(guest)).startsWith('#/project/') && (await guest.exists('[data-start]')),
     await place(guest),
   );
   await guest.waitFor('[data-start-project]', 10000);
-  check('where the project stands among those last opened', (await guest.count('[data-start-project]')) === 1);
+  check('where the document stands among those last opened', (await guest.count('[data-start-project]')) === 1);
   await guest.screenshot('huge-shared-3-start');
 } finally {
   await owner?.close().catch(() => {});

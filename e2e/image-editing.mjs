@@ -86,7 +86,7 @@ try {
       const b = i?.parentElement.getBoundingClientRect();
       return i ? { transform: i.style.transform, filter: i.parentElement.style.filter, src: i.dataset.drawn ?? i.src ?? '', w: b.width, h: b.height } : null;`);
 
-  // ---- an image of the library, and a project in which it is a figure ----
+  // ---- an image of the library, and a document in which it is a figure ----
   const taken = await invoke('files_take_in', { paths: [join(desk, 'The shield.png')], folder: null, structure: false, ticket: null });
   const shield = taken.files[0];
   check('an image is taken into the library', shield && shield.width === W && shield.height === H, JSON.stringify(shield && [shield.width, shield.height]));

@@ -216,8 +216,8 @@ try {
   await sleep(500);
   t = await took();
   const told = await app.exec(`return document.querySelector('[data-found-list] .said').textContent.replace(/\\s+/g, ' ').trim()`);
-  console.log(`      through everything: ${told}, ${through} ms after the first letter, the project read from disk; the window stood still for ${t.still} ms at the most`);
-  check('the search through everything reads the project without the window standing still', t.still < 400, `${t.still} ms`);
+  console.log(`      through everything: ${told}, ${through} ms after the first letter, the document read from disk; the window stood still for ${t.still} ms at the most`);
+  check('the search through everything reads the document without the window standing still', t.still < 400, `${t.still} ms`);
   await app.exec(`const i = document.querySelector('[data-projects-pane] input[data-list-field]'); i.focus(); i.select();`);
   await took();
   began = Date.now();
@@ -225,7 +225,7 @@ try {
   await until('the next words', () => app.exec(`return /Achaeans/i.test(document.querySelector('[data-found-list] .hit mark')?.textContent ?? '')`), 30000);
   const again = Date.now() - began;
   t = await took();
-  console.log(`      and again, the project kept as it was read: ${again} ms; the window stood still for ${t.still} ms at the most`);
+  console.log(`      and again, the document kept as it was read: ${again} ms; the window stood still for ${t.still} ms at the most`);
 
   const errors = await app.pageErrors();
   check('no errors in the window', errors.length === 0, errors.join(' ‖ '));
