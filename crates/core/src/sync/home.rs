@@ -194,7 +194,7 @@ mod tests {
 
         let again = HomeDoc::load(Some(&home.whole())).unwrap();
         assert_eq!(again.map("settings"), home.map("settings"));
-        assert_eq!(again.get("meta", "form").as_deref(), Some("1"));
+        assert_eq!(again.get("meta", "form"), Some(HOME_FORM.to_string()));
         assert!(HomeDoc::load(None).unwrap().map("settings").is_empty());
     }
 
