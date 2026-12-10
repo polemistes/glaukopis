@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { INBOX } from '$lib/api/projects';
 import type { Folder, ProjectInfo } from '$lib/api/projects';
 import {
   ancestors,
@@ -225,5 +226,51 @@ describe('folders as a tree', () => {
       '1:Epic',
       '0:Latin',
     ]);
+  });
+});
+
+describe('the Inbox in the list', () => {
+  const folder = (id: string, name: string, parent?: string): Folder => ({
+    id,
+    name,
+    parent,
+    order: id,
+  });
+  const project = (id: string, name: string, f?: string) =>
+    ({ id, name, folder: f, modified: '' }) as unknown as ProjectInfo;
+
+  it('stands first with what is in it, before the favourites and the other folders', () => {
+    const folders = [
+      folder('a', 'Aeschylus'),
+      folder(INBOX, 'Inbox'),
+      folder('p', 'From the phone', INBOX),
+    ];
+    const list = [
+      project('1', 'A page', INBOX),
+      project('2', 'Agamemnon', 'a'),
+      project('3', 'Zeta'),
+    ];
+    const shown = rows(folders, list, { collapsed: new Set(), favourites: ['3'] }).map((r) =>
+      r.kind === 'folder'
+        ? `f:${r.folder.name}`
+        : r.kind === 'project'
+          ? `p:${r.project.name}`
+          : 'favourites',
+    );
+    expect(shown).toEqual([
+      'f:Inbox',
+      'f:From the phone',
+      'p:A page',
+      'favourites',
+      'p:Zeta',
+      'f:Aeschylus',
+      'p:Agamemnon',
+      'p:Zeta',
+    ]);
+  });
+
+  it('is there with nothing in it', () => {
+    const shown = rows([folder(INBOX, 'Inbox')], [], { collapsed: new Set() });
+    expect(shown).toMatchObject([{ kind: 'folder', holds: false }]);
   });
 });

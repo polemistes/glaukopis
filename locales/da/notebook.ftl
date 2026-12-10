@@ -45,13 +45,6 @@ notebook-list = Liste
 notebook-close-note = Luk udklippet
 notebook-resize-note = Udklippets bredde
 notebook-box-empty = Ingen udklip i denne mappe
-# What the plugin for Firefox handed over has arrived.
-notebook-arrived = Føjet til Udklip
-notebook-arrived-from = Føjet til Udklip: { $title }
-notebook-arrived-many = { $count ->
-    [one] Én ting føjet til Udklip
-   *[other] { $count } ting føjet til Udklip
-}
 
 ## A snippet and its text
 
@@ -387,14 +380,7 @@ notebook-into-snippets-failed = Elementerne kunne ikke lægges i Udklip
 
 ## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = Skriv et udklip
-notebook-note-window-send = Til Udklip
 notebook-note-window-add-file = Tilføj en fil…
-# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Ryd udklippet
-notebook-note-window-not-sent = Udklippet kunne ikke føjes til Udklip
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = Udklippet er sendt til Udklip
 
 ## Ways in
 

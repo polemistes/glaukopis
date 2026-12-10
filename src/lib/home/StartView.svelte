@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { INBOX } from '$lib/api/projects';
   /**
    * The start screen (ADR 0063), shown beside the list while no project is
    * open: the owl, a button for a new project, the favourite projects in the
@@ -41,7 +42,10 @@
   const actions = new ProjectActions({ open });
 
   /** No project and no folder at all: the welcome, with the ways to begin. */
-  const empty = $derived(projects.loaded && !projects.list.length && !projects.folders.length);
+  // The Inbox is always there, and is nothing the writer has made.
+  const empty = $derived(
+    projects.loaded && !projects.list.length && !projects.folders.some((f) => f.id !== INBOX),
+  );
 
   const byId = $derived(new Map(projects.list.map((p) => [p.id, p])));
 

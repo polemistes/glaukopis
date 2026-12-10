@@ -13,6 +13,7 @@ core-projects-no-token = Serveren ga ingen tilgangsnøkkel.
 core-projects-not-shared = Dokumentet er ikke delt.
 core-projects-not-in-trash = Det er ikke et dokument i papirkurven.
 core-projects-folder-in-itself = En mappe kan ikke legges i seg selv.
+core-projects-inbox-stays = Innboksen kan ikke gis nytt navn, flyttes eller slettes.
 core-projects-not-a-form = «{ $kind }» er ikke en form for dokumentsiden.
 core-projects-not-base64 = ikke base64: { $error }
 

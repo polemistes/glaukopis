@@ -8,7 +8,7 @@
  */
 
 import type { Folder, ProjectInfo } from '$lib/api/projects';
-import { projectTrash } from '$lib/api/projects';
+import { INBOX, projectTrash } from '$lib/api/projects';
 import { sharingRename } from '$lib/api/sharing';
 import { t } from '$lib/i18n';
 import {
@@ -164,7 +164,9 @@ export function wouldMove(dragged: Things, into: string | null): boolean {
     }) ||
     things.folders.some((id) => {
       const f = projects.folder(id);
-      return !!f && parentOf(folders, f) !== into && !(into && descendants(folders, id).has(into));
+      // The Inbox stays where it is.
+      if (!f || id === INBOX) return false;
+      return parentOf(folders, f) !== into && !(into && descendants(folders, id).has(into));
     })
   );
 }
@@ -187,7 +189,7 @@ export async function moveThings(chosen: Things, into: string | null): Promise<b
   }
   for (const id of things.folders) {
     const f = projects.folder(id);
-    if (!f) continue;
+    if (!f || id === INBOX) continue;
     const from = parentOf(folders, f);
     if (from === into || (into && descendants(folders, id).has(into))) continue;
     moves.push({ kind: 'folder', id, from, name: f.name });
@@ -260,7 +262,10 @@ async function makeAgain(d: Deleted) {
  * was deleted.
  */
 export async function deleteThings(things: Things): Promise<boolean> {
-  const folders = things.folders.map((id) => projects.folder(id)).filter((f) => !!f);
+  // The Inbox is never deleted.
+  const folders = things.folders
+    .map((id) => projects.folder(id))
+    .filter((f): f is Folder => !!f && f.id !== INBOX);
   const list = things.projects.map(projectNamed).filter((p) => !!p);
   if (!folders.length && !list.length) return false;
   if (folders.length && !(await askFolders(folders))) return false;

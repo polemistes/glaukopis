@@ -340,3 +340,14 @@ home-moved-into = «{ $name }» ble flyttet inn i «{ $into }»
 home-copied-into = «{ $name }» ble kopiert inn i «{ $into }»
 home-moved-many-into = { $count } elementer ble flyttet inn i «{ $into }»
 home-copied-many-into = { $count } elementer ble kopiert inn i «{ $into }»
+
+## The Inbox: the folder that is always there, in which what comes from outside is put as documents
+
+home-inbox = Innboks
+# In the menu of the Inbox and of each folder in it, ticked on the one that receives what comes from outside.
+home-receive-here = Motta her
+# On the row of the folder that receives.
+home-receives = Mottar
+# Said after elements were dropped on a folder, with Undo: each is a document of its own there.
+home-document-of = «{ $name }» er et dokument i { $folder } nå
+home-documents-of = { $count } dokumenter ble laget i { $folder }

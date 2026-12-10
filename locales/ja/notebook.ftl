@@ -45,12 +45,6 @@ notebook-list = リスト
 notebook-close-note = スニペットを閉じる
 notebook-resize-note = スニペットの幅
 notebook-box-empty = このフォルダーにはスニペットがありません
-# What the plugin for Firefox handed over has arrived.
-notebook-arrived = スニペットに追加しました
-notebook-arrived-from = スニペットに追加しました：{ $title }
-notebook-arrived-many = { $count ->
-   *[other] スニペットに{ $count }件追加しました
-}
 
 ## A snippet and its text
 
@@ -375,14 +369,7 @@ notebook-into-snippets-failed = 要素をスニペットに入れられません
 
 ## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = スニペットを書く
-notebook-note-window-send = スニペットへ
 notebook-note-window-add-file = ファイルを追加…
-# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
-notebook-note-window-clear = スニペットをクリア
-notebook-note-window-not-sent = スニペットを追加できませんでした
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = スニペットを送りました
 
 ## Ways in
 

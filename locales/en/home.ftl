@@ -359,3 +359,14 @@ home-moved-into = “{ $name }” was moved into “{ $into }”
 home-copied-into = “{ $name }” was copied into “{ $into }”
 home-moved-many-into = { $count } elements were moved into “{ $into }”
 home-copied-many-into = { $count } elements were copied into “{ $into }”
+
+## The Inbox: the folder that is always there, in which what comes from outside is put as documents
+
+home-inbox = Inbox
+# In the menu of the Inbox and of each folder in it, ticked on the one that receives what comes from outside.
+home-receive-here = Receive here
+# On the row of the folder that receives.
+home-receives = Receives
+# Said after elements were dropped on a folder, with Undo: each is a document of its own there.
+home-document-of = “{ $name }” is a document in { $folder } now
+home-documents-of = { $count } documents were made in { $folder }

@@ -45,13 +45,6 @@ notebook-list = Liste
 notebook-close-note = Den Schnipsel schließen
 notebook-resize-note = Breite des Schnipsels
 notebook-box-empty = Keine Schnipsel in diesem Ordner
-# What the plugin for Firefox handed over has arrived.
-notebook-arrived = Zu den Schnipseln hinzugefügt
-notebook-arrived-from = Zu den Schnipseln hinzugefügt: { $title }
-notebook-arrived-many = { $count ->
-    [one] Eine Sache zu den Schnipseln hinzugefügt
-   *[other] { $count } Dinge zu den Schnipseln hinzugefügt
-}
 
 ## A snippet and its text
 
@@ -387,14 +380,7 @@ notebook-into-snippets-failed = Die Elemente konnten nicht in die Schnipsel übe
 
 ## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = Einen Schnipsel schreiben
-notebook-note-window-send = Zu den Schnipseln
 notebook-note-window-add-file = Eine Datei hinzufügen…
-# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Schnipsel leeren
-notebook-note-window-not-sent = Der Schnipsel konnte nicht zu den Schnipseln hinzugefügt werden
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = Der Schnipsel wurde zu den Schnipseln gesendet
 
 ## Ways in
 

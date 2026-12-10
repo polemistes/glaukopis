@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::error::Result;
-use crate::projects::{Folder, Projects};
+use crate::projects::{Folder, INBOX, Projects};
 
 use super::mirror::Store;
 
@@ -26,9 +26,19 @@ impl Store for Folders<'_> {
         "folders"
     }
 
+    /// Not of the Inbox, which every computer has by itself: what the map
+    /// may say of it, from a version that exchanged it, is left alone.
+    fn speaks_of(&self, name: &str) -> bool {
+        name.rsplit_once('/').is_none_or(|(id, _)| id != INBOX)
+    }
+
     fn read(&self) -> Result<BTreeMap<String, String>> {
         let mut out = BTreeMap::new();
         for folder in self.projects.read_arrangement()?.folders {
+            // The Inbox is on every computer by itself, and is not exchanged.
+            if folder.id == INBOX {
+                continue;
+            }
             out.insert(format!("{}/name", folder.id), folder.name);
             out.insert(format!("{}/parent", folder.id), folder.parent.unwrap_or_default());
             out.insert(format!("{}/order", folder.id), folder.order);
@@ -43,7 +53,7 @@ impl Store for Folders<'_> {
             let mut gone = BTreeSet::new();
             for (name, value) in changes {
                 let Some((id, field)) = name.rsplit_once('/') else { continue };
-                if id.trim().is_empty() {
+                if id.trim().is_empty() || id == INBOX {
                     continue;
                 }
                 if field == "name" && value.is_none() {
@@ -232,7 +242,10 @@ mod tests {
         let (_tmp, projects) = projects();
         let drafts = projects.folder_create("Drafts", None).unwrap();
         let store = Folders { projects: &projects };
+        // The folders the writer made: the Inbox is on every computer by itself.
+        let made = || projects.folders().unwrap().into_iter().filter(|f| f.id != INBOX).collect::<Vec<_>>();
         let read = store.read().unwrap();
+        assert!(!read.keys().any(|name| name.starts_with("inbox/")), "the Inbox is not exchanged");
         assert_eq!(read.get(&format!("{}/name", drafts.id)).map(String::as_str), Some("Drafts"));
         assert_eq!(read.get(&format!("{}/parent", drafts.id)).map(String::as_str), Some(""));
 
@@ -245,7 +258,7 @@ mod tests {
                 (&format!("{}/name", drafts.id), Some("Writing")),
             ]))
             .unwrap();
-        let folders = projects.folders().unwrap();
+        let folders = made();
         assert_eq!(folders.len(), 2);
         let new = folders.iter().find(|f| f.id == "new").unwrap();
         assert_eq!((new.name.as_str(), new.parent.as_deref()), ("Old drafts", Some(drafts.id.as_str())));
@@ -253,12 +266,18 @@ mod tests {
 
         // The first deleted elsewhere: what lay in it stands at the top until it is said where.
         store.write(&set(&[(&format!("{}/name", drafts.id), None)])).unwrap();
-        let folders = projects.folders().unwrap();
+        let folders = made();
         assert_eq!(folders.len(), 1);
         assert_eq!(folders[0].parent, None);
         // What has no name yet is no folder.
         store.write(&set(&[("half/parent", Some("new"))])).unwrap();
-        assert_eq!(projects.folders().unwrap().len(), 1);
+        assert_eq!(made().len(), 1);
+
+        // What a map may say of the Inbox changes nothing here.
+        store.write(&set(&[("inbox/name", Some("Elsewhere")), ("inbox/parent", Some("new"))])).unwrap();
+        let inbox = projects.folders().unwrap().into_iter().find(|f| f.id == INBOX).unwrap();
+        assert_eq!((inbox.name.as_str(), inbox.parent), ("Inbox", None));
+        assert!(!store.speaks_of("inbox/name") && store.speaks_of("new/name"));
     }
 
     #[test]

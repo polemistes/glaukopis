@@ -1,12 +1,13 @@
 /**
- * What arrives in the notebook's inbox, from the plugin for Firefox (record
- * 0102) and from the window of a snippet (record 0109): the first window
- * of the application asks for what lies in the notebook's inbox when it
- * starts and whenever the shell says something has come, makes snippets of
- * it (`inbox.ts`), and says what arrived at the foot of the window, with
- * **Show**, which goes to the snippet, or to the first of a stack. One taking at a time: what comes while one is
- * made is taken right after it. Where nothing has come, the notebook is
- * not even read.
+ * What arrives in the inbox, from the plugin for Firefox (record 0102), from
+ * the window in which a thing is written by itself (record 0109), from a cut
+ * of the screen and from a phone: the first window of the application asks
+ * for what lies in the inbox when it starts and whenever the shell says
+ * something has come, makes documents of it in the folder of the Inbox that
+ * receives (`into-documents.ts`, as `inbox.ts` reads each thing), and says
+ * what arrived at the foot of the window, with **Show**, which opens the
+ * document. One taking at a time: what comes while one is made is taken
+ * right after it.
  */
 
 import {
@@ -19,7 +20,7 @@ import { t } from '$lib/i18n';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
 import { snippetsOfInbox } from './inbox';
-import { theSnippets } from './tree/open.svelte';
+import { documentsOf } from './into-documents';
 
 /** What is said of what arrived: the page's title where one thing came and has one, else how many. */
 export function arrivedWords(items: InboxItem[], count: number): string {
@@ -28,51 +29,40 @@ export function arrivedWords(items: InboxItem[], count: number): string {
   return title ? t('notebook-arrived-from', { title }) : t('notebook-arrived');
 }
 
-/** Takes what lies in the inbox, once: snippets made of it, and said. */
+/** Takes what lies in the inbox, once: documents made of it, and said. */
 async function takeOnce() {
-  // Nothing there: the notebook is not even read.
+  // Nothing there: nothing is read.
   try {
     if (!(await notebookInboxWaiting())) return;
   } catch (error) {
-    console.warn('the inbox of the notebook could not be looked at', error);
-    return;
-  }
-  // The notebook first: what lies in the inbox stays there until the
-  // notebook is there to receive it.
-  let notebook;
-  try {
-    notebook = await theSnippets.open();
-  } catch (error) {
-    notifyError(t('notebook-unreadable'), error);
+    console.warn('the inbox could not be looked at', error);
     return;
   }
   let items: InboxItem[];
   try {
     items = await notebookInboxTake();
   } catch (error) {
-    console.warn('what came into the notebook could not be taken', error);
+    console.warn('what came into the inbox could not be taken', error);
     return;
   }
   if (!items.length) return;
-  let ids: string[];
+  let made: string[];
   try {
-    ids = snippetsOfInbox(notebook, items);
-    void notebook.flush().catch(() => {});
+    made = await documentsOf((tree) => snippetsOfInbox(tree, items));
   } catch (error) {
     notifyError(t('notebook-unreadable'), error);
     return;
   }
-  if (!ids.length) return;
-  // The newest of them, on top of the list; of a stack, the first snippet in it.
-  const newest = ids[ids.length - 1];
-  const snippet = notebook.stacks.get(newest)?.snippets[0] ?? newest;
+  if (!made.length) return;
+  // The newest of them is the one shown.
+  const newest = made[made.length - 1];
   toasts.show(
     {
       kind: 'ok',
-      message: arrivedWords(items, ids.length),
+      message: arrivedWords(items, made.length),
       action: {
         label: t('common-show'),
-        run: () => router.go({ view: 'notebook', note: snippet }),
+        run: () => router.go({ view: 'project', project: newest }),
       },
     },
     8000,

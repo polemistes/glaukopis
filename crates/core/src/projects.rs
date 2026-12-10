@@ -145,6 +145,16 @@ pub struct Folder {
     pub open: bool,
 }
 
+/// The id of the Inbox: the folder that is always among the folders, at the
+/// top, in which what comes from outside is put as documents
+/// (`docs/plans/the-inbox-and-surfaces.md`, stage 4). It is the same on every
+/// computer, so that a document says the same folder everywhere.
+pub const INBOX: &str = "inbox";
+
+/// What the Inbox is called where nothing better is at hand: the interface
+/// shows its own word for it, in the writer's language.
+const INBOX_NAME: &str = "Inbox";
+
 /// How the projects are arranged on this computer: `projects/folders.json`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -160,6 +170,31 @@ pub struct Arrangement {
     /// The favourite projects, by id, in the order they were made favourites (ADR 0086).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub favourites: Vec<String>,
+}
+
+impl Arrangement {
+    /// The arrangement with the Inbox in it: always there, at the top, under
+    /// its own name, whatever was read or written. It is made unfolded, and
+    /// stands first where the folders are in the order they were made.
+    fn with_inbox(mut self) -> Self {
+        match self.folders.iter_mut().find(|f| f.id == INBOX) {
+            Some(inbox) => {
+                inbox.parent = None;
+                inbox.name = INBOX_NAME.to_owned();
+            }
+            None => self.folders.insert(
+                0,
+                Folder {
+                    id: INBOX.to_owned(),
+                    name: INBOX_NAME.to_owned(),
+                    parent: None,
+                    order: "000000".to_owned(),
+                    open: true,
+                },
+            ),
+        }
+        self
+    }
 }
 
 /// A place on the map of the projects, from what holds the thing put there.
@@ -386,6 +421,30 @@ impl Projects {
         info.id = keep_id;
         info.created = keep_created;
         info.name = Self::check_name(&info.name)?;
+        Self::write_info(&dir, &info)?;
+        Ok(info)
+    }
+
+    /// Says when a project was made and last changed, where that is another
+    /// day than the one it was written on this computer: a thing collected
+    /// then and made a document now (`docs/plans/the-inbox-and-surfaces.md`,
+    /// stage 4). It is its day in the list until it is written in. A time
+    /// that is none, or lies ahead, changes nothing.
+    pub fn date(&self, id: &str, made: &str) -> Result<ProjectInfo> {
+        let rfc3339 = &time::format_description::well_known::Rfc3339;
+        let Ok(when) = time::OffsetDateTime::parse(made.trim(), rfc3339) else {
+            return self.info(id);
+        };
+        if when > time::OffsetDateTime::now_utc() {
+            return self.info(id);
+        }
+        let stamp = when.to_offset(time::UtcOffset::UTC).replace_nanosecond(0).unwrap_or(when);
+        let Ok(stamp) = stamp.format(rfc3339) else { return self.info(id) };
+        let dir = self.existing_dir(id)?;
+        let _held = INFO_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut info = Self::read_info(&dir)?;
+        info.created = stamp.clone();
+        info.modified = stamp;
         Self::write_info(&dir, &info)?;
         Ok(info)
     }
@@ -701,7 +760,8 @@ impl Projects {
     /// is set aside (see `sidefile`), and the projects stand in no folder
     /// until they are put in one again.
     pub(crate) fn read_arrangement(&self) -> Result<Arrangement> {
-        Ok(sidefile::read_json(&self.root.join(FOLDERS))?.or_default())
+        let arrangement: Arrangement = sidefile::read_json(&self.root.join(FOLDERS))?.or_default();
+        Ok(arrangement.with_inbox())
     }
 
     fn write_arrangement(&self, arrangement: &Arrangement) -> Result<()> {
@@ -715,6 +775,8 @@ impl Projects {
         let _held = FOLDERS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut arrangement = self.read_arrangement()?;
         let out = change(&mut arrangement)?;
+        // Whatever the change did, the Inbox is there, at the top, as it is.
+        let arrangement = arrangement.with_inbox();
         self.write_arrangement(&arrangement)?;
         Ok(out)
     }
@@ -794,6 +856,14 @@ impl Projects {
         })
     }
 
+    /// The Inbox is not renamed, moved or deleted: refused, where that is asked of it.
+    fn not_the_inbox(id: &str) -> Result<()> {
+        if id == INBOX {
+            return Err(Error::invalid(tr!("core-projects-inbox-stays")));
+        }
+        Ok(())
+    }
+
     fn folder_in<'a>(arrangement: &'a Arrangement, id: &str) -> Result<&'a Folder> {
         arrangement.folders.iter().find(|f| f.id == id).ok_or_else(|| Error::not_found(tr!("core-projects-the-folder")))
     }
@@ -847,6 +917,7 @@ impl Projects {
     }
 
     pub fn folder_rename(&self, id: &str, name: &str) -> Result<Folder> {
+        Self::not_the_inbox(id)?;
         let name = Self::check_name(name)?;
         self.change_arrangement(|a| {
             Self::folder_in(a, id)?;
@@ -869,6 +940,7 @@ impl Projects {
     /// Puts a folder in another, or at the top. A folder cannot be put in
     /// itself or in one that lies under it.
     pub fn folder_move(&self, id: &str, parent: Option<&str>) -> Result<Folder> {
+        Self::not_the_inbox(id)?;
         self.change_arrangement(|a| {
             Self::folder_in(a, id)?;
             if let Some(parent) = parent {
@@ -885,6 +957,7 @@ impl Projects {
 
     /// Deletes a folder. The folders and projects in it move up to where it was.
     pub fn folder_delete(&self, id: &str) -> Result<()> {
+        Self::not_the_inbox(id)?;
         let parent = self.change_arrangement(|a| {
             let parent = Self::folder_in(a, id)?.parent.clone();
             for f in a.folders.iter_mut() {
@@ -1390,7 +1463,7 @@ mod tests {
         let (_tmp, p) = projects();
         let folder = p.folder_create("Homer", None).unwrap();
         fs::write(p.root.join(FOLDERS), "{ \"folders\": [ ").unwrap();
-        assert!(p.folders().unwrap().is_empty());
+        assert_eq!(p.folders().unwrap().len(), 1, "none but the Inbox, which is always there");
         let aside = fs::read_dir(&p.root)
             .unwrap()
             .flatten()
@@ -1399,7 +1472,7 @@ mod tests {
         assert_eq!(aside, 1);
         // And the work goes on: a folder can be made again.
         p.folder_create("Homer", None).unwrap();
-        assert_eq!(p.folders().unwrap().len(), 1);
+        assert_eq!(p.folders().unwrap().len(), 2);
         let _ = folder;
     }
 
@@ -1493,9 +1566,61 @@ mod tests {
     }
 
     #[test]
+    fn a_project_is_given_the_day_its_thing_was_collected() {
+        let (_tmp, p) = projects();
+        let page = p.create("A page").unwrap();
+        let dated = p.date(&page.id, "2026-03-04T05:06:07.890Z").unwrap();
+        assert_eq!((dated.created.as_str(), dated.modified.as_str()), ("2026-03-04T05:06:07Z", "2026-03-04T05:06:07Z"));
+        assert_eq!(p.info(&page.id).unwrap().created, "2026-03-04T05:06:07Z", "kept");
+        // With its place said, it is the same moment as the core writes its own.
+        assert_eq!(p.date(&page.id, "2026-03-04T07:06:07+02:00").unwrap().created, "2026-03-04T05:06:07Z");
+        // What is no time, and a time that lies ahead, change nothing.
+        assert_eq!(p.date(&page.id, "yesterday").unwrap().created, "2026-03-04T05:06:07Z");
+        assert_eq!(p.date(&page.id, "2999-01-01T00:00:00Z").unwrap().created, "2026-03-04T05:06:07Z");
+        assert!(p.date("nowhere", "2026-03-04T05:06:07Z").is_err());
+    }
+
+    #[test]
+    fn the_inbox_is_always_among_the_folders_and_stays_as_it_is() {
+        let (_tmp, p) = projects();
+        let folders = p.folders().unwrap();
+        assert_eq!(folders.len(), 1, "there from the start, with nothing written");
+        assert_eq!((folders[0].id.as_str(), folders[0].parent.as_deref(), folders[0].open), (INBOX, None, true));
+
+        // Not renamed, moved or deleted, and no second one made.
+        let greek = p.folder_create("Greek", None).unwrap();
+        assert!(p.folder_rename(INBOX, "Post").is_err());
+        assert!(p.folder_move(INBOX, Some(&greek.id)).is_err());
+        assert!(p.folder_delete(INBOX).is_err());
+        assert!(p.folder_create_with_id(INBOX, "Another", None).is_err());
+
+        // A folder in everything else: folded, and holding folders and projects.
+        assert!(!p.folder_set_open(INBOX, false).unwrap().open);
+        let phone = p.folder_create("From the phone", Some(INBOX)).unwrap();
+        assert_eq!(phone.parent.as_deref(), Some(INBOX));
+        p.folder_move(&greek.id, Some(INBOX)).unwrap();
+        let page = p.create_in("A page", Some(INBOX)).unwrap();
+        assert_eq!(page.folder.as_deref(), Some(INBOX));
+        let first = p.folders().unwrap().remove(0);
+        assert_eq!(first.id, INBOX, "first where the folders are in the order they were made");
+        assert!(!first.open, "and folded as it was left");
+
+        // An arrangement written by hand that moved or renamed it is read with it as it is.
+        p.change_arrangement(|a| {
+            let inbox = a.folders.iter_mut().find(|f| f.id == INBOX).unwrap();
+            inbox.parent = Some(greek.id.clone());
+            inbox.name = "Elsewhere".into();
+            Ok(())
+        })
+        .unwrap();
+        let inbox = p.folders().unwrap().into_iter().find(|f| f.id == INBOX).unwrap();
+        assert_eq!((inbox.parent, inbox.name.as_str()), (None, "Inbox"));
+    }
+
+    #[test]
     fn folders_are_made_moved_and_deleted() {
         let (_tmp, p) = projects();
-        assert!(p.folders().unwrap().is_empty());
+        assert_eq!(p.folders().unwrap().len(), 1, "none but the Inbox");
         assert_eq!(p.shown().unwrap(), "");
         let greek = p.folder_create("Greek", None).unwrap();
         let epic = p.folder_create("  Epic ", Some(&greek.id)).unwrap();
@@ -1540,7 +1665,7 @@ mod tests {
         // Read back from disk by another.
         let again = Projects::at(p.root.clone());
         let names: Vec<_> = again.folders().unwrap().into_iter().map(|f| f.name).collect();
-        assert_eq!(names, ["Greek", "Epic poetry", "Latin"]);
+        assert_eq!(names, ["Inbox", "Greek", "Epic poetry", "Latin"]);
 
         // Deleting a folder moves what is in it up to where it was.
         let deep = p.folder_create("Homer", Some(&epic.id)).unwrap();

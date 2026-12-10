@@ -11,9 +11,9 @@
   <Fragment>
     <DirectoryRef Id="ApplicationProgramsFolder">
       <Component Id="GlaukopisRoleShortcuts" Guid="*">
-        <Shortcut Id="NewSnippetShortcut" Name="New snippet" Description="A snippet written in a window of its own" Target="[!Path]" Arguments="--snippet" Icon="ProductIcon" WorkingDirectory="INSTALLDIR" Hotkey="1654"/>
-        <Shortcut Id="CutShortcut" Name="A part of the screen" Description="A part of the screen cut as an image snippet" Target="[!Path]" Arguments="--cut" Icon="ProductIcon" WorkingDirectory="INSTALLDIR" Hotkey="1655"/>
-        <Shortcut Id="CutAgainShortcut" Name="The same part again" Description="The part of the screen last marked, cut again" Target="[!Path]" Arguments="--cut-again" Icon="ProductIcon" WorkingDirectory="INSTALLDIR" Hotkey="1656"/>
+        <Shortcut Id="NewSnippetShortcut" Name="Quick document" Description="A document written in a window of its own, for the Inbox" Target="[!Path]" Arguments="--snippet" Icon="ProductIcon" WorkingDirectory="INSTALLDIR" Hotkey="1654"/>
+        <Shortcut Id="CutShortcut" Name="Glaukopis image grab" Description="A part of the screen taken as a picture, for the Inbox" Target="[!Path]" Arguments="--cut" Icon="ProductIcon" WorkingDirectory="INSTALLDIR" Hotkey="1655"/>
+        <Shortcut Id="CutAgainShortcut" Name="The same part again" Description="The part of the screen last marked, taken again" Target="[!Path]" Arguments="--cut-again" Icon="ProductIcon" WorkingDirectory="INSTALLDIR" Hotkey="1656"/>
         <RegistryValue Root="HKCU" Key="Software\Glaukopis\Glaukopis" Name="Role Shortcuts" Type="integer" Value="1" KeyPath="yes"/>
       </Component>
     </DirectoryRef>

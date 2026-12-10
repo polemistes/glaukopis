@@ -205,6 +205,7 @@ pub fn run() {
             commands::sources::zotero_done,
             commands::projects::project_list,
             commands::projects::project_create,
+            commands::projects::project_date,
             commands::projects::project_rename,
             commands::projects::project_describe,
             commands::projects::project_delete,

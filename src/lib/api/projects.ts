@@ -45,6 +45,14 @@ export interface ProjectInfo {
 }
 
 /** A folder of projects, on this computer alone (ADR 0031). It may lie in another. */
+/**
+ * The id of the Inbox: the folder that is always among the folders, at the
+ * top, the same on every computer, in which what comes from outside is put
+ * as documents. The core keeps it there and refuses to rename, move or
+ * delete it (`INBOX` in `crates/core/src/projects.rs`).
+ */
+export const INBOX = 'inbox';
+
 export interface Folder {
   id: string;
   name: string;
@@ -92,6 +100,9 @@ export const projectList = () => call<ProjectInfo[]>('project_list');
 /** Makes a project, in a folder where one is given. */
 export const projectCreate = (name: string, id?: string, folder?: string | null) =>
   call<ProjectInfo>('project_create', { name, id: id ?? null, folder: folder ?? null });
+/** Says when a project was made and last changed: a time as the core writes them, of a thing collected before it was a document. */
+export const projectDate = (id: string, made: string) =>
+  call<ProjectInfo>('project_date', { id, made });
 export const projectRename = (id: string, name: string) =>
   call<ProjectInfo>('project_rename', { id, name });
 export const projectDescribe = (id: string, description: string) =>

@@ -12,6 +12,7 @@ import {
   onProjectUpdate,
   projectAppend,
   projectCreate,
+  projectDate,
   projectRestore,
   projectDelete,
   projectDuplicate,
@@ -23,6 +24,7 @@ import {
   projectRename,
   projectSaveKept,
   projectSaveState,
+  INBOX,
   type Folder,
   type ProjectInfo,
 } from '$lib/api/projects';
@@ -34,8 +36,18 @@ import { authorOf, settings } from './settings.svelte';
 
 class ProjectsState {
   list = $state.raw<ProjectInfo[]>([]);
-  /** The folders the projects are put in on this computer (ADR 0031). */
-  folders = $state.raw<Folder[]>([]);
+  /** The folders as the core has them. */
+  #stored = $state.raw<Folder[]>([]);
+  /**
+   * The folders the projects are put in (ADR 0031), the Inbox among them
+   * under its name in the writer's language, which the core does not know.
+   */
+  folders = $derived.by(() => {
+    const inbox = t('home-inbox');
+    return this.#stored.map((f) =>
+      f.id === INBOX && f.name !== inbox ? { ...f, name: inbox } : f,
+    );
+  });
   /** The favourite projects, by id, in the order they were made favourites (ADR 0086). */
   favourites = $state.raw<string[]>([]);
   loaded = $state(false);
@@ -66,7 +78,7 @@ class ProjectsState {
         favouritesList(),
       ]);
       this.list = list;
-      this.folders = folders;
+      this.#stored = folders;
       this.favourites = favourites;
     } catch (error) {
       notifyError(t('project-list-unreadable'), error);
@@ -74,11 +86,25 @@ class ProjectsState {
     this.loaded = true;
   }
 
-  /** Makes a project, in the folder given or in none. */
-  async create(name: string, folder: string | null = null): Promise<ProjectInfo> {
-    const info = await projectCreate(name, undefined, folder);
+  /** Makes a project, in the folder given or in none; under an id, where one is given. */
+  async create(name: string, folder: string | null = null, id?: string): Promise<ProjectInfo> {
+    const info = await projectCreate(name, id, folder);
     this.list = [info, ...this.list];
     return info;
+  }
+
+  /**
+   * Says when a project was made, where that is another day than the one
+   * it was written on this computer: a thing collected then, and made a
+   * document now. It is its day in the list too, until it is written in.
+   */
+  async date(id: string, made: string) {
+    try {
+      this.put(await projectDate(id, made));
+    } catch (error) {
+      // The document is there all the same, dated today.
+      console.warn(`the document ${id} could not be given its day`, error);
+    }
   }
 
   async rename(id: string, name: string) {
@@ -135,23 +161,23 @@ class ProjectsState {
 
   async createFolder(name: string, parent: string | null, id?: string): Promise<Folder> {
     const folder = await folderCreate(name, parent, id);
-    this.folders = [...this.folders, folder];
+    this.#stored = [...this.#stored, folder];
     return folder;
   }
 
   async renameFolder(id: string, name: string) {
     const folder = await folderRename(id, name);
-    this.folders = this.folders.map((f) => (f.id === id ? folder : f));
+    this.#stored = this.#stored.map((f) => (f.id === id ? folder : f));
   }
 
   async setFolderOpen(id: string, open: boolean) {
     const folder = await folderSetOpen(id, open);
-    this.folders = this.folders.map((f) => (f.id === id ? folder : f));
+    this.#stored = this.#stored.map((f) => (f.id === id ? folder : f));
   }
 
   async moveFolder(id: string, parent: string | null) {
     const folder = await folderMove(id, parent);
-    this.folders = this.folders.map((f) => (f.id === id ? folder : f));
+    this.#stored = this.#stored.map((f) => (f.id === id ? folder : f));
   }
 
   /** What was in the folder moves up to where it was: the projects are read again to see where. */
@@ -159,7 +185,7 @@ class ProjectsState {
     await folderDelete(id);
     const [list, folders] = await Promise.all([projectList(), foldersList()]);
     this.list = list;
-    this.folders = folders;
+    this.#stored = folders;
   }
 
   async moveToFolder(id: string, folder: string | null) {

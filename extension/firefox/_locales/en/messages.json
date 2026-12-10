@@ -1,18 +1,18 @@
 {
   "name": { "message": "Glaukopis Snippets" },
   "description": {
-    "message": "Adds pages, selections and images to Snippets in Glaukopis, with where they came from."
+    "message": "Sends pages, selections and images to Glaukopis, with where they came from."
   },
-  "actionTitle": { "message": "Add to Snippets" },
-  "commandAdd": { "message": "Add the selection, or the page, to Snippets" },
-  "menuPage": { "message": "Add the page to Snippets" },
-  "menuSelection": { "message": "Add the selection to Snippets" },
-  "menuImage": { "message": "Add the image to Snippets" },
-  "menuRegion": { "message": "Add a part of the page as a picture…" },
-  "menuRegionAgain": { "message": "Cut the same area again" },
-  "signDone": { "message": "Added to Snippets" },
+  "actionTitle": { "message": "Send to Glaukopis" },
+  "commandAdd": { "message": "Send the selection, or the page, to Glaukopis" },
+  "menuPage": { "message": "Send page to Glaukopis" },
+  "menuSelection": { "message": "Send selection to Glaukopis" },
+  "menuImage": { "message": "Send image to Glaukopis" },
+  "menuRegion": { "message": "Capture image to Glaukopis" },
+  "menuRegionAgain": { "message": "Capture the same part again" },
+  "signDone": { "message": "Sent to Glaukopis" },
   "signLeftOut": {
-    "message": "Added to Snippets. Images left out: $COUNT$",
+    "message": "Sent to Glaukopis. Images left out: $COUNT$",
     "placeholders": { "count": { "content": "$1" } }
   },
   "reasonNotSetUp": {

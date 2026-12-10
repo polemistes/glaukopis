@@ -736,7 +736,9 @@ async fn a_computer_never_learns_of_deletion_from_what_a_device_that_collects_la
             assert_eq!(computer.text(&desk.project), WORDS);
             assert_eq!(computer.projects.info(&desk.project).unwrap().folder.as_deref(), Some(desk.folder.as_str()));
             let folders = computer.projects.folders().unwrap();
-            assert_eq!(folders.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["Drafts"], "the folder");
+            // Beside the Inbox, which every computer has by itself.
+            let made: Vec<_> = folders.iter().filter(|f| f.id != "inbox").map(|f| f.name.as_str()).collect();
+            assert_eq!(made, ["Drafts"], "the folder");
             assert_eq!(computer.projects.favourites().unwrap(), vec![desk.project.clone()]);
             assert_eq!(computer.settings()["theme"], json!("dark"), "the setting");
             assert_eq!(std::fs::read_to_string(computer.data.styles().join(STYLE.0)).unwrap(), STYLE.1, "the style");

@@ -1,18 +1,18 @@
 {
   "name": { "message": "Glaukopis Snutter" },
   "description": {
-    "message": "Legger sider, utvalg og bilder i Snutter i Glaukopis, med hvor de kom fra."
+    "message": "Sender sider, utvalg og bilder til Glaukopis, med hvor de kom fra."
   },
-  "actionTitle": { "message": "Legg i Snutter" },
-  "commandAdd": { "message": "Legg utvalget, eller siden, i Snutter" },
-  "menuPage": { "message": "Legg siden i Snutter" },
-  "menuSelection": { "message": "Legg utvalget i Snutter" },
-  "menuImage": { "message": "Legg bildet i Snutter" },
-  "menuRegion": { "message": "Legg en del av siden i Snutter som bilde …" },
-  "menuRegionAgain": { "message": "Klipp ut det samme området igjen" },
-  "signDone": { "message": "Lagt i Snutter" },
+  "actionTitle": { "message": "Send til Glaukopis" },
+  "commandAdd": { "message": "Send utvalget, eller siden, til Glaukopis" },
+  "menuPage": { "message": "Send siden til Glaukopis" },
+  "menuSelection": { "message": "Send utvalget til Glaukopis" },
+  "menuImage": { "message": "Send bildet til Glaukopis" },
+  "menuRegion": { "message": "Ta bilde til Glaukopis" },
+  "menuRegionAgain": { "message": "Ta bilde av samme del igjen" },
+  "signDone": { "message": "Sendt til Glaukopis" },
   "signLeftOut": {
-    "message": "Lagt i Snutter. Bilder utelatt: $COUNT$",
+    "message": "Sendt til Glaukopis. Bilder utelatt: $COUNT$",
     "placeholders": { "count": { "content": "$1" } }
   },
   "reasonNotSetUp": {

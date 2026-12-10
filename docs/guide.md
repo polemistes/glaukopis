@@ -112,6 +112,22 @@ elements, is moved there in the same way, and copied with **Ctrl**. A copy
 says which document it came from (see *Where an element came from*); what is
 moved keeps what it said before.
 
+**The Inbox** is a folder that is always there, first in the list. It is
+not renamed, moved or deleted; in everything else it is a folder as any:
+documents and folders are made in it, and dragged into it and out of it.
+**Receive here**, in its menu and in the menu of each folder in it, marks
+the one folder that receives, with the word *Receives* in its row: the
+Inbox itself until you choose another, and the Inbox again where the folder
+chosen is deleted or moved out of it. Which folder it is follows you to your
+other computers.
+
+An element dragged onto a folder, by its row in the list or out of the text
+or the diagram of its document, becomes **a document of its own** in that
+folder: named as the element is, or by its first words where it has no
+name, with its text and all that stood under it. It is moved out of the
+document it stood in, or copied with **Ctrl** held, and **Ctrl+Z** in the
+list takes it back.
+
 **Favourites** are the documents you work in most, kept at the top of the
 list. **Add to favourites** in a document's menu puts it there, under the
 heading **Favourites**, after those already there; **Remove from

@@ -43,11 +43,11 @@ notebook-list = Liste
 notebook-close-note = Lukk snutten
 notebook-resize-note = Bredden på snutten
 notebook-box-empty = Ingen snutter i denne mappen
-notebook-arrived = Lagt i Snutter
-notebook-arrived-from = Lagt i Snutter: { $title }
+notebook-arrived = Lagt i innboksen
+notebook-arrived-from = Lagt i innboksen: { $title }
 notebook-arrived-many = { $count ->
-    [one] Én ting lagt i Snutter
-   *[other] { $count } ting lagt i Snutter
+    [one] Én ting lagt i innboksen
+   *[other] { $count } ting lagt i innboksen
 }
 
 ## En snutt og teksten i den
@@ -358,15 +358,15 @@ notebook-pane-not-into-text = Snutten kunne ikke settes inn i teksten
 notebook-pane-not-into-map = Snuttene kunne ikke settes inn i kartet
 notebook-into-snippets-failed = Elementene kunne ikke legges i Snutter
 
-## Vinduet for en egen snutt (record 0109)
+## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
 
-notebook-note-window-placeholder = Skriv en snutt
-notebook-note-window-send = Til Snutter
-notebook-note-window-clear = Tøm snutten
+notebook-note-window-placeholder = Skriv et hurtigdokument
+notebook-note-window-send = Til innboksen
+notebook-note-window-clear = Tøm
 notebook-note-window-add-file = Legg til en fil …
-notebook-note-window-not-sent = Snutten kunne ikke legges i Snutter
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = Snutten er sendt til Snutter
+notebook-note-window-not-sent = Det kunne ikke legges i innboksen
+# Said in a window that stays when what was written in it is sent: the field is empty again.
+notebook-note-window-sent = Sendt til innboksen
 
 ## Ways in
 
@@ -485,3 +485,17 @@ notebook-surface-empty = Dra snutter og bunker hit fra listen.
 notebook-stack-as-stack = Bunke
 notebook-stack-as-text = Tekst
 notebook-stack-as-diagram = Diagram
+
+## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
+
+notebook-converting-title = Snutter blir innboksen
+# $count is how many snippets and stacks there are.
+notebook-converting-message = { $count ->
+    [one] Det som kommer utenfra, er et dokument nå, i mappen Innboks. Den ene tingen i Snutter blir et dokument der.
+   *[other] Det som kommer utenfra, er et dokument nå, i mappen Innboks. De { $count } snuttene og bunkene i Snutter blir dokumenter der: en snutt et dokument, en bunke et dokument med snuttene som elementer.
+}
+notebook-converting-not-kept = Merkelappene, starttekstene, assosiasjonene mellom snutter og hvor de lå på flaten, blir ikke med. Hver tekst, hvert bilde og hver kilde blir det.
+notebook-converting-looking = Leser Snutter
+notebook-converting-waiting = Venter på de andre datamaskinene dine, så ingenting konverteres to ganger
+notebook-converting-go-on = Konverter uten å vente
+notebook-converting-going = Konverterer Snutter: { $done } av { $count }

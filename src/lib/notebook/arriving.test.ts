@@ -21,8 +21,9 @@ vi.mock('$lib/api/notebook', () => ({
   notebookTakeImage: vi.fn(),
 }));
 
-const opened = vi.hoisted(() => ({ open: vi.fn() }));
-vi.mock('./tree/open.svelte', () => ({ theSnippets: opened }));
+/** What is taken in is made in a tree of its own and then documents: here the trees are kept, and each thing at the top is said to be a document. */
+const taken = vi.hoisted(() => ({ trees: [] as unknown[], documentsOf: vi.fn() }));
+vi.mock('./into-documents', () => ({ documentsOf: taken.documentsOf }));
 
 const shown = vi.hoisted(() => ({ show: vi.fn(), notifyError: vi.fn() }));
 vi.mock('$lib/ui/toast.svelte', () => ({
@@ -57,46 +58,54 @@ const item = (over: Partial<InboxItem> = {}): InboxItem => ({
 /** Until what was asked has been done. */
 const settled = () => new Promise((r) => setTimeout(r, 0));
 
-let notebook: InstanceType<typeof SnippetTree>;
+/** The trees what arrived was made in, in the order it was taken. */
+const trees = () => taken.trees as InstanceType<typeof SnippetTree>[];
 
 beforeEach(() => {
   vi.clearAllMocks();
-  notebook = treeKeptNowhere();
-  opened.open.mockResolvedValue(notebook);
+  taken.trees = [];
+  taken.documentsOf.mockImplementation(
+    async (take: (tree: SnippetTree) => readonly string[] | Promise<readonly string[]>) => {
+      const tree = treeKeptNowhere();
+      taken.trees.push(tree);
+      return tree.wholes(await take(tree)).map((id) => `document of ${id}`);
+    },
+  );
   api.notebookInboxTake.mockResolvedValue([]);
   // Something waits unless a test says nothing does: what is taken says what.
   api.notebookInboxWaiting.mockResolvedValue(1);
 });
 
 describe('what arrives from the plugin', () => {
-  it('nothing in the inbox: the notebook is not even read, and nothing is taken', async () => {
+  it('nothing in the inbox: nothing is taken, and nothing made', async () => {
     api.notebookInboxWaiting.mockResolvedValue(0);
     const stop = watchInbox();
     await settled();
     expect(api.notebookInboxWaiting).toHaveBeenCalledTimes(1);
     expect(api.notebookInboxTake).not.toHaveBeenCalled();
-    expect(opened.open).not.toHaveBeenCalled();
+    expect(taken.documentsOf).not.toHaveBeenCalled();
     expect(shown.show).not.toHaveBeenCalled();
     stop();
   });
 
-  it('what lies there at the start is made snippets, said, and shown when asked', async () => {
+  it('what lies there at the start is made a document, said, and shown when asked', async () => {
     api.notebookInboxTake.mockResolvedValueOnce([item()]);
     const stop = watchInbox();
     await settled();
     await settled();
-    expect(notebook.list.length).toBe(1);
-    const id = notebook.list[0].id;
+    const [tree] = trees();
+    expect(tree.list.length).toBe(1);
+    const id = tree.list[0].id;
     expect(shown.show).toHaveBeenCalledTimes(1);
     const [toast] = shown.show.mock.calls[0];
-    expect(toast.message).toBe('Added to Snippets: The owl');
+    expect(toast.message).toBe('Added to the Inbox: The owl');
     expect(toast.action.label).toBe('Show');
     toast.action.run();
-    expect(went.go).toHaveBeenCalledWith({ view: 'notebook', note: id });
+    expect(went.go).toHaveBeenCalledWith({ view: 'project', project: `document of ${id}` });
     stop();
   });
 
-  it('Show goes to the first snippet of what became a stack', async () => {
+  it('a thing of several parts is one document, which Show goes to', async () => {
     const PNG = 'a'.repeat(64);
     const view = {
       hash: PNG,
@@ -134,10 +143,11 @@ describe('what arrives from the plugin', () => {
     const stop = watchInbox();
     await settled();
     await settled();
-    const [stack] = [...notebook.stacks.values()];
+    const [stack] = [...trees()[0].stacks.values()];
     expect(stack.snippets.length).toBe(2);
+    expect(shown.show.mock.calls[0][0].message).toBe('Added to the Inbox');
     shown.show.mock.calls[0][0].action.run();
-    expect(went.go).toHaveBeenCalledWith({ view: 'notebook', note: stack.snippets[0] });
+    expect(went.go).toHaveBeenCalledWith({ view: 'project', project: `document of ${stack.id}` });
     stop();
   });
 
@@ -148,8 +158,8 @@ describe('what arrives from the plugin', () => {
     api.heard!();
     await settled();
     await settled();
-    expect(notebook.list.length).toBe(2);
-    expect(shown.show.mock.calls[0][0].message).toBe('2 things added to Snippets');
+    expect(trees()[0].list.length).toBe(2);
+    expect(shown.show.mock.calls[0][0].message).toBe('2 things added to the Inbox');
     stop();
     expect(api.heard).toBeNull();
   });
@@ -163,30 +173,32 @@ describe('what arrives from the plugin', () => {
     const first = takeInbox();
     void takeInbox();
     void takeInbox();
-    // The inbox is looked at and the notebook read before anything is taken.
+    // The inbox is looked at before anything is taken.
     await settled();
     expect(api.notebookInboxTake).toHaveBeenCalledTimes(1);
     release([item({ text: 'First' })]);
     await first;
     expect(api.notebookInboxTake).toHaveBeenCalledTimes(2);
-    expect(notebook.list.map((n) => n.begins).sort()).toEqual(['First', 'Second']);
+    expect(
+      trees()
+        .flatMap((tree) => tree.list.map((n) => n.begins))
+        .sort(),
+    ).toEqual(['First', 'Second']);
   });
 
-  it('a notebook that cannot be read is said, and what waits stays in the inbox', async () => {
+  it('where no document can be made of it, that is said, and nothing is shown', async () => {
     api.notebookInboxTake.mockResolvedValueOnce([item()]);
-    opened.open.mockRejectedValueOnce(new Error('no disk'));
+    taken.documentsOf.mockRejectedValueOnce(new Error('no disk'));
     await takeInbox();
     expect(shown.notifyError).toHaveBeenCalledWith(expect.any(String), expect.any(Error));
     expect(shown.show).not.toHaveBeenCalled();
-    // The notebook is read before anything is taken: nothing left the inbox.
-    expect(api.notebookInboxTake).not.toHaveBeenCalled();
   });
 });
 
 describe('what is said of what arrived', () => {
   it('the title of the page where one thing came; the words alone where it has none', () => {
-    expect(arrivedWords([item({ title: ' Owls ' })], 1)).toBe('Added to Snippets: Owls');
-    expect(arrivedWords([item({ title: '' })], 1)).toBe('Added to Snippets');
-    expect(arrivedWords([item(), item()], 2)).toBe('2 things added to Snippets');
+    expect(arrivedWords([item({ title: ' Owls ' })], 1)).toBe('Added to the Inbox: Owls');
+    expect(arrivedWords([item({ title: '' })], 1)).toBe('Added to the Inbox');
+    expect(arrivedWords([item(), item()], 2)).toBe('2 things added to the Inbox');
   });
 });

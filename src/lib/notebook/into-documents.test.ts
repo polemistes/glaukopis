@@ -1,0 +1,114 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProjectInfo } from '$lib/api/projects';
+import { closedHere, openHere } from '$lib/project/elsewhere';
+import { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
+
+const api = vi.hoisted(() => ({
+  projects: {
+    list: [] as ProjectInfo[],
+    create: vi.fn(),
+    date: vi.fn(),
+    closed: vi.fn(),
+    closing: vi.fn(),
+    folder: vi.fn(),
+    folders: [],
+  },
+  router: { go: vi.fn(), route: { view: 'home' } },
+  openProject: vi.fn(),
+  filesIntoLibrary: vi.fn(),
+}));
+
+vi.mock('$lib/state/projects.svelte', () => ({
+  projects: api.projects,
+  openProject: api.openProject,
+}));
+vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
+vi.mock('$lib/home/inbox', () => ({ receiving: () => 'receives' }));
+vi.mock('$lib/state/settings.svelte', () => ({
+  settings: { value: { inboxPrefix: 'Clip' } },
+  authorOf: () => null,
+}));
+vi.mock('./between', () => ({ filesIntoLibrary: api.filesIntoLibrary }));
+
+const { documentsOf } = await import('./into-documents');
+
+/** The elements under an element, by name, with all under them. */
+function branch(p: Project, id: string = PROJECT): string[] {
+  const tree = p.tree();
+  const out: string[] = [];
+  const visit = (at: string, depth: number) => {
+    out.push(`${'-'.repeat(depth)}${p.node(at)!.title}`);
+    for (const c of tree.children.get(at) ?? []) visit(c, depth + 1);
+  };
+  visit(id, 0);
+  return out;
+}
+
+/** The documents made, as the core would make them: begun and named, open to be written in. */
+let made: Map<string, Project>;
+let asked: { name: string; folder: string | null }[];
+
+beforeEach(() => {
+  made = new Map();
+  asked = [];
+  api.filesIntoLibrary.mockReset().mockResolvedValue(true);
+  api.projects.create.mockImplementation(async (name: string, folder: string | null) => {
+    asked.push({ name, folder });
+    const id = `new${asked.length}`;
+    const p = new Project(null);
+    p.begin(name);
+    made.set(id, p);
+    closedHere(id);
+    openHere(id, p);
+    return { id, name } as ProjectInfo;
+  });
+});
+
+describe('what is taken in', () => {
+  it('is a document in the folder that receives: a snippet by its name, its words its text', async () => {
+    const ids = await documentsOf((tree) => {
+      const id = tree.addTextSnippet({ name: 'A page of the web' });
+      tree.addText(id, 'Owls hunt by sound.');
+      return [id];
+    });
+    expect(ids).toEqual(['new1']);
+    expect(asked).toEqual([{ name: 'A page of the web', folder: 'receives' }]);
+    expect(JSON.stringify(made.get('new1')!.blocksOf(PROJECT))).toContain('Owls hunt by sound.');
+    // Taken in, not copied from a document: it says of none that it came from it.
+    expect(
+      made
+        .get('new1')!
+        .sourcesOf(PROJECT)
+        .some((s) => s.sort === 'element'),
+    ).toBe(false);
+  });
+
+  it('a thing of several parts is one document, with an element for each part', async () => {
+    const ids = await documentsOf((tree) => {
+      const stack = tree.addStack({ name: 'Three letters' });
+      const parts = ['To Porson', 'To Bentley'].map((name) => tree.addTextSnippet({ name }));
+      tree.layInStack(stack, parts);
+      return [stack, ...parts];
+    });
+    expect(ids).toEqual(['new1']);
+    expect(branch(made.get('new1')!)).toEqual(['Three letters', '-To Porson', '-To Bentley']);
+  });
+
+  it('a thing made without a name has the name made of the time it came, beginning as the settings say', async () => {
+    await documentsOf((tree) => {
+      const id = tree.addTextSnippet({ made: '2026-12-10T18:30:00' });
+      tree.addText(id, 'Dear Porson, the edition is late.');
+      return [id];
+    });
+    expect(asked[0].name).toBe('Clip 2026-12-10 18:30:00');
+  });
+
+  it('goes to the folder said, where one is; and is no document where its files could not be kept', async () => {
+    await documentsOf((tree) => [tree.addTextSnippet({ name: 'Here' })], 'scans');
+    expect(asked).toEqual([{ name: 'Here', folder: 'scans' }]);
+    api.filesIntoLibrary.mockResolvedValue(false);
+    expect(await documentsOf((tree) => [tree.addTextSnippet({ name: 'Lost' })])).toEqual([]);
+    expect(asked).toHaveLength(1);
+  });
+});

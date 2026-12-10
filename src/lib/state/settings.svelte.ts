@@ -240,6 +240,8 @@ export interface MoreSettings {
   versionTold: string;
   /** The last pass that brought every project on this computer into shape (`home/shaping.ts`); 0 for none. */
   projectsShaped: number;
+  /** The conversion of Snippets into the Inbox this computer has made (`notebook/converting.ts`): nought for none. */
+  snippetsConverted: number;
   /** How the page of the notebook was left. */
   notebookView: NotebookViewSettings;
   /** How Snippets stands in the list at the left: what of it was unfolded by hand. */
@@ -252,6 +254,13 @@ export interface MoreSettings {
    */
   favouritesUnfolded: boolean;
   snippetsUnfolded: boolean;
+  /**
+   * The folder that receives what comes from outside, by its id: the Inbox
+   * or a folder in it (`home/inbox.ts`). Empty for the Inbox itself.
+   */
+  inboxReceives: string;
+  /** What the name of a thing taken in without a name begins with, before the time it came; nothing for none. */
+  inboxPrefix: string;
   /** How the projects of the list at the left are sorted. */
   projectsSort: ProjectsSortSettings;
   /** The emojis chosen last, the newest first: the picker offers them first (`ui/EmojiPicker.svelte`). */
@@ -384,6 +393,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   newVersions: typeof kept.newVersions === 'boolean' ? kept.newVersions : true,
   versionTold: typeof kept.versionTold === 'string' ? kept.versionTold : '',
   projectsShaped: typeof kept.projectsShaped === 'number' ? kept.projectsShaped : 0,
+  snippetsConverted: typeof kept.snippetsConverted === 'number' ? kept.snippetsConverted : 0,
   notebookView: notebookViewOf(
     kept.notebookView,
     (kept as { notebookListWidth?: unknown }).notebookListWidth,
@@ -391,6 +401,8 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   snippetsList: snippetsListOf(kept.snippetsList),
   favouritesUnfolded: kept.favouritesUnfolded === true,
   snippetsUnfolded: kept.snippetsUnfolded === true,
+  inboxReceives: typeof kept.inboxReceives === 'string' ? kept.inboxReceives : '',
+  inboxPrefix: typeof kept.inboxPrefix === 'string' ? kept.inboxPrefix : '',
   projectsSort: projectsSortOf(kept.projectsSort),
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,

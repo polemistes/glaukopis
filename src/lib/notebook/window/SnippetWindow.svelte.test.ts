@@ -126,7 +126,7 @@ describe('the window of a snippet', () => {
     expect(shell.show).toHaveBeenCalled();
     expect(shell.setTitle).toHaveBeenCalledWith('Snippet');
     expect(target.querySelector('[data-note-window-add]')).toBeTruthy();
-    expect(button().textContent).toContain('To Snippets');
+    expect(button().textContent).toContain('To the Inbox');
     expect(button().disabled).toBe(true);
     expect(name().value).toBe('');
     expect(name().placeholder).toBe('Name');
@@ -256,7 +256,7 @@ describe('the window of a snippet', () => {
     await settle();
     expect(shell.destroy).not.toHaveBeenCalled();
     const said = target.querySelector('[data-note-window-problem]')!.textContent!;
-    expect(said).toContain('The snippet could not be added to Snippets');
+    expect(said).toContain('It could not be put in the Inbox');
     expect(said).toContain('the disk is full');
   });
 
@@ -269,7 +269,7 @@ describe('the window of a snippet', () => {
     expect(api.noteWindowSend).toHaveBeenCalledTimes(1);
     expect(target.querySelector('[data-note-window-problem]')).toBeNull();
     expect(target.querySelector('[data-note-window-told]')!.textContent).toContain(
-      'The snippet is sent to Snippets',
+      'Sent to the Inbox',
     );
     expect(view.state.doc.textContent).toBe('');
     api.noteWindowKeep.mockClear();

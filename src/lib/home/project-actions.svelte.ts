@@ -67,6 +67,7 @@ import {
   renameProject,
 } from './changes';
 import { folderOf, folderTree, foldersOpenTo } from './folders';
+import { INBOX, inInbox, receiveIn, receiving } from './inbox';
 import { newWindow } from './list.svelte';
 import {
   isMindMapPath,
@@ -374,6 +375,8 @@ export class ProjectActions {
     const move = (into: string | null) => void moveThings({ projects: [], folders: [f.id] }, into);
     const into = this.#intoFolders(foldersOpenTo(projects.folders, f.id), parent, move);
     const make = place.make;
+    // The Inbox is not renamed, moved or deleted; it and the folders in it can be the one that receives.
+    const inbox = f.id === INBOX;
     return [
       ...foldItem(place.fold),
       {
@@ -384,6 +387,15 @@ export class ProjectActions {
             .setFolderOpen(f.id, f.open !== true)
             .catch((error) => notifyError(t('home-folder-failed'), error)),
       },
+      ...(inInbox(projects.folders, f.id)
+        ? [
+            {
+              label: t('home-receive-here'),
+              checked: receiving() === f.id,
+              action: () => receiveIn(f.id),
+            } as MenuItem,
+          ]
+        : []),
       { kind: 'separator' },
       {
         label: t('home-owl-new-project'),
@@ -397,30 +409,34 @@ export class ProjectActions {
         shortcut: make ? keysFor('tree-new-under') : undefined,
         action: () => (make ? make('folder') : this.newFolder(f.id)),
       },
-      {
-        label: t('common-rename'),
-        icon: Pencil,
-        shortcut: keysFor('tree-rename'),
-        action: () => (place.rename ? place.rename() : this.renameFolder(f)),
-      },
-      { kind: 'separator' },
-      {
-        kind: 'submenu',
-        label: t('home-menu-move'),
-        icon: FolderInput,
-        items: into,
-        disabled: !into.length,
-      },
-      ...(parent
-        ? [{ label: t('home-menu-out'), icon: FolderOutput, action: () => move(null) } as MenuItem]
-        : []),
-      { kind: 'separator' },
-      {
-        label: t('home-folder-delete-confirm'),
-        icon: Trash2,
-        danger: true,
-        action: () => void this.removeFolder(f),
-      },
+      ...(inbox
+        ? []
+        : ([
+            {
+              label: t('common-rename'),
+              icon: Pencil,
+              shortcut: keysFor('tree-rename'),
+              action: () => (place.rename ? place.rename() : this.renameFolder(f)),
+            },
+            { kind: 'separator' },
+            {
+              kind: 'submenu',
+              label: t('home-menu-move'),
+              icon: FolderInput,
+              items: into,
+              disabled: !into.length,
+            },
+            ...(parent
+              ? [{ label: t('home-menu-out'), icon: FolderOutput, action: () => move(null) }]
+              : []),
+            { kind: 'separator' },
+            {
+              label: t('home-folder-delete-confirm'),
+              icon: Trash2,
+              danger: true,
+              action: () => void this.removeFolder(f),
+            },
+          ] as MenuItem[])),
     ];
   }
 

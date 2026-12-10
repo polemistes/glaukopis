@@ -45,12 +45,12 @@ notebook-list = List
 notebook-close-note = Close the snippet
 notebook-resize-note = Width of the snippet
 notebook-box-empty = No snippets in this folder
-# What the plugin for Firefox handed over has arrived.
-notebook-arrived = Added to Snippets
-notebook-arrived-from = Added to Snippets: { $title }
+# What came from outside has arrived: from the plugin for Firefox, the window a thing is written in by itself, a cut of the screen, a phone.
+notebook-arrived = Added to the Inbox
+notebook-arrived-from = Added to the Inbox: { $title }
 notebook-arrived-many = { $count ->
-    [one] One thing added to Snippets
-   *[other] { $count } things added to Snippets
+    [one] One thing added to the Inbox
+   *[other] { $count } things added to the Inbox
 }
 
 ## A snippet and its text
@@ -385,16 +385,16 @@ notebook-pane-not-into-text = The snippet could not be put into the text
 notebook-pane-not-into-map = The snippets could not be put into the map
 notebook-into-snippets-failed = The elements could not be put into Snippets
 
-## The window of a snippet of its own (record 0109)
+## The window in which a thing is written by itself, Quick document (record 0109): what is written goes to the Inbox as a document
 
-notebook-note-window-placeholder = Write a snippet
-notebook-note-window-send = To Snippets
+notebook-note-window-placeholder = Write a quick document
+notebook-note-window-send = To the Inbox
 notebook-note-window-add-file = Add a file…
-# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Clear the snippet
-notebook-note-window-not-sent = The snippet could not be added to Snippets
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = The snippet is sent to Snippets
+# A button in the row of the window: takes away everything written in it, so that it is empty. Undo brings it back.
+notebook-note-window-clear = Clear
+notebook-note-window-not-sent = It could not be put in the Inbox
+# Said in a window that stays when what was written in it is sent: the field is empty again.
+notebook-note-window-sent = Sent to the Inbox
 
 ## Ways in
 
@@ -538,3 +538,17 @@ notebook-surface-empty = Drag snippets and stacks here from the list.
 notebook-stack-as-stack = Stack
 notebook-stack-as-text = Text
 notebook-stack-as-diagram = Diagram
+
+## Snippets converted into the Inbox, asked at the first start of a version that has no Snippets (`notebook/converting.ts`)
+
+notebook-converting-title = Snippets becomes the Inbox
+# $count is how many snippets and stacks there are.
+notebook-converting-message = { $count ->
+    [one] What comes from outside is a document now, in the folder Inbox. The one thing in Snippets is made a document there.
+   *[other] What comes from outside is a document now, in the folder Inbox. The { $count } snippets and stacks in Snippets are made documents there: a snippet a document, a stack a document with its snippets as elements.
+}
+notebook-converting-not-kept = Their tags, the starting texts, the associations between snippets and where they lay on the surface are not kept. Every text, picture and source is.
+notebook-converting-looking = Reading Snippets
+notebook-converting-waiting = Waiting for your other computers, so that nothing is converted twice
+notebook-converting-go-on = Convert without waiting
+notebook-converting-going = Converting Snippets: { $done } of { $count }

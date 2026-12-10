@@ -50,14 +50,6 @@ notebook-list = Elenco
 notebook-close-note = Chiudi il ritaglio
 notebook-resize-note = Larghezza del ritaglio
 notebook-box-empty = Nessun ritaglio in questa cartella
-# What the plugin for Firefox handed over has arrived.
-notebook-arrived = Aggiunto a Ritagli
-notebook-arrived-from = Aggiunto a Ritagli: { $title }
-notebook-arrived-many = { $count ->
-    [one] Una cosa aggiunta a Ritagli
-    [many] { $count } cose aggiunte a Ritagli
-   *[other] { $count } cose aggiunte a Ritagli
-}
 
 ## A snippet and its text
 
@@ -413,14 +405,7 @@ notebook-into-snippets-failed = Gli elementi non si sono potuti mettere in Ritag
 
 ## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = Scrivi un ritaglio
-notebook-note-window-send = A Ritagli
 notebook-note-window-add-file = Aggiungi un file…
-# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Svuota il ritaglio
-notebook-note-window-not-sent = Il ritaglio non si è potuto aggiungere a Ritagli
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = Il ritaglio è stato mandato a Ritagli
 
 ## Ways in
 

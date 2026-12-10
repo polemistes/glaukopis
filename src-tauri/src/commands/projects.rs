@@ -88,6 +88,12 @@ pub fn project_create(
     })
 }
 
+/// Says when a project was made, where it was made of a thing collected before.
+#[tauri::command(async)]
+pub fn project_date(state: State<'_, AppState>, id: String, made: String) -> CommandResult<ProjectInfo> {
+    Ok(state.projects.date(&id, &made)?)
+}
+
 #[tauri::command(async)]
 pub fn project_rename(state: State<'_, AppState>, id: String, name: String) -> CommandResult<ProjectInfo> {
     Ok(state.projects.rename(&id, &name)?)

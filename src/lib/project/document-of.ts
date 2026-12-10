@@ -14,7 +14,7 @@ import { makeProject } from '$lib/home/changes';
 import { t } from '$lib/i18n';
 import { projects } from '$lib/state/projects.svelte';
 import { openProjectId, writeElsewhere } from './elsewhere';
-import { makePortable, portable, type Portable } from './model/portable';
+import { makePortable, portable, type Portable, type PortableElement } from './model/portable';
 import type { Project } from './model/project.svelte';
 import { blocksText, inlineText } from './model/text';
 import { PROJECT } from './model/types';
@@ -31,8 +31,31 @@ export interface DocumentTo {
    * the new one remembers that document as every copy does.
    */
   move?: boolean;
-  /** Nothing is remembered for the undo of the list: for many made at once. */
+  /** Nothing is remembered for the undo of the list: for many made at once, and where whoever asks remembers it. */
   quiet?: boolean;
+  /**
+   * The document the element stands in, by its id, which a copy remembers:
+   * said where the tree was opened only for this, and is not the one in
+   * view. Where nothing is said, the document open in the view that it is.
+   */
+  came?: string | null;
+  /** The id the document is to have, where two computers are to make the same document of the same element. */
+  id?: string;
+  /** The elements under the top keep the ids they had, for the same. */
+  keepIds?: boolean;
+  /** What is said of the elements that does not go with them, by the names it is kept under: what a document has no use for. */
+  leave?: readonly string[];
+  /** The associations among the elements do not go with them. */
+  noLinks?: boolean;
+}
+
+/** The elements without what is said of them under these names, at every depth. */
+function without(elements: PortableElement[], leave: readonly string[]): PortableElement[] {
+  return elements.map((e) => ({
+    ...e,
+    facts: Object.fromEntries(Object.entries(e.facts).filter(([key]) => !leave.includes(key))),
+    children: without(e.children, leave),
+  }));
 }
 
 /** The first words of a text, cut at a word where it is long; empty where it has none. */
@@ -58,15 +81,27 @@ export function nameOfCarried(carried: Portable): string {
  * written, the failure is thrown and nothing is taken out.
  */
 export async function documentOf(from: Project, id: string, to: DocumentTo = {}): Promise<string> {
-  const carried = portable(from, [id], to.move ? null : openProjectId(from));
+  const came = to.came === undefined ? openProjectId(from) : to.came;
+  let carried = portable(from, [id], to.move ? null : came);
   if (id === PROJECT || carried.elements.length !== 1)
     throw new Error(t('project-send-no-element'));
+  if (to.leave?.length) carried = { ...carried, elements: without(carried.elements, to.leave) };
+  if (to.noLinks) carried = { ...carried, links: [] };
   const name = nameOfCarried(carried) || t('project-untitled');
   const folder = to.folder ?? null;
-  const info = to.quiet ? await projects.create(name, folder) : await makeProject(name, folder);
+  const info =
+    to.quiet || to.id
+      ? await projects.create(name, folder, to.id)
+      : await makeProject(name, folder);
   await writeElsewhere(info.id, (made) =>
-    makePortable(made, carried, { under: PROJECT }, info.id, { fill: true }),
+    makePortable(made, carried, { under: PROJECT }, info.id, {
+      fill: true,
+      keepIds: to.keepIds,
+    }),
   );
+  // The day it was collected is the day of the document, where the element says one.
+  const collected = carried.elements[0].facts.made;
+  if (typeof collected === 'string' && collected) await projects.date(info.id, collected);
   if (to.move) {
     from.checkpoint();
     from.remove([id]);

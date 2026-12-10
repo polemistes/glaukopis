@@ -22,6 +22,7 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Folder from '@lucide/svelte/icons/folder';
+  import Inbox from '@lucide/svelte/icons/inbox';
   import FolderPlus from '@lucide/svelte/icons/folder-plus';
   import Star from '@lucide/svelte/icons/star';
   import type { Folder as FolderInfo, ProjectInfo } from '$lib/api/projects';
@@ -43,7 +44,9 @@
   import { ancestors, FAVOURITES, folderOf, rowKey, rows as makeRows } from './folders';
   import { moveThings, thingsOf, wouldMove } from './changes';
   import { closedTrees } from './closed.svelte';
+  import { INBOX, receiving } from './inbox';
   import { documentInto, elementsInto } from './into-document';
+  import { elementsIntoFolder } from './into-folder';
   import { listUi } from './list.svelte';
   import ListField from './ListField.svelte';
   import { pressed, type ListRow, type ListSurface } from './list-keys';
@@ -278,6 +281,9 @@
     });
   }
 
+  /** The folder that receives what comes from outside, marked in its row. */
+  const receives = $derived(receiving());
+
   const folderItems = (f: FolderInfo) =>
     actions.folderItems(f, {
       fold: { folded: listUi.collapsed.has(f.id), toggle: () => toggle(f.id) },
@@ -294,13 +300,30 @@
     return (payload: DragPayload) => {
       if (choose) return false;
       const things = thingsOf(payload);
-      return !!things && wouldMove(things, target);
+      if (things) return wouldMove(things, target);
+      // A folder takes elements too, which become documents in it.
+      return !!target && !!draggedElements(payload);
     };
   }
 
   function drop(event: DropEvent, target: string | null) {
     const things = thingsOf(event.payload);
     if (things) void moveThings(things, target);
+    else if (target) {
+      // Elements dropped on a folder: each a document of its own in it, moved, or copied with Ctrl.
+      const of = draggedElements(event.payload);
+      if (of) void elementsIntoFolder(of, target, event.copy);
+    }
+  }
+
+  /** Elements of a project of the list, dragged out of its views or by their rows: the project by its id. */
+  function draggedElements(payload: DragPayload) {
+    const of = elementsOf(payload);
+    if (of) return of;
+    if (payload.kind !== 'elements') return null;
+    const data = payload.data as ElementsPayload;
+    const project = openProjectIdOf(data);
+    return project ? { project, ids: data.ids } : null;
   }
 
   // ---- between the trees (record 0146): Snippets and the projects, dropped on their rows ----
@@ -879,7 +902,8 @@
           data-row-parent={f.parent && projects.folder(f.parent) ? `f:${f.parent}` : undefined}
           data-row-holds={row.holds ? '' : undefined}
           data-row-open={row.open ? '' : undefined}
-          data-row-changeable=""
+          data-row-changeable={f.id === INBOX ? undefined : ''}
+          data-receives={f.id === receives ? '' : undefined}
           data-depth={row.depth}
           data-folder={f.id}
           style:padding-left="{left + row.depth * step}px"
@@ -889,15 +913,25 @@
             toggle(f.id);
           }}
           oncontextmenu={choose ? undefined : (e) => openContextMenu(e, folderItems(f))}
-          onpointerdown={choose
+          onpointerdown={choose || f.id === INBOX
             ? undefined
             : (e) => startDrag(e, () => ({ kind: 'folder', data: f.id, label: f.name }))}
         >
           <span class="twisty" class:open={row.open} class:hidden={!row.holds}>
             <ChevronRight size={13} />
           </span>
-          <Folder size={15} strokeWidth={1.6} />
+          {#if f.id === receives}
+            <!-- The folder that receives: the tray in the colour of what is marked, and a word beside its name. -->
+            <span class="receives" title={t('home-receives')}
+              ><Inbox size={15} strokeWidth={2} /></span
+            >
+          {:else if f.id === INBOX}
+            <Inbox size={15} strokeWidth={1.6} />
+          {:else}
+            <Folder size={15} strokeWidth={1.6} />
+          {/if}
           <span class="name truncate">{f.name}</span>
+          {#if f.id === receives}<span class="receiving">{t('home-receives')}</span>{/if}
           {#if !choose}
             <button
               type="button"
@@ -1191,6 +1225,29 @@
   .name {
     flex: 1;
     min-width: 0;
+  }
+  /* The folder that receives what comes from outside: its tray on the colour of what is marked, and a word beside its name. */
+  .receives {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin: 0 -2px;
+    border-radius: var(--radius-s);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .receiving {
+    flex: none;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: var(--text-xs);
+    line-height: 16px;
+    white-space: nowrap;
   }
   .twisty {
     display: inline-flex;

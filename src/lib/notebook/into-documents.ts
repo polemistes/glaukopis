@@ -1,0 +1,53 @@
+/**
+ * What is taken in from outside made documents
+ * (`docs/plans/the-inbox-and-surfaces.md`, stage 4): everything that made a
+ * snippet or a stack makes a document in the folder of the Inbox that
+ * receives (`home/inbox.ts`). The thing is made as it always was, a snippet
+ * or a stack of them, in a tree of its own that is kept nowhere; what that
+ * tree alone holds of the files it shows is put among the library's files;
+ * and each thing at its top is then made a document (`documentOf`): a
+ * snippet a document of its name, its text or its picture, a stack a
+ * document with an element for each thing in it, with its sources, what is
+ * known of it and when it came. A thing that comes without a name has the
+ * name made of the time it came, as it had as a snippet, beginning with what
+ * the settings say (`inboxPrefix`).
+ *
+ * In the code, the inbox is what waits to be taken in (the core's
+ * `notebook/inbox.rs`); the folder of the list is `INBOX` of `home/inbox.ts`.
+ */
+
+import { receiving } from '$lib/home/inbox';
+import { documentOf } from '$lib/project/document-of';
+import { settings } from '$lib/state/settings.svelte';
+import { filesIntoLibrary } from './between';
+import { treeKeptNowhere, type SnippetTree } from './tree/snippets.svelte';
+
+/**
+ * Makes documents of what `take` makes in a tree of its own, the snippets
+ * and stacks whose ids it gives: each that lies in no other of them a
+ * document in the folder that receives, or in `folder`. Gives the ids of
+ * the documents, in the order of the things. A thing whose files could not
+ * be put among the library's is not made a document, which is said where
+ * the files are put.
+ */
+export async function documentsOf(
+  take: (tree: SnippetTree) => readonly string[] | Promise<readonly string[]>,
+  folder?: string | null,
+): Promise<string[]> {
+  const tree = treeKeptNowhere();
+  // A thing made without a name is named by the time it came, beginning as the settings say.
+  tree.setPrefix(settings.value.inboxPrefix);
+  try {
+    const tops = tree.wholes(await take(tree));
+    const into = folder === undefined ? receiving() : folder;
+    const made: string[] = [];
+    for (const id of tops) {
+      if (!(await filesIntoLibrary(tree, [id]))) continue;
+      // Not a copy of anything: the tree it was made in is no document.
+      made.push(await documentOf(tree.project, id, { folder: into, quiet: true, came: null }));
+    }
+    return made;
+  } finally {
+    await tree.close();
+  }
+}

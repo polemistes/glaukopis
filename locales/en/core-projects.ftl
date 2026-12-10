@@ -13,6 +13,7 @@ core-projects-no-token = The server gave no token.
 core-projects-not-shared = The document is not shared.
 core-projects-not-in-trash = That is not a document in the trash.
 core-projects-folder-in-itself = A folder cannot be put in itself.
+core-projects-inbox-stays = The Inbox cannot be renamed, moved or deleted.
 # The page of documents has two forms, "recent" and "list"; something else was asked for.
 core-projects-not-a-form = “{ $kind }” is not a form of the page of documents.
 # What the interface sent is not written as it should be.

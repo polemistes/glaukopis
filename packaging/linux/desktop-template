@@ -12,13 +12,13 @@ StartupWMClass=glaukopis
 Actions=new-snippet;cut;cut-again;
 
 [Desktop Action new-snippet]
-Name=New snippet
-Name[nb]=Ny snutt
+Name=Quick document
+Name[nb]=Hurtigdokument
 Exec={{exec}} --snippet
 
 [Desktop Action cut]
-Name=A part of the screen
-Name[nb]=En del av skjermen
+Name=Glaukopis image grab
+Name[nb]=Glaukopis bildefangst
 Exec={{exec}} --cut
 
 [Desktop Action cut-again]

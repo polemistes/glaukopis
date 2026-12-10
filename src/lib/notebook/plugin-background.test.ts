@@ -141,7 +141,7 @@ describe('the event page', () => {
       browser.menus.create.mock.calls.map((c) => (c as unknown as [{ id: string }])[0].id),
     ).toEqual(['page', 'selection', 'image', 'region', 'region-again']);
     expect((browser.menus.create.mock.calls[0] as unknown as [{ title: string }])[0].title).toBe(
-      'Add the page to Snippets',
+      'Send page to Glaukopis',
     );
     await browser.runtime.onStartup.fire();
     await settled();
@@ -166,7 +166,7 @@ describe('the event page', () => {
         html: '<p>Words</p>',
       }),
     ]);
-    expect(lastSign()).toEqual({ text: '✓', title: 'Added to Snippets' });
+    expect(lastSign()).toEqual({ text: '✓', title: 'Sent to Glaukopis' });
   });
 
   it('hands over what the head of the tab’s page says of it with what is taken', async () => {
@@ -241,7 +241,7 @@ describe('the event page', () => {
         ],
       }),
     ]);
-    expect(lastSign()).toEqual({ text: '✓', title: 'Added to Snippets. Images left out: 3' });
+    expect(lastSign()).toEqual({ text: '✓', title: 'Sent to Glaukopis. Images left out: 3' });
   });
 
   it('a key of its own adds the page whole, though something is selected', async () => {

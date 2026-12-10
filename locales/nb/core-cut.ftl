@@ -3,7 +3,7 @@
 
 core-cut-unread = bildet av skjermen kunne ikke leses
 core-cut-empty = ingenting av skjermen ble merket
-core-cut-title = En del av skjermen
+core-cut-title = Glaukopis bildefangst
 core-cut-no-way = Skjermen kan ikke leses på dette skrivebordet{ $desktop ->
         [none] {""}
        *[other] {" "}({ $desktop })

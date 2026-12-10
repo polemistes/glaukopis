@@ -63,7 +63,7 @@ function citedIn(carried: Portable): Set<string> {
  * file that could not be put there is said, and nothing is carried, so that
  * no element arrives with a picture that is nowhere.
  */
-async function filesIntoLibrary(tree: SnippetTree, going: string[]): Promise<boolean> {
+export async function filesIntoLibrary(tree: SnippetTree, going: string[]): Promise<boolean> {
   const hashes = new Set<string>();
   const all = tree.project.tree();
   const visit = (id: string) => {

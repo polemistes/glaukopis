@@ -32,7 +32,7 @@ vi.mock('$lib/state/projects.svelte', () => ({
 }));
 vi.mock('$lib/state/router.svelte', () => ({ router: api.router }));
 vi.mock('$lib/ui/confirm.svelte', () => ({ confirm: api.confirm, ask: api.ask }));
-vi.mock('$lib/api/projects', () => ({ projectTrash: api.projectTrash }));
+vi.mock('$lib/api/projects', () => ({ INBOX: 'inbox', projectTrash: api.projectTrash }));
 vi.mock('./closed.svelte', () => ({ closedTrees: { again: api.again } }));
 
 const { documentInto, elementsInto } = await import('./into-document');

@@ -45,13 +45,6 @@ notebook-list = Lista
 notebook-close-note = Stäng snutten
 notebook-resize-note = Bredden på snutten
 notebook-box-empty = Inga snuttar i den här mappen
-# What the plugin for Firefox handed over has arrived.
-notebook-arrived = Lades till i Snuttar
-notebook-arrived-from = Lades till i Snuttar: { $title }
-notebook-arrived-many = { $count ->
-    [one] En sak lades till i Snuttar
-   *[other] { $count } saker lades till i Snuttar
-}
 
 ## A snippet and its text
 
@@ -387,14 +380,7 @@ notebook-into-snippets-failed = Elementen kunde inte läggas in i Snuttar
 
 ## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = Skriv en snutt
-notebook-note-window-send = Till Snuttar
 notebook-note-window-add-file = Lägg till en fil…
-# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Töm snutten
-notebook-note-window-not-sent = Snutten kunde inte läggas till i Snuttar
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = Snutten är skickad till Snuttar
 
 ## Ways in
 

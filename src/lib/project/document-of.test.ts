@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   projects: {
     list: [] as ProjectInfo[],
     create: vi.fn(),
+    date: vi.fn(),
     remove: vi.fn(),
     closed: vi.fn(),
     closing: vi.fn(),

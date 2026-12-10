@@ -141,19 +141,23 @@ export async function openElsewhere(id: string): Promise<Elsewhere> {
 /**
  * Writes in a project that is not open: opens it, does what is to be done,
  * makes sure it is on disk, and lets it go. What reads it meanwhile waits.
- * In a project open in the view, what is done is one step its undo takes back.
+ * In a project open in the view, what is done is one step its undo takes
+ * back. What is to be done may take its time: it is waited for.
  */
-export async function writeElsewhere<T>(id: string, what: (project: Project) => T): Promise<T> {
+export async function writeElsewhere<T>(
+  id: string,
+  what: (project: Project) => T | Promise<T>,
+): Promise<T> {
   const there = await openElsewhere(id);
   if (there.here) {
     there.project.checkpoint();
-    const result = what(there.project);
+    const result = await what(there.project);
     there.project.checkpoint();
     return result;
   }
   const done = (async () => {
     try {
-      const result = what(there.project);
+      const result = await what(there.project);
       there.project.undoManager.clear();
       await there.project.flush();
       if (there.project.status === 'error') throw new Error(there.project.saveError ?? '');

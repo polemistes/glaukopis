@@ -46,14 +46,6 @@ notebook-list = Liste
 notebook-close-note = Fermer l’extrait
 notebook-resize-note = Largeur de l’extrait
 notebook-box-empty = Aucun extrait dans ce dossier
-# What the plugin for Firefox handed over has arrived.
-notebook-arrived = Ajouté aux extraits
-notebook-arrived-from = Ajouté aux extraits : { $title }
-notebook-arrived-many = { $count ->
-    [one] Une chose ajoutée aux extraits
-    [many] { $count } choses ajoutées aux extraits
-   *[other] { $count } choses ajoutées aux extraits
-}
 
 ## A snippet and its text
 
@@ -405,14 +397,7 @@ notebook-into-snippets-failed = Les éléments n’ont pas pu être mis dans les
 
 ## The window of a snippet of its own (record 0109)
 
-notebook-note-window-placeholder = Écrivez un extrait
-notebook-note-window-send = Vers les extraits
 notebook-note-window-add-file = Ajouter un fichier…
-# A button in the row of the window of a snippet: takes away everything written in the snippet, so that it is empty. Undo brings it back.
-notebook-note-window-clear = Vider l’extrait
-notebook-note-window-not-sent = L’extrait n’a pas pu être envoyé
-# Said in a window of a snippet that stays when its snippet is sent, as on a phone, whose one window cannot go: the field is empty again.
-notebook-note-window-sent = L’extrait est envoyé
 
 ## Ways in
 

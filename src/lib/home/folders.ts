@@ -4,7 +4,7 @@
  * Pure, so that it can be tested without the interface.
  */
 
-import type { Folder, ProjectInfo } from '$lib/api/projects';
+import { INBOX, type Folder, type ProjectInfo } from '$lib/api/projects';
 import { byName, inTreeOrder } from '$lib/ui/tree-menu';
 
 export { byName };
@@ -183,11 +183,11 @@ export function projectOrder(sort: ProjectsSort): (a: ProjectInfo, b: ProjectInf
 }
 
 /**
- * The rows of the list: first the favourites under their heading, in the
- * order they were made favourites; then under each folder its folders, by
- * name, then its projects, as `sort` says, by name where it says nothing.
- * With a filter, only the projects whose name holds the words, and the
- * folders they are in, open.
+ * The rows of the list: first the Inbox with what is in it; then the
+ * favourites under their heading, in the order they were made favourites;
+ * then under each folder its folders, by name, then its projects, as `sort`
+ * says, by name where it says nothing. With a filter, only the projects
+ * whose name holds the words, and the folders they are in, open.
  */
 export function rows(folders: Folder[], projects: ProjectInfo[], options: RowsOptions): Row[] {
   const filter = options.filter?.trim().toLocaleLowerCase() ?? '';
@@ -215,6 +215,24 @@ export function rows(folders: Folder[], projects: ProjectInfo[], options: RowsOp
   };
 
   const out: Row[] = [];
+  /** A folder's row, and under it, where it is open, what is in it. */
+  const folderRow = (f: Folder, depth: number) => {
+    const projectsIn = count(f.id);
+    if (filter && !projectsIn) return;
+    const holds = projectsIn > 0 || folders.some((x) => parentOf(folders, x) === f.id);
+    const open = filter ? true : !options.collapsed.has(f.id);
+    out.push({ kind: 'folder', folder: f, depth, projects: projectsIn, open, holds });
+    if (open) walk(f.id, depth + 1);
+  };
+  const walk = (parent: string | null, depth: number) => {
+    const children = folders.filter((f) => parentOf(folders, f) === parent).sort(byName);
+    // The Inbox stands first of all, before the favourites: it is not among the folders of the top.
+    for (const f of children) if (f.id !== INBOX || parent !== null) folderRow(f, depth);
+    for (const p of inFolder.get(parent) ?? []) out.push({ kind: 'project', project: p, depth });
+  };
+  const inbox = folders.find((f) => f.id === INBOX);
+  if (inbox) folderRow(inbox, 0);
+
   const byId = new Map(projects.map((p) => [p.id, p]));
   const favourites = (options.favourites ?? [])
     .map((id) => byId.get(id))
@@ -226,18 +244,6 @@ export function rows(folders: Folder[], projects: ProjectInfo[], options: RowsOp
       for (const p of favourites)
         out.push({ kind: 'project', project: p, depth: 1, favourite: true });
   }
-  const walk = (parent: string | null, depth: number) => {
-    const children = folders.filter((f) => parentOf(folders, f) === parent).sort(byName);
-    for (const f of children) {
-      const projectsIn = count(f.id);
-      if (filter && !projectsIn) continue;
-      const holds = projectsIn > 0 || folders.some((x) => parentOf(folders, x) === f.id);
-      const open = filter ? true : !options.collapsed.has(f.id);
-      out.push({ kind: 'folder', folder: f, depth, projects: projectsIn, open, holds });
-      if (open) walk(f.id, depth + 1);
-    }
-    for (const p of inFolder.get(parent) ?? []) out.push({ kind: 'project', project: p, depth });
-  };
   walk(null, 0);
   return out;
 }

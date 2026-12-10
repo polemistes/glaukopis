@@ -52,6 +52,9 @@ pub const FOLLOW: &[&str] = &[
     "enterBreaks",
     "favouritesUnfolded",
     "snippetsUnfolded",
+    // The folder of the Inbox that receives what comes from outside, and what the name of a thing without one begins with.
+    "inboxReceives",
+    "inboxPrefix",
     "spellingCaseSensitive",
     "chatReadShown",
     "newVersions",
@@ -102,6 +105,8 @@ pub const STAY: &[&str] = &[
     "versionTold",
     // Whether every project here was brought into the shape of this version.
     "projectsShaped",
+    // Whether Snippets was converted into the Inbox on this computer.
+    "snippetsConverted",
 ];
 
 /// The file of the settings, as the store of those that follow.
