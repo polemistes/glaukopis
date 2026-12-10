@@ -324,13 +324,22 @@ describe('the kinds of elements that make a document', () => {
     p.setKind([works, again, ofChapter], 'bibliography');
     const d = buildDocument(p, book);
     // The second bibliography among the siblings is passed over; that of the
-    // chapter is the chapter's, and printed when the chapter is the document.
+    // chapter is printed where it stands, about the chapter (record 0182),
+    // and is a part where the chapter is the document.
     expect(d.parts.map((part) => `${part.kind} ${inlineText(part.title)}`)).toEqual([
       'title-page Title page',
       'bibliography Works cited',
     ]);
-    expect(d.order).toEqual([{ sections: [0, 1] }, { part: 0 }, { sections: [1, 2] }, { part: 1 }]);
-    expect(kinded(p, book)).toEqual(['0 —', '1 Chapter']);
+    expect(d.order).toEqual([{ sections: [0, 1] }, { part: 0 }, { sections: [1, 3] }, { part: 1 }]);
+    expect(kinded(p, book)).toEqual(['0 —', '1 Chapter', '2 Of the chapter [bibliography]']);
+    expect(d.sections[2].made).toEqual({
+      of: [1, 3],
+      about: {
+        title: [{ kind: 'text', text: 'Chapter', marks: {} }],
+        contributors: [],
+        keywords: [],
+      },
+    });
     expect(buildDocument(p, chapter).parts.map((part) => inlineText(part.title))).toEqual([
       'Of the chapter',
     ]);
@@ -338,6 +347,91 @@ describe('the kinds of elements that make a document', () => {
     const bare = buildDocument(p, PROJECT);
     expect(bare.parts).toEqual([]);
     expect(bare.order).toEqual([{ sections: [0, bare.sections.length] }]);
+  });
+
+  it('what Glaukopis makes deeper down is about the element directly over it, wherever that stands', () => {
+    const p = project();
+    const book = p.addChild(PROJECT, { title: 'Book' })!;
+    const one = p.addChild(book, { title: 'One', body: 'First.' })!;
+    const contents = p.addChild(one, { title: 'In this chapter' })!;
+    const section = p.addChild(one, { title: 'A section', body: 'More.' })!;
+    p.addChild(section, { title: 'Deeper', body: 'Deeper still.' });
+    const works = p.addChild(section, { title: 'Works of the section' })!;
+    const two = p.addChild(book, { title: 'Two', body: 'Second.' })!;
+    const title = p.addChild(two, { title: 'Its title page' })!;
+    const appendix = p.addChild(book, { title: 'Appendix', body: 'Added.' })!;
+    p.addChild(appendix, { title: 'A.1', body: 'One.' });
+    const ofAppendix = p.addChild(appendix, { title: 'Contents of the appendix' })!;
+    p.setKind([contents, ofAppendix], 'contents');
+    p.setKind([works], 'bibliography');
+    p.setKind([title], 'title-page');
+    p.setKind([appendix], 'appendix');
+    p.setDocument(two, { title: 'The second', subtitle: 'Of two', keywords: ['wrath'] });
+
+    const d = buildDocument(p, book);
+    expect(kinded(p, book)).toEqual([
+      '1 One',
+      '2 In this chapter [contents]',
+      '2 A section',
+      '3 Deeper',
+      '3 Works of the section [bibliography]',
+      '1 Two',
+      '2 Its title page [title-page]',
+    ]);
+    const made = d.sections.map((s) => s.made?.of ?? null);
+    // The contents of the chapter: the chapter and all under it; the works of the section: the section.
+    expect(made).toEqual([null, [0, 5], null, null, [2, 5], null, [5, 7]]);
+    expect(d.sections[4].made?.about?.title).toEqual([
+      { kind: 'text', text: 'A section', marks: {} },
+    ]);
+    // The details are the element's: its title, else its name; the rest as the document has them there.
+    expect(d.sections[6].made?.about).toEqual({
+      title: [{ kind: 'text', text: 'The second', marks: {} }],
+      subtitle: 'Of two',
+      contributors: [],
+      keywords: ['wrath'],
+    });
+    // Directly under a part, it is about the whole part, and the document's details are its.
+    const part = d.parts.find((x) => x.element === appendix)!;
+    expect(part.sections.map((s) => [s.level, s.made?.of ?? null, s.made?.about ?? null])).toEqual([
+      [0, null, null],
+      [1, null, null],
+      [1, [0, 3], null],
+    ]);
+    // The lean document carries it, and its mark changes with it.
+    const lean = leanDocument(p, book);
+    expect(lean.sections[4].made).toEqual(d.sections[4].made);
+    expect(lean.sections[4].kind).toBe('bibliography');
+    const before = documentMark(lean);
+    p.addChild(section, { title: 'Later', body: 'At the end.' });
+    expect(documentMark(leanDocument(p, book))).not.toBe(before);
+  });
+
+  it('what Glaukopis makes under a branch that stands for an element is about it as it stands there', () => {
+    const p = project();
+    const book = p.addChild(PROJECT, { title: 'Book' })!;
+    const article = p.addChild(PROJECT, { title: 'Article', body: 'It begins.' })!;
+    p.addChild(article, { title: 'Argument', body: 'At length.' });
+    const works = p.addChild(article, { title: 'Works' })!;
+    p.setKind([works], 'bibliography');
+    p.addChild(book, { title: 'Before', body: 'First.' });
+    const holder = p.addChild(book, { title: 'The article as a chapter' })!;
+    expect(p.setInclude(holder, article)).toBe(true);
+    p.addChild(book, { title: 'After', body: 'Last.' });
+    expect(kinded(p, book)).toEqual([
+      '1 Before',
+      '1 The article as a chapter',
+      '2 —',
+      '2 Argument',
+      '2 Works [bibliography]',
+      '1 After',
+    ]);
+    const d = buildDocument(p, book);
+    // From the section of the clone, which prints the name, to the end of the original's branch.
+    expect(d.sections[4].made?.of).toEqual([1, 5]);
+    expect(d.sections[4].made?.about?.title).toEqual([
+      { kind: 'text', text: 'Article', marks: {} },
+    ]);
   });
 
   it('a part is a branch of its own: its text at level 0, its children from level 1', () => {

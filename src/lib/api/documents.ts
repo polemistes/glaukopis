@@ -400,6 +400,29 @@ export interface ExportSection {
   printed?: boolean;
   /** How deep the element stands in the tree of the document, whatever names there are (ADR 0153). */
   depth?: number;
+  /** Of a kind Glaukopis makes, deeper down than the parts: what it is about (record 0182). */
+  made?: ExportMade;
+}
+
+/**
+ * What a part Glaukopis makes deeper down than the parts is about (record
+ * 0182): the sections, in the list it stands in, of everything printed of
+ * the element directly over it, from one up to another; and that element's
+ * details, where it is no top of a list, the document or a part, whose
+ * details are the document's.
+ */
+export interface ExportMade {
+  of: [number, number];
+  about?: ExportAbout;
+}
+
+/** The details of an element that a title page, a half title or the keywords print. */
+export interface ExportAbout {
+  title: Inline[];
+  subtitle?: string;
+  contributors: ExportContributor[];
+  date?: string;
+  keywords: string[];
 }
 
 /**
@@ -486,8 +509,10 @@ export interface LeanSection {
   level: number;
   heading: Inline[] | null;
   element: string | null;
+  kind?: string;
   printed?: boolean;
   depth?: number;
+  made?: ExportMade;
   /** Tells the text from every other, and from itself as it was before it was changed. */
   stamp: string;
   /** The text. Nothing, where it was sent before. */

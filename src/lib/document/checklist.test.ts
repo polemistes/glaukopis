@@ -103,6 +103,17 @@ describe('the checklist of a document', () => {
     expect(checklist(p, article, template())).toEqual([]);
     p.setExcluded(works, true);
     expect(checklist(p, article, template()).map((r) => r.kind)).toEqual(['no-bibliography']);
+    // One under an element is over what stands under it, and nothing else (record 0182).
+    const chapter = p.addChild(article, { title: 'Chapter' })!;
+    const ofChapter = p.addChild(chapter, { title: 'Works of the chapter' })!;
+    p.setKind([ofChapter], 'bibliography');
+    const cites = p.addChild(chapter, { title: 'Section', body: 'Cited.' })!;
+    p.move([text], chapter);
+    expect(checklist(p, article, template())).toEqual([]);
+    p.cite(cites, ['west']);
+    expect(checklist(p, article, template())).toEqual([]);
+    p.move([cites], article);
+    expect(checklist(p, article, template()).map((r) => r.kind)).toEqual(['no-bibliography']);
   });
 
   it('says in what order the type has the parts, where they stand otherwise, and moves nothing', () => {

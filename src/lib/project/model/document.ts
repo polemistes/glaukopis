@@ -21,12 +21,17 @@
  *   at level 0, its children from level 1. Among them are those of what
  *   Glaukopis makes itself, a title page, a table of contents, a
  *   bibliography: each is printed where its element stands, and nothing of
- *   the kind where there is none. Deeper down such an element is of the
- *   element it stands under, and is printed when that is the document.
+ *   the kind where there is none. Deeper down such an element is a section
+ *   in its place, which says what it is about (`made`): everything printed
+ *   of the element directly over it, by where that stands in the same list,
+ *   with that element's details; where that element is the top of the list,
+ *   the document itself or a part, the whole list and the document's
+ *   details (record 0182).
  * - `order` says where the parts stand among the runs of the text.
  */
 
 import type {
+  ExportAbout,
   ExportDocument,
   ExportPart,
   ExportPlaced,
@@ -63,6 +68,16 @@ export interface Placed {
   kind?: string;
   /** The part of the document it is, or stands within: a direct child of the top, of a matter or cover kind. */
   part?: string;
+  /** Of a kind Glaukopis makes, deeper down than the parts: printed where it stands, and about what is over it. */
+  made?: boolean;
+  /**
+   * The element whose section begins what a part Glaukopis makes here would
+   * be about, where that is no top of a list: the element directly over it,
+   * or the clone a branch stands for.
+   */
+  over?: string;
+  /** The element whose details a part Glaukopis makes here would print, with `over`. */
+  about?: string;
 }
 
 interface Child {
@@ -113,6 +128,8 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
     kind: string | undefined,
     /** How deep its top stands. */
     topDepth = 0,
+    /** The clone it stands for, where it does. */
+    standsFor?: string,
   ) => {
     const isPart = part === top;
     const walk = (
@@ -121,6 +138,9 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
       isRoot: boolean,
       kind: string | undefined,
       depth: number,
+      /** What is over it, for a part Glaukopis makes. */
+      under: { over?: string; about?: string },
+      made: boolean,
     ) => {
       const node = project.node(nodeId);
       if (!node || node.excluded) return;
@@ -137,6 +157,8 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
         top: isRoot && isTop,
         ...(kind ? { kind } : {}),
         ...(part ? { part } : {}),
+        ...(made ? { made } : {}),
+        ...under,
       });
 
       const next = isRoot ? at + (isTop || isPart ? 1 : 0) : printed ? at + 1 : at;
@@ -146,29 +168,97 @@ export function walkDocument(project: Project, id: string, visit: (placed: Place
         if (node.include && !within.has(node.include) && project.node(node.include)) {
           const inner = new Set(within);
           inner.add(node.include);
-          walkBranch(node.include, Math.max(next, 1), inner, false, part, undefined, depth + 1);
+          walkBranch(
+            node.include,
+            Math.max(next, 1),
+            inner,
+            false,
+            part,
+            undefined,
+            depth + 1,
+            nodeId,
+          );
         }
         return;
       }
+      // What a part Glaukopis makes among the children would be about: the
+      // whole list, under the top of the document or of a part; else this
+      // element, or the clone that stands for the branch it is the top of.
+      const over: { over?: string; about?: string } = !isRoot
+        ? { over: nodeId, about: nodeId }
+        : standsFor
+          ? { over: standsFor, about: nodeId }
+          : {};
       for (const child of childrenPrinted(project, tree.children.get(nodeId) ?? [])) {
         // A part of the document: a direct child of the top, of a kind of the catalogue.
         if (isRoot && isTop && child.part) {
           walkBranch(child.id, 0, within, false, child.id, child.part.id);
           continue;
         }
-        // Deeper down, what a cover output alone prints is not printed, nor what
-        // Glaukopis makes for the element it stands under.
-        if (child.part?.place === 'cover' || child.part?.made) continue;
-        walk(child.id, Math.max(next, 1), false, child.part?.id, depth + 1);
+        // Deeper down, what a cover output alone prints is not printed. What
+        // Glaukopis makes is printed where it stands, about what is over it.
+        if (child.part?.place === 'cover') continue;
+        walk(
+          child.id,
+          Math.max(next, 1),
+          false,
+          child.part?.id,
+          depth + 1,
+          over,
+          !!child.part?.made,
+        );
       }
     };
-    walk(top, level, true, kind, topDepth);
+    walk(top, level, true, kind, topDepth, {}, false);
   };
   if (project.node(id)) walkBranch(id, 0, new Set([id]), true, undefined, undefined);
 }
 
+/**
+ * A list of sections as it is made: how deep each stands, and where each
+ * element's section stands last, which is where it stands as its children
+ * are walked: the same element may stand twice, where a branch stands in
+ * the place of two elements.
+ */
+interface Listed {
+  sections: ExportSection[];
+  depths: number[];
+  last: Map<string, number>;
+}
+
+/** A part Glaukopis makes, deeper down, waiting for the end of what it is about. */
+interface Waiting {
+  list: Listed;
+  section: ExportSection;
+  /** Where the section of the element over it stands; nothing where that is the top of the list. */
+  at?: number;
+  about?: string;
+}
+
+/** The title of an element as a document has it: the title of its Document properties, else its name. */
+function titleOf(project: Project, id: string, settings: { title?: string }): Inline[] {
+  return settings.title?.trim()
+    ? [{ kind: 'text', text: settings.title.trim(), marks: {} }]
+    : project.node(id)
+      ? readTitle(project.fragment(id, 'title') ?? undefined)
+      : [];
+}
+
+/** The details of an element that a title page, a half title or the keywords under it print. */
+function aboutOf(project: Project, id: string): ExportAbout {
+  const { settings } = project.documentOf(id);
+  return {
+    title: titleOf(project, id, settings),
+    ...(settings.subtitle ? { subtitle: settings.subtitle } : {}),
+    contributors: (settings.contributors ?? []).filter((c) => c.name?.trim()),
+    ...(settings.date ? { date: settings.date } : {}),
+    keywords: settings.keywords ?? [],
+  };
+}
+
 export function buildDocument(project: Project, id: string): ExportDocument {
-  const sections: ExportSection[] = [];
+  const body: Listed = { sections: [], depths: [], last: new Map() };
+  const sections = body.sections;
   const parts: ExportPart[] = [];
   const order: ExportPlaced[] = [];
   /** Where the run of the text that is being walked begins, among the sections. */
@@ -178,38 +268,48 @@ export function buildDocument(project: Project, id: string): ExportDocument {
     run = sections.length;
   };
   const cited = new Set<string>();
+  let list = body;
+  const waiting: Waiting[] = [];
+  const partLists: Listed[] = [];
+  const push = (section: ExportSection, depth: number) => {
+    if (section.element) list.last.set(section.element, list.sections.length);
+    list.sections.push(section);
+    list.depths.push(depth);
+  };
 
   walkDocument(project, id, (placed) => {
     if (!placed.clone) for (const ref of project.node(placed.id)?.cited ?? []) cited.add(ref);
     const blocks = placed.clone ? [] : project.blocksOf(placed.id);
-    let into = sections;
+    list = body;
     if (placed.part) {
       if (placed.part === placed.id) {
         // A part begins: the text before it is a run, and the part stands after it.
         endRun();
         order.push({ part: parts.length });
-        parts.push({
+        const part: ExportPart = {
           kind: placed.kind ?? '',
           element: placed.id,
           title: readTitle(project.fragment(placed.id, 'title') ?? undefined),
           sections: [],
           ...(placed.said !== undefined ? { printed: placed.said } : {}),
-        });
+        };
+        parts.push(part);
+        partLists.push({ sections: part.sections, depths: [], last: new Map() });
       }
-      into = parts[parts.length - 1].sections;
+      list = partLists[partLists.length - 1];
     }
     if (placed.root) {
       // The text of the top of a branch, before its first section. Its name
       // is the title of the document or of the part, or the heading of what
       // stood for it.
       if (blocks.length)
-        into.push({ level: placed.level, heading: null, blocks, element: placed.id });
+        push({ level: placed.level, heading: null, blocks, element: placed.id }, placed.depth);
       return;
     }
     const heading = placed.printed
       ? readTitle(project.fragment(placed.id, 'title') ?? undefined)
       : [];
-    into.push({
+    const section: ExportSection = {
       level: placed.level,
       heading: heading.length ? heading : null,
       blocks,
@@ -217,17 +317,36 @@ export function buildDocument(project: Project, id: string): ExportDocument {
       ...(placed.kind ? { kind: placed.kind } : {}),
       ...(placed.said !== undefined ? { printed: placed.said } : {}),
       depth: placed.depth,
-    });
+    };
+    push(section, placed.depth);
+    if (placed.made)
+      waiting.push({
+        list,
+        section,
+        at: placed.over === undefined ? undefined : list.last.get(placed.over),
+        about: placed.about,
+      });
   });
 
   endRun();
 
+  // What each part Glaukopis makes deeper down is about: from the first
+  // section of the element over it up to the first section after it that
+  // stands no deeper than that element; the whole list where that element
+  // is the top of the list.
+  for (const { list, section, at: from, about } of waiting) {
+    if (from === undefined) {
+      section.made = { of: [0, list.sections.length] };
+      continue;
+    }
+    const depth = list.depths[from];
+    let to = from + 1;
+    while (to < list.sections.length && list.depths[to] > depth) to++;
+    section.made = { of: [from, to], ...(about ? { about: aboutOf(project, about) } : {}) };
+  }
+
   const { settings } = project.documentOf(id);
-  const title: Inline[] = settings.title?.trim()
-    ? [{ kind: 'text', text: settings.title.trim(), marks: {} }]
-    : project.node(id)
-      ? readTitle(project.fragment(id, 'title') ?? undefined)
-      : [];
+  const title = titleOf(project, id, settings);
 
   const references: ExportReference[] = [];
   for (const ref of cited) {
@@ -283,10 +402,12 @@ export function leanDocument(
       level: section.level,
       heading: section.heading,
       element: section.element,
+      ...(section.kind ? { kind: section.kind } : {}),
       ...(section.printed !== undefined && section.printed !== null
         ? { printed: section.printed }
         : {}),
       ...(section.depth ? { depth: section.depth } : {}),
+      ...(section.made ? { made: section.made } : {}),
       stamp,
       blocks: known ? null : section.blocks,
     };
@@ -305,7 +426,7 @@ export function documentMark(document: LeanDocument): string {
   const { sections, ...head } = document;
   const parts = sections.map(
     (s) =>
-      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
+      `${s.stamp}/${s.level}/${s.depth ?? ''}/${s.printed ?? ''}/${s.kind ?? ''}/${s.made ? JSON.stringify(s.made) : ''}/${s.heading ? JSON.stringify(s.heading) : ''}`,
   );
   return `${JSON.stringify(head)}\n${parts.join('\n')}`;
 }

@@ -216,13 +216,23 @@ export function checklist(
     return place !== 'cover' && place !== 'none';
   });
 
-  // Works cited, and no bibliography: none is printed where no element of the kind stands.
+  // Works cited with no bibliography over them: none is printed where no element
+  // of the kind stands. One under an element is over what stands under that
+  // element (record 0182); one directly under the element printed, over all.
+  const holdsBibliography = (id: string) =>
+    children(id).some((c) => partOf(project, project.node(c)?.kind)?.id === 'bibliography');
+  const covered = (id: string): boolean => {
+    for (let over: string | null | undefined = id; over; over = tree.parent.get(over)) {
+      if (holdsBibliography(over)) return true;
+      if (over === at) break;
+    }
+    return false;
+  };
   if (
     listsWorks &&
-    !stands.includes('bibliography') &&
     tree.sequence.some((id) => {
       const node = project.node(id);
-      return !!node && !node.excluded && [...(node.cited ?? [])].length > 0;
+      return !!node && !node.excluded && [...(node.cited ?? [])].length > 0 && !covered(id);
     })
   )
     remarks.push({ kind: 'no-bibliography', text: t('checklist-no-bibliography') });

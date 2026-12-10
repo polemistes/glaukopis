@@ -36,7 +36,8 @@ pub fn leave_out(doc: &mut Document, base: &DocumentFormat) {
         if let Some(levels) = section.element.as_deref().and_then(|e| by_element.get(e)) {
             stack.push((section.level, levels));
         }
-        if section.level == 0 {
+        // The name over what Glaukopis makes deeper down is printed as the name of a part that it makes is (record 0182).
+        if section.level == 0 || section.made.is_some() {
             continue;
         }
         let levels = stack.last().map(|(_, l)| l.as_slice()).unwrap_or(&base_levels);
@@ -45,7 +46,8 @@ pub fn leave_out(doc: &mut Document, base: &DocumentFormat) {
         }
     }
     // The sections under a part stand a level deeper than they say: under the part's own heading.
-    for section in doc.parts.iter_mut().flat_map(|p| p.sections.iter_mut()).filter(|s| s.level > 0) {
+    for section in doc.parts.iter_mut().flat_map(|p| p.sections.iter_mut()).filter(|s| s.level > 0 && s.made.is_none())
+    {
         if !section.printed.unwrap_or_else(|| at(&base_levels, section.level.saturating_add(1)).unwrap_or(true)) {
             section.heading = None;
         }

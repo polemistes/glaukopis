@@ -302,6 +302,7 @@ mod tests {
                 kind: None,
                 printed: None,
                 depth: 0,
+                ..Default::default()
             }],
             ..Default::default()
         };

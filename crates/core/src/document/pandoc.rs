@@ -173,6 +173,9 @@ pub struct Extras {
     pub format: Option<Box<crate::formats::DocumentFormat>>,
     /// The names of figures whose files are not there.
     pub(super) absent: RefCell<Vec<String>>,
+    /// What is made of each part made deeper down than the parts, by its
+    /// number (record 0182, `export/made.rs`): written in its section's place.
+    pub made: RefCell<HashMap<u32, Vec<Value>>>,
 }
 
 impl Extras {
@@ -739,7 +742,34 @@ impl Converter<'_> {
         }
     }
 
+    /// Writes a section: what is made of it where it holds a part made
+    /// deeper down than the parts, else its heading and its text; with the
+    /// marks of what the parts made deeper down are about where they begin,
+    /// after its heading, and where they end, after its text (record 0182).
     pub fn section(&self, section: &Section, out: &mut Vec<Value>) {
+        if section.bounds.is_empty() {
+            return self.written(section, out);
+        }
+        let mut own = Vec::new();
+        match section.bounds.made {
+            Some(n) => {
+                self.extras.line_before.borrow_mut().take();
+                own.extend(self.mark(section));
+                own.extend(self.extras.made.borrow().get(&n).cloned().unwrap_or_default());
+                self.blocks(&section.blocks, &mut own);
+            }
+            None => self.written(section, &mut own),
+        }
+        let at = match section.heading {
+            Some(_) => own.iter().position(|b| b["t"] == "Header").map_or(0, |i| i + 1),
+            None => 0,
+        };
+        own.splice(at..at, section.bounds.opens.iter().map(|n| crate::export::made::bound(true, *n)));
+        own.extend(section.bounds.closes.iter().map(|n| crate::export::made::bound(false, *n)));
+        out.extend(own);
+    }
+
+    fn written(&self, section: &Section, out: &mut Vec<Value>) {
         // A line at the start of a section begins where it begins: none stands before it.
         self.extras.line_before.borrow_mut().take();
         if let Some(kind) = section.kind.as_deref()
@@ -1560,6 +1590,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
                 Section {
                     level: 3,
@@ -1569,6 +1600,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
                 Section {
                     level: 5,
@@ -1578,6 +1610,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
                 Section {
                     level: 2,
@@ -1587,6 +1620,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
             ],
             ..Default::default()
@@ -1627,6 +1661,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         };
         let doc = Document {
             sections: vec![
@@ -1705,6 +1740,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
                 Section {
                     level: 2,
@@ -1714,6 +1750,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
                 Section {
                     level: 0,
@@ -1723,6 +1760,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
                 Section {
                     level: 1,
@@ -1732,6 +1770,7 @@ mod tests {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
             ],
             ..Default::default()

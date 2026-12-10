@@ -45,7 +45,8 @@ function Div(el)
     el.attributes['custom-style'] = writer_name(style)
     return el
   end
-  if el.identifier == 'refs' and FORMAT:match('odt') then
+  -- The bibliography, and those of the elements deeper down, each named by its number (record 0182).
+  if (el.identifier == 'refs' or el.identifier:match('^gk%-refs%-')) and FORMAT:match('odt') then
     el.content = style_blocks(el.content, 'Bibliography')
     return el
   end

@@ -155,7 +155,8 @@ export function count(project: Project, at: string, counting: Counting = PLAIN):
     if (placed.printed && placed.level > 0) {
       const level = Math.min(Math.max(placed.level, 1), counting.deepest);
       let number: string | null = null;
-      if (counting.numberedHeadings && !counting.runIn.includes(level)) {
+      // The name over what Glaukopis makes is not numbered, as the bibliography's never is.
+      if (counting.numberedHeadings && !counting.runIn.includes(level) && !placed.made) {
         countHeading(levels, level - 1, counting.through);
         number = headingNumber(levels.slice(0, level), numbering, counting.through);
       }

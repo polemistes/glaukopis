@@ -161,6 +161,9 @@ pub struct LeanSection {
     /// How deep the element stands in the tree of the document (ADR 0153).
     #[serde(default)]
     pub depth: u8,
+    /// Of a kind Glaukopis makes, deeper down than the parts: what it is about (record 0182).
+    #[serde(default)]
+    pub made: Option<glaukopis_core::document::Made>,
     /// Tells this text from every other, and from itself as it was before
     /// it was changed.
     pub stamp: String,
@@ -263,6 +266,8 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
             kind: section.kind,
             printed: section.printed,
             depth: section.depth,
+            made: section.made,
+            bounds: Default::default(),
         });
     }
     if lacking > 0 {

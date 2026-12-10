@@ -651,10 +651,71 @@ pub struct Section {
     /// it is not said, and the level is read for it (ADR 0153).
     #[serde(skip_serializing_if = "is_nought")]
     pub depth: u8,
+    /// Of a kind the core makes, deeper down than the parts: what is made
+    /// here is about what this says (record 0182). The section's heading is
+    /// the name over what is made, its blocks its own text after it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub made: Option<Made>,
+    /// Where what a part made deeper down is about begins and ends, and
+    /// which of them this section is: given as the document is prepared,
+    /// never sent.
+    #[serde(skip)]
+    pub bounds: Bounds,
 }
 
 fn is_nought(n: &u8) -> bool {
     *n == 0
+}
+
+/// What a part the core makes deeper down than the parts is about (record
+/// 0182): the sections of everything printed of the element directly over
+/// it, by where they stand in the list it stands in, from one up to
+/// another; and that element's details, where it is no top of a list. Where
+/// it is (the document itself, or a part), the details are the document's.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Made {
+    pub of: (usize, usize),
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub about: Option<About>,
+}
+
+/// The details of an element that a title page, a half title or the
+/// keywords print: its title, which is the title of its Document
+/// properties or else its name, and the rest as the document has them there.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct About {
+    pub title: Vec<Inline>,
+    pub subtitle: Option<String>,
+    pub contributors: Vec<Contributor>,
+    pub date: Option<String>,
+    pub keywords: Vec<String>,
+}
+
+impl About {
+    /// The contributors of a role who have a name, in their order.
+    pub fn in_role(&self, role: Role) -> impl Iterator<Item = &Contributor> {
+        self.contributors.iter().filter(move |c| c.role == role && !c.name.trim().is_empty())
+    }
+}
+
+/// Where what is made deeper down is about begins and ends, among the
+/// sections, by the number each such part is given as a document is
+/// prepared (`export/made.rs`): the stretches that begin after this
+/// section's heading, those that end after its text, and the part this
+/// section makes, where it makes one.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Bounds {
+    pub opens: Vec<u32>,
+    pub closes: Vec<u32>,
+    pub made: Option<u32>,
+}
+
+impl Bounds {
+    pub fn is_empty(&self) -> bool {
+        self.opens.is_empty() && self.closes.is_empty() && self.made.is_none()
+    }
 }
 
 impl Section {
@@ -1204,6 +1265,7 @@ pub(crate) mod fixtures {
                     kind: None,
                     printed: None,
                     depth: 0,
+                    ..Default::default()
                 },
             ],
             references: vec![

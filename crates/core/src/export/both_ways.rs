@@ -23,11 +23,22 @@ use super::typeset::{self, Place, TextRun};
 use super::{Context, Prepared, Request, Target, arguments, particulars, preamble, tools};
 
 /// The document as Typst, as it was made before: written by Pandoc.
-fn by_pandoc(ctx: &Context, request: &Request, tree: &Value, prepared: &Prepared, dir: &Path) -> Option<String> {
+fn by_pandoc(
+    ctx: &Context,
+    request: &Request,
+    tree: &Value,
+    prepared: &Prepared,
+    citing: bool,
+    dir: &Path,
+) -> Option<String> {
     let pandoc = ctx.tools.pandoc().ok()?;
     let bib = dir.join("both-ways.bib");
     fs::write(&bib, prepared.bibliography.text.as_bytes()).unwrap();
     let mut args = arguments(ctx, request, Target::Typst, prepared, &bib, false).unwrap();
+    // Where the citations were worked out before the tree was taken, range by range (record 0182), they are not asked again.
+    if !citing && let Some(at) = args.iter().position(|a| a == "--citeproc") {
+        args.drain(at..at + 5);
+    }
     // Pandoc's writer makes a typographic apostrophe a straight one and a dash two hyphens, for Typst to
     // make them typographic again, which the opening of the document turns off: the apostrophe came out
     // straight. The core writes each as it stands; so that every run of text can be held to where it
@@ -61,7 +72,15 @@ fn kept(old: &str, new: &str, key: &str) -> PathBuf {
 
 /// Holds the Typst the core wrote of a document to what Pandoc writes of the
 /// same tree. Passed over where Pandoc is not installed.
-pub(super) fn held(ctx: &Context, request: &Request, tree: &Value, prepared: &Prepared, new: &str, dir: &Path) {
+pub(super) fn held(
+    ctx: &Context,
+    request: &Request,
+    tree: &Value,
+    prepared: &Prepared,
+    citing: bool,
+    new: &str,
+    dir: &Path,
+) {
     // Pages of frames came after Pandoc's writer, which never wrote them (ADR 0153).
     let arranged = std::iter::once(&request.format)
         .chain(request.document.looks.iter().map(|l| &l.format))
@@ -69,7 +88,7 @@ pub(super) fn held(ctx: &Context, request: &Request, tree: &Value, prepared: &Pr
     if arranged {
         return;
     }
-    let Some(old) = by_pandoc(ctx, request, tree, prepared, dir) else { return };
+    let Some(old) = by_pandoc(ctx, request, tree, prepared, citing, dir) else { return };
     fs::write(dir.join("both-ways-pandoc.typ"), &old).unwrap();
     fs::write(dir.join("both-ways-core.typ"), new).unwrap();
     let was = typeset::set(dir, "both-ways-pandoc.typ");

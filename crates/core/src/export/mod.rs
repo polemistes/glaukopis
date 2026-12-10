@@ -13,7 +13,11 @@ mod both_ways;
 mod citations_measured;
 mod frames;
 pub mod latex;
+pub(crate) mod made;
+#[cfg(test)]
+mod made_tests;
 pub mod math;
+mod ranged;
 pub mod reference;
 pub mod served;
 pub mod tools;
@@ -730,6 +734,8 @@ fn list_mark(target: Target, name: &str) -> Option<Value> {
 
 struct Prepared {
     json: Value,
+    /// The parts made deeper down than the parts, by their numbers (record 0182).
+    heres: Vec<made::Here>,
     /// The styles made for what is set by hand, where the document is written for Word or Writer.
     hand_styles: crate::document::pandoc::HandStyles,
     bibliography: Bibliography,
@@ -899,6 +905,12 @@ fn part_sections(converter: &Converter, part: &Part, letters: &mut u32) -> Vec<S
     }
     let own: Vec<Block> =
         part.sections.iter().filter(|s| s.level == 0).flat_map(|s| s.blocks.iter().cloned()).collect();
+    // What begins or ends at the part's own text begins or ends at its head (record 0182).
+    let mut bounds = crate::document::Bounds::default();
+    for s in part.sections.iter().filter(|s| s.level == 0) {
+        bounds.opens.extend(&s.bounds.opens);
+        bounds.closes.extend(&s.bounds.closes);
+    }
     let head = Section {
         level: 1,
         heading: Some(title),
@@ -907,6 +919,8 @@ fn part_sections(converter: &Converter, part: &Part, letters: &mut u32) -> Vec<S
         kind: Some(part.kind.clone()),
         printed: part.printed,
         depth: 0,
+        made: None,
+        bounds,
     };
     let mut out = vec![head];
     out.extend(
@@ -1121,6 +1135,8 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         &request.format,
         matches!(target, Target::Pdf | Target::Typst),
     );
+    // What Glaukopis makes deeper down than the parts is numbered, and the bounds of what each is about marked.
+    let heres = made::number(&mut document);
     let style = request.style_summary(ctx.styles);
     if !keep_citations {
         let notes = style.as_ref().is_some_and(|s| s.kind == "note");
@@ -1268,6 +1284,24 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let mut letters = 0u32;
     let mut bibliography_placed = false;
     let wants_bibliography = has_citations && style_has_bibliography && !keep_citations;
+    // What is made deeper down, written in the places of its sections.
+    let mut made_said: Vec<String> = Vec::new();
+    {
+        let making = made::Making {
+            target,
+            f,
+            doc,
+            converter: &converter,
+            wants_bibliography,
+            keep_citations,
+            keys: &bibliography.keys,
+        };
+        for here in &heres {
+            let (blocks, said) = made::render(here, &making);
+            converter.extras.made.borrow_mut().insert(here.n, blocks);
+            made_said.extend(said);
+        }
+    }
     let bibliography_blocks = |blocks: &mut Vec<Value>, named: &str| {
         if f.bibliography.new_page()
             && let Some(b) = target.page_break()
@@ -1668,6 +1702,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let remarks: Vec<String> = not_placed
         .into_iter()
         .chain(style_fault)
+        .chain(made_said)
         .chain(converter.extras.absent().into_iter().map(|name| tr!("core-export-picture-missing", name = name)))
         .chain(match converter.extras.astray() {
             0 => None,
@@ -1676,7 +1711,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         .collect();
 
     let hand_styles = converter.extras.hand_styles.take();
-    Ok(Prepared { json, hand_styles, bibliography, has_citations, remarks, toc, lof, lot })
+    Ok(Prepared { json, heres, hand_styles, bibliography, has_citations, remarks, toc, lof, lot })
 }
 
 /// The arguments for Pandoc that are the same for every target.
@@ -1791,6 +1826,110 @@ fn citing(ctx: &Context, request: &Request, prepared: &Prepared, dir: &Path) -> 
     Ok(Some(asked::citation_arguments(&style, &bib)))
 }
 
+/// What is done to the tree of a document for the pages before it is
+/// written (record 0182): the citations under each bibliography made deeper
+/// down are worked out by themselves, and the document's after them, where
+/// there are any (`ranged`), so that nothing is left for `typst_body` to
+/// ask; and the marks of what the parts made deeper down are about are
+/// made Typst's. What was said on the way is returned.
+fn ahead(
+    ctx: &Context,
+    prepared: &mut Prepared,
+    citing: &mut Option<Vec<String>>,
+    dir: &Path,
+    stop: &AtomicBool,
+) -> Result<Vec<String>> {
+    let mut said = Vec::new();
+    let ranges = prepared.heres.iter().any(|h| h.part == GeneratedPart::Bibliography);
+    if let Some(args) = citing.as_deref().filter(|_| ranges) {
+        let worked = ranged::citations(ctx.tools, args, &mut prepared.json, &prepared.heres, dir, stop)?;
+        said.extend(worked.said);
+        said.extend(unplaced_remarks(&prepared.heres, &worked.unplaced));
+        // The run of the whole document, where anything is left for it, told of what the ranges cite.
+        if prepared.json["blocks"].as_array().is_some_and(|b| ranged::left(b)) {
+            ranged::tell(&mut prepared.json["meta"], &worked.keys);
+            said.extend(warnings_of(&asked::citations(ctx.tools, args, &mut prepared.json, dir, stop)?));
+        }
+        if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
+            ranged::lists_named(blocks);
+        }
+        *citing = None;
+    }
+    if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
+        made::finish(blocks, Target::Typst, &prepared.heres, false);
+    }
+    Ok(said)
+}
+
+/// What is done to the tree of a document that Pandoc writes, for the parts
+/// made deeper down than the parts (record 0182): where Pandoc makes the
+/// citations, those under each bibliography made deeper down are worked out
+/// by themselves before (`ranged`), the run of the whole document, which
+/// Pandoc makes as it writes the document, is told of what they cite, and
+/// each list is set as a bibliography is; where BibLaTeX does, the list of
+/// the document is told of what the sections of BibLaTeX cite. Then the
+/// marks of what each part is about are made what the kind of document
+/// reads, and the lists that are written out are written (`made::finish`).
+#[allow(clippy::too_many_arguments)]
+fn beneath(
+    ctx: &Context,
+    request: &Request,
+    target: Target,
+    prepared: &mut Prepared,
+    bib: &Path,
+    keep_citations: bool,
+    biblatex: bool,
+    dir: &Path,
+    exported: &mut Exported,
+    stop: &AtomicBool,
+) -> Result<()> {
+    let ranges = prepared.heres.iter().any(|h| h.part == GeneratedPart::Bibliography);
+    if ranges && prepared.has_citations && !keep_citations {
+        let style = request.style_file(ctx.styles, dir)?;
+        let args = asked::citation_arguments(&style, bib);
+        let worked = ranged::citations(ctx.tools, &args, &mut prepared.json, &prepared.heres, dir, stop)?;
+        exported.warnings.extend(worked.said);
+        exported.warnings.extend(unplaced_remarks(&prepared.heres, &worked.unplaced));
+        ranged::tell(&mut prepared.json["meta"], &worked.keys);
+        if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
+            ranged::lists_styled(blocks, target == Target::Docx);
+        }
+    }
+    let whole = request.document.parts.iter().any(|p| p.kind == "bibliography");
+    if biblatex && whole && prepared.has_citations {
+        // The bibliography Pandoc prints at the end is of the document's own section of BibLaTeX: what is cited
+        // in the sections of the bibliographies deeper down is cited there too, so that it lists everything.
+        let keys: std::collections::BTreeSet<&String> = prepared
+            .heres
+            .iter()
+            .filter(|h| h.part == GeneratedPart::Bibliography)
+            .flat_map(|h| h.cited.iter())
+            .filter_map(|id| prepared.bibliography.keys.get(id))
+            .collect();
+        if !keys.is_empty()
+            && let Some(blocks) = prepared.json["blocks"].as_array_mut()
+        {
+            let keys: Vec<&str> = keys.into_iter().map(String::as_str).collect();
+            blocks.push(raw("latex", format!("\\nocite{{{}}}", keys.join(","))));
+        }
+    }
+    if let Some(blocks) = prepared.json["blocks"].as_array_mut() {
+        made::finish(blocks, target, &prepared.heres, biblatex);
+    }
+    Ok(())
+}
+
+/// What is said of the bibliographies made deeper down whose citations
+/// could not be worked out by themselves: those stand where their marks are
+/// not at the top of the document, within a page of frames.
+fn unplaced_remarks(heres: &[made::Here], unplaced: &[u32]) -> Vec<String> {
+    heres
+        .iter()
+        .filter(|h| unplaced.contains(&h.n))
+        .map(|h| tr!("core-export-made-not-by-itself", name = h.called()))
+        .collect()
+}
+
 /// The text of a document as Typst, from the tree that was prepared of it
 /// (record 0152): its formulas turned and its citations made by Pandoc,
 /// where it has any (`asked`); its notes put where they stand
@@ -1832,16 +1971,18 @@ fn typst_source(
     let began = std::time::Instant::now();
     let placed = place_files(ctx, request, dir, files, light);
     let mut prepared = prepare(ctx, request, Target::Typst, false, placed)?;
-    let citing = citing(ctx, request, &prepared, dir)?;
+    let mut citing = citing(ctx, request, &prepared, dir)?;
     let readied = began.elapsed();
+    let ahead = ahead(ctx, &mut prepared, &mut citing, dir, stop)?;
     #[cfg(test)]
     let tree = prepared.json.clone();
-    let (body, said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), dir, stop)?;
+    let (body, mut said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), dir, stop)?;
+    said.splice(0..0, ahead);
     tracing::debug!(readied = ?readied, written = ?(began.elapsed() - readied), "the document as Typst");
     let mut source = preamble(&request.format, &particulars(&request.document, &request.format));
     source.push_str(&body);
     #[cfg(test)]
-    both_ways::held(ctx, request, &tree, &prepared, &source, dir);
+    both_ways::held(ctx, request, &tree, &prepared, citing.is_some(), &source, dir);
     let mut warnings = prepared.remarks.clone();
     warnings.extend(said);
     Ok((source, prepared, warnings))
@@ -1892,16 +2033,18 @@ pub fn preview_made(
     wanted: &[u32],
     stop: &AtomicBool,
 ) -> Result<Preview> {
-    let Readied { dir, mut prepared, citing } = readied;
+    let Readied { dir, mut prepared, mut citing } = readied;
     let began = std::time::Instant::now();
+    let ahead = ahead(ctx, &mut prepared, &mut citing, &dir, stop)?;
     #[cfg(test)]
     let tree = prepared.json.clone();
-    let (body, said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), &dir, stop)?;
+    let (body, mut said) = typst_body(ctx, request, &mut prepared.json, citing.as_deref(), &dir, stop)?;
+    said.splice(0..0, ahead);
     let written = began.elapsed();
     let mut source = preamble(&request.format, &particulars(&request.document, &request.format));
     source.push_str(&body);
     #[cfg(test)]
-    both_ways::held(ctx, request, &tree, &prepared, &source, &dir);
+    both_ways::held(ctx, request, &tree, &prepared, citing.is_some(), &source, &dir);
     let mut warnings = prepared.remarks.clone();
     warnings.extend(said);
     write_atomic(&dir.join("document.typ"), source.as_bytes())?;
@@ -2188,10 +2331,12 @@ pub fn export_until(
     let keep_citations = target == Target::Latex && options.biblatex || target == Target::Markdown;
     let files = files_name(target, Some(path));
     let placed = place_files(ctx, request, &dir, &files, false);
-    let prepared = prepare(ctx, request, target, keep_citations, placed)?;
+    let mut prepared = prepare(ctx, request, target, keep_citations, placed)?;
     exported.warnings.extend(prepared.remarks.iter().cloned());
     let bib = dir.join("references.bib");
     write_atomic(&bib, prepared.bibliography.text.as_bytes())?;
+    let biblatex = target == Target::Latex && options.biblatex;
+    beneath(ctx, request, target, &mut prepared, &bib, keep_citations, biblatex, &dir, &mut exported, stop)?;
     let mut args = arguments(ctx, request, target, &prepared, &bib, keep_citations)?;
     args.push("--standalone".into());
 
@@ -2254,6 +2399,8 @@ pub fn export_until(
             }
             let header = dir.join("header.tex");
             let mut said = settings.header;
+            // What the parts made deeper down need of the preamble (record 0182).
+            said.push_str(&made::latex_preamble(&prepared.heres, &prepared.bibliography.keys, biblatex));
             // Whether the language has hyphenation patterns, asked of a PDF
             // only: the LaTeX given away is the writer's to run.
             if target == Target::PdfLatex {
@@ -2624,7 +2771,7 @@ fn heading_letters(f: &DocumentFormat) -> String {
         let _ = write!(rules, " font-size: {size}pt;");
     }
     if !rules.is_empty() {
-        let _ = writeln!(css, "#refs .csl-entry {{{rules} }}");
+        let _ = writeln!(css, "#refs .csl-entry, [id^=\"gk-refs-\"] .csl-entry {{{rules} }}");
     }
     for level in 1..=6 {
         let look = crate::formats::looks::heading(f, level);
@@ -3454,6 +3601,7 @@ mod tests {
             kind: Some("abstract".into()),
             printed: None,
             depth: 0,
+            ..Default::default()
         });
         let typ = out.join("unlisted-3.typ");
         export(&s.ctx(), &r, Target::Typst, &typ, &ExportOptions::default()).unwrap();
@@ -3499,6 +3647,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.iter().all(|w| w.contains("lost.jpg")), "{:?}", p.warnings);
@@ -3607,6 +3756,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.count > MOST_PAGES, "{}", p.count);
@@ -3637,6 +3787,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         });
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.is_empty(), "{:?}", p.warnings);
@@ -4202,6 +4353,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         // Two in larger type, without its footer, its pages counted anew.
@@ -4260,6 +4412,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         // Two in larger type, without its footer, its pages counted anew in small roman numbers.
@@ -4379,6 +4532,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         };
         r.document.sections = vec![section(1, "One"), section(1, "Two"), section(2, "Within"), section(1, "Three")];
         // Two in larger type, on a page in landscape without its footer, its pages counted anew in roman.
@@ -4443,6 +4597,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         };
         r.document.sections = vec![section(1, "One"), section(2, "Inner"), section(1, "Two")];
         r.format.headings.numbered = true;
@@ -4494,6 +4649,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         };
         r.document.sections = vec![
             section(1, "One"),
@@ -4565,6 +4721,7 @@ mod tests {
                 kind: None,
                 printed: None,
                 depth: 0,
+                ..Default::default()
             })
             .collect();
         r.format.headings.levels[0].begins = Begins::RightPage;
@@ -4669,6 +4826,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         });
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
@@ -4855,6 +5013,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         }];
         // The pages are made, and the PDF.
         let p = preview(&s.ctx(), &r).unwrap();
@@ -6351,6 +6510,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         });
 
         // Typst: the lines are blocks the opening sets, numbered; the pages are made.
@@ -6648,6 +6808,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         });
 
         let typ = out.join("points.typ");
@@ -7152,6 +7313,7 @@ mod tests {
             kind: None,
             printed: None,
             depth: 0,
+            ..Default::default()
         });
         r
     }
