@@ -3333,3 +3333,110 @@ alike, so neither was ever read; the application only logged it.
 
 - **`docs/archive/` is an archive.** It is not read unless the owner asks
   for it to be looked at.
+
+## 2026-12-10 — a document and nothing on its page, the Inbox, and surfaces
+
+> We will make some more or less fundamental changes to how documents are handled in Glaukopis. First, project will be renamed to document. The name of the document is its title, and it is not a heading. When adding a new document, it will be of the type plain document. It has nothing, except the defualt font etc. that are needed to write plain text. You get a blank page. Nothing should enter the page or document before the user puts it there. We get a heading first when adding a new element. Before that we have plain text. This will work the same if you choose a sub-element as the where to start the typesetting. The menu choice for this changes name to "Typeset from here". When a document type is selected, it may come with a look, its parts and its citation style. But just as any document can change look parameters, any document can add parts that do not belong to its document style. So you can add a front page to a plain document, and an abstract, and a table of contents. It should also be trival to remove parts from a document that belongs to its document style. It should also be allowed to edit details in the citation style, or create a new style from scratch or based on another style. We will also totally revision the snippets concept. Snippets are documents that come from outside. There is nothing else special about them, so we lose the snippets (and stack) name, and just call the folder Inbox. The surface will no longer be a view of a document or element. We will keep it as a separate view where you can spread out any document or element, rearrange them, move them around to get an overview of them. You can move or copy sub-elements into or out of documents or elements into each other. I am not yet sure how it all should be displayed, but I think we should keep the card metaphor. But a text card should be scrollable, so the whole text can be viewed, but not edited. But you can make new elements built from the others. But nothing happens to the projects or elements while they are moved around on the surface. What you can do, is to save an element on the surface as a new document, or copy it into an existing document, at some place in its tree. The snippet reworking needs some planning still, but please tell me what you think. Also assess my whole new vision of how documents should work, and tell me how you think it will work, and suggest how you would have done it differently.
+
+- **A project is a document**, and is called so.
+- **The name of a document is its title, and no heading.** A new document
+  is a plain document: the font and what else plain text needs, and a
+  blank page. **Nothing enters the page or the document before the writer
+  puts it there.** The text is plain until the first element is added,
+  whose name is the first heading.
+- **The same where the typesetting starts at an element under the top**,
+  and the menu's entry is ***Typeset from here***.
+- **A document type may bring a look, parts and a citation style**, and as
+  any document can change its look, **any document can add parts its type
+  does not have** (a front page, an abstract, a table of contents in a
+  plain document) and **take away those it has, trivially**.
+- **A citation style can be changed in its details, and a new one made**,
+  from nothing or from another.
+- **Snippets are documents that came from outside, and nothing else.** The
+  names *snippet* and *stack* go; the folder is the **Inbox**.
+- **The surface is no view of a document or an element.** It is a view of
+  its own on which any document or element is spread out, rearranged and
+  moved about, as cards; a card of text scrolls, so that the whole text is
+  read, and is not edited there; new elements are made of the others; an
+  element on it is saved as a new document, or copied into a document at a
+  place in its tree. **Nothing happens to the documents or their elements
+  by what is done on the surface.**
+
+Asked eleven things, and answering them (the page number of a plain page;
+the name over the text on the screen; a type of its own for an element the
+typesetting can start at; the parts when the type is changed; a change of
+a style as the document's own; tags and the filter; a drag out of the
+Inbox; one surface or several; a card told when its original changed; what
+is built on a surface; the name of the app for a phone):
+
+> In Look, only the parts that are in the document should be shown, right? And I think for adding parts, we do the opposite. Let also the title page be suggested as the other parts. 1. Nothing. 2. Only in the path and the list. 3. Yes. It is a question whether it should keep its type when typesetting is not from there. I lean towards no. 4. They stay. 5. I think we should rethink this. Perhaps we should just make it easy to make one's own styles. They should of course be part of the document when used. 6. No tags. 7. A move by default. Holding ctrl would copy it, as with other dragging I presume? 8. Good idea, a surface is a thing you create and name, and you can have several. One question is whether the elements placed on it are linked to their originals and change or are deleted with them. I think not. 9. I think not. 10. No dividing or joining text, I think. 11. Keep the current name for now.
+
+- **Look shows the parts that are in the document**; the parts are added
+  from a list of their own.
+- **The title page is suggested as the other parts are**: no type places
+  one where no element stands.
+- **A plain page has no page number.**
+- **The name of a document stands in the path and the list**, not over the
+  text.
+- **An element can have a document type of its own**, which holds where
+  the typesetting starts there, and not where it starts higher up.
+- **The parts of a document stay when its type is changed.**
+- **A style is a named thing, easy to make one's own**; no document
+  changes a style for itself alone.
+- **No tags.**
+- **Out of the Inbox a thing is moved by a drag, and copied with Ctrl.**
+- **A surface is made and named, and there are several.** What lies on one
+  is not tied to what it was made of: it neither changes nor goes with it,
+  and no card says that its original changed.
+- **On a surface no text is joined or divided.**
+- **The app for a phone keeps its name for now.**
+
+Asked five more (the Inbox as one document underneath; folders in it; where
+the surfaces stand; a drag from the Inbox onto a surface; the names in the
+code):
+
+> 1./2. The inbox should be a folder that can have sub-folder. It should still be possible to choose which sub-folder gets incoming things. If this becomes a problem with syncing, I suggest that we look at how syncing works, since some people will have a lot of documents, also outside the inbox. 3. The surfaces are not conneted to specific documents. They should be able to carry elements from any document. I suggest a third category folder in the pane above the inbox. 4. Copy (putting things on the surface never changes anything where the things come from). 5. We will change the names in the code eventually, but it can wait. Some remarks to the document half: There is already a switch in look to not print an element's heading, right? Some parts could be wanted more than one place in a document, so they should not disappear from the list when added once, I think. For example, some books have a bibliography for each chapter. It should show the bibliography pertaining to the element it stands under, of course. What do you think about this? Styles should always be carried in the document. A new version of Glaukopis may change the stock style. Then an older document should not take the new version of the style, should it? And a last note: Glaukopis is still in early testing. Only a few testers have even tried it, and we do not care about preserving the work done until now. But if the new format is incompatible, we try to convert the old into the new with as little loss as possible. Tell me what could be lost.
+
+- **The Inbox is a folder with folders in it**, and the writer chooses
+  which of them receives. What is in it are documents as any others.
+- **Where many documents are too much for the synchronization, the
+  synchronization is looked at**: a writer may have many documents outside
+  the Inbox too.
+- **The surfaces stand as a third thing in the list at the left, above the
+  Inbox**, tied to no document, each holding elements of any.
+- **What is put on a surface is copied**: nothing changes where it came
+  from.
+- **The names in the code are changed later.**
+- **A part can stand in several places of a document**, and none leaves
+  the list of parts by being added. **What Glaukopis makes is about the
+  element it stands under**: a bibliography under a chapter is the
+  chapter's.
+- **A style is carried in the document that uses it**, and a new version
+  of Glaukopis does not change the style of a document written before.
+- **Where a new version cannot read what an earlier one wrote, it is
+  converted with as little lost as possible, and what could be lost is
+  said first.** Nothing else of what was written before needs keeping.
+
+Told what a conversion could lose, and asked six more (when a style is
+copied; document types as they were when chosen; the tags; associations on
+a surface; *Not looked at* and the starting texts; one rule for every
+drag):
+
+> Just skip converting the title. We don't care about looks or styles for old documents now. We don't care about preserving the old surface, or the elements' surfaces. 1. Only styles used come with the document. We should not have chicago as the default style, but a common but smaller one. 2. If it is possible. 3. Dropped. 4. No association, and no conversion of surfaces. 5. They go. 6. One rule.
+
+- **How a document written before looks, and its style, need not be
+  kept**: no title page is put into the documents there are.
+- **Neither the surface of Snippets nor the surface of any element is
+  converted.**
+- **Only a style that is used goes with a document.** The style a new
+  document has is a common one that is small, not Chicago's.
+- **A document keeps its document type as it was when chosen**, where that
+  can be done.
+- **The tags are dropped** in the conversion.
+- **No associations on a surface.**
+- ***Not looked at* and the starting texts go.**
+- **One rule for every drag**: it moves, and Ctrl copies; onto a surface
+  and off it, it copies.
+
+The plans: `docs/plans/a-document-and-nothing-on-its-page.md` and
+`docs/plans/the-inbox-and-surfaces.md`.
