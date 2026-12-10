@@ -25,7 +25,7 @@ import { citationWordsData } from '$lib/editor/references.svelte';
 import { countingOf } from '$lib/figures/numbering.svelte';
 import type { SnippetTree } from '$lib/notebook/tree/snippets.svelte';
 import { theSnippets } from '$lib/notebook/tree/open.svelte';
-import { documents } from '$lib/preview/documents.svelte';
+import { documents, usualType } from '$lib/preview/documents.svelte';
 import { PROJECT, type DocumentSettings } from '$lib/project/model/types';
 import { projects } from '$lib/state/projects.svelte';
 import { router } from '$lib/state/router.svelte';
@@ -90,11 +90,14 @@ const WAIT = 260;
  * document without one are taken, as the text in view takes them until its
  * type is worked out.
  */
-export async function labelWordsOf(settings: DocumentSettings): Promise<LabelWords> {
-  const id = documents.choice(settings).template;
-  let format: DocumentFormat | undefined;
+export async function labelWordsOf(
+  settings: DocumentSettings,
+  held?: DocumentFormat,
+): Promise<LabelWords> {
+  const id = settings.template || usualType();
+  let format: DocumentFormat | undefined = held;
   try {
-    format = await documents.typeFormat(null, id);
+    format ??= await documents.typeFormat(id);
   } catch (error) {
     console.warn(`The type ${id} could not be worked out for the search through everything`, error);
   }
@@ -286,7 +289,8 @@ class Everything {
   /** The words each document of a project that was read shows, by its tree. */
   async #labelsOf(id: string): Promise<Record<string, LabelWords>> {
     const out: Record<string, LabelWords> = {};
-    for (const d of this.#documents.get(id) ?? []) out[d.tree] = await labelWordsOf(d.settings);
+    for (const d of this.#documents.get(id) ?? [])
+      out[d.tree] = await labelWordsOf(d.settings, d.held);
     return out;
   }
 

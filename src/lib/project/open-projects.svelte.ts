@@ -16,6 +16,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { projectSaveView, type ProjectInfo, type Sharing } from '$lib/api/projects';
 import { historyOf } from '$lib/history/history.svelte';
 import { holdStyles } from '$lib/preview/held-styles.svelte';
+import { holdTypes } from '$lib/preview/held-types.svelte';
 import { me } from '$lib/history/me.svelte';
 import { ProjectSharing } from '$lib/sharing/sharing.svelte';
 import { beforeClose } from '$lib/state/closing';
@@ -62,7 +63,7 @@ export interface Opener {
   stop(id: string, project: Project): void;
 }
 
-/** What keeps the reference styles of each open project, by the project: its end. */
+/** What keeps the reference styles and the document types of each open project, by the project: their end. */
 const stylesKept = new WeakMap<Project, () => void>();
 
 /** The opener of the application. */
@@ -78,8 +79,13 @@ export const opener: Opener = {
   here(id, project) {
     openHere(id, project);
     project.setMe(me());
-    // The reference styles it uses are kept in it while it is open (record 0183).
-    stylesKept.set(project, holdStyles(project));
+    // The document types and the reference styles it uses are kept in it while it is open (records 0183, 0184).
+    const types = holdTypes(project);
+    const styles = holdStyles(project);
+    stylesKept.set(project, () => {
+      types();
+      styles();
+    });
   },
   away(id, project) {
     closedHere(id, project);

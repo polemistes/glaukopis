@@ -47,9 +47,7 @@ template-name-changed = { $name }, ändrad
 template-saved = ”{ $name }” är sparad bland dina egna dokumenttyper
 template-save-failed = Dokumenttypen kunde inte sparas.
 template-delete-failed = Dokumenttypen kunde inte raderas.
-template-keep-failed = Dokumenttypen kunde inte sparas i projektet. På en annan dator, och i en fil av projektet, får dokumentet den förvalda dokumenttypen i stället.
 template-delete-title = Radera dokumenttypen ”{ $name }”?
-template-delete-message = Element som använder den kommer att använda den dokumenttyp den gjordes av i stället.
 template-delete-confirm = Radera dokumenttypen
 
 ## The requirements.

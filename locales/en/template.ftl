@@ -47,9 +47,8 @@ template-name-changed = { $name }, changed
 template-saved = “{ $name }” is saved among your own document types
 template-save-failed = The document type could not be saved.
 template-delete-failed = The document type could not be deleted.
-template-keep-failed = The document type could not be kept in the document. On another computer, and in a file of the document, it will have the default document type instead.
 template-delete-title = Delete the document type “{ $name }”?
-template-delete-message = Elements that use it will use the document type it was made from instead.
+template-delete-message = Documents that have it keep it as it is.
 template-delete-confirm = Delete document type
 
 ## The requirements.

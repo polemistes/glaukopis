@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
+import { format as manuscript } from '$lib/api/contract.generated';
 import type { Template } from '$lib/api/templates';
+import type { HeldType } from './changing/held-types';
 import { Project, type Persistence, type Summary } from './project.svelte';
 import { fillBody, paragraph } from './text';
 import { PROJECT } from './types';
@@ -38,6 +40,12 @@ const own = (id: string, name = 'Letter'): Template => ({
   passageKinds: [],
   requirements: { words: 2000, abstractWords: null, keywords: null, anonymous: false, note: '' },
   outputs: [{ id: 'document', targets: ['pdf', 'docx'] }],
+});
+
+/** A type as an element holds it: the type, and what it came to. */
+const held = (id: string, name = 'Letter'): HeldType => ({
+  type: own(id, name),
+  format: { ...structuredClone(manuscript), id, name },
 });
 
 const titles = (p: Project, ids: string[]) => ids.map((id) => p.node(id)!.title);
@@ -592,25 +600,25 @@ describe('undo takes in the whole of a change', () => {
     expect(p.node(a)!.kind ?? null).toBeNull();
   });
 
-  it('a kind of passage and a template deleted and undone are back', () => {
-    const { p } = project();
+  it('a kind of passage and a type let go, deleted and undone, are back', () => {
+    const { p, root } = project();
     const kind = p.createPassageKind({
       name: 'Verse',
       family: 'paragraph',
       basedOn: '',
       look: {},
     })!;
-    expect(p.keepTemplate(own('mine'))).toBe(true);
+    expect(p.holdType(root, held('mine'))).toBe(true);
     p.checkpoint();
     p.transact(() => {
       p.deletePassageKind(kind);
-      p.dropTemplate('mine');
+      p.letTypeGo(root);
     });
     expect(p.passageKinds.find((x) => x.id === kind)).toBeUndefined();
-    expect(p.templateCopy('mine')).toBeFalsy();
+    expect(p.heldType('mine')).toBeFalsy();
     p.undo();
     expect(p.passageKinds.find((x) => x.id === kind)).toMatchObject({ name: 'Verse' });
-    expect(p.templateCopy('mine')).toBeTruthy();
+    expect(p.heldType('mine')).toBeTruthy();
   });
 
   it('an element removed and undone has its comments again', () => {
@@ -634,7 +642,7 @@ describe('undo takes in the whole of a change', () => {
     expect(p.comments.size).toBe(0);
   });
 
-  it('what is written in the comments, and the copy of a template, are not undone', () => {
+  it('what is written in the comments, and a type held where it was lacking, are not undone', () => {
     const { p, root } = project();
     p.setMe({ id: 'robert', name: 'Robert' });
     const a = p.addChild(root, { title: 'A' })!;
@@ -646,13 +654,13 @@ describe('undo takes in the whole of a change', () => {
     p.reply(id, 'Yes.');
     p.setResolved(id, true);
     p.setCard(id, { x: 10, y: 20 });
-    expect(p.keepTemplate(own('mine'))).toBe(true);
+    expect(p.holdType(root, held('mine'))).toBe(true);
     expect(p.undoManager.undoStack.length).toBe(steps);
     p.undo();
     expect(p.node(a)!.title).toBe('A');
     expect(p.comments.get(id)).toMatchObject({ resolved: true, card: { x: 10, y: 20 } });
     expect(p.comments.get(id)!.notes).toHaveLength(2);
-    expect(p.templateCopy('mine')).toBeTruthy();
+    expect(p.heldType('mine')).toBeTruthy();
   });
 });
 
@@ -1251,86 +1259,103 @@ describe('the reference styles the project holds (record 0183)', () => {
   });
 });
 
-describe('the templates the project carries a copy of', () => {
-  it('are kept, read, told by name, and let go', () => {
+describe('the document type an element holds (record 0184)', () => {
+  it('is kept with the element, read as a plain record, and the same object while it is the same', () => {
     const { p, root } = project();
-    expect(p.templates).toEqual([]);
-    expect(p.keepTemplate(own('letter'))).toBe(true);
-    expect(p.keepTemplate(own('note', 'Aide'))).toBe(true);
-    // By name; each as a plain record, whole.
-    expect(p.templates.map((tp) => tp.id)).toEqual(['note', 'letter']);
-    expect(p.templateCopy('letter')).toEqual(own('letter'));
-    expect(p.templateCopy('no such')).toBeUndefined();
-    expect(p.yTemplates.get('letter')).toEqual(own('letter'));
-
-    // Kept anew in place of the copy there was; nothing is written for a copy that is the same.
-    const before = p.revision;
-    p.keepTemplate(own('letter'));
-    expect(p.revision).toBe(before);
-    p.keepTemplate({ ...own('letter'), name: 'Epistle', look: { style: 'chicago-notes' } });
-    expect(p.templateCopy('letter')).toMatchObject({
-      name: 'Epistle',
-      look: { style: 'chicago-notes' },
-    });
-    // With the keys of its kinds, digits only.
-    p.keepTemplate({
-      ...own('letter'),
-      kindKeys: { '1': 'speaker', '2': 'line', x: 'code', '3': '' } as Record<string, string>,
-    });
-    expect(p.templateCopy('letter')?.kindKeys).toEqual({ '1': 'speaker', '2': 'line' });
-
-    // Which elements use it.
     const a = p.addChild(root, { title: 'A' })!;
-    expect(p.usesTemplate('letter')).toBe(false);
-    p.setDocument(a, { template: 'letter' });
-    expect(p.usesTemplate('letter')).toBe(true);
-
-    p.dropTemplate('letter');
-    p.dropTemplate('no such');
-    expect(p.templates.map((tp) => tp.id)).toEqual(['note']);
-    expect(p.templateCopy('letter')).toBeUndefined();
-    // The element keeps the id it chose.
-    expect(p.node(a)!.document.template).toBe('letter');
-  });
-
-  it('never a template that came with the application, nor one without an id', () => {
-    const { p } = project();
-    expect(p.keepTemplate({ ...own('journal-article'), group: 'article' })).toBe(false);
-    expect(p.keepTemplate({ ...own('plain'), group: 'plain' })).toBe(false);
-    expect(p.keepTemplate(own(' '))).toBe(false);
-    expect(p.templates).toEqual([]);
-    expect(p.yTemplates.size).toBe(0);
-  });
-
-  it('are carried to another copy of the project, and read as templates whatever was written', () => {
-    const { a, b, sync } = two();
-    a.keepTemplate(own('letter'));
-    sync();
-    expect(b.templateCopy('letter')).toEqual(own('letter'));
-    // What is not a template is passed over; what a template lacks is filled in.
-    b.transact(() => {
-      b.yTemplates.set('odd', 'not a template');
-      b.yTemplates.set('bare', { group: 'own', name: 'Bare', kinds: ['x', 3] });
-      b.yTemplates.set('theirs', { group: 'article', name: 'Theirs' });
-    });
-    expect(b.templates.map((tp) => tp.id)).toEqual(['bare', 'letter']);
-    expect(b.templateCopy('bare')).toEqual({
-      id: 'bare',
-      name: 'Bare',
-      group: 'own',
-      description: '',
-      contents: [],
-      kinds: ['x'],
-      passageKinds: [],
-      requirements: {
-        words: null,
-        abstractWords: null,
-        keywords: null,
-        anonymous: false,
-        note: '',
+    expect(p.node(a)!.heldType).toBeNull();
+    expect(p.holdType(a, held('letter'))).toBe(true);
+    expect(p.node(a)!.heldType).toEqual(held('letter'));
+    const first = p.node(a)!.heldType;
+    // A title written, a text written, a date said: the element is read anew, the type it holds is the same.
+    p.setTitle(a, 'B');
+    fillBody(p.fragment(a, 'body')!, 'Words.');
+    p.setDocument(a, { date: '2026' });
+    expect(p.node(a)!.heldType).toBe(first);
+    // Nothing is written for a type that is the same.
+    const before = p.revision;
+    p.holdType(a, held('letter'));
+    expect(p.revision).toBe(before);
+    // With the keys of its kinds, digits only.
+    p.holdType(a, {
+      ...held('letter'),
+      type: {
+        ...own('letter'),
+        kindKeys: { '1': 'speaker', '2': 'line', x: 'code', '3': '' } as Record<string, string>,
       },
-      outputs: [],
     });
+    expect(p.node(a)!.heldType?.type.kindKeys).toEqual({ '1': 'speaker', '2': 'line' });
+    // What is not a type with a look is not held.
+    expect(p.holdType(a, { type: own(' '), format: held('x').format })).toBe(false);
+    expect(p.holdType(a, { type: own('x'), format: {} } as unknown as HeldType)).toBe(false);
+  });
+
+  it('is told by its id across the document, the one nearest the top first', () => {
+    const { p, root } = project();
+    const a = p.addChild(root, { title: 'A' })!;
+    const b = p.addChild(a, { title: 'B' })!;
+    p.holdType(b, held('letter', 'Deeper'));
+    p.holdType(a, held('letter', 'Higher'));
+    p.holdType(root, held('note', 'Aide'));
+    expect(p.heldType('letter')?.type.name).toBe('Higher');
+    expect(p.heldType('note')?.type.name).toBe('Aide');
+    expect(p.heldType('no such')).toBeUndefined();
+    expect(p.heldTypes().map((h) => h.type.id)).toEqual(['note', 'letter']);
+  });
+
+  it('filled in where it was lacking is no step of undo, and a type chosen is undone with the choice', () => {
+    const { p, root } = project();
+    const a = p.addChild(root, { title: 'A' })!;
+    p.checkpoint();
+    const steps = p.undoManager.undoStack.length;
+    p.holdType(root, held('plain'));
+    expect(p.undoManager.undoStack.length).toBe(steps);
+    p.checkpoint();
+    p.transact(() => {
+      p.setDocument(a, { template: 'letter' });
+      p.holdType(a, held('letter'), true);
+    });
+    p.checkpoint();
+    p.undo();
+    expect(p.node(a)!.document.template).toBeUndefined();
+    expect(p.node(a)!.heldType).toBeNull();
+    expect(p.node(root)!.heldType?.type.id).toBe('plain');
+  });
+
+  it('goes with a copy of the element, and to another copy of the project', () => {
+    const { a, b, sync } = two();
+    const top = a.addChild(PROJECT, { title: 'Chapter' })!;
+    a.setDocument(top, { template: 'letter' });
+    a.holdType(top, held('letter'));
+    const copy = a.copy([top], PROJECT)[0];
+    expect(a.node(copy)!.heldType).toEqual(held('letter'));
+    sync();
+    expect(b.node(top)!.heldType).toEqual(held('letter'));
+    expect(b.heldType('letter')).toEqual(held('letter'));
+  });
+
+  it('is read with the project from what was saved of it', () => {
+    const { p, root } = project();
+    p.holdType(root, held('letter'));
+    const again = new Project(null);
+    again.load(Y.encodeStateAsUpdate(p.doc), []);
+    expect(again.node(root)!.heldType).toEqual(held('letter'));
+  });
+
+  it('what elements say of their documents is followed by a count a text written does not raise', () => {
+    const { p, root } = project();
+    const a = p.addChild(root, { title: 'A' })!;
+    const said = p.documentsSaid;
+    fillBody(p.fragment(a, 'body')!, 'Words.');
+    p.setTitle(a, 'B');
+    expect(p.documentsSaid).toBe(said);
+    expect(p.documentElements()).toEqual([PROJECT]);
+    p.setDocument(a, { look: { font: { size: 12 } } });
+    expect(p.documentsSaid).toBeGreaterThan(said);
+    expect(p.documentElements()).toEqual([PROJECT, a]);
+    const now = p.documentsSaid;
+    p.holdType(root, held('plain'));
+    expect(p.documentsSaid).toBeGreaterThan(now);
   });
 });
 

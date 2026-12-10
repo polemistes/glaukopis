@@ -12,9 +12,9 @@
  * write the text of elements through y-prosemirror.
  */
 
-import type { Template } from '$lib/api/templates';
 import { newTextLanguage, t, term } from '$lib/i18n';
 import type { Bound, When } from '$lib/timeline/solve';
+import { untrack } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { ThreadMap } from '$lib/comments/threads';
 import * as Y from 'yjs';
@@ -34,8 +34,19 @@ import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
 import { cleanStyle, styleChanges, type HeldStyle } from './changing/styles';
-import { cleanTemplate, templateChanges } from './changing/templates';
-import { HISTORY, LOAD, LOCAL, STYLE_COPY, str, TIDY, WHENCE, WINDOW, type YNode } from './origins';
+import { HELD_TYPE, heldTypeChanges, heldTypeOf, type HeldType } from './changing/held-types';
+import {
+  HISTORY,
+  LOAD,
+  LOCAL,
+  STYLE_COPY,
+  str,
+  TIDY,
+  TYPE_HELD,
+  WHENCE,
+  WINDOW,
+  type YNode,
+} from './origins';
 import {
   apart,
   ELEMENT_KEYS,
@@ -214,7 +225,7 @@ type CommentChanges = typeof commentChanges;
 type ChatChanges = typeof chatChanges;
 type KindChanges = typeof kindChanges;
 type PassageKindChanges = typeof passageKindChanges;
-type TemplateChanges = typeof templateChanges;
+type HeldTypeChanges = typeof heldTypeChanges;
 type StyleChanges = typeof styleChanges;
 
 /** Tags as the document holds them: words, each once, sorted as words are sorted. */
@@ -246,7 +257,7 @@ export interface Project
     ChatChanges,
     KindChanges,
     PassageKindChanges,
-    TemplateChanges,
+    HeldTypeChanges,
     StyleChanges {}
 
 export class Project {
@@ -291,11 +302,6 @@ export class Project {
   /** The kinds of paragraph and of words of the writer's own, by their id. See `changing/passage-kinds.ts`. */
   readonly yPassageKinds: Y.Map<Y.Map<unknown>>;
   /**
-   * The templates of the writer's own that the project carries a copy of,
-   * as plain records by their id (ADR 0038). See `changing/templates.ts`.
-   */
-  readonly yTemplates: Y.Map<unknown>;
-  /**
    * The reference styles the project holds, as plain records by their id
    * (record 0183). See `changing/styles.ts`. Not in the scope of undo.
    */
@@ -334,8 +340,6 @@ export class Project {
   kinds = $state.raw<KindRecord[]>([]);
   /** The kinds of paragraph and of words of the writer's own, in their order. */
   passageKinds = $state.raw<PassageKindRecord[]>([]);
-  /** The templates the project carries a copy of, by name. */
-  templates = $state.raw<Template[]>([]);
   /** The reference styles the project holds, by their ids. */
   styles = $state.raw<HeldStyle[]>([]);
   /** Rises when the shape of any tree changes. */
@@ -347,6 +351,14 @@ export class Project {
    * change.
    */
   elementKinds = $state(0);
+  /**
+   * Rises when what an element says of its document (its type, its look
+   * and the rest) or the type it holds changes, when elements come or go,
+   * and when the shape of the tree changes: and not when a text is written.
+   * What watches every element's document follows it, and reads the
+   * elements without following them (`documentElements`).
+   */
+  documentsSaid = $state(0);
   /** Rises with every change to the project, whoever made it. */
   revision = $state(0);
   canUndo = $state(false);
@@ -401,7 +413,6 @@ export class Project {
     this.yChatReactions = this.doc.getMap('chatReactions');
     this.yKinds = this.doc.getMap('kinds');
     this.yPassageKinds = this.doc.getMap('passageKinds');
-    this.yTemplates = this.doc.getMap('templates');
     this.yStyles = this.doc.getMap('styles');
     this.yUsers = this.doc.getMap('users');
     this.#presence = new Presence(this.doc);
@@ -427,15 +438,7 @@ export class Project {
     // it: no change of one's own to the work touches them, and nothing in
     // them is undone (records 0092 and 0107).
     this.undoManager = new Y.UndoManager(
-      [
-        this.yMeta,
-        this.yNodes,
-        this.yLinks,
-        this.yKinds,
-        this.yPassageKinds,
-        this.yTemplates,
-        this.yComments,
-      ],
+      [this.yMeta, this.yNodes, this.yLinks, this.yKinds, this.yPassageKinds, this.yComments],
       {
         trackedOrigins: new Set<unknown>([LOCAL, ySyncPluginKey]),
         captureTimeout: 600,
@@ -481,7 +484,6 @@ export class Project {
     this.yHistory.observe(() => this.#readHistory());
     this.yKinds.observeDeep(() => this.#readKinds());
     this.yPassageKinds.observeDeep(() => this.#readPassageKinds());
-    this.yTemplates.observe(() => this.#readTemplates());
     this.yStyles.observe(() => this.#readStyles());
     // Read when the chat changes, and only then: never on a keystroke in the text.
     this.yChat.observe(() => this.#readChat());
@@ -512,7 +514,7 @@ export class Project {
         this.#saving.change(
           update,
           transaction.local,
-          origin === HISTORY || origin === TIDY || origin === STYLE_COPY,
+          origin === HISTORY || origin === TIDY || origin === STYLE_COPY || origin === TYPE_HELD,
         );
       },
     );
@@ -696,13 +698,13 @@ export class Project {
     this.comments.clear();
     for (const id of this.yComments.keys()) this.#readThread(id);
     this.#readKinds();
-    this.#readTemplates();
     this.#readStyles();
     this.#readChat();
     this.#readChatReaders();
     this.#readChatReactions();
     this.structure++;
     this.elementKinds++;
+    this.documentsSaid++;
   }
 
   #readChat() {
@@ -775,16 +777,6 @@ export class Project {
     return id ? this.passageKinds.find((k) => k.id === id) : undefined;
   }
 
-  #readTemplates() {
-    const list: Template[] = [];
-    for (const [id, value] of this.yTemplates) {
-      const template = cleanTemplate(value, id);
-      if (template) list.push(template);
-    }
-    list.sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
-    this.templates = list;
-  }
-
   #readStyles() {
     const list: HeldStyle[] = [];
     for (const [id, value] of this.yStyles) {
@@ -800,15 +792,57 @@ export class Project {
     return id ? this.styles.find((s) => s.id === id) : undefined;
   }
 
-  /** The project's copy of a template, by its id; nothing where it carries none. */
-  templateCopy(id: string | null | undefined): Template | undefined {
-    return id ? this.templates.find((tp) => tp.id === id) : undefined;
+  /** What `documentElements` found, and when. */
+  #saying: { said: number; ids: string[] } | null = null;
+
+  /**
+   * The top, and the elements that say anything of their document or hold
+   * a type, in no order: what a watcher of every element's document goes
+   * through. Read when what elements say of their documents changes
+   * (`documentsSaid`), which the reader follows, and never on a keystroke.
+   */
+  documentElements(): string[] {
+    const said = this.documentsSaid;
+    if (this.#saying?.said === said) return this.#saying.ids;
+    const ids = untrack(() => {
+      const out = [PROJECT];
+      for (const [id, node] of this.nodes)
+        if (id !== PROJECT && (Object.keys(node.document).length || node.heldType)) out.push(id);
+      return out;
+    });
+    this.#saying = { said, ids };
+    return ids;
   }
 
-  /** Whether some element of the project has chosen the template. */
-  usesTemplate(id: string): boolean {
-    for (const n of this.nodes.values()) if (n.document.template === id) return true;
-    return false;
+  /**
+   * A document type some element of the project holds, by its id, as the
+   * nearest to the top holds it; nothing where none holds it. Follows what
+   * elements say of their documents, not their texts.
+   */
+  heldType(id: string | null | undefined): HeldType | undefined {
+    if (!id) return undefined;
+    return this.heldTypes().find((held) => held.type.id === id);
+  }
+
+  /** What `heldTypes` found, and when. */
+  #held: { said: number; types: HeldType[] } | null = null;
+
+  /** The types the elements of the project hold, each once by its id, those nearer the top first. */
+  heldTypes(): HeldType[] {
+    const ids = this.documentElements();
+    const said = untrack(() => this.documentsSaid);
+    if (this.#held?.said === said) return this.#held.types;
+    const types = untrack(() => {
+      const out = new Map<string, HeldType>();
+      const held = ids
+        .map((id) => ({ id, held: this.nodes.get(id)?.heldType, depth: this.pathTo(id).length }))
+        .filter((e): e is { id: string; held: HeldType; depth: number } => !!e.held)
+        .sort((a, b) => a.depth - b.depth || (a.id < b.id ? -1 : 1));
+      for (const e of held) if (!out.has(e.held.type.id)) out.set(e.held.type.id, e.held);
+      return [...out.values()];
+    });
+    this.#held = { said, types };
+    return types;
   }
 
   #readThread(id: string) {
@@ -1082,6 +1116,7 @@ export class Project {
       kind: str(n.get('kind')) || null,
       when: readWhen(n.get('when')),
       document: readRecord<DocumentSettings>(n.get('document')),
+      heldType: heldTypeOf(n.get(HELD_TYPE)),
       timeline: readRecord<TimelineSettings>(n.get('timeline')),
       title: inlineText(title).trim(),
       titleHtml: titleHtml(title),
@@ -1167,6 +1202,8 @@ export class Project {
     let structural = false;
     /** Whether the kind of an element was changed, or whether it is printed. */
     let kinded = false;
+    /** Whether what an element says of its document, or the type it holds, was changed. */
+    let said = false;
     const touched = new Set<string>();
     /** The elements whose text was changed. */
     const written = new Set<string>();
@@ -1186,6 +1223,7 @@ export class Project {
         for (const key of (event as Y.YMapEvent<unknown>).keysChanged) {
           if (key === 'parent' || key === 'order') structural = true;
           if (key === 'kind' || key === 'excluded') kinded = true;
+          if (key === 'document' || key === HELD_TYPE) said = true;
           if (key === 'body') written.add(where.id);
         }
       } else if (where.text === 'body') {
@@ -1200,6 +1238,7 @@ export class Project {
     for (const id of touched) this.#readNode(id, written.has(id));
     if (structural) this.structure++;
     if (kinded) this.elementKinds++;
+    if (structural || said) this.documentsSaid++;
   }
 
   /**
@@ -1651,7 +1690,7 @@ Object.assign(
   chatChanges,
   kindChanges,
   passageKindChanges,
-  templateChanges,
+  heldTypeChanges,
   styleChanges,
 );
 

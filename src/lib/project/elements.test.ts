@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { format as manuscript } from '$lib/api/contract.generated';
 import { toasts } from '$lib/ui/toast.svelte';
 import {
   elementMenu,
@@ -166,25 +167,28 @@ describe('the kinds an element can be made', () => {
 
   it('are every part of the catalogue in one list, the type’s first in its order, with no More…', () => {
     const { p, a } = project();
-    p.keepTemplate({
-      id: 'mine',
-      name: 'Mine',
-      group: 'own',
-      description: '',
-      basedOn: 'plain',
-      contents: [{ part: 'bibliography' }, { part: 'body' }, { kind: 'appendix' }],
-      kinds: ['dedication'],
-      passageKinds: [],
-      requirements: {
-        words: null,
-        abstractWords: null,
-        keywords: null,
-        anonymous: false,
-        note: '',
-      },
-      outputs: [{ id: 'document', targets: ['pdf'] }],
-    });
     p.setDocument(PROJECT, { template: 'mine' });
+    p.holdType(PROJECT, {
+      format: { ...structuredClone(manuscript), id: 'mine', name: 'Mine' },
+      type: {
+        id: 'mine',
+        name: 'Mine',
+        group: 'own',
+        description: '',
+        basedOn: 'plain',
+        contents: [{ part: 'bibliography' }, { part: 'body' }, { kind: 'appendix' }],
+        kinds: ['dedication'],
+        passageKinds: [],
+        requirements: {
+          words: null,
+          abstractWords: null,
+          keywords: null,
+          anonymous: false,
+          note: '',
+        },
+        outputs: [{ id: 'document', targets: ['pdf'] }],
+      },
+    });
     const offered = kindsOffered(p, a);
     expect(offered).not.toContain('More…');
     const ofType = ['Bibliography', 'Appendix', 'Dedication'];

@@ -1,8 +1,8 @@
 /**
  * What the program knows of an element, as Org has it (ADR 0041, "The
  * file"): the drawer of its properties, one line each; the kinds of the
- * project in two drawers of their own, a line a kind; the templates the
- * project carries as blocks of JSON; the comments in a drawer, one thread
+ * project in two drawers of their own, a line a kind; the document type an
+ * element holds as a block of JSON; the comments in a drawer, one thread
  * an item with its answers under it. Also the settings lines of blocks,
  * `#+ATTR_GLAUKOPIS: :key value …`, and the `key=value` lists the kinds and
  * the identifiers are written in.
@@ -24,7 +24,7 @@
  */
 
 import { aboutOf, sourceOf, type About, type Source } from '$lib/project/model/sources';
-import type { Template } from '$lib/api/templates';
+import { cleanHeldType, type HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
 import type { KindFamily, Look } from '$lib/api/documents';
 import { KIND_COLOURS } from '$lib/project/kinds';
@@ -764,24 +764,17 @@ export function readParagraphKinds(lines: string[]): {
   return { kinds, slugs };
 }
 
-// ---- templates ----
+// ---- the document type an element holds ----
 
-/** A template the project carries, as a block of JSON named after it. */
-export function writeTemplate(id: string, template: Template): string[] {
-  const body = JSON.stringify(template, null, 2).split('\n').map(escapeCodeLine);
-  return [`#+BEGIN_SRC json :template ${id}`, ...body, '#+END_SRC'];
+/** The document type an element holds (record 0184), as a block of JSON. */
+export function writeHeldType(held: HeldType): string[] {
+  const body = JSON.stringify(held, null, 2).split('\n').map(escapeCodeLine);
+  return ['#+BEGIN_SRC json :type', ...body, '#+END_SRC'];
 }
 
-/** A template from the lines of its block; nothing where they are not one. */
-export function readTemplate(lines: string[]): Template | null {
-  const text = lines.map(unescapeCodeLine).join('\n');
-  const got = jsonOf(text);
-  return got &&
-    typeof got === 'object' &&
-    !Array.isArray(got) &&
-    typeof (got as Template).id === 'string'
-    ? (got as Template)
-    : null;
+/** A held document type from the lines of its block; nothing where they are not one. */
+export function readHeldType(lines: string[]): HeldType | null {
+  return cleanHeldType(jsonOf(lines.map(unescapeCodeLine).join('\n')));
 }
 
 // ---- reference styles ----

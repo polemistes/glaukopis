@@ -11,7 +11,6 @@ const org = (title: string): OrgProject => ({
   elements: [],
   elementKinds: [],
   paragraphKinds: [],
-  templates: {},
   links: [],
   comments: [],
   references: [],

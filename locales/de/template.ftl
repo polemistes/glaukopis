@@ -47,9 +47,7 @@ template-name-changed = { $name }, geändert
 template-saved = „{ $name }“ ist unter Ihren eigenen Dokumenttypen gespeichert
 template-save-failed = Der Dokumenttyp konnte nicht gespeichert werden.
 template-delete-failed = Der Dokumenttyp konnte nicht gelöscht werden.
-template-keep-failed = Der Dokumenttyp konnte nicht im Projekt aufbewahrt werden. Auf einem anderen Computer und in einer Datei des Projekts hat das Dokument stattdessen den Standard-Dokumenttyp.
 template-delete-title = Den Dokumenttyp „{ $name }“ löschen?
-template-delete-message = Elemente, die ihn verwenden, verwenden stattdessen den Dokumenttyp, aus dem er gemacht wurde.
 template-delete-confirm = Dokumenttyp löschen
 
 ## The requirements.

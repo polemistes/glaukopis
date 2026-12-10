@@ -50,9 +50,7 @@ template-name-changed = { $name }, endra
 template-saved = «{ $name }» er lagra blant dine eigne dokumenttypar
 template-save-failed = Dokumenttypen kunne ikkje lagrast.
 template-delete-failed = Dokumenttypen kunne ikkje slettast.
-template-keep-failed = Dokumenttypen kunne ikkje takast vare på i prosjektet. På ei anna datamaskin, og i ei fil av prosjektet, får dokumentet standard dokumenttype i staden.
 template-delete-title = Slette dokumenttypen «{ $name }»?
-template-delete-message = Element som bruker den, vil bruke dokumenttypen den vart laga av, i staden.
 template-delete-confirm = Slett dokumenttypen
 
 ## The parts of the editor, as they are chosen at the left.

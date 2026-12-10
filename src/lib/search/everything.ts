@@ -27,6 +27,8 @@ import {
   type LabelWords,
   type PointedKind,
 } from '$lib/editor/labels';
+import type { DocumentFormat } from '$lib/api/documents';
+import { HELD_TYPE, heldTypeOf, type HeldType } from '$lib/project/model/changing/held-types';
 import { endsWritten, linkArrow } from '$lib/project/model/changing/links';
 import { migrate, needsMigration } from '$lib/project/model/migrate';
 import {
@@ -74,6 +76,8 @@ interface ElementRead {
   set: SetOff[];
   /** What is said of it as a document, of its own. */
   document: DocumentSettings;
+  /** The document type it holds, where it holds one (record 0184). */
+  held: HeldType | null;
   /**
    * The tree under the project it is in: that child of the project, by its
    * id; nothing for the project itself.
@@ -163,6 +167,7 @@ export function readProject(
       include: (n.get('include') as string | null | undefined) || null,
       set: bodyFacts(blocks).set,
       document: (n.get('document') as DocumentSettings | undefined) ?? {},
+      held: heldTypeOf(n.get(HELD_TYPE)),
       tree: pathTo(tree, nodeId)[1] ?? null,
     });
   }
@@ -216,6 +221,8 @@ export interface ReadDocument {
   /** The tree under the project, by its id; the project itself for its own. */
   tree: string;
   settings: DocumentSettings;
+  /** What the type it holds comes to (record 0184); nothing where it holds none. */
+  held?: DocumentFormat;
 }
 
 export function documentsOf(project: ProjectRead): ReadDocument[] {
@@ -229,12 +236,23 @@ export function documentsOf(project: ProjectRead): ReadDocument[] {
   const shared = Object.fromEntries(
     Object.entries(set(own)).filter(([k]) => !OWN_SETTINGS.includes(k as keyof DocumentSettings)),
   ) as DocumentSettings;
+  /** What an element holds, where it is the type it says, or it is the top and says none. */
+  const heldBy = (id: string): DocumentFormat | undefined => {
+    const e = project.byId.get(id);
+    const said = e?.document.template;
+    return e?.held && (!said || e.held.type.id === said) ? e.held.format : undefined;
+  };
+  const top = heldBy(PROJECT);
   return [
-    { tree: PROJECT, settings: set(own) },
-    ...(project.tree.children.get(PROJECT) ?? []).map((tree) => ({
-      tree,
-      settings: { ...shared, ...set(project.byId.get(tree)?.document ?? {}) },
-    })),
+    { tree: PROJECT, settings: set(own), ...(top ? { held: top } : {}) },
+    ...(project.tree.children.get(PROJECT) ?? []).map((tree) => {
+      const held = project.byId.get(tree)?.document.template ? heldBy(tree) : top;
+      return {
+        tree,
+        settings: { ...shared, ...set(project.byId.get(tree)?.document ?? {}) },
+        ...(held ? { held } : {}),
+      };
+    }),
   ];
 }
 

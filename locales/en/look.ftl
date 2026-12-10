@@ -121,3 +121,5 @@ look-type-description = Description
 look-type-passage-kinds = Paragraph and words kinds offered first
 look-type-exported-as = Exported as
 look-type-delete = Delete this document type…
+# The name of the document type in Look, where this computer does not have the type and the document keeps it.
+look-type-held = { $name } (kept in the document)

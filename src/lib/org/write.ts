@@ -3,7 +3,7 @@
  * title and language, then every element as a headline at the depth it
  * has in the tree, the project first; under each its drawer of
  * properties, its comments, and its text. The project's headline holds
- * the kinds of the project and the templates it carries as well.
+ * the kinds of the project as well; an element the document type it holds.
  */
 
 import type { Block, Inline } from '$lib/project/model/text';
@@ -17,7 +17,7 @@ import {
   writeParagraphKinds,
   writeProperties,
   writeStyle,
-  writeTemplate,
+  writeHeldType,
 } from './properties';
 import type { OrgElement, OrgProject, OrgTextOptions } from './types';
 
@@ -81,9 +81,8 @@ function elementLines(
     if (p.paragraphKinds.length) out.push(...writeParagraphKinds(p.paragraphKinds, slugs));
   }
   out.push(...writeComments(p.comments.filter((c) => c.element === e.id)));
+  if (e.heldType) out.push('', ...writeHeldType(e.heldType));
   if (first) {
-    for (const [id, template] of Object.entries(p.templates))
-      out.push('', ...writeTemplate(id, template));
     for (const [id, style] of Object.entries(p.styles ?? {}))
       out.push('', ...writeStyle(id, style));
   }

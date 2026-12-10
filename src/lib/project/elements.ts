@@ -38,7 +38,7 @@ import { sayWhen } from '$lib/timeline/when.svelte';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
 import { partsMenu } from './parts';
-import { documents } from '$lib/preview/documents.svelte';
+import { documents, typeAtCached } from '$lib/preview/documents.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Arrangement } from '$lib/api/documents';
 import { GIVEN, choose, givenOf } from '$lib/look/arrangements';
@@ -639,8 +639,8 @@ export function elementMenu(
   // element suggests first, in its order, whatever kinds the type lists
   // (ADR 0038; the order is that of Add a part in Look).
   const kindSaid = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
-  const chosen = documents.choice(project.documentOf(first.id).settings, project).template;
-  const template = documents.templateCached(chosen) ?? project.templateCopy(chosen);
+  // The type as the document holds it (record 0184).
+  const template = typeAtCached(project, first.id);
   const separator = { kind: 'separator' } as MenuItem;
   items.push({
     kind: 'submenu',

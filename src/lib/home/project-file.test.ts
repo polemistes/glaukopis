@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
+import { format as manuscript } from '$lib/api/contract.generated';
 import type { Reference } from '$lib/api/library';
+import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { FileSettlement, FoundWork, ProjectInfo } from '$lib/api/projects';
 import { writeBody } from '$lib/project/model/blocks';
 import { paragraph } from '$lib/project/model/text';
@@ -135,8 +137,26 @@ function state(): Uint8Array {
   p.putReference(record('r1', 'One, as the file has it'));
   p.putReference(record('r2', 'Two, as the file has it'));
   p.keepStyle(HELD);
+  p.holdType(PROJECT, HELD_TYPE);
   return Y.encodeStateAsUpdate(p.doc);
 }
+
+/** The document type the top holds (record 0184), which goes with it into the file and out of it. */
+const HELD_TYPE: HeldType = {
+  type: {
+    id: 'mine',
+    name: 'Mine',
+    group: 'own',
+    description: '',
+    basedOn: 'article',
+    contents: [{ part: 'body' }],
+    kinds: [],
+    passageKinds: [],
+    requirements: { words: 4000, abstractWords: null, keywords: null, anonymous: false, note: '' },
+    outputs: [{ id: 'document', targets: ['pdf'] }],
+  },
+  format: { ...structuredClone(manuscript), id: 'mine', name: 'Mine' },
+};
 
 /** The reference style the project holds (record 0183), which goes with it into the file and out of it. */
 const HELD = {
@@ -263,6 +283,7 @@ describe('a project file', () => {
     written.load(bytes, []);
     expect(written.refs.get('r1')!.title).toBe('One, as the library has it');
     expect(written.styles).toEqual([HELD]);
+    expect(written.node(PROJECT)!.heldType).toEqual(HELD_TYPE);
   });
 
   it('is made a new project, its citations written anew where the library has its works otherwise', async () => {
@@ -325,6 +346,7 @@ describe('a project file', () => {
     expect(saved.tree().sequence).toEqual([PROJECT]);
     expect(saved.name).toBe('Wrath (2)');
     expect(saved.styles).toEqual([HELD]);
+    expect(saved.node(PROJECT)!.heldType).toEqual(HELD_TYPE);
     expect(api.projectDescribe).toHaveBeenCalledWith('new', 'On wrath');
     expect(api.library.reload).toHaveBeenCalled();
     expect(made).toMatchObject({ added: 1, pictures: 1, problems: [] });

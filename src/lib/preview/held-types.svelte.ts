@@ -1,0 +1,145 @@
+/**
+ * The document types a document holds (record 0184): when a type is taken
+ * from this computer, and given to the element whose type it is. A document
+ * holds its type as it was when it was chosen, and nothing reaches it
+ * afterwards: not a new version of Glaukopis, not a change of the writer's
+ * to the type or to the plain document, not the usual type changed in the
+ * settings. What reads it is `documents.svelte.ts` (`heldAt`).
+ *
+ * A type is taken when it is chosen (`chooseType`), the same type chosen
+ * again too, in the change that chooses it; and, by the one watcher of an
+ * open document (`holdTypes`), where a document lacks it: the top holds
+ * none (a new document, one written before), or an element says a type and
+ * holds none or another. Where this computer lacks the type said, another
+ * element of the document that holds it gives it; where none does, the
+ * document is read as the plain document, and is given the type when this
+ * computer has it.
+ */
+
+import { untrack } from 'svelte';
+import type { HeldType } from '$lib/project/model/changing/held-types';
+import type { Project } from '$lib/project/model/project.svelte';
+import { PROJECT } from '$lib/project/model/types';
+import { documents, heldBy, holderOf, usualType, type TypeHolder } from './documents.svelte';
+
+/**
+ * Where the documents of a project say their types, each element that
+ * holds or is to hold one, with the type it is to hold: the top, with the
+ * type it says, holds or the usual; and every element that says a type.
+ * Read without following the elements: the caller follows what they say of
+ * their documents (`Project.documentsSaid`).
+ */
+export function typeHolders(project: Project): (TypeHolder & { wants: string })[] {
+  const ids = project.documentElements();
+  return untrack(() => {
+    const out: (TypeHolder & { wants: string })[] = [];
+    for (const id of ids) {
+      const said = project.node(id)?.document.template || undefined;
+      if (id === PROJECT) {
+        const held = project.node(id)?.heldType;
+        out.push({ holder: id, said, wants: said || held?.type.id || usualType() });
+      } else if (said) out.push({ holder: id, said, wants: said });
+    }
+    return out;
+  });
+}
+
+/**
+ * Gives the element the type to hold where it does not hold it: a change
+ * of the program's, no part of undo. Whether it holds it now.
+ */
+async function fillIn(project: Project, holder: string, id: string): Promise<boolean> {
+  const held = await documents.typeToHold(id, project);
+  if (project.closed) return false;
+  // The writer may have chosen another meanwhile, or another computer given it.
+  const now = typeHolders(project).find((h) => h.holder === holder);
+  if (!now || now.wants !== id) return false;
+  if (heldBy(project, now)) return true;
+  return project.holdType(holder, held);
+}
+
+/**
+ * Keeps the types of an open project, until what it gives back is called:
+ * every element that is to hold a type and does not hold it is given it as
+ * this computer has it now, or as another element of the document holds it.
+ * Follows what elements say of their documents and the types this computer
+ * has, and never a text written. A type that could not be taken is not
+ * asked for again until the types of this computer change.
+ */
+export function holdTypes(project: Project): () => void {
+  return $effect.root(() => {
+    void documents.load();
+    /** Being taken, or failed: not asked for again. By the holder and the type. */
+    const asked = new Set<string>();
+    let types = documents.templates;
+    $effect(() => {
+      void project.documentsSaid;
+      const listed = documents.templates;
+      if (!documents.loaded || project.closed) return;
+      untrack(() => {
+        // The types of this computer changed: what failed is tried again.
+        if (listed !== types) {
+          types = listed;
+          asked.clear();
+        }
+        for (const { holder, said, wants } of typeHolders(project)) {
+          // The top of a document joined that has not arrived yet is not there to hold anything.
+          if (!project.node(holder) || heldBy(project, { holder, said })) continue;
+          if (!documents.templateSummary(wants) && !project.heldType(wants)) continue;
+          const key = `${holder}\n${wants}`;
+          if (asked.has(key)) continue;
+          asked.add(key);
+          // Asked again at the next change of what the document says, where it is still lacking.
+          fillIn(project, holder, wants).then(
+            () => asked.delete(key),
+            (error) => console.warn(`the type ${wants} could not be held by ${holder}`, error),
+          );
+        }
+      });
+    });
+  });
+}
+
+/**
+ * Has `holder` hold a type chosen for it, read already (`typeToHold`), with
+ * what the chooser writes of the element's document: one step of undo.
+ */
+export function holdChosen(
+  project: Project,
+  writes: { at: string; template?: string | null } | null,
+  holder: string | null,
+  held: HeldType | null,
+) {
+  project.checkpoint();
+  project.transact(() => {
+    if (writes && writes.template !== null) {
+      project.setDocument(writes.at, { template: writes.template });
+      if (writes.template === undefined && writes.at !== holder) project.letTypeGo(writes.at);
+    }
+    if (holder && held) project.holdType(holder, held, true);
+  });
+  project.checkpoint();
+}
+
+/**
+ * Chooses a type for the document of `at` (record 0184), as the chooser
+ * says what the element is to say (`typeSaid`): a type of its own, which it
+ * then holds as this computer has it now; nothing, so that it follows the
+ * element over it; or what it says already (`null`), which is taken anew
+ * where it is held. One step of undo. The top always says what it holds.
+ */
+export async function chooseType(
+  project: Project,
+  at: string,
+  chosen: string,
+  said: string | undefined | null,
+) {
+  if (at === PROJECT) said = chosen;
+  if (said === undefined) {
+    holdChosen(project, { at, template: undefined }, null, null);
+    return;
+  }
+  const holder = said === null ? holderOf(project, at).holder : at;
+  const held = await documents.typeToHold(chosen, project).catch(() => null);
+  holdChosen(project, { at, template: said }, holder, held);
+}

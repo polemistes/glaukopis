@@ -75,6 +75,7 @@ function make(spec: Record<string, Partial<NodeRecord> & { parent: string | null
       kind: null,
       when: null,
       document: {},
+      heldType: null,
       timeline: {},
       title: id,
       titleHtml: id,

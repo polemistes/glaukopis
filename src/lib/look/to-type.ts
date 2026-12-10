@@ -10,11 +10,13 @@ import { templatesSave, type ContentsItem, type Template } from '$lib/api/templa
 import { compositionPaths, composed, type CompositionChanges } from '$lib/document/composition';
 import { partsStanding } from '$lib/document/stands';
 import { asOwn } from '$lib/document/templates';
-import { documents, PLAIN_TEMPLATE, templateFor } from '$lib/preview/documents.svelte';
+import type { DocumentFormat } from '$lib/api/documents';
+import { documents, holderOf, PLAIN_TEMPLATE, typeAt } from '$lib/preview/documents.svelte';
+import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DocumentSettings } from '$lib/project/model/types';
 import { partSpec, type PartSpec } from '$lib/project/parts';
-import { changesOver, countOf } from './changes';
+import { changesBetween, changesOver, countOf, laidOver } from './changes';
 
 /**
  * What a type's contents and kinds become, made from the parts a document
@@ -147,12 +149,15 @@ function clone<T>(value: T): T {
  *    required and the parts the document has (`typeContents`); its look,
  *    what it has otherwise than its base, is the document's changes laid
  *    over what the type had otherwise, or for a new type, made from the one
- *    in use, the document's changes alone.
+ *    in use, what the document shows otherwise than that type as this
+ *    computer has it: the document's changes alone, where it holds the type
+ *    as this computer has it.
  * 2. The project: the type is set where it was set or where the changes
  *    were, the highest of them, and what the elements from there down to
- *    the document set of the look and what is required is taken away, in
- *    one step of undo; the project keeps a copy of the type with those of
- *    the writer's own it is based on.
+ *    the document set of the look and what is required is taken away; the
+ *    document holds the type as it is now (record 0184), so that it looks
+ *    as it did; in one step of undo. No other document changes: each holds
+ *    its type as it was.
  *
  * Where `parts` is false the type keeps the parts and the kinds it has:
  * a type that is edited is written as the look is changed, and a look
@@ -164,22 +169,25 @@ export async function saveToType(
   name: string | null = null,
   parts = true,
 ): Promise<Template> {
-  const inherited = project.documentOf(at);
-  const { template: inUse } = await documents.choiceRead(inherited.settings, project);
+  const { template: inUse } = await documents.choiceRead(project, at);
   const changes = project.lookOf(at).changes;
   const { on, clear } = makersOf(project, at);
 
   if (inUse === PLAIN_TEMPLATE && name === null) {
     await documents.savePlain(changesOver(documents.plainChanges, changes));
-    takeOff(project, clear, on, null, false);
+    const held = await documents.typeToHold(PLAIN_TEMPLATE);
+    takeOff(project, clear, on, null, false, { holder: holderOf(project, at).holder, held });
     return documents.templateOf(PLAIN_TEMPLATE);
   }
 
-  // 1. The type.
-  const type = clone(await templateFor(project, inUse)) as Template;
-  const fresh = name !== null || type.group !== 'own' || !documents.templateSummary(type.id);
+  // 1. The type: as this computer has it, where it has it; else as the document holds it.
+  const has = !!documents.templateSummary(inUse);
+  const type = clone(has ? await documents.templateOf(inUse) : await typeAt(project, at));
+  const fresh = name !== null || type.group !== 'own' || !has;
   const typeName = fresh ? (name ?? type.name).replace(/\s+/g, ' ').trim() || type.name : type.name;
-  const look = fresh ? changes : changesOver(type.look, changes);
+  // A new type is made from the one in use as this computer has it, else from the plain document.
+  const base = has ? inUse : PLAIN_TEMPLATE;
+  const look = fresh ? await shownOver(project, at, base) : changesOver(type.look, changes);
   const { contents, kinds } = parts
     ? typeContents(partsStanding(project, at), type)
     : { contents: type.contents, kinds: type.kinds };
@@ -189,21 +197,47 @@ export async function saveToType(
     kinds,
   };
   const taken = documents.templates.map((s) => s.id);
-  const made = fresh ? asOwn(next, typeName, taken, true) : next;
+  const made = fresh ? { ...asOwn(next, typeName, taken, true), basedOn: base } : next;
   const saved = await templatesSave({ ...made, look: countOf(look) ? look : undefined });
   documents.forgetTemplate(saved.id);
   await documents.reload();
 
   // 2. The project.
-  takeOff(project, clear, on, saved.id, true);
-  await documents.keepType(project, saved.id);
+  const held = await documents.typeToHold(saved.id);
+  takeOff(project, clear, on, saved.id, true, { holder: on, held });
   return saved;
+}
+
+/**
+ * What the document shows at `at` otherwise than the type `base` as this
+ * computer has it: the document's changes alone, where the document holds
+ * that type as this computer has it; else what the type it holds comes to
+ * with its changes, otherwise than `base`.
+ */
+async function shownOver(project: Project, at: string, base: string) {
+  const changes = project.lookOf(at).changes;
+  const [held, under] = await Promise.all([
+    documents.typeFormatAt(project, at),
+    documents.typeFormat(base),
+  ]);
+  if (held.id === base && stable(held) === stable(under)) return changes;
+  return changesBetween(under, laidOver(clone(held) as DocumentFormat, changes));
+}
+
+/** JSON with the keys in order, so that the same is said the same way. */
+function stable(value: unknown): string {
+  return JSON.stringify(value, (_, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  );
 }
 
 /**
  * Takes off the elements from `on` down what a type took in, in one step of
  * undo: the changes of the look, and with `composition` what is required;
- * gives `on` the type, where one is given.
+ * gives `on` the type, where one is given; and has the holder of the type
+ * hold it as it is now (record 0184).
  */
 function takeOff(
   project: Project,
@@ -211,6 +245,7 @@ function takeOff(
   on: string,
   type: string | null,
   composition: boolean,
+  hold: { holder: string; held: HeldType },
 ) {
   project.checkpoint();
   project.transact(() => {
@@ -219,27 +254,51 @@ function takeOff(
       if (composition) patch.composition = undefined;
       if (type !== null) {
         if (id === on) patch.template = type;
-        else if (project.node(id)?.document.template !== undefined) patch.template = undefined;
+        else if (project.node(id)?.document.template !== undefined) {
+          patch.template = undefined;
+          project.letTypeGo(id);
+        }
       }
       project.setDocument(id, patch);
     }
+    project.holdType(hold.holder, hold.held, true);
   });
   project.checkpoint();
 }
 
 /**
  * Saves a change to a type of the writer's own as it is made, in Look
- * (its name, what it offers, the parts it suggests), and keeps the
- * project's copy of it. The saved type is given back.
+ * (its name, what it offers, the parts it suggests), to the type as this
+ * computer has it; the document of `at`, through which it is changed, then
+ * holds the type as it is now (record 0184), and no other document. The
+ * saved type is given back.
  */
 export async function changeOwnType(
   project: Project,
-  type: Template,
+  at: string,
+  id: string,
   patch: Partial<Template>,
 ): Promise<Template> {
+  documents.forgetTemplate(id);
+  const type = await documents.templateOf(id);
   const saved = await templatesSave({ ...clone(type), ...patch });
   documents.forgetTemplate(saved.id);
   await documents.reload();
-  await documents.keepType(project, saved.id);
+  await holdAnew(project, at, saved.id);
   return saved;
+}
+
+/**
+ * Has the document of `at` hold a type as this computer has it now, said
+ * by the element that says its type, or the top: one step of undo.
+ */
+export async function holdAnew(project: Project, at: string, id: string) {
+  const held = await documents.typeToHold(id);
+  const { holder, said } = holderOf(project, at);
+  project.checkpoint();
+  project.transact(() => {
+    if (said !== id) project.setDocument(holder, { template: id });
+    project.holdType(holder, held, true);
+  });
+  project.checkpoint();
 }

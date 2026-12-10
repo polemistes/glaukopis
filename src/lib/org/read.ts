@@ -12,7 +12,6 @@
  * it.
  */
 
-import type { Template } from '$lib/api/templates';
 import type { Block } from '$lib/project/model/text';
 import type { KindRecord, PassageKindRecord, RefRecord } from '$lib/project/model/types';
 import { HEADLINE_WORDS, headlineSign, slug } from './escape';
@@ -24,7 +23,7 @@ import {
   readParagraphKinds,
   readProperties,
   readStyle,
-  readTemplate,
+  readHeldType,
 } from './properties';
 import type { OrgElement, OrgLink, OrgProject, OrgTextOptions, OrgThread } from './types';
 
@@ -115,7 +114,6 @@ export function readProject(text: string, references: RefRecord[] = []): OrgProj
       elements: [{ ...blankElement('project', 0), blocks: [keptAsDraft(text.split(/\r?\n/))] }],
       elementKinds: [],
       paragraphKinds: [],
-      templates: {},
       links: [],
       comments: [],
       references,
@@ -150,7 +148,6 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
     elements: [],
     elementKinds: [],
     paragraphKinds: [],
-    templates: {},
     links: [],
     comments: [],
     references,
@@ -243,12 +240,11 @@ function readWhole(text: string, references: RefRecord[]): OrgProject {
         i = end + 1;
         continue;
       }
-      const template = /^#\+begin_src\s+json\s+:template\s+(\S+)\s*$/i.exec(t);
-      if (template) {
+      if (/^#\+begin_src\s+json\s+:type\s*$/i.test(t)) {
         let end = i + 1;
         while (end < ls.length && !/^\s*#\+end_src\s*$/i.test(ls[end])) end++;
-        const got: Template | null = readTemplate(ls.slice(i + 1, end));
-        if (got) project.templates[template[1]] = got;
+        const got = readHeldType(ls.slice(i + 1, end));
+        if (got) element.heldType = got;
         else kept.push(ls.slice(i, end + 1));
         i = end + 1;
         continue;

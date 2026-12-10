@@ -149,7 +149,7 @@
   async function changeParts(parts: Pick<Template, 'contents' | 'kinds'>) {
     if (!editing) return;
     try {
-      await changeOwnType(project, editing, parts);
+      await changeOwnType(project, at, editing.id, parts);
     } catch (e) {
       notifyError(t('template-save-failed'), e);
     }

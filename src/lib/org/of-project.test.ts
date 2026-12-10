@@ -153,9 +153,7 @@ function made(): Project {
 describe('the Org form of a project as the program has it', () => {
   it('a project made of the Org form of everything gives the same Org form back', () => {
     const o = everything();
-    // A project carries only templates of the writer's own, and a comment
-    // on words is on words its element has.
-    for (const template of Object.values(o.templates)) template.group = 'own';
+    // A comment on words is on words its element has.
     o.comments[0].words = 'Clashing Rocks';
     o.comments[2].words = null;
     const pr = new Project(null);

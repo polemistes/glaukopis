@@ -41,15 +41,16 @@ export const COMMENTS = 'comments';
 export const CHAT = 'chat';
 
 /**
- * Origin of the copy of a template the project keeps (ADR 0038): saved,
- * but not undone. It is no change of the writer's to the project, as a work
- * cited is not: it is made afresh when the template is saved again.
+ * Origin of a document type an element is given to hold where the document
+ * lacked it (record 0184): saved, but not undone. It is no change of the
+ * writer's to the document, as a work cited is not. A type chosen is held in
+ * the change that chose it, and is undone with it.
  */
-export const TEMPLATE_COPY = 'template-copy';
+export const TYPE_HELD = 'type-held';
 
 /**
  * Origin of the copy of a reference style the project holds (record 0183):
- * saved, but not undone, as the copy of a template is.
+ * saved, but not undone, as a type held where it was lacking is.
  */
 export const STYLE_COPY = 'style-copy';
 

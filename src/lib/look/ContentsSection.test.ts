@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { format as manuscript } from '$lib/api/contract.generated';
 import type { Template } from '$lib/api/templates';
+import type { HeldType } from '$lib/project/model/changing/held-types';
 import articleFile from '../../../resources/templates/article.json';
 
 // The section is mounted and pressed, so with the browser's Svelte: the
@@ -43,10 +45,13 @@ function aBook() {
     anonymous: false,
     note: 'Notes included',
   };
-  p.keepTemplate(template);
   const book = p.addChild(PROJECT, { title: 'Book' })!;
   const chapter = p.addChild(book, { title: 'Chapter' })!;
   p.setDocument(book, { template: 'my-article' });
+  p.holdType(book, {
+    type: template,
+    format: { ...structuredClone(manuscript), id: 'my-article' },
+  });
   return { p, book, chapter };
 }
 
@@ -282,13 +287,17 @@ describe('the parts of a document, in Look', () => {
 
   it('keeps the parts of a document when its type is changed', () => {
     const { p, book } = aBook();
-    p.keepTemplate({
-      ...p.templateCopy('my-article')!,
-      id: 'my-poems',
-      name: 'My poems',
-      contents: [{ part: 'body' }],
-      kinds: [],
-    });
+    const article = p.node(book)!.heldType!;
+    const poems: HeldType = {
+      type: {
+        ...article.type,
+        id: 'my-poems',
+        name: 'My poems',
+        contents: [{ part: 'body' }],
+        kinds: [],
+      },
+      format: { ...article.format, id: 'my-poems' },
+    };
     const view = shown(p, book);
     offered(view);
     choose('Dedication');
@@ -299,7 +308,10 @@ describe('the parts of a document, in Look', () => {
       .children.get(book)!
       .map((id) => [id, p.node(id)!.kind]);
     expect(kinds(view.target)).toEqual(['dedication', 'contents']);
-    p.setDocument(book, { template: 'my-poems' });
+    p.transact(() => {
+      p.setDocument(book, { template: 'my-poems' });
+      p.holdType(book, poems, true);
+    });
     flushSync();
     // The elements and their kinds are as they were, and Look lists them.
     expect(
@@ -356,7 +368,8 @@ describe('the parts of a document, in Look', () => {
 
   it('lists nothing where the type suggests nothing and the document has no part, and offers the whole catalogue', () => {
     const { p, book } = aBook();
-    p.keepTemplate({ ...p.templateCopy('my-article')!, contents: [{ part: 'body' }], kinds: [] });
+    const held = p.node(book)!.heldType!;
+    p.holdType(book, { ...held, type: { ...held.type, contents: [{ part: 'body' }], kinds: [] } });
     const view = shown(p, book);
     expect(view.find('.place')).toBeNull();
     expect(offered(view)).toEqual(PARTS.map((k) => k.label()));
@@ -365,7 +378,7 @@ describe('the parts of a document, in Look', () => {
 
   it('keeps what a type of the writer’s own suggests while it is edited, each to be taken out, and a part still added to the document', () => {
     const { p, book } = aBook();
-    const type = p.templateCopy('my-article')!;
+    const type = p.node(book)!.heldType!.type;
     const view = shown(p, book, vi.fn(), type);
     // The list is the type's, with no element in the document yet, and no way to put one in but Add a part.
     expect(kinds(view.target)).toEqual([

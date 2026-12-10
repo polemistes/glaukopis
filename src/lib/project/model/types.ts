@@ -1,3 +1,4 @@
+import type { HeldType } from './changing/held-types';
 import type { About } from './sources';
 import type { KindFamily, Look } from '$lib/api/documents';
 import type { CompositionChanges } from '$lib/document/composition';
@@ -176,6 +177,12 @@ export interface NodeRecord {
   when: When | null;
   /** What is said of it as a document, of its own: see `Project.documentOf` for what it inherits. */
   document: DocumentSettings;
+  /**
+   * The document type it holds, as the type was when it was chosen (record
+   * 0184): read where the element says that type, or is the top; nothing
+   * where it holds none.
+   */
+  heldType: HeldType | null;
   /** How it is shown as a timeline, when it is the element in view. */
   timeline: TimelineSettings;
 

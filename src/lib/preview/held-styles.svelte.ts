@@ -23,38 +23,48 @@ import { documents } from './documents.svelte';
 /**
  * The elements whose look may come to a style of their own: the top of the
  * project, and every element that says a document type or a look of its
- * own (an element can be typeset by itself, with a type of its own).
+ * own (an element can be typeset by itself, with a type of its own). Read
+ * without following the elements: the caller follows what they say of
+ * their documents (`Project.documentsSaid`), which a text written does not
+ * change.
  */
 function lookers(project: Project): string[] {
-  const out = [PROJECT];
-  for (const [id, node] of project.nodes) {
-    if (id === PROJECT) continue;
-    const said = node.document;
-    if (said?.template || said?.look) out.push(id);
-  }
-  return out;
+  const ids = project.documentElements();
+  return untrack(() =>
+    ids.filter((id) => {
+      if (id === PROJECT) return true;
+      const said = project.node(id)?.document;
+      return !!(said?.template || said?.look);
+    }),
+  );
 }
 
 /**
- * The ids of the styles a project uses, as worked out already: reactive,
- * and nothing until every type its looks come to has been worked out.
+ * The ids of the styles a project uses, as worked out already: nothing
+ * until every type its looks come to has been worked out. Follows what the
+ * elements say of their documents, the types they hold and the types this
+ * computer has worked out, and never a text written: the elements are
+ * read without being followed.
  */
 export function stylesUsedCached(project: Project): Set<string> | undefined {
   if (!documents.loaded) return undefined;
-  const out = new Set<string>();
-  for (const at of lookers(project)) {
-    const style = documents.styleKnown(project.documentOf(at).settings, project, at);
-    if (style === undefined) return undefined;
-    out.add(style);
-  }
-  return out;
+  void documents.workedOut;
+  const at = lookers(project);
+  return untrack(() => {
+    const out = new Set<string>();
+    for (const id of at) {
+      const style = documents.styleKnown(project, id);
+      if (style === undefined) return undefined;
+      out.add(style);
+    }
+    return out;
+  });
 }
 
 /** The same, once every type its looks come to has been worked out. */
 export async function stylesUsed(project: Project): Promise<Set<string>> {
   const out = new Set<string>();
-  for (const at of lookers(project))
-    out.add((await documents.choiceRead(project.documentOf(at).settings, project, at)).style);
+  for (const at of lookers(project)) out.add((await documents.choiceRead(project, at)).style);
   return out;
 }
 

@@ -104,3 +104,4 @@ look-type-description = Beskrivelse
 look-type-passage-kinds = Avsnitts- og ordslag som tilbys først
 look-type-exported-as = Eksporteres som
 look-type-delete = Slett denne dokumenttypen …
+look-type-held = { $name } (lagret i dokumentet)

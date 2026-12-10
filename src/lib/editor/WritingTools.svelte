@@ -77,7 +77,7 @@
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
-  import { documents, templateUsedCached } from '$lib/preview/documents.svelte';
+  import { documents, templateUsedCached, typeAtCached } from '$lib/preview/documents.svelte';
   import { lookUi } from '$lib/look/look.svelte';
   import { panes } from '$lib/project/panes.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -282,13 +282,14 @@
   $effect(() => {
     if (project) documents.load();
   });
-  const choice = $derived(documents.choice(ofDocument?.settings ?? {}, project));
   // The kinds Ctrl+Alt with a digit gives in the document type of the element, for the menu to show (ADR 0066).
   const kindKeys = $derived(
     kindKeysOf(project && element && ofDocument ? templateUsedCached(project, element) : null),
   );
-  // The kinds the template puts in hand (ADR 0038); nothing until the template is read.
-  const suggests = $derived(documents.templateCached(choice.template)?.passageKinds ?? []);
+  // The kinds the type the document holds puts in hand (ADR 0038); nothing until it is read.
+  const suggests = $derived(
+    (project && element && ofDocument ? typeAtCached(project, element) : null)?.passageKinds ?? [],
+  );
   const ownParagraphs = $derived(ownKinds.filter((k) => k.family === 'paragraph'));
   const ownWords = $derived(ownKinds.filter((k) => k.family === 'words'));
 

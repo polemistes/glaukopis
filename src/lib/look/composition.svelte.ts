@@ -46,10 +46,7 @@ export class Composition {
   readonly composition = $derived.by(() => this.project.compositionOf(this.at));
   /** What the document is, by the name the writer is shown. */
   readonly named = $derived.by(() =>
-    templateName(
-      this.project,
-      documents.choice(this.project.documentOf(this.at).settings, this.project).template,
-    ),
+    templateName(this.project, documents.choice(this.project, this.at).template),
   );
   /** The template as the document uses it: what the rows show. Nothing until it has been read. */
   readonly used = $derived.by<Template | undefined>(() =>

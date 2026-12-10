@@ -19,7 +19,7 @@ import type {
 } from '$lib/project/model/types';
 import type { When } from '$lib/timeline/solve';
 import type { About, Source } from '$lib/project/model/sources';
-import type { Template } from '$lib/api/templates';
+import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { HeldStyle } from '$lib/project/model/changing/styles';
 
 /** One element of the project: a headline at the depth it has in the tree. */
@@ -46,6 +46,8 @@ export interface OrgElement {
   sources?: Source[];
   /** What is known of how it came. */
   about?: About;
+  /** The document type it holds, as it was when chosen (record 0184); none where it holds none. */
+  heldType?: HeldType;
 }
 
 /** An association between two elements, written on the element it goes from. */
@@ -88,7 +90,6 @@ export interface OrgProject {
   elements: OrgElement[];
   elementKinds: KindRecord[];
   paragraphKinds: PassageKindRecord[];
-  templates: Record<string, Template>;
   /** The reference styles the project holds, by their ids (record 0183); none where it holds none. */
   styles?: Record<string, HeldStyle>;
   links: OrgLink[];

@@ -105,7 +105,7 @@ export async function requestOf(
   projectId: string,
   at: string,
 ): Promise<DocumentRequest> {
-  await documents.choiceRead(project.documentOf(at).settings, project);
+  await documents.choiceRead(project, at);
   return documentRequest(project, projectId, at);
 }
 

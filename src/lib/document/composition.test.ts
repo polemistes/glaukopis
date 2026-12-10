@@ -10,6 +10,7 @@ import {
 import { documents, templateUsed, templateUsedCached } from '$lib/preview/documents.svelte';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
+import { format as manuscript } from '$lib/api/contract.generated';
 import articleFile from '../../../resources/templates/article.json';
 import plainFile from '../../../resources/templates/plain.json';
 
@@ -147,20 +148,23 @@ describe('what a document sets otherwise than its template', () => {
 });
 
 describe('the template a document is made with', () => {
-  /** A book that chooses a template of the writer's own, which the project carries, and a chapter of it. */
+  /** A book that chooses a template of the writer's own, which it holds, and a chapter of it. */
   function aBook() {
     const p = new Project(null);
     p.begin('Wrath');
-    p.keepTemplate({
-      ...article(),
-      id: 'my-article',
-      name: 'My article',
-      group: 'own',
-      basedOn: 'article',
-    });
     const book = p.addChild(PROJECT, { title: 'Book' })!;
     const chapter = p.addChild(book, { title: 'Chapter' })!;
     p.setDocument(book, { template: 'my-article', composition: { requirements: { keywords: 5 } } });
+    p.holdType(book, {
+      type: {
+        ...article(),
+        id: 'my-article',
+        name: 'My article',
+        group: 'own',
+        basedOn: 'article',
+      },
+      format: { ...structuredClone(manuscript), id: 'my-article', name: 'My article' },
+    });
     p.setDocument(chapter, { composition: { requirements: { words: 5000 } } });
     return { p, book, chapter };
   }
@@ -178,8 +182,8 @@ describe('the template a document is made with', () => {
       const forBook = await templateUsed(p, book);
       expect(forBook.requirements.keywords).toBe(5);
       expect(forBook.requirements.words).toBeNull();
-      // The project's copy is not touched.
-      expect(p.templateCopy('my-article')!.requirements.keywords).toBeNull();
+      // The type the book holds is not touched.
+      expect(p.node(book)!.heldType!.type.requirements.keywords).toBeNull();
     } finally {
       documents.loaded = loaded;
     }

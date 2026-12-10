@@ -11,7 +11,6 @@
   a type of the writer's own in use has Edit, which does the same for it.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Search from '@lucide/svelte/icons/search';
   import { openPath } from '$lib/api/documents';
@@ -27,15 +26,16 @@
   import { has, t } from '$lib/i18n';
   import { styleName } from '$lib/look/choosing.svelte';
   import { styleChosen } from '$lib/preview/held-styles.svelte';
+  import { chooseType } from '$lib/preview/held-types.svelte';
   import { lookUi } from '$lib/look/look.svelte';
   import {
     documents,
     PLAIN_TEMPLATE,
-    templateFor,
     templateName,
+    typeAtCached,
   } from '$lib/preview/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import type { DocumentSettings } from '$lib/project/model/types';
+  import { PROJECT } from '$lib/project/model/types';
   import { settings } from '$lib/state/settings.svelte';
   import Button from '$lib/ui/Button.svelte';
   import Dialog from '$lib/ui/Dialog.svelte';
@@ -69,30 +69,14 @@
   /** What the element says of its own. */
   const own = $derived(node?.document ?? {});
   const inherited = $derived(project.documentOf(at));
-  const choice = $derived(documents.choice(inherited.settings, project));
+  const choice = $derived(documents.choice(project, at));
 
   $effect(() => {
     documents.load();
   });
 
-  /** The template in use, whole: for where its requirements were found. */
-  let template = $state.raw<Template | null>(null);
-  $effect(() => {
-    const id = choice.template;
-    void documents.changed;
-    void project.templates;
-    untrack(() =>
-      templateFor(project, id)
-        .then((loaded) => {
-          if (id === choice.template) template = loaded;
-        })
-        .catch((error) => {
-          // The chooser goes on without what the template brings; the log says why.
-          console.error(`the template ${id} could not be read for the chooser`, error);
-          if (id === choice.template) template = null;
-        }),
-    );
-  });
+  /** The type in use, whole, as the document holds it: for where its requirements were found. */
+  const template = $derived<Template | null>(typeAtCached(project, at) ?? null);
 
   /**
    * Where the requirements of the type in use were found, where that is a
@@ -103,7 +87,7 @@
 
   // ---- what is offered ----
 
-  /** A template as the chooser lists it: as the application lists it, or the project's copy that the application lacks. */
+  /** A template as the chooser lists it: as the application lists it, or as the document holds one the application lacks. */
   interface Listed {
     id: string;
     name: string;
@@ -118,22 +102,23 @@
     ofProject?: boolean;
   }
   /**
-   * The templates the project carries a copy of that the application
-   * lacks: brought by a shared project or a file from a computer that has
-   * them. They stand among the writer's own.
+   * The types elements of the document hold that this computer lacks
+   * (record 0184): brought by a shared document or a file from a computer
+   * that has them, or deleted here since. They stand among the writer's own.
    */
   const ofProject = $derived<Listed[]>(
-    project.templates
-      .filter((tp) => !documents.templateSummary(tp.id))
-      .map((tp) => ({
-        id: tp.id,
-        name: tp.name,
-        description: tp.description,
+    project
+      .heldTypes()
+      .filter((held) => !documents.templateSummary(held.type.id))
+      .map(({ type, format }) => ({
+        id: type.id,
+        name: type.name,
+        description: type.description,
         group: 'own',
-        basedOn: tp.basedOn,
-        pages: pagesOf(documents.typeFormatCached(project, tp.id)),
-        contents: tp.contents,
-        requirements: tp.requirements,
+        basedOn: type.basedOn,
+        pages: pagesOf(format),
+        contents: type.contents,
+        requirements: type.requirements,
         ofProject: true,
       })),
   );
@@ -263,45 +248,39 @@
   const nameOf = (id: string) => project.node(id)?.title || t('project-untitled');
   /** What a document is where nothing over it says: the writer's usual. */
   const usual = $derived(settings.value.defaultTemplate || PLAIN_TEMPLATE);
-  /** What the document is where its element says nothing of its own: what the nearest element over it chooses, else the usual. */
+  /**
+   * What the document is where its element says nothing of its own: what
+   * the nearest element over it chooses, else what the top holds, else the
+   * usual.
+   */
   function unsaid(): string {
     const setter = over();
-    return (setter && project.node(setter)?.document.template) || usual;
+    return (
+      (setter && project.node(setter)?.document.template) ||
+      project.node(PROJECT)?.heldType?.type.id ||
+      usual
+    );
   }
 
   // ---- choosing ----
 
-  /** Writes one setting as its own step of undo. */
-  function write(patch: Partial<DocumentSettings>) {
-    project.checkpoint();
-    project.setDocument(at, patch);
-    project.checkpoint();
-  }
-
   /**
-   * Chooses a template for the element. One of the writer's own is copied
-   * into the project, so that a shared project and a file carry it; one
-   * that came with the application is on every computer already. Choosing what the
-   * document is without a choice of the element's own, the type of the
-   * element over it or the usual, leaves the element saying nothing: it is
-   * that type, and follows it.
+   * Chooses a template for the element, which the document then holds as
+   * this computer has it now (record 0184), in one step of undo; the type it
+   * has already is taken anew. Choosing what the document is without a
+   * choice of the element's own, the type of the element over it, leaves the
+   * element saying nothing: it is that type, and follows it.
    */
-  function setTemplate(id: string) {
+  async function setTemplate(id: string) {
     const said = typeSaid(id, own.template, unsaid());
-    if (said === null) return;
-    write({ template: said });
-    if (said) keep(said);
+    try {
+      await chooseType(project, at, id, said);
+    } catch (error) {
+      notifyError(t('template-save-failed'), error);
+      return;
+    }
     // The style it comes to is the document's, and one no longer named goes (record 0183).
     void styleChosen(project);
-  }
-
-  function keep(id: string) {
-    if (!documents.templateSummary(id)?.own) return;
-    documents
-      .keepType(project, id)
-      // Chosen but not kept: the writer is told, since a shared project and a
-      // file of it would fall back to the usual template without a word.
-      .catch((error) => notifyError(t('template-keep-failed'), error));
   }
 
   /** Takes the writer's changes of the plain document away. */
@@ -343,12 +322,17 @@
     creating = true;
     makingError = null;
     try {
-      const from = $state.snapshot(await templateFor(project, making.from)) as Template;
+      // The type to start from as this computer has it, else as the document holds it.
+      const from = $state.snapshot(
+        documents.templateSummary(making.from)
+          ? await documents.templateOf(making.from)
+          : (project.heldType(making.from)?.type ?? (await documents.templateOf(making.from))),
+      ) as Template;
       const taken = documents.templates.map((s) => s.id);
       const saved = await templatesSave(asOwn(from, making.name, taken, true));
       documents.forgetTemplate(saved.id);
       await documents.reload();
-      setTemplate(saved.id);
+      await setTemplate(saved.id);
       making = null;
       edit(saved.id);
     } catch (e) {

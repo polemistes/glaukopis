@@ -91,7 +91,7 @@ describe('the Org form of a project', () => {
     expect(text).toContain(
       '- Numbered :: id=own-numbered based-on=epigraph order=b3 slug=numbered-2\n',
     );
-    expect(text).toContain('#+BEGIN_SRC json :template play\n{\n  "id": "play",');
+    expect(text).toContain('#+BEGIN_SRC json :type\n{\n  "type": {\n    "id": "play",');
     expect(text).toContain(
       lines(
         '** The /prologue/ of [Medea]{sc}^{2} :noexport:',

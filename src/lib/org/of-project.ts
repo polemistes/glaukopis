@@ -1,8 +1,8 @@
 /**
  * The Org form of a project as the program has it, and a project made of
  * one (ADR 0041, sections 6 and 7). `orgOf` gathers what the Org writer
- * needs from a project: its elements in the order of the tree, its kinds,
- * the templates it carries, its associations and its comments.
+ * needs from a project: its elements in the order of the tree with the
+ * document types they hold, its kinds, its associations and its comments.
  * `intoProject` fills a new project from what the Org reader gives, in one
  * change: for *Open an Org file*.
  *
@@ -12,12 +12,11 @@
 
 import * as Y from 'yjs';
 import { generateNKeysBetween } from 'fractional-indexing';
-import type { Template } from '$lib/api/templates';
 import { writeBody, writeName } from '$lib/project/model/blocks';
+import { cleanHeldType, HELD_TYPE } from '$lib/project/model/changing/held-types';
 import { lookOf, makeLink } from '$lib/project/model/changing/links';
 import { cleanLook, family } from '$lib/project/model/changing/passage-kinds';
 import { cleanStyle, type HeldStyle } from '$lib/project/model/changing/styles';
-import { cleanTemplate } from '$lib/project/model/changing/templates';
 import { TIDY } from '$lib/project/model/origins';
 import type { Project } from '$lib/project/model/project.svelte';
 import { citedRecords } from '$lib/project/model/rewrite-refs';
@@ -68,6 +67,7 @@ export function orgOf(project: Project): OrgProject {
       timeline: said(n.timeline),
       ...(n.sources.length ? { sources: project.sourcesOf(id) } : {}),
       ...(Object.keys(n.about).length ? { about: n.about } : {}),
+      ...(n.heldType ? { heldType: n.heldType } : {}),
     });
   }
 
@@ -93,8 +93,6 @@ export function orgOf(project: Project): OrgProject {
         })),
       });
 
-  const templates: Record<string, Template> = {};
-  for (const template of project.templates) templates[template.id] = template;
   const styles: Record<string, HeldStyle> = {};
   for (const style of project.styles) styles[style.id] = { ...style };
 
@@ -104,7 +102,6 @@ export function orgOf(project: Project): OrgProject {
     elements,
     elementKinds: project.kinds.map((k) => ({ ...k })),
     paragraphKinds: project.passageKinds.map((k) => ({ ...k, look: { ...k.look } })),
-    templates,
     ...(project.styles.length ? { styles } : {}),
     links,
     comments,
@@ -191,6 +188,8 @@ export function intoProject(org: OrgProject, project: Project) {
       if (document) n.set('document', structuredClone(document));
       const timeline = said(e.timeline);
       if (timeline) n.set('timeline', structuredClone(timeline));
+      const held = cleanHeldType(e.heldType);
+      if (held) n.set(HELD_TYPE, held);
       // Where it came from: each source once in the document, by its id.
       if (e.sources?.length) {
         for (const s of e.sources) project.ySources.set(s.id, structuredClone(s));
@@ -230,10 +229,6 @@ export function intoProject(org: OrgProject, project: Project) {
       if (Object.keys(look).length) y.set('look', look);
       y.set('order', k.order);
       project.yPassageKinds.set(k.id, y);
-    }
-    for (const [id, template] of Object.entries(org.templates)) {
-      const clean = cleanTemplate(template, id);
-      if (clean) project.yTemplates.set(clean.id, clean);
     }
     for (const [id, style] of Object.entries(org.styles ?? {})) {
       const clean = cleanStyle(style, id);

@@ -5,6 +5,7 @@
  */
 
 import type { Template } from '$lib/api/templates';
+import { format as manuscript } from '$lib/api/contract.generated';
 import type {
   Block,
   Inline,
@@ -603,6 +604,10 @@ export function everything(): OrgProject {
           unit: 'year',
           lanes: [{ kind: 'k-scene' }, { element: 'scene1', each: true }],
         },
+        heldType: {
+          type: template,
+          format: { ...structuredClone(manuscript), id: 'play', name: 'A play' },
+        },
       }),
       element({
         id: 'scene1',
@@ -822,7 +827,6 @@ export function everything(): OrgProject {
         order: 'b4',
       },
     ],
-    templates: { play: template },
     links: [
       { from: 'scene1', to: 'kinds', label: 'answers', arrow: 'to', colour: 'teal' },
       { from: 'scene1', to: 'blocks', label: '', arrow: 'both' },

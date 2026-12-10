@@ -240,7 +240,7 @@
 
   /** What is said of the element as a document, with what it inherits from those over it. */
   const settings = $derived(project.documentOf(at).settings);
-  const choice = $derived(documents.choice(settings, project, at));
+  const choice = $derived(documents.choice(project, at));
   /**
    * The words of the document, a moment behind the writing: what is shown
    * under the pages is not written anew at every key, which would have the
@@ -739,7 +739,6 @@
     void at;
     void choice.style;
     void choice.template;
-    void project.templates;
     void documents.loaded;
     void documents.changed;
     untrack(later);

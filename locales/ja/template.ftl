@@ -49,9 +49,7 @@ template-name-changed = { $name }（変更）
 template-saved = 「{ $name }」を独自の文書種別に保存しました
 template-save-failed = 文書種別を保存できませんでした。
 template-delete-failed = 文書種別を削除できませんでした。
-template-keep-failed = 文書種別をプロジェクトに保存できませんでした。ほかのコンピューターやプロジェクトのファイルでは、文書は代わりに既定の文書種別を使います。
 template-delete-title = 文書種別「{ $name }」を削除しますか？
-template-delete-message = この文書種別を使っている要素は、代わりにもとにした文書種別を使います。
 template-delete-confirm = 文書種別を削除
 
 ## 要件。

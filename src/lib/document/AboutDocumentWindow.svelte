@@ -56,7 +56,7 @@
   const own = $derived(node?.document ?? {});
   /** What is said of the element with what it inherits, and which element says each thing. */
   const inherited = $derived(project.documentOf(at));
-  const choice = $derived(documents.choice(inherited.settings, project, at));
+  const choice = $derived(documents.choice(project, at));
 
   $effect(() => {
     documents.load();
@@ -68,8 +68,8 @@
    * requires. Nothing until it has been read.
    */
   const template = $derived(templateUsedCached(project, at) ?? null);
-  /** What the type comes to, whole; nothing until it has been worked out. */
-  const format = $derived(documents.typeFormatCached(project, choice.template) ?? null);
+  /** What the type the document holds comes to, whole; nothing until it has been worked out. */
+  const format = $derived(documents.typeFormatAtCached(project, at) ?? null);
 
   /**
    * The name of the element over this one that a setting is taken from;

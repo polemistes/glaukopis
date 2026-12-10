@@ -107,9 +107,9 @@ export async function citationWrittenIn(
   const ids = [...new Set(said.items.map((i) => i.id))];
   let html: string;
   if (project) {
-    const document = element && project.node(element) ? project.documentOf(element).settings : {};
     const at = element && project.node(element) ? element : undefined;
-    const { style } = await documents.choiceRead(document, project, at);
+    const document = at ? project.documentOf(at).settings : {};
+    const { style } = await documents.choiceRead(project, at);
     const carried = ids.flatMap((id): ExportReference[] => {
       const r = project.refs.get(id);
       return r ? [{ id: r.id, key: r.key, type: r.type, fields: r.fields, names: r.names }] : [];

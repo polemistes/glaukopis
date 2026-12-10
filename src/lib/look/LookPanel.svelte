@@ -53,9 +53,10 @@
   import { languages, t } from '$lib/i18n';
   import {
     documents,
+    heldAt,
     PLAIN_TEMPLATE,
-    templateFor,
     templateName,
+    typeAtCached,
   } from '$lib/preview/documents.svelte';
   import { styleChosen } from '$lib/preview/held-styles.svelte';
   import NewStyleDialog from '$lib/preview/NewStyleDialog.svelte';
@@ -94,7 +95,7 @@
   import ContentsSection from './ContentsSection.svelte';
   import { partSpec } from '$lib/project/parts';
   import LookHead from './LookHead.svelte';
-  import { changesOf, resetDocument, saveToType } from './to-type';
+  import { changesOf, holdAnew, resetDocument, saveToType } from './to-type';
   import TypeSection from './TypeSection.svelte';
   import {
     colourWords,
@@ -152,9 +153,9 @@
   const own = $derived<DocumentSettings>(node?.document ?? {});
   /** What is said of the element with what it inherits, and which element says each thing. */
   const inherited = $derived(project.documentOf(target));
-  const choice = $derived(documents.choice(inherited.settings, project, target));
-  /** What the type comes to, before the changes (record 0149). */
-  const layout = $derived(documents.typeFormatCached(project, choice.template));
+  const choice = $derived(documents.choice(project, target));
+  /** What the type the document holds comes to, before the changes (records 0149, 0184). */
+  const layout = $derived(documents.typeFormatAtCached(project, target));
   /** The changes of the document, with the element that makes each. */
   const changes = $derived(project.lookOf(target));
 
@@ -297,24 +298,8 @@
 
   // ---- the template, the layout, the style ----
 
-  /** The template in use, whole: for what it brings. */
-  let template = $state.raw<Template | null>(null);
-  $effect(() => {
-    const id = choice.template;
-    void documents.changed;
-    void project.templates;
-    untrack(() =>
-      templateFor(project, id)
-        .then((loaded) => {
-          if (id === choice.template) template = loaded;
-        })
-        .catch((error) => {
-          // The panel goes on without what the template brings; the log says why.
-          console.error(`the template ${id} could not be read for the Look panel`, error);
-          if (id === choice.template) template = null;
-        }),
-    );
-  });
+  /** The type in use, whole, as the document holds it (record 0184): for what it brings. */
+  const template = $derived<Template | null>(typeAtCached(project, target) ?? null);
 
   // ---- the keys of the kinds (ADR 0066) ----
 
@@ -326,17 +311,23 @@
    * `''`: a digit taken from another kind leaves that kind without. A type
    * of the writer's own is changed; one that comes with Glaukopis is kept
    * as one of the writer's own with the keys, as any change to it is, and
-   * the document takes it where it took the other, kept in the project.
+   * the document takes it where it took the other. The type changed is the
+   * type as this computer has it, and the document holds it as it is then
+   * (record 0184).
    */
   async function setKindKey(kind: string, digit: string) {
     if (!template) return;
-    const was = template;
-    const changedType = {
-      ...($state.snapshot(was) as Template),
-      kindKeys: withKindKey(was.kindKeys, kind, digit),
-    };
+    const held = template;
     error = null;
     try {
+      // The type as this computer has it, where it has it; else as the document holds it.
+      const was = documents.templateSummary(held.id)
+        ? await documents.templateOf(held.id)
+        : ($state.snapshot(held) as Template);
+      const changedType = {
+        ...($state.snapshot(was) as Template),
+        kindKeys: withKindKey(held.kindKeys, kind, digit),
+      };
       const taken = documents.templates.map((s) => s.id);
       const saved = await templatesSave(
         asOwn(
@@ -347,16 +338,20 @@
       );
       documents.forgetTemplate(saved.id);
       await documents.reload();
-      template = saved;
-      if (saved.id !== choice.template)
-        setOwnAt(inherited.from.get('template') ?? target, { template: saved.id });
-      project.keepTemplate(saved);
+      await holdAnew(project, target, saved.id);
     } catch (e) {
       error = describeError(e) ?? t('template-save-failed');
     }
   }
 
-  const typeName = $derived(templateName(project, choice.template));
+  /** The name of the type; of one this computer does not have, said to be kept in the document (record 0184). */
+  const typeName = $derived(
+    documents.templates.length &&
+      !documents.templateSummary(choice.template) &&
+      heldAt(project, target)
+      ? t('look-type-held', { name: templateName(project, choice.template) })
+      : templateName(project, choice.template),
+  );
 
   /**
    * Sets the reference style in the rows, written at once as a change of
@@ -381,7 +376,7 @@
   async function lookAs(id: string) {
     if (pending) write();
     try {
-      const other = $state.snapshot(await documents.typeFormat(project, id)) as DocumentFormat;
+      const other = $state.snapshot(await documents.typeFormat(id)) as DocumentFormat;
       if (!effective || !layout) return;
       effective = {
         ...other,
@@ -402,12 +397,6 @@
   /** New style… is open. */
   let makingStyle = $state(false);
   let error = $state<string | null>(null);
-
-  function setOwnAt(who: string, patch: Partial<DocumentSettings>) {
-    project.checkpoint();
-    project.setDocument(who, patch);
-    project.checkpoint();
-  }
 
   // ---- the changes of the document, and its type ----
 

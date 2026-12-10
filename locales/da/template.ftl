@@ -47,9 +47,7 @@ template-name-changed = { $name }, ændret
 template-saved = »{ $name }« er gemt blandt dine egne dokumenttyper
 template-save-failed = Dokumenttypen kunne ikke gemmes.
 template-delete-failed = Dokumenttypen kunne ikke slettes.
-template-keep-failed = Dokumenttypen kunne ikke gemmes i projektet. På en anden computer og i en projektfil får dokumentet i stedet standarddokumenttypen.
 template-delete-title = Slet dokumenttypen »{ $name }«?
-template-delete-message = Elementer, der bruger den, vil bruge den dokumenttype, den blev lavet ud fra, i stedet.
 template-delete-confirm = Slet dokumenttype
 
 ## The requirements.

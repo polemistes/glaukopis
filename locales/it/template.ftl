@@ -47,9 +47,7 @@ template-name-changed = { $name }, modificato
 template-saved = «{ $name }» è salvato tra i tuoi tipi di documento
 template-save-failed = Il tipo di documento non si è potuto salvare.
 template-delete-failed = Il tipo di documento non si è potuto eliminare.
-template-keep-failed = Il tipo di documento non si è potuto tenere nel progetto. Su un altro computer, e in un file del progetto, il documento avrà invece il tipo di documento predefinito.
 template-delete-title = Eliminare il tipo di documento «{ $name }»?
-template-delete-message = Gli elementi che lo usano useranno invece il tipo di documento da cui è stato fatto.
 template-delete-confirm = Elimina il tipo di documento
 
 ## The requirements.

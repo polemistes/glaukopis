@@ -55,12 +55,12 @@
   );
   let error = $state<string | null>(null);
 
-  /** Saves the type with a change, and keeps the project's copy of it. */
+  /** Saves the type with a change, and the document holds it as it is then. */
   async function change(patch: Partial<Template>) {
     if (!template || !ownType) return;
     error = null;
     try {
-      await changeOwnType(project, template, patch);
+      await changeOwnType(project, target, template.id, patch);
     } catch (e) {
       error = describeError(e) ?? t('template-save-failed');
     }
@@ -101,8 +101,9 @@
   }
 
   /**
-   * Deletes the type, after asking: the elements that chose it choose what
-   * it was made from, in one step of undo, and the project lets its copy go.
+   * Deletes the type from this computer, after asking. The documents that
+   * hold it keep it as they hold it (record 0184): nothing is written in
+   * them.
    */
   async function remove() {
     if (!template || !ownType) return;
@@ -119,15 +120,6 @@
       await templatesDelete(gone.id);
       documents.forgetTemplate(gone.id);
       await documents.reload();
-      const users = [...project.nodes.values()]
-        .filter((n) => n.document.template === gone.id)
-        .map((n) => n.id);
-      project.checkpoint();
-      project.transact(() => {
-        for (const id of users) project.setDocument(id, { template: gone.basedOn ?? 'plain' });
-      });
-      project.checkpoint();
-      project.dropTemplate(gone.id);
     } catch (e) {
       error = describeError(e) ?? t('template-delete-failed');
     }
