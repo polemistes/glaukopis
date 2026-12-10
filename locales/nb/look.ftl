@@ -37,13 +37,13 @@ look-first-headings-numbered = Overskriftene er nummerert
 look-at-citations = Kildehenvisninger
 look-at-bibliography = Litteraturliste
 
-## Dokumenttypens deler, en del av Utseende: delene programmet lager selv og
-## slagene elementer som får en egen plass, i én liste i den rekkefølgen de
-## skrives ut, og hva som kreves. Det som endres der, holdes som dokumentets
-## egne endringer.
+## Dokumentets deler, en del av Utseende: delene som står i dokumentet,
+## de programmet lager selv og slagene elementer som får en egen plass, i den
+## rekkefølgen de står, og hva som kreves. Det som endres der, holdes som
+## dokumentets egne endringer.
 
-look-parts-add = Legg til
-look-parts-another = En annen del …
+look-parts-add-a-part = Legg til en del
+look-parts-put-into = Legg inn i «{ $name }» …
 look-parts-look = Slik den ser ut
 # Ved en del mens en egen dokumenttype redigeres: tar den ut av delene typen foreslår.
 look-parts-take-out = Ta ut av «{ $name }»

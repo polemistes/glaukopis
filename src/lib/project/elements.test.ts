@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { toasts } from '$lib/ui/toast.svelte';
 import {
+  elementMenu,
   indent,
   outdent,
   putDragged,
@@ -11,6 +12,7 @@ import {
 } from './elements';
 import { Project } from './model/project.svelte';
 import { PROJECT } from './model/types';
+import { PARTS } from './parts';
 
 function project() {
   const p = new Project(null);
@@ -148,5 +150,56 @@ describe('deleting one element', () => {
     const a = p.addChild(PROJECT, { title: 'A' })!;
     expect(removeElements(p, [a])).toBe(1);
     expect(toasts.list).toEqual([]);
+  });
+});
+
+describe('the kinds an element can be made', () => {
+  /** The labels of the entries of the Kind menu of an element, a separator as '---'. */
+  function kindsOffered(p: Project, id: string): string[] {
+    const menu = elementMenu(p, [id], {});
+    const kind = menu.find((item) => item.kind === 'submenu' && item.label === 'Kind');
+    if (!kind || kind.kind !== 'submenu') throw new Error('no menu of kinds');
+    return kind.items.map((item) =>
+      item.kind === 'separator' ? '---' : 'label' in item ? item.label : '?',
+    );
+  }
+
+  it('are every part of the catalogue in one list, the type’s first in its order, with no More…', () => {
+    const { p, a } = project();
+    p.keepTemplate({
+      id: 'mine',
+      name: 'Mine',
+      group: 'own',
+      description: '',
+      basedOn: 'plain',
+      contents: [{ part: 'bibliography' }, { part: 'body' }, { kind: 'appendix' }],
+      kinds: ['dedication'],
+      passageKinds: [],
+      requirements: {
+        words: null,
+        abstractWords: null,
+        keywords: null,
+        anonymous: false,
+        note: '',
+      },
+      outputs: [{ id: 'document', targets: ['pdf'] }],
+    });
+    p.setDocument(PROJECT, { template: 'mine' });
+    const offered = kindsOffered(p, a);
+    expect(offered).not.toContain('More…');
+    const ofType = ['Bibliography', 'Appendix', 'Dedication'];
+    expect(offered.slice(0, 3)).toEqual(ofType);
+    expect(offered[3]).toBe('---');
+    // Every other part follows in the catalogue's order, none twice.
+    const rest = offered.slice(4, 4 + PARTS.length - 3);
+    expect(rest).toEqual(PARTS.map((k) => k.label()).filter((label) => !ofType.includes(label)));
+    expect(offered[4 + rest.length]).toBe('---');
+  });
+
+  it('are the whole catalogue for a type that suggests none, and a part that stands is offered still', () => {
+    const { p, a, b } = project();
+    p.setKind([b], 'abstract');
+    expect(kindsOffered(p, a).slice(0, PARTS.length)).toEqual(PARTS.map((k) => k.label()));
+    expect(kindsOffered(p, b).slice(0, PARTS.length)).toEqual(PARTS.map((k) => k.label()));
   });
 });

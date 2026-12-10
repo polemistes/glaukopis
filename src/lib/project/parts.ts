@@ -14,6 +14,7 @@
 
 import type { PartGroup, PartPlace } from '$lib/api/templates';
 import { t } from '$lib/i18n';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Project } from './model/project.svelte';
 import type { KindRecord } from './model/types';
 
@@ -129,10 +130,40 @@ export function placeOf(project: Project, kindId: string | null | undefined): Pa
   return partOf(project, kindId)?.place ?? null;
 }
 
-/** The kinds of the catalogue, in the catalogue's order, that are among the given ids. */
-export function partsAmong(ids: Iterable<string>): PartSpec[] {
-  const wanted = new Set(ids);
-  return PARTS.filter((p) => wanted.has(p.id));
+/**
+ * Every kind of the catalogue, in the order a list of them is offered: the
+ * kinds a document type suggests first, in the type's order, then the
+ * others in the catalogue's order. Nothing leaves the list by being in the
+ * document already. An id the catalogue does not have is passed over, as is
+ * one named twice.
+ */
+export function partsOffered(suggested: readonly string[]): {
+  suggested: PartSpec[];
+  others: PartSpec[];
+} {
+  const first: PartSpec[] = [];
+  for (const id of suggested) {
+    const part = byId.get(id);
+    if (part && !first.includes(part)) first.push(part);
+  }
+  return { suggested: first, others: PARTS.filter((p) => !first.includes(p)) };
+}
+
+/**
+ * The entries of a menu that offers every part: the type's first, a
+ * separator, the others. What an entry does is the caller's; that is what
+ * gives Add a part and the kinds of an element's menu one order.
+ */
+export function partsMenu(
+  suggested: readonly string[],
+  entry: (part: PartSpec) => MenuItem,
+): MenuItem[] {
+  const { suggested: first, others } = partsOffered(suggested);
+  return [
+    ...first.map(entry),
+    ...(first.length && others.length ? [{ kind: 'separator' } as MenuItem] : []),
+    ...others.map(entry),
+  ];
 }
 
 /**

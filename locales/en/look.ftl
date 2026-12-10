@@ -43,14 +43,15 @@ look-first-headings-numbered = Headings are numbered
 look-at-citations = Citations
 look-at-bibliography = Bibliography
 
-## The parts of the document type, a section of Look: the parts the program
-## makes itself and the kinds of elements given a place of their own, in one
-## list in the order they are printed, and what is required. What is changed
-## there is kept as the document's own changes over what it is.
+## The parts of the document, a section of Look: the parts that stand in the
+## document, the ones the program makes itself and the kinds of elements given
+## a place of their own, in the order they stand, and what is required. What is
+## changed there is kept as the document's own changes over what it is.
 
-look-parts-add = Add
-# Under the parts the type suggests: a menu of the other kinds there are.
-look-parts-another = Another part…
+# Under the parts: a menu of every part there is, those the document type suggests first.
+look-parts-add-a-part = Add a part
+# Under the parts while a document type of the writer's own is edited: a menu of the parts the type does not suggest.
+look-parts-put-into = Put into “{ $name }”…
 look-parts-look = How it looks
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Take out of “{ $name }”

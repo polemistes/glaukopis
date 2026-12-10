@@ -2,8 +2,6 @@
 # (ADR 0038): hva hver heter i typemenyen og på merkelappen til et element.
 # Kjernen har de samme typene, med utseendet deres.
 
-parts-more = Flere …
-
 # Grunntypene.
 parts-front-section = Avsnitt foran
 parts-back-section = Avsnitt bak

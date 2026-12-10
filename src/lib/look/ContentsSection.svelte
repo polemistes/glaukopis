@@ -1,13 +1,14 @@
 <script lang="ts">
   /**
-   * The parts of a document, a section of Look (ADR 0118): what the document
-   * type suggests, in its usual order, each with the elements of that kind
-   * the document has, which go to them, and a way to add one. Nothing is
-   * turned on here and nothing is placed: a part is an element, printed
+   * The parts of a document, a section of Look (ADR 0118): the kinds of part
+   * that stand in the document, each with its elements, which go to them,
+   * and one way to add a part, from a list of every part there is. Nothing
+   * is turned on here and nothing is placed: a part is an element, printed
    * where it stands in the tree, and what Glaukopis makes itself, a title
    * page, a table of contents, a bibliography, is there where an element of
-   * its kind is. Then what the type requires. Only the body of the section:
-   * its heading and its place are Look's.
+   * its kind is. A document with no part lists none. Then what the type
+   * requires. Only the body of the section: its heading and its place are
+   * Look's.
    *
    * What is required is changed for the document, as a change to its look
    * is: written as the element's own changes over the type
@@ -15,9 +16,9 @@
    * each a step of undo of its own.
    *
    * While a type of the writer's own is edited, the list is the parts the
-   * type suggests: each can be taken out of it, and Another part… puts one
-   * into it (`type-parts.ts`), saved to the type at once. Add still adds an
-   * element to the document.
+   * type suggests: each can be taken out of it, and Put into… puts one into
+   * it (`type-parts.ts`), saved to the type at once. Add a part still adds
+   * an element to the document.
    */
   import type { Snippet } from 'svelte';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -30,10 +31,18 @@
     type CompositionPath,
     type Limit,
   } from '$lib/document/composition';
+  import { partsInDocument } from '$lib/document/stands';
   import { documentWord, t } from '$lib/i18n';
   import { documents } from '$lib/preview/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { PARTS, partOf, placeWords, type PartSpec as PartKind } from '$lib/project/parts';
+  import {
+    PARTS,
+    isDoubled,
+    partOf,
+    partsMenu,
+    placeWords,
+    type PartSpec as PartKind,
+  } from '$lib/project/parts';
   import Button from '$lib/ui/Button.svelte';
   import IconButton from '$lib/ui/IconButton.svelte';
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
@@ -78,34 +87,33 @@
 
   // ---- the parts ----
 
-  /** The elements directly under this one, of each kind: by the kind itself, or a kind of the project based on it. */
-  const partsOf = $derived.by(() => {
-    const children = project.tree().children.get(at) ?? [];
-    const out = new Map<string, string[]>();
-    for (const child of children) {
-      const node = project.node(child);
-      const kind = partOf(project, node?.kind)?.id;
-      if (kind && !node?.excluded) out.set(kind, [...(out.get(kind) ?? []), child]);
-    }
-    return out;
-  });
   /**
-   * The kinds listed: what the type suggests, in its usual order, and after
-   * them those the document has that the type does not name, so that every
-   * part there is stands in the list. While the type is edited, only what it
-   * suggests: the list is the type's.
+   * The elements that stand in the document, of each kind, wherever they
+   * stand under this element: the kind itself, or a kind of the project
+   * based on it. The tree is walked once for all the kinds, from the tree
+   * and the kinds, and not for each of them.
+   */
+  const partsOf = $derived(partsInDocument(project, at));
+  /**
+   * The kinds listed: those that stand in the document, in the order their
+   * first element stands in the tree. While the type is edited, what it
+   * suggests instead: the list is the type's.
    */
   const listed = $derived.by<PartKind[]>(() => {
     if (!used) return [];
-    const ids = suggestedParts(editing ?? used);
-    if (!editing) for (const kind of partsOf.keys()) if (!ids.includes(kind)) ids.push(kind);
+    const ids = editing ? suggestedParts(editing) : [...partsOf.keys()];
     return ids.flatMap((id) => {
       const kind = partOf(project, id);
       return kind ? [kind] : [];
     });
   });
-  /** The kinds of the catalogue that are not listed: offered under Another part. */
+  /** The kinds of the catalogue that the type being edited does not suggest: offered under Put into. */
   const others = $derived(PARTS.filter((k) => !listed.some((l) => l.id === k.id)));
+  /** The element an element stands under, where that is not the one in view. */
+  const underName = (element: string) => {
+    const parent = project.tree().parent.get(element);
+    return parent && parent !== at ? nameOf(parent) : null;
+  };
 
   /**
    * What an element of a kind is first named. Where its name is printed over
@@ -146,11 +154,23 @@
     }
   }
 
-  function addAnother(event: MouseEvent) {
+  /** Every part there is, the type's first: none leaves the list by standing in the document. */
+  function addAPart(event: MouseEvent) {
+    if (!used) return;
+    const items = partsMenu(suggestedParts(editing ?? used), (kind) => ({
+      label: kind.label(),
+      action: () => addPart(kind),
+    }));
+    openMenu(event.currentTarget as HTMLElement, items, { align: 'start' });
+  }
+
+  /** The parts the type being edited does not suggest: one chosen is put into the type. */
+  function putInto(event: MouseEvent) {
     const type = editing;
+    if (!type) return;
     const items: MenuItem[] = others.map((kind) => ({
       label: kind.label(),
-      action: () => (type ? void changeParts(withPart(type, kind.id)) : addPart(kind)),
+      action: () => void changeParts(withPart(type, kind.id)),
     }));
     openMenu(event.currentTarget as HTMLElement, items, { align: 'start' });
   }
@@ -214,12 +234,6 @@
       <div class="place-head">
         <strong>{kind.label()}</strong>
         <span class="where">{where ?? ''}</span>
-        {#if !kind.one || !elements.length}
-          <Button size="sm" data-make={kind.id} onclick={() => addPart(kind)}>
-            {#snippet icon()}<Plus size={13} />{/snippet}
-            {t('look-parts-add')}
-          </Button>
-        {/if}
         {#if editing}
           {@const type = editing}
           <IconButton
@@ -230,10 +244,14 @@
           >
         {/if}
       </div>
-      {#each elements as element, i (element)}
+      {#each elements as element (element)}
+        {@const stands = underName(element)}
         <button type="button" class="element" data-element={element} onclick={() => ongo(element)}>
           <span class="truncate">{nameOf(element)}</span>
-          {#if kind.one && i > 0}
+          {#if stands}
+            <span class="under" data-under>{stands}</span>
+          {/if}
+          {#if kind.one && isDoubled(project, element)}
             <span class="doubled">{t('look-contents-kinds-doubled')}</span>
           {/if}
           <ArrowRight size={13} />
@@ -248,14 +266,18 @@
       {/if}
     </div>
   {/each}
-  {#if others.length}
-    <div class="another">
-      <Button size="sm" data-make-another onclick={addAnother}>
+  <div class="adding">
+    <Button size="sm" data-add-part onclick={addAPart}>
+      {#snippet icon()}<Plus size={13} />{/snippet}
+      {t('look-parts-add-a-part')}
+    </Button>
+    {#if editing && others.length}
+      <Button size="sm" data-make-another onclick={putInto}>
         {#snippet icon()}<Plus size={13} />{/snippet}
-        {t('look-parts-another')}
+        {t('look-parts-put-into', { name: editing.name })}
       </Button>
-    </div>
-  {/if}
+    {/if}
+  </div>
 
   {#if everything || requiresAny(u.requirements) || requiresAny(given?.requirements)}
     <h4>{t('look-type-requirements')}</h4>
@@ -298,7 +320,7 @@
 {/if}
 
 <style>
-  /* Each kind the type suggests, with the elements of it the document has. */
+  /* Each kind of part that stands in the document, with its elements. */
   .place {
     padding: 8px 0;
     border-bottom: 1px solid var(--line);
@@ -351,12 +373,21 @@
   .element .truncate {
     flex: 1;
   }
+  /* The element a part stands under, where that is not the one in view: small, after its name. */
+  .under {
+    font-family: var(--font-ui);
+    font-size: var(--text-xs);
+    color: var(--ink-4);
+  }
   .doubled {
     font-family: var(--font-ui);
     font-size: var(--text-xs);
     color: var(--warn);
   }
-  .another {
+  .adding {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     padding: 10px 0 2px;
   }
 </style>

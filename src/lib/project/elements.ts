@@ -29,6 +29,7 @@ import type { SaidWords } from '$lib/timeline/solve';
 import { keysFor } from '$lib/shell/keys.svelte';
 import { commentsUi } from '$lib/comments/ui.svelte';
 import { aboutDocumentUi } from '$lib/document/about-document.svelte';
+import { suggestedParts } from '$lib/document/composition';
 import { bringIn, chooseDocument } from '$lib/documents/bringing.svelte';
 import { goThrough } from '$lib/found/found.svelte';
 import { truncate } from '$lib/library/format';
@@ -36,7 +37,7 @@ import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
-import { PARTS, partsAmong, type PartSpec } from './parts';
+import { partsMenu } from './parts';
 import { documents } from '$lib/preview/documents.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import type { Arrangement } from '$lib/api/documents';
@@ -633,24 +634,13 @@ export function elementMenu(
   const tools = pictureItems(project, ids);
   if (tools.length) items.push(...tools, { kind: 'separator' });
 
-  // What kind of element what is chosen is: a kind of the project; a kind
-  // of the catalogue of parts of a document that the template of the
-  // first element puts in hand, or that the project uses already; any of
-  // the catalogue, by group, under "More…" (ADR 0038).
+  // What kind of element what is chosen is: a kind of the project, then
+  // every part of the catalogue in one list, those the type of the first
+  // element suggests first, in its order, whatever kinds the type lists
+  // (ADR 0038; the order is that of Add a part in Look).
   const kindSaid = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
   const chosen = documents.choice(project.documentOf(first.id).settings, project).template;
   const template = documents.templateCached(chosen) ?? project.templateCopy(chosen);
-  const inHand = partsAmong([
-    ...(template?.kinds ?? []),
-    // What the type suggests: the kinds it lists, and what Glaukopis makes by the kind that places it.
-    ...(template?.contents ?? []).flatMap((c) => ('kind' in c ? [c.kind] : [c.part])),
-    ...project.catalogueKindsInUse(),
-  ]);
-  const partItem = (p: PartSpec): MenuItem => ({
-    label: p.label(),
-    checked: kindSaid === p.id,
-    action: () => project.setKind(ids, p.id),
-  });
   const separator = { kind: 'separator' } as MenuItem;
   items.push({
     kind: 'submenu',
@@ -663,14 +653,12 @@ export function elementMenu(
         checked: kindSaid === k.id,
         action: () => project.setKind(ids, k.id),
       })),
-      ...(project.kinds.length && inHand.length ? [separator] : []),
-      ...inHand.map(partItem),
-      ...(project.kinds.length || inHand.length ? [separator] : []),
-      {
-        kind: 'submenu',
-        label: t('parts-more'),
-        items: PARTS.map(partItem),
-      },
+      ...(project.kinds.length ? [separator] : []),
+      ...partsMenu(template ? suggestedParts(template) : [], (p) => ({
+        label: p.label(),
+        checked: kindSaid === p.id,
+        action: () => project.setKind(ids, p.id),
+      })),
       separator,
       {
         label: t('kinds-none-of-them'),

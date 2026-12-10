@@ -26,3 +26,33 @@ export function partsStanding(project: Project, at: string): string[] {
   }
   return stands;
 }
+
+/**
+ * The parts that stand in a document, wherever they stand under it: the
+ * elements of each kind of the catalogue (or of a kind of the project based
+ * on one), in the order of the tree, the kinds in the order their first
+ * element stands. An element left out of the document is passed over with
+ * everything under it. The tree is walked once, in the order it is kept in.
+ */
+export function partsInDocument(project: Project, at: string): Map<string, string[]> {
+  const tree = project.tree(at);
+  const out = new Map<string, string[]>();
+  // The elements that are left out, and those under them.
+  const gone = new Set<string>();
+  for (const id of tree.sequence) {
+    if (id === at) continue;
+    const node = project.node(id);
+    if (!node) continue;
+    const parent = tree.parent.get(id);
+    if (node.excluded || (parent && gone.has(parent))) {
+      gone.add(id);
+      continue;
+    }
+    const kind = node.kind ? partOf(project, node.kind)?.id : undefined;
+    if (!kind) continue;
+    const elements = out.get(kind);
+    if (elements) elements.push(id);
+    else out.set(kind, [id]);
+  }
+  return out;
+}

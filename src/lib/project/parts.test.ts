@@ -10,9 +10,11 @@ import {
   kindLabel,
   partOf,
   partSpec,
-  partsAmong,
+  partsMenu,
+  partsOffered,
   placeOf,
 } from './parts';
+import type { MenuItem } from '$lib/ui/menu.svelte';
 
 function project(): Project {
   const p = new Project(null);
@@ -54,10 +56,39 @@ describe('the catalogue of the kinds that make a document', () => {
     expect(isCatalogueKind('abstract')).toBe(true);
     expect(isCatalogueKind('project')).toBe(false);
     expect(isCatalogueKind(null)).toBe(false);
-    expect(partsAmong(['appendix', 'nobody', 'abstract']).map((p) => p.id)).toEqual([
-      'abstract',
-      'appendix',
-    ]);
+  });
+
+  it('offers every part, those a type suggests first in the type’s order, then the others in the catalogue’s', () => {
+    const { suggested, others } = partsOffered(['bibliography', 'abstract', 'nobody', 'abstract']);
+    // An id the catalogue does not have, and one named twice, are passed over.
+    expect(suggested.map((p) => p.id)).toEqual(['bibliography', 'abstract']);
+    expect(others.map((p) => p.id)).toEqual(
+      PARTS.map((p) => p.id).filter((id) => id !== 'bibliography' && id !== 'abstract'),
+    );
+    expect(suggested.length + others.length).toBe(PARTS.length);
+    // A type that suggests none leaves the whole catalogue, in its order.
+    expect(partsOffered([]).suggested).toEqual([]);
+    expect(partsOffered([]).others).toEqual([...PARTS]);
+  });
+
+  it('makes one menu of them, a separator only between the two lists', () => {
+    const entry = (p: { id: string }): MenuItem => ({ label: p.id, action: () => {} });
+    const labels = (items: MenuItem[]) =>
+      items.map((i) => ('label' in i ? i.label : i.kind === 'separator' ? '---' : '?'));
+    const some = labels(partsMenu(['contents', 'title-page'], entry));
+    expect(some.slice(0, 3)).toEqual(['contents', 'title-page', '---']);
+    expect(some).toHaveLength(PARTS.length + 1);
+    // Nothing suggested: no separator to open the menu with.
+    const none = labels(partsMenu([], entry));
+    expect(none).toEqual(PARTS.map((p) => p.id));
+    // Everything suggested: none at its end.
+    const all = labels(
+      partsMenu(
+        PARTS.map((p) => p.id),
+        entry,
+      ),
+    );
+    expect(all).toEqual(PARTS.map((p) => p.id));
   });
 
   it('says what a kind is in the document: itself, its base, or nothing', () => {

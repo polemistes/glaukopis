@@ -58,7 +58,6 @@ import {
   type SaveStatus,
   type Summary,
 } from './saving.svelte';
-import { isCatalogueKind } from '$lib/project/parts';
 import { gather, ReadableCopy } from '$lib/org/folder';
 import {
   getAt,
@@ -744,16 +743,6 @@ export class Project {
   /** A kind by its id. */
   kind(id: string | null | undefined): KindRecord | undefined {
     return id ? this.kinds.find((k) => k.id === id) : undefined;
-  }
-
-  /**
-   * The kinds of the catalogue of parts of a document (`project/parts.ts`)
-   * that elements of the project are of, each once, in no order.
-   */
-  catalogueKindsInUse(): string[] {
-    const out = new Set<string>();
-    for (const n of this.nodes.values()) if (n.kind && isCatalogueKind(n.kind)) out.add(n.kind);
-    return [...out];
   }
 
   #readPassageKinds() {
