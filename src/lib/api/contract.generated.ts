@@ -14,6 +14,7 @@ import type * as changes from './changes';
 import type * as clipboard from './clipboard';
 import type * as notebook from './notebook';
 import type * as notewindow from './notewindow';
+import type * as surfaces from './surfaces';
 import type * as sources from './sources';
 import type * as found from './found';
 import type * as viewer from './viewer';
@@ -7901,6 +7902,30 @@ export const trashed: projects.Trashed[] = [
     }
   }
 ];
+
+export const surface: surfaces.SurfaceInfo = {
+  "created": "2026-01-01T00:00:00Z",
+  "id": "s1",
+  "modified": "2026-01-01T00:00:00Z",
+  "name": "Letters to sort"
+};
+
+export const trashedSurfaces: surfaces.TrashedSurface[] = [
+  {
+    "entry": "20260101T000000Z_s1",
+    "info": {
+      "created": "2026-01-01T00:00:00Z",
+      "id": "s1",
+      "modified": "2026-01-01T00:00:00Z",
+      "name": "Letters to sort"
+    }
+  }
+];
+
+export const surfaceUpdate: surfaces.SurfaceUpdate = {
+  "id": "s1",
+  "update": "AAA="
+};
 
 export const history: projects.HistoryEntry[] = [
   {
