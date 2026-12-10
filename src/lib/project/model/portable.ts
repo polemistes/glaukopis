@@ -13,7 +13,10 @@
  * and what is known of it; and, where it is made in another project, a
  * source more, the project and the element it was copied from (record 0142).
  * Words that point to an element left behind point to nothing, as when it
- * is deleted. Pictures are in the store, which all projects share.
+ * is deleted. Pictures are in the store, which all projects share; what the
+ * project knows of each file its texts show (what it is called, when it was
+ * taken, the words read in it, its source) goes with them, for a project
+ * that does not know the file.
  */
 
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
@@ -23,9 +26,10 @@ import { newId } from '$lib/util/id';
 import { writeBody, writeName } from './blocks';
 import { keyAt, makeNode } from './changing/elements';
 import { lookOf, makeLink } from './changing/links';
+import type { HeldFile } from './files';
 import type { Project } from './project.svelte';
 import { nowIso } from './origins';
-import { sourceOf, type NewSource, type Source } from './sources';
+import { plain, sourceOf, type NewSource, type Source } from './sources';
 import { inlineText, readTitle, type Block, type Inline } from './text';
 import { topmost } from './tree';
 import {
@@ -54,6 +58,11 @@ export interface PortableElement {
   children: PortableElement[];
 }
 
+/** What a project knows of a file its texts show, with its source as a record. */
+export interface PortableFile extends Omit<HeldFile, 'source'> {
+  source?: Source;
+}
+
 export interface Portable {
   /** The topmost of the elements, each with all under it. */
   elements: PortableElement[];
@@ -65,6 +74,8 @@ export interface Portable {
   passageKinds: Omit<PassageKindRecord, 'order'>[];
   /** What the project kept of the works they cite. */
   references: RefRecord[];
+  /** What the project knows of the files their texts show. */
+  files?: PortableFile[];
   /** The project they came from, by its id and its name, where it is known: a copy made in another remembers it. */
   came?: { project: string; name: string };
 }
@@ -95,6 +106,43 @@ const LEFT = new Set([
   'include',
   'sources',
 ]);
+
+/**
+ * What the one element of a document made of an element gives the top of
+ * that document, of what is said of it (`Making.fill`): what is known of it
+ * and when it came, how far its writing has come, when it is, and what it
+ * says of itself as a document. Not where it stood, its kind, or how it was
+ * shown under another.
+ */
+const TOP_TAKES = ['about', 'made', 'status', 'when', 'document', 'heldType', 'timeline'];
+
+/** How elements are made of a portable form, where not as new elements under one. */
+export interface Making {
+  /**
+   * The form holds one element, and it is not made: the element named as
+   * the place becomes it, taking its name where it has one, its text, its
+   * sources and what `TOP_TAKES` names, with all that stood under it made
+   * under that element, after what is there. For a document made of an
+   * element, whose top is the element.
+   */
+  fill?: boolean;
+  /** Each element keeps the id it had, where the project has none of that id: two computers then make the same of the same. */
+  keepIds?: boolean;
+}
+
+/** The files the texts show, each hash once. */
+function filesShown(blocks: Block[], into: Set<string>) {
+  for (const b of blocks) {
+    if (b.kind === 'figure') {
+      if (b.file) into.add(b.file);
+    } else if (b.kind === 'parallel') {
+      filesShown(b.left, into);
+      filesShown(b.right, into);
+    } else if (b.kind === 'row') filesShown(b.items, into);
+    else if (b.kind === 'table')
+      for (const row of b.rows) for (const cell of row) filesShown(cell.content, into);
+  }
+}
 
 /** Names alike, whatever their case and spaces. */
 const alike = (a: string, b: string) =>
@@ -138,6 +186,22 @@ export function portable(p: Project, ids: string[], from?: string | null): Porta
     };
   };
   const elements = tops.map(read);
+
+  const shown = new Set<string>();
+  const look = (list: PortableElement[]) => {
+    for (const e of list) {
+      filesShown(e.text, shown);
+      look(e.children);
+    }
+  };
+  look(elements);
+  const files = [...shown].flatMap((hash): PortableFile[] => {
+    const file = p.fileNow(hash);
+    if (!file) return [];
+    const { source, ...rest } = file;
+    const record = source ? p.sources.get(source) : undefined;
+    return [{ ...rest, ...(record ? { source: structuredClone(record) } : {}) }];
+  });
 
   const kinds = new Map<string, Omit<KindRecord, 'order'>>();
   const passageKinds = new Map<string, Omit<PassageKindRecord, 'order'>>();
@@ -187,6 +251,7 @@ export function portable(p: Project, ids: string[], from?: string | null): Porta
     kinds: p.kinds.flatMap((k) => kinds.get(k.id) ?? []),
     passageKinds: p.passageKinds.flatMap((k) => passageKinds.get(k.id) ?? []),
     references: [...references.values()],
+    ...(files.length ? { files } : {}),
     ...(from ? { came: { project: from, name: p.name } } : {}),
   };
 }
@@ -320,7 +385,8 @@ function retime(when: When, point: (id: string) => string): When {
  * Makes the elements of a portable form in a project, with new ids: under
  * an element, at the end of what is under it or before one of them, at a
  * place when one is given, one under another. The kinds they use are found here or added;
- * the links among them are made again. Returns the ids of the topmost.
+ * the links among them are made again. Returns the ids of the topmost; of
+ * one element that the place became (`Making.fill`), the place.
  */
 export function makePortable(
   p: Project,
@@ -328,20 +394,25 @@ export function makePortable(
   place: Place,
   /** The id of the project they are made in: where it is another than they came from, each remembers where it was copied from. */
   here?: string | null,
+  how: Making = {},
 ): string[] {
   const parent = p.node(place.under);
   // Nothing goes under a clone, which has no sub-elements of its own.
   if (!parent || parent.include || !carried.elements.length) return [];
+  /** The one element the place becomes, where that is how they are made. */
+  const filled = how.fill ? carried.elements[0] : null;
+  if (how.fill && carried.elements.length !== 1) return [];
   const tree = p.tree();
 
   const ids = new Map<string, string>();
   const name = (list: PortableElement[]) => {
     for (const e of list) {
-      ids.set(e.id, newId());
+      ids.set(e.id, how.keepIds && !p.yNodes.has(e.id) && !ids.has(e.id) ? e.id : newId());
       name(e.children);
     }
   };
   name(carried.elements);
+  if (filled) ids.set(filled.id, parent.id);
   const point = (id: string) => ids.get(id) ?? id;
   const made: string[] = [];
   /** Where they were copied from, where it is another project than this. */
@@ -353,25 +424,20 @@ export function makePortable(
     const kinds = takeKinds(p, carried, passages);
     const kindOf = (id: string) => passages.get(id) ?? id;
 
-    const write = (e: PortableElement, under: string | null, order: string) => {
-      const id = ids.get(e.id)!;
-      const n = makeNode(p, id, { parent: under, order });
-      for (const [key, value] of Object.entries(e.facts)) {
-        if (LEFT.has(key) || value === undefined || value === null) continue;
-        n.set(key, structuredClone(value));
+    // What the project it came from knew of the files the texts show, for those this one does not know.
+    for (const { source, ...file } of carried.files ?? []) {
+      if (p.yFiles.has(file.hash)) continue;
+      let from: string | null = null;
+      if (source) {
+        const { id: _id, ...rest } = source;
+        from = p.addSource(rest);
       }
-      const kind = e.facts.kind;
-      // A kind that was not there where it came from is not here either.
-      if (typeof kind === 'string')
-        if (kinds.has(kind)) n.set('kind', kinds.get(kind));
-        else n.delete('kind');
-      // Where what is under it lies on its surface, by their new ids.
-      const surface = e.facts.surface;
-      if (surface && typeof surface === 'object')
-        n.set(
-          'surface',
-          Object.fromEntries(Object.entries(surface).map(([k, v]) => [point(k), v])),
-        );
+      const { hash, ...kept } = file;
+      p.yFiles.set(hash, plain({ ...kept, source: from }));
+    }
+
+    /** Gives an element that is there its sources, its name and its text, and makes what stood under it. */
+    const say = (n: Y.Map<unknown>, id: string, e: PortableElement, named: boolean) => {
       const when = e.facts.when as When | undefined;
       if (when && typeof when === 'object' && when.start) n.set('when', retime(when, point));
       // Its sources as it had them, and, made in another project, that project and the element.
@@ -392,30 +458,73 @@ export function makePortable(
         });
       if (sources.length) p.addSourcesTo(id, sources);
       const { blocks, line } = retold(e.text, kindOf, point);
-      writeName(n.get('title') as Y.XmlFragment, line(e.name));
-      writeBody(n.get('body') as Y.XmlFragment, blocks);
+      const title = n.get('title');
+      const body = n.get('body');
+      if (named && title instanceof Y.XmlFragment) writeName(title, line(e.name));
+      if (body instanceof Y.XmlFragment) writeBody(body, blocks);
+    };
+
+    const write = (e: PortableElement, under: string | null, order: string) => {
+      const id = ids.get(e.id)!;
+      const n = makeNode(p, id, { parent: under, order });
+      for (const [key, value] of Object.entries(e.facts)) {
+        if (LEFT.has(key) || value === undefined || value === null) continue;
+        n.set(key, structuredClone(value));
+      }
+      const kind = e.facts.kind;
+      // A kind that was not there where it came from is not here either.
+      if (typeof kind === 'string')
+        if (kinds.has(kind)) n.set('kind', kinds.get(kind));
+        else n.delete('kind');
+      // Where what is under it lies on its surface, by their new ids.
+      const surface = e.facts.surface;
+      if (surface && typeof surface === 'object')
+        n.set(
+          'surface',
+          Object.fromEntries(Object.entries(surface).map(([k, v]) => [point(k), v])),
+        );
+      say(n, id, e, true);
       const keys = e.children.length ? generateNKeysBetween(null, null, e.children.length) : [];
       e.children.forEach((child, i) => write(child, id, keys[i]));
       return n;
     };
 
     const siblings = (tree.children.get(parent.id) ?? []).slice();
-    const before = place.before ? siblings.indexOf(place.before) : -1;
-    let index = before >= 0 ? before : siblings.length;
-    for (const e of carried.elements) {
-      const n = write(e, parent.id, keyAt(p, siblings, index));
-      const id = ids.get(e.id)!;
-      siblings.splice(index++, 0, id);
-      made.push(id);
-      if (place.pos)
-        n.set('pos', {
-          x: Math.round(place.pos.x),
-          y: Math.round(place.pos.y + (made.length - 1) * 60),
-        });
-      else n.delete('pos');
+    if (filled) {
+      // The place becomes the element: it is not made, and what stood under it is made under the place.
+      const n = p.yNodes.get(parent.id);
+      if (n) {
+        for (const key of TOP_TAKES) {
+          const value = filled.facts[key];
+          if (value !== undefined && value !== null) n.set(key, structuredClone(value));
+        }
+        // A name of its own is the place's from then; one without a name leaves the place its own.
+        say(n, parent.id, filled, inlineText(filled.name).trim() !== '');
+        let at = siblings.length;
+        for (const child of filled.children) {
+          write(child, parent.id, keyAt(p, siblings, at));
+          siblings.splice(at++, 0, ids.get(child.id)!);
+        }
+        made.push(parent.id);
+      }
+    } else {
+      const before = place.before ? siblings.indexOf(place.before) : -1;
+      let index = before >= 0 ? before : siblings.length;
+      for (const e of carried.elements) {
+        const n = write(e, parent.id, keyAt(p, siblings, index));
+        const id = ids.get(e.id)!;
+        siblings.splice(index++, 0, id);
+        made.push(id);
+        if (place.pos)
+          n.set('pos', {
+            x: Math.round(place.pos.x),
+            y: Math.round(place.pos.y + (made.length - 1) * 60),
+          });
+        else n.delete('pos');
+      }
+      const under = p.yNodes.get(parent.id);
+      if (!place.keepFolded && under?.get('collapsed') === true) under.delete('collapsed');
     }
-    const under = p.yNodes.get(parent.id);
-    if (!place.keepFolded && under?.get('collapsed') === true) under.delete('collapsed');
 
     for (const l of carried.links) {
       const from = ids.get(l.from);

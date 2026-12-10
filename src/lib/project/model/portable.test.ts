@@ -440,3 +440,109 @@ describe('elements to another project', () => {
     expect(d.p.tree().sequence).toEqual([d.root]);
   });
 });
+
+describe('one element carried that the place becomes', () => {
+  it('gives the place its name, its text and its sources, and what stood under it stands under the place', () => {
+    const s = source();
+    s.p.addSourcesTo(s.a, [
+      { sort: 'web', url: 'https://example.org/iliad', title: 'Iliad', read: '' },
+    ]);
+    const d = project('A new document');
+    const there = d.p.addChild(d.root, { title: 'Already there' })!;
+    const made = makePortable(d.p, portable(s.p, [s.a], 'iliad'), { under: d.root }, 'new', {
+      fill: true,
+    });
+    expect(made).toEqual([d.root]);
+    expect(branch(d.p, d.root)).toEqual(['Wrath', '-Already there', '-Achilles', '-Agamemnon']);
+    expect(d.p.tree().children.get(d.root)?.[0]).toBe(there);
+    expect(d.p.blocksOf(d.root)).toHaveLength(s.p.blocksOf(s.a).length);
+    expect(d.p.node(d.root)!.status).toBe('draft');
+    // Not how it was shown under another.
+    expect(d.p.node(d.root)!.collapsed).toBe(false);
+    const sorts = d.p.sourcesOf(d.root).map((source) => source.sort);
+    expect(sorts).toEqual(['web', 'element']);
+    // Words that pointed to an element that came along point to what it is there.
+    const [first] = d.p.tree().children.get(d.root)!.slice(1);
+    expect(JSON.stringify(d.p.blocksOf(d.root))).toContain(first);
+  });
+
+  it('leaves the place its own name where the element has none, and makes nothing of two', () => {
+    const from = project('There');
+    const nameless = from.p.addChild(from.root, { title: '' })!;
+    write(from.p, nameless, [para(t('Only words.'))]);
+    const other = from.p.addChild(from.root, { title: 'Other' })!;
+    const d = project('Kept');
+    makePortable(d.p, portable(from.p, [nameless]), { under: d.root }, null, { fill: true });
+    expect(d.p.node(d.root)!.title).toBe('Kept');
+    expect(JSON.stringify(d.p.blocksOf(d.root))).toContain('Only words.');
+    const two = portable(from.p, [nameless, other]);
+    expect(makePortable(d.p, two, { under: d.root }, null, { fill: true })).toEqual([]);
+    expect(d.p.tree().sequence).toEqual([d.root]);
+  });
+
+  it('elements keep the ids they had where that is asked and none of that id is there', () => {
+    const s = source();
+    const d = project('Book');
+    const [made] = makePortable(d.p, portable(s.p, [s.a]), { under: d.root }, null, {
+      keepIds: true,
+    });
+    expect(made).toBe(s.a);
+    expect(d.p.tree().children.get(s.a)).toEqual([s.a1, s.a2]);
+    // A second time they are there already, and are made with new ids.
+    const [again] = makePortable(d.p, portable(s.p, [s.a]), { under: d.root }, null, {
+      keepIds: true,
+    });
+    expect(again).not.toBe(s.a);
+    expect(branch(d.p, d.root)).toHaveLength(7);
+  });
+});
+
+describe('what a project knows of the files its texts show', () => {
+  const figure = (file: string): Block => ({
+    kind: 'figure',
+    id: 'f9',
+    file,
+    extension: 'png',
+    name: 'page.png',
+    caption: [],
+    alt: '',
+    width: 100,
+    numbered: null,
+  });
+
+  it('goes with the elements to a project that does not know the file', () => {
+    const from = project('Scan');
+    const page = from.p.addChild(from.root, { title: 'A page' })!;
+    write(from.p, page, [figure(HASH)]);
+    const source = from.p.addSource({
+      sort: 'web',
+      url: 'https://example.org/scan',
+      title: '',
+      read: '',
+    });
+    from.p.holdFile({ hash: HASH, name: 'page.png', extension: 'png', text: 'Read words' }, source);
+    const taken = from.p.fileNow(HASH)!.taken;
+
+    const carried = portable(from.p, [page]);
+    expect(carried.files?.map((f) => f.hash)).toEqual([HASH]);
+    const to = project('Book');
+    makePortable(to.p, carried, { under: to.root });
+    const known = to.p.fileNow(HASH)!;
+    expect(known.text).toBe('Read words');
+    expect(known.taken).toBe(taken);
+    expect(known.name).toBe('page.png');
+    expect(to.p.sources.get(known.source!)?.sort).toBe('web');
+  });
+
+  it('leaves what a project already knows of a file as it is', () => {
+    const from = project('Scan');
+    const page = from.p.addChild(from.root, { title: 'A page' })!;
+    write(from.p, page, [figure(HASH)]);
+    from.p.holdFile({ hash: HASH, name: 'page.png', extension: 'png', text: 'Theirs' }, null);
+    const to = project('Book');
+    to.p.holdFile({ hash: HASH, name: 'mine.png', extension: 'png', text: 'Mine' }, null);
+    makePortable(to.p, portable(from.p, [page]), { under: to.root });
+    expect(to.p.fileNow(HASH)!.text).toBe('Mine');
+    expect(to.p.fileNow(HASH)!.name).toBe('mine.png');
+  });
+});
