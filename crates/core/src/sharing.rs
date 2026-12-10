@@ -813,7 +813,7 @@ mod tests {
     #[test]
     fn refusals_in_whole_sentences() {
         assert!(explain("bad-code", "the code is not valid", "h").starts_with("The code is not valid."));
-        assert_eq!(explain("invalid", "the project has no name", "h"), "The project has no name.");
+        assert_eq!(explain("invalid", "the project has no name", "h"), "The document has no name.");
         assert_eq!(explain("server", "", "example.org"), "example.org answered with an error.");
         // What the server says of its disk is for the log, not for the user.
         assert_eq!(
@@ -832,7 +832,7 @@ mod tests {
         );
         assert_eq!(
             in_own_words("there is not room for the file: the files of one project may hold 1 GB together at the most on this server").as_deref(),
-            Some("There is not room for the file: the files of one project may hold 1 GB together at the most on this server.")
+            Some("There is not room for the file: the files of one document may hold 1 GB together at the most on this server.")
         );
         assert_eq!(in_own_words("the file did not arrive whole").as_deref(), Some("The file did not arrive whole."));
         assert_eq!(in_own_words("something new"), None);

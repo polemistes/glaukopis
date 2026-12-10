@@ -605,7 +605,7 @@ mod tests {
         assert_eq!(
             made.remarks(),
             vec![
-                "The document keeps 1 citation in a bookmark, and what it cites could not be read: it is text as it \
+                "The file keeps 1 citation in a bookmark, and what it cites could not be read: it is text as it \
                  stands. Zotero keeps them otherwise where its document preferences say so."
             ]
         );

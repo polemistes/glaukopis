@@ -6565,10 +6565,7 @@ mod tests {
             assert_eq!(t.matches(place).count(), 1, "{place}\n{t}");
         }
         assert!(t.contains("$ a^2 + b^2 = c^2 $\n\n<gk-to-eq-sum>"), "{t}");
-        assert_eq!(
-            e.warnings.iter().filter(|w| w.contains("refers to something that is not in the document")).count(),
-            1
-        );
+        assert_eq!(e.warnings.iter().filter(|w| w.contains("refers to something that is not typeset")).count(), 1);
         let p = preview(&s.ctx(), &r).unwrap();
         assert!(p.warnings.iter().all(|w| !w.contains("label")), "{:?}", p.warnings);
         assert!(!p.pages.is_empty());

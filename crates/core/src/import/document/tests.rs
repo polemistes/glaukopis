@@ -736,7 +736,7 @@ fn citations_by_key() {
         read.remarks,
         vec![
             "3 citations were found that are not yet tied to references of your library. They stand as the text \
-                 they were written as, and can be gone through when the document has been brought in, and later."
+                 they were written as, and can be gone through when the file has been brought in, and later."
         ]
     );
 }
@@ -780,7 +780,7 @@ fn what_is_said_of_the_citations_that_were_found() {
     assert_eq!(
         said(1, 0),
         "1 citation was found that is not yet tied to a reference of your library. It stands as the text it was \
-             written as, and can be gone through when the document has been brought in, and later."
+             written as, and can be gone through when the file has been brought in, and later."
     );
     assert!(said(1, 1).starts_with(
         "1 citation was found that is not yet tied to a reference of your library, made by a program that keeps \
@@ -1326,7 +1326,7 @@ fn failures_in_plain_words() {
     let unknown = desk.join("paper.pdf");
     fs::write(&unknown, "%PDF").unwrap();
     let said = s.read(&unknown).unwrap_err().to_string();
-    assert!(said.contains("is not of a kind that can be brought in as a document"), "{said}");
+    assert!(said.contains("is not of a kind that can be brought in."), "{said}");
 
     let large = desk.join("large.md");
     let file = fs::File::create(&large).unwrap();
@@ -1381,7 +1381,7 @@ fn captions(first: &str) -> String {
          that is text as it was written, and does not follow the numbers as they are printed."
     )
 }
-const TRACKED: &str = "The document has changes that are tracked. The text is brought in as it stands when all of \
+const TRACKED: &str = "The file has changes that are tracked. The text is brought in as it stands when all of \
                            them are accepted.";
 
 #[test]
@@ -1893,7 +1893,7 @@ fn tags_that_the_library_has_and_has_not_in_files_of_text() {
             read.remarks,
             vec![format!(
                 "{} citations were found that are not yet tied to references of your library. They stand as \
-                     the text they were written as, and can be gone through when the document has been brought in, and later.",
+                     the text they were written as, and can be gone through when the file has been brought in, and later.",
                 expected.len()
             )],
             "{name}"
@@ -2196,7 +2196,7 @@ fn pictures_that_cannot_be_taken_in() {
         read.remarks,
         vec![
             "The image “far.png” is left out: it is on the network, and nothing is fetched from there.",
-            "The image “missing.png” is left out: the file was not found where the document says it is.",
+            "The image “missing.png” is left out: it was not found where the file brought in says it is.",
             "The image “drawing.emf” is left out: it is of a kind that is not read (EMF).",
         ]
     );
