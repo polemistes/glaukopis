@@ -3202,9 +3202,10 @@ before the text, in every look. A kind that is **nothing in particular**
 there is a name and a colour, as before.
 
 **Kind** in the element's menu has the kinds of the document, in their
-colours; then the kinds that come with Glaukopis which the document type puts in
-hand, or which the document uses already, such as **Abstract** or
-**Appendix**; and **More…**, with all of them in one list. **New kind…** makes a kind and gives it to
+colours; then every kind that comes with Glaukopis, such as **Abstract** or
+**Appendix**, in one list: those the document type suggests first, in its
+usual order, then the others, as **Add a part** has them in Look (see
+*Parts*, under *The look of a document*). **New kind…** makes a kind and gives it to
 the element, and **Kinds of this document…** shows the document's own, with
 how many elements are of each, to change or delete them. A name you have
 used in another document is offered as you type, with the colour it had
@@ -4118,8 +4119,8 @@ The text written on an element itself comes before everything under it. An
 abstract under an article therefore comes after text written on the article;
 write the text in an element after the abstract instead.
 
-**Parts**, in Look, lists what the document type suggests, in its usual
-order, and adds them (see *Parts*, under *The look of a document*). The
+**Parts**, in Look, lists the parts that stand in what is typeset, and adds
+any part there is (see *Parts*, under *The look of a document*). The
 order is yours all the same: where the parts stand otherwise than the type
 has them, the checklist says in what order the type has them, and nothing is
 moved.
@@ -4263,9 +4264,9 @@ the plain document. **Create** makes it, gives it to the element, closes
 “Gentium book”* and **Done** at its top. While a document type is edited,
 every change you make in Look goes into it at once, and nothing is changed
 here of its own. **Parts** then lists the parts the document type
-suggests: the **×** beside one takes it out, and **Another part…** puts one
-in, a part of the front before the text and one of the back after it.
-**Add** still adds an element to the document. **Done** ends the editing. A document type of your own in use has **Edit** in the
+suggests: the **×** beside one takes it out of the type, and **Put into
+“Gentium book”…** puts one in, a part of the front before the text and one
+of the back after it. **Add a part** still adds an element to the document. **Done** ends the editing. A document type of your own in use has **Edit** in the
 chooser, which does the same.
 
 **The plain document is yours to change.** Chosen, it has **Edit** in the
@@ -4709,8 +4710,8 @@ you scroll, mark the part you are in, and go to each:
   {} stands for its word and number. The label, *Figure 1*, is bold or
   italic as its own rows say; how the caption looks is for what is said
   after it.
-- **Parts**: the parts the document type suggests, how each looks, the
-  title page among them, and what the type requires (below).
+- **Parts**: the parts that stand in the document, how each looks, the
+  title page among them, **Add a part**, and what the type requires (below).
 - **Document type**: where the look is taken from, what is changed here
   of it, and, of a document type of your own, what it is (below).
 
@@ -4766,17 +4767,25 @@ cites nothing and has had no style chosen holds none.
 
 ### Parts
 
-The document type suggests what a document consists of, and this part of
-Look lists it, in the type's usual order: the kinds of elements it names,
-the abstract or the dedication, and what Glaukopis makes itself, the title
-page, the table of contents, the bibliography. Under each stand the elements
-of that kind directly under this one, and pressing one goes to it in the
-text. **Add** makes an element of the kind, last under this one, named
-after the kind, and for a table of contents, a list or a bibliography with
-the word documents print over it, in the language of the document. It is
-printed where it stands: move it in the tree to where you want it. Of a kind
-that is printed once, **Add** is offered until there is one; where more are
-there, the second and the later say **Only the first is used**. Under a
+This part of Look lists the parts that stand in what is typeset, and no
+other: the kinds of elements such as the abstract or the dedication, and
+what Glaukopis makes itself, the title page, the table of contents, the
+bibliography. A kind is listed where an element of it stands, however deep,
+once, in the order its first element stands in the tree, with its elements
+under it in the order of the tree; pressing one goes to it in the text. One
+that stands under another element than this one says that element's name
+beside it, small, so that the bibliography of one chapter is told from that
+of the next. A document with no part lists none.
+
+**Add a part** offers every part there is: those the document type suggests
+first, in its usual order, then the others. Nothing leaves the list: a part
+the document has already is offered again. The one chosen is made an
+element of its kind, last under this one, named after the kind, and for a
+table of contents, a list or a bibliography with the word documents print
+over it, in the language of the document. It is printed where it stands:
+move it in the tree to where you want it. Of a kind that is printed once,
+the second and the later among elements beside one another say **Only the
+first is used**. Under a
 kind there is, **How it looks** opens the rows of its look: whether
 it stands **On a page of its own**, as a dedication does until you say
 otherwise, and its letters: a dedication is in italics and centred.
@@ -4799,10 +4808,12 @@ page of its own, it is set in its frames. The frame of the heading holds
 the title with the subtitle, and the frames of the next thing, in their
 order, the contributors, the date and the element's own text. A frame can
 hold any one of them by itself as an item: the title, the **Subtitle**, the
-author, the date. **Another
-part…** adds one of any other kind there is; a part there is that the type
-does not suggest is listed after the others. Nothing is turned on or off
-here: to take a part away, delete its element or make it **Not printed**.
+author, the date.
+
+Nothing is turned on or off here: to take a part away, delete its element
+or make it **Not printed**, and it is no longer listed, nor what stands
+under an element that is not printed. Another document type changes no
+part: the elements stay where they are, and are listed as before.
 
 **Requirements of the document type** are the words of the text, the words of the
 abstract and the keywords, each at most, an empty field for no limit, and
