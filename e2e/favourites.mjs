@@ -40,9 +40,9 @@ const HEADING = `${LIST} [data-favourites]`;
 /** The names of the favourites' rows, top to bottom. */
 const favourites = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('${LIST} .row[data-favourite] .name')).map((n) => n.textContent.trim())`);
-/** The keys of the rows of the list, top to bottom, the rows of the surfaces and of Snippets over them left out. */
+/** The keys of the rows of the list, top to bottom, the rows of the surfaces and the Inbox over them left out. */
 const rowKeys = (app) =>
-  app.exec(`return Array.from(document.querySelectorAll('${LIST} [data-row]')).map((r) => r.dataset.row).filter((k) => k !== 'h:surfaces' && !/^s[a-z]*:/.test(k))`);
+  app.exec(`return Array.from(document.querySelectorAll('${LIST} [data-row]')).map((r) => r.dataset.row).filter((k) => k !== 'h:surfaces' && k !== 'f:inbox' && !/^s[a-z]*:/.test(k))`);
 const menuLabels = (app) =>
   app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.querySelector('.label')?.textContent.trim() ?? m.textContent.trim())`);
 /** The names of the cards of a strip of the start screen. */
@@ -99,7 +99,7 @@ try {
   await until(() => app.exists(HEADING));
   await fromMenu(app, await app.exec(`return ${treeRow('Iliad')}`), 'Add to favourites');
   await until(async () => (await favourites(app)).length === 2);
-  check('the heading Favourites stands at the top, under Snippets', (await app.exec(`return document.querySelector('${HEADING} .name')?.textContent.trim()`)) === 'Favourites' && (await rowKeys(app))[0] === 'h:favourites', JSON.stringify((await rowKeys(app)).slice(0, 4)));
+  check('the heading Favourites stands at the top, under the Inbox', (await app.exec(`return document.querySelector('${HEADING} .name')?.textContent.trim()`)) === 'Favourites' && (await rowKeys(app))[0] === 'h:favourites', JSON.stringify((await rowKeys(app)).slice(0, 4)));
   await app.rightClick(await app.exec(`return document.querySelector('${HEADING}')`));
   await app.waitFor('.menu [role="menuitem"]', 3000);
   await sleep(150);

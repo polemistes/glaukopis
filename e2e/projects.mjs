@@ -11,12 +11,13 @@ function check(name, ok, detail = '') {
 }
 
 /** A folder of documents, and not one of Snippets, whose rows stand first in the list. */
-const PROJECT_FOLDER = '[data-projects-pane] .row.folder:not([data-row^="s"])';
+// A folder the writer made: not the Inbox, which is always there.
+const PROJECT_FOLDER = '[data-projects-pane] .row.folder[data-folder]:not([data-folder="inbox"])';
 
 /** The rows of the list, as "depth:kind:name". */
 const rowsOf = (app) =>
   app.exec(
-    `return Array.from(document.querySelectorAll('[data-projects-pane] .list .row:not(.element):not([data-row^="s"])')).map((r) =>
+    `return Array.from(document.querySelectorAll('[data-projects-pane] .list .row:not(.element):not([data-row^="s"]):not([data-row="h:surfaces"]):not([data-folder="inbox"])')).map((r) =>
        r.dataset.depth + ':' + (r.classList.contains('folder') ? 'folder' : 'project') + ':' + r.querySelector('.name').textContent.trim())`,
   );
 
@@ -101,14 +102,14 @@ try {
   await app.waitFor('dialog input');
   await app.type('dialog input', 'Greek');
   await app.clickText('dialog footer button', 'Create');
-  await app.waitFor('[data-projects-pane] .row.folder:not([data-row^="s"])', 5000);
+  await app.waitFor(PROJECT_FOLDER, 5000);
   await sleep(200);
   check(
     'a folder is made, and stands first, with no count of its documents',
     (await rowsOf(app))[0] === '0:folder:Greek' && !(await app.exists(`${PROJECT_FOLDER} .count`)),
     (await rowsOf(app))[0],
   );
-  const greek = await app.exec(`return document.querySelector('[data-projects-pane] .row.folder:not([data-row^="s"])').dataset.folder`);
+  const greek = await app.exec(`return document.querySelector(arguments[0]).dataset.folder`, PROJECT_FOLDER);
 
   // A document moved into it through its menu.
   await app.rightClick(await app.findByText('.row.project', 'Alpha'));
@@ -205,7 +206,7 @@ try {
   const headings = [await app.inView(), ...(await headingsOf(app))];
   check(
     'the map holds the folder, and under it its documents, then the rest',
-    JSON.stringify(headings) === JSON.stringify(['Documents', 'Greek', 'Alpha', 'Beta', 'Gamma']),
+    JSON.stringify(headings) === JSON.stringify(['Documents', 'Greek', 'Alpha', 'Beta', 'Inbox', 'Gamma']),
     JSON.stringify(headings),
   );
   const levels = await app.exec(

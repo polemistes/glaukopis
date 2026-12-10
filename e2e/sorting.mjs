@@ -87,7 +87,7 @@ try {
     app.exec(`return Array.from(document.querySelectorAll('[data-projects-pane] .row.project[data-project] .name')).map((n) => n.textContent.trim())`);
   let projects = await until(projectNames, (p) => p.length === 3);
   check('the documents stand by name, from A to Z, where nothing was chosen', same(projects, ['Alpha', 'Beta', 'Gamma']), projects.join(' | '));
-  items = await openSort(app, '[data-projects-sort]');
+  let items = await openSort(app, '[data-projects-sort]');
   check('the menu of the list says what they are sorted by, and which way', same(items, ['✓ By name', 'By date changed', '—', '✓ A to Z', 'Z to A']), items.join(' | '));
   await app.screenshot('sorting-2-projects-menu');
   await choose(app, 'Z to A');

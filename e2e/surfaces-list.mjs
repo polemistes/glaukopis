@@ -1,6 +1,6 @@
 // The surfaces as things of their own in the list at the left
 // (docs/plans/the-inbox-and-surfaces.md, stage 2): the row Surfaces stands
-// first, above Snippets, folded at the start. New surface, from the + at
+// first, above the Inbox, folded at the start. New surface, from the + at
 // the head of the list, from the menu of the row and from the row's own +,
 // names the surface at once in its row and shows it in the window; the
 // surfaces stand by name, the one shown marked. A press on a surface shows
@@ -91,12 +91,12 @@ try {
   await app.waitForText('h2', 'Welcome to Glaukopis');
   await app.waitFor(SURFACES, 10000);
 
-  // First in the list, above Snippets, and folded at the start.
+  // First in the list, above the Inbox, and folded at the start.
   const first = await app.exec(
     `const rows = Array.from(document.querySelectorAll('${LIST} [data-row]'));
      return { first: rows[0]?.dataset.row, second: rows[1]?.dataset.row, name: rows[0]?.querySelector('.name')?.textContent.trim() };`,
   );
-  check('the row Surfaces stands first in the list, above Snippets', first.first === 'h:surfaces' && first.second === 's:snippets' && first.name === 'Surfaces', JSON.stringify(first));
+  check('the row Surfaces stands first in the list, above the Inbox', first.first === 'h:surfaces' && first.second === 'f:inbox' && first.name === 'Surfaces', JSON.stringify(first));
   check('it is folded at the start, with nothing under it', (await surfaces(app)).length === 0 && (await app.attr(SURFACES, 'aria-expanded')) === 'false');
 
   // New surface from the + at the head of the list: named at once in its row, and shown.
@@ -157,7 +157,7 @@ try {
   await app.press('ArrowDown');
   check('and on through them', (await focusedRow(app)) === `su:${rows[2].id}`, String(await focusedRow(app)));
   await app.press('ArrowDown');
-  check('and from the last to the row of Snippets', (await focusedRow(app)) === 's:snippets', String(await focusedRow(app)));
+  check('and from the last to the row of the Inbox', (await focusedRow(app)) === 'f:inbox', String(await focusedRow(app)));
   await app.press('ArrowUp');
   await app.press('ArrowLeft');
   check('the arrow left goes from a surface to the row Surfaces', (await focusedRow(app)) === 'h:surfaces', String(await focusedRow(app)));
