@@ -25,6 +25,7 @@ import FolderOpen from '@lucide/svelte/icons/folder-open';
 import FolderOutput from '@lucide/svelte/icons/folder-output';
 import FolderPlus from '@lucide/svelte/icons/folder-plus';
 import History from '@lucide/svelte/icons/history';
+import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import Minimize2 from '@lucide/svelte/icons/minimize-2';
 import Pencil from '@lucide/svelte/icons/pencil';
 import SquareArrowOutUpRight from '@lucide/svelte/icons/square-arrow-out-up-right';
@@ -50,6 +51,7 @@ import { t } from '$lib/i18n';
 import { keysFor } from '$lib/shell/keys.svelte';
 import { projects } from '$lib/state/projects.svelte';
 import { settings } from '$lib/state/settings.svelte';
+import { surfaces } from '$lib/surfaces/list.svelte';
 import { formatRoute, router, type MapMode } from '$lib/state/router.svelte';
 import { right, type PageAsked } from '$lib/notebook/right.svelte';
 import { theSnippets } from '$lib/notebook/tree/open.svelte';
@@ -720,6 +722,8 @@ export class ProjectActions {
           shortcut: keysFor('tree-new-under'),
           action: () => this.newFolder(folder),
         },
+        // A surface, named in its row among the surfaces and then shown.
+        { label: t('surfaces-new'), icon: LayoutDashboard, action: () => surfaces.askNew() },
         // A snippet, in the folder chosen of Snippets, shown at the right of its page to be written (`docs/plans/the-surface-filled-from-the-list.md`).
         {
           label: t('notebook-new-note'),

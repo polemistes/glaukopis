@@ -58,6 +58,7 @@
   import type { ProjectActions } from './project-actions.svelte';
   import ProjectBadge from './ProjectBadge.svelte';
   import SnippetsRows from './SnippetsRows.svelte';
+  import SurfacesRows from './SurfacesRows.svelte';
   import { homeUndo } from './undo.svelte';
 
   interface Props {
@@ -98,6 +99,11 @@
      */
     snippets?: boolean;
     /**
+     * Whether the surfaces stand first, over everything else: the list at
+     * the left. A press on one shows it in the window.
+     */
+    surfaces?: boolean;
+    /**
      * Whether the field searches what is written in the projects as well,
      * showing what it found in the place of the tree: the list at the left
      * (record 0098).
@@ -115,6 +121,7 @@
     focusField = false,
     search = false,
     snippets = false,
+    surfaces = false,
   }: Props = $props();
 
   /** The projects shown in the sides, by id. */
@@ -328,6 +335,11 @@
 
   // ---- between the trees (record 0146): Snippets and the projects, dropped on their rows ----
 
+  /** The rows of the surfaces, first in the list, which answer the keys of their own rows. */
+  let surfacesRows = $state<ReturnType<typeof SurfacesRows>>();
+  /** The rows of the surfaces, where a key names one of them. */
+  const surfacesOf = (key: string) => (surfacesRows?.owns(key) ? surfacesRows : null);
+
   /** The rows of Snippets, which answer the keys of their own rows (record 0159). */
   let snippetsRows = $state<ReturnType<typeof SnippetsRows>>();
   /** The rows of Snippets, where a key names one of them. */
@@ -516,9 +528,11 @@
   function rowsNow(): ListRow[] {
     const own = snippetsRows?.keyRows() ?? [];
     const drawn = Array.from(listEl?.querySelectorAll<HTMLElement>('[data-row]') ?? []).filter(
-      (el) => !own.length || !snippetsOf(el.dataset.row!),
+      (el) => !surfacesOf(el.dataset.row!) && (!own.length || !snippetsOf(el.dataset.row!)),
     );
     return [
+      // The surfaces stand first, as their rows know them.
+      ...(surfacesRows?.keyRows() ?? []),
       ...own,
       ...drawn.map((el) => ({
         key: el.dataset.row!,
@@ -601,6 +615,8 @@
     },
     toggle(key) {
       if (key === favouritesKey) return toggle(FAVOURITES);
+      const ofSurfaces = surfacesOf(key);
+      if (ofSurfaces) return ofSurfaces.toggle(key);
       const own = snippetsOf(key);
       if (own) return own.toggle(key);
       const f = folderOfRow(key);
@@ -623,6 +639,9 @@
     },
     make(kind) {
       const key = selected;
+      // A new thing, where a row of the surfaces is selected, is a surface.
+      const ofSurfaces = key ? surfacesOf(key) : null;
+      if (ofSurfaces && kind === 'project') return ofSurfaces.newSurface();
       // A new folder, where a row of Snippets is selected, is a folder of Snippets.
       const own = key ? snippetsOf(key) : null;
       if (own && kind === 'folder') return own.newFolder();
@@ -637,8 +656,8 @@
       if (e?.src.live) shiftElement(e.src.live, e.src.tree, e.id, by);
     },
     deeper(key) {
-      // A folder of Snippets lies in Snippets alone.
-      if (snippetsOf(key)) return;
+      // A folder of Snippets lies in Snippets alone, and a surface in no folder.
+      if (snippetsOf(key) || surfacesOf(key)) return;
       const e = elementOf(key);
       if (e) {
         if (e.src.live) indent(e.src.live, e.src.tree, e.id);
@@ -648,7 +667,7 @@
       if (into) void moveThings(thingOf(key), into);
     },
     shallower(key) {
-      if (snippetsOf(key)) return;
+      if (snippetsOf(key) || surfacesOf(key)) return;
       const e = elementOf(key);
       if (e) {
         if (e.src.live) outdent(e.src.live, e.src.tree, e.id);
@@ -664,7 +683,9 @@
       const v = favouriteOf(key);
       // A folder is not entered: it is folded and unfolded; nor the heading of the favourites.
       const own = snippetsOf(key);
+      const ofSurfaces = surfacesOf(key);
       if (key === favouritesKey) toggle(FAVOURITES);
+      else if (ofSurfaces) ofSurfaces.open(key);
       else if (own) own.open(key);
       else if (v) open(v);
       else if (f) toggle(f.id);
@@ -680,6 +701,8 @@
       else live.enter(live.tree.parent.get(at) ?? PROJECT);
     },
     rename(key, startingWith) {
+      const ofSurfaces = surfacesOf(key);
+      if (ofSurfaces) return ofSurfaces.rename(key, startingWith);
       const own = snippetsOf(key);
       if (own) return own.rename(key, startingWith);
       const f = folderOfRow(key);
@@ -688,6 +711,8 @@
       else if (p) actions.rename(p);
     },
     remove(key) {
+      const ofSurfaces = surfacesOf(key);
+      if (ofSurfaces) return ofSurfaces.remove(key);
       const own = snippetsOf(key);
       if (own) return own.remove(key);
       const f = folderOfRow(key);
@@ -697,6 +722,11 @@
     },
     menu(key) {
       const el = rowEl(key);
+      const ofSurfaces = surfacesOf(key);
+      if (ofSurfaces) {
+        if (el) ofSurfaces.menu(key, el);
+        return;
+      }
       const own = snippetsOf(key);
       if (own) {
         if (el) own.menu(key, el);
@@ -798,6 +828,11 @@
       </IconButton>
     {/if}
   </div>
+
+  {#if surfaces && !choose && !finding}
+    <!-- The surfaces, first in the list: their row, and under it the surfaces by name. -->
+    <SurfacesRows bind:this={surfacesRows} {selected} {tabOf} {left} {step} onselect={selectRow} />
+  {/if}
 
   {#if snippets && !choose && !finding}
     <!-- Snippets, over the projects (records 0146, 0159): its row, and under it its folders and their stacks. -->

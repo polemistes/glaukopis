@@ -6,7 +6,8 @@
  * wrote reads it again too, which it does after its own writes anyway.
  *
  * What is read again here is what every window holds: the projects, the
- * library, the files, the settings, the own words of the interface. What a
+ * surfaces, the library, the files, the settings, the own words of the
+ * interface. What a
  * pane holds of its own (the languages imported, the own words of spelling)
  * is read again by the pane, when `changes.counts` says so.
  */
@@ -16,6 +17,7 @@ import { library } from './library.svelte';
 import { files } from '$lib/files/store.svelte';
 import { readOwnWords } from '$lib/words/own';
 import { projects } from './projects.svelte';
+import { surfaces } from '$lib/surfaces/list.svelte';
 import { settings } from './settings.svelte';
 
 /** How long a run of writes to one area is waited out before it is read again. */
@@ -25,6 +27,7 @@ class Changes {
   /** How many times each area was read again: a pane that holds something of its own reads it again when its count moves. */
   counts = $state<Record<Area, number>>({
     projects: 0,
+    surfaces: 0,
     library: 0,
     files: 0,
     settings: 0,
@@ -56,6 +59,9 @@ async function readAgain(area: Area) {
       // The list, its folders and favourites; and the trash, which is read where it is shown.
       projects.trashed++;
       return projects.load();
+    case 'surfaces':
+      // Which there are and what they are called; and those deleted, which are read where they are shown.
+      return surfaces.loaded ? surfaces.reload() : undefined;
     case 'library':
       return library.loaded ? library.reload() : undefined;
     case 'files':

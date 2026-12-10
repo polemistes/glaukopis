@@ -30,6 +30,8 @@ export type Route =
    * else of the window's.
    */
   | { view: 'file'; file: string; page?: number; project?: string }
+  /** A surface, a thing of its own that is no document, shown in the window by its id. */
+  | { view: 'surface'; surface: string }
   | { view: 'settings'; section?: string };
 
 /**
@@ -93,6 +95,8 @@ export function parseRoute(hash: string): Route {
         ...(params.get('project') ? { project: params.get('project')! } : {}),
       };
     }
+    case 'surface':
+      return parts[1] ? { view: 'surface', surface: parts[1] } : { view: 'home' };
     case 'settings':
       return { view: 'settings', section: parts[1] };
     default:
@@ -138,6 +142,8 @@ export function formatRoute(route: Route): string {
       const q = params.toString();
       return `#/file/${e(route.file)}` + (q ? `?${q}` : '');
     }
+    case 'surface':
+      return `#/surface/${e(route.surface)}`;
     case 'settings':
       return '#/settings' + (route.section ? `/${e(route.section)}` : '');
   }

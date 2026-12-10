@@ -261,6 +261,8 @@ export interface MoreSettings {
   inboxReceives: string;
   /** What the name of a thing taken in without a name begins with, before the time it came; nothing for none. */
   inboxPrefix: string;
+  /** Whether the surfaces are shown under their row in the list at the left when the application starts. */
+  surfacesUnfolded: boolean;
   /** How the projects of the list at the left are sorted. */
   projectsSort: ProjectsSortSettings;
   /** The emojis chosen last, the newest first: the picker offers them first (`ui/EmojiPicker.svelte`). */
@@ -403,6 +405,7 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   snippetsUnfolded: kept.snippetsUnfolded === true,
   inboxReceives: typeof kept.inboxReceives === 'string' ? kept.inboxReceives : '',
   inboxPrefix: typeof kept.inboxPrefix === 'string' ? kept.inboxPrefix : '',
+  surfacesUnfolded: kept.surfacesUnfolded === true,
   projectsSort: projectsSortOf(kept.projectsSort),
   recentEmojis: recentEmojisOf(kept.recentEmojis),
   chatReadShown: typeof kept.chatReadShown === 'boolean' ? kept.chatReadShown : true,

@@ -12,6 +12,8 @@
   import { library } from '$lib/state/library.svelte';
   import { formatRoute, parseRoute, router, type Route } from '$lib/state/router.svelte';
   import { projects } from '$lib/state/projects.svelte';
+  import { surfaces } from '$lib/surfaces/list.svelte';
+  import SurfaceShown from '$lib/surfaces/SurfaceShown.svelte';
   import { asItCloses } from '$lib/state/closing';
   import { followChanges } from '$lib/state/changes.svelte';
   import { madeAfterTheFirst, placeWindow, windowPlace, windowSays } from '$lib/state/window-place';
@@ -191,6 +193,11 @@
       // with it, where a place that names an element would show that one alone.
       router.replace({ view: 'project', project: place.project });
       return;
+    }
+    // A surface that is gone gives the start screen too.
+    if (place.view === 'surface') {
+      await surfaces.load();
+      if (!surfaces.of(place.surface)) return;
     }
     router.replace(place);
   }
@@ -474,6 +481,19 @@
               {:else}
                 <NotebookView />
               {/if}
+            </div>
+          </div>
+        </div>
+      {:else if route.view === 'surface'}
+        <!-- A surface stands with the documents: the list at the left, the surface beside it. -->
+        <div class="in-project">
+          {#if listPane.shown}
+            <ProjectsPane />
+          {/if}
+          <div class="project-view">
+            <TopRow start={!listPane.shown} />
+            <div class="under-row">
+              <SurfaceShown id={route.surface} />
             </div>
           </div>
         </div>

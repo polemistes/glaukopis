@@ -46,6 +46,8 @@ export type Row = FavouritesRow | FolderRow | ProjectRow;
 export const FAVOURITES = 'favourites';
 /** What folds the row of Snippets, among what was folded and unfolded by hand. */
 export const SNIPPETS = 'snippets';
+/** What folds the row of the surfaces, among what was folded and unfolded by hand. */
+export const SURFACES = 'surfaces';
 
 /** A row's key in the list: `h:` the heading of the favourites, `v:` a favourite, `f:` a folder, `p:` a project. */
 export function rowKey(row: Row): string {

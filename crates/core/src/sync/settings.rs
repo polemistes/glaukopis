@@ -55,6 +55,7 @@ pub const FOLLOW: &[&str] = &[
     // The folder of the Inbox that receives what comes from outside, and what the name of a thing without one begins with.
     "inboxReceives",
     "inboxPrefix",
+    "surfacesUnfolded",
     "spellingCaseSensitive",
     "chatReadShown",
     "newVersions",

@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { projectPurge, type Trashed } from '$lib/api/projects';
+  /**
+   * What was deleted, each to be brought back or removed for good: the
+   * documents, where nothing else is said, or what else is deleted as a
+   * document is, as the surfaces, whose rows say what they are and how
+   * they are brought back and removed (`of`).
+   */
+  import { projectPurge } from '$lib/api/projects';
   import { t } from '$lib/i18n';
   import { projects } from '$lib/state/projects.svelte';
   import Button from '$lib/ui/Button.svelte';
@@ -8,13 +14,44 @@
   import { notifyError, notifyOk } from '$lib/ui/toast.svelte';
   import { ago } from '$lib/util/time';
 
+  /** A thing in the trash: its name there, which begins with the time it was deleted, and its own name. */
+  interface Gone {
+    entry: string;
+    info: { name: string };
+  }
+
+  /** What the trash is of: its words, and what brings one back and removes one for good. */
+  interface Of {
+    title: string;
+    restore: (entry: string) => Promise<unknown>;
+    restored: (name: string) => string;
+    restoreFailed: string;
+    purge: (entry: string) => Promise<unknown>;
+    purgeMessage: string;
+    purgeFailed: string;
+  }
+
   interface Props {
-    trash: Trashed[];
+    trash: Gone[];
+    /** What the trash is of; the documents, where it is not said. */
+    of?: Of;
     onchange: () => void;
     onclose: () => void;
   }
 
-  let { trash, onchange, onclose }: Props = $props();
+  let { trash, of, onchange, onclose }: Props = $props();
+
+  /** The trash of the documents. */
+  const documents = $derived<Of>({
+    title: t('home-trash-title'),
+    restore: (entry) => projects.restore(entry),
+    restored: (name) => t('home-restored', { name }),
+    restoreFailed: t('home-restore-failed'),
+    purge: projectPurge,
+    purgeMessage: t('home-purge-message'),
+    purgeFailed: t('home-purge-failed'),
+  });
+  const what = $derived(of ?? documents);
 
   /** The name of an entry begins with the time it was deleted: 20260927T101500Z_<id>. */
   function deleted(entry: string): string {
@@ -22,34 +59,34 @@
     return m ? ago(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`) : '';
   }
 
-  async function restore(gone: Trashed) {
+  async function restore(gone: Gone) {
     try {
-      await projects.restore(gone.entry);
-      notifyOk(t('home-restored', { name: gone.info.name }));
+      await what.restore(gone.entry);
+      notifyOk(what.restored(gone.info.name));
       onchange();
     } catch (error) {
-      notifyError(t('home-restore-failed'), error);
+      notifyError(what.restoreFailed, error);
     }
   }
 
-  async function purge(gone: Trashed) {
+  async function purge(gone: Gone) {
     const ok = await confirm({
       title: t('home-purge-title', { name: gone.info.name }),
-      message: t('home-purge-message'),
+      message: what.purgeMessage,
       confirm: t('home-purge'),
       danger: true,
     });
     if (!ok) return;
     try {
-      await projectPurge(gone.entry);
+      await what.purge(gone.entry);
       onchange();
     } catch (error) {
-      notifyError(t('home-purge-failed'), error);
+      notifyError(what.purgeFailed, error);
     }
   }
 </script>
 
-<Dialog open title={t('home-trash-title')} width={520} {onclose}>
+<Dialog open title={what.title} width={520} {onclose}>
   {#if !trash.length}
     <p class="none">{t('home-trash-none')}</p>
   {:else}

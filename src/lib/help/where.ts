@@ -37,6 +37,9 @@ export function headingFor(route: Route, side: SideSpec | undefined): string | n
       return HEADINGS.files;
     case 'notebook':
       return HEADINGS.notebook;
+    // A surface of its own: what the guide says of the surface, until it has a part about these.
+    case 'surface':
+      return HEADINGS.surface;
     case 'file':
     case 'project': {
       if (side?.kind === 'file') return HEADINGS.file;
