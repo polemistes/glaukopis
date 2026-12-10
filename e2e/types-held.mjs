@@ -64,10 +64,11 @@ async function begin(name) {
   await app.click('.text-view .section .body');
   await sleep(300);
   await app.keys('The wrath of Achilles as a word, and a word as a wrath.');
-  await sleep(300);
-  await app.keys(['Control', 't']);
+  await sleep(1000);
+  // The pane stays open from the document before, where it was.
+  if (!(await app.exists('.preview'))) await app.keys(['Control', 't']);
   await app.waitFor('.preview .page', 20000);
-  await app.click('.preview header [data-look]');
+  if (!(await app.exists('.side .look'))) await app.click('.preview header [data-look]');
   await app.openLook();
   return idOf(name);
 }
@@ -77,7 +78,8 @@ async function reopen(name) {
   await app.waitFor('.text-view .section', 8000);
   await sleep(400);
   await app.click('.text-view .section .body');
-  if (!(await app.exists('.preview .page'))) await app.keys(['Control', 't']);
+  await sleep(1000);
+  if (!(await app.exists('.preview'))) await app.keys(['Control', 't']);
   await app.waitFor('.preview .page', 20000);
   if (!(await app.exists('.side .look'))) await app.click('.preview header [data-look]');
   await app.openLook();

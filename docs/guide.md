@@ -4188,6 +4188,15 @@ at once, as a step of undo, and the typesetting follows; a double click chooses
 and closes. A document type chosen brings its look and its reference style;
 what the document has changed in Look stays changed.
 
+**A document keeps its document type as it was when it was chosen.** What
+is changed in the type afterwards, by you from another document or by a new
+version of Glaukopis, and your changes of the plain document, reach no
+document that has it: its pages stay as they were. Choosing the type again,
+the one already marked too, takes it as it is now. The type goes with the
+document, to those you share it with, to your other computers and into a
+`.glaukopis` file, and the document is set the same there, whether they
+have the type or not.
+
 **Writing for a journal, a publisher or a style guide?**, under the
 groups, is the second step: a document type for each journal, publisher and
 style guide, each based on the article, the book or the paper, with what it
@@ -4209,11 +4218,12 @@ typeset whole prints that chapter as the book, with what the chapter has
 changed in Look laid over the book's look, and not its own type or its
 reference style. Where it is taken from an element over this one, the chooser
 says **From** which. To have an element follow the one over it again, choose
-for it the document type the one over it has, and at the top of a document
-the type new documents have: it then says nothing of its own, and is
-whatever that becomes. What new documents are is chosen under *Settings* ›
-*New documents*, as **Default document type**, the plain document unless
-you choose another. Whoever sends a manuscript chooses *Manuscript*, under
+for it the document type the one over it has: it then says nothing of its
+own, and is what that is. A new document has the type new documents have,
+as it is when the document is made; what they are is chosen under
+*Settings* › *New documents*, as **Default document type**, the plain
+document unless you choose another, and a change there reaches no document
+there is. Whoever sends a manuscript chooses *Manuscript*, under
 *Other*, with its double spacing, or the document type of the publisher.
 
 A document type holds what a document consists of and how it looks, its
@@ -4240,8 +4250,10 @@ otherwise than the type, *3 changes here*, with:
 
 - **Save to “Gentium book”**, where the document type is your own: puts
   everything set here otherwise, the look, the reference style, what is
-  required, and the parts there are, into the type, for every document that
-  has it, and takes it off here. It is dimmed where there is nothing to put.
+  required, and the parts there are, into the type, and takes it off here:
+  this document then has the type as it is now, and looks as it did. The
+  other documents that have the type keep it as they had it, until it is
+  chosen again in them. It is dimmed where there is nothing to put.
 - **Save as document type…**, which asks a name, first the type's name and
   *changed*, and makes a document type of your own of the one in use with
   what is set here otherwise. The element the typesetting starts at then has
@@ -4265,7 +4277,8 @@ the plain document. **Create** makes it, gives it to the element, closes
 *Document properties* and opens Look on it, with *Editing the document type
 “Gentium book”* and **Done** at its top. While a document type is edited,
 every change you make in Look goes into it at once, and nothing is changed
-here of its own. **Parts** then lists the parts the document type
+here of its own: the document it is edited through has the type as it is
+saved, and no other document changes. **Parts** then lists the parts the document type
 suggests: the **×** beside one takes it out of the type, and **Put into
 “Gentium book”…** puts one in, a part of the front before the text and one
 of the back after it. **Add a part** still adds an element to the document. **Done** ends the editing. A document type of your own in use has **Edit** in the
@@ -4273,26 +4286,32 @@ chooser, which does the same.
 
 **The plain document is yours to change.** Chosen, it has **Edit** in the
 chooser too, which opens Look editing it: what you change there, a font, the
-margins, the reference style, holds for every document of the plain type
-and of every type that does not say otherwise, the journal article, the
-paper, the report and the others, and for those of your own made from them,
-and follows you to your other computers with your own document types. A
-type that says otherwise, as *Manuscript* says its font, keeps what it says.
-**Reset**, beside **Edit** once something is changed, takes your changes of
-the plain document away. A document shared with someone shows what its
-document type does not say as their plain document has it.
+margins, the reference style, goes into the plain document and into every
+type that does not say otherwise, the journal article, the paper, the report
+and the others, and those of your own made from them, and follows you to
+your other computers with your own document types. A type that says
+otherwise, as *Manuscript* says its font, keeps what it says. The document
+it is edited through has the plain document as it is saved; the other
+documents keep their types as they had them, and a type chosen from then on
+has the change. **Reset**, beside **Edit** once something is changed, takes
+your changes of the plain document away, and the document it is pressed in
+has the plain document as it then is.
 
 Under **Document type**, the last part of Look, a document type of your own
 also has what only it has: its **Name** and its **Description**, which stands
 under its name in the chooser; the **Paragraph and words kinds offered
 first**, those that belong to a document of its kind, as the parts of a
 script belong to a screenplay, each with a box; the kinds of file it is
-**Exported as**; and **Delete this document type…**, which asks, after which
-the elements that used it use the document type it was made from. The key a
-kind has is set where the kind is, in Look (see *Kinds of paragraph and of
-words*). A document type is copied into the document when it is chosen there,
-with the types of your own it was made from, so that those you share the
-document with, and a `.glaukopis` file, have it.
+**Exported as**; and **Delete this document type…**, which asks, and says
+that the documents that have it keep it as it is: they do, and are set as
+before. The key a kind has is set where the kind is, in Look (see *Kinds of
+paragraph and of words*). A document has its document type in it, as it
+was when it was chosen, so that those you share the document with, and a
+`.glaukopis` file, have it. Where a document has a type this computer does
+not have, one deleted here or another's of their own, the chooser lists it
+under **Your own** as *Kept in the document*, and Look names it *(kept in
+the document)*; it can be chosen again for another element of the
+document, and Save as document type… makes one of your own of it.
 
 ## Document properties
 
@@ -4851,9 +4870,10 @@ document, and in its Org form as the element's **LOOK** and **COMPOSITION**.
 
 To use the same look elsewhere, **Save as document type…** at the top of
 Look makes a document type of your own of what is typeset as it is set up,
-and **Save to** puts it into the document type of your own it has, for every
-document that has it (see *Your own document types*, under *What you are
-writing*). The document types that come with Glaukopis stay as they are. A
+and **Save to** puts it into the document type of your own it has, which
+this document then has as it is now; other documents keep the type as they
+had it until it is chosen again in them (see *Your own document types*,
+under *What you are writing*). The document types that come with Glaukopis stay as they are. A
 look you have made stays among the looks to choose from, in every
 document, and under *Settings* › *New documents*.
 
