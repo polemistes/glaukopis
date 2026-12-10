@@ -1,6 +1,8 @@
 // The small round buttons that enter an element and go up again, in the
-// diagram and in the text; an element with no text is written in at once;
-// and the keys that make new elements work in an empty text.
+// diagram; in the text no such button, the element in view having no name
+// over its text (record 0181), and Alt+Shift+Up going up from its text; an
+// element with no text is written in at once; and the keys that make new
+// elements work in an empty text.
 
 import { App, sleep } from './harness.mjs';
 
@@ -17,13 +19,15 @@ try {
   await app.installErrorHook();
 
   /** Where the focus is: the element whose section holds it, and which part. */
+  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   const where = () =>
     app.exec(
       `const a = document.activeElement;
        const s = a?.closest?.('[data-section]');
        return {
          tag: a?.tagName ?? null,
-         section: s ? (s.querySelector('.heading .title')?.textContent ?? '').trim() : null,
+         section: s ? ${named}(s) : null,
          part: a?.closest?.('[data-part]')?.dataset.part ?? null,
          editor: !!a?.closest?.('.ProseMirror'),
        };`,
@@ -32,12 +36,12 @@ try {
   const sections = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) =>
-         (s.querySelector('.heading .title')?.textContent ?? '').trim() + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
+         ${named}(s) + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
     );
   /** The section of an element, by its name. */
   const section = (name) =>
     app.exec(
-      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === arguments[0]) ?? null;`,
+      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === arguments[0]) ?? null;`,
       name,
     );
   /** A press of the pointer at a point of the window. */
@@ -224,23 +228,14 @@ try {
   );
   check('and what is typed goes into it', typed === 'Typed at once.', typed);
 
-  // --- The text: the button to go up, by the name of the element in view ---
-  const heading = await app.find('.text-view .section.level-0 .heading');
-  const textLeave = await app.find('.text-view .section.level-0 .gutter .corner.leave');
-  check('in the text, the button to go up is unseen', Number(await opacity(textLeave)) === 0);
-  await app.hover(heading);
-  await sleep(350);
-  check('and shows with the pointer on the name', Number(await opacity(textLeave)) === 1);
+  // --- The text: no name over the text of the element in view, and no button to go up; Alt+Shift+Up from its text ---
+  check('in the text, no name stands over the text of the element in view', !(await app.exists('.text-view .section.level-0 .heading')));
+  check('nor a button to go up', !(await app.exists('.text-view .section.level-0 .corner')));
   await app.screenshot('map-icons-4-text-leave');
-  // From the name to the button, through the gutter: it stays.
-  await app.hover(textLeave);
-  await sleep(250);
-  check('and stays as the pointer goes to it', Number(await opacity(textLeave)) === 1);
-  await app.click(textLeave);
+  await app.keys(['Alt', 'Shift', 'ArrowUp']);
   await sleep(700);
   list = await sections();
-  check('pressed, the text of the element over it is shown', list[0] === 'Icons:0', list.join(' | '));
-  check('with no button to go up from the document', !(await app.exists('.text-view .section.level-0 .corner')));
+  check('Alt+Shift+Up from its text shows the text of the element over it', list[0] === 'Icons:0', list.join(' | '));
 
   // No button to enter by the name of an element in the text: the menu and the key do it.
   const betaSection = await section('Beta');

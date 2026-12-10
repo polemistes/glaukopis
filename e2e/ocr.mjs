@@ -192,7 +192,8 @@ try {
   /** Waits for the text view to read the element of this name as its document. */
   const inView = (name) =>
     app.waitUntil(
-      `return document.querySelector('.text-view .section.level-0 .heading .prose.title')?.textContent.trim() === ${JSON.stringify(name)}`,
+      // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+      `return !!document.querySelector('.text-view .section.level-0') && ${app.path}?.querySelector('[data-crumb-last] .name')?.textContent.trim() === ${JSON.stringify(name)}`,
       8000,
       `${name} in view`,
     );
@@ -200,7 +201,9 @@ try {
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => ({
          level: (s.className.match(/level-(\\d)/) || [])[1],
-         name: (s.querySelector('.heading .prose.title') || {}).textContent?.trim(),
+         name: s.classList.contains('level-0')
+           ? ${app.path}?.querySelector('[data-crumb-last] .name')?.textContent.trim()
+           : (s.querySelector('.heading .prose.title') || {}).textContent?.trim(),
          text: (s.querySelector('.prose.body') || {}).textContent?.replace(/\\s+/g, ' ').trim() ?? '',
        }))`,
     );

@@ -1,7 +1,8 @@
 // An element marked as where the typesetting starts (record 0081): Typeset
 // from here in an element's menu, on the document's own element and on a part
 // of a book; with a mark, the element entered beneath it carries the number
-// that what is typeset gives it in the text view and the diagram, the
+// that what is typeset gives it in the diagram (the text draws no name over the
+// text of the element in view, record 0181), the
 // typesetting pane sets what is marked and names it in its head, the sign of
 // the typesetting stands on the marked element's box in the diagram, on its
 // crumb in the path and on its row in the list; an element outside what is
@@ -22,9 +23,21 @@ function check(name, ok, detail = '') {
 
 const dataDir = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-the-document-'));
 
-/** The number before the title of the text view, or null. */
-const titleNumber = (app) =>
-  app.exec(`return document.querySelector('.pane .text-view .section.level-0 .heading .number')?.textContent.trim() ?? null`);
+/**
+ * The number of the element in view, or null: in the diagram, at its centre,
+ * since the text draws no name over the text of the element in view (record
+ * 0181). The text is shown again after.
+ */
+const titleNumber = async (app) => {
+  await app.view('diagram');
+  await app.waitFor('.pane .diagram .node.root', 8000);
+  await sleep(300);
+  const n = await app.exec(`return document.querySelector('.pane .diagram .node.root .caption .number')?.textContent.trim() ?? null`);
+  await app.view('text');
+  await app.waitFor('.pane .text-view .section.level-0', 8000);
+  await sleep(300);
+  return n;
+};
 /** The number of the centre of the diagram, or null. */
 const centreNumber = (app) =>
   app.exec(`return document.querySelector('.pane .diagram .node.root .caption .number')?.textContent.trim() ?? null`);
@@ -126,7 +139,7 @@ try {
   // --- No mark: the chapter entered is what is typeset, printed alone ---
   await enter(app, 'Part one', 'Alpha');
   await inText(app);
-  check('without a mark, the title of the chapter entered carries no number', (await titleNumber(app)) === null);
+  check('without a mark, the chapter entered carries no number', (await titleNumber(app)) === null);
   await pagesWith(app, 'Gamma', false).catch(() => {});
   const alone = await pagesText(app);
   // The chapter's own title is that of what is typeset, which stands on a title
@@ -148,7 +161,8 @@ try {
   await app.screenshot('the-document-0-sign-in-diagram');
   await enter(app, 'Part one', 'Alpha');
   await inText(app);
-  check('the chapter entered under the marked book has its number in the title', (await titleNumber(app)) === '1.1', String(await titleNumber(app)));
+  const chapterNumber = await titleNumber(app);
+  check('the chapter entered under the marked book has its number', chapterNumber === '1.1', String(chapterNumber));
   check('the document’s crumb still carries the sign', (await signedCrumbs(app)).includes('A book in parts'));
   check('so does the document’s row in the list', (await signedRows(app)).includes('A book in parts'), JSON.stringify(await signedRows(app)));
   check('the head of the typesetting pane names the book', (await namedInPane(app)) === 'A book in parts', String(await namedInPane(app)));
@@ -161,7 +175,8 @@ try {
   check('the centre of the diagram carries the chapter’s number too', (await centreNumber(app)) === '1.1', String(await centreNumber(app)));
   await app.openMap('Notes');
   await inText(app);
-  check('the notes, within the book, are numbered as the book prints them', (await titleNumber(app)) === '3', String(await titleNumber(app)));
+  const notesNumber = await titleNumber(app);
+  check('the notes, within the book, are numbered as the book prints them', notesNumber === '3', String(notesNumber));
   check('and the pane still names the book', (await namedInPane(app)) === 'A book in parts');
 
   // --- The item checked on the marked element; chosen again, the mark is off ---
@@ -195,7 +210,8 @@ try {
   await app.screenshot('the-document-3-sign-on-a-part');
   await enter(app, 'Part one', 'Alpha');
   await inText(app);
-  check('the chapter entered under the marked part is numbered as the part prints it', (await titleNumber(app)) === '1', String(await titleNumber(app)));
+  const inPart = await titleNumber(app);
+  check('the chapter entered under the marked part is numbered as the part prints it', inPart === '1', String(inPart));
   check('the part’s crumb carries the sign', JSON.stringify(await signedCrumbs(app)) === '["Part one"]', JSON.stringify(await signedCrumbs(app)));
   await pagesWith(app, 'Beta', true);
   const ofPart = await pagesText(app);
@@ -231,7 +247,8 @@ try {
   await enter(app, 'Part one', 'Alpha');
   await inText(app);
   check('opened again, the part’s crumb carries the sign', JSON.stringify(await signedCrumbs(app)) === '["Part one"]', JSON.stringify(await signedCrumbs(app)));
-  check('and the chapter has the number the part gives it', (await titleNumber(app)) === '1', String(await titleNumber(app)));
+  const again = await titleNumber(app);
+  check('and the chapter has the number the part gives it', again === '1', String(again));
   const errors = await app.pageErrors();
   check('no errors in the page opened again', errors.length === 0, errors.join(' | '));
   await app.quit();

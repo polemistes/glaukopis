@@ -843,13 +843,15 @@ export class App {
   }
 
   /**
-   * Opens the menu of the element in view, by a right click on its name in
-   * the text, or on its node in the diagram, and chooses in it where told.
+   * Opens the menu of the element in view, by a right click on its name, the
+   * last crumb of the path, which the text does not show over its text
+   * (record 0181); else on its node in the diagram; and chooses in it where
+   * told.
    */
   async thisElement(item) {
     const target = await this.exec(
       `const side = ${this.side};
-       return side?.querySelector('.text-view .section.level-0 .heading') ?? side?.querySelector('.diagram .node.root') ?? null;`,
+       return ${this.path}?.querySelector('[data-crumb-last]') ?? side?.querySelector('.diagram .node.root') ?? null;`,
     );
     if (!target) throw new Error('no element in view to open the menu of');
     await this.rightClick(target);

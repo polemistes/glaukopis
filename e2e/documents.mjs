@@ -189,18 +189,20 @@ try {
       `return Array.from(document.querySelectorAll('dialog .remarks li')).map((e) => e.textContent.trim())`,
     );
   /** The parts of the text of the element in view: the level of each with its name. */
+  // The element in view has no name over its text: it is named by the last crumb of the path (record 0181).
+  const inViewName = `(${app.path}?.querySelector('[data-crumb-last] .name')?.textContent.trim() ?? '')`;
   const parts = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => {
          const level = (s.className.match(/level-(\\d)/) || [])[1];
          const name = s.querySelector('.heading .prose.title');
-         return level + ' ' + (name ? name.textContent.trim() : '');
+         return level + ' ' + (name ? name.textContent.trim() : level === '0' ? ${inViewName} : '');
        })`,
     );
   const section = (name) =>
     `Array.from(document.querySelectorAll('.text-view .section')).find((s) => {
        const n = s.querySelector('.heading .prose.title');
-       return n && n.textContent.trim() === ${JSON.stringify(name)};
+       return n ? n.textContent.trim() === ${JSON.stringify(name)} : s.classList.contains('level-0') && ${inViewName} === ${JSON.stringify(name)};
      })`;
   const libraryOf = (dataDir) => join(dataDir, 'library');
   /** The files of the library, as `<hash>.<ending>`, as figures name them. */
@@ -348,11 +350,7 @@ try {
   );
   // Entered from the bar, it is read as a document of its own.
   await app.openMap('The wrath of Achilles');
-  await app.waitForText(
-    '.text-view .section.level-0 .heading .prose.title',
-    'The wrath of Achilles',
-    8000,
-  );
+  await app.waitUntil(`return ${inViewName} === 'The wrath of Achilles'`, 8000, 'the element in view');
   await sleep(400);
   check(
     'entered, it is the element in view',
@@ -373,12 +371,18 @@ try {
       ]),
     JSON.stringify(order),
   );
+  // The name of the element in view, with its marks, is shown in the diagram, not over the text.
+  await app.view('diagram');
+  await app.waitFor('.diagram .node.root', 8000);
   check(
     'the title has the marks it had',
     (await app.exec(
-      `const e = document.querySelector('.text-view .section.level-0 .heading .prose.title em'); return e ? e.textContent : null`,
+      `const e = document.querySelector('.diagram .node.root .caption em'); return e ? e.textContent : null`,
     )) === 'Achilles',
   );
+  await app.view('text');
+  await app.waitFor('.text-view .section.level-0', 8000);
+  await sleep(300);
   const centre = await app.exec(
     `return ${section('The wrath of Achilles')}.querySelector('.prose.body').textContent`,
   );
@@ -611,11 +615,7 @@ try {
     );
     // Entered, so that it is read alone.
     await app.openMap('The wrath, from Word');
-    await app.waitForText(
-      '.text-view .section.level-0 .heading .prose.title',
-      'The wrath, from Word',
-      8000,
-    );
+    await app.waitUntil(`return ${inViewName} === 'The wrath, from Word'`, 8000, 'the element in view');
     await sleep(400);
     const again = await parts();
     check(
