@@ -11,8 +11,9 @@
 // whose text is its image. With Ctrl held a snippet is copied and stays. A
 // stack dropped in a text being written is its snippets one after another,
 // and stays in Snippets. From the document, an element dragged by its grip onto
-// the list of Snippets in the pane is copied there, and the document keeps it;
-// onto the row of Snippets in the list at the left, the same. On the page of
+// the list of Snippets in the pane with Ctrl held is copied there, and the
+// document keeps it; onto the row of Snippets in the list at the left, without
+// Ctrl, it is moved there and gone from the document. On the page of
 // Snippets, a snippet dragged onto the document's row in the list at the left
 // is moved to the end of the document. No errors in the page. Screenshots in
 // e2e/output/snippets-into-map-<n>-<what>.png.
@@ -21,7 +22,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
-import { App, sleep } from './harness.mjs';
+import { App, Key, sleep } from './harness.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
@@ -96,26 +97,33 @@ try {
   await app.installErrorHook();
 
   /** Drags from an element and lets go at a point of the window. */
-  const dragTo = async (from, x, y) => {
+  /** Drags to a point of the window; `keys` are held through the drag, as `App.drag` holds them. */
+  const dragTo = async (from, x, y, keys = []) => {
     const a = await app.el(from);
-    await app.cmd('POST', '/actions', {
-      actions: [
-        {
-          type: 'pointer',
-          id: 'mouse',
-          parameters: { pointerType: 'mouse' },
-          actions: [
-            { type: 'pointerMove', origin: { [ELEMENT]: a }, x: 0, y: 0 },
-            { type: 'pointerDown', button: 0 },
-            { type: 'pause', duration: 60 },
-            { type: 'pointerMove', origin: 'viewport', x: Math.round(x) - 30, y: Math.round(y) - 20, duration: 160 },
-            { type: 'pointerMove', origin: 'viewport', x: Math.round(x), y: Math.round(y), duration: 100 },
-            { type: 'pause', duration: 100 },
-            { type: 'pointerUp', button: 0 },
-          ],
-        },
-      ],
-    });
+    const steps = [
+      { type: 'pointerMove', origin: { [ELEMENT]: a }, x: 0, y: 0 },
+      { type: 'pointerDown', button: 0 },
+      { type: 'pause', duration: 60 },
+      { type: 'pointerMove', origin: 'viewport', x: Math.round(x) - 30, y: Math.round(y) - 20, duration: 160 },
+      { type: 'pointerMove', origin: 'viewport', x: Math.round(x), y: Math.round(y), duration: 100 },
+      { type: 'pause', duration: 100 },
+      { type: 'pointerUp', button: 0 },
+    ];
+    const sources = [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: steps }];
+    if (keys.length) {
+      steps.push({ type: 'pause', duration: 30 });
+      const held = keys.map((k) => Key[k] ?? k);
+      sources.push({
+        type: 'key',
+        id: 'keyboard',
+        actions: [
+          ...held.map((value) => ({ type: 'keyDown', value })),
+          ...Array.from({ length: Math.max(steps.length - 2 * held.length, 0) }, () => ({ type: 'pause', duration: 0 })),
+          ...held.map((value) => ({ type: 'keyUp', value })),
+        ],
+      });
+    }
+    await app.cmd('POST', '/actions', { actions: sources });
     await app.cmd('DELETE', '/actions');
   };
   const rectOf = (selector) =>
@@ -237,11 +245,9 @@ try {
   check('one Undo takes the stack’s elements back, and the stack is in Snippets again', now.length === before.length && listedNow.includes('▸ Birds'), listedNow.join(' | '));
 
   // ---- with Ctrl: copied ----
+  // Dropped on the ground under the tree, as the snippets before it: the top of a document has no name over its text, and so no grip.
   at = await belowTree();
-  const ground = await app.exec(
-    `const all = document.querySelectorAll('${TEXT} .column > [data-section]'); return all[all.length - 1].dataset.section;`,
-  );
-  await app.drag(`${PANE} [data-note="${made.kept}"]`, `${TEXT} [data-section="${ground}"] .grip`, { keys: ['Control'] });
+  await dragTo(`${PANE} [data-note="${made.kept}"]`, at.x, at.y, ['Control']);
   now = await until(sections, (s) => s.some((e) => e.name === 'Kept 1'));
   listedNow = await rows();
   check('with Ctrl a snippet is copied: an element in the document, and still in Snippets', now.some((e) => e.name === 'Kept 1') && listedNow.includes('Kept 1'), listedNow.join(' | '));
@@ -294,11 +300,11 @@ try {
   now = await until(sections, (s) => s.some((e) => e.name === 'Hunting at dusk'));
   const dusk = now.find((e) => e.name === 'Hunting at dusk');
   check('an element of the document is written', !!dusk, JSON.stringify(now.map((e) => e.name)));
-  await app.drag(`${TEXT} [data-section="${dusk?.id}"] .grip`, `${PANE} [data-snippets-pane-list]`);
+  await app.drag(`${TEXT} [data-section="${dusk?.id}"] .grip`, `${PANE} [data-snippets-pane-list]`, { keys: ['Control'] });
   listedNow = await until(rows, (r) => r.includes('Hunting at dusk'));
   now = await sections();
   check(
-    'an element dragged onto the list of Snippets in the pane is copied there, the newest, and the document keeps it',
+    'an element dragged onto the list of Snippets in the pane with Ctrl is copied there, the newest, and the document keeps it',
     listedNow[0] === 'Hunting at dusk' && now.some((e) => e.name === 'Hunting at dusk'),
     listedNow.join(' | '),
   );
@@ -306,7 +312,9 @@ try {
 
   await app.drag(`${TEXT} [data-section="${dusk?.id}"] .grip`, '[data-projects-pane] [data-snippets-row]');
   listedNow = await until(rows, (r) => r.filter((n) => n === 'Hunting at dusk').length === 2);
-  check('onto the row of Snippets in the list at the left, the same', listedNow.filter((n) => n === 'Hunting at dusk').length === 2, listedNow.join(' | '));
+  check('onto the row of Snippets in the list at the left, without Ctrl, it is moved there', listedNow.filter((n) => n === 'Hunting at dusk').length === 2, listedNow.join(' | '));
+  now = await until(sections, (s) => !s.some((e) => e.name === 'Hunting at dusk'));
+  check('and gone from the document', !now.some((e) => e.name === 'Hunting at dusk'), JSON.stringify(now.map((e) => e.name)));
 
   // ---- from the page of Snippets onto the document's row: moved ----
   await app.click('[data-projects-pane] [data-snippets-row]');

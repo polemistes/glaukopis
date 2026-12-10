@@ -8,7 +8,7 @@
 // its arrow, and by a press on its name. The keys of the list go through the folders: Alt+Up moves a
 // folder up, the left arrow goes to Snippets, a letter begins a new name,
 // Delete deletes an empty folder. An element of a document dragged onto a
-// folder is copied into it. Snippets folds as a folder does: its arrow folds
+// folder is moved into it. Snippets folds as a folder does: its arrow folds
 // it while the application runs, and Unfolded at start in its menu says how
 // it stands when the application is opened again (here first ticked by the
 // harness); untucked, it is folded then, and unfolds again by its arrow.
@@ -198,7 +198,7 @@ try {
   check('a letter typed on a folder begins its new name', shown.some((x) => x.name === 'Night birds') && !shown.some((x) => x.name === 'Owls'), JSON.stringify(shown));
   await app.screenshot('snippets-folders-3-keys');
 
-  // An element of a document dragged onto a folder: copied into it.
+  // An element of a document dragged onto a folder: moved into it.
   await app.keys(['Control', '1']);
   await app.beginProject();
   await app.type('dialog input', 'Dusk');
@@ -219,10 +219,13 @@ try {
   check('the folders stand in the list beside a document too', (await folders(app)).length === 2);
   await app.drag(`${TEXT} [data-section="${dusk}"] .grip`, await folderRow(app, 'Night birds'));
   shown = await until(() => folders(app), (f) => f.find((x) => x.name === 'Night birds')?.count === '4');
-  check('an element dragged onto a folder is copied into it', shown.find((x) => x.name === 'Night birds')?.count === '4', JSON.stringify(shown));
+  check('an element dragged onto a folder is moved into it', shown.find((x) => x.name === 'Night birds')?.count === '4', JSON.stringify(shown));
   check(
-    'and the document keeps it',
-    await app.exec(`return Array.from(document.querySelectorAll('${TEXT} [data-section]')).some((s) => s.dataset.section === arguments[0])`, dusk),
+    'and is gone from the document',
+    !(await until(
+      () => app.exec(`return Array.from(document.querySelectorAll('${TEXT} [data-section]')).some((s) => s.dataset.section === arguments[0])`, dusk),
+      (there) => !there,
+    )),
   );
   await app.click(await folderRow(app, 'Night birds'));
   await app.waitFor('[data-notebook]', 8000);
