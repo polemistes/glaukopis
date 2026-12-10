@@ -1,5 +1,5 @@
-// Citations that were found in documents that are brought in, gone through
-// in the panel at the side: documents with citations made by Zotero and
+// Citations that were found in files that are brought in, gone through
+// in the panel at the side: files with citations made by Zotero and
 // Mendeley, and with tags, against a library that has some of the works.
 
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -291,7 +291,7 @@ try {
   // =====================================================================
   await dropOnProject(join(documents, 'tags.md'));
   check(
-    'of a document with tags, the dialog says how many citations were found',
+    'of a file with tags, the dialog says how many citations were found',
     (await fact('found')) === '3 citations were found.',
     await fact('found'),
   );
@@ -367,7 +367,7 @@ try {
   await up();
   await dropOnProject(join(documents, 'cited.docx'));
   check(
-    'of a document written with Zotero, the dialog says how many were found, and that a program made them',
+    'of a file written with Zotero, the dialog says how many were found, and that a program made them',
     (await fact('found')) ===
       '5 citations were found, all made by a program that keeps references.',
     await fact('found'),

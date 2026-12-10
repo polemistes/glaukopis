@@ -1,4 +1,4 @@
-// Documents brought in from files, each to become a tree under the element in view.
+// Files brought in, each to become a tree under the element in view.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -129,7 +129,7 @@ try {
 } catch {
   pandoc = false;
 }
-// A long document: 2000 paragraphs under 60 headings.
+// A long file: 2000 paragraphs under 60 headings.
 {
   const words =
     'Sing, goddess, the wrath of Achilles son of Peleus, the accursed wrath which brought countless sorrows upon the Achaeans, and sent down to Hades many valiant souls of warriors. ';
@@ -210,7 +210,7 @@ try {
   const pathOf = (dataDir, name) => join(libraryOf(dataDir), recordsOf(dataDir).find((f) => name.startsWith(f.hash)).path);
   const files = () => libraryFiles(app.dataDir);
 
-  // References to cite: the one the document names by its key is among them.
+  // References to cite: the one the file names by its key is among them.
   const bib = readFileSync(join(root, 'e2e/fixtures/sample.bib'), 'utf8');
   await invoke('import_apply', { plan: await invoke('import_bib_text', { text: bib }) });
 
@@ -232,7 +232,7 @@ try {
   await sleep(300);
   await app.thisElement();
   check(
-    'in the menu of the element in view, a document can be brought into it',
+    'in the menu of the element in view, a file can be brought into it',
     await app.exec(
       `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).some((m) => m.textContent.includes('A file into it'))`,
     ),
@@ -295,7 +295,7 @@ try {
     told.join(' ‖ '),
   );
   check(
-    'the list of references of the document is said to be there',
+    'the list of references of the file is said to be there',
     told.some((r) => /under “References”/.test(r)),
   );
   check(
@@ -317,7 +317,7 @@ try {
   await sleep(200);
   check('dropped again, it is read again', (await facts()).parts === '6');
   await app.clickText('dialog footer button', 'Bring it in');
-  // The document has a citation that was found: the panel in which such are gone through opens.
+  // The file has a citation that was found: the panel in which such are gone through opens.
   await app.waitFor('.found-panel .detail', 15000);
   await sleep(300);
   await app.click('.found-panel .list-toggle');
@@ -469,7 +469,7 @@ try {
      return { said: f.querySelector('figcaption').textContent, width: f.querySelector('.picture').style.width };`,
   );
   check(
-    'the figure is there with its picture, as wide as the document says',
+    'the figure is there with its picture, as wide as the file says',
     figure.said === 'The shield of Achilles' && figure.width === '50%',
     JSON.stringify(figure),
   );
@@ -582,7 +582,7 @@ try {
     await app.waitFor('dialog [data-fact="words"]', 20000);
     await sleep(200);
     const subtitle = await app.exec(`return document.querySelector('dialog').textContent`);
-    check('a document from Word is read', /wrath\.docx · Word \(DOCX\)/.test(subtitle));
+    check('a file from Word is read', /wrath\.docx · Word \(DOCX\)/.test(subtitle));
     const counted = await facts();
     check(
       'and holds the same',
@@ -672,7 +672,7 @@ try {
     await until('the document in view', async () => (await app.inView()) === 'Homer');
     await sleep(300);
   } else {
-    console.log('Pandoc is not installed: the document from Word is passed over');
+    console.log('Pandoc is not installed: the file from Word is passed over');
   }
 
   // ---- text without marks ----
@@ -680,13 +680,13 @@ try {
   await app.waitFor('dialog [data-fact="words"]', 15000);
   await sleep(200);
   check(
-    'text without marks is a document, called what the file is called',
+    'text without marks is made a document, called what the file is called',
     (await app.exec(`return document.querySelector('dialog input').value`)) === 'lines',
   );
   await app.clickText('dialog footer button', 'Cancel');
   await app.waitGone('dialog[open]');
 
-  // ---- a long document ----
+  // ---- a long file ----
   const began = Date.now();
   await dropOnProject('long.md');
   await app.waitFor('dialog .reading, dialog [data-fact="words"]', 5000);
@@ -696,7 +696,7 @@ try {
   const read = Date.now() - began;
   const long = await facts();
   check(
-    'a long document is read',
+    'a long file is read',
     long.parts === '60' && long.notes === '200' && /cited 200 times/.test(long.cited),
     JSON.stringify(long),
   );
@@ -713,9 +713,9 @@ try {
   await app.clickText('dialog footer button', 'Bring it in');
   await app.waitGone('dialog[open]', 60000);
   const made = Date.now() - clicked;
-  // A tree under the document, shown in the text of the document.
+  // A tree under the document, shown in the text of the file's element.
   await until(
-    'the long document to be shown',
+    'the long file to be shown',
     () =>
       app.exec(
         `return Array.from(document.querySelectorAll('.text-view .section .heading .prose.title')).some((n) => n.textContent.trim() === 'A long book')`,
@@ -734,7 +734,7 @@ try {
   );
   const still = Math.round(await app.exec(`clearInterval(window.__probe); return window.__still;`));
   console.log(
-    `      a document of 2000 paragraphs under 60 headings: read in ${read} ms, the tree made in ${made} ms, shown after ${shown} ms (${drawn.parts} parts and ${drawn.paragraphs} paragraphs drawn); the window stood still for ${still} ms at the most`,
+    `      a file of 2000 paragraphs under 60 headings: read in ${read} ms, the tree made in ${made} ms, shown after ${shown} ms (${drawn.parts} parts and ${drawn.paragraphs} paragraphs drawn); the window stood still for ${still} ms at the most`,
   );
   await app.exec(
     `document.querySelector('.text-view .section').scrollIntoView({ block: 'start' });`,

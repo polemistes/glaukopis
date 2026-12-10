@@ -185,7 +185,7 @@ try {
   check(
     'the trash is in the menu, and offers nothing while it is empty',
     await app.exec(
-      `const i = Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => /deleted project/.test(b.textContent)); return !!i && i.getAttribute('aria-disabled') === 'true';`,
+      `const i = Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => /deleted document/.test(b.textContent)); return !!i && i.getAttribute('aria-disabled') === 'true';`,
     ),
   );
   await app.screenshot('projects-5-more');
@@ -195,7 +195,7 @@ try {
   await app.screenshot('projects-6-map-dialog');
   check(
     'the map is named Documents unless told otherwise',
-    (await app.exec(`return document.querySelector('dialog input').value`)) === 'Projects',
+    (await app.exec(`return document.querySelector('dialog input').value`)) === 'Documents',
   );
   await app.clickText('dialog footer button', 'Make the map');
   await app.waitFor('.text-view .section', 10000);
@@ -203,7 +203,7 @@ try {
   const headings = await headingsOf(app);
   check(
     'the map holds the folder, and under it its documents, then the rest',
-    JSON.stringify(headings) === JSON.stringify(['Projects', 'Greek', 'Alpha', 'Beta', 'Gamma']),
+    JSON.stringify(headings) === JSON.stringify(['Documents', 'Greek', 'Alpha', 'Beta', 'Gamma']),
     JSON.stringify(headings),
   );
   const levels = await app.exec(
@@ -221,7 +221,7 @@ try {
   await sleep(200);
   check(
     'the map is a document among the others',
-    (await rowsOf(app)).includes('0:project:Projects'),
+    (await rowsOf(app)).includes('0:project:Documents'),
     JSON.stringify(await rowsOf(app)),
   );
 

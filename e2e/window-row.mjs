@@ -76,7 +76,7 @@ try {
   check(
     'the list\'s head has no word Documents and no ×, but its + and ⋯',
     await app.exec(`const h = document.querySelector('[data-projects-pane] header');
-      return !h.querySelector('h2') && !!h.querySelector('[data-projects-new]') && !!h.querySelector('[data-projects-more]') && !Array.from(h.querySelectorAll('button')).some((b) => b.getAttribute('aria-label') === 'Close the list of projects');`),
+      return !h.querySelector('h2') && !!h.querySelector('[data-projects-new]') && !!h.querySelector('[data-projects-more]') && !Array.from(h.querySelectorAll('button')).some((b) => b.getAttribute('aria-label') === 'Close the list of documents');`),
   );
   check('the row over the start screen has a line under it', await app.exec(`const r = document.querySelector('[data-top-row]'); return !!r && parseFloat(getComputedStyle(r).borderBottomWidth) > 0`));
   await app.screenshot('window-row-1-start');

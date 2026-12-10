@@ -389,7 +389,7 @@ async function measure() {
          const begins = await h.begins();
          at = performance.now();
          let passages = 0;
-         // The whole tree of the project, since the text that was written in is in it (ADR 0037).
+         // The whole tree of the document, since the text that was written in is in it (ADR 0037).
          const c = await h.compare('project', { moment: begins.snapshot, accepted: [] });
          passages += c.passages.length;
          const comparing = Math.round(performance.now() - at);

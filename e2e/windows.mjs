@@ -121,7 +121,7 @@ try {
   await until(shown, (s) => s);
   const before = await width();
   await app.exec(
-    `document.querySelector('[role="separator"][aria-label="Between the list of projects and the project"]').focus(); return null;`,
+    `document.querySelector('[role="separator"][aria-label="Between the list of documents and the document"]').focus(); return null;`,
   );
   await app.keys(['Shift', 'ArrowRight']);
   const wider = await until(width, (w) => w > before);

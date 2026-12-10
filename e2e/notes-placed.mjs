@@ -1,6 +1,6 @@
 // Where the notes of a document stand, as Look says: at the foot of the page
 // or at the end of the text, and back again, in the Typst of the preview;
-// the same in a document brought in from a file, whose notes follow Look as
+// the same in a file brought in, whose notes follow Look as
 // the notes written here do.
 
 import { execFileSync } from 'node:child_process';
@@ -79,7 +79,7 @@ try {
   );
   await app.screenshot('notes-placed-2-foot');
 
-  // ---- a document brought in from a file ----
+  // ---- a file brought in ----
   await app.openLook();
   await app.keys(['Control', 'Shift', 'a']);
   await app.waitGone('.side .look', 3000).catch(() => {});
@@ -113,7 +113,7 @@ try {
   );
   console.log('notes in the text:', JSON.stringify(shownNotes));
   await sleep(1500);
-  console.log('typst of the brought-in document:', typst().slice(-900));
+  console.log('typst of the file brought in:', typst().slice(-900));
   check('the notes brought in stand at the foot of the page, as the layout has it', await typstHas(FOOT));
   await app.openLook('Notes and citations');
   console.log('look says:', await app.lookChosen('Notes stand'));

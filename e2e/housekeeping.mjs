@@ -158,7 +158,7 @@ try {
   check(
     'after which the trash is empty, and offered no more',
     await app.exec(
-      `const i = Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => /deleted project/.test(b.textContent)); return !!i && (i.disabled || i.getAttribute('aria-disabled') === 'true');`,
+      `const i = Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => /deleted document/.test(b.textContent)); return !!i && (i.disabled || i.getAttribute('aria-disabled') === 'true');`,
     ),
   );
   await app.press('Escape');

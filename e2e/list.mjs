@@ -99,7 +99,7 @@ try {
   await app.click('[data-projects-more]');
   await app.waitFor('.menu');
   const more = await menuLabels(app);
-  check('the ⋯ of the head has the deleted documents and the document of all the documents', more.some((l) => /deleted projects/i.test(l)) && more.includes('A document of all the documents…'), JSON.stringify(more));
+  check('the ⋯ of the head has the deleted documents and the document of all the documents', more.some((l) => /deleted documents/i.test(l)) && more.includes('A document of all the documents…'), JSON.stringify(more));
   await app.press('Escape');
   await sleep(150);
 

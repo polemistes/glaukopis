@@ -5,7 +5,7 @@
 // of Freeplane again, which opens as a document with the same names. A file
 // of XMind, made here from the fixture by the core's own zip command, is
 // opened, saved and opened again; and a document saved as OPML is brought
-// in as a document, its names as elements and its notes as their text.
+// in again, its names as elements and its notes as their text.
 //
 // The dialogs that choose a file cannot be answered off-screen: the items
 // are found in their menus, and what they do with a path is done through
@@ -121,7 +121,7 @@ try {
   // The association goes to one that is folded away: it is shown where the two are.
   const links = await app.exec(`return Array.from(document.querySelectorAll('.diagram .link-label')).map((l) => l.textContent.trim())`);
   const told = (await toasts()).join(' / ');
-  check('what had no place is told', /no place in a project/.test(told) && /One cloud/.test(told) && /One image/.test(told), told);
+  check('what had no place is told', /no place in a document/.test(told) && /One cloud/.test(told) && /One image/.test(told), told);
   await app.screenshot('mindmaps-1-opened');
   // Unfolded, the association with its words is drawn.
   await app.click(await app.exec(`return document.querySelector('.diagram .fold.folded')`));
@@ -192,7 +192,7 @@ try {
     xagain.join(' | '),
   );
 
-  // --- Saved as OPML, and brought in as a document ---
+  // --- Saved as OPML, and brought in again ---
   const opml = join(desk, 'odyssey.opml');
   await saveAt('The Odyssey', opml);
   await until('the OPML written', () => existsSync(opml));
@@ -200,7 +200,7 @@ try {
   const outline = readFileSync(opml, 'utf8');
   check('the OPML has an outline to each element, the notes in _note', (outline.match(/<outline /g) ?? []).length === 8 && /_note="Telemachus goes/.test(outline));
   await app.exec(`void window.__glaukopisMindMaps.fromDocument(arguments[0])`, opml);
-  // What is to be made of the document is asked first, as for any document.
+  // What is to be made of the file is asked first, as for any file brought in.
   await app.waitForText('dialog[open] footer button:not(:disabled)', 'Make the document', 20000);
   await sleep(300);
   await app.clickText('dialog[open] footer button:not(:disabled)', 'Make the document');

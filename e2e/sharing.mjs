@@ -570,7 +570,7 @@ try {
   await sleep(300);
   // The question lies over the panel, which has a button of the same name.
   await owner.exec(`
-    const asked = Array.from(document.querySelectorAll('dialog[open]')).find((d) => d.textContent.includes('Stop sharing this project?'));
+    const asked = Array.from(document.querySelectorAll('dialog[open]')).find((d) => d.textContent.includes('Stop sharing this document?'));
     Array.from(asked.querySelectorAll('footer button')).find((b) => b.textContent.includes('Stop sharing')).click();`);
   await until('the sharing to end', async () => !(await owner.attr('.top [data-path] [data-crumb="project"] .badge', 'data-status')));
   const info = await fetch(`http://${address}/api/info`).then((r) => r.json());
