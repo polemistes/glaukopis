@@ -18,10 +18,12 @@ try {
   await app.installErrorHook();
 
   /** The sections of the text, by name and depth. */
+  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   const sections = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) =>
-         (s.querySelector('.heading .title')?.textContent ?? '').trim() + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
+         ${named}(s) + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
     );
   /** The rows of the outline, by name and depth, as far in as each stands. */
   const rows = () =>
@@ -229,7 +231,7 @@ try {
 
   // ==== From the text onto the outline: as deep as the names the pointer is over ====
   const grip = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => (e.querySelector('.heading .title')?.textContent ?? '').trim() === 'One A');
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => ${named}(e) === 'One A');
      const g = s.querySelector('.gutter .grip').getBoundingClientRect();
      const o = document.querySelector('.outline ol').getBoundingClientRect();
      return { x: Math.round(g.left + g.width / 2), y: Math.round(g.top + g.height / 2), names: Math.round(o.left + 38) };`,

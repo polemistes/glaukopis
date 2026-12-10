@@ -68,7 +68,7 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(400);
   const section = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('Achilles'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('Achilles'));
      return s.querySelector('.tag.kind').textContent.trim() + ' | ' + Array.from(s.querySelectorAll('.body p')).map((p) => p.textContent.trim()).join(', ')`,
   );
   check('the text names the kind, and began with its lines', section === 'Character | Wants, Fears', section);

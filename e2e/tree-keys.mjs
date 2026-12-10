@@ -29,15 +29,17 @@ try {
   );
 
   /** The sections of the text, by name and depth. */
+  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   const sections = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) =>
-         (s.querySelector('.heading .title')?.textContent ?? '').trim() + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
+         ${named}(s) + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
     );
   /** The section of an element, by its name, scrolled into view. */
   const section = (name) =>
     app.exec(
-      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === arguments[0]) ?? null;
+      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === arguments[0]) ?? null;
        s?.scrollIntoView({ block: 'center' });
        return s;`,
       name,
@@ -45,14 +47,14 @@ try {
   /** How many paragraphs an element's text has, the empty ones too. */
   const lines = (name) =>
     app.exec(
-      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === arguments[0]);
+      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === arguments[0]);
        return s?.querySelector('[data-part="body"] .ProseMirror')?.children.length ?? 0;`,
       name,
     );
   /** The paragraphs of an element's text, each as its words. */
   const paragraphs = (name) =>
     app.exec(
-      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === arguments[0]);
+      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === arguments[0]);
        const body = s?.querySelector('[data-part="body"] .ProseMirror');
        return body ? Array.from(body.children).map((p) => p.textContent.trim()).filter((t) => t) : [];`,
       name,
@@ -63,7 +65,7 @@ try {
       `const a = document.activeElement;
        const s = a?.closest?.('[data-section]');
        return {
-         section: s ? (s.querySelector('.heading .title')?.textContent ?? '').trim() : null,
+         section: s ? ${named}(s) : null,
          part: a?.closest?.('[data-part]')?.dataset.part ?? null,
          selected: getSelection()?.toString() ?? '',
        };`,
@@ -397,7 +399,7 @@ try {
   // With a citation in it, the paragraph is not made an element: nothing is made, nothing is moved, and a message says what it holds.
   const sectionsBefore = await sections();
   const gammaBefore = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === 'Gamma third.');
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === 'Gamma third.');
      const body = s?.querySelector('[data-part="body"] .ProseMirror');
      return body ? { paragraphs: body.children.length, citations: body.querySelectorAll('.citation').length } : null;`,
   );
@@ -408,7 +410,7 @@ try {
   const said = await toasts();
   at = await where();
   const gammaAfter = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === 'Gamma third.');
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === 'Gamma third.');
      const body = s?.querySelector('[data-part="body"] .ProseMirror');
      return body ? { paragraphs: body.children.length, citations: body.querySelectorAll('.citation').length } : null;`,
   );
@@ -501,7 +503,7 @@ try {
     'Ctrl+Enter and Ctrl+Shift+Enter make no element in the text, and no break in the line',
     (await sections()).length === many &&
       (await app.exec(
-        `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === 'One').querySelectorAll('.hard-break').length`,
+        `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === 'One').querySelectorAll('.hard-break').length`,
       )) === 0,
     (await sections()).join(' | '),
   );

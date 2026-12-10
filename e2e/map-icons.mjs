@@ -140,7 +140,8 @@ try {
   const gutterPoint = await app.exec(
     `const g = arguments[0].querySelector('.gutter').getBoundingClientRect();
      const b = arguments[0].querySelector('.body').getBoundingClientRect();
-     return { x: g.left + 4, y: b.top + b.height / 2 };`,
+     // Below the foot of the name, whatever fraction of a pixel it ends at: an empty text has no height.
+     return { x: g.left + 4, y: Math.ceil(b.top + b.height / 2) };`,
     alpha,
   );
   await clickAt(gutterPoint.x, gutterPoint.y);

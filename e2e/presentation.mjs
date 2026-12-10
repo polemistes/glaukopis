@@ -208,16 +208,17 @@ try {
 
   // ---- a title page, suggested by the type, added and moved first ----
   await app.addPart('Title page');
-  await app.view('diagram');
-  await app.waitFor('.diagram .node.root', 8000);
-  await sleep(300);
-  await app.click(await app.findByText('.diagram .node', 'Title page'));
-  await sleep(200);
-  await app.keys(['Alt', 'ArrowUp']);
-  await sleep(300);
-  await app.keys(['Alt', 'ArrowUp']);
-  await sleep(300);
   await app.view('text');
+  // Moved first in the text, the cursor in its name: Alt+Up twice.
+  const titleName = await app.exec(
+    `return Array.from(document.querySelectorAll('.text-view .section .heading .prose')).find((h) => h.textContent.trim() === 'Title page') ?? null`,
+  );
+  await app.click(titleName);
+  await sleep(300);
+  await app.keys(['Alt', 'ArrowUp']);
+  await sleep(400);
+  await app.keys(['Alt', 'ArrowUp']);
+  await sleep(400);
   words = await until(pages, (p) => p.length === 3 && /Birds of the shore/.test(p[0] ?? ''), 20000);
   check('three pages: the title, Owls, Herons', words.length === 3, `${words.length}: ${JSON.stringify(words)}`);
   check('the title stands on a page of its own', /Birds of the shore/.test(words[0] ?? '') && !/Owls|Herons/.test(words[0] ?? ''), words[0]);

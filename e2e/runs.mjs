@@ -114,11 +114,11 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(400);
   const body = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('first ode'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('first ode'));
      return s.querySelector('.body');`,
   );
   prose = `.text-view .section[data-section="${await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('first ode')).dataset.section`,
+    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('first ode')).dataset.section`,
   )}"] .body .prose`;
   await app.click(body);
   await app.waitFor('.text-view .section .body .prose[contenteditable="true"]');

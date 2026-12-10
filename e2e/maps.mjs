@@ -360,7 +360,7 @@ try {
 
   // Writing in the text, and making an element of an empty line after it.
   const economy = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('economy'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('economy'));
      return s.querySelector('.body');`,
   );
   await app.click(economy['element-6066-11e4-a52e-4f735466cecf']);
@@ -398,7 +398,7 @@ try {
   await app.keys('The embassy');
   await sleep(300);
   const org = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => s.querySelector('.heading .title').textContent.trim() + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
+    `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => s.querySelector('.heading .title')?.textContent.trim() + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
   );
   check(
     'Enter and then Alt+Enter after a text begin a new element after this one',
@@ -463,7 +463,7 @@ try {
   );
   // Back to the end of the text of the element written in.
   const briseis = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('Briseis'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('Briseis'));
      return s.querySelector('.body');`,
   );
   await app.click(briseis['element-6066-11e4-a52e-4f735466cecf']);
@@ -475,7 +475,7 @@ try {
   // --- The tools over the text ---
   const written = () =>
     app.exec(
-      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('Briseis'));
+      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('Briseis'));
        return s.querySelector('.body .prose').innerHTML;`,
     );
   await app.keys(' So *Iliad* 1 has it.');

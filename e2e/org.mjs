@@ -123,7 +123,7 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(400);
   const body = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('prologue'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('prologue'));
      return s.querySelector('.body');`,
   );
   await app.click(body['element-6066-11e4-a52e-4f735466cecf']);
@@ -143,7 +143,7 @@ try {
   );
   await sleep(500);
   const shape = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('prologue'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('prologue'));
      return Array.from(s.querySelectorAll('.body .prose > p')).map((p) => (p.dataset.kind || 'text') + ':' + p.textContent.replace(/\\s+/g, ' ').trim());`,
   );
   // The bracket of a run names it before its first paragraph: only the end of each is the text.
@@ -181,7 +181,7 @@ try {
 
   // --- What is copied as text is Org ---
   const prologue = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('prologue'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('prologue'));
      return s.querySelector('.body .prose > p:last-child');`,
   );
   await app.click(prologue['element-6066-11e4-a52e-4f735466cecf']);

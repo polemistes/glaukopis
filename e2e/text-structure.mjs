@@ -17,16 +17,18 @@ const app = await App.launch({ width: 1360, height: 900 });
 try {
   await app.installErrorHook();
 
+  // The element in view has no name over its text: the last crumb of the path names it (record 0181).
+  const named = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .title')?.textContent ?? '').trim())`;
   /** The sections of the text, by name and depth. */
   const sections = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section')).map((s) =>
-         (s.querySelector('.heading .title')?.textContent ?? '').trim() + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
+         ${named}(s) + ':' + (s.className.match(/level-(\\d)/) || [])[1])`,
     );
   /** The section of an element, by its name. */
   const section = (name) =>
     app.exec(
-      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === arguments[0]) ?? null;`,
+      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === arguments[0]) ?? null;`,
       name,
     );
   /** Where the cursor is: in which element, which part, how far in. */
@@ -36,14 +38,14 @@ try {
        const s = a?.closest?.('[data-section]');
        const sel = getSelection();
        return {
-         section: s ? (s.querySelector('.heading .title')?.textContent ?? '').trim() : null,
+         section: s ? ${named}(s) : null,
          part: a?.closest?.('[data-part]')?.dataset.part ?? null,
          offset: sel?.anchorOffset ?? null,
        };`,
     );
   const bodyOf = (name) =>
     app.exec(
-      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === arguments[0]);
+      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === arguments[0]);
        return s?.querySelector('.body')?.textContent.trim() ?? null;`,
       name,
     );
@@ -219,7 +221,7 @@ try {
   const grip = await app.exec(`return arguments[0].querySelector('.gutter .grip')`, oneA);
   const box = await app.exec(
     `const all = Array.from(document.querySelectorAll('.text-view .section'));
-     const name = (s) => (s.querySelector('.heading .title')?.textContent ?? '').trim();
+     const name = (s) => ${named}(s);
      const b = all.find((s) => name(s) === 'Two B').getBoundingClientRect();
      const c = all.find((s) => name(s) === 'Three').getBoundingClientRect();
      const col = document.querySelector('.text-view .column').getBoundingClientRect();
@@ -390,7 +392,7 @@ try {
   await app.hover(await app.exec(`return arguments[0].querySelector('.heading')`, await section('Two A')));
   await sleep(300);
   const icons = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .title')?.textContent ?? '').trim() === 'Two A');
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${named}(s) === 'Two A');
      return ['.grip'].map((q) => getComputedStyle(s.querySelector(q)).opacity);`,
   );
   // No button to enter stands by a name in the text: the menu and Alt+Shift+Down do it.

@@ -221,13 +221,13 @@ try {
   await app.waitFor('.panel .list .row', 5000);
   const heading = () =>
     app.exec(
-      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading').textContent.includes('Forms')).querySelector('.heading')`,
+      `return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading')?.textContent.includes('Forms')).querySelector('.heading')`,
     );
   await app.drag(await row('Rings.png'), Object.values(await heading())[0]);
   await until('the third figure', async () => (await app.count('.text-view figure')) === 3, 8000);
   const under = () =>
     app.exec(
-      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading').textContent.includes('Forms'));
+      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading')?.textContent.includes('Forms'));
        return Array.from(s.querySelectorAll('figure img')).map((i) => i.dataset.picture.split('.')[1]).join('|');`,
     );
   check('an image dragged onto a section is a figure at the end of its text', (await under()) === 'svg|png', await under());

@@ -70,7 +70,7 @@ const heights = (words) =>
 /** The section of the text of an element, by its name. */
 const sectionOf = async (name) =>
   `.text-view .section[data-section="${await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes(arguments[0])).dataset.section`,
+    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes(arguments[0])).dataset.section`,
     name,
   )}"]`;
 

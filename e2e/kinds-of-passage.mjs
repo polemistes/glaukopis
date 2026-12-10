@@ -70,7 +70,7 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(400);
   const body = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('first letter'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('first letter'));
      return s.querySelector('.body');`,
   );
   await app.click(body['element-6066-11e4-a52e-4f735466cecf']);
@@ -130,7 +130,7 @@ try {
   /** The kinds of the paragraphs of the letter, in their order. */
   const kinds = () =>
     app.exec(
-      `return ${paragraphsJs}.filter((e) => e.p.closest('.section').querySelector('.heading').textContent.includes('first letter')).map((e) => (e.p.getAttribute('data-kind') ?? 'text') + ':' + e.words).join(' | ')`,
+      `return ${paragraphsJs}.filter((e) => e.p.closest('.section').querySelector('.heading')?.textContent.includes('first letter')).map((e) => (e.p.getAttribute('data-kind') ?? 'text') + ':' + e.words).join(' | ')`,
     );
 
   /** Whether the kind button over the text comes to read so. */

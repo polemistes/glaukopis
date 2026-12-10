@@ -84,7 +84,7 @@ try {
       const s = document.querySelector('.text-view .section.selected');
       const pm = s && s.querySelector('[data-part="body"] .ProseMirror');
       const view = pm && pm.pmViewDesc;
-      return { element: s ? s.querySelector('.heading').textContent.trim() : null };`);
+      return { element: s ? s.querySelector('.heading')?.textContent.trim() : null };`);
   const section = (name) =>
     app.exec(
       `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .prose.title')?.textContent ?? '').trim() === arguments[0]);
@@ -177,7 +177,7 @@ try {
   await sleep(700);
   check('what is folded away is opened to show what was found in it', (await names()).includes('One A') && (await said()) === '5 of 7', `${(await names()).join('|')} ${await said()}`);
   check('and the note is closed again', !(await app.exists('.note-panel')));
-  check('and it is given an editor, in which what was found is selected', await app.exec(`const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading').textContent.trim() === 'One A'); return !!s?.querySelector('[data-part="body"] .ProseMirror')`));
+  check('and it is given an editor, in which what was found is selected', await app.exec(`const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading')?.textContent.trim() === 'One A'); return !!s?.querySelector('[data-part="body"] .ProseMirror')`));
   await app.screenshot('search-3-unfolded');
   await app.keys(['Shift', 'Enter']);
   await sleep(500);
@@ -267,7 +267,7 @@ try {
   await option('Only in the selected text');
   await sleep(700);
   check('and nothing outside it', / of 5$/.test(await said()), await said());
-  const three = await app.exec(`return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading').textContent.trim() === 'Three').querySelector('.body').textContent.trim()`);
+  const three = await app.exec(`return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading')?.textContent.trim() === 'Three').querySelector('.body').textContent.trim()`);
   check('what replaces has the marks of what it replaces', three === 'The rage returns, and the rage of Pēleus’ son.', three);
   await app.screenshot('search-5-selection');
 
@@ -413,7 +413,7 @@ try {
     app.exec(`
     let marked = null; for (const r of CSS.highlights.get('search-current') ?? []) marked = r;
     const section = marked && marked.startContainer.parentElement.closest('[data-section]');
-    return { said: document.querySelector('.search-bar .said').textContent.trim(), text: marked && marked.toString(), element: section && section.querySelector('.heading').textContent.trim() };`);
+    return { said: document.querySelector('.search-bar .said').textContent.trim(), text: marked && marked.toString(), element: section && section.querySelector('.heading')?.textContent.trim() };`);
   const there = await markedNow();
   check('choosing what was found opens the document at it, with the search in the bar', there.text === 'wrath' && there.element === 'One A' && there.said === '5 of 5', `${chosen} → ${JSON.stringify(there)}`);
   check('and what was found stays in the list beside it', (await results()).length === 2);

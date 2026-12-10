@@ -57,7 +57,7 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(400);
   const body = `.text-view .section[data-section="${await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('To a friend')).dataset.section`,
+    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('To a friend')).dataset.section`,
   )}"] .body`;
   await app.click(body);
   await app.waitFor(`${body} .prose[contenteditable="true"]`);

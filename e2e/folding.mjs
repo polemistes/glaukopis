@@ -3,6 +3,8 @@
 // is folded under an element is opened at once. A folded element is marked
 // by a small … at the end of its name, with nothing under it, and the mark
 // opens it. What is folded away is no part of how far the text is scrolled.
+// The element in view has no name over its text, and is named by the last
+// crumb of the path; its menu is opened there (record 0181).
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -81,11 +83,11 @@ try {
       x,
       y,
     );
+  /** The name of a section: of the element in view, which has no name over its text, the last crumb of the path's (record 0181). */
+  const nameOf = `((s) => s.classList.contains('level-0') ? (${app.path}?.querySelector('[data-crumb-last] .name')?.textContent ?? '').trim() : (s.querySelector('.heading .prose.title')?.textContent ?? '').trim())`;
   /** The names of the elements that are shown, in the order of the text. */
   const shown = () =>
-    app.exec(
-      `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => (s.querySelector('.heading .prose.title')?.textContent ?? '').trim())`,
-    );
+    app.exec(`return Array.from(document.querySelectorAll('.text-view .section')).map(${nameOf})`);
   /** The elements that are folded, by their names, each marked so at the end of its name. */
   const folded = () =>
     app.exec(
@@ -93,7 +95,7 @@ try {
     );
   const section = (name) =>
     app.exec(
-      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => (s.querySelector('.heading .prose.title')?.textContent ?? '').trim() === arguments[0]);
+      `const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => ${nameOf}(s) === arguments[0]);
        if (!s) return null; s.dataset.named = arguments[0]; s.scrollIntoView({ block: 'center' }); return s.dataset.section;`,
       name,
     );
@@ -153,7 +155,7 @@ try {
   await fold('One A');
   check('what is under an element is folded away', JSON.stringify(await shown()) === JSON.stringify(ALL.filter((n) => n !== 'One A i')), JSON.stringify(await shown()));
   check('and its name is marked as folded', JSON.stringify(await folded()) === JSON.stringify(['One A …']), JSON.stringify(await folded()));
-  check('its own text is folded away as well, and its name is shown', await app.exec(`const s = document.querySelector('.text-view .section[data-named="One A"]'); return !s.querySelector('.body') && !s.textContent.includes('Under the first') && s.querySelector('.heading').textContent.trim() === 'One A'`));
+  check('its own text is folded away as well, and its name is shown', await app.exec(`const s = document.querySelector('.text-view .section[data-named="One A"]'); return !s.querySelector('.body') && !s.textContent.includes('Under the first') && s.querySelector('.heading')?.textContent.trim() === 'One A'`));
   check('the words of the document are counted as before', (await words()) === counted, `${await words()} / ${counted}`);
   await app.screenshot('folding-1-folded');
 
@@ -215,27 +217,19 @@ try {
   await sleep(300);
   check('with Shift, the mark opens all under it', JSON.stringify(await shown()) === JSON.stringify(ALL.filter((n) => n !== 'Two A')), JSON.stringify(await shown()));
 
-  // And from the menu of the element, for the whole of the text.
+  // And from the menu of the element in view, by a right-click on its name in the path, for the whole of the text.
   await fold('One A');
-  await section('The book');
-  await sleep(150);
-  await app.rightClick('.text-view .section[data-named="The book"] .heading');
-  await app.waitFor('.menu');
-  await sleep(150);
+  await app.thisElement();
   const offered = await app.exec(
     `return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((e) => e.textContent.replace(/\\s+/g, ' ').trim()).filter((t) => /old/.test(t))`,
   );
-  check('the menu of an element offers it', offered.some((t) => t.startsWith('Unfold all sub-elements')) && offered.some((t) => t.startsWith('Fold this element')), JSON.stringify(offered));
+  check('the menu of the element in view offers it, and not to fold itself', offered.some((t) => t.startsWith('Unfold all sub-elements')) && !offered.some((t) => t.startsWith('Fold this element')), JSON.stringify(offered));
   await app.clickText('.menu [role="menuitem"]', 'Unfold all sub-elements');
   await sleep(300);
   check('from the title, all of the text is opened', JSON.stringify(await shown()) === JSON.stringify(ALL) && (await folded()).length === 0, JSON.stringify(await shown()));
 
   // ---- all under an element is folded ----
-  await section('The book');
-  await sleep(150);
-  await app.rightClick('.text-view .section[data-named="The book"] .heading');
-  await app.waitFor('.menu');
-  await sleep(150);
+  await app.thisElement();
   await app.clickText('.menu [role="menuitem"]', 'Fold all sub-elements');
   await sleep(300);
   check('all under the title folded, the parts are shown by their names and nothing deeper', JSON.stringify(await shown()) === JSON.stringify(['The book', 'One', 'Two', 'Three']) && (await folded()).length === 3, JSON.stringify(await folded()));

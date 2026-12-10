@@ -189,11 +189,11 @@ try {
   await app.waitFor('.text-view .section', 5000);
   await sleep(400);
   const body = await app.exec(
-    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('measures'));
+    `const s = Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('measures'));
      return s.querySelector('.body');`,
   );
   const section = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading').textContent.includes('measures')).dataset.section`,
+    `return Array.from(document.querySelectorAll('.text-view .section')).find((e) => e.querySelector('.heading')?.textContent.includes('measures')).dataset.section`,
   );
   prose = `.text-view .section[data-section="${section}"] .body .prose`;
   await app.click(body);
