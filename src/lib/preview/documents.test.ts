@@ -104,5 +104,17 @@ describe('a type of its own for an element (record 0181)', () => {
     expect(fromTop.format.font.family).not.toBe('Journal Serif');
     expect(fromTop.style).toBe('chicago');
     expect(fromTop.document.looks ?? []).toEqual([]);
+
+    // With a change of its own in Look as well: from the top, its stretch has the top's
+    // font and style with its own change over them; from the chapter, its type's.
+    p.setDocument(chapter, { look: { font: { size: 14 } } });
+    const top = await documentRequest(p, 'wrath', PROJECT);
+    const stretch = top.document.looks?.find((l) => l.element === chapter)?.format;
+    expect(stretch?.font).toEqual({ ...top.format.font, size: 14 });
+    expect(stretch?.font.family).not.toBe('Journal Serif');
+    expect(stretch?.style).toBe('chicago');
+    const own = await documentRequest(p, 'wrath', chapter);
+    expect(own.format.font).toEqual({ family: 'Journal Serif', size: 14 });
+    expect(own.style).toBe('apa');
   });
 });

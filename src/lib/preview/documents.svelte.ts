@@ -236,6 +236,25 @@ class Documents {
     return this.#laid($state.snapshot(type) as DocumentFormat, project, at, settings.lineNumbers);
   }
 
+  /**
+   * The look of the stretch of an element within what is typeset from
+   * `start` (record 0181): what the type of `start` comes to, with the
+   * changes of the elements down to the element laid over it in order, its
+   * own last. The element's own document type, and any of those between,
+   * are not read: a type holds where the typesetting starts at its element,
+   * and not where it starts higher up.
+   */
+  async formatWithin(project: Project, start: string, at: string): Promise<DocumentFormat> {
+    const { settings } = project.documentOf(start);
+    const type = await this.typeFormat(project, this.choice(settings, project).template);
+    return this.#laid(
+      $state.snapshot(type) as DocumentFormat,
+      project,
+      at,
+      project.documentOf(at).settings.lineNumbers,
+    );
+  }
+
   /** The same, as read already: reactive in the changes; nothing until the type has been worked out. */
   formatForCached(project: Project, at: string): DocumentFormat | undefined {
     const { settings } = project.documentOf(at);
@@ -438,9 +457,9 @@ export function calledName(summary: { id: string; name: string; own?: boolean })
  */
 /**
  * The looks of the elements under `at` that have changes, a layout or line
- * numbers of their own (ADR 0059): what holds for each one's stretch of the
- * document. Each is the layout as that element uses it, with the changes of
- * the elements over it too.
+ * numbers of their own (ADR 0059): what holds for each one's stretch of what
+ * is typeset. Each is the look of `at`'s type with the changes of the
+ * elements down to it laid over it; its own type is not read (record 0181).
  */
 export async function looksWithin(project: Project, at: string): Promise<ElementLook[]> {
   const out: ElementLook[] = [];
@@ -449,7 +468,7 @@ export async function looksWithin(project: Project, at: string): Promise<Element
     const own = project.nodes.get(id)?.document;
     if (!own) continue;
     if (!pathsOf(own.look).length && own.lineNumbers === undefined) continue;
-    out.push({ element: id, format: await documents.formatFor(project, id) });
+    out.push({ element: id, format: await documents.formatWithin(project, at, id) });
   }
   return out;
 }

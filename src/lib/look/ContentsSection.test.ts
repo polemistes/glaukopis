@@ -180,10 +180,7 @@ describe('the parts of a document, in Look', () => {
     expect(p.node(book)!.document.composition).toEqual({
       requirements: { words: 10000, keywords: 6 },
     });
-    expect(view.froms()).toEqual([
-      'Changed here · Reset',
-      'Changed here · Reset',
-    ]);
+    expect(view.froms()).toEqual(['Changed here · Reset', 'Changed here · Reset']);
     // An empty field is no limit, otherwise than the template.
     type(view.field('words'), '');
     expect(p.node(book)!.document.composition?.requirements).toEqual({ words: null, keywords: 6 });
