@@ -457,7 +457,7 @@ impl Projects {
         let mut info = Self::read_info(&dir)?;
         info.created = stamp.clone();
         info.modified = stamp;
-        Self::write_info(&dir, &info)?;
+        self.write_info(&dir, &info)?;
         Ok(info)
     }
 
