@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // The surfaces are kept on a disk in memory, in the place of the core.
 vi.mock('$lib/api/surfaces', async () => {
   const { calls, theDisk } = await import('./fixtures');
-  return calls(theDisk);
+  const answered = calls(theDisk);
+  // The reading of the list can be held back by a test.
+  return { ...answered, surfaceList: vi.fn(answered.surfaceList) };
 });
 
 const { theDisk: disk } = await import('./fixtures');
@@ -71,6 +73,27 @@ describe('the surfaces there are', () => {
     await surfaces.reload();
     expect(names()).toEqual(['From the laptop', 'Letters, sorted']);
     expect(surfaces.trashed).toBe(before + 1);
+  });
+
+  it('reads anew what was read while a surface was being made here, and does not lose it', async () => {
+    disk.put('a', 'Letters');
+    await surfaces.load();
+    // A reading that is on its way when a surface is made answers without it.
+    const { surfaceList } = await import('$lib/api/surfaces');
+    const stale = await surfaceList();
+    const slow = vi.mocked(surfaceList);
+    let answer!: () => void;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    slow.mockImplementationOnce(async () => {
+      await held;
+      return stale;
+    });
+    const reading = surfaces.reload();
+    const made = await surfaces.create('Made meanwhile');
+    answer();
+    await reading;
+    expect(surfaces.of(made.id)?.name).toBe('Made meanwhile');
+    expect(names()).toEqual(['Letters', 'Made meanwhile']);
   });
 
   it('counts each time a new surface is asked for from elsewhere', () => {

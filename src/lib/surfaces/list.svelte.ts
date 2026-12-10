@@ -32,6 +32,8 @@ class SurfacesState {
   trashed = $state(0);
   /** Counts the times a new surface was asked for from elsewhere, as by the menu at the head of the list: its rows name it in place. */
   newAsked = $state(0);
+  /** Counts what this window changed of the list itself: a reading begun before a change does not know of it. */
+  #changed = 0;
 
   /** The surfaces, by name. */
   readonly list = $derived(byName(this.#list, languages.current));
@@ -41,9 +43,21 @@ class SurfacesState {
     return this.#list.find((s) => s.id === id);
   }
 
+  /**
+   * Reads the surfaces from the core. What was read while this window made,
+   * renamed, deleted or brought back one is read anew: it may have been
+   * read before that was on disk, and would take the surface just made out
+   * of the list, or put the one just deleted back in it.
+   */
   async load() {
     try {
-      this.#list = await surfaceList();
+      for (let tries = 0; tries < 4; tries++) {
+        const before = this.#changed;
+        const read = await surfaceList();
+        if (before !== this.#changed && tries < 3) continue;
+        this.#list = read;
+        break;
+      }
     } catch (error) {
       notifyError(t('surfaces-list-unreadable'), error);
     }
@@ -77,6 +91,7 @@ class SurfacesState {
   /** Moves a surface to the trash. It is to be open nowhere by then. */
   async remove(id: string) {
     await surfaceDelete(id);
+    this.#changed++;
     this.#list = this.#list.filter((s) => s.id !== id);
     this.trashed++;
   }
@@ -91,6 +106,7 @@ class SurfacesState {
 
   /** What is said of a surface now, as a save of it answers: it takes the place of what was said before. */
   put(info: SurfaceInfo) {
+    this.#changed++;
     this.#list = this.#list.some((s) => s.id === info.id)
       ? this.#list.map((s) => (s.id === info.id ? info : s))
       : [...this.#list, info];
