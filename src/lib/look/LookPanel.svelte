@@ -95,7 +95,8 @@
   import ContentsSection from './ContentsSection.svelte';
   import { partSpec } from '$lib/project/parts';
   import LookHead from './LookHead.svelte';
-  import { changesOf, holdAnew, resetDocument, saveToType } from './to-type';
+  import { changesOf, resetDocument, saveToType } from './to-type';
+  import { holdAnew } from '$lib/preview/held-types.svelte';
   import TypeSection from './TypeSection.svelte';
   import {
     colourWords,

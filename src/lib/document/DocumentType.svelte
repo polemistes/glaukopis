@@ -26,7 +26,7 @@
   import { has, t } from '$lib/i18n';
   import { styleName } from '$lib/look/choosing.svelte';
   import { styleChosen } from '$lib/preview/held-styles.svelte';
-  import { chooseType } from '$lib/preview/held-types.svelte';
+  import { chooseType, holdAnew } from '$lib/preview/held-types.svelte';
   import { lookUi } from '$lib/look/look.svelte';
   import {
     documents,
@@ -283,10 +283,15 @@
     void styleChosen(project);
   }
 
-  /** Takes the writer's changes of the plain document away. */
+  /**
+   * Takes the writer's changes of the plain document away; the document it
+   * is pressed in holds the plain document as it is then, and no other
+   * (record 0184).
+   */
   async function resetPlain() {
     try {
       await documents.resetPlain();
+      if (choice.template === PLAIN_TEMPLATE) await holdAnew(project, at, PLAIN_TEMPLATE);
     } catch (error) {
       notifyError(t('template-save-failed'), error);
     }

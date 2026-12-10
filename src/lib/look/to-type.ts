@@ -12,6 +12,7 @@ import { partsStanding } from '$lib/document/stands';
 import { asOwn } from '$lib/document/templates';
 import type { DocumentFormat } from '$lib/api/documents';
 import { documents, holderOf, PLAIN_TEMPLATE, typeAt } from '$lib/preview/documents.svelte';
+import { holdAnew } from '$lib/preview/held-types.svelte';
 import type { HeldType } from '$lib/project/model/changing/held-types';
 import type { Project } from '$lib/project/model/project.svelte';
 import type { DocumentSettings } from '$lib/project/model/types';
@@ -286,19 +287,4 @@ export async function changeOwnType(
   await documents.reload();
   await holdAnew(project, at, saved.id);
   return saved;
-}
-
-/**
- * Has the document of `at` hold a type as this computer has it now, said
- * by the element that says its type, or the top: one step of undo.
- */
-export async function holdAnew(project: Project, at: string, id: string) {
-  const held = await documents.typeToHold(id);
-  const { holder, said } = holderOf(project, at);
-  project.checkpoint();
-  project.transact(() => {
-    if (said !== id) project.setDocument(holder, { template: id });
-    project.holdType(holder, held, true);
-  });
-  project.checkpoint();
 }

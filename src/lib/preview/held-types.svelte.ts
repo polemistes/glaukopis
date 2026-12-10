@@ -143,3 +143,19 @@ export async function chooseType(
   const held = await documents.typeToHold(chosen, project).catch(() => null);
   holdChosen(project, { at, template: said }, holder, held);
 }
+
+/**
+ * Has the document of `at` hold a type as this computer has it now, said
+ * by the element that says its type, or the top: one step of undo. For a
+ * type changed through the document, which then shows it as it is.
+ */
+export async function holdAnew(project: Project, at: string, id: string) {
+  const held = await documents.typeToHold(id);
+  const { holder, said } = holderOf(project, at);
+  project.checkpoint();
+  project.transact(() => {
+    if (said !== id) project.setDocument(holder, { template: id });
+    project.holdType(holder, held, true);
+  });
+  project.checkpoint();
+}
