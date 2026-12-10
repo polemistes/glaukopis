@@ -433,7 +433,7 @@ try {
   await app.click('.top button[data-side-by-side]');
   await app.waitFor('.menu [role="menuitem"]', 3000);
   const offered = await app.exec(`return Array.from(document.querySelectorAll('.menu [role="menuitem"]')).map((m) => m.textContent.trim())`);
-  check("Split view offers the document's tabs, and no files", offered.some((o) => /The project's tabs/.test(o)) && !offered.some((o) => /files/i.test(o)), offered.join(' | '));
+  check("Split view offers the document's tabs, and no files", offered.some((o) => /The document's tabs/.test(o)) && !offered.some((o) => /files/i.test(o)), offered.join(' | '));
   await app.press('Escape');
   await sleep(200);
   await app.click('[data-file-side] [data-tab-add]');

@@ -120,7 +120,7 @@ try {
   );
   check(
     'whose window says it was copied from an element of the other document, by their names, and when',
-    said?.Project === 'Wrath' && said?.Element === 'The quarrel' && !!said?.Copied,
+    said?.Document === 'Wrath' && said?.Element === 'The quarrel' && !!said?.Copied,
     JSON.stringify(said),
   );
   check(
