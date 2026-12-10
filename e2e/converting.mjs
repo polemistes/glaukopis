@@ -80,7 +80,8 @@ try {
   check('the window asks before it shows anything else, saying how many things there are', asked.includes('7 snippets and stacks') && !(await app.exists('[data-projects-pane]')), asked.slice(0, 160));
   check('and what is not kept', /tags/.test(asked) && /starting texts/.test(asked), asked.slice(-200));
   await app.screenshot('converting-1-asked');
-  await app.click(`${ASKING} [data-converting-quit]`);
+  // The program goes as the button is pressed: the press may get no answer.
+  await app.click(`${ASKING} [data-converting-quit]`).catch(() => {});
   const gone = await until(async () => !app.appPids().some((pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }), Boolean, 15000);
   check('Quit leaves the program', gone === true);
   check('with nothing made', documentsOnDisk() === 0, String(documentsOnDisk()));
