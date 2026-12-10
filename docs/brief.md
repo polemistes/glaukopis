@@ -3463,3 +3463,10 @@ stays as a list of the Inbox.
 > The snippet tab goes.
 
 - **The tab *Snippets* of the document pane goes.**
+
+Told that the plan kept, of what the tab did, a document dragged into a
+text becoming text there, and *Put in as a quotation*:
+
+> No put in as quotation.
+
+- ***Put in as a quotation* goes.**
