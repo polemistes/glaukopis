@@ -11,7 +11,7 @@ It is made for a way of working that begins with ideas, and that lets the
 text grow out of them. Scholarly writing, with its references and citations,
 is one of the kinds of writing it is made for, and was the first.
 
-- **A map that is the document.** A project is one tree of ideas, each an
+- **A map that is the document.** A document is one tree of ideas, each an
   element with text, citations, notes, figures, tables and mathematics. Any
   element, with all under it, is read as a diagram, as text, and as the
   manuscript.
@@ -21,9 +21,9 @@ is one of the kinds of writing it is made for, and was the first.
 - **Text in scans and pictures** is read by Tesseract: a scanned PDF or a
   picture becomes elements, a page to each, and a PDF of the library is
   made searchable, looking as it did.
-- **One store of pictures** for all projects, with what you have said of
+- **One store of pictures** for all documents, with what you have said of
   each: its caption, what it shows, your notes.
-- **One library** for all projects, kept as a BibLaTeX file that other tools
+- **One library** for all documents, kept as a BibLaTeX file that other tools
   can read. References are looked up by DOI, ISBN or title, made from PDF
   files, and imported from `.bib` files and from Zotero.
 - **The manuscript as the publisher wants it.** Reference styles and
@@ -46,7 +46,7 @@ in [docs/server.md](docs/server.md).
 | `CLAUDE.md` | The map of the code and of how it is worked on, for whoever works on it. |
 | `resources/brand/` | The owl, as the author of the application has drawn it, with its licence, which is not that of the program. `scripts/icons.sh` makes the icons of it; nothing in the application that is drawn is made by a machine. |
 | `docs/research/` | What was found out about publishers' requirements and about the services that are asked for references. |
-| `crates/core/` | Everything that is data and not interface: the library, BibLaTeX, duplicates, import, lookup, projects on disk, export. Does not depend on Tauri. |
+| `crates/core/` | Everything that is data and not interface: the library, BibLaTeX, duplicates, import, lookup, documents on disk, export. Does not depend on Tauri. |
 | `crates/server/` | The collaboration server. |
 | `src-tauri/` | The desktop application: a window, and commands that call the core. |
 | `src/` | The interface, in Svelte. |
@@ -58,7 +58,7 @@ in [docs/server.md](docs/server.md).
 
 Rust and [Tauri 2](https://tauri.app) for the application, which uses the web
 view of the system and brings no browser of its own; Svelte 5 and TypeScript
-for the interface; ProseMirror for the text; Yjs for the project, which is
+for the interface; ProseMirror for the text; Yjs for the document, which is
 what lets several write in it at once. Pandoc makes the citations and every
 kind of document but the PDF, and Tesseract reads the text of scans; they are
 used as they are installed. Typst, which sets the pages of the preview and of
@@ -89,7 +89,7 @@ While it is being developed, the application keeps its data in
 
 ```
 cargo test --workspace     # the core and the server
-pnpm test                  # the model of the project, and other parts of the interface
+pnpm test                  # the model of a document, and other parts of the interface
 pnpm check                 # types
 pnpm e2e:build && pnpm e2e # the application itself
 ```

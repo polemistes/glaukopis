@@ -10,19 +10,33 @@ language would use, not a transliteration of the English.
 
 ## The work
 
-- **project** — one piece of work: a book, an article, a thesis. It is one
-  tree of elements, whose top element bears the project's name, and is what
-  is shared with others. *Projects* is the house in the row at the top of
-  the window.
+- **document** — one piece of work: a book, an article, a thesis, a
+  letter. It is one tree of elements, whose top element bears the
+  document's name, and is what is shared with others. *Documents* is the
+  house in the row at the top of the window. Until 2026-12-10 it was called
+  a *project* (the owner's word); the code, the names of the messages and
+  the files on disk still say *project*. Never used of a file: what is
+  brought in, and what is exported, is a *file*. In Bokmål *dokument*.
 - **map** — a mind map: the elements under one element, drawn around it.
-  Any element of a project can be opened as a map, and one goes back up to
-  the one above it. A map is also a document in the making; the text of a
-  map, read in order, is the text of the document. Each has a language.
-  The home page can also show all the projects as a map around the owl,
-  their folders as labels: *the owl map*, *the map of the projects*.
-- **element** — one node of a project's tree: a name, a text, a kind,
+  Any element of a document can be opened as a map, and one goes back up to
+  the one above it. The text of a map, read in order, is what is typeset
+  from its element. Each has a language.
+  The home page can also show all the documents as a map around the owl,
+  their folders as labels: *the owl map*, *the map of the documents*.
+- **element** — one node of a document's tree: a name, a text, a kind,
   children. In the text view an element is a heading with its text under
-  it; in the diagram it is a box. Any element can be printed as a document.
+  it; in the diagram it is a box. The typesetting can start at any element.
+- **typeset from here** — the element the typesetting starts at: the top
+  of the document unless another is chosen, in the menu of an element
+  (*Typeset from here*, checked where it starts); the same words are its
+  sign in the path, the list and the head of the typesetting pane. What is
+  typeset from there is what the typesetting pane shows, Look sets and the
+  export makes: it is *what is typeset*, never *the document*, which is the
+  whole. In Bokmål *Brekk om herfra*, and *det som brekkes om*.
+- **printed**, **not printed** — an element that stays in the document
+  and is left out of what is typeset is *not printed* (never *left out of
+  the document*); so is a name that is no heading, a draft note and a
+  highlight. In Bokmål *skrives ut*, *skrives ikke ut*.
 - **the centre** — the element in view, which the map is drawn around; its
   name is the name of the map.
 - **the diagram** — the view where the map is drawn as boxes and lines.
@@ -37,11 +51,15 @@ language would use, not a transliteration of the English.
   same word is used for all three, and for nothing else (the owner's word,
   2026-12-01): a file and a snippet have a *type*. A kind is a meaning, never
   a look.
-- **type** — what a file is (an image, a PDF, a document, another file), what
+- **type** — what a file is (an image, a PDF, a text file, another file), what
   a snippet is (a text or an image), and what a reference is (a book, an
   article…): never *kind*, which is an element's, a paragraph's and a run of
   words'. *File type* in the details of a file. Not to be confused with a
   *document type*, which is said in full. In Bokmål *type*, and *filtype*.
+- **text file** — a file of the library, or one brought in, that holds a
+  text to be read by Pandoc: Word, OpenDocument, Markdown, LaTeX and the
+  like, as against a PDF, an image or another file. Never *document*. In
+  Bokmål *tekstfil*.
 - **look** — how a kind is set in a document: size, spacing, italics and
   so on. Looks belong to the document, set in Look, not to the text.
 - **layout** — not said to the writer (2026-11-22). Underneath, how the
@@ -60,34 +78,35 @@ language would use, not a transliteration of the English.
   and the files call it a *template*.
 - **style** — the reference style only: how citations and the bibliography
   are written (author–date, notes, numbers). Never used for looks.
-- **document settings** — the window of an element's document: its
-  document type, its details (title, authors, date, keywords, identifiers), its
-  parts, its look and style, its language, and the checklist.
+- **Document properties** — the window of what is typeset from an
+  element: its document type, its details (title, authors, date, keywords,
+  identifiers), its parts, its look and style, its language, and the
+  checklist.
 - **part** — a kind of element that has a place in the document: the
   abstract, a dedication, an appendix, the cover. Front matter, back
   matter and the cover are its places.
-- **document** — the manuscript that is made of a map or a project: the
-  file that goes to the publisher, as Word, PDF, LaTeX and so on. Also a
-  file *brought in*: a Word document, a PDF.
-- **the manuscript** — the document as it is printed or exported; what the
-  preview shows.
-- **the preview** — the pages of the document, set as they will print,
+- **the manuscript** — what is typeset, as it is printed or exported; what
+  the preview shows.
+- **the preview** — the pages of what is typeset, set as they will print,
   shown beside the text.
-- **export** — making the document as a file for others. A project is
-  *exported* too, as a file, as Org or as a mind map: what is written leaves
-  the program, and is no longer the project (never *save as*, which says
-  that it is; the owner's word, 2026-11-21).
-- **import** — a project file, an Org file or a mind map is *imported*, and
-  a new project is made of it (never *open*, which says that the file is
-  worked in); references are *imported* from Zotero (where the common word
-  is kept).
-- **bring in** — the English avoids "import" for a document: a document is
-  *brought in* and becomes a map.
+- **export** — making what is typeset as a file for others, as Word, PDF,
+  LaTeX and so on: *the file* that is made, never *the document*. A
+  document is *exported* too, as a document file, as Org or as a mind map:
+  what is written leaves the program, and is no longer the document (never
+  *save as*, which says that it is; the owner's word, 2026-11-21).
+- **import** — a document file, an Org file or a mind map is *imported*,
+  and a new document is made of it (never *open*, which says that the file
+  is worked in); references are *imported* from Zotero (where the common
+  word is kept).
+- **bring in** — the English avoids "import" for a text file or a PDF: a
+  *file* is *brought in*, and becomes a document or elements of one; the
+  file is never called a document.
 
 ## References and citations
 
 - **the library** — all the references the writer has, shared by every
-  project; the book in the row at the top of the window. Not a project's own.
+  document; the book in the row at the top of the window. Not a document's
+  own.
 - **reference** — one entry of the library: a book, an article, a chapter;
   a *work*.
 - **collection** — a named group of references within the library, like a
@@ -110,7 +129,7 @@ language would use, not a transliteration of the English.
 ## Snippets
 
 - **Snippets** — the place in the library, between *References* and
-  *Files*, for whatever is collected outside all projects. It is named by
+  *Files*, for whatever is collected outside all documents. It is named by
   what it holds, as *References* and *Files* are, with a capital. Until
   2026-11-24 it was *the notebook*, and no word for the whole is shown now.
   In Bokmål *Snutter*, with a capital as *Referanser* and *Filer* have.
@@ -148,7 +167,7 @@ language would use, not a transliteration of the English.
   file of it, at the top of the files unless it is moved to a folder: no
   folder is made by Glaukopis (2026-12-01). It is shown among the files of
   the library under *Images*, a row of its type over the folders, and, in
-  a project, under *Images* in the document pane. The names of the messages
+  a document, under *Images* in the document pane. The names of the messages
   say `picture` for it.
 - **figure** — an image as it stands in a text, with a caption, a width
   and a number of its own. An image and a figure are two things.
@@ -166,12 +185,12 @@ language would use, not a transliteration of the English.
 - **when** — the time or span of time an element has.
 - **comment** — a remark on a passage or an element, for those one works
   with; answered in a thread, and resolved.
-- **history** — the past states of a project, which can be looked at and
+- **history** — the past states of a document, which can be looked at and
   gone back to.
 - **changes** / **review** — what others changed since one last looked,
   shown to be accepted or rejected one by one.
-- **sharing**, **working together** — several writers on one project,
-  through a server; one *joins* a shared project.
+- **sharing**, **working together** — several writers on one document,
+  through a server; one *joins* a shared document.
 
 ## Reading and checking
 
@@ -186,7 +205,7 @@ language would use, not a transliteration of the English.
 ## The interface
 
 - **the row at the top** — the row over the window with its places: the
-  list of projects and Projects at its start; Library, Search, Keys and
+  list of documents and Documents at its start; Library, Search, Keys and
   Settings at its end.
 - **the panel at the side** — the pane beside the text with references,
   pictures, comments, changes, history.

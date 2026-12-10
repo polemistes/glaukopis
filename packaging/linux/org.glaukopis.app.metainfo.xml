@@ -19,7 +19,7 @@
       <li>References are kept in one BibLaTeX file, which other tools can read, with their files.</li>
       <li>The manuscript is previewed as it is written, and exported to PDF, LaTeX, ODT and DOCX in the reference
         style and the format that a publisher asks for.</li>
-      <li>A project can be shared through a server of one's own, and written in by several at the same time.</li>
+      <li>A document can be shared through a server of one's own, and written in by several at the same time.</li>
     </ul>
   </description>
   <launchable type="desktop-id">org.glaukopis.app.desktop</launchable>
