@@ -80,7 +80,7 @@ try {
   await sleep(300);
   check(
     'the reference style is the plain document’s, and says nothing of where it is from',
-    (await app.lookChosen('Reference style')) === 'chicago-notes-bibliography' && (await fromOf('Reference style')) === null,
+    (await app.lookChosen('Reference style')) === 'harvard-cite-them-right' && (await fromOf('Reference style')) === null,
     String(await app.lookChosen('Reference style')),
   );
   await app.lookChoose('Reference style', 'apa');
@@ -96,7 +96,7 @@ try {
   top = await app.lookTop();
   check(
     'Reset takes it away',
-    top.changes === 0 && (await app.lookChosen('Reference style')) === 'chicago-notes-bibliography',
+    top.changes === 0 && (await app.lookChosen('Reference style')) === 'harvard-cite-them-right',
     JSON.stringify(top),
   );
   await app.screenshot('document-types-1-style');

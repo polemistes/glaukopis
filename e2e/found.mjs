@@ -721,8 +721,9 @@ try {
   const styles = await app.exec(
     `return Array.from(${app.lookRow('Reference style')}?.querySelectorAll('select option') ?? []).map((o) => o.value)`,
   );
-  const was = await app.lookChosen('Reference style');
-  let typ = source();
+  // The document is given a style of notes: the plain document's cites by author and date (record 0183).
+  const was = 'chicago-notes-bibliography';
+  let typ = await style(was);
   const around = (t, words) => {
     const at = t.indexOf(words);
     return at < 0 ? '' : t.slice(Math.max(0, at - 200), at + 260).replace(/\s+/g, ' ');
@@ -1135,6 +1136,8 @@ try {
     async () => /What looks like citations/.test(source()),
     20000,
   ).catch(() => {});
+  // A style of notes, as the check asks: the plain document's cites by author and date (record 0183).
+  await style('chicago-notes-bibliography');
   await sleep(1200);
   typ = source().replace(/\s+/g, ' ');
   const shown = typ.slice(typ.indexOf('The wrath is that'), typ.indexOf('The wrath is that') + 900);

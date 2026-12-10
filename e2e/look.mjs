@@ -159,7 +159,7 @@ try {
   await app.lookEverything(true);
   check(
     'the reference style is a row of Look under the notes, the plain document’s, and Look as in… stands under Document type, choosing nothing',
-    (await app.lookChosen('Reference style')) === 'chicago-notes-bibliography' &&
+    (await app.lookChosen('Reference style')) === 'harvard-cite-them-right' &&
       (await app.lookChosen('Look as in…')) === '' &&
       (await app.exists('.side .look .part[data-part="notes"] [data-style-row]')) &&
       (await app.exists('.side .look .part[data-part="document-type"] select[data-look-as]')),

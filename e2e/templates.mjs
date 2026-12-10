@@ -116,7 +116,7 @@ try {
   const ofNovel = await saidOf('Novel');
   check(
     'a novel is not explained: its parts and its pages are listed',
-    ofNovel?.length === 2 && /^Cover · Half title · Title page · /.test(ofNovel[0]) && /^A5 · Libertinus Serif 10\.5 pt · Line spacing 1\.3$/.test(ofNovel[1]),
+    ofNovel?.length === 2 && /^Cover · Half title · Title page · /.test(ofNovel[0]) && /^A5 · Libertinus Serif 10\.5 pt · Line spacing 1\.3 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofNovel[1]),
     JSON.stringify(ofNovel),
   );
   check(
@@ -188,7 +188,7 @@ try {
   check(
     'a journal lists what it requires too',
     ofQuarterly?.length === 3 &&
-      /^A4 · Times New Roman 12 pt · Line spacing 2$/.test(ofQuarterly[1]) &&
+      /^A4 · Times New Roman 12 pt · Line spacing 2 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofQuarterly[1]) &&
       ofQuarterly[2] === 'Words of text 12,000 · Words of abstract 250 · Keywords 8 · Anonymous',
     JSON.stringify(ofQuarterly),
   );
