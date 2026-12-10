@@ -33,7 +33,7 @@ editor-line-numbers-every = Vis et nummer hver
 editor-line-numbers-number = Et helt tall trengs.
 editor-line-number = Nummeret eller merket dens
 editor-line-number-placeholder = Telles som de andre
-editor-line-number-held = Talt, men vises ikke i dokumentet. Trykk for å gi den et eget nummer.
+editor-line-number-held = Talt, men skrives ikke ut. Trykk for å gi den et eget nummer.
 # Hvordan linjene i en strekning nummereres: se ADR 0041.
 editor-numbering = Nummerering
 editor-numbering-none = Ikke nummerert
@@ -76,7 +76,7 @@ editor-code-hint = En linje kode, eller noe annet som beholdes bokstav for bokst
 editor-break = Skille
 editor-break-hint = Et opphold mellom deler, med tegnet Utseende gir det
 editor-draft = Kladd
-editor-draft-hint = For dine øyne: det kommer ikke med i noe dokument
+editor-draft-hint = For dine øyne: det skrives ikke ut
 editor-foreign = Annet språk
 editor-foreign-hint = Ord på et annet språk, som stavingen følger
 editor-title-of-work = Tittel på et verk
@@ -86,7 +86,7 @@ editor-term-hint = En term der den brukes første gang
 editor-mention = Omtalt ord
 editor-mention-hint = Et ord omtalt som ord, i anførselstegn
 editor-highlight = Utheving
-editor-highlight-hint = For øyet på skjermen: det kommer ikke med i noe dokument
+editor-highlight-hint = For øyet på skjermen: det skrives ikke ut
 editor-underline = Understreket
 editor-code-words = Kode i linjen
 editor-scene = Sceneoverskrift
@@ -180,7 +180,7 @@ editor-picker = Velg en referanse
 editor-picker-placeholder = Henvis til: forfatter, tittel, år
 editor-picker-search = Søk i referansene
 editor-picker-results = Referanser
-editor-picker-in-project = I dette prosjektet
+editor-picker-in-project = I dette dokumentet
 editor-picker-recent = Nylig lagt til
 editor-picker-empty = Biblioteket ditt er tomt.
 editor-picker-no-match = Ingenting i biblioteket ditt inneholder disse ordene.
@@ -209,8 +209,8 @@ editor-citation-locator-kind = Slags sted i verket
 editor-citation-suppress-author = Forfatteren er nevnt i setningen min: vis bare årstallet
 editor-citation-remove-work = Fjern dette verket
 editor-citation-no-place = En kildehenvisning kan ikke stå der
-editor-reference-not-kept = Referansen kunne ikke tas vare på i prosjektet
-# Står i teksten i stedet for en kildehenvisning til et verk som verken er i biblioteket eller i prosjektet.
+editor-reference-not-kept = Referansen kunne ikke tas vare på i dokumentet
+# Står i teksten i stedet for en kildehenvisning til et verk som verken er i biblioteket eller i dokumentet.
 editor-citation-missing = [referansen ble ikke funnet]
 # Står i teksten i stedet for en kildehenvisning til ingen verk.
 editor-citation-empty = (kildehenvisning)

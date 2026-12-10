@@ -1,21 +1,21 @@
-# Dokumenter som hentes inn, hvert for å bli et tre av elementer under
+# Filer som hentes inn, hver for å bli et tre av elementer under
 # elementet du står i (ADR 0012, 0037), på bokmål. Se locales/README.md.
 
-documents-choose = Et dokument å hente inn
-documents-filter = Dokumenter
+documents-choose = En fil å hente inn
+documents-filter = Tekstfiler
 documents-filter-all = Alle filer
-documents-title-element = Et dokument inn i elementet du står i
-documents-title-project = Et prosjekt av et dokument
+documents-title-element = En fil inn i elementet du står i
+documents-title-project = Et dokument av en fil
 documents-reading = Leser { $file } …
-documents-reading-hint = Et langt dokument tar litt tid.
-documents-no-pandoc = Dokumenter av dette slaget leses av Pandoc, som ikke er installert eller ikke ble funnet. Hvor det er, kan angis i innstillingene.
+documents-reading-hint = En lang fil tar litt tid.
+documents-no-pandoc = Filer av dette slaget leses av Pandoc, som ikke er installert eller ikke ble funnet. Hvor det er, kan angis i innstillingene.
 documents-unread = Filen kunne ikke leses.
 documents-title = Tittel
-documents-title-hint-element = Navnet på elementet øverst i dokumentet, under elementet du står i.
-documents-title-hint-project = Navnet på prosjektet, og på elementet øverst i dokumentet i det.
+documents-title-hint-element = Navnet på elementet filen blir, under elementet du står i.
+documents-title-hint-project = Navnet på dokumentet, og på elementet øverst i det.
 documents-untitled = Uten navn
 
-## Det dokumentet har, under antallet av hvert.
+## Det filen har, under antallet av hvert.
 
 documents-parts = { $count ->
     [one] Del
@@ -42,7 +42,7 @@ documents-equations = { $count ->
    *[other] Ligninger
 }
 
-## Hvor ofte dokumentet viser til verk i biblioteket, og til verk biblioteket ikke har.
+## Hvor ofte filen viser til verk i biblioteket, og til verk biblioteket ikke har.
 
 documents-cited-in-library = Det vises til verk i biblioteket ditt { $cited ->
         [1] én gang
@@ -77,16 +77,16 @@ documents-found-made = { $count ->
 documents-found-some-made = { $count } kildehenvisninger ble funnet, { $made } av dem laget av et referanseverktøy.
 documents-at-once = Lag kildehenvisninger med én gang av dem Zotero har laget, der biblioteket ditt har verket
 documents-at-once-notes = En note som ikke er annet enn en kildehenvisning, blir en kildehenvisning i linjen, som henvisningsstilen setter i en note eller i linjen; en note som sier mer, beholder kildehenvisningen sin. Det du har valgt for noter i panelet med løse kildehenvisninger, for alle som følger, gjelder også her.
-documents-go-through-element = Gå gjennom kildehenvisningene når dokumentet er hentet inn
-documents-go-through-project = Gå gjennom kildehenvisningene når prosjektet er laget
+documents-go-through-element = Gå gjennom kildehenvisningene når filen er hentet inn
+documents-go-through-project = Gå gjennom kildehenvisningene når dokumentet er laget
 
 ## Å lage elementene.
 
 documents-to-know = Verdt å vite
-documents-making = Henter inn dokumentet …
+documents-making = Henter inn filen …
 documents-make-element = Hent det inn
-documents-make-project = Lag prosjektet
-documents-failed = Dokumentet kunne ikke hentes inn.
+documents-make-project = Lag dokumentet
+documents-failed = Filen kunne ikke hentes inn.
 
 ## Det et element arver som dokument
 

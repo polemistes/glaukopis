@@ -1,4 +1,4 @@
-# Tekst som Tesseract leser fra PDF-er og bilder: i dialogen for dokumenter
+# Tekst som Tesseract leser fra PDF-er og bilder: i dialogen for filer
 # som tas inn, i filene til en referanse, i bildelageret og i
 # innstillingene. Se locales/README.md.
 
@@ -59,7 +59,7 @@ ocr-language-vertical = { $language }, skrevet nedover
 
 ocr-searchable-button = Gjør søkbar…
 ocr-searchable-title = Gjør PDF-en søkbar
-ocr-searchable-damaged = PDF-en kunne ikke tas fra hverandre for å endres: den kan være skadet. Teksten kan likevel tas inn i et prosjekt som et kart.
+ocr-searchable-damaged = PDF-en kunne ikke tas fra hverandre for å endres: den kan være skadet. Teksten kan likevel tas inn i et dokument som et kart.
 ocr-searchable-make = Gjør søkbar
 ocr-searchable-done = { $count ->
     [one] PDF-en er søkbar: én side ble lest
@@ -74,12 +74,12 @@ ocr-searchable-poorly = { $count ->
    *[other] { $count } sider ble lest dårlig: { $pages }.
 } Prøv en side med et annet språk, eller med frakturmodellen for gotisk skrift.
 
-## En PDF i biblioteket lest inn i et prosjekt, som et tre av elementer
+## En PDF i biblioteket lest inn i et dokument, som et tre av elementer
 
 ocr-map-button = Importer teksten i den som et kart…
 ocr-map-title = Importer teksten som et kart
-ocr-map-into = Inn i prosjektet
-ocr-map-new-project = Et nytt prosjekt, oppkalt etter den
+ocr-map-into = Inn i dokumentet
+ocr-map-new-project = Et nytt dokument, oppkalt etter den
 ocr-map-make = Importer
 ocr-map-making = Importerer…
 ocr-map-failed = Elementene kunne ikke lages.
@@ -173,7 +173,7 @@ ocr-styles-often = { $count ->
 ocr-styles-kind = Hva det er
 ocr-styles-own = Et eget slag …
 ocr-styles-own-name = Navn på slaget
-ocr-styles-own-hint = Lages når dokumentet tas inn, uten eget utseende før du gir det et.
+ocr-styles-own-hint = Lages når filen tas inn, uten eget utseende før du gir det et.
 # Første gjetning på navnet til et eget slag: utseendet til stilen i ord, satt sammen som «{ $look } tekst», «Mindre kursiv tekst», «Innrykket tekst», eller for linjer som holdes som linjer, «{ $look } linjer», «Linjer». $kept er yes for linjer som holdes, så ordene for utseendet kan bøyes etter det.
 ocr-style-guess = { $kept ->
     [yes] { $look } linjer

@@ -248,7 +248,7 @@ library-exported = { $count ->
 }
 library-export-failed = Eksporten mislyktes
 library-empty = Biblioteket ditt er tomt
-    .text = Referanser du legger til her, kan brukes i alle prosjektene dine. Begynn med én, eller hent inn dem du allerede har.
+    .text = Referanser du legger til her, kan brukes i alle dokumentene dine. Begynn med én, eller hent inn dem du allerede har.
 library-collection-empty = Ingenting i denne samlingen ennå
     .text = Dra referanser hit fra biblioteket, eller legg til en ny.
 library-nothing-found = Ingenting funnet
@@ -273,13 +273,13 @@ library-delete-many-title = { $count ->
 }
 library-delete-one-message = Referansen fjernes fra biblioteket ditt og fra alle samlinger.{ $projects ->
         [0] {""}
-        [one] {" "}Den er sitert i et prosjekt, som har en kopi av den.
-       *[other] {" "}Den er sitert i { $projects } prosjekter, som har en kopi av den.
+        [one] {" "}Den er sitert i et dokument, som har en kopi av den.
+       *[other] {" "}Den er sitert i { $projects } dokumenter, som har en kopi av den.
     }
 library-delete-many-message = Referansene fjernes fra biblioteket ditt og fra alle samlinger.{ $projects ->
         [0] {""}
-        [one] {" "}Et prosjekt som siterer noen av dem, har en kopi av disse.
-       *[other] {" "}{ $projects } prosjekter som siterer noen av dem, har en kopi av disse.
+        [one] {" "}Et dokument som siterer noen av dem, har en kopi av disse.
+       *[other] {" "}{ $projects } dokumenter som siterer noen av dem, har en kopi av disse.
     }
 library-delete-files = { $files ->
         [one] Én fil hører til det som slettes. Den blir værende blant filene i biblioteket, med mindre du sletter den også.
@@ -293,8 +293,8 @@ library-not-done = Det lot seg ikke gjøre
 
 library-collections = Samlinger
 library-cited-in = Sitert i
-library-not-cited = Ikke sitert i noe prosjekt.
-library-cited-reading = Leser prosjektene …
+library-not-cited = Ikke sitert i noe dokument.
+library-cited-reading = Leser dokumentene …
 library-collections-hint = En samling holder referanser til et emne eller et arbeid. En referanse kan være med i så mange samlinger du vil.
 library-collection-new = Ny samling
 library-collection-new-inside = Ny samling inni
@@ -323,15 +323,15 @@ library-collection-count = { $count ->
    *[other] { $count } samlinger
 }
 
-## Et kart over biblioteket, eller over en samling: et tre av elementer øverst i et prosjekt, nytt eller valgt.
+## Et kart over biblioteket, eller over en samling: et tre av elementer øverst i et dokument, nytt eller valgt.
 
 library-map-title-library = Et kart over biblioteket
 library-map-title-collection = Et kart over en samling
 library-map-library-name = Biblioteket
 library-map-name = Navn
-library-map-name-hint = Navnet på elementet øverst i kartet, og på et nytt prosjekt som lages for det.
-library-map-into = Inn i prosjektet
-library-map-new-project = Et nytt prosjekt, oppkalt etter det
+library-map-name-hint = Navnet på elementet øverst i kartet, og på et nytt dokument som lages for det.
+library-map-into = Inn i dokumentet
+library-map-new-project = Et nytt dokument, oppkalt etter det
 library-map-what-library = Samlingene blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en henvisning til den som tekst. Referanser som ikke er i noen samling, står øverst.
 library-map-what-collection = Samlingene i den blir elementer, ordnet slik de er, og hver referanse et element under samlingen sin, med en henvisning til den som tekst.
 library-map-nothing = Det er ingen referanser å sette på kartet.
@@ -490,12 +490,12 @@ library-notes-read = Les notatene dine
 library-notes-write = Skriv et notat
 library-notes-write-on-work = Skriv et notat om dette verket
 library-notes-not-in-library = En referanse som ikke er i biblioteket ditt
-library-notes-this-project = I dette prosjektet
-library-notes-all-projects = I alle prosjekter
-library-notes-keep-for-all = Bruk det i alle prosjekter
-library-notes-write-for-all = Skriv for alle prosjekter
-library-notes-carried = Referansen fulgte med prosjektet og er ikke i biblioteket ditt. Det som skrives her, følger med til alle som har prosjektet.
-library-notes-kept = Lagres med referansen i biblioteket ditt. Det følger med et prosjekt som viser til verket.
+library-notes-this-project = I dette dokumentet
+library-notes-all-projects = I alle dokumenter
+library-notes-keep-for-all = Bruk det i alle dokumenter
+library-notes-write-for-all = Skriv for alle dokumenter
+library-notes-carried = Referansen fulgte med dokumentet og er ikke i biblioteket ditt. Det som skrives her, følger med til alle som har dokumentet.
+library-notes-kept = Lagres med referansen i biblioteket ditt. Det følger med et dokument som viser til verket.
 library-notes-unread = Notatene dine kunne ikke leses
 library-notes-unsaved = Notatet ditt kunne ikke lagres
 

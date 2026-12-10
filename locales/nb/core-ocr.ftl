@@ -30,7 +30,7 @@ ocr-drawing = En tegning (SVG) har ikke noe bilde å lese tekst fra.
 
 ## Å gjøre en PDF søkbar.
 
-ocr-searchable-locked = PDF-en er låst, og kan ikke gjøres søkbar. Teksten kan likevel tas inn i et prosjekt som et kart.
+ocr-searchable-locked = PDF-en er låst, og kan ikke gjøres søkbar. Teksten kan likevel tas inn i et dokument som et kart.
 ocr-searchable-unreadable = PDF-en kunne ikke gjøres søkbar: { $message }
 ocr-not-whole = det som ble laget, kunne ikke leses helt igjen, og ble ikke beholdt.
 

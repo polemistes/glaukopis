@@ -46,7 +46,7 @@ preview-font-substitute = { $font } brukes i stedet, her i forhåndsvisningen og
 preview-remarks-references = Referanser
 # Med fet skrift, og det neste følger etter i samme setning.
 preview-works-missing = { $count } verk det vises til, ble ikke funnet,
-preview-works-missing-where = verken i biblioteket ditt eller i prosjektet. Stedene er merket i teksten.
+preview-works-missing-where = verken i biblioteket ditt eller i dokumentet. Stedene er merket i teksten.
 # Over det Pandoc og Typst sa mens de laget dokumentet.
 preview-remarks-warnings = Meldinger mens dokumentet ble laget
 preview-remarks-too-much = Mer enn det er plass til i en ramme
@@ -69,12 +69,12 @@ preview-export-epub = E-bok
 preview-export-epub-about = EPUB, for lesebrett og appene som leser dem; leseren setter teksten
 preview-export-latex-missing = Dette krever LaTeX, som ikke ble funnet. Det installeres som TeX Live.
 preview-export-biblatex = Behold kildehenvisningene som BibLaTeX-kommandoer
-preview-export-biblatex-hint = Referansene skrives til en .bib-fil ved siden av dokumentet. Referansestilen blir da den i BibLaTeX som ligger nærmest den som er valgt.
+preview-export-biblatex-hint = Referansene skrives til en .bib-fil ved siden av filen. Referansestilen blir da den i BibLaTeX som ligger nærmest den som er valgt.
 # Tittelen på vinduet der filen får navn; typen er PDF, Word og så videre.
 preview-export-as = Eksporter som { $kind }
 preview-export-run = Eksporter …
-preview-export-working = Lager dokumentet …
-preview-export-failed = Dokumentet kunne ikke lages.
+preview-export-working = Lager filen …
+preview-export-failed = Filen kunne ikke lages.
 preview-export-stop = Stopp
 preview-export-stopped = Lagingen ble stoppet. Ingen fil ble skrevet.
 # Under navnet på filen som ble laget: en annen fil som ble laget sammen med den.

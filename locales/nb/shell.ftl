@@ -1,6 +1,6 @@
 # Rammen rundt programmet: stedene i raden øverst i vinduet.
 
-shell-projects = Prosjekter
+shell-projects = Dokumenter
 shell-library = Bibliotek
 shell-notebook = Snutter
 shell-settings = Innstillinger

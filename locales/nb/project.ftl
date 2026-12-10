@@ -1,37 +1,37 @@
-# Et prosjekt: visningen av det, linjen over kartet, det som gjøres med
+# Et dokument: visningen av det, linjen over kartet, det som gjøres med
 # elementer, og panelene ved siden av med referansene og bildene.
 
-project-list-unreadable = Prosjektene kunne ikke leses
+project-list-unreadable = Dokumentene kunne ikke leses
 
-## Visningen av et prosjekt
+## Visningen av et dokument
 
-project-open-failed = Prosjektet kunne ikke åpnes
-project-open-failed-detail = Prosjektet kunne ikke åpnes.
+project-open-failed = Dokumentet kunne ikke åpnes
+project-open-failed-detail = Dokumentet kunne ikke åpnes.
 # Said in the place of a project that is not opened because a later version of Glaukopis has written in it, in a form of the texts this version does not know.
-project-later = Dette prosjektet er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne det.
+project-later = Dette dokumentet er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne det.
 # Asked at the start, before anything else is shown, where projects made by an earlier version of Glaukopis are on the computer: they are converted to this version, or the program is left with nothing changed. "Convert" and "Quit" are the two buttons of the question.
-project-shaping-title = Prosjekter fra en tidligere versjon
+project-shaping-title = Dokumenter fra en tidligere versjon
 project-shaping-message = { $count ->
-    [one] Et prosjekt er laget av en tidligere versjon av Glaukopis. Det konverteres til denne versjonen nå, og slik det var, tas det vare på blant de tidligere versjonene sine.
-   *[other] { $count } prosjekter er laget av en tidligere versjon av Glaukopis. De konverteres til denne versjonen nå, og slik de var, tas de vare på blant de tidligere versjonene sine.
+    [one] Et dokument er laget av en tidligere versjon av Glaukopis. Det konverteres til denne versjonen nå, og slik det var, tas det vare på blant de tidligere versjonene sine.
+   *[other] { $count } dokumenter er laget av en tidligere versjon av Glaukopis. De konverteres til denne versjonen nå, og slik de var, tas de vare på blant de tidligere versjonene sine.
 }
 project-shaping-convert = Konverter
 project-shaping-quit = Avslutt
 # Said in the otherwise empty window at the start, while the projects are read to see whether any was made by an earlier version.
-project-shaping-looking = Ser gjennom prosjektene
+project-shaping-looking = Ser gjennom dokumentene
 # Said in the otherwise empty window while the projects are converted: how many are done, of how many.
-project-shaping-converting = Konverterer prosjektene: { $done } av { $count }
+project-shaping-converting = Konverterer dokumentene: { $done } av { $count }
 # Said after the start where a project made by an earlier version could not be read or converted.
 project-shaped-failed = { $count ->
-    [one] Et prosjekt laget av en tidligere versjon kunne ikke oppdateres. Det prøves igjen ved neste start.
-   *[other] { $count } prosjekter laget av en tidligere versjon kunne ikke oppdateres. De prøves igjen ved neste start.
+    [one] Et dokument laget av en tidligere versjon kunne ikke oppdateres. Det prøves igjen ved neste start.
+   *[other] { $count } dokumenter laget av en tidligere versjon kunne ikke oppdateres. De prøves igjen ved neste start.
 }
-project-back = Tilbake til prosjektene
-project-fetching = Henter prosjektet
-project-fetching-offline = Serveren kan ikke nås. Prosjektet hentes når det lar seg gjøre.
+project-back = Tilbake til dokumentene
+project-fetching = Henter dokumentet
+project-fetching-offline = Serveren kan ikke nås. Dokumentet hentes når det lar seg gjøre.
 project-fetching-on-the-way = Det er på vei fra serveren.
-project-name = Navnet på prosjektet
-project-rename = Gi prosjektet nytt navn
+project-name = Navnet på dokumentet
+project-rename = Gi dokumentet nytt navn
 project-not-saved = Ikke lagret
 project-redo = Gjør om
 project-view-this = Visning av dette kartet
@@ -42,11 +42,11 @@ project-one-at-a-time = Ett om gangen
 project-side-by-side = Delt visning
 project-beside-this = Dette elementet, som diagram og tekst
 project-beside-element = Et annet element …
-project-beside-project = Et annet prosjekt …
+project-beside-project = Et annet dokument …
 project-beside-element-title = Ved siden av: velg et element
 project-beside-show = Vis ved siden av
-project-beside-title = Ved siden av: velg et prosjekt
-project-beside-subtitle = Et prosjekt, eller et element i treet, å vise ved siden av dette
+project-beside-title = Ved siden av: velg et dokument
+project-beside-subtitle = Et dokument, eller et element i treet, å vise ved siden av dette
 project-close-side = Lukk visningen
 project-references = Referanser
 project-pictures = Bilder
@@ -59,16 +59,16 @@ project-between-references = Mellom sidene og dokumentpanelet
 
 ## Når delingen avsluttes fra den andre siden
 
-project-unshared = Prosjektet er ikke lenger delt
-project-unshared-this = Dette prosjektet er ikke lenger delt
+project-unshared = Dokumentet er ikke lenger delt
+project-unshared-this = Dette dokumentet er ikke lenger delt
 project-left-out = Du er ikke lenger med i samarbeidet
 project-unshared-unfetched = Det var ikke hentet ennå, så ingenting av det er på denne datamaskinen.
-project-unshared-not-removed = Prosjektet var ikke hentet, og kunne ikke fjernes fra listen over prosjekter
-project-unshared-kept = Den som delte det, har tatt det bort fra serveren. Du beholder prosjektet slik det er nå, og kan arbeide videre med det på egen hånd.
-project-left-out-kept = Du beholder prosjektet slik det er nå, og kan arbeide videre med det på egen hånd. Det de andre skriver etter dette, når ikke fram til deg.
+project-unshared-not-removed = Dokumentet var ikke hentet, og kunne ikke fjernes fra listen over dokumenter
+project-unshared-kept = Den som delte det, har tatt det bort fra serveren. Du beholder dokumentet slik det er nå, og kan arbeide videre med det på egen hånd.
+project-left-out-kept = Du beholder dokumentet slik det er nå, og kan arbeide videre med det på egen hånd. Det de andre skriver etter dette, når ikke fram til deg.
 project-understood = Forstått
 
-## Filer som slippes på prosjektet
+## Filer som slippes på dokumentet
 
 project-drop-picture = Slipp bildet på elementet det hører til
 project-cited-in = { $count ->
@@ -88,11 +88,11 @@ project-up-hint = Opp til «{ $name }» · Alt+Shift+Pil opp
 project-leave-map = Opp til «{ $name }»
 project-badge-shared = { $name }, delt av deg
 project-badge-joined = { $name }, som du har blitt med i
-project-beside-failed = Prosjektet kunne ikke åpnes ved siden av dette
-project-beside-no-comments = Kommentarene hører til prosjektet du åpnet: åpne det andre for seg selv for å kommentere i det
+project-beside-failed = Dokumentet kunne ikke åpnes ved siden av dette
+project-beside-no-comments = Kommentarene hører til dokumentet du åpnet: åpne det andre for seg selv for å kommentere i det
 project-copy-to-project = Kopier til «{ $name }»
 project-move-to-project = Flytt til «{ $name }»
-project-document-into = Et dokument inn i det …
+project-document-into = En fil inn i det …
 project-drop-on-map = Slipp på et kart for å flytte dit · hold Ctrl for å kopiere
 project-open-beside = Åpne ved siden av
 project-open-beside-hint = To kart side om side, for å flytte elementer mellom dem
@@ -101,15 +101,15 @@ project-from = Hvor det kom fra …
 project-from-title = Hvor «{ $name }» kom fra
 project-copied-to = Kopiert til «{ $name }»
 project-moved-to = Flyttet til «{ $name }»
-project-other-projects = Andre prosjekter
+project-other-projects = Andre dokumenter
 project-send-failed = Kunne ikke skrive i «{ $project }». Her er ingenting endret.
-project-send-no-element = Elementet er ikke lenger i det prosjektet.
+project-send-no-element = Elementet er ikke lenger i det dokumentet.
 
 ## Det som gjøres med elementer, i diagrammet og i teksten
 
 project-write-text = Skriv teksten
 project-associate = Knytt til …
-project-leave-out = Utelat fra dokumentet
+project-leave-out = Skrives ikke ut
 project-printed = Navnet som overskrift
 project-printed-usual = Slik dokumentet sier
 project-printed-yes = Skrives ut
@@ -120,7 +120,7 @@ project-copy-to = Kopier til
 project-cut = Klipp ut
 project-join = Slå sammen
 project-joined = { $count } elementer er slått sammen
-project-cut-not-removed = Det som ble klippet ut, ble limt inn, men kunne ikke tas bort fra prosjektet det kom fra
+project-cut-not-removed = Det som ble klippet ut, ble limt inn, men kunne ikke tas bort fra dokumentet det kom fra
 project-copy = Kopier
 project-paste-under = Lim inn under
 project-move-to = Flytt til
@@ -138,11 +138,11 @@ project-pick-move = Flytt hit
 project-pick-find = Finn et element etter navn
 project-pick-none = Ingen elementer har det navnet
 project-pick-itself = Et element kan ikke legges i seg selv eller i det som står under det
-project-pick-loop = Dokumentet ville inneholde seg selv
+project-pick-loop = Elementet ville inneholde seg selv
 project-tidy-branch = Rydd i denne grenen
 project-place-automatically = Plasser automatisk
-project-itself-stays = Selve prosjektet blir stående
-project-itself-stays-detail = Slett prosjektet fra lista.
+project-itself-stays = Selve dokumentet blir stående
+project-itself-stays-detail = Slett dokumentet fra lista.
 project-deleted = { $under ->
     [0] «{ $name }» ble slettet
     [one] «{ $name }» ble slettet, sammen med { $under } element under det
@@ -168,13 +168,13 @@ project-name-placeholder = Navn
 project-write-here = Skriv her. Skriv @ for å henvise til en kilde.
 project-words = { $count } ord
 project-read-on = Dobbeltklikk for å lese videre
-project-left-out-of-document = Utelatt fra dokumentet
+project-left-out-of-document = Skrives ikke ut
 
 ## Panelene ved siden av: referansene og bildene
 
-# De to valgene for referansene: de prosjektet viser til hvor som helst i det, eller alle i biblioteket.
+# De to valgene for referansene: de dokumentet viser til hvor som helst i det, eller alle i biblioteket.
 project-references-cited = Sitert
-# De to valgene for bildene: de figurene i prosjektet viser, eller alle i biblioteket.
+# De to valgene for bildene: de figurene i dokumentet viser, eller alle i biblioteket.
 project-pictures-used = Brukt
 # Det andre valget i begge listene.
 project-all = Alle
@@ -189,9 +189,9 @@ project-library-empty-hint = Legg til en referanse, eller importer dem du har.
 project-no-references = Ingen referanser ennå
 project-no-references-hint = Det du viser til mens du skriver, står her. For å vise til en kilde, velg Henvis over teksten, eller skriv @.
 project-cited-in-heading = Sitert i
-project-not-cited = Ikke sitert i dette prosjektet.
+project-not-cited = Ikke sitert i dette dokumentet.
 project-references-drag = Dra en referanse inn i en tekst for å henvise til den der, eller til et element for å henvise til den på slutten av teksten.
-project-references-foreign = { $count } i dette prosjektet er ikke i biblioteket ditt.
+project-references-foreign = { $count } i dette dokumentet er ikke i biblioteket ditt.
 project-open-picture = Åpne …
 project-put-into-text = Sett det inn i teksten
 project-add-pictures = Legg til bilder fra filer
@@ -201,9 +201,9 @@ project-a-picture = Et bilde
 project-not-on-computer = Ikke på denne datamaskinen
 project-nothing-said = Ingenting er skrevet om det ennå
 project-no-pictures = Ingen bilder ennå
-project-no-pictures-hint = Bildene i figurene i prosjektet står her. Alle bildene i biblioteket står under Alle.
+project-no-pictures-hint = Bildene i figurene i dokumentet står her. Alle bildene i biblioteket står under Alle.
 project-pictures-drag = Dra et bilde inn i en tekst for å lage en figur av det der, eller til et element for å sette det inn på slutten av teksten.
-project-pictures-absent-project = { $count } i dette prosjektet er ikke på denne datamaskinen.
+project-pictures-absent-project = { $count } i dette dokumentet er ikke på denne datamaskinen.
 
 ## Felles for diagrammet og teksten
 
@@ -260,7 +260,7 @@ status-progress = Hvor langt kartet er kommet
 
 ## The path over each side, and the sides (stage 4 of the list, the path and the window as it was left)
 # The chevron at the start of a path, which opens the menu of all projects.
-project-all-projects-menu = Alle prosjekter
+project-all-projects-menu = Alle dokumenter
 # The crumb … in a path too long for its cell, whose menu has the crumbs hidden behind it.
 project-path-hidden = Mer av stien
 project-switch-sides = Bytt side
@@ -306,10 +306,10 @@ project-library-no-images = Biblioteket har ingen bilder
 project-library-no-images-hint = Legg til bilder fra filer, eller slipp dem på en tekst.
 
 # Fanene åpnet (docs/plans/the-tabs-opened-files-by-their-references-and-a-file-read-in-the-library.md).
-project-beside-tabs = Prosjektets faner
+project-beside-tabs = Dokumentets faner
 
 # The element marked as the document (docs/plans/the-document-marked-in-the-tree.md).
 # In the menu of an element; checked on the element that is the document, where choosing it takes the mark off.
-project-make-document = Gjør dette til dokumentet
+project-make-document = Brekk om herfra
 # The sign of the element marked as the document, in the path, the list and the head of the typesetting pane.
-project-the-document = Dokumentet
+project-the-document = Brekk om herfra

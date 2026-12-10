@@ -31,7 +31,7 @@ diagram-cut = { $count ->
 }
 diagram-paste-here = Lim inn her
 diagram-nothing-copied = Ingenting er kopiert ennå
-diagram-pasted-elsewhere = Det som ble kopiert, er fra et annet prosjekt og kan ikke limes inn her
+diagram-pasted-elsewhere = Det som ble kopiert, er fra et annet dokument og kan ikke limes inn her
 
 ## Fewer words, stage 2 (agent "chrome"): the words of the menus.
 

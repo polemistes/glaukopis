@@ -25,7 +25,7 @@ files-selected = { $count ->
 files-kind = Filtype
 files-kind-pdf = PDF
 files-kind-picture = Bilde
-files-kind-document = Dokument
+files-kind-document = Tekstfil
 files-kind-other = Annen fil
 
 ## Ta inn.
@@ -77,7 +77,7 @@ files-filter-kind = Type
 files-filter-all = Alle typer
 files-filter-pdf = PDF-er
 files-filter-picture = Bilder
-files-filter-document = Dokumenter
+files-filter-document = Tekstfiler
 files-filter-other = Andre filer
 files-filter-unassigned = Bare dem uten referanse
 files-filter-search-all = Søk i alle mapper
@@ -399,7 +399,7 @@ files-export-all = Eksporter alle filene …
 
 ## En fil vist i en side av vinduet (2026-10-26).
 
-files-show = Legg til i et prosjekts faner …
+files-show = Legg til i et dokuments faner …
 files-open-elsewhere = Åpne i et annet program
 
 ## The pane of a file in order (record 0161).
@@ -433,7 +433,7 @@ files-include-subfolders = Ta med undermapper
 files-sort-kind = Etter type
 files-column-used = Brukt i
 files-used-figure = En figur i { $project }
-files-used-figures = En figur i { $count } prosjekter
+files-used-figures = En figur i { $count } dokumenter
 files-used-nowhere = Ikke brukt ennå
 files-pixels-label = Oppløsning
 files-pixels = { $width } × { $height }
@@ -442,16 +442,16 @@ files-alt = Beskrivelse
 files-preview-none = Ingen forhåndsvisning for denne filtypen
 files-made-from = Laget av
 files-remove-used = { $count ->
-    [one] Den er en figur i et prosjekt, som da vil vise ingenting der.
-   *[other] Den er en figur i { $count } prosjekter, som da vil vise ingenting der.
+    [one] Den er en figur i et dokument, som da vil vise ingenting der.
+   *[other] Den er en figur i { $count } dokumenter, som da vil vise ingenting der.
 }
 
 # En enkel bilderedigering (docs/plans/a-simple-image-editor.md): kopiene laget av en fil, som lenker.
 files-copies = Kopier laget av den
 
 
-# Filer etter referansene, navn på forespørsel, og en meny av prosjekter for fanene.
-files-tabs-no-project = Ingen prosjekter å legge til i
+# Filer etter referansene, navn på forespørsel, og en meny av dokumenter for fanene.
+files-tabs-no-project = Ingen dokumenter å legge til i
 files-added-to-tabs = Lagt til i fanene til { $project }
 files-already-in-tabs = Allerede i fanene til { $project }
 files-show-tabs = Vis

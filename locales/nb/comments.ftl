@@ -1,4 +1,4 @@
-# Kommentarer: tråder av merknader til et element, eller til et stykke av teksten, ved siden av prosjektet.
+# Kommentarer: tråder av merknader til et element, eller til et stykke av teksten, ved siden av dokumentet.
 
 comments-title = Kommentarer
 comments-between = Mellom kartet og kommentarene

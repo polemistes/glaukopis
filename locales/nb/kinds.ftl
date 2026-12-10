@@ -2,11 +2,11 @@
 
 kinds-kind = Type
 kinds-title = Typer av elementer
-kinds-subtitle = Hva elementene i dette prosjektet kan være: så mange typer som arbeidet trenger, hver med en farge.
+kinds-subtitle = Hva elementene i dette dokumentet kan være: så mange typer som arbeidet trenger, hver med en farge.
 kinds-new = Ny type
 kinds-new-ellipsis = Ny type …
 kinds-change = Endre typen
-kinds-manage = Typene i dette prosjektet …
+kinds-manage = Typene i dette dokumentet …
 kinds-none-of-them = Ingen
 kinds-none = Ingen typer ennå. En type er et navn og en farge: person, sted, hendelse, kilde, argument, det arbeidet trenger.
 kinds-name = Navn

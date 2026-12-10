@@ -1,4 +1,4 @@
-# Snutter, som var notatblokken: det som samles utenfor alle prosjekter, hver ting en snutt (record 0101).
+# Snutter, som var notatblokken: det som samles utenfor alle dokumenter, hver ting en snutt (record 0101).
 
 ## Plassen i raden, og siden
 
@@ -11,7 +11,7 @@ notebook-new-note = Ny snutt
 notebook-add-files = Legg til filer …
 notebook-add-files-title = Legg til filer i Snutter
 notebook-empty = Ingen snutter ennå
-    .text = Samle her det du kommer over, utenfor alle prosjekter: ord, bilder og filer, hver en snutt som husker hvor den kom fra.
+    .text = Samle her det du kommer over, utenfor alle dokumenter: ord, bilder og filer, hver en snutt som husker hvor den kom fra.
 notebook-unreadable = Snuttene kunne ikke leses
 # Said under notebook-unreadable where a later version of Glaukopis has written in Snippets, in a form of the texts this version does not know.
 notebook-later = Snuttene er skrevet av en nyere versjon av Glaukopis. Oppdater Glaukopis for å åpne dem.
@@ -97,7 +97,7 @@ notebook-source-changed = Endret siden det ble tatt. Det lød:
 notebook-source-bring-back = Hent tilbake
 notebook-source-own-words = Mine egne ord
 notebook-source-element-line = { $name }, i { $project }
-notebook-source-element-project = Prosjekt
+notebook-source-element-project = Dokument
 notebook-source-element = Element
 notebook-source-copied = Kopiert
 

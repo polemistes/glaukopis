@@ -51,8 +51,8 @@ review-element-moved = Element flyttet
 review-element-heading = Skrives ut som overskrift
 review-element-no-heading = Skrives ikke lenger ut som overskrift
 review-element-printed-usual = Navnet skrives ut slik dokumentet sier
-review-element-excluded = Utelatt fra dokumentet
-review-element-included = Tatt med i dokumentet igjen
+review-element-excluded = Skrives ikke lenger ut
+review-element-included = Skrives ut igjen
 review-element-other = Element endret
 review-in = I «{ $element }»
 review-moved-from = Fra «{ $element }»
@@ -86,7 +86,7 @@ review-use-version = Bruk denne versjonen
 
 ## Uten historikk.
 
-review-no-history = Historikken for dette prosjektet tas ikke vare på
-review-no-history-text = Endringer gås gjennom ut fra prosjektets historikk, som forteller hvem som endret hva, og når. Den tas vare på fra den blir slått på.
+review-no-history = Historikken for dette dokumentet tas ikke vare på
+review-no-history-text = Endringer gås gjennom ut fra dokumentets historikk, som forteller hvem som endret hva, og når. Den tas vare på fra den blir slått på.
 review-turn-on = Ta vare på historikken
-review-turn-on-elsewhere = Den slås på sammen med prosjektets historikk.
+review-turn-on-elsewhere = Den slås på sammen med dokumentets historikk.

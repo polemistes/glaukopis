@@ -8,11 +8,11 @@ keys-palette-hint = Alt som har en tast, og noe som ikke har det. Alle tastene: 
 ## Hvor tastene gjelder
 
 keys-place-everywhere = Overalt
-keys-place-project = I et prosjekt
+keys-place-project = I et dokument
 keys-place-review = Mens endringer gjennomgås
 keys-place-tree = I treet: diagrammet, teksten, lista til venstre
 keys-place-diagram = I diagrammet
-keys-place-list = I lista over prosjekter til venstre
+keys-place-list = I lista over dokumenter til venstre
 keys-place-text = I teksten til et kart
 keys-place-writing = Skriving
 keys-place-library = I biblioteket
@@ -21,7 +21,7 @@ keys-place-notebook = I Snutter
 
 ## Hva de gjør
 
-keys-projects = Prosjektene
+keys-projects = Dokumentene
 keys-library = Biblioteket
 keys-files = Filene i biblioteket
 keys-notebook = Snutter
@@ -32,15 +32,15 @@ keys-palette = Hva skal gjøres?
 keys-sheet = Tastene
 keys-diagram-or-text = Diagram eller tekst
 keys-surface = Flaten
-keys-projects-pane = Prosjektlisten til venstre
+keys-projects-pane = Dokumentlisten til venstre
 keys-preview = Ombrekking
 keys-document-settings = Dokumentegenskaper
 keys-what-document = Dokumenttype …
-keys-mark-document = Gjør dette til dokumentet
+keys-mark-document = Brekk om herfra
 keys-side-look = Utseende
 keys-look-type = Endre skriften …
 keys-side-references = Referanser
-keys-side-pictures = Bildene i prosjektet
+keys-side-pictures = Bildene i dokumentet
 keys-side-notes = Snuttene
 keys-side-comments = Kommentarer
 keys-side-chat = Samtale
@@ -59,7 +59,7 @@ keys-review-next = Neste endring, og la denne vente
 keys-review-previous = Endringen før
 keys-review-accept = Godta endringen
 keys-review-reject = Avvis endringen
-keys-tree-new = Et nytt element etter dette; i en tekst, avsnittet eller det merkede gjort til et element; i lista, et nytt prosjekt
+keys-tree-new = Et nytt element etter dette; i en tekst, avsnittet eller det merkede gjort til et element; i lista, et nytt dokument
 keys-tree-new-under = Et nytt element under dette, det første; i en tekst, avsnittet eller det merkede gjort til et element; i lista, en ny mappe
 keys-tree-fold = Brett sammen eller brett ut elementet; i en tekst, med markøren i et navn
 keys-tree-fold-all = Brett ut alle underelementer av elementet som vises, eller brett sammen alle underelementer på første nivå
@@ -67,7 +67,7 @@ keys-tree-shift = Flytt elementet opp eller ned, blant dem ved siden av
 keys-tree-depth = Flytt elementet dypere, eller mindre dypt: i diagrammet dit pilen peker, i teksten er høyre dypere
 keys-tree-enter = Gå inn: det valgte elementet blir det som vises
 keys-tree-up = Opp til elementet over det som vises
-keys-tree-open = Åpne: teksten til elementet; i lista, prosjektet i teksten
+keys-tree-open = Åpne: teksten til elementet; i lista, dokumentet i teksten
 keys-tree-rename = Gi nytt navn; i en tekst, gå til navnet
 keys-tree-delete = Slett
 keys-tree-go = Gå fra det ene til det neste
@@ -133,8 +133,8 @@ keys-notebook-farther = Lenger unna
 keys-notebook-go = Gå fra det ene kortet til det neste
 keys-notebook-open = Åpne snutten som er valgt
 keys-notebook-note-window-send = I vinduet for en snutt: til Snutter
-keys-list-undo = Angre det som ble gjort med mapper og prosjekter
-keys-list-redo = Gjør om det som ble gjort med mapper og prosjekter
+keys-list-undo = Angre det som ble gjort med mapper og dokumenter
+keys-list-redo = Gjør om det som ble gjort med mapper og dokumenter
 
 ## The sides (stage 4 of the list, the path and the window as it was left)
 keys-close-side = Lukk fanen, eller visningen

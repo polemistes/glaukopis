@@ -88,12 +88,12 @@ core-import-table-rows = Tabellen har { $rows } rader. En tabell i en tekst kan 
 core-import-table-columns = Tabellen har { $columns } kolonner. En tabell i en tekst kan ha høyst { $most }: den er ikke et regneark.
 core-import-table-more-than = mer enn { $count }
 
-## Dokumenter som hentes inn for å bli kart.
+## Filer som hentes inn for å bli kart.
 
 core-import-document-stopped = Lesingen ble stoppet.
 core-import-pdfs-stopped = Å finne ut hva filene er, ble stoppet. Ingenting ble lagt til.
-core-import-document-kind = «{ $file }» er ikke av en type som kan hentes inn som dokument. De som kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og ren tekst.
-core-import-document-too-large = «{ $file }» er større enn 50 MB, og det er mer enn det som kan hentes inn som dokument.
+core-import-document-kind = «{ $file }» er ikke av en type som kan hentes inn. De som kan, er Word (DOCX), OpenDocument (ODT), Markdown, HTML, LaTeX, RTF, EPUB, Org, reStructuredText, Typst og ren tekst.
+core-import-document-too-large = «{ $file }» er større enn 50 MB, og det er mer enn det som kan hentes inn.
 core-import-document-too-deep = «{ $file }» er nøstet for dypt til å hentes inn: delene ligger inne i hverandre dypere enn det som kan leses, i flere hundre nivåer. En side som er lagret fra et nettsted, kan lagres på nytt som ren HTML, eller teksten kan kopieres inn i et nytt dokument.
 core-import-document-unreadable = «{ $file }» kunne ikke leses som { $kind }. Filen kan være skadet, eller av en annen type enn navnet sier. Pandoc, som leser den, sa: { $message }
 core-import-document-pandoc-unreadable = det Pandoc gjorde av «{ $file }», kunne ikke leses: { $error }
@@ -101,17 +101,17 @@ core-import-document-untitled = Uten navn
 core-import-document-plain-text = ren tekst
 core-import-document-notebook = Jupyter-notatbok
 
-## Det den som henter inn et dokument, bør vite om det.
+## Det den som henter inn en fil, bør vite om den.
 
 core-import-document-found = { $count ->
     [one] { $made ->
-        [all] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en referanse i biblioteket ditt, laget av et referanseprogram. Den står slik den ble skrevet, og kan gås gjennom når dokumentet er hentet inn, og senere.
-       *[none] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en referanse i biblioteket ditt. Den står slik den ble skrevet, og kan gås gjennom når dokumentet er hentet inn, og senere.
+        [all] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en referanse i biblioteket ditt, laget av et referanseprogram. Den står slik den ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+       *[none] Det ble funnet én kildehenvisning som ennå ikke er knyttet til en referanse i biblioteket ditt. Den står slik den ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
     }
    *[other] { $made ->
-        [all] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt, alle laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når dokumentet er hentet inn, og senere.
-        [some] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt, { $some } av dem laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når dokumentet er hentet inn, og senere.
-       *[none] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt. De står slik de ble skrevet, og kan gås gjennom når dokumentet er hentet inn, og senere.
+        [all] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt, alle laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+        [some] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt, { $some } av dem laget av et referanseprogram. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
+       *[none] Det ble funnet { $count } kildehenvisninger som ennå ikke er knyttet til referanser i biblioteket ditt. De står slik de ble skrevet, og kan gås gjennom når filen er hentet inn, og senere.
     }
 }
 core-import-document-endnote = { $count ->
@@ -119,13 +119,13 @@ core-import-document-endnote = { $count ->
    *[other] { $count } kildehenvisninger laget av EndNote er hentet inn som teksten de viser, og er ikke blant de løse kildehenvisningene: det EndNote sier om verkene, kunne ikke leses.
 }
 core-import-document-bookmarks = { $count ->
-    [one] Dokumentet har én kildehenvisning i et bokmerke, og det den viser til, kunne ikke leses: den står som tekst. Zotero lagrer dem på en annen måte når dokumentinnstillingene sier det.
-   *[other] Dokumentet har { $count } kildehenvisninger i bokmerker, og det de viser til, kunne ikke leses: de står som tekst. Zotero lagrer dem på en annen måte når dokumentinnstillingene sier det.
+    [one] Filen har én kildehenvisning i et bokmerke, og det den viser til, kunne ikke leses: den står som tekst. Zotero lagrer dem på en annen måte når dokumentinnstillingene sier det.
+   *[other] Filen har { $count } kildehenvisninger i bokmerker, og det de viser til, kunne ikke leses: de står som tekst. Zotero lagrer dem på en annen måte når dokumentinnstillingene sier det.
 }
-core-import-document-bibliography = Dokumentet har en liste over det det viser til, under «{ $heading }». Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
-core-import-document-bibliography-made = Dokumentet har en liste over det det viser til, laget av programmet som holder orden på referansene. Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
-core-import-document-tracked = Dokumentet har sporede endringer. Teksten hentes inn slik den står når alle er godtatt.
-core-import-document-comments = Dokumentet har kommentarer i margen, og de utelates.
+core-import-document-bibliography = Filen har en liste over det det viser til, under «{ $heading }». Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
+core-import-document-bibliography-made = Filen har en liste over det det viser til, laget av programmet som holder orden på referansene. Den hentes inn som tekst, som resten. Glaukopis lager sin egen litteraturliste av det som vises til.
+core-import-document-tracked = Filen har sporede endringer. Teksten hentes inn slik den står når alle er godtatt.
+core-import-document-comments = Filen har kommentarer i margen, og de utelates.
 core-import-document-heading-notes = { $count ->
     [one] En note til en overskrift står i begynnelsen av teksten under den: en overskrift kan ikke ha en note.
    *[other] { $count } noter til overskrifter står i begynnelsen av teksten under dem: en overskrift kan ikke ha en note.
@@ -156,15 +156,15 @@ core-import-document-rules = { $count ->
    *[other] { $count } linjer tvers over siden er utelatt.
 }
 core-import-document-raw = { $count ->
-    [one] Én bit skrevet i HTML eller TeX for bare én type dokument er utelatt.
-   *[other] { $count } biter skrevet i HTML eller TeX for bare én type dokument er utelatt.
+    [one] Én bit skrevet i HTML eller TeX for bare én type fil er utelatt.
+   *[other] { $count } biter skrevet i HTML eller TeX for bare én type fil er utelatt.
 }
 core-import-document-pictures-wanting = { $count ->
     [one] Ett bilde som filen inneholder, er ikke med i teksten som ble lest, og er utelatt. Det kan stå i toppteksten eller bunnteksten på sidene, eller i en tegning.
    *[other] { $count } bilder som filen inneholder, er ikke med i teksten som ble lest, og er utelatt. De kan stå i toppteksten eller bunnteksten på sidene, eller i en tegning.
 }
 
-## Et bilde i et dokument som er utelatt, og hvorfor.
+## Et bilde i en fil som hentes inn, som er utelatt, og hvorfor.
 
 core-import-document-picture-left-out = Bildet «{ $name }» er utelatt: { $why }.
 core-import-document-picture-kind = det er av en type som ikke leses ({ $kind })
@@ -173,21 +173,21 @@ core-import-document-picture-unreadable = det kunne ikke leses
 core-import-document-picture-network = det ligger på nettet, og ingenting hentes derfra
 core-import-document-picture-not-taken-out = det kunne ikke tas ut av filen
 core-import-document-picture-outside = det ligger ikke i filen, men et annet sted på denne datamaskinen, og hentes ikke derfra
-core-import-document-picture-outside-folder = det ligger utenfor mappen til dokumentet, og et dokument som hentes inn, tar bare med filer i sin egen mappe og under den
-core-import-document-picture-not-found = filen ble ikke funnet der dokumentet sier den er
+core-import-document-picture-outside-folder = det ligger utenfor mappen til filen som hentes inn, og den tar bare med filer i sin egen mappe og under den
+core-import-document-picture-not-found = det ble ikke funnet der filen som hentes inn, sier det er
 core-import-document-picture-too-large = det er større enn 50 MB
 core-import-document-picture-file-unreadable = filen kunne ikke leses
 
-## Det et dokument tar inn fra andre filer (\input i LaTeX, include i
+## Det en fil som hentes inn, tar inn fra andre filer (\input i LaTeX, include i
 ## reStructuredText, Org, AsciiDoc og Typst), og det som ble utelatt.
 
-core-import-document-include-outside = Filen «{ $name }», som dokumentet tar inn, ligger utenfor mappen til dokumentet og ble utelatt: et dokument som hentes inn, leser bare filer i sin egen mappe og under den.
-core-import-document-include-not-found = Filen «{ $name }», som dokumentet tar inn, ble ikke funnet i mappen til dokumentet og ble utelatt.
-core-import-document-include-network = «{ $name }», som dokumentet tar inn, ligger på nettet, og ingenting hentes derfra: det ble utelatt.
-core-import-document-include-unreadable = Filen «{ $name }», som dokumentet tar inn, kunne ikke leses som tekst (UTF-8) og ble utelatt.
+core-import-document-include-outside = Filen «{ $name }», som tas inn, ligger utenfor mappen til filen som hentes inn, og ble utelatt: en fil som hentes inn, leser bare filer i sin egen mappe og under den.
+core-import-document-include-not-found = Filen «{ $name }», som tas inn, ble ikke funnet i mappen til filen som hentes inn, og ble utelatt.
+core-import-document-include-network = «{ $name }», som tas inn, ligger på nettet, og ingenting hentes derfra: det ble utelatt.
+core-import-document-include-unreadable = Filen «{ $name }», som tas inn, kunne ikke leses som tekst (UTF-8) og ble utelatt.
 core-import-document-include-circle = Filen «{ $name }» tar inn seg selv gjennom filene den tar inn; den ble lest én gang.
-core-import-document-include-too-deep = Filen «{ $name }» ble utelatt: filene dokumentet tar inn, tar inn andre mer enn { $count } ledd dypt.
-core-import-document-include-too-large = Filen «{ $name }» ble utelatt: med filene dokumentet tar inn, ville den blitt større enn 50 MB.
+core-import-document-include-too-deep = Filen «{ $name }» ble utelatt: filene som tas inn, tar inn andre mer enn { $count } ledd dypt.
+core-import-document-include-too-large = Filen «{ $name }» ble utelatt: med filene som tas inn, ville den blitt større enn 50 MB.
 core-import-document-include-module = Typst-filen «{ $name }» importeres i sin helhet, under et eget navn, og det leses ikke her; den ble utelatt. Det som importeres fra den ved navn, blir lest.
 
 ## En tekstfil som verken er UTF-8 eller UTF-16, hentet inn som referanser, et dokument eller en tabell.

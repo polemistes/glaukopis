@@ -59,7 +59,7 @@ about-language = Språket i teksten
 
 about-checklist-clear = Ingenting å bemerke.
 about-requirement-words = Ord i teksten
-about-requirement-anonymous = Til fagfellevurdering: bidragsyterne utelates fra dokumentet.
+about-requirement-anonymous = Til fagfellevurdering: bidragsyterne skrives ikke ut.
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
 

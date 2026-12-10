@@ -1,9 +1,9 @@
 # Synkroniseringen mellom enhetene til den som skriver, datamaskiner og
 # telefoner, på bokmål: delen av innstillingene, og det som sies når et
-# prosjekt ble skrevet i på to enheter hver for seg. Se locales/README.md.
+# dokument ble skrevet i på to enheter hver for seg. Se locales/README.md.
 
 sync-title = Synkronisering
-sync-about = Prosjekter, biblioteket, snuttene og innstillingene dine blir synkronisert mellom enhetene.
+sync-about = Dokumenter, biblioteket, snuttene og innstillingene dine blir synkronisert mellom enhetene.
 # Under overskriften på en enhet som bare tar imot snuttene, en telefon.
 sync-about-nothing = Det du samler her, blir sendt til datamaskinene dine.
 
@@ -48,7 +48,7 @@ sync-stop-title = Slutte å synkronisere på denne enheten?
 sync-stop-message = Det som er på denne enheten, blir her som det er. Det som skrives på de andre enhetene dine, kommer ikke lenger hit, og det som skrives her, går ikke lenger til dem.
 sync-stop-message-alone = Det som er på denne enheten, blir her som det er. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren.
 # Der enheten som stopper, er den siste og bare tar imot snuttene, en telefon: det serveren har av resten, slettes også.
-sync-stop-message-alone-nothing = Det som er samlet her, blir her. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. Prosjektene dine, snuttene dine og filene i biblioteket er ikke på denne enheten: det serveren har av dem, blir slettet.
+sync-stop-message-alone-nothing = Det som er samlet her, blir her. Den er den eneste enheten som synkroniseres, så ingenting blir igjen på serveren. Dokumentene dine, snuttene dine og filene i biblioteket er ikke på denne enheten: det serveren har av dem, blir slettet.
 sync-stop-confirm = Slutt å synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 
@@ -56,6 +56,6 @@ sync-stop-failed = Synkroniseringen kunne ikke stoppes
 
 sync-apart = «{ $name }» ble skrevet i på to enheter mens de var uten forbindelse med hverandre.
 sync-apart-show = Vis endringene
-sync-apart-no-history = Historikken til prosjektet tas ikke vare på, så endringene kan ikke vises. Prosjektet slik det var før, ligger blant de tidligere versjonene.
+sync-apart-no-history = Historikken til dokumentet tas ikke vare på, så endringene kan ikke vises. Dokumentet slik det var før, ligger blant de tidligere versjonene.
 sync-apart-earlier = Tidligere versjoner
 sync-apart-moment = enhetene møttes

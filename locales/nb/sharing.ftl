@@ -1,31 +1,31 @@
-# Å dele et prosjekt via en server, og å bli med i et som er delt.
+# Å dele et dokument via en server, og å bli med i et som er delt.
 
-## Før prosjektet er delt
+## Før dokumentet er delt
 
-sharing-share-title = Del dette prosjektet
-sharing-lead = Andre kan da arbeide med prosjektet sammen med deg, samtidig, via en server. Det blir liggende på datamaskinen din også, og kan arbeides med uten serveren.
+sharing-share-title = Del dette dokumentet
+sharing-lead = Andre kan da arbeide med dokumentet sammen med deg, samtidig, via en server. Det blir liggende på datamaskinen din også, og kan arbeides med uten serveren.
 sharing-server = Server
 sharing-unreachable = Serveren kunne ikke nås.
 sharing-unencrypted = Det som sendes til denne serveren, krypteres ikke underveis. Bruk den på et nettverk du stoler på.
 sharing-password = Passordet til serveren
-sharing-password-hint = Kreves av dem som deler prosjekter via den. De du inviterer, trenger ikke noe.
+sharing-password-hint = Kreves av dem som deler dokumenter via den. De du inviterer, trenger ikke noe.
 sharing-your-name = Navnet ditt
-sharing-your-name-hint = Vises for dem du deler prosjektet med.
+sharing-your-name-hint = Vises for dem du deler dokumentet med.
 sharing-your-name-placeholder = Slik de andre kjenner deg
 sharing-share = Del
 sharing-sharing = Deler …
-sharing-share-failed = Prosjektet kunne ikke deles.
+sharing-share-failed = Dokumentet kunne ikke deles.
 
 ## Mens det er delt
 
-sharing-shared-title = Delt prosjekt
+sharing-shared-title = Delt dokument
 sharing-through = Via { $server }
 sharing-connected = Tilkoblet. Det som skrives, kommer til de andre med en gang.
 sharing-connecting = Kobler til …
 sharing-offline = Serveren kan ikke nås. Det du skriver, tas vare på her og sendes med når det lar seg gjøre.
-sharing-too-large = Serveren tar ikke imot de siste endringene: med dem ville prosjektet bli større enn den tar vare på. De tas vare på her. Den som driver serveren, kan la prosjekter bli større.
+sharing-too-large = Serveren tar ikke imot de siste endringene: med dem ville dokumentet bli større enn den tar vare på. De tas vare på her. Den som driver serveren, kan la dokumenter bli større.
 # Said in the sharing window, and once in a dialog when it is found, where someone else has written in a shared project with a later version of Glaukopis than this one, in a form of the texts this one does not know. "Then" is when Glaukopis has been updated.
-sharing-later = Det er skrevet i dette prosjektet med en nyere versjon av Glaukopis. Oppdater Glaukopis for å arbeide i det sammen med de andre. Det du skriver, tas vare på her og sendes med da.
+sharing-later = Det er skrevet i dette dokumentet med en nyere versjon av Glaukopis. Oppdater Glaukopis for å arbeide i det sammen med de andre. Det du skriver, tas vare på her og sendes med da.
 # The title of the dialog that says sharing-later.
 sharing-later-title = Skrevet i med en nyere versjon
 sharing-your-name-seen = Slik de andre ser deg.
@@ -35,7 +35,7 @@ sharing-whence-on-title = Ta med hvor ting kom fra?
 sharing-whence-on = De andre vil se hvor hvert element kom fra og hva som er kjent om det.
 sharing-whence-on-confirm = Ta med
 sharing-whence-off-title = Utelat hvor ting kom fra?
-sharing-whence-off = Det tas ut av prosjektet og beholdes på denne datamaskinen. Det de andre har fått, tas ikke tilbake.
+sharing-whence-off = Det tas ut av dokumentet og beholdes på denne datamaskinen. Det de andre har fått, tas ikke tilbake.
 sharing-whence-off-confirm = Utelat
 
 ## Invitasjoner
@@ -81,9 +81,9 @@ sharing-invite-failed = Invitasjonen kunne ikke lages
 sharing-copy-failed = Invitasjonen kunne ikke kopieres
 sharing-withdraw-failed = Invitasjonen kunne ikke trekkes tilbake
 
-## Hvem som har prosjektet
+## Hvem som har dokumentet
 
-sharing-who = Hvem som har prosjektet
+sharing-who = Hvem som har dokumentet
 sharing-list-unreachable = Listen er på serveren, som ikke kan nås.
 sharing-owner = Eier
 sharing-the-owner = Den som deler det
@@ -94,7 +94,7 @@ sharing-last-here = Sist her { $ago }
 sharing-remove-member = Fjern { $name }
 sharing-none-joined = Ingen har blitt med ennå.
 sharing-remove-title = Fjerne { $name }?
-sharing-remove-message = { $name } beholder prosjektet slik det er nå, og får ikke lenger det som skrives etter dette.
+sharing-remove-message = { $name } beholder dokumentet slik det er nå, og får ikke lenger det som skrives etter dette.
 sharing-remove-failed = { $name } kunne ikke fjernes
 sharing-name-owner = Eieren
 sharing-name-member = En medarbeider
@@ -104,26 +104,26 @@ sharing-is-here = { $name } er her
 ## Å avslutte delingen
 
 sharing-stop = Slutt å dele
-sharing-stop-title = Slutte å dele dette prosjektet?
-sharing-stop-message = Prosjektet tas av serveren. Du og alle du har delt det med, beholder det slik det er nå, hver for seg.
-sharing-stopped = Prosjektet er ikke lenger delt
+sharing-stop-title = Slutte å dele dette dokumentet?
+sharing-stop-message = Dokumentet tas av serveren. Du og alle du har delt det med, beholder det slik det er nå, hver for seg.
+sharing-stopped = Dokumentet er ikke lenger delt
 sharing-leave = Forlat
-sharing-leave-project = Forlat prosjektet
-sharing-leave-title = Forlate dette prosjektet?
-sharing-leave-message = Du beholder prosjektet slik det er nå. Du får ikke lenger det de andre skriver, og de får ikke det du skriver.
-sharing-left = Du har forlatt prosjektet
+sharing-leave-project = Forlat dokumentet
+sharing-leave-title = Forlate dette dokumentet?
+sharing-leave-message = Du beholder dokumentet slik det er nå. Du får ikke lenger det de andre skriver, og de får ikke det du skriver.
+sharing-left = Du har forlatt dokumentet
 sharing-untold-title = Serveren kunne ikke få beskjed
-sharing-untold-message = { $error } Du kan likevel avslutte delingen på denne datamaskinen; prosjektet blir da liggende på serveren til den kan få beskjed.
+sharing-untold-message = { $error } Du kan likevel avslutte delingen på denne datamaskinen; dokumentet blir da liggende på serveren til den kan få beskjed.
 sharing-end-here = Avslutt her
 sharing-keep = Fortsett å dele
 sharing-end-failed = Delingen kunne ikke avsluttes
 
-## Å bli med i et delt prosjekt
+## Å bli med i et delt dokument
 
-sharing-join-title = Bli med i et delt prosjekt
+sharing-join-title = Bli med i et delt dokument
 sharing-join-about = Med serveren og koden du har fått
 sharing-code = Kode
-sharing-your-name-join-hint = Vises for de andre i prosjektet.
+sharing-your-name-join-hint = Vises for de andre i dokumentet.
 sharing-join = Bli med
 sharing-joining = Blir med …
 sharing-failed = Det gikk ikke.

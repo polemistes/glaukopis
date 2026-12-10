@@ -5,7 +5,7 @@
 spelling-looking = Ser etter hva det kan være …
 spelling-no-suggestions = Ingenting likt det i ordboken
 spelling-add-word = Legg til i mine ord
-spelling-ignore = Overse i dette prosjektet
+spelling-ignore = Overse i dette dokumentet
 spelling-add-failed = Ordet kunne ikke legges til
 spelling-suggest-failed = Det gikk ikke å slå opp hva det kan være
 

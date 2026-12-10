@@ -2,15 +2,15 @@
 # mended in Glaukopis, and written back as Fluent files (ADR 0034). In the
 # settings of languages, and over such a project. See locales/README.md.
 
-words-title = Lag et oversettelsesprosjekt av tekstene i Glaukopis
+words-title = Lag et oversettelsesdokument av tekstene i Glaukopis
 words-hint = For dem som oversetter brukergrensesnittet i Glaukopis. Brukere kan også bruke dette til å endre tekstene i grensesnittet på et språk de velger, i sin egen installasjon av Glaukopis.
 words-language = Språk
-words-make = Lag prosjektet
+words-make = Lag dokumentet
 words-making = Lager det …
-words-make-failed = Prosjektet av ord kunne ikke lages
+words-make-failed = Dokumentet av ord kunne ikke lages
 # $language is the name of the language: "Norwegian Bokmål".
 words-project-name = Ord: { $language }
-words-not-a-project = Dette prosjektet har ingen ord fra Glaukopis.
+words-not-a-project = Dette dokumentet har ingen ord fra Glaukopis.
 words-bar = Ordene i Glaukopis på { $language }. Endre ordene under engelsken; det du endrer, skrives tilbake som Fluent-filer.
 words-write = Skriv som Fluent-filer …
 words-writing = Skriver …
@@ -29,8 +29,8 @@ words-written = { $count ->
     }.
 }
 words-result-title = Ordene som ble skrevet
-words-conflicts = Endret i filene siden prosjektet ble laget, og latt være slik filene har dem
-words-refused = Ikke skrevet, rett dem i prosjektet
+words-conflicts = Endret i filene siden dokumentet ble laget, og latt være slik filene har dem
+words-refused = Ikke skrevet, rett dem i dokumentet
 # $detail says more: the variables it has and must have, the plural forms it lacks.
 words-refused-fluent = det er ikke gyldig Fluent: { $detail }
 words-refused-variables = variablene er ikke de samme som i engelsken: { $detail }
@@ -53,11 +53,11 @@ words-used = { $count ->
    *[other] { $count } meldinger er nå i bruk.
 }
 words-used-title = Ordene som ble tatt i bruk
-words-used-refused = Ikke tatt i bruk, rett dem i prosjektet
+words-used-refused = Ikke tatt i bruk, rett dem i dokumentet
 # $languages are the names of the languages: "English, Norwegian Bokmål".
 words-own-in-use = Ord du har endret, er i bruk i stedet for dem Glaukopis kom med, for { $languages }.
 words-own-remove = Fjern dem
 words-own-remove-title = Fjerne ordene du har endret?
-words-own-remove-message = Ordene du har tatt i bruk for { $languages }, fjernes, og ordene Glaukopis kom med, brukes igjen. Prosjektene av ord beholdes.
+words-own-remove-message = Ordene du har tatt i bruk for { $languages }, fjernes, og ordene Glaukopis kom med, brukes igjen. Dokumentene av ord beholdes.
 words-own-removed = Ordene Glaukopis kom med, brukes igjen.
 words-own-remove-failed = Ordene du har endret, kunne ikke fjernes

@@ -6,14 +6,14 @@ look-between = Mellom sidene og utseendet til dokumentet
 look-whole = Det som gir utseendet
 
 look-scope = Disse endringene gjelder for
-# Hele dokumentet, ved navnet på elementet.
-look-scope-document = Hele dokumentet: { $name }
-# Bare ett element under dokumentet, ved navnet.
+# Alt som brekkes om, ved navnet på elementet ombrekkingen begynner ved.
+look-scope-document = Alt som brekkes om: { $name }
+# Bare ett element under det, ved navnet.
 look-scope-only = Bare { $name }
-look-pointed-whole = I hele dokumentet
+look-pointed-whole = I alt som brekkes om
 look-pointed-only = I «{ $name }» og det som står under
 
-look-changed-here = Endret i dette dokumentet
+look-changed-here = Endret her
 look-changed-in = Endret i «{ $name }»
 look-reset = Tilbakestill
 
@@ -57,8 +57,8 @@ look-style = Referansestil
 look-style-change = Endre denne referansestilen …
 
 # The groups of the fonts to choose from.
-look-fonts-document = I dette dokumentet
-look-fonts-project = Andre steder i prosjektet
+look-fonts-document = I det som brekkes om
+look-fonts-project = Andre steder i dokumentet
 look-fonts-all = Alle skrifter
 
 ## The sides, the panes and the bars, stage 2: the typesetting pane, the document pane, Document properties.
@@ -85,8 +85,8 @@ look-kind-key-taken = { $keys }, nå { $kind }
 ## setter annerledes enn typen, og den siste delen er dokumenttypen.
 
 look-changes-here = { $count ->
-    [one] { $count } endring i dette dokumentet
-   *[other] { $count } endringer i dette dokumentet
+    [one] { $count } endring her
+   *[other] { $count } endringer her
   }
 look-save-to = Lagre i «{ $name }»
 look-save-as = Lagre som dokumenttype …
@@ -97,7 +97,7 @@ look-done = Ferdig
 look-section-document-type = Dokumenttype
 # Takes what another document type comes to into the document, as its own changes.
 look-as-in = Utseende som i…
-look-changed-list = Endret i dette dokumentet
+look-changed-list = Endret her
 
 look-type-field-name = Navn
 look-type-description = Beskrivelse

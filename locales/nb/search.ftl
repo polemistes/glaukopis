@@ -41,33 +41,33 @@ search-labels-outside = Også det som står utenfor tekstene
 
 ## Søket gjennom alt
 
-search-everything-field = Søk i prosjektene
-search-last-project = Det siste prosjektet
-search-all-projects = Alle prosjekter
+search-everything-field = Søk i dokumentene
+search-last-project = Det siste dokumentet
+search-all-projects = Alle dokumenter
 search-reading = Leser { $name } …
-search-no-projects = Det er ingen prosjekter å søke i.
+search-no-projects = Det er ingen dokumenter å søke i.
 search-more = { $count ->
     [one] og ett til
    *[other] og { $count } til
 }
 search-in-project = { $count ->
-    [one] Ett i dette prosjektet
-   *[other] { $count } i dette prosjektet
+    [one] Ett i dette dokumentet
+   *[other] { $count } i dette dokumentet
 }
 search-everything-found = { $count ->
     [one] Ett treff
    *[other] { $count } treff
 } { $projects ->
-    [one] i ett prosjekt
-   *[other] i { $projects } prosjekter
+    [one] i ett dokument
+   *[other] i { $projects } dokumenter
 }
 search-everything-found-notebook = { $count ->
     [one] Ett treff
    *[other] { $count } treff
 } { $projects ->
     [0] i Snutter
-    [one] i ett prosjekt og i Snutter
-   *[other] i { $projects } prosjekter og i Snutter
+    [one] i ett dokument og i Snutter
+   *[other] i { $projects } dokumenter og i Snutter
 }
 search-where-details = Opplysningene om dokumentet
 # En assosiasjon som har et navn, med elementene i endene og tegnet for pilen imellom: «Del 1 → Del 2», «Del 1 – Del 2» der den ikke har noen.

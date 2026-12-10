@@ -7,7 +7,7 @@ settings-error-save = Innstillingene kunne ikke lagres
 settings-error-fonts = Skriftene på denne datamaskinen kunne ikke listes opp
 settings-error-templates = Dokumenttypene kunne ikke listes opp
 settings-set-aside = Innstillingene kunne ikke leses, og er lagt til side som { $path }; standardinnstillingene brukes
-settings-set-aside-person = Innstillingene kunne ikke leses, og er lagt til side som { $path }; standardinnstillingene brukes, og denne enheten er en ny person i historikken til prosjektene
+settings-set-aside-person = Innstillingene kunne ikke leses, og er lagt til side som { $path }; standardinnstillingene brukes, og denne enheten er en ny person i historikken til dokumentene
 
 ## Utseende
 
@@ -115,7 +115,7 @@ settings-page-chips-off = Av
 
 ## The settings in plain words, stage 1: the defaults of new projects and documents, and the look chips.
 
-settings-default-view = Standardvisning for nye prosjekter
+settings-default-view = Standardvisning for nye dokumenter
 settings-default-type = Standard dokumenttype
 settings-look-chips = Vis merkelapper for utseende i forhåndsvisningen
 

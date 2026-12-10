@@ -47,6 +47,6 @@ parts-doubled = Skrives ikke ut: et annet element av denne typen kommer først b
 ## Where a kind puts an element in the document, where not where it stands.
 
 parts-placed-cover = Skrives bare ut på omslaget
-parts-placed-none = Skrives ikke ut i dokumentet
+parts-placed-none = Skrives ikke ut
 parts-placed-cover-short = bare på omslaget
 parts-placed-none-short = skrives ikke ut
