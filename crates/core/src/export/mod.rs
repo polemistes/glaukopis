@@ -7000,10 +7000,25 @@ mod tests {
             items: vec![CiteItem { id: id.into(), locator: locator.map(str::to_owned), ..Default::default() }],
             mode: CiteMode::Normal,
         };
+        // The words of what was written, without its tags: italics are said as `_…_`.
+        let words = |html: &str| {
+            let html = html.replace("<em>", "_").replace("</em>", "_");
+            let mut out = String::new();
+            let mut inside = false;
+            for c in html.chars() {
+                match c {
+                    '<' => inside = true,
+                    '>' => inside = false,
+                    c if !inside => out.push(c),
+                    _ => {}
+                }
+            }
+            out.replace("&amp;", "&")
+        };
         let written = |shape: &str, cited: Option<&Cited>| {
             let xml = s.styles.shape(shape).unwrap();
             assert!(crate::styles::check_style(&xml).is_ok(), "{shape}");
-            style_written(&s.ctx(), shape, Some(&xml), &works, cited, Some("en-GB")).unwrap()
+            words(&style_written(&s.ctx(), shape, Some(&xml), &works, cited, Some("en-US")).unwrap())
         };
 
         // By author and date.
@@ -7014,9 +7029,9 @@ mod tests {
             "(West et al. 1988)",
             "Nagy, Gregory. 1979a.",
             "Baltimore: Johns Hopkins University Press",
-            "“The Fragmentary Homeric Hymn to Dionysus.” In <em>Homeric Hymns</em>, edited by Andrew Faulkner and Jane Smith, 12–34. Oxford: Oxford University Press.",
-            "<em>Journal of Hellenic Studies</em> 108 (2): 151–172. https://doi.org/10.2307/632637",
-            "<em>Wrath and the Hero</em>. PhD thesis, University of Oslo.",
+            "“The Fragmentary Homeric Hymn to Dionysus.” In _Homeric Hymns_, edited by Andrew Faulkner and Jane Smith, 12–34. Oxford: Oxford University Press.",
+            "_Journal of Hellenic Studies_ 108 (2): 151–172. https://doi.org/10.2307/632637",
+            "_Wrath and the Hero_. PhD thesis, University of Oslo.",
             "“The Perseus Digital Library.” Tufts University. https://www.perseus.tufts.edu",
             "Faulkner, Andrew, ed. 2011.",
             "Lattimore, Richmond, trans. 1951.",
@@ -7030,8 +7045,8 @@ mod tests {
         for said in [
             "[1]",
             "[8]",
-            "Gregory Nagy. <em>The Best of the Achaeans</em>. Baltimore: Johns Hopkins University Press, 1979.",
-            "<em>Journal of Hellenic Studies</em> 108, no. 2 (1988): 151–172.",
+            "Gregory Nagy. _The Best of the Achaeans_. Baltimore: Johns Hopkins University Press, 1979.",
+            "_Journal of Hellenic Studies_ 108, no. 2 (1988): 151–172.",
             "Andrew Faulkner, ed.",
         ] {
             assert!(all.contains(said), "{said}\n{all}");
@@ -7041,11 +7056,11 @@ mod tests {
         // In notes: the note whole, and the bibliography.
         let all = written("note", None);
         for said in [
-            "Gregory Nagy, <em>The Best of the Achaeans</em> (Baltimore: Johns Hopkins University Press, 1979)",
-            "M. L. West et al., “The Rise of the Greek Epic,” <em>Journal of Hellenic Studies</em> 108, no. 2 (1988)",
-            "in <em>Homeric Hymns</em>, edited by Andrew Faulkner and Jane Smith (Oxford: Oxford University Press, 2001)",
-            "Robert Berge, <em>Wrath and the Hero</em> (PhD thesis, University of Oslo, 2010)",
-            "Nagy, Gregory. <em>The Best of the Achaeans</em>. Baltimore: Johns Hopkins University Press, 1979.",
+            "Gregory Nagy, _The Best of the Achaeans_ (Baltimore: Johns Hopkins University Press, 1979)",
+            "M. L. West et al., “The Rise of the Greek Epic,” _Journal of Hellenic Studies_ 108, no. 2 (1988)",
+            "in _Homeric Hymns_, edited by Andrew Faulkner and Jane Smith (Oxford: Oxford University Press, 2001)",
+            "Robert Berge, _Wrath and the Hero_ (PhD thesis, University of Oslo, 2010)",
+            "Nagy, Gregory. _The Best of the Achaeans_. Baltimore: Johns Hopkins University Press, 1979.",
         ] {
             assert!(all.contains(said), "{said}\n{all}");
         }

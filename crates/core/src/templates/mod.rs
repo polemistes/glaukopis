@@ -770,13 +770,17 @@ mod bundled {
             Some(serde_json::json!({
                 "figures": { "numbered": true },
                 "footer": { "center": [{ "kind": "page-number" }], "shown": true },
+                "style": "chicago-notes-bibliography",
                 "tables": { "numbered": true }
             }))
         );
         assert_eq!(
             templates.get("article").unwrap().look,
-            Some(serde_json::json!({ "footer": { "center": [{ "kind": "page-number" }], "shown": true } })),
-            "a look is not filled in from the base: the article's is its page number alone"
+            Some(serde_json::json!({
+                "footer": { "center": [{ "kind": "page-number" }], "shown": true },
+                "style": "chicago-notes-bibliography"
+            })),
+            "a look is not filled in from the base: the article says only its page number and its style"
         );
     }
 

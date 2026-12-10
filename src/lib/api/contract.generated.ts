@@ -3933,7 +3933,7 @@ export const template: templates.Template = {
       "lineSpacing": 1.2,
       "size": 10.5
     },
-    "style": "chicago-notes-bibliography",
+    "style": "harvard-cite-them-right",
     "text": {
       "align": "justified",
       "hyphenate": true,
@@ -3998,7 +3998,7 @@ export const templateSummaries: templates.TemplateSummary[] = [
       "lineSpacing": 1.25,
       "paper": "a4",
       "size": 11.5,
-      "style": "chicago-notes-bibliography",
+      "style": "harvard-cite-them-right",
       "width": "210mm"
     },
     "requirements": {

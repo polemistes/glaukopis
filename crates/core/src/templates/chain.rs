@@ -220,7 +220,9 @@ mod tests {
         templates.save_plain(json!({"font": {"family": "Changed Serif"}, "style": "apa"})).unwrap();
         assert_eq!(templates.comes_to("plain").unwrap().font.family, "Changed Serif");
         assert_eq!(templates.comes_to("article").unwrap().font.family, "Changed Serif");
-        assert_eq!(templates.comes_to("article").unwrap().style.as_deref(), Some("apa"));
+        // The style of the plain document is its own: every type that comes with the program names one (record 0183).
+        assert_eq!(templates.comes_to("plain").unwrap().style.as_deref(), Some("apa"));
+        assert_eq!(templates.comes_to("article").unwrap().style.as_deref(), Some("chicago-notes-bibliography"));
         assert_eq!(templates.comes_to("manuscript").unwrap().font.family, manuscript_font, "it says its own");
         assert_eq!(templates.all().iter().filter(|(t, _)| t.id == "plain").count(), 1);
         assert!(templates.plain_changes().is_some());
