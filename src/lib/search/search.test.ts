@@ -361,6 +361,20 @@ describe('searching elements', () => {
     ]);
   });
 
+  it('leaves out the name of the element whose name is not shown, and that alone', () => {
+    const { pr, elements } = project([p(t('Part of the text'))], [p(t('No more.'))]);
+    const texts = new Texts(pr);
+    const found = (nameless: string | null) =>
+      search(texts, elements, matcher('part'), { nameless }).map(
+        (m) => `${elements.indexOf(m.element)}:${m.part}`,
+      );
+    expect(found(null)).toEqual(['0:title', '0:body', '1:title']);
+    // The text view of the first: its name stands in the path, not over its text.
+    expect(found(elements[0])).toEqual(['0:body', '1:title']);
+    // And what was found before is not taken for what is found now.
+    expect(found(null)).toEqual(['0:title', '0:body', '1:title']);
+  });
+
   it('keeps to the selection, and a note is in it when the place it stands at is', () => {
     const { pr, elements } = project([
       p(t('wrath one'), note(t('wrath in a note'))),

@@ -50,3 +50,7 @@ Asked, they said that a plain page has no page number; that the name of a docume
 - The core: `export::tests::the_order_of_a_tree_is_the_documents`, `the_title_page_stands_where_its_element_does_and_is_set_in_its_frames` and `a_document_without_a_title_page_carries_its_title_and_prints_none`; `templates::chain::each_type_comes_to_what_it_came_to` with `come-to.json` changed in the plain document's footer alone. The tests of the export that leaned on the title page of the plain document's contents are given those contents as a type of their own (`with_title_page`).
 - The interface: `project/model/document.test.ts`, `project/text/layout.test.ts`, `document/composition.test.ts`, `preview/documents.test.ts`.
 - The scripts: `e2e/blank-page.mjs`, new, and those of the parts it changed, as the commit says.
+
+## Addendum, 2026-12-10: Find in the text does not search the name of the element in view
+
+Built with the rest, the search over the text view still searched the name of the element in view, which the text no longer shows: *Find* counted what stood in it (*2 of 7* where the text showed six), went to it without showing anything, and *Replace all* changed the name unseen. The text view now tells the search which element's name it does not show, and that name is not searched there (`search` of `search/searching.ts`, `nameless`); the edit box of an element, which shows its name, searches it as before. The test is `search/search.test.ts`, *leaves out the name of the element whose name is not shown*; `e2e/search.mjs` counts what the text shows.

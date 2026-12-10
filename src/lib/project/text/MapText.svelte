@@ -875,6 +875,8 @@
       return project;
     },
     elements: () => project.tree(at).sequence,
+    // The name of the element in view is in the path, not over its text (record 0181).
+    nameless: () => at,
     labels: () => ({
       citation: citationLabel,
       crossref: (target, form) =>

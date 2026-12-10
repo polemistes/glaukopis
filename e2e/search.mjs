@@ -134,9 +134,14 @@ try {
   await sleep(600);
   // The file is a tree under the document, which is entered, so that its text is the one searched.
   await app.openMap('The wrath');
-  await until('the tree of the document', async () => (await names())[0] === 'The wrath', 8000);
+  // The element in view is named by the path, not over its text (record 0181): its section has no heading.
+  await until('the tree of the document', async () => (await app.inView()) === 'The wrath' && (await names()).includes('One'), 8000);
   await sleep(300);
-  check('a tree is made of the document, and entered', (await names()).join('|') === 'The wrath|One|One A|Two|Three', (await names()).join('|'));
+  check(
+    'a tree is made of the document, and entered',
+    (await app.inView()) === 'The wrath' && (await names()).join('|') === '|One|One A|Two|Three',
+    `${await app.inView()}: ${(await names()).join('|')}`,
+  );
 
   // ---- One is folded, so that what is under it is hidden ----
   await section('One');
@@ -157,31 +162,33 @@ try {
   check('Ctrl+F opens the bar over the text', await app.exec(`return document.activeElement === document.querySelector('.search-bar input')`));
   await app.keys('wrath');
   await until('the search', async () => (await said())?.includes('of'), 4000);
-  // The name of the centre stands before the cursor, which is at the beginning of its text.
-  check('what is found is counted, and the first after the cursor is shown', (await said()) === '2 of 7', await said());
+  // The name of the element in view stands in the path, not over its text, and is not searched (record 0181):
+  // the first is in its text, after the cursor at its beginning.
+  check('what is found is counted, and the first after the cursor is shown', (await said()) === '1 of 6', await said());
   let m = await marked();
-  check('what is found is marked, the one shown more strongly', m.all >= 4 && m.current === 1, JSON.stringify(m));
+  // The one shown, and the others drawn: in One's text, and twice in Three's; not in the note nor under the fold.
+  check('what is found is marked, the one shown more strongly', m.all === 3 && m.current === 1, JSON.stringify(m));
   await app.screenshot('search-1-found');
 
   // ---- Enter goes on, through what is folded and into a note ----
   await app.press('Enter');
   await sleep(500);
-  check('Enter shows the next', (await said()) === '3 of 7', await said());
+  check('Enter shows the next', (await said()) === '2 of 6', await said());
   await app.press('Enter');
   await sleep(700);
   const note = await app.exec(`const p = document.querySelector('.note-panel .ProseMirror'); return p ? { text: p.textContent, marked: p.querySelector('.search-mark.current')?.textContent ?? null } : null`);
-  check('in a note, the note is opened, and what was found is marked there', (await said()) === '4 of 7' && note?.marked === 'wrath', `${await said()} ${JSON.stringify(note)}`);
+  check('in a note, the note is opened, and what was found is marked there', (await said()) === '3 of 6' && note?.marked === 'wrath', `${await said()} ${JSON.stringify(note)}`);
   check('and the bar keeps the cursor', await app.exec(`return document.activeElement === document.querySelector('.search-bar input')`));
   await app.screenshot('search-2-note');
   await app.press('Enter');
   await sleep(700);
-  check('what is folded away is opened to show what was found in it', (await names()).includes('One A') && (await said()) === '5 of 7', `${(await names()).join('|')} ${await said()}`);
+  check('what is folded away is opened to show what was found in it', (await names()).includes('One A') && (await said()) === '4 of 6', `${(await names()).join('|')} ${await said()}`);
   check('and the note is closed again', !(await app.exists('.note-panel')));
   check('and it is given an editor, in which what was found is selected', await app.exec(`const s = Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading')?.textContent.trim() === 'One A'); return !!s?.querySelector('[data-part="body"] .ProseMirror')`));
   await app.screenshot('search-3-unfolded');
   await app.keys(['Shift', 'Enter']);
   await sleep(500);
-  check('Shift+Enter shows the one before', (await said()) === '4 of 7', await said());
+  check('Shift+Enter shows the one before', (await said()) === '3 of 6', await said());
   await app.press('Enter');
   await sleep(500);
 
@@ -216,7 +223,7 @@ try {
   await app.keys(['Control', 'f']);
   await app.waitFor('.search-bar input', 3000);
   check('Ctrl+F opens the bar again, with the words that were selected', (await app.exec(`return document.querySelector('.search-bar input').value`)) === 'wrath');
-  check('without whole words, a part of a word is found', /^\d of 7$/.test(await searchFor('wrat')), await said());
+  check('without whole words, a part of a word is found', /^\d of 6$/.test(await searchFor('wrat')), await said());
   await option('Whole words only');
   await sleep(700);
   check('and with them it is not', (await said()) === 'Nothing found', await said());
@@ -233,7 +240,7 @@ try {
   await option('Letters with and without accents alike');
   await option('A regular expression');
   check('a regular expression that is not one is said to be so', (await searchFor('(wr')) === 'Not a regular expression', await said());
-  check('a regular expression finds', /^\d of 7$/.test(await searchFor('wr[a-z]+h')), await said());
+  check('a regular expression finds', /^\d of 6$/.test(await searchFor('wr[a-z]+h')), await said());
   await option('A regular expression');
   check('a citation is not searched as it is shown', (await searchFor('Nagy')) === 'Nothing found', await said());
   await option('Citations, formulas and cross-references as well');
@@ -266,7 +273,7 @@ try {
   check('all in the selection are replaced', (await said()) === '2 replaced', await said());
   await option('Only in the selected text');
   await sleep(700);
-  check('and nothing outside it', / of 5$/.test(await said()), await said());
+  check('and nothing outside it', / of 4$/.test(await said()), await said());
   const three = await app.exec(`return Array.from(document.querySelectorAll('.text-view .section')).find((s) => s.querySelector('.heading')?.textContent.trim() === 'Three').querySelector('.body').textContent.trim()`);
   check('what replaces has the marks of what it replaces', three === 'The rage returns, and the rage of Pēleus’ son.', three);
   await app.screenshot('search-5-selection');
@@ -276,19 +283,20 @@ try {
   await app.keys('anger');
   await app.press('Enter');
   await sleep(800);
-  check('Enter in the field of what replaces replaces the one shown, and shows the next', / of 4$/.test(await said()), await said());
+  check('Enter in the field of what replaces replaces the one shown, and shows the next', / of 3$/.test(await said()), await said());
   await app.clickText('.search-bar button', 'Replace all');
   await sleep(800);
-  check('Replace all replaces all', (await said()) === '4 replaced', await said());
+  check('Replace all replaces all', (await said()) === '3 replaced', await said());
   check('and nothing is found then', (await searchFor('wrath')) === 'Nothing found', await said());
+  check('the name of the element in view, which the text does not show, is left as it was', (await app.inView()) === 'The wrath', await app.inView());
   const italic = await app.exec(`return Array.from(document.querySelectorAll('.text-view .section em')).map((e) => e.textContent)`);
   check('the marks of the text are where they were', italic.includes('countless'), JSON.stringify(italic));
   await app.click('button[aria-label="Undo"]');
   await sleep(1000);
-  check('one undo takes back all that Replace all did', /^(4 found|\d of 4)$/.test(await said()), await said());
+  check('one undo takes back all that Replace all did', /^(3 found|\d of 3)$/.test(await said()), await said());
   await app.click('button[aria-label="Undo"]');
   await sleep(1000);
-  check('and the next undo the one replaced before it', /^(5 found|\d of 5)$/.test(await said()), await said());
+  check('and the next undo the one replaced before it', /^(4 found|\d of 4)$/.test(await said()), await said());
   await app.screenshot('search-6-undone');
   await app.exec(`document.querySelector('.search-bar input').focus()`);
   await app.press('Escape');
@@ -408,14 +416,14 @@ try {
   const chosen = await app.exec(`return document.querySelector('[data-found-list] .hit[data-pick]').textContent.replace(/\\s+/g, ' ').trim()`);
   await app.click('[data-found-list] .hit[data-pick]');
   await app.waitFor('.text-view .section', 10000);
-  await until('the match', async () => /of 5$/.test((await said()) ?? ''), 10000);
+  await until('the match', async () => /of 4$/.test((await said()) ?? ''), 10000);
   const markedNow = () =>
     app.exec(`
     let marked = null; for (const r of CSS.highlights.get('search-current') ?? []) marked = r;
     const section = marked && marked.startContainer.parentElement.closest('[data-section]');
     return { said: document.querySelector('.search-bar .said').textContent.trim(), text: marked && marked.toString(), element: section && section.querySelector('.heading')?.textContent.trim() };`);
   const there = await markedNow();
-  check('choosing what was found opens the document at it, with the search in the bar', there.text === 'wrath' && there.element === 'One A' && there.said === '5 of 5', `${chosen} → ${JSON.stringify(there)}`);
+  check('choosing what was found opens the document at it, with the search in the bar', there.text === 'wrath' && there.element === 'One A' && there.said === '4 of 4', `${chosen} → ${JSON.stringify(there)}`);
   check('and what was found stays in the list beside it', (await results()).length === 2);
   // Another in the same text, shown already: the text goes to it.
   await app.exec(`Array.from(document.querySelectorAll('[data-found-list] .hit')).find((h) => h.textContent.includes('countless')).dataset.pick = '2'`);
@@ -464,7 +472,7 @@ $$E = mc^2$$
   );
   // Up to the document, so that the file becomes a tree beside the first, and then into it.
   await app.up();
-  await until('the document in view', async () => (await names())[0] === 'Wrath', 8000);
+  await until('the document in view', async () => (await app.inView()) === 'Wrath' && (await names()).includes('The wrath'), 8000);
   await sleep(300);
   await drop([join(desk, 'table.md')], middleOfPanes.x, middleOfPanes.y);
   await app.waitFor('dialog [data-fact="words"]', 15000);
@@ -472,7 +480,7 @@ $$E = mc^2$$
   await app.waitGone('dialog[open]', 15000);
   await until('the tree of the table', async () => (await names()).includes('Second'), 10000);
   await app.openMap('The table');
-  await until('the tree of the table in view', async () => (await names())[0] === 'The table', 8000);
+  await until('the tree of the table in view', async () => (await app.inView()) === 'The table' && (await names()).includes('Second'), 8000);
   await sleep(800);
   // No editor has the cursor: the search begins at the top of the text.
   await app.exec(`document.activeElement?.blur()`);

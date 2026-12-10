@@ -3988,7 +3988,8 @@ All of the text is searched, not only what is in view: the names of the
 elements, their text, the notes, what is said of figures and tables, and
 their cells, in elements that are folded away and in those not printed as
 well. What is shown is opened: what it is folded away under,
-and the note it is in.
+and the note it is in. The name of the element in view is not searched
+there: it stands in the path, not over its text.
 
 Beside the words are the options:
 

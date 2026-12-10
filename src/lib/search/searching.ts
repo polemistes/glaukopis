@@ -271,20 +271,28 @@ function findOne(
   }
 }
 
-/** What is found in elements, one after the other: in each, its name first and then its text. */
+/**
+ * What is found in elements, one after the other: in each, its name first and
+ * then its text. The name of the element that is `nameless` is not searched:
+ * the text view does not show the name of the element in view over its text
+ * (record 0181), and what is found must be where it can be shown and replaced
+ * in sight.
+ */
 export function search(
   texts: Texts,
   elements: string[],
   matcher: Matcher,
-  options: { labels?: Labels | null; scope?: Scope | null } = {},
+  options: { labels?: Labels | null; scope?: Scope | null; nameless?: string | null } = {},
 ): Match[] {
   const out: Match[] = [];
   const scope = options.scope ?? null;
-  const key = scope ? `${matcher.key}\u0000${JSON.stringify(scope)}` : matcher.key;
+  const searched = scope ? `${matcher.key}\u0000${JSON.stringify(scope)}` : matcher.key;
   for (const id of elements) {
     if (scope && scope.element !== id) continue;
     const read = texts.of(id, options.labels ?? null);
     if (!read) continue;
+    const named = id !== options.nameless;
+    const key = named ? searched : `${searched}\u0000nameless`;
     // What was found in an element that is as it was is found again as it was.
     const known = texts.found.get(read);
     if (known?.key === key) {
@@ -292,7 +300,7 @@ export function search(
       continue;
     }
     const matches = [
-      ...findIn(matcher, id, 'title', [read.title], scope),
+      ...(named ? findIn(matcher, id, 'title', [read.title], scope) : []),
       ...findIn(matcher, id, 'body', read.body, scope),
     ];
     texts.found.set(read, { key, matches });

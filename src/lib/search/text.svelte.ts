@@ -34,6 +34,8 @@ export interface Surface extends Shown {
   project: Project;
   /** The elements that are searched, in the order of the text. */
   elements(): string[];
+  /** The element among them whose name is not shown here, and so is not searched; none where every name is. */
+  nameless?(): string | null;
   /** How what stands outside the text is shown here. */
   labels(): Labels;
   /**
@@ -253,6 +255,7 @@ export class TextSearch {
       ? search(this.texts, elements, this.#matcher, {
           labels,
           scope: this.scope ? this.#scoped(this.scope, labels) : null,
+          nameless: this.surface.nameless?.() ?? null,
         })
       : [];
     this.texts.keepOnly(elements);
