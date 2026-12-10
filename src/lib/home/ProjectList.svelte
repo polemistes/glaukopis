@@ -57,6 +57,8 @@
   import type { ProjectActions } from './project-actions.svelte';
   import ProjectBadge from './ProjectBadge.svelte';
   import SurfacesRows from './SurfacesRows.svelte';
+  import { draggedSurfaceThings } from '$lib/surfaces/dragged';
+  import { copyOnto, saveAsDocuments } from '$lib/surfaces/leaving';
   import { broughtBy, takeOntoRow } from '$lib/surfaces/taking';
   import { homeUndo } from './undo.svelte';
 
@@ -300,8 +302,8 @@
       if (choose) return false;
       const things = thingsOf(payload);
       if (things) return wouldMove(things, target);
-      // A folder takes elements too, which become documents in it.
-      return !!target && !!draggedElements(payload);
+      // A folder takes elements too, which become documents in it; and things of a surface, copied.
+      return !!target && (!!draggedElements(payload) || !!draggedSurfaceThings(payload));
     };
   }
 
@@ -312,6 +314,12 @@
       // Elements dropped on a folder: each a document of its own in it, moved, or copied with Ctrl.
       const of = draggedElements(event.payload);
       if (of) void elementsIntoFolder(of, target, event.copy);
+      // Things of a surface: each a new document in the folder, the copies staying on the surface.
+      const off = draggedSurfaceThings(event.payload);
+      if (off) {
+        void saveAsDocuments(off.project, off.ids, target);
+        listUi.reveal(ancestors(projects.folders, target));
+      }
     }
   }
 
@@ -340,6 +348,8 @@
   function takesInto(projectId: string) {
     return (payload: DragPayload) => {
       if (choose) return false;
+      // Things of a surface are copied into any document.
+      if (draggedSurfaceThings(payload)) return true;
       if (payload.kind === 'project') return payload.data !== projectId;
       const of = elementsOf(payload);
       if (of) return of.project !== projectId;
@@ -361,6 +371,13 @@
    */
   function dropInto(event: DropEvent, projectId: string, at?: string) {
     const { payload } = event;
+    const off = draggedSurfaceThings(payload);
+    if (off) {
+      void copyOnto(off.project, off.ids, { project: projectId, at }).then(() =>
+        closedTrees.again(projectId),
+      );
+      return;
+    }
     if (payload.kind === 'project') {
       void documentInto(payload.data as string, { project: projectId, at }, event.copy);
       return;

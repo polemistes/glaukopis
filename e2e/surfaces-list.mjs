@@ -43,7 +43,8 @@ const LIST = '[data-projects-pane]';
 const SURFACES = `${LIST} [data-surfaces-row]`;
 const ROWS = `${LIST} [data-surface-row]`;
 const NAMING = `${LIST} [data-surfaces] [data-naming]`;
-const PAGE = '[data-surface-page]';
+// The surface as it is shown: its page says its name to what reads the window.
+const PAGE = '[data-surface-cards]';
 
 /** The surfaces under their row, top to bottom: id, name, whether marked as shown. */
 const surfaces = (app) =>
@@ -57,7 +58,7 @@ const rowOf = (app, name) =>
     name,
   );
 /** The name the surface shown in the window says; nothing where none is shown. */
-const shownName = (app) => app.exec(`return document.querySelector('${PAGE} [data-surface-name]')?.textContent.trim() ?? null`);
+const shownName = (app) => app.exec(`return document.querySelector('${PAGE}')?.getAttribute('aria-label') ?? null`);
 const hash = (app) => app.exec(`return location.hash`);
 /** The row that has the focus in the list, by its key. */
 const focusedRow = (app) => app.exec(`return document.activeElement?.closest?.('[data-row]')?.dataset.row ?? null`);
@@ -115,7 +116,7 @@ try {
   check('the new surface is shown in the window, by its name', shown === 'Letters to sort', String(shown));
   check('its row stands under Surfaces, marked as the one shown', rows.length === 1 && rows[0].on, JSON.stringify(rows));
   check('the place of the window is the surface', (await hash(app)) === `#/surface/${letters}`, await hash(app));
-  check('nothing lies on it yet', (await app.text(`${PAGE} [data-surface-count]`)).trim() === '0');
+  check('nothing lies on it yet', await app.exists(`${PAGE} [data-surface-empty]`));
 
   // A second from the menu of the row, a third from the row's own +: they stand by name.
   await app.rightClick(SURFACES);

@@ -9,7 +9,7 @@
 
 import { t } from '$lib/i18n';
 import { documentOf } from '$lib/project/document-of';
-import { openElsewhere } from '$lib/project/elsewhere';
+import { openElsewhere, writeElsewhere } from '$lib/project/elsewhere';
 import { makePortable, portable } from '$lib/project/model/portable';
 import type { Project } from '$lib/project/model/project.svelte';
 import { topmost } from '$lib/project/model/tree';
@@ -18,7 +18,7 @@ import { pickElement } from '$lib/project/picker.svelte';
 import { projects } from '$lib/state/projects.svelte';
 import { router } from '$lib/state/router.svelte';
 import { notifyError, toasts } from '$lib/ui/toast.svelte';
-import { arriving } from './taking';
+import { arriving, NOT_BROUGHT } from './taking';
 
 /** Of these, the things of the surface that go: each without what stands under another of them. */
 function going(surface: Project, ids: readonly string[]): string[] {
@@ -30,15 +30,20 @@ function going(surface: Project, ids: readonly string[]): string[] {
 
 /**
  * *Save as a document*: a new document is made of each of the things, where
- * a new document is put, and each is said with a way to show it. Gives the
+ * a new document is put, or in the folder given (the folder of the list a
+ * thing was dropped on), and each is said with a way to show it. Gives the
  * ids of the documents made.
  */
-export async function saveAsDocuments(surface: Project, ids: readonly string[]): Promise<string[]> {
+export async function saveAsDocuments(
+  surface: Project,
+  ids: readonly string[],
+  folder: string | null = null,
+): Promise<string[]> {
   const made: string[] = [];
   for (const id of going(surface, ids)) {
     try {
       // A surface is no document: the new one remembers what the thing remembered, and no surface.
-      const document = await documentOf(surface, id, { came: null });
+      const document = await documentOf(surface, id, { came: null, folder, leave: NOT_BROUGHT });
       made.push(document);
       toasts.show({
         kind: 'ok',
@@ -111,6 +116,44 @@ export async function copyInto(
     return count;
   } catch (error) {
     notifyError(t('project-send-failed', { project: document.name }), error);
+    return 0;
+  }
+}
+
+/**
+ * Things of a surface dropped on the row of a document, or of one of its
+ * elements (`at`), in the list at the left: copied there, last under it,
+ * with no place to choose. The document is written as *Copy to* writes it.
+ * Gives how many of the topmost were copied.
+ */
+export async function copyOnto(
+  surface: Project,
+  ids: readonly string[],
+  to: { project: string; at?: string },
+): Promise<number> {
+  const tops = going(surface, ids);
+  if (!tops.length) return 0;
+  const name = projects.list.find((p) => p.id === to.project)?.name ?? '';
+  try {
+    // A surface is no document: the copy remembers what the thing remembered, and no surface.
+    const carried = arriving(portable(surface, tops, null));
+    const made = await writeElsewhere(to.project, (there) => {
+      const under = to.at ?? PROJECT;
+      if (!there.node(under)) throw new Error(t('project-send-no-element'));
+      return makePortable(there, carried, { under, keepFolded: true }, to.project);
+    });
+    if (made.length)
+      toasts.show({
+        kind: 'ok',
+        message: t('project-copied-to', { name }),
+        action: {
+          label: t('common-show'),
+          run: () => router.go({ view: 'project', project: to.project }),
+        },
+      });
+    return made.length;
+  } catch (error) {
+    notifyError(t('project-send-failed', { project: name }), error);
     return 0;
   }
 }

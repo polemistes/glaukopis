@@ -476,6 +476,15 @@ try {
   const copied = await until(() => rowsUnder('Target'), (r) => r?.includes('A letter'));
   check('Copy to copies the card into the document at the place chosen, and the copy stays', !!copied?.includes('A letter') && !!(await named('A letter')), JSON.stringify(copied));
 
+  // ---- dragged off the surface onto the list: copied into a document, and a new document in a folder ----
+  await dragTo(await headOf(await ground('A letter')), await pointOn(await rowOf('Target'), 60, 10));
+  const twice = await until(() => rowsUnder('Target'), (r) => r?.filter((n) => n === 'A letter').length === 2);
+  check('a card dragged onto the row of a document is copied to the end of it, and stays on the surface', twice?.filter((n) => n === 'A letter').length === 2 && !!(await named('A letter')), JSON.stringify(twice));
+  await dragTo(await headOf(await ground('A letter')), await pointOn(await app.exec(`return document.querySelector('${LIST} .row.folder[data-folder="inbox"]')`), 60, 10));
+  await until(() => documents(), (d) => d.includes('A letter'));
+  check('dragged onto the row of a folder it is a new document there, and stays on the surface', (await documents()).includes('A letter') && !!(await named('A letter')), JSON.stringify(await documents()));
+  await app.screenshot('surface-cards-7b-off-onto-the-list');
+
   // ---- dropped on the row of the surface in the list: a copy on the surface ----
   await dragTo(await rowOf('Target'), await pointOn(await app.exec(`return document.querySelector('[data-surface-row]')`), 80, 10));
   const onRow = await until(() => named('Target'));

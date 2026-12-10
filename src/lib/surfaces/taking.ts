@@ -96,7 +96,7 @@ export function broughtBy(payload: DragPayload): Brought | null {
 }
 
 /** What a thing does not bring to a surface: how it lay and was drawn elsewhere. A thing arrives collapsed. */
-const NOT_BROUGHT = ['card', 'expanded', 'surface', 'pos', 'collapsed'];
+export const NOT_BROUGHT = ['card', 'expanded', 'surface', 'pos', 'collapsed'];
 
 /** The form as it arrives on a surface: each thing without how it lay elsewhere, and all under it the same. */
 export function arriving(carried: Portable): Portable {
