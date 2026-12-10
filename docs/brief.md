@@ -3455,5 +3455,11 @@ pane; what the window of a snippet and the plugin call the thing):
 - **The window is *Quick document*, the cut of the screen *Glaukopis image
   grab*.** The plugin says ***Send selection to Glaukopis*** and
   ***Capture image to Glaukopis***.
-- The third question, of the tab *Snippets* in the document pane, was not
-  understood as asked, and is asked again in the plan.
+
+The third question asked again: whether the tab *Snippets* of the document
+pane, the list of snippets beside a text that is being written, goes or
+stays as a list of the Inbox.
+
+> The snippet tab goes.
+
+- **The tab *Snippets* of the document pane goes.**
