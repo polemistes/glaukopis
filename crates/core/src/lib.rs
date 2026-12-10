@@ -35,6 +35,7 @@ mod shelf;
 pub mod sidefile;
 pub mod spelling;
 pub mod styles;
+pub mod surfaces;
 pub mod sync;
 pub mod templates;
 #[cfg(test)]

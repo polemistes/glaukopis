@@ -13,6 +13,8 @@ use serde::Serialize;
 pub enum Area {
     /// The projects: their facts, their folders and favourites, the trash.
     Projects,
+    /// The surfaces: which there are, their names, those deleted.
+    Surfaces,
     /// The library: its references, collections and notes.
     Library,
     /// The files of the library.
@@ -47,7 +49,7 @@ pub fn changed(area: Area) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::sync::Mutex;
 

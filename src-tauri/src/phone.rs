@@ -292,6 +292,7 @@ mod tests {
         for refused in ["notebook_load", "notebook_append", "snippets_load", "notebook_sweep", "notebook_inbox_take"] {
             assert!(!have.iter().any(|c| c == refused), "{refused} is not the phone's: it holds no Snippets");
         }
+        assert!(!have.iter().any(|c| c.starts_with("surface_")), "the surfaces are a computer's");
     }
 
     #[test]

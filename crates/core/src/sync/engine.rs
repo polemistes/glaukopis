@@ -11,7 +11,9 @@
 //!    and made; one that is here is exchanged where its files are not what
 //!    they were at the last exchange, or the server's document is not the
 //!    one last seen; one that was deleted goes to the trash, or is kept
-//!    where this computer holds more of it than the deleter saw.
+//!    where this computer holds more of it than the deleter saw. Then each
+//!    surface, by the same steps (`Shelf`): its document under a kind of
+//!    its own in the home, and what is gone of them in a map of their own.
 //! 4. Snippets: on a computer the tree of elements Snippets became (stage 5
 //!    of `docs/plans/a-general-writing-program.md`), a document of its own,
 //!    `snippets/the`; the notebook's document as it was, `notebook/the`,
@@ -48,8 +50,9 @@
 //!   seen, and nothing is written into it (`home_read`): no folder,
 //!   favourite, setting, style or word of a phone is mirrored, and it is
 //!   never sent;
-//! - step 3 is not done: no project is listed, fetched, sent, moved to the
-//!   trash or said to be gone, and no document is taken off the server;
+//! - step 3 is not done: no project and no surface is listed, fetched, sent,
+//!   moved to the trash or said to be gone, and no document is taken off
+//!   the server;
 //! - the notebook and the library are exchanged as on a computer;
 //! - of the files, one is sent as on a computer, one is fetched only where
 //!   its record says that the notes hold it, and none is taken off the
@@ -98,6 +101,7 @@ use crate::notebook::Notebook;
 use crate::notebook::inbox::{Inbox, Mark};
 use crate::paths::DataDir;
 use crate::projects::{Projects, keep_whole};
+use crate::surfaces::Surfaces;
 use crate::tr;
 
 use super::arrangement::{Favourites, Folders, Places};
@@ -114,6 +118,7 @@ use super::mirror::{self, Store};
 use super::remote::{self, Answer, Home, Listing, NewCode, Told};
 use super::settings::Settings;
 use super::shelves::{Folder, InterfaceWords, SpellingWords};
+use super::surfaces::{self, SurfacesShown};
 use super::whole::{self, Lies};
 use super::wrote;
 use super::{FORM, hex, unhex};
@@ -357,6 +362,31 @@ impl Default for Hears {
     }
 }
 
+/// The kind of a project's document, as the home keeps it.
+const PROJECT: &str = "project";
+/// And of a surface's.
+const SURFACE: &str = "surface";
+
+/// Documents kept as projects are, each in a folder of its own with what
+/// is said of it beside it, and of one kind in the home: the projects, and
+/// the surfaces (`surfaces`). A round brings each of them to be the same
+/// by the same steps.
+struct Shelf<'a> {
+    /// The kind of its documents, as the home keeps them.
+    kind: &'static str,
+    /// Where they are kept.
+    kept: &'a Projects,
+    /// The map of the home document that says which of them are gone;
+    /// which of them this computer knows to be gone is kept under the same name.
+    gone: &'static str,
+    /// Under what name it is kept which of them this computer has seen in its trash.
+    trash: &'static str,
+    /// The map of the home document that says what each is called.
+    names: &'static str,
+    /// What is done with a change another computer wrote into one.
+    hears: &'a HearsProject,
+}
+
 /// What a round keeps in memory from one to the next.
 #[derive(Default)]
 struct Round {
@@ -422,6 +452,11 @@ struct Said {
 
 pub struct Sync {
     projects: Projects,
+    /// The surfaces, kept as the projects are (`DataDir::surfaces`).
+    surfaces: Surfaces,
+    /// What is done with a change another computer wrote into a surface,
+    /// by the surface's id: nothing, until the application says (`with_surfaces`).
+    hears_surface: HearsProject,
     notebook: Arc<Notebook>,
     /// The tree of Snippets, kept as the notebook is (`DataDir::snippets`).
     snippets: Arc<Notebook>,
@@ -545,6 +580,14 @@ impl Sync {
         self
     }
 
+    /// The same, with what is done when another computer wrote into a
+    /// surface: the change, for the windows that have it open. It is in the
+    /// surface's log already.
+    pub fn with_surfaces(mut self, hears: impl Fn(&str, &[u8]) + Send + std::marker::Sync + 'static) -> Self {
+        self.hears_surface = Box::new(hears);
+        self
+    }
+
     /// The engine as a version of the application that knows the forms
     /// `knows` would make it: this version's own (`new`), or, for the tests
     /// that try one version against another, those of a version before it
@@ -577,6 +620,8 @@ impl Sync {
         }
         let sync = Sync {
             projects,
+            surfaces: Surfaces::new(data),
+            hears_surface: Box::new(|_, _| {}),
             notebook,
             snippets: Arc::new(Notebook::at(data.snippets())),
             inbox: Inbox::new(data),
@@ -1181,9 +1226,12 @@ impl Sync {
 
         let taken = match takes {
             Takes::Everything => {
-                let met = self.met(joined, docs)?;
-                self.home_round(&home, joined, doc, docs, &met)?;
-                self.projects_round(&home, joined, doc, docs, &mut problems)?;
+                let (projects, surfaces) = (self.of_projects(), self.of_surfaces());
+                let met = self.met(&projects, joined, docs)?;
+                let surfaces_met = self.met(&surfaces, joined, docs)?;
+                self.home_round(&home, joined, doc, docs, &met, &surfaces_met)?;
+                self.projects_round(&projects, &home, joined, doc, docs, &mut problems)?;
+                self.projects_round(&surfaces, &home, joined, doc, docs, &mut problems)?;
                 self.take_collected(&home, doc)?
             }
             // The app that collects sends what it collected, and holds nothing of the home.
@@ -1240,16 +1288,40 @@ impl Sync {
         Ok(problems)
     }
 
+    /// The projects, as a round brings them to be the same.
+    fn of_projects(&self) -> Shelf<'_> {
+        Shelf {
+            kind: PROJECT,
+            kept: &self.projects,
+            gone: "gone",
+            trash: "trash",
+            names: "facts",
+            hears: &self.hears.project,
+        }
+    }
+
+    /// The surfaces, as a round brings them to be the same.
+    fn of_surfaces(&self) -> Shelf<'_> {
+        Shelf {
+            kind: SURFACE,
+            kept: self.surfaces.kept(),
+            gone: surfaces::GONE,
+            trash: "surfaces-trash",
+            names: surfaces::SHOWN,
+            hears: &self.hears_surface,
+        }
+    }
+
     /// The projects this computer may speak of in the home document: those
     /// it has exchanged, and those the home does not have, which it is the
     /// one to tell of. A project that is here and on the server and was
     /// never exchanged has not been met: what the home says of it stands.
-    fn met(&self, joined: &Joined, docs: &BTreeMap<String, String>) -> Result<BTreeSet<String>> {
+    /// The same of the surfaces.
+    fn met(&self, shelf: &Shelf, joined: &Joined, docs: &BTreeMap<String, String>) -> Result<BTreeSet<String>> {
         let mut met = BTreeSet::new();
-        for info in self.projects.list()? {
-            let name = format!("project/{}", info.id);
-            let exchanged =
-                self.projects.dir(&info.id).is_ok_and(|dir| kept::cursor(&dir, &joined.home, &name).is_some());
+        for info in shelf.kept.list()? {
+            let name = format!("{}/{}", shelf.kind, info.id);
+            let exchanged = shelf.kept.dir(&info.id).is_ok_and(|dir| kept::cursor(&dir, &joined.home, &name).is_some());
             if exchanged || !docs.contains_key(&name) {
                 met.insert(info.id);
             }
@@ -1478,12 +1550,14 @@ impl Sync {
         doc: &HomeDoc,
         docs: &mut BTreeMap<String, String>,
         met: &BTreeSet<String>,
+        surfaces_met: &BTreeSet<String>,
     ) -> Result<()> {
         let folders = Folders { projects: &self.projects };
         let places = Places { projects: &self.projects, met };
         let favourites = Favourites { projects: &self.projects, met };
         let facts = Facts { projects: &self.projects, met };
         let shared = SharedProjects { projects: &self.projects, met };
+        let surfaces = SurfacesShown { surfaces: self.surfaces.kept(), met: surfaces_met };
         let settings = Settings { path: self.settings.clone() };
         // What the writer made their own: reference styles, document types, and words.
         let styles = Folder { map: "styles", dir: self.styles.clone(), ending: ".csl" };
@@ -1492,8 +1566,19 @@ impl Sync {
         let interface = InterfaceWords { dir: self.words.clone() };
         // The folders before what is put in them; the styles and the
         // document types before the settings that name those to begin with.
-        let stores: [&dyn Store; 10] =
-            [&folders, &places, &favourites, &facts, &shared, &styles, &templates, &spelling, &interface, &settings];
+        let stores: [&dyn Store; 11] = [
+            &folders,
+            &places,
+            &favourites,
+            &facts,
+            &shared,
+            &surfaces,
+            &styles,
+            &templates,
+            &spelling,
+            &interface,
+            &settings,
+        ];
         self.maps_round(home, joined, HOME, doc, docs, &stores, &Plain)?;
         Ok(())
     }
@@ -1747,8 +1832,8 @@ impl Sync {
         // (`wrote`): the mark is taken before the project is read, so that
         // what is written meanwhile marks it anew. Of what is no project,
         // all that is written is the writer's.
-        let marked = kind == "project" && wrote::take(dir);
-        let wrote = marked || kind != "project";
+        let marked = kind == PROJECT && wrote::take(dir);
+        let wrote = marked || kind != PROJECT;
         // How it lies is looked at before it is read: what is written
         // meanwhile makes it lie otherwise, and is sent the next time.
         let lies = whole::lies(dir);
@@ -1830,58 +1915,62 @@ impl Sync {
         }
     }
 
-    // ---- the projects ----
+    // ---- the projects, and the surfaces ----
 
+    /// Brings the documents of a shelf to be the same: the projects, or the surfaces.
     fn projects_round(
         &self,
+        shelf: &Shelf,
         home: &Home,
         joined: &Joined,
         doc: &HomeDoc,
         docs: &mut BTreeMap<String, String>,
         problems: &mut Vec<String>,
     ) -> Result<()> {
-        let here: BTreeMap<String, String> = self.projects.list()?.into_iter().map(|i| (i.id, i.name)).collect();
+        let here: BTreeMap<String, String> = shelf.kept.list()?.into_iter().map(|i| (i.id, i.name)).collect();
         // The trash, by the id of each project: the one deleted last, where one was deleted twice.
         let mut trash: BTreeMap<String, String> = BTreeMap::new();
-        for (entry, info) in self.projects.trash()? {
+        for (entry, info) in shelf.kept.trash()? {
             trash.entry(info.id).or_insert(entry);
         }
         let gone: BTreeMap<String, Gone> = doc
-            .map("gone")
+            .map(shelf.gone)
             .into_iter()
             .map(|(id, said)| (id, serde_json::from_str(&said).unwrap_or_default()))
             .collect();
         // What this computer knows to be gone, and what it has seen in its trash.
-        let mut known = self.kept.base("gone")?.unwrap_or_default();
-        let mut trashed = self.kept.base("trash")?.unwrap_or_default();
+        let mut known = self.kept.base(shelf.gone)?.unwrap_or_default();
+        let mut trashed = self.kept.base(shelf.trash)?.unwrap_or_default();
 
         let mut ids: BTreeSet<String> = here.keys().cloned().collect();
         ids.extend(trash.keys().cloned());
         ids.extend(gone.keys().cloned());
         ids.extend(trashed.keys().cloned());
-        ids.extend(docs.keys().filter_map(|name| name.strip_prefix("project/")).map(str::to_owned));
+        let of_the_kind = format!("{}/", shelf.kind);
+        ids.extend(docs.keys().filter_map(|name| name.strip_prefix(of_the_kind.as_str())).map(str::to_owned));
 
         for id in ids {
             let project = Project { id: &id, here: here.get(&id), trash: trash.get(&id), gone: gone.get(&id) };
-            let done = self.project(home, joined, doc, docs, &project, &mut known, &mut trashed);
+            let done = self.project(shelf, home, joined, doc, docs, &project, &mut known, &mut trashed);
             if let Err(error) = done {
                 if ends_the_round(&error) {
-                    self.kept.keep_base("gone", &known)?;
-                    self.kept.keep_base("trash", &trashed)?;
+                    self.kept.keep_base(shelf.gone, &known)?;
+                    self.kept.keep_base(shelf.trash, &trashed)?;
                     return Err(error);
                 }
                 let name = here.get(&id).cloned().unwrap_or_else(|| id.clone());
-                tracing::warn!(%error, project = %id, "a project could not be synchronized");
+                tracing::warn!(%error, kind = shelf.kind, id = %id, "a document could not be synchronized");
                 problems.push(tr!("core-sync-problem-project", name = name, why = error.to_string()));
             }
         }
-        self.kept.keep_base("gone", &known)?;
-        self.kept.keep_base("trash", &trashed)
+        self.kept.keep_base(shelf.gone, &known)?;
+        self.kept.keep_base(shelf.trash, &trashed)
     }
 
     #[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
     fn project(
         &self,
+        shelf: &Shelf,
         home: &Home,
         joined: &Joined,
         doc: &HomeDoc,
@@ -1891,9 +1980,9 @@ impl Sync {
         trashed: &mut BTreeMap<String, String>,
     ) -> Result<()> {
         let id = project.id;
-        let name = format!("project/{id}");
+        let name = format!("{}/{id}", shelf.kind);
         if project.here.is_some() {
-            let dir = self.projects.dir(id)?;
+            let dir = shelf.kept.dir(id)?;
             if let Some(gone) = project.gone {
                 let untouched = !known.contains_key(id)
                     && kept::cursor(&dir, &joined.home, &name).is_some_and(|cursor| {
@@ -1903,16 +1992,16 @@ impl Sync {
                     });
                 if untouched {
                     // Deleted elsewhere, and nothing was written in it that the deleter did not see.
-                    self.projects.delete(id)?;
+                    shelf.kept.delete(id)?;
                     known.insert(id.to_owned(), String::new());
                     trashed.insert(id.to_owned(), String::new());
                     return Ok(());
                 }
                 // Written in since, here or elsewhere, or brought back here: it is kept, and not gone.
-                self.note(HOME, doc, "gone", id, None)?;
+                self.note(HOME, doc, shelf.gone, id, None)?;
                 known.remove(id);
             }
-            return self.exchange_project(home, joined, doc, docs, id);
+            return self.exchange_project(shelf, home, joined, doc, docs, id);
         }
         if let Some(entry) = project.trash {
             trashed.insert(id.to_owned(), String::new());
@@ -1922,19 +2011,19 @@ impl Sync {
                 }
                 // Known to be gone, and gone no more: it was kept elsewhere, and comes back here.
                 (None, true) => {
-                    let back = self.projects.restore(entry)?;
+                    let back = shelf.kept.restore(entry)?;
                     known.remove(id);
                     trashed.remove(id);
                     if back.id == id {
-                        return self.exchange_project(home, joined, doc, docs, id);
+                        return self.exchange_project(shelf, home, joined, doc, docs, id);
                     }
                 }
                 // Deleted here. One that the home never had is told to no one.
                 (None, false) => {
-                    let dir = self.projects.trashed_dir(entry)?;
+                    let dir = shelf.kept.trashed_dir(entry)?;
                     if let Some(cursor) = kept::cursor(&dir, &joined.home, &name) {
                         let gone = Gone { time: now_ms(), digest: cursor.seen };
-                        self.note(HOME, doc, "gone", id, Some(&serde_json::to_string(&gone)?))?;
+                        self.note(HOME, doc, shelf.gone, id, Some(&serde_json::to_string(&gone)?))?;
                         known.insert(id.to_owned(), String::new());
                     }
                 }
@@ -1945,7 +2034,7 @@ impl Sync {
         if trashed.remove(id).is_some() {
             // Removed from the trash for good, here: the server's copy goes with it.
             if project.gone.is_some() && docs.contains_key(&name) {
-                home.delete("project", id)?;
+                home.delete(shelf.kind, id)?;
                 docs.remove(&name);
             }
             return Ok(());
@@ -1953,16 +2042,20 @@ impl Sync {
         if project.gone.is_none() {
             known.remove(id);
             if docs.contains_key(&name) {
-                return self.fetch_project(home, joined, doc, docs, id);
+                return self.fetch_project(shelf, home, joined, doc, docs, id);
             }
         }
         Ok(())
     }
 
-    /// What the home says of one project is taken as agreed: see `mirror::adopt`.
-    fn adopt(&self, doc: &HomeDoc, id: &str) -> Result<()> {
+    /// What the home says of one project, or of one surface, is taken as agreed: see `mirror::adopt`.
+    fn adopt(&self, shelf: &Shelf, doc: &HomeDoc, id: &str) -> Result<()> {
         let met: BTreeSet<String> = [id.to_owned()].into();
         let names = [id.to_owned()];
+        if shelf.kind == SURFACE {
+            let shown = SurfacesShown { surfaces: shelf.kept, met: &met };
+            return mirror::adopt(doc, &self.kept, &shown, &names);
+        }
         let places = Places { projects: &self.projects, met: &met };
         let favourites = Favourites { projects: &self.projects, met: &met };
         let facts = Facts { projects: &self.projects, met: &met };
@@ -1977,14 +2070,15 @@ impl Sync {
     /// A project that the home has and this computer does not is made here, whole.
     fn fetch_project(
         &self,
+        shelf: &Shelf,
         home: &Home,
         joined: &Joined,
         doc: &HomeDoc,
         docs: &mut BTreeMap<String, String>,
         id: &str,
     ) -> Result<()> {
-        let name = format!("project/{id}");
-        let answer = home.exchange("project", id, None, None, &[], self.knows.texts, true)?;
+        let name = format!("{}/{id}", shelf.kind);
+        let answer = home.exchange(shelf.kind, id, None, None, &[], self.knows.texts, true)?;
         if whole::nothing(&answer.news) {
             return Ok(());
         }
@@ -1993,14 +2087,14 @@ impl Sync {
             name: String,
         }
         let called = doc
-            .get("facts", id)
+            .get(shelf.names, id)
             .and_then(|said| serde_json::from_str::<Named>(&said).ok())
             .map(|named| named.name)
             .filter(|name| !name.trim().is_empty())
             .or_else(|| whole::name(&answer.news))
             .unwrap_or_else(|| tr!("core-sync-unnamed"));
-        self.projects.create_from(id, &called, &answer.news)?;
-        let dir = self.projects.dir(id)?;
+        shelf.kept.create_from(id, &called, &answer.news)?;
+        let dir = shelf.kept.dir(id)?;
         let seen = Cursor {
             home: joined.home.clone(),
             doc: name.clone(),
@@ -2010,44 +2104,48 @@ impl Sync {
         };
         kept::keep_cursor(&dir, &seen, &whole::moment(&answer.news)?)?;
         docs.insert(name, answer.digest);
-        self.adopt(doc, id)
+        self.adopt(shelf, doc, id)
     }
 
     fn exchange_project(
         &self,
+        shelf: &Shelf,
         home: &Home,
         joined: &Joined,
         doc: &HomeDoc,
         docs: &mut BTreeMap<String, String>,
         id: &str,
     ) -> Result<()> {
-        let name = format!("project/{id}");
-        let dir = self.projects.dir(id)?;
+        let name = format!("{}/{id}", shelf.kind);
+        let dir = shelf.kept.dir(id)?;
         if !self.needs(joined, &name, &dir, docs) {
             return Ok(());
         }
         let first = kept::cursor(&dir, &joined.home, &name).is_none();
-        let got = self.exchange_doc(home, joined, "project", id, &dir)?;
+        let got = self.exchange_doc(home, joined, shelf.kind, id, &dir)?;
         let mut appended = 0;
         if !whole::nothing(&got.answer.news) {
             let news = &got.answer.news;
             // The project as it stood here is kept before what another
             // computer wrote comes into it: now and then, and always where
-            // the two wrote apart.
+            // the two wrote apart. Of a project the writer is told that
+            // they did, and shown what came; a surface holds copies alone,
+            // and is only kept as it stood.
             let apart = got.answer.apart && got.before.is_some();
+            let told = apart && shelf.kind == PROJECT;
             if let Some(before) = &got.before {
-                let version = self.projects.keep_version(id, before, apart)?;
-                if apart {
+                let version = shelf.kept.keep_version(id, before, apart)?;
+                if told {
                     let moment = base64::engine::general_purpose::STANDARD.encode(whole::moment(before)?);
                     kept::keep_apart(&dir, &Apart { time: now_ms(), moment, kept: version })?;
                 }
             }
             let time = now_ms();
             appended = Record::change(news.clone(), false, time).encode().len() as u64;
-            self.projects.append_change(id, news, false, time)?;
-            (self.hears.project)(id, news);
-            let info = self.projects.update_info(id, |info| info.modified = now())?;
-            if apart {
+            shelf.kept.append_change(id, news, false, time)?;
+            (shelf.hears)(id, news);
+            let info = shelf.kept.update_info(id, |info| info.modified = now())?;
+            if told {
                 (self.hears.apart)(id, &info.name);
             }
         }
@@ -2055,7 +2153,7 @@ impl Sync {
         docs.insert(name, got.answer.digest.clone());
         if first {
             // Met for the first time: what the home says of it stands.
-            self.adopt(doc, id)?;
+            self.adopt(shelf, doc, id)?;
         }
         Ok(())
     }

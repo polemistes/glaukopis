@@ -28,6 +28,9 @@ pub mod sharing;
 pub mod sources;
 pub mod spelling;
 pub mod splitting;
+// The surfaces are a computer's: the app that collects holds none.
+#[cfg(desktop)]
+pub mod surfaces;
 pub mod sync;
 pub mod system;
 pub mod tables;

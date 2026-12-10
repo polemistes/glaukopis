@@ -226,6 +226,9 @@ pub struct HistoryEntry {
 #[derive(Debug, Clone)]
 pub struct Projects {
     root: PathBuf,
+    /// What is said to have changed when something of them is written: the
+    /// projects, or what else is kept as projects are (`telling`).
+    area: Area,
 }
 
 fn check_id(id: &str) -> Result<()> {
@@ -238,11 +241,20 @@ fn check_id(id: &str) -> Result<()> {
 
 impl Projects {
     pub fn new(data: &DataDir) -> Self {
-        Projects { root: data.projects() }
+        Self::at(data.projects())
     }
 
     pub fn at(root: impl Into<PathBuf>) -> Self {
-        Projects { root: root.into() }
+        Projects { root: root.into(), area: Area::Projects }
+    }
+
+    /// The same, saying another area changed when something is written:
+    /// for documents that are kept as projects are and are none, as the
+    /// surfaces (`surfaces`), so that the windows read again what did
+    /// change and not the list of projects.
+    pub(crate) fn telling(mut self, area: Area) -> Self {
+        self.area = area;
+        self
     }
 
     pub fn dir(&self, id: &str) -> Result<PathBuf> {
@@ -279,9 +291,9 @@ impl Projects {
         serde_json::from_str(&text).map_err(|e| Error::Parse { path, message: e.to_string() })
     }
 
-    fn write_info(dir: &Path, info: &ProjectInfo) -> Result<()> {
+    fn write_info(&self, dir: &Path, info: &ProjectInfo) -> Result<()> {
         write_atomic(&dir.join(INFO), serde_json::to_string_pretty(info)?.as_bytes())?;
-        changes::changed(Area::Projects);
+        changes::changed(self.area);
         Ok(())
     }
 
@@ -368,7 +380,7 @@ impl Projects {
             folder: folder.map(str::to_owned),
             ..Default::default()
         };
-        Self::write_info(&dir, &info)?;
+        self.write_info(&dir, &info)?;
         Ok(info)
     }
 
@@ -392,7 +404,7 @@ impl Projects {
             modified: stamp,
             ..Default::default()
         };
-        Self::write_info(&dir, &info)?;
+        self.write_info(&dir, &info)?;
         Ok(info)
     }
 
@@ -421,7 +433,7 @@ impl Projects {
         info.id = keep_id;
         info.created = keep_created;
         info.name = Self::check_name(&info.name)?;
-        Self::write_info(&dir, &info)?;
+        self.write_info(&dir, &info)?;
         Ok(info)
     }
 
@@ -628,7 +640,7 @@ impl Projects {
         fs::create_dir_all(&trash).context(|| tr!("io-creating", path = &trash))?;
         let target = trash.join(format!("{}_{}", stamp_name(time::OffsetDateTime::now_utc().unix_timestamp()), id));
         fs::rename(&dir, &target).context(|| tr!("core-projects-to-trash"))?;
-        changes::changed(Area::Projects);
+        changes::changed(self.area);
         // A project deleted is no longer a favourite, nor again when it is brought back.
         if self.read_arrangement().is_ok_and(|a| a.favourites.iter().any(|f| f == id)) {
             let left = self.change_arrangement(|a| {
@@ -682,6 +694,8 @@ impl Projects {
         let to = self.dir(&info.id)?;
         if !to.exists() {
             fs::rename(&from, &to).context(|| tr!("core-projects-bringing-back"))?;
+            // Also where it is brought back by a round of the synchronization, which no window asked for.
+            changes::changed(self.area);
             return Ok(info);
         }
         let taken = std::mem::replace(&mut info.id, uuid::Uuid::new_v4().to_string());
@@ -693,7 +707,7 @@ impl Projects {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(e).context(|| tr!("core-projects-forgetting-token")),
         }
-        Self::write_info(&to, &info)?;
+        self.write_info(&to, &info)?;
         tracing::info!(taken, id = %info.id, "a project brought back from the trash had an id that is taken; it has a new one");
         let name = info.name.clone();
         crate::notices::tell(move || tr!("core-projects-restored-anew", name = name.as_str()));
@@ -710,7 +724,7 @@ impl Projects {
             return Err(Error::not_found(tr!("core-projects-the-project-in-trash")));
         }
         fs::remove_dir_all(&dir).context(|| tr!("io-removing", path = &dir))?;
-        changes::changed(Area::Projects);
+        changes::changed(self.area);
         Ok(())
     }
 
@@ -725,7 +739,7 @@ impl Projects {
         write_atomic(&to.join(STATE), &state)?;
         copy.description = source.description;
         copy.folder = source.folder;
-        Self::write_info(&to, &copy)?;
+        self.write_info(&to, &copy)?;
         Ok(copy)
     }
 
@@ -750,7 +764,7 @@ impl Projects {
         copy.folder = source.folder;
         // The files read beside the text go with it; where it was left does not.
         copy.sources = source.sources;
-        Self::write_info(&to, &copy)?;
+        self.write_info(&to, &copy)?;
         Ok(copy)
     }
 
@@ -766,7 +780,7 @@ impl Projects {
 
     fn write_arrangement(&self, arrangement: &Arrangement) -> Result<()> {
         write_atomic(&self.root.join(FOLDERS), serde_json::to_string_pretty(arrangement)?.as_bytes())?;
-        changes::changed(Area::Projects);
+        changes::changed(self.area);
         Ok(())
     }
 

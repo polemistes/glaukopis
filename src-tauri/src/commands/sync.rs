@@ -56,6 +56,8 @@ pub fn engine(app: &AppHandle, state: &AppState, takes: Takes) -> Arc<Sync> {
 /// The engine, telling what it has to tell to `windows` at the moment it is
 /// to be told, where they are known by then, and to nobody before.
 pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync> {
+    #[cfg(desktop)]
+    let of_surfaces = windows.clone();
     let (of_status, of_project, of_notebook, of_snippets, of_apart) =
         (windows.clone(), windows.clone(), windows.clone(), windows.clone(), windows);
     let hears = Hears {
@@ -78,10 +80,16 @@ pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync>
         }),
     };
     // What the role says this device takes of its home.
-    Arc::new(
+    let sync =
         Sync::new(&state.data, state.projects.clone(), state.notebook.clone(), state.library_shared(), takes, hears)
-            .with_snippets(state.snippets.clone()),
-    )
+            .with_snippets(state.snippets.clone());
+    // What another computer wrote into a surface: a computer's alone, since the app that collects holds none.
+    #[cfg(desktop)]
+    let sync = sync.with_surfaces(move |id, update| {
+        let passed = super::surfaces::SurfaceUpdate { id: id.to_owned(), update: B64.encode(update) };
+        tell(&of_surfaces, super::surfaces::SURFACE_UPDATE, passed, "what another computer wrote into a surface");
+    });
+    Arc::new(sync)
 }
 
 /// Tells the windows something, where they are known.

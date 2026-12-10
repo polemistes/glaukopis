@@ -304,6 +304,16 @@ fn what_is_sent_is_what_the_interface_declares() {
     };
     let trashed =
         vec![crate::commands::projects::Trashed { entry: "20260101T000000Z-wrath".into(), info: project_info.clone() }];
+    // A surface: what is said of it, one in the trash, and a change of one passed to the windows.
+    let surface = glaukopis_core::surfaces::SurfaceInfo {
+        id: "s1".into(),
+        name: "Letters to sort".into(),
+        created: "2026-01-01T00:00:00Z".into(),
+        modified: "2026-01-01T00:00:00Z".into(),
+    };
+    let trashed_surfaces =
+        vec![crate::commands::surfaces::TrashedSurface { entry: "20260101T000000Z_s1".into(), info: surface.clone() }];
+    let surface_update = crate::commands::surfaces::SurfaceUpdate { id: "s1".into(), update: "AAA=".into() };
     let history = vec![glaukopis_core::projects::HistoryEntry {
         id: "20260101T000000Z".into(),
         time: "2026-01-01T00:00:00Z".into(),
@@ -1167,6 +1177,9 @@ fn what_is_sent_is_what_the_interface_declares() {
     put("notesLook", "notebook.NotesLook", &notes_look);
     put("readNotes", "notebook.ReadNotes", &read_notes);
     put("trashed", "projects.Trashed[]", &trashed);
+    put("surface", "surfaces.SurfaceInfo", &surface);
+    put("trashedSurfaces", "surfaces.TrashedSurface[]", &trashed_surfaces);
+    put("surfaceUpdate", "surfaces.SurfaceUpdate", &surface_update);
     put("history", "projects.HistoryEntry[]", &history);
     put("place", "projects.Place", &place);
     put("projectFileHead", "projects.ProjectFileHead", &head);

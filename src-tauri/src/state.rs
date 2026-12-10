@@ -21,6 +21,7 @@ use glaukopis_core::projects::Projects;
 use glaukopis_core::settings;
 use glaukopis_core::spelling::Spelling;
 use glaukopis_core::styles::Styles;
+use glaukopis_core::surfaces::Surfaces;
 use glaukopis_core::templates::Templates;
 
 pub struct AppState {
@@ -28,6 +29,9 @@ pub struct AppState {
     /// Held while the application runs, so that no other works in the same data.
     _claim: Claim,
     pub projects: Projects,
+    /// The surfaces, each a document kept as a project's is, in a folder of
+    /// their own; the engine of the synchronization exchanges them too.
+    pub surfaces: Surfaces,
     /// The notebook's document (its files are in the library's store). The
     /// engine of the synchronization holds it too (`commands::sync`): one
     /// at a time writes to it, whoever it is.
@@ -186,6 +190,7 @@ impl AppState {
         pieces.clear();
         let state = AppState {
             projects,
+            surfaces: Surfaces::new(&data),
             notebook: Arc::new(Notebook::new(&data)),
             snippets: Arc::new(Notebook::at(data.snippets())),
             notebook_swept: AtomicBool::new(false),

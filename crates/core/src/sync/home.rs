@@ -12,6 +12,8 @@
 //! | `facts` | `<project>` | what the list shows of it |
 //! | `shared` | `<project>` | how it is shared, with the key |
 //! | `gone` | `<project>` | deleted: when, and the digest the deleter last saw |
+//! | `surfaces` | `<surface>` | what the list shows of a surface: its name (`surfaces`) |
+//! | `surfaces-gone` | `<surface>` | deleted, as `gone` says it of a project |
 //! | `settings` | the setting's name | its value |
 //!
 //! Each name is one value that the last to write wins: a folder renamed on

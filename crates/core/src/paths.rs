@@ -138,6 +138,12 @@ impl DataDir {
         self.root.join("snippets")
     }
 
+    /// The surfaces (`surfaces`), each a document in a folder of its own,
+    /// kept as a project is; made when the first is.
+    pub fn surfaces(&self) -> PathBuf {
+        self.root.join("surfaces")
+    }
+
     /// For what can be made again: documents on their way to preview and export.
     pub fn work(&self) -> PathBuf {
         self.root.join("work")
