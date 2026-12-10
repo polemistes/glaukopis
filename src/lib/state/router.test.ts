@@ -19,6 +19,14 @@ describe('where one is', () => {
       expect(parseRoute(place)).toEqual({ view: 'home' });
   });
 
+  it('names a surface by its id, and reads one without an id as the start screen', () => {
+    const place = { view: 'surface' as const, surface: 'a b/c' };
+    expect(formatRoute(place)).toBe('#/surface/a%20b%2Fc');
+    expect(parseRoute(formatRoute(place))).toEqual(place);
+    expect(parseRoute('#/surface/s1')).toEqual({ view: 'surface', surface: 's1' });
+    expect(parseRoute('#/surface')).toEqual({ view: 'home' });
+  });
+
   it('names a file at its page, and the project whose tabs it is shown among', () => {
     const place = { view: 'file' as const, file: 'abc', page: 3, project: 'p1' };
     expect(formatRoute(place)).toBe('#/file/abc?page=3&project=p1');
