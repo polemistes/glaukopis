@@ -354,7 +354,9 @@ said about: what a session only remembers, the other computer never learns.
 - **Effort in proportion.** A judgement that was asked for stays small. A
   large build whose design is settled and whose parts are separable goes
   to agents, the main thread designing, reviewing and running the
-  application (2026-10-01, 2026-11-13).
+  application (2026-10-01, 2026-11-13). An agent that writes code runs on
+  Opus or the most capable model, never on Sonnet or a smaller one
+  (2026-12-10).
 - **The address to write to, anywhere public, is
   `develop@robertemilberge.no`.** No other address of the owner's goes into
   anything that is published (2026-10-05).
