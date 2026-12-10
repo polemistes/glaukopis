@@ -68,6 +68,9 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false;
 };
 
+// jsdom knows no place on the page: nothing is under a point until a test says what is.
+document.elementFromPoint ??= () => null;
+
 let done = () => {};
 
 beforeEach(async () => {
@@ -97,6 +100,12 @@ async function settle() {
   flushSync();
 }
 
+/** What a test says the rows of the surfaces take, and what was dropped on them. */
+const dropping = {
+  takes: undefined as ((payload: { kind: string }, surface: string) => boolean) | undefined,
+  dropped: [] as { kind: string; surface: string }[],
+};
+
 async function setUp() {
   await surfaces.load();
   const target = document.createElement('div');
@@ -112,6 +121,8 @@ async function setUp() {
       left: 4,
       step: 14,
       onselect: (key: string) => (state.selected = key),
+      takes: (payload, surface) => dropping.takes?.(payload, surface) ?? false,
+      ondrop: (event, surface) => dropping.dropped.push({ kind: event.payload.kind, surface }),
     },
   });
   await settle();
@@ -314,6 +325,29 @@ describe('the surfaces in the list at the left', () => {
     expect(names()).toEqual(['Letters']);
     expect(disk.trash.size).toBe(0);
     expect(document.querySelector('dialog')).toBeNull();
+  });
+
+  it('takes on the row of a surface what whoever shows the rows says it takes, and hands the drop over', async () => {
+    disk.put('a', 'Letters');
+    disk.put('b', 'Part two');
+    const { row } = await setUp();
+    const { outsideDrop } = await import('$lib/ui/drag.svelte');
+    // jsdom knows no place on the page: what is dropped is over the row of the second surface.
+    const over = vi.spyOn(document, 'elementFromPoint').mockReturnValue(row(surfaceKey('b'))!);
+    try {
+      dropping.dropped = [];
+      // Nothing is taken until it is said.
+      dropping.takes = undefined;
+      expect(outsideDrop({ kind: 'elements', data: null, label: '' }, 5, 5)).toBe(false);
+      // Elements are taken, on the second surface alone; a folder is not.
+      dropping.takes = (payload, surface) => payload.kind === 'elements' && surface === 'b';
+      expect(outsideDrop({ kind: 'folder', data: null, label: '' }, 5, 5)).toBe(false);
+      expect(outsideDrop({ kind: 'elements', data: null, label: '' }, 5, 5)).toBe(true);
+      expect(dropping.dropped).toEqual([{ kind: 'elements', surface: 'b' }]);
+    } finally {
+      over.mockRestore();
+      dropping.takes = undefined;
+    }
   });
 
   it('offers on a surface what is done to it, with the keys that do the same', async () => {

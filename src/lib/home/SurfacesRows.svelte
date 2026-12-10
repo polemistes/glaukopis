@@ -16,6 +16,10 @@
    *
    * The keys are the list's (`list-keys.ts`): the list asks this of what its
    * keys name (`surfaces-rows.ts`).
+   *
+   * What a surface's row takes of what is dragged onto it, and what a drop
+   * on it does, is said by whoever shows these rows (`takes`, `ondrop`):
+   * laying things on a surface is no part of this.
    */
   import { onMount, tick, untrack } from 'svelte';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -35,6 +39,7 @@
   import { settings } from '$lib/state/settings.svelte';
   import { deleteSurface, makeSurface, renameSurface } from '$lib/surfaces/changes';
   import { surfaces } from '$lib/surfaces/list.svelte';
+  import { dropTarget, type DragPayload, type DropEvent } from '$lib/ui/drag.svelte';
   import { openContextMenu, openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import { notifyError } from '$lib/ui/toast.svelte';
   import { listUi } from './list.svelte';
@@ -52,9 +57,13 @@
     step: number;
     /** A row pressed: the list selects it. */
     onselect: (key: string) => void;
+    /** Whether the row of a surface, named by its id, takes what is dragged over it; nothing, where it is not said. */
+    takes?: (payload: DragPayload, surface: string) => boolean;
+    /** What a drop on the row of a surface does. */
+    ondrop?: (event: DropEvent, surface: string) => void;
   }
 
-  let { selected, tabOf, left, step, onselect }: Props = $props();
+  let { selected, tabOf, left, step, onselect, takes, ondrop }: Props = $props();
 
   const unfolded = $derived(listUi.surfacesUnfolded);
   /** The surface the window shows; none where it shows something else. */
@@ -336,6 +345,10 @@
             show(s.id);
           }}
           oncontextmenu={(e) => openContextMenu(e, surfaceItems(s))}
+          use:dropTarget={{
+            accepts: (payload) => takes?.(payload, s.id) ?? false,
+            ondrop: (event) => ondrop?.(event, s.id),
+          }}
         >
           <span class="fold"></span>
           <LayoutDashboard size={14} strokeWidth={1.6} />
@@ -400,6 +413,10 @@
   .row:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
+  }
+  .row:global([data-drop-over]) {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
   }
   .name {
     flex: 1;
