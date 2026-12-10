@@ -147,7 +147,7 @@ home-history-open-failed = Den versjonen kunne ikke åpnes
 
 home-file-open = Importer en dokumentfil …
 home-file-open-title = Importer en dokumentfil
-home-file-filter = Glaukopis-prosjekt
+home-file-filter = Glaukopis-dokument
 home-file-save-title = Eksporter dokumentet som en fil
 home-file-saved = «{ $name }» ble eksportert som en fil
 # Asked before a project is exported as a file or as Org, where it has sources, what is known of its elements, or pictures (record 0148).
