@@ -53,10 +53,11 @@ try {
   };
   await begin('Alpha');
   check('a new document opens in the text view', await app.exists('.text-view .section'));
+  // A new document is a blank page: its name stands in the path, not over its text (record 0181).
   check(
-    'with the one heading named after it',
-    JSON.stringify(await headingsOf(app)) === '["Alpha"]',
-    JSON.stringify(await headingsOf(app)),
+    'with no heading over its text, and the path naming it',
+    JSON.stringify(await headingsOf(app)) === '[]' && (await app.inView()) === 'Alpha',
+    `${await app.inView()}: ${JSON.stringify(await headingsOf(app))}`,
   );
   check('a document has no arrow back to a page of documents', !(await app.exists('.project > header button[aria-label="All documents"]')));
   await app.screenshot('projects-1-new-in-text');
@@ -200,7 +201,8 @@ try {
   await app.clickText('dialog footer button', 'Make the map');
   await app.waitFor('.text-view .section', 10000);
   await sleep(500);
-  const headings = await headingsOf(app);
+  // The map in view is named by the path, its elements are the headings.
+  const headings = [await app.inView(), ...(await headingsOf(app))];
   check(
     'the map holds the folder, and under it its documents, then the rest',
     JSON.stringify(headings) === JSON.stringify(['Documents', 'Greek', 'Alpha', 'Beta', 'Gamma']),

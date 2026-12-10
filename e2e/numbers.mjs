@@ -119,10 +119,14 @@ try {
   const inText = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section')).map((s) => ((s.querySelector('.heading .number')?.textContent.trim() ?? '') + ' ' + (s.querySelector('.heading .prose')?.textContent.trim() ?? '')).trim())`,
   );
+  // The document in view has no heading over its text (record 0181): the path names it, with no number.
+  const crumb = await app.exec(`return ${app.path}?.querySelector('[data-crumb-last]')?.textContent.trim() ?? null`);
   check(
     'the headings of the text view carry the same numbers, the title of the document none',
-    same(inText, ['A book in parts', 'I Part one', '1 Alpha', '2 Beta', 'II Part two', '3 Gamma', '4 Delta']),
-    inText.join(' | '),
+    same(inText, ['', 'I Part one', '1 Alpha', '2 Beta', 'II Part two', '3 Gamma', '4 Delta']) &&
+      (await app.inView()) === 'A book in parts' &&
+      !/\d|\b[IVX]+\b/.test(crumb ?? '1'),
+    `${crumb}: ${inText.join(' | ')}`,
   );
   check(
     'the number stands beside the name, on its line',

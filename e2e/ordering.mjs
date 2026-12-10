@@ -44,7 +44,10 @@ try {
     await app.waitGone('.diagram .node.renaming', 3000);
     await sleep(200);
   };
-  /** The names of the elements as the text has them, in order; the diagram shown again after. */
+  /**
+   * The names of the elements as the text has them, in order, after the name of the one in view,
+   * which the path says and not the text (record 0181); the diagram shown again after.
+   */
   const textOrder = async () => {
     await app.view('text');
     await app.waitFor('.text-view .section', 8000);
@@ -52,8 +55,9 @@ try {
     const names = await app.exec(
       `return Array.from(document.querySelectorAll('.text-view .section .heading .title')).map((e) => e.textContent.trim())`,
     );
+    const inView = await app.inView();
     await toDiagram();
-    return names.join('|');
+    return [inView, ...names].join('|');
   };
   /** The name of every box of the map, with the number before it. */
   const mapNumbers = () =>

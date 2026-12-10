@@ -339,11 +339,13 @@ try {
   const headings = await app.exec(
     `return Array.from(document.querySelectorAll('.text-view .section .heading .title')).map((e) => e.textContent.trim())`,
   );
+  // The element in view is named by the path, not over its text (record 0181): the headings are those under it.
+  const inView = await app.inView();
   check(
-    'the text has the elements as headings, in order',
-    headings.join('|') ===
-      'Wrath and the hero|The word mênis|Achilles and Apollo|The economy of honour|Reception|Virgil|Milton',
-    headings.join(' | '),
+    'the text has the elements as headings, in order, under the one in view that the path names',
+    inView === 'Wrath and the hero' &&
+      headings.join('|') === 'The word mênis|Achilles and Apollo|The economy of honour|Reception|Virgil|Milton',
+    `${inView}: ${headings.join(' | ')}`,
   );
   check('the association is a line in the margin', (await app.count('.text-view .bracket')) === 1);
   const margin = await app.exec(
@@ -383,7 +385,7 @@ try {
   );
   check(
     'Enter and then Alt+Enter after a text begin a new element after the one written in',
-    after[4] === 'The prize of Briseis',
+    after[3] === 'The prize of Briseis' && after[2] === 'The economy of honour',
     after.join(' | '),
   );
 
