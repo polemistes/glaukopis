@@ -3,7 +3,7 @@
 // no title, no date, no page number. Text written, the page holds that text
 // and nothing else. An element added, from the menu a right-click on the last
 // crumb of the path opens, its name is the first heading, after the text. A
-// title page added from Another part in Look is printed where it stands, last.
+// title page added from Add a part in Look is printed where it stands, last.
 // Entered, an element has no name over its text either. The name of where one
 // is is renamed in the path: Escape leaves it as it was, Enter keeps it, and
 // the document renamed there is renamed in the list of documents. No errors

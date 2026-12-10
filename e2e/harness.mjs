@@ -1273,22 +1273,23 @@ export class App {
   }
 
   /**
-   * Adds a part to the document of the look, as the writer does since the
-   * order of the tree (record 0118): opens Look at Parts and presses Add for
-   * the kind named, or chooses it under Another part… where the type does
-   * not suggest it. The element stands last under the document's.
+   * Adds a part to the document of the look, as the writer does (record
+   * 0182): opens Look at Parts, presses Add a part and chooses the kind
+   * named in its list, which has every part. The element stands last under
+   * the element in view of Look.
    */
   async addPart(name) {
     await this.openLook('Parts');
     const place = `Array.from(document.querySelectorAll('.side .look .place')).find((p) => p.querySelector('.place-head strong')?.textContent.trim() === ${JSON.stringify(name)})`;
     const before = await this.exec(`return ${place}?.querySelectorAll('.element').length ?? 0`);
-    const add = await this.exec(`return ${place}?.querySelector('[data-make]') ?? null`);
-    if (add) await this.click(add);
-    else {
-      await this.click(await this.exec(`return document.querySelector('.side .look [data-make-another]')`));
-      await this.waitFor('[role="menu"] [role="menuitem"]', 3000);
-      await this.clickText('[role="menu"] [role="menuitem"]', name);
-    }
+    await this.click('.side .look [data-add-part]');
+    await this.waitFor('[role="menu"] [role="menuitem"]', 3000);
+    const item = await this.exec(
+      `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).find((i) => i.querySelector('.label .truncate')?.textContent.trim() === arguments[0]) ?? null`,
+      name,
+    );
+    if (!item) throw new Error(`Add a part does not offer ${name}`);
+    await this.click(item);
     await this.waitUntil(`return (${place}?.querySelectorAll('.element').length ?? 0) > ${before}`, 5000, `the part ${name} to be added`);
     await sleep(200);
   }

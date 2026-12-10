@@ -6,10 +6,11 @@
 // groups, and the journals, publishers and style guides are a second step,
 // narrowed to what is made for the type in use and found by the
 // search whatever is chosen. Under each name stands what the type brings,
-// its parts, its pages and what it requires, and no words of help. Then the
-// parts the type suggests, in Parts in Look, each added as an element of a
-// kind of the catalogue, last under the document (record 0118); the kind
-// menu that offers them; the checklist; a document made of it; a document
+// its parts, its pages and what it requires, and no words of help. Then
+// Parts in Look, which lists what stands in the document, and Add a part,
+// which offers the parts the type suggests first, each added as an element of
+// a kind of the catalogue, last under the document (records 0118, 0182); the
+// kind menu that offers every part, the type's first; the checklist; a document made of it; a document
 // type of the writer's own made from the one in use by New document type…,
 // which opens Look on it; and the usual type in the settings.
 
@@ -200,25 +201,30 @@ try {
   await app.screenshot('templates-3-chosen');
   await app.closeChooser();
 
-  // --- What the document contains, in Look: the parts the type suggests, each with Add ---
+  // --- What the document contains, in Look: nothing yet, and Add a part with the article's parts first ---
   await app.click('.preview header [data-look]');
   await app.openLook('Parts');
   const places = await app.exec(
-    `return Array.from(document.querySelectorAll('.side .look .place')).map((p) => ({
-       name: p.querySelector('.place-head strong').textContent.trim(),
-       add: !!p.querySelector('[data-make]'),
-       elements: p.querySelectorAll('.element').length,
-     }))`,
+    `return Array.from(document.querySelectorAll('.side .look .place')).map((p) => p.querySelector('.place-head strong').textContent.trim())`,
+  );
+  check('Parts lists no part where none stands, though the article suggests some', places.length === 0, JSON.stringify(places));
+  await app.click('.side .look [data-add-part]');
+  await app.waitFor('[role="menu"] [role="menuitem"]', 3000);
+  const toAdd = await app.exec(
+    `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"] .label .truncate')).map((l) => l.textContent.trim())`,
   );
   check(
-    'Parts lists what an article suggests, in its order, each with Add and none there yet',
-    JSON.stringify(places.map((p) => p.name)) ===
+    'Add a part offers what an article suggests first, in its order, then every other part',
+    JSON.stringify(toAdd.slice(0, 6)) ===
       JSON.stringify(['Title page', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
-      places.every((p) => p.add && !p.elements),
-    JSON.stringify(places),
+      toAdd.includes('Table of contents') &&
+      toAdd.includes('Dedication'),
+    toAdd.join(' | '),
   );
+  await app.screenshot('templates-4-add-a-part');
+  await app.press('Escape');
+  await app.waitGone('[role="menu"]', 3000);
   check('nothing is turned on or off there', !(await app.exists('.side .look [data-part-switch]')));
-  await app.screenshot('templates-4-parts');
   await app.addPart('Abstract');
   const filled = await app.exec(
     `return Array.from(document.querySelectorAll('.side .look .place[data-kind="abstract"] .element')).map((e) => e.textContent.trim())`,
@@ -306,9 +312,11 @@ try {
      return Array.from(menus[menus.length - 1].querySelectorAll('[role="menuitem"]')).map((i) => i.textContent.replace(/\\s+/g, ' ').trim())`,
   );
   check(
-    "the kind menu offers the template's kinds, and the catalogue under More…",
-    ['Abstract', 'Appendix', 'Acknowledgements', 'More…'].every((k) => offered.some((o) => o.startsWith(k))) &&
-      offered.findIndex((o) => o.startsWith('Abstract')) < offered.findIndex((o) => o.startsWith('More…')),
+    "the kind menu offers every part in one list, the type's first in its order, with no More…",
+    JSON.stringify(offered.slice(0, 6)) ===
+      JSON.stringify(['Title page', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
+      offered.includes('Table of contents') &&
+      !offered.includes('More…'),
     offered.join(' | '),
   );
   await app.screenshot('templates-7-kind-menu');

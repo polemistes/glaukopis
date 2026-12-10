@@ -257,6 +257,11 @@ try {
     !named(without).includes('dedication') && !without.kinds.includes('dedication') && !places.some((p) => p.kind === 'dedication') && JSON.stringify(without.look) === JSON.stringify(edited.look),
     JSON.stringify({ contents: named(without), kinds: without?.kinds, places: places.map((p) => p.kind) }),
   );
+  check(
+    'beside Add a part, the button that puts a part into the type names the type',
+    (await app.text('.side .look [data-make-another]')).trim() === 'Put into “My novel”…' &&
+      (await app.exists('.side .look [data-add-part]')),
+  );
   await app.click('.side .look [data-make-another]');
   await app.waitFor('[role="menu"] [role="menuitem"]', 3000);
   await app.clickText('[role="menu"] [role="menuitem"]', 'Appendix');
@@ -266,7 +271,7 @@ try {
   places = await placesOf();
   const withAppendix = named(kept('templates', 'my-novel'));
   check(
-    'Another part… puts one into the type, after the text, and it is listed',
+    'Put into puts one into the type, after the text, and it is listed',
     withAppendix.indexOf('appendix') > withAppendix.indexOf('body') && places.some((p) => p.kind === 'appendix'),
     JSON.stringify({ contents: withAppendix, places: places.map((p) => p.kind) }),
   );

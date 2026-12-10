@@ -3,8 +3,9 @@
 // contents, is printed only where an element of that kind stands, the title
 // page as the others (record 0181). A new plain document begins with its
 // text, and Parts in Look lists nothing, since it suggests no part; a title
-// page from Another part is put last under the document; moved first in the
-// tree, it is printed first; a table of contents from Another part is headed
+// page from Add a part is put last under the document, and is offered again
+// (record 0182); moved first in the tree, it is printed first; a table of
+// contents from Add a part is listed after it, and headed
 // by the name of its element; and the checklist of a journal article says in
 // what order the type has the parts, and moves nothing.
 
@@ -66,14 +67,13 @@ try {
   check('and no table of contents', !/#outline\(/.test(source));
   await app.screenshot('parts-1-nothing-placed');
 
-  // --- Parts, in Look: what the type suggests, each with Add ---
+  // --- Parts, in Look: what stands in the document, and Add a part ---
   await app.click('.preview header [data-look]');
   await app.openLook('Parts');
   const listed = () =>
     app.exec(
       `return Array.from(document.querySelectorAll('.side .look .place')).map((p) => ({
          name: p.querySelector('.place-head strong').textContent.trim(),
-         add: p.querySelector('[data-make]')?.textContent.trim() ?? null,
          elements: Array.from(p.querySelectorAll('.element')).map((e) => e.textContent.trim()),
        }))`,
     );
@@ -81,19 +81,28 @@ try {
   check(
     'Parts lists nothing for a plain document, which suggests no part, and nothing is turned on',
     parts.length === 0 &&
-      (await app.exists('.side .look [data-make-another]')) &&
+      (await app.exists('.side .look [data-add-part]')) &&
       !(await app.exists('.side .look [data-part-switch]')),
     JSON.stringify(parts),
   );
-  await app.click(await app.exec(`return document.querySelector('.side .look [data-make-another]')`));
-  await app.waitFor('[role="menu"] [role="menuitem"]', 3000);
-  await app.clickText('[role="menu"] [role="menuitem"]', 'Title page');
-  await app.waitFor('.side .look .place[data-kind="title-page"] .element', 3000);
+  /** What Add a part offers, by name, the menu closed again. */
+  const offered = async () => {
+    await app.click('.side .look [data-add-part]');
+    await app.waitFor('[role="menu"] [role="menuitem"]', 3000);
+    const names = await app.exec(
+      `return Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"] .label .truncate')).map((l) => l.textContent.trim())`,
+    );
+    await app.press('Escape');
+    await app.waitGone('[role="menu"]', 3000);
+    return names;
+  };
+  await app.addPart('Title page');
   parts = await listed();
   const titlePage = parts.find((p) => p.name === 'Title page');
+  const again = await offered();
   check(
-    'added from Another part, the title page is an element, listed there, and no second is offered',
-    !!titlePage && titlePage.elements.length === 1 && titlePage.elements[0] === 'Title page' && titlePage.add === null,
+    'added from Add a part, the title page is an element, listed there, and offered again',
+    !!titlePage && titlePage.elements.length === 1 && titlePage.elements[0] === 'Title page' && again.includes('Title page'),
     JSON.stringify(parts),
   );
   source = await typWhen((s) => titleAt(s) > chapterAt(s));
@@ -124,17 +133,14 @@ try {
   );
   await app.screenshot('parts-3-title-page-first');
 
-  // --- Another part: a table of contents, headed by the name of its element ---
+  // --- Add a part: a table of contents, headed by the name of its element ---
   await app.click('.diagram .node.root');
   await sleep(200);
-  await app.click(await app.exec(`return document.querySelector('.side .look [data-make-another]')`));
-  await app.waitFor('[role="menu"] [role="menuitem"]', 3000);
-  await app.clickText('[role="menu"] [role="menuitem"]', 'Table of contents');
-  await app.waitFor('.side .look .place[data-kind="contents"] .element', 3000);
+  await app.addPart('Table of contents');
   parts = await listed();
   const contents = parts.find((p) => p.name === 'Table of contents');
   check(
-    'a table of contents from Another part is listed after what the type suggests, named as documents name it',
+    'a table of contents from Add a part is listed after the title page, as it stands after it, named as documents name it',
     !!contents && contents.elements[0] === 'Contents' && parts.at(-1).name === 'Table of contents',
     JSON.stringify(parts.map((p) => `${p.name}: ${p.elements.join(',')}`)),
   );
