@@ -298,7 +298,8 @@
   }}
   oncontextmenu={(e) => openContextMenu(e, surfacesItems())}
 >
-  <span class="twisty" class:open={unfolded}>
+  <!-- As a folder: no arrow where there is nothing to unfold. -->
+  <span class="twisty" class:open={unfolded} class:hidden={!surfaces.list.length && !naming}>
     <ChevronRight size={13} />
   </span>
   <LayoutDashboard size={15} strokeWidth={1.6} />
@@ -464,6 +465,9 @@
   }
   .twisty.open {
     transform: rotate(90deg);
+  }
+  .twisty.hidden {
+    visibility: hidden;
   }
   .naming {
     cursor: text;

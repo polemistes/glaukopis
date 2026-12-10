@@ -23,16 +23,16 @@ export function surfacesThing(
 
 /**
  * These rows as the keys of the list go about them, top to bottom: the row
- * *Surfaces*, which folds and is not changed, and under it, where it is
- * unfolded, each surface, which is renamed and deleted from its row as a
- * project is.
+ * *Surfaces*, which folds where there is a surface to fold away and is not
+ * changed, and under it, where it is unfolded, each surface, which is
+ * renamed and deleted from its row as a project is.
  */
 export function surfacesKeyRows(ids: readonly string[], unfolded: boolean): ListRow[] {
   const head: ListRow = {
     key: SURFACES_KEY,
     kind: 'folder',
     parent: null,
-    holds: true,
+    holds: ids.length > 0,
     unfolded,
     changeable: false,
     own: false,

@@ -28,10 +28,11 @@ describe('the rows of the surfaces in the list at the left', () => {
       });
   });
 
-  it('gives the keys the row alone where it is folded', () => {
+  it('gives the keys the row alone where it is folded, and a row that holds nothing where there is no surface', () => {
     const rows = surfacesKeyRows(['a', 'b'], false);
     expect(rows.map((r) => r.key)).toEqual([SURFACES_KEY]);
-    expect(rows[0].unfolded).toBe(false);
+    expect(rows[0]).toMatchObject({ holds: true, unfolded: false });
+    expect(surfacesKeyRows([], true)).toMatchObject([{ key: SURFACES_KEY, holds: false }]);
   });
 
   it('is walked through by the keys of the list as its other rows are, a surface renamed and deleted by them', () => {
