@@ -423,6 +423,8 @@ try {
     phone.exists(`[data-phone-row="d:${away?.id}"] [data-unsent]`), 15000).catch(() => false);
   check('a document made on the phone with the server away is coloured', coloured);
   check('one sent before is not', !(await phone.exists(`[data-phone-row="d:${pictureDocument?.id}"] [data-unsent]`)));
+  await sleep(500);
+  console.log(`      (the phone shows ${await shownOnPhone(phone)}, coloured: ${await phone.exists(`[data-phone-row="d:${away?.id}"] [data-unsent]`)})`);
   await phone.screenshot('phone-inbox-8-not-yet-on-the-server');
   server = startServer();
   await serverAnswers();
