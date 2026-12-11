@@ -506,6 +506,10 @@ fn margin(m: &Margin, format: &DocumentFormat, p: &Particulars) -> Option<String
 /// from which a blank left page is known. The header and the footer ask
 /// these of every page.
 pub const OPENER: &str = "#metadata(\"opener\") <gk-opener>";
+/// How far down a page of its own the title block begins.
+pub const TITLE_DOWN: &str = "#v(18%)";
+/// What stands on a page with nothing on it, which Typst would make no page of.
+pub const NOTHING: &str = "#block(height: 0pt)[]";
 /// Before the break to a right-hand page.
 pub const BEFORE_RIGHT: &str = "#metadata(\"right\") <gk-before-right>";
 
@@ -1152,7 +1156,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
     // The parts of a document (ADR 0038), each a show rule on its label
     // (`<gk-part-ID>`), as its look under the format says. A page of its own
     // begins a quarter of the way down; the breaks of the page stand around
-    // the block, written by the converter.
+    // the block, written by the converter, with the mark of the opener.
     for (id, info) in crate::templates::kinds::styled(f) {
         let look = &info.look.look;
         let _ = writeln!(
@@ -1170,7 +1174,7 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
             letters = letters(look, f),
             justify = look.align == Align::Justified,
             align = align(look.align),
-            down = if info.look.own_page { "[#metadata(\"opener\") <gk-opener>]\n  v(25%)\n  " } else { "" },
+            down = if info.look.own_page { "v(25%)\n  " } else { "" },
         );
     }
     // The half-title: the title alone on the first leaf.
@@ -1180,10 +1184,8 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
   set text(size: {size}, weight: \"regular\", style: \"normal\", hyphenate: false{letters})
   set par(first-line-indent: 0pt, justify: false)
   set align(center)
-  [#metadata(\"opener\") <gk-opener>]
   v(30%)
   block(width: 100%, it.body)
-  pagebreak(weak: true)
 }}",
         size = pt(super::looks::title(f).size),
         letters = letters(&super::looks::title(f), f),
@@ -1256,17 +1258,8 @@ pub fn rules(format: &DocumentFormat, p: &Particulars) -> String {
             if look.underline { format!("underline({body})") } else { body }
         },
     );
-    if f.title_own_page() {
-        let _ = writeln!(
-            out,
-            "#show <gk-front>: it => {{ [#metadata(\"opener\") <gk-opener>]; v(18%); block(width: 100%, it.body); pagebreak(weak: true) }}"
-        );
-    } else {
-        let _ = writeln!(
-            out,
-            "#show <gk-front>: it => {{ block(width: 100%, it.body); v({body_leading} + 1em, weak: true) }}"
-        );
-    }
+    let _ =
+        writeln!(out, "#show <gk-front>: it => {{ block(width: 100%, it.body); v({body_leading} + 1em, weak: true) }}");
     out.push('\n');
     out
 }
@@ -1445,7 +1438,6 @@ mod tests {
         assert!(out.contains("#set heading(numbering: \"1.1\")"));
         assert!(!out.contains("gk-through"));
         assert!(out.contains("#set par.line(numbering: \"1\")"));
-        assert!(out.contains("pagebreak(weak: true)"));
         assert!(out.contains("region: \"gb\""));
         assert!(out.contains("footer: none"));
         assert!(

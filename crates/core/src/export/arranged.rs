@@ -37,10 +37,7 @@ fn begins(converter: &Converter, sections: &[Section], i: usize, stretches: &Str
         return true;
     }
     let f = probe.current();
-    if s.kind
-        .as_deref()
-        .and_then(|k| converter.extras.parts.get(k))
-        .is_some_and(|p| p.look.own_page || p.look.look.new_page)
+    if s.kind.as_deref().and_then(|k| converter.extras.parts.get(k)).is_some_and(|p| p.own_page || p.look.look.new_page)
     {
         return true;
     }
@@ -140,12 +137,19 @@ pub(super) fn write_page(
     // What stands before the frames: the break of the page and the mark of the
     // element; and the name, which goes into its frame.
     let mut head = Vec::new();
+    // A part on a page of its own ends it after its frames.
+    let own_page = holder.level > 0
+        && holder.kind.as_deref().and_then(|k| converter.extras.parts.get(k)).is_some_and(|p| p.look.own_page);
     if holder.level > 0 {
+        converter.extras.name_alone.set(true);
         converter.section(&Section { blocks: Vec::new(), ..holder.clone() }, &mut head);
+        converter.extras.name_alone.set(false);
     } else {
         head.extend(converter.mark(holder));
     }
-    let lead = head.iter().take_while(|v| v["t"] == "RawBlock").count();
+    // The break of the page of its own, and the marks.
+    let lead = usize::from(own_page && !head.is_empty());
+    let lead = lead + head[lead..].iter().take_while(|v| v["t"] == "RawBlock").count();
     let mut heading: Vec<Value> = head.split_off(lead);
     if heading.is_empty() && prints(holder) && holder.level > 0 {
         // A holder whose name is not printed begins its page all the same.
@@ -223,6 +227,9 @@ pub(super) fn write_page(
         );
     }
     converter.extras.contained.set(contained);
+    if own_page {
+        converter.own_page_ends(false, out);
+    }
 }
 
 /// Writes the frames of a page: the name, where a frame holds the heading,

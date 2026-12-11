@@ -129,6 +129,9 @@ pub struct Extras {
     pub kinds: HashMap<String, KindInfo>,
     /// What is known of every kind of element that makes a document: see `templates/kinds.rs`.
     pub parts: HashMap<String, PartInfo>,
+    /// Only the name of a section is being written: what it holds is set in
+    /// the frames of its page, after which the page ends.
+    pub name_alone: std::cell::Cell<bool>,
     /// Whether the format sets italics as underline.
     pub italics_underlined: bool,
     /// How the format sets reference marks.
@@ -742,6 +745,39 @@ impl Converter<'_> {
         }
     }
 
+    /// Begins a page of its own, for a part that stands on one: an opener.
+    /// What is written is settled when the whole document is (`settle_pages`).
+    pub(crate) fn own_page_begins(&self, out: &mut Vec<Value>) {
+        self.page_of_its_own(PAGE_BEGINS, self.begins.opener.clone(), out);
+    }
+
+    /// Ends the page of a part that stands on one of its own, after what is
+    /// made of it and its text: what follows begins on the next. Where
+    /// nothing is on the page (`blank`) it is a page all the same.
+    pub(crate) fn own_page_ends(&self, blank: bool, out: &mut Vec<Value>) {
+        if blank {
+            let nothing = match self.extras.flavour {
+                Flavour::Typst => Some(("typst", crate::formats::typst::NOTHING)),
+                Flavour::Latex => Some(("latex", "\\null")),
+                Flavour::Docx => Some(("openxml", "<w:p/>")),
+                Flavour::Odt => Some(("opendocument", "<text:p text:style-name=\"Standard\"/>")),
+                Flavour::Plain => None,
+            };
+            out.extend(nothing.map(|(format, text)| json!({"t": "RawBlock", "c": [format, text]})));
+        }
+        self.page_of_its_own(PAGE_ENDS, self.page_break.iter().cloned().collect(), out);
+    }
+
+    /// The web and the e-book know no page of the document's, but a printer
+    /// and a reader of books have theirs: a class the style sheet breaks at.
+    fn page_of_its_own(&self, class: &str, breaks: Vec<Value>, out: &mut Vec<Value>) {
+        match self.extras.flavour {
+            Flavour::Typst if self.extras.contained.get() => {}
+            Flavour::Plain if !self.extras.classes => {}
+            _ => out.push(json!({"t": "Div", "c": [["", [class], []], breaks]})),
+        }
+    }
+
     /// Writes a section: what is made of it where it holds a part made
     /// deeper down than the parts, else its heading and its text; with the
     /// marks of what the parts made deeper down are about where they begin,
@@ -754,9 +790,18 @@ impl Converter<'_> {
         match section.bounds.made {
             Some(n) => {
                 self.extras.line_before.borrow_mut().take();
+                let own_page =
+                    section.kind.as_deref().and_then(|k| self.extras.parts.get(k)).is_some_and(|info| info.own_page);
+                if own_page {
+                    self.own_page_begins(&mut own);
+                }
                 own.extend(self.mark(section));
+                let before = own.len();
                 own.extend(self.extras.made.borrow().get(&n).cloned().unwrap_or_default());
                 self.blocks(&section.blocks, &mut own);
+                if own_page {
+                    self.own_page_ends(own.len() == before, &mut own);
+                }
             }
             None => self.written(section, &mut own),
         }
@@ -868,10 +913,13 @@ impl Converter<'_> {
             .filter(|_| section.printed.unwrap_or(look.heading))
             .map(|h| self.inlines(h))
             .filter(|h| !h.is_empty());
-        if look.own_page || look.look.new_page {
+        if look.own_page {
+            self.own_page_begins(out);
+        } else if look.look.new_page {
             out.extend(self.begins.opener.iter().cloned());
         }
         out.extend(self.mark(section));
+        let mut blank = heading.is_none();
         if let Some(h) = heading {
             let place = section.element.as_deref().and_then(|id| self.extras.anchor(id));
             let id = place.as_ref().and_then(|p| p["c"][0][0].as_str()).unwrap_or("").to_owned();
@@ -882,6 +930,7 @@ impl Converter<'_> {
         let contained = self.extras.contained.replace(matches!(self.extras.flavour, Flavour::Typst | Flavour::Latex));
         self.blocks(&section.blocks, &mut body);
         self.extras.contained.set(contained);
+        blank &= body.is_empty();
         if !body.is_empty() {
             let class = format!("gk-part-{}", label(kind));
             match self.extras.flavour {
@@ -904,10 +953,9 @@ impl Converter<'_> {
                 Flavour::Plain => out.push(json!({"t": "Div", "c": [["", [class], []], body]})),
             }
         }
-        if look.own_page
-            && let Some(b) = &self.page_break
-        {
-            out.push(b.clone());
+        // Where only the name is written, what follows it in its frames ends the page.
+        if look.own_page && !self.extras.name_alone.get() {
+            self.own_page_ends(blank, out);
         }
     }
 
@@ -921,6 +969,59 @@ impl Converter<'_> {
             "meta": meta,
             "blocks": blocks,
         })
+    }
+}
+
+/// Where a part on a page of its own begins and ends, before the breaks are settled.
+const PAGE_BEGINS: &str = "gk-page-begins";
+const PAGE_ENDS: &str = "gk-page-ends";
+/// The break of a page of its own on the web and in the e-book.
+pub(crate) const NEW_PAGE: &str = "gk-new-page";
+
+/// Settles the breaks about the parts on pages of their own, which the
+/// converter left marked: one break where one such page ends and the next
+/// begins, or a heading begins its page (`openers`), and none at the head
+/// of the document or at its end, where Word and Writer would set an empty
+/// page. Typst and LaTeX see to that themselves, and have every break: the
+/// first of them says what the page is.
+pub(crate) fn settle_pages(blocks: &mut Vec<Value>, flavour: Flavour, openers: &PageBegins) {
+    fn which(v: &Value) -> Option<bool> {
+        match v["c"][0][1][0].as_str().filter(|_| v["t"] == "Div")? {
+            PAGE_BEGINS => Some(true),
+            PAGE_ENDS => Some(false),
+            _ => None,
+        }
+    }
+    if !blocks.iter().any(|b| which(b).is_some()) {
+        return;
+    }
+    let themselves = matches!(flavour, Flavour::Typst | Flavour::Latex);
+    let opens = |v: &Value| {
+        which(v) == Some(true)
+            || openers.opener.first() == Some(v)
+            || openers.right.first() == Some(v)
+            || (flavour == Flavour::Plain && v["t"] == "Div" && v["c"][0][1][0] == NEW_PAGE)
+    };
+    // What prints nothing and may stand between two breaks.
+    let silent = |v: &Value| crate::export::made::is_bound(v);
+    let all = std::mem::take(blocks);
+    for (i, block) in all.iter().enumerate() {
+        let Some(begins) = which(block) else {
+            blocks.push(block.clone());
+            continue;
+        };
+        let needed = themselves
+            || match begins {
+                true => blocks.iter().any(|b| !silent(b)),
+                false => all[i + 1..].iter().find(|b| !silent(b)).is_some_and(|next| !opens(next)),
+            };
+        if !needed {
+            continue;
+        }
+        match block["c"][1].as_array().filter(|b| !b.is_empty()) {
+            Some(breaks) => blocks.extend(breaks.iter().cloned()),
+            None => blocks.push(json!({"t": "Div", "c": [["", [NEW_PAGE], []], []]})),
+        }
     }
 }
 

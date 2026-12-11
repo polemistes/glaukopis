@@ -285,19 +285,23 @@ pub fn resolve(f: &DocumentFormat, id: &str) -> Resolved {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PartInfo {
     pub style: String,
+    /// The look of its text. Of a part the core makes never on a page of its
+    /// own, which begins before what is made (`own_page`).
     pub look: Resolved,
+    /// Whether it stands on a page of its own: what the core makes of it,
+    /// then its text, and nothing else.
+    pub own_page: bool,
 }
 
 /// What is known of a kind of the catalogue where the text of its
-/// elements is written. The page of its own of the title page is that of
-/// the title page the core makes (`DocumentFormat::title_own_page`), after
-/// which the text of its element follows as before (ADR 0154).
+/// elements is written. A half title is always on a page of its own.
 fn info(f: &DocumentFormat, e: &Entry) -> PartInfo {
     let mut look = resolve(f, e.id);
-    if e.id == "title-page" {
+    let own_page = look.own_page || e.id == "half-title";
+    if super::GeneratedPart::of_kind(e.id).is_some() {
         look.own_page = false;
     }
-    PartInfo { style: e.style.to_owned(), look }
+    PartInfo { style: e.style.to_owned(), look, own_page }
 }
 
 /// Every kind of the catalogue, with what is known of it under the layout.

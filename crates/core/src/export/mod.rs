@@ -758,6 +758,17 @@ enum Item<'a> {
     Body(&'a [Section]),
 }
 
+impl Item<'_> {
+    /// The kind of the part of the document it is; nothing for the text.
+    fn kind(&self) -> Option<&str> {
+        match self {
+            Item::Made(part, _) => part.kind(),
+            Item::Part(part) => Some(&part.kind),
+            Item::Body(_) => None,
+        }
+    }
+}
+
 /// The order of a document. That of the tree, where the document says it
 /// (`order_of_tree`), in which a title page stands where an element of its
 /// kind does and nowhere else, whatever the type suggests (record 0181);
@@ -1251,31 +1262,21 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let words = |id: &str| crate::document::term(doc.language.as_deref(), id);
 
     // The title block of Typst: blocks with labels, gathered in one block
-    // that the preamble sets on a page of its own or at the top. The
-    // abstract and the keywords go into it where they follow the title
-    // page, as they did before the parts were the writer's.
+    // that the preamble sets. The abstract and the keywords go into it where
+    // they follow a title block that has no page of its own, as they did
+    // before the parts were the writer's.
     let mut front: Vec<Value> = Vec::new();
     let mut blocks: Vec<Value> = Vec::new();
-    // In every other document what stands with the title page is gathered so
-    // too, and ends with a page break where the title has a page of its own,
-    // after the abstract and the keywords that follow it, as in the preview.
+    // In every other document what stands with the title page is gathered so too.
     let own_page = f.title_own_page();
-    let mut titled = false;
-    let flush = |front: &mut Vec<Value>, blocks: &mut Vec<Value>, titled: &mut bool| {
+    let flush = |front: &mut Vec<Value>, blocks: &mut Vec<Value>| {
         if !front.is_empty() {
             if typst {
                 blocks.push(div("gk-front", std::mem::take(front)));
             } else {
                 blocks.append(front);
-                if *titled
-                    && own_page
-                    && let Some(b) = target.page_break()
-                {
-                    blocks.push(b);
-                }
             }
         }
-        *titled = false;
     };
     let (mut toc, mut lof, mut lot) = (false, false, false);
     // The looks of the elements that have their own, and what their rules are made with.
@@ -1325,12 +1326,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             None => usual.trim().to_owned(),
         }
     };
-    // The text an element that places what the core makes has of its own, and what stands under it: after what is made.
-    let own_text = |by: Option<&Part>, stretches: &mut Stretches, blocks: &mut Vec<Value>| {
-        if let Some(part) = by {
-            write_sections(&converter, &part.sections, stretches, target, &looked, blocks);
-        }
-    };
     let of_tree = doc.order.is_some();
     for item in order(&request.template, doc) {
         // The element that places what the core makes, for its own text after it.
@@ -1338,12 +1333,40 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             Item::Made(_, by) => *by,
             _ => None,
         };
+        // A part on a page of its own: what the core makes of it and the
+        // element's own text, after which the page ends (record 0190). The
+        // other parts end theirs as their section is written
+        // (`Converter::part_section`); one that is not printed has none.
+        let of_kind = item.kind().and_then(|k| converter.extras.parts.get_key_value(k));
+        let alone = of_kind.is_some_and(|(kind, info)| match kind.as_str() {
+            "abstract" | "keywords" => info.own_page && f.title.show_abstract,
+            _ => info.own_page && matches!(item, Item::Made(..)),
+        });
+        // The look of the element is that of what is made too, not only of its text.
+        let mut entered = false;
+        if let Some(part) = placing.filter(|_| alone) {
+            let head = Section { element: part.element.clone(), ..Section::default() };
+            let mut probe = stretches.clone();
+            probe.before(&head);
+            if arranged::of(probe.current()).is_none() {
+                entered = true;
+                flush(&mut front, &mut blocks);
+                if let Some((from, to, entering)) = stretches.before(&head) {
+                    blocks.extend(look_switch(target, from, to, entering, &looked));
+                }
+            }
+        }
+        if alone {
+            flush(&mut front, &mut blocks);
+            converter.own_page_begins(&mut blocks);
+        }
+        let begun = blocks.len();
         // The element's own text is written with what is made, in its frames.
         let mut own_written = false;
         'item: {
             match item {
                 Item::Made(GeneratedPart::HalfTitle, _) => {
-                    flush(&mut front, &mut blocks, &mut titled);
+                    flush(&mut front, &mut blocks);
                     if !title.is_empty() {
                         let para = json!({"t": "Para", "c": title.clone()});
                         if typst {
@@ -1352,7 +1375,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                             blocks.push(
                             json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Title"]]], [para]]}),
                         );
-                            blocks.extend(target.page_break());
                         }
                     }
                 }
@@ -1367,7 +1389,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                         .and_then(|element| doc.looks.iter().find(|l| l.element == element))
                         .and_then(|l| arranged::of(&l.format).map(|a| (a, &l.format)));
                     if let (Some((arrangement, look)), Some(part)) = (arranged, by) {
-                        flush(&mut front, &mut blocks, &mut titled);
+                        flush(&mut front, &mut blocks);
                         let (heading, mut things) =
                             title_pieces(target, &title, subtitle, (&authors, &affiliations, &roles), date);
                         // A frame of the PDF allows no break of the page: one in the text is left out.
@@ -1382,9 +1404,6 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                         converter.extras.contained.set(contained);
                         let laid = crate::document::pages::lay(arrangement, things.len());
                         let element = part.element.as_deref().map(crate::document::pandoc::label).unwrap_or_default();
-                        if typst {
-                            blocks.push(raw("typst", "#pagebreak(weak: true)\n#[#metadata(\"opener\") <gk-opener>]"));
-                        }
                         arranged::write_frames(
                             &converter,
                             arrangement,
@@ -1396,20 +1415,13 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                             &looked,
                             &mut blocks,
                         );
-                        if typst {
-                            blocks.push(raw("typst", "#pagebreak(weak: true)"));
-                        } else {
-                            blocks.extend(target.page_break());
-                        }
                         own_written = true;
                         break 'item;
                     }
                     if !typst {
                         // The title page where the template puts it, and nowhere where it puts none, as the
                         // preview has it: Pandoc is given no title to set a block of its own from (ADR 0055).
-                        let page = title_page(target, &title, subtitle, (&authors, &affiliations, &roles), date);
-                        titled |= !page.is_empty();
-                        front.extend(page);
+                        front.extend(title_page(target, &title, subtitle, (&authors, &affiliations, &roles), date));
                         break 'item;
                     }
                     let mut parts: Vec<Value> = Vec::new();
@@ -1431,6 +1443,9 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     if let Some(d) = date {
                         parts.push(div("gk-date", vec![para_text(d)]));
                     }
+                    if own_page && !parts.is_empty() {
+                        blocks.push(raw("typst", typst::TITLE_DOWN));
+                    }
                     front.extend(parts);
                 }
                 Item::Made(GeneratedPart::Keywords, _) => {
@@ -1449,7 +1464,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                 // web at the head, whence they are moved to the mark left here
                 // (`after::placed_lists`).
                 Item::Made(GeneratedPart::Contents, by) => {
-                    flush(&mut front, &mut blocks, &mut titled);
+                    flush(&mut front, &mut blocks);
                     let named = headed(by, &words("document-contents"));
                     if typst {
                         blocks.push(outline(&named, None));
@@ -1468,7 +1483,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Made(GeneratedPart::ListOfFigures, by) => {
-                    flush(&mut front, &mut blocks, &mut titled);
+                    flush(&mut front, &mut blocks);
                     let named = headed(by, &f.figures.end_title);
                     if typst {
                         blocks.push(outline(&named, Some("figure.where(kind: image)")));
@@ -1483,7 +1498,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Made(GeneratedPart::ListOfTables, by) => {
-                    flush(&mut front, &mut blocks, &mut titled);
+                    flush(&mut front, &mut blocks);
                     let named = headed(by, &f.tables.end_title);
                     if typst {
                         blocks.push(outline(&named, Some("figure.where(kind: table)")));
@@ -1498,18 +1513,16 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Body(sections) => {
-                    flush(&mut front, &mut blocks, &mut titled);
+                    flush(&mut front, &mut blocks);
                     write_sections(&converter, sections, &mut stretches, target, &looked, &mut blocks);
                 }
                 // The notes are placed by the filter (`resources/pandoc/notes.lua`),
                 // before the bibliography or at the end, as before: the item
                 // has no place of its own in this piece.
                 // The text has its runs (`Item::Body`): as a part the core makes it is not in the order.
-                Item::Made(GeneratedPart::Notes | GeneratedPart::Body, _) => {
-                    flush(&mut front, &mut blocks, &mut titled)
-                }
+                Item::Made(GeneratedPart::Notes | GeneratedPart::Body, _) => flush(&mut front, &mut blocks),
                 Item::Made(GeneratedPart::Bibliography, by) => {
-                    flush(&mut front, &mut blocks, &mut titled);
+                    flush(&mut front, &mut blocks);
                     if wants_bibliography {
                         bibliography_blocks(&mut blocks, &headed(by, &f.bibliography.title));
                     }
@@ -1548,20 +1561,32 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
                     }
                 }
                 Item::Part(p) => {
-                    flush(&mut front, &mut blocks, &mut titled);
+                    flush(&mut front, &mut blocks);
                     let sections = part_sections(&converter, p, &mut letters);
                     write_sections(&converter, &sections, &mut stretches, target, &looked, &mut blocks);
                 }
             }
         }
-        if !own_written
-            && placing.is_some_and(|part| part.sections.iter().any(|s| !s.blocks.is_empty() || s.heading.is_some()))
-        {
-            flush(&mut front, &mut blocks, &mut titled);
-            own_text(placing, &mut stretches, &mut blocks);
+        // The text an element that places what the core makes has of its own, after what is made, and what stands under it.
+        let mut sections = placing.filter(|_| !own_written).map_or(&[][..], |part| &part.sections);
+        if alone {
+            flush(&mut front, &mut blocks);
+            let own = sections.iter().take_while(|s| s.level == 0).count();
+            if entered {
+                converter.extras.opens.set(false);
+                sections[..own].iter().for_each(|s| converter.section(s, &mut blocks));
+            } else {
+                write_sections(&converter, &sections[..own], &mut stretches, target, &looked, &mut blocks);
+            }
+            sections = &sections[own..];
+            converter.own_page_ends(blocks.len() == begun, &mut blocks);
+        }
+        if entered || sections.iter().any(|s| !s.blocks.is_empty() || s.heading.is_some()) {
+            flush(&mut front, &mut blocks);
+            write_sections(&converter, sections, &mut stretches, target, &looked, &mut blocks);
         }
     }
-    flush(&mut front, &mut blocks, &mut titled);
+    flush(&mut front, &mut blocks);
     if wants_bibliography && !bibliography_placed {
         if of_tree {
             // A document of a tree has a bibliography where an element of that kind stands, and none
@@ -1668,6 +1693,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         identifier_meta(&mut meta, doc, target);
     }
 
+    crate::document::pandoc::settle_pages(&mut blocks, converter.extras.flavour, &converter.begins);
     let mut json = json!({ "pandoc-api-version": ctx.tools.pandoc_api, "meta": meta, "blocks": blocks });
     let blocks = json["blocks"].as_array_mut().expect("a document has blocks");
 
@@ -2686,6 +2712,12 @@ fn part_styles(f: &DocumentFormat) -> String {
         }
         let _ = writeln!(css, ".{class} {{ {}; }}", rules.join("; "));
     }
+    // Between a part on a page of its own and what stands before and after it.
+    let _ = writeln!(
+        css,
+        ".{class} {{ page-break-after: always; break-after: page; }}",
+        class = crate::document::pandoc::NEW_PAGE
+    );
     css
 }
 
@@ -3909,6 +3941,156 @@ mod tests {
         (0..p.count)
             .map(|n| p.pages[n].texts.iter().map(|t| t.text.trim().to_owned()).collect::<Vec<_>>().join(" "))
             .collect()
+    }
+
+    /// A document of a tree of one part and what follows it, the part on a page of its own.
+    fn alone(kind: &str, words: &str, next: Option<&str>) -> Request {
+        use crate::document::Placed;
+        let mut r = request("chicago-author-date");
+        let mut first = part(kind, "Its name", "alone", words);
+        if words.is_empty() {
+            first.sections.clear();
+        }
+        // As the interface hands it over: the text of the part says nothing of its kind.
+        first.sections.iter_mut().for_each(|s| s.kind = None);
+        r.document.parts = vec![first];
+        let mut order = vec![Placed::Part(0)];
+        if let Some(next) = next {
+            r.document.parts.push(part(next, "Next", "next", "Next words."));
+            order.push(Placed::Part(1));
+        }
+        order.push(Placed::Sections(0, r.document.sections.len()));
+        r.document.order = Some(order);
+        r.format.parts.entry(kind.into()).or_default().own_page = Some(true);
+        r.key = format!("alone-{kind}-{}-{}", next.unwrap_or("body"), words.len());
+        r
+    }
+
+    /// A part on a page of its own holds what is made of it and then its
+    /// text, and what follows begins on the next page, whatever it is and
+    /// whether the part has a text or not (record 0190).
+    #[test]
+    fn a_part_on_a_page_of_its_own_holds_what_it_makes_and_its_text_and_nothing_more() {
+        let Some(s) = setup() else { return };
+        let body = "Before the first section.";
+        for (kind, words, next, first) in [
+            ("title-page", "", None, vec!["Wrath and the hero"]),
+            ("title-page", "For the defence.", None, vec!["Wrath and the hero", "For the defence."]),
+            ("title-page", "", Some("abstract"), vec!["Wrath and the hero"]),
+            ("title-page", "For the defence.", Some("keywords"), vec!["Wrath and the hero", "For the defence."]),
+            ("title-page", "For the defence.", Some("dedication"), vec!["Wrath and the hero", "For the defence."]),
+            ("half-title", "The first volume.", None, vec!["Wrath and the hero", "The first volume."]),
+            ("dedication", "", None, vec![]),
+            ("dedication", "For the goddess.", Some("abstract"), vec!["For the goddess."]),
+            ("contents", "Where things are.", None, vec!["Its name", "Where things are."]),
+            ("abstract", "What it is.", None, vec!["What it is."]),
+        ] {
+            let p = preview(&s.ctx(), &alone(kind, words, next)).unwrap();
+            let pages = page_words(&p);
+            let told = format!("{kind}, {words:?}, then {next:?}: {pages:?}");
+            assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+            assert_eq!(p.count, if next == Some("dedication") { 3 } else { 2 }, "{told}");
+            assert!(first.iter().all(|w| pages[0].contains(w)), "{told}");
+            assert!(!pages[0].contains("Next words.") && !pages[0].contains("Keywords"), "{told}");
+            assert!(!pages[0].contains("Abstract") || kind == "abstract", "{told}");
+            assert!(!pages[0].contains(body) && pages[p.count - 1].contains(body), "{told}");
+            if next.is_some() {
+                assert!(pages[1].contains("Next words."), "{told}");
+            }
+        }
+
+        // In the middle of a document it begins its page too.
+        use crate::document::Placed;
+        let mut r = alone("title-page", "For the defence.", Some("acknowledgements"));
+        let n = r.document.sections.len();
+        r.document.order = Some(vec![Placed::Sections(0, n), Placed::Part(0), Placed::Part(1)]);
+        let pages = page_words(&preview(&s.ctx(), &r).unwrap());
+        assert_eq!(pages.len(), 3, "{pages:?}");
+        assert!(pages[1].contains("Wrath and the hero") && pages[1].contains("For the defence."), "{pages:?}");
+        assert!(!pages[1].contains(body) && pages[2].contains("Next words."), "{pages:?}");
+
+        // What its own look says of the page is said of what is made of it too, not of its text alone.
+        let mut r = alone("title-page", "For the defence.", None);
+        let mut own = r.format.clone();
+        own.page.size = "a5".into();
+        own.page.restart = true;
+        r.document.looks = vec![crate::document::ElementLook { element: "alone".into(), format: own }];
+        let pages = page_words(&preview(&s.ctx(), &r).unwrap());
+        assert_eq!(pages.len(), 2, "{pages:?}");
+        assert!(pages[0].contains("Wrath and the hero") && pages[0].contains("For the defence."), "{pages:?}");
+
+        // Deeper down, under an element of the text: the same.
+        let mut r = alone("title-page", "", None);
+        r.document.parts.clear();
+        let deep = |element: &str, kind: Option<&str>, words: &str| Section {
+            level: 2,
+            depth: 2,
+            heading: Some(vec![crate::document::fixtures::text(element)]),
+            blocks: vec![crate::document::Block::paragraph(vec![crate::document::fixtures::text(words)])],
+            element: Some(element.into()),
+            kind: kind.map(str::to_owned),
+            made: kind.map(|_| crate::document::Made { of: (0, n + 2), about: None }),
+            ..Section::default()
+        };
+        r.document.sections.push(deep("second-title", Some("title-page"), "For the defence."));
+        r.document.sections.push(deep("After", None, "After it."));
+        r.document.order = Some(vec![Placed::Sections(0, n + 2)]);
+        r.key = "alone-deeper".into();
+        let pages = page_words(&preview(&s.ctx(), &r).unwrap());
+        assert_eq!(pages.len(), 3, "{pages:?}");
+        assert!(pages[1].contains("Wrath and the hero") && pages[1].contains("For the defence."), "{pages:?}");
+        assert!(!pages[1].contains("After it.") && pages[2].contains("After it."), "{pages:?}");
+    }
+
+    /// The same in every other kind of file: one break of the page after the
+    /// text of the part, none before it at the head, and one where two such
+    /// parts follow each other.
+    #[test]
+    fn a_part_on_a_page_of_its_own_is_the_same_in_every_kind_of_file() {
+        let Some(s) = setup() else { return };
+        let out = s.work.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let written = |r: &Request, target: Target, name: &str, inner: &str| {
+            let path = out.join(name);
+            export(&s.ctx(), r, target, &path, &ExportOptions::default()).unwrap();
+            if inner.is_empty() { fs::read_to_string(&path).unwrap() } else { unzip(&path, inner) }
+        };
+        let r = alone("title-page", "For the defence.", Some("dedication"));
+        let empty = alone("dedication", "", None);
+        let title = "Wrath and the hero";
+        for (target, name, inner, page, nothing) in [
+            (Target::Docx, "alone.docx", "word/document.xml", "w:br w:type=\"page\"", "<w:p"),
+            (Target::Odt, "alone.odt", "content.xml", "text:style-name=\"Pagebreak\"", "<text:p"),
+            (Target::Latex, "alone.tex", "", "\\clearpage", "\\null"),
+            (Target::Html, "alone.html", "", "<div class=\"gk-new-page\">", ""),
+        ] {
+            let t = written(&r, target, name, inner);
+            let from = if target == Target::Latex { at(&t, "\\maketitle") } else { t.rfind(title).unwrap_or(0) };
+            let (defence, goddess, body) =
+                (at(&t, "For the defence."), at(&t, "Next words."), at(&t, "Before the first section."));
+            assert!(from < defence && defence < goddess && goddess < body, "{t}");
+            assert_eq!(t[from..defence].matches(page).count(), 0, "the text on the page of the title: {t}");
+            let between = t[defence..goddess].matches(page).count();
+            // LaTeX makes one page of breaks beside each other.
+            assert!(between == 1 || (target == Target::Latex && between == 2), "{name}: {between} in {t}");
+            assert_eq!(t[goddess..body].matches(page).count(), 1, "{t}");
+
+            // A part with nothing to print is a page all the same.
+            if !nothing.is_empty() {
+                let t = written(&empty, target, name, inner);
+                let body = at(&t, "Before the first section.");
+                let last = t[..body].rfind(page).unwrap_or_else(|| panic!("{t}"));
+                assert!(t[..last].contains(nothing), "{t}");
+            }
+        }
+        // LaTeX says where the page of nothing is.
+        assert!(written(&empty, Target::Latex, "empty.tex", "").contains("\\null\n\n\\clearpage"));
+        // The e-book: its style sheet breaks the page where the part ends.
+        let epub = out.join("alone.epub");
+        export(&s.ctx(), &r, Target::Epub, &epub, &ExportOptions::default()).unwrap();
+        let archive = zip::ZipArchive::new(fs::File::open(&epub).unwrap()).unwrap();
+        let css: String = archive.file_names().filter(|n| n.ends_with(".css")).map(|n| unzip(&epub, n)).collect();
+        assert!(css.contains(".gk-new-page { page-break-after: always"), "{css}");
     }
 
     #[test]
@@ -5784,7 +5966,8 @@ mod tests {
         let l = fs::read_to_string(&tex).unwrap();
         let begin = at(&l, "\\begin{document}");
         let half = begin + at(&l[begin..], "Wrath and the hero");
-        assert!(half < at(&l, "\\clearpage") && at(&l, "\\clearpage") < at(&l, "\\maketitle"), "{l}");
+        let after = half + at(&l[half..], "\\clearpage");
+        assert!(after < at(&l, "\\maketitle"), "{l}");
         if s.tools.latex_engine().is_ok() {
             let pdf = out.join("book.pdf");
             let e = export(&s.ctx(), &r, Target::PdfLatex, &pdf, &ExportOptions::default()).unwrap();

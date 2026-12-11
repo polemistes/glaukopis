@@ -74,6 +74,20 @@ impl GeneratedPart {
             _ => return None,
         })
     }
+
+    /// The kind of the elements that stand for the part; nothing for the text and the notes.
+    pub fn kind(self) -> Option<&'static str> {
+        Some(match self {
+            GeneratedPart::HalfTitle => "half-title",
+            GeneratedPart::TitlePage => "title-page",
+            GeneratedPart::Keywords => "keywords",
+            GeneratedPart::Contents => "contents",
+            GeneratedPart::ListOfFigures => "list-of-figures",
+            GeneratedPart::ListOfTables => "list-of-tables",
+            GeneratedPart::Bibliography => "bibliography",
+            GeneratedPart::Body | GeneratedPart::Notes => return None,
+        })
+    }
 }
 
 /// One item of the order of a document: a generated part, or every element

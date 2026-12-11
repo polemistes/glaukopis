@@ -3674,6 +3674,14 @@ contents, the lists and the bibliography, so *Works cited* is a bibliography
 named so; the title page, the half title and the keywords print no name.
 Text written in such an element is printed after what it makes.
 
+A part set **On a page of its own** (see *Parts*) has a page that holds it
+and nothing more: first what Glaukopis makes of it, such as the title and
+the contributors, then the text written in the element. Whatever comes next
+in the tree begins on the next page, the abstract after the title as much as
+the first chapter, and so it is with no text written in the part too: an
+empty dedication is an empty page. It is the same in every kind of file that
+has pages.
+
 A part belongs to the element it stands directly under: the abstract under
 the book is the book's, and the abstract under chapter three is chapter
 three's, printed in the chapter where it stands when the book is printed

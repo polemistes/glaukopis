@@ -160,6 +160,11 @@ pub(crate) fn bound(opens: bool, n: u32) -> Value {
     json!({"t": "Div", "c": [[id, ["gk-bound"], []], []]})
 }
 
+/// Whether a block is such a mark.
+pub(crate) fn is_bound(block: &Value) -> bool {
+    bound_of(block).is_some()
+}
+
 /// Which mark a block is: whether it opens, and the number of the part.
 pub(super) fn bound_of(block: &Value) -> Option<(bool, u32)> {
     if block["t"] != "Div" {
@@ -383,15 +388,13 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     parts.push(div("gk-date", vec![para_text(d)]));
                 }
                 if !parts.is_empty() {
+                    if f.title_own_page() {
+                        out.push(raw("typst", crate::formats::typst::TITLE_DOWN));
+                    }
                     out.push(div("gk-front", parts));
                 }
             } else {
-                let page = title_page(m.target, &title, subtitle, (&authors, &affiliations, &roles), date);
-                let any = !page.is_empty();
-                out.extend(page);
-                if any && f.title_own_page() {
-                    out.extend(m.target.page_break());
-                }
+                out.extend(title_page(m.target, &title, subtitle, (&authors, &affiliations, &roles), date));
             }
         }
         GeneratedPart::HalfTitle => {
@@ -402,7 +405,6 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     out.push(div("gk-half-title", vec![para]));
                 } else {
                     out.push(json!({"t": "Div", "c": [["", ["gk-half-title"], [["custom-style", "Title"]]], [para]]}));
-                    out.extend(m.target.page_break());
                 }
             }
         }
