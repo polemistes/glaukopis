@@ -3507,15 +3507,34 @@ taken in by a computer an ordinary document; a single picture as today
   moved between the Inbox's folders, several at once, renamed and deleted.**
   Moving is only within the Inbox.
 - **A document is edited on the phone**: a text's words, a document's
-  pictures deleted and added. A picture added on the phone is written into
-  the document there.
+  pictures deleted and added.
 - **A single picture stays the document's own content**; with a second,
   each is a part of its own.
-- **The Inbox is the app's first place**, and *Collected* goes. What the
-  phone collected stands where it will be, **one colour while not sent,
-  another once on the server**; taken in by a computer it is a document like
-  the others. No list of what waits.
+- **The Inbox is the app's first place**, and *Collected* goes. No list of
+  what waits.
 - **The setting *Keep on the phone* goes.**
 - **Built by two agents, the main thread designing, reviewing and running
   the application**, from a plan given to another session:
   `docs/plans/the-inbox-on-the-phone.md`.
+
+Told that the plan so far had a computer make the documents of what the
+phone collected, sent back to the phone in the place of the phone's own
+copy, and a picture added on the phone entered in the library by a
+computer:
+
+> It is unclear to me how a computer that has not synced with the phone knows that an image is not yet fetched. If it is synced, it will also be fetched, right? Do you just mean that it will me marked as still downloading? Am I understanding you right that the phone does not make documents, so a snippet is something else until it reaches a computer, where it is converted, and then it must be sent back to the phone, where the snippet file is deleted and replaced by the document made by the computer? It sounds shaky to me. Why cannot the phone just make documents that it sends? Does that have to do with what you say about the library? Could the phone not just have its own library and the sync work just as between two computers?
+
+Told that it can, and that what another app shares is kept with no page of
+the app running, so that either it is made a document when the app is next
+opened, or the core learns to make it; and asked whether the colours are to
+show that a computer has fetched a thing:
+
+> Let us do (b). I think we can leave out marking that a computer has fetched the file. It is enough to know that it is on the server.
+
+- **The phone makes its documents itself**, and they are synchronized as
+  between two computers. **It has a library of its own**, synchronized as a
+  computer's is, for what the Inbox's documents show.
+- **What another app shares is a document at once**, made by the core with
+  the app closed, and sent as before.
+- **A document not yet on the server is coloured**; whether a computer has
+  fetched it is not shown.
