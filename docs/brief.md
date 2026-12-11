@@ -3546,3 +3546,18 @@ show that a computer has fetched a thing:
   it is turned.
 - **After the phone was locked on the camera screen, the camera works
   again**, or else the screen is left.
+
+## 2026-12-11 — parts, the title block, and the look of a part
+
+> There are some things that should be fixed. It is misleading to have a part called Title page which is not on its own page by default. Perhaps Title page should change name to Title matter or what you think it should be called. There is a bug in how parts on their own pages are handled now. If the Title page element, for example, does not have any text, the next element follows on the same page. If it has text, the text of the element comes on the next page. I think it is best if there is text in the element part that is on its own page, it should follow the content of the part itself the same page. Also, it is too hard to find out how to add parts. First, they are called kinds, which may be correct, but it is confusing when it comes to things document types ask for. What do you think about distinguishing kinds that belong to document types as parts from other kinds, and adding a submenu of parts in the insert menu, where the parts of the document type come first, clearly marked, and the other parts come after that? If all element kinds are actually parts, we should perhaps just call them parts, not kinds. Kinds are enough things already. It is also too hard to find where the look of a part is edited. What about offering a "Edit look" button when hovering over the name of the part over the element title? This would open the typesetting with the look pane and the selected part at the top, as happens now when clicking the thing on the preview window.
+
+Offered *Title block* for the name; the page break after the element's own text; every kind of an element called a part; a submenu *Part* in Insert; *Edit look* on the part's name and in the element's menu; and asked four things (the name; where a part from Insert is placed; *Edit look* in the element's menu too; a mark on a part the document has already):
+
+> 1. Yes, Title block. 2. Place every part after the element being written in. But of course, if the cursor is at the top of the document, it will be de first element in the document, right? 3. Yes. 4. No. Could you make a plan for another session?
+
+- **The part *Title page* is called *Title block*.** *On a page of its own* stays a choice of its look.
+- **A part on a page of its own holds what it makes and then the element's own text on that page**, and the next element begins on the next page, whether the element has text or not.
+- **Every kind of an element is a part**, in every word the writer sees; *kind* is left to paragraphs and words.
+- **Insert has a submenu *Part***: the parts the document type suggests first, marked as the type's, then the others. A part is placed after the element being written in; written in the document's own text, at the top, it is the first element of the document. No mark on a part the document has already.
+- **The part's name over an element's title offers *Edit look* where the pointer is over it**, and the element's menu has *Edit look* too: the typesetting pane opens with Look at that part, as a click on the preview does.
+- Built from `docs/plans/parts-and-the-title-block.md`, by another session.
