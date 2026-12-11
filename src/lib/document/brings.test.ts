@@ -29,7 +29,7 @@ describe('what a document type brings', () => {
         { part: 'body' },
         { part: 'bibliography' },
       ]),
-    ).toBe('Title page · Abstract · The text · Bibliography');
+    ).toBe('Title block · Abstract · The text · Bibliography');
   });
 
   it('names a kind it does not know by its id', () => {

@@ -121,13 +121,13 @@ describe('the checklist of a document', () => {
     const article = p.addChild(PROJECT, { title: 'Article' })!;
     const text = p.addChild(article, { title: 'Text', body: 'One two.' })!;
     const abstract = p.addChild(article, { title: 'Abstract', body: 'In short.' })!;
-    const title = p.addChild(article, { title: 'Title page' })!;
+    const title = p.addChild(article, { title: 'Title block' })!;
     p.setKind([abstract], 'abstract');
     p.setKind([title], 'title-page');
     const remarks = checklist(p, article, template());
     expect(remarks.map((r) => r.kind)).toEqual(['order']);
     expect(remarks[0].text).toBe(
-      'The document type has these parts in this order: Title page · Abstract · The text.',
+      'The document type has these parts in this order: Title block · Abstract · The text.',
     );
     expect(p.tree().children.get(article)).toEqual([text, abstract, title]);
     // In the type's order, nothing is said; nor of a part the type does not list.
@@ -182,7 +182,7 @@ describe('the checklist of a document', () => {
     named.title.anonymous = false;
     const remarks = checklist(p, article, anonymous, named);
     expect(remarks.map((r) => r.kind)).toEqual(['anonymous']);
-    expect(remarks[0].text).toContain('Anonymize the title page');
+    expect(remarks[0].text).toContain('Anonymize the title block');
     named.title.anonymous = true;
     expect(checklist(p, article, anonymous, named)).toEqual([]);
     named.title.anonymous = false;

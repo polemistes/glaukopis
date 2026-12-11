@@ -18,7 +18,7 @@ template-group-style-guide = Stilguider
 ## Delene av et dokument som programmet lager selv.
 
 template-generated-half-title = Smusstittel
-template-generated-title-page = Tittelside
+template-generated-title-page = Tittelblokk
 template-generated-keywords = Nøkkelord
 template-generated-contents = Innholdsfortegnelse
 template-generated-list-of-figures = Figurliste

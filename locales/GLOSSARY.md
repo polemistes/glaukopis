@@ -85,6 +85,10 @@ language would use, not a transliteration of the English.
 - **part** — a kind of element that has a place in the document: the
   abstract, a dedication, an appendix, the cover. Front matter, back
   matter and the cover are its places.
+- **title block** — the part that prints the title, the subtitle, the
+  contributors and the date of a document; never *title page* (2026-12-11),
+  since it has a page of its own only where its look says so. In Bokmål
+  *tittelblokk*.
 - **the manuscript** — what is typeset, as it is printed or exported; what
   the preview shows.
 - **the preview** — the pages of what is typeset, set as they will print,

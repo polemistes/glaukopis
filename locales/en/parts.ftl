@@ -31,7 +31,7 @@ parts-signature = Signature
 parts-blurb = Blurb
 
 # What Glaukopis makes itself, printed where an element of the kind stands.
-parts-title-page = Title page
+parts-title-page = Title block
 parts-half-title = Half title
 parts-keywords = Keywords
 parts-contents = Table of contents

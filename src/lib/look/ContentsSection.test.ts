@@ -218,7 +218,7 @@ describe('the parts of a document, in Look', () => {
     const view = shown(p, book);
     // The article suggests these, in this order; the others follow in the catalogue's.
     const suggested = [
-      'Title page',
+      'Title block',
       'Abstract',
       'Keywords',
       'Appendix',
@@ -397,7 +397,7 @@ describe('the parts of a document, in Look', () => {
       PARTS.map((k) => k.label()).filter(
         (label) =>
           ![
-            'Title page',
+            'Title block',
             'Abstract',
             'Keywords',
             'Appendix',

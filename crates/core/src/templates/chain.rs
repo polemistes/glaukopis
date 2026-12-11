@@ -154,6 +154,26 @@ mod tests {
         readied(serde_json::to_value(DocumentFormat::default()).unwrap())
     }
 
+    /// Every type of a book has the title block on a page of its own (the
+    /// owner, 2026-12-11): Academic book says so, and the types based on it
+    /// follow; the fiction, the plays and the poems that are books say it
+    /// themselves.
+    #[test]
+    fn every_type_of_a_book_has_the_title_block_on_a_page_of_its_own() {
+        let root = resources();
+        let own = tempfile::tempdir().unwrap();
+        let templates = super::super::Templates::new(&root, own.path());
+        let mut books = 0;
+        for t in templates.list() {
+            let book = t.id == "book" || t.based_on.as_deref() == Some("book");
+            books += usize::from(book);
+            if book || ["novel", "story-collection", "poems", "play"].contains(&t.id.as_str()) {
+                assert!(templates.comes_to(&t.id).unwrap().title_own_page(), "{}", t.id);
+            }
+        }
+        assert!(books >= 10, "{books} types of books");
+    }
+
     /// A presentation is a type among the others (ADR 0155): pages shaped as
     /// a screen, each element a page kept to one page, the title on a page of
     /// its own, type without serifs larger than a book's, pictures without

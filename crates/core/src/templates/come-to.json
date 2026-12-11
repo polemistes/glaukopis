@@ -957,6 +957,11 @@
       "kind": "endnotes",
       "lineSpacing": 2.0
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromWords": 61
     },
@@ -1041,6 +1046,11 @@
       "marginRight": "3.4cm",
       "marginTop": "3cm"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "indentLeft": "0.8cm",
       "indentRight": "0.8cm",
@@ -1116,6 +1126,11 @@
       ],
       "numbered": true
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "chicago-notes-bibliography",
     "tables": {
       "numbered": true
@@ -1181,6 +1196,11 @@
         }
       ]
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromWords": 41
     },
@@ -1234,6 +1254,11 @@
     },
     "notes": {
       "kind": "endnotes"
+    },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
     },
     "quote": {
       "fromLines": 4,
@@ -3513,6 +3538,11 @@
     "notes": {
       "kind": "endnotes"
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "style": "chicago-notes-bibliography",
     "tables": {
       "numbered": true
@@ -3583,6 +3613,11 @@
     },
     "page": {
       "size": "letter"
+    },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
     },
     "quote": {
       "fromWords": 51
@@ -4313,6 +4348,11 @@
         }
       ]
     },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
+    },
     "quote": {
       "fromLines": 3,
       "fromWords": 40
@@ -4376,6 +4416,11 @@
           "spaceBefore": "12pt"
         }
       ]
+    },
+    "parts": {
+      "title-page": {
+        "ownPage": true
+      }
     },
     "style": "chicago-notes-bibliography",
     "tables": {

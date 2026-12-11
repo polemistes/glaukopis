@@ -273,7 +273,7 @@ try {
   );
 
   // --- The particulars of the document, on its title page, which is an element of its own (record 0118) ---
-  await app.addPart('Title page');
+  await app.addPart('Title block');
   // Added last under the document, it is moved first in the tree, where a title page is printed first.
   await app.keys(['Control', 'd']);
   await app.waitFor('.diagram .node', 5000);
@@ -281,7 +281,7 @@ try {
   await app.click('.diagram');
   await app.keys(['Control', '0']);
   await sleep(400);
-  await app.click(await app.findByText('.diagram .node', 'Title page'));
+  await app.click(await app.findByText('.diagram .node', 'Title block'));
   await sleep(200);
   for (let i = 0; i < 12; i++) {
     await app.keys(['Alt', 'ArrowUp']);

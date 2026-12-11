@@ -93,7 +93,7 @@ try {
   // --- A font changed for the document, counted at the top of Look ---
   await app.click('.preview header [data-look]');
   await app.openLook();
-  await app.addPart('Title page');
+  await app.addPart('Title block');
   await app.type('.side .look .search input', 'font');
   await sleep(300);
   await app.lookChoose('Font', 'Gentium Plus');
@@ -164,7 +164,7 @@ try {
       mine.group === 'Your own' &&
       mine.chosen &&
       mine.edit &&
-      /Title page/.test(mine.brings[0] ?? '') &&
+      /Title block/.test(mine.brings[0] ?? '') &&
       /The text/.test(mine.brings[0] ?? '') &&
       /Gentium Plus/.test(mine.brings[1] ?? ''),
     JSON.stringify(mine ?? types.slice(0, 3)),

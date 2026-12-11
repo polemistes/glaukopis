@@ -99,7 +99,7 @@ preview-what-note = Note
 preview-what-bibliography = Litteraturliste
 preview-what-figure = Figur
 preview-what-table = Tabell
-preview-what-front = Tittelside
+preview-what-front = Tittelblokk
 # Det merkelappen gjør, slik det sies til dem som ikke kan se den; hva linjen er: Sitat, Overskrift 1.
 preview-what-open = Hvordan «{ $what }» ser ut …
 # Bryteren nederst i forhåndsvisningen, mens merkelappene ikke vises og mens de vises.

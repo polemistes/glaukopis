@@ -24,7 +24,7 @@ checklist-unplaced = { $count ->
 
 ## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
 
-checklist-anonymous = The document type asks for an anonymous document; the title page names the contributors. Turn on Anonymize the title page under Title page, among the Parts in Look.
+checklist-anonymous = The document type asks for an anonymous document; the title block names the contributors. Turn on Anonymize the title block under Title block, among the Parts in Look.
 # A quotation within a paragraph of text, between quotation marks, as long as the layout sets quotations off from. The lines are estimated from the layout.
 checklist-long-quotation = { $by ->
     [lines] “{ $element }” has a quotation of { $words } words in the text, about { $lines ->
@@ -41,5 +41,5 @@ checklist-long-quotation = { $by ->
 
 # Works are cited in the text, and no element of the kind Bibliography stands under the document.
 checklist-no-bibliography = Works are cited, and the document has no bibliography. Add one under Parts in Look.
-# The parts the document has, in the order its type has them: "Title page · Abstract · The text · Bibliography".
+# The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = The document type has these parts in this order: { $parts }.

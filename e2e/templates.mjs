@@ -117,7 +117,7 @@ try {
   const ofNovel = await saidOf('Novel');
   check(
     'a novel is not explained: its parts and its pages are listed',
-    ofNovel?.length === 2 && /^Cover · Half title · Title page · /.test(ofNovel[0]) && /^A5 · Libertinus Serif 10\.5 pt · Line spacing 1\.3 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofNovel[1]),
+    ofNovel?.length === 2 && /^Cover · Half title · Title block · /.test(ofNovel[0]) && /^A5 · Libertinus Serif 10\.5 pt · Line spacing 1\.3 · Chicago Manual of Style 18th edition \(notes and bibliography\)$/.test(ofNovel[1]),
     JSON.stringify(ofNovel),
   );
   check(
@@ -163,7 +163,7 @@ try {
   const ofArticle = await saidOf('Journal article');
   check(
     'under it, what it brings: the parts of an article, and the pages',
-    ofArticle?.[0] === 'Title page · Abstract · Keywords · The text · Appendix · Acknowledgements · Notes · Bibliography' &&
+    ofArticle?.[0] === 'Title block · Abstract · Keywords · The text · Appendix · Acknowledgements · Notes · Bibliography' &&
       /^A4 · /.test(ofArticle[1]),
     JSON.stringify(ofArticle),
   );
@@ -216,7 +216,7 @@ try {
   check(
     'Add a part offers what an article suggests first, in its order, then every other part',
     JSON.stringify(toAdd.slice(0, 6)) ===
-      JSON.stringify(['Title page', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
+      JSON.stringify(['Title block', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
       toAdd.includes('Table of contents') &&
       toAdd.includes('Dedication'),
     toAdd.join(' | '),
@@ -314,7 +314,7 @@ try {
   check(
     "the kind menu offers every part in one list, the type's first in its order, with no More…",
     JSON.stringify(offered.slice(0, 6)) ===
-      JSON.stringify(['Title page', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
+      JSON.stringify(['Title block', 'Abstract', 'Keywords', 'Appendix', 'Acknowledgements', 'Bibliography']) &&
       offered.includes('Table of contents') &&
       !offered.includes('More…'),
     offered.join(' | '),

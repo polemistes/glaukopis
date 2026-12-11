@@ -96,13 +96,13 @@ try {
     await app.waitGone('[role="menu"]', 3000);
     return names;
   };
-  await app.addPart('Title page');
+  await app.addPart('Title block');
   parts = await listed();
-  const titlePage = parts.find((p) => p.name === 'Title page');
+  const titlePage = parts.find((p) => p.name === 'Title block');
   const again = await offered();
   check(
     'added from Add a part, the title page is an element, listed there, and offered again',
-    !!titlePage && titlePage.elements.length === 1 && titlePage.elements[0] === 'Title page' && again.includes('Title page'),
+    !!titlePage && titlePage.elements.length === 1 && titlePage.elements[0] === 'Title block' && again.includes('Title block'),
     JSON.stringify(parts),
   );
   source = await typWhen((s) => titleAt(s) > chapterAt(s));
@@ -121,7 +121,7 @@ try {
     await sleep(400);
     return app.findByText('.diagram .node', name);
   };
-  await app.click(await node('Title page'));
+  await app.click(await node('Title block'));
   await sleep(200);
   await app.keys(['Alt', 'ArrowUp']);
   await sleep(400);
@@ -166,9 +166,9 @@ try {
   const typed = await app.exec(
     `return Array.from(document.querySelectorAll('dialog[open] .remarks li')).map((l) => l.textContent.replace(/\\s+/g, ' ').trim())`,
   );
-  check('as a journal article, with the title page first and the text after it, it has nothing to say of the order', !typed.some((r) => /in this order: Title page · The text\./.test(r)), typed.join(' | '));
+  check('as a journal article, with the title page first and the text after it, it has nothing to say of the order', !typed.some((r) => /in this order: Title block · The text\./.test(r)), typed.join(' | '));
   await app.closeAbout();
-  await app.click(await node('Title page'));
+  await app.click(await node('Title block'));
   await sleep(200);
   await app.keys(['Alt', 'ArrowDown']);
   await sleep(400);
@@ -180,7 +180,7 @@ try {
   );
   check(
     'with the title page after the chapter, it says the order the type has, and the tree stays as it is',
-    after.some((r) => /^The document type has these parts in this order: Title page · The text/.test(r)),
+    after.some((r) => /^The document type has these parts in this order: Title block · The text/.test(r)),
     after.join(' | '),
   );
   await app.screenshot('parts-5-checklist');

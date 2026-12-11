@@ -134,7 +134,7 @@ try {
   await app.screenshot('blank-page-3-element');
 
   // --- A title page added: printed where it stands ---
-  await app.addPart('Title page');
+  await app.addPart('Title block');
   now = await linesWhen(app, (l) => l.some((x) => x.text.includes('A blank page')));
   check('a title page added, the title is printed', at('A blank page') >= 0, words(now));
   check('where its element stands, last', at('A blank page') > at('Its own words'), words(now));

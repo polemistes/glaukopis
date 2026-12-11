@@ -356,7 +356,7 @@ format-level-begins-paragraph = Begins the paragraph
 format-level-placement = Placement
 format-title-include = Include
 format-title-formatting = Formatting
-format-title-anonymize = Anonymize the title page
+format-title-anonymize = Anonymize the title block
 format-part-own-page = On a page of its own
 format-table-inside = Inside the table
 

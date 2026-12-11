@@ -91,14 +91,14 @@ try {
   await app.waitUntil(`return !!document.querySelector(${JSON.stringify(quoteLine)})`, 15000, 'the quotation named').catch(() => {});
   // A title page is printed where an element of its kind stands (record 0118): one is added,
   // last, and moved first in the tree, where a title page is printed first.
-  await app.addPart('Title page');
+  await app.addPart('Title block');
   await app.keys(['Control', 'd']);
   await app.waitFor('.diagram .node', 5000);
   await sleep(300);
   await app.click('.diagram');
   await app.keys(['Control', '0']);
   await sleep(400);
-  await app.click(await app.findByText('.diagram .node', 'Title page'));
+  await app.click(await app.findByText('.diagram .node', 'Title block'));
   await sleep(200);
   await app.keys(['Alt', 'ArrowUp']);
   await sleep(300);

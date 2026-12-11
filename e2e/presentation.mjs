@@ -212,11 +212,11 @@ try {
   check('two pages, Owls and Herons, and no title, which no element places', words.length === 2 && /^Owls/.test(words[0] ?? '') && !/Birds of the shore/.test(words.join(' ')), `${words.length}: ${JSON.stringify(words)}`);
 
   // ---- a title page, suggested by the type, added and moved first ----
-  await app.addPart('Title page');
+  await app.addPart('Title block');
   await app.view('text');
   // Moved first in the text, the cursor in its name: Alt+Up twice.
   const titleName = await app.exec(
-    `return Array.from(document.querySelectorAll('.text-view .section .heading .prose')).find((h) => h.textContent.trim() === 'Title page') ?? null`,
+    `return Array.from(document.querySelectorAll('.text-view .section .heading .prose')).find((h) => h.textContent.trim() === 'Title block') ?? null`,
   );
   await app.click(titleName);
   await sleep(300);

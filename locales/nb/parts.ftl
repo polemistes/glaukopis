@@ -31,7 +31,7 @@ parts-signature = Signatur
 parts-blurb = Baksidetekst
 
 # Det Glaukopis lager selv, skrevet ut der et element av slaget står.
-parts-title-page = Tittelside
+parts-title-page = Tittelblokk
 parts-half-title = Smusstittel
 parts-keywords = Nøkkelord
 parts-contents = Innholdsfortegnelse

@@ -19,7 +19,7 @@ template-group-style-guide = Style guides
 ## The parts of a document the application makes itself.
 
 template-generated-half-title = Half title
-template-generated-title-page = Title page
+template-generated-title-page = Title block
 template-generated-keywords = Keywords
 template-generated-contents = Table of contents
 template-generated-list-of-figures = List of figures

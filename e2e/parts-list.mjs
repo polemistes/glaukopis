@@ -85,7 +85,7 @@ try {
   let names = await offered();
   check(
     'Add a part offers every part, the title page and the table of contents among them, with no More…',
-    names.includes('Title page') && names.includes('Table of contents') && names.includes('Bibliography') && !names.includes('More…'),
+    names.includes('Title block') && names.includes('Table of contents') && names.includes('Bibliography') && !names.includes('More…'),
     names.join(' | '),
   );
   await app.screenshot('parts-list-1-none');
@@ -116,7 +116,7 @@ try {
   );
   check(
     'the Kind of an element offers every part in one list, with no More…',
-    ['Title page', 'Abstract', 'Table of contents', 'Bibliography', 'Appendix', 'Cover'].every((k) => kinds.includes(k)) && !kinds.includes('More…'),
+    ['Title block', 'Abstract', 'Table of contents', 'Bibliography', 'Appendix', 'Cover'].every((k) => kinds.includes(k)) && !kinds.includes('More…'),
     kinds.join(' | '),
   );
   await app.screenshot('parts-list-3-kind-menu');

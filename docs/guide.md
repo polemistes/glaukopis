@@ -3657,21 +3657,21 @@ Move it, and it moves on the page. Only the **cover** is on no page: an
 element of the kind **Cover** is what the e-book takes its cover from.
 
 What Glaukopis makes itself is placed the same way, as an element of a kind:
-the **title page**, the **half title**, the **keywords**, the **table of
+the **title block**, the **half title**, the **keywords**, the **table of
 contents**, the **list of figures**, the **list of tables** and the
 **bibliography**. Each is printed where its element stands, and **not at all
 where there is none**: no bibliography, though the text cites, until you
 add one, and no title, though the document has a name, until you add a
-**title page**: a document type suggests one among its parts, and puts none
-in. The title page prints the title, the subtitle, the contributors and the
-date where its element stands, at the top of its page, or on a page of its
-own where the part says so. The title is the name of the element the
+**title block**: a document type suggests one among its parts, and puts none
+in. The title block prints the title, the subtitle, the contributors and the
+date where its element stands, over what comes next, or on a page of its
+own where its look says so, as in every type of a book. The title is the name of the element the
 typesetting starts at, or the title written in *Document properties*; it is
 in the file's own properties all the same, in a PDF, Word, Writer, an
 e-book or a web page, and a header or a footer prints it where it is asked
 to. The name of the element is the heading over the table of
 contents, the lists and the bibliography, so *Works cited* is a bibliography
-named so; the title page, the half title and the keywords print no name.
+named so; the title block, the half title and the keywords print no name.
 Text written in such an element is printed after what it makes.
 
 A part set **On a page of its own** (see *Parts*) has a page that holds it
@@ -3702,7 +3702,7 @@ typesetting starts at the chapter:
   stand in both; a citation is set for the nearest bibliography over it,
   and a citation with no bibliography over it is set for the whole
   document, which then prints none;
-- a **title page**, a **half title** or the **keywords** under chapter
+- a **title block**, a **half title** or the **keywords** under chapter
   three print the chapter's own details: its title, the name of the
   chapter or the title written in its *Document properties*, and the
   subtitle, the contributors, the date and the keywords as they are there.
@@ -3760,15 +3760,15 @@ then the plain document, alone; then the document types in their groups:
   student's or a conference paper, set as the plain document is; and a
   **report**, with abstract, contents,
   text, appendices and bibliography.
-- **Books and theses**: an **academic book**, with half-title and title
-  page, copyright page, dedication and epigraph, the contents, foreword,
+- **Books and theses**: an **academic book**, with half-title, a title
+  block on a page of its own, copyright page, dedication and epigraph, the contents, foreword,
   preface and acknowledgements, the chapters, then appendices, glossary,
   notes, bibliography and a note on the author; and a **thesis**, with its
   abstract and acknowledgements, the contents with the lists of figures and
   tables, the chapters, then appendices and bibliography.
 - **Fiction**: a **novel**, as a printed book or an e-book, with its cover,
   its front matter and its chapters, set as a novel is in a book; a
-  **novel manuscript**, a title page and the chapters set as a manuscript is
+  **novel manuscript**, a title on a page of its own and the chapters set as a manuscript is
   for an agent or a publisher; a **short story**, for a magazine or a
   competition, the same way; and a **collection of stories**, as a book,
   each story an element.
@@ -3980,7 +3980,7 @@ on: more words than the document type allows, more words in the abstract,
 more keywords, a second element of a kind that is printed once, beside the
 first, elements of the kind **Cover** where the document type makes no
 cover, works cited where there is no bibliography, the order the document
-type has the parts in where they stand otherwise, a title page that names
+type has the parts in where they stand otherwise, a title block that names
 the contributors where the document type asks for an anonymous text, and,
 where the look warns about long inline quotations, every paragraph of
 text with a quotation between quotation marks of so many words or lines.
@@ -4048,7 +4048,7 @@ them (see *The look of a document*).
 Every line of the pages knows what it is. Press one, without dragging, and
 a small chip in the margin beside it names it: *Text*, *Quotation*, *Verse*
 or another kind, *Heading 2*, *Note*, *Bibliography*, *Figure*, *Table*, the
-*Title page*, or a part such as the *Abstract*. What the look puts in the
+*Title block*, or a part such as the *Abstract*. What the look puts in the
 margins has its chip too, *Header* and *Footer*, and pressed on
 the page where no line is, a chip says *Page*. The chip stays until the same
 thing is pressed again, something else is pressed and the chip goes there,
@@ -4089,10 +4089,10 @@ the file gives the text as it is written, in LaTeX, Typst or Markdown, its
 images are put in a folder beside it, named after it.
 
 Every file that is made follows the typesetting in what it holds and in
-what order: the half title, the title page, the abstract, the keywords and
+what order: the half title, the title block, the abstract, the keywords and
 the contents stand where their elements stand in the tree, in Word, Writer, LaTeX and
 the web page as in the PDF, and what has no element is left out of
-them all. On the title page the authors stand under the title, with
+them all. In the title block the authors stand under the title, with
 their affiliations; then a line for the editors, *Edited by …*, and one for
 the translators, *Translated by …*, or one line, *Edited and translated by
 …*, where the same persons did both; where there is no author, these lines
@@ -4100,11 +4100,11 @@ stand in the authors' place. The words are those of the language of the
 document: *Oversatt av …* in a Norwegian one. The title and the authors are
 in the file's own properties all the same, where a word processor, a
 browser or a reader of PDFs shows them: every author, also where the title
-page shows none, unless the look is anonymous; Word and Writer name the
+block shows none, unless the look is anonymous; Word and Writer name the
 editors and the translators among the file's own properties too. The
 e-book has them all in its package, the editors and the translators with
 their roles, and a Markdown file at its head, which has no page to place a
-title page on. In Word and Writer the lines of the editors and the
+title block on. In Word and Writer the lines of the editors and the
 translators are in the paragraph style *Role*, beside *Author*.
 
 In Word and Writer every kind is a style, with the look the look gives
@@ -4340,7 +4340,7 @@ you scroll, mark the part you are in, and go to each:
   italic as its own rows say; how the caption looks is for what is said
   after it.
 - **Parts**: the parts that stand in the document, how each looks, the
-  title page among them, **Add a part**, and what the type requires (below).
+  title block among them, **Add a part**, and what the type requires (below).
 - **Document type**: where the look is taken from, what is changed here
   of it, and, of a document type of your own, what it is (below).
 
@@ -4398,7 +4398,7 @@ cites nothing and has had no style chosen holds none.
 
 This part of Look lists the parts that stand in what is typeset, and no
 other: the kinds of elements such as the abstract or the dedication, and
-what Glaukopis makes itself, the title page, the table of contents, the
+what Glaukopis makes itself, the title block, the table of contents, the
 bibliography. A kind is listed where an element of it stands, however deep,
 once, in the order its first element stands in the tree, with its elements
 under it in the order of the tree; pressing one goes to it in the text. One
@@ -4425,20 +4425,20 @@ kind there is, **How it looks** opens the rows of its look: whether
 it stands **On a page of its own**, as a dedication does until you say
 otherwise, and its letters: a dedication is in italics and centred.
 
-The **title page** is a part as the others are: it is printed where an
+The **title block** is a part as the others are: it is printed where an
 element of its kind stands, and its rows are there where one does.
-**Include**: **Anonymize the title page**; the authors, their
+**Include**: **Anonymize the title block**; the authors, their
 affiliations, the **Editors and translators**, the date, the abstract. Then
 how the title looks, and **On a page of its own**; the subtitle is in the
-title's font and colour. An anonymous title page leaves every contributor
+title's font and colour. An anonymous title block leaves every contributor
 out everywhere: the running head, and the properties of every file made.
 Every image, too, goes into every file made, and into the preview, without
 what its file says of itself: where and when a photograph was taken and
 with what, who made a picture (see **Without its details** in *The files of
 the library*). The images of the library are not changed.
 
-An element of the kind **Title page** can have an **Arrangement** of its
-own, from its menu (see *Arrangements*): where the title page stands on a
+An element of the kind **Title block** can have an **Arrangement** of its
+own, from its menu (see *Arrangements*): where the title block stands on a
 page of its own, it is set in its frames. The frame of the heading holds
 the title with the subtitle, and the frames of the next thing, in their
 order, the contributors, the date and the element's own text. A frame can
@@ -4591,7 +4591,7 @@ another. Look says so under the arrangement.
 
 A **presentation** is a document type among the others, under *Other* in
 Document properties: pages shaped as a screen, 16:9, in large type without
-serifs, a title page on a page of its own where you add one, and every
+serifs, a title block on a page of its own where you add one, and every
 element directly under it a page, its name at the top. An element with elements under it is a page
 of its own too, and those under it with nothing under them stand on its
 page, in its frames: a page of the web taken into the Inbox and dragged in,
