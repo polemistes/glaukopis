@@ -102,7 +102,7 @@ describe('the window of Help', () => {
       (p) => p.textContent,
     );
     expect(parts).toContain('From Firefox');
-    expect(target.querySelector('[data-help-previous]')!.textContent).toContain('The library');
+    expect(target.querySelector('[data-help-previous]')!.textContent).toContain('Surfaces');
     expect(target.querySelector('[data-help-next]')!.textContent).toContain('The document pane');
   });
 

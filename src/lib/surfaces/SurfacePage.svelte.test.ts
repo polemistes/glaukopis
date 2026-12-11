@@ -384,7 +384,13 @@ describe('a surface of cards', () => {
     );
     entry('Save as a document')!.action();
     // A surface is no document: the new one is told that it came from none.
-    await vi.waitFor(() => expect(api.documentOf).toHaveBeenCalledWith(s.p, ids.b, { came: null }));
+    await vi.waitFor(() =>
+      expect(api.documentOf).toHaveBeenCalledWith(
+        s.p,
+        ids.b,
+        expect.objectContaining({ came: null, folder: null }),
+      ),
+    );
     expect(s.names(PROJECT)).toEqual(['Owls', 'A chapter', 'Bare']);
   });
 
