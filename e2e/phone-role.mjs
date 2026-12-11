@@ -1,23 +1,36 @@
-// The phone's role on a computer, the app that collects (stage 6 of
-// docs/plans/a-general-writing-program.md): `glaukopis --phone` with the
-// phone's own page. Before it starts, a thing is laid into its inbox as the
-// Android part lays what is shared (the kind `shared`, its words). The role
-// starts with one window, labelled `phone`, no wider than 420, showing what
-// was collected: the thing is listed, *Not sent*, and stays in the inbox,
-// since the app holds no Snippets. The commands of the documents, of Snippets
-// and of taking the inbox in are refused; the synchronization says off, and
-// the device's name is given. No errors in the page.
+// The phone's role on a computer, the app that collects
+// (docs/plans/the-inbox-on-the-phone.md): `glaukopis --phone` with the
+// phone's own page, in no home. Before it starts, a thing is laid into its
+// inbox as the Android part lays what is shared while the app runs (the kind
+// `shared`, its words, the app it came from). The role starts with one
+// window, labelled `phone`, no wider than 420, at its first place, the
+// Inbox: the thing is made a document in the folder that receives, the
+// Inbox itself, its top holding the words, and listed there; the phone's
+// inbox no longer holds it, and nothing of Snippets is written. The
+// commands of the library's references, the trash, the surfaces, Snippets
+// and the notebook are refused; the synchronization says off, and the
+// device's name is given. No errors in the page.
 // Screenshots in e2e/output/phone-role-<n>-<what>.png.
 
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { App } from './harness.mjs';
+import { App, sleep } from './harness.mjs';
 
 const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok });
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+}
+
+async function until(what, fn, ms = 10000) {
+  const start = Date.now();
+  for (;;) {
+    const value = await fn();
+    if (value) return value;
+    if (Date.now() - start > ms) throw new Error(`timed out waiting for ${what}`);
+    await sleep(200);
+  }
 }
 
 const tryInvoke = (app, command, args = {}) =>
@@ -35,30 +48,39 @@ writeFileSync(
   join(inbox, id, 'item.json'),
   JSON.stringify({ kind: 'shared', title: '', when: new Date().toISOString(), text: 'Shared from a browser\nA second line', app: 'Firefox' }),
 );
+const inboxIds = () => (existsSync(inbox) ? readdirSync(inbox).filter((n) => !n.startsWith('.')) : []);
 
 let phone;
 try {
   phone = await App.launch({ args: ['--phone'], dataDir, keepData: true, width: 412, height: 915 });
   await phone.installErrorHook();
 
-  await phone.waitFor('[data-phone-collected]', 15000);
+  await phone.waitFor('[data-phone-inbox]', 15000);
   const shown = await phone.execAsync(
     `return { label: window.__TAURI_INTERNALS__.metadata.currentWindow.label, width: window.innerWidth };`,
   );
   check('one window, labelled phone', shown.label === 'phone', shown.label);
   check('no wider than 420', shown.width <= 420, String(shown.width));
+  const first = await phone.exec(
+    `const p = document.querySelector('[data-phone-inbox]'); return { folder: p.dataset.folder, title: document.querySelector('[data-phone-bar]')?.textContent.trim() ?? '' }`,
+  );
+  check('it opens at the Inbox', first.folder === 'inbox' && first.title.includes('Inbox'), JSON.stringify(first));
+  check('with no place Collected', !(await phone.exists('[data-phone-collected]')));
 
-  await phone.waitFor(`[data-phone-thing="${id}"]`, 8000);
-  const row = await phone.exec(`return document.querySelector(arguments[0]).textContent`, `[data-phone-thing="${id}"]`);
-  check('the thing shared is listed with its words', row.includes('Shared from a browser'), row);
-  check('and says that it is not sent', await phone.exists(`[data-phone-thing="${id}"] [data-phone-unsent]`));
-  const left = existsSync(inbox) ? readdirSync(inbox).filter((n) => !n.startsWith('.')) : [];
-  check('it stays in the inbox, to be sent', left.includes(id), left.join(', '));
-  const line = await phone.text('[data-phone-collected-line]');
-  check('the line says nothing is sent until the phone joins', /joins your computers/.test(line), line);
-  await phone.screenshot('phone-role-1-collected');
+  // ---- the thing shared, a document ----
+  const made = await until('the thing shared made a document', async () => {
+    const got = await tryInvoke(phone, 'project_list');
+    return (got.ok ?? []).find((p) => (p.description ?? '').includes('Shared from a browser'));
+  }, 15000).catch(() => null);
+  check('the thing shared is a document in the folder that receives, the Inbox', made?.folder === 'inbox', JSON.stringify(made));
+  await phone.waitFor(`[data-phone-row="d:${made?.id}"]`, 8000).catch(() => {});
+  const row = made ? await phone.exec(`return document.querySelector(arguments[0])?.textContent.trim() ?? ''`, `[data-phone-row="d:${made.id}"]`) : '';
+  check('it is listed in the Inbox by its name', !!made && row.includes(made.name), `${row} / ${made?.name}`);
+  check('the phone\'s inbox no longer holds it', !inboxIds().includes(id), inboxIds().join(', '));
+  check('nothing of Snippets is written', !existsSync(join(dataDir, 'snippets', 'state.bin')) && !existsSync(join(dataDir, 'notebook', 'state.bin')));
+  await phone.screenshot('phone-role-1-inbox');
 
-  for (const command of ['project_list', 'notebook_load', 'snippets_load', 'notebook_inbox_take', 'notebook_sweep']) {
+  for (const command of ['library_list', 'project_trash', 'surface_list', 'notebook_load', 'snippets_load', 'notebook_sweep']) {
     const got = await tryInvoke(phone, command, {});
     check(`${command} is not the phone's`, !!got.refused && /not found/i.test(got.refused), got.refused ?? 'answered');
   }
