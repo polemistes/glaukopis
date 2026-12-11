@@ -15,8 +15,8 @@ import { onSyncUnsent, syncUnsent } from '$lib/api/sync';
 import { byName, folderOf, parentOf } from '$lib/home/folders';
 import { inInbox } from '$lib/home/inbox';
 import { projects } from '$lib/state/projects.svelte';
-import { settings } from '$lib/state/settings.svelte';
 import { sync } from '$lib/sync/sync.svelte';
+import { readSettingsAgain } from './starting';
 
 /** A row of a folder of the Inbox: a folder in it, or a document. */
 export type InboxRow =
@@ -119,7 +119,7 @@ class Inbox {
     const before = this.#reading;
     const now = (async () => {
       await before?.catch(() => {});
-      await Promise.all([projects.load(), settings.reload()]);
+      await Promise.all([projects.load(), readSettingsAgain()]);
       await this.readUnsent();
     })();
     this.#reading = now;

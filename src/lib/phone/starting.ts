@@ -33,13 +33,29 @@ async function knowLanguages() {
   }
 }
 
+/**
+ * What the page's copy of the settings has of the phone's own, over what
+ * is kept: spelling is off, and not written, since the phone's keyboard
+ * has its own.
+ */
+function phoneOwn() {
+  settings.value.spelling = false;
+}
+
+/**
+ * Reads the settings again, as another device may have changed them (the
+ * folder that receives), keeping what is the phone's own.
+ */
+export async function readSettingsAgain(): Promise<void> {
+  await settings.reload();
+  phoneOwn();
+}
+
 /** Makes the page ready to be drawn. Nothing of it fails: what cannot be had is said in the log, and the page is drawn all the same. */
 export async function begin(): Promise<void> {
   document.documentElement.dataset.phone = '';
   await Promise.all([settings.load(), knowLanguages()]);
-  // Spelling is off in this page's copy of the settings, and not written:
-  // the phone's keyboard has its own.
-  settings.value.spelling = false;
+  phoneOwn();
   // The words of the language, lest the page be shown in English first.
   // Those that do not come are tried again, and said, by the page's frame.
   const tag = interfaceTag();
