@@ -121,14 +121,11 @@ phone-file-not-collected = Le fichier n’a pas été recueilli
 phone-text-not-sent = Le texte n’a pas été envoyé
 # Said under the buttons where the phone is in no home of synchronization.
 phone-collected-no-home = Rien n’est envoyé tant que le téléphone n’a pas rejoint vos ordinateurs, dans les réglages.
-phone-collected-kept = Ce que vous recueillez va dans les extraits de vos ordinateurs, et est aussi gardé ici.
-phone-collected-not-kept = Ce que vous recueillez va dans les extraits de vos ordinateurs, et quitte le téléphone une fois envoyé.
 # The mark on something collected that has not yet gone to the server.
 phone-collected-unsent = Non envoyé
 phone-collected-none = Rien de recueilli pour l’instant
 phone-collected-delete = Supprimer
 phone-collected-delete-title = Supprimer du téléphone ?
-phone-collected-delete-sent = Il a été envoyé, et reste dans les extraits de vos ordinateurs.
 phone-collected-delete-unsent = Il n’a pas été envoyé, et n’arrivera pas sur vos ordinateurs.
 phone-collected-not-deleted = Il n’a pas pu être supprimé
 # The setting of whether what was collected stays on the phone once it is sent.

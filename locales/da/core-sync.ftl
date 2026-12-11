@@ -24,7 +24,6 @@ core-sync-remove-self = Denne enhed tages ud ved at holde op med at synkronisere
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = »{ $name }« kunne ikke synkroniseres. { $why }
-core-sync-problem-notebook = Udklippene kunne ikke synkroniseres. { $why }
 core-sync-problem-library = Biblioteket kunne ikke synkroniseres. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = »{ $name }« er større, end serveren tager imod (højst { $most } MB), og findes ikke på dine andre enheder.
@@ -32,11 +31,6 @@ core-sync-file-too-large = »{ $name }« er større, end serveren tager imod (h�
 core-sync-server-full = { $count ->
     [one] Serveren er fuld. Én fil findes ikke på dine andre enheder.
    *[other] Serveren er fuld. { $count } filer findes ikke på dine andre enheder.
-}
-# The same of the files that snippets hold, pictures above all, said before the others.
-core-sync-server-full-notes = { $count ->
-    [one] Serveren er fuld. Én fil i dine udklip findes ikke på dine andre enheder.
-   *[other] Serveren er fuld. { $count } filer i dine udklip findes ikke på dine andre enheder.
 }
 core-sync-file-not-sent = »{ $name }« kunne ikke sendes til serveren. { $why }
 core-sync-file-not-fetched = »{ $name }« kunne ikke hentes fra serveren. { $why }

@@ -14,7 +14,7 @@ export const HEADINGS = {
   diagram: 'The diagram',
   text: 'The text',
   timeline: 'Timelines',
-  surface: 'The surface',
+  surface: 'Surfaces',
   library: 'The library',
   files: 'The files of the library',
   file: 'A file in a view',
@@ -34,7 +34,7 @@ export function headingFor(route: Route, side: SideSpec | undefined): string | n
       return HEADINGS.library;
     case 'files':
       return HEADINGS.files;
-    // A surface of its own: what the guide says of the surface, until it has a part about these.
+    // A surface of its own.
     case 'surface':
       return HEADINGS.surface;
     case 'file':

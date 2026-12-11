@@ -3,7 +3,6 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = 同期
-sync-about = プロジェクト、ライブラリ、スニペット、設定は、デバイス間で同期されます。
 # Under the heading on a device that takes the snippets only, a phone.
 sync-about-nothing = ここで集めたものは、コンピューターに送られます。
 # Under the heading on a device that takes the snippets only, a phone.
@@ -54,7 +53,6 @@ sync-stop-title = このデバイスでの同期をやめますか？
 sync-stop-message = このデバイスにあるものは、そのままここに残ります。ほかのデバイスで書いたものはここに届かなくなり、ここで書いたものもほかのデバイスに送られなくなります。
 sync-stop-message-alone = このデバイスにあるものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。
 # Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-nothing = ここで集めたものは、そのままここに残ります。同期しているのはこのデバイスだけなので、サーバーには何も残りません。プロジェクト、スニペット、ライブラリのファイルはこのデバイスにないため、サーバーが保っているそれらは削除されます。
 # Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
 sync-stop-confirm = 同期をやめる
 sync-stop-failed = 同期をやめられませんでした

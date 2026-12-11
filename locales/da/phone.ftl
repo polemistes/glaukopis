@@ -118,14 +118,11 @@ phone-file-not-collected = Filen blev ikke indsamlet
 phone-text-not-sent = Teksten blev ikke sendt
 # Said under the buttons where the phone is in no home of synchronization.
 phone-collected-no-home = Intet sendes, før telefonen er koblet til dine computere, i indstillingerne.
-phone-collected-kept = Det, du samler, går til Udklip på dine computere og bliver også her.
-phone-collected-not-kept = Det, du samler, går til Udklip på dine computere og forsvinder fra telefonen, når det er sendt.
 # The mark on something collected that has not yet gone to the server.
 phone-collected-unsent = Ikke sendt
 phone-collected-none = Intet indsamlet endnu
 phone-collected-delete = Slet
 phone-collected-delete-title = Slet fra telefonen?
-phone-collected-delete-sent = Det er sendt og bliver i Udklip på dine computere.
 phone-collected-delete-unsent = Det er ikke sendt og når ikke frem til dine computere.
 phone-collected-not-deleted = Det kunne ikke slettes
 # The setting of whether what was collected stays on the phone once it is sent.

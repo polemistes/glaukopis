@@ -116,14 +116,11 @@ phone-file-not-collected = ファイルは集められませんでした
 phone-text-not-sent = テキストは送られませんでした
 # Said under the buttons where the phone is in no home of synchronization.
 phone-collected-no-home = 設定で電話がコンピューターに参加するまで、何も送られません。
-phone-collected-kept = ここで集めたものは、コンピューターのスニペットに送られ、ここにも残ります。
-phone-collected-not-kept = ここで集めたものは、コンピューターのスニペットに送られ、送信後は電話から消えます。
 # The mark on something collected that has not yet gone to the server.
 phone-collected-unsent = 未送信
 phone-collected-none = まだ何も集めていません
 phone-collected-delete = 削除
 phone-collected-delete-title = 電話から削除しますか？
-phone-collected-delete-sent = 送信済みで、コンピューターのスニペットには残ります。
 phone-collected-delete-unsent = 送信されていないため、コンピューターには届きません。
 phone-collected-not-deleted = 削除できませんでした
 # The setting of whether what was collected stays on the phone once it is sent.

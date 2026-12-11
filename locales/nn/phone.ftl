@@ -118,14 +118,11 @@ phone-file-not-collected = Fila vart ikkje samla
 phone-text-not-sent = Teksten vart ikkje sendt
 # Said under the buttons where the phone is in no home of synchronization.
 phone-collected-no-home = Ingenting blir sendt før telefonen er kopla til datamaskinene dine, i innstillingane.
-phone-collected-kept = Det du samlar, går til Snuttar på datamaskinene dine, og blir verande her òg.
-phone-collected-not-kept = Det du samlar, går til Snuttar på datamaskinene dine, og forsvinn frå telefonen når det er sendt.
 # The mark on something collected that has not yet gone to the server.
 phone-collected-unsent = Ikkje sendt
 phone-collected-none = Ingenting samla enno
 phone-collected-delete = Slett
 phone-collected-delete-title = Slette frå telefonen?
-phone-collected-delete-sent = Det er sendt, og blir verande i Snuttar på datamaskinene dine.
 phone-collected-delete-unsent = Det er ikkje sendt, og kjem ikkje fram til datamaskinene dine.
 phone-collected-not-deleted = Det kunne ikkje slettast
 # The setting of whether what was collected stays on the phone once it is sent.

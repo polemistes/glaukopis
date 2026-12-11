@@ -2,10 +2,7 @@
 # See locales/README.md.
 
 core-notebook-reading = læser Udklip
-core-notebook-picture-too-large = et billede, der blev givet til Udklip, er større end { $most } MB
 # Of a snippet written in a window of its own (record 0109).
-core-notebook-note-empty = et tomt udklip sendes ikke
-core-notebook-note-too-large = udklippets tekst er større end { $most } MB
 core-notebook-file-too-large = { $name } er større end { $most } MB
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.
 core-notebook-shared-empty = intet blev delt

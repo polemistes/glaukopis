@@ -57,7 +57,6 @@ core-sharing-bad-document = Dokumentets id er ikke et, serveren kan bruge.
 core-sharing-many-documents = Serveren opbevarer så mange dokumenter for disse enheder, som den må.
 core-sharing-not-an-exchange = Serveren kunne ikke læse det, der blev sendt.
 core-sharing-unreadable-change = En ændring, der blev sendt, kunne ikke læses.
-core-sharing-document-too-large = Et projekt, udklippene eller biblioteket ville blive større, end denne server opbevarer.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = Der er ikke plads til filen: de filer, der synkroniseres, må tilsammen højst fylde { $most } på denne server.
 

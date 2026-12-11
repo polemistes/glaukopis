@@ -24,7 +24,6 @@ core-sync-remove-self = Dieses Gerät wird herausgenommen, indem die Synchronisi
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = „{ $name }“ konnte nicht synchronisiert werden. { $why }
-core-sync-problem-notebook = Die Schnipsel konnten nicht synchronisiert werden. { $why }
 core-sync-problem-library = Die Bibliothek konnte nicht synchronisiert werden. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = „{ $name }“ ist größer, als der Server annimmt (höchstens { $most } MB), und ist nicht auf Ihren anderen Geräten.
@@ -32,11 +31,6 @@ core-sync-file-too-large = „{ $name }“ ist größer, als der Server annimmt 
 core-sync-server-full = { $count ->
     [one] Der Server ist voll. Eine Datei ist nicht auf Ihren anderen Geräten.
    *[other] Der Server ist voll. { $count } Dateien sind nicht auf Ihren anderen Geräten.
-}
-# The same of the files that snippets hold, pictures above all, said before the others.
-core-sync-server-full-notes = { $count ->
-    [one] Der Server ist voll. Eine Datei Ihrer Schnipsel ist nicht auf Ihren anderen Geräten.
-   *[other] Der Server ist voll. { $count } Dateien Ihrer Schnipsel sind nicht auf Ihren anderen Geräten.
 }
 core-sync-file-not-sent = „{ $name }“ konnte nicht an den Server gesendet werden. { $why }
 core-sync-file-not-fetched = „{ $name }“ konnte nicht vom Server geholt werden. { $why }

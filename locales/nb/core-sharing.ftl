@@ -53,7 +53,7 @@ core-sharing-bad-document = Serveren kan ikke bruke id-en til dokumentet.
 core-sharing-many-documents = Serveren har så mange dokumenter for disse enhetene som den kan ha.
 core-sharing-not-an-exchange = Serveren kunne ikke lese det som ble sendt.
 core-sharing-unreadable-change = En endring som ble sendt, kunne ikke leses.
-core-sharing-document-too-large = Et dokument, snuttene eller biblioteket ville bli større enn denne serveren tar vare på.
+core-sharing-document-too-large = Et dokument eller biblioteket ville bli større enn denne serveren tar vare på.
 core-sharing-home-files-full = Det er ikke plass til filen: filene som synkroniseres, kan til sammen være på høyst { $most } på denne serveren.
 
 ## Bildene til figurene, som sendes og hentes ett og ett.

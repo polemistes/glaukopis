@@ -6,8 +6,8 @@ working out what you think, collecting what you have read, writing, and
 producing the finished text in the form it is to be published in.
 
 It has two places, reached from the row at the top of the window: the **documents**,
-one for each piece of writing, with **Snippets** over them, where anything
-that turns up is collected before it has a place in any document; and the
+one for each piece of writing, with the **Inbox** among them, where anything
+that comes from outside is made a document before it has a place; and the
 **library**, which is the same for all documents and holds your references
 and your files.
 
@@ -61,8 +61,9 @@ alone and typeset on its own (see *One tree, entered anywhere*).
 
 Everything is saved as you work. There is nothing to press.
 
-**The list of documents** stands at the left: **Snippets** at the top (see
-*Snippets*), then the folders and the documents in them. The chevron before a document unfolds its tree under it, and the
+**The list of documents** stands at the left: **Surfaces** at the top (see
+*Surfaces*), then the **Inbox** (see *The Inbox*), then the folders and the
+documents in them. The chevron before a document unfolds its tree under it, and the
 chevron before an element what is under that; nothing unfolds by itself,
 not when a document is opened either, and what you unfold stays so until you
 fold it. The element in view is marked where it is in sight. A click on a
@@ -321,6 +322,17 @@ sign of where the typesetting starts. The SVG keeps the names as text, to be fou
 copied, and carries its fonts with it. The image is a PNG at twice the size
 of the map on the screen.
 
+### Join
+
+**Join**, in the menu of two or more elements with nothing under them, or
+**Ctrl+J** in the diagram, makes them one: the first keeps its name, or
+takes the first name of the others where it has none, and the texts of the
+others follow its own, in the order of the tree. The name of each of the
+others stands as a paragraph before its text, so that no heading is lost; a
+name that is only the time it came, as what comes without a name is named,
+goes. The one that stands keeps the sources and the associations of all of
+them. A message says so, with **Undo**.
+
 ## The text
 
 **Ctrl+D** turns between the diagram and the text. The text begins with the
@@ -369,8 +381,8 @@ and does what its button does. The
 menus act where the cursor is, or on what is selected, and are greyed while
 the side shows the diagram; the box that opens when an element is
 double-clicked in the diagram has the same menus, buttons and **Insert**.
-So has every other place a text is written in: a snippet beside the page of
-Snippets, the window of a snippet, and the app on a phone, each with what it
+So has every other place a text is written in: the window Quick document
+and the app on a phone, each with what it
 adds at its end; there **Insert** offers only what such a text can hold. On
 a phone the row is one line that fits the screen, and what has no room in it
 is under **More** (see *Glaukopis snippets, on a phone*).
@@ -936,9 +948,9 @@ them: its font, its line spacing, its alignment, the indent of first lines
 and the space between paragraphs, as they are set in Look, with what you set
 by hand over it. A quotation, a list or another kind of paragraph is drawn
 there as everywhere in the text; how the document sets those, and where
-the lines and the pages break, is shown by the typesetting pane. In a snippet,
-which is of no document, a sheet is drawn as the text
-around it.
+the lines and the pages break, is shown by the typesetting pane. In the
+window Quick document, which is of no document, a sheet is drawn as the
+text around it.
 
 A version of Glaukopis from before rich text (0.2.13 and earlier) does not
 know it. A document that holds rich text is not opened by such a version,
@@ -1177,115 +1189,158 @@ the margin beside their line**, the right one. Word and Writer have no room
 in the margin, and raise them; the character style *Reference Mark* can be
 changed there.
 
-## The surface
+## Pictures of elements
 
-The surface is the fourth view of an element, beside the diagram, the text
-and the timeline: its button stands with theirs in the bar of a side, and
-**Ctrl+Shift+U** turns to it and back. It shows what stands under the
-element in view, to be looked over and arranged by hand. Nothing on it
-moves by itself: what you have put somewhere stays there until you move it.
+An element whose text is one picture, as a page of a scan or a photograph
+taken in is, has the tools of pictures in the menu of the right button, in
+the diagram and in the text, and so has an element with such elements
+under it:
 
-Where a thing lies on the surface and where it stands in the tree are two
-things. Moving it about on the surface never moves it in the tree; only
-putting it into a stack, or onto another card, does.
-
-- A **card** is an element with nothing under it: its name on one line, then
-  the beginning of its text, or its picture, shown whole. Every card is of
-  the same size until you make it larger or smaller.
-- A **stack** is an element with elements under it: its name and how many
-  it holds, with a line for each thing in it, in order. A long stack scrolls
-  inside; click it, and the wheel scrolls it rather than the surface. A
-  double click on its head, or **Enter**, enters it, and its surface is then
-  shown; the path says where you are.
-- What stands directly under the element in view and has not been placed
-  waits in **Not placed**, at the top left corner. Drag a line out of it
-  onto the surface to place it, or press **Spread out** to place all of it
-  in lines at once. Drag its head to move it.
-
-Drag a card or a stack, and the surface shows what letting go will do:
-
-- **on the ground**, an outline where it will lie: it lies there, and stays
-  where it stood in the tree;
-- **over a stack**, a line between two of its lines: it goes in there, and
-  is a line of the stack only;
-- **over a card**, the card is lit: the two become a new stack where the
-  card stood, the card first;
-- **over Not placed**: it is taken off the surface again.
-
-A line of a stack is dragged the same way: within the stack to change the
-order, or out onto the surface, where it lies as a card and is still in
-its stack. Its line stays, marked with a small arrow, and the card says the
-stack's name at its foot. Dropped back on its stack, it lies on the surface
-no more. **Take out of the stack**, in the menu of the right button, takes
-it out of its stack to stand after it, where it lies. With two or more chosen, **Stack**
-stands over the surface and makes a stack of them. Where something lies on
-the surface changes no order, and nothing of where it stands in the diagram.
-Every change is one step, which **Ctrl+Z** takes back, and the text and the
-outline follow it.
-
-- **Choosing**: a click chooses, **Ctrl** with a click adds one or takes it
-  away, **Shift** takes all from the one clicked last, in the order the
-  surface is read: what is placed from the top down and from the left, then
-  what is not placed. A band drawn on the ground with **Shift** takes all it
-  touches; **Ctrl+A** takes all; the arrows go to the nearest card that way.
-- **Size**: a card or a stack that is chosen is made larger or smaller at its
-  right edge, its lower edge and its corner. A card that is a picture holds
-  its picture and nothing more: it is as high as the picture is at the
-  card's width, a wide picture low and a tall one narrow, and it stays so
-  whichever edge is dragged, the picture filling it. Two presses on an edge
-  give back the usual.
-- **Associations** are drawn from the small handle at the foot of the card
-  chosen to another card; two presses on one write its words, and the right
-  button gives it an arrow or a colour, or removes it.
-- **Ctrl+G** makes a stack of what is chosen, as **Stack** does;
-  **Ctrl+Shift+G** takes a stack without text of its own apart, what was in
-  it lying loose in lines where it lay; **Ctrl+J** joins what is chosen (see
-  *Join*). **Alt** with the arrows moves what is chosen one place among those
-  beside it. **Delete** deletes it.
-- **Files** dropped on the surface become elements where they are let go: a
-  picture an element whose text is the picture, a file of plain text an
-  element of its words, each with the file as where it came from; the
-  pictures go into the library's files. The right button on the ground
-  makes a **New element here**.
-
-**Ctrl+0**, or the button at the corner, shows it all. Snippets has one
-surface for all its folders (see *Snippets › The surface*).
-
-### Join
-
-**Join**, in the menu of two or more elements with nothing under them, or
-**Ctrl+J** in the diagram and on the surface, makes them one: the first keeps
-its name, or takes the first name of the others where it has none, and the
-texts of the others follow its own, in the order of the tree (on a surface,
-as it is read). The name of each of the others stands as a paragraph before
-its text, so that no heading is lost; a name that is only the time it was
-collected, as Snippets names what has no name of its own, goes. The one that
-stands keeps the sources, the tags and the associations of all of them. A
-message says so, with **Undo**.
-
-### Pictures of elements
-
-An element whose text is one picture, as a snippet of an image is, has the
-tools of pictures in the menu of the right button, in the diagram, the text
-and on the surface, and so has an element with such elements under it:
-
-- **Edit** opens the picture in the editor of images, and what is kept
-  takes its place (see *An image snippet edited*); **Keep for all** gives the
-  same edit to every picture under the element it stands under.
+- **Edit** opens the picture in the editor of images, in a side (see *A
+  picture edited* below).
 - **Without its details** puts a copy of the picture without what it says
   of itself in its place.
 - **Read the text** reads the words in the pictures, at any depth, and keeps
   them with the document; **Make text of it** puts after each picture an
-  element of the words read in it (see *A book from a stack*).
+  element of the words read in it (see *Text and a PDF of pictures* below).
 - **Make a PDF**, on an element with elements under it, makes a PDF of all
   under it, in the order of the tree.
 - **Split the pages…** splits scans of double pages under an element, or
-  chosen, into single pages, in a new element after it (see *The pages of a
-  stack split together*).
-- **Pages to Snippets…**, on an element whose text holds a PDF, makes its
-  pages a stack in Snippets.
+  chosen, into single pages, under a new element after it (see *The pages
+  split together* below).
+- **Pages to the Inbox…**, on an element whose text holds a PDF, makes its
+  pages a document in the Inbox (see *The pages of a PDF*, under *The
+  Inbox*).
+- **Copy the images** copies the pictures of all that is chosen together.
 
 The pictures they make go into the library's files.
+
+### Text and a PDF of pictures
+
+Photographs or scans of pages under an element become text, and a PDF:
+
+- **Read the text** reads the text in every picture under the element, at
+  any depth. The words read are kept with the document.
+- **Make text of it** puts after each picture an element of the words read
+  in it, a paragraph to each line, with the picture's sources, named as the
+  picture with *(text)*. Pictures not yet read are read first. It is one
+  step of **Undo**. On pictures chosen it does the same, each text after its
+  picture.
+- **Make a PDF** makes a PDF of the elements under it in their order. A
+  picture is a page of its own, as large as the image says it is to be
+  printed, else at 300 dots to the inch; the images are laid in as they are,
+  a JPEG unchanged. The words in each picture are read again and laid unseen
+  under its page, as in a scanned PDF made searchable, so that the PDF can
+  be searched and its words copied. An element of text is a page or more,
+  set as a document is set: its name as a heading over its text, the text
+  as it is written, with its bold, italic and lists, and the pictures in it
+  where their files are kept; a citation in it is left out. Each text begins
+  a page of its own, as large as the picture's page before it, else the one
+  after it, else A4. These pages have their words in them, and need no
+  reading. An element with no words has no page. A text made by **Make text
+  of it** from a picture under the same element has none either: its words
+  are already under the picture's page, as they were read, and what was
+  mended in the text does not reach them there. The menu offers **Make a
+  PDF** where any element under it makes a page, and elements of text alone
+  make a PDF too, without Tesseract. A line at the foot of the window says
+  how far it has come, with **Stop**; it counts the pictures read. The PDF
+  goes to Files, named as the element; where every picture has the same
+  source and it is a reference, the PDF is given to that reference. The
+  message says how many pages were made, with **Show**. Where Tesseract is
+  not installed, the pictures' pages are made without the words, and the
+  message says so. A text that cannot be set (it has a formula, and Pandoc,
+  which reads formulas, is not installed) is told as an element that could
+  not be made a page.
+
+Pictures are read as they are: nothing straightens or mends a photograph.
+
+### A picture edited
+
+**Edit** opens the picture in the editor of images (see *Editing an image*)
+in a side beside the document, with the editing begun. There **Keep** keeps
+the edited image as a new file of the store, made from the first, and it
+**takes the place** of the element's picture; the message says so, with
+**Undo**, which shows the first picture again. The first picture stays in
+the store. The words read in it are not carried to the new one, since they
+were of the picture as it was: **Read the text** reads it anew. **Cancel**
+or **Escape** leaves the editing, and the element is as it was. A picture
+split there (see *A double page split in two*) becomes two elements in its
+place. A drawing (SVG) is not edited.
+
+Where the element stands under another with more than one picture, a
+second button stands beside **Keep**: **Keep for all under** the element it
+stands under. It gives every picture under that element, at any depth, the
+same edit: the turns, the flips, the slight turn that straightens, the crop
+and brightness, contrast and saturation. The crop is given as parts of each
+image's own frame, so that a page of another size is cut by the same part
+of it. A line at the foot of the window says how far it has come, with
+**Stop**, which ends all of it and keeps nothing: the editor stays open,
+with what was set. Then every picture is replaced by its edited one, as one
+edit replaces it, and all of it is one step of **Undo**, which the message
+offers. A drawing, or an image that cannot be edited, is left as it is, and
+the message says how many. Where the image is split the button is not
+there: a split makes two pages of one image, and is done to one.
+
+### The pages split together
+
+Scans of double pages are made single pages with **Split the pages…**, in
+the menu of the right button on an element with pictures under it, or on
+pictures chosen. A single picture is split in the editor (see *A double
+page split in two*). Nothing is done to what is there: the pages are made
+under **a new element after it**, named as it with *(pages)* after. The old
+pictures stay as they were.
+
+First Glaukopis looks for the fold of every image, one after another; a
+line at the foot of the window says how far it has come, with **Stop**,
+which ends all of it. Then the document gives way to a view of the images,
+each small, in a grid that is drawn as it scrolls, so that six hundred are
+as quick as ten. On each image its fold is drawn as a line, with the
+numbers 1 and 2 over its two pages:
+
+- An image **wider than high** is to be split. One that is **higher than
+  wide**, a cover or a single page, is not. The mark in the corner of an
+  image shows which, and a press on it changes it. At the top it says how
+  many images are to be split, *312 of 320 to be split*.
+- Where the finding was **not sure**, the image has a small question mark
+  and a frame, and the top counts them, *3 not sure*. Press the count and
+  the view goes to the next. An image is not marked once its line has been
+  moved.
+- The **line** is dragged on the small image where it is wrong. Two presses
+  on an image, or the button over its corner, show it **large** in the same
+  view to put the line exactly, with the arrows to the image before and
+  after; **Back**, or **Escape**, go back to all of them.
+- **Same place for all** puts the line of every image to be split where
+  most of them were found, the median of the folds found among them: a book
+  scanned on a flat bed often folds in the same place.
+- **Left page first** or **Right page first**, and **Cut away**, **None**,
+  **A little** or **More**, are chosen once, for all, as in the editor of
+  images (see *A double page split in two*).
+- **Straighten each page**, on at first. Glaukopis finds how crooked each
+  image lies by its lines of text, before it looks for the fold, and looks
+  for the fold in the image as it is straightened (see *A crooked scan
+  straightened*). Each small image is drawn turned by the angle found for
+  it. Where it is on, every image is straightened by its angle when it is
+  split, and an image that is not split but lies crooked is made again,
+  straightened, as a new file. Where it is off, or the angle is nothing,
+  the images are as they were. Large, an image has the slider of the
+  editor, to set its angle by hand, which is used whether the choice is on
+  or not.
+
+**Split** has Glaukopis cut the images that are to be split, one after
+another, with the same line at the foot of the window and **Stop**:
+stopped, it keeps nothing, and the view is as it was. Then the new element
+is made: for each image in its order, **its two halves**, in the order
+chosen, or **the image itself**, an element of its own that holds the same
+picture (or the picture straightened, where it was), where it is not split.
+Halves are named as the image with *1* and *2* after (*Page 12* gives *Page
+12 1* and *Page 12 2*) and have its sources and what is known of it; the
+words read in the image are not carried to them, but an image that is not
+split keeps its own words. Elements of text are not carried to the new
+element. An image that could not be split, because it could not be read, is
+left whole, and the message says how many in a line of its own, and stays
+until you close it. The message says how many pages were made, with
+**Show**. All of it is one step of **Undo**, which takes the new element
+away. **Cancel** leaves the view with nothing made.
 
 ## Images
 
@@ -1747,7 +1802,7 @@ the same and in the same order:
 | --- | --- |
 | Looking at it | **View** (a PDF or an image); **Open in another program**; **Open with…**; **Show in the file manager** |
 | Out of the library | **Add to a document's tabs…** (a PDF or an image); **Copy**; **Print…** (a PDF or an image); **Export…** |
-| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to Snippets…**; of an image, **Import the text as a map…**, **Without its details**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
+| What its type allows | of a PDF, **Make searchable…**, **Import the text as a map…**, **Make smaller…**, **Unclutter file…**, **Pages to the Inbox…**; of an image, **Import the text as a map…**, **Without its details**; of a text file (Word, OpenDocument, EPUB, HTML, Markdown, Org, plain text), **Bring in as elements…** |
 | The file itself | **Rename**; **Name by the reference** (a file of a reference); **Move…**; **Remove** |
 
 The menu has **Find its reference…** and **Assign to a reference…** too,
@@ -1885,8 +1940,8 @@ files are done at once: the PDFs stay as they were, beside the new files.
 When you are content with the new ones, remove the large files by hand, as
 any file is removed.
 
-**Pages to Snippets…**, of a PDF, makes a stack in Snippets of its pages, a
-snippet to each (see *The pages of a PDF*, under *Snippets*).
+**Pages to the Inbox…**, of a PDF, makes a document in the Inbox of its
+pages, an element to each (see *The pages of a PDF*, under *The Inbox*).
 
 **Add to a document's tabs…** asks which document, the one you were last in
 first, and leaves you in the library: the message after it says where the
@@ -2018,12 +2073,11 @@ offers four things:
   and other files are not copied: open them, or show them in their folder.
 - **Show in the file manager**: its folder, with the file chosen.
 
-This holds for the files in Files, the files of a reference, the picture of
-an image snippet and the files a snippet holds, a picture in a text, the
-pictures of a document, and the file shown in a side and its tab. Where what
-was pressed has a menu of its own, as a row in Files or a snippet in the
-list, the three stand in that menu.
-Of a PDF the right button offers **Make smaller…**, **Unclutter file…** and **Pages to Snippets…** too.
+This holds for the files in Files, the files of a reference, a picture in
+a text, the pictures of a document, and the file shown in a side and its
+tab. Where what was pressed has a menu of its own, as a row in Files, the
+three stand in that menu.
+Of a PDF the right button offers **Make smaller…**, **Unclutter file…** and **Pages to the Inbox…** too.
 
 ### Importing
 
@@ -2118,293 +2172,93 @@ left, a card is copied to the end of the document, or of the element, whose
 row you drop it on, and onto the row of a folder it is a new document in
 that folder. The card stays on the surface: nothing is ever moved off one.
 
-## Snippets
+## The Inbox
 
-Snippets is for whatever turns up before it has a place: something read,
-a page of the web, a picture taken on a walk, a thought. It stands outside
-all documents, and there is one. What is put in it is a **snippet**: a piece
-of text or an image, and nothing else, always with a name, and with as much
-as is known of where it came from. A file that is neither goes to Files.
-Snippets lie in **folders**, and those that belong together are put in a
-**stack**: a name, and snippets in an order.
+The **Inbox** is for whatever turns up before it has a place: something
+read, a page of the web, a picture taken on a walk, a thought. Whatever
+comes from outside Glaukopis is made a **document** there, with as much as
+is known of where it came from, and is from then on a document like any
+other: opened, written in, renamed, moved into another folder or into
+another document, or deleted. A text taken in is no quotation, and where it
+came from is no reference, until you make it one.
 
-Snippets is made of elements, as a document is, and belongs to no document:
-a folder is an element directly under Snippets, a stack an element with others
-under it, and a snippet one with none. When something in it proves useful,
-you move it into a document, where it has found its place: dropped among
-elements, a snippet or a stack is an element there and leaves Snippets;
-dropped in a text, it is text (see *Into a document*). An element of a
-document goes into Snippets the other way, as a copy. A text snippet is no
-quotation, and where it came from is no reference, until you make it one.
+The Inbox is a folder of the list at the left, always there and always the
+first, under **Surfaces**. It cannot be renamed, moved or deleted. Folders
+can be made in it as in any folder, and one of them, or the Inbox itself,
+**receives**: what comes in goes there. **Receive here**, in the menu of the
+Inbox and of each folder in it, chooses it, and its row says **Receives**.
 
-The first time Snippets is opened in this version of Glaukopis, what you
-had collected is made elements; nothing of it is lost, and the folder it was
-kept in stays as it was. Where this computer is synchronized with your other
-computers, Snippets first waits for them, **Waiting for your other
-computers**, so that what they wrote is in it; **Open without waiting**
-opens it at once.
+A thing that comes as one piece, a text or a picture, is a document of that
+piece; a thing of several pieces, a page of the web whole or a note of text
+and pictures, is a document with an element for each piece under its top,
+in their order. A document is named by the name the thing came with, else
+by the time it came (see *The settings of the Inbox*). What is known of
+where it came from is kept with its elements, and shown by **Where it came
+from…** (see *Where an element came from*). **Show**, in the message that
+says what was taken in, opens the document as its text.
 
-Snippets stands with the documents: its row is the first in the list at the
-left, over the documents, and under it stand its folders, and under each
-folder its stacks and its snippets (see *Folders and tags* below). A press
-on **Snippets** opens its page beside the list with all snippets; a press on
-a folder shows that folder, and unfolds it or folds it again as a press on a
-folder of documents does; a press on a stack or a snippet shows it at the
-right of the page. What is shown is marked in the list. **Ctrl+3** goes to
-Snippets from anywhere, at the snippet you had chosen when you left it.
+### From Snippets
 
-### The page
-
-The page is made as the library's is. At the left are the snippets of what
-is chosen in the list at the left. All snippets are a list, the newest on
-top, each by its name, and under the name the day it was collected and the
-first words of a text, or the picture of an image small beside it. **Sort**,
-beside the filters, sorts the list **By date collected** or **By name**, the
-numbers in names as numbers, and then which way: **Newest first** or
-**Oldest first**, **A to Z** or **Z to A**; what a stack holds stays in its
-order. Snippets is shown as its **surface**, all its folders on it, or as a
-list, by the choice **Surface** | **List** over it; it is shown as it was
-last, and as its surface until you choose otherwise. Over the snippets is one field that
-finds snippets by their words (**Ctrl+F**) in what is chosen, and beside it
-**Add files…**, which puts what it makes in the folder in view, or in the
-first folder where all snippets are in view. **New snippet** (**Ctrl+N** on
-the page) is in the menu of the **+** at the head of the list at the left,
-under **New document…** and **New folder**: it makes a snippet in the same
-folder, and shows it at the right to be written. The edges between the
-parts can be dragged.
-
-At the right is what is chosen: a snippet, or a stack (see *Stacks*). In
-the list, the snippet or stack chosen there; on the surface, the card, the
-line or the stack you press and let go without dragging; in the list at the
-left, the one you press. With several chosen it stays as it was. The **×** at
-its head closes it, and a snippet **Escape** too where the cursor is not in
-its text; the next thing chosen opens it again. A snippet has a name, its
-tags under the name, and under them its text or its picture.
-
-Every snippet has a **name**: the one you give it, or, where none is given
-when it is made, the time it was collected, `2026-11-24 14:32:07`, after
-what names begin with (see *The settings of Snippets*). Two made in one
-second are told apart by ` 2`, ` 3` after the time. The name is changed as
-any name is.
-
-A snippet is a **text** or an **image**. A text is written as every text in
-Glaukopis is: the kinds of paragraph, lists, the marks, the kinds of words
-and languages, citations with **@**, tables and mathematics, from the same
-tools at its head. What only a document has is not offered, nor an image: a
-picture pasted or dropped into a text snippet becomes an image snippet of
-its own beside it, after it in its stack where it lies in one, and a message
-says so with **Show**. An image snippet is its picture, large, under its
-name, and under the picture the words read in it, under **Text read**, with
-**Read the text** or **Read again**, and **Without its details**, which keeps a copy of the
-picture that says nothing of itself (see *The files of the library*) and
-shows that in the snippet instead; the picture itself is kept, and
-**Ctrl+Z** shows it again. **Edit**, over the picture, opens the picture
-to be edited (see *An image snippet edited*).
-
-The right button on snippets opens the menu of what is selected: **Open**,
-**Stack**, **Join**, **Make a reference**, **Edit**, **Read the text**, **Make text
-of it**, **Move to** another folder and **Delete**, each where it can be done,
-and of a stack **Take apart**, **Rename** and **Make a PDF**; each is told
-below. **Delete** deletes the snippets selected, more than one with Shift
-and Ctrl as in other lists, and says so with **Undo**. **Ctrl+Z** and
-**Ctrl+Shift+Z** undo and redo what was done in Snippets: in a text they are
-the text's, elsewhere on the page those of Snippets.
-
-### Folders and tags
-
-A snippet lies in one **folder**. The folders stand under **Snippets** in the
-list at the left, in their order, each with how many snippets it holds. The
-arrow before **Snippets** folds them away and shows them again, as a folder
-of documents does: they are folded when Glaukopis starts, unless **Unfolded
-at start** is ticked in the menu of Snippets, and while it runs they stay as
-you put them. A press on a folder, on its name or on the arrow before it,
-unfolds it: its stacks by name, and after them its snippets, in the order
-the list on the page has them; another press folds it again. The
-arrow before a stack unfolds what it holds. Folders and stacks are folded
-until you unfold them, and the list remembers what you unfolded. A snippet
-or a stack that lies on the surface has a small arrow at the end of its row.
-
-Several snippets and stacks are chosen in the list as anywhere: **Ctrl** and
-a press chooses one more, or one less; **Shift** and a press chooses all from
-the one pressed last; **Shift** with the arrows up and down does the same by
-the keys. What is chosen is marked, and dragging one of them drags them all.
-A press on any other row of the list chooses nothing.
-The first folder, **Unsorted** until you give it a name, is where everything
-lands; it is always there.
-
-The **+** on the row of Snippets, or **New folder** in its menu, makes a
-folder, named where it stands: **Enter** keeps the name, **Escape** gives it
-up. A folder is renamed by two presses or **F2**, put elsewhere among the
-others by dragging it or by **Alt+Up** and **Alt+Down**, and deleted from its
-menu or by **Delete**; where it holds snippets you are asked first, and they
-go to the first folder, which is never deleted. Snippets and stacks dragged
-onto a folder in the list, from the surface, the page or the list itself,
-move to it, and onto a stack's row go into it; either way they lie on the
-surface no more. **Move to** in the menu of the right button moves them too,
-and leaves them where they lie. Elements of a document dragged onto a folder
-are moved into it, or copied with **Ctrl** held (see *Into a document*). **Ctrl+Z** on a row of Snippets in
-the list undoes what was last done in Snippets.
-
-Snippets that come from outside, from the window of a snippet, the plugin
-for Firefox, a file read in Glaukopis or what is shared on a phone, come
-into the first folder.
-To have them in another, choose **Receive snippets here** in the
-menu of that folder. The folder that receives has the tray for its mark, on
-the colour of what is chosen, and where the list is wide enough for it,
-**Receives** after its name; its menu has a tick. Choose it again, or delete the folder, and they come into the first
-folder as before. The same is chosen in the settings (see *The settings of
-Snippets*).
-
-A snippet has any number of **tags**, written in the field under its name.
-What you type offers the tags there are that begin with it or hold it: the
-arrows choose one and **Enter** takes it; **Enter** or a comma with none
-chosen makes a new tag of what you typed. **Backspace** in the empty field
-takes the last tag away, and the **×** of a tag takes that one away.
-
-The tags stand in **Filter**, over the list, with how many snippets have
-each. A press on a tag shows only the snippets that have it, and a press
-again lets it go; with more than one on, a snippet must have them all, and
-the filter counts them as one. A new snippet made while tags are on has
-them. The menu of a tag, by the right button or its **…**, renames it on
-every snippet, which makes it one with a tag of the new name if there is
-one, and you are told so first; or removes it from all snippets.
-
-### The surface
-
-Snippets shown as its surface is one surface (see *The surface*) for all
-its folders. The folders are not drawn on it: they stand in the list at the
-left. Nothing lies on it until you put it there, and what lies on it is
-always also where it is kept, in a folder and perhaps a stack: snippets lie
-as cards and stacks as stacks, each saying at its foot which folder it is
-in, and which stack where it lies out of one. It is for looking at snippets
-together: laying those that belong together near one another, seeing what
-is there, and gathering them into stacks. Where nothing lies on it, it says
-**Drag snippets and stacks here from the list.**
-
-- **From the list at the left**: drag a snippet or a stack from its row onto
-  the surface, and it lies where you let go, in its folder and its stack
-  still. Several chosen in the list are dragged together, and lie in lines
-  from where you let go, none over another. Drag **a folder** from its row
-  onto the surface, and what it holds that does not lie there yet is laid
-  out in lines where you let go, its stacks as stacks, in the order the list
-  has them; what lies there already stays where it lies, and nothing goes
-  into a stack you let go over. **Spread out on the surface**, in the menu
-  of a folder or of a stack in the list, lays out the same in lines under
-  all that lies there; of a stack what it holds, out of it. The surface is
-  then shown with what was spread in view, chosen.
-- **Off the surface**: **Remove from surface**, in the menu of the right
-  button, takes what is chosen off it. Nothing is deleted, and it stays
-  where it is kept.
-
-Putting a snippet somewhere on the surface does not move it out of its
-folder or its stack. It goes into another only when you put it there:
-
-- **onto a stack**: it goes into the stack, and so into the stack's folder;
-- **onto another snippet**: the two become a stack, in the folder of the
-  snippet you dropped it on;
-- **onto a folder or a stack in the list at the left**: it is in that folder,
-  or in that stack, and lies on the surface no more. Dropped on its own
-  folder, a snippet in a stack is taken out of the stack. **Take out of the
-  stack**, in the menu of the right button, takes it out and leaves it where
-  it lies.
-
-- **The folders**: a press on a folder in the list at the left makes what is
-  not in it faint, and nothing moves; a press on **Snippets** shows all of
-  it plainly again.
-- **The ground** is moved by dragging it, and comes closer and goes farther
-  with **Ctrl** and the wheel, with the buttons at its corner, or with
-  **Ctrl+=** and **Ctrl+-**; **Ctrl+0** shows it all. It comes back as you
-  left it, unless you left it where nothing lies: then it shows all.
-- **A card**: a press shows the snippet at the right, a press on a stack the
-  stack; two presses, or **Enter**, go to the snippet's text there. What is
-  at the right opens beside the surface, which keeps its left edge, so that
-  nothing under the pointer moves.
-- **A link** goes from one snippet to another, drawn from the small handle
-  at the foot of the card chosen, as an association is.
-- The right button on the ground makes a **New snippet here**, in the
-  folder chosen at the left, or with none chosen in the folder that
-  receives. Files dropped on the surface are
-  snippets of the same folder, and lie where they were dropped.
-- **From a document**: an element of a document, dragged from its row in the
-  list at the left, is moved onto the surface, into the folder chosen or
-  the one that receives, and lies where you let it go; hold **Ctrl** to copy
-  it and leave the document as it was. A whole document dragged by its row is
-  copied as one stack with the document's name, holding all that stands at
-  its top; the document stays as it was, whether **Ctrl** is held or not. The
-  document need not be open.
-
-The field that finds, and the tags chosen in the filter, hold in the list;
-on the surface every snippet is shown.
+Snippets, where earlier versions of Glaukopis collected these things, is
+made the Inbox the first time this version starts, after it has asked:
+each folder of Snippets is a folder in the Inbox, by its name and in its
+order, and the one that received still receives; each snippet is a
+document, and each stack a document with its snippets as elements under
+it, in their order. Every text, picture and source goes with them, and when
+each was collected. The tags, the starting texts, the associations between
+snippets and where they lay on the surface are not kept. Where this
+computer is synchronized with your other computers, Glaukopis first waits
+for them, **Waiting for your other computers**, so that nothing is
+converted twice; **Convert without waiting** converts at once. The folder
+Snippets was kept in stays on the disk as it was, and Glaukopis does not
+write in it again.
 
 ### What is taken in
 
-**New snippet**, in the menu of the **+** at the head of the list at the
-left, makes a text snippet for you to write in. Whatever comes from
-elsewhere is **taken in** as a snippet of its own, with as much as is known
-of where it came from.
+- **Add files…**, in the menu of any folder, makes documents in that
+  folder of the files you choose: a picture a document that shows it, a
+  file of plain text (`.txt`, `.md`, `.org`) a document of its words, each
+  with the file as where it came from. Any other file goes to Files, and a
+  message says so.
+- **Files dropped** on the row of a folder are made documents there in the
+  same way; dropped on the list where no folder is, they go to the folder
+  that receives.
+- **Paste while a row of the list has the focus**, and what you copied is a
+  document in the folder that receives: words a document of the words, a
+  picture a document that shows it, and files copied in a file manager as
+  when they are added. A paste in a text stays in the text.
 
-- **Paste** into a text snippet what you copied in another program: the words
-  go in as text, and the page they came from, where the paste says one, is a
-  source of the snippet.
-- **Paste while no text has the cursor**, anywhere on the page, and what
-  you copied is a new snippet: words a text snippet, a picture an image
-  snippet, and files copied in a file manager as when they are added.
-- **Add files…**, or drop files on the page, many at once and folders too:
-  an image is an image snippet, and a file of plain text (`.txt`, `.md`,
-  `.org`) a text snippet of its words, each a snippet of its own with the
-  file as its source. Any other file goes to Files, and a message says so,
-  with **Show**.
-
-The pictures and files of snippets are kept with the library's files, and
-are shown among them in Files, at the top, in no folder, under the row of
-their type, with **Snippets** under **Used in**. One that only a snippet holds
-is none of the library's own: it leaves the computer's store once no snippet
-holds it, so that the pages of a PDF made a stack and given up do not stay
-behind. **Remove** does not take it away, and says so. Put in a folder, given
-to a reference or used in a document, it is the library's, and stays. **Files
-of Snippets**, under the filter button in Files, shows them with the others,
-leaves them out, or shows only them; they are not counted among the files of
-no reference.
-
-### Starting texts
-
-**New snippet from a starting text**, under **New snippet** in the menu of
-the **+** at the head of the list at the left, holds the **starting texts**:
-a snippet made from one begins with its lines, the cursor at the end of the
-first. **Starting texts…** at its foot opens their window: the list
-at the left, the one chosen at the right with its name, its lines and what
-its lines are, text, points of a list or numbered points. **New** makes one,
-**Delete** deletes one, after asking; the two small arrows, or dragging in
-the list, change their order. All of it is undone as the rest of Snippets is.
+The pictures and files of these documents are kept with the library's
+files, and shown among them in Files.
 
 ### From Firefox
 
-The plugin for Firefox puts what you find on the web into Snippets
+The plugin for Firefox sends what you find on the web to the Inbox
 without your leaving the page, and with it the address and the title of
 the page it came from:
 
-| In Firefox | What becomes a snippet |
+| In Firefox | What becomes a document |
 | --- | --- |
-| The owl's button in the bar, or **Ctrl+Alt+N** | The page whole, since pages disappear: a stack named by its title, of its texts in their order, each named by the heading it stands under, with its images between them. With words selected, the selection instead |
-| The right button on a page or a selection | **Add the page to Snippets**, **Add the selection to Snippets** |
-| The right button on an image | **Add the image to Snippets** |
-| The right button, **Add a part of the page as a picture…**, or **Ctrl+Alt+P** | The part you then mark with the pointer, as a picture. **Escape** gives it up |
-| The right button, **Cut the same area again**, or **Ctrl+Alt+A** | The part marked last in this tab, cut again without marking: for the pages of a book turned one at a time. From the second cut on, the cuts of one marked part lie in one stack, named by the page |
+| The owl's button in the bar, or **Ctrl+Alt+N** | The page whole, since pages disappear: a document named by its title, with its texts in their order, each named by the heading it stands under, and its images between them. With words selected, the selection instead |
+| The right button on a page or a selection | **Send page to Glaukopis**, **Send selection to Glaukopis** |
+| The right button on an image | **Send image to Glaukopis** |
+| The right button, **Capture image to Glaukopis**, or **Ctrl+Alt+P** | The part you then mark with the pointer, as a picture. **Escape** gives it up |
+| The right button, **Capture the same part again**, or **Ctrl+Alt+A** | The part marked last in this tab, cut again without marking: for the pages of a book turned one at a time. The cuts of one marked part are one document, named by the page, with an element for each |
 
 The keys are Firefox's to change: `about:addons`, the gear, **Manage
-Extension Shortcuts**. There a key can also be given to **Add the page to
-Snippets**, which takes the page whole though words are selected.
+Extension Shortcuts**. There a key can also be given to **Send page to
+Glaukopis**, which takes the page whole though words are selected.
 
 Many pages do not let their images be taken. The page whole then comes
 without those, and the button says how many were left out. A part marked
-is forgotten when the tab is closed or goes to another page; **Cut the same
-area again** then says that nothing is marked.
+is forgotten when the tab is closed or goes to another page; **Capture the
+same part again** then says that nothing is marked.
 
 With what it takes, the plugin keeps what the page says of itself, as far
 as it says it: who wrote it, when it was published, the name of the site,
 its language and a DOI. Of a selection it keeps the address that leads
 back to the very words on the page, and of an image its own address and
-the caption under it. All of it stands under **About** of the snippet.
+the caption under it. All of it is shown by **Where it came from…**.
 
 The button shows a tick for a moment when the thing was handed over, and
 an exclamation mark, with the reason when you rest the pointer on it, when
@@ -2419,9 +2273,9 @@ why Firefox must be told where Glaukopis is, by a small file among its own:
 
 1. **Installed from a package on Linux** (Arch, deb, rpm), Glaukopis brings
    that file with it, for everyone on the computer: there is nothing to do,
-   and **Settings › Firefox** says *Firefox is set up*. **Otherwise**, on
+   and **Settings › Inbox** says *Firefox is set up*. **Otherwise**, on
    Windows, on macOS, or with a Glaukopis that was not installed by a
-   package: **Settings › Firefox › Set up** writes the file for you;
+   package: **Settings › Inbox › Set up** writes the file for you;
    **Remove** takes it away again. After Glaukopis has been moved or
    installed anew, set it up again; the settings say where another
    installation is named.
@@ -2441,31 +2295,31 @@ unless it is given leave by hand.
 ### From a file read in Glaukopis
 
 In a PDF or an image shown in Glaukopis, in a side or in the library,
-**To Snippets** in the bar over it (**Ctrl+Shift+J**) makes a snippet of
+**To the Inbox** in the bar over it (**Ctrl+Shift+J**) makes a document of
 what you are reading:
 
-- **With words selected**, the words are a text snippet, their lines joined
+- **With words selected**, the words are a document, their lines joined
   into running text.
 - **With nothing selected**, the pointer marks a part of the page: press
-  and drag over it, and that part is an image snippet. **Escape** gives it
-  up.
+  and drag over it, and that part is a document that shows it as a picture.
+  **Escape** gives it up.
 
-The source is the reference the file belongs to, with the page as its
-place, as the file numbers it in print; where the file belongs to several
-references you are asked which, once for that file. A file that belongs to
-no reference is itself the source, with the page. A message says the snippet
-was added, with **Show**; what you were reading stays as it was.
+Where it came from is the reference the file belongs to, with the page as
+its place, as the file numbers it in print; where the file belongs to
+several references you are asked which, once for that file. A file that
+belongs to no reference is itself the source, with the page. A message says
+the document was made, with **Show**; what you were reading stays as it was.
 
-### A snippet in a window of its own
+### Quick document
 
-A small window to write a snippet in, whenever something comes to mind,
-whether Glaukopis is open or not. It opens nothing else of Glaukopis, and
-it can be opened as often as you like: each time is a window of its own.
+A small window to write in whenever something comes to mind, whether
+Glaukopis is open or not. It opens nothing else of Glaukopis, and it can be
+opened as often as you like: each time is a window of its own.
 
 | On | Open it with |
 | --- | --- |
-| Linux | **New snippet** on Glaukopis in the launcher (the right button on its icon), or the command `glaukopis-snippet` |
-| Windows | **New snippet** in the folder Glaukopis of the Start menu, **Ctrl+Alt+F7**, or `glaukopis.exe --snippet` |
+| Linux | **Quick document** on Glaukopis in the launcher (the right button on its icon), or the command `glaukopis-snippet` |
+| Windows | **Quick document** in the folder Glaukopis of the Start menu, **Ctrl+Alt+F7**, or `glaukopis.exe --snippet` |
 | macOS | `open -n -a Glaukopis --args --snippet` |
 
 The older `glaukopis-note` and `--note` still do the same.
@@ -2473,46 +2327,44 @@ The older `glaukopis-note` and `--note` still do the same.
 To have it under one key, see *Keys of your own* below: Glaukopis binds no
 key of the system itself.
 
-The window holds a name and one text, written as the text of a snippet is:
-the same keys, the same marks, lists made by typing `- `, `1. ` or `[ ] ` at
-the start of a line, and undo. The row over it is the row of every text
-(see *The text*): **Paragraph kind**, with the lists and **To do**; **Words
+The window holds a name and one text, written as any text is: the same
+keys, the same marks, lists made by typing `- `, `1. ` or `[ ] ` at the
+start of a line, and undo. The row over it is the row of every text (see
+*The text*): **Paragraph kind**, with the lists and **To do**; **Words
 kind**; **Bold** and **Italic**; **Marks**; the highlighter; undo and redo;
 **Insert**, which holds an **Image** and **Rich text**; and at its end **Add
 a file…** to choose files. It opens 500 by 320, wide enough for the row to
-stand in one line.
-The window has no tables, formulas or citations: those are written in
-Snippets. A picture or a file can also be pasted, a
-screenshot or what you copied in a file manager, or dropped on the window:
-a picture stands in the text as a picture, any other file by its name. A
-file larger than 50 MB is not added, and the window says so.
+stand in one line. The window has no tables, formulas or citations: those
+are written in the document, once it is made. A picture or a file can also
+be pasted, a screenshot or what you copied in a file manager, or dropped on
+the window: a picture stands in the text as a picture, any other file by
+its name. A file larger than 50 MB is not added, and the window says so.
 
 The **Name** over the text is empty until you write one; **Enter** goes on
-to the text. **To Snippets** (**Ctrl+S**), at the right of the row, puts
-what you wrote into Snippets with no source, and the window closes: a text
-snippet, or, where it holds pictures, a stack of its texts and its pictures
-in their order. The snippet, or the stack, has the name you wrote; without
-one it is named by the time. A file that is no picture goes to Files.
-Glaukopis need not be running: the snippet waits, and is in
-Snippets the next time Glaukopis starts; while it runs, the snippet is there
-within a moment, and a message at the foot of its window says so, with
-**Show**. **Clear the snippet**, beside it, takes away everything written,
-the name too, so that the snippet is empty; undo brings it back. **Escape** closes the window
-while nothing is written in it, and does nothing once something is. What
-you write is kept as you write: close the window with a snippet in it, and
-the snippet is there again the next time the window opens. Two windows open at
-once each keep their own snippet.
+to the text. **To the Inbox** (**Ctrl+S**), at the right of the row, makes
+what you wrote a document in the folder that receives, and the window
+closes: a document of the text, or, where it holds pictures, a document
+with an element for each of its texts and pictures, in their order. It has
+the name you wrote; without one it is named by the time. A file that is no
+picture goes to Files. Glaukopis need not be running: what you wrote waits,
+and is in the Inbox the next time Glaukopis starts; while it runs, it is
+there within a moment, and a message says so, with **Show**. **Clear**,
+beside it, takes away everything written, the name too; undo brings it
+back. **Escape** closes the window while nothing is written in it, and does
+nothing once something is. What you write is kept as you write: close the
+window with something in it, and it is there again the next time the window
+opens. Two windows open at once each keep their own.
 
-### A part of the screen
+### Glaukopis image grab
 
-A part of whatever is on the screen, cut as an image snippet, as the plugin
-for Firefox cuts a part of a page: a page of a book in any viewer, a figure,
-a table, a menu. It is started by a command, whether Glaukopis is open or
+A part of whatever is on the screen, taken as a picture, as the plugin for
+Firefox cuts a part of a page: a page of a book in any viewer, a figure, a
+table, a menu. It is started by a command, whether Glaukopis is open or
 not; give it a key in your system's own settings:
 
 | On | A part of the screen | The same part again |
 | --- | --- | --- |
-| Linux | **A part of the screen** in the launcher, or `glaukopis-cut` | **The same part again**, or `glaukopis-cut-again` |
+| Linux | **Glaukopis image grab** in the launcher, or `glaukopis-cut` | **The same part again**, or `glaukopis-cut-again` |
 | Windows | **Ctrl+Alt+F8**, or `glaukopis.exe --cut` | **Ctrl+Alt+F9**, or `glaukopis.exe --cut-again` |
 | macOS | `open -n -a Glaukopis --args --cut` | `open -n -a Glaukopis --args --cut-again` |
 
@@ -2520,27 +2372,26 @@ The screen is read once, and stands still: every monitor shows what it
 showed, a menu that was open is still open, and nothing moves under the
 pointer. Press and drag a rectangle over what you want; its size in pixels
 is beside it, and letting go cuts it. **Escape**, or a press of the right
-button, gives it up. The part is an image snippet in the folder that
-receives, named by the time, with no source; under **About**, it came
-**Cut from the screen**, and on Windows, macOS and Linux on X11 each
-**Window** that showed in the part is named, with the program it is a
-window of, the one in front first. Wayland does not tell a program what
-other windows there are, so there it is not said. What **About** says stays
-on your computer. Only the part is kept: the picture of the whole screen is
-not kept anywhere, and nothing is sent.
+button, gives it up. The part is a document in the folder that receives,
+named by the time, with no source; **Where it came from…** says it came
+**Cut from the screen**, and on Windows, macOS and Linux on X11 names each
+**Window** that showed in the part, with the program it is a window of, the
+one in front first. Wayland does not tell a program what other windows
+there are, so there it is not said. What it says stays on your computer.
+Only the part is kept: the picture of the whole screen is not kept
+anywhere, and nothing is sent.
 
 **The same part again** cuts the rectangle you marked last from the screen
 as it is now, with nothing to mark: turn a page in any viewer, press its
 key, turn the next. A thin frame shows for a moment where it was cut (not
 on Wayland, where Glaukopis cannot place a window), and the viewer keeps
-the keys. Every cut of one marking lies in one stack in Snippets, in the
-order they were cut, to be read or made a PDF as any stack of pictures; the
-stack is named by the title of the window in front, where one is said, else
-by the time.
-Where the screen is no longer the one you marked on (another size, other
-monitors), or nothing was marked yet, the screen stands still to be marked,
-as for a part of the screen, and that marking is the one cut again from
-then on.
+the keys. Every cut of one marking is an element of one document, in the
+order they were cut, to be read or made a PDF as any pictures under an
+element (see *Pictures of elements*); the document is named by the title of
+the window in front, where one is said, else by the time. Where the screen
+is no longer the one you marked on (another size, other monitors), or
+nothing was marked yet, the screen stands still to be marked, as for a part
+of the screen, and that marking is the one cut again from then on.
 
 What each system asks the first time:
 
@@ -2561,13 +2412,13 @@ What each system asks the first time:
 
 ### Keys of your own
 
-A new snippet, a part of the screen and the same part again are started
-by commands, so that they work whether Glaukopis is open or not. Glaukopis
+Quick document, the image grab and the same part again are started by
+commands, so that they work whether Glaukopis is open or not. Glaukopis
 keeps nothing running to wait for a key; your system starts the command
 when you press the key you give it.
 
-- **Windows**: the installer puts **New snippet**, **A part of the
-  screen** and **The same part again** in the folder Glaukopis of the Start
+- **Windows**: the installer puts **Quick document**, **Glaukopis image
+  grab** and **The same part again** in the folder Glaukopis of the Start
   menu, under **Ctrl+Alt+F7**, **Ctrl+Alt+F8** and **Ctrl+Alt+F9**. To
   change a key, open the shortcut's **Properties** (the right button on it,
   **More**, **Open file location**) and press the new key in **Shortcut
@@ -2587,13 +2438,12 @@ when you press the key you give it.
 
 ### From other programs
 
-**Import notes…**, the button beside **Add files…** (and where there are
-no snippets yet, beside **New snippet** in the middle of the page), brings in the notes you kept in
-another program. Its window asks for **A folder…**, for a folder of Markdown or
-text files, an Obsidian vault, what Joplin, Notion, Bear or Google Keep
-(through Takeout) export, or the folder of a notebook of OneNote; or
-**A file…**, for Evernote's `.enex`, one section of OneNote (`.one`) or one
-Markdown file.
+**Import notes…**, in the menu of the Inbox, brings in the notes you kept
+in another program. Its window asks for **A folder…**, for a folder of
+Markdown or text files, an Obsidian vault, what Joplin, Notion, Bear or
+Google Keep (through Takeout) export, or the folder of a notebook of
+OneNote; or **A file…**, for Evernote's `.enex`, one section of OneNote
+(`.one`) or one Markdown file.
 
 Before anything is made you are shown what was found: whose notes they are,
 what the folder or the file is called, how many notes and how many pictures
@@ -2601,303 +2451,33 @@ and files lie with them, and under **To know** anything you should know
 before reading them. **Import** reads them; the window says how far it has
 come, and **Stop** stops it, with nothing made.
 
-They come into Snippets in a **folder of their own**, named after what was
-imported, each **not looked at**; they lie on the surface once you put them
-there from the list at the left. A note of
-text alone is a text snippet, a note of a picture alone an image snippet,
-and a note of text and pictures a stack of its texts and its pictures in
-their order. Each keeps its name, when it was made and its tags; a list to
-tick comes as points to tick, ticked as they were. The files that are no
-pictures go to Files, in a folder named as the import. A note that says the
-page it was clipped from has that page as its source; any other is your own
-words. Where notes link to one another, the snippets are linked. A message
-says how many were imported, with **Show**, and what could not be read. All
-of it is one step of **Undo**.
+They come into the Inbox in a **folder of their own**, named after what was
+imported, each note a document. A note of text alone, or of a picture
+alone, is a document of it; a note of text and pictures a document with an
+element for each of its texts and pictures, in their order. Each keeps its
+name and when it was made; a list to tick comes as points to tick, ticked
+as they were. Tags are not brought in, and notes that link to one another
+are documents each by itself. The files that are no pictures go to Files,
+in a folder named as the import. A note that says the page it was clipped
+from has that page as its source; any other is your own words. A message
+says how many were imported, with **Show**, which unfolds the folder, and
+what could not be read.
 
 Of OneNote, each page is a note, with its lists, its tables and its
-pictures. A tag with a box is a point to tick, and the other tags on its
-paragraphs are tags of the snippet. Handwriting and drawings are not read,
-and what OneNote had thrown away is not brought in.
-
-### Sources
-
-Under a snippet stand two lists, **From** and **About**, open under an image
-and folded under a text until the arrow before each opens it. Nothing is
-asked for: they say what was known when the snippet was collected.
-
-**From** has the **sources** of the snippet, nearly always one, none for what
-you wrote yourself, each shown with what is kept of it. A source is one of
-four things:
-
-| Source | What is kept of it | How it comes |
-| --- | --- | --- |
-| A file | Its name, when it was last changed, and of a photograph when and where it was taken | By itself, when the file is added or dropped |
-| A page of the web | Its address, its title, the day it was read | From Firefox by itself, else given by you. What was copied in Firefox, on Linux, has the site it came from already: Firefox says the site, not the page, so the rest of the address and the title are yours to add |
-| A reference | The reference of the library, and a place in it, as a citation has | From a file read in Glaukopis by itself, else given by you |
-| Other | Your own words for it: a broadcast and its day, a place, a person | Given by you |
-
-Press a source to open its window, where it is given or changed: **Web
-page**, **Reference** or **Other**; the **+** beside **From** gives the
-snippet a source of your own. A source is shared: what you change holds for
-everything that came from it, in every snippet.
-
-**Make a reference**, in the window of a source, opens the library's own
-window for a new reference, filled in with what the source says, for you to
-complete or look up; once it is saved, the source is that reference, and the
-window says **In the library**. **Make a reference** in the menu of the right
-button on a snippet, on the page or in the document pane, makes
-a reference at once of each source of it that is none yet, a page of the web
-a **Web page** with its address, title and day, and a message says what was
-added.
-
-A text taken in keeps how it read when it was collected. Where you have
-changed it since, **From** says so and shows the first reading, and **Bring
-back** puts it back.
-
-**About** says when the snippet was collected, the way it came (written
-here, pasted, a file, from Firefox, the window of a snippet, shared on a
-phone, photographed on a phone, read in a file, imported), the device it was
-collected on and who collected it, and what else is known of it, as far as
-each is known: of what came from a page of the web, what the page said of
-itself (author, when it was published, site, language, DOI), the address of
-the words selected and of an image; of a photograph, the camera, its size
-and which way it was held; of what was shared on a phone, the app it came
-from. It stays in Snippets: nothing of it goes into a document.
-
-### Finding snippets
-
-Beside the field that finds is **Filter**, as in the library: it opens a
-small window, and the button shows how many filters are on. What is chosen
-there holds together with the words searched for and the folder, in the
-list; the surface always shows all the snippets.
-
-- **Tags**: the tags, each with how many snippets have it (see *Folders and
-  tags*).
-- **Type**: **All**, **Text** or **Image**; and **A link to another snippet**.
-- **Collected**: from a day, to a day. A year (`2026`) or a month
-  (`2026-11`) may be written for a day: the first of it in **From**, the last
-  in **To**.
-- **From**: a web page, a reference, a file, other, no source. A snippet may
-  have come from any one that is ticked; **No source** is for what has none,
-  your own words among them.
-- **Not looked at**.
-
-**Clear the filters** takes them all away, and so does the button of the
-same name where nothing passes them. The filters are not kept when
-Glaukopis is closed.
-
-What comes from outside the page, the files added or dropped, a paste outside
-a text, what the plugin for Firefox, the window of a snippet and a phone hand
-over, what is sent from a file read in Glaukopis and what is imported, is
-**not looked at** until you choose it in the list or open it beside a
-surface: until then it has a small dot before its name, or at the corner of
-its card. A snippet you make on the page is looked at from the start. Chosen
-while **Not looked at** is on, a snippet stays in the list until the filters
-change.
-
-The field also finds words in image snippets, once they have been read.
-**Read the text**, in the menu of the right button, reads the text in every
-image the snippets and stacks selected hold, those in the stacks within them
-too, one after another, with the reading of text in the languages of the
-settings (see *Text in scans and images*); a line at the foot of the window
-says what is being read, and **Stop** stops it. What is read stands under
-**Text read**, under the picture of the snippet; it is not put into a text.
-Nothing is read by itself, and nothing where Tesseract is not installed: you
-are told so.
-
-### Join and Divide
-
-**Join** makes one snippet of several, as elements are joined (see *Join*):
-select them, in the list with Shift or Ctrl, and choose **Join** in the menu
-of the right button, or press **Ctrl+J**. Their texts follow one another in
-the order the list has them, or on a surface as it is read, from the top
-down and from left to right. The snippet that stands keeps the tags, the
-links and the sources of all of them. It says so with **Undo**. A stack is
-not joined: **Stack** gathers it.
-
-**Alt+Enter** in the text of a snippet, or the button with the scissors in
-its bar, divides it as a paragraph of a document's text is made an element:
-the paragraph the cursor is in (its line, where it has line breaks) and all
-after it become a snippet of its own; with words selected, those words and
-all after them. Since a snippet is named by its time, the words stay the
-first paragraph of the new snippet's text. Nothing is done in the first
-paragraph, which would leave the snippet empty. The new snippet lies after
-the old in its stack, where the old lies in one, else beside it, in the same
-folder with the same tags and sources, and is chosen. Both are undone as one
-step.
-
-### Stacks
-
-Snippets that belong together are put in a **stack**: a name, and the
-snippets in an order, with stacks in it if you like. A snippet lies in one
-place, loose in its folder or in one stack.
-
-Select the snippets, with **Ctrl** and **Shift** as in other lists, and
-choose **Stack** in the menu of the right button or over the surface, or
-press **Ctrl+G**. They stand in the stack in the order they
-stood: in a list as listed, on a surface as it is read, from the top down
-and from left to right. A stack has no name until you give it one, and is
-called **Stack** till then. **Take apart** (**Ctrl+Shift+G**) leaves what it
-held where it was. **Delete** deletes a stack with all it holds, and says so
-with **Undo**. **Move to** moves a stack to another folder with all it holds. A
-stack whose last snippet is taken out of it is a snippet, with its name and
-nothing written in it.
-
-- **On the surface** a stack is its head, with its name and how many it
-  holds, and a line for each snippet or stack in it, in its order, which
-  scroll inside it. Drag a card into a stack and it goes in where the line
-  shows; drag a line within the stack to change the order, or out onto the
-  ground, where it lies and is still in the stack. A card dropped on
-  another card makes a stack of the two.
-- **In the list** a stack is a row with its name and how many it holds: the
-  arrow before it, or the arrow keys, open and close it where it stands.
-  Where the list is searched or filtered, every snippet found stands in it,
-  with the stack it lies in on its line.
-- **Under each folder**, in the list at the left, stand its stacks by name,
-  each unfolded by its arrow to what it holds.
-
-A stack chosen, by a press on the surface, a press on its row in the list at
-the left, **Open** in the menu, or two presses, is shown at the right of the
-page, with the surface or the list still beside it. At its head are its
-name, written there in place, how many it holds, **Stack** | **Text** |
-**Diagram**, its menu, as its head has it on a surface, and the **×**; under
-them the stacks it lies in, each pressed to show it, and its folder. Under
-that is what it holds, in its order, chosen apart from what is chosen on the
-page: drag snippets to another place in it, onto a stack it lies in, onto
-the surface or onto the list at the left. **Enter** or two presses on a
-snippet in it show the snippet, with the stack's name over it to go back;
-on a stack in it, that stack.
-
-**Stack** | **Text** | **Diagram** says how it is looked at, and it is shown
-as it was looked at last. **Text** shows it as the text of a document shows
-an element: the name of each snippet is a heading with its text under it,
-and you write in there. **Diagram** shows the stack at the centre with what
-it holds around it, as the diagram of a document does. The edge between the
-surface and the right is dragged to give it more room.
-
-### Into a document
-
-In a document, **Snippets** is the third tab of the document pane, after the
-references and the images. Over its list you choose a folder, or **All
-snippets**; the list shows the stacks and the snippets that lie loose in it,
-the newest first, as the list of the page does. A stack opens where it
-stands, by the arrow before it. The field finds snippets in the folder chosen,
-those in its stacks too, in one list. **Open Snippets** beside the field
-goes to the page, and **Enter** on a snippet, or **Open in Snippets** in its
-menu, opens it there.
-
-Drag a snippet or a stack from the list into the document. One rule says
-what it becomes: dropped among elements, it is an element, and it is
-**moved** there out of Snippets, since it has found its place; dropped in a
-text, it is text, and it stays in Snippets. Hold **Ctrl** as you let go to
-put a copy among the elements and keep the snippet.
-
-- **Among elements**, in the text view or on the diagram, it is an element
-  where you drop it, as an element dragged there would stand: before, after
-  or under another in the text view; on the diagram onto an element, under
-  it, between two, there, or on the ground, where you let it go. A snippet
-  becomes an element with the snippet's name and text, or of an image
-  snippet the image alone; a stack becomes an element with the stack's
-  name, its snippets and the stacks in it elements under it, as they lay.
-  What the snippet remembers goes with it: where it came from, what is known
-  of it, its tags. Links between what you drag go with it. **Undo** takes it
-  back in one step, and it is in Snippets again.
-- **In a text you are writing**, it lands where you drop it. **Put into the
-  text**, in the menu of the right button, puts what is selected where the
-  cursor is, or was last.
-
-| What is dragged | What arrives in a text |
-| --- | --- |
-| A text snippet | Its paragraphs, as they are |
-| An image snippet | A figure. Its file is from then one of the library's images, and says where it came from |
-| A stack | Its snippets one after another, then those of the stacks in it |
-
-Copying in a snippet and pasting in a text pastes text, as dragging does.
-Nothing is made a quotation, cited or made a reference by itself. Two
-commands in the menu of the right button do that when you want it:
-
-- **Put in as a quotation** puts a text snippet where the cursor is as
-  paragraphs of the kind **Quotation**, with the citation of its sources
-  after the last. A source that is no reference yet is made one first, so
-  that it can be cited. A message says what was added, with **Show**. A
-  snippet with no source arrives without a citation.
-- **Make a reference**, as on the page (see *Sources*).
-
-On the page of Snippets the list of documents stands beside it: a snippet or
-a stack dragged onto a document's row there is moved to the end of that
-document, whether it is open or not.
-
-The other way, an element of a document dragged by its grip onto the list of
-Snippets in the document pane is **moved** into the folder the list shows, or
-the folder that receives where it shows all snippets; dropped on the row of
-Snippets in the list at the left, into the folder that receives. The rows of
-a document's elements in the list at the left are dragged the same way, onto
-a folder, onto the row of Snippets or onto its surface, whether the document
-is open or not. Hold **Ctrl** to copy it instead: the document keeps it, and
-the copy says which document it came from (see *Where an element came
-from*). An element with others under it arrives as a stack. A whole
-document is only ever copied, onto the surface (see *The surface* under
-Snippets).
-
-### A book from a stack
-
-A stack of photographs or scans of pages becomes text, and a PDF, from the
-menu of the right button on the stack (on its head on a surface, on its row
-in the list, at its head where it is shown at the right):
-
-- **Read the text** reads the text in every image of the stack, and of the
-  stacks in it (see *Finding snippets*).
-- **Make text of it** puts after each image a text snippet of the words read
-  in it, a paragraph to each line, with the image's sources, named as the
-  image with *(text)*. Images not yet read are read first. It is one step of
-  **Undo**. On images selected it does the same, each text beside its image.
-- **Make a PDF** makes a PDF of the snippets of the stack in their order.
-  An image is a page of its own, as large as the image says it is to be
-  printed, else at 300 dots to the inch; the images are laid in as they are,
-  a JPEG unchanged. The words in each image are read again and laid unseen
-  under its page, as in a scanned PDF made searchable, so that the PDF can
-  be searched and its words copied. A text snippet with words is a page or
-  more, set as a document is set: its name as a heading over its text, the
-  text as it is written, with its bold, italic and lists, and the pictures
-  in it where their files are kept; a citation in it is left out. Each text
-  begins a page of its own, as large as the image page before it in the
-  stack, else the one after it, else A4. These pages have their words in
-  them, and need no reading. A text snippet with no words has no page. A text
-  made by **Make text of it** from an image of the stack has none either: its
-  words are already under the image's page, as they were read, and what was
-  mended in the text does not reach them there. A text read from an image
-  that is not in the stack is a page like any other text. The menu offers
-  **Make a PDF** where any snippet in the stack makes a page, and a stack of
-  text snippets alone makes a PDF too, without Tesseract. A line at the
-  foot of the window says how far it has come, with **Stop**; it counts the
-  images read. The PDF goes to Files, named as the stack; where every image
-  has the same source and it is a reference, the PDF is given to that
-  reference. The message says how many pages were made, of images and texts
-  together, with **Show**. Where Tesseract is not installed, the images'
-  pages are made without the words, and the message says so. A text that
-  cannot be set (it has a formula, and Pandoc, which reads formulas, is not
-  installed) is told as a snippet that could not be made a page.
-
-Images are read as they are: nothing straightens or mends a photograph.
-The same is offered on the pictures of any document (see *Pictures of
-elements*); there the words read are kept with the document.
-
-The menu of an image snippet has, too, **Open in another program**, **Copy
-the image** and **Show in the file manager**; of several, or of a stack,
-**Copy the images** copies the images of them all together (see *A file out
-of Glaukopis*, under *The files of the library*).
+pictures. A tag with a box is a point to tick. Handwriting and drawings are
+not read, and what OneNote had thrown away is not brought in.
 
 ### The pages of a PDF
 
-**Pages to Snippets…**, in the menu of a PDF (in Files, on a tab, and on a
-file of a reference), makes a stack of its pages in Snippets, to be read,
+**Pages to the Inbox…**, in the menu of a PDF (in Files, on a tab, and on a
+file of a reference), makes its pages a document in the Inbox, to be read,
 edited and put in order there. The dialog asks which pages, **All** of them
 or **From** one **to** another, with how many the PDF has, and at what
 **Resolution**, in dots to the inch, the pages are drawn that have to be:
-**150**, **200**, **300** or **400**, 300 first. Then **Make the stack** makes
-a picture of each page, one after another; a line at the foot of the window
-says how far it has come, with **Stop**, and a run that is stopped keeps
-nothing.
+**150**, **200**, **300** or **400**, 300 first. Then **Make the document**
+makes a picture of each page, one after another; a line at the foot of the
+window says how far it has come, with **Stop**, and a run that is stopped
+keeps nothing.
 
 A page that is a scan, one image that covers it, gives that image **as it
 is**, at the resolution it has: a JPEG unchanged, any other as PNG, turned
@@ -2907,151 +2487,37 @@ chose. Where the PDF has the words of a page already, as a scan made
 searchable has, they are kept with its picture as the words read in it, so
 that **Make text of it** has them at once and nothing is read again.
 
-The stack is named as the file, in the folder in view where Snippets is open,
-else in the folder that receives. Each snippet is named by its page: the number
-the PDF gives it in print (*iv*, *A-3*, *12*), else **Page** and its count,
-*Page 12*. Its source is the reference the PDF belongs to, or the PDF
-itself, with the page as the place. All of it is one step of **Undo**. The
-message says how many pages the stack holds, with **Show**, which opens the
-stack; a page that could not be drawn is left out, and the message says so.
+The document is named as the file, in the folder that receives, with an
+element for each page, named by its page: the number the PDF gives it in
+print (*iv*, *A-3*, *12*), else **Page** and its count, *Page 12*. Where it
+came from is the reference the PDF belongs to, or the PDF itself, with the
+page as the place. The message says how many pages the document holds, with
+**Show**, which opens it; a page that could not be drawn is left out, and
+the message says so. What can be done with the pages then is in *Pictures
+of elements*.
 
-A stack of hundreds of pages is shown folded, as every long stack is. Its
-pictures go to your other devices with the rest of Snippets, and a phone
-fetches all of them: a stack of many large scans takes room there and on the
-server, which keeps a part of its room for the pictures of Snippets.
+### The settings of the Inbox
 
-### An image snippet edited
+**Inbox**, in the settings, has these:
 
-**Edit**, in the menu of one image snippet and over its picture, opens the
-picture in the editor of images (see *Editing an image*) at the right of
-the page, where a snippet is shown, with the editing begun;
-you stay in Snippets, and the surface stays as it was. There **Keep** keeps
-the edited image as a new file of the store, made from the first, and it
-**takes the place** of the picture of the snippet; the snippet is chosen
-again, and the message says so, with **Undo**, which shows the first picture
-again. The first picture stays in the store. The words read in it are not
-carried to the new one, since they were of the picture as it was: **Read the
-text** reads it anew. **Cancel** or **Escape** leaves the editing, and the
-snippet is as it was. A picture split there (see *A double page split in
-two*) becomes two snippets in its place, the second lying beside the first
-on the surface. A drawing (SVG) is not edited. A picture of a document is
-edited in a side beside the document.
-
-Where the snippet lies in a **stack of more than one image**, a second button
-stands beside **Keep**: **Keep for all in the stack**. It gives every image of the
-stack, and of the stacks in it, the same edit: the turns, the flips, the slight
-turn that straightens, the crop and brightness, contrast and saturation. The
-crop is given as parts of each image's own frame, so that a page of another size
-is cut by the same part of it. A line at the foot of the window says how far it
-has come, *Editing the images of “Book”, image 3 of 12*, with **Stop**, which ends
-all of it and keeps nothing: the editor stays open, with what was set. Then the
-picture of every snippet is replaced by its edited one, as one edit replaces it,
-and all of it is one step of **Undo**, which the message offers: *12 images are
-edited*. A drawing, or an image that cannot be edited, is left as it is, and the
-message says how many. Where the image is split (see *A double page split in
-two*) the button is not there: a split makes two pages of one image, and is done
-to one.
-
-### The pages of a stack split together
-
-A stack of scans of double pages is made a stack of single pages with
-**Split the pages…**, in the menu of the right button on the stack. It is
-offered on one stack that holds pictures, and on nothing else: not on a
-picture, not on pictures selected, not on a folder; to split pictures that lie
-loose, make a stack of them first. A single picture is split in the editor
-(see *A double page split in two*). Nothing is done to what is there: the
-pages are made in **a new stack beside the old one**, named as it with
-*(pages)* after, in its folder, and on the surface it lies beside the old one,
-past whatever lies there already. The old stack stays as it was.
-
-First Glaukopis looks for the fold of every image, one after another; a line
-at the foot of the window says how far it has come, with **Stop**, which ends
-all of it. Then the page of Snippets gives way to a view of the images, each
-small, in a grid that is drawn as it scrolls, so that a stack of six hundred
-is as quick as one of ten. On each image its fold is drawn as a line, with
-the numbers 1 and 2 over its two pages:
-
-- An image **wider than high** is to be split. One that is **higher than
-  wide**, a cover or a single page, is not. The mark in the corner of an image
-  shows which, and a press on it changes it. At the top it says how many
-  images are to be split, *312 of 320 to be split*.
-- Where the finding was **not sure**, the image has a small question mark
-  and a frame, and the top counts them, *3 not sure*. Press the count and the
-  view goes to the next. An image is not marked once its line has been
-  moved.
-- The **line** is dragged on the small image where it is wrong. Two presses
-  on an image, or the button over its corner, show it **large** in the same
-  view to put the line exactly, with the arrows to the image before and
-  after; **Back**, or **Escape**, go back to all of them.
-- **Same place for all** puts the line of every image to be split where most
-  of them were found, the median of the folds found among them: a book scanned
-  on a flat bed often folds in the same place.
-- **Left page first** or **Right page first**, and **Cut away**, **None**,
-  **A little** or **More**, are chosen once, for all, as in the editor of
-  images (see *A double page split in two*).
-- **Straighten each page**, on at first. Glaukopis finds how crooked each image
-  lies by its lines of text, before it looks for the fold, and looks for the fold
-  in the image as it is straightened (see *A crooked scan straightened*). Each
-  small image is drawn turned by the angle found for it. Where it is on, every
-  image is straightened by its angle when it is split, and an image that is not
-  split but lies crooked is made again, straightened, as a new file. Where it
-  is off, or the angle is nothing, the images are as they were. Large, an image
-  has the slider of the editor, to set its angle by hand, which is used whether
-  the choice is on or not.
-
-**Split** has Glaukopis cut the images that are to be split, one after
-another, with the same line at the foot of the window and **Stop**: stopped, it
-keeps nothing, and the view is as it was. Then the new stack is made: for
-each image of the old stack in its order, **its two halves**, in the order
-chosen, or **the image itself**, a snippet of its own that holds the same
-picture (or the picture straightened, where it was), where it is not split. Halves are named as the image with *1* and *2*
-after (*Page 12* gives *Page 12 1* and *Page 12 2*) and have its sources, tags
-and what is known of it; the words read in the image are not carried to them,
-but an image that is not split keeps its own words. Text snippets that lay in
-the old stack are not carried to the new. An image that could not be split,
-because it could not be read, is left whole, and the message says how many
-in a line of its own, and stays until you close it.
-The message says how many pages the new stack holds, with **Show**, which opens
-it. All of it is one step of **Undo**, which takes the new stack away. **Cancel**
-leaves the view with nothing made.
-
-### Snippets as Org
-
-Snippets are kept as plain text too, as every document is (see *Your
-document as Org*): `notebook.org` in the folder *snippets*, in the folder
-shown under *Settings*, with `pictures/` beside it. Each folder is a headline,
-and under it each of its snippets that lie loose, the newest first, with its
-tags at the end of the line and, in a drawer, when it was made; then its text, or its picture as a figure with the words read in
-it under it; then its sources, a line each; and at its foot its links to
-other snippets. After them comes each stack of the folder, with its snippets
-and the stacks in it a level down, in their order. It is written anew a few
-seconds after the last change, and Glaukopis never reads it back.
-
-### The settings of Snippets
-
-**Snippets**, in the settings, has three things. The first two are kept with
-the snippets so that they are the same on every device that has them, the
-phone too:
-
-- **Receive snippets in**: the folder that receives, as its menu
-  says it.
-- **Names begin with**: what the name of a snippet made without one begins
-  with, before its time; nothing, and the name is the time alone. Under the
-  field stands a name as it would be made now.
-
-The third is a setting like the others, and goes with you to every computer:
-
+- **Names begin with**: what the name of a document made of a thing that
+  came without one begins with, before its time; nothing, and the name is
+  the time alone. Under the field stands a name as it would be made now.
 - **Images cut out are kept as**: **PNG**, which loses nothing, or **JPEG**,
   which is smaller, with its **Quality** from 1 to 100 (90 until you set
-  another). It reaches what Glaukopis makes of a picture: a part of a page cut
-  out by the plugin or marked in a file you read, the images of a page whole,
-  and the copy made of a GIF or a TIFF to show it. What came as a file is
-  kept as it came. What is kept already is not changed, and where a JPEG
-  would be larger than the PNG, the PNG stays.
+  another). It reaches what Glaukopis makes of a picture: a part of a page
+  cut out by the plugin or marked in a file you read, the images of a page
+  whole, and the copy made of a GIF or a TIFF to show it. What came as a
+  file is kept as it came. What is kept already is not changed, and where a
+  JPEG would be larger than the PNG, the PNG stays.
+- **Firefox**: whether Firefox is set up for the plugin, with **Set up** and
+  **Remove** (see *From Firefox*).
+
+The first two go with you to every computer; Firefox is set up on each.
 
 ## The document pane
 
-The references, the images, the snippets, the comments, the
+The references, the images, the comments, the
 loose citations, the history and the changes to review of a document, and
 the chat of a shared document, share one pane beside the sides, one at a time. **Document**, the button with the pane on it in the bar of a side,
 opens it as it was last, and closes it; the tabs at its head change what it
@@ -3061,9 +2527,7 @@ tooltip. Each has its key as well: **Ctrl+Shift+R**, **Ctrl+Shift+P**,
 **Ctrl+Shift+M**, **Ctrl+Shift+T**, **Ctrl+Shift+H** and **Ctrl+Shift+E**.
 The pane is always of the active side: the element in view there, with all
 under it, named in the line over its tabs, with the name of its document
-where two are shown; it turns with the focus. The snippets have no key of
-their own; **Ctrl+K** finds them, and they are the same in every document
-(see *Snippets*). The history is of the whole
+where two are shown; it turns with the focus. The history is of the whole
 document, and so are the chat and the two lists of what goes into a text, the
 references and the images: **Cited** and **Used** are what the document cites
 and shows in figures, wherever in it, and **All** is what the library has.
@@ -3224,11 +2688,11 @@ wrong in another. A figure is given the edited image in its own panel, under
 **Versions**. A copy says what it was made from, the image that was in view,
 whether that was itself a copy or not.
 
-Where the image is the picture of a snippet (see *An image snippet edited*),
-the button reads **Keep**, and what is kept takes the place of the
-snippet's picture.
-Where that snippet lies in a stack of more than one image, there is also **Keep for
-all in the stack**, which gives every image of the stack the same edit.
+Where the image is the picture of an element (see *A picture edited*), the
+button reads **Keep**, and what is kept takes the place of the element's
+picture. Where that element stands under another with more than one
+picture, there is also **Keep for all under** that one, which gives every
+picture under it the same edit.
 
 **Cancel**, or **Escape**, leaves the editing; where something was changed,
 you are asked first, as you are before another tab is shown. An edit that
@@ -3285,13 +2749,12 @@ and **Crop** are not used together: turning one on puts the other away.
 **Keep as two files** makes two new files of the library beside the image,
 each made from it, named after it with *(left)* and *(right)* for the side
 each lay on, and the message says so, with **Show**. The image itself is not
-changed. Where the picture is the picture of a snippet, the button reads
-**Keep as two snippets**, and the snippet **becomes two in its place**, in the
-order chosen, in its stack after the place it held, or beside it where it lay
-loose. They are named as it, with *1* and *2* after, so that *Page 12* becomes
-*Page 12 1* and *Page 12 2*, and they have its sources, its tags and what is
-known of it. The words read in the picture are not carried to them. One
-**Undo** brings the one snippet back.
+changed. Where the picture is the picture of an element, the button reads
+**Keep as two images**, and the element **becomes two in its place**, in the
+order chosen. They are named as it, with *1* and *2* after, so that *Page
+12* becomes *Page 12 1* and *Page 12 2*, and they have its sources and what
+is known of it. The words read in the picture are not carried to them. One
+**Undo** brings the one element back.
 
 ## Kinds of elements
 
@@ -3645,9 +3108,9 @@ elements that were loose stand after them.
 
 ### Where an element came from
 
-An element remembers where it came from, as a snippet does: its sources,
+An element remembers where it came from: its sources,
 and what is known of how it came. An element copied from another document,
-or from a document into Snippets, remembers the document and the element it was copied from, by the names
+or onto a surface, remembers the document and the element it was copied from, by the names
 they had then, and when; it keeps the sources its original had. A copy
 within the document keeps them too. Two elements joined in the text keep
 the sources of both, and a paragraph or a selection made an element of its
@@ -4149,11 +3612,6 @@ the works cited in each document, and the words that name associations.
 
 A document that is not open is read for the search, which takes a moment for
 a large one. It is read again only when it has changed.
-
-With **All documents**, Snippets is searched as well, the names and the
-texts of its snippets. What is found there stands after the documents, under
-**Snippets**, by the snippet it is in; choose one, and the snippet opens on
-the page of Snippets.
 
 ## What is printed
 
@@ -4780,8 +4238,8 @@ you scroll, mark the part you are in, and go to each:
   as a screen for what is shown as a presentation; the margins; **Each
   element on a new page**, where every element begins a page of its own,
   but one with nothing under it that stands under another element, which
-  stands on that element's page, as the pictures of a stack do: an element
-  with three pictures under it is one page with its pictures; the
+  stands on that element's page: an element with three pictures under it
+  is one page with its pictures; the
   **Arrangement** of the page, how it is divided into frames (see
   *Arrangements* below), where the text is set in columns too; then the
   **Header** and the **Footer**, each beginning with
@@ -5087,8 +4545,8 @@ fit its frame, with its name and what else stands in the frame with it.
 Where no frame holds the heading, the name is not printed on that page, and
 Look says so. With **Each element on a new page**, an element with elements
 under it is a page, and those under it with nothing under them stand in its
-frames: a stack of three pictures dropped into a document is one page with
-three pictures.
+frames: an element with three pictures under it is one page with three
+pictures.
 
 Under the small ones, the arrangement in force is drawn as large as Look
 allows, in the shape of the page, to be made your own. The header and the
@@ -5128,8 +4586,8 @@ Document properties: pages shaped as a screen, 16:9, in large type without
 serifs, a title page on a page of its own where you add one, and every
 element directly under it a page, its name at the top. An element with elements under it is a page
 of its own too, and those under it with nothing under them stand on its
-page, in its frames: a stack of pictures and words dragged in from Snippets
-is one page, with each of them on it. Pictures and tables have no numbers.
+page, in its frames: a page of the web taken into the Inbox and dragged in,
+with its texts and pictures, is one page, with each of them on it. Pictures and tables have no numbers.
 
 How a page is divided is its **Arrangement**. A presentation's own is
 the heading over one frame, made smaller where it holds more than fits, so
@@ -5336,8 +4794,7 @@ What follows you from computer to computer:
   same collaborator.
 - The library: the references, the collections, and the files with their
   folders, names and bookmarks. The images of the figures of a document and
-  the pictures of snippets are among them.
-- The snippets.
+  the pictures of the documents are among them.
 - Your settings: your name and details, the languages, the colours, the
   kinds you made, the defaults of new documents, how you like to write.
 - What you made your own: reference styles and document types, the words
@@ -5348,8 +4805,8 @@ What stays on each computer:
 - What belongs to its screen: the size and place of the window, the size of
   the interface and of the text, the widths of the panes.
 - Where you left things: the place you were at, the documents opened last,
-  where you left each document and the files beside it, how Snippets and
-  the files were looked at.
+  where you left each document and the files beside it, how the files
+  were looked at.
 - What is installed on it: the font of the editor, Pandoc, Tesseract, the
   languages of spelling and of text read from scans.
 - The full history of each document, and its earlier versions: each computer
@@ -5371,11 +4828,8 @@ take larger files (see `server.md`).
 **A server that is full.** The server keeps so much for each writer and no
 more. A file there is not room for stays on the device that has it, and the
 settings there say that the server is full, and how many files are not on
-your other devices, for as long as that is so. The files of your snippets are
-sent before those of the library, and small files before large ones, and a
-tenth of the room is kept for the files of snippets, so what waits is the
-large files of the library. Where files of your snippets wait all the same,
-that is said by itself. Ask whoever keeps the server for more room (see
+your other devices, for as long as that is so. Small files are sent before
+large ones, so what waits is the large files. Ask whoever keeps the server for more room (see
 `server.md`). When there is room, **Synchronize now** sends what waited.
 
 **An older version.** When a later version of Glaukopis has kept something
@@ -5430,16 +4884,15 @@ computer keeps of its own.
 
 *Glaukopis snippets* is an app for Android phones, Android 8.0 or newer,
 that collects what turns up away from your desk, words, pages, photographs
-and files, and sends it to Snippets on your computers. It holds no Snippets
-of its own, no documents and no library: what you collect arrives on your
-computers, in the box that receives, not yet looked at, and is ordered
-there.
+and files, and sends it to the Inbox on your computers. It holds no
+documents and no library: what you collect arrives on your computers as
+documents in the folder that receives, and is ordered there.
 
 The app is a file, `glaukopis-snippets-<version>.apk`, given out beside the
 other packages, and not through Google Play. Open it on the phone, and allow
 the browser or the app of files to install apps where Android asks. A newer
 file is installed the same way, over the older. The app called *Glaukopis*
-that came before it holds Snippets in the old way and no longer
+that came before it collected in an older way and no longer
 synchronizes; once *Glaukopis snippets* has sent what you collect, remove
 the older app.
 
@@ -5454,7 +4907,7 @@ was collected, its words, its pictures small and the names of its other
 files. **Not sent** stands beside what has not yet gone to your computers. The
 line under the buttons says where what you collect goes, or that nothing is
 sent until the phone joins your computers. **Delete** takes a thing off the
-phone after it has asked: one that was sent stays in Snippets on your
+phone after it has asked: one that was sent stays in the Inbox on your
 computers, one that was not never reaches them. **Settings** is at the right
 end of the row at the top.
 
@@ -5470,14 +4923,15 @@ Three buttons collect:
   keyboard stays up while a menu of the row is open. What you
   write is kept as you write it, and is there when you come back to it.
   **Done** sends it; where nothing is written it closes. On a computer it is a
-  text snippet, or, with pictures in it, a stack of its texts and pictures.
+  document of the text, or, with pictures in it, a document with an element
+  for each of its texts and pictures.
 - **Photograph** opens the camera. Each press of the shutter takes a
   photograph, and the count says how many; the last is shown small, and a
   press on it shows it whole, with **Delete**. **Done** or **Back** keeps what
-  was taken: the photographs are one thing collected, which is one image
-  snippet on a computer, or a stack of them.
+  was taken: the photographs are one thing collected, which is one document
+  on a computer, with an element for each where there are several.
 - **Picture or file** opens the phone's picker. What you choose is one thing
-  collected: pictures are image snippets on a computer, and a file that is
+  collected: pictures are a document on a computer, and a file that is
   neither text nor picture goes to Files there.
 
 **Share** in another app, and **Glaukopis snippets** in the menu over words
@@ -5512,7 +4966,7 @@ From then on, what you collect is sent within a moment, and with the app
 closed as soon as the phone has a network: Android sends it. Without the
 network it waits, **Not sent**, and goes when it can. On a computer it arrives
 at the computer's next round. Where two computers are open, one of them takes
-it in, and it is in Snippets on both.
+it in, and it is in the Inbox on both.
 
 **The devices** are listed under **Synchronization**, the phone among them as
 the one you hold, and can be renamed or removed as on a computer. **Stop
@@ -5994,7 +5448,7 @@ what is to be done by its name, and does it.
 | --- | --- |
 | **Ctrl+/** | All the keys, by where they hold; also the keyboard in the row at the top |
 | **Ctrl+K** | What is to be done: anything that has a key, and some that have none, found by its name |
-| **Ctrl+1**, **Ctrl+2**, **Ctrl+3**, **Ctrl+4** | The documents; the references of the library; Snippets; the files of the library |
+| **Ctrl+1**, **Ctrl+2**, **Ctrl+4** | The documents; the references of the library; the files of the library |
 | **Ctrl+,** | Settings, in a window over what is open; closing it leaves you where you were |
 | **Ctrl+D** | Diagram or text |
 | **Alt+Shift+Up** | Up to the element over this one, in the diagram and in the text; from the top of a document, to its row in the list of documents |
@@ -6007,10 +5461,9 @@ what is to be done by its name, and does it.
 | **PageDown**, **PageUp**, **Home**, **End** | In a file: the next page, the one before, the first, the last |
 | **Ctrl+PageDown**, **Ctrl+PageUp** | In the tabs of files: the next tab, the one before |
 | **Ctrl+Shift+B** | In a PDF: mark the place in view |
-| **Ctrl+Shift+J** | In a file: to Snippets, the words selected, or a part of the page that you then mark |
-| **Ctrl+J** | In the diagram, on a surface and in Snippets: join what is chosen |
-| **Alt+Enter** | In the text of a snippet: the paragraph, or the words selected, and all after them a snippet of its own |
-| **Ctrl+G**, **Ctrl+Shift+G** | In Snippets: a stack of what is selected; the stack selected taken apart |
+| **Ctrl+Shift+J** | In a file: to the Inbox, the words selected, or a part of the page that you then mark |
+| **Ctrl+J** | In the diagram: join what is chosen |
+| **Ctrl+G** | On a surface: gather what is chosen under a new element |
 | **Ctrl+Shift+S** | Split view: this element as diagram and text, another element or another document beside it, switch sides, or one at a time |
 | **Ctrl+W** | Close the side you are in; with one side, the document. In the tabs of files, the tab shown, and the side with its last |
 | **Ctrl+Shift+D** | Document properties: the details, the document type, the language and the checklist of what is typeset, from the element in view unless the typesetting starts elsewhere |
@@ -6097,8 +5550,7 @@ about you is sent. On Linux, Glaukopis is updated with the system's
 packages, and does not ask.
 
 A document that a later version of Glaukopis has written in, in a way this
-version does not know, is not opened by this one, and neither is
-Snippets: it says that it was written by a later version, and nothing in it
+version does not know, is not opened by this one: it says that it was written by a later version, and nothing in it
 is changed. Update Glaukopis to open it.
 
 The other way round, documents that an earlier version made are converted

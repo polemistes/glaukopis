@@ -129,7 +129,7 @@ describe('the synchronization in the settings', () => {
     const computer = await setUp();
     expect(computer.about()).toBe(t('sync-about'));
     expect(computer.about()).toBe(
-      'Documents, the library, the snippets and your settings will be synchronized between devices.',
+      'Documents, the library and your settings will be synchronized between devices.',
     );
     done();
     done = () => {};
@@ -209,9 +209,7 @@ describe('the synchronization in the settings', () => {
       const question = await stop();
       expect(question?.title).toBe('Stop synchronizing on this device?');
       expect(question?.message).toBe(t('sync-stop-message-alone-nothing'));
-      expect(question?.message).toContain(
-        'Your documents, your snippets and the files of your library',
-      );
+      expect(question?.message).toContain('Your documents and the files of your library');
       expect(question?.message).toContain('what the server keeps of them is deleted');
     });
 

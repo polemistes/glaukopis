@@ -2,10 +2,7 @@
 # locales/README.md を参照。
 
 core-notebook-reading = スニペットの読み込み
-core-notebook-picture-too-large = スニペットに渡された画像が{ $most } MBを超えています
 # Of a snippet written in a window of its own (record 0109).
-core-notebook-note-empty = 空のスニペットは送られません
-core-notebook-note-too-large = スニペットのテキストが{ $most } MBを超えています
 core-notebook-file-too-large = { $name }が{ $most } MBを超えています
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.
 core-notebook-shared-empty = 何も共有されませんでした

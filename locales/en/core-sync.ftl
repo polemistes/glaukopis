@@ -24,7 +24,7 @@ core-sync-remove-self = This device is taken out by stopping the synchronization
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = “{ $name }” could not be synchronized. { $why }
-core-sync-problem-notebook = The snippets could not be synchronized. { $why }
+core-sync-problem-notebook = What was collected could not be synchronized. { $why }
 core-sync-problem-library = The library could not be synchronized. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = “{ $name }” is larger than the server takes ({ $most } MB at the most), and is not on your other devices.
@@ -33,10 +33,10 @@ core-sync-server-full = { $count ->
     [one] The server is full. One file is not on your other devices.
    *[other] The server is full. { $count } files are not on your other devices.
 }
-# The same of the files that snippets hold, pictures above all, said before the others.
+# The same of the files of what was collected, pictures above all, said before the others.
 core-sync-server-full-notes = { $count ->
-    [one] The server is full. One file of your snippets is not on your other devices.
-   *[other] The server is full. { $count } files of your snippets are not on your other devices.
+    [one] The server is full. One file of what you collected is not on your other devices.
+   *[other] The server is full. { $count } files of what you collected are not on your other devices.
 }
 core-sync-file-not-sent = “{ $name }” could not be sent to the server. { $why }
 core-sync-file-not-fetched = “{ $name }” could not be fetched from the server. { $why }

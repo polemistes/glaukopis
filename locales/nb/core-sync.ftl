@@ -24,7 +24,7 @@ core-sync-remove-self = Denne enheten tas ut ved å stoppe synkroniseringen her.
 ## Det som ikke lot seg synkronisere. Grunnen er en setning for seg.
 
 core-sync-problem-project = «{ $name }» lot seg ikke synkronisere. { $why }
-core-sync-problem-notebook = Snuttene lot seg ikke synkronisere. { $why }
+core-sync-problem-notebook = Det som er samlet, lot seg ikke synkronisere. { $why }
 core-sync-problem-library = Biblioteket lot seg ikke synkronisere. { $why }
 # En fil i biblioteket, med navnet den har der.
 core-sync-file-too-large = «{ $name }» er større enn tjeneren tar imot (høyst { $most } MB), og finnes ikke på de andre enhetene dine.
@@ -35,8 +35,8 @@ core-sync-server-full = { $count ->
 }
 # Det samme om filene som snutter har, framfor alt bilder, sagt før de andre.
 core-sync-server-full-notes = { $count ->
-    [one] Tjeneren er full. Én fil i snuttene dine finnes ikke på de andre enhetene dine.
-   *[other] Tjeneren er full. { $count } filer i snuttene dine finnes ikke på de andre enhetene dine.
+    [one] Tjeneren er full. Én fil av det du har samlet, finnes ikke på de andre enhetene dine.
+   *[other] Tjeneren er full. { $count } filer av det du har samlet, finnes ikke på de andre enhetene dine.
 }
 core-sync-file-not-sent = «{ $name }» kunne ikke sendes til tjeneren. { $why }
 core-sync-file-not-fetched = «{ $name }» kunne ikke hentes fra tjeneren. { $why }

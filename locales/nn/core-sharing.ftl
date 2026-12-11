@@ -57,7 +57,6 @@ core-sharing-bad-document = Tenaren kan ikkje bruke id-en til dokumentet.
 core-sharing-many-documents = Tenaren har så mange dokument for desse einingane som den kan ha.
 core-sharing-not-an-exchange = Tenaren kunne ikkje lese det som vart sendt.
 core-sharing-unreadable-change = Ei endring som vart sendt, kunne ikkje lesast.
-core-sharing-document-too-large = Eit prosjekt, snuttane eller biblioteket ville bli større enn denne tenaren tek vare på.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = Det er ikkje plass til fila: filene som blir synkroniserte, kan til saman vere på høgst { $most } på denne tenaren.
 

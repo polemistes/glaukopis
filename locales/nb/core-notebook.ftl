@@ -2,10 +2,10 @@
 # Se locales/README.md.
 
 core-notebook-reading = kunne ikke lese Snutter
-core-notebook-picture-too-large = et bilde gitt til Snutter er større enn { $most } MB
+core-notebook-picture-too-large = et bilde gitt til Glaukopis er større enn { $most } MB
 # Om en snutt skrevet i et eget vindu (record 0109).
-core-notebook-note-empty = en tom snutt sendes ikke
-core-notebook-note-too-large = teksten i snutten er større enn { $most } MB
+core-notebook-note-empty = en tom tekst sendes ikke
+core-notebook-note-too-large = teksten er større enn { $most } MB
 core-notebook-file-too-large = { $name } er større enn { $most } MB
 # What was handed over by another app on a phone held neither words nor files; said after other words, so it begins with a small letter.
 core-notebook-shared-empty = ingenting ble delt

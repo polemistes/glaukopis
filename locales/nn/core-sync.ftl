@@ -24,7 +24,6 @@ core-sync-remove-self = Denne eininga blir teken ut ved å slutte å synkroniser
 ## What could not be synchronized. The reason is a sentence of its own.
 
 core-sync-problem-project = «{ $name }» kunne ikkje synkroniserast. { $why }
-core-sync-problem-notebook = Snuttane kunne ikkje synkroniserast. { $why }
 core-sync-problem-library = Biblioteket kunne ikkje synkroniserast. { $why }
 # A file of the library, by the name it has there.
 core-sync-file-too-large = «{ $name }» er større enn tenaren tek imot (høgst { $most } MB), og finst ikkje på dei andre einingane dine.
@@ -32,11 +31,6 @@ core-sync-file-too-large = «{ $name }» er større enn tenaren tek imot (høgst
 core-sync-server-full = { $count ->
     [one] Tenaren er full. Éi fil finst ikkje på dei andre einingane dine.
    *[other] Tenaren er full. { $count } filer finst ikkje på dei andre einingane dine.
-}
-# The same of the files that snippets hold, pictures above all, said before the others.
-core-sync-server-full-notes = { $count ->
-    [one] Tenaren er full. Éi fil i snuttane dine finst ikkje på dei andre einingane dine.
-   *[other] Tenaren er full. { $count } filer i snuttane dine finst ikkje på dei andre einingane dine.
 }
 core-sync-file-not-sent = «{ $name }» kunne ikkje sendast til tenaren. { $why }
 core-sync-file-not-fetched = «{ $name }» kunne ikkje hentast frå tenaren. { $why }

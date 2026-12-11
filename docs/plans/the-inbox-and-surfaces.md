@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2026-12-10: read the section of that day in `docs/brief.md` named *a document and nothing on its page, the Inbox, and surfaces*, which holds their words and what was decided from them. This plan is the half of it that is about Snippets and the surface. The other half, `docs/plans/a-document-and-nothing-on-its-page.md`, is built first; this plan says *document* for what the code still calls a project.
 
-**Being built**, on the owner's word of 2026-12-10, after the other half. Built: stage 1 (record 0185); of stage 2 the surfaces kept, exchanged, listed and shown; of stage 4 the Inbox as a folder, a document made of an element, and what arrives through the inbox made documents; of stage 5 the conversion and the form of the home raised. Being built by agents in worktrees of their own: the cards of stage 2, stage 3, the other ways in of stage 4, and Snippets taken out (stage 5). Remaining: stage 6.
+**Built**, on the owner's word of 2026-12-10, all six stages, by 2026-12-11: records 0185 to 0188.
 
 | Stage | What |
 | --- | --- |

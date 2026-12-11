@@ -3,7 +3,6 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = Synkronisering
-sync-about = Projekter, biblioteket, udklippene og dine indstillinger bliver synkroniseret mellem enhederne.
 # Under the heading on a device that takes the snippets only, a phone.
 sync-about-nothing = Det, du samler her, sendes til dine computere.
 
@@ -53,7 +52,6 @@ sync-stop-title = Hold op med at synkronisere på denne enhed?
 sync-stop-message = Det, der er på denne enhed, bliver her, som det er. Det, der skrives på dine andre enheder, kommer ikke længere hertil, og det, der skrives her, går ikke længere til dem.
 sync-stop-message-alone = Det, der er på denne enhed, bliver her, som det er. Det er den eneste enhed, der synkroniseres, så der bliver intet tilbage på serveren.
 # Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-nothing = Det, der er samlet her, bliver her. Det er den eneste enhed, der synkroniseres, så der bliver intet tilbage på serveren. Dine projekter, dine udklip og filerne i dit bibliotek er ikke på denne enhed: det, serveren opbevarer af dem, slettes.
 sync-stop-confirm = Hold op med at synkronisere
 sync-stop-failed = Synkroniseringen kunne ikke stoppes
 

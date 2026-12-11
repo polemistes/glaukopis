@@ -57,7 +57,6 @@ core-sharing-bad-document = L'identificativo del documento non è uno che il ser
 core-sharing-many-documents = Il server tiene per questi dispositivi tanti documenti quanti ne può tenere.
 core-sharing-not-an-exchange = Il server non ha potuto leggere ciò che è stato mandato.
 core-sharing-unreadable-change = Una modifica mandata non si è potuta leggere.
-core-sharing-document-too-large = Un progetto, i ritagli o la biblioteca sarebbero più grandi di quanto questo server tenga.
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = Non c'è spazio per il file: su questo server i file sincronizzati possono pesare insieme al massimo { $most }.
 

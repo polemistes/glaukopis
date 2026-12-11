@@ -3,7 +3,7 @@
 # written in on two devices apart. See locales/README.md.
 
 sync-title = Synchronization
-sync-about = Documents, the library, the snippets and your settings will be synchronized between devices.
+sync-about = Documents, the library and your settings will be synchronized between devices.
 # Under the heading on a device that takes the snippets only, a phone.
 sync-about-nothing = What you collect here is sent to your computers.
 
@@ -53,7 +53,7 @@ sync-stop-title = Stop synchronizing on this device?
 sync-stop-message = What is on this device stays here as it is. What is written on your other devices no longer comes here, and what is written here no longer goes to them.
 sync-stop-message-alone = What is on this device stays here as it is. It is the only device that is synchronized, so nothing is left on the server.
 # Where the device that stops is the last, and takes the snippets only, a phone: what the server keeps of the rest goes too.
-sync-stop-message-alone-nothing = What was collected here stays here. It is the only device that is synchronized, so nothing is left on the server. Your documents, your snippets and the files of your library are not on this device: what the server keeps of them is deleted.
+sync-stop-message-alone-nothing = What was collected here stays here. It is the only device that is synchronized, so nothing is left on the server. Your documents and the files of your library are not on this device: what the server keeps of them is deleted.
 sync-stop-confirm = Stop synchronizing
 sync-stop-failed = The synchronization could not be stopped
 

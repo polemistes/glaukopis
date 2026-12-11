@@ -79,7 +79,7 @@ describe('the guide in chapters', () => {
     const guide = await loadGuide();
     expect(guide.chapters[0].title).toBe('A guide to Glaukopis');
     expect(guide.chapters.length).toBeGreaterThan(30);
-    expect(guide.chapters.map((c) => c.title)).toContain('Snippets');
+    expect(guide.chapters.map((c) => c.title)).toContain('The Inbox');
     expect(new Set(guide.chapters.flatMap((c) => c.parts.map((p) => p.id))).size).toBe(
       guide.chapters.reduce((n, c) => n + c.parts.length, 0),
     );
@@ -129,9 +129,9 @@ describe('finding in the guide', () => {
     expect(text).toContain(line.before.slice(1) + line.hit + line.after.slice(0, -1));
   });
 
-  it('finds the plugin for Firefox under Snippets', () => {
+  it('finds the plugin for Firefox under the Inbox', () => {
     const guide = readGuide(source);
     const found = findInGuide(guide, 'plugin Firefox');
-    expect(found.some((f) => f.chapter.title === 'Snippets')).toBe(true);
+    expect(found.some((f) => f.chapter.title === 'The Inbox')).toBe(true);
   });
 });

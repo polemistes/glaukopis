@@ -56,7 +56,6 @@ core-sharing-bad-document = 文書のIDがサーバーで使えるものでは�
 core-sharing-many-documents = これらのデバイスの文書は、サーバーが保てる数に達しています。
 core-sharing-not-an-exchange = サーバーは送られたものを読み取れませんでした。
 core-sharing-unreadable-change = 送られた変更を読み取れませんでした。
-core-sharing-document-too-large = プロジェクト、スニペット、またはライブラリが、このサーバーの保てる大きさを超えてしまいます。
 # The most is in the server's words: "10 GB".
 core-sharing-home-files-full = ファイルを置く余地がありません。このサーバーでは、同期するファイルは合わせて{ $most }までです。
 
