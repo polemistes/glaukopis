@@ -16,6 +16,8 @@
   import Dialog from '$lib/ui/Dialog.svelte';
   import TextField from '$lib/ui/TextField.svelte';
   import HistoryDialog from './HistoryDialog.svelte';
+  // The hook by which the scripts make many small documents at once: it sets itself.
+  import './many';
   import ProjectFileDialog from './ProjectFileDialog.svelte';
   import ProjectsMapDialog from './ProjectsMapDialog.svelte';
   import TrashDialog from './TrashDialog.svelte';

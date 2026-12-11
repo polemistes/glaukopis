@@ -30,20 +30,19 @@ vi.mock('$lib/state/projects.svelte', () => ({
 
 vi.mock('$lib/state/router.svelte', () => ({ router: { go: () => {} } }));
 
-const { everything, labelWordsOf } = await import('./everything.svelte');
+const { everything, labelWordsOf, runsOf } = await import('./everything.svelte');
 const { projects } = await import('$lib/state/projects.svelte');
 
-/** The workers made, each a reader; the first may be made to die when it is asked to read. */
+/** The workers made, each a reader; any of them may be made to die when it is asked to read one project. */
 const made: FakeWorker<Answerer<Asked>>[] = [];
-let dieOnRead = false;
+let diesReading: string | null = null;
 
 class TestWorker {
   constructor() {
     const answerer = reader();
     const worker: FakeWorker<Answerer<Asked>> = new FakeWorker<Answerer<Asked>>({
       answer(asked) {
-        if (asked.kind === 'read' && dieOnRead) {
-          dieOnRead = false;
+        if (asked.kind === 'read' && asked.id === diesReading) {
           queueMicrotask(() => worker.die('out of memory'));
           return new Promise(() => {});
         }
@@ -69,21 +68,25 @@ describe('the search through everything, with a worker that fails', () => {
   it('names the project it could not read, ends, and reads it again in a worker begun anew', async () => {
     everything.scope = 'all';
     everything.words = 'wrath';
-    dieOnRead = true;
+    diesReading = 'a';
     await everything.search();
-    // Not a spinner for ever: the round ends, with the project named.
+    // Not a spinner for ever: the round ends, with the project named. Both
+    // were asked for together and failed with the worker; read once more,
+    // each by itself, the one fails again and the other is read.
     expect(everything.done).toBe(true);
     expect(everything.reading).toBeNull();
     expect(everything.unread).toEqual(['A']);
     expect(everything.found.map((f) => f.project)).toEqual(['b']);
-    expect(made).toHaveLength(2);
+    expect(made).toHaveLength(3);
     expect(made[0].terminated).toBe(true);
+    expect(made[1].terminated).toBe(true);
 
-    // The next round reads both again, in the new worker, which has read nothing.
+    // The next round reads the one that failed, in the worker that read the other.
+    diesReading = null;
     await everything.search();
     expect(everything.unread).toEqual([]);
     expect(everything.found.map((f) => f.project)).toEqual(['a', 'b']);
-    expect(made).toHaveLength(2);
+    expect(made).toHaveLength(3);
   });
 
   it('forgets the projects that are gone, and the others when only the last is searched', async () => {
@@ -106,6 +109,39 @@ describe('the search through everything, with a worker that fails', () => {
     await everything.search();
     expect(forgotten()).toEqual(['b', 'a']);
     projects.list = list;
+  });
+});
+
+describe('the runs the projects are searched in', () => {
+  const of = (...words: number[]) => words.map((n, i) => ({ id: String(i), words: n }));
+  const ids = (runs: { id: string }[][]) => runs.map((run) => run.map((p) => p.id).join(''));
+
+  it('are many small documents at once, and no more than so many', () => {
+    expect(ids(runsOf(of(10, 20, 30, 40, 50), 2, 1000))).toEqual(['01', '23', '4']);
+    expect(runsOf([], 2, 1000)).toEqual([]);
+  });
+
+  it('are few long ones at a time, each run with one at the least', () => {
+    // Together no more than a hundred words, but a document longer than that by itself.
+    expect(ids(runsOf(of(60, 30, 20, 500, 10, 10), 10, 100))).toEqual(['01', '2', '3', '45']);
+  });
+
+  it('search every project once, in the order they stand', async () => {
+    everything.scope = 'all';
+    everything.words = 'wrath';
+    await everything.search();
+    expect(everything.found.map((f) => [f.project, f.name])).toEqual([
+      ['a', 'A'],
+      ['b', 'B'],
+    ]);
+    expect(everything.done).toBe(true);
+    // A regular expression that is none is said, and nothing is found.
+    everything.options.regex = true;
+    everything.words = '(wr';
+    await everything.search();
+    expect(everything.error).not.toBeNull();
+    expect(everything.found).toEqual([]);
+    everything.options.regex = false;
   });
 });
 

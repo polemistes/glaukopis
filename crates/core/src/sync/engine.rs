@@ -114,7 +114,7 @@ use super::library::{
     Collections, FileFolders, LIBRARY_FORM, OF_COLLECTIONS, OF_RECORDS, OF_REFERENCES, Records, References, STORED,
     Things, forget_agreed, keys_made_here, put_back, take_back,
 };
-use super::mirror::{self, Store};
+use super::mirror::{self, Agreed, Store};
 use super::remote::{self, Answer, Home, Listing, NewCode, Told};
 use super::settings::Settings;
 use super::shelves::{Folder, InterfaceWords, SpellingWords};
@@ -1941,6 +1941,17 @@ impl Sync {
         // What this computer knows to be gone, and what it has seen in its trash.
         let mut known = self.kept.base(shelf.gone)?.unwrap_or_default();
         let mut trashed = self.kept.base(shelf.trash)?.unwrap_or_default();
+        // As they were kept: they are written where the round made them another, not at every round.
+        let (known_kept, trashed_kept) = (known.clone(), trashed.clone());
+        let keep = |known: &BTreeMap<String, String>, trashed: &BTreeMap<String, String>| -> Result<()> {
+            if *known != known_kept {
+                self.kept.keep_base(shelf.gone, known)?;
+            }
+            if *trashed != trashed_kept {
+                self.kept.keep_base(shelf.trash, trashed)?;
+            }
+            Ok(())
+        };
 
         let mut ids: BTreeSet<String> = here.keys().cloned().collect();
         ids.extend(trash.keys().cloned());
@@ -1949,13 +1960,21 @@ impl Sync {
         let of_the_kind = format!("{}/", shelf.kind);
         ids.extend(docs.keys().filter_map(|name| name.strip_prefix(of_the_kind.as_str())).map(str::to_owned));
 
+        // What the home says of each project that comes, or is met for the
+        // first time, is taken as agreed as it comes (`adopt`), and what is
+        // agreed on is written now and then and when the round has gone
+        // through the projects, not once for each of thousands.
+        let mut agreed = Agreed::new(&self.kept);
         for id in ids {
             let project = Project { id: &id, here: here.get(&id), trash: trash.get(&id), gone: gone.get(&id) };
-            let done = self.project(shelf, home, joined, doc, docs, &project, &mut known, &mut trashed);
+            let done = self.project(shelf, home, joined, doc, docs, &project, &mut known, &mut trashed, &mut agreed);
             if let Err(error) = done {
                 if ends_the_round(&error) {
-                    self.kept.keep_base(shelf.gone, &known)?;
-                    self.kept.keep_base(shelf.trash, &trashed)?;
+                    // The round ends for what the server said: what was agreed on until here is kept all the same.
+                    if let Err(error) = agreed.keep() {
+                        tracing::warn!(%error, "what was agreed on of the projects that came could not be kept");
+                    }
+                    keep(&known, &trashed)?;
                     return Err(error);
                 }
                 let name = here.get(&id).cloned().unwrap_or_else(|| id.clone());
@@ -1963,8 +1982,8 @@ impl Sync {
                 problems.push(tr!("core-sync-problem-project", name = name, why = error.to_string()));
             }
         }
-        self.kept.keep_base(shelf.gone, &known)?;
-        self.kept.keep_base(shelf.trash, &trashed)
+        agreed.keep()?;
+        keep(&known, &trashed)
     }
 
     #[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
@@ -1978,6 +1997,7 @@ impl Sync {
         project: &Project,
         known: &mut BTreeMap<String, String>,
         trashed: &mut BTreeMap<String, String>,
+        agreed: &mut Agreed,
     ) -> Result<()> {
         let id = project.id;
         let name = format!("{}/{id}", shelf.kind);
@@ -2001,7 +2021,7 @@ impl Sync {
                 self.note(HOME, doc, shelf.gone, id, None)?;
                 known.remove(id);
             }
-            return self.exchange_project(shelf, home, joined, doc, docs, id);
+            return self.exchange_project(shelf, home, joined, doc, docs, id, agreed);
         }
         if let Some(entry) = project.trash {
             trashed.insert(id.to_owned(), String::new());
@@ -2015,7 +2035,7 @@ impl Sync {
                     known.remove(id);
                     trashed.remove(id);
                     if back.id == id {
-                        return self.exchange_project(shelf, home, joined, doc, docs, id);
+                        return self.exchange_project(shelf, home, joined, doc, docs, id, agreed);
                     }
                 }
                 // Deleted here. One that the home never had is told to no one.
@@ -2042,19 +2062,21 @@ impl Sync {
         if project.gone.is_none() {
             known.remove(id);
             if docs.contains_key(&name) {
-                return self.fetch_project(shelf, home, joined, doc, docs, id);
+                return self.fetch_project(shelf, home, joined, doc, docs, id, agreed);
             }
         }
         Ok(())
     }
 
-    /// What the home says of one project, or of one surface, is taken as agreed: see `mirror::adopt`.
-    fn adopt(&self, shelf: &Shelf, doc: &HomeDoc, id: &str) -> Result<()> {
+    /// What the home says of one project, or of one surface, is taken as
+    /// agreed: see `mirror::adopt`. What is then agreed on is held in
+    /// `agreed`, which the round keeps.
+    fn adopt(&self, shelf: &Shelf, doc: &HomeDoc, id: &str, agreed: &mut Agreed) -> Result<()> {
         let met: BTreeSet<String> = [id.to_owned()].into();
         let names = [id.to_owned()];
         if shelf.kind == SURFACE {
             let shown = SurfacesShown { surfaces: shelf.kept, met: &met };
-            return mirror::adopt(doc, &self.kept, &shown, &names);
+            return mirror::adopt(doc, agreed, &shown, &names);
         }
         let places = Places { projects: &self.projects, met: &met };
         let favourites = Favourites { projects: &self.projects, met: &met };
@@ -2062,12 +2084,13 @@ impl Sync {
         let shared = SharedProjects { projects: &self.projects, met: &met };
         let stores: [&dyn Store; 4] = [&places, &favourites, &facts, &shared];
         for store in stores {
-            mirror::adopt(doc, &self.kept, store, &names)?;
+            mirror::adopt(doc, agreed, store, &names)?;
         }
         Ok(())
     }
 
     /// A project that the home has and this computer does not is made here, whole.
+    #[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
     fn fetch_project(
         &self,
         shelf: &Shelf,
@@ -2076,6 +2099,7 @@ impl Sync {
         doc: &HomeDoc,
         docs: &mut BTreeMap<String, String>,
         id: &str,
+        agreed: &mut Agreed,
     ) -> Result<()> {
         let name = format!("{}/{id}", shelf.kind);
         let answer = home.exchange(shelf.kind, id, None, None, &[], self.knows.texts, true)?;
@@ -2086,14 +2110,31 @@ impl Sync {
         struct Named {
             name: String,
         }
-        let called = doc
-            .get(shelf.names, id)
-            .and_then(|said| serde_json::from_str::<Named>(&said).ok())
+        let said = doc.get(shelf.names, id);
+        let called = said
+            .as_deref()
+            .and_then(|said| serde_json::from_str::<Named>(said).ok())
             .map(|named| named.name)
             .filter(|name| !name.trim().is_empty())
             .or_else(|| whole::name(&answer.news))
             .unwrap_or_else(|| tr!("core-sync-unnamed"));
-        shelf.kept.create_from(id, &called, &answer.news)?;
+        if shelf.kind == PROJECT {
+            // What the home says of a project is written with it, in the one
+            // writing: what the list shows of it, and its folder where that
+            // is here. `adopt` then finds it said already, and writes nothing more.
+            let folder = doc
+                .get("places", id)
+                .filter(|folder| !folder.is_empty())
+                .filter(|folder| self.projects.folders().is_ok_and(|all| all.iter().any(|f| f.id == *folder)));
+            shelf.kept.create_from_with(id, &called, &answer.news, |info| {
+                if let Some(said) = &said {
+                    super::facts::shown_into(info, said);
+                }
+                info.folder = folder;
+            })?;
+        } else {
+            shelf.kept.create_from(id, &called, &answer.news)?;
+        }
         let dir = shelf.kept.dir(id)?;
         let seen = Cursor {
             home: joined.home.clone(),
@@ -2104,9 +2145,10 @@ impl Sync {
         };
         kept::keep_cursor(&dir, &seen, &whole::moment(&answer.news)?)?;
         docs.insert(name, answer.digest);
-        self.adopt(shelf, doc, id)
+        self.adopt(shelf, doc, id, agreed)
     }
 
+    #[allow(clippy::too_many_arguments, reason = "what a round holds, handed on as it is")]
     fn exchange_project(
         &self,
         shelf: &Shelf,
@@ -2115,6 +2157,7 @@ impl Sync {
         doc: &HomeDoc,
         docs: &mut BTreeMap<String, String>,
         id: &str,
+        agreed: &mut Agreed,
     ) -> Result<()> {
         let name = format!("{}/{id}", shelf.kind);
         let dir = shelf.kept.dir(id)?;
@@ -2153,7 +2196,7 @@ impl Sync {
         docs.insert(name, got.answer.digest.clone());
         if first {
             // Met for the first time: what the home says of it stands.
-            self.adopt(shelf, doc, id)?;
+            self.adopt(shelf, doc, id, agreed)?;
         }
         Ok(())
     }

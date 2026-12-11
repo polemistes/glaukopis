@@ -11,7 +11,7 @@ import { WorkerClient } from '$lib/util/worker-client';
 import type { LabelWords } from '$lib/editor/labels';
 import type { ProjectFound, ReadDocument } from './everything';
 import type { SearchOptions } from './matching';
-import { reader, type Asked } from './reader';
+import { reader, type Asked, type Counted } from './reader';
 
 /**
  * How long a question may take: reading a large project with a long log of
@@ -56,6 +56,34 @@ export class Engine {
     labels?: Record<string, LabelWords>,
   ): Promise<ProjectFound | { error: string } | null> {
     return this.#client.ask({ kind: 'search', id, words, options, labels });
+  }
+
+  /**
+   * Which of the projects read hold the words, and how many times; those
+   * read only in part too. Not where what stands outside the texts is searched.
+   */
+  countMany(
+    ids: string[],
+    words: string,
+    options: SearchOptions,
+  ): Promise<Counted[] | { error: string }> {
+    return this.#client.ask({ kind: 'count-many', ids, words, options });
+  }
+
+  /**
+   * Searches many projects that were read, at once: `shown` is the words
+   * documents show, each once, and `labels` which of them each tree of each
+   * project shows. Gives those in which something was found, and those read
+   * only in part, in the order asked.
+   */
+  searchMany(
+    ids: string[],
+    words: string,
+    options: SearchOptions,
+    shown: LabelWords[],
+    labels: Record<string, Record<string, number>>,
+  ): Promise<ProjectFound[] | { error: string }> {
+    return this.#client.ask({ kind: 'search-many', ids, words, options, shown, labels });
   }
 
   /** The references a project that was read cites. */

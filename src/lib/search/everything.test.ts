@@ -189,6 +189,38 @@ describe('the search through everything', () => {
     expect(await engine.search('b', 'wrath', options())).toMatchObject({ count: 3 });
   });
 
+  it('says which of many projects hold the words, and searches many at once as it searches each', async () => {
+    const one = made();
+    const two = project([p(t('No anger here, but wrath.'))]);
+    const three = project([p(t('Nothing of it here.'))]);
+    const engine = new Engine();
+    for (const [id, pr] of [
+      ['a', one.pr],
+      ['b', two.pr],
+      ['c', three.pr],
+    ] as const)
+      await engine.read(id, id, Y.encodeStateAsUpdate(pr.doc), []);
+    // Counted without the words around: those that hold the words, and no other; one not read is passed over.
+    expect(await engine.countMany(['a', 'b', 'c', 'gone'], 'here', options())).toEqual([
+      { id: 'b', count: 1, unapplied: 0 },
+      { id: 'c', count: 1, unapplied: 0 },
+    ]);
+    expect(await engine.countMany(['a'], '(wr', options({ regex: true }))).toHaveProperty('error');
+    // Searched at once, each as it is searched by itself, with the words its documents show.
+    const shown = [PLAIN_WORDS];
+    const many = await engine.searchMany(['a', 'b', 'c'], 'anger', options(), shown, {
+      a: { [PROJECT]: 0 },
+      b: { [PROJECT]: 0 },
+    });
+    expect(many).toEqual([
+      await engine.search('b', 'anger', options(), { [PROJECT]: PLAIN_WORDS }),
+    ]);
+    expect(many).toMatchObject([{ project: 'b', count: 1 }]);
+    expect(
+      await engine.searchMany(['a'], '(wr', options({ regex: true }), shown, {}),
+    ).toHaveProperty('error');
+  });
+
   it('says what a project cites, in its texts and their notes, each once', async () => {
     const one = made();
     const two = project(

@@ -50,6 +50,73 @@ pub trait Store {
     /// taken out. What cannot be written now is left as it is, and is tried
     /// again when they next meet.
     fn write(&self, changes: &BTreeMap<String, Option<String>>) -> Result<()>;
+
+    /// What it holds now of some names alone. A store of many names of
+    /// which each is read by itself, as what is said of each project is,
+    /// reads only those (`adopt`, which is asked for one project at a time
+    /// while thousands come); any other reads all it holds.
+    fn read_of(&self, names: &[String]) -> Result<BTreeMap<String, String>> {
+        let mut all = self.read()?;
+        Ok(names.iter().filter_map(|name| all.remove_entry(name)).collect())
+    }
+}
+
+/// What stores and their maps agreed on (`sync/base/<name>.json`), held in
+/// memory while names are adopted one after another (`adopt`): read once
+/// for each store, and written when it is kept. A computer that fetches its
+/// thousands of projects adopts each as it comes; were what was agreed on
+/// read and written for each, a round would read and write it thousands of
+/// times, each time all of it (record 0186).
+///
+/// What is held and not yet kept is lost where the application is ended
+/// before it is: the names adopted since are then not among what was agreed
+/// on, and when the store and its map next meet they are taken for changed
+/// here, and written into the map as the store has them, which is as the
+/// map had them when they were adopted. It is kept every so many names
+/// (`KEEP_AFTER`), so that this is said of few.
+pub struct Agreed<'a> {
+    kept: &'a Kept,
+    /// By the name of each store asked for.
+    held: BTreeMap<&'static str, Held>,
+    /// How many times something was adopted since what is held was kept.
+    adopted: usize,
+}
+
+/// What one store and its map agreed on, as it is held.
+struct Held {
+    /// Nothing where they have not met.
+    agreed: Option<BTreeMap<String, String>>,
+    /// Whether it was changed since it was read or kept.
+    changed: bool,
+}
+
+/// After how many adoptions what was agreed on is written.
+const KEEP_AFTER: usize = 200;
+
+impl<'a> Agreed<'a> {
+    pub fn new(kept: &'a Kept) -> Self {
+        Agreed { kept, held: BTreeMap::new(), adopted: 0 }
+    }
+
+    /// What a store and its map agreed on, read where it is first asked for.
+    fn of(&mut self, store: &'static str) -> Result<&mut Held> {
+        if !self.held.contains_key(store) {
+            self.held.insert(store, Held { agreed: self.kept.base(store)?, changed: false });
+        }
+        Ok(self.held.get_mut(store).expect("it was put there"))
+    }
+
+    /// Writes what was changed of what is held.
+    pub fn keep(&mut self) -> Result<()> {
+        for (store, held) in &mut self.held {
+            if let (Some(agreed), true) = (held.agreed.as_ref(), held.changed) {
+                self.kept.keep_base(store, agreed)?;
+                held.changed = false;
+            }
+        }
+        self.adopted = 0;
+        Ok(())
+    }
 }
 
 /// What a store held when what changed in it was written into its map.
@@ -114,7 +181,9 @@ pub fn inward(home: &HomeDoc, kept: &Kept, store: &dyn Store, outward: Outward) 
         store.write(&changes)?;
         store.read()?
     };
-    let before = kept.base(store.name())?.unwrap_or_default();
+    let kept_before = kept.base(store.name())?;
+    let none = BTreeMap::new();
+    let before = kept_before.as_ref().unwrap_or(&none);
     let mut agreed = BTreeMap::new();
     for name in after.keys().chain(map.keys()) {
         let (says, said) = (after.get(name), map.get(name));
@@ -134,6 +203,12 @@ pub fn inward(home: &HomeDoc, kept: &Kept, store: &dyn Store, outward: Outward) 
             agreed.insert(name.clone(), value.clone());
         }
     }
+    // Written where it is another than was kept, and the first time they
+    // meet: a round in which nothing changed, which is nearly every round,
+    // writes nothing (record 0186).
+    if kept_before.as_ref() == Some(&agreed) {
+        return Ok(());
+    }
     kept.keep_base(store.name(), &agreed)
 }
 
@@ -142,23 +217,35 @@ pub fn inward(home: &HomeDoc, kept: &Kept, store: &dyn Store, outward: Outward) 
 /// time. What the store happens to say of it is no change made here, and
 /// must not be written over what the home says. Where the store and its map
 /// have never met, nothing is kept as agreed: that is `outward`'s to begin.
-pub fn adopt(home: &HomeDoc, kept: &Kept, store: &dyn Store, names: &[String]) -> Result<()> {
-    let map = home.map(store.name());
+///
+/// What is then agreed on is held in `agreed`, and written when that is
+/// kept (`Agreed::keep`): now and then by itself, and by the one who holds
+/// it when all are adopted. Only what the map says of these names is read
+/// from it, and only what the store says of them from the store, so that
+/// adopting one project takes no longer where there are thousands.
+pub fn adopt(home: &HomeDoc, agreed: &mut Agreed, store: &dyn Store, names: &[String]) -> Result<()> {
     let said: BTreeMap<String, Option<String>> =
-        names.iter().filter_map(|name| Some((name.clone(), Some(map.get(name)?.clone())))).collect();
+        names.iter().filter_map(|name| Some((name.clone(), Some(home.get(store.name(), name)?)))).collect();
     if said.is_empty() {
         return Ok(());
     }
     store.write(&said)?;
-    let Some(mut agreed) = kept.base(store.name())? else { return Ok(()) };
-    let after = store.read()?;
-    for name in said.keys() {
-        match after.get(name) {
-            Some(value) => agreed.insert(name.clone(), value.clone()),
-            None => agreed.remove(name),
+    let held = agreed.of(store.name())?;
+    let Some(base) = held.agreed.as_mut() else { return Ok(()) };
+    let names: Vec<String> = said.into_keys().collect();
+    let mut after = store.read_of(&names)?;
+    for name in names {
+        match after.remove(&name) {
+            Some(value) => base.insert(name, value),
+            None => base.remove(&name),
         };
     }
-    kept.keep_base(store.name(), &agreed)
+    held.changed = true;
+    agreed.adopted += 1;
+    if agreed.adopted >= KEEP_AFTER {
+        agreed.keep()?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -343,11 +430,71 @@ pub(crate) mod tests {
         // It comes, and says of itself what a project just made says.
         b.shelf.silent.borrow_mut().clear();
         b.shelf.put("project", "at the top");
-        adopt(&b.home, &b.kept, &b.shelf, &["project".to_owned()]).unwrap();
+        let mut agreed = Agreed::new(&b.kept);
+        adopt(&b.home, &mut agreed, &b.shelf, &["project".to_owned()]).unwrap();
         assert_eq!(b.shelf.get("project").as_deref(), Some("in a folder"));
+        // What is agreed on is on the disk once it is kept, and not before.
+        assert_eq!(b.kept.base("shelf").unwrap().unwrap().get("project"), None);
+        agreed.keep().unwrap();
+        assert_eq!(b.kept.base("shelf").unwrap().unwrap().get("project").map(String::as_str), Some("in a folder"));
         b.meet(&server);
         a.meet(&server);
         assert_eq!(a.shelf.get("project").as_deref(), Some("in a folder"), "and was not written over");
+    }
+
+    #[test]
+    fn what_is_agreed_on_of_many_adopted_one_after_another_is_kept_now_and_then_and_at_the_end() {
+        let server = HomeDoc::new();
+        let (a, b) = (Computer::new(), Computer::new());
+        let names: Vec<String> = (0..KEEP_AFTER + 5).map(|n| format!("project-{n}")).collect();
+        for name in &names {
+            a.shelf.put(name, "in a folder");
+        }
+        a.meet(&server);
+        // None of them is on the other computer yet.
+        b.shelf.silent.borrow_mut().extend(names.iter().cloned());
+        b.meet(&server);
+        b.shelf.silent.borrow_mut().clear();
+        let mut agreed = Agreed::new(&b.kept);
+        for name in &names {
+            adopt(&b.home, &mut agreed, &b.shelf, std::slice::from_ref(name)).unwrap();
+        }
+        let on_disk = || b.kept.base("shelf").unwrap().unwrap().len();
+        assert_eq!(on_disk(), KEEP_AFTER, "kept once so many were adopted, without being asked");
+        agreed.keep().unwrap();
+        assert_eq!(on_disk(), names.len(), "and all of it when it is kept");
+        // Nothing of it is taken for a change made here when they next meet.
+        let (_, wrote) = outward(&b.home, &b.kept, &b.shelf).unwrap();
+        assert!(!wrote);
+    }
+
+    #[test]
+    fn a_meeting_in_which_nothing_changed_writes_nothing_of_what_was_agreed_on() {
+        let server = HomeDoc::new();
+        let a = Computer::new();
+        let file = a._tmp.path().join("base").join("shelf.json");
+        // The first meeting keeps what was agreed on, also where that is nothing.
+        a.meet(&server);
+        assert_eq!(a.kept.base("shelf").unwrap(), Some(BTreeMap::new()));
+        a.shelf.put("theme", "dark");
+        a.meet(&server);
+        let lay = crate::sync::whole::lying(&file);
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        a.meet(&server);
+        assert_eq!(crate::sync::whole::lying(&file), lay, "not written again");
+        a.shelf.put("theme", "light");
+        a.meet(&server);
+        assert_ne!(crate::sync::whole::lying(&file), lay, "written when it is another");
+        assert_eq!(a.kept.base("shelf").unwrap().unwrap()["theme"], "light");
+    }
+
+    #[test]
+    fn what_a_store_holds_of_some_names_is_what_it_holds_of_them() {
+        let shelf = Shelf::default();
+        shelf.put("a", "1");
+        shelf.put("b", "2");
+        let read = shelf.read_of(&["b".to_owned(), "c".to_owned()]).unwrap();
+        assert_eq!(read, BTreeMap::from([("b".to_owned(), "2".to_owned())]));
     }
 
     #[test]

@@ -733,3 +733,61 @@ async fn the_home_lists_what_the_computers_brought() {
     })
     .await;
 }
+
+/// How quick the rounds are with thousands of small projects in one folder
+/// (record 0186): the first round of the computer that has them, which
+/// sends them all; the first of a computer that has nothing, which fetches
+/// them all; a round in which nothing changed; and one after one project
+/// was written in. It measures what the engine and the server do, without
+/// a window; where the folder of the test lies in memory, as `/tmp` often
+/// does, also without the disk, which a round waits for at every writing.
+/// A measure, run by hand, `GLAUKOPIS_MANY` saying how many (5000 where
+/// nothing is said): cargo test -p glaukopis-server --test synchronization
+/// -- --ignored --nocapture many_small_projects
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "a measure, run by hand"]
+async fn many_small_projects_are_quick_when_nothing_changed() {
+    with_server(|address, _| {
+        let count: usize = std::env::var("GLAUKOPIS_MANY").ok().and_then(|n| n.parse().ok()).unwrap_or(5000);
+        let a = Computer::new();
+        a.sync.start(&address, "The desk", None).unwrap();
+        let collected = a.projects.folder_create("Collected", None).unwrap();
+        let began = std::time::Instant::now();
+        let ids: Vec<String> = (0..count)
+            .map(|i| {
+                let id = a.project(&format!("Collected {i}"), "A paragraph or two, as a thing collected has. ");
+                a.projects
+                    .update_info(&id, |info| {
+                        info.folder = Some(collected.id.clone());
+                        info.words = 9;
+                        info.description = "A paragraph or two, as a thing collected has.".into();
+                    })
+                    .unwrap();
+                id
+            })
+            .collect();
+        eprintln!("{count} projects made: {:?}", began.elapsed());
+        let timed = |what: &str, computer: &Computer| {
+            let began = std::time::Instant::now();
+            computer.round();
+            eprintln!("{what}: {:?}", began.elapsed());
+        };
+        timed("the first round of the computer that has them, which sends them all", &a);
+        let b = Computer::new();
+        b.sync.join(&address, &a.sync.code().unwrap().code, "The laptop").unwrap();
+        timed("the first round of a computer that has nothing, which fetches them all", &b);
+        assert_eq!(b.projects.list().unwrap().len(), count);
+        let there = b.projects.info(&ids[count / 2]).unwrap();
+        assert_eq!((there.folder.as_deref(), there.words), (Some(collected.id.as_str()), 9), "each in its folder");
+        for _ in 0..3 {
+            timed("a round of the first in which nothing changed", &a);
+            timed("a round of the other in which nothing changed", &b);
+        }
+        a.write(&ids[count / 3], 0, "Written on the desk. ");
+        timed("a round of the first after one project was written in", &a);
+        timed("a round of the other, which takes what was written", &b);
+        assert!(b.text(&ids[count / 3]).starts_with("Written on the desk. "));
+        timed("a round of the first in which nothing changed, again", &a);
+    })
+    .await;
+}

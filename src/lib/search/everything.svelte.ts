@@ -71,6 +71,39 @@ export function jumpFor(project: string): Jump | null {
 
 const WAIT = 260;
 
+/** How many projects are searched at once at the most, and how many words they hold together. */
+const AT_ONCE = 200;
+const WORDS_AT_ONCE = 150_000;
+
+/**
+ * The projects in the runs they are searched in, in their order: a writer's
+ * thousands of small documents many at once, so that the worker is asked a
+ * few times and not once for each (record 0186), and a few long ones at a
+ * time, so that what is found in the first is shown before the last is
+ * searched. Each run has one project at the least.
+ */
+export function runsOf<T extends { words?: number }>(
+  list: readonly T[],
+  most = AT_ONCE,
+  words = WORDS_AT_ONCE,
+): T[][] {
+  const runs: T[][] = [];
+  let run: T[] = [];
+  let held = 0;
+  for (const project of list) {
+    const own = project.words ?? 0;
+    if (run.length && (run.length >= most || held + own > words)) {
+      runs.push(run);
+      run = [];
+      held = 0;
+    }
+    run.push(project);
+    held += own;
+  }
+  if (run.length) runs.push(run);
+  return runs;
+}
+
 /**
  * The words a document shows for what stands outside its text, as the text
  * in view shows them: those of what its type comes to and its language,
@@ -180,47 +213,111 @@ class Everything {
     const targets = this.targets();
     this.none = !targets.length;
     this.#forget(engine, targets);
-    for (const target of targets) {
+    search: for (const run of runsOf(targets)) {
       if (round !== this.#round) return;
       // A project that is being closed is read when what was written in it is on disk.
-      await projects.closed(target.id);
-      const info = projects.list.find((p) => p.id === target.id) ?? target;
-      let result: ProjectFound | { error: string } | null;
-      // A project that could not be read or searched is named as such, not
-      // taken for one where nothing was found; the next is searched still.
-      try {
-        if (!this.#holds(engine, info)) {
+      for (const target of run) await projects.closed(target.id);
+      const now = new Map(projects.list.map((p) => [p.id, p]));
+      // Read first, where the engine does not hold a project as it is: those
+      // of a run are asked for together, since the disk and the worker are
+      // waited for and not the window, and a writer's thousands of small
+      // documents are read in half the time. Where any of them fails, as
+      // all that wait do when the worker fails, those are read once more
+      // each by itself: one that cannot be read is then named as such, not
+      // taken for one where nothing was found, and the others are read still.
+      const infos = run.map((target) => now.get(target.id) ?? target);
+      const again: ProjectInfo[] = [];
+      const unheld = infos.filter((info) => !this.#holds(engine, info));
+      if (unheld.length) {
+        this.reading = unheld[0].name;
+        await Promise.all(
+          unheld.map((info) => this.#readInto(engine, info).catch(() => void again.push(info))),
+        );
+      }
+      const unread = new Set<string>();
+      for (const info of again) {
+        if (round !== this.#round) return;
+        try {
           this.reading = info.name;
           await this.#readInto(engine, info);
+        } catch (error) {
+          console.error(`${info.name} could not be read`, error);
+          unread.add(info.id);
+          if (round === this.#round) this.unread = [...this.unread, info.name];
         }
+      }
+      // A worker begun anew while those were read has read nothing: what
+      // the one before it had read of this run is read again.
+      for (const info of infos) {
         if (round !== this.#round) return;
-        const labels = await this.#labelsOf(info.id);
-        if (round !== this.#round) return;
-        result = await engine.search(info.id, words, options, labels);
+        if (unread.has(info.id) || this.#holds(engine, info)) continue;
+        try {
+          this.reading = info.name;
+          await this.#readInto(engine, info);
+        } catch (error) {
+          console.error(`${info.name} could not be read`, error);
+          unread.add(info.id);
+          if (round === this.#round) this.unread = [...this.unread, info.name];
+        }
+      }
+      const read = infos.filter((info) => !unread.has(info.id));
+      if (round !== this.#round) return;
+      // Then searched, all of the run at once; where that fails, as when the
+      // worker does, each by itself, so that the one that cannot be searched is named.
+      let results: Map<string, ProjectFound> | { error: string };
+      try {
+        results = await this.#searchMany(engine, read, words, options);
       } catch (error) {
-        console.error(`${info.name} could not be read`, error);
-        if (round === this.#round) this.unread = [...this.unread, info.name];
-        continue;
+        console.warn(
+          'many documents could not be searched at once, and are searched one by one',
+          error,
+        );
+        const each = new Map<string, ProjectFound>();
+        results = each;
+        for (const info of read) {
+          if (round !== this.#round) return;
+          try {
+            if (!this.#holds(engine, info)) {
+              this.reading = info.name;
+              await this.#readInto(engine, info);
+            }
+            const labels = await this.#labelsOf(info.id);
+            const found = await engine.search(info.id, words, options, labels);
+            if (found && 'error' in found) {
+              results = found;
+              break;
+            }
+            if (found) each.set(info.id, found);
+          } catch (failed) {
+            console.error(`${info.name} could not be read`, failed);
+            if (round === this.#round) this.unread = [...this.unread, info.name];
+          }
+        }
       }
       if (round !== this.#round) return;
-      if (result && 'error' in result) {
-        this.error = result.error;
-        break;
+      if (!(results instanceof Map)) {
+        this.error = results.error;
+        break search;
       }
-      if (result?.unapplied) {
-        this.partly = [
-          ...this.partly,
-          { project: info.id, name: info.name, count: result.unapplied },
-        ];
-        const told = `${info.id} ${info.modified}`;
-        if (!this.#told.has(told)) {
-          this.#told.add(told);
-          console.warn(
-            `${info.name} was searched in part: ${result.unapplied} of its changes could not be applied`,
-          );
+      const found: ProjectFound[] = [];
+      const partly: { project: string; name: string; count: number }[] = [];
+      for (const info of read) {
+        const result = results.get(info.id);
+        if (!result) continue;
+        if (result.unapplied) {
+          partly.push({ project: info.id, name: info.name, count: result.unapplied });
+          const told = `${info.id} ${info.modified}`;
+          if (!this.#told.has(told)) {
+            this.#told.add(told);
+            console.warn(
+              `${info.name} was searched in part: ${result.unapplied} of its changes could not be applied`,
+            );
+          }
         }
+        if (result.count) found.push({ ...result, name: info.name });
       }
-      if (result?.count) this.found = [...this.found, { ...result, name: info.name }];
+      if (partly.length) this.partly = [...this.partly, ...partly];
+      if (found.length) this.found = [...this.found, ...found];
     }
     if (round !== this.#round) return;
     this.reading = null;
@@ -257,6 +354,55 @@ class Everything {
     const read = await engine.read(info.id, info.name, loaded.state, loaded.updates);
     this.#documents.set(info.id, read);
     if (engine.generation === generation) this.#read.set(info.id, info.modified);
+  }
+
+  /**
+   * Searches projects that were read, at once: first which of them hold the
+   * words at all, which needs no document's words, and then those, with
+   * the words each of their documents shows, each such said once. Where
+   * what stands outside the texts is searched, all are searched with those
+   * words from the first. Gives what was found, and what was read only in
+   * part, by project.
+   */
+  async #searchMany(
+    engine: Engine,
+    infos: ProjectInfo[],
+    words: string,
+    options: SearchOptions,
+  ): Promise<Map<string, ProjectFound> | { error: string }> {
+    const out = new Map<string, ProjectFound>();
+    let ids = infos.map((p) => p.id);
+    if (!ids.length) return out;
+    if (!options.labels) {
+      const counted = await engine.countMany(ids, words, options);
+      if (!Array.isArray(counted)) return counted;
+      for (const c of counted)
+        if (!c.count)
+          out.set(c.id, { project: c.id, name: '', count: 0, found: [], unapplied: c.unapplied });
+      const holding = new Set(counted.filter((c) => c.count).map((c) => c.id));
+      ids = ids.filter((id) => holding.has(id));
+      if (!ids.length) return out;
+    }
+    const shown: LabelWords[] = [];
+    const places = new Map<string, number>();
+    const labels: Record<string, Record<string, number>> = {};
+    for (const id of ids) {
+      const of: Record<string, number> = {};
+      for (const [tree, said] of Object.entries(await this.#labelsOf(id))) {
+        const key = JSON.stringify(said);
+        let place = places.get(key);
+        if (place === undefined) {
+          place = shown.push(said) - 1;
+          places.set(key, place);
+        }
+        of[tree] = place;
+      }
+      labels[id] = of;
+    }
+    const found = await engine.searchMany(ids, words, options, shown, labels);
+    if (!Array.isArray(found)) return found;
+    for (const f of found) out.set(f.project, f);
+    return out;
   }
 
   /** The words each document of a project that was read shows, by its tree. */

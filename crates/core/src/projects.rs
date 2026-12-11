@@ -60,6 +60,32 @@ static FOLDERS_LOCK: Mutex<()> = Mutex::new(());
 /// Taken after `FOLDERS_LOCK` where both are, never before it.
 static INFO_LOCK: Mutex<()> = Mutex::new(());
 
+/// What `list` read of each project when it last went through a folder of
+/// projects, by the folder (`projects/` of a data folder) and the name of
+/// each project's folder in it: how its `project.json` lay then (how much it
+/// held and when it was written, as `sync::whole::lying` has it), and what
+/// it said. A project whose file lies as it did is not read and understood
+/// again: the list of a writer's thousands of documents is asked for by
+/// every window whenever any of them is saved, and several times by each
+/// round of the synchronization (record 0186).
+///
+/// What this process writes itself is forgotten as it is written
+/// (`write_info`), so that a file written twice within what the disk tells
+/// times apart by, and as long as it was, is never taken for what it was.
+static LISTED: Mutex<BTreeMap<PathBuf, Listed>> = Mutex::new(BTreeMap::new());
+
+/// How many times this process has written what is kept about a project:
+/// a listing during which it did keeps nothing of what it read, since what
+/// it read of the project written may be what was there before.
+static INFOS_WRITTEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// The projects of one folder as they were last listed.
+type Listed = BTreeMap<std::ffi::OsString, ((u64, i64), ProjectInfo)>;
+
+/// Of how many folders of projects what was listed is held: the
+/// application has one, and the tests have many, one after another.
+const LISTED_FOLDERS: usize = 4;
+
 /// The most history kept for one project.
 const HISTORY_LIMIT: usize = 40;
 /// The least time between two states kept in the history, in seconds.
@@ -292,12 +318,22 @@ impl Projects {
     }
 
     fn write_info(&self, dir: &Path, info: &ProjectInfo) -> Result<()> {
-        write_atomic(&dir.join(INFO), serde_json::to_string_pretty(info)?.as_bytes())?;
+        let written = write_atomic(&dir.join(INFO), serde_json::to_string_pretty(info)?.as_bytes());
+        // What was listed of it is forgotten, also where the writing failed halfway: see `LISTED`.
+        INFOS_WRITTEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if let (Some(root), Some(name)) = (dir.parent(), dir.file_name())
+            && let Some(listed) = LISTED.lock().unwrap_or_else(|e| e.into_inner()).get_mut(root)
+        {
+            listed.remove(name);
+        }
+        written?;
         changes::changed(self.area);
         Ok(())
     }
 
-    /// All projects, the most recently changed first.
+    /// All projects, the most recently changed first. What is kept about a
+    /// project is read from its file where the file does not lie as it did
+    /// when the projects were last listed (`LISTED`).
     pub fn list(&self) -> Result<Vec<ProjectInfo>> {
         let mut out = Vec::new();
         let entries = match fs::read_dir(&self.root) {
@@ -305,14 +341,46 @@ impl Projects {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(out),
             Err(e) => return Err(e).context(|| tr!("io-reading", path = &self.root)),
         };
+        // Taken out while the folder is gone through, so that nothing waits
+        // for a listing: another that lists meanwhile reads every file.
+        let written_before = INFOS_WRITTEN.load(std::sync::atomic::Ordering::SeqCst);
+        let mut before = LISTED.lock().unwrap_or_else(|e| e.into_inner()).remove(&self.root).unwrap_or_default();
+        let mut now = Listed::new();
         for entry in entries.flatten() {
             let dir = entry.path();
-            if !dir.join(INFO).is_file() {
+            let Ok(meta) = fs::metadata(dir.join(INFO)) else { continue };
+            if !meta.is_file() {
                 continue;
             }
-            match Self::read_info(&dir) {
-                Ok(info) => out.push(info),
-                Err(e) => tracing::warn!(%e, "a project could not be read"),
+            let written = meta
+                .modified()
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map_or(0, |d| d.as_nanos() as i64);
+            let lies = (meta.len(), written);
+            let name = entry.file_name();
+            let info = match before.remove(&name) {
+                Some((lay, info)) if lay == lies => info,
+                _ => match Self::read_info(&dir) {
+                    Ok(info) => info,
+                    Err(e) => {
+                        tracing::warn!(%e, "a project could not be read");
+                        continue;
+                    }
+                },
+            };
+            out.push(info.clone());
+            now.insert(name, (lies, info));
+        }
+        {
+            let mut listed = LISTED.lock().unwrap_or_else(|e| e.into_inner());
+            if listed.len() >= LISTED_FOLDERS {
+                listed.clear();
+            }
+            // Under the lock `write_info` forgets under: a project written
+            // while the folder was gone through is not kept as it was read.
+            if INFOS_WRITTEN.load(std::sync::atomic::Ordering::SeqCst) == written_before {
+                listed.insert(self.root.clone(), now);
             }
         }
         out.sort_by(|a, b| b.modified.cmp(&a.modified).then(a.name.cmp(&b.name)));
@@ -390,6 +458,22 @@ impl Projects {
     /// where opening it would begin it anew. A folder left by a making that
     /// was cut short, with a state and nothing known of it, is made again.
     pub fn create_from(&self, id: &str, name: &str, state: &[u8]) -> Result<ProjectInfo> {
+        self.create_from_with(id, name, state, |_| {})
+    }
+
+    /// As `create_from`, with what else is known of the project said before
+    /// anything about it is written (`known`): what the writer's home says
+    /// of a project that is fetched, its folder and what the list shows of
+    /// it, is then written with it, once, and not in a writing of its own
+    /// for each (record 0186: a computer that fetches thousands waits for
+    /// the disk at every writing). The id and the dates are not `known`'s to say.
+    pub fn create_from_with(
+        &self,
+        id: &str,
+        name: &str,
+        state: &[u8],
+        known: impl FnOnce(&mut ProjectInfo),
+    ) -> Result<ProjectInfo> {
         let dir = self.dir(id)?;
         if dir.join(INFO).is_file() {
             return Err(Error::invalid(tr!("core-projects-id-taken")));
@@ -397,13 +481,12 @@ impl Projects {
         fs::create_dir_all(&dir).context(|| tr!("io-creating", path = &dir))?;
         write_atomic(&dir.join(STATE), state)?;
         let stamp = now();
-        let info = ProjectInfo {
-            id: id.to_owned(),
-            name: Self::check_name(&Self::fit_name(name))?,
-            created: stamp.clone(),
-            modified: stamp,
-            ..Default::default()
-        };
+        let mut info = ProjectInfo { name: name.to_owned(), ..Default::default() };
+        known(&mut info);
+        info.id = id.to_owned();
+        info.name = Self::check_name(&Self::fit_name(&info.name))?;
+        info.created = stamp.clone();
+        info.modified = stamp;
         self.write_info(&dir, &info)?;
         Ok(info)
     }
@@ -428,12 +511,15 @@ impl Projects {
         let dir = self.existing_dir(id)?;
         let _held = INFO_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut info = Self::read_info(&dir)?;
-        let (keep_id, keep_created) = (info.id.clone(), info.created.clone());
+        let before = info.clone();
         change(&mut info);
-        info.id = keep_id;
-        info.created = keep_created;
+        info.id = before.id.clone();
+        info.created = before.created.clone();
         info.name = Self::check_name(&info.name)?;
-        self.write_info(&dir, &info)?;
+        // What changes nothing is not written, and no window is told that the projects changed.
+        if info != before {
+            self.write_info(&dir, &info)?;
+        }
         Ok(info)
     }
 
@@ -1172,6 +1258,74 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let p = Projects::at(tmp.path().join("projects"));
         (tmp, p)
+    }
+
+    #[test]
+    fn the_projects_are_listed_as_they_are_now_whatever_was_listed_before() {
+        let (_tmp, p) = projects();
+        let a = p.create("Alpha").unwrap().id;
+        let b = p.create("Beta").unwrap().id;
+        let names = |p: &Projects| {
+            let mut names: Vec<String> = p.list().unwrap().into_iter().map(|i| i.name).collect();
+            names.sort();
+            names
+        };
+        assert_eq!(names(&p), ["Alpha", "Beta"]);
+        // Listed again with nothing written: the same, from what was read.
+        assert_eq!(names(&p), ["Alpha", "Beta"]);
+        // Written by this process: a name of the same length, within what the disk tells times apart by.
+        p.rename(&a, "Aleph").unwrap();
+        assert_eq!(names(&p), ["Aleph", "Beta"]);
+        // Written from outside, as another program would: longer, so that it lies otherwise.
+        let file = p.dir(&b).unwrap().join(INFO);
+        let written = fs::read_to_string(&file).unwrap().replace("Beta", "Beta, written elsewhere");
+        fs::write(&file, written).unwrap();
+        assert_eq!(names(&p), ["Aleph", "Beta, written elsewhere"]);
+        // Deleted, made, and one whose file cannot be read: listed as they are.
+        p.delete(&a).unwrap();
+        p.create("Gamma").unwrap();
+        assert_eq!(names(&p), ["Beta, written elsewhere", "Gamma"]);
+        fs::write(&file, "{ damaged").unwrap();
+        assert_eq!(names(&p), ["Gamma"]);
+        // Another folder of projects has its own.
+        let (_other_tmp, other) = projects();
+        other.create("Elsewhere").unwrap();
+        assert_eq!(names(&other), ["Elsewhere"]);
+        assert_eq!(names(&p), ["Gamma"]);
+    }
+
+    #[test]
+    fn a_project_made_from_a_state_is_written_with_what_else_is_known_of_it() {
+        let (_tmp, p) = projects();
+        fs::create_dir_all(&p.root).unwrap();
+        let made = p
+            .create_from_with("fetched", "As the document calls itself", b"state", |info| {
+                info.name = "As the home calls it".into();
+                info.words = 31;
+                info.folder = Some("a-folder".into());
+                info.id = "another".into();
+            })
+            .unwrap();
+        assert_eq!((made.id.as_str(), made.name.as_str(), made.words), ("fetched", "As the home calls it", 31));
+        assert_eq!(p.info("fetched").unwrap(), made);
+        assert!(!made.created.is_empty() && made.created == made.modified);
+        // With nothing else known, as `create_from` makes it.
+        assert_eq!(p.create_from("plain", "Plain", b"state").unwrap().name, "Plain");
+    }
+
+    #[test]
+    fn what_changes_nothing_of_a_project_is_not_written() {
+        let (_tmp, p) = projects();
+        let id = p.create("Still").unwrap().id;
+        let file = p.dir(&id).unwrap().join(INFO);
+        let lay = || crate::sync::whole::lying(&file);
+        let before = lay();
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        p.update_info(&id, |info| info.words = 0).unwrap();
+        assert_eq!(lay(), before, "not written again");
+        p.update_info(&id, |info| info.words = 7).unwrap();
+        assert_ne!(lay(), before);
+        assert_eq!(p.info(&id).unwrap().words, 7);
     }
 
     /// Two writers of project.json at once, as the page has them when the

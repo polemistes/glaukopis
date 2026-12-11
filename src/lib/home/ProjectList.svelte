@@ -51,6 +51,8 @@
   import { listUi } from './list.svelte';
   import ListField from './ListField.svelte';
   import { pressed, type ListRow, type ListSurface } from './list-keys';
+  import { projectOfElement, ROW, standing, type TreeUnder } from './list-rows';
+  import { RowsInView } from './rows-in-view.svelte';
   import { indent, outdent, sendElements, shift as shiftElement } from '$lib/project/elements';
   import type { ElementsPayload } from '$lib/project/elements';
   import { ELEMENTS_OF, elementsOf } from './elements-of';
@@ -216,7 +218,7 @@
       }
       void tick().then(() => {
         if (focusField) listEl?.querySelector<HTMLInputElement>('.tools input')?.focus();
-        if (key) rowEl(key)?.scrollIntoView({ block: 'center' });
+        if (key) bringRow(key, true);
       });
     });
   });
@@ -235,12 +237,7 @@
         const p = projects.list.find((x) => x.id === shown);
         if (p) reveal(folderOf(projects.folders, p));
       }
-      if (id)
-        void tick().then(() =>
-          listEl
-            ?.querySelector(`[data-project="${CSS.escape(id)}"]`)
-            ?.scrollIntoView({ block: 'nearest' }),
-        );
+      if (id) void tick().then(() => bringRow(`p:${id}`));
     });
   });
 
@@ -524,27 +521,90 @@
   const tabOf = (key: string) =>
     selected === key || (!selected && rows[0] && key === rowKey(rows[0])) ? 0 : -1;
 
-  /** The rows as they stand, top to bottom, read from the page. */
+  // ---- only the rows in view are drawn (record 0186): see `list-rows` and `rows-in-view` ----
+
+  /** The tree that stands under a project's row: live, or as it was read from disk; none while it is read. */
+  function treeUnder(id: string): TreeUnder | null {
+    const live = liveShown.get(id);
+    if (live) return { tree: live.tree, live: true, unfolded: (el) => isUnfolded(live, el) };
+    const p = projects.list.find((x) => x.id === id);
+    const reading = closedTrees.get(id);
+    if (!p || reading?.state !== 'read') return null;
+    const src = closedShown(p, reading.tree.tree, reading.tree.names);
+    return { tree: src.tree, live: false, unfolded: (el) => isUnfolded(src, el) };
+  }
+
+  /** The rows as they stand, those not drawn too, and where each begins. */
+  const stand = $derived(
+    standing(rows, {
+      folderOver: (id) => {
+        const parent = projects.folder(id)?.parent;
+        return parent && projects.folder(parent) ? parent : null;
+      },
+      folderOf: (p) => folderOf(projects.folders, p),
+      // The Inbox is always there: not renamed, moved or deleted.
+      folderChangeable: (id) => id !== INBOX,
+      unfolded: projectUnfolded,
+      treeOf: treeUnder,
+      choosing: !!choose,
+    }),
+  );
+  /** The room kept above the rows drawn: where the rows begin. */
+  let head = $state<HTMLDivElement>();
+  const inView = new RowsInView(
+    () => head,
+    () => stand.tops,
+  );
+  $effect(() => {
+    if (head) return untrack(() => inView.follow());
+  });
+  $effect(() => {
+    void stand.tops;
+    untrack(() => inView.read());
+  });
+  const drawn = $derived(rows.slice(inView.first, inView.end));
+
+  // A row that has the focus and is drawn no more, as when the list is
+  // scrolled away from it, leaves the focus with the list, so that the keys
+  // still go on from the row selected.
+  $effect.pre(() => {
+    const [first, end] = [inView.first, inView.end];
+    untrack(() => {
+      const key = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-row]')
+        ?.dataset.row;
+      const at = key && listEl?.contains(document.activeElement) ? stand.at.get(key) : undefined;
+      if (at !== undefined && (at < first || at >= end)) listEl?.focus({ preventScroll: true });
+    });
+  });
+
+  /**
+   * The rows as they stand, top to bottom, those not drawn too: the
+   * surfaces first, as their rows know them, and the rest as they are
+   * worked out from the folders, the projects and the trees unfolded under
+   * them.
+   */
   function rowsNow(): ListRow[] {
-    const drawn = Array.from(listEl?.querySelectorAll<HTMLElement>('[data-row]') ?? []).filter(
-      (el) => !surfacesOf(el.dataset.row!),
-    );
-    return [
-      // The surfaces stand first, as their rows know them.
-      ...(surfacesRows?.keyRows() ?? []),
-      ...drawn.map((el) => ({
-        key: el.dataset.row!,
-        kind: el.dataset.rowKind as ListRow['kind'],
-        parent: el.dataset.rowParent ?? null,
-        holds: el.dataset.rowHolds !== undefined,
-        unfolded: el.dataset.rowOpen !== undefined,
-        changeable: el.dataset.rowChangeable !== undefined,
-        own: el.dataset.rowOwn !== undefined,
-      })),
-    ];
+    const first = surfacesRows?.keyRows() ?? [];
+    return finding ? first : [...first, ...stand.rows];
   }
   const rowEl = (key: string) =>
     listEl?.querySelector<HTMLElement>(`[data-row="${CSS.escape(key)}"]`) ?? null;
+  /** The place of a row among those of the list; of an element's row, its project's. */
+  const placeOf = (key: string) =>
+    stand.at.get(key) ?? stand.at.get(`p:${projectOfElement(key) ?? ''}`);
+  /** Draws a row where it is not drawn. */
+  function drawRow(key: string) {
+    const at = placeOf(key);
+    if (at !== undefined && (at < inView.first || at >= inView.end)) inView.bring(at, ROW);
+  }
+  /** Scrolls the list to a row, which is drawn where it was not: the least that shows it, or to the middle of the view. */
+  function bringRow(key: string, centre = false) {
+    const at = placeOf(key);
+    if (at !== undefined) inView.bring(at, ROW, centre);
+    // The row of an element stands under its project's, which is drawn now.
+    if (key.startsWith('e:'))
+      void tick().then(() => rowEl(key)?.scrollIntoView({ block: centre ? 'center' : 'nearest' }));
+  }
   const projectOf = (key: string) =>
     key.startsWith('p:') ? projects.list.find((p) => p.id === key.slice(2)) : undefined;
   /** A favourite's row, under the heading of the favourites: the project it opens. */
@@ -593,6 +653,7 @@
   /** A row is the one selected, and takes the focus once it is drawn. */
   function selectRow(key: string) {
     selected = key;
+    drawRow(key);
     void tick().then(() => rowEl(key)?.focus());
   }
 
@@ -725,7 +786,9 @@
       if (el && items) openMenu(el, items, { align: 'start' });
     },
     bringIntoView(key) {
-      rowEl(key)?.scrollIntoView({ block: 'nearest' });
+      // The rows of the surfaces are always drawn; any other that is not is drawn first.
+      if (surfacesOf(key)) rowEl(key)?.scrollIntoView({ block: 'nearest' });
+      else bringRow(key);
     },
   };
 
@@ -816,7 +879,9 @@
   {#if finding}
     <FoundList onup={() => listEl?.querySelector<HTMLInputElement>('.tools input')?.focus()} />
   {:else}
-    {#each rows as row (rowKey(row))}
+    <!-- Only the rows in view are drawn (record 0186): the rest is room kept above and below them. -->
+    <div class="room" bind:this={head} style:height="{inView.above}px"></div>
+    {#each drawn as row (rowKey(row))}
       {#if row.kind === 'favourites'}
         <!-- The heading of the favourites: folds as a folder does, and nothing is dropped on it or dragged from it. -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -1072,6 +1137,7 @@
         {/if}
       {/if}
     {/each}
+    <div class="room" style:height="{inView.below}px"></div>
 
     {#if !rows.length}
       <p class="none">{named.trim() ? t('home-search-none') : t('home-list-none')}</p>
@@ -1169,6 +1235,13 @@
   }
   .list:global([data-drop-over]) {
     box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  /* The list has the focus only while the row that had it is not drawn. */
+  .list:focus {
+    outline: none;
+  }
+  .room {
+    flex: none;
   }
   .tools {
     display: flex;

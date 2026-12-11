@@ -30,6 +30,43 @@
 
   let { onup }: Props = $props();
 
+  /**
+   * How many of the projects something was found in are drawn at first, and
+   * how many more each time the foot of what is drawn comes near the view:
+   * a word that thousands of small documents hold is found in thousands of
+   * projects, and drawing them all at once holds the window still (record
+   * 0186). All are counted in what is said over them.
+   */
+  const AT_FIRST = 60;
+  let drawn = $state(AT_FIRST);
+  // A search begun anew begins with the first of what it finds.
+  $effect(() => {
+    if (!everything.found.length) drawn = AT_FIRST;
+  });
+  const shown = $derived(
+    everything.found.length > drawn ? everything.found.slice(0, drawn) : everything.found,
+  );
+
+  /** Draws more when the foot of what is drawn comes near the view. */
+  function foot(node: HTMLElement) {
+    if (typeof IntersectionObserver === 'undefined') {
+      drawn = Infinity;
+      return {};
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        drawn += AT_FIRST;
+        // Looked at anew once more is drawn: it may be near the view still.
+        observer.unobserve(node);
+        requestAnimationFrame(() => observer.observe(node));
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  }
+
   type Option = 'caseSensitive' | 'wholeWords' | 'accentsAlike' | 'regex' | 'labels';
   function toggle(option: Option) {
     everything.options[option] = !everything.options[option];
@@ -97,7 +134,12 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="found-list" data-found-list {onkeydown}>
+<div
+  class="found-list"
+  data-found-list
+  data-found-done={everything.done ? '' : undefined}
+  {onkeydown}
+>
   <div class="options" role="group">
     <IconButton
       label={t('search-case')}
@@ -157,7 +199,7 @@
     {/each}
   </div>
 
-  {#each everything.found as project (project.project)}
+  {#each shown as project (project.project)}
     <section class="project">
       <h3>
         <span class="name serif truncate">{project.name}</span>
@@ -194,6 +236,10 @@
       {/if}
     </section>
   {/each}
+
+  {#if everything.found.length > drawn}
+    <div class="foot" use:foot data-found-more></div>
+  {/if}
 </div>
 
 <style>
@@ -201,6 +247,11 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+  }
+  /* Where more of what was found is drawn from, when it comes near the view. */
+  .foot {
+    flex: none;
+    height: 1px;
   }
   .options {
     display: flex;

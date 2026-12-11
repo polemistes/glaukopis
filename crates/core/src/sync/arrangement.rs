@@ -151,6 +151,15 @@ impl Store for Places<'_> {
             .collect())
     }
 
+    fn read_of(&self, names: &[String]) -> Result<BTreeMap<String, String>> {
+        // One that is not here says nothing, as in `read`.
+        Ok(names
+            .iter()
+            .filter(|id| self.met.contains(*id))
+            .filter_map(|id| Some((id.clone(), self.projects.info(id).ok()?.folder.unwrap_or_default())))
+            .collect())
+    }
+
     fn speaks_of(&self, name: &str) -> bool {
         self.met.contains(name)
     }
@@ -318,12 +327,18 @@ mod tests {
         assert_eq!(read[&a.id], drafts.id);
         assert_eq!(read[&b.id], "");
         assert!(!places.speaks_of(&c.id));
+        // Of some alone: what is read of them among all, and nothing of one not met or not here.
+        let asked = [b.id.clone(), c.id.clone(), "gone".to_owned()];
+        assert_eq!(places.read_of(&asked).unwrap(), BTreeMap::from([(b.id.clone(), String::new())]));
+        assert_eq!(places.read_of(std::slice::from_ref(&a.id)).unwrap()[&a.id], drafts.id);
+        // The favourites of some alone are read as all are, and those asked for taken.
+        let favourites = Favourites { projects: &projects, met: &met };
+        assert_eq!(favourites.read_of(&asked).unwrap(), BTreeMap::from([(b.id.clone(), place(0))]));
         places.write(&set(&[(&a.id, Some("")), (&b.id, Some(&drafts.id)), (&c.id, Some("no such folder"))])).unwrap();
         assert_eq!(projects.info(&a.id).unwrap().folder, None);
         assert_eq!(projects.info(&b.id).unwrap().folder.as_deref(), Some(drafts.id.as_str()));
         assert_eq!(projects.info(&c.id).unwrap().folder, None, "a folder that is not here is not written");
 
-        let favourites = Favourites { projects: &projects, met: &met };
         assert_eq!(favourites.read().unwrap(), BTreeMap::from([(b.id.clone(), place(0)), (a.id.clone(), place(1))]));
         // Elsewhere the first was put last, and one not met was made a favourite.
         favourites.write(&set(&[(&b.id, Some("000005")), (&c.id, Some("000001"))])).unwrap();

@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
-use crate::projects::{MapInfo, Projects, Sharing};
+use crate::projects::{MapInfo, ProjectInfo, Projects, Sharing};
 
 use super::mirror::Store;
 
@@ -32,6 +32,44 @@ pub struct Facts<'a> {
     pub met: &'a BTreeSet<String>,
 }
 
+impl Shown {
+    /// What the list shows of a project, of what is kept about it.
+    fn of(info: ProjectInfo) -> Self {
+        Shown {
+            name: info.name,
+            description: info.description,
+            maps: info.maps,
+            words: info.words,
+            references: info.references,
+            pictures: info.pictures,
+            cited: info.cited,
+        }
+    }
+
+    /// Writes it into what is kept about a project. No name said leaves the name the project has.
+    fn written_into(self, info: &mut ProjectInfo) {
+        if !self.name.trim().is_empty() {
+            info.name = self.name;
+        }
+        info.description = self.description;
+        info.maps = self.maps;
+        info.words = self.words;
+        info.references = self.references;
+        info.pictures = self.pictures;
+        info.cited = self.cited;
+    }
+}
+
+/// Writes what the home says the list shows of a project (`said`, as the
+/// map of the facts has it) into what is kept about one that is being made
+/// here, before that is written the first time (`Projects::create_from_with`).
+/// Nothing where it is not understood.
+pub fn shown_into(info: &mut ProjectInfo, said: &str) {
+    if let Ok(shown) = serde_json::from_str::<Shown>(said) {
+        shown.written_into(info);
+    }
+}
+
 impl Store for Facts<'_> {
     fn name(&self) -> &'static str {
         "facts"
@@ -43,16 +81,18 @@ impl Store for Facts<'_> {
             if !self.met.contains(&info.id) {
                 continue;
             }
-            let shown = Shown {
-                name: info.name,
-                description: info.description,
-                maps: info.maps,
-                words: info.words,
-                references: info.references,
-                pictures: info.pictures,
-                cited: info.cited,
-            };
-            out.insert(info.id, serde_json::to_string(&shown)?);
+            let id = info.id.clone();
+            out.insert(id, serde_json::to_string(&Shown::of(info))?);
+        }
+        Ok(out)
+    }
+
+    fn read_of(&self, names: &[String]) -> Result<BTreeMap<String, String>> {
+        let mut out = BTreeMap::new();
+        for id in names.iter().filter(|id| self.met.contains(*id)) {
+            // One that is not here says nothing, as in `read`.
+            let Ok(info) = self.projects.info(id) else { continue };
+            out.insert(id.clone(), serde_json::to_string(&Shown::of(info))?);
         }
         Ok(out)
     }
@@ -65,17 +105,7 @@ impl Store for Facts<'_> {
         for (id, value) in changes {
             // Nothing said of a project that is here takes nothing from it.
             let Some(shown) = value.as_deref().and_then(|v| serde_json::from_str::<Shown>(v).ok()) else { continue };
-            let written = self.projects.update_info(id, |info| {
-                if !shown.name.trim().is_empty() {
-                    info.name = shown.name;
-                }
-                info.description = shown.description;
-                info.maps = shown.maps;
-                info.words = shown.words;
-                info.references = shown.references;
-                info.pictures = shown.pictures;
-                info.cited = shown.cited;
-            });
+            let written = self.projects.update_info(id, |info| shown.written_into(info));
             if let Err(error) = written {
                 tracing::warn!(%error, project = %id, "what the list shows of a project could not be written");
             }
@@ -112,6 +142,20 @@ impl Store for SharedProjects<'_> {
             // Shared, and the key missing: nothing can be said of it.
             let Ok((sharing, key)) = self.projects.shared(&info.id) else { continue };
             out.insert(info.id, serde_json::to_string(&Shared { sharing, key })?);
+        }
+        Ok(out)
+    }
+
+    fn read_of(&self, names: &[String]) -> Result<BTreeMap<String, String>> {
+        let mut out = BTreeMap::new();
+        for id in names.iter().filter(|id| self.met.contains(*id)) {
+            // One that is not here, or not shared, or shared with its key missing, says nothing, as in `read`.
+            let Ok(info) = self.projects.info(id) else { continue };
+            if info.sharing.is_none() {
+                continue;
+            }
+            let Ok((sharing, key)) = self.projects.shared(id) else { continue };
+            out.insert(id.clone(), serde_json::to_string(&Shared { sharing, key })?);
         }
         Ok(out)
     }
@@ -172,6 +216,27 @@ mod tests {
         // Nothing said takes nothing away.
         facts.write(&BTreeMap::from([(a.id.clone(), None)])).unwrap();
         assert_eq!(projects.info(&a.id).unwrap().words, 40);
+    }
+
+    #[test]
+    fn what_is_read_of_some_projects_alone_is_what_is_read_of_them_among_all() {
+        let (_tmp, projects) = projects();
+        let a = projects.create("The Iliad").unwrap();
+        let b = projects.create("The Odyssey").unwrap();
+        let c = projects.create("Not met").unwrap();
+        projects.update_info(&a.id, |info| info.words = 12).unwrap();
+        let sharing =
+            Sharing { server: "https://glaukopis.example.org".into(), room: b.id.clone(), owner: true, member: None };
+        projects.share(&b.id, sharing, "the-key").unwrap();
+        let met: BTreeSet<String> = [a.id.clone(), b.id.clone()].into();
+        let asked = [a.id.clone(), c.id.clone(), "gone".to_owned()];
+        let facts = Facts { projects: &projects, met: &met };
+        let all = facts.read().unwrap();
+        assert_eq!(facts.read_of(&asked).unwrap(), BTreeMap::from([(a.id.clone(), all[&a.id].clone())]));
+        let shared = SharedProjects { projects: &projects, met: &met };
+        let all = shared.read().unwrap();
+        assert_eq!(shared.read_of(&asked).unwrap(), BTreeMap::new(), "the one asked for is not shared");
+        assert_eq!(shared.read_of(std::slice::from_ref(&b.id)).unwrap(), all);
     }
 
     #[test]
