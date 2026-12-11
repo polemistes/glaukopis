@@ -13,8 +13,8 @@
 //! run with it, since a phone has no terminal; on a computer it is never
 //! the application's own (`paths::phone_root`).
 //!
-//! Its page is the phone's own (`src/lib/phone/`): what was collected, a
-//! text written, the camera, the settings. It registers the commands that page calls and no others; a
+//! Its page is the phone's own (`src/lib/phone/`): the Inbox, a document
+//! opened, a text written, the camera, the settings. It registers the commands that page calls and no others; a
 //! test below holds the list.
 
 #[cfg(desktop)]
@@ -140,15 +140,13 @@ pub fn run() {
             commands::system::settings_set,
             commands::notices::notices_take,
             commands::clipboard::clipboard_read,
-            // What was collected.
-            commands::collected::collected_list,
-            commands::collected::collected_delete,
-            commands::collected::collected_small,
+            // What is collected put into the phone's own inbox, from which the page makes documents.
             commands::collected::collected_take,
+            commands::notebook::notebook_inbox_take,
             // A file the page holds, sent piece by piece, and taken in by `collected_take`.
             commands::notebook::notebook_take_piece,
             commands::notebook::notebook_take_dropped,
-            // A text written, as the window of a snippet writes one.
+            // A text written, as the window of a snippet writes one, and put into the inbox by `note_window_send`.
             commands::notewindow::note_window_start,
             commands::notewindow::note_window_keep,
             commands::notewindow::note_window_send,
@@ -166,6 +164,7 @@ pub fn run() {
             commands::projects::folder_move,
             commands::projects::folder_delete,
             commands::projects::project_move_to_folder,
+            commands::projects::favourites_list,
             // A document opened, and its changes written.
             commands::projects::project_load,
             commands::projects::project_append,
@@ -298,10 +297,9 @@ mod tests {
             "settings_set",
             "notices_take",
             "clipboard_read",
-            "collected_list",
-            "collected_delete",
-            "collected_small",
             "collected_take",
+            "notebook_inbox_take",
+            "favourites_list",
             "notebook_take_piece",
             "notebook_take_dropped",
             "note_window_start",
@@ -354,7 +352,7 @@ mod tests {
         .to_vec();
         want.sort();
         assert_eq!(have, want);
-        for refused in ["notebook_load", "notebook_append", "snippets_load", "notebook_sweep", "notebook_inbox_take"] {
+        for refused in ["notebook_load", "notebook_append", "snippets_load", "notebook_sweep"] {
             assert!(!have.iter().any(|c| c == refused), "{refused} is not the phone's: it holds no Snippets");
         }
         assert!(!have.iter().any(|c| c.starts_with("surface_")), "the surfaces are a computer's");
