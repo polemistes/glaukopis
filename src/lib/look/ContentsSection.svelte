@@ -32,7 +32,7 @@
     type Limit,
   } from '$lib/document/composition';
   import { partsInDocument } from '$lib/document/stands';
-  import { documentWord, t } from '$lib/i18n';
+  import { t } from '$lib/i18n';
   import { documents } from '$lib/preview/documents.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
   import {
@@ -48,6 +48,7 @@
   import { openMenu, type MenuItem } from '$lib/ui/menu.svelte';
   import type { Provenance } from '$lib/ui/settings/rows';
   import { notifyError } from '$lib/ui/toast.svelte';
+  import { addPartUnder } from './adding-parts';
   import { Composition } from './composition.svelte';
   import { changeOwnType } from './to-type';
   import { withoutPart, withPart } from './type-parts';
@@ -116,35 +117,6 @@
     return parent && parent !== at ? nameOf(parent) : null;
   };
 
-  /**
-   * What an element of a kind is first named. Where its name is printed over
-   * what Glaukopis makes, the word the document would have had there, in
-   * the language of the document; else the name of the kind.
-   */
-  function firstName(kind: PartKind): string {
-    const language = project.documentOf(at).settings.language;
-    const layout = documents.formatForCached(project, at);
-    if (kind.id === 'contents') return documentWord(language, 'Contents');
-    if (kind.id === 'bibliography' && layout?.bibliography.title.trim())
-      return documentWord(language, layout.bibliography.title.trim());
-    if (kind.id === 'list-of-figures' && layout?.figures.endTitle.trim())
-      return documentWord(language, layout.figures.endTitle.trim());
-    if (kind.id === 'list-of-tables' && layout?.tables.endTitle.trim())
-      return documentWord(language, layout.tables.endTitle.trim());
-    return kind.label();
-  }
-
-  /**
-   * Adds an element of a kind under this one, last among its children: it
-   * is printed where it stands, and it is the writer who moves it.
-   */
-  function addPart(kind: PartKind) {
-    project.checkpoint();
-    const id = project.addChild(at, { title: firstName(kind) });
-    if (id) project.setKind([id], kind.id);
-    project.checkpoint();
-  }
-
   /** Saves the type being edited with a part taken out of what it suggests, or put in. */
   async function changeParts(parts: Pick<Template, 'contents' | 'kinds'>) {
     if (!editing) return;
@@ -160,7 +132,7 @@
     if (!used) return;
     const items = partsMenu(suggestedParts(editing ?? used), (kind) => ({
       label: kind.label(),
-      action: () => addPart(kind),
+      action: () => void addPartUnder(project, at, kind.id),
     }));
     openMenu(event.currentTarget as HTMLElement, items, { align: 'start' });
   }

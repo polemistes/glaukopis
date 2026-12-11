@@ -78,6 +78,7 @@
   import { keysFor, kindKeys as keysOfDigit } from '$lib/shell/keys.svelte';
   import { showPictures } from '$lib/figures/images.svelte';
   import { documents, templateUsedCached, typeAtCached } from '$lib/preview/documents.svelte';
+  import { insertPartItems } from '$lib/look/adding-parts';
   import { lookUi } from '$lib/look/look.svelte';
   import { panes } from '$lib/project/panes.svelte';
   import type { Project } from '$lib/project/model/project.svelte';
@@ -365,6 +366,7 @@
    */
   function insertItems(view: EditorView): MenuItem[] {
     const hooks = hooksOf.get(view);
+    const element = elementOf(view);
     const ofDocuments = (items: MenuItem[]): MenuItem[] => (project ? items : []);
     // Not where the text holds none, as a snippet of the window of a snippet or of the phone does not.
     const ofFormal = (items: MenuItem[]): MenuItem[] =>
@@ -479,6 +481,18 @@
           action: () => run(insertBreak('column'), view),
         },
       ]),
+      // A part of the document, an element of its own, after the one written in (record 0190).
+      ...(project && element
+        ? [
+            { kind: 'separator' as const },
+            {
+              kind: 'submenu' as const,
+              label: t('kinds-kind'),
+              icon: Tag,
+              items: insertPartItems(project, element),
+            },
+          ]
+        : []),
       // A box of rich text (ADR 0112): in a text of a project and in a note alike.
       { kind: 'separator' },
       {

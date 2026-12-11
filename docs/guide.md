@@ -409,8 +409,16 @@ is under **More** (see *Glaukopis snippets, on a phone*).
   **Comment**, an **Image**, a **Table**, a table from a file, a
   **Formula** in the line, an **Equation** on a line of its own, a
   **Cross-reference**, an **Inline number**, two texts side by side, a page
-  break and a column break, and **Rich text**, a stretch in which the look
-  is set by hand as in a word processor (see *Rich text*).
+  break and a column break, a **Part** of the document, and **Rich text**, a
+  stretch in which the look is set by hand as in a word processor (see *Rich
+  text*).
+
+**Insert** › **Part** adds a part of the document, such as an abstract or a
+bibliography, as an element of its own. First come the parts the document
+type suggests, under its name and in its usual order; then every other that
+comes with Glaukopis; then the document's own. The new element stands after
+the one you are writing in; where you write in the text of the whole
+document, it stands first under it. Move it in the tree to where you want it.
 
 A new element is made from the keys, below, or from the right-click menu of
 an element.
@@ -423,6 +431,7 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Give the page | Type it when the citation has been chosen: `73`, `73–75` |
 | Write a note | **Insert** › **Note**, or **Ctrl+Alt+F** |
 | Put in an image | **Insert** › **Image**, or **Ctrl+Alt+P**; or drop the file on the text; or paste |
+| Add a part of the document | **Insert** › **Part** |
 | Write a formula in the line | **Insert**, or **Ctrl+Alt+M** |
 | Write an equation on a line of its own | **Insert**, or **Ctrl+Alt+E** |
 | Set words in italics or bold | **Italic** or **Bold**, or **Ctrl+I**, **Ctrl+B** |
@@ -4413,17 +4422,17 @@ under the book lists them all; a table of contents under a chapter lists
 the chapter's headings (see *What is printed*).
 
 **Add a part** offers every part there is: those the document type suggests
-first, in its usual order, then the others. Nothing leaves the list: a part
-the document has already is offered again. The one chosen is made an
-element of its own, last under this one, named after the part, and for a
-table of contents, a list or a bibliography with the word documents print
-over it, in the language of the document. It is printed where it stands:
-move it in the tree to where you want it. Of a part that is printed once,
-the second and the later among elements beside one another say **Only the
-first is used**. Under a
-part there is, **How it looks** opens the rows of its look: whether
-it stands **On a page of its own**, as a dedication does until you say
-otherwise, and its letters: a dedication is in italics and centred.
+first, in its usual order, then the others. **Insert** › **Part** over the
+text offers them too. Nothing leaves the list: a part the document has
+already is offered again. The one chosen is made an element of its own, last
+under this one, named after the part, and for a table of contents, a list or
+a bibliography with the word documents print over it, in the language of the
+document. It is printed where it stands: move it in the tree to where you
+want it. Of a part that is printed once, the second and the later among
+elements beside one another say **Only the first is used**. Under a part
+there is, **How it looks** opens the rows of its look: whether it stands **On
+a page of its own**, as a dedication does until you say otherwise, and its
+letters: a dedication is in italics and centred.
 
 The **title block** is a part as the others are: it is printed where an
 element that is it stands, and its rows are there where one does.
