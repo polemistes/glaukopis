@@ -197,12 +197,6 @@ export interface MoreSettings {
    */
   phonePhotographs: PhonePhotographs;
   /**
-   * Whether the app that collects keeps what it collected once it is sent
-   * (stage 6 of `docs/plans/a-general-writing-program.md`). A setting of the
-   * phone, which stays there.
-   */
-  collectorKeep: boolean;
-  /**
    * The program chosen for each type of file, by the ending of its name, in
    * which the files of the store of that type are opened (record 0161). On
    * this computer: the programs are its own.
@@ -302,7 +296,6 @@ const more = (kept: Partial<AllSettings> = {}): MoreSettings => ({
   spellingCaseSensitive: kept.spellingCaseSensitive !== false,
   snippetImages: snippetImagesOf(kept.snippetImages),
   phonePhotographs: phonePhotographsOf(kept.phonePhotographs),
-  collectorKeep: typeof kept.collectorKeep === 'boolean' ? kept.collectorKeep : true,
   openWith: openWithOf(kept.openWith),
   libraryViewerWidth:
     typeof kept.libraryViewerWidth === 'number' && Number.isFinite(kept.libraryViewerWidth)
