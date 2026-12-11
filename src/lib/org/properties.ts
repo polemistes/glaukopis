@@ -380,6 +380,7 @@ export function writeProperties(e: OrgElement, w: DrawerWriting): string[] {
         : undefined,
     ],
     ['LINE_NUMBERS', d.lineNumbers === undefined ? undefined : d.lineNumbers ? 't' : 'nil'],
+    ['ANONYMOUS', d.anonymous === undefined ? undefined : d.anonymous ? 't' : 'nil'],
     ['LOOK', d.look && Object.keys(d.look).length ? JSON.stringify(d.look) : undefined],
     [
       'COMPOSITION',
@@ -532,6 +533,11 @@ export function readProperties(lines: string[]): ReadProperties {
       case 'LINE_NUMBERS': {
         const b = bool(v);
         if (b !== undefined) d.lineNumbers = b;
+        break;
+      }
+      case 'ANONYMOUS': {
+        const b = bool(v);
+        if (b !== undefined) d.anonymous = b;
         break;
       }
       case 'LOOK': {

@@ -179,6 +179,9 @@ pub struct LeanDocument {
     pub title: Vec<Inline>,
     pub subtitle: Option<String>,
     pub contributors: Vec<Contributor>,
+    /// Anonymized (record 0191): nothing made of it names a contributor.
+    #[serde(default)]
+    pub anonymous: bool,
     pub date: Option<String>,
     pub keywords: Vec<String>,
     pub language: Option<String>,
@@ -286,6 +289,7 @@ fn whole(request: LeanRequest) -> CommandResult<(Request, Arc<AtomicBool>)> {
         title: request.document.title,
         subtitle: request.document.subtitle,
         contributors: request.document.contributors,
+        anonymous: request.document.anonymous,
         date: request.document.date,
         keywords: request.document.keywords,
         language: request.document.language,

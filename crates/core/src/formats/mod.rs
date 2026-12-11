@@ -476,8 +476,6 @@ pub struct TitleBlock {
     pub show_abstract: bool,
     pub abstract_label: String,
     pub keywords_label: String,
-    /// For review: every contributor is left out, with the affiliations.
-    pub anonymous: bool,
 }
 
 impl Default for TitleBlock {
@@ -498,7 +496,6 @@ impl Default for TitleBlock {
             show_abstract: true,
             abstract_label: "Abstract".into(),
             keywords_label: "Keywords".into(),
-            anonymous: false,
         }
     }
 }

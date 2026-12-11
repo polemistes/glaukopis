@@ -160,6 +160,28 @@ describe('an element as a document', () => {
     expect(inlineText(buildDocument(p, book).title)).toBe('Wrath');
   });
 
+  it('is anonymous where the element it starts at is, by itself or by those over it', () => {
+    const p = new Project(null);
+    p.begin('Wrath');
+    const chapter = p.addChild(PROJECT, { title: 'Chapter' })!;
+    p.setDocument(PROJECT, { contributors: [{ name: 'A. Scholar', role: 'author' }] });
+    expect(buildDocument(p, PROJECT).anonymous).toBeUndefined();
+    // Said of the chapter, it holds where the typesetting starts there, and not in the book.
+    p.setDocument(chapter, { anonymous: true });
+    expect(buildDocument(p, chapter).anonymous).toBe(true);
+    expect(buildDocument(p, PROJECT).anonymous).toBeUndefined();
+    // Said of the book, it holds for the chapter too, until that says otherwise.
+    p.setDocument(chapter, { anonymous: undefined });
+    p.setDocument(PROJECT, { anonymous: true });
+    expect(buildDocument(p, chapter).anonymous).toBe(true);
+    const was = documentMark(leanDocument(p, PROJECT));
+    p.setDocument(PROJECT, { anonymous: undefined });
+    expect(documentMark(leanDocument(p, PROJECT))).not.toBe(was);
+    // The document keeps its contributors all the same.
+    p.setDocument(PROJECT, { anonymous: true });
+    expect(p.documentOf(PROJECT).settings.contributors).toHaveLength(1);
+  });
+
   it('a child printed alone takes contributors, the type and language from the project element, but not its title', () => {
     const p = project();
     p.setDocument(PROJECT, {

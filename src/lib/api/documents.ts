@@ -298,7 +298,6 @@ export interface DocumentFormat {
     showAbstract: boolean;
     abstractLabel: string;
     keywordsLabel: string;
-    anonymous: boolean;
   };
   quote: {
     indentLeft: string;
@@ -468,6 +467,8 @@ export interface ExportDocument {
   subtitle?: string;
   /** The authors, the editors and the translators, in their order. */
   contributors: ExportContributor[];
+  /** Whether nothing made of it names a contributor (record 0191). */
+  anonymous?: boolean;
   date?: string;
   keywords: string[];
   language?: string;

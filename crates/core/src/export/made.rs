@@ -353,7 +353,7 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
             let d = details(here, m.doc);
             let title = m.converter.inlines(d.title);
             let subtitle = d.subtitle.map(str::trim).filter(|s| !s.is_empty());
-            let authors: Vec<&Contributor> = if f.title.anonymous || !f.title.show_authors {
+            let authors: Vec<&Contributor> = if !f.title.show_authors {
                 Vec::new()
             } else {
                 d.contributors.iter().filter(|c| c.role == Role::Author && !c.name.trim().is_empty()).collect()
@@ -365,7 +365,7 @@ pub(super) fn render(here: &Here, m: &Making) -> (Vec<Value>, Option<String>) {
                     .map(|c| c.name.trim().to_owned())
                     .collect::<Vec<_>>()
             };
-            let roles = if f.title.anonymous || !f.title.show_roles {
+            let roles = if !f.title.show_roles {
                 Vec::new()
             } else {
                 role_lines(&named(Role::Editor), &named(Role::Translator), m.doc.language.as_deref())

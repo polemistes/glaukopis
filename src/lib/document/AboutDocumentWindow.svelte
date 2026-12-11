@@ -147,6 +147,9 @@
   );
   /** Where the numbering of the lines comes from while the element says nothing of its own: an element over it, or the layout. */
   const linesFrom = $derived(draft.lineNumbers === undefined ? from('lineNumbers') : null);
+  /** Whether the document is anonymized, as the window has it: as the element says, else as those over it. */
+  const anonymized = $derived(draft.anonymous ?? inherited.settings.anonymous ?? false);
+  const anonymizedFrom = $derived(draft.anonymous === undefined ? from('anonymous') : null);
   const keywordCount = $derived(keywords.split(/[,;\n]/).filter((k) => k.trim()).length);
   const keywordsMost = $derived(template?.requirements.keywords ?? null);
 
@@ -173,6 +176,7 @@
       date: draft.date?.trim(),
       identifiers: Object.keys(named).length ? named : undefined,
       lineNumbers: draft.lineNumbers,
+      anonymous: draft.anonymous,
     });
     onclose();
   }
@@ -202,7 +206,7 @@
 
   // ---- the checklist ----
 
-  /** The look as the document uses it, with its changes: what the checklist judges the front page and the quotations by. */
+  /** The look as the document uses it, with its changes: what the checklist judges the quotations by. */
   const used = $derived(format ? laidOver(format, project.lookOf(at).changes) : null);
   /** Whether the reference style of the document lists the works cited: one that has all in its notes asks for no bibliography. */
   const listsWorks = $derived(documents.styleOf(project, choice.style)?.bibliography ?? true);
@@ -301,6 +305,20 @@
             </button>
             {#if contributorsFrom}<small
                 >{t('documents-inherited-from', { name: contributorsFrom })}</small
+              >{/if}
+          </div>
+
+          <div class="field">
+            <label class="check" data-anonymize>
+              <input
+                type="checkbox"
+                checked={anonymized}
+                onchange={(e) => (draft.anonymous = e.currentTarget.checked)}
+              />
+              <span>{t('about-anonymize')}</span>
+            </label>
+            {#if anonymizedFrom}<small
+                >{t('documents-inherited-from', { name: anonymizedFrom })}</small
               >{/if}
           </div>
 
@@ -436,7 +454,7 @@
               : t('preview-words', { count: words.text })}
           </span>
         </div>
-        {#if template?.requirements.anonymous}
+        {#if template?.requirements.anonymous && inherited.settings.anonymous}
           <p class="hint">{t('about-requirement-anonymous')}</p>
         {/if}
         <ul class="remarks">

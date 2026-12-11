@@ -14,6 +14,18 @@ import { format as layout } from '$lib/api/contract.generated';
 const manuscript = () => JSON.parse(JSON.stringify(layout)) as DocumentFormat;
 
 describe('the changes of a document over its layout', () => {
+  it('pass over whether the title block is anonymized, which is a setting of the document now', () => {
+    const type = manuscript() as DocumentFormat & { title: { anonymous?: boolean } };
+    const said = { title: { anonymous: true, size: 20 } } as never;
+    expect(pathsOf(said)).toEqual(['title.size']);
+    expect(laidOver(type, said).title).toEqual({ ...type.title, size: 20 });
+    // As a type of the writer's own, or the copy a document holds, may still say it.
+    const held = manuscript() as typeof type;
+    held.title.anonymous = true;
+    expect(changesBetween(type, held)).toEqual({});
+    expect(changesBetween(held, type)).toEqual({});
+  });
+
   it('come back as they went: laid over the layout, and read from what that makes', () => {
     const layout = manuscript();
     const effective = laidOver(layout, {

@@ -59,6 +59,12 @@ export interface DocumentSettings {
   identifiers?: Record<string, string>;
   /** Whether every line of the page is numbered, over what the layout says (ADR 0040). */
   lineNumbers?: boolean;
+  /**
+   * Whether everything made of the document is without its contributors
+   * (record 0191). The document itself keeps them. What holds is what holds
+   * for the element the typesetting starts at.
+   */
+  anonymous?: boolean;
   /** What the document sets otherwise than what its type comes to, the reference style among it, laid over the changes of the elements above it (ADR 0042, record 0149). */
   look?: LookChanges;
   /**

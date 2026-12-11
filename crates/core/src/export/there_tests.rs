@@ -8,16 +8,16 @@ use super::*;
 use crate::document::fixtures::{para, text};
 use crate::document::{About, ElementLook, Made, Placed};
 
-struct Setup {
+pub(super) struct Setup {
     _tmp: tempfile::TempDir,
     tools: Tools,
     resources: PathBuf,
     styles: Styles,
-    work: PathBuf,
+    pub(super) work: PathBuf,
 }
 
 /// Nothing, when Pandoc is not installed: the tests are then passed over.
-fn setup() -> Option<Setup> {
+pub(super) fn setup() -> Option<Setup> {
     let tools = tools::discover(&tools::Configured::default());
     if tools.pandoc.is_none() {
         crate::testing::passed_over("Pandoc is not installed");
@@ -31,7 +31,7 @@ fn setup() -> Option<Setup> {
 }
 
 impl Setup {
-    fn ctx(&self) -> Context<'_> {
+    pub(super) fn ctx(&self) -> Context<'_> {
         Context {
             tools: &self.tools,
             resources: &self.resources,

@@ -572,7 +572,7 @@ fn margin_commands(f: &DocumentFormat, p: &Particulars, twoside: bool, wanted: i
             let words = match i {
                 Item::PageNumber => return Some("\\thepage".into()),
                 Item::Chapter => "\\leftmark".to_owned(),
-                _ => escape(&p.words(i, f)?),
+                _ => escape(&p.words(i)?),
             };
             Some(match resolved.case {
                 Case::None => words,

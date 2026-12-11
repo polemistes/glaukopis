@@ -268,7 +268,7 @@ pub(super) fn write_frames(
     for (leaf, into) in leaves.iter().zip(held.iter_mut()) {
         let Some(item) = leaf.item.as_ref().filter(|_| leaf.holds() == Holds::Item) else { continue };
         if elsewhere.is_some() {
-            if let Some(words) = p.words(item, f) {
+            if let Some(words) = p.words(item) {
                 into.push(json!({"t": "Para", "c": meta_text(&words)["c"]}));
             }
         } else if let Some(said) = crate::formats::typst::margin_item(item, &look, f, p) {

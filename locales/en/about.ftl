@@ -85,3 +85,5 @@ about-contributor-email = E-mail of contributor { $number }
 about-contributor-orcid = ORCID of contributor { $number }
 # Under the details: whether every line of the printed page is numbered in the margin.
 about-page-lines = Number every line of the printed page
+# Under the contributors, a box: nothing made of the document names them.
+about-anonymize = Anonymize

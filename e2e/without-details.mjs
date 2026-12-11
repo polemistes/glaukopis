@@ -112,10 +112,9 @@ try {
     app.execAsync(
       `const invoke = window.__TAURI_INTERNALS__.invoke;
        const format = await invoke('templates_come_to', { id: 'plain' });
-       format.title = { ...format.title, anonymous: arguments[1] };
        const t = (text) => ({ kind: 'text', text, marks: {} });
        const document = {
-         title: [t('The harbour')], authors: [], keywords: [], references: [],
+         title: [t('The harbour')], anonymous: arguments[1], authors: [], keywords: [], references: [],
          sections: [{ level: 1, heading: [t('Seen')], element: null, blocks: [
            { kind: 'paragraph', content: [t('The quay at dawn.')] },
            { kind: 'figure', file: arguments[0], extension: 'jpg', name: 'Harbour.jpg',

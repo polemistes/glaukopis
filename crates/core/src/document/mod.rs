@@ -19,6 +19,7 @@ pub mod printed;
 pub mod there;
 pub mod typst;
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -839,6 +840,11 @@ pub struct Document {
     /// as one whose contributors are its authors.
     #[serde(alias = "authors")]
     pub contributors: Vec<Contributor>,
+    /// Anonymized, in Document properties (record 0191): nothing made of the
+    /// document names a contributor ([`Document::for_readers`]), and its
+    /// pictures go in without what they say of themselves.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub anonymous: bool,
     pub date: Option<String>,
     pub keywords: Vec<String>,
     /// BCP 47: en-GB, nb, de, el.
@@ -884,6 +890,24 @@ pub struct ElementLook {
 }
 
 impl Document {
+    /// The document as readers are given it: where it is anonymized, with no
+    /// contributor left in it, neither its own nor those of an element under
+    /// it, which a title page deeper down would name. Asked once, before
+    /// anything is made of it, so that nothing written of it need ask
+    /// whether it may name them (record 0191).
+    pub fn for_readers(&self) -> Cow<'_, Document> {
+        if !self.anonymous {
+            return Cow::Borrowed(self);
+        }
+        let mut doc = self.clone();
+        doc.contributors.clear();
+        let sections = doc.sections.iter_mut().chain(doc.parts.iter_mut().flat_map(|p| &mut p.sections));
+        for about in sections.filter_map(|s| s.made.as_mut()?.about.as_mut()) {
+            about.contributors.clear();
+        }
+        Cow::Owned(doc)
+    }
+
     /// The contributors of a role who have a name, in their order.
     pub fn in_role(&self, role: Role) -> impl Iterator<Item = &Contributor> {
         self.contributors.iter().filter(move |c| c.role == role && !c.name.trim().is_empty())

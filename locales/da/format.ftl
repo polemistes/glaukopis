@@ -355,7 +355,6 @@ format-level-begins-paragraph = Indleder afsnittet
 format-level-placement = Placering
 format-title-include = Medtag
 format-title-formatting = Formatering
-format-title-anonymize = Anonymiser titelbladet
 format-part-own-page = På en side for sig
 format-table-inside = Inde i tabellen
 

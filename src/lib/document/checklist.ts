@@ -4,8 +4,8 @@
  * abstract, the keywords, a second element of a kind the document has one
  * of, and parts of a kind the template has no place for; works cited where
  * no bibliography is placed, and parts that stand in another order than the
- * type has them, which is said and never mended (ADR 0118); a front page that
- * names the contributors where the template asks for an anonymous document; and
+ * type has them, which is said and never mended (ADR 0118); a document not
+ * anonymized where the template asks for an anonymous one; and
  * quotations in the text long enough for the layout to set them off. Nothing
  * is refused: every remark names what it is about.
  */
@@ -259,8 +259,8 @@ export function checklist(
       });
   }
 
-  // A front page that names the contributors, where the template asks for an anonymous document.
-  if (requirements?.anonymous && format && !format.title.anonymous)
+  // A document not anonymized, where the template asks for an anonymous one.
+  if (requirements?.anonymous && !project.documentOf(at).settings.anonymous)
     remarks.push({ kind: 'anonymous', text: t('checklist-anonymous') });
 
   // Quotations in the text, in a paragraph of text, that the layout would set off by their length.

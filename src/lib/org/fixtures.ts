@@ -593,6 +593,7 @@ export function everything(): OrgProject {
           language: 'en-GB',
           identifiers: { isbn: '978-3-16-148410-0', doi: '10.1000/xyz 1' },
           lineNumbers: true,
+          anonymous: true,
           look: { font: { family: 'EB Garamond' }, kinds: { quote: { italic: null } } },
           composition: {
             parts: { contents: true, 'title-page': false },
@@ -634,6 +635,7 @@ export function everything(): OrgProject {
         document: {
           title: '',
           lineNumbers: false,
+          anonymous: false,
           contributors: [{ name: 'Smith; Jones / Co', role: 'translator' }],
           keywords: ['a; b'],
         },

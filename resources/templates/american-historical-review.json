@@ -106,7 +106,6 @@
     "parts": { "title-page": { "ownPage": true } },
     "title": {
       "align": "center",
-      "anonymous": true,
       "showAbstract": false,
       "showAffiliations": true,
       "showDate": false,

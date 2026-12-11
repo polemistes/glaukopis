@@ -831,7 +831,6 @@
   const custom = (f: F) => f.page.size === 'custom';
   /** Whether the first line of a paragraph is indented at all. */
   const indented = (f: F) => (points(f.text.indent) ?? 0) !== 0;
-  const named = (f: F) => !f.title.anonymous;
   const withAbstract = (f: F) => f.title.showAbstract;
 
   // ---- the header and the footer (ADR 0057) ----
@@ -1199,10 +1198,9 @@
   // over these rows; then what the title page shows; then how it is set.
   const titleRows: Row<F>[] = $derived([
     { subheading: t('format-title-include'), at: 'title-shown' },
-    toggle(t('format-title-anonymize'), 'title.anonymous'),
-    toggle(t('format-title-authors'), 'title.showAuthors', { when: named }),
-    toggle(t('format-title-affiliations'), 'title.showAffiliations', { when: named }),
-    toggle(t('format-title-roles'), 'title.showRoles', { when: named }),
+    toggle(t('format-title-authors'), 'title.showAuthors'),
+    toggle(t('format-title-affiliations'), 'title.showAffiliations'),
+    toggle(t('format-title-roles'), 'title.showRoles'),
     toggle(t('format-title-date'), 'title.showDate'),
     toggle(t('format-title-abstract'), 'title.showAbstract'),
     text(t('format-title-abstract-label'), 'title.abstractLabel', { when: withAbstract }),

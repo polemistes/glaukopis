@@ -276,6 +276,25 @@ mod tests {
         assert_eq!(templates.comes_to(&saved.id).unwrap().font.family, plain.font.family);
     }
 
+    /// A type of the writer's own from when the look said whether the
+    /// document was anonymous (record 0191): it is read, and what it says of
+    /// that is passed over.
+    #[test]
+    fn a_type_that_still_says_it_is_anonymous_is_read_and_comes_to_the_same() {
+        let root = resources();
+        let own = tempfile::tempdir().unwrap();
+        let templates = super::super::Templates::new(&root, own.path());
+        let mut mine = templates.get("article").unwrap();
+        mine.id = String::new();
+        mine.name = "Mine".into();
+        mine.based_on = Some("article".into());
+        mine.look = Some(json!({"title": {"anonymous": true, "showDate": true}}));
+        let saved = templates.save(mine).unwrap();
+        let now = templates.comes_to(&saved.id).unwrap();
+        assert!(now.title.show_date);
+        assert!(serde_json::to_value(&now).unwrap()["title"].get("anonymous").is_none());
+    }
+
     /// Every look a type that comes with the application has otherwise
     /// says only what a look has, within bounds, and a reference style
     /// that comes with it.

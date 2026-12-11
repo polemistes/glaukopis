@@ -356,7 +356,6 @@ format-level-begins-paragraph = 段落の冒頭に置く
 format-level-placement = 配置
 format-title-include = 含めるもの
 format-title-formatting = 体裁
-format-title-anonymize = タイトルページを匿名にする
 format-part-own-page = 専用のページに
 format-table-inside = 表の中
 

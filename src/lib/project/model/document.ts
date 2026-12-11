@@ -369,6 +369,7 @@ export function buildDocument(project: Project, id: string): ExportDocument {
     title,
     subtitle: settings.subtitle,
     contributors: (settings.contributors ?? []).filter((c) => c.name?.trim()),
+    ...(settings.anonymous ? { anonymous: true } : {}),
     date: settings.date,
     keywords: settings.keywords ?? [],
     language: settings.language,

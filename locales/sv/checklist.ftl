@@ -24,7 +24,6 @@ checklist-unplaced = { $count ->
 
 ## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
 
-checklist-anonymous = Dokumenttypen ber om ett anonymt dokument; titelsidan nämner de medverkande. Slå på Anonymisera titelsidan under Titelsida bland Delar i Utseende.
 # A quotation within a paragraph of text, between quotation marks, as long as the layout sets quotations off from. The lines are estimated from the layout.
 checklist-long-quotation = { $by ->
     [lines] ”{ $element }” har ett citat på { $words } ord i texten, ungefär { $lines ->

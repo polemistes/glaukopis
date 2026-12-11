@@ -894,7 +894,7 @@ fn docx_margin(kind: &str, sides: Option<&Sides>, m: &Margin, f: &DocumentFormat
         Some(match item {
             Item::PageNumber => field(&plain, "PAGE"),
             Item::Chapter => field(&words, "STYLEREF \"heading 1\""),
-            _ => format!("<w:r>{words}<w:t xml:space=\"preserve\">{}</w:t></w:r>", xml(&p.words(item, f)?)),
+            _ => format!("<w:r>{words}<w:t xml:space=\"preserve\">{}</w:t></w:r>", xml(&p.words(item)?)),
         })
     };
     let separator = format!("<w:r>{words}<w:t xml:space=\"preserve\">{}</w:t></w:r>", xml(&m.separator));
@@ -1334,7 +1334,7 @@ fn odt_margin(sides: &Sides, m: &Margin, style: &str, f: &DocumentFormat, p: &Pa
                 odt_numbers(f.page.numbering)
             ),
             Item::Chapter => "<text:chapter text:display=\"name\" text:outline-level=\"1\"/>".to_owned(),
-            _ => xml(&p.words_cased(item, f, crate::formats::looks::margin(f, m).case)?),
+            _ => xml(&p.words_cased(item, crate::formats::looks::margin(f, m).case)?),
         })
     };
     let separator = xml(&m.separator);
@@ -2629,12 +2629,6 @@ mod tests {
         assert!(header.contains(" PAGE ") && !header.contains("\\*"), "the section says the style: {header}");
         assert!(docx_page(&two, false).contains("<w:pgNumType w:fmt=\"lowerRoman\"/>"));
         assert!(header.contains(" STYLEREF \"heading 1\" "), "{header}");
-
-        let mut anonymous = two.clone();
-        anonymous.title.anonymous = true;
-        assert!(
-            !docx_margin("hdr", Some(&anonymous.header.places), &anonymous.header, &anonymous, &p).contains("Scholar")
-        );
     }
 
     #[test]

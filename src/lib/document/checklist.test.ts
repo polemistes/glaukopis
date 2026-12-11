@@ -172,21 +172,22 @@ describe('the checklist of a document', () => {
     expect(checklist(p, chapter, null)[0].elements).toEqual([ofChapterAgain]);
   });
 
-  it('says where the document type asks for an anonymous document and the front page names the authors', () => {
+  it('says where the document type asks for an anonymous document and it is not anonymized', () => {
     const p = project();
     const article = p.addChild(PROJECT, { title: 'Article', body: 'One two three.' })!;
     const anonymous = template({
       requirements: { words: null, abstractWords: null, keywords: null, anonymous: true, note: '' },
     });
-    const named = layout();
-    named.title.anonymous = false;
-    const remarks = checklist(p, article, anonymous, named);
+    const remarks = checklist(p, article, anonymous, layout());
     expect(remarks.map((r) => r.kind)).toEqual(['anonymous']);
-    expect(remarks[0].text).toContain('Anonymize the title block');
-    named.title.anonymous = true;
-    expect(checklist(p, article, anonymous, named)).toEqual([]);
-    named.title.anonymous = false;
-    expect(checklist(p, article, template(), named)).toEqual([]);
+    expect(remarks[0].text).toContain('Turn on Anonymize in Document properties');
+    // Where its type asks for nothing of the kind, nothing is said.
+    expect(checklist(p, article, template(), layout())).toEqual([]);
+    // Anonymized over it, as the book over its chapter, it is anonymous.
+    p.setDocument(PROJECT, { anonymous: true });
+    expect(checklist(p, article, anonymous, layout())).toEqual([]);
+    p.setDocument(article, { anonymous: false });
+    expect(checklist(p, article, anonymous, layout())).toHaveLength(1);
   });
 
   it('finds a quotation in the text as long as the layout sets quotations off from, by its words', () => {

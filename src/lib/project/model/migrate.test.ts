@@ -100,6 +100,43 @@ describe('a project brought into one tree', () => {
     expect(r.node(PROJECT)?.document.contributors).toBeUndefined();
   });
 
+  it('a title block anonymized by a look anonymizes its document, and no look says it more', () => {
+    const doc = new Y.Doc();
+    migrate(doc, 'Wrath');
+    const nodes = doc.getMap<Y.Map<unknown>>('nodes');
+    const child = (id: string, document: unknown) => {
+      const n = new Y.Map<unknown>();
+      n.set('parent', PROJECT);
+      n.set('order', `a${id}`);
+      n.set('title', new Y.XmlFragment());
+      n.set('body', new Y.XmlFragment());
+      n.set('document', document);
+      nodes.set(id, n);
+    };
+    doc.transact(() => {
+      child('1', { look: { title: { anonymous: true } } });
+      child('2', {
+        look: { title: { anonymous: false, size: 20 }, font: { size: 11 } },
+        date: 'May',
+      });
+      child('3', { look: { title: { anonymous: true } }, anonymous: false });
+    });
+    expect(needsMigration(doc)).toBe(true);
+    // Every copy writes the same.
+    const other = new Y.Doc();
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(doc));
+    for (const copy of [doc, other]) {
+      expect(migrate(copy, 'Wrath')).toBe(true);
+      expect(needsMigration(copy)).toBe(false);
+      const said = (id: string) =>
+        copy.getMap<Y.Map<unknown>>('nodes').get(id)!.get('document') as unknown;
+      expect(said('1')).toEqual({ anonymous: true });
+      // Where it said no, that is only taken away.
+      expect(said('2')).toEqual({ look: { title: { size: 20 }, font: { size: 11 } }, date: 'May' });
+      expect(said('3')).toEqual({ anonymous: false });
+    }
+  });
+
   it('the authors of a document become its contributors in the role of author, once', () => {
     const doc = new Y.Doc();
     migrate(doc, 'Wrath');

@@ -1259,7 +1259,6 @@ export const format: documents.DocumentFormat = {
   "title": {
     "abstractLabel": "Abstract",
     "align": "center",
-    "anonymous": false,
     "bold": true,
     "case": "none",
     "italic": false,

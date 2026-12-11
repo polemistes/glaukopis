@@ -86,14 +86,12 @@ impl Particulars {
     /// stands for words the document has: the title, the authors, the
     /// editors, the translators, the date, words of one's own; trimmed,
     /// without their case. None for the page number and the chapter, which
-    /// each target sets itself, and where the words would be empty. An
-    /// anonymous manuscript names no contributor.
+    /// each target sets itself, and where the words would be empty.
     /// Typst, LaTeX, Word and Writer all take their words from here.
-    pub fn words(&self, item: &Item, format: &DocumentFormat) -> Option<String> {
+    pub fn words(&self, item: &Item) -> Option<String> {
         let words = match item {
             Item::Title => self.title.clone(),
             Item::Subtitle => self.subtitle.clone(),
-            Item::Author | Item::Editor | Item::Translator if format.title.anonymous => String::new(),
             Item::Author => self.authors.join(", "),
             Item::Editor => self.editors.join(", "),
             Item::Translator => self.translators.join(", "),
@@ -108,8 +106,8 @@ impl Particulars {
     /// The words of an item with capitals already in them where the margin
     /// asks for capitals, for a target that sets them as plain text. Small
     /// capitals are left to a target that can set them.
-    pub fn words_cased(&self, item: &Item, format: &DocumentFormat, case: Case) -> Option<String> {
-        let words = self.words(item, format)?;
+    pub fn words_cased(&self, item: &Item, case: Case) -> Option<String> {
+        let words = self.words(item)?;
         Some(if case == Case::Upper { words.to_uppercase() } else { words })
     }
 }
@@ -412,7 +410,7 @@ pub(crate) fn margin_item(item: &Item, look: &Resolved, format: &DocumentFormat,
             cased(look.case, family_of(look, format), "on.first().body"),
             cased(look.case, family_of(look, format), "before.last().body"),
         ),
-        _ => cased(look.case, family_of(look, format), &format!("text({})", string(&p.words(item, format)?))),
+        _ => cased(look.case, family_of(look, format), &format!("text({})", string(&p.words(item)?))),
     })
 }
 
@@ -545,8 +543,7 @@ pub fn opening(format: &DocumentFormat, p: &Particulars) -> String {
     let mut out = String::new();
     let f = format;
     let _ = writeln!(out, "// Made by Glaukopis from the format “{}”.", f.name.replace('\n', " "));
-    let authors: Vec<String> =
-        if f.title.anonymous { Vec::new() } else { p.authors.iter().map(|a| string(a)).collect() };
+    let authors: Vec<String> = p.authors.iter().map(|a| string(a)).collect();
     let _ = writeln!(
         out,
         "#set document(title: {}, author: ({}))",
@@ -1465,11 +1462,6 @@ mod tests {
         assert!(out.contains("inset: (left: 1cm), body)"), "the verse stands in as far as a line looks: {out}");
         assert!(out.contains("#show <gk-kind-line>"), "{out}");
         assert!(!out.contains("<gk-kind-draft>"), "a note to oneself has no look");
-
-        f.title.anonymous = true;
-        f.header.places.left = vec![Item::Author, Item::Title];
-        let out = preamble(&f, &p);
-        assert!(!out.contains("A. Scholar"), "an anonymous manuscript does not name its author anywhere");
     }
 
     #[test]
@@ -1559,42 +1551,32 @@ mod tests {
 
     #[test]
     fn the_words_of_the_items_are_worked_out_once() {
-        let f = DocumentFormat::default();
         let p = Particulars {
             title: "Wrath".into(),
             authors: vec!["A. Scholar".into(), "B. Other".into()],
             date: Some("1 May".into()),
             ..Default::default()
         };
-        assert_eq!(p.words(&Item::Title, &f).as_deref(), Some("Wrath"));
-        assert_eq!(p.words(&Item::Author, &f).as_deref(), Some("A. Scholar, B. Other"));
-        assert_eq!(p.words(&Item::Date, &f).as_deref(), Some("1 May"));
-        assert_eq!(p.words(&Item::PageNumber, &f), None, "each target sets the number itself");
-        assert_eq!(p.words_cased(&Item::Title, &f, Case::Upper).as_deref(), Some("WRATH"));
-        assert_eq!(p.words_cased(&Item::Title, &f, Case::Smallcaps).as_deref(), Some("Wrath"));
-        assert_eq!(p.words(&Item::Text { text: "  R&D ".into() }, &f).as_deref(), Some("R&D"));
-        assert_eq!(p.words(&Item::Text { text: "   ".into() }, &f), None);
-        // An anonymous manuscript names no author.
-        let anonymous =
-            DocumentFormat { title: super::super::TitleBlock { anonymous: true, ..Default::default() }, ..f };
-        assert_eq!(p.words(&Item::Author, &anonymous), None);
+        assert_eq!(p.words(&Item::Title).as_deref(), Some("Wrath"));
+        assert_eq!(p.words(&Item::Author).as_deref(), Some("A. Scholar, B. Other"));
+        assert_eq!(p.words(&Item::Date).as_deref(), Some("1 May"));
+        assert_eq!(p.words(&Item::PageNumber), None, "each target sets the number itself");
+        assert_eq!(p.words_cased(&Item::Title, Case::Upper).as_deref(), Some("WRATH"));
+        assert_eq!(p.words_cased(&Item::Title, Case::Smallcaps).as_deref(), Some("Wrath"));
+        assert_eq!(p.words(&Item::Text { text: "  R&D ".into() }).as_deref(), Some("R&D"));
+        assert_eq!(p.words(&Item::Text { text: "   ".into() }), None);
     }
 
     #[test]
     fn the_editors_and_the_translators_are_items_as_the_authors_are() {
-        let f = DocumentFormat::default();
         let p = Particulars {
             editors: vec!["B. Editor".into()],
             translators: vec!["C. One".into(), "D. Other".into()],
             ..Default::default()
         };
-        assert_eq!(p.words(&Item::Editor, &f).as_deref(), Some("B. Editor"));
-        assert_eq!(p.words(&Item::Translator, &f).as_deref(), Some("C. One, D. Other"));
-        assert_eq!(p.words(&Item::Author, &f), None, "no author, no words");
-        let anonymous =
-            DocumentFormat { title: super::super::TitleBlock { anonymous: true, ..Default::default() }, ..f };
-        assert_eq!(p.words(&Item::Editor, &anonymous), None);
-        assert_eq!(p.words(&Item::Translator, &anonymous), None);
+        assert_eq!(p.words(&Item::Editor).as_deref(), Some("B. Editor"));
+        assert_eq!(p.words(&Item::Translator).as_deref(), Some("C. One, D. Other"));
+        assert_eq!(p.words(&Item::Author), None, "no author, no words");
         let mut f = DocumentFormat::default();
         f.header.shown = true;
         f.header.places.left = vec![Item::Translator];
@@ -1644,10 +1626,6 @@ mod tests {
         assert!(out.contains("} else { grid(columns: (1fr, auto), column-gutter: 2em, align(left, "), "{out}");
         assert!(out.contains("#let gk-blank(p)"), "{out}");
 
-        // An anonymous layout names no author, in the head or anywhere.
-        f.title.anonymous = true;
-        let out = preamble(&f, &p);
-        assert!(!out.contains("A. Scholar"), "{out}");
         // A header shown with nothing in it is none.
         f.header.places = Sides::default();
         f.header.even = None;

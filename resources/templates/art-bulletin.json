@@ -78,7 +78,6 @@
     },
     "title": {
       "align": "center",
-      "anonymous": true,
       "showAffiliations": true,
       "showDate": false,
       "size": 12

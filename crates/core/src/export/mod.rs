@@ -5,6 +5,8 @@
 //! makes into pages. See ADR 0005.
 
 pub mod after;
+#[cfg(test)]
+mod anonymous_tests;
 mod arranged;
 mod asked;
 #[cfg(test)]
@@ -25,6 +27,7 @@ mod there_tests;
 pub mod tools;
 pub mod typeset;
 
+use std::borrow::Cow;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -181,6 +184,15 @@ fn document_output() -> String {
 }
 
 impl Request {
+    /// As its document is for readers ([`Document::for_readers`]): what
+    /// everything made of it is made of.
+    fn for_readers(&self) -> Cow<'_, Request> {
+        match self.document.for_readers() {
+            Cow::Borrowed(_) => Cow::Borrowed(self),
+            Cow::Owned(document) => Cow::Owned(Request { document, ..self.clone() }),
+        }
+    }
+
     /// A request of a document, with the plain template and the document output.
     pub fn new(document: Document, style: impl Into<String>, format: DocumentFormat, key: impl Into<String>) -> Self {
         Request {
@@ -345,7 +357,7 @@ const WIDEST_SHOWN: u32 = 1400;
 /// preview is made again and again as the text is written, and shows its
 /// pages at the size of a window.
 ///
-/// Where the front page is anonymized, every picture is put there without
+/// Where the document is anonymized, every picture is put there without
 /// what it says of itself (the plan of Snippets, stage 7): a photograph
 /// would otherwise say where it was taken and with what, and a drawing who
 /// made it. The store is not touched. A lighter picture is made anew and
@@ -354,7 +366,7 @@ const WIDEST_SHOWN: u32 = 1400;
 /// without its details are never taken for each other when the setting is
 /// changed.
 fn place_files(ctx: &Context, request: &Request, into: &Path, name: &str, light: bool) -> Placed {
-    let plain = request.format.title.anonymous;
+    let plain = request.document.anonymous;
     let name = if plain && light { format!("{name}-without-details") } else { name.to_owned() };
     let mut placed = Placed { name: name.clone(), ..Default::default() };
     let wanted = request.document.figure_files();
@@ -459,16 +471,9 @@ fn para_text(text: &str) -> Value {
 
 /// What a file says of itself outside its pages (ADR 0055): its title, and
 /// who made it, every author with a name, whether the layout shows them on
-/// the title page or not; none where it is anonymous, for review.
-fn properties(doc: &Document, f: &DocumentFormat) -> after::Properties {
-    after::Properties {
-        title: doc.title_plain(),
-        creators: if f.title.anonymous {
-            Vec::new()
-        } else {
-            doc.authors().map(|a| a.name.trim().to_owned()).collect()
-        },
-    }
+/// the title page or not.
+fn properties(doc: &Document) -> after::Properties {
+    after::Properties { title: doc.title_plain(), creators: doc.authors().map(|a| a.name.trim().to_owned()).collect() }
 }
 
 /// A block in the language of one target, as it stands.
@@ -1322,16 +1327,12 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     };
     let (abstract_shown, abstract_label, _) = set_with_title("abstract");
     let (keywords_shown, _, keywords_label) = set_with_title("keywords");
-    let authors: Vec<&Contributor> =
-        if f.title.anonymous || !of_title.show_authors { Vec::new() } else { doc.authors().collect() };
+    let authors: Vec<&Contributor> = if !of_title.show_authors { Vec::new() } else { doc.authors().collect() };
     // The editors and the translators on the title page: in lines of their
     // own after the authors, in the language of the document.
     let named = |role| doc.in_role(role).map(|c| c.name.trim().to_owned()).collect::<Vec<_>>();
-    let (editors, translators) = if f.title.anonymous || !of_title.show_roles {
-        (Vec::new(), Vec::new())
-    } else {
-        (named(Role::Editor), named(Role::Translator))
-    };
+    let (editors, translators) =
+        if !of_title.show_roles { (Vec::new(), Vec::new()) } else { (named(Role::Editor), named(Role::Translator)) };
     let roles = role_lines(&editors, &translators, doc.language.as_deref());
     let keywords: Vec<&str> = doc.keywords.iter().map(|k| k.trim()).filter(|k| !k.is_empty()).collect();
     let date = doc.date.as_deref().map(str::trim).filter(|d| !d.is_empty() && of_title.show_date);
@@ -1717,7 +1718,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     let title_as_meta = matches!(target, Target::Markdown | Target::Epub);
     // What a page of the web says of itself in its head: its title, its authors, its date.
     if target == Target::Html {
-        let p = properties(doc, f);
+        let p = properties(doc);
         if !p.title.is_empty() {
             meta.insert("pagetitle".into(), meta_text(&p.title));
         }
@@ -1730,7 +1731,7 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
     }
     // What the PDF says of itself, from the variables that set `\hypersetup` and nothing on a page.
     if latex {
-        let p = properties(doc, f);
+        let p = properties(doc);
         if !p.title.is_empty() {
             meta.insert("title-meta".into(), meta_text(&p.title));
         }
@@ -1746,10 +1747,10 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             meta.insert("subtitle".into(), meta_text(s));
         }
         // The e-book's are its properties, in its package, printed nowhere: every author with a
-        // name, unless anonymous, and the date the document has. Markdown's stand at its head
+        // name, and the date the document has. Markdown's stand at its head
         // as its title block, as the page shows them.
         let names: Vec<String> = if target == Target::Epub {
-            properties(doc, f).creators
+            properties(doc).creators
         } else {
             authors.iter().map(|a| a.name.trim().to_owned()).collect()
         };
@@ -1757,19 +1758,17 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
             meta.insert("author".into(), meta_list(names.iter().map(|n| meta_text(n)).collect()));
         }
         // The editors and the translators: the e-book's in its package, each
-        // with the role the package names them by, unless anonymous; those at
+        // with the role the package names them by; those at
         // the head of Markdown as the page shows them.
         if target == Target::Epub {
-            if !f.title.anonymous {
-                let roles = doc.editors().map(|c| (c, "edt")).chain(doc.translators().map(|c| (c, "trl")));
-                let list: Vec<Value> = roles
-                    .map(|(c, role)| {
-                        json!({"t": "MetaMap", "c": {"text": meta_text(c.name.trim()), "role": meta_string(role)}})
-                    })
-                    .collect();
-                if !list.is_empty() {
-                    meta.insert("contributor".into(), meta_list(list));
-                }
+            let roles = doc.editors().map(|c| (c, "edt")).chain(doc.translators().map(|c| (c, "trl")));
+            let list: Vec<Value> = roles
+                .map(|(c, role)| {
+                    json!({"t": "MetaMap", "c": {"text": meta_text(c.name.trim()), "role": meta_string(role)}})
+                })
+                .collect();
+            if !list.is_empty() {
+                meta.insert("contributor".into(), meta_list(list));
             }
         } else {
             for (key, list) in [("editor", &editors), ("translator", &translators)] {
@@ -1785,10 +1784,10 @@ fn prepare(ctx: &Context, request: &Request, target: Target, keep_citations: boo
         }
     }
     // The editors and the translators of a file of Word or Writer, in its
-    // properties, unless anonymous: Pandoc writes what it is given and does
+    // properties: Pandoc writes what it is given and does
     // not know of as properties of the file's own, custom properties in
     // Word and user-defined ones in Writer, and sets nothing of it on a page.
-    if matches!(target, Target::Docx | Target::Odt) && !f.title.anonymous {
+    if matches!(target, Target::Docx | Target::Odt) {
         for (key, list) in [("editor", &looked.editors), ("translator", &looked.translators)] {
             if !list.is_empty() {
                 meta.insert(key.into(), meta_text(&list.join("; ")));
@@ -2147,6 +2146,7 @@ pub struct Readied {
 /// pictures are put where they are found, and the tree the document is
 /// written from is made.
 pub fn preview_ready(ctx: &Context, request: &Request) -> Result<Readied> {
+    let request = &*request.for_readers();
     let began = std::time::Instant::now();
     let dir = work_dir(ctx, &request.key, "preview")?;
     // The child that sets the pages finds its fonts while the document is readied.
@@ -2170,6 +2170,7 @@ pub fn preview_made(
     wanted: &[u32],
     stop: &AtomicBool,
 ) -> Result<Preview> {
+    let request = &*request.for_readers();
     let Readied { dir, mut prepared, mut citing } = readied;
     let began = std::time::Instant::now();
     let ahead = ahead(ctx, &mut prepared, &mut citing, &dir, stop)?;
@@ -2422,6 +2423,7 @@ pub fn export_until(
     options: &ExportOptions,
     stop: &AtomicBool,
 ) -> Result<Exported> {
+    let request = &*request.for_readers();
     let dir = work_dir(ctx, &request.key, "export")?;
     let mut exported = Exported { path: path.display().to_string(), ..Default::default() };
     let p = particulars(&request.document, &request.format);
@@ -2609,7 +2611,7 @@ pub fn export_until(
                 let target = dir.join(format!("cover.{extension}"));
                 let copied = crate::library::figures::file_of(pictures, &hash)
                     .ok_or_else(|| Error::not_found(tr!("core-pictures-the-picture")))
-                    .and_then(|source| copy_picture(&source, &target, request.format.title.anonymous));
+                    .and_then(|source| copy_picture(&source, &target, request.document.anonymous));
                 match copied {
                     Ok(()) => {
                         args.push("--epub-cover-image".into());
@@ -2669,8 +2671,8 @@ pub fn export_until(
     let bytes = fs::read(&made).context(|| tr!("core-export-reading-made"))?;
     // What Pandoc cannot be told, of a document for a word processor, is set right after.
     let bytes = match target {
-        Target::Docx => after::docx(&bytes, &properties(&request.document, &request.format))?,
-        Target::Odt => after::odt(&bytes, &request.format, &properties(&request.document, &request.format))?,
+        Target::Docx => after::docx(&bytes, &properties(&request.document))?,
+        Target::Odt => after::odt(&bytes, &request.format, &properties(&request.document))?,
         // The contents where the template places them.
         Target::Html => after::html_lists(&String::from_utf8_lossy(&bytes)).into_bytes(),
         _ => bytes,
@@ -5894,14 +5896,14 @@ mod tests {
 
         // Anonymous, for review: the author neither on the page nor in the properties.
         r.template = with_title_page();
-        r.format.title.anonymous = true;
+        r.document.anonymous = true;
         let docx = out.join("anonymous.docx");
         export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         assert!(!unzip(&docx, "word/document.xml").contains("w:val=\"Author\""));
         let core = unzip(&docx, "docProps/core.xml");
         assert!(!core.contains("A. Scholar"), "{core}");
         // The authors not shown on the page: still named in the properties, which are no page.
-        r.format.title.anonymous = false;
+        r.document.anonymous = false;
         r.format.title.show_authors = false;
         let docx = out.join("unnamed.docx");
         export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
@@ -5910,7 +5912,7 @@ mod tests {
     }
 
     #[test]
-    fn an_anonymous_front_page_leaves_the_authors_out_of_what_latex_and_html_say_of_themselves() {
+    fn an_anonymous_document_leaves_the_authors_out_of_what_latex_and_html_say_of_themselves() {
         let Some(s) = setup() else { return };
         let out = s.work.join("out");
         fs::create_dir_all(&out).unwrap();
@@ -5925,7 +5927,7 @@ mod tests {
         assert!(page.contains("<meta name=\"author\" content=\"A. Scholar\""), "{page}");
 
         // Anonymous: neither says who wrote it, on the page or off it.
-        r.format.title.anonymous = true;
+        r.document.anonymous = true;
         let tex = out.join("anonymous.tex");
         export(&s.ctx(), &r, Target::Latex, &tex, &ExportOptions::default()).unwrap();
         let l = fs::read_to_string(&tex).unwrap();
@@ -6050,7 +6052,7 @@ mod tests {
 
         // Anonymous: nobody, on the page or off it.
         r.format.title.show_roles = true;
-        r.format.title.anonymous = true;
+        r.document.anonymous = true;
         let docx = out.join("anonymous.docx");
         export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
         let x = unzip(&docx, "word/document.xml");
@@ -7988,14 +7990,14 @@ mod tests {
 
         // What is given away: without, then as they are, then without again,
         // in the same folder, as a document is exported again and again.
-        request.format.title.anonymous = true;
+        request.document.anonymous = true;
         let placed = place_files(&ctx, &request, &into, "files", false);
         assert_eq!((placed.present.len(), placed.name.as_str()), (3, "files"));
         says_nothing("files");
-        request.format.title.anonymous = false;
+        request.document.anonymous = false;
         place_files(&ctx, &request, &into, "files", false);
         as_stored("files");
-        request.format.title.anonymous = true;
+        request.document.anonymous = true;
         place_files(&ctx, &request, &into, "files", false);
         says_nothing("files");
 
@@ -8006,7 +8008,7 @@ mod tests {
         says_nothing("shown-without-details");
         let lighter = placed_file("shown-without-details", &large, "jpg");
         assert!(lighter.len() < stored(&large).len() / 2, "{} of {}", lighter.len(), stored(&large).len());
-        request.format.title.anonymous = false;
+        request.document.anonymous = false;
         let placed = place_files(&ctx, &request, &into, "shown", true);
         assert_eq!(placed.name, "shown");
         assert_eq!(placed_file("shown", &photo, "jpg"), stored(&photo));
@@ -8057,7 +8059,7 @@ mod tests {
         let tells = |bytes: &Vec<u8>| exif_tags(bytes).is_some_and(|tags| tags.contains(&exif::Tag::GPSLatitude));
 
         for anonymous in [true, false] {
-            r.format.title.anonymous = anonymous;
+            r.document.anonymous = anonymous;
             let docx = out.join(format!("{anonymous}.docx"));
             export(&s.ctx(), &r, Target::Docx, &docx, &ExportOptions::default()).unwrap();
             let epub = out.join(format!("{anonymous}.epub"));
@@ -8075,7 +8077,7 @@ mod tests {
         }
 
         // The PDF of Typst is made of the pictures put in its work folder.
-        r.format.title.anonymous = true;
+        r.document.anonymous = true;
         export(&s.ctx(), &r, Target::Pdf, &out.join("anonymous.pdf"), &ExportOptions::default()).unwrap();
         let placed = s.work.join(safe_key(&r.key)).join("export").join("files").join(format!("{}.jpg", photo.hash));
         says_nothing_of_where_or_with_what(&fs::read(placed).unwrap());

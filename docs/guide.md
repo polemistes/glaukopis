@@ -3971,6 +3971,21 @@ element it comes, and the field shows the inherited value in grey, until
 you write your own. The title and the subtitle are never taken from above:
 they are each element's own. Everything else is written in the tree.
 
+**Anonymize**, under the contributors, is for a text that is to be read
+without the reader knowing who wrote it, as a journal's reviewers do.
+Nothing that is made of the document then names a contributor: no title
+block, that of a chapter neither, no header and no footer, and not what a
+PDF, a file for Word or Writer, a web page or an e-book says of itself.
+Every image, too, goes into every file made, and into the preview, without
+what its file says of itself: where and when a photograph was taken and
+with what, who made a picture (see **Without its details** in *The files of
+the library*). The contributors stay in the document, in this window and
+for those you share it with, and the images of the library are not changed:
+turn **Anonymize** off, and everything is printed as before. It holds for
+everything under the element, as the contributors do. No document type
+turns it on; one that asks for an anonymous document says so in the
+checklist.
+
 **Language** is the language of the text of this element, and of everything
 under it that is given no other, for a part written in another language
 than the rest. Where the element says none, it says **From** the element
@@ -3997,9 +4012,9 @@ on: more words than the document type allows, more words in the abstract,
 more keywords, a second element of a part that is printed once, beside the
 first, elements that are the part **Cover** where the document type makes no
 cover, works cited where there is no bibliography, the order the document
-type has the parts in where they stand otherwise, a title block that names
-the contributors where the document type asks for an anonymous text, and,
-where the look warns about long inline quotations, every paragraph of
+type has the parts in where they stand otherwise, a document type that asks
+for an anonymous document where **Anonymize** is not turned on, and, where
+the look warns about long inline quotations, every paragraph of
 text with a quotation between quotation marks of so many words or lines.
 The lines are estimated from the look, from the width of the page less
 its margins and the size of the type, and said as *about*: how many lines a
@@ -4117,7 +4132,7 @@ stand in the authors' place. The words are those of the language of the
 document: *Oversatt av …* in a Norwegian one. The title and the authors are
 in the file's own properties all the same, where a word processor, a
 browser or a reader of PDFs shows them: every author, also where the title
-block shows none, unless the look is anonymous; Word and Writer name the
+block shows none, unless the document is anonymized; Word and Writer name the
 editors and the translators among the file's own properties too. The
 e-book has them all in its package, the editors and the translators with
 their roles, and a Markdown file at its head, which has no page to place a
@@ -4444,15 +4459,11 @@ letters: a dedication is in italics and centred.
 
 The **title block** is a part as the others are: it is printed where an
 element that is it stands, and its rows are there where one does.
-**Include**: **Anonymize the title block**; the authors, their
-affiliations, the **Editors and translators**, the date, the abstract. Then
-how the title looks, and **On a page of its own**; the subtitle is in the
-title's font and colour. An anonymous title block leaves every contributor
-out everywhere: the running head, and the properties of every file made.
-Every image, too, goes into every file made, and into the preview, without
-what its file says of itself: where and when a photograph was taken and
-with what, who made a picture (see **Without its details** in *The files of
-the library*). The images of the library are not changed.
+**Include**: the authors, their affiliations, the **Editors and
+translators**, the date, the abstract. Then how the title looks, and **On a
+page of its own**; the subtitle is in the title's font and colour. A
+document that is to name nobody, for review, is anonymized with
+**Anonymize** in *Document properties*.
 
 An element that is the **Title block** can have an **Arrangement** of its
 own, from its menu (see *Arrangements*): where the title block stands on a

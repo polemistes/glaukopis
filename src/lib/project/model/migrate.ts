@@ -4,7 +4,8 @@
  * maps with a centre each and loose elements beside them, becomes one tree.
  * An abstract or a cover written into an element's settings becomes an
  * element under it (ADR 0038); the authors of a document become its
- * contributors in the role of author. Texts are not written anew: what is read of
+ * contributors in the role of author; and a document whose look anonymized
+ * its title block is anonymized itself (record 0191). Texts are not written anew: what is read of
  * them takes old shapes without falling over (`text.ts`). Done within a
  * transaction of the caller's; nothing happens to a project that is in
  * shape, so it can be asked of every document that is read.
@@ -41,15 +42,21 @@ const holdsAuthors = (n: YNode): boolean => {
   return !!document && 'authors' in document;
 };
 
+/** Whether an element's own look still says whether its title block is anonymized, which its document says now. */
+const holdsAnonymity = (n: YNode): boolean => {
+  const title = record(record(record(n.get('document'))?.look)?.title);
+  return !!title && 'anonymous' in title;
+};
+
 /**
  * Whether the document is not yet in shape: without its project element,
- * with maps, with an abstract or a cover in an element's settings, or with
- * authors where contributors are.
+ * with maps, with an abstract or a cover in an element's settings, with
+ * authors where contributors are, or with the anonymity in a look.
  */
 export function needsMigration(doc: Y.Doc): boolean {
   if (doc.getMap('maps').size > 0 || !doc.getMap('nodes').has(PROJECT)) return true;
   for (const n of doc.getMap<YNode>('nodes').values())
-    if (holdsParts(n) || holdsAuthors(n)) return true;
+    if (holdsParts(n) || holdsAuthors(n) || holdsAnonymity(n)) return true;
   return false;
 }
 
@@ -119,6 +126,35 @@ export function migrate(
   }
   if (partsOut(yNodes, word)) changed = true;
   if (contributorsOut(yNodes)) changed = true;
+  if (anonymityOut(yNodes)) changed = true;
+  return changed;
+}
+
+/**
+ * A document whose own look anonymized the title block is anonymized
+ * itself, on the element that said it, unless it says that already; the
+ * look says it no more, and where it said no, that is only taken away
+ * (record 0191). The same is written by every copy of a shared project, as
+ * by `contributorsOut`.
+ */
+function anonymityOut(yNodes: Y.Map<YNode>): boolean {
+  let changed = false;
+  for (const n of yNodes.values()) {
+    if (!holdsAnonymity(n)) continue;
+    const document = { ...record(n.get('document')) };
+    const look = { ...record(document.look) };
+    const title = { ...record(look.title) };
+    if (title.anonymous === true && typeof document.anonymous !== 'boolean')
+      document.anonymous = true;
+    delete title.anonymous;
+    if (Object.keys(title).length) look.title = title;
+    else delete look.title;
+    if (Object.keys(look).length) document.look = look;
+    else delete document.look;
+    if (Object.keys(document).length) n.set('document', document);
+    else n.delete('document');
+    changed = true;
+  }
   return changed;
 }
 

@@ -45,6 +45,14 @@ const NOT_LOOK = new Set(['id', 'name', 'lineNumbers']);
  */
 const OLD = new Set(['pageNumbers', 'runningHead']);
 
+/**
+ * Whether the title block was anonymized, which is a setting of the
+ * document now (record 0191). What a document says of it is moved there as
+ * it is opened (`project/model/migrate.ts`); a type of the writer's own, or
+ * one a document holds, may still say it, and it is no change of a look.
+ */
+const GONE = new Set(['title.anonymous']);
+
 /** The changes already said to be passed over, so that the log says it once. */
 const toldOld = new Set<string>();
 
@@ -70,7 +78,7 @@ export function pathsOf(changes: LookChanges | undefined): LookPath[] {
       for (const [key, inner] of Object.entries(value)) {
         if (inner !== undefined) walk(inner, path ? `${path}.${key}` : key);
       }
-    } else if (path && !OLD.has(path.split('.')[0])) out.push(path);
+    } else if (path && !OLD.has(path.split('.')[0]) && !GONE.has(path)) out.push(path);
   };
   walk(changes, '');
   return out;
@@ -184,7 +192,7 @@ export function changesBetween(layout: DocumentFormat, effective: DocumentFormat
       }
       return;
     }
-    if (same(was ?? null, is ?? null)) return;
+    if (same(was ?? null, is ?? null) || GONE.has(path)) return;
     setAt(out, path, is === undefined ? null : copy(is));
   };
   walk(layout, effective, '');

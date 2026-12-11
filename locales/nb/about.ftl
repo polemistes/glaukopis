@@ -82,3 +82,5 @@ about-contributor-affiliation = Tilknytningen til bidragsyter { $number }
 about-contributor-email = E-post til bidragsyter { $number }
 about-contributor-orcid = ORCID til bidragsyter { $number }
 about-page-lines = Nummerer hver linje på den trykte siden
+# Under the contributors, a box: nothing made of the document names them.
+about-anonymize = Anonymiser

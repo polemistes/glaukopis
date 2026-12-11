@@ -69,9 +69,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "american-economic-review": {
@@ -217,7 +214,6 @@
       "indentFirst": false
     },
     "title": {
-      "anonymous": true,
       "showAbstract": false
     }
   },
@@ -283,9 +279,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "american-sociological-review": {
@@ -370,9 +363,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "apa-7-professional": {
@@ -707,7 +697,6 @@
       "indentFirst": false
     },
     "title": {
-      "anonymous": true,
       "size": 12.0
     }
   },
@@ -1137,9 +1126,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "cappelen-damm-kunst-og-kultur": {
@@ -1272,9 +1258,6 @@
     "text": {
       "indentFirst": false,
       "lineSpacing": 1.5
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "chicago-turabian-paper": {
@@ -1437,9 +1420,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "classical-quarterly": {
@@ -1491,7 +1471,6 @@
       "indentFirst": false
     },
     "title": {
-      "anonymous": true,
       "bold": false,
       "case": "upper",
       "size": 12.0
@@ -1632,9 +1611,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "journal-of-hellenic-studies": {
@@ -1699,9 +1675,6 @@
       "indent": "0cm",
       "indentFirst": false,
       "spaceBetween": "12pt"
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "language-accepted": {
@@ -1863,7 +1836,6 @@
       "indentFirst": false
     },
     "title": {
-      "anonymous": true,
       "size": 12.0
     }
   },
@@ -2129,9 +2101,6 @@
     "text": {
       "indentFirst": false,
       "lineSpacing": 1.149999976158142
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "mla-9": {
@@ -2747,9 +2716,6 @@
     },
     "text": {
       "indentFirst": false
-    },
-    "title": {
-      "anonymous": true
     }
   },
   "plain": {
