@@ -108,7 +108,7 @@ try {
   await app.rightClick(await node('Works cited'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(250);
   const kinds = await app.exec(
     `const menus = document.querySelectorAll('.menu');

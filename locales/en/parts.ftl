@@ -1,6 +1,6 @@
-# The kinds of elements that make a document, which come with the
-# application (ADR 0038): what each is called in the kind menu and on the
-# label of an element. The core has the same kinds, with their looks.
+# The parts that come with the application (ADR 0038): what each is called
+# in the menus of parts and on the label of an element. The core has the
+# same, with their looks.
 
 # The bases.
 parts-front-section = Front section
@@ -30,7 +30,7 @@ parts-signature = Signature
 # The cover.
 parts-blurb = Blurb
 
-# What Glaukopis makes itself, printed where an element of the kind stands.
+# What Glaukopis makes itself, printed where an element that is the part stands.
 parts-title-page = Title block
 parts-half-title = Half title
 parts-keywords = Keywords
@@ -39,10 +39,10 @@ parts-list-of-figures = List of figures
 parts-list-of-tables = List of tables
 parts-bibliography = Bibliography
 
-# On the label of a second element of a kind a document has one of.
-parts-doubled = Not printed: another element of this kind comes first among its siblings.
+# On the label of a second element of a part a document has one of.
+parts-doubled = Not printed: another element that is this part comes first among its siblings.
 
-## Where a kind puts an element in the document, where not where it stands.
+## Where a part puts an element in the document, where not where it stands.
 
 parts-placed-cover = Printed on the cover only
 parts-placed-none = Not printed

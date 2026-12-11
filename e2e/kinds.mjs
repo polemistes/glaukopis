@@ -42,10 +42,10 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New kind…');
-  await app.waitForText('dialog[open] h2', 'New kind', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'New part…');
+  await app.waitForText('dialog[open] h2', 'New part', 3000);
   await sleep(200);
   await app.keys('Character');
   await app.click('dialog[open] .swatch[aria-label="Rose"]');
@@ -86,7 +86,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(200);
   await app.clickText('.menu [role="menuitem"]', 'Character');
   await sleep(300);
@@ -94,7 +94,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(200);
   await app.clickText('.menu [role="menuitem"]', 'None');
   await sleep(300);
@@ -104,14 +104,14 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Troy'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Kinds of this document…');
-  await app.waitForText('dialog[open] h2', 'Kinds of elements', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'Parts of this document…');
+  await app.waitForText('dialog[open] h2', 'Parts of elements', 3000);
   const listed = await app.exec(`return document.querySelector('dialog[open] .kind').textContent.replace(/\\s+/g, ' ').trim()`);
   check('the kinds are listed with how many are of them', listed === 'Character 1 element', listed);
   await app.click('dialog[open] .kind');
-  await app.waitForText('dialog[open] h2', 'Change the kind', 3000);
+  await app.waitForText('dialog[open] h2', 'Change the part', 3000);
   await sleep(200);
   await app.exec(`const i = document.querySelector('dialog[open] input'); i.focus(); i.select();`);
   await app.keys('Person');
@@ -128,14 +128,14 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Achilles'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'Kinds of this document…');
-  await app.waitForText('dialog[open] h2', 'Kinds of elements', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'Parts of this document…');
+  await app.waitForText('dialog[open] h2', 'Parts of elements', 3000);
   await app.click('dialog[open] .kind');
-  await app.waitForText('dialog[open] h2', 'Change the kind', 3000);
+  await app.waitForText('dialog[open] h2', 'Change the part', 3000);
   await app.clickText('dialog[open] footer button', 'Delete');
-  await app.waitForText('dialog[open] h2', 'Delete the kind', 3000);
+  await app.waitForText('dialog[open] h2', 'Delete the part', 3000);
   await sleep(200);
   // The question stands over the kind's dialog: its own button, the last of them.
   await app.exec(

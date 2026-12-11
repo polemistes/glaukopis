@@ -310,8 +310,8 @@ home-mindmap-left-out-attributes = { $count ->
    *[other] { $count } attributes other than Kind, Time and Left out
 }
 home-mindmap-left-out-labels = { $count ->
-    [one] One label after the first, which became the kind
-   *[other] { $count } labels after the first, which became the kind
+    [one] One label after the first, which became the part
+   *[other] { $count } labels after the first, which became the part
 }
 home-mindmap-left-out-times = { $count ->
     [one] One time that could not be read

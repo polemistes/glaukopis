@@ -305,7 +305,7 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'The word'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(250);
   const offered = await app.exec(
     `const menus = document.querySelectorAll('.menu');
@@ -343,7 +343,7 @@ try {
   );
   check(
     'the checklist lists the doubled abstract, and names it',
-    remarks.length === 1 && /One more element of the kind “Abstract”/.test(remarks[0]) && /Abstract$/.test(remarks[0]),
+    remarks.length === 1 && /One more element that is the part “Abstract”/.test(remarks[0]) && /Abstract$/.test(remarks[0]),
     remarks.join(' | '),
   );
   await app.screenshot('templates-8-checklist');

@@ -20,7 +20,7 @@ files-selected = { $count ->
    *[other] { $count } files selected
 }
 
-## The types of files (a type, never a kind: kind is an element's, a paragraph's and a run of words').
+## The types of files (a type, never a kind: kind is a paragraph's and a run of words').
 
 files-kind = File type
 files-kind-pdf = PDF

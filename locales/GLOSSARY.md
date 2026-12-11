@@ -23,7 +23,7 @@ language would use, not a transliteration of the English.
   from its element. Each has a language.
   The home page can also show all the documents as a map around the owl,
   their folders as labels: *the owl map*, *the map of the documents*.
-- **element** — one node of a document's tree: a name, a text, a kind,
+- **element** — one node of a document's tree: a name, a text, a part,
   children. In the text view an element is a heading with its text under
   it; in the diagram it is a box. The typesetting can start at any element.
 - **typeset from here** — the element the typesetting starts at: the top
@@ -44,16 +44,16 @@ language would use, not a transliteration of the English.
   text with headings; "text mode".
 - **passage** — a stretch of the text: a paragraph or a run of paragraphs
   that is spoken of as one, as in "the passage selected".
-- **kind** — what something *is*, as against how it looks: an element has a
-  kind (character, place, event, source…), a paragraph has a kind (text,
-  quotation, verse, list, dialogue…), and a run of words may have a kind
-  (foreign words, the title of a work, a term, a mention, a highlight). The
-  same word is used for all three, and for nothing else (the owner's word,
-  2026-12-01): a file and a snippet have a *type*. A kind is a meaning, never
-  a look.
+- **kind** — what a paragraph or some words *are*, as against how they look:
+  a paragraph has a kind (text, quotation, verse, list, dialogue…), and a run
+  of words may have a kind (foreign words, the title of a work, a term, a
+  mention, a highlight). The same word is used for both, and for nothing else:
+  a file and a snippet have a *type*, and an element is a *part* (the owner's
+  word, 2026-12-11). A kind is a meaning, never a look. The messages and the
+  code still say `kind` of an element.
 - **type** — what a file is (an image, a PDF, a text file, another file), what
   a snippet is (a text or an image), and what a reference is (a book, an
-  article…): never *kind*, which is an element's, a paragraph's and a run of
+  article…): never *kind*, which is a paragraph's and a run of
   words'. *File type* in the details of a file. Not to be confused with a
   *document type*, which is said in full. In Bokmål *type*, and *filtype*.
 - **text file** — a file of the library, or one brought in, that holds a
@@ -82,9 +82,11 @@ language would use, not a transliteration of the English.
   element: its document type, its details (title, authors, date, keywords,
   identifiers), its parts, its look and style, its language, and the
   checklist.
-- **part** — a kind of element that has a place in the document: the
-  abstract, a dedication, an appendix, the cover. Front matter, back
-  matter and the cover are its places.
+- **part** — what an element is in the document: a chapter, a scene, the
+  abstract, a dedication, an appendix, the cover, or one of the writer's own
+  with a name and a colour (a character, a place); never the *kind* of an
+  element (2026-12-11). An element *is* a part, or has none. Those Glaukopis
+  comes with say how the element is set when it is printed. In Bokmål *del*.
 - **title block** — the part that prints the title, the subtitle, the
   contributors and the date of a document; never *title page* (2026-12-11),
   since it has a page of its own only where its look says so. In Bokmål

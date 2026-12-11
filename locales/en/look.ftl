@@ -44,7 +44,7 @@ look-at-citations = Citations
 look-at-bibliography = Bibliography
 
 ## The parts of the document, a section of Look: the parts that stand in the
-## document, the ones the program makes itself and the kinds of elements given
+## document, the ones the program makes itself and the parts given
 ## a place of their own, in the order they stand, and what is required. What is
 ## changed there is kept as the document's own changes over what it is.
 
@@ -55,7 +55,7 @@ look-parts-put-into = Put into “{ $name }”…
 look-parts-look = How it looks
 # Beside a part, while a document type of the writer's own is edited: takes it out of the parts the type suggests.
 look-parts-take-out = Take out of “{ $name }”
-# On the second element of a kind a document has one of.
+# On the second element of a part a document has one of.
 look-contents-kinds-doubled = Only the first is used
 look-contents-limit-words = Words of the text, at most
 look-contents-limit-abstract-words = Words of the abstract, at most

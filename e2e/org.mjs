@@ -109,10 +109,10 @@ try {
   await app.rightClick(await app.findByText('.diagram .node', 'Nurse'));
   await app.waitFor('.menu');
   await sleep(150);
-  await app.clickText('.menu [role="menuitem"]', 'Kind');
+  await app.clickText('.menu [role="menuitem"]', 'Part');
   await sleep(200);
-  await app.clickText('.menu [role="menuitem"]', 'New kind…');
-  await app.waitForText('dialog[open] h2', 'New kind', 3000);
+  await app.clickText('.menu [role="menuitem"]', 'New part…');
+  await app.waitForText('dialog[open] h2', 'New part', 3000);
   await sleep(200);
   await app.keys('Character');
   await app.clickText('dialog[open] footer button', 'Create');

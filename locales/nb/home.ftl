@@ -293,8 +293,8 @@ home-mindmap-left-out-attributes = { $count ->
    *[other] { $count } attributter utenom Kind, Time og Left out
 }
 home-mindmap-left-out-labels = { $count ->
-    [one] Én etikett etter den første, som ble typen
-   *[other] { $count } etiketter etter den første, som ble typen
+    [one] Én etikett etter den første, som ble delen
+   *[other] { $count } etiketter etter den første, som ble delen
 }
 home-mindmap-left-out-times = { $count ->
     [one] Ett tidspunkt som ikke kunne leses

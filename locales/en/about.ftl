@@ -46,7 +46,7 @@ about-identifier-name-placeholder = ISSN, LCCN…
 # Beside a plus: adds the identifier named.
 about-identifier-add = identifier
 
-## The parts: the kinds of elements the template gives the document a place for.
+## The parts the template gives the document a place for.
 
 ## The look: the layout and the citations, which are chosen and set in the
 ## panel beside the preview, where the rest of the look is.

@@ -14,12 +14,12 @@ checklist-keywords = { $count ->
    *[other] { $count } nøkkelord; dokumenttypen tillater { $limit }.
 }
 checklist-doubled = { $count ->
-    [one] Ett element til av typen «{ $kind }» står ved siden av det første; bare det første skrives ut.
-   *[other] { $count } elementer til av typen «{ $kind }» står ved siden av det første; bare det første skrives ut.
+    [one] Ett element til som er delen «{ $kind }», står ved siden av det første; bare det første skrives ut.
+   *[other] { $count } elementer til som er delen «{ $kind }», står ved siden av det første; bare det første skrives ut.
 }
 checklist-unplaced = { $count ->
-    [one] Dokumenttypen lager ikke noe omslag: ett element av en omslagstype skrives ikke ut.
-   *[other] Dokumenttypen lager ikke noe omslag: { $count } elementer av en omslagstype skrives ikke ut.
+    [one] Dokumenttypen lager ikke noe omslag: ett element som er en del av omslaget, skrives ikke ut.
+   *[other] Dokumenttypen lager ikke noe omslag: { $count } elementer som er deler av omslaget, skrives ikke ut.
 }
 
 ## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.

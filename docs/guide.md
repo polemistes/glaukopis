@@ -297,7 +297,7 @@ line, **Enter** keeps the words, and **Escape** leaves them as they were.
 The words stand on the curve in their lines. Right-click the association or
 its words, or press the menu key while it is selected, for its menu: its
 words; **Arrow**, to the one element, to the other, both ways, or none; and
-**Colour**, one of the colours kinds have, or none for its gold. A new
+**Colour**, one of the colours parts have, or none for its gold. A new
 association has neither arrow nor colour, and what the direction means is
 yours to say. An association to an element folded away is drawn faintly to
 what it is folded under, with its arrow.
@@ -2756,39 +2756,40 @@ order chosen. They are named as it, with *1* and *2* after, so that *Page
 is known of it. The words read in the picture are not carried to them. One
 **Undo** brings the one element back.
 
-## Kinds of elements
+## Parts
 
-An element can be of a **kind**: a character, a place, an event, a source,
-an argument, a scene — whatever the work needs, named by you. A kind is a
-name and a colour, and may have a text that an element of the kind begins
-with: *Appearance, Wants, Fears*, one paragraph each. It may also say,
-under **An element of this kind writes in**, in which kind of paragraph
-the text of its elements begins: the text of a scene with a scene heading,
-that of an entry of a glossary with a headword. A paragraph that is given
-another kind keeps it.
+An element can be a **part** of the document, which says what it is there:
+a chapter, a scene, an abstract, an appendix; or whatever else the work
+needs, a character, a place, an event, a source, named by you. A part of
+your own is a name and a colour, and may have a text that an element begins
+with when it is made that part: *Appearance, Wants, Fears*, one paragraph
+each. It may also say, under **An element that is this part writes in**, in
+which kind of paragraph the text of its elements begins: the text of a scene
+with a scene heading, that of an entry of a glossary with a headword. A
+paragraph that is given another kind keeps it.
 
-A kind may also say what an element of it is in the document, under **In
-the document** in the kind's dialog: an abstract, an appendix, a page of its
-own, chosen among the kinds that come with Glaukopis (see *What is
+A part of your own may also say what its elements are when they are printed,
+under **In the document** in its dialog: an abstract, an appendix, a page of
+its own, chosen among the parts that come with Glaukopis (see *What is
 printed*). An *Author's note* that is a front section is then printed
-before the text, in every look. A kind that is **nothing in particular**
-there is a name and a colour, as before.
+before the text, in every look. One that is **nothing in particular** there
+is a name and a colour, and is printed as an ordinary section.
 
-**Kind** in the element's menu has the kinds of the document, in their
-colours; then every kind that comes with Glaukopis, such as **Abstract** or
+**Part** in the element's menu has the document's own parts, in their
+colours; then every part that comes with Glaukopis, such as **Abstract** or
 **Appendix**, in one list: those the document type suggests first, in its
 usual order, then the others, as **Add a part** has them in Look (see
-*Parts*, under *The look of a document*). **New kind…** makes a kind and gives it to
-the element, and **Kinds of this document…** shows the document's own, with
-how many elements are of each, to change or delete them. A name you have
-used in another document is offered as you type, with the colour it had
-there.
+*Parts in Look*, under *The look of a document*). **New part…** makes a part
+and gives it to the element, and **Parts of this document…** shows the
+document's own, with how many elements are each, to change or delete them. A
+name you have used in another document is offered as you type, with the
+colour it had there.
 
-An element of a kind carries the colour at its left edge in the diagram,
-as a dot in the outline, and as a small label over its name in the text; an
-element of a kind that comes with Glaukopis carries the kind's name in
-plain grey. None of it is printed, unless the kind says what the element is
-there.
+An element that is a part carries its colour at its left edge in the
+diagram, as a dot in the outline, and as a small label over its name in the
+text; one that is a part that comes with Glaukopis carries the part's name
+in plain grey. None of it is printed, unless the part says what the element
+is there.
 
 ## Timelines
 
@@ -2832,8 +2833,8 @@ is listed at the foot. Where nothing in view has a written time, the
 timeline is **in order** only, each element a step after what it comes
 after, with no scale.
 
-A kind of element can be lanes too: under the lanes, **Lanes by kind**
-makes every element of a kind — each character, each place — a lane of
+A part can be lanes too: under the lanes, **Lanes by part** makes every
+element that is the same part — each character, each place — a lane of
 its own. **Add a chronology to the map**, among the timeline's controls,
 adds an element under the element in view with a table of everything
 placed, in the order of time, with when and what: a copy of what the
@@ -3041,8 +3042,8 @@ consumed by the writing:
   element, in the diagram and in the text, and **Paste here** in the menu of
   the diagram's background, which puts what is pasted under the element in
   view, where you clicked. They go with their names, texts and notes, their
-  kinds, colours and times, and all that is under them; kinds the document
-  made for itself go with them, unless the other document has kinds of the
+  parts, colours and times, and all that is under them; parts the document
+  made for itself go with them, unless the other document has parts of the
   same names. Comments stay behind, and a copy in another document does not
   remember its original as a copy within a document does, but it remembers
   where it came from: see *Where an element came from* below. A move to
@@ -3146,7 +3147,7 @@ brought in. Every heading becomes an element under the heading above it,
 with the text under the heading as its text; what stands before the first
 heading becomes the text of the element at the top. Author, date, keywords
 and language are set on that element, as its details; the
-abstract becomes an element of the kind **Abstract**, first under the top
+abstract becomes an element that is the part **Abstract**, first under the top
 (see *What is printed*).
 
 Before anything is made you are shown what was found: the title, which you
@@ -3647,17 +3648,16 @@ subtitle are an element's own, and never taken from above: a chapter typeset
 alone is not titled as the book. See *What you are writing*, *The look of a document* and
 *Document properties*.
 
-An element can also be a **part** of the document: the abstract, the
-dedication, an appendix, the acknowledgements, the cover. Such an element is
-of one of the kinds that come with Glaukopis (see *Kinds of elements*), and
-is written in the tree as any other. Its kind says what it is and how it is
-set, a dedication on a page of its own, an appendix with a letter, and not
+An element can be one of the **parts** that come with Glaukopis: the
+abstract, the dedication, an appendix, the acknowledgements, the cover (see
+*Parts*). Such an element is written in the tree as any other. The part says
+what it is and how it is set, a dedication on a page of its own, an appendix with a letter, and not
 where it goes: **every element is printed where it stands in the tree**.
 Move it, and it moves on the page. Only the **cover** is on no page: an
-element of the kind **Cover** is what the e-book takes its cover from.
+element that is the part **Cover** is what the e-book takes its cover from.
 
-What Glaukopis makes itself is placed the same way, as an element of a kind:
-the **title block**, the **half title**, the **keywords**, the **table of
+What Glaukopis makes itself is placed the same way, as an element that is a
+part: the **title block**, the **half title**, the **keywords**, the **table of
 contents**, the **list of figures**, the **list of tables** and the
 **bibliography**. Each is printed where its element stands, and **not at all
 where there is none**: no bibliography, though the text cites, until you
@@ -3674,7 +3674,7 @@ contents, the lists and the bibliography, so *Works cited* is a bibliography
 named so; the title block, the half title and the keywords print no name.
 Text written in such an element is printed after what it makes.
 
-A part set **On a page of its own** (see *Parts*) has a page that holds it
+A part set **On a page of its own** (see *Parts in Look*) has a page that holds it
 and nothing more: first what Glaukopis makes of it, such as the title and
 the contributors, then the text written in the element. Whatever comes next
 in the tree begins on the next page, the abstract after the title as much as
@@ -3708,7 +3708,7 @@ typesetting starts at the chapter:
   subtitle, the contributors, the date and the keywords as they are there.
 
 A part can stand in as many places as you want: a bibliography under every
-chapter, and one for the book at its end. Of a kind that is printed once,
+chapter, and one for the book at its end. Of a part that is printed once,
 such as the abstract, the first among the elements beside one another is
 used; the others are marked on their label, and the checklist of *Document
 properties* names them. The checklist says where works are cited with no
@@ -3730,7 +3730,7 @@ abstract under an article therefore comes after text written on the article;
 write the text in an element after the abstract instead.
 
 **Parts**, in Look, lists the parts that stand in what is typeset, and adds
-any part there is (see *Parts*, under *The look of a document*). The
+any part there is (see *Parts in Look*, under *The look of a document*). The
 order is yours all the same: where the parts stand otherwise than the type
 has them, the checklist says in what order the type has them, and nothing is
 moved.
@@ -3977,8 +3977,8 @@ typeset under *Parts*, in Look. It says the words of the text against the
 limit, with the document type's note on what the limits count, and whether
 the contributors are not printed, for review; then what there is to remark
 on: more words than the document type allows, more words in the abstract,
-more keywords, a second element of a kind that is printed once, beside the
-first, elements of the kind **Cover** where the document type makes no
+more keywords, a second element of a part that is printed once, beside the
+first, elements that are the part **Cover** where the document type makes no
 cover, works cited where there is no bibliography, the order the document
 type has the parts in where they stand otherwise, a title block that names
 the contributors where the document type asks for an anonymous text, and,
@@ -4083,7 +4083,7 @@ you are in, the same whether the typesetting pane is open or not: a window asks
 what kind of file, and then where to put it. The manuscript is made as PDF,
 Word, OpenDocument, LaTeX, Markdown, a web page, or an **e-book** (EPUB), in
 which the reader sets the text and each chapter is a part of its own. The
-cover of the e-book is the first image in an element of the kind **Cover**
+cover of the e-book is the first image in an element that is the part **Cover**
 under the element the typesetting starts at (see *What is printed*). Where
 the file gives the text as it is written, in LaTeX, Typst or Markdown, its
 images are put in a folder beside it, named after it.
@@ -4394,12 +4394,12 @@ styles…**, takes it as it is now. A document takes its style when
 the style is chosen, and otherwise when it first cites a work; one that
 cites nothing and has had no style chosen holds none.
 
-### Parts
+### Parts in Look
 
-This part of Look lists the parts that stand in what is typeset, and no
-other: the kinds of elements such as the abstract or the dedication, and
+**Parts** in Look lists the parts that stand in what is typeset, and no
+other: such as the abstract or the dedication, and
 what Glaukopis makes itself, the title block, the table of contents, the
-bibliography. A kind is listed where an element of it stands, however deep,
+bibliography. A part is listed where an element of it stands, however deep,
 once, in the order its first element stands in the tree, with its elements
 under it in the order of the tree; pressing one goes to it in the text. One
 that stands under another element than this one says that element's name
@@ -4415,18 +4415,18 @@ the chapter's headings (see *What is printed*).
 **Add a part** offers every part there is: those the document type suggests
 first, in its usual order, then the others. Nothing leaves the list: a part
 the document has already is offered again. The one chosen is made an
-element of its kind, last under this one, named after the kind, and for a
+element of its own, last under this one, named after the part, and for a
 table of contents, a list or a bibliography with the word documents print
 over it, in the language of the document. It is printed where it stands:
-move it in the tree to where you want it. Of a kind that is printed once,
+move it in the tree to where you want it. Of a part that is printed once,
 the second and the later among elements beside one another say **Only the
 first is used**. Under a
-kind there is, **How it looks** opens the rows of its look: whether
+part there is, **How it looks** opens the rows of its look: whether
 it stands **On a page of its own**, as a dedication does until you say
 otherwise, and its letters: a dedication is in italics and centred.
 
 The **title block** is a part as the others are: it is printed where an
-element of its kind stands, and its rows are there where one does.
+element that is it stands, and its rows are there where one does.
 **Include**: **Anonymize the title block**; the authors, their
 affiliations, the **Editors and translators**, the date, the abstract. Then
 how the title looks, and **On a page of its own**; the subtitle is in the
@@ -4437,7 +4437,7 @@ what its file says of itself: where and when a photograph was taken and
 with what, who made a picture (see **Without its details** in *The files of
 the library*). The images of the library are not changed.
 
-An element of the kind **Title block** can have an **Arrangement** of its
+An element that is the **Title block** can have an **Arrangement** of its
 own, from its menu (see *Arrangements*): where the title block stands on a
 page of its own, it is set in its frames. The frame of the heading holds
 the title with the subtitle, and the frames of the next thing, in their
@@ -4804,7 +4804,7 @@ What follows you from computer to computer:
   folders, names and bookmarks. The images of the figures of a document and
   the pictures of the documents are among them.
 - Your settings: your name and details, the languages, the colours, the
-  kinds you made, the defaults of new documents, how you like to write.
+  parts you made, the defaults of new documents, how you like to write.
 - What you made your own: reference styles and document types, the words
   you added to spelling, and the words of the interface you changed.
 
@@ -5417,7 +5417,7 @@ what Glaukopis works from:
   its text is under it, with its kinds of paragraph as Org's blocks
   (`#+BEGIN_QUOTE`, `#+BEGIN_VERSE`, lists with `- `), its marks as Org's
   (`/italic/`, `*bold*`), its notes as `[fn::…]` and its citations as
-  `[cite:@key]`. What is said of an element (its kind, how far it has come,
+  `[cite:@key]`. What is said of an element (its part, how far it has come,
   when it is, its associations with their words, arrows and colours, its
   *Document properties*) is in a drawer under its headline, and its
   comments in another. The reference styles the document holds follow
@@ -5477,12 +5477,12 @@ topic's note, with its paragraphs, lists, quotations, marks and tables,
 citations as their words, *(Nagy 1979, 12)*, notes in square brackets
 where they stand, a figure as its caption and an equation as its source;
 what is folded; how far the writing has come, as Freeplane's icons of an
-idea, a pencil and a tick, and as XMind's task markers; the kind, the time
+idea, a pencil and a tick, and as XMind's task markers; its part, the time
 and whether it is not printed, as attributes named *Kind*, *Time* and
-*Left out* in Freeplane and as labels in XMind, the kind also in its colour
+*Left out* in Freeplane and as labels in XMind, the part also in its colour
 in Freeplane; and the associations with their words, and in Freeplane
 with their arrows and colours too, a colour brought to the nearest of the
-colours kinds have, and black or a grey to none. What does not cross:
+colours parts have, and black or a grey to none. What does not cross:
 where you put elements by hand (a map opened is laid out anew), images,
 comments, that a clone is a clone, the look of documents, and the records
 of the works cited. Where something of the document has no place in the

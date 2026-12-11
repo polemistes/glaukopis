@@ -14,12 +14,12 @@ checklist-keywords = { $count ->
    *[other] { $count } keywords; the document type allows { $limit }.
 }
 checklist-doubled = { $count ->
-    [one] One more element of the kind “{ $kind }” stands beside the first; only the first is printed.
-   *[other] { $count } more elements of the kind “{ $kind }” stand beside the first; only the first is printed.
+    [one] One more element that is the part “{ $kind }” stands beside the first; only the first is printed.
+   *[other] { $count } more elements that are the part “{ $kind }” stand beside the first; only the first is printed.
 }
 checklist-unplaced = { $count ->
-    [one] The document type makes no cover: one element of a cover kind is not printed.
-   *[other] The document type makes no cover: { $count } elements of a cover kind are not printed.
+    [one] The document type makes no cover: one element that is a part of the cover is not printed.
+   *[other] The document type makes no cover: { $count } elements that are parts of the cover are not printed.
 }
 
 ## Fewer words, stage 4: what the type and the layout ask of the front page and of quotations.
@@ -39,7 +39,7 @@ checklist-long-quotation = { $by ->
 
 ## The order of the tree: what is said of the parts, and never mended.
 
-# Works are cited in the text, and no element of the kind Bibliography stands under the document.
+# Works are cited in the text, and no element that is the part Bibliography stands under the document.
 checklist-no-bibliography = Works are cited, and the document has no bibliography. Add one under Parts in Look.
 # The parts the document has, in the order its type has them: "Title block · Abstract · The text · Bibliography".
 checklist-order = The document type has these parts in this order: { $parts }.

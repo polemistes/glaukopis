@@ -173,7 +173,7 @@ describe('the kinds an element can be made', () => {
   /** The labels of the entries of the Kind menu of an element, a separator as '---'. */
   function kindsOffered(p: Project, id: string): string[] {
     const menu = elementMenu(p, [id], {});
-    const kind = menu.find((item) => item.kind === 'submenu' && item.label === 'Kind');
+    const kind = menu.find((item) => item.kind === 'submenu' && item.label === 'Part');
     if (!kind || kind.kind !== 'submenu') throw new Error('no menu of kinds');
     return kind.items.map((item) =>
       item.kind === 'separator' ? '---' : 'label' in item ? item.label : '?',

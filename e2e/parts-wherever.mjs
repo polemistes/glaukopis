@@ -58,7 +58,7 @@ try {
     await app.rightClick(await node(name));
     await app.waitFor('.menu');
     await sleep(150);
-    await app.clickText('.menu [role="menuitem"]', 'Kind');
+    await app.clickText('.menu [role="menuitem"]', 'Part');
     await sleep(250);
     await app.click(
       await app.exec(

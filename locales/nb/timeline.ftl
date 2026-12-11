@@ -20,8 +20,8 @@ timeline-each-child = { $count ->
    *[other] Hvert av { $count } barn en bane
 }
 timeline-no-branches = Elementet du står i, har ingenting under seg ennå.
-timeline-lanes-by-kind = Baner etter type
-timeline-lanes-by-kind-hint = Hvert element av en type en egen bane: hver person, hvert sted.
+timeline-lanes-by-kind = Baner etter del
+timeline-lanes-by-kind-hint = Hvert element som er den samme delen, en egen bane: hver person, hvert sted.
 timeline-each-of-kind = Hver en bane
 timeline-chronology = Legg en kronologi til kartet
 timeline-chronology-hint = Et element med en tabell over alt som er plassert, i tidens rekkefølge, til å skrive på og trykke

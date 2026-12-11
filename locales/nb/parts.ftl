@@ -40,7 +40,7 @@ parts-list-of-tables = Tabelliste
 parts-bibliography = Litteraturliste
 
 # På merkelappen til et element nummer to av en type et dokument har ett av.
-parts-doubled = Skrives ikke ut: et annet element av denne typen kommer først blant søsknene.
+parts-doubled = Skrives ikke ut: et annet element som er denne delen, kommer først blant søsknene.
 
 ## Where a kind puts an element in the document, where not where it stands.
 
