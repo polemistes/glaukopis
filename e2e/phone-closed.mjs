@@ -1,27 +1,31 @@
-// A round of the synchronization with the phone's app closed (stage 3 of
-// docs/plans/an-app-for-android.md, part C; stage 6 of
-// docs/plans/a-general-writing-program.md): the door of the shell
-// (src-tauri/src/door.rs), as Android's WorkManager runs it, tried on a
-// computer as `glaukopis --phone --round`, which makes one round of the
-// phone's folder with no window and ends with 0 for done and 1 for to be
-// tried again. With the real server, the application as a computer and the
-// phone's role, each in a folder of the run.
+// A thing shared and a round of the synchronization with the phone's app
+// closed (docs/plans/the-inbox-on-the-phone.md; the door of the shell,
+// src-tauri/src/door.rs): as Android's part hands over what another app
+// shared and WorkManager runs a round, tried on a computer as `glaukopis
+// --phone --share <said> <from>` and `glaukopis --phone --round`, which end
+// with what the door gives (a round: 0 for done, 1 for to be tried again).
+// With the real server, the application as a computer and the phone's role,
+// each in a folder of the run.
 //
-// In a folder that is in no home, the round ends with 0 and the folder holds
-// nothing new. The phone joins the computer's home, and both settle. The
-// server is ended and the role ended; a thing is shared into the phone's
-// inbox as the Android part puts one there. The round ends with 1: the
-// server was not reached. The server is started again on the same folder
-// and port: the round ends with 0, the thing is marked sent, and it is in
-// the computer's Inbox as a document, with the phone's name, the role never started;
-// the log says the round had no window. With the phone's role running, the
-// round ends with 1 (the folder is the role's, in another process) and
-// harms nothing: a thing shared after it is sent by the role's own round
-// and is on the computer. No errors in either page.
+// In a folder that is in no home, the round ends with 0 and the folder
+// holds nothing new. The phone joins the computer's home, and both settle.
+// The server is ended and the role ended; words and a picture are shared:
+// the door makes them a document in the phone's Inbox at once, with no
+// window, and nothing waits in the phone's inbox. The round ends with 1:
+// the server was not reached. The server is started again on the same
+// folder and port: the round ends with 0, its log says it had no window,
+// and the document is on the computer, in its Inbox, saying the phone and
+// the app it was shared from, its picture byte for byte, the role never
+// started. With the phone's role running, the round ends with 1 (the folder
+// is the role's, in another process) and harms nothing; a thing shared then
+// waits in the phone's inbox, and when the page is told of it, as the
+// Android part tells it, it is made a document, sent by the role's own
+// round and is on the computer. No errors in either page.
 // Screenshots in e2e/output/phone-closed-<n>-<what>.png.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, freePort, root, sleep } from './harness.mjs';
@@ -29,7 +33,7 @@ import { App, freePort, root, sleep } from './harness.mjs';
 const checks = [];
 function check(name, ok, detail = '') {
   checks.push({ name, ok });
-  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${String(detail).replace(/\s*\n\s*/g, ' / ')})` : ''}`);
 }
 
 async function until(what, fn, ms = 15000) {
@@ -118,18 +122,44 @@ async function endServer() {
 let server = startServer();
 await serverAnswers();
 
-/** What the computer took in whose words hold these: elements of the documents of its Inbox. */
-const takenWith = async (app, words) =>
-  (await app.takenIn()).filter((e) => e.words.toLowerCase().includes(words.toLowerCase()));
+// The picture of one dot of `contract.rs`.
+const DOT = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-/** A thing shared into the phone's inbox, as the Android part lays one there. Its id. */
-function share(dataDir, words) {
-  const id = `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
-  const dir = join(dataDir, 'notebook', 'inbox', id);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'item.json'), JSON.stringify({ kind: 'shared', title: '', when: new Date().toISOString(), text: words, app: 'Firefox' }));
-  return id;
+/**
+ * Words, and pictures where given, shared into the phone's folder as the
+ * Android part hands them to the door: `glaukopis --phone --share`. What
+ * the door gave: the thing's name in the inbox, or a problem.
+ */
+function share(dataDir, words, pictures = []) {
+  const from = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-sharing-'));
+  const files = pictures.map((bytes, i) => {
+    writeFileSync(join(from, `picture${i}`), bytes);
+    return { at: `picture${i}`, name: `picture${i}.png` };
+  });
+  const ran = spawnSync(binaryOfApp, ['--phone', '--share', JSON.stringify({ text: words, app: 'Firefox', files }), from], {
+    env: { ...process.env, GLAUKOPIS_DATA_DIR: dataDir, GLAUKOPIS_LANGUAGE: 'en', GLAUKOPIS_LOG: 'info' },
+    encoding: 'utf8',
+    timeout: 60000,
+  });
+  const line = (ran.stdout ?? '').trim().split('\n').filter((l) => l.startsWith('{')).pop() ?? '{}';
+  return { code: ran.status, put: JSON.parse(line), said: `${ran.stdout ?? ''}${ran.stderr ?? ''}` };
 }
+
+/** What lies in the phone's inbox, by name. */
+const waiting = (dataDir) => {
+  const dir = join(dataDir, 'notebook', 'inbox');
+  return existsSync(dir) ? readdirSync(dir).filter((n) => !n.startsWith('.')) : [];
+};
+
+/** The documents of the phone's folder, read from the disk: their ids. */
+const documentsOn = (dataDir) => {
+  const dir = join(dataDir, 'projects');
+  return existsSync(dir) ? readdirSync(dir).filter((n) => /^[0-9a-f-]{36}$/.test(n)) : [];
+};
 
 const phoneData = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-phone-'));
 const nowhere = mkdtempSync(join(tmpdir(), 'glaukopis-e2e-phone-nowhere-'));
@@ -161,41 +191,58 @@ try {
   await endServer();
   await phone.close();
   phone = null;
-  const first = share(phoneData, 'Shared with the server away');
+  const had = documentsOn(phoneData);
+  const shared = share(phoneData, 'Shared with the server away', [DOT]);
+  check('the door keeps what was shared', shared.code === 0 && !!shared.put.id && !shared.put.problem, `${shared.code}: ${JSON.stringify(shared.put)} ${shared.said.slice(-300)}`);
+  const made = documentsOn(phoneData).filter((id) => !had.includes(id));
+  check('it is made a document in the phone\'s folder at once, with no window', made.length === 1, made.join(', '));
+  check('and nothing waits in the phone\'s inbox', waiting(phoneData).length === 0, waiting(phoneData).join(', '));
   const away = round(phoneData);
   check('with the server away, the round ends with 1: to be tried again', away.code === 1, `${away.code}: ${away.said.slice(-300)}`);
 
-  // ---- 4. the server back: the round sends the thing, with no window ----
+  // ---- 4. the server back: the round sends the document, with no window ----
   server = startServer();
   await serverAnswers();
   const back = round(phoneData);
   check('with the server back, the round ends with 0', back.code === 0, `${back.code}: ${back.said.slice(-300)}`);
   check('the round said in its log that it had no window', /a round of the synchronization with no window/.test(back.said), back.said.slice(-400));
-  check('the thing is marked sent in the phone\'s inbox', existsSync(join(phoneData, 'notebook', 'inbox', first, 'sent')));
-  const arrived = await until('the thing of the phone on the computer', async () => {
-    await invoke(desk, 'sync_now');
-    const found = await takenWith(desk, 'Shared with the server away');
-    return found.length ? found : null;
+  const arrived = await until('the document of the phone on the computer', async () => {
+    await invoke(desk, 'sync_now').catch(() => {});
+    const found = (await desk.takenIn().catch(() => [])).filter((e) => e.document === made[0]);
+    return found.some((e) => e.pictures.length === 1) && found.some((e) => e.words.includes('Shared with the server away')) ? found : null;
   }, 45000).catch(() => []);
-  check('the thing shared with the role ended is a document in the computer\'s Inbox, the role never started again', arrived.length === 1 && arrived[0].depth === 0, JSON.stringify(arrived));
-  check('it says the phone it was collected on, and the app it was shared from', arrived[0]?.about?.device === 'Phone' && arrived[0]?.about?.app === 'Firefox', JSON.stringify(arrived[0]?.about));
+  check('the document is on the computer, in its Inbox, its words and its picture, the role never started again', arrived.length >= 2 && arrived.every((e) => e.folder === 'inbox'), JSON.stringify(arrived));
+  const part = arrived.find((e) => e.pictures.length === 1);
+  check('it says the phone it was collected on, and the app it was shared from', part?.about?.device === 'Phone' && part?.about?.app === 'Firefox', JSON.stringify(part?.about));
+  // The file follows its record, at a round after it.
+  const kept = part ? await until("the picture's file on the computer", async () => {
+    await invoke(desk, 'sync_now').catch(() => {});
+    const path = await invoke(desk, 'file_path', { hash: part.pictures[0] }).catch(() => null);
+    return path && existsSync(path) ? path : null;
+  }, 30000).catch(() => null) : null;
+  check('its picture is on the computer byte for byte', !!kept && sha(readFileSync(kept)) === sha(DOT), String(kept));
   await desk.screenshot('phone-closed-2-on-the-computer');
 
-  // ---- 5. a round while the role runs ----
+  // ---- 5. a round, and a thing shared, while the role runs ----
   phone = await App.launch({ args: ['--phone'], dataDir: phoneData, keepData: true, width: 412, height: 915 });
   await phone.installErrorHook();
   await phone.waitUntil(`return !!window.__glaukopisPhone`, 15000, 'the hooks of the page');
+  await phone.waitFor(`[data-phone-row="d:${made[0]}"]`, 10000).catch(() => {});
+  check('the phone\'s page lists the document the door made', await phone.exists(`[data-phone-row="d:${made[0]}"]`));
+  await phone.screenshot('phone-closed-3-the-phone');
   const beside = round(phoneData);
   check('with the role running, the round ends with 1: the folder is the role\'s', beside.code === 1, `${beside.code}: ${beside.said.slice(-300)}`);
-  share(phoneData, 'Shared after a round beside');
-  await invoke(phone, 'sync_now');
+  const later = share(phoneData, 'Shared after a round beside');
+  check('a thing shared while the role runs waits in the phone\'s inbox for its page', !!later.put.id && waiting(phoneData).includes(later.put.id), `${JSON.stringify(later.put)} ${waiting(phoneData).join(', ')}`);
+  await phone.execAsync(`await window.__glaukopisPhone.asked({ kept: { [arguments[0]]: 'Firefox' } });`, later.put.id);
   const second = await until('the second thing on the computer', async () => {
-    await invoke(desk, 'sync_now');
-    const found = await takenWith(desk, 'Shared after a round beside');
+    await invoke(phone, 'sync_now').catch(() => {});
+    await invoke(desk, 'sync_now').catch(() => {});
+    const found = (await desk.takenIn().catch(() => [])).filter((e) => e.words.includes('Shared after a round beside'));
     return found.length ? found : null;
   }, 45000).catch(() => []);
-  check('and it harmed nothing: a thing shared after it is sent by the role and is on the computer', second.length === 1, JSON.stringify(second));
-  await desk.screenshot('phone-closed-3-after-a-round-beside');
+  check('told of it, the page makes it a document, which the role sends to the computer', second.length === 1 && second[0].folder === 'inbox' && waiting(phoneData).length === 0, JSON.stringify(second));
+  await desk.screenshot('phone-closed-4-after-a-round-beside');
 
   const deskErrors = await desk.pageErrors();
   const laterErrors = await phone.pageErrors();
