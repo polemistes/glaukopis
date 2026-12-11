@@ -1122,6 +1122,41 @@ impl Sync {
         self.kept.noted::<LibraryLies>(LIBRARY_LIES) != Some(LibraryLies::of(&dir))
     }
 
+    /// The projects here that hold something the server was not sent, by
+    /// their ids: one never exchanged with this home, or one whose document
+    /// holds more than it held at the moment kept at its last exchange, as
+    /// the notebook is told of in `notebook_waits`. A document is read only
+    /// where its files lie otherwise than then. Nothing, on a device in no
+    /// home: nothing there is for a server.
+    ///
+    /// The phone colours each document of its Inbox by it, so it is asked
+    /// of the projects on the device, every one of them.
+    pub fn unsent(&self) -> Result<Vec<String>> {
+        let Some((joined, _)) = self.kept.joined()? else { return Ok(Vec::new()) };
+        let mut unsent = Vec::new();
+        for info in self.projects.list()? {
+            let dir = self.projects.dir(&info.id)?;
+            let Some(cursor) = kept::cursor(&dir, &joined.home, &format!("{PROJECT}/{}", info.id)) else {
+                unsent.push(info.id);
+                continue;
+            };
+            if whole::lies(&dir) == cursor.lies {
+                continue;
+            }
+            let then = kept::had(&dir).filter(|moment| !moment.is_empty());
+            let waits = match (whole::read(&dir), then) {
+                (Ok(Some(here)), Some(then)) => whole::holds_more(&here, &then).unwrap_or(true),
+                (Ok(Some(here)), None) => !whole::nothing(&here),
+                (Ok(None), _) => false,
+                (Err(_), _) => true,
+            };
+            if waits {
+                unsent.push(info.id);
+            }
+        }
+        Ok(unsent)
+    }
+
     // ---- a round ----
 
     /// Brings this computer and its home to be the same. Returns what could
@@ -2364,6 +2399,41 @@ mod tests {
         assert!(!sync.waits());
         let status = sync.status();
         assert_eq!((status.state, status.waiting), (State::Off, false));
+    }
+
+    #[test]
+    fn a_project_is_unsent_until_it_was_exchanged_and_again_once_it_holds_more_than_then() {
+        use yrs::{Doc, GetString as _, ReadTxn as _, Text as _, Transact as _};
+        let (_tmp, sync) = engine();
+        let project = sync.projects.create("Letters").unwrap();
+        assert!(sync.unsent().unwrap().is_empty(), "a device in no home has nothing for a server");
+        let joined = Joined {
+            server: "https://server".into(),
+            home: "home".into(),
+            device: "phone".into(),
+            ..Joined::default()
+        };
+        sync.kept.join(&joined, "token").unwrap();
+        assert_eq!(sync.unsent().unwrap(), vec![project.id.clone()], "never exchanged");
+        // Exchanged: what it holds now is what the server was sent.
+        let dir = sync.projects.dir(&project.id).unwrap();
+        let had = whole::read(&dir).unwrap().unwrap_or_default();
+        let cursor = Cursor {
+            home: "home".into(),
+            doc: format!("{PROJECT}/{}", project.id),
+            lies: whole::lies(&dir),
+            ..Cursor::default()
+        };
+        kept::keep_cursor(&dir, &cursor, &had).unwrap();
+        assert!(sync.unsent().unwrap().is_empty());
+        // Written in since.
+        let doc = Doc::new();
+        let text = doc.get_or_insert_text("t");
+        text.insert(&mut doc.transact_mut(), 0, "a word");
+        assert_eq!(text.get_string(&doc.transact()), "a word");
+        let update = doc.transact().encode_state_as_update_v1(&yrs::StateVector::default());
+        sync.projects.append(&project.id, &update).unwrap();
+        assert_eq!(sync.unsent().unwrap(), vec![project.id]);
     }
 
     #[test]

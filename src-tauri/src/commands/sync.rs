@@ -8,7 +8,7 @@
 //! the notebook is handed to the windows as a change of another window is
 //! (record 0085), and is in the log already.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -27,6 +27,10 @@ use crate::state::AppState;
 
 /// The event by which the status of the synchronization is told when it changes.
 pub const SYNC: &str = "sync";
+
+/// The event by which the phone is told which of its documents hold
+/// something the server was not sent, when that changes: their ids.
+pub const SYNC_UNSENT: &str = "sync-unsent";
 
 /// The event that tells that a project was written in on two computers while they were apart.
 pub const PROJECT_APART: &str = "project-apart";
@@ -60,8 +64,23 @@ pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync>
     let of_surfaces = windows.clone();
     let (of_status, of_project, of_notebook, of_snippets, of_apart) =
         (windows.clone(), windows.clone(), windows.clone(), windows.clone(), windows);
+    // The engine, once it is made, for what the status closure asks of it,
+    // and which documents were last told unsent.
+    let made: Arc<OnceLock<Weak<Sync>>> = Arc::new(OnceLock::new());
+    let of_made = made.clone();
+    let told_unsent: Mutex<Option<Vec<String>>> = Mutex::new(None);
     let hears = Hears {
-        status: Box::new(move |status| tell(&of_status, SYNC, status.clone(), "the status of the synchronization")),
+        status: Box::new(move |status| {
+            tell(&of_status, SYNC, status.clone(), "the status of the synchronization");
+            // A device that takes less than everything (the phone) is told
+            // with each change of the status, which is at least at the start
+            // and end of every round, which of its documents wait.
+            if takes != Takes::Everything
+                && let Some(sync) = of_made.get().and_then(Weak::upgrade)
+            {
+                tell_unsent(&of_status, &sync, &told_unsent);
+            }
+        }),
         project: Box::new(move |id, update| {
             let passed = ProjectUpdate { id: id.to_owned(), update: B64.encode(update) };
             tell(&of_project, PROJECT_UPDATE, passed, "what another computer wrote into a project");
@@ -89,7 +108,26 @@ pub fn engine_for(windows: Windows, state: &AppState, takes: Takes) -> Arc<Sync>
         let passed = super::surfaces::SurfaceUpdate { id: id.to_owned(), update: B64.encode(update) };
         tell(&of_surfaces, super::surfaces::SURFACE_UPDATE, passed, "what another computer wrote into a surface");
     });
-    Arc::new(sync)
+    let sync = Arc::new(sync);
+    let _ = made.set(Arc::downgrade(&sync));
+    sync
+}
+
+/// Tells the windows which documents hold something the server was not
+/// sent, where it is not what they were told last.
+fn tell_unsent(windows: &Windows, sync: &Sync, told: &Mutex<Option<Vec<String>>>) {
+    let unsent = match sync.unsent() {
+        Ok(unsent) => unsent,
+        Err(error) => {
+            tracing::warn!(%error, "which documents wait to be sent could not be worked out");
+            return;
+        }
+    };
+    let mut told = told.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if told.as_ref() != Some(&unsent) {
+        tell(windows, SYNC_UNSENT, unsent.clone(), "which documents wait to be sent");
+        *told = Some(unsent);
+    }
 }
 
 /// Tells the windows something, where they are known.
@@ -179,6 +217,14 @@ pub async fn sync_remove(sync: Engine<'_>, device: String) -> CommandResult<Told
 pub async fn sync_stop(sync: Engine<'_>) -> CommandResult<Status> {
     let sync = sync.inner().clone();
     blocking(move || Ok(sync.stop()?)).await
+}
+
+/// The documents here that hold something the server was not sent, by
+/// their ids: what the phone colours (`SYNC_UNSENT` tells when it changes).
+#[tauri::command]
+pub async fn sync_unsent(sync: Engine<'_>) -> CommandResult<Vec<String>> {
+    let sync = sync.inner().clone();
+    blocking(move || Ok(sync.unsent()?)).await
 }
 
 /// A round is made at once.

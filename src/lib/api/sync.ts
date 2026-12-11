@@ -94,6 +94,12 @@ export const syncDevice = () => call<string>('sync_device');
 /** Tells the engine whether the app is in front: a phone's rests where it is not. */
 export const syncFront = (front: boolean) => call<void>('sync_front', { front });
 
+/**
+ * The documents here that hold something the server was not sent, by their
+ * ids: what the phone colours. Empty on a device in no home.
+ */
+export const syncUnsent = () => call<string[]>('sync_unsent');
+
 export const projectApart = (id: string) => call<Apart | null>('project_apart', { id });
 export const projectApartSeen = (id: string) => call<void>('project_apart_seen', { id });
 
@@ -107,4 +113,13 @@ export async function onSync(heard: (status: SyncStatus) => void): Promise<() =>
 export async function onProjectApart(heard: (project: ProjectApart) => void): Promise<() => void> {
   if (!inTauri) return () => {};
   return listen<ProjectApart>('project-apart', (e) => heard(e.payload));
+}
+
+/**
+ * Listens for which documents hold something the server was not sent, told
+ * on the phone when it changes. Gives what ends the listening.
+ */
+export async function onSyncUnsent(heard: (ids: string[]) => void): Promise<() => void> {
+  if (!inTauri) return () => {};
+  return listen<string[]>('sync-unsent', (e) => heard(e.payload));
 }
