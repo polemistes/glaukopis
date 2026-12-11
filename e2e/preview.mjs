@@ -200,8 +200,11 @@ try {
   await app.press('ArrowDown');
   await app.keys(['Control', 'End']);
   await app.keys(' A sentence written while the preview is open.');
-  await sleep(3500);
-  typ = source();
+  for (let i = 0; i < 40; i++) {
+    await sleep(500);
+    typ = source();
+    if (/written while the preview is open/.test(typ)) break;
+  }
   check('the preview follows what is written', /written while the preview is open/.test(typ));
 
   // --- Another document type, which brings its look and its reference style ---
