@@ -37,7 +37,10 @@ if (inTauri && pastesThroughGtk) guardPaste();
 // was left (App.svelte). Should the page never get so far, it is shown all
 // the same after a few seconds, rather than staying hidden; before the page
 // is mounted, so that a fault in mounting it does not keep this from coming.
-if (inTauri)
+// On Android there is no window to show: the system shows the app, the
+// window says it is never visible, and the page may not ask it to be shown,
+// so that asking only wrote an error into the log of every start.
+if (inTauri && !/\bAndroid\b/i.test(navigator.userAgent))
   setTimeout(() => {
     const window = getCurrentWindow();
     window
