@@ -478,8 +478,8 @@ if (device === 'new') {
     const made = (await documents()).filter((p) => !documentsBefore.has(p.id));
     if (!made.length) return null;
     const row = (await rows()).find((r) => r.key === `d:${made[0].id}`);
-    return row?.pictures ? { made, row } : null;
-  }, 'the document of the photographs', 30000).catch(() => null);
+    return row?.pictures === 5 && row.small ? { made, row } : null;
+  }, 'the document of the photographs', 30000).catch(async () => ({ made: (await documents()).filter((p) => !documentsBefore.has(p.id)), row: await rows() }));
   check('Done: one document of the five photographs in the Inbox, its first picture small', photographed?.made.length === 1 && photographed.row.pictures === 5 && photographed.row.small, JSON.stringify(photographed));
   await picture('photographed');
 
