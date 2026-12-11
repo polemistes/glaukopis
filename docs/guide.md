@@ -3986,6 +3986,18 @@ everything under the element, as the contributors do. No document type
 turns it on; one that asks for an anonymous document says so in the
 checklist.
 
+What you wrote yourself stays as it is, so where a contributor is named in
+the text, the window says so under the box: *The names of the contributors
+stand in the text of:* and the elements, a preface, or a chapter with a
+note. Press one to go to it in the text; the details are kept as you go.
+**Header** and **Footer** stand among them where the name is in words of
+your own there, and open Look at them. A name is found whole, the first name
+first or last, and the last name alone where it has a capital, as a word of
+its own: *Berge* is not found in *Bergen*. Looked through is everything that
+is printed: names of elements, titles, text, notes, captions, tables. The
+works you cite are passed over, your own too. The checklist says the same
+of a document that is anonymized; nothing is said when you export or print.
+
 **Language** is the language of the text of this element, and of everything
 under it that is given no other, for a part written in another language
 than the rest. Where the element says none, it says **From** the element
@@ -4013,8 +4025,9 @@ more keywords, a second element of a part that is printed once, beside the
 first, elements that are the part **Cover** where the document type makes no
 cover, works cited where there is no bibliography, the order the document
 type has the parts in where they stand otherwise, a document type that asks
-for an anonymous document where **Anonymize** is not turned on, and, where
-the look warns about long inline quotations, every paragraph of
+for an anonymous document where **Anonymize** is not turned on, the places
+where the contributors are named in the text where it is, and, where the
+look warns about long inline quotations, every paragraph of
 text with a quotation between quotation marks of so many words or lines.
 The lines are estimated from the look, from the width of the page less
 its margins and the size of the type, and said as *about*: how many lines a

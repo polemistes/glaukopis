@@ -190,6 +190,19 @@ describe('the checklist of a document', () => {
     expect(checklist(p, article, anonymous, layout())).toHaveLength(1);
   });
 
+  it('names where the contributors stand in the text of an anonymized document, and only there', () => {
+    const p = project();
+    const article = p.addChild(PROJECT, { title: 'Article' })!;
+    const preface = p.addChild(article, { title: 'Preface', body: 'I, Anna Berge, wrote it.' })!;
+    p.addChild(article, { title: 'Text', body: 'One two three.' });
+    p.setDocument(article, { contributors: [{ name: 'Anna Berge', role: 'author' }] });
+    expect(checklist(p, article, template(), layout())).toEqual([]);
+    p.setDocument(article, { anonymous: true });
+    const remarks = checklist(p, article, template(), layout());
+    expect(remarks.map((r) => [r.kind, r.places])).toEqual([['names', [{ element: preface }]]]);
+    expect(remarks[0].text).toBe('The names of the contributors stand in the text of:');
+  });
+
   it('finds a quotation in the text as long as the layout sets quotations off from, by its words', () => {
     const p = project();
     const article = p.addChild(PROJECT, { title: 'Article' })!;

@@ -5,7 +5,8 @@
  * of, and parts of a kind the template has no place for; works cited where
  * no bibliography is placed, and parts that stand in another order than the
  * type has them, which is said and never mended (ADR 0118); a document not
- * anonymized where the template asks for an anonymous one; and
+ * anonymized where the template asks for an anonymous one; one that is, and
+ * names its contributors in its text (record 0191); and
  * quotations in the text long enough for the layout to set them off. Nothing
  * is refused: every remark names what it is about.
  */
@@ -20,6 +21,7 @@ import type { Project } from '$lib/project/model/project.svelte';
 import { inlineText } from '$lib/project/model/text';
 import type { PassageKindRecord } from '$lib/project/model/types';
 import { isDoubled, partOf, partSpec, type PartSpec } from '$lib/project/parts';
+import { namesInText, type NamedPlace } from './names-in-text';
 import { partsStanding } from './stands';
 import { generatedPartWords } from './templates';
 
@@ -32,6 +34,7 @@ export type RemarkKind =
   | 'no-bibliography'
   | 'order'
   | 'anonymous'
+  | 'names'
   | 'quotation';
 
 export interface Remark {
@@ -40,6 +43,8 @@ export interface Remark {
   text: string;
   /** The elements it is about, where it is about some. */
   elements?: string[];
+  /** The places it is about, where a header or a footer is among them. */
+  places?: NamedPlace[];
 }
 
 /** The sizes of the pages a layout names, in points: width and height. */
@@ -262,6 +267,12 @@ export function checklist(
   // A document not anonymized, where the template asks for an anonymous one.
   if (requirements?.anonymous && !project.documentOf(at).settings.anonymous)
     remarks.push({ kind: 'anonymous', text: t('checklist-anonymous') });
+
+  // An anonymized document whose own words name the contributors.
+  if (project.documentOf(at).settings.anonymous) {
+    const places = namesInText(project, at, format);
+    if (places.length) remarks.push({ kind: 'names', text: t('about-names-in-text'), places });
+  }
 
   // Quotations in the text, in a paragraph of text, that the layout would set off by their length.
   const words = format?.quote.fromWords || null;

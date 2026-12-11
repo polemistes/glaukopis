@@ -87,3 +87,5 @@ about-contributor-orcid = ORCID of contributor { $number }
 about-page-lines = Number every line of the printed page
 # Under the contributors, a box: nothing made of the document names them.
 about-anonymize = Anonymize
+# Where the document is anonymized: before the names of the elements in whose text a contributor is named, each to be pressed, and the header and the footer. Also a remark of the checklist.
+about-names-in-text = The names of the contributors stand in the text of:

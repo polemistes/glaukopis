@@ -20,6 +20,7 @@
   import type { DocumentFormat } from '$lib/api/documents';
   import { languageName, newTextLanguage, t, TEXT_LANGUAGES } from '$lib/i18n';
   import { laidOver } from '$lib/look/changes';
+  import { lookUi } from '$lib/look/look.svelte';
   import { countWords } from '$lib/project/model/document';
   import type { Project } from '$lib/project/model/project.svelte';
   import {
@@ -34,8 +35,10 @@
   import Select from '$lib/ui/Select.svelte';
   import { ABOUT_SECTIONS, type AboutSection } from './about-document.svelte';
   import { checklist, type Remark } from './checklist';
+  import { namesInText, type NamedPlace } from './names-in-text';
   import DocumentType from './DocumentType.svelte';
   import { documents, templateUsedCached } from '$lib/preview/documents.svelte';
+  import { lookFor } from '$lib/preview/spots';
 
   interface Props {
     project: Project;
@@ -153,8 +156,9 @@
   const keywordCount = $derived(keywords.split(/[,;\n]/).filter((k) => k.trim()).length);
   const keywordsMost = $derived(template?.requirements.keywords ?? null);
 
-  function save() {
-    const contributors = (draft.contributors ?? [])
+  /** The contributors the rows name, as they are kept. */
+  const contributorsNamed = () =>
+    (draft.contributors ?? [])
       .map((c): Contributor => ({
         name: c.name.trim(),
         affiliation: c.affiliation?.trim() || undefined,
@@ -163,6 +167,79 @@
         role: c.role,
       }))
       .filter((c) => c.name);
+
+  // ---- the names of the contributors in the text (record 0191) ----
+
+  /** The look as the document uses it, with its changes: what the checklist judges the quotations by, and whose header and footer are read. */
+  const used = $derived(format ? laidOver(format, project.lookOf(at).changes) : null);
+  /** Where the contributors, as the window names them, stand in an anonymized document. */
+  let places = $state.raw<NamedPlace[]>([]);
+  /** What the names are looked for by, in few signs. */
+  const lookedFor = $derived(
+    anonymized
+      ? JSON.stringify([
+          (draft.contributors ?? []).map((c) => c.name.trim()).filter(Boolean),
+          draft.title?.trim() ?? '',
+          draft.subtitle?.trim() ?? '',
+          !!used,
+        ])
+      : null,
+  );
+  let lookedOnce = false;
+  $effect(() => {
+    if (lookedFor === null) {
+      places = [];
+      lookedOnce = false;
+      return;
+    }
+    // The whole document is gone through: at once as it is checked, and a moment after the typing from then on.
+    const look = () =>
+      untrack(() => {
+        const way = project.pathTo(at);
+        const over = way.length > 1 ? project.documentOf(way[way.length - 2]).settings : {};
+        const own = contributorsNamed();
+        places = namesInText(project, at, used, {
+          contributors: own.length ? own : (over.contributors ?? []),
+          title: draft.title,
+          subtitle: draft.subtitle,
+        });
+      });
+    if (!lookedOnce) {
+      lookedOnce = true;
+      look();
+      return;
+    }
+    const timer = setTimeout(look, 400);
+    return () => clearTimeout(timer);
+  });
+
+  const placeWords = (place: NamedPlace) =>
+    'margin' in place
+      ? `${t(`format-margin-${place.margin}`)}${place.element ? ` (${nameOf(place.element)})` : ''}`
+      : nameOf(place.element);
+
+  /** Goes to a place a name stands in: the element in the text, or the header or the footer in Look. */
+  function goTo(place: NamedPlace) {
+    if (!('margin' in place)) {
+      ongo(place.element);
+      return;
+    }
+    const what = place.margin;
+    lookUi.open({
+      ...lookFor(what),
+      what,
+      ...(place.element ? { element: place.element } : { of: at }),
+    });
+  }
+
+  /** Keeps the details and goes to the place: what was just checked is not lost. */
+  function keepAndGo(place: NamedPlace) {
+    save();
+    goTo(place);
+  }
+
+  function save() {
+    const contributors = contributorsNamed();
     const named: Record<string, string> = {};
     for (const i of identifiers) if (i.value.trim()) named[i.key.trim()] = i.value.trim();
     write({
@@ -181,9 +258,9 @@
     onclose();
   }
 
-  function go(element: string) {
+  function go(place: NamedPlace) {
     onclose();
-    ongo(element);
+    goTo(place);
   }
 
   // ---- the language ----
@@ -206,8 +283,6 @@
 
   // ---- the checklist ----
 
-  /** The look as the document uses it, with its changes: what the checklist judges the quotations by. */
-  const used = $derived(format ? laidOver(format, project.lookOf(at).changes) : null);
   /** Whether the reference style of the document lists the works cited: one that has all in its notes asks for no bibliography. */
   const listsWorks = $derived(documents.styleOf(project, choice.style)?.bibliography ?? true);
   const remarks = $derived<Remark[]>(
@@ -218,6 +293,17 @@
 
   const sections = $derived(ABOUT_SECTIONS.map((key) => [key, t(`about-section-${key}`)] as const));
 </script>
+
+<!-- What a remark is about, each to be pressed. -->
+{#snippet links(list: NamedPlace[], press: (place: NamedPlace) => void)}
+  {#if list.length}
+    <span class="links">
+      {#each list as place ('margin' in place ? `${place.margin}/${place.element}` : place.element)}
+        <button type="button" class="link" onclick={() => press(place)}>{placeWords(place)}</button>
+      {/each}
+    </span>
+  {/if}
+{/snippet}
 
 <Dialog
   open
@@ -320,6 +406,12 @@
             {#if anonymizedFrom}<small
                 >{t('documents-inherited-from', { name: anonymizedFrom })}</small
               >{/if}
+            {#if places.length}
+              <p class="names" role="status" data-names-in-text>
+                <span>{t('about-names-in-text')}</span>
+                {@render links(places, keepAndGo)}
+              </p>
+            {/if}
           </div>
 
           <div class="pair">
@@ -461,15 +553,10 @@
           {#each remarks as remark, i (i)}
             <li>
               <span>{remark.text}</span>
-              {#if remark.elements?.length}
-                <span class="links">
-                  {#each remark.elements as element (element)}
-                    <button type="button" class="link" onclick={() => go(element)}
-                      >{nameOf(element)}</button
-                    >
-                  {/each}
-                </span>
-              {/if}
+              {@render links(
+                remark.places ?? (remark.elements ?? []).map((element) => ({ element })),
+                go,
+              )}
             </li>
           {:else}
             <li class="clear">{t('about-checklist-clear')}</li>
@@ -653,6 +740,16 @@
     font-size: var(--text-md);
     color: var(--ink);
     cursor: pointer;
+  }
+
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 4px 0 0;
+    line-height: 1.5;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
   }
 
   /* The checklist. */

@@ -128,7 +128,8 @@
     typesettingLabel,
     type Followed,
   } from '$lib/typesetting/between';
-  import { printSide } from '$lib/print/document';
+  import { documentExport, type Target } from '$lib/api/documents';
+  import { printSide, requestOf } from '$lib/print/document';
   import { exportUi } from '$lib/print/export.svelte';
   import LookPanel from '$lib/look/LookPanel.svelte';
   import { lookUi } from '$lib/look/look.svelte';
@@ -500,7 +501,17 @@
       toFile: (path: string) =>
         active && project ? printSide(active, project, activeDocument, path) : null,
     });
-    return () => testHook('__glaukopisPrint', undefined);
+    // And export it, as Export… in More does once the system has been asked where.
+    testHook('__glaukopisExport', {
+      to: async (path: string, target: Target) =>
+        active && project
+          ? documentExport(await requestOf(project, active.project, activeDocument), target, path)
+          : null,
+    });
+    return () => {
+      testHook('__glaukopisPrint', undefined);
+      testHook('__glaukopisExport', undefined);
+    };
   });
 
   /** The element the text of the side the typesetting pane shows is at; nothing where it shows no text. */
