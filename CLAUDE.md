@@ -353,6 +353,7 @@ said about: what a session only remembers, the other computer never learns.
   irrelevant by what came after, and nothing of what is not being built;
   whoever builds from it has not heard the conversation, and reads every
   line as something to do (2026-12-10).
+- **Say the cost before a large build.** Before a build of several stages, any work given to agents, or anything likely to take more than about an hour, say in plain words roughly how much usage and time it will take, compared with an ordinary session, and offer a smaller way; build when the owner says so. While it runs, say when a part is done and what the rest will cost (2026-12-11, after one run spent the owner's whole quota).
 - **Effort in proportion.** A judgement that was asked for stays small. A
   large build whose design is settled and whose parts are separable goes
   to agents, the main thread designing, reviewing and running the
