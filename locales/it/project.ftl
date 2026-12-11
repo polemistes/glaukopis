@@ -40,7 +40,6 @@ project-redo = Ripeti
 project-view-this = Vista di questa mappa
 project-diagram = Diagramma
 project-text = Testo
-project-surface = Tavolo
 project-one-at-a-time = Una alla volta
 project-side-by-side = Vista divisa
 # The menu of the Split view button: what the second side shows.

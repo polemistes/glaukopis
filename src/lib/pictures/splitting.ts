@@ -3,8 +3,7 @@
  * `docs/plans/pictures-as-they-are-and-the-pages-of-a-scan.md`, stages 4 and
  * 5): the core made two images of the image of a snippet (a scan of two
  * facing pages), and the snippet **becomes two in its place**, in the order
- * the writer chose: in its stack, after the place it held, or where it lay
- * loose, on its own card's place and beside it. They are named as it with
+ * the writer chose, the first where it stood and the second after it. They are named as it with
  * *1* and *2* after (*Page 12* gives *Page 12 1* and *Page 12 2*, which
  * stays clear whichever page comes first), and they have its sources and
  * what is known of it, and its tags; the words read in the image are not
@@ -17,11 +16,8 @@
 
 import type { FileView } from '$lib/api/files';
 import { fileEnding } from '$lib/util/file-name';
-import { lyingOn } from '$lib/project/model/changing/surface';
 import type { ThingPlace } from '$lib/project/model/changing/things';
 import type { Project } from '$lib/project/model/project.svelte';
-import { placeBeside, sizeOfThing } from '$lib/surface/layout';
-import { placedBoxes, sizeIn } from '$lib/surface/order';
 import { thingOf, type Thing } from './elements';
 import type { About } from '$lib/project/model/sources';
 
@@ -82,9 +78,8 @@ export function addHalf(
 /**
  * The picture `id` made two, in its place, with the two images the core made
  * of its image, given in the order they are to be read: a step of undo of its
- * own. The first stands where it stood, and lies where its card lay on a
- * surface, as wide; the second after it, and on the surface beside it. Gives the ids of the two,
- * in that order; none where there is no picture of that id.
+ * own. The first stands where it stood, the second after it. Gives the ids
+ * of the two, in that order; none where there is no picture of that id.
  */
 export function replaceByHalves(
   project: Project,
@@ -94,21 +89,10 @@ export function replaceByHalves(
   const thing = thingOf(project, id);
   if (!thing?.picture) return null;
   const [one, two] = halfNames(thing.name || thing.picture.name);
-  const lying = lyingOn(project, id);
-  const width = project.node(id)?.card.width ?? null;
   project.checkpoint();
   const made = project.transact(() => {
     const first = addHalf(project, thing, halves[0], one, { after: id });
-    for (const { on, at } of lying) project.placeOnSurface(on, { [first]: at });
-    if (width) project.yNodes.get(first)?.set('card', { width });
     const second = addHalf(project, thing, halves[1], two, { after: first });
-    for (const { on, at } of lying) {
-      const of = { ...at, ...sizeIn(project, first) };
-      const taken = placedBoxes(project, on).filter((b) => b.x !== at.x || b.y !== at.y);
-      project.placeOnSurface(on, {
-        [second]: placeBeside(of, sizeOfThing(false, 0, null), taken),
-      });
-    }
     project.remove([id]);
     return [first, second] as [string, string];
   });

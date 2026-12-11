@@ -99,15 +99,25 @@ export async function trash(id: string) {
   await projects.remove(id);
 }
 
-/** Makes a project, in a folder or in none. */
-export async function makeProject(name: string, folder: string | null): Promise<ProjectInfo> {
+/**
+ * Makes a project, in a folder or in none. With `quietly` it is remembered
+ * for the undo of the list and not said: whoever asked for it says it.
+ */
+export async function makeProject(
+  name: string,
+  folder: string | null,
+  options: { quietly?: boolean } = {},
+): Promise<ProjectInfo> {
   const made = await projects.create(name, folder);
   shown(folder);
-  homeUndo.remember({
-    message: t('home-project-made', { name: made.name }),
-    undo: () => trash(made.id),
-    redo: () => bringBack(made.id),
-  });
+  homeUndo.remember(
+    {
+      message: t('home-project-made', { name: made.name }),
+      undo: () => trash(made.id),
+      redo: () => bringBack(made.id),
+    },
+    options,
+  );
   return made;
 }
 

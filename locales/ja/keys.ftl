@@ -32,7 +32,6 @@ keys-search-everything = すべてを検索
 keys-palette = 何をしますか？
 keys-sheet = キー
 keys-diagram-or-text = ダイアグラムまたはテキスト
-keys-surface = キャンバス
 keys-projects-pane = 左のプロジェクト一覧
 keys-preview = 組版
 keys-document-settings = 文書のプロパティ

@@ -133,7 +133,7 @@ describe('text made of the words read in images', () => {
     expect(namesIn(nb, stack)).toEqual(['page 1.png', 'page 2.png', 'A note', 'page 3.png']);
   });
 
-  it('puts the text of an image that lies loose beside its card, in its box', () => {
+  it('puts the text of an image that lies loose in its box, and gives it no place of its own', () => {
     const nb = treeKeptNowhere();
     const box = nb.addBox('Letters');
     nb.holdFile({ hash: HASH, name: 'card.png', extension: 'png' }, null);
@@ -146,8 +146,7 @@ describe('text made of the words read in images', () => {
     const text = nb.snippets.get(made)!;
     expect(text.in).toBeNull();
     expect(text.box).toBe(box);
-    expect(text.at!.x).toBeGreaterThan(100);
-    expect(text.at!.y).toBe(40);
+    expect(text.at).toBeNull();
   });
 
   it('makes nothing where no words were read', () => {

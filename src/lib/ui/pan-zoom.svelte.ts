@@ -7,7 +7,7 @@
  * be kept a moment after it comes to rest. What a press on the ground
  * means (dragging the ground, drawing a band, clearing a selection) is the
  * view's own to say: it starts `pan` from its own `pointerdown`. The
- * diagram of a project is one such view, the surface of the notebook
+ * diagram of a project is one such view, a surface (`surfaces/`)
  * another. The geometry is in `camera.ts`.
  */
 

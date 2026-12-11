@@ -207,7 +207,12 @@ export interface NodeRecord {
   sources: string[];
   /** What is known of how it came. */
   about: About;
-  /** Where what stands directly under it lies on its surface, by their ids (record 0143). */
+  /**
+   * Where the things of a surface lie, by their ids, kept with its top
+   * (`surfaces/cards.ts`). An element of a document written while the
+   * surface was a view of every element (record 0143) may hold such a map
+   * still: it is left where it is, and nothing reads it.
+   */
   surface: Record<string, Position>;
 
   // What a snippet had, and every element now may (stage 5 of the plan of a general writing program).

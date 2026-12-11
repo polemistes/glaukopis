@@ -1,7 +1,6 @@
 <!--
   The curves of associations with their arrowheads, and the one being drawn,
-  inside the `svg.lines` of a view that pans and zooms: the diagram, or the
-  surface of the notebook. Drawn from `DrawnAssociation`s (`lines.ts`); it
+  inside the `svg.lines` of a view that pans and zooms: the diagram. Drawn from `DrawnAssociation`s (`lines.ts`); it
   knows nothing of what holds the links. The picture of a diagram reads
   `svg.lines g.association path.curve` and `path.head` (`picture.ts`).
 -->

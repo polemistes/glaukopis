@@ -9,7 +9,7 @@
   import { beginningOf } from './beginning';
   import { piecesOf } from '$lib/notebook/model/pieces';
   import type { Project } from '$lib/project/model/project.svelte';
-  import CardPieces from '$lib/surface/CardPieces.svelte';
+  import CardPieces from './CardPieces.svelte';
 
   interface Props {
     project: Project;

@@ -1,19 +1,14 @@
 /**
- * The geometry of a surface (`docs/plans/the-surface-anew-with-stacks-and-folders.md`,
- * part 1, and `docs/plans/the-surface-without-frames.md`): what is under the
- * pointer (a card, a stack and the place between two of its lines, the pile,
- * or the ground); the box
- * of each card, by its middle and its size, as the drawing of associations
- * wants it; which cards the view shows; what a band touches; the card nearest
- * in a direction; where files dropped lie. A card's place is its top left
- * corner, in pixels of the surface.
+ * The geometry of the ground of a surface (`SurfacePage.svelte`): the box of
+ * each card, by its middle and its size; which cards the view shows; what a
+ * band touches; the card nearest in a direction; where a card let go on the
+ * ground lies. A card's place is its top left corner, in pixels of the
+ * surface.
  */
 
 import type { Bounds, View } from '$lib/ui/camera';
-import { LINE, STACK_HEAD, type Laid, type Point } from './layout';
+import type { Point } from './layout';
 
-/** The room between cards laid one under another. */
-const CARD_GAP = 24;
 /** How far round the view cards are drawn too, in pixels of the screen. */
 export const AROUND = 240;
 /**
@@ -104,18 +99,6 @@ export function boundsOf(boxes: CardBox[]): Bounds | null {
   };
 }
 
-/** The card at a point of the surface, the last drawn where cards lie over one another; none but these. */
-export function cardAt(point: Point, boxes: CardBox[], except?: string): string | null {
-  for (let i = boxes.length - 1; i >= 0; i--) {
-    const b = boxes[i];
-    if (b.id === except) continue;
-    const e = edges(b);
-    if (point.x >= e.left && point.x <= e.right && point.y >= e.top && point.y <= e.bottom)
-      return b.id;
-  }
-  return null;
-}
-
 /**
  * The card nearest a card in a direction, for the arrows: of those that
  * begin beyond it that way, the nearest, what lies straight ahead before
@@ -175,73 +158,7 @@ export function nearestTo(point: Point, boxes: CardBox[]): string | null {
   return best;
 }
 
-/**
- * Where things brought to a point lie: the first with its top left corner
- * there, each of the others under the one before, by how high each is, so
- * that none lies over another whatever their sizes: a picture's card is as
- * high as its picture.
- */
-export function stacked(at: Point, heights: readonly number[]): Point[] {
-  let y = at.y;
-  return heights.map((height) => {
-    const point = { x: Math.round(at.x), y: Math.round(y) };
-    y += height + CARD_GAP;
-    return point;
-  });
-}
-
 /** Where a card let go at a point of the surface lies: its top left corner. */
 export function letGoAt(point: Point): Point {
   return { x: Math.round(point.x - LET_GO.x), y: Math.round(point.y - LET_GO.y) };
-}
-
-/** What is under a point of the surface. */
-export type Hit =
-  /** A card or a stack. */
-  | { kind: 'thing'; id: string; stack: boolean }
-  /** The pile of what is not placed. */
-  | { kind: 'pile' }
-  /** The ground, everywhere else. */
-  | { kind: 'ground' };
-
-const inside = (p: Point, at: Point, w: number, h: number) =>
-  p.x >= at.x && p.x <= at.x + w && p.y >= at.y && p.y <= at.y + h;
-
-/**
- * What is under a point: the pile over what is placed, what is placed the
- * last drawn first, else the ground. What is left out (what is being
- * dragged) is passed over.
- */
-export function hitAt(
-  laid: Laid,
-  point: Point,
-  leftOut: (id: string) => boolean = () => false,
-): Hit {
-  const p = laid.pile;
-  if (p && inside(point, p.at, p.width, p.height)) return { kind: 'pile' };
-  for (let i = laid.things.length - 1; i >= 0; i--) {
-    const t = laid.things[i];
-    if (leftOut(t.id)) continue;
-    if (inside(point, t.at, t.width, t.height)) return { kind: 'thing', id: t.id, stack: t.stack };
-  }
-  return { kind: 'ground' };
-}
-
-/** A stack or the pile as the place between its lines wants it: where it lies, how high, how many lines. */
-export interface Lined {
-  at: Point;
-  height: number;
-  holds: readonly string[];
-}
-
-/** The place between two lines of a stack nearest a height of the surface: how many lines stand above it. */
-export function lineAt(stack: Lined, y: number, scrollTop: number): number {
-  const index = Math.round((y - stack.at.y - STACK_HEAD + scrollTop) / LINE);
-  return Math.max(0, Math.min(stack.holds.length, index));
-}
-
-/** Where the line before the line at a place of a stack is drawn, kept within what of the stack is shown. */
-export function lineY(stack: Lined, index: number, scrollTop: number): number {
-  const y = stack.at.y + STACK_HEAD + index * LINE - scrollTop;
-  return Math.max(stack.at.y + STACK_HEAD, Math.min(stack.at.y + stack.height - 2, y));
 }

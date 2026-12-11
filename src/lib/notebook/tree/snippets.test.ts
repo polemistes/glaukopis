@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import { APART, CARD_WIDTH } from '$lib/surface/layout';
+import { APART, CARD_WIDTH } from '$lib/surfaces/layout';
 import { FIRST_BOX } from '../model/boxes';
 import { Notebook } from '../model/notebook.svelte';
 import { intoElements } from '../model/to-elements';

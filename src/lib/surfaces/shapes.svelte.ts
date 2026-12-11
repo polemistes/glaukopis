@@ -1,5 +1,5 @@
 /**
- * The shape of the picture a card is (`layout.ts`, `SurfaceCard.svelte`): an
+ * The shape of the picture a card is (`layout.ts`, `CardPicture.svelte`): an
  * element whose text is one figure and nothing else lies on a surface as its
  * picture, and its card is as high as the picture is at the card's width, so
  * that the card holds the picture and nothing more. For that the layout must
@@ -11,8 +11,9 @@
  * (how large it is in its pixels, and how the camera was held). Where neither
  * says, the card is the usual card until the picture is shown.
  *
- * Nothing of the interface is asked here: the changes of a project lay the
- * surface out too (`project/model/changing/surface.ts`).
+ * Nothing of the interface is asked here: a surface is laid out too where
+ * nothing shows it, as for what is dropped on its row in the list
+ * (`taking.ts`).
  */
 
 import { SvelteMap } from 'svelte/reactivity';

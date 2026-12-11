@@ -11,7 +11,7 @@
  */
 
 import { keyOf } from '$lib/shell/keys.svelte';
-import type { Direction } from '$lib/surface/geometry';
+import type { Direction } from './geometry';
 
 export interface CardKeys {
   arrow: (direction: Direction) => void;

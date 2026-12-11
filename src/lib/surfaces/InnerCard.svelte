@@ -13,7 +13,7 @@
    */
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
-  import { shapeOf } from '$lib/surface/shapes.svelte';
+  import { shapeOf } from './shapes.svelte';
   import CardHead from './CardHead.svelte';
   import CardPicture from './CardPicture.svelte';
   import CardText from './CardText.svelte';

@@ -38,7 +38,6 @@ project-redo = Gör om
 project-view-this = Den här kartans vy
 project-diagram = Diagram
 project-text = Text
-project-surface = Yta
 project-one-at-a-time = En i taget
 project-side-by-side = Delad vy
 # The menu of the Split view button: what the second side shows.

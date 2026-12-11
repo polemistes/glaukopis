@@ -38,7 +38,6 @@ project-redo = Redo
 project-view-this = View of this map
 project-diagram = Diagram
 project-text = Text
-project-surface = Surface
 project-one-at-a-time = One at a time
 project-side-by-side = Split view
 # The menu of the Split view button: what the second side shows.

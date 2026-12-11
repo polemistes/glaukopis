@@ -32,7 +32,6 @@ keys-search-everything = Sök genom allt
 keys-palette = Vad ska göras?
 keys-sheet = Tangenterna
 keys-diagram-or-text = Diagram eller text
-keys-surface = Ytan
 keys-projects-pane = Projektlistan till vänster
 keys-preview = Ombrytning
 keys-document-settings = Dokumentegenskaper

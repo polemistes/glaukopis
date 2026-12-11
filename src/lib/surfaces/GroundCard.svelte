@@ -17,7 +17,7 @@
   import { untrack } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Project } from '$lib/project/model/project.svelte';
-  import type { CardEdge } from '$lib/surface/geometry';
+  import type { CardEdge } from './geometry';
   import CardHead from './CardHead.svelte';
   import CardPicture from './CardPicture.svelte';
   import CardText from './CardText.svelte';

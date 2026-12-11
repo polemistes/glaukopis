@@ -33,6 +33,8 @@ export interface DocumentTo {
   move?: boolean;
   /** Nothing is remembered for the undo of the list: for many made at once, and where whoever asks remembers it. */
   quiet?: boolean;
+  /** It is remembered for the undo of the list, and not said there: whoever asks says that it was made. */
+  unsaid?: boolean;
   /**
    * The document the element stands in, by its id, which a copy remembers:
    * said where the tree was opened only for this, and is not the one in
@@ -92,7 +94,7 @@ export async function documentOf(from: Project, id: string, to: DocumentTo = {})
   const info =
     to.quiet || to.id
       ? await projects.create(name, folder, to.id)
-      : await makeProject(name, folder);
+      : await makeProject(name, folder, { quietly: to.unsaid });
   await writeElsewhere(info.id, (made) =>
     makePortable(made, carried, { under: PROJECT }, info.id, {
       fill: true,

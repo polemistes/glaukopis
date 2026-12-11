@@ -19,11 +19,16 @@ import { t } from '$lib/i18n';
 import { elementFrom, saysWhence } from '$lib/project/from.svelte';
 import type { Project } from '$lib/project/model/project.svelte';
 import { projects } from '$lib/state/projects.svelte';
+import { keysFor } from '$lib/shell/keys.svelte';
 import type { MenuItem } from '$lib/ui/menu.svelte';
 import { copyInto, saveAsDocuments } from './leaving';
 
-/** The keys of a surface that its menus show beside what they do (`keys.ts`). */
-export const KEYS = { gather: 'Ctrl+G', rename: 'F2', fit: 'Ctrl+0' } as const;
+/** The keys of a surface that its menus show beside what they do (`keys.ts`), as the table of keys writes them. */
+export const KEYS = {
+  gather: keysFor('surface-gather'),
+  rename: keysFor('surface-rename'),
+  fit: keysFor('diagram-whole'),
+} as const;
 
 /** What the menu asks of the surface that shows it. */
 export interface ThingActions {

@@ -1,7 +1,7 @@
 /**
  * The tools of pictures in the menu of elements, in any tree (stage 8 of
  * `docs/plans/a-general-writing-program.md`): in the menu of an element in
- * the diagram, the text and the surface of a project, and in Snippets' menu
+ * the diagram and the text of a project, and in Snippets' menu
  * of what is selected. Each is offered where it applies to what is chosen:
  *
  * - **Edit**, on one picture of pixels: it opens in the image editor of a side;

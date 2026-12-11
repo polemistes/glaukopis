@@ -25,8 +25,6 @@
   import { drag, dropTarget } from '$lib/ui/drag.svelte';
   import EmptyState from '$lib/ui/EmptyState.svelte';
   import Spinner from '$lib/ui/Spinner.svelte';
-  import SurfaceView from '$lib/surface/SurfaceView.svelte';
-  import { elementsOfFiles } from '$lib/notebook/taking';
   import MapDiagram from './diagram/MapDiagram.svelte';
   import { filesDropped, mapOfIt } from './drops';
   import type { DocumentMark, ElementsPayload } from './elements';
@@ -353,15 +351,6 @@
         {#key `${at}:${spec.mode}`}
           {#if looking && looking.pane === index}
             <PastView {project} {at} {looking} onback={onlooked} />
-          {:else if spec.mode === 'surface'}
-            <SurfaceView
-              {project}
-              {at}
-              camera={open.cameras[`${at}#surface`] ?? null}
-              oncamera={(c) => (open.cameras[`${at}#surface`] = c)}
-              onenter={(id) => show(id)}
-              onfiles={(paths) => elementsOfFiles(project, paths, at)}
-            />
           {:else if spec.mode === 'timeline'}
             <TimelineView
               {project}

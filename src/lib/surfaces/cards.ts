@@ -21,17 +21,18 @@
  * both sizes are kept with the element (`card`, `expanded`).
  */
 
-import { cardHeight, cardWidth } from '$lib/notebook/model/places';
 import {
   APART,
   CARD_HEIGHT,
   CARD_WIDTH,
+  cardHeight,
+  cardWidth,
   inLines,
   PER_LINE,
   pictureCardSize,
   type OwnSize,
   type Point,
-} from '$lib/surface/layout';
+} from './layout';
 import {
   EDGES,
   expandable,

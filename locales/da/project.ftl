@@ -38,7 +38,6 @@ project-redo = Gentag
 project-view-this = Visning af dette kort
 project-diagram = Diagram
 project-text = Tekst
-project-surface = Flade
 project-one-at-a-time = Ét ad gangen
 project-side-by-side = Delt visning
 # The menu of the Split view button: what the second side shows.

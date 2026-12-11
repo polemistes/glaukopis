@@ -49,7 +49,7 @@ const { closedHere, openHere } = await import('$lib/project/elsewhere');
 const { picker } = await import('$lib/project/picker.svelte');
 const { dropTarget, outsideDrop } = await import('$lib/ui/drag.svelte');
 const { menuState } = await import('$lib/ui/menu.svelte');
-const layout = await import('$lib/surface/layout');
+const layout = await import('./layout');
 const { HEAD } = await import('./inside');
 const { draggedSurfaceThings } = await import('./dragged');
 const { default: SurfacePage } = await import('./SurfacePage.svelte');
@@ -383,12 +383,12 @@ describe('a surface of cards', () => {
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
     );
     entry('Save as a document')!.action();
-    // A surface is no document: the new one is told that it came from none.
+    // A surface is no document: the new one is told that it came from none; and it is said once, by the surface.
     await vi.waitFor(() =>
       expect(api.documentOf).toHaveBeenCalledWith(
         s.p,
         ids.b,
-        expect.objectContaining({ came: null, folder: null }),
+        expect.objectContaining({ came: null, folder: null, unsaid: true }),
       ),
     );
     expect(s.names(PROJECT)).toEqual(['Owls', 'A chapter', 'Bare']);

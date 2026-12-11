@@ -5,7 +5,7 @@
  * element *is a picture* where its text is one figure of a file and nothing
  * else (`Project.pictureOf`); what lies under elements is read in the order
  * of the tree, each element before what is under it, each once, as the
- * surface and the outline show it. A *group* is an element with elements
+ * text and the outline show it. A *group* is an element with elements
  * under it, but for the top of a tree and Snippets' boxes, which hold
  * everything and are no group of pictures.
  */

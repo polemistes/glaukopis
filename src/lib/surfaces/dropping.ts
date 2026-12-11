@@ -20,8 +20,8 @@
  * brought from elsewhere in lines.
  */
 
-import { letGoAt } from '$lib/surface/geometry';
-import { inLines, PER_LINE, type Point } from '$lib/surface/layout';
+import { letGoAt } from './geometry';
+import { inLines, PER_LINE, type Point } from './layout';
 import type { LaidCard } from './cards';
 import { HEAD, targetInside } from './inside';
 

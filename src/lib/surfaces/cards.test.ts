@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APART, CARD_HEIGHT, CARD_WIDTH, type OwnSize, type Point } from '$lib/surface/layout';
+import { APART, CARD_HEIGHT, CARD_WIDTH, type OwnSize, type Point } from './layout';
 import {
   EXPANDED_LEAST,
   HOLDING_MOST,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LET_GO } from '$lib/surface/geometry';
-import { CARD_HEIGHT, CARD_WIDTH, type Point } from '$lib/surface/layout';
+import { LET_GO } from './geometry';
+import { CARD_HEIGHT, CARD_WIDTH, type Point } from './layout';
 import { layCards, type CardsSource } from './cards';
 import { dropAt, UNDER, type Dragged } from './dropping';
 import { HEAD } from './inside';

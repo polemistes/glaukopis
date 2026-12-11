@@ -19,7 +19,7 @@ import {
   type Beginning,
   type StoredBeginning,
 } from '$lib/comments/unsent';
-import type { MapMode } from '$lib/state/router.svelte';
+import { modeOf, type MapMode } from '$lib/state/router.svelte';
 import type { Camera } from '$lib/ui/camera';
 import { PROJECT } from './model/types';
 
@@ -90,7 +90,6 @@ export interface Memory {
 }
 
 export const OUTLINE_WIDTH = 240;
-const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline', 'surface'];
 
 /** Whether an element can be in view: the project itself always can, before its element has arrived. */
 const inView = (elements: Elements, id: string | undefined): id is string =>
@@ -108,7 +107,7 @@ export function readMemory(stored: unknown): Memory {
   if (s.tops && typeof s.tops === 'object' && !Array.isArray(s.tops))
     for (const [at, top] of Object.entries(s.tops)) if (typeof top === 'string') tops[at] = top;
   const at = typeof s.at === 'string' ? s.at : s.panes?.[0]?.at;
-  const mode = MODES.includes(s.mode as MapMode) ? s.mode : s.panes?.[0]?.mode;
+  const mode = modeOf(s.mode) ?? modeOf(s.panes?.[0]?.mode);
   return {
     cameras,
     tops,
@@ -116,7 +115,7 @@ export function readMemory(stored: unknown): Memory {
       typeof s.outlineWidth === 'number' && s.outlineWidth >= 160 && s.outlineWidth <= 520
         ? s.outlineWidth
         : OUTLINE_WIDTH,
-    left: at ? { at, mode: MODES.includes(mode as MapMode) ? (mode as MapMode) : 'diagram' } : null,
+    left: at ? { at, mode: mode ?? 'diagram' } : null,
     beside: readBeside(s.beside),
     document: typeof s.document === 'string' && s.document ? s.document : null,
     chat: readMark(s.chat),
@@ -146,7 +145,7 @@ export function readBeside(kept: unknown): Beside | null {
   return {
     kind: 'map',
     at: typeof b.at === 'string' && b.at ? b.at : PROJECT,
-    mode: MODES.includes(b.mode as MapMode) ? (b.mode as MapMode) : 'diagram',
+    mode: modeOf(b.mode) ?? 'diagram',
   };
 }
 

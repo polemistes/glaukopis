@@ -9,7 +9,7 @@
  * the tabs of a project are kept with the project.
  */
 
-import type { MapMode, Route } from '$lib/state/router.svelte';
+import { modeOf, type MapMode, type Route } from '$lib/state/router.svelte';
 import type { Beside } from './layout';
 import { FILE, keptZoom } from '$lib/preview/zoom';
 import type { Place } from '$lib/viewer/pages';
@@ -138,7 +138,6 @@ export interface Arrangement {
   zoom: number | null;
 }
 
-const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline', 'surface'];
 const TABS: readonly DocumentTab[] = [
   'references',
   'images',
@@ -192,9 +191,9 @@ function readSide(kept: unknown): SideSpec | null {
     key: newKey(),
     project: k.project,
     at: typeof k.at === 'string' && k.at ? k.at : null,
-    mode: MODES.includes(k.mode as MapMode) ? (k.mode as MapMode) : 'diagram',
+    mode: modeOf(k.mode) ?? 'diagram',
     outline: k.outline === true,
-    fresh: !(typeof k.at === 'string' && k.at) && !MODES.includes(k.mode as MapMode),
+    fresh: !(typeof k.at === 'string' && k.at) && !modeOf(k.mode),
   };
 }
 

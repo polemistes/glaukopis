@@ -40,7 +40,6 @@ project-redo = Rétablir
 project-view-this = Vue de cette carte
 project-diagram = Diagramme
 project-text = Texte
-project-surface = Surface
 project-one-at-a-time = Une à la fois
 project-side-by-side = Vue scindée
 # The menu of the Split view button: what the second side shows.

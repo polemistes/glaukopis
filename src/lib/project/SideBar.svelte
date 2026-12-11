@@ -16,7 +16,6 @@
   import Clock from '@lucide/svelte/icons/clock';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import BookOpenText from '@lucide/svelte/icons/book-open-text';
-  import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import FileText from '@lucide/svelte/icons/file-text';
   import ListTree from '@lucide/svelte/icons/list-tree';
   import Network from '@lucide/svelte/icons/network';
@@ -78,7 +77,6 @@
   const views = $derived([
     { mode: 'diagram' as const, label: t('project-diagram'), icon: Network },
     { mode: 'text' as const, label: t('project-text'), icon: FileText },
-    { mode: 'surface' as const, label: t('project-surface'), icon: LayoutDashboard },
     ...(timed || spec.mode === 'timeline'
       ? [{ mode: 'timeline' as const, label: t('timeline-title'), icon: Clock }]
       : []),
@@ -295,12 +293,7 @@
             tabindex={spec.mode === view.mode ? 0 : -1}
             use:tooltip={{
               text: view.label,
-              shortcut:
-                view.mode === 'timeline'
-                  ? undefined
-                  : view.mode === 'surface'
-                    ? keysFor('surface')
-                    : keysFor('diagram-or-text'),
+              shortcut: view.mode === 'timeline' ? undefined : keysFor('diagram-or-text'),
               side: 'bottom',
             }}
             onclick={() => onview(view.mode)}

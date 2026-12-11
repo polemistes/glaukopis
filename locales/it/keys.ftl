@@ -32,7 +32,6 @@ keys-search-everything = Cerca in tutto
 keys-palette = Che cosa fare?
 keys-sheet = I tasti
 keys-diagram-or-text = Diagramma o testo
-keys-surface = Il tavolo
 keys-projects-pane = L'elenco dei progetti a sinistra
 keys-preview = Composizione
 keys-document-settings = Proprietà del documento

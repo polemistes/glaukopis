@@ -5,7 +5,20 @@
 
 import type { FileKind } from '$lib/api/files';
 
-export type MapMode = 'diagram' | 'text' | 'timeline' | 'surface';
+export type MapMode = 'diagram' | 'text' | 'timeline';
+
+const MODES: readonly MapMode[] = ['diagram', 'text', 'timeline'];
+
+/**
+ * The view a place that was kept names, as an address, a side or what a
+ * document remembers of its view does; none where it names none. The
+ * surface of an element was a view once (record 0143) and is none any more:
+ * a place left on it is read as the text.
+ */
+export function modeOf(kept: unknown): MapMode | undefined {
+  if (kept === 'surface') return 'text';
+  return MODES.find((m) => m === kept);
+}
 
 /** The types of files, in the order of their rows over the folders (record 0162). */
 export const FILE_TYPES: readonly FileKind[] = ['picture', 'pdf', 'document', 'other'];
@@ -77,9 +90,7 @@ export function parseRoute(hash: string): Route {
         view: 'project',
         project: parts[1],
         at: parts[2],
-        mode: (['text', 'diagram', 'timeline', 'surface'] as const).find(
-          (m) => m === params.get('mode'),
-        ),
+        mode: modeOf(params.get('mode')),
       };
     case 'file': {
       if (!parts[1]) return { view: 'home' };

@@ -206,32 +206,6 @@ try {
   check('nor in the time after', s.most < STILL, `${s.most} ms`);
   await guest.screenshot('huge-shared-1-joined');
 
-  // ---- the surface: of the document, the book a line of the pile; entered, its chapters in its pile, then spread out ----
-  await stood(guest);
-  await guest.keys(['Control', 'Shift', 'u']);
-  await guest.waitFor('[data-element-surface] [data-pile] [data-stack-line]', 30000);
-  await sleep(1500);
-  const book = await guest.exec(`const l = document.querySelector('[data-element-surface] [data-pile] [data-stack-line]'); return l ? l.dataset.stackLine : null`);
-  check('on the surface of the document the book waits in the pile, a line of it', !!book, String(book));
-  await guest.exec(`document.querySelector('[data-element-surface] [data-pile] [data-stack-line="' + arguments[0] + '"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`, book ?? '');
-  await guest.waitUntil(`return Number(document.querySelector('[data-element-surface] [data-pile] [data-stack-count]')?.textContent) > 3`, 60000, 'the chapters in the pile');
-  await sleep(1500);
-  s = await stood(guest);
-  await guest.click('[data-element-surface] [data-spread-out]');
-  await guest.waitUntil(`return document.querySelectorAll('[data-element-surface] [data-stack]').length > 3`, 60000, 'the chapters on the surface');
-  await sleep(3000);
-  const drawn = await guest.exec(`return { stacks: document.querySelectorAll('[data-element-surface] [data-stack]').length, cards: document.querySelectorAll('[data-element-surface] [data-card]').length, lines: document.querySelectorAll('[data-element-surface] [data-stack-line]').length }`);
-  s = await stood(guest);
-  console.log(`      the surface of the book drew ${drawn.stacks} stacks, ${drawn.cards} cards and ${drawn.lines} lines, the window standing still for ${said(s)}`);
-  check('the surface of a book of thousands of elements is drawn without the window standing still', s.most < STILL, `${s.most} ms`);
-  await guest.drag('[data-element-surface]', { dx: -500, dy: 0 }, { fromX: 300 });
-  await sleep(1500);
-  s = await stood(guest);
-  check('nor while it is moved along', s.most < STILL, `${s.most} ms`);
-  await guest.screenshot('huge-shared-1b-surface');
-  await guest.keys(['Control', 'Shift', 'u']);
-  await sleep(1000);
-
   const errors = await guest.pageErrors();
   check('nothing went wrong in the page of the one who joined', errors.length === 0, errors.slice(0, 3).join(' | '));
 

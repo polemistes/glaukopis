@@ -81,7 +81,7 @@ describe('a picture edited, put in its place', () => {
     expect(nb.snippet(id)!.image!.hash).toBe(FIRST);
   });
 
-  it('split, it is two in its place, the second beside the first on the surface', async () => {
+  it('split, it is two in its place, and neither is given a place of its own', async () => {
     const { nb, id } = withImage();
     nb.place([{ id, at: { x: 40, y: 60 } }]);
     const made = await putSplit(nb.project, id, [
@@ -90,9 +90,8 @@ describe('a picture edited, put in its place', () => {
     ]);
     expect(made).toHaveLength(2);
     const surface = nb.project.node(PROJECT)!.surface;
-    expect(surface[made![0]]).toEqual({ x: 40, y: 60 });
-    expect(surface[made![1]].y).toBe(60);
-    expect(surface[made![1]].x).toBeGreaterThan(40 + 200);
+    expect(surface[made![0]]).toBeUndefined();
+    expect(surface[made![1]]).toBeUndefined();
   });
 });
 

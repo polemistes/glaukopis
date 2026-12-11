@@ -32,7 +32,8 @@ export type Place =
   | 'library'
   | 'files'
   | 'preview'
-  | 'viewer';
+  | 'viewer'
+  | 'surface';
 
 export interface KeyEntry {
   /** What it is called, and the words for it: `keys-<id>` in keys.ftl. */
@@ -66,6 +67,7 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
     'files',
     'preview',
     'viewer',
+    'surface',
   ],
   project: [
     'everywhere',
@@ -91,6 +93,8 @@ export const TOGETHER: Readonly<Record<Place, readonly Place[]>> = {
   preview: ['everywhere', 'project', 'preview', 'viewer'],
   // A file in a side: its pages, with the typesetting pane's keys of zoom.
   viewer: ['everywhere', 'project', 'preview', 'viewer'],
+  // A surface is a thing of its own, shown where no document is: only what holds everywhere holds there besides.
+  surface: ['everywhere', 'surface'],
 };
 
 const ENTRIES = [
@@ -108,8 +112,6 @@ const ENTRIES = [
 
   // In a project.
   { id: 'diagram-or-text', keys: 'Ctrl+D', place: 'project', bound: true },
-  // The surface of the element in view, the fourth view (record 0143).
-  { id: 'surface', keys: 'Ctrl+Shift+U', place: 'project', bound: true },
   // L for the list of projects.
   { id: 'projects-pane', keys: 'Ctrl+Shift+L', place: 'project', bound: true },
   // P prints, as in every program (record 0075); the typesetting pane takes T, its first letter.
@@ -249,6 +251,14 @@ const ENTRIES = [
 
   // In the window Quick document, a window of its own (record 0109), done by the window: S sends, as it saves elsewhere.
   { id: 'notebook-note-window-send', keys: 'Ctrl+S', place: 'everywhere' },
+
+  // On a surface, a thing of its own (the plan of the Inbox and surfaces, stage 2): done by its page (`surfaces/keys.ts`), and shown here.
+  { id: 'surface-expand', keys: 'Enter', place: 'surface' },
+  { id: 'surface-gather', keys: 'Ctrl+G', place: 'surface' },
+  { id: 'surface-rename', keys: 'F2', place: 'surface' },
+  { id: 'surface-shift', keys: 'Alt+↑↓', place: 'surface' },
+  { id: 'surface-undo', keys: 'Ctrl+Z', place: 'surface' },
+  { id: 'surface-redo', keys: 'Ctrl+Shift+Z', place: 'surface' },
 
   // The settings in plain words, stage 2: the zoom of the typesetting pane, while it has the focus or the pointer.
   { id: 'preview-zoom-in', keys: 'Ctrl++', place: 'preview', bound: true },

@@ -323,7 +323,7 @@ describe('the new stack', () => {
     expect(nb.stacks.get(stack)!.snippets).toEqual(ids);
   });
 
-  it('stands after the old stack, beside it where that lies on the surface, and in the row where it does not', () => {
+  it('stands after the old stack, and is given no place of its own, wherever the old one lies', () => {
     const { nb, ids, stack } = withBook(1);
     const cardList = ids.map((id, i) =>
       cardOf(thingOf(nb.project, id)!, found(i + 1, 2000, 1000, sure(0.46))),
@@ -340,9 +340,7 @@ describe('the new stack', () => {
       after: stack,
       straighten: true,
     })!;
-    const at = nb.stacks.get(placed.stack)!.at!;
-    expect(at.y).toBe(50);
-    expect(at.x).toBeGreaterThan(100);
+    expect(nb.stacks.get(placed.stack)!.at).toBeNull();
     expect(nb.stacks.get(stack)!.at).toEqual({ x: 100, y: 50 });
   });
 

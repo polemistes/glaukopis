@@ -29,7 +29,6 @@ keys-search-everything = Søk gjennom alt
 keys-palette = Hva skal gjøres?
 keys-sheet = Tastene
 keys-diagram-or-text = Diagram eller tekst
-keys-surface = Flaten
 keys-projects-pane = Dokumentlisten til venstre
 keys-preview = Ombrekking
 keys-document-settings = Dokumentegenskaper
@@ -159,3 +158,13 @@ keys-export = Eksporter
 ## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 
 keys-new-window = Nytt vindu
+
+## On a surface (the plan of the Inbox and surfaces, stage 2): a thing of its own, on which copies of documents and elements lie as cards.
+
+keys-place-surface = På en flate
+keys-surface-expand = Utvid de valgte kortene, eller trekk dem sammen
+keys-surface-gather = Samle det som er valgt, under et nytt element
+keys-surface-rename = Gi nytt navn
+keys-surface-shift = Flytt et kort inni et annet opp eller ned
+keys-surface-undo = Angre
+keys-surface-redo = Gjør om

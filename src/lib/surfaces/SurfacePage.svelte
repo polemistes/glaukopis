@@ -38,7 +38,7 @@
   import { t } from '$lib/i18n';
   import { markUnlisted } from '$lib/project/elsewhere';
   import { PROJECT } from '$lib/project/model/types';
-  import { draggedOf, pressed } from '$lib/surface/choosing';
+  import { draggedOf, pressed } from './choosing';
   import {
     bandOf,
     boundsOf,
@@ -50,10 +50,10 @@
     touching,
     type CardBox,
     type CardEdge,
-  } from '$lib/surface/geometry';
-  import { CARD_HEIGHT, CARD_WIDTH, inLines, PER_LINE, type Point } from '$lib/surface/layout';
-  import { shapeOf } from '$lib/surface/shapes.svelte';
-  import { sizedBy } from '$lib/surface/sizing';
+  } from './geometry';
+  import { CARD_HEIGHT, CARD_WIDTH, inLines, PER_LINE, type Point } from './layout';
+  import { shapeOf } from './shapes.svelte';
+  import { sizedBy } from './sizing';
   import type { Bounds } from '$lib/ui/camera';
   import {
     dropTarget,

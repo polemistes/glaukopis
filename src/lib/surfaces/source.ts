@@ -8,9 +8,9 @@
 
 import type { Project } from '$lib/project/model/project.svelte';
 import { PROJECT } from '$lib/project/model/types';
-import type { OwnSize } from '$lib/surface/layout';
-import { pictureFileOf, shapeOf } from '$lib/surface/shapes.svelte';
-import type { CardsSource } from './cards';
+import type { OwnSize } from './layout';
+import { pictureFileOf, shapeOf } from './shapes.svelte';
+import { sizedCard, type CardsSource } from './cards';
 import type { Says } from './inside';
 
 /** What an element of a document has to show on its card. */
@@ -31,6 +31,19 @@ export interface Sizing extends OwnSize {
   id: string;
   /** Whether it is the size of the card expanded. */
   expanded: boolean;
+}
+
+/**
+ * The size of the card of an element as it lies on the ground of a surface,
+ * collapsed or expanded as is kept with it, as a document holds it and with
+ * nothing measured: for what lays things out where no surface is shown.
+ */
+export function sizeIn(project: Project, id: string): { width: number; height: number } {
+  const { width, height } = sizedCard(
+    cardsSource(project, () => undefined),
+    id,
+  );
+  return { width, height };
 }
 
 /**

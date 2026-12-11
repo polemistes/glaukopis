@@ -43,7 +43,13 @@ export async function saveAsDocuments(
   for (const id of going(surface, ids)) {
     try {
       // A surface is no document: the new one remembers what the thing remembered, and no surface.
-      const document = await documentOf(surface, id, { came: null, folder, leave: NOT_BROUGHT });
+      // It is said once, here, with the way to show it; the undo of the list takes it back all the same.
+      const document = await documentOf(surface, id, {
+        came: null,
+        folder,
+        leave: NOT_BROUGHT,
+        unsaid: true,
+      });
       made.push(document);
       toasts.show({
         kind: 'ok',

@@ -91,7 +91,7 @@ function wordsOf(project: Project, thing: Thing): string {
  * Puts after each picture given that has words read an element of its
  * words, a paragraph to each line as they were read, with the picture's
  * sources, named as the picture with *(text)*: after it among what stands
- * with it, and beside its card where it lies on a surface. One step of undo.
+ * with it. One step of undo.
  * Gives the ids of the elements made, in the order of the pictures.
  */
 export function textOfImages(project: Project, pictures: readonly Thing[]): string[] {

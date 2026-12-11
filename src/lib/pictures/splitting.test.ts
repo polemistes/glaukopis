@@ -79,16 +79,15 @@ describe('a snippet made two', () => {
     expect(nb.files.get(WHOLE)!.text).toBe('Words read in both pages');
   });
 
-  it('lies on the place of the card of a snippet that lay loose, the second beside it', () => {
+  it('stands where a snippet that lay loose stood, loose as it was, and neither half is given a place of its own', () => {
     const { nb, id } = withScan();
     nb.place([{ id, at: { x: 100, y: 200 } }]);
-    const at = nb.snippet(id)!.at;
     const made = replaceByHalves(nb.project, id, halves)!;
     const [first, second] = made.map((m) => nb.snippet(m)!);
-    expect(first.at).toEqual(at);
     expect(first.in).toBeNull();
-    expect(second.at!.y).toBe(first.at!.y);
-    expect(second.at!.x).toBeGreaterThan(first.at!.x);
+    expect(second.in).toBeNull();
+    expect(first.at).toBeNull();
+    expect(second.at).toBeNull();
   });
 
   it('is one step of undo, which brings the one snippet back', () => {

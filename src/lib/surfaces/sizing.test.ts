@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_FOOT, CARD_NAME, PICTURE_INSET } from './layout';
+import { CARD_NAME, PICTURE_INSET } from './layout';
 import { sizedBy } from './sizing';
 
 describe('the size of what is dragged by an edge', () => {
@@ -17,10 +17,5 @@ describe('the size of what is dragged by an edge', () => {
     expect(wide).toEqual({ width: 400, height: CARD_NAME + 2 * PICTURE_INSET + (400 - 8) / 2 });
     const high = sizedBy(from, 'bottom', 0, 100, { ratio: 2 });
     expect(high.height).toBe(Math.round(2 * PICTURE_INSET + (high.width - 8) / 2));
-  });
-
-  it('keeps a picture in its proportions over the line of where it is kept', () => {
-    const footed = sizedBy(from, 'right', 160, 0, { ratio: 2, footed: true });
-    expect(footed).toEqual({ width: 400, height: CARD_FOOT + 2 * PICTURE_INSET + (400 - 8) / 2 });
   });
 });

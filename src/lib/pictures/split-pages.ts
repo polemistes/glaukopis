@@ -27,9 +27,6 @@ import { clampedLine } from '$lib/viewer/editing';
 import type { Project } from '$lib/project/model/project.svelte';
 import { isGroup, nameOf, thingOf, type Thing } from './elements';
 import { addHalf, halfNames } from './splitting';
-import { placeBeside, sizeOfThing } from '$lib/surface/layout';
-import { placedBoxes } from '$lib/surface/order';
-import { lyingOn } from '$lib/project/model/changing/surface';
 
 /** An image of a stack, as the view shows it. */
 export interface SplitCard {
@@ -176,8 +173,7 @@ export interface StackOfPages {
  * split. Sources, tags and what is known of a picture go with its halves, the
  * words read in it do not; the whole picture's own words stay with its file,
  * which a picture not split still holds. The group stands after the group it
- * was made from, and lies beside it where that lies on a surface; nothing of
- * what was split is touched. One
+ * was made from; nothing of what was split is touched. One
  * step of undo. `results` are the answers of the core for the cards it was
  * asked about (`toSplit`), in their order. A picture not split that was
  * straightened is an element holding the new file, with its name, sources,
@@ -227,14 +223,6 @@ export function stackOfPages(
         );
       }
     }
-    // On the surface it lies beside the one it was made from, where that lies there, over nothing placed.
-    const holds = project.tree().children.get(make.after) ?? [];
-    const of = sizeOfThing(true, holds.length, project.node(make.after)?.card);
-    const size = sizeOfThing(true, ids.length, null);
-    for (const { on, at } of lyingOn(project, make.after))
-      project.placeOnSurface(on, {
-        [stack]: placeBeside({ ...at, ...of }, size, placedBoxes(project, on, stack)),
-      });
     return { stack, count: ids.length, whole };
   });
   project.checkpoint();

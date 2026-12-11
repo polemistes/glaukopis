@@ -48,24 +48,21 @@ describe('the elements tools make', () => {
     expect(p.pictureOf(one)).toBeNull();
   });
 
-  it('puts what is made after a card on a surface beside it', () => {
+  it('makes an element of words after another, each line a paragraph', () => {
     const { p, one } = project();
-    p.placeOnSurface(PROJECT, { [one]: { x: 100, y: 40 } });
     const id = p.addWords('a\nb', { after: one }, {});
-    expect(p.node(PROJECT)!.surface[id]).toEqual({ x: 100 + 280 + 24, y: 40 });
+    expect(under(p, PROJECT)).toEqual([one, id]);
     expect(blocksText(p.blocksOf(id))).toContain('a');
     expect(p.blocksOf(id)).toHaveLength(2);
   });
 
-  it('lays what was made in one change under another, off the surface it lay on', () => {
+  it('lays what was made in one change under another, in the order given', () => {
     const { p, one } = project();
-    p.placeOnSurface(PROJECT, { [one]: { x: 0, y: 0 } });
     const group = p.addThing({ under: PROJECT }, { name: 'Group' });
     const a = p.addPicture(scan, { after: one }, {});
     const b = p.addPicture(scan, { under: PROJECT }, {});
     p.layUnder(group, [b, a]);
     expect(under(p, group)).toEqual([b, a]);
-    expect(p.node(PROJECT)!.surface[a]).toBeUndefined();
   });
 
   it('sets the picture of an element to one made from it, carrying the words read', () => {

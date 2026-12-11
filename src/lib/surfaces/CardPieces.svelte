@@ -2,8 +2,8 @@
   /**
    * The pieces of the text of an element, each drawn as the text draws it:
    * words, a picture with what is said of it, a file; on its card on a
-   * surface (`SurfaceCard.svelte`). A card is dragged whole, never a piece of
-   * it (stage 4 of `docs/plans/snippets-and-stacks.md`).
+   * surface (`CardText.svelte`). A card is dragged whole, never a piece of
+   * it.
    */
   import { showFormula } from '$lib/figures/math.svelte';
   import { pictures, showPicture } from '$lib/figures/pictures.svelte';

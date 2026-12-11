@@ -38,7 +38,6 @@ project-redo = やり直す
 project-view-this = このマップの表示
 project-diagram = ダイアグラム
 project-text = テキスト
-project-surface = キャンバス
 project-one-at-a-time = 一つだけ表示
 project-side-by-side = 分割表示
 # 「分割表示」ボタンのメニュー：もう一方の側に何を表示するか。

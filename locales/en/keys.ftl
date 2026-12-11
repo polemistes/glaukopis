@@ -32,7 +32,6 @@ keys-search-everything = Search through everything
 keys-palette = What is to be done?
 keys-sheet = The keys
 keys-diagram-or-text = Diagram or text
-keys-surface = The surface
 keys-projects-pane = The list of documents at the left
 keys-preview = Typesetting
 keys-document-settings = Document properties
@@ -163,3 +162,13 @@ keys-export = Export
 ## More than one window (docs/plans/the-data-folder-more-than-one-window-favourites-and-the-copied-space.md).
 
 keys-new-window = New window
+
+## On a surface (the plan of the Inbox and surfaces, stage 2): a thing of its own, on which copies of documents and elements lie as cards.
+
+keys-place-surface = On a surface
+keys-surface-expand = Expand the cards chosen, or collapse them
+keys-surface-gather = Gather what is chosen under a new element
+keys-surface-rename = Rename
+keys-surface-shift = Move a card inside another up or down
+keys-surface-undo = Undo
+keys-surface-redo = Redo

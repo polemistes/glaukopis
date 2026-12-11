@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { treeKeptNowhere } from '$lib/notebook/tree/snippets.svelte';
-import { sizeIn } from './order';
+import { sizeIn } from './source';
 import { pictureFileOf, pictureShown, shapeOf } from './shapes.svelte';
 
 const hashOf = (letter: string) => letter.repeat(64);
