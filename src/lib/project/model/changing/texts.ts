@@ -1,0 +1,192 @@
+/**
+ * The text of an element moved whole to the end of another's: where an
+ * element is joined to the one before it, is deleted and its text kept, or
+ * where the text of an element is made an element of its own under it.
+ * What stands in the text stands in it there, the comments on its passages
+ * too. These are methods of `Project`, which takes them in (see there).
+ */
+
+import * as Y from 'yjs';
+import { str } from '../origins';
+import type { Project } from '../project.svelte';
+import { PROJECT, type Thread } from '../types';
+import type { Tree } from '../tree';
+
+type Part = Y.XmlElement | Y.XmlText;
+
+/** Whether a part of a text is a paragraph with nothing in it. */
+export function isEmptyParagraph(part: Part): boolean {
+  if (!(part instanceof Y.XmlElement) || part.nodeName !== 'paragraph') return false;
+  return part.toArray().every((c) => c instanceof Y.XmlText && !c.toString().trim());
+}
+
+/** Whether a text holds nothing but empty paragraphs. */
+export function holdsNothing(fragment: Y.XmlFragment): boolean {
+  return (fragment.toArray() as Part[]).every(isEmptyParagraph);
+}
+
+/** Where a position stands in a text: the way down to what holds it, a place at each step, and the place there. */
+interface Stand {
+  way: number[];
+  index: number;
+  assoc: number;
+}
+
+function standOf(p: Project, text: Y.XmlFragment, encoded: Uint8Array): Stand | null {
+  try {
+    const position = Y.decodeRelativePosition(encoded);
+    const at = Y.createAbsolutePositionFromRelativePosition(position, p.doc);
+    if (!at) return null;
+    const way: number[] = [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let type: Y.AbstractType<any> | null = at.type;
+    while (type && type !== text) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const parent: Y.AbstractType<any> | null = type.parent;
+      if (!(parent instanceof Y.XmlFragment)) return null;
+      const place = (parent.toArray() as unknown[]).indexOf(type);
+      if (place < 0) return null;
+      way.unshift(place);
+      type = parent;
+    }
+    return type ? { way, index: at.index, assoc: at.assoc } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The same place in a text that holds the other from `from` on. */
+function placeAt(text: Y.XmlFragment, from: number, stand: Stand): Uint8Array | null {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let type: Y.AbstractType<any> = text;
+  let index = stand.index;
+  if (!stand.way.length) index += from;
+  for (const [depth, place] of stand.way.entries()) {
+    if (!(type instanceof Y.XmlFragment)) return null;
+    const next = type.get(depth ? place : place + from) as unknown;
+    if (!(next instanceof Y.AbstractType)) return null;
+    type = next;
+  }
+  return Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(type, index, stand.assoc));
+}
+
+/**
+ * The element whose text stands right before an element's name in the
+ * document: the last of all that is under the one before it at its level,
+ * or that one itself; where none is before it, the one it stands under.
+ */
+export function elementBefore(tree: Tree, id: string): string | null {
+  const parent = tree.parent.get(id);
+  if (!parent) return null;
+  const siblings = tree.children.get(parent) ?? [];
+  let at = siblings[siblings.indexOf(id) - 1];
+  if (!at) return parent;
+  for (let last = tree.children.get(at)?.at(-1); last; last = tree.children.get(at)?.at(-1))
+    at = last;
+  return at;
+}
+
+export const textChanges = {
+  /**
+   * Moves the text of an element to the end of another's, with the comments
+   * on its passages, each on its passage still. With `named`, for an element
+   * that is joined to the other, its name stands before its text as a
+   * paragraph, and the comments on the element itself go too. The one it
+   * goes to has the sources of both. The element is left, without a text.
+   */
+  moveText(this: Project, from: string, into: string, options: { named?: boolean } = {}) {
+    const source = this.fragment(from, 'body');
+    const target = this.fragment(into, 'body');
+    if (!source || !target || from === into) return;
+    this.transact(() => {
+      const parts: Part[] = [];
+      const name = options.named ? this.node(from)?.title : '';
+      if (name) {
+        const paragraph = new Y.XmlElement('paragraph');
+        paragraph.insert(0, [new Y.XmlText(name)]);
+        parts.push(paragraph);
+      }
+      const before = parts.length;
+      const moved = !holdsNothing(source);
+      if (moved) parts.push(...(source.toArray() as Part[]).map((c) => c.clone() as Part));
+
+      // Read before anything is moved: after it, the old places are gone.
+      const threads = [...this.yComments]
+        .filter(
+          ([, thread]) =>
+            str(thread.get('element')) === from &&
+            (options.named || (moved && !!thread.get('passage'))),
+        )
+        .map(([, thread]) => {
+          const passage = thread.get('passage') as Thread['passage'] | undefined;
+          return {
+            thread,
+            passage,
+            begins: passage && moved ? standOf(this, source, passage.from) : null,
+            ends: passage && moved ? standOf(this, source, passage.to) : null,
+          };
+        });
+
+      if (parts.length) {
+        if (holdsNothing(target)) target.delete(0, target.length);
+        const at = target.length;
+        target.insert(at, parts);
+        for (const { thread, passage, begins, ends } of threads) {
+          const first = begins && placeAt(target, at + before, begins);
+          const last = ends && placeAt(target, at + before, ends);
+          if (passage && first && last)
+            thread.set('passage', { ...passage, from: first, to: last });
+        }
+      }
+      for (const { thread } of threads) {
+        thread.set('element', into);
+        // Where its card stood is said from the element it was of.
+        thread.delete('card');
+      }
+      if (parts.length || options.named) this.joinSources(into, from);
+      if (source.length) source.delete(0, source.length);
+    });
+  },
+
+  /**
+   * Where the text of an element goes when the element is deleted and its
+   * text kept (`elementBefore`); nothing where that is a clone, which has
+   * no text of its own, or for the top.
+   */
+  textGoesTo(this: Project, id: string): string | null {
+    if (id === PROJECT) return null;
+    const before = elementBefore(this.tree(), id);
+    return before && !this.node(before)?.include ? before : null;
+  },
+
+  /**
+   * Deletes an element and keeps what is under its name: its text goes to
+   * the end of what stands before it, and its sub-elements up to its level,
+   * where it stood. Gives the element that has the text; nothing where it
+   * has nowhere to go, and then nothing is deleted.
+   */
+  removeKeeping(this: Project, id: string): string | null {
+    const into = this.node(id) ? this.textGoesTo(id) : null;
+    if (!into) return null;
+    this.transact(() => {
+      this.moveText(id, into);
+      this.remove([id], { keepChildren: true });
+    });
+    return into;
+  },
+
+  /**
+   * Makes the text of an element an element of its own, without a name,
+   * first under it, so that something can stand before the text. Gives the
+   * element made; nothing where there is no text.
+   */
+  textToElement(this: Project, id: string): string | null {
+    const body = this.fragment(id, 'body');
+    if (!body || holdsNothing(body)) return null;
+    return this.transact(() => {
+      const made = this.addChild(id, { index: 0 });
+      if (made) this.moveText(id, made);
+      return made;
+    });
+  },
+};

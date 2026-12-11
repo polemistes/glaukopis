@@ -61,6 +61,8 @@
     onoutline: () => void;
     /** Opens the search over the text, turning the side to its text, or closes it. */
     onfind: () => void;
+    /** Shows an element that Insert put in as a part of the document. */
+    onpart: (element: string) => void;
   }
 
   let {
@@ -74,6 +76,7 @@
     onview,
     onoutline,
     onfind,
+    onpart,
   }: Props = $props();
 
   const views = $derived([
@@ -317,6 +320,7 @@
           narrow={f.narrow}
           tuck={{ breaks: f.breaks, spelling: f.spelling }}
           middle={f.undo && f.find ? undefined : history}
+          {onpart}
         />
       {/if}
 

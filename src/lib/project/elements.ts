@@ -36,6 +36,7 @@ import { goThrough } from '$lib/found/found.svelte';
 import { truncate } from '$lib/library/format';
 import { confirm } from '$lib/ui/confirm.svelte';
 import { sayWhen } from '$lib/timeline/when.svelte';
+import { insertPartItems } from '$lib/look/adding-parts';
 import { openPartLook } from '$lib/look/part-look';
 import { kindColour } from './kinds';
 import { manageKinds, newKind } from './kinds.svelte';
@@ -266,8 +267,12 @@ export function putDragged(
   return made;
 }
 
-/** Removes elements, and says what went, with a way back. The project itself stays. */
-export function removeElements(project: Project, ids: string[], keepChildren = false): number {
+/**
+ * Removes elements, and says what went, with a way back. With `keeping`, for
+ * one element, what is under its name stays: its text at the end of what
+ * stands before it, its sub-elements at its level. The project itself stays.
+ */
+export function removeElements(project: Project, ids: string[], keeping = false): number {
   const tree = project.tree();
   const tops = topmost(
     tree,
@@ -278,7 +283,7 @@ export function removeElements(project: Project, ids: string[], keepChildren = f
     return 0;
   }
   // What another is writing in when it is deleted is lost with it, and no undo brings it back.
-  const going = keepChildren ? tops : tops.flatMap((id) => subtree(tree, id));
+  const going = keeping ? tops : tops.flatMap((id) => subtree(tree, id));
   const busy = [...new Set(going.flatMap((id) => project.othersAt(id).map((o) => o.name)))];
   if (busy.length) {
     void confirm({
@@ -289,19 +294,26 @@ export function removeElements(project: Project, ids: string[], keepChildren = f
       }),
       confirm: t('project-delete-busy-confirm'),
       danger: true,
-    }).then((sure) => sure && remove(project, tree, tops, keepChildren));
+    }).then((sure) => sure && remove(project, tree, tops, keeping));
     return 0;
   }
-  return remove(project, tree, tops, keepChildren);
+  return remove(project, tree, tops, keeping);
 }
 
-function remove(project: Project, tree: Tree, tops: string[], keepChildren: boolean): number {
+function remove(project: Project, tree: Tree, tops: string[], keeping: boolean): number {
   const name = project.node(tops[0])?.title || t('project-untitled');
-  const under = keepChildren ? 0 : tops.reduce((n, id) => n + subtree(tree, id).length - 1, 0);
+  const under = keeping ? 0 : tops.reduce((n, id) => n + subtree(tree, id).length - 1, 0);
   // Read before the removal: after it the element is no longer there to ask.
   const hadText = !(project.node(tops[0])?.empty ?? true);
   project.checkpoint();
-  const gone = project.remove(tops, { keepChildren });
+  const gone = keeping
+    ? tops.filter((id) =>
+        // Without a text, there is nothing to find a place for.
+        project.node(id)?.empty
+          ? project.remove([id], { keepChildren: true })
+          : project.removeKeeping(id),
+      ).length
+    : project.remove(tops);
   project.checkpoint();
   if (gone > 1 || under > 0 || hadText) {
     toasts.show(
@@ -641,6 +653,7 @@ export function elementMenu(
   // every part of the catalogue in one list, those the type of the first
   // element suggests first, in its order, whatever kinds the type lists
   // (ADR 0038; the order is that of Add a part in Look).
+  const added = (id: string) => actions.select?.([id]);
   const kindSaid = nodes.every((n) => n.kind === nodes[0].kind) ? nodes[0].kind : undefined;
   // The type as the document holds it (record 0184).
   const template = typeAtCached(project, first.id);
@@ -649,35 +662,54 @@ export function elementMenu(
     kind: 'submenu',
     label: t('kinds-kind'),
     icon: Tag,
-    items: [
-      ...project.kinds.map((k): MenuItem => ({
-        label: k.name,
-        colour: kindColour(k.colour).ink,
-        checked: kindSaid === k.id,
-        action: () => project.setKind(ids, k.id),
-      })),
-      ...(project.kinds.length ? [separator] : []),
-      ...partsMenu(template ? suggestedParts(template) : [], (p) => ({
-        label: p.label(),
-        checked: kindSaid === p.id,
-        action: () => project.setKind(ids, p.id),
-      })),
-      separator,
-      {
-        label: t('kinds-none-of-them'),
-        checked: kindSaid === null,
-        action: () => project.setKind(ids, null),
-      },
-      separator,
-      { label: t('kinds-new-ellipsis'), icon: Plus, action: () => newKind(ids) },
-      ...(project.kinds.length
-        ? [{ label: t('kinds-manage'), action: () => manageKinds() } as MenuItem]
-        : []),
-    ],
+    // The top of the document is no part of it: from its menu a part is put in, as from Insert.
+    items:
+      one?.id === PROJECT
+        ? [
+            ...insertPartItems(project, PROJECT, added),
+            ...(project.kinds.length
+              ? [separator, { label: t('kinds-manage'), action: () => manageKinds() } as MenuItem]
+              : []),
+            // One it has from before it was a document of its own.
+            ...(one.kind
+              ? [
+                  separator,
+                  {
+                    label: t('kinds-none-of-them'),
+                    action: () => project.setKind(ids, null),
+                  } as MenuItem,
+                ]
+              : []),
+          ]
+        : [
+            ...project.kinds.map((k): MenuItem => ({
+              label: k.name,
+              colour: kindColour(k.colour).ink,
+              checked: kindSaid === k.id,
+              action: () => project.setKind(ids, k.id),
+            })),
+            ...(project.kinds.length ? [separator] : []),
+            ...partsMenu(template ? suggestedParts(template) : [], (p) => ({
+              label: p.label(),
+              checked: kindSaid === p.id,
+              action: () => project.setKind(ids, p.id),
+            })),
+            separator,
+            {
+              label: t('kinds-none-of-them'),
+              checked: kindSaid === null,
+              action: () => project.setKind(ids, null),
+            },
+            separator,
+            { label: t('kinds-new-ellipsis'), icon: Plus, action: () => newKind(ids) },
+            ...(project.kinds.length
+              ? [{ label: t('kinds-manage'), action: () => manageKinds() } as MenuItem]
+              : []),
+          ],
   });
 
   // How the part of the element looks, where it has one: Look at it, in the typesetting pane.
-  if (one && kindLabel(project, one.kind))
+  if (one && one.id !== PROJECT && kindLabel(project, one.kind))
     items.push({
       label: t('look-edit'),
       icon: Palette,
@@ -882,10 +914,20 @@ export function elementMenu(
 
   if (movable.length) {
     items.push({ kind: 'separator' });
-    if (one && hasChildren) {
+    // The element alone goes, where anything is under its name: the text stands on at the end of
+    // what is before it, the sub-elements stand at its level.
+    const hasText = !!one && !one.include && !one.empty;
+    if (one && (hasText || hasChildren)) {
       items.push({
-        label: t('project-delete-promote'),
+        label: t(
+          !hasText
+            ? 'project-delete-promote'
+            : hasChildren
+              ? 'project-delete-keep-all'
+              : 'project-delete-keep-text',
+        ),
         icon: Scissors,
+        disabled: hasText && !project.textGoesTo(one.id),
         action: () => removeElements(project, ids, true),
       });
     }

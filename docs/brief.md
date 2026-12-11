@@ -3590,3 +3590,10 @@ Asked whether the warning is to cover the contributors' own works where they are
 
 - **The warning does not cover the contributors' own works**, cited or in the bibliography.
 - **It is in the checklist too**, and not said when a document is exported.
+
+## 2026-12-12 — A title block in a plain document, and an element deleted without its text
+
+> When I try to add a title block to a plain document, nothing happens. There is a problem with removing an element. It should be possible to remove an element without removing the text under it. Then it just belongs to the end of whatever is either before the deleted element on the same level or above it. When I tried now, nothing was before or above, except the document top itself.
+
+- **A title block added to a plain document is seen**, and stands before the text.
+- **An element can be deleted and its text kept**: the text goes to the end of what is before the element at its level, or else of what is above it, the document itself too.

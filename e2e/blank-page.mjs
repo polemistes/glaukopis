@@ -5,7 +5,8 @@
 // no title, no date, no page number. Text written, the page holds that text
 // and nothing else. An element added, from the menu a right-click on the last
 // crumb of the path opens, its name is the first heading, after the text. A
-// title page added from Add a part in Look is printed where it stands, last.
+// title block added from Add a part in Look stands before the text, and is
+// printed there, first.
 // Entered, an element has no name over its text either. The name of where one
 // is is renamed in the path: Escape leaves it as it was, Enter keeps it, and
 // the document renamed there is renamed in the list of documents. No errors
@@ -137,7 +138,7 @@ try {
   await app.addPart('Title block');
   now = await linesWhen(app, (l) => l.some((x) => x.text.includes('A blank page')));
   check('a title page added, the title is printed', at('A blank page') >= 0, words(now));
-  check('where its element stands, last', at('A blank page') > at('Its own words'), words(now));
+  check('where its element stands, before the text', at('A blank page') === 0 && at('Plain words') === 1 && at('First part') > 1, words(now));
   await app.screenshot('blank-page-4-title-page');
   await app.click('.side.typesetting [data-look]').catch(() => {});
   await sleep(300);

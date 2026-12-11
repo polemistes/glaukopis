@@ -134,7 +134,14 @@
     class: className = '',
   }: Props = $props();
 
-  export type FocusAt = 'start' | 'end' | 'all' | 'keep' | { left: number; top: number };
+  export type FocusAt =
+    | 'start'
+    | 'end'
+    | 'all'
+    | 'keep'
+    | { left: number; top: number }
+    /** The beginning of a block of the text, by its place among them. */
+    | { block: number };
 
   let host = $state<HTMLDivElement>();
   let view: EditorView | undefined;
@@ -743,7 +750,12 @@
   export function focus(where: FocusAt = 'keep', quiet = false) {
     if (!view) return;
     const { state } = view;
-    if (typeof where === 'object') {
+    if (typeof where === 'object' && 'block' in where) {
+      const block = Math.min(where.block, state.doc.childCount - 1);
+      let at = 0;
+      for (let i = 0; i < block; i++) at += state.doc.child(i).nodeSize;
+      view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at))));
+    } else if (typeof where === 'object') {
       const at = view.posAtCoords(where);
       const selection = at
         ? TextSelection.near(state.doc.resolve(Math.min(at.pos, state.doc.content.size)))

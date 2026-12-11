@@ -83,6 +83,37 @@ describe('a part put in', () => {
     expect(names(p, PROJECT)).toEqual(['Title block', 'One', 'Two']);
   });
 
+  it('that belongs in front stands before the text of the top, and any other after it', () => {
+    const write = (p: Project) =>
+      p.moveText(p.addChild(PROJECT, { body: 'Sing, goddess.' })!, PROJECT);
+    for (const add of [addPartAfter, addPartUnder]) {
+      const { p } = aBook();
+      write(p);
+      p.undoManager.clear();
+      const before = names(p, PROJECT);
+      const id = add(p, PROJECT, 'title-page')!;
+      const [first, text] = p.tree().children.get(PROJECT)!;
+      expect(first).toBe(id);
+      expect(p.node(text)).toMatchObject({ title: '', empty: false });
+      expect(p.node(PROJECT)?.empty).toBe(true);
+      p.undo();
+      expect(names(p, PROJECT)).toEqual(before);
+      expect(p.node(PROJECT)?.empty).toBe(false);
+      add(p, PROJECT, 'bibliography');
+      expect(p.node(PROJECT)?.empty).toBe(false);
+    }
+  });
+
+  it('is told of, to be shown', () => {
+    const { p } = aBook();
+    const told: string[] = [];
+    const item = insertPartItems(p, PROJECT, (id) => told.push(id)).find(
+      (i) => 'label' in i && i.label === 'Title block',
+    ) as { action: () => void };
+    item.action();
+    expect(told).toEqual([p.tree().children.get(PROJECT)![0]]);
+  });
+
   it('is named as Add a part names it, in the language of the document', () => {
     const { p, two } = aBook();
     p.setDocument(PROJECT, { language: 'nb' });

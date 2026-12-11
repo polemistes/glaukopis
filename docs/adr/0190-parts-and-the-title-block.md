@@ -36,3 +36,24 @@ A part on a page of its own was broken off wrongly. The break was written straig
 ## Where it is tried
 
 The tests of the core typeset and count the pages (`a_part_on_a_page_of_its_own_…` in `export/mod.rs`); `every_type_of_a_book_has_the_title_block_on_a_page_of_its_own` in `templates/chain.rs`; `adding-parts.test.ts` and `part-look.test.ts` in `src/lib/look/`; `e2e/insert-part.mjs`, and the window of its own in `e2e/typesetting-window.mjs`.
+
+## Addendum, 2026-12-12: a part put before the document's own text, and an element deleted with its text kept
+
+On the owner's words of that day (the brief's section of 2026-12-12): a title block added to a plain document did nothing, and an element could not be deleted without its text.
+
+**What was wrong.** The text of the top of a document stands before every element under it. *First under the top* (decision 8) was therefore after the whole text: in a plain document of some pages the title block was made at the end, out of sight, and nothing could be moved before the text. And *Part* in the menu of the top, which a right-click in a plain document's text opens, made the top itself the part, which is printed nowhere and shown nowhere.
+
+1. **A part that belongs in front** (the group `front` of the catalogue, or a part of one's own based on one) **stands before the text of the element it is put under.** That text is made an element without a name, first under it, which prints no heading (`Project.textToElement`); the part stands before it. So from *Insert* in the text of the top, wherever the cursor is, and from *Add a part* where the element typeset has a text. Every other part is placed as before. One step of undo.
+2. **The text goes to the element put in**, the cursor at the end of its name; where it stands outside what is in view, the side goes to where it is.
+3. ***Part* in the menu of the top puts a part in**, the list and the placing those of *Insert*. A part the top has from before it was a document of its own can be taken away there.
+4. ***Delete, keep the text*** in an element's menu: its text goes to the end of what stands right before its name in the document, which is the last element under the one before it at its level, or that one; with none before it, the element over it. The name goes. With sub-elements too, *Delete, keep the text and the sub-elements*, those one level up as before; *Delete and promote sub-elements*, which lost the element's own text, is left to an element without one. It is not offered where what is before is a clone, which has no text of its own.
+5. **Backspace in the empty name of an element with a text and nothing under it** does the same, the cursor where the two texts meet.
+6. **The comments on the passages of a text that is moved stay on their words** (`model/changing/texts.ts`), by the places of the words in the text; those on the element itself go with it. *Join to the element above*, which lost every comment of the one joined, is made of the same function and keeps them all.
+
+Why not otherwise:
+
+- *The text made the title block's own*: it would be the title block's text in every kind of file (the style *Title Page Text* in Word), on the title's page where the block has a page of its own, and no other part could be put between the two.
+- *The title block printed before the text of the top though it stands after it*: the document is printed in the order of its tree (0181).
+- *The text put at the end of the one before at the level, before what is under that one*: the text would move in the document.
+
+Tried in `model/texts.test.ts`, `look/adding-parts.test.ts`, `elements.test.ts`, `e2e/delete-keeping.mjs` and `e2e/blank-page.mjs`.

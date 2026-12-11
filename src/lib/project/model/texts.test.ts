@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { Project } from './project.svelte';
+import { blocksText } from './text';
+import { PROJECT } from './types';
+
+/** A document with a text at its top and two chapters, the first with a section in it. */
+function aDocument() {
+  const p = new Project(null);
+  p.begin('Wrath');
+  const one = p.addChild(PROJECT, { title: 'One', body: 'First.' })!;
+  const scene = p.addChild(one, { title: 'Scene', body: 'A scene.' })!;
+  const two = p.addChild(PROJECT, { title: 'Two', body: 'Second.\n\nMore of it.' })!;
+  p.undoManager.clear();
+  return { p, one, scene, two };
+}
+
+const lines = (p: Project, id: string) => blocksText(p.blocksOf(id)).split('\n').filter(Boolean);
+const under = (p: Project, id: string) => p.tree().children.get(id) ?? [];
+
+/** The paragraph of a text, and the words in it, for a comment on some of them. */
+function passage(p: Project, id: string, block: number, from: number, to: number) {
+  const paragraph = p.fragment(id, 'body')!.get(block) as Y.XmlElement;
+  const words = paragraph.get(0) as Y.XmlText;
+  const at = (index: number) =>
+    Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(words, index));
+  return { from: at(from), to: at(to), text: words.toString().slice(from, to) };
+}
+/** The words a comment's passage holds now. */
+function held(p: Project, thread: string) {
+  const { passage: on } = p.comments.get(thread)!;
+  const place = (encoded: Uint8Array) =>
+    Y.createAbsolutePositionFromRelativePosition(Y.decodeRelativePosition(encoded), p.doc)!;
+  const [a, b] = [place(on!.from), place(on!.to)];
+  expect(a.type).toBe(b.type);
+  return (a.type as Y.XmlText).toString().slice(a.index, b.index);
+}
+
+describe('an element deleted, and what is under its name kept', () => {
+  it('has its text at the end of the last that stands before it, and one undo brings it back', () => {
+    const { p, one, scene, two } = aDocument();
+    expect(p.removeKeeping(two)).toBe(scene);
+    expect(lines(p, scene)).toEqual(['A scene.', 'Second.', 'More of it.']);
+    expect(under(p, PROJECT)).toEqual([one]);
+    p.undo();
+    expect(lines(p, scene)).toEqual(['A scene.']);
+    expect(lines(p, two)).toEqual(['Second.', 'More of it.']);
+  });
+
+  it('has it at the end of the element over it where none is before it, and what is under it at its level', () => {
+    const { p, one, scene, two } = aDocument();
+    expect(p.removeKeeping(one)).toBe(PROJECT);
+    // The top had nothing: no empty line is left over the text.
+    expect(lines(p, PROJECT)).toEqual(['First.']);
+    expect(p.fragment(PROJECT, 'body')!.length).toBe(1);
+    expect(under(p, PROJECT)).toEqual([scene, two]);
+  });
+
+  it('is not deleted where its text has nowhere to go: the top, and after a clone', () => {
+    const { p, one, scene, two } = aDocument();
+    const clone = p.addChild(one, { title: 'Again' })!;
+    p.setInclude(clone, two);
+    expect(p.textGoesTo(two)).toBeNull();
+    expect(p.removeKeeping(two)).toBeNull();
+    expect(p.node(two)).toBeTruthy();
+    expect(p.textGoesTo(clone)).toBe(scene);
+    expect(p.removeKeeping(PROJECT)).toBeNull();
+  });
+
+  it('keeps the comments on its passages, each on its words, and lets those on itself go', () => {
+    const { p, scene, two } = aDocument();
+    const on = p.comment(two, passage(p, two, 1, 0, 4), 'Is it?')!;
+    const itself = p.comment(two, null, 'All of it.')!;
+    p.removeKeeping(two);
+    expect(p.comments.get(on)?.element).toBe(scene);
+    expect(held(p, on)).toBe('More');
+    expect(p.comments.get(itself)).toBeUndefined();
+  });
+});
+
+describe('a text moved', () => {
+  it('goes with its name and every comment where the element is joined', () => {
+    const { p, scene, two } = aDocument();
+    const on = p.comment(two, passage(p, two, 0, 0, 6), 'Why?')!;
+    const itself = p.comment(two, null, 'All of it.')!;
+    p.moveText(two, scene, { named: true });
+    expect(lines(p, scene)).toEqual(['A scene.', 'Two', 'Second.', 'More of it.']);
+    expect(held(p, on)).toBe('Second');
+    expect(p.comments.get(itself)?.element).toBe(scene);
+    expect(p.node(two)?.empty).toBe(true);
+  });
+
+  it('is made an element without a name, first under its own, where there is any', () => {
+    const { p, one, two } = aDocument();
+    expect(p.textToElement(PROJECT)).toBeNull();
+    const made = p.textToElement(one)!;
+    expect(p.node(one)?.empty).toBe(true);
+    expect(p.node(made)).toMatchObject({ title: '' });
+    expect(under(p, one)[0]).toBe(made);
+    expect(lines(p, made)).toEqual(['First.']);
+    expect(under(p, PROJECT)).toEqual([one, two]);
+  });
+});

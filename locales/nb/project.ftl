@@ -290,6 +290,8 @@ project-pick-clone-self = Et element kan ikke være en klon av seg selv
 project-add-child = Legg til underelement
 project-add-sibling = Legg til element på samme nivå
 project-delete-promote = Slett og flytt underelementene opp
+project-delete-keep-text = Slett, behold teksten
+project-delete-keep-all = Slett, behold teksten og underelementene
 project-delete-with = Slett med underelementer
 
 ## En fil vist i en side av vinduet (2026-10-26).

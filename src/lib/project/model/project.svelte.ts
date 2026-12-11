@@ -30,6 +30,7 @@ import { referenceChanges } from './changing/references';
 import { sourceChanges } from './changing/sources';
 import { fileChanges } from './changing/files';
 import { heldFileOf, type HeldFile } from './files';
+import { textChanges } from './changing/texts';
 import { thingChanges } from './changing/things';
 import { placesOf, surfaceChanges } from './changing/surface';
 import { aboutOf, sourceOf, sourcesIn, type Source } from './sources';
@@ -218,6 +219,7 @@ type ElementChanges = typeof elementChanges;
 type ReferenceChanges = typeof referenceChanges;
 type SourceChanges = typeof sourceChanges;
 type FileChanges = typeof fileChanges;
+type TextChanges = typeof textChanges;
 type ThingChanges = typeof thingChanges;
 type SurfaceChanges = typeof surfaceChanges;
 type LinkChanges = typeof linkChanges;
@@ -256,6 +258,7 @@ export interface Project
     ReferenceChanges,
     SourceChanges,
     FileChanges,
+    TextChanges,
     ThingChanges,
     SurfaceChanges,
     LinkChanges,
@@ -1690,6 +1693,7 @@ Object.assign(
   referenceChanges,
   sourceChanges,
   fileChanges,
+  textChanges,
   thingChanges,
   surfaceChanges,
   linkChanges,

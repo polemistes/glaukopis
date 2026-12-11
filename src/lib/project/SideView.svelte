@@ -303,6 +303,8 @@
       finding={spec.mode === 'text' && !!text?.searchOpen()}
       onview={(mode) => sides.setMode(key, mode)}
       onoutline={() => sides.toggleOutline(key)}
+      onpart={(id) =>
+        text && project?.tree(at).depth.has(id) ? text.toNew(id) : goTo(id, { mode: 'text' })}
       onfind={() => (spec.mode === 'text' && text?.searchOpen() ? text.endSearch() : find(false))}
     />
   </div>

@@ -337,6 +337,10 @@ project-pick-clone-self = An element cannot be a clone of itself
 project-add-child = Add child element
 project-add-sibling = Add sibling element
 project-delete-promote = Delete and promote sub-elements
+# An element deleted, and what is under its name kept: the text at the end of what stands before it,
+# the sub-elements one level up.
+project-delete-keep-text = Delete, keep the text
+project-delete-keep-all = Delete, keep the text and the sub-elements
 project-delete-with = Delete with sub-elements
 
 ## A file shown in a side of the window (2026-10-26).

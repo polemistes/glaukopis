@@ -2,7 +2,8 @@
 // every part in a plain document, whose type suggests none; in an academic
 // book those the type suggests first, under its name.
 // From the text of the document itself, the part chosen stands first under
-// it; from the text of an element, after that element; one Undo takes it
+// it, before that text where it belongs in front, the text an element
+// without a name after it; from the text of an element, after that element; one Undo takes it
 // away. The label of the part stands over the name of the element, and with
 // the pointer over it Edit look beside it, and without it nothing. Pressed,
 // the typesetting pane opens with Look and the part at the top with its
@@ -97,7 +98,7 @@ try {
   await partMenu();
   await choosePart('Dedication');
   now = await sections();
-  check('another, from the same place, before it', now.length === 2 && now[0] === 'Dedication: Dedication' && /^Bibliography/.test(now[1]), now.join(' | '));
+  check('one that belongs in front, from the same place, before the text', now.length === 3 && now[0] === 'Dedication: Dedication' && /^—: /.test(now[1]) && /^Bibliography/.test(now[2]), now.join(' | '));
 
   // ---- from the text of an element, and undone ----
   const bodyOf = async (name) =>
@@ -109,17 +110,17 @@ try {
   await partMenu();
   await choosePart('Abstract');
   now = await sections();
-  check('from the text of an element, the part stands after it', now.length === 3 && now[1] === 'Abstract: Abstract' && /^Bibliography/.test(now[2]), now.join(' | '));
+  check('from the text of an element, the part stands after it', now.length === 4 && now[1] === 'Abstract: Abstract' && /^Bibliography/.test(now[3]), now.join(' | '));
   await app.screenshot('insert-part-2-placed');
   await app.click(await bodyOf('Dedication'));
   await app.keys(['Control', 'z']);
   await sleep(500);
   now = await sections();
-  check('one Undo takes it away', now.length === 2, now.join(' | '));
+  check('one Undo takes it away', now.length === 3, now.join(' | '));
   await app.keys(['Control', 'Shift', 'z']);
   await sleep(500);
   now = await sections();
-  check('and Redo brings it back, a part', now.length === 3 && now[1] === 'Abstract: Abstract', now.join(' | '));
+  check('and Redo brings it back, a part', now.length === 4 && now[1] === 'Abstract: Abstract', now.join(' | '));
   await app.click(await bodyOf('Abstract'));
   await sleep(300);
   await app.keys('It is about anger.');

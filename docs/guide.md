@@ -420,8 +420,12 @@ is under **More** (see *Glaukopis snippets, on a phone*).
 bibliography, as an element of its own. First come the parts the document
 type suggests, under its name and in its usual order; then every other that
 comes with Glaukopis; then the document's own. The new element stands after
-the one you are writing in; where you write in the text of the whole
-document, it stands first under it. Move it in the tree to where you want it.
+the one you are writing in, and the text goes to it. Where you write in the
+document's own text, over every element, it is the first element: what
+belongs in front, such as a title block or an abstract, stands **before that
+text**, and the rest, such as a bibliography, after it. The text before
+which a part is put is then an element of its own without a name, which
+prints no heading. Move the part in the tree to where you want it.
 
 A new element is made from the keys, below, or from the right-click menu of
 an element.
@@ -456,7 +460,8 @@ Everything the tools do can be done from the keys, and much of it by typing:
 | Rename the element in view, or the document | Press its name, the last in the path at the top; **Enter** keeps the name, **Esc** or a press elsewhere leaves it as it was |
 | Open the menu of the element in view | Right-click its name, the last in the path |
 | Move the element up or down among those beside it | **Alt+Up**, **Alt+Down**; the cursor stays where it is |
-| Join an element to the one above | Right-click: **Join to the element above** |
+| Join an element to the one above, its name a paragraph | Right-click: **Join to the element above** |
+| Delete an element and keep its text | Right-click: **Delete, keep the text**; or empty its name and press **Backspace** |
 | Enter an element, to see it alone with what is under it | **Alt+Shift+Down**; the small round button before its heading, which shows when the pointer is on the heading; or **Enter**, from the grip beside it |
 | Go up, to the element over the one in view | **Alt+Shift+Up**, with the cursor anywhere in the text; or its name in the path at the top |
 | Move an element to another place | Drag it by the grip beside its heading: the line shows where it goes, and how far to the right the pointer is says how deep, under the element above, after it, or as far out as before the element below |
@@ -2797,6 +2802,9 @@ document's own, with how many elements are each, to change or delete them. A
 name you have used in another document is offered as you type, with the
 colour it had there.
 
+The document itself is no part: in its own menu, and in the menu a right-click
+in its own text opens, **Part** puts a part in, as **Insert** › **Part** does.
+
 An element that is a part carries its colour at its left edge in the
 diagram, as a dot in the outline, and as a small label over its name in the
 text; one that is a part that comes with Glaukopis carries the part's name
@@ -2943,7 +2951,8 @@ and is there when the program is opened again, until you send it or press
 **Cancel**. It is kept on your computer: nobody else sees it before it is
 sent.
 
-When an element is deleted, its comments go with it. When the words a
+When an element is deleted, its comments go with it; where its text is kept,
+the comments on the text are kept too. When the words a
 comment was on are deleted, the comment stays on the element, with the
 words it was on quoted. Comments travel with a shared document, and are kept
 in its history like everything else.
@@ -3018,7 +3027,14 @@ element in view on its name in the path:
 into it…**, **Add
 child element**, **Delete**, and the rest. **Delete with sub-elements**
 takes all under the element with it; **Delete and promote sub-elements**
-keeps them, one level up.
+keeps them, one level up. **Delete, keep the text**, where the element has a
+text, takes away the element and its name and keeps the text: it goes to the
+end of what stands before the element, or, where nothing is before it at its
+level, to the end of the text of the element over it, which may be the
+document itself. Comments on the text stay on their words. With sub-elements
+too it is **Delete, keep the text and the sub-elements**. In the text,
+**Backspace** in a name you have emptied does the same, where nothing is
+under the element.
 
 The top row holds, over each side, its path and at its right end the
 **×** that closes the side, **Close view**, with the button of **Split view**
@@ -4468,7 +4484,8 @@ the chapter's headings (see *What is printed*).
 first, in its usual order, then the others. **Insert** › **Part** over the
 text offers them too. Nothing leaves the list: a part the document has
 already is offered again. The one chosen is made an element of its own, last
-under this one, named after the part, and for a table of contents, a list or
+under this one, or before its text where it has one and the part belongs in
+front, as a title block does; named after the part, and for a table of contents, a list or
 a bibliography with the word documents print over it, in the language of the
 document. It is printed where it stands: move it in the tree to where you
 want it. Of a part that is printed once, the second and the later among

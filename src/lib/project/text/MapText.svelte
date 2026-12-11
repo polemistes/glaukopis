@@ -12,7 +12,6 @@
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { keepPlace } from './place';
   import { prosemirrorToYXmlFragment } from 'y-prosemirror';
-  import * as Y from 'yjs';
   import ChevronsDownUp from '@lucide/svelte/icons/chevrons-down-up';
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
   import FoldVertical from '@lucide/svelte/icons/fold-vertical';
@@ -49,6 +48,7 @@
   import { associationMenu, linkHolderOf } from '../associations';
   import { kindColour } from '../kinds';
   import { endsWritten } from '../model/changing/links';
+  import { holdsNothing } from '../model/changing/texts';
   import {
     elementMenu,
     indent as indentElement,
@@ -626,6 +626,11 @@
     else addAfter(id);
   }
 
+  /** Goes to an element just put in, at the end of its name. */
+  export function toNew(id: string) {
+    void go(id, 'title', 'end');
+  }
+
   /** Whether an element can be joined to the one shown before it: see `joinable` in `layout`. */
   const joinable = (id: string) => joinableIn(rows, tree, id);
 
@@ -635,22 +640,10 @@
     const node = project.node(id);
     if (!node || !joinable(id)) return;
     const before = rows[i - 1];
-    const target = project.fragment(before.id, 'body');
-    const source = project.fragment(id, 'body');
-    if (!target || !source) return;
+    if (project.node(before.id)?.include) return;
     project.checkpoint();
     project.transact(() => {
-      const blocks: (Y.XmlElement | Y.XmlText)[] = source
-        .toArray()
-        .map((b) => b.clone() as Y.XmlElement);
-      if (node.title) {
-        const name = new Y.XmlElement('paragraph');
-        name.insert(0, [new Y.XmlText(node.title)]);
-        blocks.unshift(name);
-      }
-      target.insert(target.length, blocks);
-      // Joined, it keeps the sources of what it was made of (record 0142).
-      project.joinSources(before.id, id);
+      project.moveText(id, before.id, { named: true });
       project.remove([id]);
     });
     project.checkpoint();
@@ -687,19 +680,29 @@
         }
         // In an empty name of an empty element: the element goes.
         const node = project.node(id);
-        if (
-          node &&
-          !node.title &&
-          node.empty &&
-          id !== tree.root &&
-          !(tree.children.get(id)?.length ?? 0)
-        ) {
+        const alone = id !== tree.root && !(tree.children.get(id)?.length ?? 0);
+        if (node && !node.title && node.empty && alone) {
           const previous = rows[i - 1];
           project.checkpoint();
           project.remove([id]);
           project.checkpoint();
           if (previous) go(previous.id, endOf(previous.id), 'end');
           return true;
+        }
+        // In the empty name of one that has a text: the element goes, and the
+        // text stands on at the end of what is before it.
+        if (node && !node.title && alone) {
+          const into = project.textGoesTo(id);
+          // Not while another writes in it: what they write would be lost.
+          if (into && !project.othersAt(id).length) {
+            const body = project.fragment(into, 'body');
+            const block = !body || holdsNothing(body) ? 0 : body.length;
+            project.checkpoint();
+            project.removeKeeping(id);
+            project.checkpoint();
+            go(into, 'body', { block });
+            return true;
+          }
         }
         if (rows[i - 1]) {
           go(rows[i - 1].id, endOf(rows[i - 1].id), 'end');

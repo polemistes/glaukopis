@@ -24,6 +24,7 @@ import { PROJECT as PROJECT_ID } from '../types';
 import { aboutOf, sourcesIn, type About } from '../sources';
 import { nameFor } from '$lib/notebook/model/names';
 import { makeNode } from './elements';
+import { holdsNothing, isEmptyParagraph } from './texts';
 
 /** The picture an element's text is. */
 export interface ElementPicture {
@@ -66,17 +67,6 @@ export function isNameOfTime(name: string, made: string | null): boolean {
   const at = name.indexOf(stamp);
   if (at < 0 || (at > 0 && name[at - 1] !== ' ')) return false;
   return /^( \d+)?$/.test(name.slice(at + stamp.length));
-}
-
-/** Whether a text holds nothing but empty paragraphs. */
-function holdsNothing(fragment: Y.XmlFragment): boolean {
-  return (fragment.toArray() as (Y.XmlElement | Y.XmlText)[]).every(isEmptyParagraph);
-}
-
-/** Whether a part of a text is a paragraph with nothing in it. */
-function isEmptyParagraph(part: Y.XmlElement | Y.XmlText): boolean {
-  if (!(part instanceof Y.XmlElement) || part.nodeName !== 'paragraph') return false;
-  return part.toArray().every((c) => c instanceof Y.XmlText && !c.toString().trim());
 }
 
 /** The picture a text is, where it is one figure and nothing else but empty paragraphs; with the figure. */

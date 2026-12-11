@@ -164,6 +164,8 @@
      * `tuckedItems` gives their menus for the bar's menu More.
      */
     tuck?: { breaks?: boolean; spelling?: boolean };
+    /** Told of an element put in as a part of the document, so that the place shows it. */
+    onpart?: (element: string) => void;
   }
 
   let {
@@ -178,6 +180,7 @@
     alone = false,
     pictures = true,
     tuck = {},
+    onpart,
   }: Props = $props();
 
   /** How large the icons are: larger for a finger. */
@@ -489,7 +492,7 @@
               kind: 'submenu' as const,
               label: t('kinds-kind'),
               icon: Tag,
-              items: insertPartItems(project, element),
+              items: insertPartItems(project, element, onpart),
             },
           ]
         : []),

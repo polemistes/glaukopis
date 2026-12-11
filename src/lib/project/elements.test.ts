@@ -222,3 +222,52 @@ describe('the kinds an element can be made', () => {
     expect(kindsOffered(p, b).slice(0, PARTS.length)).toEqual(PARTS.map((k) => k.label()));
   });
 });
+
+describe('the menu of the top of the document', () => {
+  const partMenu = (p: Project) => {
+    const menu = elementMenu(p, [PROJECT], {}).find(
+      (item) => item.kind === 'submenu' && item.label === 'Part',
+    );
+    if (!menu || menu.kind !== 'submenu') throw new Error('no menu of parts');
+    return menu.items;
+  };
+
+  it('puts a part in, the first, and does not make the top one', () => {
+    const { p, a } = project();
+    const item = partMenu(p).find((i) => 'label' in i && i.label === 'Title block');
+    (item as { action: () => void }).action();
+    const [first, second] = p.tree().children.get(PROJECT)!;
+    expect(p.node(first)?.kind).toBe('title-page');
+    expect(second).toBe(a);
+    expect(p.node(PROJECT)?.kind).toBeNull();
+  });
+});
+
+describe('an element deleted from its menu', () => {
+  const deletions = (p: Project, id: string) =>
+    elementMenu(p, [id], {}).filter((i) => 'label' in i && i.label.startsWith('Delete'));
+  const labels = (p: Project, id: string) =>
+    deletions(p, id).map((i) => ('label' in i ? i.label : ''));
+
+  it('alone, where there is something under its name to keep', () => {
+    const { p, a, b } = project();
+    expect(labels(p, a)).toEqual(['Delete']);
+    p.addChild(a, { title: 'Under' });
+    expect(labels(p, a)).toEqual(['Delete and promote sub-elements', 'Delete with sub-elements']);
+    const words = p.addChild(b, { title: 'Words', body: 'Sing, goddess.' })!;
+    expect(labels(p, words)).toEqual(['Delete, keep the text', 'Delete']);
+    p.addChild(words, { title: 'Deeper' });
+    expect(labels(p, words)).toEqual([
+      'Delete, keep the text and the sub-elements',
+      'Delete with sub-elements',
+    ]);
+  });
+
+  it('leaves its text at the end of what stands before it', () => {
+    const { p, a } = project();
+    const words = p.addChild(PROJECT, { title: 'Words', body: 'Sing, goddess.', index: 1 })!;
+    (deletions(p, words)[0] as { action: () => void }).action();
+    expect(p.node(words)).toBeUndefined();
+    expect(p.fragment(a, 'body')!.toString()).toContain('Sing, goddess.');
+  });
+});
