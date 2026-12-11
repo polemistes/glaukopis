@@ -36,7 +36,7 @@ Read `CLAUDE.md` first (the map, how code is written, the checks and their order
 **What was written before.** A document whose own changes to its look say `title.anonymous` true gets the setting in its place, on the element that said it, as it is opened (`project/model/migrate.ts`, written the same by every copy of a shared document, as `contributorsOut` is); where they say false, the change is only taken away. A document that is anonymous only because its type made it so is no longer, and the checklist says that the type asks for it. A type of the writer's own, and the copy of a type a document holds, may still have the key: it is passed over. See that reading them does not fail, and that Look does not count it as a change.
 
 - Tests: the core's of anonymity (`an_anonymous_front_page_…` and those beside it in `export/mod.rs`, `formats/typst.rs`, `reference.rs`) moved to the setting, and one that makes every kind of file of a document with an author, an editor and a translator, with a title block at the head and one of a chapter, the names in the header and a picture with Exif, and finds none of the names in any of them. Vitests of the inheriting, the Org form there and back, the conversion, the checklist.
-- Scripts: `without-details` and `templates` use the row of Look that goes; `harness.mjs` may.
+- The script `without-details` sets `title.anonymous` in the format it exports with, and is to say it of the document instead; `templates` reads *Anonymous* among what a type brings, which stays.
 
 ## 3. The warning
 
