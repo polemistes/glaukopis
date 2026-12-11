@@ -163,7 +163,7 @@ const waiting = async () => (await own('ls -A files/data/notebook/inbox 2>/dev/n
 /** The display as it stands: its size in pixels, turned where the screen is turned. */
 async function display() {
   const size = /(\d+)x(\d+)/.exec(await shell('wm size'));
-  const rotation = Number(/mCurrentRotation=(?:ROTATION_)?(\d+)/.exec(await shell('dumpsys window displays'))?.[1] ?? 0);
+  const rotation = Number(/\smRotation=(\d)\b/.exec(await shell("dumpsys window displays"))?.[1] ?? 0);
   const turned = rotation === 1 || rotation === 3 || rotation === 90 || rotation === 270;
   const [w, h] = [Number(size[1]), Number(size[2])];
   return turned ? { w: h, h: w, rotation } : { w, h, rotation };

@@ -139,16 +139,19 @@ export function processText(text) {
  * A file of the shared storage, under `Download`, shared to the app by taps
  * in the app of files, as a person shares one: the shell cannot give the
  * app leave to read another app's file (the fifth trial of stage 3). The
- * file is held down, then *Share*, then *Glaukopis*.
+ * file is held down, then *Share*, then the app by its name, *Glaukopis
+ * snippets* (an emulator may hold an app of an earlier id named *Glaukopis*).
  */
 export async function shareFile(name) {
-  await shell('am force-stop com.google.android.documentsui');
-  await shell('am start -a android.intent.action.VIEW -d content://com.android.externalstorage.documents/root/primary -n com.google.android.documentsui/com.android.documentsui.files.FilesActivity');
+  // Google's app of files where the device has it, else Android's own (an image without Google's apps).
+  const files = /com\.google\.android\.documentsui/.test(await shell('pm list packages documentsui')) ? 'com.google.android.documentsui' : 'com.android.documentsui';
+  await shell(`am force-stop ${files}`);
+  await shell(`am start -a android.intent.action.VIEW -d content://com.android.externalstorage.documents/root/primary -n ${files}/com.android.documentsui.files.FilesActivity`);
   await tapWords('Download', { exact: true });
   const file = await until(async () => (await onScreen()).find((n) => n.text === name), `${name} in the app of files`, 10000);
   await shell(`input swipe ${file.x} ${file.y} ${file.x} ${file.y} 1200`);
   await tapWords('Share', { exact: true, said: true }).catch(() => tapWords('Share', { exact: true }));
-  await tapWords('Glaukopis', { exact: true });
+  await tapWords('Glaukopis snippets', { exact: true });
 }
 
 /** The task of the app, by its number, where it has one. */
