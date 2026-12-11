@@ -3561,3 +3561,9 @@ Offered *Title block* for the name; the page break after the element's own text;
 - **Insert has a submenu *Part***: the parts the document type suggests first, marked as the type's, then the others. A part is placed after the element being written in; written in the document's own text, at the top, it is the first element of the document. No mark on a part the document has already.
 - **The part's name over an element's title offers *Edit look* where the pointer is over it**, and the element's menu has *Edit look* too: the typesetting pane opens with Look at that part, as a click on the preview does.
 - Built from `docs/plans/parts-and-the-title-block.md`, by another session.
+
+Told that only some types of books put the title on a page of its own:
+
+> Yes, all books should have the title on its own page.
+
+- **Every type of a book has the title block on a page of its own.**

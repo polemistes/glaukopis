@@ -22,7 +22,7 @@ Read `CLAUDE.md` first (the map, how code is written, the checks and their order
 The part's name, in every word the writer sees: `parts-title-page`, `preview-what-front`, `template-generated-title-page`, `format-title-anonymize` (*Anonymize the title block*), `checklist-anonymous`, the comments of `document.ftl` and `checklist.ftl`, any core word (`core-*.ftl`), and the guide (about twenty places: grep *title page*). An element made by *Add a part* is named *Title block*. Bokmål: *Tittelblokk* (check `locales/GLOSSARY.md`, and write the word there).
 
 - The id of the part, `title-page`, stays as it is in the code, the types and the documents: only the words change.
-- *On a page of its own* stays a choice of its look, off unless the document type sets it, as the types now do.
+- *On a page of its own* stays a choice of its look, off unless the document type sets it. **Every book has the title block on a page of its own** (the owner, 2026-12-11): *Academic book* (`resources/templates/book.json`) sets it, as *Novel* does (`"parts": { "title-page": { "ownPage": true } }` in its look), and the types of publishers' books, which are based on it (Bloomsbury, Brill, Cappelen Damm, Routledge, SAGE, Universitetsforlaget), follow it; check that each does in what a type comes to (`Templates::comes_to`), and run `scripts/` checks of the templates. The other types stay as they are.
 - What the guide says of the half title is unchanged.
 
 ## 3. Every kind of an element is a part
